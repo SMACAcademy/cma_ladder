@@ -21,8 +21,10 @@ import { units as c23 } from './C23';
 import { units as c24 } from './C24';
 import { units as c25 } from './C25';
 import { units as c26 } from './C26';
+import { units as c27 } from './C27';
+import { units as c28 } from './C28';
 
 const c10: readonly DeskUnit[] = [abnormalLossUnit, abnormalGainUnit, twoProcessesUnit, noOpeningUnit, fifoUnit, averageUnit, interProcessUnit, theoryUnit];
 
 /** Paper 8, Cost Accounting: the written units of each topic, in syllabus order. */
-export const units: readonly DeskUnit[] = [...c07, ...c08, ...c09, ...c11, ...c12, ...c15, ...c16, ...c17, ...c18, ...c19, ...c10, ...c20, ...c21, ...c22, ...c23, ...c24, ...c25, ...c26];
+export const units: readonly DeskUnit[] = [...c07, ...c08, ...c09, ...c11, ...c12, ...c15, ...c16, ...c17, ...c18, ...c19, ...c10, ...c20, ...c21, ...c22, ...c23, ...c24, ...c25, ...c26, ...c27, ...c28];
