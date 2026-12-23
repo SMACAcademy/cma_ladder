@@ -1,9 +1,10 @@
 'use client';
 
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { lazy, Suspense, useEffect, useId, useState, type ReactNode } from 'react';
 import { isObjectivePaper, OBJECTIVE_PAPERS } from '@/content/blueprint';
-import { paperNumber } from '@/content/exams';
+import { hasWrittenPapers, paperNumber } from '@/content/exams';
 import type { CourseId } from '@/content/types';
 import { CONFIG } from '@/learning/config';
 import { paperCoverage, type MockKind } from '@/learning/mock';
@@ -65,7 +66,16 @@ function Hub({ learner, initial }: { learner: Learner; initial: CourseId }) {
     <div className="mx-auto flex w-full min-w-0 max-w-[960px] flex-col gap-5">
       <header>
         <h1 className="text-2xl font-bold">Mock papers</h1>
-        <p className="mt-1 text-muted">Exam-style papers: the real clock, the exam’s marks, and a result that tells you what to practise.</p>
+        <p className="mt-1 text-muted">Exam-style Foundation papers: the real clock, the exam’s marks, and a result that tells you what to practise.</p>
+        {hasWrittenPapers(learner) ? (
+          <p className="mt-1">
+            Intermediate and Final papers are mostly written answers.{' '}
+            <Link href={routes.desk} className="font-medium text-accent underline underline-offset-4">
+              Practise those at the Answer Desk
+            </Link>
+            .
+          </p>
+        ) : null}
       </header>
 
       <section aria-labelledby={`${id}-paper`} className="flex flex-col gap-2">

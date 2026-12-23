@@ -154,11 +154,13 @@ export function PapersOverview({
                   active ? 'fl-card-chosen' : 'fl-card-hued'
                 } flex min-h-11 w-full min-w-0 flex-col items-start gap-1 p-3 pt-4 text-left lg:flex-row lg:items-start lg:gap-3 lg:p-4 lg:pb-18`}
               >
-                <span aria-hidden="true" className="hidden lg:block">
-                  <ProgressRing value={standing.mastery} max={100} label={`${standing.mastery}% mastery`} size={56} stroke={6} color="var(--hue)">
-                    <span className="text-xs font-bold">{standing.mastery}%</span>
-                  </ProgressRing>
-                </span>
+                {standing.total > 0 ? (
+                  <span aria-hidden="true" className="hidden lg:block">
+                    <ProgressRing value={standing.mastery} max={100} label={`${standing.mastery}% mastery`} size={56} stroke={6} color="var(--hue)">
+                      <span className="text-xs font-bold">{standing.mastery}%</span>
+                    </ProgressRing>
+                  </span>
+                ) : null}
                 <span className="flex min-w-0 flex-col items-start gap-1">
                   {/* The title leads the button's name; "Paper N" is drawn above it. */}
                   <span className="break-words font-semibold leading-snug">{course.title}</span>
@@ -171,11 +173,15 @@ export function PapersOverview({
                       Current paper
                     </span>
                   ) : null}
-                  <span className="text-sm text-muted">
-                    {standing.startedMastery.length} of {standing.total} topics started
-                  </span>
-                  <span className="text-sm text-muted lg:sr-only">{standing.mastery}% mastery</span>
-                  <span className="hidden text-sm font-medium lg:block">
+                  {standing.total > 0 ? (
+                    <>
+                      <span className="text-sm text-muted">
+                        {standing.startedMastery.length} of {standing.total} {standing.total === 1 ? 'topic' : 'topics'} started
+                      </span>
+                      <span className="text-sm text-muted lg:sr-only">{standing.mastery}% mastery</span>
+                    </>
+                  ) : null}
+                  <span className={standing.total > 0 ? 'hidden text-sm font-medium lg:block' : 'text-sm font-medium'}>
                     {!target ? 'Not written yet' : standing.startedMastery.length > 0 ? waitingIn(progress, standing.startedIds, now) : 'Not started'}
                   </span>
                 </span>
