@@ -151,7 +151,7 @@ const causes = classifyTemplate<Var>({
 });
 
 const LINKS: Fact[] = [
-  fact('Mix and yield variances together make up the usage variance.', 'Mix and yield variances together make up the cost variance.', 'The price variance also belongs to the cost variance.'),
+  fact('Mix and yield variances together make up the usage variance.', 'Mix and yield variances together make up the cost variance.', 'Between them they explain the whole difference in quantity. The cost variance holds the price variance too.'),
   fact('The mix variance is found on the total quantity actually used.', 'The mix variance is found on the total quantity the output should have needed.', 'Keeping the total the same leaves only the proportions to compare.'),
   fact('Using more of the cheapest material than planned makes the mix variance favourable.', 'Using more of the cheapest material than planned makes the mix variance adverse.', 'The same total then costs less at standard prices.'),
   fact('A cheap mix may cause an adverse yield variance.', 'A favourable mix variance shows that the yield will be favourable too.', 'Leaving out a costly material can spoil the output, so read the two together.'),

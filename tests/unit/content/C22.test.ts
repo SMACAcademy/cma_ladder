@@ -110,4 +110,18 @@ describe('C22 marginal and absorption costing: templates', () => {
       if (/both ends of the period\./.test(higher.prompt.text)) expect(answerOf(higher)).toMatch(/^Neither/);
     }
   });
+
+  it('a rate found from the overhead incurred gives the option that names that slip', () => {
+    let seen = 0;
+    for (let seed = 1; seed <= 300; seed++) {
+      const q = build<McqQuestion>(templates, 'C22.under-or-over-absorbed', seed);
+      const slip = q.errors.find((e) => e.mistake === 'Found the rate from the overhead incurred.');
+      if (!slip) continue;
+      seen += 1;
+      const spent = rs(q)[1] ?? NaN;
+      const gap = (spent * cap(q, /It made ([\d,]+)/)) / cap(q, /output of ([\d,]+)/) - spent;
+      expect(q.options.find((o) => o.id === slip.value)?.text).toBe(`${gap > 0 ? 'Over' : 'Under'}-absorbed by ${inr(gap)}`);
+    }
+    expect(seen).toBeGreaterThan(5);
+  });
 });

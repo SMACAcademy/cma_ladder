@@ -29,6 +29,7 @@ describe('answers hold together over many seeds', () => {
       }
       expect(values(s).earned).toBeCloseTo(top, 6);
       expect(line(s, /^Use of/, /^Total/, 2)).toBe(hours);
+      expect(s.checkpoints.find((c) => c.id === 'gain')?.label).toMatch(/Do not accept/.test(all(s)) ? /^Loss if/ : /^Gain if/);
       seen.add(/Do not accept/.test(all(s)));
     });
     expect(seen.size).toBe(2);
@@ -68,6 +69,7 @@ describe('answers hold together over many seeds', () => {
       expect(f(/^Total/, 1) - f(/^Contribution/, 1)).toBe(f(/^Loss/, 1));
       const run = f(/^Loss/, 1) < f(/^Loss/, 2);
       expect(/\*\*Work on/.test(all(s))).toBe(run);
+      expect(s.checkpoints.find((c) => c.id === 'better')?.label).toMatch(run ? /firm works on$/ : /firm closes$/);
       seen.add(run);
     });
     expect(seen.size).toBe(2);

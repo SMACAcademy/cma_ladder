@@ -2,7 +2,7 @@
 import { costVariances } from '@/engine/costing/variances';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
-import { AMOUNT_ONLY, follow, side, tag, way } from './C25.kit';
+import { AMOUNT_ONLY, follow, side, tag, towards, way } from './C25.kit';
 import { grab, rupeeCheck, statement, unitCheck } from './C22.kit';
 import { agrees, clean, figure, inr, num, pickFirm, pickMonth, step, unitsFor } from './kit';
 
@@ -51,11 +51,11 @@ function buildStock(rng: Rng): DeskSheet | null {
     },
     conventions: ['Usage variances are valued at standard prices.', 'Each material was bought in one lot, at one price.', AMOUNT_ONLY],
     checkpoints: [
-      rupeeCheck('price', 'Total price variance on the quantity used, amount', Math.abs(v.price), 'Quantity used = bought − stock at the end. Price paid = amount paid ÷ quantity bought. Set favourable off against adverse.'),
-      rupeeCheck('usage', 'Total usage variance, amount', Math.abs(v.usage), 'Standard quantity for the units made, less the quantity used, at the standard price.'),
-      rupeeCheck('cost', 'Total cost variance, amount', Math.abs(v.cost), 'Price and usage together, each with its direction.', follow(v.cost, { price: v.price, usage: v.usage })),
-      rupeeCheck('early', 'Total price variance on purchase, amount', Math.abs(onPurchase), 'The same price differences, on the quantities bought.'),
-      rupeeCheck('gap', 'Difference between the two price variances', Math.abs(onPurchase - v.price), 'It belongs to the materials still in stock.', follow(onPurchase - v.price, { early: onPurchase, price: -v.price })),
+      rupeeCheck('price', towards('Total price variance on the quantity used', v.price), Math.abs(v.price), 'Quantity used = bought − stock at the end. Price paid = amount paid ÷ quantity bought. Set favourable off against adverse.'),
+      rupeeCheck('usage', towards('Total usage variance', v.usage), Math.abs(v.usage), 'Standard quantity for the units made, less the quantity used, at the standard price.'),
+      rupeeCheck('cost', towards('Total cost variance', v.cost), Math.abs(v.cost), 'Price and usage together, each with its direction.', follow({ price: v.price, usage: v.usage })),
+      rupeeCheck('early', towards('Total price variance on purchase', onPurchase), Math.abs(onPurchase), 'The same price differences, on the quantities bought.'),
+      rupeeCheck('gap', 'Difference between the two price variances', Math.abs(onPurchase - v.price), 'It belongs to the materials still in stock.', follow({ early: onPurchase, price: -v.price })),
     ],
     answer: [
       {
@@ -166,11 +166,11 @@ function buildMix(rng: Rng): DeskSheet | null {
       AMOUNT_ONLY,
     ],
     checkpoints: [
-      rupeeCheck('price', 'Material price variance, amount', Math.abs(v.price), 'Quantity used × (standard price − price paid), for each material.'),
-      rupeeCheck('mix', 'Material mix variance, amount', Math.abs(v.mix), 'Split the total used in the standard mix and compare, at standard prices.'),
-      rupeeCheck('yield', 'Material yield variance, amount', Math.abs(v.yield), `Input needed = output ÷ ${100 - loss}%. Value the difference in input at the average price of the standard mix.`),
-      rupeeCheck('usage', 'Material usage variance, amount', Math.abs(v.usage), 'Mix and yield together, each with its direction.', follow(v.usage, { mix: v.mix, yield: v.yield })),
-      rupeeCheck('cost', 'Material cost variance, amount', Math.abs(v.cost), 'Price and usage together, each with its direction.', follow(v.cost, { price: v.price, usage: v.usage })),
+      rupeeCheck('price', towards('Material price variance', v.price), Math.abs(v.price), 'Quantity used × (standard price − price paid), for each material.'),
+      rupeeCheck('mix', towards('Material mix variance', v.mix), Math.abs(v.mix), 'Split the total used in the standard mix and compare, at standard prices.'),
+      rupeeCheck('yield', towards('Material yield variance', v.yield), Math.abs(v.yield), `Input needed = output ÷ ${100 - loss}%. Value the difference in input at the average price of the standard mix.`),
+      rupeeCheck('usage', towards('Material usage variance', v.usage), Math.abs(v.usage), 'Mix and yield together, each with its direction.', follow({ mix: v.mix, yield: v.yield })),
+      rupeeCheck('cost', towards('Material cost variance', v.cost), Math.abs(v.cost), 'Price and usage together, each with its direction.', follow({ price: v.price, usage: v.usage })),
     ],
     answer: [
       {
@@ -267,7 +267,7 @@ function buildBack(rng: Rng): DeskSheet | null {
       { id: 'paid', label: 'Price paid per kg', unit: 'rupees', value: ap, tolerance: 0, look: 'Amount paid ÷ quantity used.', fromOwn: (own) => (own.used ? paid / own.used : 0) },
       { id: 'standard', label: 'Standard quantity for the units made (kg)', unit: 'units', value: standard, tolerance: 0, look: 'The usage variance ÷ standard price gives the kilograms saved or wasted.', fromOwn: (own) => (own.used ?? 0) + v.usage / sp },
       unitCheck('units', 'Units made', units, 'Standard quantity ÷ kilograms per unit.', (own) => (own.standard ?? 0) / per),
-      rupeeCheck('cost', 'Material cost variance, amount', Math.abs(v.cost), 'Set the price variance against the usage variance.'),
+      rupeeCheck('cost', towards('Material cost variance', v.cost), Math.abs(v.cost), 'Set the price variance against the usage variance.'),
     ],
     answer: [
       {

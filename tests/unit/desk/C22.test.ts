@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { deskSheet } from '@/desk/desk';
+import { checkFigures, deskSheet } from '@/desk/desk';
 import { units } from '@/desk/P08/C22';
 import { deskSuite } from './desk.suite';
 import { cells, line, sweep, values } from './C22.kit';
@@ -78,5 +78,30 @@ describe('worked by hand from the printed figures', () => {
     // 1,500 × 41 = 61,500 came in and 500 × 35 = 17,500 went out: 9,05,000 + 44,000 = 9,49,000.
     // Contribution = 9,49,000 + 9,500 × 35 + 1,75,000 = 14,56,500.
     expect(values(s)).toEqual({ open: 235_500, close: 84_500, contribution: 1_456_500, marginal: 949_000, gap: 44_000 });
+  });
+});
+
+describe('an early slip that turns the under-absorption round', () => {
+  it('one period: the rate taken on units sold is followed to the profit', () => {
+    const s = deskSheet(unit(1), 3);
+    expect(cells(s).slice(0, 4)).toEqual(['4,500 units', '3,600 units', '5,000 units', '₹ 210 a unit']);
+    // A rate of 30 (a slip) absorbs 1,35,000 against 1,05,000: over-absorbed by 30,000, where the right rate is under-absorbed.
+    // Cost of goods sold 3,600 × 138 = 4,96,800; gross profit 7,56,000 − 4,96,800 + 30,000 = 2,89,200; profit 1,94,800.
+    const { verdicts, firstWrong } = checkFigures(s.checkpoints, { rate: 30, closing: 900 * 138, gap: 30_000, absorption: 194_800, contribution: 334_800, marginal: 167_800 });
+    expect(verdicts).toEqual({ rate: 'wrong', closing: 'follows', gap: 'follows', absorption: 'follows', contribution: 'right', marginal: 'right' });
+    expect(firstWrong?.id).toBe('rate');
+  });
+
+  it('two years: too high a rate over-absorbs in the second year', () => {
+    const s = deskSheet(unit(2), 3);
+    // Rate 20 (a slip). 2025-26: 11,000 × 59 + 13,000 × 20 − 3,28,000 = 5,81,000.
+    // 2026-27: 11,500 × 20 = 2,30,000 absorbed, 22,000 over; 12,900 × 59 + 22,000 − 1,20,000 = 6,63,100.
+    const { verdicts } = checkFigures(s.checkpoints, { m1: 541_000, m2: 691_100, rate: 20, a1: 581_000, under: 22_000, a2: 663_100 });
+    expect(verdicts).toEqual({ m1: 'right', m2: 'right', rate: 'wrong', a1: 'follows', under: 'follows', a2: 'follows' });
+  });
+
+  it('the figure asked for says which way it goes, so a wrong direction is seen', () => {
+    sweep(unit(1), (s) => expect(s.checkpoints[2]?.label).toMatch(/over-absorbed by/.test(s.answer[0]!.text) ? /over-absorbed$/ : /under-absorbed$/));
+    sweep(unit(3), (s) => expect(s.checkpoints[4]?.label).toMatch(values(s).marginal! > line(s, /^Reconciliation/, /^Profit under absorption/) ? /marginal over absorption/ : /absorption over marginal/));
   });
 });

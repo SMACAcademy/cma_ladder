@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { pack } from '@/content/C/C24.pack';
 import type { McqQuestion } from '@/content/types';
 import { templates } from '@/generators/C/C24';
-import { answerOf, at, build, cap, n, rs, templateSuite } from './C01.suite';
+import { answerOf, at, build, cap, n, pc, rs, templateSuite } from './C01.suite';
 import { intermediateChecks } from './C22.kit';
 
 const inr = (x: number) => `₹ ${Math.round(Math.abs(x)).toLocaleString('en-IN')}`;
@@ -100,6 +100,13 @@ describe('C24 marginal costing in decisions: templates', () => {
         expect(u * (p - v) - fixed).toBe(-closed);
         return u;
       },
+      'C24.shut-down-sales-value': (q) => {
+        const [fixed = NaN, closed = NaN] = rs(q);
+        const sales = n(answerOf(q));
+        // At that value, working on loses exactly what a closed business would.
+        expect(sales - (sales * (pc(q)[0] ?? NaN)) / 100 - fixed).toBeCloseTo(-closed, 6);
+        return sales;
+      },
       'C24.work-on-or-close': (q) => {
         const [p = NaN, v = NaN, fixed = NaN, goesOn = NaN, reopen = NaN] = rs(q);
         const months = cap(q, /season of (\d+)/);
@@ -138,6 +145,19 @@ describe('C24 marginal costing in decisions: templates', () => {
       expect(counts.length, id).toBe(2);
       expect(Math.min(...counts), `${id}: ${counts.join(' ')}`).toBeGreaterThanOrEqual(30);
     }
+  });
+
+  it('the book value slip leaves the sale price out', () => {
+    let seen = 0;
+    for (let seed = 1; seed <= 200; seed++) {
+      const q = build<McqQuestion>(templates, 'C24.replacing-a-machine', seed);
+      const slip = q.errors.find((e) => e.mistake.startsWith('Deducted the book value') && !e.mistake.includes('direction'));
+      if (!slip) continue;
+      seen += 1;
+      const [price = NaN, run = NaN, book = NaN, , cost = NaN] = rs(q);
+      expect(q.options.find((o) => o.id === slip.value)?.text).toBe(say('Replace it: better', 'Keep it: better', cap(q, /last (\d+) more/) * (cost - run) - (price - book)));
+    }
+    expect(seen).toBeGreaterThan(10);
   });
 
   it('keyed answers of the ranking bank name what is short', () => {

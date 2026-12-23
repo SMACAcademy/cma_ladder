@@ -8,7 +8,7 @@ import { table } from '@/content/rich';
 import { bothProfits, type BothProfits, type Period } from '@/engine/costing/marginal';
 import type { Template } from '../api';
 import type { Rng } from '../rng';
-import { COUNT, RUPEES, amounts, computedTextTemplate, count, err, figureTemplate, grab, money, pickFirm, pickMonth, pickProduct, rupees, val, type Product } from './costing.shared';
+import { COUNT, RUPEES, amounts, computedTextTemplate, count, err, figureTemplate, grab, money, pickFirm, pickMonth, pickProduct, rupees, val } from './costing.shared';
 import { FIFO_STOCK, NO_OPENING, NO_WIP, VARIANCE_TO_PL, absorbedBy, higherUnder, signedErrors, twoMarks } from './C22.shared';
 
 // ---------------------------------------------------------------- one unit
@@ -240,7 +240,7 @@ const underOver = computedTextTemplate({
       [
         err(made * rate - normal * rate, 'Compared the overhead absorbed with the budget.', 'What matters is the overhead really incurred.', true),
         err(normal * rate - incurred, 'Compared the budget with the overhead incurred.', 'Overhead is absorbed on the units actually made, so the output of the month counts.'),
-        err(normal * rate - made * (incurred / normal), 'Found the rate from the overhead incurred.', 'The rate is set in advance from the budget and normal output.'),
+        err(made * (incurred / normal) - incurred, 'Found the rate from the overhead incurred.', 'The rate is set in advance from the budget and normal output.'),
         err(made * rate - incurred + 2 * (normal - made) * rate, 'Took the change in output the wrong way.', 'Multiply the units really made by the rate.'),
       ],
       absorbedBy,
@@ -558,7 +558,7 @@ const twoRates = figureTemplate({
     const f = pickFirm(rng);
     const [old, now] = [rng.int(18, 60), rng.int(18, 60)];
     const [open, close] = [rng.step(300, 1500, 50), rng.step(300, 1500, 50)];
-    if (Math.abs(old - now) < 4 || Math.abs(open - close) < 100) return null;
+    if (Math.abs(old - now) < 4 || Math.abs(old - now) > 14 || Math.abs(open - close) < 100) return null;
     const profit = rng.step(90_000, 260_000, 1000);
     const answer = profit - close * now + open * old;
     return {

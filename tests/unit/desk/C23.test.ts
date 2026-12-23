@@ -27,6 +27,10 @@ describe('tables hold together', () => {
   it('chart: every point is sales less total cost, and the loss at nil output is the fixed cost', () => sweep(unit(4), (s) => {
     for (const p of [/^Nil/, /^25%/, /^50%/, /^75%/, /^100%/]) expect(line(s, /five volumes/, p, 2) - line(s, /five volumes/, p, 4)).toBe(line(s, /five volumes/, p, 5));
     expect(-line(s, /five volumes/, /^Nil/, 5)).toBe(line(s, /five volumes/, /^Nil/, 3));
+    // The chart is asked for, described and marked.
+    expect(s.prompt.text).toContain('draw the chart');
+    expect(s.answer[1]!.text).toContain(`at ${(values(s).even as number).toLocaleString('en-IN')} units`);
+    expect(s.guide.filter((g) => g.text.startsWith('Chart:'))).toHaveLength(1);
   }));
 });
 

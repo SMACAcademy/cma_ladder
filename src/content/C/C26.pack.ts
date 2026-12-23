@@ -97,7 +97,7 @@ const lesson: LessonBlock[] = [
       '- **hours worked**: 240 − 15 = 225 for each grade;',
       `- **standard hours for the output** (standard hours produced): 2,150 ÷ 50 = ${NEED} gang hours, that is, 258 skilled and 172 helper hours.`,
       '',
-      'Standard hours measure output. A workshop that makes beds and tables cannot add them up, but it can add the hours they should have taken.',
+      'Standard hours measure output. If a department of 50 workers should make 20 units an hour, 800 units stand for 40 hours of the whole department, which is 2,000 standard hours. A workshop that makes beds and tables cannot add them up, but it can add the hours they should have taken.',
     ].join('\n'),
   },
   {
@@ -132,7 +132,7 @@ const lesson: LessonBlock[] = [
     type: 'text',
     md: [
       '**Which method does the question want?**',
-      'Practice differs on idle time. This site keeps it **apart**: the rate variance is on hours paid, and efficiency, mix and yield are on hours worked. Some books leave idle time inside efficiency, or work the mix on hours paid. The total stays the same, but the parts change. So write a line on your method, and value the idle hours of each grade at **its own** standard rate.',
+      'Practice differs on idle time. This site keeps it **apart**: the rate variance is on hours paid, and efficiency, mix and yield are on hours worked. Some books leave idle time inside efficiency. Others work the mix on hours paid, and value the lost hours as if the standard gang had been sent. The total stays the same, but the parts change. So write a line on your method, and value the idle hours of each grade at **its own** standard rate.',
       '',
       'Only time lost **beyond** the standard is idle time. Rest, cleaning and setting up are allowed for in the standard time.',
       '',

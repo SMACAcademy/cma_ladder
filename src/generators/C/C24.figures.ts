@@ -469,7 +469,7 @@ const orderFull = computedTextTemplate({
       err(order * (offer - variable), 'Left out the regular sales that must be given up.', `Only ${count(spare)} units of capacity are free, so ${count(lost)} regular units are lost.`, true),
       err(order * (offer - variable) - lost * (variable + each), 'Charged the lost sales at their full price.', 'The variable cost of the lost units is saved, so only their contribution is given up.'),
       err(spare * (offer - variable), 'Counted the units that fit into the spare capacity only.', 'The buyer wants the whole order.'),
-      err(order * (offer - variable - fixed), 'Charged the order with fixed cost.', 'Fixed cost is the same whether the order is taken or not.'),
+      err(order * (offer - variable - fixed), 'Gave the profit on the order after a share of fixed cost.', 'Fixed cost is the same with or without the order, and regular sales are lost if it is taken.'),
       err(order * (offer - variable - each), 'Took the whole order as lost regular sales.', 'Part of it uses capacity that would be idle.'),
     ], ORDER, { mistake: 'Worked out the difference but chose the wrong side.', why: 'Compare the contribution of the order with the contribution given up.' });
     if (options === null) return null;
@@ -528,6 +528,43 @@ const shutDownPoint = figureTemplate({
   check: (q) => {
     const [price = NaN, variable = NaN, fixed = NaN, closed = NaN] = amounts(q);
     return (fixed - closed) / (price - variable);
+  },
+});
+
+const shutDownSales = figureTemplate({
+  id: 'C24.shut-down-sales-value',
+  conceptId: 'c5',
+  difficulty: 'medium',
+  format: RUPEES,
+  build(rng) {
+    const f = pickFirm(rng);
+    const ratio = rng.pick([20, 25, 30, 35, 40, 45]);
+    const answer = 10_000 * rng.int(20, 90);
+    const saved = (answer * ratio) / 100;
+    const closed = 1000 * Math.round((saved * (0.25 + 0.5 * rng.next())) / 1000);
+    const fixed = saved + closed;
+    if (!whole(saved, closed)) return null;
+    return {
+      text: `Variable cost is ${100 - ratio}% of sales at ${f}, and fixed cost is ${rupees(fixed)} a year. If the owner closed the business for the year, ${rupees(closed)} would still have to be paid. Below what yearly sales value would it cost less to close?`,
+      hints: ['How much fixed cost does closing save? What does each rupee of sales contribute?'],
+      working: [
+        { title: 'P/V ratio', text: `100% − ${100 - ratio}% = ${ratio}%` },
+        { title: 'Fixed cost saved by closing', text: `${rupees(fixed)} − ${rupees(closed)} = ${rupees(saved)}` },
+        { title: 'Shut-down sales', text: `${rupees(saved)} ÷ ${ratio}% = ${rupees(answer)}` },
+      ],
+      explanation: `At sales of ${rupees(answer)} the contribution is ${rupees(saved)}, just the fixed cost that closing would save.`,
+      answer,
+      errors: [
+        err((fixed * 100) / ratio, 'Found the break-even sales.', 'Between the two points the firm makes a loss, but a smaller one than if it closed.', true),
+        err((saved * 100) / (100 - ratio), 'Divided by the variable cost ratio.', 'Fixed cost is met out of contribution, so divide by the P/V ratio.'),
+        err((closed * 100) / ratio, 'Used the cost that goes on after closing.', 'That sum is paid either way. Use the cost that closing saves.'),
+        err(((fixed + closed) * 100) / ratio, 'Added the cost of the closed business to the fixed cost.', 'It is part of the fixed cost and is not saved, so deduct it.'),
+      ],
+    };
+  },
+  check: (q) => {
+    const [fixed = NaN, closed = NaN] = amounts(q);
+    return (fixed - closed) / (1 - grab(q, /cost is (\d+)% of sales/) / 100);
   },
 });
 
@@ -826,7 +863,7 @@ const replaceMachine = computedTextTemplate({
       err(net - (book - scrap), 'Charged the loss on the old machine to the new one.', 'The book value is money already spent. It is lost whichever machine is used.', true),
       err(net - scrap, 'Left out the sum received for the old machine.', 'It is received only if the machine is replaced.'),
       err(net - 2 * scrap, 'Added the scrap value to the cost of the new machine.', 'It is received, so it lowers what the firm has to find.'),
-      err(net + book, 'Deducted the book value from the price of the new machine.', 'Nobody pays the firm the book value.'),
+      err(net + book - scrap, 'Deducted the book value from the price of the new machine, and not the sale price.', 'Nobody pays the firm the book value. It gets what the old machine is sold for.'),
       err(years * saving, 'Left out the cost of the new machine.', 'It is paid only if the old one is replaced.'),
     ], REPLACE, { mistake: 'Worked out the difference but chose the wrong side.', why: 'Set the saving over the years against what the new machine costs after the old one is sold.' });
     if (options === null) return null;
@@ -853,6 +890,6 @@ const replaceMachine = computedTextTemplate({
 
 export const figureTemplates: Template[] = [
   perHour, mostToPay, indifference,
-  materialCost, bestProduct, secondProduct, makeOrBuyVolume, lowestPrice, exportPrice, shutDownPoint, dropProduct, methodAt, replaceMachine,
+  materialCost, bestProduct, secondProduct, makeOrBuyVolume, lowestPrice, exportPrice, shutDownPoint, shutDownSales, dropProduct, methodAt, replaceMachine,
   mixProfit, makeOrBuy, orderFull, runOrClose, dropAndReplace, bestLevel,
 ].map((t) => twoMarks(t));

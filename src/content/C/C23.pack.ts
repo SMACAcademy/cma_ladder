@@ -76,6 +76,75 @@ const lessonQs = lessonChecks(T, checks).map(twoMarks);
 
 const chartRow = (u: number) => [n(u), n(u * FAN.price), n(FAN.fixed), n(FAN.fixed + u * FAN.variable), n(u * each - FAN.fixed)];
 
+// ---------------------------------------------------------------- the two charts
+
+/** Rupees in lakh, as the charts mark them. */
+const lakh = (x: number) => String(Number((x / 100_000).toFixed(1)));
+const seg = (a: readonly [number, number], b: readonly [number, number], width: number, dash = '') =>
+  `<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="currentColor" stroke-width="${width}"${dash === '' ? '' : ` stroke-dasharray="${dash}"`}/>`;
+const label = (x: number, y: number, text: string, anchor: 'start' | 'middle' | 'end' = 'start') => `<text x="${x}" y="${y}" text-anchor="${anchor}">${text}</text>`;
+
+/** Break-even chart of Rohini Fans, drawn from the same figures as the table of points. */
+function breakEvenChart(): string[] {
+  const at = (units: number, rupees: number): [number, number] => [45 + units * 0.048, 205 - rupees * 0.00009];
+  const [end, cross] = [FAN.sold, at(EVEN, EVEN * FAN.price)];
+  return [
+    seg(at(0, 0), at(end, 0), 1.5),
+    seg(at(0, 0), at(0, 2_000_000), 1.5),
+    seg(at(0, 0), at(end, end * FAN.price), 2.5),
+    seg(at(0, FAN.fixed), at(end, FAN.fixed + end * FAN.variable), 2.5),
+    seg(at(0, FAN.fixed), at(end, FAN.fixed), 1.5, '6 4'),
+    seg(cross, at(EVEN, 0), 1, '2 3'),
+    seg(cross, at(0, EVEN * FAN.price), 1, '2 3'),
+    `<circle cx="${cross[0].toFixed(1)}" cy="${cross[1].toFixed(1)}" r="4"/>`,
+    label(12, 16, '₹ lakh'),
+    label(38, 101, lakh(EVEN * FAN.price), 'end'),
+    label(38, 166, lakh(FAN.fixed), 'end'),
+    label(38, 209, '0', 'end'),
+    label(189, 220, n(EVEN), 'middle'),
+    label(285, 220, n(end), 'middle'),
+    label(165, 236, 'Fans sold', 'middle'),
+    label(290, 29, 'Sales'),
+    label(290, 58, 'Total cost'),
+    label(290, 166, 'Fixed cost'),
+    label(50, 177, 'Loss'),
+    label(222, 30, 'Profit', 'end'),
+    seg([225, 28], [264, 50], 1),
+    label(200, 128, 'Angle of incidence'),
+    seg([222, 116], [215, 79], 1),
+  ];
+}
+
+/** P/V chart of Rohini Fans, one profit line against sales, set below the first chart. */
+function profitChart(): string[] {
+  const top = 262;
+  const at = (rupeesOfSales: number, profit: number): [number, number] => [45 + rupeesOfSales * 0.00012, top + 95 - profit * 0.0002];
+  const cross = at(EVEN * FAN.price, 0);
+  return [
+    seg(at(0, 0), at(sales, 0), 1.5),
+    seg(at(0, 340_000), at(0, -520_000), 1.5),
+    seg(at(0, -FAN.fixed), at(sales, PROFIT), 2.5),
+    seg(at(sales, 0), at(sales, PROFIT), 1, '2 3'),
+    `<circle cx="${cross[0].toFixed(1)}" cy="${cross[1].toFixed(1)}" r="4"/>`,
+    label(12, top + 16, '₹ lakh'),
+    label(38, top + 99, '0', 'end'),
+    label(38, top + 195, `−${lakh(FAN.fixed)}`, 'end'),
+    label(290, top + 35, `Profit ${lakh(PROFIT)}`),
+    label(290, top + 99, 'Sales'),
+    label(285, top + 110, lakh(sales), 'middle'),
+    label(183, top + 84, `Break-even ${lakh(EVEN * FAN.price)}`, 'end'),
+    label(54, top + 112, 'Loss'),
+    seg([189, top + 122], [285, top + 122], 1),
+    seg([189, top + 118], [189, top + 126], 1),
+    seg([285, top + 118], [285, top + 126], 1),
+    label(237, top + 138, 'Margin of safety', 'middle'),
+    label(120, top + 185, 'Fixed cost = loss at nil sales'),
+    seg([116, top + 181], [50, top + 189], 1),
+  ];
+}
+
+const charts = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 474"><g fill="currentColor" font-size="12">${[...breakEvenChart(), ...profitChart()].join('')}</g></svg>`;
+
 const lesson: LessonBlock[] = [
   {
     type: 'text',
@@ -115,6 +184,22 @@ const lesson: LessonBlock[] = [
       head: ['Fans sold', 'Sales line', 'Fixed cost line', 'Total cost line', 'Profit or (loss)'],
       rows: [0, 1500, 3000, 5000].map(chartRow),
     },
+  },
+  {
+    type: 'diagram',
+    svg: charts,
+    alt: `Two charts, one above the other. First, the break-even chart of Rohini Fans. Fans sold run along the bottom, from 0 to ${n(FAN.sold)}, and rupees up the side. The sales line climbs from zero to ${r(sales)}. The total cost line climbs from ${r(FAN.fixed)} to ${r(FAN.fixed + FAN.sold * FAN.variable)}. A dashed fixed cost line stays level at ${r(FAN.fixed)}. Sales and total cost cross at ${n(EVEN)} fans and ${r(EVEN * FAN.price)}, the break-even point, with loss between the lines to its left and profit to its right. Second, the P/V chart of the same firm. Sales in rupees run along the axis. One line shows profit: it starts ${r(FAN.fixed)} below the axis at no sales, crosses the axis at break-even sales of ${r(EVEN * FAN.price)} and reaches a profit of ${r(PROFIT)} at sales of ${r(sales)}. The distance from the crossing to present sales is the margin of safety, ${r(margin)}.`,
+  },
+  {
+    type: 'why',
+    md: [
+      '**How is a chart drawn in the exam?**',
+      '1. Work out two points for each line, at nil output and at full capacity. A straight line needs no more, and a third point is a check.',
+      '2. Name both axes, choose a scale that fills the page and give the chart a title.',
+      '3. Rule the lines and name each one. Mark the break-even point, the loss and profit areas, the margin of safety and the angle of incidence.',
+      '',
+      'To compare two plans, draw one profit line for each on the same P/V chart. A plan with more fixed cost starts lower, and one with a better P/V ratio climbs faster. Beyond the sales at which the lines cross, the steeper one earns more.',
+    ].join('\n'),
   },
   {
     type: 'why',

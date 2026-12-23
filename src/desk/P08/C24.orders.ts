@@ -177,7 +177,7 @@ function buildClose(rng: Rng): DeskSheet | null {
       rupeeCheck('earned', 'Contribution of the season if the firm works on', earned, 'Units a month × contribution per unit × months.'),
       rupeeCheck('loss', 'Loss of the season if the firm works on', loss, 'Fixed cost of all the months, except the guards, less the contribution.', (own) => months * fixed - (own.earned ?? 0)),
       rupeeCheck('shut', 'Loss of the season if the firm closes', shut, 'Rent, guards and the cost of closing and opening again.'),
-      rupeeCheck('better', 'Difference between the two (amount only)', Math.abs(shut - loss), 'Compare the two losses.', (own) => (run ? 1 : -1) * ((own.shut ?? 0) - (own.loss ?? 0))),
+      rupeeCheck('better', `Amount by which the loss is smaller if the firm ${run ? 'works on' : 'closes'}`, Math.abs(shut - loss), 'Compare the two losses.', (own) => Math.abs((own.shut ?? 0) - (own.loss ?? 0))),
       unitCheck('point', 'Monthly sales at which both cost the same', point, 'Net cost saved by closing over the season ÷ (contribution per unit × months).'),
     ],
     answer: [

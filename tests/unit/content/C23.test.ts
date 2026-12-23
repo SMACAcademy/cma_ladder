@@ -113,6 +113,20 @@ describe('C23 cost, volume and profit: templates', () => {
   });
   intermediateChecks(templates, pack);
 
+  it('profit divided by the variable cost gives the option that names that slip', () => {
+    let seen = 0;
+    for (let seed = 1; seed <= 300; seed++) {
+      const q = build<McqQuestion>(templates, 'C23.units-for-a-profit', seed);
+      const slip = q.errors.find((e) => e.mistake.startsWith('Divided the profit wanted by the variable cost'));
+      if (!slip) continue;
+      seen += 1;
+      const [price = NaN, fixed = NaN, profit = NaN] = rs(q);
+      const each = (price * (pc(q)[0] ?? NaN)) / 100;
+      expect(n(q.options.find((o) => o.id === slip.value)?.text)).toBe(Math.round(fixed / each + profit / (price - each)));
+    }
+    expect(seen).toBeGreaterThan(5);
+  });
+
   it('keyed answers on what moves the break-even point follow simple rules', () => {
     for (let seed = 1; seed <= 200; seed++) {
       const q = build<McqQuestion>(templates, 'C23.what-moves-the-break-even-point', seed);

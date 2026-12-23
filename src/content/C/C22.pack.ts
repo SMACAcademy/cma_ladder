@@ -172,7 +172,7 @@ const lesson: LessonBlock[] = [
     type: 'why',
     md: [
       '**Why can published accounts not use marginal stock values?**',
-      'The accounting standard on inventories asks for the cost of bringing goods to their present condition, and that takes in a share of fixed production overhead based on normal capacity. So a firm may use marginal costing for its own decisions, but it adjusts the stock when the accounts are published.',
+      'The accounting standards on inventories (AS 2 and Ind AS 2) ask for the cost of bringing goods to their present location and condition, and that takes in a share of fixed production overhead based on normal capacity. So a firm may use marginal costing for its own decisions, but it adjusts the stock when the accounts are published.',
       '**Differential cost is a wider idea.** It is the whole difference in cost between two choices, fixed cost included if it changes. When fixed cost stays the same, differential cost and marginal cost agree.',
     ].join('\n'),
   },

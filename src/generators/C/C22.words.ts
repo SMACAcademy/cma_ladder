@@ -64,10 +64,10 @@ const stockCost = classifyTemplate({
 });
 
 const DIFFERENCE_FACTS: Fact[] = [
-  fact('When stock rises, absorption costing shows the higher profit.', 'When stock rises, marginal costing shows the higher profit.', 'Some of the period’s fixed overhead is carried forward in the extra stock.'),
-  fact('When stock falls, marginal costing shows the higher profit.', 'When stock falls, absorption costing shows the higher profit.', 'Absorption costing then charges this period’s fixed overhead and some brought forward in stock.'),
+  fact('With the overhead rate unchanged, a rise in stock makes absorption profit the higher one.', 'With the overhead rate unchanged, a rise in stock makes marginal profit the higher one.', 'Some of the period’s fixed overhead is carried forward in the extra stock.'),
+  fact('With the overhead rate unchanged, a fall in stock makes marginal profit the higher one.', 'With the overhead rate unchanged, a fall in stock makes absorption profit the higher one.', 'Absorption costing then charges this period’s fixed overhead and some brought forward in stock.'),
   fact('With no opening or closing stock, both systems show the same profit.', 'With no opening or closing stock, absorption costing shows the higher profit.', 'All the fixed overhead is charged in the period under either system.'),
-  fact('The two profits differ by the fixed overhead in the change of stock.', 'The two profits differ by the full cost of the change of stock.', 'Variable cost is treated alike, so only fixed overhead can cause a gap.'),
+  fact('The two profits differ by the change in the fixed overhead held in stock.', 'The two profits differ by the change in the full cost of the stock held.', 'Variable cost is treated alike, so only fixed overhead can cause a gap.'),
   fact('Over the whole life of a firm, both systems show the same total profit.', 'Over the whole life of a firm, absorption costing shows more total profit.', 'In the end all stock is sold and all fixed cost has been charged.'),
   fact('More output with the same sales can raise profit under absorption costing.', 'More output with the same sales can raise profit under marginal costing.', 'Absorption costing moves fixed overhead into the unsold units. Marginal profit follows sales.'),
   fact('With the same sales units, price and costs, marginal profit does not change with output.', 'With the same sales units, price and costs, absorption profit does not change with output.', 'Marginal profit is contribution on units sold less a fixed sum.'),

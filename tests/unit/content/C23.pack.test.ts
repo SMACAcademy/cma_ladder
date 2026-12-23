@@ -27,3 +27,38 @@ describe('C23 topic pack', () => {
     expect(v[2]).toEqual([3000, 1_200_000, 480_000, 1_200_000, 0]);
   });
 });
+
+describe('C23 lesson charts', () => {
+  const drawn = pack.lesson.flatMap((b) => (b.type === 'diagram' ? [b] : []));
+  const svg = drawn[0]?.svg ?? '';
+  /** Lines as [x1, y1, x2, y2], heavy ones only: sales, total cost, or profit. */
+  const heavy = [...svg.matchAll(/<line x1="([\d.]+)" y1="([\d.]+)" x2="([\d.]+)" y2="([\d.]+)" stroke="currentColor" stroke-width="2.5"/g)].map((m) => m.slice(1, 5).map(Number) as [number, number, number, number]);
+  const dots = [...svg.matchAll(/<circle cx="([\d.]+)" cy="([\d.]+)"/g)].map((m) => m.slice(1, 3).map(Number) as [number, number]);
+  const yAt = ([x1, y1, x2, y2]: [number, number, number, number], x: number) => y1 + ((y2 - y1) * (x - x1)) / (x2 - x1);
+
+  it('draws both, in the colour of the text, with a description', () => {
+    expect(drawn).toHaveLength(1);
+    expect(svg.startsWith('<svg')).toBe(true);
+    expect(svg).toContain('currentColor');
+    expect(svg).not.toMatch(/href|<script|<image|NaN/);
+    expect(drawn[0]?.alt.match(/12,00,000/g)).toHaveLength(2);
+    expect([heavy.length, dots.length]).toEqual([3, 2]);
+  });
+
+  it('marks break-even where the sales and total cost lines cross, three fifths of the way along', () => {
+    const [sales, cost] = heavy;
+    const [x, y] = dots[0]!;
+    expect((x - sales![0]) / (sales![2] - sales![0])).toBeCloseTo(3000 / 5000, 2);
+    expect(yAt(sales!, x)).toBeCloseTo(y, 0);
+    expect(yAt(cost!, x)).toBeCloseTo(y, 0);
+  });
+
+  it('marks break-even where the profit line meets the axis', () => {
+    const line = heavy[2];
+    const [x, y] = dots[1]!;
+    expect((x - line![0]) / (line![2] - line![0])).toBeCloseTo(12 / 20, 2);
+    expect(yAt(line!, x)).toBeCloseTo(y, 0);
+    // The loss at nil sales and the profit at 20 lakh are in the ratio 4.8 to 3.2.
+    expect((line![1] - y) / (y - line![3])).toBeCloseTo(1.5, 1);
+  });
+});

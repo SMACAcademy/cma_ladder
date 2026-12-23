@@ -60,7 +60,7 @@ function buildMix(rng: Rng): DeskSheet | null {
       { text: '**(b) Proposed mix**', tables: [table('Contribution under the proposed mix', next, c2)] },
       { text: `Combined P/V ratio: ${inr(total(c2))} ÷ ${inr(sales)} = ${pct(r2)}.\nBreak-even sales: ${inr(fixed)} ÷ ${pct(r2)} = ${inr(e2)}.\nProfit: ${inr(total(c2))} − ${inr(fixed)} = ${inr(p2)}.` },
       {
-        text: `**(c) Decision**\n${better ? 'Accept' : 'Do not accept'} the proposal. Profit would ${better ? 'rise' : 'fall'} by ${inr(Math.abs(p2 - p1))}, and the break-even point would ${better ? 'fall' : 'rise'} by ${inr(Math.abs(e2 - e1))}. Total sales are the same, but ${better ? 'more' : 'less'} of them would come from products with a high P/V ratio, so the combined ratio ${better ? 'rises' : 'falls'} from ${pct(r1)} to ${pct(r2)}.`,
+        text: `**(c) Decision**\n${better ? 'Accept' : 'Do not accept'} the proposal. Profit would ${better ? 'rise' : 'fall'} by ${inr(Math.abs(p2 - p1))}, and the break-even point would ${better ? 'fall' : 'rise'} by ${inr(Math.abs(e2 - e1))}. Total sales are the same, but a ${better ? 'larger' : 'smaller'} part would come from products with a high P/V ratio, so the combined ratio ${better ? 'rises' : 'falls'} from ${pct(r1)} to ${pct(r2)}.`,
       },
     ],
     guide: [
@@ -109,7 +109,7 @@ function buildChart(rng: Rng): DeskSheet | null {
 
   return {
     prompt: {
-      text: `${firm} can make ${num(capacity)} units a year and now makes and sells ${num(now)}. Its figures are given below.\n\n(a) Prepare a table of points for a break-even chart at nil, 25%, 50%, 75% and 100% of capacity, showing sales, fixed cost, total cost and profit or loss.\n(b) Find the break-even point and the margin of safety in units.\n(c) Find the cash break-even point.\n(d) Say how the lines of the chart, and the break-even point, would change if only the rent went up, and if only the material became cheaper.`,
+      text: `${firm} can make ${num(capacity)} units a year and now makes and sells ${num(now)}. Its figures are given below.\n\n(a) Prepare a table of points for a break-even chart at nil, 25%, 50%, 75% and 100% of capacity, showing sales, fixed cost, total cost and profit or loss, and draw the chart.\n(b) Find the break-even point and the margin of safety in units.\n(c) Find the cash break-even point.\n(d) Say how the lines of the chart, and the break-even point, would change if only the rent went up, and if only the material became cheaper.`,
       tables: [
         {
           head: ['Particulars', 'Details'],
@@ -138,7 +138,12 @@ function buildChart(rng: Rng): DeskSheet | null {
         ],
       },
       {
-        text: `The sales line runs from zero to ${inr(capacity * price)}. The total cost line runs from ${inr(fixed)} to ${inr(fixed + capacity * variable)}. The fixed cost line is level at ${inr(fixed)}.`,
+        text: [
+          '**The chart**',
+          '1. Mark units along the bottom, from nil to capacity, and rupees up the side. Give the chart a title and a scale.',
+          `2. Draw the fixed cost line, level at ${inr(fixed)}, the total cost line from ${inr(fixed)} to ${inr(fixed + capacity * variable)}, and the sales line from zero to ${inr(capacity * price)}. Two points fix each line; the others are a check.`,
+          `3. Mark the break-even point where the sales and total cost lines cross, at ${num(even)} units, and the angle of incidence there. Write “loss” between the lines to the left of it and “profit” to the right.`,
+        ].join('\n'),
       },
       {
         text: [
@@ -158,9 +163,10 @@ function buildChart(rng: Rng): DeskSheet | null {
       },
     ],
     guide: [
-      step(1, `Sales at the five volumes, up to ${inr(capacity * price)}`),
-      step(1, `Total cost at the five volumes, from ${inr(fixed)} to ${inr(fixed + capacity * variable)}`),
+      step(0.5, `Sales at the five volumes, up to ${inr(capacity * price)}`),
+      step(0.5, `Total cost at the five volumes, from ${inr(fixed)} to ${inr(fixed + capacity * variable)}`),
       step(0.5, `Loss of ${inr(fixed)} at nil output, and profit of ${inr(profit(capacity))} at capacity`),
+      step(1, 'Chart: axes named, three straight lines from the right starting points, and break-even, loss and profit marked'),
       step(1, `Break-even point of ${num(even)} units`),
       step(0.5, `Margin of safety of ${num(now - even)} units`),
       step(1, `Depreciation left out, giving a cash break-even point of ${num(cashEven)} units`),
@@ -190,4 +196,4 @@ function verifyChart(s: DeskSheet): boolean {
 }
 
 export const mixUnit = unitOf(3, 'Three products and a change of mix', 'Combined P/V ratio, break-even and profit under two mixes, and a decision', { build: buildMix, verify: verifyMix });
-export const chartUnit = unitOf(4, 'Points for a break-even chart, and cash break-even', 'A table of points, break-even, margin of safety, cash break-even and changes in the chart', { build: buildChart, verify: verifyChart });
+export const chartUnit = unitOf(4, 'A break-even chart, and cash break-even', 'A table of points and a chart, break-even, margin of safety, cash break-even and changes in the chart', { build: buildChart, verify: verifyChart });

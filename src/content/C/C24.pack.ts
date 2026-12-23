@@ -124,7 +124,7 @@ const lesson: LessonBlock[] = [
     steps: [
       { title: 'Make or buy a seal', md: 'Each year 10,000 seals are made at a variable cost of ₹ 45, or ₹ 62 with a share of fixed overhead. A supplier asks ₹ 52. Buying would cost 10,000 × (₹ 52 − ₹ 45) = ₹ 70,000 more, so **make**. The answer changes if fixed cost of its own could be saved, or if the space could earn more than ₹ 70,000 a year.' },
       { title: 'A special order', md: 'An exporter offers ₹ 700 each for 200 Mini pumps, with ₹ 20 of special packing. If hours are **free**, the order adds 200 × (₹ 700 − ₹ 600 − ₹ 20) = ₹ 16,000. If hours are **short**, its 400 hours must come from Midi at ₹ 125 an hour, a loss of ₹ 50,000. Then refuse. The lowest price would be ₹ 620 + 2 × ₹ 125 = ₹ 870.' },
-      { title: 'A slack month', md: 'Fixed cost is ₹ 5,00,000 a month, and ₹ 2,00,000 of it goes on even if the works close. Closing saves ₹ 3,00,000. So work on if contribution is more than ₹ 3,00,000, even at a loss. In units, the **shut-down point** is the fixed cost saved ÷ contribution per unit. Any cost of closing and opening again makes closing less attractive.' },
+      { title: 'A slack month', md: 'Fixed cost is ₹ 5,00,000 a month, and ₹ 2,00,000 of it goes on even if the works close. Closing saves ₹ 3,00,000. So work on if contribution is more than ₹ 3,00,000, even at a loss. In units, the **shut-down point** is the fixed cost saved ÷ contribution per unit. In rupees of sales, divide by the P/V ratio. Any cost of closing and opening again makes closing less attractive.' },
       { title: 'Two ways to finish a casing', md: `By hand: ₹ 40,000 a year and ₹ 30 a casing. By machine: ₹ 1,00,000 a year and ₹ 22 a casing. They cost the same at (₹ 1,00,000 − ₹ 40,000) ÷ (₹ 30 − ₹ 22) = ${n(POINT)} casings, the **indifference point**. Below it the hand method is cheaper, and above it the machine.` },
       { title: 'A new lathe', md: 'It costs ₹ 3,00,000 and saves ₹ 80,000 a year for 5 years. The old lathe stands at ₹ 1,50,000 in the books and would fetch ₹ 40,000. Saving ₹ 4,00,000, less net price of ₹ 2,60,000: better by ₹ 1,40,000. The book value plays no part. (Interest and tax are ignored here.)' },
     ],
@@ -187,7 +187,7 @@ const cards = [
   card('c3', 'Points beyond the figures in make or buy', 'Quality, steady supply, secrets of the design, the workers’ future, and whether the price will last.', 'One late delivery can stop the assembly line.', 'Giving only the figures in the answer.'),
   card('c4', 'Lowest price for a special order', 'Extra cost of the order. If capacity is full, add the contribution of the sales it pushes out.', '₹ 620 + 2 hours × ₹ 125 = ₹ 870.', 'Starting from the regular price.'),
   card('c4', 'Export below the home price', 'It can pay if there is spare capacity, the price is above extra cost after freight and refunds, and the goods do not come back to the home market.', 'Variable ₹ 206 + freight ₹ 16 − refund ₹ 4 = ₹ 218.', 'Adding a duty refund to the cost.'),
-  card('c5', 'Shut-down point', '(Total fixed cost − fixed cost that goes on after closing) ÷ contribution per unit.', '(₹ 5,00,000 − ₹ 2,00,000) ÷ ₹ 300 = 1,000 units.', 'Giving the break-even point.'),
+  card('c5', 'Shut-down point', '(Total fixed cost − fixed cost that goes on after closing) ÷ contribution per unit. For sales in rupees, divide by the P/V ratio.', '(₹ 5,00,000 − ₹ 2,00,000) ÷ ₹ 300 = 1,000 units.', 'Giving the break-even point.'),
   card('c5', 'Why work at a loss?', 'Closing also makes a loss: the fixed cost that goes on. Work on if the working loss is the smaller one.', 'A loss of ₹ 1,50,000 is better than ₹ 2,00,000.', 'Closing as soon as profit is gone.'),
   card('c6', 'Dropping a product that shows a loss', 'Compare its contribution with the fixed cost that would really stop. Shared fixed cost does not stop.', 'Contribution ₹ 50,000, own fixed cost ₹ 28,000: keep it.', 'Believing the loss in the books.'),
   card('c7', 'Indifference point', 'Difference in fixed cost ÷ difference in variable cost per unit: the output at which two methods cost the same.', '₹ 60,000 ÷ ₹ 8 = 7,500 units.', 'Dividing the whole fixed cost of one method.'),
@@ -289,7 +289,7 @@ const ladder = [
     templateIds: ['C24.lowest-price-for-an-order', 'C24.export-price-for-a-profit', 'C24.true-buying-and-orders', 'C24.output-where-making-pays', 'C24.cost-of-material-in-stock'],
   }),
   questionLevel(T, 7, 'medium', 'Closing, dropping and methods', 10, 0.7, {
-    templateIds: ['C24.shut-down-point', 'C24.effect-of-dropping-a-product', 'C24.cheaper-method-at-an-output', 'C24.replacing-a-machine', 'C24.true-choice-of-method'],
+    templateIds: ['C24.shut-down-point', 'C24.shut-down-sales-value', 'C24.effect-of-dropping-a-product', 'C24.cheaper-method-at-an-output', 'C24.replacing-a-machine', 'C24.true-choice-of-method'],
     handwrittenIds: hwIds(T, 3, 4),
   }),
   questionLevel(T, 8, 'complex', 'Harder questions', 10, 0.7, { kinds: ['mcq'], difficulty: ['complex'], handwrittenIds: hwIds(T, 2, 5) }),

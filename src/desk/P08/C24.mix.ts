@@ -65,7 +65,7 @@ function buildMix(rng: Rng): DeskSheet | null {
       unitCheck('second', `Units of ${ABC[second]} in the best mix`, units[second], `${ABC[second]} takes the hours left after the promised units and the best product.`),
       rupeeCheck('earned', 'Total contribution of the best mix', earned, 'Units of each product × contribution per unit.', (own) => earned + ((own.second ?? 0) - units[second]) * each[second]),
       rupeeCheck('profit', 'Profit from the best mix', earned - fixed, 'Total contribution less fixed cost.', (own) => (own.earned ?? 0) - fixed),
-      rupeeCheck('gain', 'Gain or loss from hiring the extra hours (amount only)', gain, `The hours would go to ${ABC[second]}. Compare what an hour earns there with the hire charge.`),
+      rupeeCheck('gain', `${pays ? 'Gain' : 'Loss'} if the extra hours are hired`, gain, `The hours would go to ${ABC[second]}. Compare what an hour earns there with the hire charge.`),
     ],
     answer: [
       {

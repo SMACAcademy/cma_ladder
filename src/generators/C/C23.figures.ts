@@ -211,7 +211,7 @@ const unitsForProfit = figureTemplate({
       errors: [
         err(fixed / each, 'Found the break-even units.', 'At that point there is no profit at all.', true),
         err((fixed + profit) / (price - each), 'Divided by the variable cost per unit.', 'Each unit gives its contribution towards fixed cost and profit.'),
-        err(unitsFor(fixed, each) + (profit * 100) / (each * (100 - ratio)), 'Found the units for the profit from the variable cost ratio.', 'Beyond break-even, each unit adds its whole contribution to profit.'),
+        err(unitsFor(fixed, each) + profit / (price - each), 'Divided the profit wanted by the variable cost per unit.', 'Beyond break-even, each unit adds its whole contribution to profit.'),
         err(profit / each, 'Left out the fixed cost.', 'It must be covered before any unit earns a profit.'),
         err((fixed + 2 * profit) / each, 'Added the profit twice.', 'Contribution = fixed cost + profit, once each.'),
       ],
@@ -487,7 +487,7 @@ const evenFromTwo = figureTemplate({
       explanation: `Fixed cost of ${rupees(d.fixed)} at a P/V ratio of ${d.ratio}% gives ${rupees(answer)}.`,
       answer,
       errors: [
-        err((d.fixed * 100) / (100 - d.ratio), 'Used change in cost over change in sales as the P/V ratio.', 'That is the variable cost ratio. The rest of the 100% is the P/V ratio.', true),
+        err((d.fixed * 100) / (100 - d.ratio), 'Divided the fixed cost by change in cost over change in sales.', 'That is the variable cost ratio. The rest of the 100% is the P/V ratio.', true),
         err(d.sales[1] - answer, 'Gave the margin of safety of the second year.', 'The question asks for the point where the margin begins.'),
         err(d.sales[0] - answer, 'Gave the margin of safety of the first year.', 'The question asks for the point where the margin begins.'),
         err(d.sales[0] - d.profit[0], 'Took the total cost of the first year.', 'At break-even, sales equal the total cost at that point, and it is less than the cost of a year with more sales.'),
@@ -531,7 +531,7 @@ const thirdPeriod = figureTemplate({
       errors: [
         err(d.profit[1] + (next - d.sales[1]) * wrongRatio, 'Deducted the loss from the profit when finding the change.', 'Moving from a loss to a profit is a change of the two added together.', true),
         err((d.profit[1] * next) / d.sales[1], 'Took profit in proportion to sales.', 'Fixed cost does not move with sales, so profit changes faster than sales.'),
-        err(d.profit[1] + (d.sales[1] - next) * (d.ratio / 100), 'Moved the profit in the wrong direction.', 'More sales bring more profit, and less sales bring less.'),
+        err(d.profit[1] + (d.sales[1] - next) * (d.ratio / 100), 'Moved the profit in the wrong direction.', 'Higher sales bring more profit, and lower sales bring less.'),
         err((next * d.ratio) / 100 - d.fixed - loss, 'Took off the loss of the first half as well.', 'Each half-year stands by itself. The loss is not a cost of the next one.'),
         err((next * d.ratio) / 100 - d.fixed + loss, 'Added the loss of the first half.', 'Each half-year stands by itself.'),
       ],

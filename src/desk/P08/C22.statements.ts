@@ -29,6 +29,8 @@ function buildOne(rng: Rng): DeskSheet | null {
   const other = 1000 * rng.int(20, 70);
   const r = bothProfits({ price: c.price, variable, variableSelling: c.selling, fixedProduction, fixedOther: other, fixedRate: c.fixed, made, sold });
   if (!clean(normal, r.marginal - 10_000, r.absorption - 10_000)) return null;
+  // A rate a tenth too high must not over-absorb just what the right one leaves under-absorbed: the amount would hide the slip.
+  if (Math.abs(2 * fixedProduction - made * (2.1 * c.fixed + 1)) < 1) return null;
   const [firm, month] = [pickFirm(rng), pickMonth(rng)];
   const over = r.overAbsorbed > 0;
   const gap = Math.abs(r.overAbsorbed);
@@ -68,8 +70,8 @@ function buildOne(rng: Rng): DeskSheet | null {
     checkpoints: [
       rupeeCheck('rate', 'Fixed production overhead absorbed by each unit', c.fixed, 'Divide the fixed production overhead by the normal output, not by the units made.', undefined, 0),
       rupeeCheck('closing', 'Closing stock under absorption costing', r.closing.absorption, 'Units left × (variable production cost + fixed overhead rate). Selling cost has no place in it.', (own) => left * (variable + (own.rate ?? 0))),
-      rupeeCheck('gap', 'Fixed production overhead under- or over-absorbed (amount only)', gap, 'Compare units made × rate with the overhead incurred.', (own) => (over ? 1 : -1) * (made * (own.rate ?? 0) - fixedProduction)),
-      rupeeCheck('absorption', 'Profit under absorption costing', r.absorption, 'Sales less full cost of goods sold, adjusted for under- or over-absorption, less selling and office costs.', (own) => sales - (made * (variable + (own.rate ?? 0)) - (own.closing ?? 0)) + (over ? 1 : -1) * (own.gap ?? 0) - sold * c.selling - other),
+      rupeeCheck('gap', `Fixed production overhead ${word}`, gap, 'Compare units made × rate with the overhead incurred.', (own) => Math.abs(made * (own.rate ?? 0) - fixedProduction)),
+      rupeeCheck('absorption', 'Profit under absorption costing', r.absorption, 'Sales less full cost of goods sold, adjusted for under- or over-absorption, less selling and office costs.', (own) => sales - (made * (variable + (own.rate ?? 0)) - (own.closing ?? 0)) + (made * (own.rate ?? 0) >= fixedProduction ? 1 : -1) * (own.gap ?? 0) - sold * c.selling - other),
       rupeeCheck('contribution', 'Contribution', r.contribution, 'Sales less all variable cost of the units sold, variable selling cost included.'),
       rupeeCheck('marginal', 'Profit under marginal costing', r.marginal, 'Contribution less all the fixed cost of the month.', (own) => (own.contribution ?? 0) - fixedProduction - other),
     ],
@@ -209,8 +211,8 @@ function buildTwo(rng: Rng): DeskSheet | null {
       rupeeCheck('m2', 'Profit of 2026-27 under marginal costing', y2.marginal, 'Units sold × contribution per unit, less all the fixed cost of the year.'),
       rupeeCheck('rate', 'Fixed production overhead absorbed by each unit', c.fixed, 'Divide the fixed production overhead of a year by the normal output.', undefined, 0),
       rupeeCheck('a1', 'Profit of 2025-26 under absorption costing', y1.absorption, 'Closing stock carries variable production cost and the fixed overhead rate.', (own) => sold[0] * (each - (own.rate ?? 0)) + made[0] * (own.rate ?? 0) - fixed - other),
-      rupeeCheck('under', 'Overhead under-absorbed in 2026-27', under, 'Overhead incurred less units made × rate.', (own) => fixed - made[1] * (own.rate ?? 0)),
-      rupeeCheck('a2', 'Profit of 2026-27 under absorption costing', y2.absorption, 'Opening stock comes in at full cost, and the under-absorbed overhead is charged.', (own) => sold[1] * (each - (own.rate ?? 0)) - (own.under ?? 0) - other),
+      rupeeCheck('under', 'Overhead under-absorbed in 2026-27', under, 'Overhead incurred less units made × rate.', (own) => Math.abs(fixed - made[1] * (own.rate ?? 0))),
+      rupeeCheck('a2', 'Profit of 2026-27 under absorption costing', y2.absorption, 'Opening stock comes in at full cost, and the under-absorbed overhead is charged.', (own) => sold[1] * (each - (own.rate ?? 0)) - (made[1] * (own.rate ?? 0) > fixed ? -1 : 1) * (own.under ?? 0) - other),
     ],
     answer: [
       {
@@ -362,7 +364,7 @@ function buildRedraft(rng: Rng): DeskSheet | null {
       rupeeCheck('close', 'Closing stock under marginal costing', r.closing.marginal, 'Closing units × the variable production cost of this year.'),
       rupeeCheck('contribution', 'Contribution', r.contribution, 'Sales less variable cost of goods sold and less variable selling cost.', (own) => sales - ((own.open ?? 0) + made * variable - (own.close ?? 0)) - sold * selling),
       rupeeCheck('marginal', 'Profit under marginal costing', r.marginal, 'Take the whole fixed production overhead of the year off, and the fixed selling and office cost.', (own) => (own.contribution ?? 0) - made * fixed - other),
-      rupeeCheck('gap', 'Difference between the two profits (amount only)', Math.abs(r.absorption - r.marginal), 'Fixed overhead in closing stock at this year’s rate, against that in opening stock at last year’s rate.', (own) => Math.abs(r.absorption - (own.marginal ?? 0))),
+      rupeeCheck('gap', `Excess of ${r.marginal > r.absorption ? 'marginal over absorption' : 'absorption over marginal'} profit`, Math.abs(r.absorption - r.marginal), 'Fixed overhead in closing stock at this year’s rate, against that in opening stock at last year’s rate.', (own) => Math.abs(r.absorption - (own.marginal ?? 0))),
     ],
     answer: [
       {

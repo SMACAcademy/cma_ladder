@@ -20,7 +20,7 @@ const whichHours = classifyTemplate<Hours>({
     item('Units made × the time allowed for each.', 'standard', 'worked', 'It measures the output in time.'),
     item('The figure that lets a firm add up beds and tables as one output.', 'standard', 'paid', 'Unlike goods can be added once each is turned into the time allowed for it.'),
     item('Of all the hours in a labour report, this figure rises only if more is produced.', 'standard', 'worked', 'It depends on the output and on nothing else.'),
-    item('The hours on which the efficiency variance compares the standard time.', 'worked', 'paid', 'The pace of work can be judged only for the time in which work was possible.'),
+    item('The hours that are set against the standard hours in the efficiency variance.', 'worked', 'paid', 'The pace of work can be judged only for the time in which work was possible.'),
     item('The total hours that are split in the standard mix for the labour mix variance.', 'worked', 'paid', 'The time lost has a variance of its own, so the mix starts from the time worked.'),
     item('The clock shows 48 hours for each worker, less 3 hours when the power was off.', 'worked', 'idle', 'What is left after the stop is the time worked.'),
     item('The hours to which the rate variance applies.', 'paid', 'worked', 'The rate was paid for idle time too.'),
@@ -82,7 +82,7 @@ const idleFacts = factTemplate({
 
 const RATE: Fact[] = [
   fact('The labour rate variance is worked on the hours paid.', 'The labour rate variance is worked on the standard hours.', 'The difference in rate was met on every hour that was paid.'),
-  fact('The labour efficiency variance is valued at the standard rate.', 'The labour efficiency variance is valued at the rate paid.', 'So a change in pay does not move it.'),
+  fact('The labour efficiency variance is valued at the standard rate.', 'The labour efficiency variance is valued at the rate paid.', 'A change in pay must not move it, as that belongs to the rate variance.'),
   fact('Rate, idle time and efficiency variances add up to the labour cost variance.', 'Rate and mix variances add up to the labour cost variance.', 'Mix is only a part of efficiency.'),
   fact('Better paid workers may bring an adverse rate and a favourable efficiency variance.', 'An adverse rate variance shows that efficiency is adverse too.', 'Skilled hands cost more an hour but may need fewer hours.'),
   fact('Standard hours for the output depend on the units made.', 'Standard hours for the output depend on the hours paid.', 'They are the units made × the time allowed.'),
@@ -160,7 +160,7 @@ const idleTf = tfTemplate({
     fact('Hours worked can never be more than hours paid, if all time worked is paid.', 'Hours worked are always more than hours paid when efficiency is good.', 'Good efficiency means more output in an hour, not more hours.'),
     fact('Idle time that no one could avoid still gives an idle time variance if the standard does not allow for it.', 'Idle time that no one could avoid never gives a variance.', 'A variance shows a gap from the standard. Blame is another question.'),
     fact('The idle time variance does not depend on the number of units made.', 'The idle time variance falls when more units are made.', 'It is idle hours × standard rate.'),
-    fact('Standard hours produced can be more than the hours worked.', 'Standard hours produced can never be more than the hours worked.', 'This is so whenever the work goes faster than standard.'),
+    fact('Standard hours produced can be more than the hours worked.', 'Standard hours produced can never be more than the hours worked.', 'They are more whenever the work goes faster than standard.'),
   ],
 });
 

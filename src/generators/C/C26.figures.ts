@@ -262,6 +262,49 @@ const efficiencyIdle = varianceTemplate({
   },
 });
 
+/** Standard hours worked back from the output of a whole department, whose workers are paid at three rates. */
+const departmentEfficiency = varianceTemplate({
+  id: 'C26.efficiency-of-a-department',
+  conceptId: 'c3',
+  difficulty: 'complex',
+  build(rng) {
+    const [each, week, share, pace, sr] = [rng.pick([10, 20]), rng.pick([40, 48]), rng.pick([5, 10]), rng.pick([20, 25, 40, 50]), rng.int(60, 130)];
+    const groups = [each, each * rng.int(2, 3), each * rng.int(4, 6)];
+    const rates = [sr + rng.int(3, 6), sr, sr - rng.int(1, 2)];
+    const men = sum(groups);
+    const paid = men * week;
+    const idle = (paid * share) / 100;
+    const output = Math.round((pace * week * (100 - share)) / 100) + pace * rng.pick([-6, -5, -4, -3, -2, 3, 4, 5, 6]);
+    const [standard, worked] = [(output / pace) * men, paid - idle];
+    if (![idle, standard].every(isWhole) || standard === paid || standard === worked) return null;
+    const answer = (standard - worked) * sr;
+    const wages = dot(groups, rates) * week;
+    return {
+      text: `A department of ${men} workers at ${pickFirm(rng)} should make ${pace} units in an hour. In a week of ${week} hours it made ${count(output)} units. Of the time paid, ${share}% was lost in a breakdown. The standard rate is ${rupees(sr)} an hour for every worker. What is the labour efficiency variance?`,
+      tables: [table(['Group', 'Number of workers', 'Rate paid an hour'], ['Senior', 'Regular', 'New'].map((g, i) => [g, String(groups[i]), rupees(rates[i]!)]))],
+      conventions: [IDLE_APART],
+      hints: ['For how many hours should the department have run to make this output?', 'One hour of the department is an hour of every worker in it.'],
+      working: [
+        { title: 'Standard hours for the output', text: `${count(output)} ÷ ${pace} × ${men} workers = ${count(standard)}` },
+        { title: 'Hours worked', text: `${men} × ${week} = ${count(paid)} paid, less ${share}% = ${count(worked)}` },
+        { title: 'Efficiency variance', text: `${count(Math.abs(standard - worked))} hours ${answer > 0 ? 'saved' : 'lost'} × ${rupees(sr)} = ${way(answer)}` },
+      ],
+      explanation: `The output is worth ${count(standard)} hours of work, and ${count(worked)} were worked: ${way(answer)}. The three rates of pay matter only for the rate variance.`,
+      answer,
+      slips: [
+        err((standard - paid) * sr, 'Worked on the hours paid.', 'The idle hours have a variance of their own.', true),
+        err(standard * sr - wages, 'Gave the whole labour cost variance.', 'It also holds the rate and idle time variances.'),
+        err(-idle * sr, 'Gave the idle time variance.', 'Efficiency compares the time worked with the time allowed.'),
+      ],
+    };
+  },
+  check: (q) => {
+    const men = sum(['Senior', 'Regular', 'New'].map((g) => val(q, g, 1)));
+    const run = (grab(q, /week of (\d+) hours/) * (100 - grab(q, /paid, (\d+)% was/))) / 100;
+    return (grab(q, /it made ([\d,]+) units/) / grab(q, /should make (\d+) units/) - run) * men * (amounts(q)[0] ?? NaN);
+  },
+});
+
 const wagesBack = figureTemplate({
   id: 'C26.wages-paid-worked-back',
   conceptId: 'c2',
@@ -586,7 +629,7 @@ const missingEfficiency = varianceTemplate({
 });
 
 export const figureTemplates: Template[] = [
-  standardHours, unitsBack, rateOne, efficiencyOne, idleOne, efficiencyIdle, wagesBack, idleBack,
+  standardHours, unitsBack, rateOne, efficiencyOne, idleOne, efficiencyIdle, departmentEfficiency, wagesBack, idleBack,
   twoGrades('C26.rate-of-two-grades', 'c2', 'rate'), twoGrades('C26.efficiency-of-two-grades', 'c3', 'efficiency'),
   gangMix(2, 'C26.mix-of-two-grades', 'medium'), gangMix(3, 'C26.mix-of-three-grades', 'complex'), gangYield, yieldFromOutput, netEffect, missingEfficiency,
 ].map(twoMarks);

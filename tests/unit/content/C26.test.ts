@@ -22,7 +22,7 @@ function gangCosts(q: McqQuestion) {
 
 describe('C26 labour variances: templates', () => {
   templateSuite(templates, {
-    atLeast: 24,
+    atLeast: 25,
     concepts: ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7'],
     figures: {
       'C26.standard-hours-produced': (q) => {
@@ -50,6 +50,16 @@ describe('C26 labour variances: templates', () => {
         const sr = rs(q)[1] ?? NaN;
         const onPaid = (cap(q, /made ([\d,]+)/) * cap(q, /is (\d+) hours/) - cap(q, /for ([\d,]+) hours at/)) * sr;
         return say(onPaid + cap(q, /For (\d+) of/) * sr);
+      },
+      'C26.efficiency-of-a-department': (q) => {
+        // The cost variance, less rate and idle time.
+        const [week, share, sr = NaN] = [cap(q, /week of (\d+) hours/), cap(q, /paid, (\d+)% was/), rs(q)[0]];
+        const l = rows(q) as [number, number][];
+        const men = add(l.map((x) => x[0]));
+        expect(men).toBe(cap(q, /department of (\d+) workers/));
+        const wages = add(l.map((x) => x[0] * x[1] * week));
+        const allowed = (cap(q, /it made ([\d,]+) units/) * men * sr) / cap(q, /should make (\d+) units/);
+        return say(allowed - wages - (men * week * sr - wages) + (men * week * share * sr) / 100);
       },
       'C26.wages-paid-worked-back': (q) => {
         const wages = n(answerOf(q));

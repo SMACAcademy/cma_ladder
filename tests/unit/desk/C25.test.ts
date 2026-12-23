@@ -72,3 +72,20 @@ describe('worked by hand from the printed figures', () => {
     expect((5750 - 5500) * 53).toBe(13_250);
   });
 });
+
+describe('directions', () => {
+  it('every box for a variance names the direction that the answer gives, so a wrong one cannot pass unseen', () => {
+    const seen = new Set<string>();
+    for (const n of [1, 2, 3])
+      sweep(unit(n), (s) => {
+        const text = JSON.stringify(s.answer);
+        for (const c of s.checkpoints.filter((x) => /variance|variances|^Net effect/i.test(x.label) && !/^Difference/.test(x.label))) {
+          const way = /, (adverse|favourable)$/.exec(c.label)?.[1];
+          expect(way, c.label).toBeDefined();
+          expect(text, c.label).toContain(`${c.value.toLocaleString('en-IN')} ${way}`);
+          seen.add(way!);
+        }
+      });
+    expect(seen.size).toBe(2);
+  });
+});

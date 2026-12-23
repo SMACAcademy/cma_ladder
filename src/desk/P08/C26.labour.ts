@@ -2,7 +2,7 @@
 import { costVariances } from '@/engine/costing/variances';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
-import { AMOUNT_ONLY, follow, tag, way } from './C25.kit';
+import { AMOUNT_ONLY, follow, tag, towards, way } from './C25.kit';
 import { grab, rupeeCheck, statement } from './C22.kit';
 import { agrees, clean, figure, inr, num, pickFirm, pickMonth, printed, step, unitsFor } from './kit';
 
@@ -50,11 +50,11 @@ function buildCrew(rng: Rng): DeskSheet | null {
     conventions: [IDLE_APART, 'The lost hours are beyond what the standard time allows for.', AMOUNT_ONLY],
     checkpoints: [
       { id: 'hours', label: 'Standard hours produced', unit: 'plain', value: standard, tolerance: 0, look: 'Units made × standard time, for each product, then add.' },
-      rupeeCheck('rate', 'Labour rate variance, amount', Math.abs(v.price), 'Hours paid at the standard rate, against the wages paid.'),
-      rupeeCheck('idle', 'Idle time variance, amount', Math.abs(v.idle), 'Lost hours × standard rate.'),
-      rupeeCheck('efficiency', 'Labour efficiency variance, amount', Math.abs(v.usage), 'Standard hours less hours worked, at the standard rate.', (own) => (v.usage > 0 ? 1 : -1) * ((own.hours ?? 0) - worked) * sr),
-      rupeeCheck('cost', 'Labour cost variance, amount', Math.abs(v.cost), 'Rate, idle time and efficiency together, each with its direction.', follow(v.cost, { rate: v.price, idle: v.idle, efficiency: v.usage })),
-      rupeeCheck('mixed', 'Efficiency variance in the manager’s report, amount', Math.abs(mixed), 'Compare the standard hours with all the hours paid.', follow(mixed, { efficiency: v.usage, idle: v.idle })),
+      rupeeCheck('rate', towards('Labour rate variance', v.price), Math.abs(v.price), 'Hours paid at the standard rate, against the wages paid.'),
+      rupeeCheck('idle', towards('Idle time variance', v.idle), Math.abs(v.idle), 'Lost hours × standard rate.'),
+      rupeeCheck('efficiency', towards('Labour efficiency variance', v.usage), Math.abs(v.usage), 'Standard hours less hours worked, at the standard rate.', (own) => Math.abs((own.hours ?? 0) - worked) * sr),
+      rupeeCheck('cost', towards('Labour cost variance', v.cost), Math.abs(v.cost), 'Rate, idle time and efficiency together, each with its direction.', follow({ rate: v.price, idle: v.idle, efficiency: v.usage })),
+      rupeeCheck('mixed', towards('Efficiency variance in the manager’s report', mixed), Math.abs(mixed), 'Compare the standard hours with all the hours paid.', follow({ efficiency: v.usage, idle: v.idle })),
     ],
     answer: [
       { text: `**(a) Standard hours produced**\n${num(ua)} × ${ha} + ${num(ub)} × ${hb} = ${num(ua * ha)} + ${num(ub * hb)} = ${num(standard)} hours.` },
@@ -135,12 +135,12 @@ function buildGang(rng: Rng): DeskSheet | null {
     },
     conventions: [IDLE_APART, 'Mix and yield are worked on the hours actually worked, at standard rates.', AMOUNT_ONLY],
     checkpoints: [
-      rupeeCheck('rate', 'Labour rate variance, amount', Math.abs(v.price), `Workers sent × ${week} hours × (standard rate − rate paid).`),
-      rupeeCheck('idle', 'Idle time variance, amount', Math.abs(v.idle), `Workers sent × ${lost} hours × standard rate, for each grade.`),
-      rupeeCheck('mix', 'Labour mix variance, amount', Math.abs(v.mix), `(Workers planned − workers sent) × ${run} hours × standard rate.`),
-      rupeeCheck('yield', 'Labour yield variance, amount', Math.abs(v.yield), 'Compare the gang hours that the output should have taken with the hours worked, at the cost of the standard gang.'),
-      rupeeCheck('efficiency', 'Labour efficiency variance, amount', Math.abs(v.usage), 'Mix and yield together, each with its direction.', follow(v.usage, { mix: v.mix, yield: v.yield })),
-      rupeeCheck('cost', 'Labour cost variance, amount', Math.abs(v.cost), 'Rate, idle time and efficiency together.', follow(v.cost, { rate: v.price, idle: v.idle, efficiency: v.usage })),
+      rupeeCheck('rate', towards('Labour rate variance', v.price), Math.abs(v.price), `Workers sent × ${week} hours × (standard rate − rate paid).`),
+      rupeeCheck('idle', towards('Idle time variance', v.idle), Math.abs(v.idle), `Workers sent × ${lost} hours × standard rate, for each grade.`),
+      rupeeCheck('mix', towards('Labour mix variance', v.mix), Math.abs(v.mix), `(Workers planned − workers sent) × ${run} hours × standard rate.`),
+      rupeeCheck('yield', towards('Labour yield variance', v.yield), Math.abs(v.yield), 'Compare the gang hours that the output should have taken with the hours worked, at the cost of the standard gang.'),
+      rupeeCheck('efficiency', towards('Labour efficiency variance', v.usage), Math.abs(v.usage), 'Mix and yield together, each with its direction.', follow({ mix: v.mix, yield: v.yield })),
+      rupeeCheck('cost', towards('Labour cost variance', v.cost), Math.abs(v.cost), 'Rate, idle time and efficiency together.', follow({ rate: v.price, idle: v.idle, efficiency: v.usage })),
     ],
     answer: [
       {
@@ -243,12 +243,12 @@ function buildBoth(rng: Rng): DeskSheet | null {
     },
     conventions: ['The material price variance is worked on the quantity used.', IDLE_APART, AMOUNT_ONLY],
     checkpoints: [
-      rupeeCheck('price', 'Material price variance, amount', Math.abs(m.price), 'Quantity used at the standard price, against what was paid for it.'),
-      rupeeCheck('usage', 'Material usage variance, amount', Math.abs(m.usage), 'Standard quantity for the units made less the quantity used, at the standard price.'),
-      rupeeCheck('rate', 'Labour rate variance, amount', Math.abs(l.price), 'Hours paid at the standard rate, against the wages.'),
-      rupeeCheck('efficiency', 'Labour efficiency variance, amount', Math.abs(l.usage), 'Standard hours for the units made less the hours worked, at the standard rate.'),
-      rupeeCheck('total', 'Total of all five variances, amount', Math.abs(total), 'Add the idle time variance to the other four, each with its direction. It equals standard cost less actual cost.', (own) => Math.sign(total) * l.idle + follow(total, { price: m.price, usage: m.usage, rate: l.price, efficiency: l.usage })(own)),
-      rupeeCheck('net', `Net effect of the change of ${material}, amount`, Math.abs(net), 'Take price, usage and labour efficiency together.', follow(net, { price: m.price, usage: m.usage, efficiency: l.usage })),
+      rupeeCheck('price', towards('Material price variance', m.price), Math.abs(m.price), 'Quantity used at the standard price, against what was paid for it.'),
+      rupeeCheck('usage', towards('Material usage variance', m.usage), Math.abs(m.usage), 'Standard quantity for the units made less the quantity used, at the standard price.'),
+      rupeeCheck('rate', towards('Labour rate variance', l.price), Math.abs(l.price), 'Hours paid at the standard rate, against the wages.'),
+      rupeeCheck('efficiency', towards('Labour efficiency variance', l.usage), Math.abs(l.usage), 'Standard hours for the units made less the hours worked, at the standard rate.'),
+      rupeeCheck('total', towards('Total of all five variances', total), Math.abs(total), 'Add the idle time variance to the other four, each with its direction. It equals standard cost less actual cost.', (own) => follow({ price: m.price, usage: m.usage, rate: l.price, efficiency: l.usage, idle: l.idle })({ ...own, idle: Math.abs(l.idle) })),
+      rupeeCheck('net', towards(`Net effect of the change of ${material}`, net), Math.abs(net), 'Take price, usage and labour efficiency together.', follow({ price: m.price, usage: m.usage, efficiency: l.usage })),
     ],
     answer: [
       {
