@@ -12,6 +12,14 @@ export const catalogue: Record<string, CatalogueEntry> = {
     pack: () => import('./topics/L01'),
     templates: () => import('./topics/L01'),
   },
+  L21: {
+    pack: () => import('./topics/L21'),
+    templates: () => import('./topics/L21'),
+  },
+  L22: {
+    pack: () => import('./topics/L22'),
+    templates: () => import('./topics/L22'),
+  },
   L02: {
     pack: () => import('./topics/L02'),
     templates: () => import('./topics/L02'),
@@ -48,6 +56,10 @@ export const catalogue: Record<string, CatalogueEntry> = {
     pack: () => import('./topics/L10'),
     templates: () => import('./topics/L10'),
   },
+  L23: {
+    pack: () => import('./topics/L23'),
+    templates: () => import('./topics/L23'),
+  },
   L11: {
     pack: () => import('./topics/L11'),
     templates: () => import('./topics/L11'),
@@ -67,6 +79,38 @@ export const catalogue: Record<string, CatalogueEntry> = {
   L20: {
     pack: () => import('./topics/L20'),
     templates: () => import('./topics/L20'),
+  },
+  L24: {
+    pack: () => import('./topics/L24'),
+    templates: () => import('./topics/L24'),
+  },
+  L25: {
+    pack: () => import('./topics/L25'),
+    templates: () => import('./topics/L25'),
+  },
+  B01: {
+    pack: () => import('./topics/B01'),
+    templates: () => import('./topics/B01'),
+  },
+  B02: {
+    pack: () => import('./topics/B02'),
+    templates: () => import('./topics/B02'),
+  },
+  B03: {
+    pack: () => import('./topics/B03'),
+    templates: () => import('./topics/B03'),
+  },
+  B04: {
+    pack: () => import('./topics/B04'),
+    templates: () => import('./topics/B04'),
+  },
+  B05: {
+    pack: () => import('./topics/B05'),
+    templates: () => import('./topics/B05'),
+  },
+  A25: {
+    pack: () => import('./topics/A25'),
+    templates: () => import('./topics/A25'),
   },
   A01: {
     pack: () => import('./topics/A01'),
@@ -100,6 +144,18 @@ export const catalogue: Record<string, CatalogueEntry> = {
     pack: () => import('./topics/A09'),
     templates: () => import('./topics/A09'),
   },
+  A26: {
+    pack: () => import('./topics/A26'),
+    templates: () => import('./topics/A26'),
+  },
+  A27: {
+    pack: () => import('./topics/A27'),
+    templates: () => import('./topics/A27'),
+  },
+  A28: {
+    pack: () => import('./topics/A28'),
+    templates: () => import('./topics/A28'),
+  },
   A10: {
     pack: () => import('./topics/A10'),
     templates: () => import('./topics/A10'),
@@ -111,6 +167,26 @@ export const catalogue: Record<string, CatalogueEntry> = {
   A13: {
     pack: () => import('./topics/A13'),
     templates: () => import('./topics/A13'),
+  },
+  C01: {
+    pack: () => import('./topics/C01'),
+    templates: () => import('./topics/C01'),
+  },
+  C02: {
+    pack: () => import('./topics/C02'),
+    templates: () => import('./topics/C02'),
+  },
+  C03: {
+    pack: () => import('./topics/C03'),
+    templates: () => import('./topics/C03'),
+  },
+  C04: {
+    pack: () => import('./topics/C04'),
+    templates: () => import('./topics/C04'),
+  },
+  C05: {
+    pack: () => import('./topics/C05'),
+    templates: () => import('./topics/C05'),
   },
   Q01: {
     pack: () => import('./topics/Q01'),
@@ -127,6 +203,10 @@ export const catalogue: Record<string, CatalogueEntry> = {
   Q10: {
     pack: () => import('./topics/Q10'),
     templates: () => import('./topics/Q10'),
+  },
+  Q27: {
+    pack: () => import('./topics/Q27'),
+    templates: () => import('./topics/Q27'),
   },
   Q11: {
     pack: () => import('./topics/Q11'),
@@ -164,6 +244,10 @@ export const catalogue: Record<string, CatalogueEntry> = {
     pack: () => import('./topics/Q21'),
     templates: () => import('./topics/Q21'),
   },
+  Q28: {
+    pack: () => import('./topics/Q28'),
+    templates: () => import('./topics/Q28'),
+  },
   Q24: {
     pack: () => import('./topics/Q24'),
     templates: () => import('./topics/Q24'),
@@ -180,6 +264,10 @@ export const catalogue: Record<string, CatalogueEntry> = {
     pack: () => import('./topics/Q26'),
     templates: () => import('./topics/Q26'),
   },
+  Q29: {
+    pack: () => import('./topics/Q29'),
+    templates: () => import('./topics/Q29'),
+  },
   E01: {
     pack: () => import('./topics/E01'),
     templates: () => import('./topics/E01'),
@@ -191,6 +279,10 @@ export const catalogue: Record<string, CatalogueEntry> = {
   E03: {
     pack: () => import('./topics/E03'),
     templates: () => import('./topics/E03'),
+  },
+  E24: {
+    pack: () => import('./topics/E24'),
+    templates: () => import('./topics/E24'),
   },
   E04: {
     pack: () => import('./topics/E04'),
@@ -228,10 +320,54 @@ export const catalogue: Record<string, CatalogueEntry> = {
     pack: () => import('./topics/E17'),
     templates: () => import('./topics/E17'),
   },
+  E25: {
+    pack: () => import('./topics/E25'),
+    templates: () => import('./topics/E25'),
+  },
+  E26: {
+    pack: () => import('./topics/E26'),
+    templates: () => import('./topics/E26'),
+  },
   E18: {
     pack: () => import('./topics/E18'),
     templates: () => import('./topics/E18'),
   },
+  E27: {
+    pack: () => import('./topics/E27'),
+    templates: () => import('./topics/E27'),
+  },
+  E28: {
+    pack: () => import('./topics/E28'),
+    templates: () => import('./topics/E28'),
+  },
+  M01: {
+    pack: () => import('./topics/M01'),
+    templates: () => import('./topics/M01'),
+  },
+  M02: {
+    pack: () => import('./topics/M02'),
+    templates: () => import('./topics/M02'),
+  },
+  M03: {
+    pack: () => import('./topics/M03'),
+    templates: () => import('./topics/M03'),
+  },
+  M04: {
+    pack: () => import('./topics/M04'),
+    templates: () => import('./topics/M04'),
+  },
+  M05: {
+    pack: () => import('./topics/M05'),
+    templates: () => import('./topics/M05'),
+  },
+  M06: {
+    pack: () => import('./topics/M06'),
+    templates: () => import('./topics/M06'),
+  },
+  C10: {
+    pack: () => import('./topics/C10'),
+    templates: () => import('./topics/C10'),
+  },
 };
 
-export const allTopicIds: string[] = ['L01', 'L02', 'L03', 'L04', 'L05', 'L06', 'L07', 'L08', 'L09', 'L10', 'L11', 'L12', 'L13', 'L14', 'L20', 'A01', 'A02', 'A03', 'A04', 'A05', 'A07', 'A06', 'A09', 'A10', 'A11', 'A13', 'Q01', 'Q05', 'Q06', 'Q10', 'Q11', 'Q02', 'Q08', 'Q09', 'Q03', 'Q13', 'Q19', 'Q20', 'Q21', 'Q24', 'Q25', 'Q22', 'Q26', 'E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E17', 'E18'];
+export const allTopicIds: string[] = ['L01', 'L21', 'L22', 'L02', 'L03', 'L04', 'L05', 'L06', 'L07', 'L08', 'L09', 'L10', 'L23', 'L11', 'L12', 'L13', 'L14', 'L20', 'L24', 'L25', 'B01', 'B02', 'B03', 'B04', 'B05', 'A25', 'A01', 'A02', 'A03', 'A04', 'A05', 'A07', 'A06', 'A09', 'A26', 'A27', 'A28', 'A10', 'A11', 'A13', 'C01', 'C02', 'C03', 'C04', 'C05', 'Q01', 'Q05', 'Q06', 'Q10', 'Q27', 'Q11', 'Q02', 'Q08', 'Q09', 'Q03', 'Q13', 'Q19', 'Q20', 'Q21', 'Q28', 'Q24', 'Q25', 'Q22', 'Q26', 'Q29', 'E01', 'E02', 'E03', 'E24', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E17', 'E25', 'E26', 'E18', 'E27', 'E28', 'M01', 'M02', 'M03', 'M04', 'M05', 'M06', 'C10'];

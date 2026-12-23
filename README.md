@@ -28,14 +28,14 @@ We say what is not written yet, so you can plan around it. For those papers, use
 <!-- status:start -->
 | Level | Paper | Title | Lessons and practice | Question patterns |
 |---|---|---|---|---|
-| Foundation | 1 | Fundamentals of Business Laws and Business Communication | 15 of 25 planned topics so far | 357 |
-| Foundation | 2 | Fundamentals of Financial and Cost Accounting | 11 of 20 planned topics so far | 388 |
-| Foundation | 3 | Fundamentals of Business Mathematics and Statistics | 17 of 20 planned topics so far | 589 |
-| Foundation | 4 | Fundamentals of Business Economics and Management | 13 of 24 planned topics so far | 379 |
+| Foundation | 1 | Fundamentals of Business Laws and Business Communication | **Complete**: 25 topics | 552 |
+| Foundation | 2 | Fundamentals of Financial and Cost Accounting | **Complete**: 20 topics | 628 |
+| Foundation | 3 | Fundamentals of Business Mathematics and Statistics | **Complete**: 20 topics | 591 |
+| Foundation | 4 | Fundamentals of Business Economics and Management | **Complete**: 24 topics | 553 |
 | Intermediate | 5 | Business Laws and Ethics | Not written yet |  |
 | Intermediate | 6 | Financial Accounting | Not written yet |  |
 | Intermediate | 7 | Direct and Indirect Taxation | Not written yet |  |
-| Intermediate | 8 | Cost Accounting | Not written yet |  |
+| Intermediate | 8 | Cost Accounting | Pilot only: Process costing: losses, gains and equivalent units | 36 |
 | Intermediate | 9 | Operations Management and Strategic Management | Not written yet |  |
 | Intermediate | 10 | Corporate Accounting and Auditing | Not written yet |  |
 | Intermediate | 11 | Financial Management and Business Data Analytics | Not written yet |  |

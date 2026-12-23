@@ -17,7 +17,7 @@ export function statusTable(outline: Outline): string {
     const planned = MODULES.filter((m) => m.paperId === paper.id).flatMap((m) => m.topics).length;
     const topics = outline.courses.find((c) => c.id === paper.id)?.units.flatMap((u) => u.topics) ?? [];
     const questions = topics.reduce((n, t) => n + t.counts.templates, 0);
-    const state = topics.length === 0 ? 'Not written yet' : topics.length >= planned && paper.level === 'foundation' ? `**Complete**: ${topics.length} topics` : `${topics.length} of ${Math.max(planned, topics.length)} planned topics so far`;
+    const state = topics.length === 0 ? 'Not written yet' : topics.length >= planned && paper.level === 'foundation' ? `**Complete**: ${topics.length} topics` : paper.level === 'foundation' ? `${topics.length} of ${Math.max(planned, topics.length)} planned topics so far` : `Pilot only: ${topics.map((x) => x.title).join(', ')}`;
     const level = LEVELS.find((l) => l.id === paper.level)?.title ?? paper.level;
     return `| ${level} | ${paper.number} | ${paper.title} | ${state} | ${questions || ''} |`;
   });
