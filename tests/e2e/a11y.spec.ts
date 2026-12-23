@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { expectNoHorizontalScroll, greeting, openSession, passed, seedLearner } from './helpers';
+import { courseTitle, expectNoHorizontalScroll, greeting, openSession, passed, seedLearner, topicOf, topicTitle } from './helpers';
 
 const PASSED_TWO = [passed('A09.L01'), passed('A09.L02')];
 const MCQ_QUESTION = 'gen:A09.mcq-method-suits-asset:1:101';
@@ -75,7 +75,7 @@ test('escape closes a sheet and returns focus', async ({ page }) => {
 
   // Nothing was reset by closing it.
   await page.goto('/paper/p02/');
-  await expect(page.getByText('2 of 11 levels passed')).toBeVisible();
+  await expect(page.getByText(`2 of ${topicOf('A09').levels.length} levels passed`)).toBeVisible();
 });
 
 /** The transition length of an answer button, which is animated unless motion is reduced. */
@@ -112,10 +112,10 @@ test('no horizontal scroll at 320px', async ({ page }) => {
 
   const screens: { path: string; ready: () => Promise<void> }[] = [
     { path: '/', ready: () => expect(page.getByRole('heading', { level: 1, name: greeting() })).toBeVisible() },
-    { path: '/paper/p02/', ready: () => expect(page.getByRole('heading', { level: 1, name: 'Accounting' })).toBeVisible() },
+    { path: '/paper/p02/', ready: () => expect(page.getByRole('heading', { level: 1, name: courseTitle('P02') })).toBeVisible() },
     {
       path: '/topic/A09/',
-      ready: () => expect(page.getByRole('heading', { level: 1, name: 'Depreciation and amortisation' })).toBeVisible(),
+      ready: () => expect(page.getByRole('heading', { level: 1, name: topicTitle('A09') })).toBeVisible(),
     },
     { path: '/play/?level=A09.L03', ready: () => expect(page.getByRole('heading', { level: 2, name: /^Question 1 of/ })).toBeVisible() },
     { path: '/cards/', ready: () => expect(page.getByText(/cards to go through today/)).toBeVisible() },

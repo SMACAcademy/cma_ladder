@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Browser, type Page, type TestInfo } from '@playwright/test';
-import { failNextWrite, greeting, passed, seedLearner } from './helpers';
+import { courseTitle, failNextWrite, greeting, passed, seedLearner, topicOf } from './helpers';
 
 /** A new browser context with this project's viewport and device, and so empty storage. */
 async function freshContext(browser: Browser, testInfo: TestInfo) {
@@ -28,12 +28,13 @@ async function exportTo(page: Page, testInfo: TestInfo): Promise<string> {
   return path;
 }
 
+const LEVELS = topicOf('A09').levels.length;
 const SEEDED = { events: [passed('A09.L01'), passed('A09.L02')] };
 
 test('export then restore on fresh profile restores stars', async ({ page, browser }, testInfo) => {
   await seedLearner(page, SEEDED);
   await page.goto('/paper/p02/');
-  await expect(page.getByText('2 of 11 levels passed')).toBeVisible();
+  await expect(page.getByText(`2 of ${LEVELS} levels passed`)).toBeVisible();
   const path = await exportTo(page, testInfo);
 
   const fresh = await freshContext(browser, testInfo);
@@ -52,7 +53,7 @@ test('export then restore on fresh profile restores stars', async ({ page, brows
 
     // The learner is chosen again and the stars are back.
     await other.goto('/paper/p02/');
-    await expect(other.getByText('2 of 11 levels passed')).toBeVisible();
+    await expect(other.getByText(`2 of ${LEVELS} levels passed`)).toBeVisible();
     await other.goto('/');
     await expect(other.getByRole('heading', { level: 1, name: greeting() })).toBeVisible();
   } finally {
@@ -71,7 +72,7 @@ test('restore preview shows learner and event count', async ({ page }, testInfo)
   await expect(sheet.getByRole('heading', { level: 3, name: '1 learner in this backup' })).toBeVisible();
   const row = sheet.getByRole('listitem');
   await expect(row).toContainText('Asha');
-  await expect(row).toContainText(`Accounting · ${backup.events.length} records`);
+  await expect(row).toContainText(`${courseTitle('P02')} · ${backup.events.length} records`);
 
   // Cancelling changes nothing and closes the sheet.
   await sheet.getByRole('button', { name: 'Cancel' }).click();
@@ -98,7 +99,7 @@ test('invalid file is rejected', async ({ page }) => {
   await page.goto('/learners/');
   await expect(page.getByRole('button', { name: /^Delete / })).toHaveCount(1);
   await page.goto('/paper/p02/');
-  await expect(page.getByText('2 of 11 levels passed')).toBeVisible();
+  await expect(page.getByText(`2 of ${LEVELS} levels passed`)).toBeVisible();
 });
 
 test('restore that fails while writing says nothing was changed and changes nothing', async ({ page }, testInfo) => {
@@ -123,5 +124,5 @@ test('restore that fails while writing says nothing was changed and changes noth
   await expect(page.getByRole('button', { name: 'Delete Asha' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Delete Ravi' })).toBeVisible();
   await page.goto('/paper/p02/');
-  await expect(page.getByText('1 of 11 levels passed')).toBeVisible();
+  await expect(page.getByText(`1 of ${LEVELS} levels passed`)).toBeVisible();
 });

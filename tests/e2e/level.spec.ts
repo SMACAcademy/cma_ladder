@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { openSession, passed, seedLearner, wayBack } from './helpers';
+import { courseTitle, levelTitle, openSession, passed, seedLearner, topicTitle, wayBack } from './helpers';
 
 const QUESTION = /^Question \d+ of \d+/;
 
@@ -22,12 +22,12 @@ async function expectNoHorizontalScroll(page: Page) {
   expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
 }
 
-const ladder = (page: Page) => page.getByRole('list', { name: 'Levels in Depreciation and amortisation' });
+const ladder = (page: Page) => page.getByRole('list', { name: `Levels in ${topicTitle('A09')}` });
 
 test('completes the A09 recognition level on phone', async ({ page }) => {
   await seedLearner(page, { events: [passed('A09.L01'), passed('A09.L02')] });
   await page.goto('/topic/A09/');
-  await ladder(page).getByRole('link', { name: /Spot the idea/ }).click();
+  await ladder(page).getByRole('link', { name: levelTitle('A09.L03') }).click();
   await expect(page).toHaveURL(/\/play\/\?level=A09\.L03$/);
 
   for (let n = 1; n <= 10; n += 1) {
@@ -42,7 +42,7 @@ test('completes the A09 recognition level on phone', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 2, name: 'Level passed' })).toBeVisible();
   await expect(page.getByText('3 of 3 stars')).toBeVisible();
   await expect(page.getByText(/^(\d+) of \1 marks \(100%\)$/)).toBeVisible();
-  // True/false questions are in the mix, so there is no negative-marking figure.
+  // Nothing is taken off for a wrong answer in this exam, so no such figure is given.
   await expect(page.getByText(/negative marking/)).toHaveCount(0);
   // Ten answers right first time (15 each), the first-pass bonus (50) and the daily goal bonus (25).
   await expect(page.getByText('+225 XP this time')).toBeVisible();
@@ -129,18 +129,18 @@ test('challenge timeout shows the answer', async ({ page }) => {
   await expect(page.locator('main p.sr-only[aria-live="polite"]')).toHaveText(/^Time is up, 0 of \d+ marks?$/);
   await page.getByRole('button', { name: 'See your result' }).click();
   await expect(page.getByRole('heading', { level: 2, name: 'Not passed yet' })).toBeVisible();
-  // An MCQ-only level shows the exam figure; a timed-out question is unanswered, not wrong.
-  await expect(page.getByText('With exam negative marking: 0 out of 1')).toBeVisible();
+  await expect(page.getByText(/^0 of \d+ marks? \(0%\)$/)).toBeVisible();
+  await expect(page.getByText(/negative marking/)).toHaveCount(0);
 });
 
 test('resume chip appears on the ladder after leaving mid-level', async ({ page }) => {
   await seedLearner(page, { events: [passed('A09.L01'), passed('A09.L02')] });
   await page.goto('/play/?level=A09.L03');
   await answerCorrectly(page);
-  await wayBack(page, 'Back to Depreciation and amortisation', 'Depreciation and amortisation').click();
+  await wayBack(page, `Back to ${topicTitle('A09')}`, topicTitle('A09')).click();
 
   await expect(ladder(page).getByRole('listitem').nth(2)).toContainText('Resume');
-  await ladder(page).getByRole('link', { name: /Spot the idea/ }).click();
+  await ladder(page).getByRole('link', { name: levelTitle('A09.L03') }).click();
   await expect(questionHeading(page)).toContainText('Question 2 of 10');
   await expect(page.getByRole('progressbar', { name: 'Questions answered' })).toHaveAttribute('aria-valuenow', '1');
 });
@@ -148,8 +148,8 @@ test('resume chip appears on the ladder after leaving mid-level', async ({ page 
 test('level from another course asks to switch', async ({ page }) => {
   await seedLearner(page, { courseId: 'P02', settings: { unlockAll: true } });
   await page.goto('/play/?level=Q05.L03');
-  await expect(page.getByText('This level is in Quantitative Aptitude. Switch your paper to play it.')).toBeVisible();
-  await page.getByRole('button', { name: 'Switch to Quantitative Aptitude' }).click();
+  await expect(page.getByText(`This level is in ${courseTitle('P03')}. Switch your paper to play it.`)).toBeVisible();
+  await page.getByRole('button', { name: `Switch to ${courseTitle('P03')}` }).click();
   await expect(questionHeading(page)).toContainText('Question 1 of');
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Learn' }).click();
   await expect(page).toHaveURL(/\/paper\/p03\/$/);

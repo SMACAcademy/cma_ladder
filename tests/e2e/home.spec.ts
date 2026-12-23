@@ -1,26 +1,43 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { atLocalNoon, COMBINATIONS, expectNoHorizontalScroll, greeting, firstTopicOf, handedInFullMock, outlineTopicIds, passed, readStore, saveLook, seedLearner } from './helpers';
+import { EXAM_TERMS, sittingLabel } from '../../src/content/exams';
+import {
+  atLocalNoon,
+  COMBINATIONS,
+  courseTitle,
+  expectNoHorizontalScroll,
+  firstTopicOf,
+  greeting,
+  handedInFullMock,
+  levelTitle,
+  outlineTopicIds,
+  paperName,
+  passed,
+  readStore,
+  saveLook,
+  seedLearner,
+  startsWith,
+  topicOf,
+} from './helpers';
 
-/** The first written topics of Papers 3 and 2, where a learner new to the paper starts. */
+/** The first written topics of Papers 3 and 1, where a learner new to the paper starts. */
 const FIRST_Q = firstTopicOf('P03');
 const FIRST_L = firstTopicOf('P01');
 
 /** An xp event at noon `daysBack` days ago. */
 const xpOn = (daysBack: number, amount = 12) => ({ type: 'xp', at: atLocalNoon(daysBack), payload: { amount, reason: 'answer' } });
 
-test('home shows freezes, the week chart and the rank', async ({ page }) => {
+test('home shows the days studied, the week chart and the rank', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
-  // 14 days in a row earns two freezes; 14 x 12 xp = 168 xp.
+  // 14 days x 12 xp = 168 xp.
   await seedLearner(page, { courseId: 'P02', events: Array.from({ length: 14 }, (_, i) => xpOn(i + 1)) });
   await page.goto('/');
   const today = page.getByRole('region', { name: 'Today' });
-  await expect(today.getByText('days in a row')).toBeVisible();
+  await expect(today.getByText('days studied')).toBeVisible();
   await expect(today.getByText('14', { exact: true })).toBeVisible();
-  await expect(today.getByText('2 freezes saved')).toBeVisible();
   await expect(today.getByText('Aspirant')).toBeVisible();
-  await expect(today.getByText('332 XP to Foundation learner')).toBeVisible();
-  await expect(today.getByRole('progressbar', { name: 'Progress to Foundation learner' })).toBeVisible();
+  await expect(today.getByText('332 XP to Learner')).toBeVisible();
+  await expect(today.getByRole('progressbar', { name: 'Progress to Learner' })).toBeVisible();
   const table = today.getByRole('table', { name: 'XP in the last 7 days' });
   await expect(table.getByRole('row')).toHaveCount(8);
   await expect(table.getByRole('row').nth(6)).toContainText('12');
@@ -29,17 +46,6 @@ test('home shows freezes, the week chart and the rank', async ({ page }) => {
   await expectNoHorizontalScroll(page);
   const results = await new AxeBuilder({ page }).analyze();
   expect(results.violations).toEqual([]);
-});
-
-test('home offers to repair a streak that broke', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 640 });
-  // Five days in a row that ended nine days ago: more days missed than the freeze covers.
-  await seedLearner(page, { courseId: 'P02', events: [9, 8, 7, 6, 5].map((n) => xpOn(n)) });
-  await page.goto('/');
-  const today = page.getByRole('region', { name: 'Today' });
-  await expect(today.getByText('No streak yet.')).toBeVisible();
-  await expect(today.getByText('Answer 15 questions today to repair your 5-day streak (15 to go).')).toBeVisible();
-  await expectNoHorizontalScroll(page);
 });
 
 test('the week chart in dark mode at 320 px', async ({ page }) => {
@@ -123,7 +129,7 @@ const answer = (courseId: 'P02' | 'P01' | 'P03', topicId: string, n: number, cor
   },
 });
 
-/** Answers in Accounting and Quantitative Aptitude, a level passed in Accounting and two open mistakes in Business Laws. */
+/** Answers in Papers 2 and 3, a level passed in Paper 2 and two open mistakes in Paper 1. */
 const DASHBOARD = [
   answer('P02', 'A06', 1, true),
   answer('P03', 'Q05', 2, true),
@@ -182,7 +188,7 @@ async function holdStore(page: Page, ms: number): Promise<void> {
 const switchesStored = async (page: Page) =>
   (await readStore<{ type: string }>(page, 'events')).filter((e) => e.type === 'course_switched').length;
 
-const PAPERS = ['Paper 1 · Accounting', 'Paper 2 · Business Laws', 'Paper 3 · Quantitative Aptitude', 'Paper 4 · Business Economics'] as const;
+const PAPERS = { P01: paperName('P01'), P02: paperName('P02'), P03: paperName('P03'), P04: paperName('P04') } as const;
 
 test.describe('home as a wide dashboard', () => {
   test.beforeEach(() => {
@@ -195,48 +201,56 @@ test.describe('home as a wide dashboard', () => {
     const main = page.getByRole('main');
     await expect(main.getByRole('heading', { level: 1, name: greeting() })).toBeVisible();
 
-    await expect(main.getByRole('term')).toHaveText(['XP', 'Day streak', 'Questions', 'Accuracy', 'Avg mastery']);
+    await expect(main.getByRole('term')).toHaveText(['XP', 'Days studied', 'Questions', 'Accuracy', 'Avg mastery']);
     await expect(main.getByRole('definition').nth(2)).toHaveText('4');
     await expect(main.getByRole('definition').nth(3)).toHaveText('50%');
 
     const papers = main.getByRole('region', { name: 'Your papers' });
     await expect(papers.getByRole('article')).toHaveCount(4);
-    for (const name of PAPERS) await expect(papers.getByRole('article', { name, exact: true })).toBeVisible();
-    await expect(papers.getByRole('article', { name: PAPERS[1] })).toContainText('2 mistakes');
-    await expect(papers.getByRole('article', { name: PAPERS[0] })).toContainText('Current paper');
-    await expect(papers.getByRole('article', { name: PAPERS[2] })).not.toContainText('Current paper');
-    // A paper with no topics written says so; which papers have topics comes from the outline (ruling R2).
-    await expect(papers.getByRole('article', { name: PAPERS[3] })).toContainText(outlineTopicIds('P04').length === 0 ? 'Topics coming soon' : 'topics started');
+    for (const name of Object.values(PAPERS)) await expect(papers.getByRole('article', { name, exact: true })).toBeVisible();
+    await expect(papers.getByRole('article', { name: PAPERS.P01 })).toContainText('2 mistakes');
+    await expect(papers.getByRole('article', { name: PAPERS.P02 })).toContainText('Current paper');
+    await expect(papers.getByRole('article', { name: PAPERS.P03 })).not.toContainText('Current paper');
+    // A paper not begun offers Start; one begun offers Continue. Which papers have topics comes from the outline.
+    const economics = papers.getByRole('article', { name: PAPERS.P04 });
+    const written = outlineTopicIds('P04').length > 0;
+    await expect(economics).toContainText(written ? 'Not started' : 'Not written yet');
+    await expect(economics.getByRole('link', { name: `Start in ${courseTitle('P04')}` })).toHaveCount(written ? 1 : 0);
+    await expect(papers.getByRole('article', { name: PAPERS.P03 }).getByRole('link', { name: `Continue in ${courseTitle('P03')}` })).toBeVisible();
 
     await expect(main.getByRole('region', { name: 'Next step' })).toBeVisible();
     await expect(main.getByRole('region', { name: 'Today' })).toContainText('Daily mission');
     await expect(main.getByRole('region', { name: 'Quick actions' }).getByRole('link')).toHaveCount(6);
     await expect(main.getByRole('region', { name: 'This week' })).toBeVisible();
     const recent = main.getByRole('region', { name: 'Recent activity' });
-    await expect(recent.getByRole('listitem').first()).toContainText('Rectification of errors · What kind of error is it?');
+    await expect(recent.getByRole('listitem').first()).toContainText(`${topicOf('A06').title} · ${levelTitle('A06.L03')}`);
     await expect(main.getByRole('link', { name: 'Your progress' })).toHaveAttribute('href', '/progress/');
   });
 
-  test('says when nothing is answered yet', async ({ page }) => {
+  test('before anything is answered, shows the next step and the method, and no figures', async ({ page }) => {
     await seedLearner(page, { courseId: 'P02' });
     await page.goto('/');
     const main = page.getByRole('main');
-    await expect(main.getByRole('definition').nth(3)).toHaveText('—');
-    await expect(main.getByRole('region', { name: 'Recent activity' })).toContainText(
-      'Nothing yet. Your finished levels and practice sets will show here.',
-    );
+    await expect(main.getByRole('region').first()).toHaveAccessibleName('Next step');
+    await expect(main.getByRole('region', { name: 'How you get there' }).getByRole('listitem')).toHaveCount(4);
+    await expect(main.getByRole('region', { name: 'How you get there' }).getByRole('link')).toHaveAttribute('href', '/journey/');
     await expect(main.getByRole('region', { name: 'Your papers' }).getByRole('article')).toHaveCount(4);
+    // No tiles, readiness, charts or activity until there is something in them.
+    await expect(main.getByRole('term')).toHaveCount(0);
+    for (const name of ['Today', 'Exam readiness', 'Quick actions', 'This week', 'Recent activity']) {
+      await expect(main.getByRole('region', { name })).toHaveCount(0);
+    }
   });
 
   test('Continue on another paper makes it current and opens its next level', async ({ page }) => {
     await seedLearner(page, { courseId: 'P02', events: DASHBOARD });
     await page.goto('/');
     const papers = page.getByRole('main').getByRole('region', { name: 'Your papers' });
-    await papers.getByRole('article', { name: PAPERS[2] }).getByRole('link', { name: /^Continue/ }).click();
+    await papers.getByRole('article', { name: PAPERS.P03 }).getByRole('link', { name: /^Continue/ }).click();
     await expect(page).toHaveURL(`/play/?level=${FIRST_Q.level.id}`);
     await page.goto('/');
-    await expect(papers.getByRole('button', { name: /^Quantitative Aptitude/ })).toHaveAttribute('aria-pressed', 'true');
-    await expect(papers.getByRole('button', { name: /^Accounting/ })).toHaveAttribute('aria-pressed', 'false');
+    await expect(papers.getByRole('button', { name: startsWith(courseTitle('P03')) })).toHaveAttribute('aria-pressed', 'true');
+    await expect(papers.getByRole('button', { name: startsWith(courseTitle('P02')) })).toHaveAttribute('aria-pressed', 'false');
   });
 
   test('a double click on Continue switches once and opens the level once', async ({ page }) => {
@@ -246,7 +260,7 @@ test.describe('home as a wide dashboard', () => {
     await expect(papers.getByRole('article')).toHaveCount(4);
     await watchNavigation(page);
     await holdStore(page, 1500);
-    await papers.getByRole('article', { name: PAPERS[2] }).getByRole('link', { name: /^Continue/ }).dblclick();
+    await papers.getByRole('article', { name: PAPERS.P03 }).getByRole('link', { name: /^Continue/ }).dblclick();
     await expect(page).toHaveURL(`/play/?level=${FIRST_Q.level.id}`);
     await expect(page.getByRole('heading', { level: 1, name: FIRST_Q.level.title })).toBeVisible();
     expect(await switchesStored(page)).toBe(1);
@@ -262,8 +276,8 @@ test.describe('home as a wide dashboard', () => {
     // Both clicks land before the first switch is stored.
     await holdStore(page, 1500);
     const continueOn = (name: string) => papers.getByRole('article', { name }).getByRole('link', { name: /^Continue/ });
-    const quant = await continueOn(PAPERS[2]).elementHandle();
-    const laws = await continueOn(PAPERS[1]).elementHandle();
+    const quant = await continueOn(PAPERS.P03).elementHandle();
+    const laws = await continueOn(PAPERS.P01).elementHandle();
     await page.evaluate(([q, l]) => {
       (q as HTMLElement).click();
       (l as HTMLElement).click();
@@ -274,19 +288,28 @@ test.describe('home as a wide dashboard', () => {
     expect((await readStore<{ courseId: string }>(page, 'learners')).map((l) => l.courseId)).toEqual(['P01']);
   });
 
-  test('counts down to the chosen exam sitting', async ({ page }) => {
+  test('names the chosen exam term and its next official date', async ({ page }) => {
+    // 23 December 2026: both dates of the June 2027 term are still to come.
+    await page.clock.setFixedTime(new Date(2026, 11, 23, 12));
     await seedLearner(page, { courseId: 'P02' });
     await page.goto('/');
     const main = page.getByRole('main');
-    const setDate = main.getByRole('link', { name: 'Set your exam date' });
-    await expect(setDate).toHaveAttribute('href', '/settings/');
-    await setDate.click();
+    const setTerm = main.getByRole('link', { name: 'Set your exam term' });
+    await expect(setTerm).toHaveAttribute('href', '/settings/');
+    await setTerm.click();
     await expect(page).toHaveURL(/\/settings\/$/);
-    const january = main.getByRole('group', { name: 'Exam sitting' }).getByRole('radio', { name: 'January 2027 (3–9 January)' });
-    await january.check();
-    await expect(january).toBeChecked();
+    const term = main.getByRole('group', { name: 'Exam term' }).getByRole('radio', { name: sittingLabel(EXAM_TERMS[0]!) });
+    await expect(term).toHaveAccessibleName('June 2027');
+    await term.check();
+    await expect(term).toBeChecked();
     await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Home' }).click();
-    await expect(main.getByText(/^\d+ days? to your exam$/)).toBeVisible();
+    await expect(main.getByText('June 2027: dates to be announced')).toBeVisible();
+    await expect(main.getByRole('link', { name: 'Register by 31 January (39 days)' })).toHaveAttribute('href', '/journey/');
+
+    // Once registration has closed, the exam form is next.
+    await page.clock.setFixedTime(new Date(2027, 1, 1, 12));
+    await page.reload();
+    await expect(main.getByRole('link', { name: 'Send the exam form by 10 April (68 days)' })).toBeVisible();
   });
 
   test('at 1100 px the papers sit in two columns without horizontal scroll', async ({ page }) => {
@@ -326,8 +349,8 @@ test('on a phone, home links to your progress', async ({ page }) => {
   await expectNoHorizontalScroll(page);
 });
 
-/** A Paper 3 full mock with 90 of 100 right (on track) and a Paper 4 one with 70 (close to the line), both yesterday. */
-const READINESS = [...handedInFullMock('P03', 90), ...handedInFullMock('P04', 70)];
+/** A Paper 3 full mock with 45 of 50 right (on track) and a Paper 4 one with 35 (close to the line), both yesterday. */
+const READINESS = [...handedInFullMock('P03', 45), ...handedInFullMock('P04', 35)];
 
 test('home shows a readiness band for every paper, its status in words', async ({ page }) => {
   await seedLearner(page, { courseId: 'P02', events: READINESS });
@@ -336,7 +359,7 @@ test('home shows a readiness band for every paper, its status in words', async (
   await expect(readiness).toContainText('An indicator, not a prediction');
   const papers = readiness.getByRole('listitem');
   await expect(papers).toHaveCount(4);
-  // No mastery yet: 0–8. A recent full mock moves the centre to 60% of its net share: 54 and 42.
+  // No mastery yet: 0–8. A recent full mock moves the centre to 60% of its share: 54 and 42.
   for (const [i, paper, words, band] of [
     [0, 'Paper 1', 'Below the pass line', 'Band 0–8 of 100'],
     [1, 'Paper 2', 'Below the pass line', 'Band 0–8 of 100'],

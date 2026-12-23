@@ -4,7 +4,7 @@ import { atLocalNoon, COMBINATIONS, expectNoHorizontalScroll, greeting, saveLook
 
 /** An xp event at noon `daysBack` days ago. */
 const xpOn = (daysBack: number, amount = 12) => ({ type: 'xp', at: atLocalNoon(daysBack), payload: { amount, reason: 'answer' } });
-/** 14 days in a row ending yesterday: 168 XP, two freezes saved, and nothing earned today. */
+/** 14 days in a row ending yesterday: 168 XP over 14 days studied, and nothing earned today. */
 const FORTNIGHT = Array.from({ length: 14 }, (_, i) => xpOn(i + 1));
 
 const LAPTOP = { width: 1280, height: 800 };
@@ -28,7 +28,9 @@ test.describe('at 1280 px', () => {
     await expect(nav).toHaveCount(1);
     await expect(nav.getByRole('link')).toHaveText([
       // The brand, leading to the landing page.
-      /^CA Ladder/,
+      /^CMA Ladder/,
+      // What the learner is studying for, leading to where it is changed.
+      /^Studying for\s*CMA Foundation\s*Change$/,
       /^Home$/,
       /^Learn$/,
       /^Cards/,
@@ -41,6 +43,7 @@ test.describe('at 1280 px', () => {
       /^Calculator practice$/,
       /^Mistakes/,
       /^Progress$/,
+      /^CMA journey$/,
       /^Settings$/,
     ]);
     for (const group of ['Study', 'Practise', 'You']) await expect(nav.getByText(group, { exact: true })).toBeVisible();
@@ -51,27 +54,16 @@ test.describe('at 1280 px', () => {
     await expect(nav.getByRole('link', { name: 'Calculator practice' })).toHaveAttribute('href', '/numpad/');
     await expect(nav.getByRole('link', { name: 'Mock papers' })).toHaveAttribute('href', '/mock/');
 
-    // The exam switcher: Foundation now, the others shown but not to be chosen.
-    const exam = nav.getByRole('button', { name: 'Exam: CA Foundation' });
-    await expect(exam).toHaveAttribute('aria-expanded', 'false');
-    await exam.click();
-    await expect(exam).toHaveAttribute('aria-expanded', 'true');
-    for (const title of ['CA Intermediate', 'CA Final']) {
-      const later = nav.getByRole('button', { name: new RegExp(`^${title}`) });
-      await expect(later).toContainText('Coming later');
-      await expect(later).toHaveAttribute('aria-disabled', 'true');
-    }
-    await page.keyboard.press('Escape');
-    await expect(nav.getByRole('button', { name: /^CA Final/ })).toBeHidden();
-    await expect(exam).toBeFocused();
+    await expect(nav.getByRole('link', { name: 'CMA journey' })).toHaveAttribute('href', '/journey/');
+    await expect(nav.getByRole('link', { name: /^Studying for/ })).toHaveAttribute('href', '/settings/');
 
     // The rank card.
     await expect(nav.getByText('Aspirant', { exact: true })).toBeVisible();
-    await expect(nav.getByText('332 XP to Foundation learner')).toBeVisible();
+    await expect(nav.getByText('332 XP to Learner')).toBeVisible();
   });
 
   test('the sidebar counts open mistakes across papers and shows the top rank', async ({ page }) => {
-    // A wrong answer stored by an earlier session, in Accounting and in Business Laws.
+    // A wrong answer stored by an earlier session, in Paper 2 and in Paper 1.
     const wrong = (courseId: 'P02' | 'P01', topicId: string) => ({
       type: 'attempt',
       courseId,
@@ -107,11 +99,12 @@ test.describe('at 1280 px', () => {
     await expect(bar.getByText('Home', { exact: true })).toBeVisible();
     const pills = bar.locator('.fl-stat-pill');
     await expect(pills.filter({ hasText: 'XP' })).toContainText('168');
-    const streak = pills.filter({ hasText: 'days' });
-    await expect(streak).toContainText('14');
-    // Nothing earned yet today: the streak is cold.
-    await expect(streak).toHaveClass(/is-cold/);
-    await expect(pills.filter({ hasText: 'freezes saved' })).toContainText('2');
+    const days = pills.filter({ hasText: 'days studied' });
+    await expect(days).toContainText('14');
+    // Nothing earned yet today: the days studied are cold, and say so.
+    await expect(days).toHaveClass(/is-cold/);
+    await expect(days).toContainText('nothing earned today yet');
+    await expect(pills).toHaveCount(2);
 
     const html = page.locator('html');
     await expect(html).toHaveAttribute('data-theme', 'light');
@@ -134,18 +127,18 @@ test.describe('at 1280 px', () => {
     await expect(page.getByRole('banner').getByRole('link', { name: 'Switch learner' })).toBeHidden();
   });
 
-  test('a streak with XP today is not cold, and with no freezes left there is no freeze pill', async ({ page }) => {
+  test('the days studied are not cold with XP today, and a missed day takes nothing away', async ({ page }) => {
     await seedLearner(page, { courseId: 'P02', events: [xpOn(0)] });
     await openHome(page);
     const pills = page.getByRole('banner').locator('.fl-stat-pill');
-    await expect(pills.filter({ hasText: 'day' })).not.toHaveClass(/is-cold/);
-    // A first streak starts with one freeze in hand.
-    await expect(pills.filter({ hasText: 'freeze saved' })).toContainText('1');
+    const days = pills.filter({ hasText: /days? studied/ });
+    await expect(days).toContainText('1 day');
+    await expect(days).not.toHaveClass(/is-cold/);
 
-    // A day missed after a 3-day run spends that freeze.
+    // Five days studied with one missed among them.
     await seedLearner(page, { courseId: 'P02', events: [xpOn(5), xpOn(4), xpOn(3), xpOn(1), xpOn(0)] });
     await openHome(page);
-    await expect(pills.filter({ hasText: 'days' })).toContainText('5');
+    await expect(days).toContainText('5 days');
     await expect(pills).toHaveCount(2);
   });
 
@@ -226,10 +219,7 @@ for (const { skin, theme } of COMBINATIONS) {
       ).toEqual([]);
     };
     await check('closed');
-    // With each popover open, so its items are checked too.
-    await mainNav(page).getByRole('button', { name: 'Exam: CA Foundation' }).click();
-    await expect(mainNav(page).getByRole('button', { name: /^CA Final/ })).toBeVisible();
-    await check('exam list open');
+    // With the menu open, so its items are checked too.
     await page.getByRole('banner').getByRole('button', { name: 'Learner: Asha' }).click();
     await expect(page.getByRole('banner').getByRole('link', { name: 'Switch learner' })).toBeVisible();
     await check('learner menu open');

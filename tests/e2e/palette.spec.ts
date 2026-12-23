@@ -1,10 +1,11 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { COMBINATIONS, greeting, passed, saveLook, seedLearner } from './helpers';
+import { COMBINATIONS, greeting, passed, saveLook, seedLearner, startsWith, topicTitle } from './helpers';
 
 /** Opens Home with a learner who has started A09, and waits for it. */
 async function openHome(page: Page): Promise<void> {
-  await seedLearner(page, { events: [passed('A09.L01')] });
+  // A lesson passed and the XP it earns: Home leads to the learner's progress once something is earned.
+  await seedLearner(page, { events: [passed('A09.L01'), { type: 'xp', payload: { amount: 10, reason: 'lesson' } }] });
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1, name: greeting() })).toBeVisible();
 }
@@ -38,11 +39,11 @@ test('Ctrl K opens "Go to"; typing a topic and Enter goes there', async ({ page 
   await expect(dialog.getByRole('option', { name: 'Marathon' })).toBeVisible();
 
   await page.keyboard.type('depr');
-  await expect(dialog.getByRole('option').first()).toHaveText(/Depreciation and amortisation/);
+  await expect(dialog.getByRole('option').first()).toHaveText(startsWith(topicTitle('A09')));
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/topic\/A09\/$/);
   await expect(dialog).toBeHidden();
-  await expect(page.getByRole('heading', { level: 1, name: 'Depreciation and amortisation' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: topicTitle('A09') })).toBeVisible();
   // Focus is on the new page's content, not back on what was focused before.
   await expect(page.getByRole('main')).toBeFocused();
   expect(await page.evaluate(() => document.activeElement?.tagName)).toBe('MAIN');

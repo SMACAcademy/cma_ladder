@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { greeting, isStatic, passed, seedLearner, topicSummary } from './helpers';
+import { courseTitle, greeting, isStatic, passed, seedLearner, startsWith, topicOf, topicSummary } from './helpers';
 
 // The worker is registered by production builds only, so these run against the static export.
 test.skip(!isStatic, 'The service worker is not registered by `next dev`; run with BASE=static.');
@@ -17,6 +17,10 @@ async function expectControlled(page: Page): Promise<void> {
   expect(await page.evaluate(() => navigator.serviceWorker.controller !== null)).toBe(true);
 }
 
+const TOPIC = topicOf('A09');
+const PAPER = courseTitle('P02');
+const DOWNLOADED = `Downloaded. ${PAPER} works on this device without a connection.`;
+
 const NOT_ON_DEVICE = "This topic isn't on this device yet. Connect once, or download this paper for offline use.";
 
 test('reload offline after first visit works', async ({ page, context }) => {
@@ -27,7 +31,7 @@ test('reload offline after first visit works', async ({ page, context }) => {
   await expect(page.getByRole('heading', { level: 2, name: /^Question 1 of 10/ })).toBeVisible();
   // A topic page is not part of the shell either: opening it online keeps it.
   await page.goto('/topic/A09/');
-  await expect(page.getByRole('heading', { level: 1, name: 'Depreciation and amortisation' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: TOPIC.title })).toBeVisible();
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1, name: greeting() })).toBeVisible();
 
@@ -39,8 +43,8 @@ test('reload offline after first visit works', async ({ page, context }) => {
   await expect(page.getByText('Offline', { exact: true })).toBeVisible();
 
   await page.goto('/topic/A09/');
-  await expect(page.getByRole('heading', { level: 1, name: 'Depreciation and amortisation' })).toBeVisible();
-  await expect(page.getByRole('list', { name: 'Levels in Depreciation and amortisation' }).getByRole('listitem')).toHaveCount(11);
+  await expect(page.getByRole('heading', { level: 1, name: TOPIC.title })).toBeVisible();
+  await expect(page.getByRole('list', { name: `Levels in ${TOPIC.title}` }).getByRole('listitem')).toHaveCount(TOPIC.levels.length);
   await expectControlled(page);
 
   // A level can be played and answered without a connection.
@@ -76,9 +80,9 @@ test('download a paper then play its topic offline', async ({ page, context }) =
 
   await page.goto('/paper/p02/');
   const card = page.getByRole('region', { name: 'Offline use', exact: true });
-  await expect(card.getByRole('status')).toHaveText(/^Accounting is not on this device yet/);
-  await card.getByRole('button', { name: 'Download Accounting for offline use' }).click();
-  await expect(card.getByRole('status')).toHaveText('Downloaded. Accounting works on this device without a connection.');
+  await expect(card.getByRole('status')).toHaveText(startsWith(`${PAPER} is not on this device yet`));
+  await card.getByRole('button', { name: `Download ${PAPER} for offline use` }).click();
+  await expect(card.getByRole('status')).toHaveText(DOWNLOADED);
   await expect(card.getByRole('button')).toHaveCount(0);
 
   await context.setOffline(true);
@@ -97,8 +101,8 @@ test('download a paper then play its topic offline', async ({ page, context }) =
 
   await page.goto('/settings/');
   const settings = page.getByRole('region', { name: 'Offline', exact: true });
-  await expect(settings.getByText('Downloaded. Accounting works on this device without a connection.')).toBeVisible();
-  await expect(settings.getByRole('button', { name: 'Download Quantitative Aptitude for offline use' })).toBeVisible();
+  await expect(settings.getByText(DOWNLOADED)).toBeVisible();
+  await expect(settings.getByRole('button', { name: `Download ${courseTitle('P03')} for offline use` })).toBeVisible();
 
   await context.setOffline(false);
 });
@@ -109,9 +113,9 @@ test('a topic page reached only by client navigation opens offline on a full loa
 
   // Reached only by clicking through: the browser fetches the page's payload files, never the page itself.
   await page.goto('/paper/p02/');
-  await page.getByRole('link', { name: 'Depreciation and amortisation' }).click();
+  await page.getByRole('link', { name: TOPIC.title }).click();
   await expect(page).toHaveURL(/\/topic\/A09\/$/);
-  await expect(page.getByRole('heading', { level: 1, name: 'Depreciation and amortisation' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: TOPIC.title })).toBeVisible();
   // The worker saves the page alongside its payload; wait until it is there.
   await expect
     .poll(() =>
@@ -127,8 +131,8 @@ test('a topic page reached only by client navigation opens offline on a full loa
   await context.setOffline(true);
 
   await page.goto('/topic/A09/');
-  await expect(page.getByRole('heading', { level: 1, name: 'Depreciation and amortisation' })).toBeVisible();
-  await expect(page.getByRole('list', { name: 'Levels in Depreciation and amortisation' }).getByRole('listitem')).toHaveCount(11);
+  await expect(page.getByRole('heading', { level: 1, name: TOPIC.title })).toBeVisible();
+  await expect(page.getByRole('list', { name: `Levels in ${TOPIC.title}` }).getByRole('listitem')).toHaveCount(TOPIC.levels.length);
   await expectControlled(page);
 
   await context.setOffline(false);
@@ -140,27 +144,27 @@ test("downloaded paper's topic page opens offline", async ({ page, context }) =>
 
   await page.goto('/paper/p02/');
   const card = page.getByRole('region', { name: 'Offline use', exact: true });
-  await card.getByRole('button', { name: 'Download Accounting for offline use' }).click();
-  await expect(card.getByRole('status')).toHaveText('Downloaded. Accounting works on this device without a connection.');
+  await card.getByRole('button', { name: `Download ${PAPER} for offline use` }).click();
+  await expect(card.getByRole('status')).toHaveText(DOWNLOADED);
 
   await context.setOffline(true);
 
   // Reached by clicking through from the paper's page (client-side navigation fetches payload files).
   await page.goto('/paper/p02/');
-  await page.getByRole('link', { name: 'Depreciation and amortisation' }).click();
+  await page.getByRole('link', { name: TOPIC.title }).click();
   await expect(page).toHaveURL(/\/topic\/A09\/$/);
-  await expect(page.getByRole('heading', { level: 1, name: 'Depreciation and amortisation' })).toBeVisible();
-  await expect(page.getByRole('list', { name: 'Levels in Depreciation and amortisation' }).getByRole('listitem')).toHaveCount(11);
+  await expect(page.getByRole('heading', { level: 1, name: TOPIC.title })).toBeVisible();
+  await expect(page.getByRole('list', { name: `Levels in ${TOPIC.title}` }).getByRole('listitem')).toHaveCount(TOPIC.levels.length);
 
   // The topic page was never opened, so it can only come from the download.
   await page.goto('/topic/A09/');
-  await expect(page.getByRole('heading', { level: 1, name: 'Depreciation and amortisation' })).toBeVisible();
-  await expect(page.getByRole('list', { name: 'Levels in Depreciation and amortisation' }).getByRole('listitem')).toHaveCount(11);
+  await expect(page.getByRole('heading', { level: 1, name: TOPIC.title })).toBeVisible();
+  await expect(page.getByRole('list', { name: `Levels in ${TOPIC.title}` }).getByRole('listitem')).toHaveCount(TOPIC.levels.length);
   await expectControlled(page);
 
   // The topic's quick sheet is part of the download too.
   await page.goto('/topic/A09/sheet/');
-  await expect(page.getByRole('heading', { level: 1, name: 'Quick sheet: Depreciation and amortisation' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: `Quick sheet: ${TOPIC.title}` })).toBeVisible();
   await expect(page.getByText('Watch out:').first()).toBeVisible();
   await expectControlled(page);
 
@@ -179,14 +183,14 @@ test("downloaded paper opens offline with the skin's fonts", async ({ page, cont
 
   await page.goto('/paper/p02/');
   const card = page.getByRole('region', { name: 'Offline use', exact: true });
-  await card.getByRole('button', { name: 'Download Accounting for offline use' }).click();
-  await expect(card.getByRole('status')).toHaveText('Downloaded. Accounting works on this device without a connection.');
+  await card.getByRole('button', { name: `Download ${PAPER} for offline use` }).click();
+  await expect(card.getByRole('status')).toHaveText(DOWNLOADED);
 
   await context.setOffline(true);
 
   // The topic page was never opened, so it comes from the download, and its fonts from the shell.
   await page.goto('/topic/A09/');
-  const heading = page.getByRole('heading', { level: 1, name: 'Depreciation and amortisation' });
+  const heading = page.getByRole('heading', { level: 1, name: TOPIC.title });
   await expect(heading).toBeVisible();
   await expectControlled(page);
   await expect(page.locator('html')).toHaveAttribute('data-skin', 'lumen');

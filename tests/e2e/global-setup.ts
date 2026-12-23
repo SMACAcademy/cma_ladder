@@ -7,6 +7,11 @@ import type { FullConfig } from '@playwright/test';
  */
 const DEV_WARM_ROUTES = [
   '/',
+  '/welcome/',
+  '/journey/',
+  '/which-cma/',
+  '/updates/',
+  '/desk/',
   '/learners/',
   '/settings/',
   '/offline/',
@@ -43,23 +48,28 @@ function assetsOf(html: string): string[] {
   return [...found];
 }
 
+/** Fetches a warm-up address whole. A busy or restarting server can drop a connection, so that is tried again. */
+async function warm(url: URL, init?: RequestInit): Promise<string> {
+  for (let tries = 1; ; tries += 1) {
+    try {
+      return await (await fetch(url, init)).text();
+    } catch (error) {
+      if (tries === 3) throw error;
+    }
+  }
+}
+
 export default async function globalSetup(config: FullConfig): Promise<void> {
   const baseURL = config.projects[0]?.use.baseURL;
   if (!baseURL) return;
   const isStatic = process.env.BASE === 'static';
   const assets = new Set<string>();
   for (const route of isStatic ? STATIC_WARM_ROUTES : DEV_WARM_ROUTES) {
-    const response = await fetch(new URL(route, baseURL));
-    const html = await response.text();
+    const html = await warm(new URL(route, baseURL));
     for (const asset of assetsOf(html)) assets.add(asset);
     // A click on a link fetches the route's RSC payload rather than its HTML, which `next dev` compiles
     // apart: the first click-through to a cold route on CI once took longer than the 10 s URL wait.
-    if (!isStatic) await (await fetch(new URL(route, baseURL), { headers: { RSC: '1' } })).arrayBuffer();
+    if (!isStatic) await warm(new URL(route, baseURL), { headers: { RSC: '1' } });
   }
-  await Promise.all(
-    [...assets].map(async (asset) => {
-      const response = await fetch(new URL(asset, baseURL));
-      await response.arrayBuffer();
-    }),
-  );
+  await Promise.all([...assets].map((asset) => warm(new URL(asset, baseURL))));
 }

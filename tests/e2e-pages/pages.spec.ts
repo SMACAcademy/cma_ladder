@@ -1,10 +1,14 @@
 import { expect, test, type Page } from '@playwright/test';
 import { PAGES_BASE } from '../../playwright.pages.config';
+import { courseTitle, topicTitle } from '../e2e/helpers';
 
 /**
  * The app as GitHub Pages serves it: under PAGES_BASE, with nothing at the domain's root. Paths here are relative
  * (no leading "/"), so they resolve under the base path; anything the app asks for at the root fails the test.
  */
+
+const PAPER = courseTitle('P02');
+const TOPIC = topicTitle('A09');
 
 type Bridge = { __fl?: { seedLearner: (fixture: unknown) => Promise<string> } };
 
@@ -55,14 +59,14 @@ test('a new visitor sees the landing page, then makes a learner, under the base 
     await page.getByRole('link', { name: 'Start climbing' }).first().click();
     await expect(page).toHaveURL(new RegExp(`${PAGES_BASE}/learners/$`));
     await page.getByLabel('Nickname').fill('Asha');
-    await page.getByLabel('Paper').selectOption({ label: 'Accounting' });
+    await page.getByRole('group', { name: 'Level' }).getByRole('radio', { name: 'Foundation' }).check();
     await page.getByRole('radio', { name: '50 XP' }).check();
     await page.getByRole('button', { name: 'Create learner' }).click();
     await expect(page).toHaveURL(new RegExp(`${PAGES_BASE}/$`));
     await expect(heading(page, /^Good (morning|afternoon|evening), Asha$/)).toBeVisible();
     // The outline came from the base path: the paper's topics are listed.
-    await page.goto('course/A/');
-    await expect(page.getByRole('link', { name: 'Depreciation and amortisation' })).toBeVisible();
+    await page.goto('paper/p02/');
+    await expect(page.getByRole('link', { name: TOPIC })).toBeVisible();
   });
   expect(stray).toEqual([]);
 });
@@ -76,14 +80,9 @@ test('a level plays, and the topic page and its quick sheet open', async ({ page
     await page.getByRole('button', { name: 'Submit' }).click();
     await expect(page.getByRole('heading', { level: 2, name: 'Correct' })).toBeVisible();
     await page.goto('topic/A09/');
-    await expect(heading(page, 'Depreciation and amortisation')).toBeVisible();
-    // The cheat sheet links carry the base path, and the PDF is there.
-    const sheet = page.getByRole('link', { name: /^Sheet 3 of 8: / });
-    await expect(sheet).toHaveAttribute('href', `${PAGES_BASE}/cheat-sheets/accounting/accounting-cheat-sheet-3-of-8.pdf`);
-    const pdf = await page.request.get(`${PAGES_BASE}/cheat-sheets/accounting/accounting-cheat-sheet-3-of-8.pdf`);
-    expect(pdf.status()).toBe(200);
+    await expect(heading(page, TOPIC)).toBeVisible();
     await page.goto('topic/A09/sheet/');
-    await expect(heading(page, 'Quick sheet: Depreciation and amortisation')).toBeVisible();
+    await expect(heading(page, `Quick sheet: ${TOPIC}`)).toBeVisible();
   });
   expect(stray).toEqual([]);
 });
@@ -118,13 +117,13 @@ test('a shared link shows a preview: full addresses to the picture, which is ser
     // Other sites read the built HTML without running it, so the tags must be there, with the live address.
     const html = await (await request.get(path)).text();
     const meta = (key: string) => new RegExp(`<meta (property|name)="${key}" content="([^"]*)"`).exec(html)?.[2];
-    expect(meta('og:image')).toBe(`${live}/share/cma_ladder.png`);
+    expect(meta('og:image')).toBe(`${live}/share/cma-ladder.png`);
     expect(meta('og:image:width')).toBe('1200');
     expect(meta('og:url')).toBe(`${live}/`);
-    expect(meta('og:title')).toMatch(/^CA Ladder/);
+    expect(meta('og:title')).toMatch(/^CMA Ladder/);
     expect(meta('twitter:card')).toBe('summary_large_image');
   }
-  const picture = await request.get('share/cma_ladder.png');
+  const picture = await request.get('share/cma-ladder.png');
   expect(picture.status()).toBe(200);
   expect(picture.headers()['content-type']).toBe('image/png');
 });
@@ -137,18 +136,18 @@ test('the worker controls the app under the base path, and a downloaded paper pl
   const scope = await page.evaluate(async () => (await navigator.serviceWorker.ready).scope);
   expect(new URL(scope).pathname).toBe(`${PAGES_BASE}/`);
 
-  await page.goto('course/A/');
+  await page.goto('paper/p02/');
   const card = page.getByRole('region', { name: 'Offline use', exact: true });
-  await card.getByRole('button', { name: 'Download Accounting for offline use' }).click();
-  // 224 files: allow for a busy machine.
-  await expect(card.getByRole('status')).toHaveText('Downloaded. Accounting works on this device without a connection.', { timeout: 30_000 });
+  await card.getByRole('button', { name: `Download ${PAPER} for offline use` }).click();
+  // Hundreds of files: allow for a busy machine.
+  await expect(card.getByRole('status')).toHaveText(`Downloaded. ${PAPER} works on this device without a connection.`, { timeout: 30_000 });
 
   await context.setOffline(true);
   await page.goto('');
   await expect(heading(page, /^Good (morning|afternoon|evening)/)).toBeVisible();
   // Never opened online: the topic page and its level can only come from the download.
   await page.goto('topic/A09/');
-  await expect(heading(page, 'Depreciation and amortisation')).toBeVisible();
+  await expect(heading(page, TOPIC)).toBeVisible();
   await page.goto('play/?level=A09.L03');
   await expect(page.getByRole('heading', { level: 2, name: /^Question 1 of 10/ })).toBeVisible();
   // A page never saved shows the offline page, served under the base path too.

@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { COMBINATIONS, expectNoHorizontalScroll, greeting, passed, saveLook, seedLearner, type Fixture } from './helpers';
+import { COMBINATIONS, courseTitle, expectNoHorizontalScroll, greeting, levelTitle, paperName, passed, saveLook, seedLearner, topicTitle, type Fixture } from './helpers';
 
 const LAPTOP = { width: 1280, height: 800 };
 
@@ -26,18 +26,20 @@ const WRONG = {
 /** The depreciation topic started (so cards are due) and one open mistake. */
 const SEEDED: Fixture = { courseId: 'P02', events: [passed('A09.L01'), passed('A09.L02'), WRONG] };
 
-const PAPER = 'Paper 1 · Accounting';
-const TOPIC = 'Depreciation and amortisation';
-const LESSON = 'Lesson: sharing the cost of an asset';
+const PAPER = paperName('P02');
+const PAPER_TITLE = courseTitle('P02');
+const TOPIC = topicTitle('A09');
+const LESSON = levelTitle('A09.L01');
+const RECOGNITION = levelTitle('A09.L03');
 
 /** Every screen, its h1 and the small line above the top bar's title (none on pages not tied to a paper). */
 const SCREENS: { path: string; heading: string | RegExp; eyebrow: string | null }[] = [
   { path: '/', heading: greeting(), eyebrow: null },
-  { path: '/paper/p02/', heading: 'Accounting', eyebrow: 'CA Foundation · Paper 1' },
+  { path: '/paper/p02/', heading: PAPER_TITLE, eyebrow: 'CMA Foundation · Paper 2' },
   { path: '/topic/A09/', heading: TOPIC, eyebrow: PAPER },
   { path: '/topic/A09/sheet/', heading: `Quick sheet: ${TOPIC}`, eyebrow: PAPER },
   { path: '/play/?level=A09.L01', heading: LESSON, eyebrow: PAPER },
-  { path: '/play/?level=A09.L03', heading: 'Spot the idea', eyebrow: PAPER },
+  { path: '/play/?level=A09.L03', heading: RECOGNITION, eyebrow: PAPER },
   { path: '/practice/', heading: 'Practice', eyebrow: PAPER },
   { path: '/practice/topic/', heading: 'Topic practice', eyebrow: PAPER },
   { path: '/practice/marathon/', heading: 'Marathon', eyebrow: PAPER },
@@ -87,7 +89,7 @@ test.describe('at 1280 px', () => {
 
   test('lists use the width: catalogue, Practice hub and Settings sit in columns', async ({ page }) => {
     await seedLearner(page, SEEDED);
-    await open(page, '/paper/p02/', 'Accounting');
+    await open(page, '/paper/p02/', PAPER_TITLE);
     expect(await columns(main(page).locator('li.fl-card'))).toBeGreaterThanOrEqual(2);
 
     await open(page, '/practice/', 'Practice');
@@ -101,7 +103,7 @@ test.describe('at 1280 px', () => {
     await seedLearner(page, SEEDED);
     for (const { path, heading } of [
       { path: '/play/?level=A09.L01', heading: LESSON },
-      { path: '/play/?level=A09.L03', heading: 'Spot the idea' },
+      { path: '/play/?level=A09.L03', heading: RECOGNITION },
       { path: '/practice/play/?mode=topic&scope=A09', heading: `Topic practice: ${TOPIC}` },
       { path: '/topic/A09/sheet/', heading: `Quick sheet: ${TOPIC}` },
     ]) {
@@ -115,10 +117,10 @@ test.describe('at 1280 px', () => {
   test('deep screens show breadcrumbs that link back up', async ({ page }) => {
     await seedLearner(page, SEEDED);
     await open(page, '/topic/A09/', TOPIC);
-    await expectTrail(page, [{ label: 'Accounting', href: '/paper/p02/' }, { label: TOPIC }]);
+    await expectTrail(page, [{ label: PAPER_TITLE, href: '/paper/p02/' }, { label: TOPIC }]);
 
     await open(page, '/play/?level=A09.L01', LESSON);
-    await expectTrail(page, [{ label: 'Accounting', href: '/paper/p02/' }, { label: TOPIC, href: '/topic/A09/' }, { label: LESSON }]);
+    await expectTrail(page, [{ label: PAPER_TITLE, href: '/paper/p02/' }, { label: TOPIC, href: '/topic/A09/' }, { label: LESSON }]);
 
     await open(page, '/practice/marathon/', 'Marathon');
     await expectTrail(page, [{ label: 'Practice', href: '/practice/' }, { label: 'Marathon' }]);
@@ -135,7 +137,7 @@ test.describe('at 1280 px', () => {
       { path: '/topic/A09/', heading: TOPIC },
       { path: '/topic/A09/sheet/', heading: `Quick sheet: ${TOPIC}` },
       { path: '/play/?level=A09.L01', heading: LESSON },
-      { path: '/play/?level=A09.L03', heading: 'Spot the idea' },
+      { path: '/play/?level=A09.L03', heading: RECOGNITION },
       { path: '/practice/topic/', heading: 'Topic practice' },
       { path: '/practice/marathon/', heading: 'Marathon' },
       { path: '/practice/mission/', heading: 'Daily mission' },
@@ -156,11 +158,11 @@ test.describe('at 1280 px', () => {
     const column = async () => (await crumbs(page).locator('..').boundingBox())?.width ?? 0;
 
     await page.goto('/play/?level=Q05.L03');
-    await expect(main(page).getByText('This level is in Quantitative Aptitude. Switch your paper to play it.')).toBeVisible();
+    await expect(main(page).getByText(`This level is in ${courseTitle('P03')}. Switch your paper to play it.`)).toBeVisible();
     await expectTrail(page, [
-      { label: 'Quantitative Aptitude', href: '/paper/p03/' },
-      { label: 'Simple and compound interest', href: '/topic/Q05/' },
-      { label: 'Spot the idea' },
+      { label: courseTitle('P03'), href: '/paper/p03/' },
+      { label: topicTitle('Q05'), href: '/topic/Q05/' },
+      { label: levelTitle('Q05.L03') },
     ]);
     expect(await column()).toBeLessThanOrEqual(760);
 
@@ -170,8 +172,8 @@ test.describe('at 1280 px', () => {
     expect(await column()).toBeLessThanOrEqual(760);
 
     await page.goto('/practice/play/?mode=topic&scope=Q05');
-    await expect(main(page).getByText('This practice set is in Quantitative Aptitude. Switch your paper to play it.')).toBeVisible();
-    await expectTrail(page, [{ label: 'Practice', href: '/practice/' }, { label: 'Topic practice: Simple and compound interest' }]);
+    await expect(main(page).getByText(`This practice set is in ${courseTitle('P03')}. Switch your paper to play it.`)).toBeVisible();
+    await expectTrail(page, [{ label: 'Practice', href: '/practice/' }, { label: `Topic practice: ${topicTitle('Q05')}` }]);
     expect(await column()).toBeLessThanOrEqual(760);
 
     await page.goto('/practice/play/?mode=nope&scope=A09');
@@ -279,7 +281,7 @@ test('the brand shows in full in the narrow sidebar', async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 800 });
   await seedLearner(page, SEEDED);
   await open(page, '/', greeting());
-  const brand = page.getByRole('navigation', { name: 'Main' }).getByText('CA Ladder', { exact: true });
+  const brand = page.getByRole('navigation', { name: 'Main' }).getByText('CMA Ladder', { exact: true });
   await expect(brand).toBeVisible();
   expect(await brand.evaluate((el) => el.scrollWidth <= el.clientWidth && getComputedStyle(el).textOverflow !== 'ellipsis')).toBe(true);
 });

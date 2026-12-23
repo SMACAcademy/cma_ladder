@@ -1,9 +1,10 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { expectNoHorizontalScroll, outlineTopicIds, seedLearner, wayBack } from './helpers';
+import { courseTitle, expectNoHorizontalScroll, outlineTopicIds, seedLearner, startsWith, topicTitle, wayBack } from './helpers';
 
-const TOPIC = 'Simple and compound interest';
-/** Topics Paper Q offers, from the generated outline. */
+const TOPIC = topicTitle('Q05');
+const PAPER = courseTitle('P03');
+/** Topics Paper 3 offers, from the generated outline. */
 const TOPIC_COUNT = outlineTopicIds('P03').length;
 
 /** Picks the option test mode marks as correct, submits and waits for the feedback. */
@@ -83,12 +84,12 @@ test('topic practice from the hub', async ({ page }) => {
   // A tile is named by its title; what it holds and what is waiting describe it.
   await expect(tileLink(page, 'Topic practice')).toHaveAccessibleName('Topic practice');
   await expect(tileLink(page, 'Topic practice')).toHaveAccessibleDescription(new RegExp(`at your level.*${TOPIC_COUNT} topics to choose from$`));
-  await expect(focusGroup(page).getByRole('radio', { name: 'Quantitative Aptitude' })).toBeChecked();
+  await expect(focusGroup(page).getByRole('radio', { name: PAPER })).toBeChecked();
   await expectNoHorizontalScroll(page);
 
   await tileLink(page, 'Topic practice').click();
   await expect(page.getByRole('heading', { level: 1, name: 'Topic practice' })).toBeVisible();
-  const pick = page.getByRole('list', { name: 'Topics to practise' }).getByRole('link', { name: new RegExp(`^${TOPIC}`) });
+  const pick = page.getByRole('list', { name: 'Topics to practise' }).getByRole('link', { name: startsWith(TOPIC) });
   await expect(pick).toContainText('Not started');
   await expect(pick.locator('.sr-only')).toHaveText(', mastery 0 percent');
   await expectNoHorizontalScroll(page);
@@ -108,12 +109,12 @@ test('topic practice from the hub', async ({ page }) => {
   await expect(tile(page, 'Revise cards')).toContainText(/\d+ due/);
   await chooseFocus(page, TOPIC);
   await expect(focusGroup(page).getByRole('radio', { name: TOPIC })).toBeChecked();
-  await expect(focusGroup(page).getByRole('radio', { name: 'Quantitative Aptitude' })).not.toBeChecked();
+  await expect(focusGroup(page).getByRole('radio', { name: PAPER })).not.toBeChecked();
   await expectNoHorizontalScroll(page);
   // One tab stop; the arrow keys move the choice.
   await expect(focusGroup(page).getByRole('radio', { name: TOPIC })).toBeFocused();
   await page.keyboard.press('ArrowLeft');
-  await expect(focusGroup(page).getByRole('radio', { name: 'Quantitative Aptitude' })).toBeChecked();
+  await expect(focusGroup(page).getByRole('radio', { name: PAPER })).toBeChecked();
   await expect(tile(page, 'Topic practice')).toContainText(`${TOPIC_COUNT} topics to choose from`);
   await page.keyboard.press('ArrowRight');
   await expect(focusGroup(page).getByRole('radio', { name: TOPIC })).toBeChecked();

@@ -17,7 +17,8 @@ export default defineConfig({
   globalSetup: './tests/e2e/global-setup.ts',
   fullyParallel: true,
   // `next dev` compiles routes on first request; many parallel browsers at a cold start time out.
-  workers: process.env.CI ? 2 : 4,
+  // Three for the static run: with six or more browsers, page loads on the owner's PC hang for 30 s at a time.
+  workers: process.env.CI ? 2 : STATIC ? 3 : 4,
   expect: { timeout: 10_000 },
   // The static run follows the dev run in `check:full`; under that load a first page load once took
   // over the whole 30 s test budget. There each navigation gets its own 30 s and a test 60 s.

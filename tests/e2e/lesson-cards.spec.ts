@@ -1,15 +1,12 @@
-import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { passed, seedLearner } from './helpers';
+import { pack as A09 } from '../../src/content/A/A09.pack';
+import { courseTitle, levelTitle, passed, seedLearner, topicTitle } from './helpers';
 
 const LESSON_URL = '/play/?level=A09.L01';
 const CARDS_URL = '/play/?level=A09.L02';
-const outline = JSON.parse(readFileSync('src/generated/outline.json', 'utf8')) as {
-  courses: { id: string; units: { topics: { id: string; counts: { cards: number } }[] }[] }[];
-};
-const A09_CARDS = outline.courses.flatMap((c) => c.units.flatMap((u) => u.topics)).find((t) => t.id === 'A09')?.counts.cards ?? 0;
+const A09_CARDS = A09.cards.length;
 
-const ladder = (page: Page) => page.getByRole('list', { name: 'Levels in Depreciation and amortisation' });
+const ladder = (page: Page) => page.getByRole('list', { name: `Levels in ${topicTitle('A09')}` });
 
 async function expectNoHorizontalScroll(page: Page) {
   const { scrollWidth, clientWidth } = await page.evaluate(() => ({
@@ -29,9 +26,9 @@ test('lesson completes and unlocks cards', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await seedLearner(page);
   await page.goto('/topic/A09/');
-  await ladder(page).getByRole('link', { name: /Lesson: sharing the cost of an asset/ }).click();
+  await ladder(page).getByRole('link', { name: levelTitle('A09.L01') }).click();
   await expect(page).toHaveURL(/\/play\/\?level=A09\.L01$/);
-  await expect(page.getByRole('heading', { level: 1, name: 'Lesson: sharing the cost of an asset' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: levelTitle('A09.L01') })).toBeVisible();
   await expectNoHorizontalScroll(page);
 
   // The steps are an accordion: the first step is open, the others open on request.
@@ -73,7 +70,7 @@ test('lesson completes and unlocks cards', async ({ page }) => {
   // Finishing the lesson left no unfinished run behind.
   await expect(page.getByText('Resume', { exact: true })).toHaveCount(0);
 
-  await ladder(page).getByRole('link', { name: /Cards: rules, formats and shortcuts/ }).click();
+  await ladder(page).getByRole('link', { name: levelTitle('A09.L02') }).click();
   await expect(page.getByText(`Card 1 of ${A09_CARDS}`)).toBeVisible();
 });
 
@@ -141,7 +138,7 @@ test('grading cards schedules reviews', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await seedLearner(page);
   await page.goto(CARDS_URL);
-  await expect(page.getByRole('heading', { level: 1, name: 'Cards: rules, formats and shortcuts' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: levelTitle('A09.L02') })).toBeVisible();
 
   for (let n = 1; n <= A09_CARDS; n += 1) {
     await expect(page.getByText(`Card ${n} of ${A09_CARDS}`)).toBeVisible();
@@ -194,10 +191,10 @@ test('cards page shows the empty state when nothing is due', async ({ page }) =>
   await page.setViewportSize({ width: 320, height: 640 });
   const later = Date.now() + 3 * 86_400_000;
   await seedLearner(page, {
-    events: Array.from({ length: A09_CARDS }, (_, i) => ({
+    events: A09.cards.map(({ id }) => ({
       type: 'card_review',
       payload: {
-        cardId: `A09.card-${String(i + 1).padStart(2, '0')}`,
+        cardId: id,
         topicId: 'A09',
         grade: 'easy',
         nextDue: later,
@@ -210,7 +207,7 @@ test('cards page shows the empty state when nothing is due', async ({ page }) =>
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Cards' }).click();
   await expect(page).toHaveURL(/\/cards\/$/);
   await expect(page.getByRole('heading', { level: 2, name: 'Nothing due — come back tomorrow' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Go to Accounting' })).toHaveAttribute('href', '/paper/p02/');
+  await expect(page.getByRole('link', { name: `Go to ${courseTitle('P02')}` })).toHaveAttribute('href', '/paper/p02/');
   await expectNoHorizontalScroll(page);
 });
 
@@ -237,5 +234,5 @@ test('cards page has nothing to review before any topic is started', async ({ pa
   await seedLearner(page);
   await page.goto('/cards/');
   await expect(page.getByRole('heading', { level: 2, name: 'Nothing due — come back tomorrow' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Go to Accounting' })).toHaveAttribute('href', '/paper/p02/');
+  await expect(page.getByRole('link', { name: `Go to ${courseTitle('P02')}` })).toHaveAttribute('href', '/paper/p02/');
 });

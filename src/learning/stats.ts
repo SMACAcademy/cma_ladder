@@ -115,7 +115,7 @@ export function deriveStats(events: readonly StoredEvent[], learnerId: string, t
     const at = mockSubmittedAt.get(mockId);
     if (at === undefined) continue;
     const { kind, topicId, questionIds, isFull } = started.payload;
-    const { right, wrong } = mockMarks.get(mockId) ?? { right: 0, wrong: 0 };
+    const { right } = mockMarks.get(mockId) ?? { right: 0 };
     const earned = marksFor(right);
     activity.push({
       at,

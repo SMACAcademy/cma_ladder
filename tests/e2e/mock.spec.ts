@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { blueprintOf } from '../../src/content/blueprint';
-import { COMBINATIONS, expectNoHorizontalScroll, greeting, outlineTopicIds, readStore, saveLook, seedLearner, type Fixture } from './helpers';
+import { COMBINATIONS, expectNoHorizontalScroll, greeting, outlineTopicIds, readStore, saveLook, seedLearner, topicTitle, type Fixture } from './helpers';
 
 /** A live Paper 3 topic: a topic test on it loads one topic only, so the paper opens fast. */
 const TOPIC = 'Q05';
@@ -267,8 +267,8 @@ test('reopening after time is up shows the result', async ({ page, context }) =>
   // Recent activity lists it with the 2 right answers.
   await reopened.goto('/progress/');
   const main = reopened.getByRole('main');
-  await expect(main.getByText('Topic test · Simple and compound interest')).toBeVisible();
-  await expect(main.getByText(`2 of ${started.questionIds.length} (net 2)`)).toBeVisible();
+  await expect(main.getByText(`Topic test · ${topicTitle(TOPIC)}`)).toBeVisible();
+  await expect(main.getByText(`2 of ${started.questionIds.length} (4 marks)`)).toBeVisible();
 
   // The paper's own link now opens its result, never negative time.
   await reopened.goto(`/mock/run/?id=${id}`);
@@ -632,11 +632,11 @@ async function handIn(
 
 const LIVE_Q = () => outlineTopicIds('P03');
 
-/** A mark as the result writes it: two places at most, with a true minus sign. */
-const markOf = (n: number) => {
-  const r = Math.round(n * 100) / 100;
-  return r < 0 ? `−${-r}` : String(r);
-};
+/** Marks for a question right; a wrong or skipped one scores 0. */
+const EACH = 2;
+
+/** A mark as the result writes it: two places at most. */
+const markOf = (n: number) => String(Math.round(n * 100) / 100);
 
 /** "45 s" or "2 min 5 s", as the script writes a time. */
 const durationOf = (ms: number) => {
@@ -654,14 +654,16 @@ const SPRINT_PLAN: Plan = (i) => ({
   msSpent: (20 + 5 * i) * 1000,
 });
 
-test('the result: headline, marks by part and chapter, what to practise, time, coach, script and mistakes', async ({ page }) => {
+test('the result: headline, marks by section and module, what to practise, time, script and mistakes', async ({ page }) => {
   test.setTimeout(90_000);
   const { questionIds } = await handIn(page, { courseId: 'P03', kind: 'sprint', topicIds: LIVE_Q(), seed: 'result' }, SPRINT_PLAN);
   expect(questionIds).toHaveLength(20);
   const main = page.getByRole('main');
 
-  // Headline: the net mark with its parts. A sprint has no pass line.
-  await expect(main.getByText('12 right, 4 wrong (−1), 4 skipped: 11 of 20', { exact: true })).toBeVisible();
+  // Headline: the marks with their parts, and that a blank could only have gained. A sprint has no pass line.
+  await expect(main.getByText('24 of 40 marks', { exact: true })).toBeVisible();
+  await expect(main.getByText('12 right at 2 marks each, 4 wrong, 4 left blank.', { exact: true })).toBeVisible();
+  await expect(main.getByText('A wrong answer costs nothing in this exam, so answer every question', { exact: false })).toBeVisible();
   await expect(main.getByText(/^Pass line/)).toHaveCount(0);
 
   // The figures the page should show, worked out here from the paper as stored.
@@ -672,35 +674,34 @@ test('the result: headline, marks by part and chapter, what to practise, time, c
   const chapters = [...new Set(rows.map((r) => r.chapter))].sort((a, b) => blueprintOf('P03').indexOf(a) - blueprintOf('P03').indexOf(b));
   const tally = (rs: typeof rows) => {
     const right = rs.filter((r) => r.answer === 'right').length;
-    const wrong = rs.filter((r) => r.answer === 'wrong').length;
-    return { n: rs.length, net: right - wrong / 4, share: (right - wrong / 4) / rs.length };
+    return { outOf: rs.length * EACH, earned: right * EACH, share: right / rs.length };
   };
 
-  // Marks by part and chapter: Paper 3's three parts, each chapter's net of its questions.
-  const marks = page.getByRole('region', { name: 'Marks by part and chapter' });
-  for (const part of ['A', 'B']) await expect(marks.getByRole('heading', { level: 3, name: new RegExp(`^Part ${part}`) })).toBeVisible();
+  // Marks by section and module: Paper 3's two sections, each module's marks of its questions.
+  const marks = page.getByRole('region', { name: 'Marks by section and module' });
+  for (const part of ['A', 'B']) await expect(marks.getByRole('heading', { level: 3, name: new RegExp(`^Section ${part}`) })).toBeVisible();
   for (const chapter of chapters) {
     const t = tally(rows.filter((r) => r.chapter === chapter));
-    await expect(marks.getByRole('listitem').filter({ hasText: chapter.title })).toContainText(`${markOf(t.net)} of ${t.n}`);
+    await expect(marks.getByRole('listitem').filter({ hasText: chapter.title })).toContainText(`${markOf(t.earned)} of ${t.outOf}`);
   }
-  // A part with questions heads its mark; one without says so (which parts have live topics comes from the outline, ruling R2).
+  // A section with questions heads its marks; one without says so (which sections have live topics comes from the outline, ruling R2).
   for (const part of ['A', 'B'] as const) {
-    const name = new RegExp(`^Part ${part}`);
+    const name = new RegExp(`^Section ${part}`);
     const heading = marks.getByRole('heading', { level: 3, name });
     // `has` is matched inside each div, so it names the heading from the page, not from the region.
     const block = marks.locator('div').filter({ has: page.getByRole('heading', { level: 3, name }) });
     const inPaper = chapters.filter((c) => c.part === part);
     if (inPaper.length > 0) {
-      await expect(heading).toContainText(` of ${rows.filter((r) => r.chapter.part === part).length}`);
+      await expect(heading).toContainText(` of ${rows.filter((r) => r.chapter.part === part).length * EACH}`);
     } else {
-      await expect(block).toContainText('No questions from this part in this paper.');
+      await expect(block).toContainText('No questions from this section in this paper.');
     }
   }
 
-  // What to practise: the weakest 3 chapters (that lost marks), each to its weakest topic.
+  // What to practise: the weakest 3 modules (that lost marks), each to its weakest topic.
   const weak = chapters
     .map((chapter, order) => ({ chapter, order, ...tally(rows.filter((r) => r.chapter === chapter)) }))
-    .filter((c) => c.net < c.n)
+    .filter((c) => c.earned < c.outOf)
     .sort((a, b) => a.share - b.share || a.order - b.order)
     .slice(0, 3)
     .map(({ chapter }) => {
@@ -715,7 +716,7 @@ test('the result: headline, marks by part and chapter, what to practise, time, c
     await expect(practise.nth(i)).toHaveAttribute('href', `/practice/play/?mode=topic&scope=${topicId}`);
   }
 
-  // Time report: seconds a question by chapter against 72 s; of the chapters over it, the slowest two named.
+  // Time report: seconds a question by module against 72 s; of the modules over it, the slowest two named.
   const time = page.getByRole('region', { name: 'Time per question' });
   await expect(time).toContainText("against the exam's pace of 72 s");
   const seconds = chapters.map((chapter) => {
@@ -728,14 +729,9 @@ test('the result: headline, marks by part and chapter, what to practise, time, c
   // paper run over 72 s: at least two are named.
   const slowest = seconds.filter(({ s }) => s > 72).sort((a, b) => b.s - a.s).slice(0, 2);
   expect(slowest).toHaveLength(2);
-  const named = time.getByText(/^Slowest chapters:/);
-  await expect(named).toHaveText(`Slowest chapters: ${slowest.map(({ chapter, s }) => `${chapter.title} (${s} s a question)`).join(' and ')}.`);
+  const named = time.getByText(/^Slowest modules:/);
+  await expect(named).toHaveText(`Slowest modules: ${slowest.map(({ chapter, s }) => `${chapter.title} (${s} s a question)`).join(' and ')}.`);
   await expect(time.getByText('Slowest', { exact: true })).toHaveCount(2);
-
-  // Coach: 6 marked answers are not enough to advise on.
-  const coach = page.getByRole('region', { name: 'Answer or skip?' });
-  await expect(coach).toContainText('Mark the questions you are unsure of. After a few papers this card will tell you whether to answer or skip them.');
-  await expect(coach).toContainText('6 answers marked for review, 2 right (33%), net +1');
 
   // Marked script: every question with the answer, the right answer, why and the time; filters.
   const script = page.getByRole('region', { name: 'Marked script' });
@@ -748,7 +744,7 @@ test('the result: headline, marks by part and chapter, what to practise, time, c
   await expect(wrong).toContainText('Why');
   await expect(wrong).toContainText(`Time: ${durationOf(SPRINT_PLAN(12).msSpent as number)}`);
   await expect(wrong).toContainText('Marked for review');
-  await expect(wrong.getByRole('link', { name: 'Practise this concept: question 13' })).toHaveAttribute('href', /mode=concept&scope=P03\d+%3A/);
+  await expect(wrong.getByRole('link', { name: 'Practise this concept: question 13' })).toHaveAttribute('href', /mode=concept&scope=Q\d+%3A/);
   const show = script.getByRole('group', { name: 'Show' });
   await show.getByRole('button', { name: 'Wrong', exact: true }).click();
   await expect(items).toHaveCount(4);
@@ -766,34 +762,33 @@ test('the result: headline, marks by part and chapter, what to practise, time, c
 test('a practice paper and a full paper show the pass line', async ({ page }) => {
   test.setTimeout(90_000);
   const five: Plan = (i) => ({ answer: i < 5 ? 'right' : null });
-  // With a chapter's only topic left out, the paper is the partial practice paper: its line is 40% of its marks.
-  const fewerTopics = LIVE_Q().filter((id) => id !== 'Q15');
+  // With a module's topics left out, the paper is the partial practice paper: its line is 40% of its marks.
+  const without = blueprintOf('P03').find((c) => c.topicIds.includes('Q13'))!.topicIds;
+  const fewerTopics = LIVE_Q().filter((id) => !without.includes(id));
   const practice = await handIn(page, { courseId: 'P03', kind: 'full', topicIds: fewerTopics, seed: 'pass' }, five);
   expect(practice.isFull).toBe(false);
-  const n = practice.questionIds.length;
+  const outOf = practice.questionIds.length * EACH;
   const mark = page.getByRole('region', { name: 'Your mark' });
-  await expect(mark).toContainText(`Pass line: ${markOf(0.4 * n)} of ${n} (40% of the marks, as in the exam).`);
-  await expect(mark).toContainText(`You are ${markOf(0.4 * n - 5)} short of it.`);
+  await expect(mark).toContainText(`Pass line: ${markOf(0.4 * outOf)} of ${outOf} (40% of the marks, as in the exam).`);
+  await expect(mark).toContainText(`You are ${markOf(0.4 * outOf - 5 * EACH)} short of it.`);
 
-  // The same paper stored as a full one (every chapter ready) states the line plainly.
+  // The same paper stored as a full one (every module ready) states the line plainly.
   await handIn(page, { courseId: 'P03', kind: 'full', topicIds: fewerTopics, seed: 'pass-full' }, five, undefined, { isFull: true });
   const full = page.getByRole('region', { name: 'Your mark' });
   await expect(full).toContainText(/Pass line: [\d.]+ of \d+\. You are [\d.]+ short of it\./);
   await expect(full).not.toContainText('as in the exam');
 });
 
-test('the coach says to skip more when not-sure answers lose marks', async ({ page }) => {
-  // 11 marked answers, 1 right: 9% against the 20% break-even.
-  await handIn(page, { courseId: 'P03', kind: 'topic', topicId: TOPIC, topicIds: [TOPIC], seed: 'coach' }, (i) => ({
+test('a topic test inside the pace names no slow module and has no pass line', async ({ page }) => {
+  // Every question took 30 s, well inside the 72 s the exam allows.
+  await handIn(page, { courseId: 'P03', kind: 'topic', topicId: TOPIC, topicIds: [TOPIC], seed: 'pace' }, (i) => ({
     answer: i === 0 ? 'right' : i <= 10 ? 'wrong' : null,
     marked: i <= 10,
   }));
-  const coach = page.getByRole('region', { name: 'Answer or skip?' });
-  await expect(coach).toContainText('Your not-sure answers are costing marks: skip a question unless you can rule out at least two options.');
-  await expect(coach).toContainText('11 answers marked for review, 1 right (9%), net −1.5');
-  // Every question took 30 s: nothing to call slowest. A topic test has no pass line.
-  await expect(page.getByRole('region', { name: 'Time per question' })).toContainText('All chapters within the 72-second pace.');
-  await expect(page.getByRole('region', { name: 'Time per question' }).getByText(/^Slowest/)).toHaveCount(0);
+  await expect(page.getByText('2 of 30 marks', { exact: true })).toBeVisible();
+  const time = page.getByRole('region', { name: 'Time per question' });
+  await expect(time).toContainText('All modules within the 72-second pace.');
+  await expect(time.getByText(/^Slowest/)).toHaveCount(0);
   await expect(page.getByText(/^Pass line/)).toHaveCount(0);
 });
 
@@ -827,7 +822,7 @@ test('when no question was opened, the time report says so and judges no pace', 
   await page.goto(`/mock/result/?id=${id}`);
   const time = page.getByRole('region', { name: 'Time per question' });
   await expect(time).toContainText('No question was opened.');
-  await expect(time).not.toContainText('All chapters within');
+  await expect(time).not.toContainText('All modules within');
   await expect(time.getByText(/^Slowest/)).toHaveCount(0);
 });
 
@@ -858,13 +853,13 @@ for (const { skin, theme } of COMBINATIONS) {
 // ---- The hub, history and the ways in ----
 
 /** The rules every rehearsal card states before it starts. */
-const RULES = '−¼ for each wrong answer; skipped questions score 0; the clock cannot be paused.';
+const RULES = '2 marks a question, nothing taken off for a wrong answer; the clock cannot be paused.';
 
-/** "N of M chapters ready" for the topics of `courseId` in the outline, by the blueprint, and the full paper's size. */
-function coverageOf(courseId: 'P03' | 'P04'): { line: string; full: number } {
+/** "N of M modules ready" for the topics of `courseId` in the outline, by the blueprint, and the full paper's size. */
+function coverageOf(courseId: 'P01' | 'P03'): { line: string; full: number } {
   const live = new Set(outlineTopicIds(courseId));
   const chapters = blueprintOf(courseId).filter((c) => c.topicIds.some((id) => live.has(id)));
-  return { line: `${chapters.length} of ${blueprintOf(courseId).length} chapters ready`, full: chapters.reduce((n, c) => n + c.questions, 0) };
+  return { line: `${chapters.length} of ${blueprintOf(courseId).length} modules ready`, full: chapters.reduce((n, c) => n + c.questions, 0) };
 }
 
 const rehearsals = (page: Page) => page.getByRole('region', { name: 'Rehearsals' });
@@ -881,9 +876,9 @@ test('the hub offers the four rehearsals with the coverage, starts one, and offe
 
   const cards = rehearsals(page).getByRole('listitem');
   await expect(cards).toHaveCount(4);
-  const fullTitle = full === 100 ? 'Full paper' : `Practice paper (${full} questions)`;
+  const fullTitle = full === 50 ? 'Full paper' : `Practice paper (${full} questions)`;
   await expect(cards.getByRole('heading', { level: 2 })).toHaveText([fullTitle, 'Half paper', 'MCQ sprint', 'Topic test']);
-  await expect(cards.nth(0)).toContainText(full === 100 ? '100 questions · 2 hours' : `${full} questions · `);
+  await expect(cards.nth(0)).toContainText(full === 50 ? '50 questions · 1 hour' : `${full} questions · `);
   await expect(cards.nth(1)).toContainText(`${Math.round(full / 2)} questions · `);
   await expect(cards.nth(2)).toContainText('20 questions · 24 minutes');
   await expect(cards.nth(3)).toContainText('15 questions · 18 minutes');
@@ -928,13 +923,16 @@ test('a paper with no topics offers no mock', async ({ page }) => {
   await expect(rehearsals(page)).toHaveCount(0);
   await expect(page.getByRole('button', { name: /^Start/ })).toHaveCount(0);
 
-  // The written papers have no mocks yet.
-  await choosePaper(page, 1);
-  await expect(page.getByText('Written-paper mocks come later.')).toBeVisible();
-  await expect(page.getByRole('button', { name: /^Start/ })).toHaveCount(0);
-  await choosePaper(page, 3);
-  await expect(page.getByText(coverageOf('P03').line, { exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: /^Start/ })).toHaveCount(4);
+  // Every other Foundation paper can still be set.
+  await expect(page.getByRole('radiogroup', { name: 'Paper' }).getByRole('radio')).toHaveCount(4);
+  for (const [n, id] of [
+    [1, 'P01'],
+    [3, 'P03'],
+  ] as const) {
+    await choosePaper(page, n);
+    await expect(page.getByText(coverageOf(id).line, { exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: /^Start/ })).toHaveCount(4);
+  }
 });
 
 /** Each history paper: when it was set (days ago), its time used, how it was handed in, and its answers. */
@@ -945,8 +943,8 @@ const HISTORY: readonly { id: string; daysAgo: number; minutes: number; reason: 
 ];
 
 /**
- * Seeds a Paper 3 learner with three handed-in topic tests on the same 15 questions (HISTORY): nets
- * 8.75, 12 and 5 of 15 (58%, 80%, 33%), accuracy 67%, 100% and 60%.
+ * Seeds a Paper 3 learner with three handed-in topic tests on the same 15 questions (HISTORY): 20, 24 and
+ * 12 of 30 marks (67%, 80%, 40%), accuracy 67%, 100% and 60%.
  */
 async function seedHistory(page: Page, look?: { skin: string; theme: string }): Promise<void> {
   if (look) await saveLook(page, look.skin, look.theme, { courseId: 'P03' });
@@ -972,7 +970,7 @@ async function seedHistory(page: Page, look?: { skin: string; theme: string }): 
   await seedLearner(page, { courseId: 'P03', events });
 }
 
-const TREND = 'Net mark of the last 3 papers, oldest first: 58%, 80%, 33%';
+const TREND = 'Marks of the last 3 papers, oldest first: 67%, 80%, 40%';
 
 test('the history lists past papers newest first with their figures and a trend, and each opens its result', async ({ page }) => {
   await seedHistory(page);
@@ -981,18 +979,19 @@ test('the history lists past papers newest first with their figures and a trend,
   const rows = history.getByRole('listitem');
   await expect(rows).toHaveCount(3);
   for (const [i, figures] of [
-    ['Net 5 of 15 (33%)', 'Accuracy 60%', 'Time used 18 minutes'],
-    ['Net 12 of 15 (80%)', 'Accuracy 100%', 'Time used 12 minutes'],
-    ['Net 8.75 of 15 (58%)', 'Accuracy 67%', 'Time used 10 minutes'],
+    ['12 of 30 marks (40%)', 'Accuracy 60%', 'Time used 18 minutes'],
+    ['24 of 30 marks (80%)', 'Accuracy 100%', 'Time used 12 minutes'],
+    ['20 of 30 marks (67%)', 'Accuracy 67%', 'Time used 10 minutes'],
   ].entries()) {
     for (const text of figures) await expect(rows.nth(i)).toContainText(text);
-    await expect(rows.nth(i)).toContainText('Topic test · Simple and compound interest');
+    await expect(rows.nth(i)).toContainText(`Topic test · ${topicTitle(TOPIC)}`);
   }
   await expect(history.getByRole('img', { name: TREND })).toBeVisible();
 
   await rows.nth(0).getByRole('link').click();
   await expect(page).toHaveURL(/\/mock\/result\/\?id=hist-3$/);
-  await expect(page.getByText('6 right, 4 wrong (−1), 5 skipped: 5 of 15', { exact: true })).toBeVisible();
+  await expect(page.getByText('12 of 30 marks', { exact: true })).toBeVisible();
+  await expect(page.getByText('6 right at 2 marks each, 4 wrong, 5 left blank.', { exact: true })).toBeVisible();
 
   // The progress page shows the same history and trend.
   await page.goto('/progress/');
@@ -1007,7 +1006,7 @@ test('the Practice screen has a Mock papers tile that opens the hub', async ({ p
   await page.goto('/practice/');
   const tile = page.getByRole('region', { name: 'Ways to practise' }).getByRole('link', { name: 'Mock papers', exact: true });
   await expect(tile).toHaveAccessibleDescription(
-    /^Exam-style papers for Papers 3 and 4: the real clock, −¼ marking, and a result that tells you what to practise\./,
+    /^Exam-style Foundation papers: the real clock, 2 marks a question, and a result that tells you what to practise\./,
   );
   await tile.click();
   await expect(page).toHaveURL(/\/mock\/$/);
@@ -1023,7 +1022,7 @@ test('"Go to" offers Mock papers and each paper\'s mock', async ({ page }) => {
   const dialog = page.getByRole('dialog', { name: 'Go to' });
   await expect(dialog).toBeVisible();
   await page.keyboard.type('mock');
-  await expect(dialog.getByRole('option')).toHaveText([/^Mock papers/, /^Paper 3 mock/, /^Paper 4 mock/]);
+  await expect(dialog.getByRole('option')).toHaveText([/^Mock papers/, /^Paper 1 mock/, /^Paper 2 mock/, /^Paper 3 mock/, /^Paper 4 mock/]);
   await dialog.getByRole('option', { name: /^Paper 4 mock/ }).click();
   await expect(page).toHaveURL(/\/mock\/\?paper=P04$/);
   await expect(page.getByRole('radio', { name: /^Paper 4/ })).toBeChecked();

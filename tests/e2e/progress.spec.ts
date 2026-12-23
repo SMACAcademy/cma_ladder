@@ -1,6 +1,24 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { atLocalNoon, COMBINATIONS, expectNoHorizontalScroll, handedInFullMock, isStatic, outlineTopicIds, passed, readStore, saveLook, seedLearner } from './helpers';
+import { modulesOf } from '../../src/content/syllabus';
+import {
+  atLocalNoon,
+  COMBINATIONS,
+  courseTitle,
+  expectNoHorizontalScroll,
+  handedInFullMock,
+  isStatic,
+  levelTitle,
+  outlineTopicIds,
+  paperName,
+  passed,
+  plannedTopics,
+  readStore,
+  saveLook,
+  seedLearner,
+  topicOf,
+  topicTitle,
+} from './helpers';
 
 const DAY = 86_400_000;
 const HOUR = 3_600_000;
@@ -33,7 +51,7 @@ const WEAK = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6'].flatMap((c, i) => [1, 2, 3].ma
 
 /**
  * 20 answers (1 right), two ladder levels passed and a practice set (newest), and XP on four of the
- * last five days: the day three days back is missed and covered by the starting freeze.
+ * last five days: the day three days back is missed.
  */
 const SEEDED = [
   ...WEAK,
@@ -56,14 +74,14 @@ function dayName(daysBack: number): string {
   return `${WEEKDAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`;
 }
 
-const PAPERS = ['Paper 1 · Accounting', 'Paper 2 · Business Laws', 'Paper 3 · Quantitative Aptitude', 'Paper 4 · Business Economics'] as const;
+const PAPERS = [paperName('P01'), paperName('P02'), paperName('P03'), paperName('P04')] as const;
 
 async function openProgress(page: Page): Promise<void> {
   await page.goto('/progress/');
   await expect(page.getByRole('heading', { level: 1, name: 'Your progress' })).toBeVisible();
 }
 
-test('progress shows totals, every paper, units, weakest ideas, the calendar and activity', async ({ page }) => {
+test('progress shows totals, every paper, modules, weakest ideas, the calendar and activity', async ({ page }) => {
   await seedLearner(page, { courseId: 'P02', events: SEEDED });
   await openProgress(page);
   const main = page.getByRole('main');
@@ -75,10 +93,10 @@ test('progress shows totals, every paper, units, weakest ideas, the calendar and
   const papers = main.getByRole('region', { name: 'Your papers' });
   await expect(papers.getByRole('article')).toHaveCount(4);
   for (const name of PAPERS) await expect(papers.getByRole('article', { name, exact: true })).toBeVisible();
-  await expect(papers.getByRole('article', { name: PAPERS[0] })).toContainText('2 of 24 topics started');
-  await expect(papers.getByRole('article', { name: PAPERS[0] })).toContainText(/2 of \d+ levels passed/);
-  await expect(papers.getByRole('article', { name: PAPERS[0] })).toContainText('5% accuracy');
-  await expect(papers.getByRole('article', { name: PAPERS[1] })).toContainText('No answers yet');
+  await expect(papers.getByRole('article', { name: PAPERS[1] })).toContainText(`2 of ${plannedTopics('P02')} topics started`);
+  await expect(papers.getByRole('article', { name: PAPERS[1] })).toContainText(/2 of \d+ levels passed/);
+  await expect(papers.getByRole('article', { name: PAPERS[1] })).toContainText('5% accuracy');
+  await expect(papers.getByRole('article', { name: PAPERS[0] })).toContainText('No answers yet');
 
   const weakest = main.getByRole('region', { name: 'Weakest ideas' });
   const practise = weakest.getByRole('link', { name: /^Practise/ });
@@ -90,31 +108,31 @@ test('progress shows totals, every paper, units, weakest ideas, the calendar and
   await expect(calendar.locator('tbody tr')).toHaveCount(12);
   await expect(calendar.locator('tbody tr').last().getByRole('cell', { name: new RegExp(`^Today, ${dayName(0)}: 40 XP$`) })).toBeVisible();
   await expect(calendar.getByRole('cell', { name: `${dayName(2)}: 12 XP`, exact: true })).toBeVisible();
-  await expect(calendar.getByRole('cell', { name: `${dayName(3)}: 0 XP, streak frozen`, exact: true })).toBeVisible();
+  await expect(calendar.getByRole('cell', { name: `${dayName(3)}: 0 XP`, exact: true })).toBeVisible();
 
   const activity = main.getByRole('region', { name: 'Recent activity' }).getByRole('listitem');
   await expect(activity).toHaveCount(3);
-  await expect(activity.nth(0)).toContainText('Topic practice · Depreciation and amortisation');
+  await expect(activity.nth(0)).toContainText(`Topic practice · ${topicTitle('A09')}`);
   await expect(activity.nth(0)).toContainText('1 of 2');
-  await expect(activity.nth(1)).toContainText('Depreciation and amortisation · Spot the idea');
-  await expect(activity.nth(2)).toContainText('Rectification of errors · What kind of error is it?');
+  await expect(activity.nth(1)).toContainText(`${topicTitle('A09')} · ${levelTitle('A09.L03')}`);
+  await expect(activity.nth(2)).toContainText(`${topicTitle('A06')} · ${levelTitle('A06.L03')}`);
 });
 
-test('the paper select changes the units shown, not the learner’s paper', async ({ page }) => {
+test('the paper select changes the modules shown, not the learner’s paper', async ({ page }) => {
   await seedLearner(page, { courseId: 'P02', events: SEEDED });
   await openProgress(page);
-  const units = page.getByRole('main').getByRole('region', { name: 'By unit' });
-  const select = units.getByRole('combobox', { name: 'Paper' });
+  const modules = page.getByRole('main').getByRole('region', { name: 'By module' });
+  const select = modules.getByRole('combobox', { name: 'Paper' });
   await expect(select).toHaveValue('P02');
-  await expect(units.getByRole('listitem').first()).toContainText('Theoretical Framework');
-  await expect(units.getByRole('progressbar', { name: 'Depreciation and Amortisation: 0% mastery' })).toBeVisible();
-  await select.selectOption({ label: 'Quantitative Aptitude' });
-  await expect(units.getByRole('listitem').first()).toContainText('Ratio, Proportion, Indices and Logarithms');
-  await expect(units.getByRole('listitem').first()).toContainText('0 of 2 topics started');
-  await select.selectOption({ label: 'Business Economics' });
-  // Until its first topic is written, the paper says its topics are coming.
-  if (outlineTopicIds('P04').length === 0) await expect(units).toContainText('Topics for this paper are coming soon.');
-  else await expect(units.getByRole('listitem').first()).toContainText(/0 of \d+ topics? started/);
+  await expect(modules.getByRole('listitem').first()).toContainText(modulesOf('P02')[0]!.title);
+  await expect(modules.getByRole('progressbar', { name: `${topicOf('A09').moduleTitle}: 0% mastery` })).toBeVisible();
+  await select.selectOption({ label: courseTitle('P03') });
+  await expect(modules.getByRole('listitem').first()).toContainText(modulesOf('P03')[0]!.title);
+  await expect(modules.getByRole('listitem').first()).toContainText(`0 of ${modulesOf('P03')[0]!.topics.length} topics started`);
+  await select.selectOption({ label: courseTitle('P04') });
+  // Until its first topic is written, the paper says it is not written.
+  if (outlineTopicIds('P04').length === 0) await expect(modules).toContainText('This paper is not written yet.');
+  else await expect(modules.getByRole('listitem').first()).toContainText(/0 of \d+ topics? started/);
   expect((await readStore<{ courseId: string }>(page, 'learners')).map((l) => l.courseId)).toEqual(['P02']);
 });
 
@@ -256,7 +274,7 @@ test('progress opens offline once the shell is installed', async ({ page, contex
 });
 
 test('progress shows every paper’s readiness band with its coverage and the aggregate rule', async ({ page }) => {
-  await seedLearner(page, { courseId: 'P02', events: [...handedInFullMock('P03', 90), ...handedInFullMock('P04', 70)] });
+  await seedLearner(page, { courseId: 'P02', events: [...handedInFullMock('P03', 45), ...handedInFullMock('P04', 35)] });
   await openProgress(page);
   const readiness = page.getByRole('main').getByRole('region', { name: 'Exam readiness' });
   await expect(readiness).toContainText('An indicator, not a prediction');
@@ -276,5 +294,5 @@ test('progress shows every paper’s readiness band with its coverage and the ag
   await expect(papers.nth(0)).not.toContainText('Takes in your mock paper');
   await expect(papers.nth(2)).toContainText('Takes in your mock paper of');
   await expect(papers.nth(3)).toContainText('Takes in your mock paper of');
-  await expect(readiness).toContainText('50% of all the marks together, in one sitting');
+  await expect(readiness).toContainText('you need 40 in every paper and 50% of all the marks together, in the same term');
 });

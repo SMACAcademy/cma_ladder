@@ -1,8 +1,9 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { expectNoHorizontalScroll, seedLearner } from './helpers';
+import { courseTitle, expectNoHorizontalScroll, seedLearner, topicTitle } from './helpers';
 
-const TOPIC = 'Simple and compound interest';
+const TOPIC = topicTitle('Q05');
+const PAPER = courseTitle('P03');
 
 /** A right answer on a topic a minute ago, so the topic counts as started. */
 const started = (topicId: string, conceptId = 'c1') => ({
@@ -62,14 +63,14 @@ test('marathon runs until stopped and shows the best run', async ({ page }) => {
   await seedLearner(page, { courseId: 'P03', events: [startedQ05] });
   await openPicker(page);
   await expect(page.getByRole('region', { name: 'Best run' })).toContainText('No runs yet for this choice.');
-  await expect(page.getByRole('radio', { name: 'All started topics of Quantitative Aptitude' })).toBeChecked();
+  await expect(page.getByRole('radio', { name: `All started topics of ${PAPER}` })).toBeChecked();
   await expect(page.getByRole('radio', { name: 'Mixed' })).toBeChecked();
   const start = page.getByRole('link', { name: 'Start marathon' });
   await expect(start).toHaveAttribute('href', '/practice/play/?mode=marathon&scope=P03&difficulty=mixed');
   await start.click();
 
   // No total, a Stop button, and the questions keep coming past the first batch.
-  await expect(page.getByRole('heading', { level: 1, name: 'Marathon: Quantitative Aptitude' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: `Marathon: ${PAPER}` })).toBeVisible();
   await expectQuestion(page, 1);
   await expect(stop(page)).toBeVisible();
   await expect(page.getByRole('progressbar')).toHaveCount(0);
@@ -148,62 +149,15 @@ test('a topic run keeps at least one sub-topic ticked and sends the ticks in the
   await answerCorrectly(page);
 });
 
-test('negative mode shows the net score and skip', async ({ page }) => {
-  await seedLearner(page, { courseId: 'P03', events: [startedQ05] });
-  await openPicker(page);
-  const toggle = page.getByRole('switch', { name: 'Negative marking' });
-  await expect(toggle).toBeEnabled();
-  await expect(toggle).not.toBeChecked();
-  await toggle.check();
-  const start = page.getByRole('link', { name: 'Start marathon' });
-  await expect(start).toHaveAttribute('href', '/practice/play/?mode=marathon&scope=P03&difficulty=mixed&negative=1');
-  // Its own level: the best run of a plain marathon is not shown here.
-  await expect(page.getByRole('region', { name: 'Best run' })).toContainText('No runs yet for this choice.');
-  await start.click();
-
-  await expect(page.getByText('Net 0', { exact: true })).toBeVisible();
-  await expectQuestion(page, 1);
-  // A right answer: +1.
-  await answerCorrectly(page);
-  await expect(page.getByRole('region', { name: /^Feedback/ }).getByText('+1', { exact: true })).toBeVisible();
-  await expect(page.getByText('Net +1', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Next', exact: true }).click();
-
-  // A skip: no mark lost.
-  await expectQuestion(page, 2);
-  await page.getByRole('button', { name: 'Skip (no mark lost)' }).click();
-  await expect(page.getByRole('heading', { level: 2, name: 'Skipped' })).toBeVisible();
-  await expect(page.getByRole('region', { name: /^Feedback/ }).getByText('0', { exact: true })).toBeVisible();
-  await expect(page.getByText('Net +1', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Next', exact: true }).click();
-
-  // A wrong answer: -1/4.
-  await expectQuestion(page, 3);
-  await page.locator('[role="radio"]:not([data-testid="correct"])').first().click();
-  await page.getByRole('button', { name: 'Submit' }).click();
-  await expect(page.getByRole('region', { name: /^Feedback/ }).getByText('−¼', { exact: true })).toBeVisible();
-  await expect(page.getByText('Net +0.75', { exact: true })).toBeVisible();
-  await stop(page).click();
-
-  await expect(page.getByRole('heading', { level: 2, name: 'Marathon complete' })).toBeFocused();
-  await expect(result(page).getByText('2 answered', { exact: true })).toBeVisible();
-  await expect(result(page).getByText('1 of 2 right')).toBeVisible();
-  await expect(result(page).getByText('Net +0.75', { exact: true })).toBeVisible();
-  await expect(result(page).getByText('Best run: Net +0.75, 1 right of 2 answered')).toBeVisible();
-});
-
-test('negative mode needs MCQs', async ({ page }) => {
-  // Accounting has no negative marking at all: no switch, and a link asking for it is not a marathon.
+test('a link with a difficulty the app does not know is not a marathon', async ({ page }) => {
   await seedLearner(page, { courseId: 'P02', events: [startedA09] });
   await openPicker(page);
-  await expect(page.getByRole('switch', { name: 'Negative marking' })).toHaveCount(0);
-  await expect(page.getByText('Negative marking')).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Start marathon' })).toHaveAttribute(
     'href',
     '/practice/play/?mode=marathon&scope=P02&difficulty=mixed',
   );
-  await page.goto('/practice/play/?mode=marathon&scope=P02&difficulty=mixed&negative=1');
-  await expect(page.getByRole('heading', { name: 'This practice is not available' })).toBeVisible();
+  // The exam takes nothing off for a wrong answer, so there is no such mode.
+  await expect(page.getByText(/negative marking/i)).toHaveCount(0);
   await page.goto('/practice/play/?mode=marathon&scope=A09&difficulty=nonsense');
   await expect(page.getByRole('heading', { name: 'This practice is not available' })).toBeVisible();
 });
@@ -236,14 +190,12 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await openPicker(page);
       await page.getByRole('radio', { name: TOPIC }).check();
       await expect(page.getByRole('group', { name: 'Sub-topics' }).getByRole('checkbox').first()).toBeVisible();
-      await page.getByRole('switch', { name: 'Negative marking' }).check();
       await expect(page.locator('html')).toHaveAttribute('data-theme', colorScheme);
       await expectNoHorizontalScroll(page);
       await expectAccessible(page, 'picker');
 
       await page.getByRole('link', { name: 'Start marathon' }).click();
       await expectQuestion(page, 1);
-      await expect(page.getByRole('button', { name: 'Skip (no mark lost)' })).toBeVisible();
       await expectNoHorizontalScroll(page);
       await expectAccessible(page, 'question');
       await answerCorrectly(page);

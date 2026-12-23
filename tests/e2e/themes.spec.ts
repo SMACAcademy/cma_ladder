@@ -1,6 +1,19 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { atLocalNoon, COMBINATIONS, expectNoHorizontalScroll, greeting, openSession, passed, saveLook, seedLearner, type Fixture } from './helpers';
+import {
+  atLocalNoon,
+  COMBINATIONS,
+  courseTitle,
+  expectNoHorizontalScroll,
+  greeting,
+  openSession,
+  passed,
+  saveLook,
+  seedLearner,
+  startsWith,
+  topicTitle,
+  type Fixture,
+} from './helpers';
 
 type FirstPaint = { __firstPaint?: { skin: string | null; theme: string | null; frame: string | null } };
 
@@ -377,28 +390,28 @@ test('each paper wears its own hue on Home, in its catalogue and on its topic pa
   await page.goto('/');
   const papers = page.getByRole('region', { name: 'Your papers' });
   await expect(papers.getByRole('button')).toHaveCount(4);
-  const hues = { Accounting: '--paper-a', 'Business Laws': '--paper-l', 'Quantitative Aptitude': '--paper-q', 'Business Economics': '--paper-e' };
-  for (const [title, token] of Object.entries(hues)) {
-    const tile = papers.getByRole('button', { name: new RegExp(`^${title}`) });
-    expect(await hueOf(tile), title).toBe(await tokenColour(page, token));
+  const hues = { P01: '--paper-1', P02: '--paper-2', P03: '--paper-3', P04: '--paper-4' };
+  for (const [id, token] of Object.entries(hues)) {
+    const tile = papers.getByRole('button', { name: startsWith(courseTitle(id)) });
+    expect(await hueOf(tile), id).toBe(await tokenColour(page, token));
   }
   // The chosen paper is bordered in its hue, and says so in words.
   const chosen = papers.getByRole('button', { pressed: true });
   await expect(chosen).toContainText('Current paper');
-  expect(await chosen.evaluate((el) => getComputedStyle(el).borderTopColor)).toBe(await tokenColour(page, '--paper-a'));
+  expect(await chosen.evaluate((el) => getComputedStyle(el).borderTopColor)).toBe(await tokenColour(page, '--paper-2'));
 
   await page.goto('/paper/p03/');
-  const header = page.locator('header').filter({ has: page.getByRole('heading', { level: 1, name: 'Quantitative Aptitude' }) });
+  const header = page.locator('header').filter({ has: page.getByRole('heading', { level: 1, name: courseTitle('P03') }) });
   await expect(header).toBeVisible();
-  expect(await hueOf(header)).toBe(await tokenColour(page, '--paper-q'));
+  expect(await hueOf(header)).toBe(await tokenColour(page, '--paper-3'));
   expect(await header.evaluate((el) => getComputedStyle(el).backgroundImage)).toMatch(/linear-gradient/);
   const topic = page.getByRole('main').getByRole('listitem').filter({ has: page.getByRole('link') }).first();
-  expect(await hueOf(topic)).toBe(await tokenColour(page, '--paper-q'));
+  expect(await hueOf(topic)).toBe(await tokenColour(page, '--paper-3'));
 
   await page.goto('/topic/A09/');
-  const topicHeader = page.locator('header').filter({ has: page.getByRole('heading', { level: 1, name: 'Depreciation and amortisation' }) });
+  const topicHeader = page.locator('header').filter({ has: page.getByRole('heading', { level: 1, name: topicTitle('A09') }) });
   await expect(topicHeader).toBeVisible();
-  expect(await hueOf(topicHeader)).toBe(await tokenColour(page, '--paper-a'));
+  expect(await hueOf(topicHeader)).toBe(await tokenColour(page, '--paper-2'));
 });
 
 test('feedback is framed in the correct or wrong hue, with its words and icon', async ({ page }) => {
@@ -444,7 +457,7 @@ test('home greets on a gradient card, with stat pills and a glowing bar for toda
   const today = page.getByRole('region', { name: 'Today' });
   const pills = today.locator('.fl-stat-pill');
   await expect(pills).toHaveCount(3);
-  await expect(pills.filter({ hasText: 'days in a row' })).toContainText('2');
+  await expect(pills.filter({ hasText: 'days studied' })).toContainText('2');
   await expect(pills.filter({ hasText: 'in all' })).toContainText('24 XP');
 
   // The bars are an accent gradient; today's glows and breathes.
@@ -520,11 +533,11 @@ for (const { skin, theme } of COMBINATIONS) {
     await audit('mistakes');
 
     await page.goto('/paper/p02/');
-    await expect(page.getByRole('heading', { level: 1, name: 'Accounting' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: courseTitle('P02') })).toBeVisible();
     await audit('catalogue');
 
     await page.goto('/topic/A09/');
-    await expect(page.getByRole('heading', { level: 1, name: 'Depreciation and amortisation' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: topicTitle('A09') })).toBeVisible();
     await audit('topic');
   });
 }

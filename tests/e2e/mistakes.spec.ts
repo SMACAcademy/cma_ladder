@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { expectNoHorizontalScroll, seedLearner } from './helpers';
+import { expectNoHorizontalScroll, seedLearner, topicTitle } from './helpers';
 
 const question = (page: Page) => page.getByRole('heading', { level: 2, name: /^Question \d+ of \d+/ });
 const tileLink = (page: Page, title: string) => page.getByRole('main').getByRole('link', { name: title, exact: true });
@@ -184,7 +184,7 @@ test('a question that has changed stays listed and is left out of the review', a
   await page.goto('/mistakes/');
   await expect(review(page)).toContainText('2 mistakes waiting');
   await expect(review(page)).toContainText('1 question has changed since and is left out of the review.');
-  const group = page.getByRole('region', { name: 'Depreciation and amortisation' });
+  const group = page.getByRole('region', { name: topicTitle('A09') });
   const items = group.getByRole('listitem');
   // Newest first: the hand-written question, then the one that has changed.
   await expect(items).toHaveCount(2);
