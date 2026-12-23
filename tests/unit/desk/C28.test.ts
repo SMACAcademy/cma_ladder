@@ -8,6 +8,10 @@ deskSuite(units, { theory: ['C28.d5'], noAccounts: units.map((u) => u.id) });
 const unit = (n: number) => units[n - 1]!;
 
 describe('budgets add up', () => {
+  it('purchases: the maker has a name that fits any product', () => sweep(unit(1), (s) => {
+    expect(s.prompt.text).not.toMatch(/^\S+ (Oils|Foods|Soaps|Paints|Coatings|Chemicals|Extracts|Polymers)/);
+  }));
+
   it('purchases: usage, stocks and cost', () => sweep(unit(1), (s) => {
     for (const col of [1, 2]) {
       const v = (l: RegExp) => line(s, /^Material purchase budget/, l, col);

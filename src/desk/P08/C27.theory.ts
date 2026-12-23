@@ -1,4 +1,4 @@
-/** C27.d4: theory. One of three comparisons in four points, then the key factor or the working of budgetary control in three. */
+/** C27.d4: theory. One of four questions in four points, then the key factor or the working of budgetary control in three. */
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
 import { step, unitsFor } from './kit';
@@ -27,14 +27,14 @@ const SCENES: Scene[] = [
 
 interface Part { ask: string; title: string; points: string[]; guide: string[] }
 
-const PARTS: Record<'flexible' | 'standards' | 'zero', (x: Scene) => Part> = {
+const PARTS: Record<'flexible' | 'standards' | 'zero' | 'forecast', (x: Scene) => Part> = {
   flexible: (x) => ({
     ask: '(a) State four ways in which a flexible budget differs from a fixed budget. (4 marks)',
     title: '(a) Flexible and fixed budgets',
     points: [
       '**Levels covered.** A fixed budget is drawn up for one level of activity. A flexible budget gives figures for any level within a range.',
       `**Behaviour of costs.** A flexible budget must divide costs into fixed, such as ${x.fixed}, and variable, such as ${x.variable}, and split the mixed ones. A fixed budget can be made without this.`,
-      `**Change in output.** If ${x.firm} makes more or fewer ${x.makes} than planned, a fixed budget stays as it is. A flexible budget is worked out again for the output reached.`,
+      `**Change in output.** If the output of ${x.makes} differs from the plan, a fixed budget stays as it is. A flexible budget is worked out again for the output reached.`,
       '**Use in control.** A fixed budget compares the costs of two different volumes. A flexible budget compares actual cost with what that same output should have cost, so the gap shows how well costs were controlled.',
     ],
     guide: ['One level of activity against a range of levels', 'Costs divided by behaviour, which only the flexible budget needs', 'Stays unchanged against being worked out for the output reached', 'Fair measure of cost control only under the flexible budget'],
@@ -44,7 +44,7 @@ const PARTS: Record<'flexible' | 'standards' | 'zero', (x: Scene) => Part> = {
     title: '(a) Budgetary control and standard costing',
     points: [
       `**Reach.** Budgets are set for every function of ${x.firm}, such as sales, cash and research. Standards are set mainly for production costs, such as ${x.variable}.`,
-      `**Unit or total.** A standard says what one unit of ${x.makes} should cost. A budget states totals for a department and a period.`,
+      `**Unit or total.** A standard says what one unit of output should cost. A budget states totals for a department and a period.`,
       '**Aim.** Standard costing serves the control of cost. Budgetary control plans and guides the whole business, up to its profit and financial position.',
       '**Study of differences.** Standard costing splits a variance into causes such as price and usage. A budget report usually shows the difference in total.',
     ],
@@ -60,6 +60,17 @@ const PARTS: Record<'flexible' | 'standards' | 'zero', (x: Scene) => Part> = {
       '**Difficulty.** Preparing and ranking many packages takes much time and paper, and the ranking depends partly on opinion.',
     ],
     guide: ['Starting point: nothing, against last year’s figures', 'Whole activities described and ranked, against a look at changes only', 'A gain: useless activities end, or money goes to the best use', 'A difficulty: time and cost, judgement in ranking, or fear among staff'],
+  }),
+  forecast: (x) => ({
+    ask: '(a) State four ways in which a budget differs from a forecast. (4 marks)',
+    title: '(a) Budgets and forecasts',
+    points: [
+      `**Nature.** A forecast is an estimate of what is likely to happen. A budget is a target that ${x.firm} means to reach.`,
+      `**Order.** The forecast comes first, for example of the demand for ${x.makes}. The budget is then built on it.`,
+      `**Reach.** A forecast may cover events that nobody in the firm can control, such as the weather. A budget covers what its managers can do something about, such as spending on ${x.variable}.`,
+      '**Use.** Actual results are compared with the budget, and managers answer for the gap. A forecast sets nobody a target, so it is no measure of a manager’s work.',
+    ],
+    guide: ['An estimate of what is likely, against a target to be reached', 'The forecast first, and the budget built on it', 'Events outside the firm’s control, against action by its managers', 'Only the budget serves to compare results and fix responsibility'],
   }),
 };
 
@@ -88,7 +99,7 @@ const ENDS: Record<'factor' | 'steps', (x: Scene) => Part> = {
 
 function build(rng: Rng): DeskSheet {
   const x = rng.pick(SCENES);
-  const a = PARTS[rng.pick(['flexible', 'standards', 'zero'] as const)](x);
+  const a = PARTS[rng.pick(['flexible', 'standards', 'zero', 'forecast'] as const)](x);
   const b = ENDS[rng.pick(['factor', 'steps'] as const)](x);
   const list = (p: Part) => ({ text: [`**${p.title}**`, ...p.points.map((t, i) => `${i + 1}. ${t}`)].join('\n') });
   return {

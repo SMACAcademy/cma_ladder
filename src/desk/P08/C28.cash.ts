@@ -173,7 +173,7 @@ function buildOverdraft(rng: Rng): DeskSheet | null {
     ],
     answer: [
       {
-        text: `**(a) Receipts from customers**\nPayment in the month of sale brings ${same}% less ${off}% of it.`,
+        text: `**(a) Receipts from customers**\nOf the ${same}% paid in the month of sale, the discount leaves ${100 - off}%.`,
         tables: [statement('Receipts from customers (₹)', three, [
           [`From the sales of the month: ${same}% × ${100 - off}%`, ...parts.map((p) => p[0])],
           [`From the month before: ${next}%`, ...parts.map((p) => p[1])],

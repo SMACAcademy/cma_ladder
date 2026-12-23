@@ -61,7 +61,7 @@ const MASTER: Fact[] = [
   fact('A budgeted balance sheet needs the closing stocks, debtors and creditors planned for the period.', 'A budgeted balance sheet can be drawn up from the sales budget alone.', 'These balances come from the stock plans and from the credit terms.'),
   fact('The production budget is stated in units and has no selling price in it.', 'The production budget is stated at selling price.', 'It tells the works how many units to make. Its cost is worked out next.'),
   fact('Material purchases differ from material usage when stock of material is to change.', 'Material purchases are always the same as material usage.', 'Buying also builds up stock, or stock is used up instead of buying.'),
-  fact('A sales budget may be split by product, area, customer or month.', 'A sales budget must show one total only, for the whole firm.', 'The split shows each manager the share to be achieved.'),
+  fact('A sales budget may be split by product, area, customer or month.', 'A sales budget must show one total only, for the whole firm.', 'Split in this way, it shows each manager what to achieve.'),
   fact('If finished stock is to fall, fewer units are made than sold.', 'If finished stock is to fall, more units are made than sold.', 'Part of the sales is met from stock.'),
   fact('Normal waste of material is allowed for in the usage budget.', 'Normal waste of material is left out of the usage budget and reported later.', 'It cannot be avoided, so enough material must be planned for it.'),
   fact('The labour budget shows whether workers must be hired or overtime worked.', 'The labour budget shows only the wages paid in the past year.', 'It sets the hours needed against the hours available.'),

@@ -5,6 +5,7 @@ import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
 import { agrees, clean, figure, inr, num, pickFirm, pickMonth, printed, step, unitsFor } from './kit';
 import { grab, percentCheck, rate, rupeeCheck, statement, unitCheck } from './C22.kit';
+import { towards } from './C25.kit';
 
 const unitOf = unitsFor('C27');
 const sum = (xs: readonly number[]) => xs.reduce((a, b) => a + b, 0);
@@ -276,11 +277,11 @@ function buildReport(rng: Rng): DeskSheet | null {
         ],
       }],
     },
-    conventions: [`The standard time is ${hoursEach} hours a unit.`, 'Activity and capacity are measured against the budgeted hours.', 'Ratios are rounded to two decimal places.'],
+    conventions: [`The standard time is ${hoursEach} hours a unit.`, 'Activity and capacity are measured against the budgeted hours.', 'Ratios are rounded to two decimal places.', 'Write favourable or adverse beside each variance. When you check your answer, enter the amount only: the name of the box gives the right direction, so compare yours with it.'],
     checkpoints: [
       rupeeCheck('overheads', 'Factory overheads allowed for the actual output', flexed[2] as number, `Keep the fixed ${share}%, and change only the rest with output.`),
       rupeeCheck('allowed', 'Total cost allowed for the actual output', tf, 'Material and wages move with output, office overheads do not.', (own) => (flexed[0] as number) + (flexed[1] as number) + office + (own.overheads ?? 0)),
-      rupeeCheck('gap', 'Total variance (amount only)', Math.abs(gap), 'Compare the total allowed with the total spent.', (own) => (gap > 0 ? 1 : -1) * ((own.allowed ?? 0) - ta)),
+      rupeeCheck('gap', towards('Total variance', gap), Math.abs(gap), 'Compare the total allowed with the total spent.', (own) => Math.abs((own.allowed ?? 0) - ta)),
       percentCheck('activity', 'Activity ratio', r.activity, 'Standard hours of the units made ÷ budgeted hours.'),
       percentCheck('capacity', 'Capacity ratio', r.capacity, 'Hours worked ÷ budgeted hours.'),
     ],
@@ -318,7 +319,7 @@ function buildReport(rng: Rng): DeskSheet | null {
       step(0.5, `Office overheads left at ${inr(office)}`),
       step(1, `Actual costs beside the flexible budget, with a variance marked F or A for each cost`),
       step(1, `Total variance of ${inr(Math.abs(gap))} ${word}`),
-      step(0.5, 'Says that the comparison must be made for the output really reached'),
+      step(0.5, `Says what the report shows: ${gap > 0 ? 'less' : 'more'} was spent than the output really reached allows`),
       step(0.5, `Activity ratio of ${r.activity}%`),
       step(0.5, `Capacity ratio of ${r.capacity}%`),
       step(1, `Efficiency ratio of ${r.efficiency.toFixed(2)}%`),

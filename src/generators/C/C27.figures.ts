@@ -7,7 +7,7 @@ import type { CommonError } from '@/content/types';
 import { allowance, controlRatios, splitByShare, splitCost } from '@/engine/costing/budget';
 import { isWhole } from '@/engine/math/money';
 import type { Template } from '../api';
-import { COUNT, PERCENT, RUPEES, amounts, computedTextTemplate, count, err, figureTemplate, grab, percents, pickFirm, pickMonth, pickProduct, rupees, sum, val } from './costing.shared';
+import { COUNT, PERCENT, RUPEES, amounts, computedTextTemplate, count, err, figureTemplate, grab, percents, pickFirm, pickMonth, pickProduct, rupees, sum, val, type OptionFormat } from './costing.shared';
 import { signedErrors, twoMarks } from './C22.shared';
 
 const whole = (...xs: number[]) => xs.every((x) => isWhole(x) && x > 0);
@@ -17,6 +17,7 @@ const RANGE = 'Fixed costs, and variable cost per unit, stay as they are over th
 
 const LIMITS = ['Sales demand', 'Machine hours', 'Hours of skilled workers', 'Supply of material'] as const;
 const NEEDS = ['Machine hours', 'Skilled hours', 'Material'] as const;
+const allows = (limit: string) => (/hours/i.test(limit) ? 'allow' : 'allows');
 
 const keyFactor = computedTextTemplate({
   id: 'C27.find-the-key-factor',
@@ -41,12 +42,12 @@ const keyFactor = computedTextTemplate({
       ])],
       hints: ['Turn each limit into units of the product.', 'Which gives the fewest units?'],
       working: [{ title: 'Units each limit allows', text: LIMITS.map((l, i) => `${l}: ${i === 0 ? '' : `${count(allowed[i - 1] as number)} ÷ ${each[i - 1]} = `}${count(units[i] as number)}`).join('; ') }],
-      explanation: `${name} allows only ${count(low)} units, fewer than any other limit, so the other budgets are built around it.`,
+      explanation: `${name} ${allows(name)} only ${count(low)} units, fewer than any other limit, so the other budgets are built around it.`,
       correct: name,
-      errors: LIMITS.filter((l) => l !== name).map((l, i): CommonError<string> => {
+      errors: LIMITS.filter((l) => l !== name).map((l): CommonError<string> => {
         const own = units[LIMITS.indexOf(l)] as number;
         const main = at === 0 ? l === 'Machine hours' : l === 'Sales demand';
-        return main && l === 'Sales demand' ? err(l, 'Took demand as the key factor without checking.', `Demand is ${count(own)} units, but fewer can be made.`, true) : err(l, i % 2 ? 'Compared the hours and kilograms with one another.' : 'Did not turn the limit into units.', `This allows ${count(own)} units, more than the ${count(low)} that another limit allows.`, main || undefined);
+        return main && l === 'Sales demand' ? err(l, 'Took demand as the key factor without checking.', `Demand is ${count(own)} units, but fewer can be made.`, true) : err(l, allowed[LIMITS.indexOf(l) - 1] === Math.min(...allowed) ? 'Took the smallest number of hours or kilograms.' : 'Did not turn the limit into units.', `This allows ${count(own)} units, more than the ${count(low)} that another limit allows.`, main || undefined);
       }),
     };
   },
@@ -65,7 +66,10 @@ const salesAllowed = figureTemplate({
     const [f, p] = [pickFirm(rng), pickProduct(rng)];
     const make = rng.step(3000, 9000, 200);
     const [hours, kg] = [rng.pick([2, 3, 4]), rng.pick([3, 5, 6])];
-    const materialUnits = make + 100 * rng.int(3, 15);
+    const other = make + 100 * rng.int(3, 15);
+    const machines = rng.bool();
+    const [machineUnits, materialUnits] = machines ? [make, other] : [other, make];
+    const [key, slack] = machines ? ['Machine hours', 'Material'] : ['Material', 'Machine hours'];
     const opening = 50 * rng.int(6, 24);
     const closing = 50 * rng.int(6, 24);
     if (Math.abs(opening - closing) < 100) return null;
@@ -74,23 +78,23 @@ const salesAllowed = figureTemplate({
     return {
       text: `${f} could sell ${count(demand)} ${p.many} next year, but its supplies are limited as shown. It will begin the year with ${count(opening)} finished units and must end it with ${count(closing)}. How many units can it plan to sell?`,
       tables: [table(['Particulars', 'Needed for one unit', 'Most for the year'], [
-        ['Machine hours', `${hours} hours`, `${count(make * hours)} hours`],
+        ['Machine hours', `${hours} hours`, `${count(machineUnits * hours)} hours`],
         ['Material', `${kg} kg`, `${count(materialUnits * kg)} kg`],
       ])],
       conventions: ['No machine time can be added and no more material can be bought during the year.'],
       hints: ['First find the units that can be made.', 'What does the change in finished stock do to the units left for sale?'],
       working: [
-        { title: 'Units that can be made', text: `Machines: ${count(make * hours)} ÷ ${hours} = ${count(make)}. Material: ${count(materialUnits * kg)} ÷ ${kg} = ${count(materialUnits)}. Machine hours are the key factor.` },
+        { title: 'Units that can be made', text: `Machines: ${count(machineUnits * hours)} ÷ ${hours} = ${count(machineUnits)}. Material: ${count(materialUnits * kg)} ÷ ${kg} = ${count(materialUnits)}. The smaller figure counts, so the key factor is ${key.toLowerCase()}.` },
         { title: 'Units to sell', text: `${count(make)} + ${count(opening)} - ${count(closing)} = ${count(answer)}` },
       ],
-      explanation: `Machine hours allow ${count(make)} units. With the change in stock, ${count(answer)} can be sold.`,
+      explanation: `${key} ${allows(key)} ${count(make)} units. With the change in stock, ${count(answer)} can be sold.`,
       answer,
       errors: [
         err(make + closing - opening, 'Turned the stock adjustment round.', 'That is the rule for units to make from units to sell. Here opening stock adds to what can be sold.', true),
         err(make, 'Left out the change in finished stock.', 'Stock at the start can be sold, and stock kept at the end cannot.'),
-        err(materialUnits + opening - closing, 'Took material as the key factor.', 'The machines allow fewer units than the material does.'),
+        err(other + opening - closing, `Took ${slack.toLowerCase()} as the key factor.`, `${key} ${allows(key)} fewer units.`),
         err(make + opening, 'Forgot the stock to be kept at the end.', 'These units must not be sold.'),
-        err(demand, 'Planned to sell all that is demanded.', 'The machine hours do not allow so many units.'),
+        err(demand, 'Planned to sell all that is demanded.', `${key} ${machines ? 'do' : 'does'} not allow so many units.`),
       ],
     };
   },
@@ -277,6 +281,94 @@ const nextYear = figureTemplate({
   },
 });
 
+const nextWages = figureTemplate({
+  id: 'C27.wages-when-productivity-rises',
+  conceptId: 'c5',
+  difficulty: 'medium',
+  format: RUPEES,
+  build(rng) {
+    const [grow, raise, faster] = [rng.pick([10, 20, 25, 30, 40, 50]), rng.pick([4, 6, 8, 10, 12, 15]), rng.pick([5, 10, 20, 25])];
+    if (raise === faster || grow === faster) return null;
+    const wages = 100 * (100 + faster) * rng.int(8, 40);
+    const [g, r, p] = [100 + grow, 100 + raise, 100 + faster].map((x) => x / 100) as [number, number, number];
+    const answer = Math.round((wages * g * r * 100) / p) / 100;
+    if (!whole(answer)) return null;
+    return {
+      text: `Direct wages of ${pickFirm(rng)} are ${rupees(wages)} this year. Next year output will be ${grow}% higher, the wage rate per hour will rise by ${raise}%, and each worker will make ${faster}% more units in an hour. What should the budget for direct wages be next year?`,
+      conventions: ['All wages are paid by the hour, for hours worked.'],
+      hints: ['Does higher productivity mean more hours or fewer hours for the same output?'],
+      working: [
+        { title: 'Hours', text: `Output rises to ${100 + grow}%, and one hour makes ${100 + faster}% of what it made before. Hours change to ${100 + grow} ÷ ${100 + faster} of this year’s.` },
+        { title: 'Wages', text: `${rupees(wages)} × ${100 + grow}/100 × 100/${100 + faster} × ${100 + raise}/100 = ${rupees(answer)}` },
+      ],
+      explanation: `More units in an hour means fewer hours to pay for, so divide by ${100 + faster}/100. The budget is ${rupees(answer)}.`,
+      answer,
+      errors: [
+        err(wages * g * r * p, 'Multiplied by the rise in productivity.', 'That would mean more hours for each unit. Faster work needs fewer.', true),
+        err(wages * g * r, 'Left out the rise in productivity.', 'The same output takes fewer hours than before.'),
+        err((wages * g) / p, 'Left out the rise in the wage rate.', 'Every hour costs more next year.'),
+        err((wages * r) / p, 'Left out the growth of output.', 'More units need more hours.'),
+        ...(faster >= 10 ? [err(wages * g * r * (2 - p), `Took ${faster}% off the hours.`, `If an hour makes ${faster}% more, the hours fall to 100 ÷ ${100 + faster}, which is less than ${faster}% off.`)] : []),
+      ],
+    };
+  },
+  check(q) {
+    const [grow = NaN, raise = NaN, faster = NaN] = percents(q);
+    return ((amounts(q)[0] ?? NaN) * (100 + grow) * (100 + raise)) / (100 * (100 + faster));
+  },
+});
+
+const HOUR_RATE: OptionFormat = { dp: 2, text: (n) => `₹ ${n.toFixed(2)}`, roundingNote: 'Rates in the options are rounded to the nearest paisa.' };
+const hourlyRate = figureTemplate({
+  id: 'C27.overhead-rate-at-another-capacity',
+  conceptId: 'c5',
+  difficulty: 'complex',
+  format: HOUR_RATE,
+  build(rng) {
+    const [now, to] = rng.pick([[80, 70], [80, 90], [80, 60], [75, 90], [60, 75], [70, 90], [90, 75]] as const);
+    const each = 20 * rng.int(4, 10); // hours for each 1% of capacity
+    const hours = now * each;
+    const share = rng.pick([20, 30, 40, 60]);
+    const variable = now * 10 * rng.int(20, 60);
+    const power = now * 10 * rng.int(15, 45);
+    const fixed = 1000 * rng.int(20, 60);
+    const line = splitByShare(power, now, share);
+    const then = { variable: (variable * to) / now, power: allowance(line, to) };
+    if (!whole(line.fixed, then.power, then.variable)) return null;
+    const cost = then.variable + then.power + fixed;
+    const total = variable + power + fixed;
+    if (Math.abs(((100 * cost) / (each * to)) % 1 - 0.5) < 0.02) return null; // too near half a paisa
+    return {
+      text: `At ${now}% of capacity a shop of ${pickFirm(rng)} works ${count(hours)} direct labour hours a month and has the overheads shown. What overhead rate per labour hour should its flexible budget show at ${to}% of capacity?`,
+      tables: [table(['Overhead', `At ${now}%`], [['Indirect material (variable)', rupees(variable)], [`Power (${share}% fixed)`, rupees(power)], ['Rent and salaries (fixed)', rupees(fixed)]])],
+      conventions: ['Labour hours move in proportion to capacity.'],
+      hints: ['Find the total overheads at the new level first.', 'How many labour hours are worked at that level?'],
+      working: [
+        { title: 'Power', text: `Fixed ${rupees(line.fixed)}; variable ${rupees(power - line.fixed)} × ${to} ÷ ${now} = ${rupees(then.power - line.fixed)}; together ${rupees(then.power)}` },
+        { title: 'Total overheads', text: `${rupees(then.variable)} + ${rupees(then.power)} + ${rupees(fixed)} = ${rupees(cost)}` },
+        { title: 'Rate', text: `Hours: ${count(hours)} × ${to} ÷ ${now} = ${count(each * to)}. ${rupees(cost)} ÷ ${count(each * to)} = ${HOUR_RATE.text(cost / (each * to))}` },
+      ],
+      explanation: `The fixed overheads are spread over ${to < now ? 'fewer' : 'more'} hours, so the rate ${to < now ? 'rises' : 'falls'} to ${HOUR_RATE.text(cost / (each * to))}.`,
+      answer: cost / (each * to),
+      errors: [
+        err(total / hours, 'Kept the rate of the present level.', 'The fixed overheads are now spread over a different number of hours.', true),
+        err(total / (each * to), 'Kept the total overheads unchanged.', 'The variable overheads move with the hours.'),
+        err(cost / hours, 'Divided by the hours of the present level.', 'Both the overheads and the hours have to be those of the new level.'),
+        err(((variable + power) * (to / now) + fixed) / (each * to), 'Treated power as wholly variable.', `${share}% of it is fixed.`),
+        err((then.variable + power + fixed) / (each * to), 'Treated power as wholly fixed.', `Only ${share}% of it is fixed.`),
+      ],
+    };
+  },
+  check(q) {
+    const [now = NaN, to = NaN] = percents(q);
+    const rows = q.prompt.tables?.[0]?.rows ?? [];
+    const [v = NaN, p = NaN, f = NaN] = rows.map((r) => val(q, r[0] as string));
+    const s = Number(/(\d+)%/.exec(rows[1]?.[0] ?? '')?.[1]) / 100;
+    const hours = grab(q, /works ([\d,]+) direct/);
+    return (v + p * (1 - s)) / hours + ((p * s + f) * now) / (hours * to);
+  },
+});
+
 // ---------------------------------------------------------------- c6: profit, allowances and ratios
 
 const profitAtLevel = figureTemplate({
@@ -358,7 +450,7 @@ const againstAllowance = computedTextTemplate({
       err((budget * share * made) / (100 * planned) + line.variable * planned - actual, 'Changed the fixed part and kept the variable part.', 'It is the variable part that moves with output.'),
     ], say, { mistake: 'Read the direction the wrong way round.', why: 'Spending more than the allowance is adverse, and spending less is favourable.' });
     if (errors === null) return null;
-    const cost = rng.pick(['Factory overheads', 'Maintenance', 'Power and light', 'Selling costs']);
+    const cost = rng.pick(['Factory overheads', 'Maintenance costs', 'Power and light', 'Packing costs']);
     return {
       text: `${cost} of ${pickFirm(rng)} were budgeted at ${rupees(budget)} for ${count(planned)} units, with ${share}% of the amount fixed. In ${pickMonth(rng)} the firm made ${count(made)} units and spent ${rupees(actual)}. How does the spending compare with the flexible budget?`,
       conventions: ['The variable part moves in proportion to output.'],
@@ -503,6 +595,12 @@ const packages = computedTextTemplate({
       err(funded(ranked(packs, (p) => p.benefit - p.cost), money - law), 'Ranked by benefit less cost.', 'Money is short, so what counts is the benefit from each rupee.'),
       err(funded(ranked(packs, (p) => -value(p)), money - law), 'Ranked from the lowest benefit per rupee.', 'The best use of the money comes first.'),
     ];
+    let left = money - law;
+    const steps = ranked(packs, value).map((p) => {
+      if (p.cost > left) return `${p.name} needs ${rupees(p.cost)}, so it is passed over`;
+      left -= p.cost;
+      return `${p.name} takes ${rupees(p.cost)} and leaves ${left === 0 ? 'nothing' : rupees(left)}`;
+    });
     if (errors[0]?.value === correct || new Set(errors.map((e) => e.value).filter((v) => v !== correct)).size < 3) return null;
     return {
       text: `${pickFirm(rng)} uses zero-based budgeting and has ${rupees(money)} for the five packages below. The fire safety package is required by law and must be funded. Which of the other packages get money?`,
@@ -512,7 +610,7 @@ const packages = computedTextTemplate({
       working: [
         { title: 'Money left after L', text: `${rupees(money)} - ${rupees(law)} = ${rupees(money - law)}` },
         { title: 'Benefit for each rupee', text: ranked(packs, value).map((p) => `${p.name} ${value(p).toFixed(2)}`).join(', ') },
-        { title: 'Funded in this order', text: `${correct}, at a cost of ${rupees(sum(packs.filter((p) => new RegExp(`\\b${p.name}\\b`).test(correct)).map((p) => p.cost)))}` },
+        { title: 'Funded in that order', text: steps.join('; ') },
       ],
       explanation: `Taken by benefit for each rupee, the money left after package L covers ${correct}.`,
       correct,
@@ -534,4 +632,4 @@ const packages = computedTextTemplate({
   },
 });
 
-export const figureTemplates: Template[] = [keyFactor, salesAllowed, thirdLevel, unitCost, fromUnitRates, nextYear, profitAtLevel, againstAllowance, ratio, hoursBack, packages].map(twoMarks);
+export const figureTemplates: Template[] = [keyFactor, salesAllowed, thirdLevel, unitCost, fromUnitRates, nextYear, nextWages, hourlyRate, profitAtLevel, againstAllowance, ratio, hoursBack, packages].map(twoMarks);

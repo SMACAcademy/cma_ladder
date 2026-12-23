@@ -91,7 +91,7 @@ const lesson: LessonBlock[] = [
       '**Who runs it**',
       '- A **budget centre** is a part of the firm, such as a shop or a sales region, with its own budget and a manager who answers for it, the **budget holder**.',
       '- The **budget committee** is the chief executive with the heads of the main functions. It settles conflicts and fits the budgets together.',
-      '- The **budget officer**, often a cost accountant, gathers the figures and assists the committee.',
+      '- The **budget officer** (budget controller), often a cost accountant, gathers the figures and assists the committee.',
       '- The **budget manual** is the written guide: aims, duties, forms, dates and procedure.',
       '- The **budget period** is the time covered, often a year, cut into shorter control periods such as months.',
       '',
@@ -111,6 +111,7 @@ const lesson: LessonBlock[] = [
     steps: [
       { title: 'Sort the costs', md: 'Divide each cost by the units at two levels. The same amount per unit: **variable**. The same total: **fixed**. Neither: **semi-variable**.' },
       { title: 'Split the semi-variable ones', md: `Change in cost ÷ change in units gives the variable rate. Power was ${r(50_000)} for 6,000 umbrellas and ${r(65_000)} for 9,000: ${r(15_000)} ÷ 3,000 = ${r(POWER.variable)} each. The rest, ${r(50_000)} − 6,000 × ${r(POWER.variable)} = ${r(POWER.fixed)}, is fixed.` },
+      { title: 'Changes from this year', md: 'For next year’s budget, multiply by each change: output 20% up is × 120/100, a price 5% up is × 105/100. **Productivity works the other way.** If an hour makes 5% more units, fewer hours are needed, so wages are × 100/105. A new machine adds a year’s depreciation to fixed cost.' },
       { title: 'Work out the allowance', md: 'Allowance = fixed part + units × variable rate. Do this for every cost at every level wanted.' },
       { title: 'Compare', md: 'Set the actual cost beside the allowance for the **units really made**. Lower is favourable (F), higher is adverse (A).' },
     ],
@@ -121,7 +122,7 @@ const lesson: LessonBlock[] = [
     md: [
       `The firm planned ${n(PLAN.planned)} umbrellas and made ${n(PLAN.made)}. Material is budgeted at ₹ 60 and wages at ₹ 25 an umbrella; rent and supervision are ${r(1_50_000)} a month. The month cost ${r(TOTAL.actual)}, against a budget of ${r(TOTAL.fixed)}. That looks like a saving of ${r(TOTAL.fixed - TOTAL.actual)}.`,
       '',
-      `But ${n(PLAN.made)} umbrellas should have cost only ${r(TOTAL.flexed)}. The firm **overspent by ${r(TOTAL.actual - TOTAL.flexed)}**, mostly on material. The other ${r(TOTAL.fixed - TOTAL.flexed)} was not spent simply because 2,000 umbrellas were not made.`,
+      `But ${n(PLAN.made)} umbrellas should have cost only ${r(TOTAL.flexed)}. The firm **overspent by ${r(TOTAL.actual - TOTAL.flexed)}**, mostly on material. ${r(TOTAL.fixed - TOTAL.flexed)} of the budget was not needed at all, simply because 2,000 umbrellas were not made.`,
     ].join('\n'),
     table: {
       caption: 'Budget report for July 2026 (₹)',
@@ -150,7 +151,7 @@ const lesson: LessonBlock[] = [
       `- **Capacity ratio** = hours worked ÷ budgeted hours = 4,200 ÷ 5,000 = **${RATIOS.capacity.toFixed(0)}%**`,
       `- **Efficiency ratio** = standard hours of output ÷ hours worked = 4,000 ÷ 4,200 = **${RATIOS.efficiency.toFixed(2)}%**`,
       '',
-      'Capacity ratio × efficiency ratio = activity ratio. (For labour, the activity ratio is also called the production volume ratio, and capacity may be measured on the hours available. Read what the question says.)',
+      'Capacity ratio × efficiency ratio = activity ratio. The activity ratio is also called the production **volume ratio**.','','**Mind the base.** In the topic on employee cost, the volume and capacity ratios were measured on the hours **available**. In a budget the base is the hours **budgeted**. The efficiency ratio is the same in both. Use the base that the question names.',
     ].join('\n'),
   },
   { type: 'check', question: lessonQs[1] as Question },
@@ -161,7 +162,7 @@ const lesson: LessonBlock[] = [
       head: ['Method', 'Starting point', 'Strong side', 'Weak side'],
       rows: [
         ['Incremental', 'Last year’s figures, plus or minus a change', 'Quick and simple', 'Old waste is carried on'],
-        ['Zero-based', 'Nothing: each activity is written up as a decision package, checked against the firm’s aims, compared with other ways, ranked by cost and benefit, and funded from the top', 'Ends work that is no longer needed; makes people think of cheaper ways', 'Slow and costly; ranking is partly opinion; staff may feel threatened'],
+        ['Zero-based (also priority-based)', 'Nothing: each activity is written up as a decision package, checked against the firm’s aims, compared with other ways, ranked by cost and benefit, and funded from the top', 'Ends work that is no longer needed; makes people think of cheaper ways', 'Slow and costly; ranking is partly opinion; staff may feel threatened'],
         ['Performance', 'The result wanted: functions are split into programmes and activities, each with a work target', 'Shows what money achieves, so it suits governments and public bodies', 'Many results are hard to measure'],
       ],
     },
@@ -169,8 +170,15 @@ const lesson: LessonBlock[] = [
   {
     type: 'why',
     md: [
+      '**Why start from zero?**',
+      'A cost that is never questioned tends to stay for ever. Peter Pyhrr worked out zero-based budgeting at the firm Texas Instruments around 1970 to end this. The State of Georgia took it up, and the US government did so in 1977. When money is short, first fund what the law requires. Then go down the list by benefit for each rupee until the money is used.',
+    ].join('\n'),
+  },
+  {
+    type: 'why',
+    md: [
       '**Why have both budgets and standards?**',
-      '**Budgetary control and standard costing** both set a target first and then study the gap. They differ in reach. A **standard** is the cost of one unit, set mainly for production, and its variances are split into causes such as price and usage. A **budget** is a total for a period, set for every function, and it runs through to profit and financial position. It marks a level of spending that should not be passed. Standards are stated in quantities and money. Budgets end in money too, but many begin in units, hours or kilograms. Each can be used without the other, though together they work best.',
+      '**Budgetary control and standard costing** both set a target first and then study the gap. They differ in reach. A **standard** is the cost of one unit, set mainly for production, and its variances are split into causes such as price and usage. A **budget** is a total for a period, set for every function, and it runs through to profit and financial position. It marks a level of spending that should not be passed. Standards are stated in quantities and money. Budgets end in money too, but many begin in units, hours or kilograms. (Where a comparison says that budgets are in money only, it means these final figures.) Each can be used without the other, though together they work best.',
       '',
       '**Gains:** lower cost and less waste, firmer policy, departments that work together, clear duties, steady review of each budget centre, and attention kept for the exceptions.',
       '',
@@ -188,7 +196,7 @@ const cards = [
   card('c1', 'Budget and forecast', 'A forecast says what is likely. A budget says what the firm means to achieve, and it serves control.', 'Forecast: heavy rains. Budget: sell 10,000 umbrellas.', 'Using a forecast to judge a manager.'),
   card('c1', 'Budgetary control: the steps', 'Set budgets for each part of the firm, compare results with them all the time, find reasons, act, and revise if conditions change.', 'Power is over budget, so a leak is found and mended.', 'Stopping when the budget is approved.'),
   card('c2', 'Budget manual', 'A written guide to the aims, duties, forms, dates and procedure of budgeting.', 'It shows that sales drafts are due by 15 January.', 'Thinking it is a summary of all the budgets.'),
-  card('c2', 'Budget committee and budget officer', 'Committee: heads of the main functions, who fit the budgets together. Officer: the person who gathers figures and assists it.', 'The committee settles a clash between sales and works.', 'Leaving the whole budget to the accounts staff.'),
+  card('c2', 'Budget committee and budget officer', 'Committee: heads of the main functions, who fit the budgets together. Officer (or controller): the person who gathers figures and assists it.', 'The committee settles a clash between sales and works.', 'Leaving the whole budget to the accounts staff.'),
   card('c2', 'Budget centre', 'A part of the firm with its own budget and a manager who answers for it.', 'The paint shop, or the northern sales region.', 'Making one person answer for costs that another controls.'),
   card('c2', 'Imposed, participative and negotiated budgets', 'Imposed: set at the top. Participative: set with those who must meet it. Negotiated: settled between a manager and a superior.', 'Branch heads propose their own sales targets: participative.', 'Thinking that participative drafts need no review.'),
   card('c3', 'Key factor (principal budget factor)', 'What limits the activity of the firm most in the period. Its budget is prepared first.', 'Only 4,000 lenses can be had, so 4,000 cameras are planned.', 'Always starting with sales.'),
@@ -197,6 +205,7 @@ const cards = [
   card('c4', 'Rolling budget', 'A budget that always covers the same length of time: as one month or quarter ends, another is added.', 'When April 2026 ends, April 2027 is added.', 'Confusing it with a flexible budget.'),
   card('c5', 'Fixed and flexible budget', 'Fixed: for one level of activity, not changed. Flexible: gives the cost allowed at any level reached.', 'Costs at 60%, 80% and 100% of capacity.', 'Thinking that a fixed budget holds only fixed costs.'),
   card('c5', 'Splitting a semi-variable cost', 'Variable rate = change in cost ÷ change in activity. Fixed part = total cost − variable part.', '₹ 50,000 at 6,000 units and ₹ 65,000 at 9,000: ₹ 5 a unit and ₹ 20,000 fixed.', 'Dividing the whole cost by the units.'),
+  card('c5', 'Higher productivity in a wage budget', 'More units in an hour mean fewer hours. Divide by the rise: 10% more an hour is × 100/110.', '₹ 1,10,000 of wages for the same output becomes ₹ 1,00,000.', 'Multiplying by 110/100.'),
   card('c5', 'Cost per unit at another output', 'Variable cost per unit stays. Fixed cost per unit = total fixed cost ÷ new output.', '₹ 1,50,000 is ₹ 15 a unit for 10,000 units and ₹ 18.75 for 8,000.', 'Keeping the old fixed cost per unit.'),
   card('c6', 'Judging cost control', 'Actual cost against the flexible budget for the output reached.', '8,000 umbrellas: allowed ₹ 8,90,000, spent ₹ 9,09,500, so ₹ 19,500 adverse.', 'Comparing with the budget for the planned output.'),
   card('c6', 'Activity, capacity and efficiency ratios', 'Activity: standard hours of output ÷ budgeted hours. Capacity: hours worked ÷ budgeted hours. Efficiency: standard hours of output ÷ hours worked.', '84% × 95.24% = 80%.', 'Dividing by the hours worked in the activity ratio.'),
@@ -220,7 +229,7 @@ const written: WrittenQuestion[] = [
       ['Demand in both periods', 'Took sales as the key factor out of habit.', 'In the festival month 60,000 boxes are wanted but only 52,000 can be packed.', 'key'],
       'Packing labour, then demand',
       ['Packing labour in both periods', 'Carried the limit of one period into the next.', 'In the off season the staff can pack more than can be sold.'],
-      ['Milk, then demand', 'Took the largest figure as the limit.', 'Milk for 70,000 boxes is more than the staff can pack.'],
+      ['Milk, then demand', 'Took the largest figure of the festival month as the limit.', 'Milk for 70,000 boxes is more than the staff can pack.'],
     ],
   },
   {
@@ -294,7 +303,7 @@ const ladder = [
   }),
   questionLevel(T, 4, 'practice', 'First questions', 10, 0.7, { kinds: ['mcq'], difficulty: ['easy'] }),
   questionLevel(T, 5, 'guided', 'Costs at another level, step by step', 8, 0.7, {
-    templateIds: ['C27.total-cost-at-a-third-level', 'C27.cost-per-unit-at-another-output', 'C27.cost-against-its-allowance', 'C27.true-fixed-and-flexible'],
+    templateIds: ['C27.total-cost-at-a-third-level', 'C27.cost-per-unit-at-another-output', 'C27.cost-against-its-allowance', 'C27.true-fixed-and-flexible', 'C27.wages-when-productivity-rises'],
     handwrittenIds: hwIds(T, 2),
   }, { hintsOpen: true }),
   questionLevel(T, 6, 'medium', 'Organising the budget', 10, 0.7, {

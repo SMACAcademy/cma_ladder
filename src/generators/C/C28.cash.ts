@@ -1,5 +1,5 @@
 /**
- * C28 figure templates, cash: debtors in the budgeted balance sheet (c5), overheads in cash (c6), lags in receipts
+ * C28 figure templates, cash: debtors in the budgeted balance sheet (c5), overheads in cash and cash from profit (c6), lags in receipts
  * and payments (c7), the closing balance and the overdraft needed (c8). Each `check` works from the printed question.
  */
 import { table } from '@/content/rich';
@@ -99,6 +99,51 @@ const overheadCash = figureTemplate({
   check(q) {
     const p = (percents(q)[0] ?? NaN) / 100;
     return p * val(q, 'May') + (1 - p) * val(q, 'June') - (amounts(q)[0] ?? NaN);
+  },
+});
+
+const fromProfit = figureTemplate({
+  id: 'C28.cash-from-planned-profit',
+  conceptId: 'c6',
+  difficulty: 'complex',
+  format: RUPEES,
+  build(rng) {
+    const k = (a: number, b: number) => 1000 * rng.int(a, b);
+    const [open, profit, depreciation, machine] = [k(20, 70), k(90, 220), k(12, 40), k(50, 120)];
+    const [d0, d1, s0, s1, c0, c1] = [k(80, 160), k(80, 160), k(60, 130), k(60, 130), k(40, 90), k(40, 90)];
+    const changes = [d1 - d0, s1 - s0, c1 - c0] as [number, number, number];
+    const [debt, stock, owed] = changes;
+    if (changes.some((x) => Math.abs(x) < 5000)) return null;
+    const answer = open + profit + depreciation - debt - stock + owed - machine;
+    if (answer < 40_000) return null;
+    const move = (x: number) => `${x < 0 ? '-' : '+'} ${rupees(Math.abs(x))}`;
+    const word = (x: number) => (x > 0 ? 'rise' : 'fall');
+    return {
+      text: `${pickFirm(rng)} plans a profit of ${rupees(profit)} for next year, after depreciation of ${rupees(depreciation)}. It will buy a machine for ${rupees(machine)} in cash. Its cash balance is ${rupees(open)} now. The other balances that will change are shown below. What cash balance does this plan lead to at the end of the year?`,
+      tables: [table(['Balance', 'Now', 'End of next year'], [['Debtors', rupees(d0), rupees(d1)], ['Stock', rupees(s0), rupees(s1)], ['Creditors', rupees(c0), rupees(c1)]])],
+      hints: ['Start from the profit and undo what moves no cash.', 'Does a change in debtors, stock or creditors keep cash in the firm or take it out?'],
+      working: [
+        { title: 'Profit before depreciation', text: `${rupees(profit)} + ${rupees(depreciation)} = ${rupees(profit + depreciation)}` },
+        { title: 'Changes in balances', text: `Debtors ${word(debt)}: ${move(-debt)}; stock ${stock > 0 ? 'rises' : 'falls'}: ${move(-stock)}; creditors ${word(owed)}: ${move(owed)}` },
+        { title: 'Closing cash', text: `${rupees(open)} + ${rupees(profit + depreciation)} ${move(-debt)} ${move(-stock)} ${move(owed)} - ${rupees(machine)} = ${rupees(answer)}` },
+      ],
+      explanation: `The adjusted profit and loss method starts from the profit, puts back what moved no cash and then allows for changes in balances and for capital items: ${rupees(answer)}.`,
+      answer,
+      errors: [
+        err(answer - depreciation, 'Did not add the depreciation back.', 'It lowered the profit, but no money leaves the firm.', true),
+        err(answer - 2 * owed, 'Turned the change in creditors round.', 'More creditors mean that less has been paid out, and fewer mean that more has been paid.'),
+        err(answer + 2 * debt, 'Turned the change in debtors round.', 'More debtors mean that less has come in, and fewer mean that more has come in.'),
+        err(answer + machine, 'Left out the machine because it is not in the profit.', 'It is paid for in cash.'),
+        err(answer - open, 'Left out the cash balance held now.', 'The firm starts the year with that money.'),
+        err(answer + debt + stock - owed, 'Left out the changes in debtors, stock and creditors.', 'Profit counts sales and costs before the money moves.'),
+      ],
+    };
+  },
+  check(q) {
+    const [profit = NaN, depreciation = NaN, machine = NaN, open = NaN] = amounts(q);
+    // What the firm holds apart from cash and the machine, before and after.
+    const net = (c: number) => val(q, 'Debtors', c) + val(q, 'Stock', c) - val(q, 'Creditors', c);
+    return open + profit + depreciation - machine + net(1) - net(2);
   },
 });
 
@@ -259,6 +304,44 @@ const withDiscount = figureTemplate({
   },
 });
 
+const earlierSales = figureTemplate({
+  id: 'C28.earlier-sales-from-unpaid-debts',
+  conceptId: 'c7',
+  difficulty: 'complex',
+  format: RUPEES,
+  build(rng) {
+    const [feb, march] = [10_000 * rng.int(20, 60), 10_000 * rng.int(20, 60)];
+    const [now, next, last] = rng.pick([[50, 40, 8], [60, 30, 7], [40, 50, 6], [50, 35, 12], [60, 25, 12], [70, 20, 8]] as const);
+    const old = 100 - now - next;
+    const [dFeb, dMarch] = [pc(feb, old), pc(march, 100 - now)];
+    if (feb === march || !whole(dFeb, dMarch)) return null;
+    return {
+      text: `All sales of ${pickFirm(rng)} are on credit. ${now}% of a month’s sales is collected in the same month, ${next}% in the next month and ${last}% in the month after that. The rest is never paid. Debtors on 1 April are ${rupees(dFeb + dMarch)}, of which ${rupees(dFeb)} is left from the sales of February and all the rest from the sales of March. What were the sales of March?`,
+      conventions: ['No bad debt has been written off yet.'],
+      hints: ['What share of March’s sales is still unpaid when March ends?'],
+      working: [
+        { title: 'Unpaid from March', text: `${rupees(dFeb + dMarch)} - ${rupees(dFeb)} = ${rupees(dMarch)}` },
+        { title: 'Share still unpaid', text: `100% - ${now}% = ${100 - now}%` },
+        { title: 'Sales of March', text: `${rupees(dMarch)} ÷ ${100 - now}% = ${rupees(march)}` },
+      ],
+      explanation: `By the end of March only ${now}% of March’s sales has been collected, so ${rupees(dMarch)} is ${100 - now}% of them. The sales were ${rupees(march)}.`,
+      answer: march,
+      errors: [
+        err((dMarch * 100) / next, `Took the unpaid amount as the ${next}% due in April.`, 'It also holds the part due in May and the part that will never be paid.', true),
+        err(((dFeb + dMarch) * 100) / (100 - now), 'Took all the debtors as March’s.', `${rupees(dFeb)} is left from February.`),
+        err((dMarch * 100) / now, `Divided by the ${now}% already collected.`, 'The debtors are the part not collected.'),
+        err((dMarch * 100) / (next + last), 'Left the bad debts out of the unpaid share.', 'They have not been written off, so they are still among the debtors.'),
+        err(feb, 'Gave the sales of February.', `${rupees(dFeb)} is ${old}% of February’s sales. The question is about March.`),
+        // An odd figure among round ones would show itself as wrong.
+      ].filter((e) => isWhole(e.value / 1000)),
+    };
+  },
+  check(q) {
+    const [all = NaN, old = NaN] = amounts(q);
+    return (all - old) / (1 - (percents(q)[0] ?? NaN) / 100);
+  },
+});
+
 // ---------------------------------------------------------------- c8
 
 const closing = figureTemplate({
@@ -355,4 +438,4 @@ const overdraft = figureTemplate({
   },
 });
 
-export const cashTemplates: Template[] = [debtors, overheadCash, suppliers, collections, wagesLag, withDiscount, closing, overdraft].map(twoMarks);
+export const cashTemplates: Template[] = [debtors, overheadCash, fromProfit, suppliers, collections, wagesLag, withDiscount, earlierSales, closing, overdraft].map(twoMarks);

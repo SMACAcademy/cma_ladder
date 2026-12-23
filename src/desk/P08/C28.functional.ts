@@ -11,6 +11,8 @@ type Two = [number, number];
 
 // ---------------------------------------------------------------- d1
 
+/** Neutral names: a paint or oil firm would not make stoves. */
+const MAKERS = ['Sahyadri Products', 'Tapti Industries', 'Chambal Works', 'Kutch Enterprises', 'Bhavani Works', 'Vaigai Makers'] as const;
 const GOODS = [
   ['Chair', 'Swing', 'Cane', 'Polish'], ['Stove', 'Oven', 'Iron', 'Enamel'], ['Gate', 'Grille', 'Steel', 'Primer'],
   ['Tub', 'Tank', 'Plastic', 'Pigment'], ['Mat', 'Rug', 'Jute', 'Dye'], ['Trunk', 'Cot', 'Sheet metal', 'Paint'],
@@ -18,7 +20,7 @@ const GOODS = [
 
 function buildPurchases(rng: Rng): DeskSheet | null {
   const goods = rng.pick(GOODS);
-  const firm = pickFirm(rng);
+  const firm = rng.pick(MAKERS);
   const products = [goods[0], goods[1]] as const;
   const materials = [goods[2], goods[3]] as const;
   const two = (f: () => number): Two => [f(), f()];
@@ -205,7 +207,7 @@ function buildLabour(rng: Rng): DeskSheet | null {
       step(1, 'One sensible way to save overtime, with a reason'),
     ],
     watch: [
-      'Work out overtime for each month by itself. Idle hours of one month cannot be used in another.',
+      'Work out overtime for each month by itself. Do not set the idle hours of one month against the overtime of another.',
       'Workers are paid for their normal hours even when there is too little work.',
       `The sales of ${months[3]} matter: they fix the closing stock of ${three[2]}.`,
     ],

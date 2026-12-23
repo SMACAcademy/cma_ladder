@@ -48,6 +48,19 @@ describe('C27 budgets and flexible budgets: templates', () => {
         const m = at(q, 'Material') * (1 + g);
         return m + m * d + at(q, 'Other variable costs') * (1 + g) + at(q, 'Fixed costs') + (rs(q)[0] ?? NaN) * dep;
       },
+      'C27.wages-when-productivity-rises': (q) => {
+        // Take 100 hours at ₹ 1 now: more units, fewer hours for each, a dearer hour.
+        const [g = NaN, r = NaN, p = NaN] = pc(q);
+        const hours = (100 * (1 + g / 100)) / (1 + p / 100);
+        return (rs(q)[0] ?? NaN) * (hours / 100) * (1 + r / 100);
+      },
+      'C27.overhead-rate-at-another-capacity': (q) => {
+        const [now = NaN, to = NaN] = pc(q);
+        const [v = NaN, p = NaN, f = NaN] = rowsOf(q).map((r) => n(r[1]));
+        const held = (p * n(/\((\d+)%/.exec(rowsOf(q)[1]?.[0] ?? '')?.[1])) / 100;
+        const total = onLine(0, held + f, now, v + p + f, to);
+        return total / ((cap(q, /works ([\d,]+) direct/) * to) / now);
+      },
       'C27.profit-at-a-higher-capacity': (q) => {
         const [now = NaN, then = NaN, cut = NaN, off = NaN] = pc(q);
         const units = cap(q, /makes ([\d,]+)/);
@@ -96,7 +109,7 @@ describe('C27 budgets and flexible budgets: templates', () => {
 
   it('keyed answers on the order of budgets follow the limit that the scene names', () => {
     const rules: [RegExp, string][] = [
-      [/ageing rooms are full/, 'Production budget'], [/rationed/, 'Material budget for lenses'], [/trained welders/, 'Labour budget for welders'], [/lenders will allow/, 'Cash budget'],
+      [/ageing rooms are full/, 'Production budget'], [/rationed/, 'Material budget'], [/trained welders/, 'Labour budget'], [/lenders will allow/, 'Cash budget'],
       [/more than the market will take/, 'Sales budget'], [/sales budget and the plan of finished stock/, 'Production budget'], [/production budget of a furniture maker/, 'Material usage budget'], [/Every functional budget/, 'Master budget'],
     ];
     const seen = new Set<string>();
@@ -107,6 +120,27 @@ describe('C27 budgets and flexible budgets: templates', () => {
       seen.add(q.prompt.text);
     }
     expect(seen.size).toBe(8);
+  });
+
+  it('higher productivity lowers the wages, and either supply may be the scarce one', () => {
+    const scarce = new Set<string>();
+    for (let seed = 1; seed <= 200; seed++) {
+      const w = build<McqQuestion>(templates, 'C27.wages-when-productivity-rises', seed);
+      const [g = NaN, r = NaN] = pc(w);
+      expect(n(answerOf(w))).toBeLessThan((rs(w)[0] ?? NaN) * (1 + g / 100) * (1 + r / 100));
+      scarce.add(/key factor is ([a-z ]+)\./.exec(build<McqQuestion>(templates, 'C27.units-the-firm-can-plan-to-sell', seed).working[0]?.text ?? '')?.[1] ?? '');
+    }
+    expect([...scarce].sort()).toEqual(['machine hours', 'material']);
+  });
+
+  it('the working of ranked packages goes through them in the order of benefit per rupee', () => {
+    for (let seed = 1; seed <= 100; seed++) {
+      const q = build<McqQuestion>(templates, 'C27.packages-that-get-money', seed);
+      const names = (s: string, re: RegExp) => [...s.matchAll(re)].map((m) => m[1]);
+      const steps = q.working[2]?.text ?? '';
+      expect(names(steps, /\b([PQRS]) (?:takes|needs)/g)).toEqual(names(q.working[1]?.text ?? '', /\b([PQRS]) \d/g));
+      expect(names(steps, /\b([PQRS]) takes/g).sort()).toEqual(names(answerOf(q), /\b([PQRS])\b/g));
+    }
   });
 
   it('a package needed by law is never offered as an answer', () => {

@@ -39,14 +39,41 @@ describe('statements add up', () => {
   }));
 });
 
-it('theory: three forms of part (a) and two of part (b)', () => {
+describe('directions', () => {
+  it('the box for the total variance names the direction that the report gives, and follows the learner’s own allowance', () => {
+    const seen = new Set<string>();
+    sweep(unit(3), (s) => {
+      const box = s.checkpoints.find((c) => c.id === 'gap')!;
+      const way = /^Total variance, (adverse|favourable)$/.exec(box.label)?.[1];
+      expect(s.answer[2]!.text).toContain(`₹ ${box.value.toLocaleString('en-IN')} ${way}`);
+      expect(s.answer[1]!.tables![0]!.rows[4]![4]).toBe(`**${box.value.toLocaleString('en-IN')} ${way === 'adverse' ? 'A' : 'F'}**`);
+      const { allowed = 0 } = values(s);
+      expect(box.fromOwn!({ allowed: allowed + (way === 'favourable' ? 100 : -100) })).toBe(box.value + 100);
+      seen.add(way!);
+    });
+    expect(seen.size).toBe(2);
+  });
+});
+
+it('a budget for next year: faster work lowers the wages, and both columns add up', () => sweep(unit(5), (s) => {
+  for (const col of [1, 2]) {
+    const v = (l: RegExp) => line(s, /^Budget of costs/, l, col);
+    expect(v(/^Direct material/) + v(/^Direct wages/) + v(/^Variable/) + v(/^Fixed/)).toBe(v(/^Total cost/));
+    expect(v(/^Sales/) - v(/^Total cost/)).toBe(v(/^Profit/));
+  }
+  const [units, wages] = [/^Units/, /^Direct wages/].map((l) => [line(s, /^Budget of costs/, l, 1), line(s, /^Budget of costs/, l, 2)] as const) as [readonly [number, number], readonly [number, number]];
+  const raise = Number(/(\d+)%/.exec(s.prompt.tables![1]!.rows[2]![1]!)![1]);
+  expect(wages[1]).toBeLessThan((wages[0] * units[1] * (100 + raise)) / units[0] / 100);
+}));
+
+it('theory: four forms of part (a) and two of part (b)', () => {
   const [a, b] = [new Set<string>(), new Set<string>()];
   sweep(unit(4), (s) => {
     const [, first = '', second = ''] = s.prompt.text.split(/\n+/);
-    a.add(/flexible|standard|zero/.exec(first)?.[0] ?? '');
+    a.add(/flexible|standard|zero|forecast/.exec(first)?.[0] ?? '');
     b.add(/key factor|three steps/.exec(second)?.[0] ?? '');
   });
-  expect([[...a].sort(), [...b].sort()]).toEqual([['flexible', 'standard', 'zero'], ['key factor', 'three steps']]);
+  expect([[...a].sort(), [...b].sort()]).toEqual([['flexible', 'forecast', 'standard', 'zero'], ['key factor', 'three steps']]);
 });
 
 describe('worked by hand from the printed figures', () => {

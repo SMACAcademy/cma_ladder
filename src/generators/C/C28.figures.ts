@@ -1,6 +1,6 @@
 /**
  * C28 figure templates, sales to overheads: the sales budget (c1), units to make (c2), material to use and to buy (c3),
- * workers and machines (c4), selling costs (c5). Each `check` works the answer again from the printed question.
+ * workers and machines (c4), production and selling costs (c5). Each `check` works the answer again from the printed question.
  */
 import { table } from '@/content/rich';
 import { inputFor, productionPlan, toSupply } from '@/engine/costing/budget';
@@ -199,7 +199,7 @@ const usageWithWaste = figureTemplate({
         err(net, 'Left out the loss.', 'The lost material has to be issued too.'),
         err((net * (100 - waste)) / 100, 'Took the loss off the weight in the product.', 'More must be issued than the product holds, not less.'),
         err(up(net, 2 * waste), 'Counted the loss twice.', 'It arises once on what is issued.'),
-        err((units * (each + 1) * 100) / (100 - waste), 'Read the weight wrongly.', `Each unit holds ${each} kg.`),
+        err(net + (units * waste) / 100, `Took ${waste}% of the number of units as the loss in kilograms.`, 'The loss is a share of the weight issued.'),
       ],
     };
   },
@@ -378,6 +378,53 @@ const machines = figureTemplate({
 
 // ---------------------------------------------------------------- c5
 
+const productionCost = figureTemplate({
+  id: 'C28.production-cost-budget',
+  conceptId: 'c5',
+  difficulty: 'medium',
+  format: RUPEES,
+  build(rng) {
+    const [f, p] = [pickFirm(rng), pickProduct(rng)];
+    const sales = 100 * rng.int(30, 90);
+    const [open, close] = [100 * rng.int(3, 14), 100 * rng.int(3, 14)];
+    const [material, wage, variable, selling] = [rng.int(25, 90), rng.int(15, 50), rng.int(5, 20), rng.int(3, 12)];
+    const fixed = 10_000 * rng.int(4, 15);
+    if (Math.abs(open - close) < sales * 0.04) return null;
+    const made = toSupply(sales, open, close);
+    const each = material + wage + variable;
+    const answer = made * each + fixed;
+    return {
+      text: `${f} plans to sell ${count(sales)} ${p.many} next quarter. Finished stock is to go from ${count(open)} to ${count(close)} units. The costs planned are shown below. What total should the production cost budget show?`,
+      tables: [table(['Cost', 'Amount'], [
+        ['Materials', `${rupees(material)} a unit`],
+        ['Wages', `${rupees(wage)} a unit`],
+        ['Variable factory overheads', `${rupees(variable)} a unit`],
+        ['Fixed factory overheads', `${rupees(fixed)} a quarter`],
+        ['Packing and carriage to customers', `${rupees(selling)} a unit sold`],
+      ])],
+      hints: ['How many units will be made?', 'Which of these costs arise in the factory?'],
+      working: [
+        { title: 'Units to be made', text: `${count(sales)} + ${count(close)} - ${count(open)} = ${count(made)}` },
+        { title: 'Variable cost of a unit', text: `${rupees(material)} + ${rupees(wage)} + ${rupees(variable)} = ${rupees(each)}` },
+        { title: 'Production cost', text: `${count(made)} × ${rupees(each)} + ${rupees(fixed)} = ${rupees(answer)}` },
+      ],
+      explanation: `${count(made)} units at ${rupees(each)} and the fixed factory overheads come to ${rupees(answer)}. Carriage to customers belongs in the selling cost budget.`,
+      answer,
+      errors: [
+        err(sales * each + fixed, 'Costed the units to be sold.', 'The factory spends money on the units it makes.', true),
+        err((sales + open - close) * each + fixed, 'Exchanged the two stocks.', 'Closing stock has to be made. Opening stock is there already.'),
+        err(made * each, 'Left out the fixed factory overheads.', 'They are part of the cost of production.'),
+        err(answer + sales * selling, 'Added packing and carriage to customers.', 'These are selling costs and have their own budget.'),
+        err(made * (material + wage) + fixed, 'Left out the variable factory overheads.', 'They arise with every unit made.'),
+      ],
+    };
+  },
+  check(q) {
+    const made = grab(q, /sell ([\d,]+)/) + grab(q, / to ([\d,]+) units\./) - grab(q, /go from ([\d,]+)/);
+    return sum(['Materials', 'Wages', 'Variable factory overheads'].map((l) => made * val(q, l))) + val(q, 'Fixed factory overheads');
+  },
+});
+
 const sellingCosts = figureTemplate({
   id: 'C28.selling-cost-budget',
   conceptId: 'c5',
@@ -424,4 +471,4 @@ const sellingCosts = figureTemplate({
   },
 });
 
-export const functionalTemplates: Template[] = [salesValue, salesTarget, monthsPlan, withRejects, usageWithWaste, purchaseValue, onOrder, workers, machines, sellingCosts].map(twoMarks);
+export const functionalTemplates: Template[] = [salesValue, salesTarget, monthsPlan, withRejects, usageWithWaste, purchaseValue, onOrder, workers, machines, productionCost, sellingCosts].map(twoMarks);

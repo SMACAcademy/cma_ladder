@@ -12,7 +12,7 @@ const share = (q: McqQuestion) => pc(q).map((x) => x / 100);
 
 describe('C28 functional budgets and the cash budget: templates', () => {
   templateSuite(templates, {
-    atLeast: 24,
+    atLeast: 29,
     concepts: ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8'],
     figures: {
       'C28.sales-budget-in-rupees': (q) => {
@@ -55,6 +55,24 @@ describe('C28 functional budgets and the cash budget: templates', () => {
         let machines = 0;
         for (let left = (x[0] + stock) * x[1] + y[0] * y[1]; left > 1e-6; left -= each) machines++;
         return machines;
+      },
+      'C28.production-cost-budget': (q) => {
+        const v = rowsOf(q).map((r) => n(r[1])) as [number, number, number, number, number];
+        const rise = cap(q, / to ([\d,]+) units\./) - cap(q, /from ([\d,]+)/);
+        const each = v[0] + v[1] + v[2];
+        return cap(q, /sell ([\d,]+)/) * each + rise * each + v[3]; // the carriage in v[4] stays out
+      },
+      'C28.cash-from-planned-profit': (q) => {
+        const [profit = NaN, depreciation = NaN, machine = NaN, open = NaN] = rs(q);
+        // Through receipts and payments: with sales of 10,00,000 and purchases equal to use, the money in and out.
+        const [d, s, c] = rowsOf(q).map((r) => n(r[2]) - n(r[1])) as [number, number, number];
+        const [sales, costs] = [1_000_000, 1_000_000 - profit - depreciation];
+        return open + (sales - d) - (costs + s - c) - machine;
+      },
+      'C28.earlier-sales-from-unpaid-debts': (q) => {
+        const [all = NaN, old = NaN] = rs(q);
+        const [now = NaN, next = NaN, last = NaN] = share(q);
+        return (all - old) / (next + last + (1 - now - next - last));
       },
       'C28.selling-cost-budget': (q) => {
         const [sales = NaN, agents = NaN] = rs(q);
@@ -105,6 +123,20 @@ describe('C28 functional budgets and the cash budget: templates', () => {
     },
   });
   intermediateChecks(templates, pack);
+
+  it('sales worked back from debtors: every option is a round figure, so none stands out', () => {
+    for (let seed = 1; seed <= 120; seed++) {
+      const q = build<McqQuestion>(templates, 'C28.earlier-sales-from-unpaid-debts', seed);
+      for (const o of q.options) expect(n(o.text) % 1000, `${seed}: ${o.text}`).toBe(0);
+    }
+  });
+
+  it('cash from a planned profit, by hand', () => {
+    const q = build<McqQuestion>(templates, 'C28.cash-from-planned-profit', 1);
+    expect(q.prompt.text).toMatch(/profit of ₹ 1,91,000 .* depreciation of ₹ 35,000\..* ₹ 1,04,000 in cash.* ₹ 64,000 now/);
+    // 64 + 191 + 35 = 290; debtors up 21, stock down 16, creditors down 22, machine 104: 290 - 21 + 16 - 22 - 104 = 159.
+    expect(answerOf(q)).toBe('₹ 1,59,000');
+  });
 
   it('items of the cash budget are keyed by whether, which way and when money moves', () => {
     const rules: [RegExp, string][] = [

@@ -13,7 +13,7 @@ describe('C27 topic pack', () => {
     expect(TOTAL).toEqual({ fixed: 1_070_000, flexed: 890_000, actual: 496_000 + 204_000 + 58_500 + 151_000 });
     expect([RATIOS.activity, RATIOS.capacity, Math.round(RATIOS.efficiency * 100) / 100]).toEqual([80, 84, 95.24]);
     const text = JSON.stringify(pack.lesson);
-    for (const s of ['saving of ₹ 1,60,500', 'overspent by ₹ 19,500', 'The other ₹ 1,80,000']) expect(text).toContain(s);
+    for (const s of ['saving of ₹ 1,60,500', 'overspent by ₹ 19,500', '₹ 1,80,000 of the budget was not needed']) expect(text).toContain(s);
     expect(text).toContain('"Total","10,70,000","8,90,000","9,09,500","19,500 A"');
     expect(text).toContain('"Power","70,000","60,000","58,500","1,500 F"');
   });
