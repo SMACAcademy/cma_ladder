@@ -17,6 +17,8 @@ export const MONITOR_ROWS: Contrast[] = [
   ['{co} hires a university to judge whether its three-year health scheme cut disease. During the scheme, its own staff logged clinic visits daily. What is each?', EVA, MON, 'A single outside judgment is evaluation; a daily log by staff is monitoring.'],
   ['One can change this week’s plan at once. Another feeds into plans only at long intervals. What is each?', MON, EVA, 'Monitoring gives quick news for action; evaluation comes from time to time.'],
   ['One gathers facts all along. Another uses such facts later for a formal review of the whole scheme. What is each?', MON, EVA, 'Facts gathered by monitoring are often used in a later evaluation.'],
+  ['{co} notes each day how much road it has laid. Five years on, a study asks whether the road brought more trade. What is each?', MON, EVA, 'The daily note follows outputs; the study judges a lasting effect.'],
+  ['A team visits once, after the scheme, and gives its verdict. A clerk of {co} fills in a progress sheet every Friday during the scheme. What is each?', EVA, MON, 'A single verdict is evaluation; a weekly sheet is ongoing tracking.'],
 ];
 
 export const MONITOR_CLAIMS: Claim[] = [
@@ -143,6 +145,10 @@ export const STEP_SCENES: Scene[] = [
   scene('{p} places actual costs of {co} next to planned costs to see where they differ.', COMPARE, MEASURE, 'Actual and planned figures are being set against each other.'),
   scene('Finding that a worn blade caused the waste at {co}, {p} has it replaced.', CORRECT, COMPARE, 'The cause of the gap is being removed.'),
   scene('Output at {co} is short because operators lack skill, so {p} arranges training for them.', CORRECT, MEASURE, 'Action is being taken to close the gap.'),
+  scene('Before the season, {p} lays down that {co} should lose no more than 2% of its fruit.', SET, COMPARE, 'The acceptable level is being fixed.'),
+  scene('{p} weighs the fruit that {co} had to throw away this week and writes down the figure.', MEASURE, COMPARE, 'The actual loss is being found out.'),
+  scene('{p} sets the 5% of fruit wasted at {co} beside the 2% allowed and sees that the limit was crossed.', COMPARE, MEASURE, 'The actual figure is being held against the standard.'),
+  scene('The fruit of {co} rots because the cold room is too warm. {p} has the cooler repaired.', CORRECT, SET, 'The cause of the gap is being removed.'),
 ];
 
 export const CONTROL_CASES: Case[] = [
@@ -214,6 +220,7 @@ export const TIMING_SCENES: Scene[] = [
   scene('Once the tour is complete, {p} asks what went wrong so that {co} can avoid it on the next tour.', FEEDBACK, CONCURRENT, 'The review comes after the activity.'),
   scene('{p} decides that {co} will aim to sell 5,000 lamps next year.', NOT_CONTROL, FORWARD, 'A goal is being set; nothing is checked yet.'),
   scene('{co} compares two towns and settles on one for its next shop.', NOT_CONTROL, CONCURRENT, 'A course of action is being chosen, which is planning.'),
+  scene('{p} lists three ways to reach more buyers for {co} and picks one.', NOT_CONTROL, FORWARD, 'A way forward is being chosen, and no check is being made.'),
 ];
 
 // ---------------------------------------------------------------- c5: critical points and exceptions
@@ -229,6 +236,8 @@ export const FOCUS_ROWS: Contrast[] = [
   ['{p} lets small overspending at {co} pass and steps in only if it is beyond the limit. {q} controls only the oven, on which all output depends. What does each use?', EX, CP, 'A limit separates exceptions; the oven is the critical point.'],
   ['A hospital tracks a few vital signs and not every detail. Its head is called only if one crosses a danger line. What does each show?', CP, EX, 'Vital signs are the key points; crossing the line is the exception.'],
   ['{co} leaves normal results to supervisors and sends unusual ones to the manager. It also names delivery time as its key result area. What does each show?', EX, CP, 'Unusual results are exceptions; a key result area is a critical point.'],
+  ['{p} checks closely only the valves that could stop the whole plant of {co}. {q} passes over short delays and looks into any delay beyond two days. What does each use?', CP, EX, 'The vital valves are critical points; a long delay is an exception.'],
+  ['Heads at {co} send a note only when sales fall 15% below target. The firm also keeps a close watch on the one machine that all its work must pass through. What does each show?', EX, CP, 'A 15% fall is an exception; the one machine is a critical point.'],
 ];
 
 // ---------------------------------------------------------------- c6: principles of good control
@@ -253,7 +262,7 @@ export const RULES: Ideas = {
 
 export const RULE_SCENES: Scene[] = [
   scene('{p} drops a check at {co} that costs ₹ 5,00,000 a year to save ₹ 40,000 of waste.', ECONOMY, SIMPLE, 'The check costs more than it saves.'),
-  scene('A costly tracking system at {co} is replaced by a simple register that works as well at a tenth of the cost.', ECONOMY, FLEX, 'The same benefit is gained at a lower cost.'),
+  scene('A costly tracking system at {co} is replaced by a register that works just as well at a tenth of the cost.', ECONOMY, FLEX, 'The same benefit is gained at a lower cost.'),
   scene('{p} sets up early warning signs at {co} that show trouble weeks before it comes.', FUTURE, ACTION, 'The control looks forward and not back.'),
   scene('{p} prefers forecasts of next month’s stock at {co} to reports of last month’s shortage.', FUTURE, OBJECTIVE, 'Trouble is to be seen before it occurs.'),
   scene('When a flood changes the plans of {co}, {p} changes the targets and checks as well.', FLEX, FUTURE, 'The control is altered to suit new conditions.'),
@@ -293,7 +302,7 @@ export const TECHNIQUES: Ideas = {
   [STATEMENTS]: 'show the profit of a period and the position on a date',
   [BREAK_EVEN]: 'relates cost, volume and profit to find the level of no profit and no loss',
   [MIS]: 'gathers, stores and turns data into useful information for managers',
-  [AUDIT]: 'is an independent review of how well the management itself performs',
+  [AUDIT]: 'reviews, through independent people, how well the management itself performs',
 };
 
 export const TECHNIQUE_SCENES: Scene[] = [
@@ -307,4 +316,8 @@ export const TECHNIQUE_SCENES: Scene[] = [
   scene('{p} opens a screen at {co} that sums up stock, orders and staff on duty, updated through the day.', MIS, BUDGET, 'Processed and current information is supplied to a manager.'),
   scene('{co} asks an outside firm to judge the quality of its directors’ decisions, its policies and its structure.', AUDIT, MIS, 'The performance of the management is being reviewed.'),
   scene('Independent experts study how well the managers of {co} set goals and use people, and report to the board.', AUDIT, STATEMENTS, 'It is an outside appraisal of the management.'),
+  scene('Each branch of {co} has planned figures for sales and costs. {p} asks for reasons whenever the actual figures differ.', BUDGET, MIS, 'Actual figures are checked against planned ones.'),
+  scene('{p} divides the fixed cost of {co} by what each unit leaves after its own variable cost.', BREAK_EVEN, BUDGET, 'The volume that just covers all costs is being found.'),
+  scene('The system at {co} sorts the day’s figures from every shop and sends each head a short summary.', MIS, STATEMENTS, 'Raw data are turned into useful information.'),
+  scene('Outsiders review the structure, policies and decisions of those who run {co} and give their opinion.', AUDIT, BUDGET, 'The management itself is being appraised.'),
 ];

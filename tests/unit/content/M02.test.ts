@@ -32,7 +32,7 @@ const KEYED: [name: string, words: RegExp, answer: string | RegExp][] = [
   ['planning-order', /just after this one: Set the objectives\?/, 'Fix the planning premises'],
   ['planning-order', /just before this one: Evaluate the alternatives\?/, 'List the alternatives'],
   ['standing-or-single', /silver jubilee/, 'First: single-use; Second: standing'],
-  ['premise-nature', /bank rate/, 'External and tangible'],
+  ['premise-nature', /9% interest/, 'External and tangible'],
   ['premise-nature', /high spirits/, 'Internal and intangible'],
   ['decision-order', /just before this one: Implement/, 'Select an alternative'],
   ['decision-step', /faulty mould/, 'Identify and diagnose the problem'],

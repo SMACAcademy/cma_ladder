@@ -25,7 +25,7 @@ export const templates: Template[] = [
   claimTemplate({ topic, name: 'monitoring-claims', concept: 'c1', level: 'medium', about: 'monitoring', find: 'true', hint: 'Monitoring runs along with the work and leads to action.', claims: MONITOR_CLAIMS }),
   orderTemplate({ topic, name: 'monitoring-order', concept: 'c2', level: 'medium', process: 'the usual process of monitoring', hint: 'Facts are gathered, kept, studied, passed on and then acted upon.', steps: MONITOR_STEPS }),
   deviationTemplate,
-  whichTemplate({ topic, name: 'which-timing', concept: 'c4', level: 'medium', ask: (x) => `Which of these is an example of this: ${x.charAt(0).toLowerCase()}${x.slice(1)}?`, hint: 'For each option, ask when the check is made.', ideas: TIMING, scenes: TIMING_SCENES }),
+  whichTemplate({ topic, name: 'which-timing', concept: 'c4', level: 'medium', ask: (x) => (x === 'Planning, not control' ? 'Which of these is planning and not control?' : `Which of these is an example of ${x.charAt(0).toLowerCase()}${x.slice(1)}?`), hint: 'For each option, ask when the check is made.', ideas: TIMING, scenes: TIMING_SCENES }),
   sceneTemplate({ topic, name: 'control-principle', concept: 'c6', level: 'medium', ask: 'Which principle of good control does this follow?', hint: 'What makes the control good here: cost, foresight, change, clarity, fairness, responsibility or correction?', ideas: RULES, scenes: RULE_SCENES }),
   // complex
   caseTemplate({ topic, name: 'monitoring-case', concept: 'c2', level: 'complex', hint: 'List what is already being done and look for the gap.', cases: MONITOR_CASES }),

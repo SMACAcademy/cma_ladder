@@ -152,6 +152,7 @@ const cards: Card[] = [
   card('c6', 'Clear roles', 'Each member knows the part to play but may choose how to do it.', 'The tester tests, but picks the method.', 'Leaving roles vague in the name of freedom.'),
   card('c7', 'Two questions, four modes', 'Who may join? Who decides?', 'Open and one decides: a mall. Closed and all decide: a consortium.', 'Judging a mode by the number of members.'),
   card('c7', 'Choosing a mode', 'Open: many ideas, much sifting. Closed: known experts, fewer surprises. One decides: control, but the direction must be right. All decide: shared burden, but harder to agree.', 'An unknown field of expertise calls for an open mode.', 'Expecting control in a network of equals.'),
+  card('c6', 'Signature practices and gift culture', 'A signature practice is a special, often costly custom of the firm itself that brings people together. In a gift culture, seniors give time and guidance without keeping count.', 'An open hall built so that all teams meet; free hours given to juniors.', 'Taking any staff party for a signature practice.'),
 ];
 
 // ---------------------------------------------------------------- hand-written questions

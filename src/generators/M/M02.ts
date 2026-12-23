@@ -34,7 +34,7 @@ export const templates: Template[] = [
   claimTemplate({ topic, name: 'planning-claims', concept: 'c1', level: 'complex', about: 'planning', find: 'false', hint: 'Three are true. Look for the one that asks too much of a plan or limits it too far.', claims: PLAN_CLAIMS }),
   caseTemplate({ topic, name: 'planning-step-case', concept: 'c2', level: 'complex', hint: 'Go through the steps in order and stop at the first gap.', cases: STEP_CASES }),
   pairTemplate({ topic, name: 'plan-pair', concept: 'c3', level: 'complex', lead: 'Two plans are described. Name the kind of each.', hint: 'Name each one on its own first.', ideas: PLANS, scenes: PLAN_SCENES }),
-  whichTemplate({ topic, name: 'which-premise', concept: 'c4', level: 'complex', ask: (x) => `Which of these is an example of this kind of item in a plan: ${x.toLowerCase()}?`, hint: 'For each option, ask who decides the thing assumed.', ideas: CONTROL_PREMISES, scenes: CONTROL_SCENES }),
+  whichTemplate({ topic, name: 'which-premise', concept: 'c4', level: 'complex', ask: (x) => (x === 'Not a premise' ? 'Which of these lines in a plan is not a planning premise at all?' : `Which of these is an example of this kind of planning premise: ${x.toLowerCase()}?`), hint: 'For each option, ask who decides the thing assumed.', ideas: CONTROL_PREMISES, scenes: CONTROL_SCENES }),
   claimTemplate({ topic, name: 'decision-claims', concept: 'c5', level: 'complex', about: 'decisions', find: 'false', hint: 'Watch for two kinds of decision that have been swapped.', claims: DECISION_CLAIMS }),
   caseTemplate({ topic, name: 'rational-case', concept: 'c6', level: 'complex', hint: 'Which step is being taken, and with how much knowledge?', cases: RATIONAL_CASES }),
   expectedProfitTemplate,

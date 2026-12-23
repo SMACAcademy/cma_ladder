@@ -150,6 +150,8 @@ const cards: Card[] = [
   card('c6', 'Delegation and decentralisation', 'Delegation: between two people, necessary, a process. Decentralisation: across the firm, optional, an end result.', 'One clerk may sign receipts; or every level decides its own matters.', 'Treating them as two names for one thing.'),
   card('c7', 'Narrow and wide spans', 'Narrow: close guidance, more levels, slower messages. Wide: fewer levels, heavier load.', 'Sixty clerks under one head on hard work is too wide.', 'Thinking that a narrow span gives a flat structure.'),
   card('c7', 'Graicunas’s formula', 'Total = n × (2 to the power n − 1, plus n − 1). It adds direct single, cross and direct group relationships.', '4 subordinates: 4 × (8 + 3) = 44.', 'Using n as the power in place of n − 1.'),
+  card('c3', 'Kinds of staff', 'Personal staff help one manager. Specialised staff give expert help in one field to every department. General staff are experts from several fields who advise the top.', 'A private secretary; a personnel section; a panel of finance, legal and technical advisers.', 'Calling a head who commands workers a staff officer.'),
+  card('c5', 'Principles of delegation', 'Match power with duty. Give one superior for one task. Settle at your own level what you have the power to settle (authority level principle). Final responsibility stays with the one who delegates (absoluteness of responsibility).', 'With power up to ₹ 10,000, a bill of ₹ 4,000 is settled and not sent up.', 'Sending small matters up to avoid blame.'),
 ];
 
 // ---------------------------------------------------------------- hand-written questions

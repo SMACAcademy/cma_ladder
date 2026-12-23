@@ -22,7 +22,7 @@ export const ELEMENTS: Ideas = {
 
 export const ELEMENT_SCENES: Scene[] = [
   scene('{p} has an idea for {co} and searches for simple words that the drivers will follow.', ENCODING, MEDIUM, 'An idea is being turned into words.'),
-  scene('{p} decides to put the new safety idea for {co} into a drawing and a few short words.', ENCODING, DECODING, 'The idea is being given a form in signs and words.'),
+  scene('{p} turns a new safety idea for {co} into a simple sketch and a few short words.', ENCODING, DECODING, 'The idea is being given a form in signs and words.', MEDIUM),
   scene('To send the same news to its staff, {co} may choose a notice, a phone call or a meeting.', MEDIUM, ENCODING, 'The choice is about the carrier of the message.'),
   scene('{p} sends the stock report of {co} by email, because the reader sits in another town.', MEDIUM, FEEDBACK, 'Email is the carrier of the message.'),
   scene('{q} reads the note from {p} at {co} and works out what is wanted, using past experience.', DECODING, FEEDBACK, 'The receiver is interpreting the message.'),
@@ -83,6 +83,10 @@ export const DIRECTION_SCENES: Scene[] = [
   scene('Two branch managers of {co}, equal in rank, exchange official notes on stock.', ACROSS, GRAPE, 'It is an official exchange between equals.'),
   scene('News of a merger spreads at {co} over lunch, from friend to friend, before any notice is issued.', GRAPE, ACROSS, 'The news follows friendship and not the chain of command.'),
   scene('{q} hears from a neighbour who works in another section of {co} that a transfer list may be coming.', GRAPE, ACROSS, 'The news comes through a personal tie.'),
+  scene('The head office of {co} sends a policy note to its branch heads for their teams to follow.', DOWN, ACROSS, 'The note comes from a higher level to a lower one.'),
+  scene('A clerk of {co} writes to the section head to propose a better way of filing bills.', UP, DOWN, 'A subordinate is writing to a superior.'),
+  scene('The foremen of two shifts at {co} pass official notes to each other when the shift changes.', ACROSS, GRAPE, 'The two foremen are of the same level, and the notes are official.'),
+  scene('On the bus home, a driver of {co} tells a packer what a cousin in the accounts office let slip.', GRAPE, UP, 'The news travels by personal ties and not by official lines.'),
 ];
 
 const FORMAL = 'formal';
@@ -172,8 +176,8 @@ export const BARRIER_SCENES: Scene[] = [
   scene('Overjoyed by an award, {p} promises the staff of {co} things without thinking, and they misread the promises.', EMOTION, HASTE, 'Strong joy affects what is said.'),
   scene('{p} sends the clerks of {co} ninety emails a day, and they miss the one that matters.', OVERLOAD, SELECTIVE, 'The number of messages hides the important one.'),
   scene('A new officer at {co} gets a 600-page manual on the first day and cannot tell what is important.', OVERLOAD, SEMANTIC, 'Too much is given at once.'),
-  scene('{p} says, “Well done, {q},” in a bitter tone and with a frown. {q} leaves the office of {co} confused.', CUES, EMOTION, 'Tone and face do not agree with the words.', SEMANTIC),
-  scene('{p} tells the staff of {co}, “There is nothing to worry about,” while trembling and avoiding their eyes.', CUES, FILTER, 'The body does not agree with the words.', EMOTION),
+  scene('{p} says, “Well done, {q},” in a flat voice, without looking up from a phone. {q} leaves the office of {co} confused.', CUES, EMOTION, 'Tone and gesture do not agree with the words.', SEMANTIC),
+  scene('“I am listening to you,” says {p} to a worker of {co}, turning away to open a file. The worker stops talking.', CUES, EMOTION, 'The body does not agree with the words.', SELECTIVE),
   scene('Rushing to meet a deadline at {co}, {p} gives half the instructions and skips two people who needed them.', HASTE, OVERLOAD, 'The hurry leads to a message that is cut short.', SEMANTIC),
   scene('With ten minutes left, {p} at {co} drops the usual channel and shouts a partial order.', HASTE, EMOTION, 'Lack of time shortens the message.'),
 ];
@@ -203,7 +207,7 @@ export const REMEDY_SCENES: Scene[] = [
   scene('Staff of {co} colour their reports, as they believe that {p} will use the truth against them.', R_TRUST, R_PLAIN, 'People will report honestly only if they trust the superior.'),
   scene('{p}, furious over a spoilt batch, is about to call the team of {co} to explain a new method.', R_CALM, R_MATCH, 'Anger would cloud the message.'),
   scene('{q} of {co} is in tears over a refused transfer, just as {p} is about to explain a complex new job.', R_CALM, R_PLAIN, 'The receiver cannot take in the message in this state.'),
-  scene('{p} says “I am open to ideas” at {co} with folded arms and a scowl, and nobody speaks.', R_MATCH, R_TRUST, 'The gestures send the opposite message.', R_CALM),
+  scene('{p} says “I am open to ideas” at {co} with folded arms and a scowl, and nobody speaks.', R_MATCH, R_LISTEN, 'The gestures send the opposite message.', R_CALM, R_TRUST),
   scene('{p} praises the staff of {co} in kind words but keeps looking at a phone, and they doubt the praise.', R_MATCH, R_PLAIN, 'The gestures weaken the words.', R_TRUST),
   scene('{p} cuts in after the first sentence of every worker of {co} and so misses the real complaint.', R_LISTEN, R_MATCH, 'The receiver is not hearing the whole message.'),
   scene('In meetings at {co}, {q} plans a reply while others speak and hears only half of what they say.', R_LISTEN, R_LESS, 'Full attention to the speaker is missing.'),
@@ -233,6 +237,8 @@ export const COORDINATION_CLAIMS: Claim[] = [
   claim('Every manager is responsible for coordination.', 'Only the chief executive is responsible for coordination.', 'Left it to the top.', 'Each manager must join up the work of the people below and fit it with that of others.'),
   claim('Coordination needs more than goodwill among people.', 'Goodwill among people is enough to give coordination.', 'Took cooperation for coordination.', 'Willing people may still work at the wrong time or in the wrong amount.'),
   claim('Growing size and specialisation make coordination more necessary.', 'Growing size and specialisation make coordination unnecessary.', 'Missed the effect of division of work.', 'The more parts there are, the more they must be fitted together.'),
+  claim('Coordination fits together the amount, timing and quality of work.', 'Coordination fixes only the pay scales of the workers.', 'Missed what is being joined.', 'Efforts must be right in amount, time and quality to serve one purpose.'),
+  claim('Coordination joins up different departments as well as people in one department.', 'Coordination stops at the door of each department.', 'Took a department for the whole.', 'Departments depend on one another, so their work must be joined too.'),
 ];
 
 // ---------------------------------------------------------------- c5: principles of coordination
@@ -254,17 +260,17 @@ export const PRINCIPLES: Ideas = {
 };
 
 export const PRINCIPLE_SCENES: Scene[] = [
-  scene('While the plan for a new product is still on paper, {p} brings the buying, making and selling heads of {co} together.', EARLY, CONTINUITY, 'The joining up begins at the planning stage.'),
+  scene('While the plan for a new product is still on paper, {p} brings the buying, making and selling heads of {co} together.', EARLY, CONTINUITY, 'The joining up begins at the planning stage.', DIRECT),
   scene('{p} tells the heads of {co}: “Settle how your plans will fit together before they are final, not after work begins.”', EARLY, RECIPROCAL, 'The stress is on starting during planning.'),
   scene('{p} holds a short joint meeting at {co} every week, year after year, and not only when trouble comes.', CONTINUITY, EARLY, 'The effort never stops.'),
   scene('Although the launch went well, {p} goes on fitting together the work of the sections of {co}, as this task never ends.', CONTINUITY, CLEAR, 'It is treated as a lasting process.'),
-  scene('{p} walks over and talks to the shift heads of {co} in person, and misunderstandings vanish.', DIRECT, COMMUNICATE, 'Personal, face-to-face contact is the key.'),
+  scene('{p} walks over and talks to the shift heads of {co} in person, and misunderstandings vanish.', DIRECT, RECIPROCAL, 'Personal, face-to-face contact is the key.', COMMUNICATE),
   scene('In place of long notes, {p} meets the subordinates at {co} face to face to settle small quarrels.', DIRECT, CONTINUITY, 'Meeting in person removes misunderstanding.', COMMUNICATE),
   scene('Before stopping a machine at {co}, {p} asks how this will affect packing, sales and transport.', RECIPROCAL, EARLY, 'The effect on others is weighed first.'),
   scene('The sales head of {co} checks with production before promising a date, since each one’s decision touches the other.', RECIPROCAL, CLEAR, 'Decisions of the two are linked.', COMMUNICATE),
   scene('At {co}, every section gets the same facts on time, upward, downward and across, and so the work fits together.', COMMUNICATE, DIRECT, 'Good flow of information is the key.'),
   scene('Two units of {co} made different parts for the same order, as news of a change never reached one of them. {p} repairs the flow of information.', COMMUNICATE, CLEAR, 'The cause was information that did not arrive.'),
-  scene('Each section of {co} was chasing a different goal. {p} states one goal in plain words, and all begin to pull together.', CLEAR, COMMUNICATE, 'Everyone now knows the same goal.'),
+  scene('Each section of {co} was chasing a different goal. {p} states one goal in plain words, and all begin to pull together.', CLEAR, CONTINUITY, 'Everyone now knows the same goal.', COMMUNICATE),
   scene('{p} makes sure that every worker of {co} can say what the firm is trying to achieve this year.', CLEAR, DIRECT, 'The goals are known to all without doubt.', COMMUNICATE),
 ];
 
@@ -341,13 +347,15 @@ export const FACTOR_SCENES: Scene[] = [
   scene('At {co}, any manager gladly mentors a newcomer and opens doors for the newcomer, without keeping count.', GIFT, HERITAGE, 'Mentoring is offered as a gift.'),
   scene('{co} runs classes in which its teams learn to hold hard talks and settle conflicts.', SKILLS, GIFT, 'People are being taught how to deal with one another.'),
   scene('{p} arranges a workshop on listening and networking for the project team of {co}.', SKILLS, ROLES, 'The skills of relating to others are being taught.'),
-  scene('Shared meals and sports days make the staff of {co} feel that they are all one family.', COMMUNITY, SIGNATURE, 'The feeling of belonging is the key.'),
+  scene('Shared meals and sports days make the staff of {co} feel that they are all one family.', COMMUNITY, GIFT, 'The feeling of belonging is the key.', SIGNATURE),
   scene('{p} sets firm targets for the team at {co} in the first month and then turns to building trust, doing both well.', AMBI, MODELS, 'The leader is good at both task and people.'),
   scene('At {co}, {p} is as strong at planning the work as at caring for relations in the team.', AMBI, SKILLS, 'Both sides of leadership are present in one person.'),
   scene('For a new team, {p} includes five people of {co} who worked together happily before.', HERITAGE, COMMUNITY, 'Trust that already exists is brought into the team.'),
   scene('In forming a group of twenty at {co}, {p} makes sure that some already know one another well.', HERITAGE, GIFT, 'Existing ties give the team a head start.'),
   scene('In the team of {co}, everyone knows who does what, but each may find a personal way to do it.', ROLES, AMBI, 'The parts are clear and the method is left open.'),
   scene('{p} fixes the role of each specialist at {co} sharply but leaves the path to the goal open.', ROLES, HERITAGE, 'Roles are clear while the task leaves room for thought.'),
+  scene('At great expense, {co} sends every new manager to spend a week with ten distant colleagues, a custom that no rival has.', SIGNATURE, HERITAGE, 'The firm pays for a special practice of its own that builds ties.'),
+  scene('The staff of {co} keep festivals together and speak of “our house”. Nobody feels an outsider.', COMMUNITY, HERITAGE, 'Everyone feels part of one group.', SIGNATURE),
 ];
 
 export const FACTOR_CLAIMS: Claim[] = [
@@ -359,6 +367,7 @@ export const FACTOR_CLAIMS: Claim[] = [
   claim('Relationship skills can be taught.', 'Relationship skills can never be taught.', 'Took them for inborn gifts.', 'Training can improve listening, talking and settling conflict.'),
   claim('Mentoring given freely builds the habit of helping.', 'Mentoring works best when every favour is billed.', 'Turned a gift into a trade.', 'In a gift culture help is given without keeping count.'),
   claim('Experts do not collaborate well merely because they are experts.', 'Experts always collaborate well because they are experts.', 'Took knowledge for teamwork.', 'Highly expert members may even find it harder to share, so managers must work at it.'),
+  claim('Money spent on bringing people together can lead to better teamwork.', 'Money spent on bringing people together always weakens teamwork.', 'Missed the value of such practices.', 'Shared spaces and visits build the ties on which teamwork rests.'),
 ];
 
 // ---------------------------------------------------------------- c7: modes of collaboration
@@ -384,6 +393,10 @@ export const MODE_SCENES: Scene[] = [
   scene('{p} invites six known experts to solve a problem set by {co}. {co} keeps the last word.', ELITE, MALL, 'A chosen few take part and one firm decides.'),
   scene('{co} and three selected firms choose a research problem together and share all decisions about it.', CONSORTIUM, ELITE, 'A closed group decides as equals.'),
   scene('Five invited makers, {co} among them, jointly develop a battery. No outsider may join, and each has an equal say.', CONSORTIUM, ICOMM, 'Entry is closed and power is shared.'),
+  scene('Anyone in the country may send a recipe to {co}. The firm names the theme and picks the one that it will sell.', MALL, ELITE, 'Entry is open, and the firm alone decides.'),
+  scene('Any teacher may join a network that writes free lessons, and the members settle by vote what goes in.', ICOMM, MALL, 'Entry is open, and the members decide together.'),
+  scene('{co} asks five engineers of its own choice for ideas on a new pump. It sets the question and picks the answer.', ELITE, CONSORTIUM, 'Entry is closed, and the firm alone decides.'),
+  scene('{co} and two invited firms set up a joint test centre and choose its projects together.', CONSORTIUM, ELITE, 'Entry is closed, and the partners decide together.'),
 ];
 
 const AXIS_ROWS: Contrast[] = [

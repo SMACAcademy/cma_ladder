@@ -31,7 +31,7 @@ const KEYED: [name: string, words: RegExp, answer: string | RegExp][] = [
   ['agency-cost-type', /risky but profitable/, 'Residual loss'],
   ['agency-problem-type', /holds 70%/, 'Type II agency problem'],
   ['agency-problem-type', /private lounge/, 'Type I agency problem'],
-  ['agency-remedy', /only after five years/, 'Pay linked to shares'],
+  ['agency-remedy', /only after five years/, 'Pay tied to the owners’ gain'],
   ['theory-contrast', /main role of the board/, 'Stewardship: to advise; Agency: to monitor'],
   ['which-view', /rather help than check/, 'Stewardship theory'],
   ['governance-case', /strict checks/, 'Agency theory'],

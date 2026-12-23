@@ -136,7 +136,7 @@ export const RECRUIT_CASES: Case[] = [
     ['Internal, through a promotion', 'Took the friend for the person hired.', 'The person hired was not on the staff.'],
     ['Internal, through a transfer', 'Took the suggestion for a move of staff.', 'No employee has been moved.'],
     ['External, through campus hiring', 'Named the wrong outside source.', 'No college was involved.'],
-  ], 'An outsider suggested by an employee joins through a referral, which the syllabus lists as an external source.'),
+  ], 'The person hired was new to the firm, so the source is external; the suggestion by an employee makes it a referral.'),
 ];
 
 // ---------------------------------------------------------------- c3: training
@@ -172,6 +172,8 @@ export const TRAINING_SCENES: Scene[] = [
   scene('Trainees of {co} read four pages about a firm that lost its customers and discuss what it should have done.', CASE, LECTURE, 'A written business problem is being analysed.'),
   scene('{p} hands out the written story of a failed merger and asks the trainees of {co} to suggest a solution.', CASE, ROLE, 'Learners work on a described business problem.'),
   scene('Twelve managers of {co} sit in a circle for three days with no agenda and tell one another how their behaviour affects the group.', TGROUP, ROLE, 'The aim is to understand oneself and others through open talk.'),
+  scene('In a classroom, a doctor explains first aid to all the guards of {co}, who take notes.', LECTURE, CASE, 'One expert speaks while a class listens.'),
+  scene('Ten officers of {co} meet in a closed room and speak frankly about how they feel about one another, with a trainer who sets no topic.', TGROUP, ROLE, 'The members learn about themselves and others through open talk.'),
 ];
 
 const ON = 'on the job';
@@ -185,6 +187,8 @@ export const TRAINING_ROWS: Contrast[] = [
   ['{q} acts out a complaint in a training room. {p} learns a trade as an apprentice in the workshop of {co}. What kind of training is each?', OFF, ON, 'Role play is away from work; an apprentice learns while working.'],
   ['A superior coaches {q} during the shift. A college runs an evening course for the staff of {co}. What kind of training is each?', ON, OFF, 'Coaching is part of daily work; the course is held elsewhere.'],
   ['{co} sends its officers to a sensitivity training camp in the hills. It rotates its clerks among three desks. What kind of training is each?', OFF, ON, 'The camp is away from work; rotation takes place in real jobs.'],
+  ['{p} learns billing by working at the till of {co} beside a senior. {q} learns it in a week-long class at an institute. What kind of training is each?', ON, OFF, 'The till is the real place of work; the institute is away from it.'],
+  ['Officers of {co} hold a training discussion at a resort. New cooks learn in the running kitchen under the head cook. What kind of training is each?', OFF, ON, 'The resort is away from the work; the running kitchen is the work itself.'],
 ];
 
 // ---------------------------------------------------------------- c4: leadership styles and views
@@ -212,6 +216,8 @@ export const STYLE_SCENES: Scene[] = [
   scene('The designers of {co} set their own aims and hours. {p}, their head, avoids using power and rarely steps in.', FREE, SERVANT, 'The leader leaves the group to itself.'),
   scene('{p} says: “I am here first to serve my people. When they grow, {co} grows.” Power matters little to {p}.', SERVANT, DEMOCRATIC, 'Serving comes first and leading follows from it.'),
   scene('{p} spends most of the day at {co} removing hurdles for the team, helping each member to grow and putting their needs first.', SERVANT, FREE, 'The needs and growth of others come first.'),
+  scene('{p} tells the writers of {co}: “Choose your own topics and methods. Come to me only if you want something.”', FREE, DEMOCRATIC, 'Decisions are left to the group, and the leader stays in the background.'),
+  scene('Each week {p} asks every member of the team at {co}, “How can I help you to grow?” and puts that ahead of personal rank.', SERVANT, DEMOCRATIC, 'The leader sees helping others as the first duty.'),
 ];
 
 const TRAIT = 'Trait view';
@@ -237,6 +243,10 @@ export const VIEW_SCENES: Scene[] = [
   scene('{p} draws a line. At one end the boss announces decisions; at the other the team decides within limits. Many styles lie between.', CONTINUUM, CONTINGENCY, 'The range of styles from one end to the other is the key idea.'),
   scene('A chart at {co} shows the area of freedom of subordinates growing step by step as the boss uses less authority.', CONTINUUM, BEHAVIOUR, 'Styles are placed along a scale of authority and freedom.'),
   scene('A guest tells the heads of {co}: “Begin with the wish to serve. The wish to lead should come only after it.”', SERVANT, TRAIT, 'Serving comes before leading in this view.'),
+  scene('{p} picks heads for {co} by looking only for self-confidence, honesty and drive.', TRAIT, BEHAVIOUR, 'Personal qualities are taken as the source of success.'),
+  scene('To produce good leaders, {co} studies how successful heads set tasks, listen and praise, and has others copy those acts.', BEHAVIOUR, TRAIT, 'The stress is on what leaders do.'),
+  scene('{p} gave close orders to a new team at {co} and loosened them as the team grew skilled, saying that each stage needs its own style.', CONTINGENCY, BEHAVIOUR, 'The style is changed to fit the followers.', CONTINUUM),
+  scene('Speakers at {co} agree that a leader should seek no personal power and should exist to help others grow.', SERVANT, TRAIT, 'Service to others is the heart of this view.'),
 ];
 
 export const LEADER_CASES: Case[] = [
@@ -332,6 +342,10 @@ export const LIKERT_SCENES: Scene[] = [
   scene('At {co}, there is two-way talk about work. The head still settles the big questions; the staff settle daily ones.', SYS3, SYS2, 'Discussion comes first, and major decisions stay with the head.'),
   scene('At {co}, the teams set their own goals, take the decisions about their work and judge their own progress. {p} supports them as a friend.', SYS4, SYS3, 'The staff themselves set goals and decide.'),
   scene('Communication at {co} is fully open, groups control their own work, and work decisions rest with the staff.', SYS4, SYS3, 'Full participation of the staff marks this system.'),
+  scene('Workers at {co} get detailed orders and strict watch. A slip means a fine, and nobody is asked for an opinion.', SYS1, SYS2, 'Orders and penalties leave the staff no say.'),
+  scene('{p} calls the staff of {co} “my children”, gives bonuses to the obedient and alone makes every decision of weight.', SYS2, SYS3, 'The manner is kind, but the decisions are not shared.'),
+  scene('{p} hears what the staff of {co} think, then sets the main goals and lets them settle small matters.', SYS3, SYS4, 'The staff are heard, and the major decisions stay with the manager.'),
+  scene('Work groups at {co} choose their own goals and decide how to reach them. {p} helps when asked and trusts them fully.', SYS4, SYS3, 'Goals and decisions rest with the staff.'),
 ];
 
 // ---------------------------------------------------------------- c6: needs
@@ -361,6 +375,11 @@ export const MASLOW_SCENES: Scene[] = [
   scene('{q} asks for a better designation and a name plate at {co}. More pay is not the point.', ESTEEM, SOCIAL, 'Status is being sought.'),
   scene('{q} has money, friends and fame, but takes up a hard problem at {co} just to reach the limit of what {q} can do.', SELF, ESTEEM, 'The drive is to use one’s full ability.'),
   scene('{q} asks {co} for creative work, only to become the best designer that {q} is able to be.', SELF, SOCIAL, 'The aim is to realise one’s full potential.'),
+  scene('{q} needs this week’s wages from {co} to buy rice and pay for a bed.', PHYS, SAFETY, 'Food and a place to sleep are needs of the body.'),
+  scene('{q} stays at {co} because the firm has never dismissed anyone in a bad year.', SAFETY, SOCIAL, 'A steady living is being protected.'),
+  scene('A newcomer at {co} wants most of all to be accepted by the team and asked to join its lunch table.', SOCIAL, ESTEEM, 'The wish is to belong.'),
+  scene('What {q} wants most from {co} is praise before the whole office for a job well done.', ESTEEM, SOCIAL, 'Recognition is being sought.'),
+  scene('{q}, already secure and honoured at {co}, takes up research only to find out how much {q} can still become.', SELF, ESTEEM, 'The aim is to use one’s full potential.'),
 ];
 
 const HY = 'hygiene factor';
@@ -374,6 +393,8 @@ export const HERZBERG_ROWS: Contrast[] = [
   ['One factor, when poor, makes people unhappy, but when good, only removes unhappiness. Another gives real satisfaction. In the two-factor theory, what is each?', HY, MO, 'Hygiene factors prevent dissatisfaction; motivators create satisfaction.'],
   ['One factor belongs to the content of the job. Another belongs to its surroundings. In the two-factor theory, what is each?', MO, HY, 'Motivators lie in the work itself; hygiene factors lie around it.'],
   ['{q} earns advancement to a higher grade at {co}. {q} also gets on better with co-workers. In the two-factor theory, what is each?', MO, HY, 'Advancement motivates; relations with others are a hygiene factor.'],
+  ['{co} rewrites its unfair rules. It also lets {q} take charge of a whole job. In the two-factor theory, what is each?', HY, MO, 'Company policy is a hygiene factor; responsibility motivates.'],
+  ['{q} is promoted at {co}. The old washrooms of {co} are also repaired. In the two-factor theory, what is each?', MO, HY, 'Advancement motivates; working conditions are a hygiene factor.'],
 ];
 
 const NACH = 'Need for achievement';
@@ -397,6 +418,10 @@ export const MCCLELLAND_SCENES: Scene[] = [
   scene('{q} avoids any quarrel at {co} and works best where everyone is warm and friendly.', NAFF, NSEC, 'Friendly relations are the drive.'),
   scene('{q} gives up a chance to lead at {co}, because giving orders might spoil good friendships.', NAFF, NPOW, 'Close ties matter more than control.'),
   scene('{q} wants nothing from {co} but a permanent job and a pension.', NSEC, NAFF, 'Safety is a level in Maslow’s scheme, not one of the three acquired needs.'),
+  scene('{q} keeps a private chart at {co} to see whether each week’s work was better than the last.', NACH, NPOW, 'The wish is to do better and to see how one has done.'),
+  scene('{q} is happiest at {co} when leading a group and winning others over to a plan.', NPOW, NAFF, 'Influence over others gives the pleasure.'),
+  scene('What {q} enjoys most at {co} is being liked and working in a close team.', NAFF, NPOW, 'Warm relations give the pleasure.'),
+  scene('{q} refuses every new role at {co} for fear of losing a safe post.', NSEC, NACH, 'The wish is to avoid loss, which is not one of the three acquired needs.'),
 ];
 
 export const NEED_CLAIMS: Claim[] = [
@@ -424,6 +449,8 @@ export const XY_ROWS: Contrast[] = [
   ['{p} at {co} delegates widely and trusts the staff. {q} fixes strict rules and penalties. Which theory does each seem to hold?', Y, X, 'Delegation shows trust; strict penalties show doubt about people.'],
   ['{p} at {co} says that workers care only for safety and pay. {q} says that they also want to grow. Which theory does each seem to hold?', X, Y, 'Theory X sees only lower needs; Theory Y sees higher ones as well.'],
   ['One manager blames low output on poor use of people’s ability. Another blames it on natural laziness. Which theory does each hold?', Y, X, 'Theory Y puts the duty on management to bring out ability.'],
+  ['One manager says, “Left alone, staff will do nothing.” Another says, “Given a worthy aim, staff will guide themselves.” Which theory does each hold?', X, Y, 'Doubt about people goes with Theory X; trust in self-direction goes with Theory Y.'],
+  ['One manager offers the staff a share in decisions. Another relies on fines and close checks. Which theory does each seem to hold?', Y, X, 'Sharing decisions shows trust; fines and close checks show doubt.'],
 ];
 
 const T_MASLOW = 'Maslow’s hierarchy of needs';
@@ -453,4 +480,7 @@ export const THEORY_SCENES: Scene[] = [
   scene('{p} finds that once jobs at {co} became secure, the staff began to care about friendship, and later about status.', T_MASLOW, T_MCC, 'Needs rise level by level.'),
   scene('A trainer asks the heads of {co}: “Do you think that people are lazy, or that they enjoy responsibility?”', T_XY, T_MCC, 'Two opposite beliefs about people are being contrasted.'),
   scene('{p} at {co} gives tough goals to those who love a challenge, teams to those who love company and posts of command to those who love influence.', T_MCC, T_MASLOW, 'People are matched with achievement, affiliation and power.'),
+  scene('Bigger rest rooms ended the grumbling at {co}, yet drive rose only when staff were given whole projects to run.', T_HERZ, T_VROOM, 'One change removed unhappiness; the other motivated.'),
+  scene('{p} says of two heads at {co}: “One sees shirkers everywhere; the other sees willing people.”', T_XY, T_HERZ, 'Two opposite beliefs about people are described.'),
+  scene('{p} notes that {q} at {co} lives for influence over others, while a colleague lives for close friendships.', T_MCC, T_MASLOW, 'People differ in the need that drives them: power for one, affiliation for the other.'),
 ];

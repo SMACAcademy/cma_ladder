@@ -39,6 +39,13 @@ export const FEATURE_SCENES: Scene[] = [
   scene('{p} says good management is like good health: nobody can touch it, but everyone notices the results.', INTANGIBLE, UNIVERSAL, 'It has no physical form and is known by its results.'),
   scene('As soon as one round of plans at {co} is carried out and checked, {p} begins planning the next. The cycle never stops.', PROCESS, DYNAMIC, 'The functions follow one another in an endless cycle.', GOAL),
   scene('{p} tells a trainee: “You will never finish managing. Planning, organising, leading and controlling start again every day.”', PROCESS, GOAL, 'The functions are repeated without a final stop.'),
+  scene('{co} wants to cut breakage to 2% by March. {p} checks each week’s work plan against that figure alone.', GOAL, PROCESS, 'The work is steered by a result fixed beforehand.'),
+  scene('A farmers’ club, a police force and a bank each need someone to set aims, share out work and check results.', UNIVERSAL, MULTI, 'Bodies of quite different kinds all need management.'),
+  scene('{p} of {co} says: “I am judged by what my nine people achieve together, not by what I do alone.”', GROUP, INTANGIBLE, 'The stress is on joint effort.', GOAL),
+  scene('{co} was once managed by strict command. Now that its staff are better educated, {p} manages by discussion.', DYNAMIC, PROCESS, 'The way of managing has moved with society.'),
+  scene('To settle a pay dispute at {co}, {p} draws on law, psychology and economics.', MULTI, GROUP, 'Several subjects are used for one task of management.'),
+  scene('An auditor can count the machines of {co} but not its management, which shows only in smooth work and steady profit.', INTANGIBLE, GOAL, 'Management has no body that can be counted; only its results show.'),
+  scene('Reaching one goal at {co} only brings the next. {p} goes on planning, organising and controlling year after year.', PROCESS, GOAL, 'The functions go on without an end.', DYNAMIC),
 ];
 
 export const NATURE_CLAIMS: Claim[] = [
@@ -73,10 +80,10 @@ export const SCIENCE_ART: Ideas = {
 };
 
 export const SCIENCE_ART_SCENES: Scene[] = [
-  scene('{p} knows that giving a duty without the power to carry it out leads to poor work, whoever is involved.', CAUSE, PRINCIPLE, 'An action, duty without power, is tied to a result, poor work.', TESTED),
+  scene('“Give a duty without the power to carry it out, and poor work follows,” says {p}.', CAUSE, TESTED, 'An action, duty without power, is tied to a result, poor work.', PRINCIPLE),
   scene('{p} explains: “When pay is seen as unfair, output falls.”', CAUSE, TESTED, 'It links a cause, unfair pay, with an effect, lower output.', PRINCIPLE),
-  scene('The rule “one person, one boss” is found useful in an army, a bank and a hospital alike.', PRINCIPLE, CAUSE, 'The same basic rule holds in every kind of organisation.'),
-  scene('{p} finds that dividing work among people helps in firms of every size, trade and country.', PRINCIPLE, TESTED, 'The rule is accepted as true everywhere.', CAUSE),
+  scene('The rule “one person, one boss” holds good in an army, a bank and a hospital alike.', PRINCIPLE, CAUSE, 'The same basic rule holds in every kind of organisation.'),
+  scene('{p} says: “Dividing work among people helps in firms of every size, trade and country.”', PRINCIPLE, TESTED, 'The rule is accepted as true everywhere.', CAUSE),
   scene('{co} tries two shift timings in similar workshops for a month and records the output of each before framing a rule.', TESTED, CAUSE, 'Knowledge is being built from a trial and recorded facts.'),
   scene('{p} watches 200 workers, notes how long each task takes, and only then suggests a standard method.', TESTED, PRACTICE, 'The method rests on observation, not on opinion.'),
   scene('{p} and {q} studied the same course, yet each handles an upset customer in a different personal way.', SKILL, PRACTICE, 'The knowledge is the same; the individual way of using it differs.', CREATE),
@@ -85,6 +92,10 @@ export const SCIENCE_ART_SCENES: Scene[] = [
   scene('{p} designs a wholly new way to sell unsold cloth: as weekend craft kits for children.', CREATE, PRACTICE, 'An original idea is used to reach the result.', SKILL),
   scene('{p} ran poor meetings at first. After chairing fifty of them, {p} runs them smoothly.', PRACTICE, SKILL, 'Repeated doing has improved the performance.'),
   scene('{p} learnt the theory of interviewing in a week, but became good at it only after three years of taking interviews.', PRACTICE, CREATE, 'The improvement came from years of doing it.', SKILL),
+  scene('{p} says: “Give a worker two bosses, and confusion follows.”', CAUSE, SKILL, 'A cause, two bosses, is tied to an effect, confusion.', TESTED, PRINCIPLE),
+  scene('{co} pays one group by the hour and a similar group by the piece, and notes the output of both for three months.', TESTED, PRINCIPLE, 'Facts are being collected through a trial.', CAUSE),
+  scene('Given the same rules for praising staff, {p} does it with a joke and {q} with a quiet word.', SKILL, PRACTICE, 'The rules are the same; the personal way of using them differs.', CREATE),
+  scene('{p} now plans a shift in ten minutes. In the first year, with the same knowledge, it took a whole day.', PRACTICE, SKILL, 'The same knowledge is used better after long practice.'),
 ];
 
 const BODY = 'Body of knowledge';
@@ -112,6 +123,11 @@ export const PROFESSION_SCENES: Scene[] = [
   scene('Members must sign a list of dos and don’ts on honesty, secrecy and fair dealing.', CODE, SERVICE, 'The list lays down how members must behave.', ASSOCIATION),
   scene('{p} gives free advice to flood-hit shopkeepers because people need it.', SERVICE, CODE, 'The aim is to answer a public need.'),
   scene('Consultants set aside a day each week for village co-operatives that cannot pay a fee.', SERVICE, ASSOCIATION, 'The work answers people’s needs without looking for a fee.'),
+  scene('Over a century, ideas on planning, staffing and control have been collected, tested and set in order for advisers to use.', BODY, FORMAL, 'The ideas form an organised store of knowledge.'),
+  scene('Would-be managers learn through lectures, fieldwork and a final examination laid down by a university.', FORMAL, BODY, 'The learning follows a set method.'),
+  scene('Works managers of a state join together to set up a guild that speaks for all of them.', ASSOCIATION, SERVICE, 'Members of the occupation have formed a body of their own.'),
+  scene('An adviser refuses to work for two rival firms at once, as the written norms of the occupation forbid it.', CODE, SERVICE, 'A rule of right behaviour is being followed.', ASSOCIATION),
+  scene('When a hospital runs short of beds in an epidemic, {p}, an adviser, helps it to plan without asking for a fee.', SERVICE, BODY, 'The adviser answers a need of the people.'),
 ];
 
 export const SCIENCE_CLAIMS: Claim[] = [
@@ -123,6 +139,8 @@ export const SCIENCE_CLAIMS: Claim[] = [
   claim('Management principles deal with people, so results cannot be exact.', 'Management principles give results as exact as physics.', 'Treated management as an exact science.', 'Human behaviour varies, so the same action need not give exactly the same result.'),
   claim('A code of conduct sets out the ethical norms for members.', 'A code of conduct sets out the pay scale of members.', 'Took ethics rules for service terms.', 'The code deals with right behaviour, not pay.'),
   claim('Different managers may use one principle in different styles.', 'One principle must be used in one style by all managers.', 'Missed personal skill.', 'Personal skill is part of every art, so styles differ.'),
+  claim('Skill in managing can be improved by practice.', 'Skill in managing is fixed at birth and cannot be improved.', 'Ignored practice.', 'Like other arts, managing improves as it is done.'),
+  claim('Management principles come from observation and experience.', 'Management principles come from guesswork alone.', 'Missed the scientific side.', 'They were framed after watching and testing what happens at work.'),
 ];
 
 // ---------------------------------------------------------------- c3: functions and levels
@@ -152,6 +170,11 @@ export const FUNCTION_SCENES: Scene[] = [
   scene('{p} praises good work in public and guides anyone who struggles, so the team at {co} gives its best.', LEAD, CONTROL, 'Influence and encouragement are used to draw out effort.'),
   scene('{p} compares actual output at {co} with the target, finds a shortfall and has the faulty machine repaired.', CONTROL, PLAN, 'Results are compared with a standard and a gap is corrected.'),
   scene('At month-end {p} checks spending at {co} against the budget and stops the overrun on travel.', CONTROL, PLAN, 'Actual spending is checked against a standard and put right.'),
+  scene('{p} lists three ways to enter the export market for {co} and chooses one for the coming year.', PLAN, ORGANISE, 'A course of action is being chosen in advance.'),
+  scene('{p} puts all repair work at {co} under one new section and gives its head the power to buy spares.', ORGANISE, STAFF, 'Work is being grouped and authority is being fixed.'),
+  scene('{p} tests the clerks of {co} and moves the best at figures to a vacant post in accounts.', STAFF, ORGANISE, 'A post is being filled with a suitable person.'),
+  scene('The night shift at {co} is losing heart. {p} sits with the workers, hears them out and wins back their will to work.', LEAD, STAFF, 'Willing effort is being won.'),
+  scene('{p} finds that {co} used 12% more diesel than the limit set, traces the cause to a leak and has it mended.', CONTROL, PLAN, 'A gap from the standard is found and corrected.'),
 ];
 
 const TOP = 'Top level';
@@ -177,6 +200,10 @@ export const LEVEL_SCENES: Scene[] = [
   scene('{p} supervises the packing line at {co} and corrects workers on the spot.', LOWER, NOT_LEVEL, 'Direct charge of workers is the first line of management.'),
   scene('{p} runs a lathe at {co}, follows the supervisor’s instructions and has nobody to direct.', NOT_LEVEL, LOWER, 'An operating worker does not manage the work of others.'),
   scene('{p} packs biscuits at {co}. No one reports to {p}.', NOT_LEVEL, LOWER, 'With nobody to direct, the post is an operating job.'),
+  scene('{p} chairs the board of {co}, which sets its goals for the next ten years.', TOP, MIDDLE, 'Long-term goals for the whole company are set at the top.'),
+  scene('{p} runs the purchase department of {co} and breaks the yearly policy into monthly plans for its three supervisors.', MIDDLE, LOWER, 'Policy is turned into plans for one department.'),
+  scene('{p} is in charge of one shift of ten loaders at {co}, marks their attendance and allots their daily tasks.', LOWER, MIDDLE, 'Operating staff are under direct daily charge.'),
+  scene('{p} drives a delivery van for {co}, follows the route given by the supervisor and has nobody to direct.', NOT_LEVEL, LOWER, 'The work is operating work, with nobody to direct.'),
 ];
 
 export const LEVEL_CLAIMS: Claim[] = [
@@ -209,7 +236,7 @@ export const STEWARD_CLAIMS: Claim[] = [
 const BOTH: Contrast[] = [
   ['What do stewardship theory and agency theory assume about the goals of owners and managers?', 'goals agree', 'goals conflict', 'A steward shares the owners’ goals; an agent may follow personal ones.'],
   ['What moves a manager under stewardship theory and under agency theory?', 'inner satisfaction', 'outside rewards', 'A steward is moved from within; an agent responds to pay and penalties.'],
-  ['How does each theory approach the manager when the future is uncertain?', 'trust', 'distrust', 'Stewardship trusts the manager; agency theory guards against misuse.'],
+  ['What is the basic attitude of each theory towards the manager?', 'trust', 'distrust', 'Stewardship trusts the manager; agency theory guards against misuse.'],
   ['What is the main role of the board in stewardship theory and in agency theory?', 'to advise', 'to monitor', 'A trusted manager needs advice; a self-interested one needs watching.'],
   ['What picture of the manager does each theory start from?', 'self-actualising person', 'economic person', 'Stewardship sees a person who wants to grow; agency sees one who maximises personal gain.'],
   ['Whose interest does the manager serve first under each theory?', 'the group’s', 'the manager’s own', 'Stewardship expects collective-serving behaviour; agency expects self-serving behaviour.'],
@@ -217,7 +244,6 @@ const BOTH: Contrast[] = [
   ['What time frame goes with each theory?', 'long term', 'short term', 'A steward builds for the long run; an agent is pictured as looking at the near future.'],
   ['Which needs of the manager does each theory stress?', 'growth needs', 'basic and security needs', 'Stewardship stresses higher needs; agency stresses lower ones.'],
   ['How much freedom of decision does each theory leave with managers?', 'wide freedom', 'shared and checked', 'Stewardship gives managers large discretion; agency theory shares decision rights and checks them.'],
-  ['Whose value is the yardstick of performance in each theory?', 'all stakeholders', 'shareholders', 'Stewardship looks at value for all stakeholders; agency theory at value for shareholders.'],
   ['Which outlook goes with each theory?', 'collectivism', 'individualism', 'Stewardship puts the group first; agency theory starts from the individual.'],
 ];
 export const THEORY_ROWS: readonly Contrast[] = BOTH;
@@ -245,6 +271,10 @@ export const VIEW_SCENES: Scene[] = [
   scene('{p} says: “My subject is the relation between the owners of a company and its managers.”', EITHER, STEW, 'Both theories study this relation.'),
   scene('{p} says: “A machine should be serviced every 500 hours to avoid a breakdown.”', NONE, AGEN, 'Care of machines says nothing about owners and managers.'),
   scene('{p} says: “When the price of tea rises, buyers move to coffee.”', NONE, EITHER, 'This is about buyers’ demand, not about managers.'),
+  scene('{p} tells the owners of {co}: “Let one trusted person be both chairperson and chief executive. We all want the same thing.”', STEW, AGEN, 'Shared goals make a separate watcher less necessary.'),
+  scene('{p} says: “The manager of {co} knows far more than we owners do, and may use that against us.”', AGEN, STEW, 'Fear that a manager will misuse better information belongs to this view.'),
+  scene('{p} says: “The person who runs {co} is not the person who owns it.”', EITHER, AGEN, 'The split between owning and managing is where both theories begin.'),
+  scene('{p} says: “Tiles crack when they are cooled too fast.”', NONE, STEW, 'This is about making tiles, not about owners and managers.'),
 ];
 
 export const GOVERNANCE_CASES: Case[] = [
@@ -328,6 +358,26 @@ export const GOVERNANCE_CASES: Case[] = [
     ],
     'Stewards are pictured as seeking growth, achievement and responsibility.',
   ),
+  kase(
+    '{p}, the chief executive of {co}, asks the board about a new market. The directors offer contacts and ideas and do not check on {p}. Which role is the board playing?',
+    'Advising, as stewardship theory prefers',
+    [
+      ['Monitoring, as agency theory prefers', 'Took help for a check.', 'Nobody is checking the chief executive here.'],
+      ['Advising, as agency theory prefers', 'Gave the role to the wrong theory.', 'Agency theory puts monitoring first.'],
+      ['Monitoring, as stewardship theory prefers', 'Got both parts wrong.', 'The board is helping, and stewardship theory puts advice first.'],
+    ],
+    'Offering ideas and contacts is advice, the main role of the board when the manager is trusted.',
+  ),
+  kase(
+    'After a loss, the owners of {co} find that {p}, the manager, worked hard and honestly but the market fell. Which reaction fits stewardship theory?',
+    'Keep trust and plan the recovery together',
+    [
+      ['Cut the freedom of the manager at once', 'Reacted as to an agent.', 'An honest effort gives no reason to withdraw trust.'],
+      ['Pay for a daily check on the manager', 'Chose monitoring.', 'Close checking answers a clash of goals, and there is none here.'],
+      ['Tie all pay to next month’s profit', 'Relied on outside pressure.', 'A steward is moved from within and looks to the long run.'],
+    ],
+    'The goals still match, so trust and support remain the better answer.',
+  ),
 ];
 
 // ---------------------------------------------------------------- c5: agency relationship and problems
@@ -342,19 +392,23 @@ export const RELATIONS: readonly (readonly [text: string, principal: string, age
   ['The members of a co-operative elect a committee to run its dairy. A bank lends to the dairy.', 'the members', 'the committee', 'the bank'],
   ['A film star asks a business manager to handle contracts with producers.', 'the film star', 'the business manager', 'the producers'],
   ['A family that owns a shop puts a paid supervisor in charge while it lives abroad. Suppliers deliver weekly.', 'the family', 'the supervisor', 'the suppliers'],
-  ['A house owner engages a contractor to build a house. The municipality approves the plan.', 'the house owner', 'the contractor', 'the municipality'],
+  ['A house owner, posted overseas, pays a site manager to get a house built. The municipality approves the plan.', 'the house owner', 'the site manager', 'the municipality'],
+  ['A student abroad asks a cousin to sell a scooter on the student’s behalf. A neighbour buys it.', 'the student', 'the cousin', 'the neighbour'],
+  ['The trustees of a school appoint a headteacher to run it for them. Parents pay the fees.', 'the trustees', 'the headteacher', 'the parents'],
 ];
 
 const TYPE1 = 'Type I agency problem';
 const TYPE2 = 'Type II agency problem';
 const INFO = 'Information asymmetry';
 const RISK = 'Difference in attitude to risk';
+const INCOMPLETE = 'Incomplete contract';
 
 export const PROBLEMS: Ideas = {
   [TYPE1]: 'a clash of interest between the owners and the managers',
   [TYPE2]: 'a clash of interest between majority and minority shareholders',
   [INFO]: 'one side knows facts that the other side does not',
   [RISK]: 'the two sides are willing to accept different amounts of risk',
+  [INCOMPLETE]: 'no agreement can settle in advance every event that may arise',
 };
 
 export const PROBLEM_SCENES: Scene[] = [
@@ -364,10 +418,14 @@ export const PROBLEM_SCENES: Scene[] = [
   scene('The family that holds 70% of {co} makes it buy land from the family at double the fair price. Small shareholders lose.', TYPE2, TYPE1, 'The larger owners gain at the cost of the smaller owners.'),
   scene('Holders of 65% of the shares in {co} vote to lend its cash cheaply to their own private firm, against the wish of small holders.', TYPE2, INFO, 'Majority shareholders use their votes against the minority.'),
   scene('A controlling family blocks a fair offer for {co} that the outside shareholders want, to keep its own hold.', TYPE2, TYPE1, 'The clash is between two groups of shareholders.'),
-  scene('{p}, a manager at {co}, knows that a big order is about to be cancelled. The shareholders have no means of knowing.', INFO, TYPE1, 'One side has a fact that the other lacks.'),
+  scene('{p}, a manager at {co}, knows that a big order is about to be cancelled. The shareholders have no means of knowing.', INFO, RISK, 'One side has a fact that the other lacks.', TYPE1),
   scene('The owners of {co} cannot tell whether low profit is due to a bad market or poor effort, but {p}, who runs it, can.', INFO, RISK, 'The person on the spot knows more than the owners.', TYPE1),
   scene('Shareholders with money in many companies want {co} to try a bold new product. {p}, whose only job is at stake, wants to play safe.', RISK, INFO, 'The owners accept more risk than the manager does.', TYPE1),
-  scene('The owners of {co} would gladly take a gamble for a high return, but {p}, the manager, always picks the safest project.', RISK, TYPE1, 'The two sides differ in the risk they will bear.'),
+  scene('The owners of {co} would gladly take a gamble for a high return, but {p}, the manager, always picks the safest project.', RISK, INFO, 'The two sides differ in the risk they will bear.', TYPE1),
+  scene('Only {p}, who runs {co}, has seen the test reports on a new engine. The shareholders do not even know that they exist.', INFO, INCOMPLETE, 'One side holds facts that are hidden from the other.', TYPE1),
+  scene('The owners of {co} hold shares in forty companies and welcome a risky venture. {p}, whose whole career is tied to {co}, does not.', RISK, INFO, 'The owners can bear a risk that the manager fears.', TYPE1),
+  scene('The contract between {co} and its manager, {p}, says nothing about a sudden windfall, as nobody had thought of one.', INCOMPLETE, INFO, 'The agreement could not foresee the event.'),
+  scene('The owners of {co} spend weeks listing every duty of {p}, the manager, yet events soon arise that the list does not cover.', INCOMPLETE, RISK, 'However long the list, some events are left out.'),
 ];
 
 export const AGENCY_CLAIMS: Claim[] = [
@@ -407,16 +465,20 @@ export const COST_SCENES: Scene[] = [
   scene('With every check in place, the managers of {co} still choose a smaller gain than the owners’ best choice. The owners bear the difference.', RESIDUAL, BOND, 'It is the welfare lost through decisions that still differ.'),
   scene('{co} pays ₹ 90,000 for the electricity used to run its machines.', NO_COST, MONITOR, 'Power for machines would be paid for even if there were no clash of interest.'),
   scene('{co} buys wood worth ₹ 4,00,000 to make its products.', NO_COST, RESIDUAL, 'Material is an ordinary cost of production.'),
+  scene('The owners of {co} pay an inspector to make surprise visits to the branches run by hired managers.', MONITOR, BOND, 'The owners are paying to watch their agents.'),
+  scene('{p}, the manager, places a personal deposit with the owners of {co}, to be lost if any money goes missing.', BOND, MONITOR, 'The agent puts personal money at stake as an assurance.'),
+  scene('{p} is checked and has given a guarantee, yet still keeps more staff than needed, and the owners of {co} lose a little each year.', RESIDUAL, BOND, 'A loss remains after both watching and assurance.'),
+  scene('{co} pays ₹ 60,000 to send its goods to buyers by rail.', NO_COST, BOND, 'Freight is an ordinary cost of selling.'),
 ];
 
 const OVERSIGHT = 'Oversight by an active board';
-const SHARES = 'Pay linked to shares';
+const SHARES = 'Pay tied to the owners’ gain';
 const DISCLOSE = 'Open disclosure of information';
 const MARKET = 'Pressure from the market';
 
 export const REMEDIES: Ideas = {
   [OVERSIGHT]: 'directors question and review what the managers do',
-  [SHARES]: 'managers gain only when the owners gain',
+  [SHARES]: 'managers are rewarded when the value of the company grows',
   [DISCLOSE]: 'owners are told facts that only managers used to know',
   [MARKET]: 'managers who waste value risk a takeover or losing their name',
 };
@@ -432,6 +494,8 @@ export const REMEDY_SCENES: Scene[] = [
   scene('Every quarter, {co} sends its owners the facts on orders lost and won that only managers used to see.', DISCLOSE, SHARES, 'Owners now know what only managers knew.'),
   scene('{p} avoids waste at {co}, knowing that a low share price could invite a buyer who would change the managers.', MARKET, OVERSIGHT, 'The fear of a takeover keeps the manager careful.'),
   scene('The managers of {co} know that a record of poor results will make other firms unwilling to hire them.', MARKET, SHARES, 'The market for managers punishes poor performance.'),
+  scene('Before its yearly meeting, {co} now sends every shareholder the reasons for each large loan it has given.', DISCLOSE, MARKET, 'Facts that stayed with the managers now reach the owners.'),
+  scene('Investors sell the shares of {co} as soon as its managers waste money, and the falling price worries the managers.', MARKET, DISCLOSE, 'The reaction of the share market keeps the managers in check.'),
 ];
 
 export const COST_CLAIMS: Claim[] = [
@@ -443,4 +507,6 @@ export const COST_CLAIMS: Claim[] = [
   claim('Bonding cost is borne by the agent as an assurance.', 'Bonding cost is the price of glue and packing material.', 'Read “bonding” in its everyday sense.', 'Here the agent binds personal conduct by a promise or guarantee.'),
   claim('A bonus based only on the number of staff may worsen the agency problem.', 'A bonus based only on the number of staff cures the agency problem.', 'Thought any bonus helps the owners.', 'It rewards size, which may bring the owners no gain.'),
   claim('Buying raw material is not an agency cost.', 'Buying raw material is part of monitoring cost.', 'Counted an ordinary cost.', 'It would be paid even if owners ran the firm themselves.'),
+  claim('Time that directors spend checking managers is part of monitoring cost.', 'Time that directors spend checking managers is part of bonding cost.', 'Took watching for assurance.', 'Watching is done for the principal; assurance comes from the agent.'),
+  claim('Agency cost arises because one person acts for another.', 'Agency cost arises because prices rise every year.', 'Took it for inflation.', 'Without a principal and an agent there would be no such cost.'),
 ];

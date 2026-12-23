@@ -79,6 +79,8 @@ export const BREACH_SCENES: Scene[] = [
   scene('At {co}, 45 engineers on complex jobs all report straight to {p}, and their questions wait for weeks.', SPAN, SCALAR, 'One superior has more people than can be handled.'),
   scene('Each worker at {co} buys material, runs the machine, keeps accounts and drives the van, and does none of these well.', SPECIAL, SPAN, 'Work has not been divided by kind.'),
   scene('The research section of {co} studies toys, although the firm makes only medicines and has no plan to change.', OBJECTIVE, SPECIAL, 'One part is not serving the goal of the whole.'),
+  scene('At {co}, the only chemist also answers calls, drives the van and keeps the cash, and the tests are never finished.', SPECIAL, SPAN, 'One person is doing several quite different kinds of work.'),
+  scene('The sales section of {co} chases volume at any price, though the firm has decided to sell fewer and better goods.', OBJECTIVE, SCALAR, 'One section is working against the goal of the firm.'),
 ];
 
 // ---------------------------------------------------------------- c2: formal and informal organisation
@@ -107,6 +109,8 @@ export const INFORMAL_CLAIMS: Claim[] = [
   claim('An informal leader is followed by choice, not by order.', 'An informal leader is appointed by the board of directors.', 'Took an informal leader for an official.', 'The group accepts the leader; no order is needed.'),
   claim('Formal relations follow rules and procedures.', 'Formal relations follow only likes and dislikes.', 'Gave formal ties an informal base.', 'Likes and dislikes shape informal relations.'),
   claim('Division of labour is one of the pillars of formal organisation.', 'Common hobbies are one of the pillars of formal organisation.', 'Took a social tie for a pillar of structure.', 'Division of labour, chain of authority, structure and span support it.'),
+  claim('News in an informal organisation can skip the levels of the chart.', 'News in an informal organisation always travels level by level.', 'Gave it the route of the formal chain.', 'Personal ties do not follow ranks.'),
+  claim('Informal groups rest on shared interests and personal ties.', 'Informal groups rest on written duties and powers.', 'Gave them a formal base.', 'Written duties belong to the formal organisation.'),
 ];
 
 // ---------------------------------------------------------------- c3: forms of organisation
@@ -134,6 +138,8 @@ export const FORM_SCENES: Scene[] = [
   scene('At {co}, the repairs expert may order any worker in any department on matters of repair.', FUNCTIONAL, LINE_STAFF, 'The specialist has the right to give orders on the function.'),
   scene('Eight managers of {co} meet each month to settle matters that touch several departments, and they decide together.', COMMITTEE, LINE_STAFF, 'A group decides together in a meeting.'),
   scene('To choose a new site, {co} appoints seven people who discuss it at meetings and give one joint opinion.', COMMITTEE, LINE_STAFF, 'It is a body of persons who consider a matter together.'),
+  scene('A fitter at {co} must obey the tool expert on tools, the records expert on records and the safety expert on safety.', FUNCTIONAL, LINE_STAFF, 'Three specialists command one worker, each in one field.'),
+  scene('A panel of nine at {co} weighs loan requests at a weekly meeting, and each decision is that of the whole panel.', COMMITTEE, FUNCTIONAL, 'A group discusses and decides as one body.'),
 ];
 
 const PERSONAL = 'Personal staff';
@@ -144,7 +150,7 @@ const LINE_MANAGER = 'Line manager, not staff';
 export const STAFF_KINDS: Ideas = {
   [PERSONAL]: 'helps one particular manager',
   [SPECIALISED]: 'gives expert help in one field to all departments that need it',
-  [GENERAL]: 'is a set of experts from different fields advising the top',
+  [GENERAL]: 'brings experts from different fields together to advise the top',
   [LINE_MANAGER]: 'commands people and answers directly for results',
 };
 
@@ -159,6 +165,7 @@ export const STAFF_SCENES: Scene[] = [
   scene('The board of {co} is supported by a panel of experts drawn from finance, engineering and marketing.', GENERAL, PERSONAL, 'It is a set of experts in different areas helping the top.'),
   scene('{p} heads production at {co}, commands 80 workers and answers for the daily output.', LINE_MANAGER, SPECIALISED, 'There is command over people and direct duty for results.'),
   scene('{p} is a sales manager at {co}: twelve officers obey {p}, who must reach the sales target.', LINE_MANAGER, GENERAL, 'The post has command and carries the target.'),
+  scene('{co} keeps an economist, an engineer and a lawyer at its head office to counsel the directors.', GENERAL, SPECIALISED, 'Experts from different fields advise the top together.'),
 ];
 
 const ROUTE = 'Route clerk';
@@ -175,7 +182,7 @@ export const FOREMEN: Ideas = {
   [CARD]: 'writes down detailed directions for each job',
   [TIME]: 'keeps records of time taken, pay and cost',
   [DISCIPLINE]: 'deals with absence and breaches of rules',
-  [GANG]: 'sets up tools and machines and shows how to begin',
+  [GANG]: 'sets up tools and machines for a group of workers',
   [SPEED]: 'sees that machines run at the best speed',
   [REPAIR]: 'keeps machines clean and in working order',
   [INSPECTOR]: 'checks that the work meets the quality wanted',
@@ -190,6 +197,14 @@ export const FOREMAN_SCENES: Scene[] = [
   scene('{p} sees that no machine at {co} runs slower or faster than its best rate.', SPEED, REPAIR, 'The rate of the machine is the concern.'),
   scene('{p} sees that machines at {co} are oiled, cleaned and mended.', REPAIR, GANG, 'Upkeep of machines is the concern.'),
   scene('{p} measures finished parts at {co} and rejects those that are not of the right size.', INSPECTOR, SPEED, 'The quality of the work is being checked.'),
+  scene('{p} draws up the path by which each order at {co} passes from one machine to the next.', ROUTE, CARD, 'The sequence of operations is being laid down.'),
+  scene('Workers of {co} collect from {p} a sheet that states the tools, sizes and method for the job.', CARD, GANG, 'The sheet carries detailed directions.'),
+  scene('{p} collects the job slips of {co}, adds up the hours and tells each worker what has been earned.', TIME, CARD, 'Hours and pay are being recorded.'),
+  scene('A worker of {co} who has broken the rules of conduct twice is called to see {p}.', DISCIPLINE, INSPECTOR, 'A breach of rules is being dealt with.'),
+  scene('{p} has the machine fitted up and the material at hand for the team at {co} before the first piece is made.', GANG, SPEED, 'Tools, machine and material are being got ready.'),
+  scene('A lathe at {co} is turning too slowly for the metal in use. {p} fixes the rate at which it should run.', SPEED, GANG, 'The rate of the machine is being set right.'),
+  scene('{p} goes round {co} making sure that belts are tight, dust is cleared and worn parts are changed.', REPAIR, INSPECTOR, 'The machines are being kept in working order.'),
+  scene('{p} tests one finished valve in ten at {co} to see whether the quality is up to the mark.', INSPECTOR, REPAIR, 'Finished work is being checked for quality.'),
 ];
 
 export const COMMITTEE_ROWS: Contrast[] = [
@@ -201,6 +216,8 @@ export const COMMITTEE_ROWS: Contrast[] = [
   ['A few heads of {co} chat weekly about a tricky matter, with no written charge. The audit committee has a written charge from the board. How is each classed?', 'informal', 'formal', 'A written charge within the structure makes a committee formal.'],
   ['A group of {co} meets once to settle a strike and is then closed. The welfare committee has existed for twenty years. How is each classed?', 'ad hoc', 'standing', 'One was made for a single problem; the other is lasting.'],
   ['The executive committee of {co} runs its affairs with full power. A panel of experts gives it opinions. How is each classed?', 'line', 'staff', 'One has authority to act; the other only counsels.'],
+  ['The canteen committee of {co} goes on from year to year. Five managers form a group to choose one new printer and then part. How is each classed?', 'standing', 'ad hoc', 'The first is lasting; the second ends with its single task.'],
+  ['A committee of {co} studies costs and sends suggestions to the director. Another fixes prices, and its word is final. How is each classed?', 'staff', 'line', 'Suggestions are advice; a final word is a power to decide.'],
 ];
 
 export const FORM_CLAIMS: Claim[] = [
@@ -240,6 +257,8 @@ export const ARA_SCENES: Scene[] = [
   scene('The superior of {p} at {co} reviews what was achieved and asks {p} to justify the shortfall.', ACCOUNTABILITY, AUTHORITY, 'The subordinate is answering for performance.'),
   scene('{p} holds no post of command at {co}, yet colleagues follow {p} because they admire {p}.', POWER, AUTHORITY, 'People follow the person, not the post.'),
   scene('Workers at {co} turn to an old clerk with no official powers for advice and do as the clerk suggests.', POWER, AUTHORITY, 'The sway comes from respect, without any official right.'),
+  scene('{p} stands before the board of {co} to answer for the way the money for the new hall was used.', ACCOUNTABILITY, RESPONSIBILITY, 'The use of money is being answered for before superiors.'),
+  scene('Nobody at {co} has to obey {p}, a junior designer, yet the whole team copies what {p} does.', POWER, AUTHORITY, 'The team is swayed by the person, without any official right.'),
 ];
 
 export const ARA_CLAIMS: Claim[] = [
@@ -277,6 +296,10 @@ export const DELEGATION_SCENES: Scene[] = [
   scene('{p} signs a note that lets {q} use two vans and hire a helper for the work of {co}.', GRANT, ANSWER, 'The right to use resources is being passed down.'),
   scene('{p} tells {q}: “On the 1st you will report to me on how the work at {co} was done, and I shall judge it.”', ANSWER, GRANT, 'The subordinate is being made to answer for the work.'),
   scene('{p} sets up a weekly review at which {q} must explain the progress of the work given at {co}.', ANSWER, RESULTS, 'A means of answering for performance is being set up.'),
+  scene('Before any task is discussed, {p} and {q} agree on the aim: the new shop of {co} open by 1 May within ₹ 5,00,000.', RESULTS, DUTIES, 'The end to be reached is being settled.'),
+  scene('{p} gives {q} the work of checking and filing the bills of {co}.', DUTIES, RESULTS, 'A task is being handed to the subordinate.'),
+  scene('{p} signs an order at {co}: “{q} may now sign receipts without asking me.”', GRANT, DUTIES, 'A right to act is being passed down.'),
+  scene('{p} makes it clear that {q} must explain any delay in the work given at {co}.', ANSWER, RESULTS, 'The subordinate is being made answerable.'),
 ];
 
 const LOVE = 'Love of power';
@@ -309,6 +332,9 @@ export const BARRIER_SCENES: Scene[] = [
   scene('{q} asks {p} about every small matter at {co}, though {q} has the power to decide, so that no blame can follow.', SAFE, NO_REWARD, 'The subordinate avoids the risk of deciding.'),
   scene('{q} already works twelve hours a day at {co} and turns down new duties for want of time.', LOADED, SAFE, 'The subordinate has no room for more work.'),
   scene('{q} says: “Extra duty at {co} brings no praise, pay or promotion, so why should I take it?”', NO_REWARD, LOADED, 'Nothing is offered for taking on more.'),
+  scene('{p} says: “Once I let others sign for {co}, I have no reports to show me what they sign.”', NO_CONTROL, NO_TRUST, 'The manager lacks a means of checking.'),
+  scene('{q} at {co} has three projects running and no free hour left, so {p} cannot hand over a fourth.', LOADED, NO_REWARD, 'The subordinate has more than enough to do.'),
+  scene('Those who accept more work at {co} get the same pay and no thanks, so {q} politely refuses.', NO_REWARD, SAFE, 'Extra duty brings the subordinate no gain.'),
 ];
 
 export const DELEGATION_CASES: Case[] = [
@@ -419,4 +445,6 @@ export const SPAN_CLAIMS: Claim[] = [
   claim('As subordinates are added, relationships grow faster than their number.', 'As subordinates are added, relationships grow at the same rate as their number.', 'Counted only direct relationships.', 'Cross and group relationships multiply with each new person.'),
   claim('Span of control is another name for span of management.', 'Span of control means the number of products a firm makes.', 'Read “span” as a range of goods.', 'It is the number of people whom one superior directs.'),
   claim('The best span depends on the work, the people and the manager.', 'The best span is the same number for every manager.', 'Looked for one magic number.', 'A sound span balances levels against the load of supervision.'),
+  claim('A flat structure has few levels and wide spans.', 'A flat structure has many levels and narrow spans.', 'Swapped flat and tall.', 'Wide spans need fewer superiors, so there are fewer levels.'),
+  claim('Clear plans and able subordinates let one superior direct more people.', 'Clear plans and able subordinates mean that one superior can direct fewer people.', 'Reversed the effect.', 'Less guidance is needed, so a wider span becomes possible.'),
 ];

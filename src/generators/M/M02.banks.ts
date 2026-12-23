@@ -35,6 +35,9 @@ export const PLAN_FEATURE_SCENES: Scene[] = [
   scene('{co} revises its yearly plan in October because prices have moved away from the forecast.', FLEXIBLE, PERVASIVE, 'The plan bends when its assumptions change.'),
   scene('Every page of the plan of {co} is tied to one aim: a 10% share of the market in two years.', GOALS, PRIMARY, 'The plan is built around a result.'),
   scene('{p} strikes out an activity from the plan of {co} because it adds nothing to the result wanted.', GOALS, MENTAL, 'Activities are kept only if they serve the aim.', CHOICE),
+  scene('{p}, who heads a team of four cleaners at {co}, plans their week just as the directors plan the year.', PERVASIVE, FLEXIBLE, 'Planning is found at the lowest level as well as at the top.'),
+  scene('{p} will not accept a plan for {co} built on hunches and asks for facts, reasons and careful judgment.', MENTAL, GOALS, 'The stress is on thought and facts.'),
+  scene('The plan of {co} is written so that its dates and routes can be reset if the first supplier fails.', FLEXIBLE, PERVASIVE, 'Room for change has been built into the plan.', CHOICE),
 ];
 
 const WRONG_FORECAST = 'Inaccurate forecasts';
@@ -117,6 +120,8 @@ export const APPROACH_SCENES: Scene[] = [
   scene('At {co}, head office sets broad guidelines, managers below write flexible drafts, and the final plan is agreed in consultation.', COMPOSITE, BOTTOM_UP, 'It mixes direction from the top with ideas from below.'),
   scene('The chief executive of {co} picks five managers from line and staff to study the market and draft proposals for the chief executive.', TEAM, COMPOSITE, 'A chosen group does the planning work.'),
   scene('A small planning group at {co}, led by the chief executive, gathers facts and prepares tentative plans.', TEAM, TOP_DOWN, 'The task is given to a select group.'),
+  scene('The directors of {co} name the broad aims and leave room. Each branch fills in a draft, and the directors settle it with the branch.', COMPOSITE, TEAM, 'Broad guidance comes down, drafts go up and the two are joined.'),
+  scene('Two line managers and three staff experts at {co} are asked to study the market and hand a draft plan to the chief executive.', TEAM, BOTTOM_UP, 'A small chosen group prepares the draft.'),
 ];
 
 export const STEP_CASES: Case[] = [
@@ -193,6 +198,10 @@ export const PLAN_SCENES: Scene[] = [
   scene('{p} prepares a statement of the cash {co} expects to receive and pay in each of the next six months.', BUDGET, PROJECT, 'It is a plan in numbers for a fixed period.'),
   scene('{co} forms a group to shift its office to a new building by June. The plan will be dropped once the shift is over.', PROJECT, PROCEDURE, 'It is a single task with a start and a finish.'),
   scene('{p} plans the building of one bridge for {co}, to be finished in 18 months.', PROJECT, OBJECTIVE, 'A one-time job with a definite end is a project.'),
+  scene('{co} tells its unit heads: “Give small repairs to nearby workshops where possible.”', POLICY, RULE, 'It guides choices and leaves the final judgment to the unit head.'),
+  scene('A new customer of {co} is first registered, then checked, then given a credit limit, and only then supplied.', PROCEDURE, POLICY, 'The steps follow a fixed order for every new customer.'),
+  scene('No visitor may enter the chemical store of {co} without a pass, whoever the visitor may be.', RULE, PROCEDURE, 'It is an exact order that allows no exception.'),
+  scene('A sheet at {co} sets out expected sales of ₹ 40,00,000 and expected costs of ₹ 34,00,000 for the next quarter.', BUDGET, OBJECTIVE, 'Expected sales and costs are stated in figures for a period.'),
 ];
 
 const S = 'standing';
@@ -236,6 +245,9 @@ export const CONTROL_SCENES: Scene[] = [
   scene('The plan of {co} assumes that there will be no war on the export route.', UNCONTROLLABLE, NOT_PREMISE, 'A single firm has no power over war.'),
   scene('{co} writes in its plan: “We shall open four stores by December.”', NOT_PREMISE, CONTROLLABLE, 'This is a target, not an assumption about conditions.'),
   scene('{p} writes in the plan of {co}: “Buy two new looms in May.”', NOT_PREMISE, CONTROLLABLE, 'This is an action to be taken, not an assumption.'),
+  scene('The plan of {co} assumes that the firm will not change its own range of products.', CONTROLLABLE, SEMI, 'The firm alone decides what it will make.'),
+  scene('{p} assumes that the monsoon will reach the region of {co} by the middle of June.', UNCONTROLLABLE, NOT_PREMISE, 'No firm has power over the weather.'),
+  scene('A line in the plan of {co} reads: “Reach sales of ₹ 2,00,00,000.”', NOT_PREMISE, SEMI, 'It is a goal, not an assumption about conditions.'),
 ];
 
 const IN_T = 'Internal and tangible';
@@ -256,11 +268,13 @@ export const NATURE_SCENES: Scene[] = [
   scene('{p} plans on the basis that the workshop of {co} turns out 900 units a day.', IN_T, EX_T, 'The firm’s own output is counted in units.'),
   scene('The plan of {co} assumes that its workers will stay in high spirits.', IN_I, IN_T, 'Morale lies inside the firm and has no unit of measure.'),
   scene('{p} assumes that the managers of {co} will go on trusting one another.', IN_I, EX_I, 'Trust within the team is internal and cannot be counted.'),
-  scene('The plan of {co} assumes that the bank rate on loans will be 9%.', EX_T, IN_T, 'The rate is set outside the firm and is a figure.'),
+  scene('The plan of {co} assumes that banks will charge 9% interest on loans.', EX_T, IN_T, 'The rate is set outside the firm and is a figure.'),
   scene('{p} assumes that the population of the city will grow by 2 lakh in five years.', EX_T, EX_I, 'Population is outside the firm and can be counted.'),
   scene('The plan of {co} takes the income per person in the country as rising by 6% a year.', EX_T, IN_T, 'National income figures come from outside the firm.'),
   scene('{p} assumes that the political mood of the country will stay calm.', EX_I, EX_T, 'Political mood is outside the firm and has no unit of measure.'),
   scene('The plan of {co} assumes that society will go on respecting handmade goods.', EX_I, IN_I, 'Social attitudes lie outside the firm and cannot be counted.'),
+  scene('{p} plans on the basis that the supervisors of {co} are loyal to the firm.', IN_I, IN_T, 'Loyalty is found inside the firm and has no unit of measure.'),
+  scene('The plan of {co} assumes that the public will go on trusting online shops.', EX_I, EX_T, 'Public trust lies outside the firm and has no unit of measure.'),
 ];
 
 // ---------------------------------------------------------------- c5: types of decisions
@@ -385,12 +399,16 @@ export const CONDITIONS: Ideas = {
 export const CONDITION_SCENES: Scene[] = [
   scene('{co} can place money for one year in either of two bank deposits, each with a fixed rate of interest.', CERTAINTY, RISK, 'Each option gives a known result.'),
   scene('Two suppliers quote fixed prices to {co} for the same item, with the same quality and delivery date. {p} must pick one.', CERTAINTY, CONFLICT, 'What each option will cost is known in advance.'),
-  scene('From ten years of records, {co} knows that the chance of a wet July is 70%, and it knows its profit in either case.', RISK, UNCERTAINTY, 'The results and their chances are known from records.'),
+  scene('{co} must decide how many raincoats to make. Its records show a 70% chance of a wet July, and it knows its profit in either case.', RISK, UNCERTAINTY, 'The results and their chances are known from records.'),
   scene('{co} knows from past data that 3 out of every 100 parts fail, and must decide how many spares to keep.', RISK, CERTAINTY, 'The chance of failure is known, though not which part will fail.'),
   scene('{co} plans a product of a kind never sold before. {p} cannot put a figure on the chance of success.', UNCERTAINTY, RISK, 'There is no basis for working out the chances.'),
   scene('{p} must choose a site in a country with no records at all, and no way to estimate the chance of trouble.', UNCERTAINTY, CONFLICT, 'The chances are unknown.'),
   scene('If {co} cuts its price, its only rival may cut its price too. The profit of {co} hangs on the reply.', CONFLICT, UNCERTAINTY, 'The result depends on the move of an opponent.'),
   scene('{p} is setting a sealed bid for {co}. Winning depends on the bid that one known rival will make.', CONFLICT, RISK, 'A rival’s decision settles the result.'),
+  scene('Two printers have each quoted {co} a fixed fee and a fixed date, and both always keep their word. {p} must choose.', CERTAINTY, RISK, 'The cost and date of each option are known.'),
+  scene('Records of {co} show that 1 van in 20 breaks down on a long trip. {p} decides whether to hire a spare one.', RISK, UNCERTAINTY, 'Past records give the chance of a breakdown.'),
+  scene('A new kind of tax may or may not come. Nobody at {co} can say how likely it is, yet {p} must decide now.', UNCERTAINTY, RISK, 'The chance of the event is not known.'),
+  scene('The stall of {co} stands beside the only other stall at a fair. What {p} earns depends on the price that the other one sets.', CONFLICT, UNCERTAINTY, 'The move of a competitor settles the result.'),
 ];
 
 const LP = 'Linear programming';
@@ -425,4 +443,5 @@ export const TECHNIQUE_SCENES: Scene[] = [
   scene('{p} draws branches for “launch” and “do not launch”, with the chance and profit of each result written on them.', TREE, GAME, 'Options, chances and results are drawn as branches.'),
   scene('For a new ad line, the team at {co} calls out thirty wild ideas. Nobody may laugh or criticise.', STORM, SIM, 'Ideas flow freely and judgment is held back.'),
   scene('{p} seats ten people from different departments and says: “Any idea is welcome. We shall judge them tomorrow.”', STORM, GAME, 'The group first collects ideas and judges them later.'),
+  scene('{p} sketches each option of {co} as a branch, splits it into good and bad results and writes the chance of each beside it.', TREE, SIM, 'Options and their chances are drawn as branches.'),
 ];

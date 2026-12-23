@@ -151,7 +151,7 @@ const cards: Card[] = [
   card('c6', 'Steps of decision-making', 'Identify and diagnose, develop alternatives, evaluate, select, implement and follow up.', 'Finding that late delivery, not price, hurts sales is diagnosis.', 'Jumping to solutions before finding the cause.'),
   card('c6', 'Bounded rationality', 'People decide sensibly within limits of time, facts and thinking power, so they accept a good-enough option.', 'Buying the first van that meets every basic need.', 'Reading it as choosing at random.'),
   card('c7', 'Certainty, risk, uncertainty, conflict', 'Result known; chances known; chances unknown; result depends on a rival.', 'Fixed deposit; 70% chance of rain; a new kind of product; a price war.', 'Using risk and uncertainty as one word.'),
-  card('c7', 'Matching technique to problem', 'Limited resources: linear programming. Waiting lines: queuing. Rivals: game theory. Trial on a model: simulation. Projects: CPM and PERT. New ideas: brainstorming.', 'How many counters to open is a queuing problem.', 'Choosing a technique by its name and not by the key fact in the problem.'),
+  card('c7', 'Matching technique to problem', 'Limited resources: linear programming. Waiting lines: queuing. Rivals: game theory. Options drawn as branches with their chances: decision tree. Trial on a model: simulation. Projects: CPM and PERT. New ideas: brainstorming.', 'How many counters to open is a queuing problem.', 'Choosing a technique by its name and not by the key fact in the problem.'),
 ];
 
 // ---------------------------------------------------------------- hand-written questions

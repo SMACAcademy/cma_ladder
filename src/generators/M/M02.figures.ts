@@ -7,7 +7,7 @@ import { cellsOf, numericMcq, readNumber, RUPEES, shows } from '../shared/object
 import { COMPANIES, err, numericMeta, withRetries, type McqBody } from './M01.shared';
 
 const RULE = 'Expected profit = the sum of each possible profit × its chance.';
-const STATES = [['Demand is high', 'Demand is low'], ['The season is dry', 'The season is wet'], ['The order is won', 'The order is lost']] as const;
+const STATES = [['Demand is high', 'Demand is low'], ['The season is dry', 'The season is wet'], ['Selling prices rise', 'Selling prices fall']] as const;
 
 export const expectedProfitTemplate: Template<McqQuestion> = {
   ...numericMeta('M02', 'expected-profit', 'c7', 'complex'),
