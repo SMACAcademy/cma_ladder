@@ -199,7 +199,7 @@ function tradingPrompt(rng: Rng, m: CaseModel): FormatBody['prompt'] {
 }
 
 export const formatTradingTemplate: Template<FormatQuestion> = {
-  ...meta('A11.format-trading', 'c1', 'format', 'medium', 4, 4),
+  ...meta('A11.format-trading', 'c1', 'format', 'medium', 4, 5),
   generate(rng) {
     const m = caseFor(rng, TRADING_POOL, 2, 3);
     if (m === null) return null;
@@ -225,7 +225,7 @@ function plKeep(m: CaseModel) {
 }
 
 export const formatPlTemplate: Template<FormatQuestion> = {
-  ...meta('A11.format-profit-and-loss', 'c2', 'format', 'medium', 5, 3),
+  ...meta('A11.format-profit-and-loss', 'c2', 'format', 'medium', 5, 4),
   generate(rng) {
     const m = caseFor(rng, PL_POOL, 2, 3);
     if (m === null) return null;
@@ -251,7 +251,7 @@ const BS_POOL: AdjKey[] = ['outstanding', 'prepaid', 'prepaidMonths', 'accrued',
 const BS_TB = new Set(['Capital', 'Drawings', 'Buildings', 'Machinery', 'Furniture and Fittings', 'Motor Van', 'Sundry Debtors', 'Provision for Doubtful Debts', 'Sundry Creditors', 'Bills Payable', 'Bank Loan', 'Interest on Loan', 'Cash in Hand', 'Cash at Bank']);
 
 export const formatBalanceSheetTemplate: Template<FormatQuestion> = {
-  ...meta('A11.format-balance-sheet', 'c3', 'format', 'complex', 6, 3),
+  ...meta('A11.format-balance-sheet', 'c3', 'format', 'complex', 6, 4),
   generate(rng) {
     const m = caseFor(rng, BS_POOL, 3, 4);
     if (m === null) return null;
@@ -314,7 +314,7 @@ export const gpCaseTemplate = caseNumeric({
   conceptId: 'c1',
   difficulty: 'complex',
   marks: 3,
-  version: 4,
+  version: 5,
   pool: TRADING_POOL,
   lo: 2,
   hi: 2,

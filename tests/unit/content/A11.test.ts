@@ -53,6 +53,10 @@ const IDS: [string, Question['kind'], Question['difficulty'], string][] = [
   ['A11.mcq-gross-profit-of-a-maker', 'mcq', 'complex', 'c9'],
   ['A11.mcq-draft-profit-corrected', 'mcq', 'complex', 'c2'],
   ['A11.mcq-balance-sheet-total', 'mcq', 'complex', 'c3'],
+  ['A11.mcq-goods-on-approval-profit', 'mcq', 'medium', 'c2'],
+  ['A11.mcq-goods-on-approval-balance-sheet', 'mcq', 'medium', 'c3'],
+  ['A11.mcq-manager-commission', 'mcq', 'medium', 'c2'],
+  ['A11.mcq-profit-after-commission', 'mcq', 'complex', 'c2'],
 ];
 
 function byId(id: string): Template {

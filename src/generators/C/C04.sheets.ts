@@ -7,6 +7,7 @@ import { costSheet } from '@/engine/costing/costSheet';
 import { rich } from '@/content/rich';
 import { withRetries, type Body, err, meta, money, percents, amounts, pickFirm, pickMonth, row, rupees, sheetBody, sheetOk, total, val, valOr0, type Head } from './costing.shared';
 import type { Template } from '../api';
+import { PRACTICE } from '../shared/accountsBody';
 import { ADMIN, ADMIN_NOTE, EXCLUDED, FACTORY, NO_STOCKS, SELLING, low, rowsOf, some, total2 } from './sheet.shared';
 
 const SD = 'Selling and distribution overheads';
@@ -15,7 +16,7 @@ const HOW = 'Enter deductions as plain figures under a label that begins with â€
 
 // ---------------------------------------------------------------- material to works cost
 
-const h1: Head = { id: 'C04.sheet-to-works-cost', conceptId: 'c2', difficulty: 'medium' };
+const h1: Head = { id: 'C04.sheet-to-works-cost', conceptId: 'c2', difficulty: 'medium', version: 2 };
 
 interface Works { o: number; p: number; ci: number; c: number; w: number; x: number; fo: number }
 function worksRows(d: Works) {
@@ -51,7 +52,7 @@ export const worksSheetTemplate: Template<FormatQuestion> = {
           ['Factory overheads', d.fo], ['Freight on raw material', d.ci], ['Direct expenses', d.x],
         ]),
       ]),
-      conventions: ['There was no opening or closing work in progress.'],
+      conventions: ['There was no opening or closing work in progress.', PRACTICE],
       hints: ['Start with the four figures of raw material.', 'Prime cost holds direct costs only.'],
       working: [
         { title: 'Material consumed', text: `${rupees(d.o)} + ${rupees(d.p)} + ${rupees(d.ci)} - ${rupees(d.c)} = ${rupees(s.materialConsumed)}` },
@@ -79,7 +80,7 @@ export const worksSheetTemplate: Template<FormatQuestion> = {
 
 // ---------------------------------------------------------------- a job built with rates
 
-const h2: Head = { id: 'C04.sheet-with-overhead-rates', conceptId: 'c4', difficulty: 'medium' };
+const h2: Head = { id: 'C04.sheet-with-overhead-rates', conceptId: 'c4', difficulty: 'medium', version: 2 };
 
 interface Rates { m: number; w: number; fp: number; ap: number; sp: number }
 function ratesSheet(d: Rates) {
@@ -107,7 +108,7 @@ export const ratesSheetTemplate: Template<FormatQuestion> = {
       prompt: rich(
         `A job uses direct material of ${rupees(d.m)} and direct wages of ${rupees(d.w)}. Factory overheads are ${d.fp}% of direct wages, administration overheads ${d.ap}% of works cost, and selling and distribution overheads ${d.sp}% of works cost. Prepare the cost sheet of the job up to the cost of sales.`,
       ),
-      conventions: [ADMIN_NOTE, 'There are no stocks, so the cost of goods sold is not shown separately.'],
+      conventions: [ADMIN_NOTE, 'There are no stocks, so the cost of goods sold is not shown separately.', PRACTICE],
       hints: ['Two of the three percentages are on works cost.'],
       working: [
         { title: 'Factory overheads', text: `${d.fp}% of ${rupees(d.w)} = ${rupees(s.factoryOverheads)}; works cost ${rupees(s.worksCost)}` },
@@ -136,7 +137,7 @@ export const ratesSheetTemplate: Template<FormatQuestion> = {
 
 // ---------------------------------------------------------------- the full sheet, with items to leave out
 
-const h3: Head = { id: 'C04.full-sheet-from-a-list', conceptId: 'c6', difficulty: 'complex' };
+const h3: Head = { id: 'C04.full-sheet-from-a-list', conceptId: 'c6', difficulty: 'complex', version: 2 };
 
 type Line = [string, number];
 function fullRows(m: number, w: number, x: number, fo: Line[], adm: number, sd: Line[]) {
@@ -164,7 +165,7 @@ export const fullSheetTemplate: Template<FormatQuestion> = {
       prompt: rich(`The accounts of ${f} for the year ended 31 March 2027 show the items below. Prepare the cost sheet, showing prime cost, works cost, cost of production and cost of sales. Leave out any item that does not belong in a cost sheet.`, [
         money(rng.shuffle<Line>([['Direct material used', m], ['Direct wages', w], ['Royalty on units made', x], [ADMIN, adm], ...fo, ...sd, ...out])),
       ]),
-      conventions: [ADMIN_NOTE, `${NO_STOCKS} The cost of goods sold is therefore not shown separately.`],
+      conventions: [ADMIN_NOTE, `${NO_STOCKS} The cost of goods sold is therefore not shown separately.`, PRACTICE],
       hints: ['Sort the items into five groups first: direct, factory, administration, selling and distribution, and left out.', 'Two items are left out.'],
       working: [
         { title: 'Prime cost', text: `${rupees(m)} + ${rupees(w)} + ${rupees(x)} = ${rupees(s.primeCost)}` },

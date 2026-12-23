@@ -56,12 +56,13 @@ export const economicProfitTemplate = figureTemplate({
   id: 'C02.profit-after-opportunity-cost',
   conceptId: 'c1',
   difficulty: 'complex',
+  version: 2,
   format: RUPEES,
   build(rng) {
     const sales = rng.step(900000, 1600000, 10000);
     const rent = rng.step(60000, 180000, 5000);
     const salary = rng.step(180000, 360000, 10000);
-    const left = rng.step(20000, 90000, 5000);
+    const left = rng.step(100000, 300000, 5000);
     const paid = sales - rent - salary - left;
     const who = rng.pick(['Meera', 'Arjun', 'Farida', 'Joseph', 'Lakshmi', 'Gurpreet']);
     const shop = rng.pick(['a bakery', 'a tailoring shop', 'a printing press', 'a repair workshop', 'a pottery studio']);
@@ -80,6 +81,7 @@ export const economicProfitTemplate = figureTemplate({
         err(left + salary, 'Left out the salary given up.', 'The owner’s time has an alternative use, so its value is a cost.', true),
         err(left + rent, 'Left out the rent given up.', 'The building has an alternative use, so its rent is a cost.'),
         err(sales - paid, 'Charged only the costs paid.', 'Income given up is a cost when the alternatives are compared.'),
+        err(rent + salary, 'Gave the income given up.', 'That is a cost to be charged, not what is left after it.'),
       ],
     };
   },
@@ -167,6 +169,7 @@ export const profitCentreTemplate = figureTemplate({
   id: 'C02.result-of-a-profit-centre',
   conceptId: 'c4',
   difficulty: 'medium',
+  version: 2,
   format: RUPEES,
   build(rng) {
     const town = rng.pick(['Nashik', 'Mysuru', 'Cuttack', 'Kota', 'Salem', 'Guntur', 'Jalandhar', 'Siliguri']);

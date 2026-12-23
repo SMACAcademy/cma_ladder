@@ -120,7 +120,7 @@ const caseText = (rng: Rng, m: CaseModel, what: string) =>
 // ---------------------------------------------------------------- the Income and Expenditure Account
 
 export const formatIeTemplate: Template<FormatQuestion> = {
-  ...meta('A13.format-income-and-expenditure', 'c1', 'format', 'medium', 5, 3),
+  ...meta('A13.format-income-and-expenditure', 'c1', 'format', 'medium', 5, 4),
   generate(rng) {
     const m = caseFor(rng);
     if (m === null) return null;
@@ -140,7 +140,7 @@ const surplusSentence = (m: CaseModel, x: Figures) =>
   `The Income and Expenditure Account for the year shows ${x.surplus > 0 ? 'a surplus' : 'a deficit'} of ${rupees(Math.abs(x.surplus))}.`;
 
 export const formatBsTemplate: Template<FormatQuestion> = {
-  ...meta('A13.format-balance-sheet', 'c7', 'format', 'complex', 5, 2),
+  ...meta('A13.format-balance-sheet', 'c7', 'format', 'complex', 5, 3),
   generate(rng) {
     const m = caseFor(rng, { capitalReceipts: rng.bool(0.7) });
     if (m === null) return null;
@@ -166,7 +166,7 @@ function answerIs(q: NumericQuestion, want: number | undefined): boolean {
 }
 
 export const closingCashTemplate: Template<NumericQuestion> = {
-  ...meta('A13.closing-cash-balance', 'c1', 'numeric', 'easy', 2),
+  ...meta('A13.closing-cash-balance', 'c1', 'numeric', 'easy', 2, 2),
   generate(rng): NumBody | null {
     const m = caseFor(rng, {}, (c, x) => x.cash2 > c.cash1 + 2000);
     if (m === null) return null;

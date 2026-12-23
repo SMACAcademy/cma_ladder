@@ -16,7 +16,7 @@ const concepts: Concept[] = [
   { id: 'c2', title: 'Writing off a bad debt', oneLiner: 'Debit Bad Debts Account, credit the customer. Debtors fall and the year bears the loss.', links: ['c1', 'c7'] },
   { id: 'c3', title: 'Size of the provision', oneLiner: 'Take further bad debts off debtors first, then apply the percentage.', links: ['c4', 'c5'] },
   { id: 'c4', title: 'Raising and lowering the provision', oneLiner: 'Compare the provision needed with the opening one; only the change goes to profit.', links: ['c3', 'c7'] },
-  { id: 'c5', title: 'Provision for discount on debtors', oneLiner: 'Worked on debtors left after bad debts and the provision for doubtful debts.', links: ['c3', 'c7'] },
+  { id: 'c5', title: 'Provisions for discount', oneLiner: 'On debtors: worked after bad debts and the provision for doubtful debts, and a loss. On creditors: a gain, deducted from what is owed.', links: ['c3', 'c7'] },
   { id: 'c6', title: 'Bad debts recovered', oneLiner: 'Money for a debt written off in an earlier year is a gain, credited to Bad Debts Recovered Account and not to the customer.', links: ['c2', 'c7'] },
   { id: 'c7', title: 'In the final accounts', oneLiner: 'Losses and changes in provisions go to the Profit and Loss Account; closing provisions are deducted from debtors.', links: ['c4', 'c5', 'c6'] },
 ];
@@ -59,6 +59,8 @@ const lesson: LessonBlock[] = [
         ['A provision is made or raised', 'Profit and Loss A/c', 'Provision for Doubtful Debts A/c'],
         ['A provision is lowered', 'Provision for Doubtful Debts A/c', 'Profit and Loss A/c'],
         ['A debt written off earlier is recovered', 'Bank A/c', 'Bad Debts Recovered A/c'],
+        ['A provision for discount on debtors is made', 'Profit and Loss A/c', 'Provision for Discount on Debtors A/c'],
+        ['A provision for discount on creditors is made', 'Provision for Discount on Creditors A/c', 'Profit and Loss A/c'],
       ],
     },
   },
@@ -114,6 +116,14 @@ const lesson: LessonBlock[] = [
     ],
   },
   {
+    type: 'text',
+    md: [
+      '**The other direction: discount from suppliers**',
+      'A business that pays its own suppliers in time may earn cash discount from them. Some firms count that discount at the year end through a **provision for discount on creditors**.',
+      `It works the opposite way to the provision on debtors. It is a **gain**, credited to the Profit and Loss Account, and it is **deducted from sundry creditors**, because less will be paid than is owed. With creditors of ${r(80000)} and a 2% provision, profit gains ${r(1600)} and the Balance Sheet shows creditors at ${r(78400)}. Doubtful debts play no part in it.`,
+    ].join('\n'),
+  },
+  {
     type: 'why',
     md: [
       '**Why do both ways of recording give the same charge?**',
@@ -154,6 +164,7 @@ const cards: Card[] = [
   card(13, 'c6', 'Does a bad debt recovered change sundry debtors?', 'No. The customer left the debtors when the debt was written off.', `Debtors ${r(90000)}; recovery ${r(5000)}: debtors remain ${r(90000)}.`, 'Taking the recovery off debtors before working the provision.'),
   card(14, 'c7', 'Where do further bad debts appear in the final accounts?', 'In two places: debited to the Profit and Loss Account and deducted from sundry debtors.', `Further bad debts ${r(2000)}: profit and debtors each fall by ${r(2000)}.`, 'Showing them in the Profit and Loss Account alone.'),
   card(15, 'c7', 'How are the closing provisions shown in the Balance Sheet?', 'Deducted from sundry debtors: the one for doubtful debts first, then the one for discount.', `${r(50000)} − ${r(5000)} − ${r(900)} = ${r(44100)}.`, 'Deducting the opening provision, or both the opening and the closing.'),
+  card(16, 'c5', 'Provision for discount on creditors: which way does it work?', 'It is a gain: debit Provision for Discount on Creditors, credit Profit and Loss. In the Balance Sheet it is deducted from sundry creditors.', `Creditors ${r(80000)}, provision 2%: profit gains ${r(1600)}; creditors are shown at ${r(78400)}.`, 'Charging it to profit like the provision for discount on debtors, which is a loss.'),
 ];
 
 const BEFORE = 'Sundry debtors are shown before the further bad debts are written off.';
@@ -255,6 +266,7 @@ const glossary = [
   { term: 'Further bad debts', definition: 'Bad debts found after the trial balance is drawn up, given as an adjustment.' },
   { term: 'Provision for doubtful debts', definition: 'An amount charged to profit for debts that may not be paid; deducted from debtors in the Balance Sheet.' },
   { term: 'Provision for discount on debtors', definition: 'An amount charged to profit for cash discount that present debtors may take when they pay.' },
+  { term: 'Provision for discount on creditors', definition: 'An amount credited to profit for cash discount that suppliers are expected to allow; deducted from creditors in the Balance Sheet.' },
   { term: 'Opening provision', definition: 'The provision brought forward from last year, seen in the trial balance.' },
   { term: 'Bad debts recovered', definition: 'Money received for a debt written off in an earlier year.' },
   { term: 'Paise in the rupee', definition: 'How much of each rupee of a debt is paid. 40 paise in the rupee means 40% is paid.' },

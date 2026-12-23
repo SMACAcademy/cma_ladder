@@ -90,7 +90,7 @@ function readTrading(q: NumericQuestion): TradingFigures {
 }
 
 export const grossProfitTemplate: Template<NumericQuestion> = {
-  ...meta('A11.gross-profit', 'c1', 'numeric', 'easy', 2),
+  ...meta('A11.gross-profit', 'c1', 'numeric', 'easy', 2, 2),
   generate(rng) {
     const t = pickTrader(rng);
     const y = pickYear(rng);
@@ -134,7 +134,7 @@ export const grossProfitTemplate: Template<NumericQuestion> = {
 };
 
 export const costOfGoodsSoldTemplate: Template<NumericQuestion> = {
-  ...meta('A11.cost-of-goods-sold', 'c1', 'numeric', 'easy', 2),
+  ...meta('A11.cost-of-goods-sold', 'c1', 'numeric', 'easy', 2, 2),
   generate(rng) {
     const t = pickTrader(rng);
     const y = pickYear(rng);
@@ -168,7 +168,7 @@ export const costOfGoodsSoldTemplate: Template<NumericQuestion> = {
 // ---------------------------------------------------------------- c2: net profit from the gross profit
 
 export const netProfitFromGpTemplate: Template<NumericQuestion> = {
-  ...meta('A11.net-profit-from-gross-profit', 'c2', 'numeric', 'medium', 3),
+  ...meta('A11.net-profit-from-gross-profit', 'c2', 'numeric', 'medium', 3, 2),
   generate(rng) {
     const t = pickTrader(rng);
     const y = pickYear(rng);
@@ -220,7 +220,7 @@ export const netProfitFromGpTemplate: Template<NumericQuestion> = {
 // ---------------------------------------------------------------- c4: an adjusted expense or income
 
 export const expenseChargedTemplate: Template<NumericQuestion> = {
-  ...meta('A11.expense-charged', 'c4', 'numeric', 'easy', 2),
+  ...meta('A11.expense-charged', 'c4', 'numeric', 'easy', 2, 2),
   generate(rng) {
     const t = pickTrader(rng);
     const y = pickYear(rng);
@@ -259,7 +259,7 @@ export const expenseChargedTemplate: Template<NumericQuestion> = {
 };
 
 export const incomeCreditedTemplate: Template<NumericQuestion> = {
-  ...meta('A11.income-credited', 'c4', 'numeric', 'easy', 2),
+  ...meta('A11.income-credited', 'c4', 'numeric', 'easy', 2, 2),
   generate(rng) {
     const t = pickTrader(rng);
     const y = pickYear(rng);
@@ -297,7 +297,7 @@ export const incomeCreditedTemplate: Template<NumericQuestion> = {
 };
 
 export const insuranceChargedTemplate: Template<NumericQuestion> = {
-  ...meta('A11.insurance-charged-by-months', 'c4', 'numeric', 'medium', 2, 2),
+  ...meta('A11.insurance-charged-by-months', 'c4', 'numeric', 'medium', 2, 3),
   generate(rng) {
     const t = pickTrader(rng);
     const y = pickYear(rng);
@@ -369,7 +369,7 @@ const readDebtors = (q: NumericQuestion): DebtorFacts => {
 };
 
 export const badDebtChargeTemplate: Template<NumericQuestion> = {
-  ...meta('A11.bad-debts-and-provision-charge', 'c5', 'numeric', 'medium', 2, 2),
+  ...meta('A11.bad-debts-and-provision-charge', 'c5', 'numeric', 'medium', 2, 3),
   generate(rng) {
     const t = pickTrader(rng);
     const y = pickYear(rng);
@@ -409,7 +409,7 @@ export const badDebtChargeTemplate: Template<NumericQuestion> = {
 };
 
 export const debtorsShownTemplate: Template<NumericQuestion> = {
-  ...meta('A11.debtors-in-balance-sheet', 'c5', 'numeric', 'medium', 2),
+  ...meta('A11.debtors-in-balance-sheet', 'c5', 'numeric', 'medium', 2, 2),
   generate(rng) {
     const t = pickTrader(rng);
     const y = pickYear(rng);
@@ -488,7 +488,7 @@ export const interestOnCapitalTemplate: Template<NumericQuestion> = {
 // ---------------------------------------------------------------- c7: abnormal loss
 
 export const abnormalLossTemplate: Template<NumericQuestion> = {
-  ...meta('A11.abnormal-loss-charged', 'c7', 'numeric', 'easy', 2),
+  ...meta('A11.abnormal-loss-charged', 'c7', 'numeric', 'easy', 2, 2),
   generate(rng) {
     const t = pickTrader(rng);
     const y = pickYear(rng);
@@ -522,7 +522,7 @@ export const abnormalLossTemplate: Template<NumericQuestion> = {
 // ---------------------------------------------------------------- c3: closing capital and missing capital
 
 export const closingCapitalTemplate: Template<NumericQuestion> = {
-  ...meta('A11.closing-capital', 'c3', 'numeric', 'medium', 3),
+  ...meta('A11.closing-capital', 'c3', 'numeric', 'medium', 3, 2),
   generate(rng) {
     const t = pickTrader(rng);
     const y = pickYear(rng);
@@ -577,7 +577,7 @@ const DEBIT_NAMES = new Set(['Drawings', 'Furniture', 'Machinery', 'Opening stoc
 const CREDIT_NAMES = new Set(['Sales', 'Purchases returns', 'Sundry creditors', 'Bills payable', 'Provision for doubtful debts', 'Discount received', 'Commission received']);
 
 export const missingCapitalTemplate: Template<NumericQuestion> = {
-  ...meta('A11.capital-missing-from-trial-balance', 'c3', 'numeric', 'medium', 3),
+  ...meta('A11.capital-missing-from-trial-balance', 'c3', 'numeric', 'medium', 3, 2),
   generate(rng) {
     const t = pickTrader(rng);
     const y = pickYear(rng);

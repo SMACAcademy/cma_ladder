@@ -1,16 +1,17 @@
 /**
  * A11 multiple choice added for the Foundation paper: the Manufacturing Account of a firm that makes its goods (c9), a
- * draft net profit put right (c2) and the total of a short Balance Sheet (c3). Each `verify` reads the printed figures
- * back and works the answer out again.
+ * draft net profit put right (c2), the total of a short Balance Sheet (c3), goods on approval at the year end (c2, c3)
+ * and a manager’s commission on net profit (c2). Each `verify` reads the printed figures back and works the answer out
+ * again.
  */
 import type { CommonError, Difficulty, McqQuestion } from '@/content/types';
 import { rich, table } from '@/content/rich';
 import type { Template } from '../api';
 import type { Rng } from '../rng';
 import { RUPEES, answerText, numericMcq, shows, textMcq, withRetries } from '../shared/objective';
-import { FY_END, TOPIC, err, pickYear, readAmount, rupees, rupeesIn, sumOf, yearEnd, yearStart } from './A11.shared';
+import { FY_END, TOPIC, err, pickTrader, pickYear, readAmount, rupees, rupeesIn, sumOf, yearEnd, yearStart } from './A11.shared';
 
-const meta = (id: string, conceptId: string, difficulty: Difficulty) => ({ id, topicId: TOPIC, conceptId, kind: 'mcq' as const, difficulty, version: 1, marks: difficulty === 'complex' ? 2 : 1 });
+const meta = (id: string, conceptId: string, difficulty: Difficulty, version = 1) => ({ id, topicId: TOPIC, conceptId, kind: 'mcq' as const, difficulty, version, marks: difficulty === 'complex' ? 2 : 1 });
 
 const MAKERS: { firm: string; material: string }[] = [
   { firm: 'Rekha Soap Works', material: 'oils and soda' },
@@ -82,7 +83,7 @@ const CARRIAGE = 'Carriage inwards on raw materials';
 const CLOSE_RM = 'Closing stock of raw materials';
 
 export const mcqMaterialsConsumedTemplate: Template<McqQuestion> = {
-  ...meta('A11.mcq-raw-materials-consumed', 'c9', 'medium'),
+  ...meta('A11.mcq-raw-materials-consumed', 'c9', 'medium', 2),
   generate: withRetries((rng) => {
     const { firm, material } = maker(rng);
     const y = pickYear(rng);
@@ -92,7 +93,7 @@ export const mcqMaterialsConsumedTemplate: Template<McqQuestion> = {
       prompt: rich(`${firm} uses ${material}. From the figures below, find the raw materials consumed in the year ended ${yearEnd(y)}.`, [amounts([[OPEN_RM, open], [BUY_RM, buy], [CARRIAGE, carriage], [CLOSE_RM, close]])]),
       conventions: [FY_END],
       hints: ['Add what was there and what came in, then take off what is left.', 'The cost of bringing the materials in is a part of their cost.'],
-      working: [{ title: 'Raw materials consumed', text: `${rupees(open)} + ${rupees(buy)} + ${rupees(carriage)} - ${rupees(close)} = ${rupees(used)}` }],
+      working: [{ title: 'Raw materials consumed', text: `${rupees(open)} + ${rupees(buy)} + ${rupees(carriage)} − ${rupees(close)} = ${rupees(used)}` }],
       explanation: `Materials worth ${rupees(open + buy + carriage)} were there to be used and ${rupees(close)} is left, so ${rupees(used)} was used up.`,
       answer: used,
       errors: [
@@ -118,7 +119,7 @@ const OVERHEAD = ['Factory rent', 'Depreciation on factory machines', 'Salary of
 const OFFICE = ['Office salaries', 'Advertisement', 'Office rent'];
 
 export const mcqCostOfManufactureTemplate: Template<McqQuestion> = {
-  ...meta('A11.mcq-cost-of-manufacture', 'c9', 'complex'),
+  ...meta('A11.mcq-cost-of-manufacture', 'c9', 'complex', 2),
   generate: withRetries((rng) => {
     const { firm } = maker(rng);
     const y = pickYear(rng);
@@ -134,7 +135,7 @@ export const mcqCostOfManufactureTemplate: Template<McqQuestion> = {
       hints: ['Leave out any cost that has nothing to do with the factory.', 'Goods half made at the start were finished this year; those half made at the end were not.'],
       working: [
         { title: 'Costs of the factory', text: `${rupees(used)} + ${rupees(wages)} + ${rupees(factory)} = ${rupees(used + wages + factory)}` },
-        { title: 'Work-in-progress', text: `${rupees(used + wages + factory)} + ${rupees(open)} - ${rupees(close)} = ${rupees(cost)}` },
+        { title: 'Work-in-progress', text: `${rupees(used + wages + factory)} + ${rupees(open)} − ${rupees(close)} = ${rupees(cost)}` },
       ],
       explanation: `The year’s factory costs, plus the opening and less the closing work-in-progress, come to ${rupees(cost)}. ${office} is charged in the Profit and Loss Account.`,
       answer: cost,
@@ -162,7 +163,7 @@ const CLOSE_FG = 'Closing stock of finished goods';
 const CLOSE_MATERIALS = 'Closing stock of raw materials';
 
 export const mcqMakersGrossProfitTemplate: Template<McqQuestion> = {
-  ...meta('A11.mcq-gross-profit-of-a-maker', 'c9', 'complex'),
+  ...meta('A11.mcq-gross-profit-of-a-maker', 'c9', 'complex', 2),
   generate: withRetries((rng) => {
     const { firm } = maker(rng);
     const y = pickYear(rng);
@@ -180,9 +181,9 @@ export const mcqMakersGrossProfitTemplate: Template<McqQuestion> = {
       conventions: [FY_END, 'Raw materials were taken into account in finding the cost of goods manufactured.'],
       hints: ['The cost of goods manufactured takes the place of purchases.', 'Which of the stocks belongs in the Trading Account?'],
       working: [
-        { title: 'Cost of goods sold', text: `${rupees(open)} + ${rupees(made)} - ${rupees(close)} = ${rupees(sold)}` },
-        { title: 'Net sales', text: `${rupees(sales)} - ${rupees(returns)} = ${rupees(sales - returns)}` },
-        { title: 'Gross profit', text: `${rupees(sales - returns)} - ${rupees(sold)} = ${rupees(gp)}` },
+        { title: 'Cost of goods sold', text: `${rupees(open)} + ${rupees(made)} − ${rupees(close)} = ${rupees(sold)}` },
+        { title: 'Net sales', text: `${rupees(sales)} − ${rupees(returns)} = ${rupees(sales - returns)}` },
+        { title: 'Gross profit', text: `${rupees(sales - returns)} − ${rupees(sold)} = ${rupees(gp)}` },
       ],
       explanation: `Only the stocks of finished goods enter the Trading Account. Net sales of ${rupees(sales - returns)} less goods costing ${rupees(sold)} leave ${rupees(gp)}.`,
       answer: gp,
@@ -218,7 +219,7 @@ const OMITTED: Omission[] = [
 ];
 
 export const mcqDraftProfitTemplate: Template<McqQuestion> = {
-  ...meta('A11.mcq-draft-profit-corrected', 'c2', 'complex'),
+  ...meta('A11.mcq-draft-profit-corrected', 'c2', 'complex', 2),
   generate: withRetries((rng) => {
     const firm = rng.pick(['Meera Textiles', 'Vikram Paints', 'Tara Book House', 'Sahil Electricals', 'Nandini Footwear', 'Rohan Sports Corner', 'Priya Toy World']);
     const y = pickYear(rng);
@@ -235,7 +236,7 @@ export const mcqDraftProfitTemplate: Template<McqQuestion> = {
       hints: ['For each item, ask whether it makes the profit of this year higher or lower.'],
       working: [
         ...items.map((i, k) => ({ title: `Item ${k + 1}`, text: `${i.why} ${i.sign === 1 ? 'Add' : 'Deduct'} ${rupees(i.n)}.` })),
-        { title: 'Correct net profit', text: `${rupees(draft)}${items.map((i) => ` ${i.sign === 1 ? '+' : '-'} ${rupees(i.n)}`).join('')} = ${rupees(right)}` },
+        { title: 'Correct net profit', text: `${rupees(draft)}${items.map((i) => ` ${i.sign === 1 ? '+' : '−'} ${rupees(i.n)}`).join('')} = ${rupees(right)}` },
       ],
       explanation: `Expenses and losses of the year are deducted, and amounts that belong to next year are taken out. The net profit comes to ${rupees(right)}.`,
       answer: right,
@@ -258,7 +259,7 @@ const PROFIT = 'Net profit for the year';
 const DRAW = 'Drawings';
 
 export const mcqBalanceSheetTotalTemplate: Template<McqQuestion> = {
-  ...meta('A11.mcq-balance-sheet-total', 'c3', 'complex'),
+  ...meta('A11.mcq-balance-sheet-total', 'c3', 'complex', 2),
   generate: withRetries((rng) => {
     const firm = rng.pick(['Kaveri Provision Stores', 'Arjun Hardware Mart', 'Imran Crockery House', 'Fatima Dry Fruits', 'Gurpreet Auto Spares', 'Sunita Kitchenware', 'Deepak Steel Traders']);
     const y = pickYear(rng);
@@ -271,7 +272,7 @@ export const mcqBalanceSheetTotalTemplate: Template<McqQuestion> = {
       conventions: [FY_END, 'There are no other liabilities.'],
       hints: ['Both sides have the same total, so build up the side for which you have every figure.'],
       working: [
-        { title: 'Closing capital', text: `${rupees(cap)} + ${rupees(profit)} - ${rupees(draw)} = ${rupees(cap + profit - draw)}` },
+        { title: 'Closing capital', text: `${rupees(cap)} + ${rupees(profit)} − ${rupees(draw)} = ${rupees(cap + profit - draw)}` },
         { title: 'Total', text: `${rupees(cap + profit - draw)} + ${rupees(creditors)} + ${rupees(unpaid)} = ${rupees(total)}` },
       ],
       explanation: `The capital and liabilities side can be added up in full: closing capital, creditors and unpaid expenses make ${rupees(total)}. Prepaid expenses are one of the assets on the other side.`,
@@ -293,6 +294,183 @@ export const mcqBalanceSheetTotalTemplate: Template<McqQuestion> = {
   },
 };
 
+// ---------------------------------------------------------------- c2, c3: goods sent on approval at the year end
+
+const APPROVAL = 'Goods are sold only when the customer approves them.';
+
+export const mcqApprovalProfitTemplate: Template<McqQuestion> = {
+  ...meta('A11.mcq-goods-on-approval-profit', 'c2', 'medium'),
+  generate: withRetries((rng) => {
+    const { firm, goods } = pickTrader(rng);
+    const y = pickYear(rng);
+    const cost = rng.step(10000, 60000, 1000);
+    const price = cost * (1 + rng.pick([20, 25, 30, 40, 50]) / 100);
+    const draft = rng.step(150000, 450000, 1000);
+    const right = draft - price + cost;
+    return numericMcq(rng, {
+      prompt: rich(
+        `${firm} sent ${goods} costing ${rupees(cost)} to a customer on approval in March ${y + 1} and recorded a sale of ${rupees(price)}. On ${yearEnd(y)} the customer had not yet replied, and the goods were left out of the closing stock. The draft net profit is ${rupees(draft)}. What is the correct net profit?`,
+      ),
+      conventions: [FY_END, APPROVAL],
+      hints: ['There has been no sale yet, so whose goods are they?', 'One correction is at the selling price and the other at cost.'],
+      working: [
+        { title: 'Reverse the sale', text: `${rupees(draft)} − ${rupees(price)} = ${rupees(draft - price)}` },
+        { title: 'Add the goods to closing stock, at cost', text: `${rupees(draft - price)} + ${rupees(cost)} = ${rupees(right)}` },
+      ],
+      explanation: `The sale of ${rupees(price)} comes out, and the goods join the closing stock at their cost of ${rupees(cost)}. The profit falls by the difference, ${rupees(price - cost)}, which has not been earned.`,
+      answer: right,
+      errors: [
+        err(draft - price, 'Reversed the sale but left the goods out of the closing stock.', 'The goods still belong to the firm, so they are part of its stock at cost.', true),
+        err(draft + price - cost, 'Added the profit on the goods instead of taking it out.', 'The draft already counts this profit, and it has not been earned.'),
+        err(draft - cost, 'Took the cost of the goods off the profit.', 'The sale is reversed at the selling price, and the cost is then added to the closing stock.'),
+        err(draft + cost, 'Added the goods to the stock but did not reverse the sale.', 'The same goods cannot be both sold and in stock.'),
+      ],
+      format: RUPEES,
+      minGap: 1000,
+    });
+  }),
+  verify(q) {
+    const [cost = NaN, price = NaN, draft = NaN] = rupeesIn(q.prompt.text);
+    return shows(q, draft - (price - cost));
+  },
+};
+
+const DRAFT_DEBTORS = 'Sundry debtors';
+const DRAFT_STOCK = 'Closing stock, at cost';
+const debtorsAndStock = (debtors: number, stock: number) => `Debtors ${rupees(debtors)}; closing stock ${rupees(stock)}`;
+
+export const mcqApprovalBalanceSheetTemplate: Template<McqQuestion> = {
+  ...meta('A11.mcq-goods-on-approval-balance-sheet', 'c3', 'medium'),
+  generate(rng) {
+    const { firm, goods } = pickTrader(rng);
+    const y = pickYear(rng);
+    const cost = rng.step(8000, 40000, 1000);
+    const price = cost * (1 + rng.pick([20, 25, 30, 40, 50]) / 100);
+    const debtors = rng.step(120000, 300000, 1000);
+    const stock = rng.step(60000, 200000, 1000);
+    const right = debtorsAndStock(debtors - price, stock + cost);
+    return textMcq(rng, {
+      prompt: rich(
+        `The draft figures of ${firm} on ${yearEnd(y)} are below. ${goods.charAt(0).toUpperCase()}${goods.slice(1)} costing ${rupees(cost)}, sent to a customer on approval, had been recorded as a credit sale of ${rupees(price)}. The customer has not yet replied. Which figures should the Balance Sheet show?`,
+        [amounts([[DRAFT_DEBTORS, debtors], [DRAFT_STOCK, stock]])],
+      ),
+      conventions: [APPROVAL, 'The closing stock was counted without these goods.'],
+      hints: ['A customer who has not accepted the goods owes nothing for them.', 'At what value is stock shown?'],
+      working: [
+        { title: 'Debtors', text: `${rupees(debtors)} − ${rupees(price)} = ${rupees(debtors - price)}` },
+        { title: 'Closing stock', text: `${rupees(stock)} + ${rupees(cost)} = ${rupees(stock + cost)}` },
+      ],
+      explanation: `The debtor was recorded at the selling price, so ${rupees(price)} comes off debtors. The goods are still the firm’s own and join the stock at their cost, ${rupees(cost)}.`,
+      correct: right,
+      errors: [
+        err(debtorsAndStock(debtors - price, stock + price), 'Valued the goods in stock at the selling price.', 'Stock is shown at cost; the selling price would count a profit not yet earned.', true),
+        ...rng.shuffle([
+          err(debtorsAndStock(debtors - cost, stock + cost), 'Took the cost of the goods off debtors.', 'The customer was charged with the selling price, so that is what comes off.'),
+          err(debtorsAndStock(debtors - price, stock), 'Left the goods out of the closing stock.', 'Until the customer accepts them, the goods belong to the firm.'),
+          err(debtorsAndStock(debtors, stock + cost), 'Left the customer among the debtors.', 'No sale has taken place, so the customer owes nothing yet.'),
+        ]).slice(0, 2),
+      ],
+    });
+  },
+  verify(q) {
+    const [cost = NaN, price = NaN] = rupeesIn(q.prompt.text);
+    return answerText(q) === debtorsAndStock(shown(q, DRAFT_DEBTORS) - price, shown(q, DRAFT_STOCK) + cost);
+  },
+};
+
+// ---------------------------------------------------------------- c2: commission of the manager on net profit
+
+export const mcqManagerCommissionTemplate: Template<McqQuestion> = {
+  ...meta('A11.mcq-manager-commission', 'c2', 'medium'),
+  generate: withRetries((rng) => {
+    const { firm } = pickTrader(rng);
+    const y = pickYear(rng);
+    const rate = rng.pick([5, 8, 10, 12]);
+    const after = rng.bool();
+    // Steps that keep both commissions in whole rupees without making the answer the only round figure.
+    const profit = (100 + rate) * rng.step(1000, 4000, rate % 5 === 0 ? 20 : 25);
+    const gross = Math.round((profit * rng.pick([1.5, 1.8, 2, 2.4])) / 1000) * 1000;
+    const [onBefore, onAfter] = [(profit * rate) / 100, (profit * rate) / (100 + rate)];
+    const commission = after ? onAfter : onBefore;
+    return numericMcq(rng, {
+      prompt: rich(
+        `For the year ended ${yearEnd(y)}, ${firm} has a gross profit of ${rupees(gross)} and a net profit of ${rupees(profit)} before any commission to the manager. The manager is entitled to ${rate}% of the net profit ${after ? 'after' : 'before'} charging this commission. Find the commission.`,
+      ),
+      conventions: [FY_END],
+      hints: [after ? 'The commission is a part of the profit given: what is left is 100, and the commission is the rate on that 100.' : 'Is the profit given the one on which the rate is worked?'],
+      working: [
+        after
+          ? { title: 'Commission', text: `${rupees(profit)} × ${rate} ÷ ${100 + rate} = ${rupees(commission)}` }
+          : { title: 'Commission', text: `${rupees(profit)} × ${rate} ÷ 100 = ${rupees(commission)}` },
+      ],
+      explanation: after
+        ? `The profit left is 100 parts and the commission ${rate} parts, so the profit given is ${100 + rate} parts. Check: ${rate}% of ${rupees(profit - commission)} is ${rupees(commission)}.`
+        : `The rate applies to the profit as it stands before the commission, which is the figure given: ${rupees(commission)}.`,
+      answer: commission,
+      errors: [
+        after
+          ? err(onBefore, 'Worked the rate on the profit before the commission.', `The rate is on the profit left after the commission, so divide by ${100 + rate}, not by 100.`, true)
+          : err(onAfter, 'Worked the rate on the profit after the commission.', 'The agreement says before charging the commission, so divide by 100.', true),
+        err((gross * rate) / 100, 'Worked the rate on the gross profit.', 'The agreement gives the manager a share of the net profit.'),
+        err((profit * rate) / (100 - rate), `Divided by ${100 - rate} instead.`, after ? `The profit left is 100 parts and the commission comes on top, so the profit given is ${100 + rate} parts, not ${100 - rate}.` : 'The rate applies directly to the profit given, so it is only multiplied by the rate.'),
+        err((gross * rate) / (100 + rate), `Took the gross profit and divided by ${100 + rate}.`, 'The agreement gives the manager a share of the net profit.'),
+      ],
+      format: RUPEES,
+      minGap: 50,
+    });
+  }),
+  verify(q) {
+    const profit = rupeesIn(q.prompt.text)[1] ?? NaN;
+    const rate = Number(/entitled to (\d+)%/.exec(q.prompt.text)?.[1]);
+    // On the profit after the commission c: c = rate% of (profit − c).
+    return shows(q, /after charging/.test(q.prompt.text) ? profit - profit / (1 + rate / 100) : (rate * profit) / 100);
+  },
+};
+
+export const mcqProfitAfterCommissionTemplate: Template<McqQuestion> = {
+  ...meta('A11.mcq-profit-after-commission', 'c2', 'complex'),
+  generate: withRetries((rng) => {
+    const { firm } = pickTrader(rng);
+    const y = pickYear(rng);
+    const rate = rng.pick([5, 8, 10, 12]);
+    const omitted = rng.pick(OMITTED);
+    const [left, n] = [100 * rng.step(1000, 4000, 5), (100 + rate) * rng.step(50, 150, 50)];
+    const profit = ((100 + rate) * left) / 100;
+    const draft = profit - omitted.sign * n;
+    const share = (p: number) => (p * 100) / (100 + rate);
+    return numericMcq(rng, {
+      prompt: rich(
+        `The draft net profit of ${firm} for the year ended ${yearEnd(y)} is ${rupees(draft)}, before the item below and before the manager’s commission. The manager is entitled to ${rate}% of the net profit after charging the commission. What net profit is carried to the Capital Account?`,
+        [table(['Item left out'], [[omitted.text(n)]])],
+      ),
+      conventions: [FY_END],
+      hints: ['Correct the profit for the item first.', `If the profit left is 100, the profit before the commission is ${100 + rate}.`],
+      working: [
+        { title: 'Profit before commission', text: `${rupees(draft)} ${omitted.sign === 1 ? '+' : '−'} ${rupees(n)} = ${rupees(profit)}` },
+        { title: 'Commission', text: `${rupees(profit)} × ${rate} ÷ ${100 + rate} = ${rupees(profit - left)}` },
+        { title: 'Net profit', text: `${rupees(profit)} − ${rupees(profit - left)} = ${rupees(left)}` },
+      ],
+      explanation: `${omitted.why} The commission of ${rupees(profit - left)} is itself an expense, and it is ${rate}% of the ${rupees(left)} that is left.`,
+      answer: left,
+      errors: [
+        err(profit - (profit * rate) / 100, 'Worked the commission on the profit before charging it.', `The rate is on the profit left after the commission, so divide by ${100 + rate}, not by 100.`, true),
+        err(share(draft), 'Left out the correction for the item.', omitted.why),
+        err(share(draft - omitted.sign * n), 'Corrected the profit the wrong way for the item.', omitted.why),
+        err(profit, 'Stopped at the profit before the commission.', 'The commission is an expense of the year, so it is charged before the profit goes to capital.'),
+      ],
+      format: RUPEES,
+      minGap: 200,
+    });
+  }),
+  verify(q) {
+    const draft = rupeesIn(q.prompt.text)[0] ?? NaN;
+    const text = q.prompt.tables?.[0]?.rows[0]?.[0] ?? '';
+    const sign = OMITTED.find((o) => o.test.test(text))?.sign ?? NaN;
+    const rate = Number(/entitled to (\d+)%/.exec(q.prompt.text)?.[1]);
+    return shows(q, (draft + sign * (rupeesIn(text)[0] ?? NaN)) / (1 + rate / 100));
+  },
+};
+
 export const examOnlyTemplates: Template[] = [
   mcqManufacturingItemTemplate,
   mcqMaterialsConsumedTemplate,
@@ -300,4 +478,8 @@ export const examOnlyTemplates: Template[] = [
   mcqMakersGrossProfitTemplate,
   mcqDraftProfitTemplate,
   mcqBalanceSheetTotalTemplate,
+  mcqApprovalProfitTemplate,
+  mcqApprovalBalanceSheetTemplate,
+  mcqManagerCommissionTemplate,
+  mcqProfitAfterCommissionTemplate,
 ];

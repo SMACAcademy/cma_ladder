@@ -9,7 +9,7 @@ import type { Template } from '../api';
 import { RUPEES, numericMcq, shows, withRetries } from '../shared/objective';
 import { FY_END, TOPIC, err, lower, pickOrg, pickYear, readAmount, rupees, rupeesIn, yearEnd, yearStart } from './A13.shared';
 
-const meta = (id: string, conceptId: string, difficulty: Difficulty) => ({ id, topicId: TOPIC, conceptId, kind: 'mcq' as const, difficulty, version: 1, marks: difficulty === 'complex' ? 2 : 1 });
+const meta = (id: string, conceptId: string, difficulty: Difficulty, version = 1) => ({ id, topicId: TOPIC, conceptId, kind: 'mcq' as const, difficulty, version, marks: difficulty === 'complex' ? 2 : 1 });
 
 type Rows = [label: string, amount: number][];
 const amounts = (r: Rows) => table(['Item', 'Amount'], r.map(([label, n]) => [label, rupees(n)]));
@@ -26,7 +26,7 @@ const CLOSE_FOOD = 'Closing stock of food and drinks';
 const SALES = 'Sales';
 
 export const mcqCanteenProfitTemplate: Template<McqQuestion> = {
-  ...meta('A13.mcq-canteen-profit', 'c1', 'medium'),
+  ...meta('A13.mcq-canteen-profit', 'c1', 'medium', 2),
   generate: withRetries((rng) => {
     const o = pickOrg(rng);
     const y = pickYear(rng);
@@ -43,8 +43,8 @@ export const mcqCanteenProfitTemplate: Template<McqQuestion> = {
       conventions: [FY_END],
       hints: ['Work it out like the Trading Account of a shop.', 'Closing stock has not been sold, so it is taken off the cost.'],
       working: [
-        { title: 'Cost of what was sold', text: `${rupees(open)} + ${rupees(buy)} + ${rupees(cook)} - ${rupees(close)} = ${rupees(cost)}` },
-        { title: 'Profit', text: `${rupees(sales)} - ${rupees(cost)} = ${rupees(profit)}` },
+        { title: 'Cost of what was sold', text: `${rupees(open)} + ${rupees(buy)} + ${rupees(cook)} − ${rupees(close)} = ${rupees(cost)}` },
+        { title: 'Profit', text: `${rupees(sales)} − ${rupees(cost)} = ${rupees(profit)}` },
       ],
       explanation: `The ${outlet} sold for ${rupees(sales)} what cost it ${rupees(cost)}. Only the profit of ${rupees(profit)} is income of the organisation.`,
       answer: profit,
@@ -87,7 +87,7 @@ const LOWERING: Slip[] = [
 ];
 
 export const mcqSurplusCorrectedTemplate: Template<McqQuestion> = {
-  ...meta('A13.mcq-surplus-corrected', 'c1', 'complex'),
+  ...meta('A13.mcq-surplus-corrected', 'c1', 'complex', 2),
   generate: withRetries((rng) => {
     const o = pickOrg(rng);
     const y = pickYear(rng);
@@ -101,7 +101,7 @@ export const mcqSurplusCorrectedTemplate: Template<McqQuestion> = {
       prompt: rich([`The draft Income and Expenditure Account of ${o.name} for the year ended ${yearEnd(y)} shows a surplus of ${rupees(draft)}. These mistakes were then found:`, ...facts.map((f) => `• ${f}`), 'What is the correct surplus?'].join('\n')),
       conventions: [FY_END, ...(capital.text('').startsWith('Life') ? ['Life membership fees are added to the capital fund.'] : [])],
       hints: ['Take one mistake at a time: should the surplus go up or down?', 'A capital receipt is not income, however large it is.'],
-      working: [{ title: 'Correct surplus', text: `${rupees(draft)} - ${rupees(big)} + ${rupees(add)} - ${rupees(less)} = ${rupees(right)}` }],
+      working: [{ title: 'Correct surplus', text: `${rupees(draft)} − ${rupees(big)} + ${rupees(add)} − ${rupees(less)} = ${rupees(right)}` }],
       explanation: `${capital.why} ${up.why} ${down.why} The correct surplus is ${rupees(right)}.`,
       answer: right,
       errors: [
@@ -132,7 +132,7 @@ const LM_OPEN = 'Life Membership Fund on 1 April';
 const LM_NEW = 'Life membership fees received in the year';
 
 export const mcqLifeFundTemplate: Template<McqQuestion> = {
-  ...meta('A13.mcq-life-membership-fund', 'c4', 'medium'),
+  ...meta('A13.mcq-life-membership-fund', 'c4', 'medium', 2),
   generate: withRetries((rng) => {
     const o = pickOrg(rng);
     const y = pickYear(rng);
@@ -150,7 +150,7 @@ export const mcqLifeFundTemplate: Template<McqQuestion> = {
       hints: ['New fees go into the fund; the yearly share comes out of it.', 'Count the new life members as well as the old ones for the yearly share.'],
       working: [
         { title: 'Moved to income', text: `${old + joined} × ${rupees(part)} = ${rupees(share)}` },
-        { title: 'Balance', text: `${rupees(open)} + ${rupees(fresh)} - ${rupees(share)} = ${rupees(close)}` },
+        { title: 'Balance', text: `${rupees(open)} + ${rupees(fresh)} − ${rupees(share)} = ${rupees(close)}` },
       ],
       explanation: `The fees of the year are added to the fund and this year’s share, ${rupees(share)}, becomes income. The fund closes at ${rupees(close)}.`,
       answer: close,
@@ -173,7 +173,7 @@ export const mcqLifeFundTemplate: Template<McqQuestion> = {
 // ---------------------------------------------------------------- c4: old furniture sold
 
 export const mcqFurnitureSoldTemplate: Template<McqQuestion> = {
-  ...meta('A13.mcq-furniture-sold', 'c4', 'complex'),
+  ...meta('A13.mcq-furniture-sold', 'c4', 'complex', 2),
   generate: withRetries((rng) => {
     const o = pickOrg(rng);
     const y = pickYear(rng);
@@ -191,8 +191,8 @@ export const mcqFurnitureSoldTemplate: Template<McqQuestion> = {
       conventions: [FY_END],
       hints: ['First find the loss on the sale.', 'The furniture sold wears out for someone else now: leave it out of the depreciation.'],
       working: [
-        { title: 'Loss on sale', text: `${rupees(sold)} - ${rupees(price)} = ${rupees(loss)}` },
-        { title: 'Depreciation', text: `(${rupees(held)} - ${rupees(sold)}) × ${rate}% = ${rupees(dep)}` },
+        { title: 'Loss on sale', text: `${rupees(sold)} − ${rupees(price)} = ${rupees(loss)}` },
+        { title: 'Depreciation', text: `(${rupees(held)} − ${rupees(sold)}) × ${rate}% = ${rupees(dep)}` },
         { title: 'Together', text: `${rupees(loss)} + ${rupees(dep)} = ${rupees(total)}` },
       ],
       explanation: `The loss of ${rupees(loss)} and depreciation of ${rupees(dep)} on the furniture kept are both expenses: ${rupees(total)}. The money received is not income.`,
@@ -266,7 +266,7 @@ export const mcqBuildingFromFundTemplate: Template<McqQuestion> = {
 // ---------------------------------------------------------------- c7: the capital fund worked back
 
 export const mcqCapitalFundWorkedBackTemplate: Template<McqQuestion> = {
-  ...meta('A13.mcq-capital-fund-worked-back', 'c7', 'complex'),
+  ...meta('A13.mcq-capital-fund-worked-back', 'c7', 'complex', 2),
   generate: withRetries((rng) => {
     const o = pickOrg(rng);
     const y = pickYear(rng);
@@ -284,8 +284,8 @@ export const mcqCapitalFundWorkedBackTemplate: Template<McqQuestion> = {
       conventions: [FY_END],
       hints: ['Assets less liabilities give the Capital Fund at the end of the year.', 'Then go back to the start of the year.'],
       working: [
-        { title: 'Capital Fund at the end', text: `${rupees(cash + furniture + goods + due)} - ${rupees(advance + salaries)} = ${rupees(close)}` },
-        { title: 'Capital Fund at the start', text: `${rupees(close)} - ${rupees(surplus)} = ${rupees(open)}` },
+        { title: 'Capital Fund at the end', text: `${rupees(cash + furniture + goods + due)} − ${rupees(advance + salaries)} = ${rupees(close)}` },
+        { title: 'Capital Fund at the start', text: `${rupees(close)} − ${rupees(surplus)} = ${rupees(open)}` },
       ],
       explanation: `The fund stood at ${rupees(close)} at the end. The surplus of ${rupees(surplus)} was added during the year, so it began at ${rupees(open)}.`,
       answer: open,

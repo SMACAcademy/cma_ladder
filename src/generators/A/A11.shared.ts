@@ -9,6 +9,7 @@ import type { Rng } from '../rng';
 import { err, type Body } from '../shared/accountsBody';
 
 export {
+  PRACTICE,
   entryBody,
   entryOk,
   err,
@@ -33,8 +34,6 @@ export function meta<K extends QuestionKind>(id: string, conceptId: string, kind
 
 // ---------------------------------------------------------------- conventions
 
-/** Printed on every question that asks for a whole statement or account. */
-export const PRACTICE = 'Longer than an exam question: this is practice in setting out a whole account or statement. The exam itself is multiple choice.';
 export const FY_END = 'The financial year ends on 31 March.';
 export const WHOLE = 'Amounts are in whole rupees.';
 export const WHOLE_ANSWER = 'Give the answer in whole rupees.';

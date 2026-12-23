@@ -305,7 +305,7 @@ function readSub(rows: string[][] | undefined): SubFigures {
 }
 
 export const formatSubscriptionsAccountTemplate: Template<FormatQuestion> = {
-  ...meta('A13.format-subscriptions-account', 'c2', 'format', 'medium', 4, 2),
+  ...meta('A13.format-subscriptions-account', 'c2', 'format', 'medium', 4, 3),
   generate(rng) {
     const o = pickOrg(rng);
     const y = pickYear(rng);

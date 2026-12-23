@@ -1035,6 +1035,84 @@ describe('A11 probe: multiple choice, answered here', () => {
     }
     seen(b, KINDS.map((k) => k[1]), 'omission');
   });
+
+  /** Every wrong option carries one named slip and shows that slip's figure. */
+  function slipsMatch(q: McqQuestion, slips: [RegExp, string][], label: string) {
+    for (const e of q.errors as CommonError<string>[]) {
+      const s = slips.find(([re]) => re.test(e.mistake));
+      expect(s, `${label}: ${e.mistake}`).toBeDefined();
+      expect(q.options.find((o) => o.id === e.value)?.text, `${label}: ${e.mistake}`).toBe(s?.[1]);
+    }
+    wellFormed(q, label);
+  }
+  const fmt = (n: number) => `₹ ${Math.round(n).toLocaleString('en-IN')}`;
+
+  it('goods on approval at the year end: profit, debtors and stock', () => {
+    for (const seed of SEEDS) {
+      const p = build<McqQuestion>('A11.mcq-goods-on-approval-profit', seed);
+      const [cost = NaN, price = NaN, draft = NaN] = rupeesIn(p.prompt.text);
+      expect(price, `seed ${seed}`).toBeGreaterThan(cost);
+      // Profit = sales − (goods available − closing stock): the sale leaves, the goods join the stock.
+      expect(answerText(p), `seed ${seed}`).toBe(fmt(draft - price + cost));
+      slipsMatch(p, [
+        [/^Reversed the sale but/, fmt(draft - price)],
+        [/^Added the profit/, fmt(draft + (price - cost))],
+        [/^Took the cost/, fmt(draft - cost)],
+        [/^Added the goods to the stock but/, fmt(draft + cost)],
+      ], `approval profit ${seed}`);
+
+      const q = build<McqQuestion>('A11.mcq-goods-on-approval-balance-sheet', seed);
+      const [c = NaN, s = NaN] = rupeesIn(q.prompt.text);
+      const [debtors, stock] = [tv(q, 'Sundry debtors'), tv(q, 'Closing stock, at cost')];
+      const both = (d: number, k: number) => `Debtors ${fmt(d)}; closing stock ${fmt(k)}`;
+      expect(answerText(q), `seed ${seed}`).toBe(both(debtors - s, stock + c));
+      slipsMatch(q, [
+        [/^Valued the goods in stock at the selling price/, both(debtors - s, stock + s)],
+        [/^Took the cost of the goods off debtors/, both(debtors - c, stock + c)],
+        [/^Left the goods out/, both(debtors - s, stock)],
+        [/^Left the customer among/, both(debtors, stock + c)],
+      ], `approval balance sheet ${seed}`);
+    }
+  });
+
+  it('commission of the manager on net profit, before and after charging it', () => {
+    const b = new Set<string>();
+    for (const seed of SEEDS) {
+      const q = build<McqQuestion>('A11.mcq-manager-commission', seed);
+      const [gross = NaN, profit = NaN] = rupeesIn(q.prompt.text);
+      const rate = num(/entitled to (\d+)%/.exec(q.prompt.text)?.[1]) / 100;
+      const after = / after charging this commission/.test(q.prompt.text);
+      b.add(after ? 'after' : 'before');
+      const got = num(answerText(q));
+      // The commission is the stated rate of the profit it is worked on.
+      expect(got / (after ? profit - got : profit), `seed ${seed}`).toBeCloseTo(rate, 9);
+      slipsMatch(q, [
+        [/on the profit before the commission/, fmt(profit * rate)],
+        [/on the profit after the commission/, fmt(profit - profit / (1 + rate))],
+        [/on the gross profit/, fmt(gross * rate)],
+        [/^Divided by/, fmt((profit * rate) / (1 - rate))],
+        [/^Took the gross profit/, fmt(gross - gross / (1 + rate))],
+      ], `commission ${seed}`);
+
+      const x = build<McqQuestion>('A11.mcq-profit-after-commission', seed);
+      const [draft = NaN] = rupeesIn(x.prompt.text);
+      const item = rows(x)[0]?.[0] ?? '';
+      const up = /^(Insurance|Commission)/.test(item);
+      expect(up || /^(Salaries|Depreciation|Bad debts|Rent)/.test(item), item).toBe(true);
+      b.add(up ? 'profit rises' : 'profit falls');
+      const n = (up ? 1 : -1) * (rupeesIn(item)[0] ?? NaN);
+      const r = num(/entitled to (\d+)%/.exec(x.prompt.text)?.[1]) / 100;
+      const left = num(answerText(x));
+      expect(left * (1 + r), `seed ${seed}`).toBeCloseTo(draft + n, 6);
+      slipsMatch(x, [
+        [/^Worked the commission on the profit before/, fmt((draft + n) * (1 - r))],
+        [/^Left out the correction/, fmt(draft / (1 + r))],
+        [/the wrong way for the item/, fmt((draft - n) / (1 + r))],
+        [/^Stopped at/, fmt(draft + n)],
+      ], `profit after commission ${seed}`);
+    }
+    seen(b, ['after', 'before', 'profit rises', 'profit falls'], 'commission');
+  });
 });
 
 describe('A11 probe: long answers and text', () => {

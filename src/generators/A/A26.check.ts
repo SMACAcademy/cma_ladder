@@ -25,6 +25,7 @@ export const solvers: Solvers = {
   'A26.provision-rate': (q) => (100 * rowOf(q, 'Provision for doubtful debts needed')) / (D(q) - B(q)),
   'A26.recovery-net-effect': (q) => BT(q) + D(q) * r(q) - O(q) - rowOf(q, 'Received from a customer written off last year'),
   'A26.both-provisions': (q) => (D(q) - B(q)) * (1 - (1 - r(q)) * (1 - d(q))),
+  'A26.creditors-after-discount': (q) => rowOf(q, 'Sundry creditors') * (1 - rowOf(q, 'Provision for discount on creditors to be kept') / 100),
   'A26.opening-provision': (q) => BT(q) + B(q) + need(q) - rowOf(q, 'Net charge to the Profit and Loss Account'),
   'A26.second-year-charge': (q) => rowOf(q, 'Bad debts of the second year') + (rowOf(q, 'Debtors at the end of the second year') - rowOf(q, 'Debtors at the end of the first year')) * r(q),
   'A26.profit-after-adjustments': (q) => rowOf(q, 'Net profit before these adjustments') - B(q) - need(q) + O(q) + rowOf(q, 'Bad debts recovered, not yet recorded'),

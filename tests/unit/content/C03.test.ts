@@ -67,6 +67,31 @@ describe('C03 classification of costs: templates', () => {
     },
   });
 
+  it('joint, product and period costs are named as in the lesson', () => {
+    const truths: [RegExp, boolean][] = [
+      [/^A joint cost .*products together/, true],
+      [/^A joint cost .*one product alone/, false],
+      [/^A period cost, .*charged to the profit/, true],
+      [/^A period cost, .*unsold stock/, false],
+      [/is a product cost\.$/, true],
+      [/^Material used .* is a period cost\.$/, false],
+    ];
+    const met = new Set<number>();
+    for (let seed = 1; seed <= 300; seed++) {
+      const q = build<McqQuestion>(templates, 'C03.statements-direct-and-function', seed);
+      const right = answerOf(q).replace(' only', '').split(/, | and /);
+      for (const [, roman, text = ''] of q.prompt.text.matchAll(/\n(I{1,3})\. (.+)/g)) {
+        const i = truths.findIndex(([re]) => re.test(text));
+        if (i < 0) continue;
+        met.add(i);
+        expect(right.includes(roman ?? ''), `seed ${seed}: ${text}`).toBe(truths[i]?.[1]);
+      }
+      const b = build<McqQuestion>(templates, 'C03.basis-of-classification', seed);
+      if (/joint cost/.test(b.prompt.text)) expect(answerOf(b)).toBe('Nature of production process');
+    }
+    expect(met.size).toBe(truths.length);
+  });
+
   it('every function and traceability item agrees with a plain rule', () => {
     const functions: [RegExp, RegExp][] = [
       [/machines in the workshop|foreman|Tubes|Repairs/, /^Production/],

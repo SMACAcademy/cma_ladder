@@ -245,7 +245,7 @@ const LOSS = 'Loss by Fire A/c';
 const RECORDED = 'The cost of the goods destroyed has already been recorded by debiting Loss by Fire A/c and crediting Trading A/c.';
 
 export const entryAbnormalLossTemplate: Template<EntryQuestion> = {
-  ...meta('A11.entry-abnormal-loss-claim', 'c7', 'entry', 'medium', 2, 3),
+  ...meta('A11.entry-abnormal-loss-claim', 'c7', 'entry', 'medium', 2, 4),
   generate(rng) {
     const t = pickTrader(rng);
     const y = pickYear(rng);
@@ -346,7 +346,7 @@ const PDD = 'Provision for Doubtful Debts A/c';
 const PDD_ENTRY = 'The provision is created or adjusted through the Profit and Loss Account; bad debts are written off separately.';
 
 export const entryProvisionTemplate: Template<EntryQuestion> = {
-  ...meta('A11.entry-provision-for-doubtful-debts', 'c5', 'entry', 'medium', 2, 2),
+  ...meta('A11.entry-provision-for-doubtful-debts', 'c5', 'entry', 'medium', 2, 3),
   generate(rng) {
     const t = pickTrader(rng);
     const y = pickYear(rng);

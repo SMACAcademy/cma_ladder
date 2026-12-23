@@ -88,18 +88,19 @@ export const matchTotalTemplate = matchTemplate({
   id: 'C04.match-total-and-step',
   conceptId: 'c6',
   difficulty: 'complex',
+  version: 2,
   intro: 'Match each figure of a cost sheet with the step that gives it.',
   heads: ['Figure', 'How it is found'],
   hints: ['Write the cost sheet in order first: material consumed, prime cost, works cost, cost of production, cost of goods sold, cost of sales.'],
   pairs: [
-    ['Material consumed', 'Opening stock + purchases - closing stock'],
+    ['Material consumed', 'Opening stock + purchases − closing stock'],
     ['Prime cost', 'Material consumed + direct wages + direct expenses'],
     ['Factory overheads', 'Indirect costs of the factory added together'],
     ['Works cost', 'Prime cost + factory overheads, adjusted for work in progress'],
     ['Cost of production', 'Works cost + administration overheads related to production'],
     ['Cost of goods sold', 'Cost of production adjusted for finished goods'],
     ['Cost of sales', 'Cost of goods sold + selling and distribution overheads'],
-    ['Profit', 'Sales - cost of sales'],
+    ['Profit', 'Sales − cost of sales'],
     ['Conversion cost', 'Direct wages + direct expenses + factory overheads'],
   ],
 });
@@ -149,8 +150,9 @@ export const materialTfTemplate = tfTemplate({
   id: 'C04.tf-material-consumed',
   conceptId: 'c2',
   difficulty: 'easy',
+  version: 2,
   facts: MATERIAL_FACTS,
-  hints: ['Material used = what was there + what came in - what is left.'],
+  hints: ['Material used = what was there + what came in − what is left.'],
 });
 
 const RATE_FACTS: Fact[] = [

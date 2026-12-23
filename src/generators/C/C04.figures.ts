@@ -60,6 +60,7 @@ export const materialEasyTemplate = figureTemplate({
   id: 'C04.material-consumed',
   conceptId: 'c2',
   difficulty: 'easy',
+  version: 2,
   format: RUPEES,
   build(rng) {
     const m = pickMonth(rng);
@@ -91,6 +92,7 @@ export const materialMediumTemplate = figureTemplate({
   id: 'C04.material-with-freight-and-returns',
   conceptId: 'c2',
   difficulty: 'medium',
+  version: 2,
   format: RUPEES,
   build(rng) {
     const m = pickMonth(rng);
@@ -125,6 +127,7 @@ export const missingPurchasesTemplate = figureTemplate({
   id: 'C04.purchases-from-prime-cost',
   conceptId: 'c2',
   difficulty: 'complex',
+  version: 2,
   format: RUPEES,
   build(rng) {
     const [o, p, c] = [rng.step(15000, 60000, 1000), rng.step(110000, 280000, 1000), rng.step(15000, 60000, 1000)];
@@ -366,6 +369,7 @@ export const wagesFromWorksTemplate = figureTemplate({
   id: 'C04.wages-from-works-cost',
   conceptId: 'c4',
   difficulty: 'complex',
+  version: 2,
   format: RUPEES,
   build(rng) {
     const [mat, wages, pct] = [rng.step(40000, 150000, 1000), rng.step(20000, 90000, 1000), rng.pick([25, 40, 50, 60, 75, 80])];
@@ -467,6 +471,7 @@ export const primeFromProductionTemplate = figureTemplate({
   id: 'C04.prime-cost-worked-backwards',
   conceptId: 'c5',
   difficulty: 'complex',
+  version: 2,
   format: RUPEES,
   build(rng) {
     const pct = rng.pick([10, 20, 25]);
@@ -537,6 +542,7 @@ export const materialToSalesTemplate = figureTemplate({
   id: 'C04.cost-of-sales-from-stocks',
   conceptId: 'c6',
   difficulty: 'complex',
+  version: 2,
   format: RUPEES,
   build(rng) {
     const [o, p, c] = [rng.step(12000, 45000, 1000), rng.step(110000, 240000, 1000), rng.step(12000, 45000, 1000)];
@@ -612,6 +618,7 @@ export const overstatedCostTemplate = figureTemplate({
   id: 'C04.correct-a-wrong-cost-sheet',
   conceptId: 'c7',
   difficulty: 'complex',
+  version: 2,
   format: RUPEES,
   build(rng) {
     const right = rng.step(300000, 700000, 5000);

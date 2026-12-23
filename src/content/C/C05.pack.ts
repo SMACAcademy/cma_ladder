@@ -89,12 +89,12 @@ const lesson: LessonBlock[] = [
     title: 'Worked example: a lamp maker’s first year of sales',
     md: [
       'The factory made 2,200 lamps and sold 2,000 of them for a total of ₹ 5,00,000. It had no finished lamps at the start. Administration overheads relate to production.',
-      `1. **Material consumed**: ${r(30000)} + purchases ${r(210000)} - ${r(40000)} = ${r(LAMPS.sheet.materialConsumed)}. With direct wages of ${r(120000)}, prime cost is ${r(LAMPS.sheet.primeCost)}.`,
-      `2. **Works cost**: ${r(320000)} + factory overheads ${r(72000)} + opening work in progress ${r(18000)} - closing work in progress ${r(10000)} = ${r(LAMPS.sheet.worksCost)}.`,
+      `1. **Material consumed**: ${r(30000)} + purchases ${r(210000)} − ${r(40000)} = ${r(LAMPS.sheet.materialConsumed)}. With direct wages of ${r(120000)}, prime cost is ${r(LAMPS.sheet.primeCost)}.`,
+      `2. **Works cost**: ${r(320000)} + factory overheads ${r(72000)} + opening work in progress ${r(18000)} − closing work in progress ${r(10000)} = ${r(LAMPS.sheet.worksCost)}.`,
       `3. **Cost of production**: ${r(400000)} + administration overheads ${r(40000)} = ${r(LAMPS.sheet.costOfProduction)}, or ${r(200)} for each of the 2,200 lamps.`,
-      `4. **Cost of goods sold**: 200 lamps are left, worth 200 × ${r(200)} = ${r(LAMPS.closing)}. So ${r(440000)} - ${r(40000)} = ${r(LAMPS.sheet.costOfGoodsSold)}.`,
+      `4. **Cost of goods sold**: 200 lamps are left, worth 200 × ${r(200)} = ${r(LAMPS.closing)}. So ${r(440000)} − ${r(40000)} = ${r(LAMPS.sheet.costOfGoodsSold)}.`,
       `5. **Cost of sales**: ${r(400000)} + selling and distribution overheads ${r(30000)} = ${r(LAMPS.sheet.costOfSales)}.`,
-      `6. **Profit**: ${r(500000)} - ${r(430000)} = ${r(LAMPS.sheet.profit ?? 0)}, or ${r(35)} for each lamp sold.`,
+      `6. **Profit**: ${r(500000)} − ${r(430000)} = ${r(LAMPS.sheet.profit ?? 0)}, or ${r(35)} for each lamp sold.`,
     ].join('\n'),
   },
   { type: 'check', question: checks[0] as Question },
@@ -144,20 +144,20 @@ const lesson: LessonBlock[] = [
 
 const card = cardMaker(T);
 const cards = [
-  card('c1', 'Work in progress in the cost sheet', 'Prime cost + factory overheads + opening work in progress - closing work in progress = works cost.', `${r(320000)} + ${r(72000)} + ${r(18000)} - ${r(10000)} = ${r(400000)}.`, 'Adjusting it after works cost when it is valued at works cost.'),
-  card('c1', 'Finding a missing closing work in progress', 'Prime cost + factory overheads + opening work in progress - works cost.', `${r(200000)} + ${r(50000)} + ${r(20000)} - ${r(240000)} = ${r(30000)}.`, 'Giving the change in work in progress instead of its closing value.'),
-  card('c2', 'Cost of goods sold', 'Cost of production + opening finished goods - closing finished goods.', `${r(440000)} + nil - ${r(40000)} = ${r(400000)}.`, 'Adding the closing stock and deducting the opening stock.'),
+  card('c1', 'Work in progress in the cost sheet', 'Prime cost + factory overheads + opening work in progress − closing work in progress = works cost.', `${r(320000)} + ${r(72000)} + ${r(18000)} − ${r(10000)} = ${r(400000)}.`, 'Adjusting it after works cost when it is valued at works cost.'),
+  card('c1', 'Finding a missing closing work in progress', 'Prime cost + factory overheads + opening work in progress − works cost.', `${r(200000)} + ${r(50000)} + ${r(20000)} − ${r(240000)} = ${r(30000)}.`, 'Giving the change in work in progress instead of its closing value.'),
+  card('c2', 'Cost of goods sold', 'Cost of production + opening finished goods − closing finished goods.', `${r(440000)} + nil − ${r(40000)} = ${r(400000)}.`, 'Adding the closing stock and deducting the opening stock.'),
   card('c2', 'Goods made and goods sold', 'If finished stock rises, the goods sold cost less than the goods made. If it falls, they cost more.', `Stock falls by ${r(10000)}: cost of goods sold is ${r(10000)} above the cost of production.`, 'Taking the cost of production as the cost of goods sold when stocks have changed.'),
-  card('c3', 'Units in closing stock', 'Opening units + units made - units sold.', '300 + 2,000 - 1,900 = 400 units.', 'Forgetting the opening units.'),
+  card('c3', 'Units in closing stock', 'Opening units + units made − units sold.', '300 + 2,000 − 1,900 = 400 units.', 'Forgetting the opening units.'),
   card('c3', 'Value of closing finished goods', 'Closing units × cost of production ÷ units made.', `200 × ${r(440000)} ÷ 2,200 = ${r(40000)}.`, 'Including selling costs, or dividing by the units sold.'),
   card('c4', 'Which units to divide by', 'Costs up to the cost of production: units made. Selling and distribution overheads: units sold.', `${r(440000)} ÷ 2,200 made = ${r(200)}; ${r(30000)} ÷ 2,000 sold = ${r(15)}.`, 'Dividing everything by the units sold.'),
-  card('c4', 'Profit per unit sold', 'Selling price - cost of production per unit - selling and distribution cost per unit.', `${r(250)} - ${r(200)} - ${r(15)} = ${r(35)}.`, 'Leaving out the selling and distribution cost.'),
+  card('c4', 'Profit per unit sold', 'Selling price − cost of production per unit − selling and distribution cost per unit.', `${r(250)} − ${r(200)} − ${r(15)} = ${r(35)}.`, 'Leaving out the selling and distribution cost.'),
   card('c5', 'Price for a profit on cost', 'Cost × (100 + profit %) ÷ 100.', `${r(40000)} at 25% on cost: ${r(50000)}.`, 'Using this rule when the profit is on sales.'),
-  card('c5', 'Price for a profit on sales', 'Cost × 100 ÷ (100 - profit %).', `${r(40000)} at 20% on sales: ${r(40000)} × 100 ÷ 80 = ${r(50000)}.`, 'Adding 20% of the cost.'),
-  card('c5', 'From one percentage to the other', 'On cost to on sales: p ÷ (100 + p). On sales to on cost: p ÷ (100 - p). Multiply by 100.', '25% on cost = 25 ÷ 125 = 20% on sales; 20% on sales = 20 ÷ 80 = 25% on cost.', 'Taking the two percentages as equal.'),
-  card('c6', 'Profit in a cost sheet', 'Sales - cost of sales. A minus figure is a loss.', `${r(500000)} - ${r(430000)} = ${r(70000)}.`, 'Deducting only the cost of production from the sales.'),
+  card('c5', 'Price for a profit on sales', 'Cost × 100 ÷ (100 − profit %).', `${r(40000)} at 20% on sales: ${r(40000)} × 100 ÷ 80 = ${r(50000)}.`, 'Adding 20% of the cost.'),
+  card('c5', 'From one percentage to the other', 'On cost to on sales: p ÷ (100 + p). On sales to on cost: p ÷ (100 − p). Multiply by 100.', '25% on cost = 25 ÷ 125 = 20% on sales; 20% on sales = 20 ÷ 80 = 25% on cost.', 'Taking the two percentages as equal.'),
+  card('c6', 'Profit in a cost sheet', 'Sales − cost of sales. A minus figure is a loss.', `${r(500000)} − ${r(430000)} = ${r(70000)}.`, 'Deducting only the cost of production from the sales.'),
   card('c7', 'Estimated cost sheet', 'A cost sheet prepared in advance to fix a price to quote. Overheads are charged at rates from past or expected figures.', `Wages ${r(10000)} at a factory rate of 60% bear ${r(6000)}.`, 'Mixing up the base of each rate.'),
-  card('c7', 'The most a cost may be', 'Price - profit wanted - the other costs.', `Price ${r(100000)}, profit 20% on price, wages and overheads ${r(45000)}: material may cost ${r(35000)}.`, 'Working out the profit on the cost when it is wanted on the price.'),
+  card('c7', 'The most a cost may be', 'Price − profit wanted − the other costs.', `Price ${r(100000)}, profit 20% on price, wages and overheads ${r(45000)}: material may cost ${r(35000)}.`, 'Working out the profit on the cost when it is wanted on the price.'),
 ];
 
 const handwritten: Question[] = handWritten(T, [
@@ -224,7 +224,7 @@ const handwritten: Question[] = handWritten(T, [
     text: 'A factory made 1,000 units and sold 800 at ₹ 100 each. The cost of production was ₹ 60,000 and the selling overheads were ₹ 8,000. There was no opening stock. What is the profit for each unit sold?',
     conventions: ['Finished goods are valued at cost of production.'],
     hints: ['Production cost goes over the units made, and selling cost over the units sold.'],
-    working: '₹ 60,000 ÷ 1,000 = ₹ 60. ₹ 8,000 ÷ 800 = ₹ 10. ₹ 100 - ₹ 60 - ₹ 10 = ₹ 30.',
+    working: '₹ 60,000 ÷ 1,000 = ₹ 60. ₹ 8,000 ÷ 800 = ₹ 10. ₹ 100 − ₹ 60 − ₹ 10 = ₹ 30.',
     explanation: 'Each unit sold leaves ₹ 30, or ₹ 24,000 in all.',
     choices: [
       ['₹ 15', 'Divided the cost of production by the units sold.', '200 of the units made are still in stock and carry their own cost.', 'key'],

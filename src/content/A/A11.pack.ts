@@ -748,11 +748,11 @@ const ladder = [
     handwrittenIds: hw(6, 8, 10),
   }, { hintsOpen: true }),
   questionLevel(T, 6, 'medium', 'Manufacturing, Trading and Profit and Loss Accounts', 6, 0.7, {
-    templateIds: ['A11.mcq-raw-materials-consumed', 'A11.format-trading', 'A11.format-profit-and-loss', 'A11.net-profit-from-gross-profit-mcq', 'A11.mcq-effect-of-omission'],
+    templateIds: ['A11.mcq-raw-materials-consumed', 'A11.format-trading', 'A11.format-profit-and-loss', 'A11.net-profit-from-gross-profit-mcq', 'A11.mcq-effect-of-omission', 'A11.mcq-manager-commission'],
     handwrittenIds: hw(11, 13),
   }),
   questionLevel(T, 7, 'medium', 'Capital, Balance Sheet and closing entries', 6, 0.7, {
-    templateIds: ['A11.closing-capital-mcq', 'A11.capital-missing-from-trial-balance-mcq', 'A11.mcq-marshalling', 'A11.entry-closing-mcq', 'A11.debtors-in-balance-sheet'],
+    templateIds: ['A11.closing-capital-mcq', 'A11.capital-missing-from-trial-balance-mcq', 'A11.mcq-marshalling', 'A11.entry-closing-mcq', 'A11.debtors-in-balance-sheet', 'A11.mcq-goods-on-approval-balance-sheet'],
     handwrittenIds: hw(5),
   }),
   questionLevel(T, 8, 'complex', 'Harder problems', 6, 0.7, {

@@ -238,6 +238,7 @@ export const unitCostFromUnitTemplate = figureTemplate({
   id: 'C03.unit-cost-from-unit-cost',
   conceptId: 'c5',
   difficulty: 'complex',
+  version: 2,
   format: RUPEES,
   build(rng) {
     const [f, p] = [pickFirm(rng), pickProduct(rng)];
@@ -319,6 +320,7 @@ export const highLowVariableTemplate = figureTemplate({
   id: 'C03.high-low-variable-rate',
   conceptId: 'c5',
   difficulty: 'medium',
+  version: 2,
   format: RUPEES,
   build(rng): FigureParts | null {
     const h = highLow(rng);
@@ -346,6 +348,7 @@ export const highLowFixedTemplate = figureTemplate({
   id: 'C03.high-low-fixed-part',
   conceptId: 'c5',
   difficulty: 'complex',
+  version: 2,
   format: RUPEES,
   build(rng): FigureParts | null {
     const h = highLow(rng);
@@ -373,6 +376,7 @@ export const highLowEstimateTemplate = figureTemplate({
   id: 'C03.high-low-estimate',
   conceptId: 'c5',
   difficulty: 'complex',
+  version: 2,
   format: RUPEES,
   build(rng): FigureParts | null {
     const h = highLow(rng);
@@ -407,6 +411,7 @@ export const abnormalIdleTemplate = figureTemplate({
   id: 'C03.cost-of-abnormal-idle-time',
   conceptId: 'c6',
   difficulty: 'medium',
+  version: 2,
   format: RUPEES,
   build(rng) {
     const f = pickFirm(rng);

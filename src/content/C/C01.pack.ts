@@ -85,7 +85,7 @@ const lesson: LessonBlock[] = [
       'The clerk traces every cost to a product. The result is in the table.',
       `1. Stools earn ${r(profitOf('stools'))} and desks earn ${r(profitOf('desks'))}.`,
       `2. Racks lose ${r(-profitOf('racks'))}.`,
-      `3. The total is ${r(profitOf('stools'))} + ${r(profitOf('desks'))} - ${r(-profitOf('racks'))} = ${r(STORY_TOTAL)}, the same profit that the year’s accounts showed.`,
+      `3. The total is ${r(profitOf('stools'))} + ${r(profitOf('desks'))} − ${r(-profitOf('racks'))} = ${r(STORY_TOTAL)}, the same profit that the year’s accounts showed.`,
       'The total was right all along, but it hid the loss on racks. Now the owner can act: raise the price, lower the cost, or make fewer racks.',
     ].join('\n'),
     table: {

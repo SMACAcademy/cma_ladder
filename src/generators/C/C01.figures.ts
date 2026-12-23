@@ -98,6 +98,7 @@ export const annualSavingTemplate = figureTemplate({
   id: 'C01.saving-from-a-better-method',
   conceptId: 'c5',
   difficulty: 'medium',
+  version: 2,
   format: RUPEES,
   build(rng) {
     const [f, p] = [pickFirm(rng), pickProduct(rng)];
@@ -134,6 +135,7 @@ export const excessCostTemplate = figureTemplate({
   id: 'C01.excess-over-standard',
   conceptId: 'c5',
   difficulty: 'complex',
+  version: 2,
   format: RUPEES,
   build(rng) {
     const [f, p, m] = [pickFirm(rng), pickProduct(rng), pickMonth(rng)];
@@ -252,6 +254,7 @@ export const specialOrderTemplate = figureTemplate({
   id: 'C01.special-order',
   conceptId: 'c7',
   difficulty: 'complex',
+  version: 2,
   format: RUPEES,
   build(rng) {
     const [f, p] = [pickFirm(rng), pickProduct(rng)];

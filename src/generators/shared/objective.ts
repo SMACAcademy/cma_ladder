@@ -108,6 +108,12 @@ interface BodyParts {
   explanation: string;
 }
 
+const minus = (s: string) => s.replace(/ - /g, ' − ');
+/** The solution text of a question, with a minus sign wherever a sum was typed with a spaced hyphen. */
+export function solution(p: Pick<BodyParts, 'hints' | 'working' | 'explanation'>): Pick<BodyParts, 'hints' | 'working' | 'explanation'> {
+  return { hints: p.hints.map(minus), working: p.working.map((w) => ({ ...w, text: minus(w.text) })), explanation: minus(p.explanation) };
+}
+
 /**
  * A four-option question whose options are figures, all shown at the format's decimals. Each slip's
  * value is rounded as the options show it. A slip is dropped when it is negative (or zero, unless

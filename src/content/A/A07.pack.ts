@@ -577,7 +577,7 @@ const handwritten: Question[] = [
       text: `${HW10_START} Prepare a bank reconciliation statement as at that date, starting from the cash book figure, to find the figure as per the pass book.`,
       tables: [{ head: ['No.', 'Item'], rows: HW10_ITEMS.map((t, i) => [String(i + 1), t]) }],
     },
-    conventions: ['The starting figure is the cash book (bank column) balance: a debit balance, which is a favourable balance.', NOT_ADJUSTED, BRS_LAYOUT, 'Amounts are in whole rupees.'],
+    conventions: ['The starting figure is the cash book (bank column) balance: a debit balance, which is a favourable balance.', NOT_ADJUSTED, BRS_LAYOUT, 'Amounts are in whole rupees.', 'Longer than an exam question: this is practice in setting out a whole account or statement. The exam itself is multiple choice.'],
     hints: ['Unpresented cheques and the direct deposit make the pass book higher.', 'Uncredited cheques and the charges make it lower.'],
     working: [
       { title: 'Plus', text: `${r(46800)} + ${r(7500)} + ${r(4600)} = ${r(58900)}` },

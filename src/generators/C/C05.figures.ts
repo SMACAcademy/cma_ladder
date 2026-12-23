@@ -32,6 +32,7 @@ export const worksWithWipTemplate = figureTemplate({
   id: 'C05.works-cost-with-wip',
   conceptId: 'c1',
   difficulty: 'easy',
+  version: 2,
   format: RUPEES,
   build(rng) {
     const [f, m] = [pickFirm(rng), pickMonth(rng)];
@@ -64,6 +65,7 @@ export const worksFromElementsTemplate = figureTemplate({
   id: 'C05.works-cost-from-the-elements',
   conceptId: 'c1',
   difficulty: 'medium',
+  version: 2,
   format: RUPEES,
   build(rng) {
     const [mat, wages, pct] = [rng.step(80000, 200000, 1000), rng.step(40000, 110000, 1000), rng.pick([40, 50, 60, 75, 80])];
@@ -98,6 +100,7 @@ export const missingWipTemplate = figureTemplate({
   id: 'C05.find-closing-wip',
   conceptId: 'c1',
   difficulty: 'complex',
+  version: 2,
   format: RUPEES,
   build(rng) {
     const [prime, fo, o, c] = [rng.step(150000, 320000, 5000), rng.step(40000, 90000, 1000), rng.step(20000, 60000, 1000), rng.step(20000, 60000, 1000)];
@@ -132,6 +135,7 @@ export const goodsSoldTemplate = figureTemplate({
   id: 'C05.cost-of-goods-sold',
   conceptId: 'c2',
   difficulty: 'easy',
+  version: 2,
   format: RUPEES,
   build(rng) {
     const [f, m] = [pickFirm(rng), pickMonth(rng)];
@@ -164,6 +168,7 @@ export const productionFromSoldTemplate = figureTemplate({
   id: 'C05.cost-of-production-worked-back',
   conceptId: 'c2',
   difficulty: 'complex',
+  version: 2,
   format: RUPEES,
   build(rng) {
     const [p, o, c, sd] = [rng.step(180000, 420000, 5000), rng.step(15000, 60000, 1000), rng.step(15000, 60000, 1000), rng.step(12000, 40000, 1000)];
@@ -197,6 +202,7 @@ export const closingUnitsTemplate = figureTemplate({
   id: 'C05.units-in-closing-stock',
   conceptId: 'c3',
   difficulty: 'easy',
+  version: 2,
   format: COUNT,
   build(rng) {
     const [f, p] = [pickFirm(rng), pickProduct(rng)];
@@ -225,6 +231,7 @@ export const closingValueTemplate = figureTemplate({
   id: 'C05.value-of-closing-stock',
   conceptId: 'c3',
   difficulty: 'medium',
+  version: 2,
   format: RUPEES,
   build(rng) {
     const p = pickProduct(rng);
@@ -261,6 +268,7 @@ export const soldWithOpeningUnitsTemplate = figureTemplate({
   id: 'C05.goods-sold-with-opening-units',
   conceptId: 'c3',
   difficulty: 'complex',
+  version: 2,
   format: RUPEES,
   build(rng) {
     const p = pickProduct(rng);
@@ -333,6 +341,7 @@ export const profitPerUnitTemplate = figureTemplate({
   id: 'C05.profit-per-unit',
   conceptId: 'c4',
   difficulty: 'medium',
+  version: 2,
   format: RUPEES,
   build(rng) {
     const [f, p] = [pickFirm(rng), pickProduct(rng)];
@@ -459,6 +468,7 @@ export const salesFromStocksTemplate = figureTemplate({
   id: 'C05.sales-for-a-wanted-profit',
   conceptId: 'c5',
   difficulty: 'complex',
+  version: 2,
   format: RUPEES,
   build(rng) {
     const pct = rng.pick([10, 20, 25]);
@@ -496,6 +506,7 @@ export const profitTemplate = figureTemplate({
   id: 'C05.profit-of-the-year',
   conceptId: 'c6',
   difficulty: 'medium',
+  version: 2,
   format: RUPEES,
   build(rng) {
     const f = pickFirm(rng);
@@ -530,6 +541,7 @@ export const profitFromUnitsTemplate = figureTemplate({
   id: 'C05.profit-with-unsold-units',
   conceptId: 'c6',
   difficulty: 'complex',
+  version: 2,
   format: RUPEES,
   build(rng) {
     const p = pickProduct(rng);
@@ -654,6 +666,7 @@ export const materialLimitTemplate = figureTemplate({
   id: 'C05.most-that-material-may-cost',
   conceptId: 'c7',
   difficulty: 'complex',
+  version: 2,
   format: RUPEES,
   build(rng) {
     const price = rng.step(60000, 200000, 5000);

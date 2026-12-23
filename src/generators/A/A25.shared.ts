@@ -120,8 +120,8 @@ const steps = (w: [string, string][]): WorkingStep[] => w.map(([title, text]) =>
 
 /** The builders bound to one topic. */
 export function topicKit(topic: string, solvers: Solvers = {}) {
-  const meta = <K extends QuestionKind>(name: string, conceptId: string, kind: K, difficulty: Difficulty, marks: number) =>
-    ({ id: `${topic}.${name}`, topicId: topic, conceptId, kind, difficulty, version: 1, marks }) as const;
+  const meta = <K extends QuestionKind>(name: string, conceptId: string, kind: K, difficulty: Difficulty, marks: number, version = 1) =>
+    ({ id: `${topic}.${name}`, topicId: topic, conceptId, kind, difficulty, version, marks }) as const;
 
   const theoryBody = (p: { text: string; hint: string; because: string }) => ({
     prompt: rich(p.text),
@@ -337,9 +337,9 @@ export function topicKit(topic: string, solvers: Solvers = {}) {
     errors: CommonError<string>[];
   }
 
-  function format(name: string, concept: string, difficulty: Difficulty, marks: number, pose: (rng: Rng) => FormatPose | null, expected: (q: FormatQuestion) => FormatRow[]): Template<FormatQuestion> {
+  function format(name: string, concept: string, difficulty: Difficulty, marks: number, pose: (rng: Rng) => FormatPose | null, expected: (q: FormatQuestion) => FormatRow[], version = 1): Template<FormatQuestion> {
     return {
-      ...meta(name, concept, 'format', difficulty, marks),
+      ...meta(name, concept, 'format', difficulty, marks, version),
       generate: withRetries((rng) => {
         const p = pose(rng);
         if (p === null) return null;

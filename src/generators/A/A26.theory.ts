@@ -109,6 +109,17 @@ const discountPoints: Point[] = [
 ];
 const discount = points({ name: 'discount-provision-points', concept: 'c5', difficulty: 'medium', hint: 'Who earns a cash discount: a customer who pays, or one who does not?', about: 'a provision for discount on debtors', bank: discountPoints, find: 'right' });
 
+const creditorsPoints: Point[] = [
+  { right: 'It is a gain, credited to the Profit and Loss Account when first made.', wrong: 'It is a loss, debited to the Profit and Loss Account when first made.', slip: 'Took it for the provision on debtors.', why: 'Suppliers will accept less than they are owed, and that saving is the buyer’s gain.' },
+  { right: 'It is deducted from sundry creditors in the Balance Sheet.', wrong: 'It is added to sundry creditors in the Balance Sheet.', slip: 'Made the business owe more because of a discount.', why: 'The business expects to pay its suppliers less than the full amount.' },
+  { right: 'Its account has a debit balance.', wrong: 'Its account has a credit balance.', slip: 'Gave it the balance of a provision on debtors.', why: 'It reduces a liability, so its balance is on the debit side; a provision that reduces debtors has a credit balance.' },
+  { right: 'It is for discount that suppliers are expected to allow.', wrong: 'It is for discount that customers are expected to claim.', slip: 'Mixed up suppliers and customers.', why: 'Creditors are the suppliers to whom the business owes money.' },
+  { right: 'It is for discount on amounts still unpaid at the year end.', wrong: 'It is for discount already received during the year.', slip: 'Mixed up the provision with discount received.', why: 'Discount already received is an income in the books; the provision looks ahead to payments still to be made.' },
+  { right: 'No provision for doubtful debts is taken off before it is worked.', wrong: 'A provision for doubtful debts is taken off before it is worked.', slip: 'Copied the order used for debtors.', why: 'Doubtful debts are about customers who may not pay; they have nothing to do with what is owed to suppliers.' },
+];
+
+const creditorsDiscount = points({ name: 'creditors-discount-points', concept: 'c5', difficulty: 'medium', hint: 'If suppliers allow a discount, does the business pay more or less?', about: 'a provision for discount on creditors', bank: creditorsPoints, find: 'right' });
+
 // ---------------------------------------------------------------- c6: recovery
 
 const recoveryPoints: Point[] = [
@@ -179,4 +190,4 @@ const finalPoints: Point[] = [
 ];
 const finalPairs = pairs({ name: 'final-accounts-pairs', concept: 'c7', difficulty: 'complex', hint: 'Test each statement by itself before you look at the options.', about: 'bad debts and provisions in the final accounts', bank: finalPoints });
 
-export const theoryTemplates: Template[] = [debtTreatment, provisionNature, writeOff, whichEntry, provisionPairs, discount, recovery, whereShown, effectOnAccounts, finalPairs] as Template[];
+export const theoryTemplates: Template[] = [debtTreatment, provisionNature, writeOff, whichEntry, provisionPairs, discount, creditorsDiscount, recovery, whereShown, effectOnAccounts, finalPairs] as Template[];

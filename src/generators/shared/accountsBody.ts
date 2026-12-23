@@ -7,6 +7,7 @@
 import type { CommonError, EntryLine, EntryQuestion, FormatQuestion, FormatRow, NumericQuestion } from '@/content/types';
 import { formatRupees, isWhole, roundTo } from '@/engine/math/money';
 import type { Rng } from '../rng';
+import { solution } from './objective';
 
 type StaticKeys = 'id' | 'templateId' | 'topicId' | 'conceptId' | 'kind' | 'difficulty' | 'marks';
 export type Body<Q> = Omit<Q, StaticKeys>;
@@ -74,9 +75,7 @@ export function numericBody(p: {
   return {
     prompt: p.prompt,
     conventions: p.conventions,
-    hints: p.hints,
-    working: p.working,
-    explanation: p.explanation,
+    ...solution(p),
     unit: 'rupees',
     answer,
     tolerance: 0,
@@ -115,7 +114,7 @@ export function entryBody(
   if (errors === null) return null;
   const { distractors, ...rest } = p;
   const accounts = rng.shuffle([...new Set([...p.answer.map((l) => l.account), ...distractors])]);
-  return { ...rest, accounts, errors };
+  return { ...rest, ...solution(rest), accounts, errors };
 }
 
 /** The entry equals `expected`, balances, offers its accounts and keeps a key mistake that differs from it. */
@@ -131,6 +130,9 @@ export function entryOk(q: Pick<EntryQuestion, 'answer' | 'accounts' | 'errors'>
 }
 
 // ---------------------------------------------------------------- formats
+
+/** Printed on every question that asks for a whole statement or account. */
+export const PRACTICE = 'Longer than an exam question: this is practice in setting out a whole account or statement. The exam itself is multiple choice.';
 
 /** Accepted other spellings of the final accounts row labels (the A11 formats use them). */
 export const SYNONYMS: Record<string, string[]> = {
@@ -189,9 +191,7 @@ export function formatBody(
   return {
     prompt: p.prompt,
     conventions: p.conventions,
-    hints: p.hints,
-    working: p.working,
-    explanation: p.explanation,
+    ...solution(p),
     title: p.title,
     columns: p.columns,
     answer,

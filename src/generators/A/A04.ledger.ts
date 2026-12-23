@@ -145,7 +145,7 @@ function totalsOf(tb: Table | undefined): { d: number; c: number } {
 }
 
 export const numBalanceAmountTemplate: Template<NumericQuestion> = {
-  ...meta('A04.num-balance-amount', 'c3', 'numeric', 'easy', 2),
+  ...meta('A04.num-balance-amount', 'c3', 'numeric', 'easy', 2, 2),
   generate(rng) {
     const s = drawSides(rng);
     const d = sumOf(s.dr.map((x) => x[1]));
@@ -159,7 +159,7 @@ export const numBalanceAmountTemplate: Template<NumericQuestion> = {
       working: [
         { title: 'Debit side', text: `Total ${rupees(d)}` },
         { title: 'Credit side', text: `Total ${rupees(c)}` },
-        { title: 'Balance', text: `${rupees(Math.max(d, c))} - ${rupees(Math.min(d, c))} = ${rupees(bal)}` },
+        { title: 'Balance', text: `${rupees(Math.max(d, c))} − ${rupees(Math.min(d, c))} = ${rupees(bal)}` },
       ],
       explanation: `The ${big} side is bigger by ${rupees(bal)}, and that difference is the balance.`,
       answer: bal,
@@ -222,7 +222,7 @@ export const mcqBalanceSideTemplate: Template<McqQuestion> = {
 // ---------------------------------------------------------------- c3: the missing figure in an account
 
 export const numMissingLedgerTemplate: Template<NumericQuestion> = {
-  ...meta('A04.num-missing-ledger', 'c3', 'numeric', 'medium', 3),
+  ...meta('A04.num-missing-ledger', 'c3', 'numeric', 'medium', 3, 2),
   generate(rng) {
     const customerCase = rng.bool();
     const name = customerCase ? pickCustomer(rng) : pickSupplier(rng);
@@ -244,7 +244,7 @@ export const numMissingLedgerTemplate: Template<NumericQuestion> = {
       hints: ['The opening balance plus the new credit transactions is what the account must explain.', 'That amount leaves as money or as discount, or stays as the closing balance.'],
       working: [
         { title: 'To account for', text: `${rupees(open)} + ${rupees(flow)} = ${rupees(open + flow)}` },
-        { title: 'Less discount and closing balance', text: `${rupees(open + flow)} - ${rupees(disc)} - ${rupees(close)} = ${rupees(settled)}` },
+        { title: 'Less discount and closing balance', text: `${rupees(open + flow)} − ${rupees(disc)} − ${rupees(close)} = ${rupees(settled)}` },
       ],
       explanation: `The two sides of the account must be equal, so the money paid is the figure that closes the gap: ${rupees(settled)}.`,
       answer: settled,

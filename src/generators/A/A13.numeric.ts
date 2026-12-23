@@ -55,7 +55,7 @@ const yearOf = (q: NumericQuestion) => {
 };
 
 export const subscriptionIncomeTemplate: Template<NumericQuestion> = {
-  ...meta('A13.subscription-income', 'c2', 'numeric', 'easy', 2),
+  ...meta('A13.subscription-income', 'c2', 'numeric', 'easy', 2, 2),
   generate(rng) {
     const o = pickOrg(rng);
     const y = pickYear(rng);
@@ -94,7 +94,7 @@ export const subscriptionIncomeTemplate: Template<NumericQuestion> = {
 };
 
 export const subscriptionFourBalancesTemplate: Template<NumericQuestion> = {
-  ...meta('A13.subscription-income-four-balances', 'c2', 'numeric', 'medium', 3, 2),
+  ...meta('A13.subscription-income-four-balances', 'c2', 'numeric', 'medium', 3, 3),
   generate(rng) {
     const o = pickOrg(rng);
     const y = pickYear(rng);
@@ -134,7 +134,7 @@ export const subscriptionFourBalancesTemplate: Template<NumericQuestion> = {
 };
 
 export const subscriptionFromMembersTemplate: Template<NumericQuestion> = {
-  ...meta('A13.subscriptions-outstanding-from-members', 'c2', 'numeric', 'medium', 3),
+  ...meta('A13.subscriptions-outstanding-from-members', 'c2', 'numeric', 'medium', 3, 2),
   generate(rng) {
     const o = pickOrg(rng);
     const y = pickYear(rng);
@@ -187,7 +187,7 @@ export const subscriptionFromMembersTemplate: Template<NumericQuestion> = {
 const INCOME = (y: number) => `Subscription income for ${yearLabel(y)} (Income and Expenditure Account)`;
 
 export const subscriptionCashTemplate: Template<NumericQuestion> = {
-  ...meta('A13.subscriptions-received-in-cash', 'c2', 'numeric', 'complex', 4, 2),
+  ...meta('A13.subscriptions-received-in-cash', 'c2', 'numeric', 'complex', 4, 3),
   generate: withRetries((rng) => {
     const o = pickOrg(rng);
     const y = pickYear(rng);
@@ -236,7 +236,7 @@ const PURCHASES = (c: string) => `Purchases of ${lower(c)} during the year`;
 const consumableIn = (q: NumericQuestion) => CONSUMABLES.find((c) => q.prompt.text.includes(`of ${lower(c)} consumed`)) ?? '';
 
 export const consumablesTemplate: Template<NumericQuestion> = {
-  ...meta('A13.consumables-consumed', 'c3', 'numeric', 'easy', 2, 2),
+  ...meta('A13.consumables-consumed', 'c3', 'numeric', 'easy', 2, 3),
   generate(rng) {
     const c = rng.pick(CONSUMABLES);
     const o = pickOrgWith(rng, c);
@@ -283,7 +283,7 @@ export const consumablesTemplate: Template<NumericQuestion> = {
 const EXPENSES = ['Salaries', 'Rent of premises', 'Electricity charges', 'Wages of the groundsman'] as const;
 
 export const accrualExpenseTemplate: Template<NumericQuestion> = {
-  ...meta('A13.expense-on-accrual-basis', 'c1', 'numeric', 'easy', 2),
+  ...meta('A13.expense-on-accrual-basis', 'c1', 'numeric', 'easy', 2, 2),
   generate(rng) {
     const o = pickOrg(rng);
     const y = pickYear(rng);
@@ -327,7 +327,7 @@ export const accrualExpenseTemplate: Template<NumericQuestion> = {
 // ---------------------------------------------------------------- c5: the opening capital fund
 
 export const capitalFundOpeningTemplate: Template<NumericQuestion> = {
-  ...meta('A13.capital-fund-opening', 'c5', 'numeric', 'medium', 3),
+  ...meta('A13.capital-fund-opening', 'c5', 'numeric', 'medium', 3, 2),
   generate(rng) {
     const m = buildCase(rng, { fund: rng.bool(0.6) });
     if (m === null) return null;
@@ -368,7 +368,7 @@ export const capitalFundOpeningTemplate: Template<NumericQuestion> = {
 // ---------------------------------------------------------------- c6: special funds
 
 export const fundClosingTemplate: Template<NumericQuestion> = {
-  ...meta('A13.special-fund-closing-balance', 'c6', 'numeric', 'medium', 3),
+  ...meta('A13.special-fund-closing-balance', 'c6', 'numeric', 'medium', 3, 2),
   generate(rng) {
     const o = pickOrg(rng);
     const y = pickYear(rng);
@@ -410,7 +410,7 @@ export const fundClosingTemplate: Template<NumericQuestion> = {
 };
 
 export const fundExcessTemplate: Template<NumericQuestion> = {
-  ...meta('A13.fund-excess-charged-to-income', 'c6', 'numeric', 'complex', 3, 2),
+  ...meta('A13.fund-excess-charged-to-income', 'c6', 'numeric', 'complex', 3, 3),
   generate(rng) {
     const o = pickOrg(rng);
     const y = pickYear(rng);

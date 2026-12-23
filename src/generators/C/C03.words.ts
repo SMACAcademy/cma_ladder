@@ -66,6 +66,7 @@ export const basisTemplate = classifyTemplate({
   id: 'C03.basis-of-classification',
   conceptId: 'c1',
   difficulty: 'easy',
+  version: 2,
   cats: BASES,
   ask: 'On what basis have the costs been classified?',
   hints: ['What question does the grouping answer: what kind of cost, for which product, for what work, or how it moves with output?'],
@@ -80,6 +81,7 @@ export const basisTemplate = classifyTemplate({
     item('Before fixing next month’s budget, a manager separates fixed costs from variable costs.', 'behaviour', 'function', 'Fixed and variable describe behaviour.'),
     item('Costs are collected separately for each batch, each contract and each continuous process.', 'process', 'function', 'The grouping follows the way in which the work is done.'),
     item('A refinery finds the common cost of two products that come out of one process, before they separate.', 'process', 'behaviour', 'A joint cost arises from the nature of the process.'),
+    item('A dairy works out the joint cost of cream and skimmed milk, up to the point where the two separate.', 'process', 'function', 'A joint cost arises because one process gives several products.'),
   ],
 });
 
@@ -149,13 +151,17 @@ const TRACE_FACTS: Fact[] = [
   fact('Extra packing used only to send goods to customers is a distribution cost.', 'Extra packing used only to send goods to customers is a direct material cost.', 'It is needed for transport, after the product is complete.'),
   fact('Classification by function groups costs by the kind of work for which they are incurred.', 'Classification by function groups costs by how they change with output.', 'How a cost changes with output is its behaviour.'),
   fact('One item of cost can be classified in several ways at the same time.', 'One item of cost can belong to only one classification.', 'Timber is a material cost by nature, direct by traceability, a production cost by function and variable by behaviour.'),
+  fact('A joint cost is incurred for two or more products together, before they separate.', 'A joint cost is incurred for one product alone, after it separates from the others.', 'Milk is bought once for both the cream and the skimmed milk that come out of it.'),
+  fact('A period cost, such as advertising, is charged to the profit of the period in which it is incurred.', 'A period cost, such as advertising, is carried in the value of unsold stock.', 'Only the cost of making the goods stays with them until they are sold.'),
+  fact('Material used in making goods is a product cost.', 'Material used in making goods is a period cost.', 'It becomes part of the cost of the goods, and stays in stock until they are sold.'),
 ];
 
 export const traceStatementsTemplate = statementsTemplate({
   id: 'C03.statements-direct-and-function',
   conceptId: 'c2',
   difficulty: 'complex',
-  about: 'direct costs, indirect costs and functions',
+  version: 2,
+  about: 'direct, indirect, joint and period costs, and functions',
   facts: TRACE_FACTS,
   hints: ['Ask what is being costed before calling a cost direct.', 'Judge each statement by itself first.'],
 });

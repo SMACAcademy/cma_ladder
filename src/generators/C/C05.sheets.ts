@@ -6,6 +6,7 @@ import { rich } from '@/content/rich';
 import type { FormatQuestion } from '@/content/types';
 import { costSheet, estimate, type CostSheetInput } from '@/engine/costing/costSheet';
 import type { Template } from '../api';
+import { PRACTICE } from '../shared/accountsBody';
 import { amounts, count, err, grab, meta, money, percents, pickFirm, pickProduct, row, rupees, sheetBody, sheetOk, total, val, withRetries, type Body } from './costing.shared';
 import { ADMIN, ADMIN_NOTE } from './sheet.shared';
 
@@ -35,7 +36,7 @@ function midRows(d: Mid) {
 }
 
 export const midSheetTemplate: Template<FormatQuestion> = {
-  ...meta({ id: 'C05.sheet-to-goods-sold', conceptId: 'c2', difficulty: 'medium' }, 'format', 5),
+  ...meta({ id: 'C05.sheet-to-goods-sold', conceptId: 'c2', difficulty: 'medium', version: 2 }, 'format', 5),
   generate: withRetries((rng): Body<FormatQuestion> | null => {
     const f = pickFirm(rng);
     const stock = () => rng.step(12000, 55000, 1000);
@@ -46,7 +47,7 @@ export const midSheetTemplate: Template<FormatQuestion> = {
       prompt: rich(`From these figures of ${f} for the year ended 31 March 2027, continue the cost sheet from prime cost to the cost of goods sold. ${LESS}`, [
         money([['Prime cost', d.prime], [ADMIN, d.adm], ['Factory overheads', d.fo], [CF, d.cf], [OF, d.of], [CW, d.cw], [OW, d.ow]]),
       ]),
-      conventions: [VALUES, ADMIN_NOTE],
+      conventions: [VALUES, ADMIN_NOTE, PRACTICE],
       hints: ['Work in progress is adjusted before works cost, finished goods after the cost of production.'],
       working: [
         { title: 'Works cost', text: `${rupees(d.prime)} + ${rupees(d.fo)} + ${rupees(d.ow)} - ${rupees(d.cw)} = ${rupees(s.worksCost)}` },
@@ -86,7 +87,7 @@ function perUnitRows(d: PerUnit) {
 }
 
 export const perUnitSheetTemplate: Template<FormatQuestion> = {
-  ...meta({ id: 'C05.sheet-with-cost-per-unit', conceptId: 'c4', difficulty: 'medium' }, 'format', 6),
+  ...meta({ id: 'C05.sheet-with-cost-per-unit', conceptId: 'c4', difficulty: 'medium', version: 2 }, 'format', 6),
   generate: withRetries((rng): Body<FormatQuestion> | null => {
     const [f, p] = [pickFirm(rng), pickProduct(rng)];
     const d: PerUnit = { n: rng.step(500, 3000, 100), mat: rng.int(40, 110), wages: rng.int(25, 70), fo: rng.int(15, 45), adm: rng.int(6, 20), sd: rng.int(5, 18), price: 0 };
@@ -96,7 +97,7 @@ export const perUnitSheetTemplate: Template<FormatQuestion> = {
       prompt: rich(`${f} made and sold ${count(d.n)} ${p.many} in the month at ${rupees(d.price)} each. Prepare a cost sheet that shows the total and the cost per unit, down to profit and sales.`, [
         money([['Direct material used', d.mat * d.n], ['Direct wages', d.wages * d.n], ['Factory overheads', d.fo * d.n], [ADMIN, d.adm * d.n], [SD, d.sd * d.n]]),
       ]),
-      conventions: [ADMIN_NOTE, 'There are no stocks, so the cost of goods sold is not shown separately.'],
+      conventions: [ADMIN_NOTE, 'There are no stocks, so the cost of goods sold is not shown separately.', PRACTICE],
       hints: ['Divide each total by the number of units.', 'Sales are the units times the price; profit is what is left after the cost of sales.'],
       working: [
         { title: 'Cost of sales', text: `${rupees(cost * d.n)} in total, ${rupees(cost)} a unit` },
@@ -143,7 +144,7 @@ function fullRows(d: Full) {
 }
 
 export const fullSheetTemplate: Template<FormatQuestion> = {
-  ...meta({ id: 'C05.full-sheet-to-profit', conceptId: 'c6', difficulty: 'complex' }, 'format', 10),
+  ...meta({ id: 'C05.full-sheet-to-profit', conceptId: 'c6', difficulty: 'complex', version: 2 }, 'format', 10),
   generate: withRetries((rng): Body<FormatQuestion> | null => {
     const f = pickFirm(rng);
     const stock = () => rng.step(12000, 50000, 1000);
@@ -161,7 +162,7 @@ export const fullSheetTemplate: Template<FormatQuestion> = {
           ['Direct wages', d.w], ['Factory overheads', d.fo], [ADMIN, d.adm], [SD, d.sd], ['Sales', d.sales],
         ]),
       ]),
-      conventions: [VALUES, ADMIN_NOTE],
+      conventions: [VALUES, ADMIN_NOTE, PRACTICE],
       hints: ['Each pair of stocks has its own place: raw material first, then work in progress, then finished goods.', 'Write the totals in order before filling in the figures.'],
       working: [
         { title: 'Material consumed', text: `${rupees(d.or)} + ${rupees(d.pu)} - ${rupees(d.cr)} = ${rupees(s.materialConsumed)}; prime cost ${rupees(s.primeCost)}` },
@@ -207,7 +208,7 @@ function tenderRows(d: Tender) {
 }
 
 export const tenderSheetTemplate: Template<FormatQuestion> = {
-  ...meta({ id: 'C05.estimate-for-a-tender', conceptId: 'c7', difficulty: 'complex' }, 'format', 8),
+  ...meta({ id: 'C05.estimate-for-a-tender', conceptId: 'c7', difficulty: 'complex', version: 2 }, 'format', 8),
   generate: withRetries((rng): Body<FormatQuestion> | null => {
     const d: Tender = {
       m: rng.step(20000, 90000, 1000), w: rng.step(10000, 60000, 1000), fp: rng.pick([40, 50, 60, 80]), ap: rng.pick([10, 15, 20]), sp: rng.pick([5, 10]),
@@ -221,7 +222,7 @@ export const tenderSheetTemplate: Template<FormatQuestion> = {
       prompt: rich(
         `A tender is to be sent for a job that will need direct material of ${rupees(d.m)} and direct wages of ${rupees(d.w)}. Factory overheads are ${d.fp}% of direct wages, administration overheads ${d.ap}% of works cost, and selling and distribution overheads ${d.sp}% of works cost. A profit of ${d.pp}% ${base} is wanted. Prepare the estimated cost sheet down to the price to quote.`,
       ),
-      conventions: [ADMIN_NOTE, 'There are no stocks, so the cost of goods sold is not shown separately.'],
+      conventions: [ADMIN_NOTE, 'There are no stocks, so the cost of goods sold is not shown separately.', PRACTICE],
       hints: ['Check the base of each percentage before using it.', d.on === 'cost' ? 'Take the cost of sales as 100.' : `Take the price as 100. The cost of sales is then ${100 - d.pp}.`],
       working: [
         { title: 'Works cost', text: `${rupees(d.m)} + ${rupees(d.w)} + ${rupees(e.worksCost - e.primeCost)} = ${rupees(e.worksCost)}` },

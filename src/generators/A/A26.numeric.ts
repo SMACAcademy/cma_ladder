@@ -3,7 +3,7 @@ import type { CommonError, EntryLine } from '@/content/types';
 import { debtorsAtYearEnd } from '@/engine/accounting/doubtfulDebts';
 import type { Template } from '../api';
 import type { Rng } from '../rng';
-import { line, rupees as Rs } from '../shared/accountsBody';
+import { PRACTICE, line, rupees as Rs } from '../shared/accountsBody';
 import { asMcq } from '../shared/mcqTwin';
 import { err, PERCENT } from '../shared/objective';
 import { crRow, drRow, figures, inText, pickCast, rowOf, topicKit, total, type Posed } from './A25.shared';
@@ -19,6 +19,8 @@ const FURTHER = 'Further bad debts to be written off';
 const OPENING = 'Provision for doubtful debts (opening)';
 const KEEP = 'Provision for doubtful debts to be kept';
 const KEEP_DISCOUNT = 'Provision for discount on debtors to be kept';
+const CREDITORS = 'Sundry creditors';
+const KEEP_CREDITORS = 'Provision for discount on creditors to be kept';
 
 const BEFORE = 'Sundry debtors are shown before the further bad debts are written off.';
 const AFTER = 'All bad debts have already been taken out of sundry debtors.';
@@ -326,6 +328,32 @@ const bothProvisions = calc('both-provisions', 'c5', 'complex', (rng): Posed => 
   };
 });
 
+const creditorsShown = calc('creditors-after-discount', 'c5', 'medium', (rng): Posed => {
+  const { F } = pickCast(rng);
+  const owed = rng.step(40000, 180000, 5000);
+  const all = rng.step(60000, 240000, 10000);
+  const [ratePct, d] = [rng.pick([5, 8, 10]), rng.pick([2, 3, 4])];
+  const off = share(owed, d);
+  return {
+    text: `${F} expects to earn cash discount by paying its suppliers in time. At what amount does its Balance Sheet show sundry creditors?`,
+    rows: [[DEBTORS, Rs(all)], [KEEP, ofDebtors(ratePct)], [CREDITORS, Rs(owed)], [KEEP_CREDITORS, `${d}% of creditors`]],
+    conventions: ['All bad debts have already been taken out of sundry debtors.'],
+    hints: ['Will the business pay its suppliers more or less than it owes?', 'Which of these provisions belongs to creditors?'],
+    working: [
+      ['Provision for discount on creditors', `${Rs(owed)} × ${d}% = ${Rs(off)}`],
+      ['Creditors shown', `${Rs(owed)} − ${Rs(off)} = ${Rs(owed - off)}`],
+    ],
+    explanation: `The discount expected from suppliers, ${Rs(off)}, lowers what will be paid to them, so it is deducted from creditors. The same amount is a gain in the Profit and Loss Account.`,
+    answer: owed - off,
+    errors: [
+      err(owed + off, 'Added the provision to creditors.', 'The discount will be received, so less will be paid; it reduces what is owed.', true),
+      err(owed - share(owed, ratePct), `Took ${ratePct}% off creditors.`, 'That is the rate for doubtful debts, which is about customers who may not pay.'),
+      err(share(owed - share(owed, ratePct), 100 - d), 'Also took a provision for doubtful debts off creditors.', 'That provision is deducted from debtors. Nothing owed to suppliers is doubtful in this way.'),
+      err(owed + share(owed, ratePct), `Added ${ratePct}% to creditors.`, 'That rate belongs to debtors, and a provision for discount reduces creditors.'),
+    ],
+  };
+});
+
 // ---------------------------------------------------------------- c6 and c7
 
 const recoveryEffect = calc('recovery-net-effect', 'c6', 'medium', (rng): Posed | null => {
@@ -525,7 +553,7 @@ const formatDirect = format('format-provision-account', 'c4', 'medium', 4, (rng)
   return {
     text: `Prepare the Provision for Doubtful Debts Account of ${F} for the year.`,
     rows: [[DEBTORS, Rs(all)], [OPENING, Rs(opening)], [KEEP, ofDebtors(rate)]],
-    conventions: [AFTER, 'Bad debts are charged straight to the Profit and Loss Account, not to the provision.', 'Amounts are in whole rupees.'],
+    conventions: [AFTER, 'Bad debts are charged straight to the Profit and Loss Account, not to the provision.', 'Amounts are in whole rupees.', PRACTICE],
     hints: ['Enter the opening balance and the closing balance first.', 'The Profit and Loss Account supplies or takes the difference.'],
     working: [steps.provision(all, rate), ['Difference', `${Rs(gap)} ${up ? 'charged to' : 'credited to'} the Profit and Loss Account`]],
     explanation: `The provision opens at ${Rs(opening)} and must close at ${Rs(provision)}. The difference of ${Rs(gap)} ${up ? 'comes from' : 'goes back to'} the Profit and Loss Account.`,
@@ -539,7 +567,7 @@ const formatDirect = format('format-provision-account', 'c4', 'medium', 4, (rng)
   const closing = (rowOf(q, DEBTORS) * rowOf(q, KEEP)) / 100;
   const side = closing > opening ? [crRow(BY_PL, closing - opening)] : [drRow(TO_PL, opening - closing)];
   return [drRow(TO_CD, closing), crRow(BY_BD, opening), ...side, total(Math.max(opening, closing))];
-});
+}, 2);
 
 const formatThrough = format('format-provision-with-bad-debts', 'c4', 'complex', 5, (rng) => {
   const b = debtors(rng);
@@ -552,7 +580,7 @@ const formatThrough = format('format-provision-with-bad-debts', 'c4', 'complex',
   return {
     text: `${F} charges all bad debts to the provision. Prepare its Provision for Doubtful Debts Account for the year.`,
     rows: [[DEBTORS, Rs(b.debtors)], [BAD, Rs(badInBooks)], [OPENING, Rs(opening)], [FURTHER, Rs(b.furtherBad)], [KEEP, ofDebtors(b.ratePct)]],
-    conventions: [BEFORE, ALREADY, ON_REMAINING, 'Show all bad debts of the year in one figure.', 'Amounts are in whole rupees.'],
+    conventions: [BEFORE, ALREADY, ON_REMAINING, 'Show all bad debts of the year in one figure.', 'Amounts are in whole rupees.', PRACTICE],
     hints: ['The provision meets all the bad debts of the year.', 'It must still close at the level needed.'],
     working: [['Bad debts', `${Rs(badInBooks)} + ${Rs(b.furtherBad)} = ${Rs(bad)}`], steps.provision(x.remaining, b.ratePct), ['From profit', `${Rs(bad)} + ${Rs(x.provision)} − ${Rs(opening)} = ${Rs(x.charge)}`]],
     explanation: `The provision pays for bad debts of ${Rs(bad)} and must close at ${Rs(x.provision)}. It opened with ${Rs(opening)}, so profit supplies ${Rs(x.charge)}.`,
@@ -566,12 +594,12 @@ const formatThrough = format('format-provision-with-bad-debts', 'c4', 'complex',
   const closing = ((rowOf(q, DEBTORS) - rowOf(q, FURTHER)) * rowOf(q, KEEP)) / 100;
   const opening = rowOf(q, OPENING);
   return [drRow(TO_BAD, bad), drRow(TO_CD, closing), crRow(BY_BD, opening), crRow(BY_PL, bad + closing - opening), total(bad + closing)];
-});
+}, 2);
 
 export const numericTemplates: Template[] = [
   insolvent, firstProvision, provisionRate,
   increase, decrease, netCharge, asMcq(netCharge), openingProvision, secondYear,
-  discountProvision, asMcq(discountProvision), bothProvisions,
+  discountProvision, asMcq(discountProvision), bothProvisions, creditorsShown,
   recoveryEffect, netDebtors, profitAfter,
   entrySettlement, entryRecovery, entryAdjust, formatDirect, formatThrough,
 ] as Template[];

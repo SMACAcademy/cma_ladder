@@ -172,7 +172,7 @@ export const numTbTotalTemplate: Template<NumericQuestion> = {
 };
 
 export const numMissingCapitalTemplate: Template<NumericQuestion> = {
-  ...meta('A04.num-missing-capital', 'c7', 'numeric', 'medium', 3),
+  ...meta('A04.num-missing-capital', 'c7', 'numeric', 'medium', 3, 2),
   generate(rng) {
     const y = pickYearEnd(rng);
     const lines = complete(rng, draw(rng, ['Purchases', 'Sundry Debtors', 'Cash in Hand', 'Buildings', 'Furniture', 'Salaries', 'Drawings', 'Sales Returns', 'Sundry Creditors', 'Purchases Returns', 'Bank Overdraft']));
@@ -189,7 +189,7 @@ export const numMissingCapitalTemplate: Template<NumericQuestion> = {
       working: [
         { title: 'Debits', text: `Total of the debit balances: ${rupees(d)}` },
         { title: 'Credits without capital', text: `Total of the credit balances: ${rupees(k)}` },
-        { title: 'Capital', text: `${rupees(d)} - ${rupees(k)} = ${rupees(c)}` },
+        { title: 'Capital', text: `${rupees(d)} − ${rupees(k)} = ${rupees(c)}` },
       ],
       explanation: `Capital is a credit balance, so it is the amount by which the debits exceed the other credits: ${rupees(c)}.`,
       answer: c,
@@ -210,7 +210,7 @@ export const numMissingCapitalTemplate: Template<NumericQuestion> = {
 const CLOSING = /Closing stock on .+? was valued at ₹ ([\d,]+)/;
 
 export const numMissingBankTemplate: Template<NumericQuestion> = {
-  ...meta('A04.num-missing-bank', 'c7', 'numeric', 'complex', 4),
+  ...meta('A04.num-missing-bank', 'c7', 'numeric', 'complex', 4, 2),
   generate(rng) {
     const y = pickYearEnd(rng);
     const bank = rng.step(120000, 250000, 1000);
@@ -229,7 +229,7 @@ export const numMissingBankTemplate: Template<NumericQuestion> = {
       working: [
         { title: 'Credits', text: `Total of the credit balances: ${rupees(k)}` },
         { title: 'Debits without bank', text: `Total of the debit balances: ${rupees(d)}` },
-        { title: 'Bank', text: `${rupees(k)} - ${rupees(d)} = ${rupees(bank)}` },
+        { title: 'Bank', text: `${rupees(k)} − ${rupees(d)} = ${rupees(bank)}` },
       ],
       explanation: `Opening stock is in the ledger and closing stock is not, so only opening stock counts. The bank balance is ${rupees(bank)}.`,
       answer: bank,
@@ -363,7 +363,7 @@ export const numSuspenseResidualTemplate: Template<NumericQuestion> = {
 export const suspenseAnswer = (x: number, column: string) => `Suspense A/c ${rupees(x)} in the ${column} column`;
 
 export const mcqSuspenseSideTemplate: Template<McqQuestion> = {
-  ...meta('A04.mcq-suspense-side', 'c9', 'mcq', 'easy', 1),
+  ...meta('A04.mcq-suspense-side', 'c9', 'mcq', 'easy', 1, 2),
   generate(rng) {
     const big = rng.step(200000, 600000, 1000);
     const gap = rng.step(400, 6000, 200);
@@ -377,7 +377,7 @@ export const mcqSuspenseSideTemplate: Template<McqQuestion> = {
       conventions: ['All ledger balances, including cash and bank, have been transferred, and the difference cannot be traced before the final accounts are due.'],
       hints: ['Which column is short?', 'A temporary account takes the difference in the short column.'],
       working: [
-        { title: 'Difference', text: `${rupees(big)} - ${rupees(big - gap)} = ${rupees(gap)}` },
+        { title: 'Difference', text: `${rupees(big)} − ${rupees(big - gap)} = ${rupees(gap)}` },
         { title: 'Column', text: `The ${short} column is short, so Suspense A/c goes in the ${short} column.` },
       ],
       explanation: `The ${short} total is short by ${rupees(gap)}, so a Suspense Account of that amount is placed in the ${short} column until the error is found.`,
@@ -402,7 +402,7 @@ const both = (d: number, c: number) => `Debit column ${rupees(d)} and credit col
 const only = (column: string, x: number) => `${column} column only: ${rupees(x)}`;
 
 export const mcqTbMethodTemplate: Template<McqQuestion> = {
-  ...meta('A04.mcq-tb-method', 'c6', 'mcq', 'easy', 1),
+  ...meta('A04.mcq-tb-method', 'c6', 'mcq', 'easy', 1, 2),
   generate(rng) {
     const a = rng.step(30000, 90000, 1000);
     const b = rng.step(5000, 25000, 1000);
@@ -421,7 +421,7 @@ export const mcqTbMethodTemplate: Template<McqQuestion> = {
       hints: ['The total method copies the total of each side.', 'The balance method enters only the difference, in the column of the bigger side.'],
       working: [
         { title: 'Totals', text: both(d, c) },
-        { title: 'Balance', text: `${rupees(a)} - ${rupees(b)} = ${rupees(x)}, a ${big.toLowerCase()} balance` },
+        { title: 'Balance', text: `${rupees(a)} − ${rupees(b)} = ${rupees(x)}, a ${big.toLowerCase()} balance` },
       ],
       explanation: totalMethod ? `The total method enters both side totals: ${rupees(d)} and ${rupees(c)}.` : `The balance method enters the single balance of ${rupees(x)} in the ${big.toLowerCase()} column.`,
       correct,

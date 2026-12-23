@@ -84,6 +84,8 @@ const lesson: LessonBlock[] = [
         ['Traceability', 'Can it be traced to the cost object?', 'Direct, indirect'],
         ['Function', 'For what work?', 'Production, administration, selling, distribution, research and development'],
         ['Behaviour', 'What happens when output changes?', 'Fixed, variable, semi-variable'],
+        ['Production process', 'How are the goods made?', 'Job, batch, contract, process, joint'],
+        ['Link with stock', 'Does it wait in stock until the goods are sold?', 'Product, period'],
         ['Normality', 'Was it expected?', 'Normal, abnormal'],
         ['Controllability', 'Can this manager influence it?', 'Controllable, uncontrollable'],
         ['Relevance', 'Will the decision change it?', 'Relevant, not relevant'],
@@ -107,7 +109,7 @@ const lesson: LessonBlock[] = [
     steps: [
       { title: 'Pick the two ends', md: `April: 3,000 candles, power ${r(POWER.low.cost)}. May: 5,000 candles, power ${r(POWER.high.cost)}. Choose the months of lowest and highest **output**.` },
       { title: 'Find the variable part', md: `Change in cost ÷ change in output = ${r(8000)} ÷ 2,000 = ${r(CANDLE_RESULT.powerRate)} a candle.` },
-      { title: 'Find the fixed part', md: `${r(POWER.high.cost)} - ${r(CANDLE_RESULT.powerRate)} × 5,000 = ${r(CANDLE_RESULT.powerFixed)}.` },
+      { title: 'Find the fixed part', md: `${r(POWER.high.cost)} − ${r(CANDLE_RESULT.powerRate)} × 5,000 = ${r(CANDLE_RESULT.powerFixed)}.` },
       { title: 'Check with the other month', md: `${r(CANDLE_RESULT.powerFixed)} + ${r(CANDLE_RESULT.powerRate)} × 3,000 = ${r(POWER.low.cost)}. It agrees.` },
     ],
   },
@@ -130,6 +132,14 @@ const lesson: LessonBlock[] = [
       'A cost is **controllable** by a particular person within a particular time. The foreman can control wasted wax but not the rent; the owners can change the rent when the lease ends.',
     ].join('\n'),
   },
+  {
+    type: 'text',
+    md: [
+      '**Joint costs and period costs**',
+      'A dairy buys milk and separates it into cream and skimmed milk. The milk and the work up to that point are a **joint cost**: they are spent once, for both products together. Bottling the cream is not joint, because it is for the cream alone.',
+      'A **product cost** goes with the goods. The wax in unsold candles is part of the stock, and reaches the profit figure only when the candles are sold. A **period cost**, such as the month’s advertising, is charged against the profit of that month, whether or not the candles are sold.',
+    ].join('\n'),
+  },
 ];
 
 const card = cardMaker(T);
@@ -145,12 +155,14 @@ const cards = [
   card('c4', 'Variable cost', 'Its total moves in proportion to output. Per unit it stays the same.', `Wax at ${r(25)} a candle: ${r(25000)} for 1,000 candles, ${r(50000)} for 2,000.`, 'Saying that variable cost per unit changes with output.'),
   card('c4', 'Semi-variable cost', 'Has a fixed part and a variable part. It rises with output, but in a smaller proportion.', 'A phone bill with a rental and a charge for each call.', 'Expecting it to double when output doubles.'),
   card('c5', 'High-low method', 'Variable part per unit = change in cost ÷ change in output, between the months of highest and lowest output.', `Cost rises from ${r(21000)} to ${r(29000)} as output goes from 3,000 to 5,000: ${r(8000)} ÷ 2,000 = ${r(4)}.`, 'Dividing the highest cost by the highest output.'),
-  card('c5', 'Finding the fixed part', 'Total cost of one month less its own variable cost.', `${r(29000)} - ${r(4)} × 5,000 = ${r(9000)}.`, 'Mixing the cost of one month with the output of the other.'),
+  card('c5', 'Finding the fixed part', 'Total cost of one month less its own variable cost.', `${r(29000)} − ${r(4)} × 5,000 = ${r(9000)}.`, 'Mixing the cost of one month with the output of the other.'),
   card('c6', 'Normal and abnormal cost', 'A normal cost is expected in usual conditions and is borne by the product. An abnormal cost is not expected and is kept out.', 'Wax lost in pouring is normal; wax lost in a fire is abnormal.', 'Loading the loss from a fire on the good units.'),
   card('c6', 'Controllable cost', 'A cost that a given manager can influence within a given time.', 'A foreman controls wasted material but not factory rent.', 'Calling a cost controllable or not without saying by whom.'),
   card('c7', 'Sunk cost', 'A cost already incurred that no decision can change. It is not relevant.', `A machine bought for ${r(90000)} that now has no use and no resale value.`, 'Going on with a poor plan because much has been spent on it.'),
   card('c7', 'Opportunity cost', 'The benefit of the best alternative given up. It is relevant although it is not in the books.', `A hall could be let for ${r(20000)} or ${r(26000)}. Using it yourself costs ${r(26000)}.`, 'Adding all the alternatives together.'),
   card('c7', 'Out-of-pocket and notional costs', 'An out-of-pocket cost needs a cash payment. A notional cost does not.', 'Hired labour is out-of-pocket; interest on the owner’s own capital is notional.', 'Counting depreciation as out-of-pocket.'),
+  card('c2', 'Joint cost', 'A cost incurred for two or more products together, before they separate.', 'The milk from which a dairy gets both cream and skimmed milk.', 'Calling the cost of finishing one of the products joint.'),
+  card('c3', 'Product cost and period cost', 'A product cost stays with the goods, in stock, until they are sold. A period cost is charged to the profit of the period in which it is incurred.', 'Wax is a product cost of candles; the month’s advertising is a period cost.', 'Carrying advertising or office rent in the value of unsold stock.'),
 ];
 
 const handwritten: Question[] = handWritten(T, [
@@ -201,7 +213,7 @@ const handwritten: Question[] = handWritten(T, [
     difficulty: 'complex',
     text: 'A firm has spent ₹ 3,00,000 on a new product. Finishing it will cost a further ₹ 1,20,000 and the product will then bring in ₹ 1,80,000. If the work stops now, nothing more is spent or earned. What should the firm do on these figures?',
     hints: ['Which of the amounts will be the same whatever is decided?'],
-    working: 'The ₹ 3,00,000 is sunk. From today, finishing brings ₹ 1,80,000 - ₹ 1,20,000 = ₹ 60,000 more than stopping.',
+    working: 'The ₹ 3,00,000 is sunk. From today, finishing brings ₹ 1,80,000 − ₹ 1,20,000 = ₹ 60,000 more than stopping.',
     explanation: 'Finish the product: it leaves the firm ₹ 60,000 better off than stopping.',
     choices: [
       ['Stop, because the total loss will be ₹ 2,40,000', 'Included the sunk cost.', 'If the work stops the loss is ₹ 3,00,000, which is ₹ 60,000 worse.', 'key'],
@@ -216,7 +228,7 @@ const handwritten: Question[] = handWritten(T, [
     text: 'A cost was ₹ 40,000 when 2,000 units were made and ₹ 52,000 when 3,000 units were made. How much of it is fixed?',
     conventions: ['The cost has one fixed part and a variable part that is the same for every unit.'],
     hints: ['Find the variable part per unit from the change.'],
-    working: '₹ 12,000 ÷ 1,000 = ₹ 12 a unit. ₹ 40,000 - ₹ 12 × 2,000 = ₹ 16,000.',
+    working: '₹ 12,000 ÷ 1,000 = ₹ 12 a unit. ₹ 40,000 − ₹ 12 × 2,000 = ₹ 16,000.',
     explanation: 'The variable part is ₹ 12 a unit, so ₹ 24,000 of the first cost is variable and ₹ 16,000 is fixed.',
     choices: [
       ['₹ 12,000', 'Gave the change in cost.', 'The change is the variable cost of the extra 1,000 units.', 'key'],
@@ -255,6 +267,9 @@ const glossary = [
   { term: 'Direct cost', definition: 'A cost that can be traced to a cost object without undue effort.' },
   { term: 'Overhead', definition: 'The total of indirect material, indirect employee cost and indirect expenses.' },
   { term: 'Primary packing', definition: 'Packing without which the product cannot be sold or handled, such as a bottle.' },
+  { term: 'Joint cost', definition: 'A cost incurred for two or more products together, before they separate.' },
+  { term: 'Product cost', definition: 'A cost of making the goods, which stays in the value of stock until they are sold.' },
+  { term: 'Period cost', definition: 'A cost charged to the profit of the period and never carried in stock.' },
   { term: 'Fixed cost', definition: 'A cost whose total does not change with output within the usual range.' },
   { term: 'Variable cost', definition: 'A cost whose total changes in proportion to output.' },
   { term: 'Semi-variable cost', definition: 'A cost with a fixed part and a variable part.' },

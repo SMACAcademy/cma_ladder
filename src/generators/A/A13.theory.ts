@@ -193,7 +193,7 @@ const consumableItems: ((o: Org, rng: Rng) => TfItem)[] = [
       reason: 'Only the consumable used up in the year is an expense; what is still in stock at the end is an asset carried to next year.',
       mistake: ok ? 'Charged the purchases instead of the amount used.' : 'Accepted the purchases as the expense.',
       why: 'Stocks at the start and the end change what was used.',
-      working: 'Consumed = opening stock + purchases - closing stock.',
+      working: 'Consumed = opening stock + purchases − closing stock.',
     };
   },
   (o, rng) => {
@@ -225,6 +225,7 @@ export const tfConsumablesTemplate = tfTemplate({
   id: 'A13.tf-consumables',
   conceptId: 'c3',
   difficulty: 'easy',
+  version: 2,
   items: consumableItems,
   hints: ['Was the item used up in the year, or is it still in hand?'],
   judge: judgeConsumable,
@@ -257,7 +258,7 @@ const specialItems: ((o: Org, rng: Rng) => TfItem)[] = [
       reason: 'The sale proceeds of an asset are a capital receipt; only the profit or loss on sale, the proceeds less the book value, is taken to the Income and Expenditure Account.',
       mistake: ok ? 'Treated the whole proceeds as income.' : 'Accepted the sale of an asset as income.',
       why: 'The book value was already an asset; only the gain over it is income.',
-      working: `Profit on sale = ${rupees(proceeds)} - ${rupees(bv)} = ${rupees(proceeds - bv)}.`,
+      working: `Profit on sale = ${rupees(proceeds)} − ${rupees(bv)} = ${rupees(proceeds - bv)}.`,
     };
   },
   (o, rng) => {
@@ -310,6 +311,7 @@ export const tfSpecialItemsTemplate = tfTemplate({
   id: 'A13.tf-special-items',
   conceptId: 'c4',
   difficulty: 'medium',
+  version: 2,
   items: specialItems,
   hints: ['Is the receipt recurring, or a one-off capital receipt?', 'Was it given for a stated purpose?'],
   judge: judgeSpecial,
@@ -397,7 +399,7 @@ const capitalItems: ((o: Org, rng: Rng) => TfItem)[] = [
       reason: 'The capital fund is the excess of assets over liabilities, found by an opening statement of affairs; the opening balance of the Receipts and Payments Account is only the cash and bank.',
       mistake: ok ? 'Took the cash balance as the capital fund.' : 'Accepted the cash balance as the capital fund.',
       why: 'Cash is only one of the assets.',
-      working: 'Capital fund = assets - liabilities (statement of affairs).',
+      working: 'Capital fund = assets − liabilities (statement of affairs).',
     };
   },
   (o, rng) => {
@@ -411,7 +413,7 @@ const capitalItems: ((o: Org, rng: Rng) => TfItem)[] = [
       reason: 'An excess of expenditure over income reduces the capital fund, just as a surplus is added to it.',
       mistake: ok ? 'Showed the deficit as an asset.' : 'Accepted a deficit as an asset.',
       why: 'A deficit is a loss of the organisation’s own funds, not something it owns.',
-      working: 'Closing capital fund = opening + capital receipts + surplus (or - deficit).',
+      working: 'Closing capital fund = opening + capital receipts + surplus (or − deficit).',
     };
   },
   (o, rng) => {
@@ -444,6 +446,7 @@ export const tfCapitalFundTemplate = tfTemplate({
   id: 'A13.tf-capital-fund',
   conceptId: 'c5',
   difficulty: 'medium',
+  version: 2,
   items: capitalItems,
   hints: ['The capital fund is what the organisation owns less what it owes.'],
   judge: judgeCapital,
@@ -685,7 +688,7 @@ export const mcqBalanceSheetTemplate: Template<McqQuestion> = {
 // ---------------------------------------------------------------- mcq, c2: subscription income
 
 export const mcqSubscriptionTemplate: Template<McqQuestion> = {
-  ...meta('A13.mcq-subscription-income', 'c2', 'mcq', 'medium', 1),
+  ...meta('A13.mcq-subscription-income', 'c2', 'mcq', 'medium', 1, 2),
   generate(rng) {
     const o = pickOrg(rng);
     const y = pickYear(rng);
@@ -699,7 +702,7 @@ export const mcqSubscriptionTemplate: Template<McqQuestion> = {
       ),
       conventions: [FY_END, 'The subscriptions received include the arrears of last year and the advance for next year.'],
       hints: ['Start from the cash and adjust for all four balances.', 'Last year’s arrears and next year’s advance come off; this year’s dues and last year’s advance go on.'],
-      working: [{ title: 'Income', text: `${rupees(recv)} - ${rupees(o1)} + ${rupees(o2)} + ${rupees(a1)} - ${rupees(a2)} = ${rupees(inc)}` }],
+      working: [{ title: 'Income', text: `${rupees(recv)} − ${rupees(o1)} + ${rupees(o2)} + ${rupees(a1)} − ${rupees(a2)} = ${rupees(inc)}` }],
       explanation: `The subscription income is ${rupees(inc)}.`,
       correct: rupees(inc),
       errors: [
@@ -720,7 +723,7 @@ export const mcqSubscriptionTemplate: Template<McqQuestion> = {
 // ---------------------------------------------------------------- mcq, c3: consumables with creditors
 
 export const mcqConsumablesTemplate: Template<McqQuestion> = {
-  ...meta('A13.mcq-consumables', 'c3', 'mcq', 'medium', 1, 2),
+  ...meta('A13.mcq-consumables', 'c3', 'mcq', 'medium', 1, 3),
   generate(rng) {
     const c = rng.pick(CONSUMABLES);
     const o = pickOrgWith(rng, c);
@@ -736,8 +739,8 @@ export const mcqConsumablesTemplate: Template<McqQuestion> = {
         `${o.name} paid ${rupees(paid)} to suppliers of ${lc} during the year. Stock of ${lc} was ${rupees(s1)} at the start and ${rupees(s2)} at the end; creditors for ${lc} were ${rupees(c1)} at the start and ${rupees(c2)} at the end. What amount of ${lc} consumed is charged in the Income and Expenditure Account?`,
       ),
       conventions: [FY_END, 'Every purchase was on credit.'],
-      hints: ['Purchases = payments - opening creditors + closing creditors.', 'Consumed = opening stock + purchases - closing stock.'],
-      working: [{ title: 'Consumed', text: `${rupees(s1)} + (${rupees(paid)} - ${rupees(c1)} + ${rupees(c2)}) - ${rupees(s2)} = ${rupees(used)}` }],
+      hints: ['Purchases = payments − opening creditors + closing creditors.', 'Consumed = opening stock + purchases − closing stock.'],
+      working: [{ title: 'Consumed', text: `${rupees(s1)} + (${rupees(paid)} − ${rupees(c1)} + ${rupees(c2)}) − ${rupees(s2)} = ${rupees(used)}` }],
       explanation: `Purchases of ${rupees(paid - c1 + c2)} adjusted for the stocks give ${rupees(used)} consumed.`,
       correct: rupees(used),
       errors: [
@@ -758,7 +761,7 @@ export const mcqConsumablesTemplate: Template<McqQuestion> = {
 // ---------------------------------------------------------------- mcq, c6: spending beyond a special fund
 
 export const mcqFundExcessTemplate: Template<McqQuestion> = {
-  ...meta('A13.mcq-fund-excess', 'c6', 'mcq', 'complex', 1),
+  ...meta('A13.mcq-fund-excess', 'c6', 'mcq', 'complex', 1, 2),
   generate(rng) {
     const o = pickOrg(rng);
     const f = fundFor(o);
@@ -769,7 +772,7 @@ export const mcqFundExcessTemplate: Template<McqQuestion> = {
       prompt: rich(`The ${f.name} of ${o.name} stood at ${rupees(bal)} after adding the year’s interest on its investments. ${f.spentHead} during the year came to ${rupees(spent)}. How are these shown in the final statements?`),
       conventions: [FY_END, FUND_RULE, 'Spending beyond the balance of the fund is an expense of the year.'],
       hints: ['The fund meets the spending as far as its balance goes.', 'A fund cannot show a debit balance as an asset.'],
-      working: [{ title: 'Excess', text: `${rupees(spent)} - ${rupees(bal)} = ${rupees(excess)}` }],
+      working: [{ title: 'Excess', text: `${rupees(spent)} − ${rupees(bal)} = ${rupees(excess)}` }],
       explanation: `The ${f.name} meets ${rupees(bal)} and closes at nil; the excess ${rupees(excess)} is an expense in the Income and Expenditure Account.`,
       correct: `${f.name} closed at nil; ${rupees(excess)} debited to the Income and Expenditure Account`,
       errors: [
@@ -790,7 +793,7 @@ export const mcqFundExcessTemplate: Template<McqQuestion> = {
 // ---------------------------------------------------------------- mcq, c5: the closing capital fund
 
 export const mcqCapitalFundTemplate: Template<McqQuestion> = {
-  ...meta('A13.mcq-capital-fund-closing', 'c5', 'mcq', 'complex', 1),
+  ...meta('A13.mcq-capital-fund-closing', 'c5', 'mcq', 'complex', 1, 2),
   generate(rng) {
     const o = pickOrg(rng);
     const y = pickYear(rng);
@@ -808,7 +811,7 @@ export const mcqCapitalFundTemplate: Template<McqQuestion> = {
       ),
       conventions: [FY_END, LEGACY_RULE, capitalised ? ENTRANCE_CAPITAL : ENTRANCE_REVENUE],
       hints: ['Add the capital receipts to the opening capital fund.', 'A surplus is added and a deficit deducted; revenue entrance fees are already inside the result.'],
-      working: [{ title: 'Capital fund', text: `${rupees(cf1)} + ${rupees(adds)} ${result > 0 ? '+' : '-'} ${rupees(Math.abs(result))} = ${rupees(cf2)}` }],
+      working: [{ title: 'Capital fund', text: `${rupees(cf1)} + ${rupees(adds)} ${result > 0 ? '+' : '−'} ${rupees(Math.abs(result))} = ${rupees(cf2)}` }],
       explanation: `Opening ${rupees(cf1)} plus the legacy${capitalised ? ' and the capitalised entrance fees' : ''} (${rupees(adds)}), ${result > 0 ? 'plus the surplus' : 'less the deficit'}: ${rupees(cf2)}.`,
       correct: rupees(cf2),
       errors: [

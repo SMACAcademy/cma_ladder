@@ -284,7 +284,7 @@ const lossItems: ((t: Trader, rng: Rng) => TfItem)[] = [
       reason: `Only the part of the cost the insurer will not pay is a loss to the business, here ${rupees(cost - claim)}; the claim of ${rupees(claim)} is a current asset.`,
       mistake: ok ? 'Charged the whole cost and ignored the claim.' : 'Accepted the whole cost as the loss although part is covered.',
       why: 'The claim admitted will be received, so that part is not lost.',
-      working: `Loss = ${rupees(cost)} - ${rupees(claim)} = ${rupees(cost - claim)}.`,
+      working: `Loss = ${rupees(cost)} − ${rupees(claim)} = ${rupees(cost - claim)}.`,
     };
   },
   (t, rng) => {
@@ -318,6 +318,7 @@ export const tfAbnormalLossTemplate = tfTemplate({
   id: 'A11.tf-abnormal-loss',
   conceptId: 'c7',
   difficulty: 'medium',
+  version: 2,
   items: lossItems,
   hints: ['Was the loss expected in the normal course of trade?', 'How much of it will the insurer pay?'],
   judge: judgeLoss,

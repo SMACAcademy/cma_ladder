@@ -7,6 +7,7 @@ import type { CommonError, FormatQuestion, FormatRow, WorkingStep } from '@/cont
 import { isWhole } from '@/engine/math/money';
 import type { Template } from '../api';
 import type { Rng } from '../rng';
+import { PRACTICE } from '../shared/accountsBody';
 import { expectedAcb, expectedBrs, readItems, readStart, sameRows } from './A07.check';
 import {
   BRS_LABEL,
@@ -134,7 +135,7 @@ function brsWorking(rows: FormatRow[], startNote?: string): WorkingStep[] {
     { title: 'Minus items', text: minusList.length > 0 ? minusList.join('; ') : 'None besides the starting figure.' },
     {
       title: 'Result',
-      text: `${rupees(P)} - ${rupees(M)} = ${P >= M ? rupees(P - M) : `-${rupees(M - P)}`}: ${result.label.toLowerCase()} ${rupees(result.cells[0] ?? result.cells[1] ?? 0)}.`,
+      text: `${rupees(P)} − ${rupees(M)} = ${P >= M ? rupees(P - M) : `-${rupees(M - P)}`}: ${result.label.toLowerCase()} ${rupees(result.cells[0] ?? result.cells[1] ?? 0)}.`,
     },
   ];
   return steps;
@@ -185,7 +186,7 @@ function brsTemplate(p: BrsSpec): Template<FormatQuestion> {
       const key = p.key === 'result' || (p.key === 'first' && overdraft) ? 'result' : p.key;
       return formatBody(rng, {
         prompt: casePrompt(c, brsTask(rng, book)),
-        conventions: [startConvention(c), NOT_ADJUSTED, BRS_LAYOUT, WHOLE],
+        conventions: [startConvention(c), NOT_ADJUSTED, BRS_LAYOUT, WHOLE, PRACTICE],
         hints: BRS_HINTS,
         working: brsWorking(rows),
         explanation: `Each item is entered in the column that moves the ${bookName(book).toLowerCase()} figure towards the ${bookName(target).toLowerCase()} figure; the Plus total less the Minus total gives the ${result.label.toLowerCase()}, ${rupees(result.cells[0] ?? result.cells[1] ?? 0)}.`,
@@ -211,6 +212,7 @@ export const formatBrsStarterTemplate = brsTemplate({
   conceptId: 'c2',
   difficulty: 'easy',
   marks: 3,
+  version: 2,
   book: 'cash',
   overdraft: false,
   mix: { timing: [2, 2], bank: [1, 1], cbError: [0, 0], bankError: [0, 0], simpleTiming: true },
@@ -222,6 +224,7 @@ export const formatBrsOverdraftPassBookTemplate = brsTemplate({
   conceptId: 'c5',
   difficulty: 'complex',
   marks: 6,
+  version: 2,
   book: 'pass',
   overdraft: true,
   mix: { timing: [2, 2], bank: [2, 3], cbError: [1, 1], bankError: [0, 1] },
@@ -261,7 +264,7 @@ function acbBody(rng: Rng, c: Case, prompt: FormatBody['prompt'], withHints: boo
   const adj = adjustedOf(c);
   return formatBody(rng, {
     prompt,
-    conventions: [startConvention(c, true), ACB_LAYOUT, WHOLE],
+    conventions: [startConvention(c, true), ACB_LAYOUT, WHOLE, PRACTICE],
     hints: withHints
       ? [
           'Only items the cash book has missed or got wrong go in: bank charges, interest, direct deposits, dishonours, standing instructions and the cash book’s own errors.',
@@ -300,7 +303,7 @@ function afterAdjustmentBody(rng: Rng, c: Case, prompt: FormatBody['prompt'], wi
   const extra = corrected.length > 0 ? [err(rows[0]?.label ?? '', 'Started from the cash book balance before its corrections.', 'The items the cash book records or corrects change its balance first; the statement then starts from the adjusted figure.')] : [];
   return formatBody(rng, {
     prompt,
-    conventions: [startConvention(c, true), FROM_ADJUSTED, BRS_LAYOUT, WHOLE],
+    conventions: [startConvention(c, true), FROM_ADJUSTED, BRS_LAYOUT, WHOLE, PRACTICE],
     hints: withHints
       ? [
           'Work out the adjusted cash book balance first: it is the starting figure.',
@@ -319,7 +322,7 @@ function afterAdjustmentBody(rng: Rng, c: Case, prompt: FormatBody['prompt'], wi
 }
 
 export const formatAdjustedCashBookTemplate: Template<FormatQuestion> = {
-  ...meta('A07.format-adjusted-cash-book', 'c7', 'format', 'medium', 5),
+  ...meta('A07.format-adjusted-cash-book', 'c7', 'format', 'medium', 5, 2),
   generate(rng) {
     const c = buildCase(rng, { book: 'cash', overdraft: rng.bool(0.3), mix: ADJ_MIX, adjusted: true });
     if (c === null) return null;
@@ -338,7 +341,7 @@ export const formatAdjustedCashBookTemplate: Template<FormatQuestion> = {
 };
 
 export const formatBrsAfterAdjustmentTemplate: Template<FormatQuestion> = {
-  ...meta('A07.format-brs-after-adjustment', 'c7', 'format', 'complex', 5),
+  ...meta('A07.format-brs-after-adjustment', 'c7', 'format', 'complex', 5, 2),
   generate(rng) {
     const c = buildCase(rng, { book: 'cash', overdraft: rng.bool(0.3), mix: ADJ_MIX, adjusted: true });
     if (c === null) return null;

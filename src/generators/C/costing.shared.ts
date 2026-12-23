@@ -17,6 +17,7 @@ import {
   readNumber,
   rupeesIn,
   shows,
+  solution,
   textMcq,
   withRetries,
   type McqBody,
@@ -140,9 +141,7 @@ export function figureTemplate(
       return numericMcq(rng, {
         prompt: rich(p.text, p.tables),
         conventions: p.conventions ?? [],
-        hints: p.hints,
-        working: p.working,
-        explanation: p.explanation,
+        ...solution(p),
         answer: p.answer,
         errors: p.errors,
         format: h.format,
@@ -167,9 +166,7 @@ export function computedTextTemplate(
       return textMcq(rng, {
         prompt: rich(p.text, p.tables),
         conventions: p.conventions ?? [],
-        hints: p.hints,
-        working: p.working,
-        explanation: p.explanation,
+        ...solution(p),
         correct: p.correct,
         errors: p.errors,
       });
@@ -486,7 +483,7 @@ export function sheetBody(
   const { distractors, alternatives, ...rest } = p;
   const own = new Set(p.answer.map((r) => r.label));
   const labels = rng.shuffle([...new Set([...p.answer.filter((r) => r.given !== true).map((r) => r.label), ...distractors.filter((d) => !own.has(d))])]);
-  return { ...rest, labels, alternatives: alternatives ?? {} };
+  return { ...rest, ...solution(rest), labels, alternatives: alternatives ?? {} };
 }
 
 /** The sheet shows exactly the expected rows in order, offers each label, and its mistakes sit on its own rows. */

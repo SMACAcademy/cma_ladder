@@ -3,6 +3,7 @@
  * money through the accounts, not by the topic's own solver, for seeds 1000 to 1300.
  */
 import { describe, expect, it } from 'vitest';
+import type { McqQuestion } from '@/content/types';
 import { templates } from '@/generators/A/A26';
 import { cells, given, lines, numbers, right, sweeper, unswept, type Reader } from './A25.probekit';
 
@@ -83,6 +84,21 @@ describe('A26 probe', () => {
     sweep('A26.both-provisions', (q, r) => {
       const a = after(r, r.n(FURTHER));
       expect(given(q)).toBeCloseTo(a.need + ((a.left - a.need) * r.n(KEEP_D)) / 100, 6);
+      return undefined;
+    });
+  });
+
+  it('discount from suppliers lowers creditors, whatever is doubtful among the debtors', () => {
+    sweep('A26.creditors-after-discount', (q, r) => {
+      const [owed, rate] = [r.n('Sundry creditors'), r.n('Provision for discount on creditors to be kept')];
+      // What is shown and the discount expected make up what is owed.
+      expect(given(q) + (owed / 100) * rate).toBeCloseTo(owed, 6);
+      expect(given(q)).toBeLessThan(owed);
+      return undefined;
+    });
+    sweep('A26.creditors-discount-points', (q) => {
+      expect(right(q)).toMatch(/gain, credited|^It is deducted from sundry creditors|debit balance|suppliers are expected|still unpaid|^No provision for doubtful debts/);
+      for (const o of (q as McqQuestion).options) if (o.id !== (q as McqQuestion).answer) expect(o.text).not.toMatch(/gain, credited|^It is deducted from|debit balance|suppliers are expected|still unpaid|^No provision/);
       return undefined;
     });
   });

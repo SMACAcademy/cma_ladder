@@ -102,7 +102,7 @@ const lesson: LessonBlock[] = [
     title: 'Worked example: a month at a soap maker',
     md: [
       'There are no stocks of work in progress or finished goods. The administration overheads relate to production.',
-      `1. **Material consumed**: opening stock ${r(20000)} + purchases ${r(150000)} + freight inward ${r(5000)} - closing stock ${r(25000)} = ${r(SOAP_SHEET.materialConsumed)}.`,
+      `1. **Material consumed**: opening stock ${r(20000)} + purchases ${r(150000)} + freight inward ${r(5000)} − closing stock ${r(25000)} = ${r(SOAP_SHEET.materialConsumed)}.`,
       `2. **Prime cost**: ${r(150000)} + direct wages ${r(80000)} + direct expenses ${r(10000)} = ${r(SOAP_SHEET.primeCost)}.`,
       `3. **Works cost**: ${r(240000)} + factory overheads ${r(40000)} = ${r(SOAP_SHEET.worksCost)}.`,
       `4. **Cost of production**: ${r(280000)} + administration overheads ${r(28000)} = ${r(SOAP_SHEET.costOfProduction)}.`,
@@ -147,7 +147,7 @@ const card = cardMaker(T);
 const cards = [
   card('c1', 'Prime cost', 'Direct material consumed + direct wages + direct expenses.', `${r(150000)} + ${r(80000)} + ${r(10000)} = ${r(240000)}.`, 'Leaving out the direct expenses.'),
   card('c1', 'Direct expenses in a cost sheet', 'Costs other than material and wages that belong to one product or job, such as a royalty on each unit or the hire of a special tool.', 'A mould hired for one order goes into the prime cost of that order.', 'Putting them with the factory overheads.'),
-  card('c2', 'Raw material consumed', 'Opening stock + purchases + freight inward - returns to suppliers - closing stock.', `${r(20000)} + ${r(150000)} + ${r(5000)} - ${r(25000)} = ${r(150000)}.`, 'Starting the cost sheet with purchases and forgetting the stocks.'),
+  card('c2', 'Raw material consumed', 'Opening stock + purchases + freight inward − returns to suppliers − closing stock.', `${r(20000)} + ${r(150000)} + ${r(5000)} − ${r(25000)} = ${r(150000)}.`, 'Starting the cost sheet with purchases and forgetting the stocks.'),
   card('c2', 'Freight inward and freight outward', 'Freight inward brings material to the factory and is part of its cost. Freight outward takes goods to customers and is a distribution overhead.', 'Lorry hire to fetch oil is inward; lorry hire to deliver soap is outward.', 'Adding both to the cost of material.'),
   card('c3', 'Works cost (factory cost)', 'Prime cost + factory overheads, adjusted for work in progress when there is any.', `${r(240000)} + ${r(40000)} = ${r(280000)}.`, 'Adding office costs before works cost.'),
   card('c3', 'Factory overheads', 'Indirect costs of the factory: indirect material, indirect wages and indirect expenses.', 'Machine oil, the storekeeper’s wages, factory rent and depreciation of machines.', 'Leaving out depreciation because no cash is paid.'),
@@ -168,7 +168,7 @@ const handwritten: Question[] = handWritten(T, [
     difficulty: 'easy',
     text: 'A factory bought no raw material in March, yet its cost sheet shows material consumed of ₹ 18,000. How can this be?',
     hints: ['Where else could the material have come from?'],
-    working: 'Material consumed = opening stock + purchases - closing stock. With no purchases, stock must have fallen by ₹ 18,000.',
+    working: 'Material consumed = opening stock + purchases − closing stock. With no purchases, stock must have fallen by ₹ 18,000.',
     explanation: 'The material came out of stock, which fell by ₹ 18,000 in the month.',
     choices: [
       ['The cost sheet must be wrong', 'Took material consumed to be the same as purchases.', 'Material bought earlier can be used later.', 'key'],
@@ -183,8 +183,8 @@ const handwritten: Question[] = handWritten(T, [
     text: 'Prime cost is ₹ 90,000, of which direct material is ₹ 50,000. Factory overheads are ₹ 30,000. How much is the conversion cost?',
     conventions: ['Conversion cost is direct wages, direct expenses and factory overheads.'],
     hints: ['Take the material out of prime cost first.'],
-    working: '₹ 90,000 - ₹ 50,000 = ₹ 40,000 of wages and direct expenses. ₹ 40,000 + ₹ 30,000 = ₹ 70,000.',
-    explanation: 'Conversion cost is works cost without the material: ₹ 1,20,000 - ₹ 50,000 = ₹ 70,000.',
+    working: '₹ 90,000 − ₹ 50,000 = ₹ 40,000 of wages and direct expenses. ₹ 40,000 + ₹ 30,000 = ₹ 70,000.',
+    explanation: 'Conversion cost is works cost without the material: ₹ 1,20,000 − ₹ 50,000 = ₹ 70,000.',
     choices: [
       ['₹ 1,20,000', 'Gave the works cost.', 'Works cost still includes the ₹ 50,000 of material.', 'key'],
       ['₹ 40,000', 'Left out the factory overheads.', 'They are part of the cost of converting the material.'],
@@ -226,7 +226,7 @@ const handwritten: Question[] = handWritten(T, [
     text: 'Cost of sales is ₹ 2,60,000. Selling and distribution overheads are ₹ 20,000 and administration overheads related to production are ₹ 15,000. Prime cost is ₹ 1,85,000. How much are the factory overheads?',
     conventions: ['There are no stocks of work in progress or finished goods.'],
     hints: ['Work back from the cost of sales to the works cost.'],
-    working: '₹ 2,60,000 - ₹ 20,000 - ₹ 15,000 = ₹ 2,25,000 works cost. ₹ 2,25,000 - ₹ 1,85,000 = ₹ 40,000.',
+    working: '₹ 2,60,000 − ₹ 20,000 − ₹ 15,000 = ₹ 2,25,000 works cost. ₹ 2,25,000 − ₹ 1,85,000 = ₹ 40,000.',
     explanation: 'Works cost is ₹ 2,25,000. The factory overheads are what lies between it and prime cost: ₹ 40,000.',
     choices: [
       ['₹ 55,000', 'Left the administration overheads inside.', 'They come between works cost and cost of production, so they must be taken out.', 'key'],

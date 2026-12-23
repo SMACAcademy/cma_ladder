@@ -3,7 +3,7 @@ import type { CommonError, EntryLine } from '@/content/types';
 import { divide, settle } from '@/engine/accounting/jointVenture';
 import type { Template } from '../api';
 import type { Rng } from '../rng';
-import { line, rupees as Rs } from '../shared/accountsBody';
+import { PRACTICE, line, rupees as Rs } from '../shared/accountsBody';
 import { asMcq } from '../shared/mcqTwin';
 import { err } from '../shared/objective';
 import { crRow, drRow, inText, pickCast, rowOf, topicKit, total, type Posed } from './A25.shared';
@@ -501,7 +501,7 @@ const formatVenture = format('format-joint-venture-account', 'c3', 'medium', 5, 
   return {
     text: `${v.A} and ${v.B} keep a separate set of books for their joint venture. Prepare the Joint Venture Account.`,
     rows: [['Goods bought from the Joint Bank Account', Rs(goods)], [`Goods supplied by ${v.A} from own stock`, Rs(supplied)], ['Expenses paid from the Joint Bank Account', Rs(expenses)], ['Sales banked', Rs(sales)], [`Goods taken over by ${v.B}`, Rs(taken)], v.ratio],
-    conventions: ['No goods are left with the venture.', 'Amounts are in whole rupees.'],
+    conventions: ['No goods are left with the venture.', 'Amounts are in whole rupees.', PRACTICE],
     hints: ['Costs go on the debit side; sales and goods taken over on the credit side.', 'The difference is the profit. Divide it.'],
     working: [['Profit', `${Rs(sales)} + ${Rs(taken)} − ${Rs(goods)} − ${Rs(supplied)} − ${Rs(expenses)} = ${Rs(profit)}`], ['Shares', `${v.A} ${Rs(mine)}; ${v.B} ${Rs(theirs)}`]],
     explanation: `The credit side comes to ${Rs(sales + taken)}. After all costs ${Rs(profit)} is left, which goes to the two co-venturers.`,
@@ -516,7 +516,7 @@ const formatVenture = format('format-joint-venture-account', 'c3', 'medium', 5, 
   const [g, s, e, x, t] = [rowOf(q, 'Goods bought from the Joint Bank Account'), rowOf(q, `Goods supplied by ${v.A} from own stock`), rowOf(q, 'Expenses paid from the Joint Bank Account'), rowOf(q, 'Sales banked'), rowOf(q, `Goods taken over by ${v.B}`)];
   const p = x + t - g - s - e;
   return [drRow(L.goods, g), drRow(L.supplied, s), drRow(L.expenses, e), drRow(L.shareA, Math.round(p * v.a)), drRow(L.shareB, Math.round(p * v.b)), crRow(L.sales, x), crRow(L.taken, t), total(x + t)];
-});
+}, 2);
 
 const OWN = {
   goods: 'To Bank A/c (goods)',
@@ -537,7 +537,7 @@ const formatOwn = format('format-own-dealings-account', 'c6', 'complex', 6, (rng
   return {
     text: `${v.A} and ${v.B} each record only their own dealings. Prepare the “Joint Venture with ${v.B}” Account in the books of ${v.A}. ${v.B} pays the balance due through the bank.`,
     rows: [[`Goods bought by ${v.A}`, Rs(x.goods)], [`Expenses paid by ${v.A}`, Rs(x.ea)], [`Expenses paid by ${v.B}`, Rs(x.eb)], [`Sales made by ${v.A}`, Rs(early)], [`Sales made by ${v.B}`, Rs(x.sales - early)], v.ratio],
-    conventions: ['All dealings were through the bank.', 'All the goods were sold.', 'Amounts are in whole rupees.'],
+    conventions: ['All dealings were through the bank.', 'All the goods were sold.', 'Amounts are in whole rupees.', PRACTICE],
     hints: ['Use the dealings of both to find the profit, but enter only one person’s dealings in the account.'],
     working: [
       ['Profit of the venture', `${Rs(x.sales)} − ${Rs(x.goods)} − ${Rs(x.ea)} − ${Rs(x.eb)} = ${Rs(r.profit)}`],
@@ -555,7 +555,7 @@ const formatOwn = format('format-own-dealings-account', 'c6', 'complex', 6, (rng
   const [g, a, b, s, t] = [rowOf(q, `Goods bought by ${v.A}`), rowOf(q, `Expenses paid by ${v.A}`), rowOf(q, `Expenses paid by ${v.B}`), rowOf(q, `Sales made by ${v.A}`), rowOf(q, `Sales made by ${v.B}`)];
   const mine = Math.round((s + t - g - a - b) * v.a);
   return [drRow(OWN.goods, g), drRow(OWN.expenses, a), drRow(OWN.profit, mine), crRow(OWN.sales, s), crRow(OWN.balance, g + a + mine - s), total(g + a + mine)];
-});
+}, 2);
 
 export const numericTemplates: Template[] = [
   ventureProfit, shareOfProfit, shareAfterCommission, goodsBurnt,
