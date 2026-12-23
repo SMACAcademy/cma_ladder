@@ -118,22 +118,19 @@ describe('A04 topic pack', () => {
     expect(18000 + 205000 + 5000 + 62000 + 120000 + 9000 + 30000 - 150000 - 275000).toBe(24000);
     expect(24000 - 2 * 5000).toBe(14000);
     expect(24000 - 18000).toBe(6000);
-    expect(24000 + 310000 + 3000 + 71000 + 52000 + 150000 + 44000).toBe(654000);
-    expect(200000 + 395000 + 6000 + 49000 + 4000).toBe(654000);
   });
 
-  it('has 12 hand-written questions of the planned kinds', () => {
-    expect(pack.handwritten.map((q) => q.id)).toEqual(Array.from({ length: 12 }, (_, i) => `hw:A04:${String(i + 1).padStart(2, '0')}`));
+  it('has 12 hand-written questions, the largest group multiple choice', () => {
+    expect(pack.handwritten.map((q) => q.id)).toEqual([1, 2, 3, 4, 5, 6, 7, 9, 12, 13, 14, 15].map((n) => `hw:A04:${String(n).padStart(2, '0')}`));
     const count = (k: QuestionKind) => pack.handwritten.filter((q) => q.kind === k).length;
-    expect([count('tf'), count('mcq'), count('numeric'), count('format'), count('entry'), count('long')]).toEqual([2, 2, 3, 2, 1, 2]);
+    expect([count('mcq'), count('tf'), count('numeric'), count('format'), count('entry'), count('long')]).toEqual([5, 2, 3, 1, 1, 0]);
   });
 
-  it('ladder has eleven levels and opens gently', () => {
-    expect(pack.ladder).toHaveLength(11);
+  it('ladder has ten levels and opens gently', () => {
+    expect(pack.ladder).toHaveLength(10);
     expect(pack.ladder.find((l) => l.kind === 'guided')?.hintsOpen).toBe(true);
     expect(pack.ladder[2]?.source.difficulty).toEqual(['easy']);
     expect(pack.ladder[3]?.source.difficulty).toEqual(['easy']);
-    expect(pack.ladder[10]?.source.templateIds).toContain('A04.set-journal-to-tb');
   });
 
   it('every question level draws from a non-empty pool of templates that match its filters', () => {

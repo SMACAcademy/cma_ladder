@@ -16,7 +16,7 @@ export const FY_END = 'The financial year ends on 31 March.';
 export const WHOLE_RUPEES = 'Give the answer in whole rupees.';
 export const MONTHS_IN_USE = 'Depreciation is charged for the months the asset is in use.';
 export const PUT_TO_USE = 'Each asset is put to use on the day it is bought.';
-export const PROSPECTIVE = 'As per AS 10, the change is applied prospectively.';
+
 export const SIGNED_RESULT = 'Enter a profit as a positive amount and a loss as a negative amount.';
 export const SLM = 'Depreciation is charged on the straight-line method.';
 export const slmRateConvention = (rate: number) => `Depreciation is charged at ${rate}% of original cost a year on the straight-line method.`;
@@ -70,8 +70,6 @@ export function assetScenario(rng: Rng): AssetScenario {
   const [first, second, third] = rng.shuffle(b.assets) as [AssetName, AssetName, AssetName];
   return { owner: b.owner, asset: first, other: second, third, startYear: rng.int(2017, 2022) };
 }
-
-export const OWNER_COUNT = BUSINESSES.length;
 
 // ---------------------------------------------------------------- ledger names for the assets
 

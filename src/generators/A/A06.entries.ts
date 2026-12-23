@@ -18,6 +18,7 @@ import {
   entryBody,
   entryOk,
   err,
+  line,
   linesText,
   meta,
   pickFirm,
@@ -63,6 +64,17 @@ export function nextYearSlips(e: BuiltError, answer: EntryLine[]): CommonError<E
   ];
 }
 
+/** An entry with fewer than three slips also gets the usual misuse of the Suspense Account for its kind of error. */
+function withThreeSlips(e: BuiltError): BuiltError {
+  const [a, b] = e.rectify;
+  if (e.slips.length >= 3 || e.rectify.length !== 2 || a === undefined || b === undefined) return e;
+  const extra =
+    suspenseIn(e.rectify) !== 0
+      ? err([{ ...a, amount: 2 * a.amount }, { ...b, amount: 2 * b.amount }], 'Corrected by twice the amount.', 'Twice the amount is needed only when a posting stands on the wrong side of the account.')
+      : err([line(AC.suspense, 'dr', b.amount), { ...b, side: 'cr' as const }], 'Put only one account right, through the Suspense Account.', 'Equal debits and credits were posted, so nothing is held in the Suspense Account; both accounts need correcting.');
+  return { ...e, slips: [...e.slips, extra] };
+}
+
 /** Accounts worth offering: the answer's, every slip's, and the usual suspects. */
 export function offered(e: BuiltError, extra: string[] = []): string[] {
   return [...new Set([...e.slips.flatMap((s) => s.value.map((l) => l.account)), AC.suspense, AC.cash, AC.pla, ...extra])];
@@ -84,8 +96,9 @@ function entryTemplate(p: EntrySpec): Template<EntryQuestion> {
     generate(rng): Body<EntryQuestion> | null {
       const f = pickFirm(rng);
       const y = pickYear(rng);
-      const e = buildError(rng, p.keys, { used: new Set(), owner: f.owner });
-      if (e === null) return null;
+      const built = buildError(rng, p.keys, { used: new Set(), owner: f.owner });
+      if (built === null) return null;
+      const e = withThreeSlips(built);
       const next = p.stage === 'next-year';
       if (next && !touchesNominal(e.rectify)) return null;
       const answer = next ? nextYearOf(e.rectify) : e.rectify;
@@ -129,6 +142,7 @@ export const entryTwoSidedTemplate = entryTemplate({
   keys: keysOf('two-sided'),
   stage: 'same-year',
   hints: ['Write down what should have been posted and what was posted.', 'Debit the account that is short of a debit (or carries a wrong credit) and credit the other.'],
+  version: 2,
 });
 
 export const entryPrincipleTemplate = entryTemplate({
@@ -138,6 +152,7 @@ export const entryPrincipleTemplate = entryTemplate({
   keys: keysOf('principle'),
   stage: 'same-year',
   hints: ['Which account should have been debited or credited: an asset, an expense, drawings?', 'Move the amount out of the wrong account into the right one; the other party was posted correctly.'],
+  version: 2,
 });
 
 export const entryBookAmountTemplate = entryTemplate({
@@ -167,7 +182,7 @@ export const entryCastingTemplate = entryTemplate({
   keys: keysOf('casting'),
   stage: 'same-year',
   hints: ['The subsidiary book’s total is posted to one ledger account; the parties were posted one by one and are right.', 'Only that ledger account is wrong, so the other side is Suspense A/c.'],
-  version: 2,
+  version: 3,
 });
 
 export const entryPostingTemplate = entryTemplate({
@@ -177,6 +192,7 @@ export const entryPostingTemplate = entryTemplate({
   keys: keysOf('posting'),
   stage: 'same-year',
   hints: ['Only one account is wrong; find by how much and on which side.', 'A posting on the wrong side is out by twice the amount.', 'The other side of the entry is Suspense A/c.'],
+  version: 2,
 });
 
 export const entryMixedTemplate = entryTemplate({
@@ -195,7 +211,7 @@ export const entryNextYearTemplate = entryTemplate({
   keys: ['omit-sale', 'omit-purchase', 'sale-book-amount', 'purchase-book-amount', 'sale-in-purchases-book', 'purchase-in-sales-book', ...keysOf('principle'), 'casting', 'expense-wrong-amount', 'expense-posted-twice', 'expense-not-posted', 'repairs-wrong-account-amount', 'discount-wrong-account', 'purchase-credited-to-sales', 'returns-wrong-account'],
   stage: 'next-year',
   hints: ['First write the entry you would pass before the final accounts.', 'Last year’s nominal accounts are closed: what takes their place now?'],
-  version: 3,
+  version: 4,
 });
 
 export const entryTemplates: Template[] = [

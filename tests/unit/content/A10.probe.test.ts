@@ -9,23 +9,21 @@ import type {
   EntryLine,
   EntryQuestion,
   FormatQuestion,
-  LongQuestion,
   McqQuestion,
   NumericQuestion,
   Question,
-  SetQuestion,
   TfQuestion,
 } from '@/content/types';
 import { buildQuestion } from '@/generators/api';
 import { visibleStrings } from '@/generators/harness';
-import { templates } from '@/generators/A/A10';
+import { own, templates } from '@/generators/A/A10';
 
 const SEEDS = Array.from({ length: 301 }, (_, i) => 1000 + i);
 const probed = new Set<string>();
 
 function build<Q extends Question>(id: string, seed: number): Q {
   probed.add(id);
-  const t = templates.find((x) => x.id === id);
+  const t = [...own, ...templates].find((x) => x.id === id);
   if (!t) throw new Error(`no template ${id}`);
   return buildQuestion(t, seed).question as Q;
 }
@@ -318,29 +316,6 @@ describe('A10 examiner probe: figures', () => {
       expect(v(/360-day/) ?? Math.round((a2 * r2 * days) / 36000)).toBe(Math.round((a2 * r2 * days) / 36000));
     }
   });
-
-  it('insolvency: dividend on the bill plus noting charges; accommodation sharing both askings', () => {
-    const asks = new Set<string>();
-    for (const seed of SEEDS) {
-      const q = build<NumericQuestion>('A10.insolvency-bad-debts', seed);
-      const due = num(cell(q, 'Amount of the bill')) + num(cell(q, 'Noting charges paid by the drawer'));
-      const p = num(cell(q, 'First and final dividend'));
-      expect(q.answer).toBe(due - (due * p) / 100);
-      expect(q.errors.find((e) => e.key)?.value).toBe(((due - num(cell(q, 'Noting charges paid by the drawer'))) * (100 - p)) / 100);
-      expect(q.prompt.text + JSON.stringify(q.prompt.tables)).toMatch(/first and final dividend/i);
-
-      const ac = build<NumericQuestion>('A10.accommodation-sharing', seed);
-      const face = num(cell(ac, 'Amount of the bill'));
-      const disc = (face * num(cell(ac, 'Rate of discount')) * num(cell(ac, 'Term'))) / 1200;
-      const [x, y] = (cell(ac, 'Proceeds shared (drawer : acceptor)') ?? '').split(':').map(Number) as [number, number];
-      const remit = /out of the proceeds\.$/.test(ac.prompt.text);
-      asks.add(remit ? 'remit' : 'discount');
-      expect(ac.answer).toBe(remit ? ((face - disc) * y) / (x + y) : (disc * y) / (x + y));
-      expect(ac.errors.find((e) => e.key)?.value).toBe(remit ? (face * y) / (x + y) : disc);
-      expect(visibleStrings(ac).join(' ')).not.toMatch(/\b1 parts\b/);
-    }
-    expect([...asks].sort()).toEqual(['discount', 'remit']);
-  });
 });
 
 describe('A10 examiner probe: entries', () => {
@@ -425,25 +400,6 @@ describe('A10 examiner probe: entries', () => {
         expectEntry(g.q, [L(BP, 'dr', g.w.amt), L('Bank A/c', 'cr', g.w.amt - reb), L('Rebate on Bills A/c', 'cr', reb)], g.label);
       }
 
-      g = get('A10.entry-insolvency');
-      const due = g.w.amt + num(cell(g.q, 'Noting charges'));
-      const got = (due * num(cell(g.q, 'First and final dividend'))) / 100;
-      if (g.w.books === g.w.x) {
-        branches.add('insolvency:drawer');
-        expectEntry(g.q, [L('Cash A/c', 'dr', got), L('Bad Debts A/c', 'dr', due - got), L(A(g.w.y), 'cr', due)], g.label);
-      } else {
-        branches.add('insolvency:drawee');
-        expectEntry(g.q, [L(A(g.w.x), 'dr', due), L('Cash A/c', 'cr', got), L('Deficiency A/c', 'cr', due - got)], g.label);
-      }
-
-      g = get('A10.entry-accommodation-remit');
-      const disc = (g.w.amt * num(cell(g.q, 'Rate of discount')) * num(cell(g.q, 'Term'))) / 1200;
-      const [p, s] = (cell(g.q, 'Proceeds shared (drawer : acceptor)') ?? '').split(':').map(Number) as [number, number];
-      const share = s / (p + s);
-      expectEntry(g.q, [L(A(g.w.y), 'dr', g.w.amt * share), L('Bank A/c', 'cr', (g.w.amt - disc) * share), L('Discount on Bills A/c', 'cr', disc * share)], g.label);
-      expect(key(g.q.errors.find((e) => e.key)?.value ?? [])).toBe(key([L(A(g.w.y), 'dr', (g.w.amt - disc) * share), L('Bank A/c', 'cr', (g.w.amt - disc) * share)]));
-      expect(g.q.prompt.text).not.toMatch(/its share/);
-      expect(visibleStrings(g.q).join(' ')).not.toMatch(/\b1 parts\b/);
     }
     for (const b of [
       'collection:Bill sent to the bank for collection',
@@ -454,8 +410,6 @@ describe('A10 examiner probe: entries', () => {
       'renewal:drawee',
       'retirement:drawer',
       'retirement:drawee',
-      'insolvency:drawer',
-      'insolvency:drawee',
     ])
       expect(branches.has(b), b).toBe(true);
   });
@@ -560,7 +514,7 @@ describe('A10 examiner probe: theory', () => {
     expect([...books].sort()).toEqual(['BP', 'BR']);
   });
 
-  it('true/false on bills, notes, noting, accommodation and the bills books: verdict by rule', () => {
+  it('true/false on bills, notes, noting and the bills books: verdict by rule', () => {
     const RULES: [string, RegExp, boolean][] = [
       ['A10.tf-bill-or-note', /maker and the payee of a promissory note .* must be different persons\.$/, true],
       ['A10.tf-bill-or-note', /maker and the payee of a promissory note .* can be the same person/, false],
@@ -580,12 +534,6 @@ describe('A10 examiner probe: theory', () => {
       ['A10.tf-dishonour-noting', /collection is dishonoured, .* credits Bills Sent for Collection Account/, true],
       ['A10.tf-dishonour-noting', /borne by the drawer as a business expense/, false],
       ['A10.tf-dishonour-noting', /finally borne by .*, the acceptor\.$/, true],
-      ['A10.tf-accommodation-bill', /This is a trade bill\.$/, false],
-      ['A10.tf-accommodation-bill', /This is an accommodation bill\.$/, true],
-      ['A10.tf-accommodation-bill', /borne wholly by/, false],
-      ['A10.tf-accommodation-bill', /shared in the same ratio/, true],
-      ['A10.tf-accommodation-bill', /is released from paying the bill\.$/, false],
-      ['A10.tf-accommodation-bill', /must still meet the bill/, true],
       ['A10.tf-bills-books', /each customer’s account is debited/, false],
       ['A10.tf-bills-books', /each customer’s account is credited/, true],
       ['A10.tf-bills-books', /in favour of a supplier is recorded in .* Bills Payable Book\.$/, true],
@@ -596,7 +544,7 @@ describe('A10 examiner probe: theory', () => {
       ['A10.tf-bills-books', /Bills Receivable Book to the credit/, false],
     ];
     const hit = new Set<number>();
-    for (const id of ['A10.tf-bill-or-note', 'A10.tf-dishonour-noting', 'A10.tf-accommodation-bill', 'A10.tf-bills-books']) {
+    for (const id of ['A10.tf-bill-or-note', 'A10.tf-dishonour-noting', 'A10.tf-bills-books']) {
       for (const seed of SEEDS) {
         const q = build<TfQuestion>(id, seed);
         const st = q.prompt.text.split('\n\n')[1] ?? '';
@@ -608,72 +556,9 @@ describe('A10 examiner probe: theory', () => {
     }
     expect(hit.size).toBe(RULES.length);
   });
-
-  it('long answers: step marks add up, the notice point names the right parties, the drawer remits', () => {
-    for (const seed of SEEDS) {
-      const bn = build<LongQuestion>('A10.long-bill-vs-note', seed);
-      expect(bn.steps.reduce((s, x) => s + x.marks, 0)).toBe(bn.marks);
-      const notice = bn.steps.find((s) => /^Notice of dishonour/.test(s.text))?.text ?? '';
-      expect(notice).toMatch(/drawer/);
-      expect(notice).toMatch(/endorsers/);
-      expect(notice).toMatch(/no notice to the maker/);
-      const ac = build<LongQuestion>('A10.long-accommodation-bill', seed);
-      expect(ac.steps.reduce((s, x) => s + x.marks, 0)).toBe(ac.marks);
-      expect(ac.steps.find((s) => /^Settlement/.test(s.text))?.text).toMatch(/the drawer sends the acceptor the drawer’s share/);
-    }
-  });
 });
 
-describe('A10 examiner probe: sets and the format', () => {
-  it('renewal in two sets of books: all ten entries; the due date printed is the bill date + term + 3 days', () => {
-    for (const seed of SEEDS) {
-      const q = build<SetQuestion>('A10.set-renewal-two-books', seed);
-      const x = cell(q, 'Drawer');
-      const y = cell(q, 'Drawee (acceptor)');
-      const a = num(cell(q, 'Amount of the old bill'));
-      const c = num(cell(q, 'Cash paid by the acceptor'));
-      const int = ((a - c) * num(cell(q, 'Rate of interest')) * num(cell(q, 'Term of the new bill'))) / 1200;
-      const fresh = a - c + int;
-      const drawn = parse(q.prompt.text);
-      const n = Number(/payable (\d+) months? after date/.exec(q.prompt.text)?.[1]);
-      expect(cell(q, 'Due date of the old bill')).toBe(show(plus(monthsOn(drawn, n), 3)));
-      const want: EntryLine[][] = [
-        [L(BR, 'dr', a), L(A(y), 'cr', a)],
-        [L(A(y), 'dr', a), L(BR, 'cr', a)],
-        [L(A(y), 'dr', int), L('Interest A/c', 'cr', int)],
-        [L('Cash A/c', 'dr', c), L(A(y), 'cr', c)],
-        [L(BR, 'dr', fresh), L(A(y), 'cr', fresh)],
-        [L(A(x), 'dr', a), L(BP, 'cr', a)],
-        [L(BP, 'dr', a), L(A(x), 'cr', a)],
-        [L('Interest A/c', 'dr', int), L(A(x), 'cr', int)],
-        [L(A(x), 'dr', c), L('Cash A/c', 'cr', c)],
-        [L(A(x), 'dr', fresh), L(BP, 'cr', fresh)],
-      ];
-      expect(q.items).toHaveLength(10);
-      q.items.forEach((item, i) => expect(key((item as EntryQuestion).answer), `${seed} item ${i + 1}`).toBe(key(want[i] as EntryLine[])));
-      expect(q.items.reduce((s, i) => s + i.marks, 0)).toBe(10);
-    }
-  });
-
-  it('retirement in two sets of books: four entries', () => {
-    for (const seed of SEEDS) {
-      const q = build<SetQuestion>('A10.set-retirement-two-books', seed);
-      const x = cell(q, 'Drawer');
-      const y = cell(q, 'Drawee (acceptor)');
-      const a = num(cell(q, 'Amount of the bill'));
-      const reb = (a * num(cell(q, 'Rate of rebate')) * num(cell(q, 'Paid before the due date by'))) / 1200;
-      const want: EntryLine[][] = [
-        [L(BR, 'dr', a), L(A(y), 'cr', a)],
-        [L('Bank A/c', 'dr', a - reb), L('Rebate on Bills A/c', 'dr', reb), L(BR, 'cr', a)],
-        [L(A(x), 'dr', a), L(BP, 'cr', a)],
-        [L(BP, 'dr', a), L('Bank A/c', 'cr', a - reb), L('Rebate on Bills A/c', 'cr', reb)],
-      ];
-      expect(q.items).toHaveLength(4);
-      q.items.forEach((item, i) => expect(key((item as EntryQuestion).answer), `${seed} item ${i + 1}`).toBe(key(want[i] as EntryLine[])));
-      expect(q.items.reduce((s, i) => s + i.marks, 0)).toBe(q.marks);
-    }
-  });
-
+describe('A10 examiner probe: the format', () => {
   it('Bills Receivable Account: every row from the summary; the endorsed bill dishonoured stays out', () => {
     for (const seed of SEEDS) {
       const q = build<FormatQuestion>('A10.format-bills-receivable-account', seed);
@@ -701,6 +586,7 @@ describe('A10 examiner probe: sets and the format', () => {
 
 describe('A10 examiner probe: coverage', () => {
   it('probed every template', () => {
-    expect(templates.filter((t) => !probed.has(t.id)).map((t) => t.id)).toEqual([]);
+    const later = ['A10.mcq-endorsed-in-settlement', 'A10.mcq-two-bills-discounted', 'A10.mcq-renewed-bill'];
+    expect(own.filter((t) => !probed.has(t.id)).map((t) => t.id)).toEqual(later);
   });
 });

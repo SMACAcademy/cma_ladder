@@ -1,10 +1,10 @@
 /**
- * A10 recognition templates: multiple-choice, true/false and long answers on the parties and features of
- * bills and promissory notes (c1), what the drawee records (c3), noting charges (c4), accommodation bills
- * (c8) and the bills books (c9). Multiple-choice answers are re-derived in `verify` by an independent
+ * A10 recognition templates: multiple choice and true/false on the parties and features of
+ * bills and promissory notes (c1), what the drawee records (c3), noting charges (c4)
+ * and the bills books (c9). Multiple-choice answers are re-derived in `verify` by an independent
  * classifier over the prompt; true/false verdicts by an independent rule list.
  */
-import type { CommonError, Difficulty, LongQuestion, McqQuestion } from '@/content/types';
+import type { CommonError, McqQuestion } from '@/content/types';
 import { rich, table } from '@/content/rich';
 import type { Template } from '../api';
 import type { Rng } from '../rng';
@@ -464,57 +464,6 @@ export const tfNotingTemplate = tfTemplate({
   ]),
 });
 
-// ---------------------------------------------------------------- c8: true/false on accommodation bills
-
-const accommodationItems: ((rng: Rng, names: string[]) => TfItem | null)[] = [
-  (rng, n) =>
-    pair(rng, {
-      right: `${n[0]} draws a bill on ${n[1]} only so that ${n[0]} can discount it and raise cash; no goods or services pass between them. This is an accommodation bill.`,
-      wrong: `${n[0]} draws a bill on ${n[1]} only so that ${n[0]} can discount it and raise cash; no goods or services pass between them. This is a trade bill.`,
-      reason: 'A bill drawn and accepted without any trade transaction, only to help a party raise funds, is an accommodation bill.',
-      mistakeIfTrue: 'Thought every bill arises from a sale of goods.',
-      mistakeIfFalse: 'Thought every bill arises from a sale of goods.',
-      why: 'A trade bill arises from a sale or service; an accommodation bill is drawn only to raise funds.',
-      working: 'Is there a sale behind the bill? No, so it is an accommodation bill.',
-    }),
-  (rng, n) =>
-    pair(rng, {
-      right: `${n[0]} and ${n[1]} share the proceeds of a discounted accommodation bill in the ratio 2:1. The discount is shared in the same ratio, 2:1.`,
-      wrong: `${n[0]} and ${n[1]} share the proceeds of a discounted accommodation bill in the ratio 2:1. The discount is borne wholly by ${n[0]}, who discounted the bill.`,
-      reason: 'Each party bears discount on the part of the funds it uses, so the discount is shared in the same ratio as the proceeds.',
-      mistakeIfTrue: 'Thought the party who discounts the bill bears all the discount.',
-      mistakeIfFalse: 'Thought the party who discounts the bill bears all the discount.',
-      why: 'The discount is the cost of the funds raised, and each party uses its share of those funds.',
-      working: 'Proceeds shared 2:1, so discount shared 2:1.',
-    }),
-  (rng, n) =>
-    pair(rng, {
-      right: `${n[1]} accepted an accommodation bill for the benefit of ${n[0]}. If ${n[0]} becomes insolvent before sending the amount due, ${n[1]} must still meet the bill and suffers the loss.`,
-      wrong: `${n[1]} accepted an accommodation bill for the benefit of ${n[0]}. If ${n[0]} becomes insolvent before sending the amount due, ${n[1]} is released from paying the bill.`,
-      reason: 'The acceptor is liable to the holder on the bill whatever the arrangement between the parties, so the acceptor pays and claims from the insolvent estate, losing any unpaid part.',
-      mistakeIfTrue: 'Thought the private arrangement binds the holder of the bill.',
-      mistakeIfFalse: 'Thought the private arrangement binds the holder of the bill.',
-      why: 'The holder, usually a bank, can enforce the bill against the acceptor; the arrangement between drawer and acceptor does not affect it.',
-      working: 'Acceptance makes the acceptor liable to the holder; the loss falls on the acceptor.',
-    }),
-];
-
-export const tfAccommodationTemplate = tfTemplate({
-  id: 'A10.tf-accommodation-bill',
-  conceptId: 'c8',
-  difficulty: 'medium',
-  items: accommodationItems,
-  hints: ['Is there a trade transaction behind the bill?', 'Discount is the cost of funds: who uses the funds?'],
-  judge: byRules([
-    [/This is an accommodation bill/, true],
-    [/This is a trade bill/, false],
-    [/discount is shared in the same ratio/, true],
-    [/discount is borne wholly by/, false],
-    [/must still meet the bill/, true],
-    [/is released from paying/, false],
-  ]),
-});
-
 // ---------------------------------------------------------------- c9: posting the bills books
 
 export const mcqBooksPostingTemplate: Template<McqQuestion> = {
@@ -629,87 +578,6 @@ export const tfBooksTemplate = tfTemplate({
 
 // ---------------------------------------------------------------- long answers
 
-interface LongSpec {
-  id: string;
-  conceptId: string;
-  difficulty: Difficulty;
-  prompts: ((a: string, b: string) => string)[];
-  steps: string[];
-  checks: RegExp[];
-  hints: string[];
-  working: string;
-  explanation: string;
-  version?: number;
-}
-
-function longTemplate(p: LongSpec): Template<LongQuestion> {
-  return {
-    ...meta(p.id, p.conceptId, 'long', p.difficulty, p.steps.length, p.version ?? 1),
-    generate(rng): Body<LongQuestion> {
-      const [a, b] = parties(rng, 2) as [string, string];
-      return {
-        prompt: rich(rng.pick(p.prompts)(a, b)),
-        conventions: [],
-        hints: p.hints,
-        working: [{ title: 'Plan the answer', text: p.working }],
-        explanation: p.explanation,
-        steps: p.steps.map((text) => ({ text, marks: 1 })),
-      };
-    },
-    verify(q) {
-      return (
-        q.steps.length === p.checks.length &&
-        q.steps.every((s, i) => s.marks === 1 && (p.checks[i]?.test(s.text) ?? false)) &&
-        sumOf(q.steps.map((s) => s.marks)) === q.marks
-      );
-    },
-  };
-}
-
-export const longBillVsNoteTemplate = longTemplate({
-  id: 'A10.long-bill-vs-note',
-  conceptId: 'c1',
-  difficulty: 'easy',
-  prompts: [
-    (a, b) => `${a} sells goods to ${b} on credit and must choose between drawing a bill of exchange on ${b} and asking ${b} to sign a promissory note. Distinguish between the two instruments.`,
-    (a, b) => `Explain five points of difference between a bill of exchange and a promissory note, for ${a}, who has just received each kind of instrument from ${b}.`,
-    () => 'Distinguish between a bill of exchange and a promissory note.',
-  ],
-  steps: [
-    'Nature: a bill of exchange contains an unconditional order to pay; a promissory note contains an unconditional promise to pay.',
-    'Parties: a bill has three parties, the drawer, the drawee and the payee (the drawer may also be the payee); a note has two, the maker and the payee, who must be different persons.',
-    'Acceptance: a bill must be accepted by the drawee before the drawee is liable on it; a note needs no acceptance, because the maker signs the promise.',
-    'Liability: the drawer of a bill is liable only if the acceptor fails to pay; the maker of a note is liable on it from the start, without any condition.',
-    'Notice of dishonour: when a bill is dishonoured, notice must be given to the drawer and to earlier endorsers to hold them liable; when a note is dishonoured, no notice to the maker is needed.',
-  ],
-  checks: [/^Nature: .*order.*promise/, /^Parties: .*three parties.*two/, /^Acceptance: .*no acceptance/, /^Liability: .*only if the acceptor fails/, /^Notice of dishonour: .*no notice to the maker/],
-  hints: ['Order or promise? How many parties? Is acceptance needed?', 'Who is liable first, and who must be told of a dishonour?'],
-  working: 'Give one point under each head (nature, parties, acceptance, liability, notice of dishonour), saying what applies to each instrument.',
-  explanation: 'A bill is an order with three parties that must be accepted; a note is a promise by the maker, with two parties and no acceptance, and the maker is liable from the start.',
-});
-
-export const longAccommodationTemplate = longTemplate({
-  id: 'A10.long-accommodation-bill',
-  version: 2,
-  conceptId: 'c8',
-  difficulty: 'medium',
-  prompts: [
-    (a, b) => `${a} and ${b} are short of cash and agree to help each other with an accommodation bill. Explain what an accommodation bill is and how it is used and settled.`,
-    (a, b) => `${b} has agreed to accept a bill drawn by ${a} for mutual accommodation. Explain the meaning of an accommodation bill, how the funds are raised and shared, and how the bill is settled.`,
-    () => 'What is an accommodation bill? Explain how such a bill is used to raise funds and how the parties settle it.',
-  ],
-  steps: [
-    'Meaning: an accommodation bill is drawn and accepted without any trade transaction behind it, only to help one or both parties raise funds.',
-    'Raising funds: the holder discounts the accepted bill with a bank and receives cash at once, less the discount.',
-    'Sharing: when the funds are shared, the proceeds and the discount are shared in the agreed ratio, so each party bears discount on the share of funds it uses.',
-    'Settlement: before the due date the drawer sends the acceptor the drawer’s share of the amount of the bill, so that the acceptor can meet it; if one party becomes insolvent, the other bears the loss of the share that is not paid.',
-  ],
-  checks: [/^Meaning: .*without any trade transaction/, /^Raising funds: .*discounts/, /^Sharing: .*same|^Sharing: .*agreed ratio/, /^Settlement: .*before the due date.*insolvent/],
-  hints: ['Is there a sale behind the bill?', 'How do the parties get cash, share it, and pay the bill when it falls due?'],
-  working: 'Cover the meaning, how cash is raised by discounting, how proceeds and discount are shared, and how the bill is met at maturity.',
-  explanation: 'An accommodation bill raises funds without a trade transaction: it is discounted, the proceeds and discount are shared in the agreed ratio, and the drawer sends the drawer’s share of the amount of the bill to the acceptor before maturity.',
-});
-
 export const theoryTemplates: Template[] = [
   mcqPartyTemplate,
   mcqFeatureTemplate,
@@ -717,10 +585,7 @@ export const theoryTemplates: Template[] = [
   mcqDraweeEntryTemplate,
   mcqNotingCreditTemplate,
   tfNotingTemplate,
-  tfAccommodationTemplate,
   mcqBooksPostingTemplate,
   tfBooksTemplate,
-  longBillVsNoteTemplate,
-  longAccommodationTemplate,
 ] as Template[];
 

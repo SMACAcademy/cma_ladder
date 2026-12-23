@@ -1,16 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import type { EntryQuestion, FormatQuestion, McqQuestion, NumericQuestion, Question, SetQuestion, TfQuestion } from '@/content/types';
+import type { EntryQuestion, FormatQuestion, McqQuestion, NumericQuestion, Question, TfQuestion } from '@/content/types';
 import { buildQuestion, type Template } from '@/generators/api';
 import { runHarness, visibleStrings } from '@/generators/harness';
 import { makeRng } from '@/generators/rng';
-import { templates } from '@/generators/A/A07';
+import { own as ownTemplates, templates } from '@/generators/A/A07';
 import { classify, gapSign, readItem } from '@/generators/A/A07.check';
 import { EFFECT, adjustsCashBook, makeItemRetry, type ItemKind } from '@/generators/A/A07.model';
 import { mark } from '@/play/marking';
 import { loadDenylist } from '../../../scripts/audit-originality';
-
-/** The topic without the multiple-choice twins of its numeric questions, which `mcqTwin.test.ts` and the harness check. */
-const ownTemplates = templates.filter((t) => !t.id.endsWith('-mcq'));
 
 /** The local originality denylist (env ORIGINALITY_DENYLIST or .audit/denylist.txt); empty when neither exists. */
 const DENYLIST = loadDenylist();
@@ -29,31 +26,25 @@ const IDS: [string, Question['kind'], Question['difficulty'], string][] = [
   ['A07.mcq-other-book-side', 'mcq', 'medium', 'c1'],
   ['A07.mcq-sign-change', 'mcq', 'medium', 'c5'],
   ['A07.format-brs-starter', 'format', 'easy', 'c2'],
-  ['A07.format-brs-from-cash-book', 'format', 'medium', 'c2'],
-  ['A07.format-brs-from-pass-book', 'format', 'medium', 'c6'],
   ['A07.format-brs-overdraft-pass-book', 'format', 'complex', 'c5'],
-  ['A07.format-brs-overdraft-cash-book', 'format', 'complex', 'c5'],
-  ['A07.format-brs-exam', 'format', 'complex', 'c6'],
-  ['A07.format-brs-sign-change', 'format', 'complex', 'c5'],
   ['A07.format-adjusted-cash-book', 'format', 'medium', 'c7'],
   ['A07.format-brs-after-adjustment', 'format', 'complex', 'c7'],
-  ['A07.set-adjusted-cash-book-and-brs', 'set', 'complex', 'c7'],
   ['A07.tf-mirror-entries', 'tf', 'easy', 'c1'],
   ['A07.tf-balance-meaning', 'tf', 'easy', 'c5'],
   ['A07.tf-timing-or-error', 'tf', 'medium', 'c4'],
   ['A07.tf-adjusted-cash-book', 'tf', 'medium', 'c7'],
-  ['A07.tf-direction', 'tf', 'medium', 'c6'],
   ['A07.mcq-pick-the-item', 'mcq', 'easy', 'c6'],
   ['A07.mcq-nature-of-difference', 'mcq', 'easy', 'c4'],
   ['A07.mcq-adjusted-cash-book-item', 'mcq', 'medium', 'c7'],
+  ['A07.mcq-statement-nature', 'mcq', 'easy', 'c1'],
+  ['A07.mcq-both-balances', 'mcq', 'complex', 'c7'],
+  ['A07.mcq-wrong-side', 'mcq', 'complex', 'c4'],
+  ['A07.mcq-partly-cleared', 'mcq', 'complex', 'c2'],
   ['A07.entry-pass-book-item', 'entry', 'medium', 'c3'],
-  ['A07.long-reasons-for-difference', 'long', 'easy', 'c1'],
-  ['A07.long-purpose-of-brs', 'long', 'easy', 'c1'],
-  ['A07.long-adjusted-cash-book', 'long', 'medium', 'c7'],
 ];
 
 function byId(id: string): Template {
-  const t = templates.find((x) => x.id === id);
+  const t = [...ownTemplates, ...templates].find((x) => x.id === id);
   if (!t) throw new Error(`no template ${id}`);
   return t;
 }
@@ -112,13 +103,21 @@ function tampered(q: Question): Question {
 
 describe('A07 bank reconciliation generators', () => {
   it('has every planned template with its kind, difficulty, concept and topic', () => {
-    expect(templates.length).toBeGreaterThanOrEqual(30);
     expect(ownTemplates.map((t) => t.id).sort()).toEqual(IDS.map((x) => x[0]).sort());
     for (const [id, kind, difficulty, concept] of IDS) {
       const t = byId(id);
       expect([t.kind, t.difficulty, t.conceptId, t.topicId], id).toEqual([kind, difficulty, concept, 'A07']);
     }
     expect(new Set(templates.map((t) => t.id)).size).toBe(templates.length);
+  });
+
+  it('fits the exam: 18 templates or more, 70% mcq, five mcq at each difficulty, unique ids, every concept served', () => {
+    expect(new Set(templates.map((t) => t.id)).size).toBe(templates.length);
+    expect(templates.length).toBeGreaterThanOrEqual(18);
+    const mcq = templates.filter((t) => t.kind === 'mcq');
+    expect(mcq.length / templates.length).toBeGreaterThanOrEqual(0.7);
+    for (const d of ['easy', 'medium', 'complex'] as const) expect(mcq.filter((t) => t.difficulty === d).length, d).toBeGreaterThanOrEqual(5);
+    for (const c of ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7']) expect(templates.filter((t) => t.conceptId === c).length, c).toBeGreaterThanOrEqual(2);
   });
 
   it('all A07 templates pass the harness over 300 seeds', () => {
@@ -221,7 +220,7 @@ describe('A07 bank reconciliation generators', () => {
   });
 
   it('every statement: the Total row sums its columns and the last line is Plus less Minus in the column of its sign', () => {
-    const statements = ['A07.format-brs-starter', 'A07.format-brs-from-cash-book', 'A07.format-brs-from-pass-book', 'A07.format-brs-overdraft-pass-book', 'A07.format-brs-overdraft-cash-book', 'A07.format-brs-exam', 'A07.format-brs-after-adjustment'];
+    const statements = ['A07.format-brs-starter', 'A07.format-brs-overdraft-pass-book', 'A07.format-brs-after-adjustment'];
     for (const id of statements) {
       for (let seed = 1; seed <= 20; seed++) {
         const q = build<FormatQuestion>(id, seed);
@@ -238,7 +237,7 @@ describe('A07 bank reconciliation generators', () => {
   });
 
   it('a statement that starts from an overdraft keeps the overdraft in the Minus column and ends in an overdraft', () => {
-    for (const id of ['A07.format-brs-overdraft-pass-book', 'A07.format-brs-overdraft-cash-book']) {
+    for (const id of ['A07.format-brs-overdraft-pass-book']) {
       for (let seed = 1; seed <= 20; seed++) {
         const q = build<FormatQuestion>(id, seed);
         expect(q.answer[0]?.label.startsWith('Overdraft as per'), id).toBe(true);
@@ -251,7 +250,7 @@ describe('A07 bank reconciliation generators', () => {
 
   it('starting from the pass book reverses the columns of a cash-book start', () => {
     for (let seed = 1; seed <= 20; seed++) {
-      const q = build<FormatQuestion>('A07.format-brs-from-pass-book', seed);
+      const q = build<FormatQuestion>('A07.format-brs-overdraft-pass-book', seed);
       const items = (q.prompt.tables?.[0]?.rows ?? []).map((r) => r[1] ?? '');
       for (const text of items) {
         const read = readItem(text);
@@ -273,30 +272,6 @@ describe('A07 bank reconciliation generators', () => {
       const dr = q.answer.slice(0, -1).reduce((s, r) => s + (r.cells[0] ?? 0), 0);
       expect(dr).toBe(total[0]);
       expect(q.answer.every((r) => r.subtotal === true || r.label.startsWith('To ') === (r.cells[0] !== null)), `seed ${seed}`).toBe(true);
-    }
-  });
-
-  it('the exam set links up: the statement starts from the balance the adjusted cash book carries down', () => {
-    for (let seed = 1; seed <= 30; seed++) {
-      const q = build<SetQuestion>('A07.set-adjusted-cash-book-and-brs', seed);
-      expect(q.marks).toBe(10);
-      const [acb, brs] = q.items as FormatQuestion[];
-      const closing = acb?.answer.find((r) => /Balance c\/d/.test(r.label));
-      const opening = brs?.answer[0];
-      expect(opening?.given).toBeUndefined();
-      expect(Math.max(opening?.cells[0] ?? 0, opening?.cells[1] ?? 0), `seed ${seed}`).toBe(Math.max(closing?.cells[0] ?? 0, closing?.cells[1] ?? 0));
-      expect((q.prompt.tables?.[0]?.rows.length ?? 0)).toBeGreaterThanOrEqual(8);
-    }
-  });
-
-  it('the exam-size statement lists 8 to 10 items within 25 rows for 10 marks', () => {
-    for (let seed = 1; seed <= 40; seed++) {
-      const q = build<FormatQuestion>('A07.format-brs-exam', seed);
-      const n = q.prompt.tables?.[0]?.rows.length ?? 0;
-      expect(n).toBeGreaterThanOrEqual(8);
-      expect(n).toBeLessThanOrEqual(10);
-      expect(q.answer.length).toBeLessThanOrEqual(25);
-      expect(q.marks).toBe(10);
     }
   });
 

@@ -4,12 +4,12 @@
  * abnormal losses, marshalling, and closing entries. Each `verify` judges the question from its text with
  * a separate rule list.
  */
-import type { CommonError, Difficulty, LongQuestion, McqQuestion } from '@/content/types';
+import type { CommonError, McqQuestion } from '@/content/types';
 import { rich } from '@/content/rich';
 import type { Template } from '../api';
 import { mcqFromErrors } from '../errors';
 import type { Rng } from '../rng';
-import { err, meta, pickTrader, pickYear, roundToUnit, rupees, rupeesIn, sumOf, tfTemplate, yearEnd, type Body, type TfItem, type Trader } from './A11.shared';
+import { err, meta, pickTrader, pickYear, roundToUnit, rupees, rupeesIn, tfTemplate, yearEnd, type Body, type TfItem, type Trader } from './A11.shared';
 
 const amount = (rng: Rng, lo: number, hi: number, unit = 500) => rng.step(lo, hi, unit);
 
@@ -201,66 +201,6 @@ export const tfClosingStockTemplate = tfTemplate({
   items: closingItems,
   hints: ['Is the closing stock already in the trial balance, or given outside it?', 'Could valuing the stock at this figure take credit for a profit not yet earned?'],
   judge: judgeClosing,
-});
-
-// ---------------------------------------------------------------- c5: provisions and reserves
-
-const PROVISION_FACTS: { text: string; answer: boolean; reason: string }[] = [
-  { text: 'is a charge against profit, and must be made whether the year ends in a profit or a loss', answer: true, reason: 'A provision meets a known liability or a fall in an asset’s value, so it is charged before the profit is found, profit or no profit.' },
-  { text: 'is an appropriation of profit, and can be made only when there is a profit', answer: false, reason: 'A provision is a charge against profit made for a known liability or loss, so it is made even in a year of loss; it is a reserve that is an appropriation.' },
-  { text: 'is shown in the Balance Sheet as a deduction from sundry debtors', answer: true, reason: 'A provision for doubtful debts reduces the debtors to the amount expected to be collected, so it is deducted from them on the assets side.' },
-  { text: 'is shown on the liabilities side of the Balance Sheet as a reserve of the proprietor', answer: false, reason: 'A provision for doubtful debts is not part of the proprietor’s funds; it is deducted from sundry debtors on the assets side.' },
-];
-
-const RESERVE_FACTS: { text: string; answer: boolean; reason: string }[] = [
-  { text: 'is an appropriation of profit, set aside only out of profits to strengthen the business', answer: true, reason: 'A reserve is made after the net profit is found, out of that profit, and is not meant for any known liability.' },
-  { text: 'is a charge against profit, made to meet a known liability whose amount cannot be found exactly', answer: false, reason: 'Meeting a known liability of uncertain amount is the purpose of a provision; a reserve is an appropriation of profit with no known liability behind it.' },
-];
-
-const reserveItems: ((t: Trader, rng: Rng) => TfItem)[] = [
-  (t, rng) => {
-    const f = rng.pick(PROVISION_FACTS);
-    return {
-      statement: `${t.firm} keeps a provision for doubtful debts of ${rupees(amount(rng, 2000, 20000, 100))}. Such a provision ${f.text}.`,
-      answer: f.answer,
-      reason: f.reason,
-      mistake: f.answer ? 'Mixed up a provision with a reserve.' : 'Accepted a description that fits a reserve, not a provision.',
-      why: 'A provision is a charge against profit for a known liability or loss; a reserve is an appropriation of profit.',
-      working: 'Provision: charge against profit, made even in a loss year, deducted from the asset it relates to.',
-    };
-  },
-  (t, rng) => {
-    const f = rng.pick(RESERVE_FACTS);
-    return {
-      statement: `${t.owner} transfers ${rupees(amount(rng, 10000, 100000, 1000))} of the year’s profit of ${t.firm} to a general reserve. A general reserve ${f.text}.`,
-      answer: f.answer,
-      reason: f.reason,
-      mistake: f.answer ? 'Mixed up a reserve with a provision.' : 'Accepted a description that fits a provision, not a reserve.',
-      why: 'A reserve comes out of profit after it is found and is not tied to any known liability.',
-      working: 'Reserve: appropriation of profit, made only out of profits, not for a known liability.',
-    };
-  },
-];
-
-function judgeReserve(prompt: string): boolean | undefined {
-  if (/Such a provision/.test(prompt)) {
-    if (/charge against profit, and must be made whether/.test(prompt) || /deduction from sundry debtors/.test(prompt)) return true;
-    if (/appropriation of profit/.test(prompt) || /liabilities side .* as a reserve/.test(prompt)) return false;
-  }
-  if (/A general reserve/.test(prompt)) {
-    if (/is an appropriation of profit/.test(prompt)) return true;
-    if (/is a charge against profit/.test(prompt)) return false;
-  }
-  return undefined;
-}
-
-export const tfProvisionReserveTemplate = tfTemplate({
-  id: 'A11.tf-provision-or-reserve',
-  conceptId: 'c5',
-  difficulty: 'medium',
-  items: reserveItems,
-  hints: ['Is it made before the profit is found, or out of the profit?', 'Is there a known liability or loss behind it?'],
-  judge: judgeReserve,
 });
 
 // ---------------------------------------------------------------- c6: goods withdrawn, samples, interest on capital
@@ -662,153 +602,14 @@ export const mcqOmissionTemplate: Template<McqQuestion> = {
 
 // ---------------------------------------------------------------- c5: provision or reserve
 
-const PROVISIONS = ['Provision for doubtful debts', 'Provision for depreciation', 'Provision for discount on debtors'];
-const RESERVES = ['General reserve', 'Reserve set aside out of profit to expand the shop', 'Reserve set aside out of profit to replace old machinery'];
-
-export const mcqProvisionReserveTemplate: Template<McqQuestion> = {
-  ...meta('A11.mcq-provision-or-reserve', 'c5', 'mcq', 'easy', 1, 2),
-  generate(rng) {
-    const t = pickTrader(rng);
-    const askProvision = rng.bool();
-    const right = rng.pick(askProvision ? PROVISIONS : RESERVES);
-    const wrong = rng.shuffle(askProvision ? RESERVES : PROVISIONS);
-    return mcqBody(rng, {
-      prompt: rich(`Which of these items in the books of ${t.firm} is ${askProvision ? 'a charge against profit (a provision)' : 'an appropriation of profit (a reserve)'}?`),
-      conventions: [],
-      hints: ['A provision is made for a known liability or a fall in value of an asset.', 'A reserve is set aside out of profit with no known liability behind it.'],
-      working: [{ title: 'Classify', text: `${right}: ${askProvision ? 'provision' : 'reserve'}.` }],
-      explanation: askProvision
-        ? `${right} meets a known loss or fall in value, so it is charged before the profit is found.`
-        : `${right} is set aside out of profit after it is found, so it is an appropriation.`,
-      correct: right,
-      errors: wrong.map((w, i) => err(w, askProvision ? 'Chose a reserve.' : 'Chose a provision.', askProvision ? `${w} is an appropriation of profit.` : `${w} is a charge against profit for a known loss.`, i === 0 ? true : undefined)),
-    });
-  },
-  verify(q) {
-    const askProvision = /\(a provision\)\?$/.test(q.prompt.text);
-    const isProvision = (s: string) => /^Provision for /.test(s);
-    return (
-      isProvision(textOf(q, q.answer)) === askProvision &&
-      q.options.filter((o) => isProvision(o.text) === askProvision).length === 1 &&
-      q.errors.some((e) => e.key === true)
-    );
-  },
-};
-
-// ---------------------------------------------------------------- long answers
-
-interface LongSpec {
-  id: string;
-  conceptId: string;
-  difficulty: Difficulty;
-  prompts: ((t: Trader) => string)[];
-  steps: string[];
-  /** One pattern per step: verify checks each step says what its mark is for. */
-  checks: RegExp[];
-  hints: string[];
-  working: string;
-  explanation: string;
-}
-
-function longTemplate(p: LongSpec): Template<LongQuestion> {
-  return {
-    ...meta(p.id, p.conceptId, 'long', p.difficulty, p.steps.length),
-    generate(rng): Body<LongQuestion> {
-      const t = pickTrader(rng);
-      return {
-        prompt: rich(rng.pick(p.prompts)(t)),
-        conventions: [],
-        hints: p.hints,
-        working: [{ title: 'Plan the answer', text: p.working }],
-        explanation: p.explanation,
-        steps: p.steps.map((text) => ({ text, marks: 1 })),
-      };
-    },
-    verify(q) {
-      return (
-        q.steps.length === p.checks.length &&
-        q.steps.every((s, i) => s.marks === 1 && (p.checks[i]?.test(s.text) ?? false)) &&
-        sumOf(q.steps.map((s) => s.marks)) === q.marks
-      );
-    },
-  };
-}
-
-export const longProvisionReserveTemplate = longTemplate({
-  id: 'A11.long-provision-vs-reserve',
-  conceptId: 'c5',
-  difficulty: 'medium',
-  prompts: [
-    (t) => `${t.owner} keeps a provision for doubtful debts in ${t.firm} and is thinking of building up a general reserve. Distinguish between a provision and a reserve.`,
-    (t) => `The accountant of ${t.firm} must explain to ${t.owner} how a provision differs from a reserve. Give five points of difference.`,
-    (t) => `Explain the difference between provisions and reserves, with an example of each from the books of ${t.firm}.`,
-  ],
-  steps: [
-    'Meaning: a provision is an amount set aside to meet a known liability or a fall in the value of an asset whose amount cannot be found exactly; a reserve is an amount set aside out of profit with no known liability in view.',
-    'Nature: a provision is a charge against profit, made before the net profit is found; a reserve is an appropriation of profit, made after it is found.',
-    'Profit or loss: a provision must be made even when the year ends in a loss; a reserve can be made only when there is a profit.',
-    'Balance Sheet: a provision is deducted from the asset it relates to (or shown as a liability); a reserve is added to the proprietor’s capital or shown with it.',
-    'Examples: provision for doubtful debts and provision for depreciation are provisions; a general reserve set aside to strengthen the business is a reserve.',
-  ],
-  checks: [/^Meaning: .*known liability.*no known liability/, /^Nature: .*charge against profit.*appropriation of profit/, /^Profit or loss: .*loss.*only when there is a profit/, /^Balance Sheet: .*deducted from the asset.*capital/, /^Examples: .*doubtful debts.*general reserve/],
-  hints: ['Take each head in turn: meaning, nature, effect of a loss, Balance Sheet, examples.'],
-  working: 'Five points, each giving the provision side and the reserve side.',
-  explanation: 'A provision is a charge against profit for a known liability or loss, made profit or no profit; a reserve is an appropriation of profit with no known liability behind it.',
-});
-
-export const longTradingVsPlTemplate = longTemplate({
-  id: 'A11.long-trading-vs-profit-and-loss',
-  conceptId: 'c2',
-  difficulty: 'easy',
-  prompts: [
-    (t) => `${t.owner} asks why the final accounts of ${t.firm} have both a Trading Account and a Profit and Loss Account. Distinguish between the two.`,
-    (t) => `Explain how the Trading Account of ${t.firm} differs from its Profit and Loss Account.`,
-  ],
-  steps: [
-    'Purpose: the Trading Account finds the gross profit or gross loss on buying and selling goods; the Profit and Loss Account finds the net profit or net loss of the business as a whole.',
-    'Items: the Trading Account carries opening and closing stock, net purchases, net sales and direct expenses such as wages and carriage inwards; the Profit and Loss Account carries indirect expenses, losses and other incomes.',
-    'Link: the gross profit is carried down from the Trading Account to the credit side of the Profit and Loss Account, which starts from it.',
-    'Result: the net profit of the Profit and Loss Account is transferred to the proprietor’s capital, while the gross profit only shows how well the trading itself has done.',
-  ],
-  checks: [/^Purpose: .*gross profit.*net profit/, /^Items: .*direct expenses.*indirect expenses/, /^Link: .*carried down/, /^Result: .*capital/],
-  hints: ['Think of what each account finds, what goes into it, and how the two are linked.'],
-  working: 'Four points: purpose, items, link, result.',
-  explanation: 'The Trading Account finds the gross profit from trading in goods; the Profit and Loss Account starts from it and finds the net profit, which goes to the capital.',
-});
-
-export const longClosingEntriesTemplate = longTemplate({
-  id: 'A11.long-closing-entries',
-  conceptId: 'c8',
-  difficulty: 'medium',
-  prompts: [
-    (t) => `The accountant of ${t.firm} passes closing entries on 31 March. Explain what closing entries are and describe the main ones.`,
-    (t) => `What are closing entries? Explain the closing entries ${t.firm} passes at the end of the year.`,
-  ],
-  steps: [
-    'Meaning: closing entries transfer the balances of the nominal accounts (expenses, losses, incomes and gains) to the Trading Account or the Profit and Loss Account at the year end, so that those accounts start the next year at nil.',
-    'Trading items: the Trading Account is debited with opening stock, net purchases and direct expenses, and credited with net sales and the closing stock brought into the books.',
-    'Profit and Loss items: the gross profit is transferred to the Profit and Loss Account, which is then debited with indirect expenses and losses and credited with other incomes.',
-    'Capital: the net profit (or loss) is transferred to the capital account, and the drawings account is closed by debiting the capital account.',
-  ],
-  checks: [/^Meaning: .*nominal accounts.*nil/, /^Trading items: .*closing stock/, /^Profit and Loss items: .*gross profit/, /^Capital: .*net profit.*drawings/],
-  hints: ['Which accounts are closed, and to where? Follow the order: Trading Account, Profit and Loss Account, capital.'],
-  working: 'Four points: meaning, trading items, profit and loss items, transfer to capital.',
-  explanation: 'Closing entries empty the nominal accounts into the Trading Account and the Profit and Loss Account, carry the profit to the capital, and close the drawings to the capital.',
-});
-
 export const theoryTemplates: Template[] = [
   tfPlacementTemplate,
   tfDirectTemplate,
   tfClosingStockTemplate,
-  tfProvisionReserveTemplate,
   tfProprietorTemplate,
   tfAbnormalLossTemplate,
   mcqTwoEffectsTemplate,
   mcqTradingOrPlTemplate,
   mcqMarshallingTemplate,
   mcqOmissionTemplate,
-  mcqProvisionReserveTemplate,
-  longProvisionReserveTemplate,
-  longTradingVsPlTemplate,
-  longClosingEntriesTemplate,
 ];

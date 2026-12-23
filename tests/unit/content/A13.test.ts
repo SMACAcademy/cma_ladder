@@ -1,17 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import type { EntryQuestion, FormatQuestion, McqQuestion, NumericQuestion, Question, SetQuestion, TfQuestion } from '@/content/types';
+import type { FormatQuestion, McqQuestion, NumericQuestion, Question, TfQuestion } from '@/content/types';
 import { buildQuestion, type Template } from '@/generators/api';
 import { runHarness, visibleStrings } from '@/generators/harness';
 import { makeRng } from '@/generators/rng';
-import { templates } from '@/generators/A/A13';
-import { bsRows, buildCase, closingTable, figuresOf, ieRows, openingTable, rpTable, soaRows } from '@/generators/A/A13.case';
-import { booksFrom, rebuild, soaFrom } from '@/generators/A/A13.check';
+import { own as ownTemplates, templates } from '@/generators/A/A13';
+import { bsRows, buildCase, closingTable, figuresOf, ieRows, openingTable, rpTable } from '@/generators/A/A13.case';
+import { booksFrom, rebuild } from '@/generators/A/A13.check';
 import { ENTRANCE_CAPITAL, ENTRANCE_REVENUE, sameRows } from '@/generators/A/A13.shared';
 import { mark } from '@/play/marking';
 import { loadDenylist } from '../../../scripts/audit-originality';
-
-/** The topic without the multiple-choice twins of its numeric questions, which `mcqTwin.test.ts` and the harness check. */
-const ownTemplates = templates.filter((t) => !t.id.endsWith('-mcq'));
 
 /** The local originality denylist (env ORIGINALITY_DENYLIST or .audit/denylist.txt); empty when neither exists. */
 const DENYLIST = loadDenylist();
@@ -22,24 +19,17 @@ const IDS: [string, Question['kind'], Question['difficulty'], string][] = [
   ['A13.subscriptions-outstanding-from-members', 'numeric', 'medium', 'c2'],
   ['A13.subscriptions-received-in-cash', 'numeric', 'complex', 'c2'],
   ['A13.consumables-consumed', 'numeric', 'easy', 'c3'],
-  ['A13.consumables-with-creditors', 'numeric', 'medium', 'c3'],
   ['A13.expense-on-accrual-basis', 'numeric', 'easy', 'c1'],
   ['A13.capital-fund-opening', 'numeric', 'medium', 'c5'],
   ['A13.special-fund-closing-balance', 'numeric', 'medium', 'c6'],
   ['A13.fund-excess-charged-to-income', 'numeric', 'complex', 'c6'],
   ['A13.format-income-and-expenditure', 'format', 'medium', 'c1'],
   ['A13.format-balance-sheet', 'format', 'complex', 'c7'],
-  ['A13.set-final-statements', 'set', 'complex', 'c7'],
-  ['A13.format-statement-of-affairs', 'format', 'medium', 'c5'],
   ['A13.closing-cash-balance', 'numeric', 'easy', 'c1'],
-  ['A13.surplus-or-deficit', 'numeric', 'complex', 'c1'],
-  ['A13.capital-fund-closing', 'numeric', 'complex', 'c5'],
-  ['A13.balance-sheet-total', 'numeric', 'complex', 'c7'],
   ['A13.entry-subscription-adjustment', 'entry', 'easy', 'c2'],
   ['A13.entry-special-receipt', 'entry', 'medium', 'c4'],
   ['A13.entry-special-fund', 'entry', 'medium', 'c6'],
   ['A13.format-subscriptions-account', 'format', 'medium', 'c2'],
-  ['A13.set-subscriptions', 'set', 'medium', 'c2'],
   ['A13.tf-receipts-and-payments', 'tf', 'easy', 'c1'],
   ['A13.tf-subscriptions', 'tf', 'easy', 'c2'],
   ['A13.tf-consumables', 'tf', 'easy', 'c3'],
@@ -54,12 +44,16 @@ const IDS: [string, Question['kind'], Question['difficulty'], string][] = [
   ['A13.mcq-consumables', 'mcq', 'medium', 'c3'],
   ['A13.mcq-fund-excess', 'mcq', 'complex', 'c6'],
   ['A13.mcq-capital-fund-closing', 'mcq', 'complex', 'c5'],
-  ['A13.long-receipts-and-payments-vs-income-and-expenditure', 'long', 'easy', 'c1'],
-  ['A13.long-special-items', 'long', 'medium', 'c4'],
+  ['A13.mcq-canteen-profit', 'mcq', 'medium', 'c1'],
+  ['A13.mcq-surplus-corrected', 'mcq', 'complex', 'c1'],
+  ['A13.mcq-life-membership-fund', 'mcq', 'medium', 'c4'],
+  ['A13.mcq-furniture-sold', 'mcq', 'complex', 'c4'],
+  ['A13.mcq-building-from-fund', 'mcq', 'complex', 'c6'],
+  ['A13.mcq-capital-fund-worked-back', 'mcq', 'complex', 'c7'],
 ];
 
 function byId(id: string): Template {
-  const t = templates.find((x) => x.id === id);
+  const t = [...ownTemplates, ...templates].find((x) => x.id === id);
   if (!t) throw new Error(`no template ${id}`);
   return t;
 }
@@ -105,12 +99,20 @@ function tampered(q: Question): Question {
 
 describe('A13 not-for-profit generators', () => {
   it('has every planned template with its kind, difficulty, concept and topic', () => {
-    expect(templates.length).toBeGreaterThanOrEqual(30);
     expect(ownTemplates.map((t) => t.id).sort()).toEqual(IDS.map((x) => x[0]).sort());
     for (const [id, kind, difficulty, concept] of IDS) {
       const t = byId(id);
       expect([t.kind, t.difficulty, t.conceptId, t.topicId], id).toEqual([kind, difficulty, concept, 'A13']);
     }
+  });
+
+  it('fits the exam: 18 templates or more, 70% mcq, five mcq at each difficulty, unique ids, every concept served', () => {
+    expect(new Set(templates.map((t) => t.id)).size).toBe(templates.length);
+    expect(templates.length).toBeGreaterThanOrEqual(18);
+    const mcq = templates.filter((t) => t.kind === 'mcq');
+    expect(mcq.length / templates.length).toBeGreaterThanOrEqual(0.7);
+    for (const d of ['easy', 'medium', 'complex'] as const) expect(mcq.filter((t) => t.difficulty === d).length, d).toBeGreaterThanOrEqual(5);
+    for (const c of ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7']) expect(templates.filter((t) => t.conceptId === c).length, c).toBeGreaterThanOrEqual(2);
   });
 
   it('all A13 templates pass the harness over 300 seeds', () => {
@@ -194,14 +196,6 @@ describe('A13 not-for-profit generators', () => {
     }
   });
 
-  it('consumables with creditors: purchases from the creditors, then the stocks', () => {
-    for (const seed of [1, 2, 3, 4, 5]) {
-      const q = build<NumericQuestion>('A13.consumables-with-creditors', seed);
-      const [s1, c1, paid, s2, c2] = (q.prompt.tables?.[0]?.rows ?? []).map((r) => amount(r[1])) as [number, number, number, number, number];
-      expect(q.answer).toBe(s1 + paid - c1 + c2 - s2);
-    }
-  });
-
   it('the excess of fund spending is only the part beyond the fund and its interest', () => {
     for (const seed of [1, 2, 3, 4, 5]) {
       const q = build<NumericQuestion>('A13.fund-excess-charged-to-income', seed);
@@ -219,37 +213,6 @@ describe('A13 not-for-profit generators', () => {
       expect(labels).not.toContain('By Sale of Old Furniture');
       if (q.conventions.includes(ENTRANCE_CAPITAL)) expect(labels).not.toContain('By Entrance Fees');
       if (q.conventions.includes(ENTRANCE_REVENUE)) expect(labels).toContain('By Entrance Fees');
-    }
-  });
-
-  it('the set links up: the surplus of the Income and Expenditure Account reaches the capital fund and the Balance Sheet agrees', () => {
-    for (let seed = 1; seed <= 30; seed++) {
-      const q = build<SetQuestion>('A13.set-final-statements', seed);
-      expect(q.marks).toBe(10);
-      const [ie, bs] = q.items as FormatQuestion[];
-      const cell = (f: FormatQuestion | undefined, label: string, i: 0 | 1) => f?.answer.find((r) => r.label === label)?.cells[i] ?? 0;
-      const surplus = cell(ie, 'To Excess of Income over Expenditure', 0) - cell(ie, 'By Excess of Expenditure over Income', 1);
-      const rows = (caption: string) => q.prompt.tables?.find((t) => (t.caption ?? '').startsWith(caption))?.rows ?? [];
-      const rp = rows('Receipts and Payments');
-      const receipt = (label: string) => amount(rp.find((r) => r[0] === label)?.[1] ?? '0');
-      const capitalReceipts = receipt('To Legacy') + receipt('To Life Membership Fees') + (q.conventions.includes(ENTRANCE_CAPITAL) ? receipt('To Entrance Fees') : 0);
-      const open = rows('Balances on');
-      const opening = (re: RegExp) => open.filter((r) => re.test(r[0] ?? '')).reduce((s, r) => s + amount(r[1]), 0);
-      const assets1 = receipt('To Balance b/d (cash and bank)') + opening(/^Furniture$|^Stock of|Investments$|^Subscriptions outstanding$/);
-      const liabilities1 = opening(/^Subscriptions received in advance$|^Creditors for|^Outstanding salaries$|Fund$/);
-      expect(cell(bs, 'Capital Fund', 0), `seed ${seed}`).toBe(assets1 - liabilities1 + capitalReceipts + surplus);
-      const total = bs?.answer.find((r) => r.subtotal)?.cells ?? [];
-      expect(total[0]).toBe(total[1]);
-      for (const f of [ie, bs]) expect(f?.answer.length ?? 99).toBeLessThanOrEqual(25);
-    }
-  });
-
-  it('the subscriptions set asks for the income and both adjusting entries', () => {
-    for (const seed of [1, 2, 3]) {
-      const q = build<SetQuestion>('A13.set-subscriptions', seed);
-      expect(q.items.map((i) => i.kind)).toEqual(['numeric', 'entry', 'entry']);
-      expect((q.items[1] as EntryQuestion).answer.find((l) => l.side === 'dr')?.account).toBe('Subscriptions Outstanding A/c');
-      expect((q.items[2] as EntryQuestion).answer.find((l) => l.side === 'cr')?.account).toBe('Subscriptions Received in Advance A/c');
     }
   });
 
@@ -281,7 +244,6 @@ describe('A13 case model', () => {
       if (r === null) throw new Error(`seed ${seed}: the books could not be read`);
       expect(sameRows(ieRows(m, x), r.ie), `ie ${seed}`).toBe(true);
       expect(sameRows(bsRows(m, x), r.bs), `bs ${seed}`).toBe(true);
-      expect(sameRows(soaRows(m, x), soaFrom([openingTable(m, true)]) ?? []), `soa ${seed}`).toBe(true);
     }
     expect(built).toBeGreaterThan(200);
     expect(deficits).toBeGreaterThan(0);

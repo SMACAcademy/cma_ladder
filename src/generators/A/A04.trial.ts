@@ -4,24 +4,18 @@
  * a set from journal entries to trial balance. Each `verify` rebuilds the result from the printed table
  * with `naturalSide`, the rule taught for the columns.
  */
-import type { FormatQuestion, FormatRow, McqQuestion, NumericQuestion, SetQuestion, Table } from '@/content/types';
+import type { FormatQuestion, McqQuestion, NumericQuestion, Table } from '@/content/types';
 import { rich, table } from '@/content/rich';
 import type { Template } from '../api';
 import type { Rng } from '../rng';
 import {
   ALL_OTHERS,
-  BEFORE_CLOSING,
-  CARRY,
-  GST_GROSS,
-  JOURNAL_RIGHT,
-  L,
   LEDGER_COLUMNS,
   NO_CLOSING_STOCK,
   ONLY_THESE,
   TB_BY_BALANCE,
   WHOLE,
   WHOLE_ANSWER,
-  accountRows,
   accountTotals,
   balancesTable,
   complete,
@@ -29,9 +23,6 @@ import {
   err,
   firstMonth,
   formatOk,
-  journalTable,
-  ledgerBody,
-  ledgerOk,
   mcqBody,
   mcqOk,
   meta,
@@ -43,9 +34,7 @@ import {
   printedTb,
   readAmount,
   readBalances,
-  readJournal,
   readPrinted,
-  row,
   rupees,
   sideSum,
   sumOf,
@@ -274,33 +263,6 @@ const tbWorking = (lines: Bal[]) => {
   ];
 };
 
-export const formatTbGivenTemplate: Template<FormatQuestion> = {
-  ...meta('A04.format-tb-given', 'c7', 'format', 'easy', 3),
-  generate(rng) {
-    const y = pickYearEnd(rng);
-    const lines = complete(rng, draw(rng, ['Purchases', 'Sundry Debtors', 'Cash in Hand', 'Machinery', 'Rent', 'Sundry Creditors']));
-    if (lines === null) return null;
-    const t = sideSum(lines, 'dr');
-    return tbBody(rng, {
-      prompt: rich(`Complete the trial balance of ${pickFirm(rng)} on ${tbDate(y)} from the balances below. Capital, Sales and Purchases are already entered.`, [balancesTable(lines)]),
-      conventions: [ONLY_THESE, TB_BY_BALANCE, WHOLE],
-      hints: ['Enter each remaining balance in its column.', 'Assets and expenses are debits; liabilities and income are credits.', 'Then total each column; the totals must agree.'],
-      working: tbWorking(lines),
-      explanation: `With every balance in its column, both totals come to ${rupees(t)}.`,
-      title: `Trial balance on ${tbDate(y)}`,
-      columns: LEDGER_COLUMNS,
-      answer: tbRows(lines, new Set(['Capital', 'Sales', 'Purchases'])),
-      distractors: ['Closing Stock', 'Suspense A/c', 'Drawings'],
-      errors: [
-        err('Rent', 'Put Rent in the credit column.', 'Rent paid is an expense, so it is a debit balance.', true),
-        err('Sundry Creditors', 'Put Sundry Creditors in the debit column.', 'Creditors are owed money, a liability, so the balance is a credit.'),
-        err('Sundry Debtors', 'Put Sundry Debtors in the credit column.', 'Debtors owe the firm, an asset, so the balance is a debit.'),
-      ],
-    });
-  },
-  verify: verifyBuilt,
-};
-
 export const formatTbBalancesTemplate: Template<FormatQuestion> = {
   ...meta('A04.format-tb-balances', 'c7', 'format', 'medium', 5),
   generate(rng) {
@@ -330,98 +292,10 @@ export const formatTbBalancesTemplate: Template<FormatQuestion> = {
   verify: verifyBuilt,
 };
 
-export const formatTbGstTemplate: Template<FormatQuestion> = {
-  ...meta('A04.format-tb-gst', 'c7', 'format', 'complex', 6),
-  generate(rng) {
-    const y = pickYearEnd(rng);
-    const input = rng.step(4000, 12000, 500);
-    const output = rng.step(6000, 18000, 500);
-    const igst = rng.step(2000, 6000, 500);
-    const closing = rng.step(20000, 60000, 1000);
-    const gst: Bal[] = [
-      { name: 'Input CGST', side: 'dr', amount: input },
-      { name: 'Input SGST', side: 'dr', amount: input },
-      { name: 'Input IGST', side: 'dr', amount: igst },
-      { name: 'Output CGST', side: 'cr', amount: output },
-      { name: 'Output SGST', side: 'cr', amount: output },
-    ];
-    const lines = complete(rng, [...draw(rng, ['Opening Stock', 'Purchases', 'Sundry Debtors', 'Sundry Creditors', 'Cash in Hand', 'Bank Overdraft', 'Buildings', 'Wages', 'Drawings', 'Bills Payable']), ...gst]);
-    if (lines === null) return null;
-    const shown = rng.shuffle(lines);
-    const t = sideSum(lines, 'dr');
-    return tbBody(rng, {
-      prompt: rich(`Prepare the trial balance of ${pickFirm(rng)} on ${tbDate(y)} from the ledger balances below. Closing stock on that date was valued at ${rupees(closing)}.`, [balancesTable(shown)]),
-      conventions: [ONLY_THESE, NO_CLOSING_STOCK, GST_GROSS, TB_BY_BALANCE, WHOLE],
-      hints: ['Only ledger balances go in, so check which stock figure is one.', 'Input GST can be claimed from the government; output GST is owed to it.', 'An overdraft is owed to the bank.'],
-      working: [...tbWorking(lines), { title: 'Left out', text: `Closing stock of ${rupees(closing)} is not a ledger balance yet.` }],
-      explanation: `Input GST is a debit and output GST a credit; closing stock stays out, and each column totals ${rupees(t)}.`,
-      title: `Trial balance on ${tbDate(y)}`,
-      columns: LEDGER_COLUMNS,
-      answer: tbRows(shown),
-      distractors: ['Closing Stock', 'Suspense A/c', 'Cash at Bank', 'GST Payable'],
-      errors: [
-        err('Closing Stock', 'Entered closing stock.', 'It is not yet a ledger balance, and the columns would no longer agree.', true),
-        err('Bank Overdraft', 'Put Bank Overdraft in the debit column.', 'An overdraft is owed to the bank, so it is a credit.'),
-        err('Input CGST', 'Put Input CGST in the credit column.', 'Input tax is claimed from the government, so it is a debit.'),
-        err('Output CGST', 'Put Output CGST in the debit column.', 'Output tax is owed to the government, so it is a credit.'),
-        err('GST Payable', 'Netted the GST balances into one line.', 'Each GST balance goes in as it stands in the ledger, before any set-off.'),
-        err('Cash at Bank', 'Wrote the overdraft as a bank balance.', 'The ledger shows an overdraft, which is owed to the bank, so it keeps its own name in the credit column.'),
-      ],
-    });
-  },
-  verify: verifyBuilt,
-};
-
-// ---------------------------------------------------------------- c7: a trial balance that agrees but is wrong
-
-export const formatTbCorrectedTemplate: Template<FormatQuestion> = {
-  ...meta('A04.format-tb-corrected', 'c7', 'format', 'complex', 5),
-  generate(rng) {
-    const y = pickYearEnd(rng);
-    const x = rng.step(3000, 12000, 500);
-    const z = rng.step(14000, 30000, 1000);
-    const pairs: Bal[] = [
-      { name: 'Sales Returns', side: 'dr', amount: x },
-      { name: 'Purchases Returns', side: 'cr', amount: x },
-      { name: 'Drawings', side: 'dr', amount: z },
-      { name: 'Commission Received', side: 'cr', amount: z },
-    ];
-    const lines = complete(rng, [...draw(rng, ['Purchases', 'Sundry Debtors', 'Sundry Creditors', 'Cash at Bank', 'Salaries', 'Machinery']), ...pairs]);
-    if (lines === null) return null;
-    const moved = new Set(pairs.map((b) => b.name));
-    const printed = rng.shuffle(lines).map((b) => (moved.has(b.name) ? { ...b, side: flip(b.side) } : b));
-    const t = sideSum(lines, 'dr');
-    return tbBody(rng, {
-      prompt: rich(`The trial balance below was drawn up for ${pickFirm(rng)} on ${tbDate(y)}. Its totals agree, but some balances are in the wrong column. All the amounts are right. Draw up the corrected trial balance.`, [printedTb(printed, 'Trial balance as drawn up')]),
-      conventions: [ONLY_THESE, TB_BY_BALANCE, WHOLE],
-      hints: ['Agreement of the totals does not prove each line is right.', 'Check every line against the rule for its column.'],
-      working: [
-        { title: 'Lines moved', text: `Sales Returns and Drawings move to the debit column; Purchases Returns and Commission Received move to the credit column.` },
-        { title: 'Totals', text: `The moves cancel out, so each column still totals ${rupees(t)}.` },
-      ],
-      explanation: `The misplaced lines happened to offset each other, which is why the totals agreed. The corrected trial balance also totals ${rupees(t)}.`,
-      title: `Corrected trial balance on ${tbDate(y)}`,
-      columns: LEDGER_COLUMNS,
-      answer: tbRows(printed.map((b) => ({ ...b, side: naturalSide(b.name) }))),
-      distractors: ['Suspense A/c', 'Closing Stock'],
-      errors: [
-        err('Drawings', 'Left Drawings in the credit column because the totals agreed.', 'Agreement proves nothing about a single line; Drawings are a debit.', true),
-        err('Commission Received', 'Left Commission Received in the debit column.', 'It is an income, so it is a credit.'),
-        err('Suspense A/c', 'Opened a Suspense Account.', 'Nothing is left to park; moving the lines corrects the trial balance.'),
-      ],
-    });
-  },
-  verify(q) {
-    const printed = readPrinted(q.prompt.tables?.[0]);
-    const corrected = printed.map((b) => ({ ...b, side: naturalSide(b.name) }));
-    return near(sideSum(printed, 'dr'), sideSum(printed, 'cr')) && printed.some((b) => b.side !== naturalSide(b.name)) && formatOk(q, tbRows(corrected)) && q.errors.every((e) => q.labels.includes(e.value));
-  },
-};
-
 // ---------------------------------------------------------------- c9: suspense
 
 /** Lines with one unexplained shortfall and, as printed, one balance in the wrong column. */
-interface Faulty {
+export interface Faulty {
   printed: Bal[];
   /** Every line in its proper column, with the shortfall still in it. */
   placed: Bal[];
@@ -430,7 +304,7 @@ interface Faulty {
   misplaced: Bal;
 }
 
-function drawFaulty(rng: Rng): Faulty | null {
+export function drawFaulty(rng: Rng): Faulty | null {
   const head = rng.pick(['Drawings', 'Sales Returns', 'Purchases Returns', 'Discount Received'] as Head[]);
   const lines = complete(rng, draw(rng, ['Purchases', 'Sundry Debtors', 'Sundry Creditors', 'Cash in Hand', 'Machinery', 'Furniture', 'Rent', head]));
   if (lines === null) return null;
@@ -448,7 +322,7 @@ function drawFaulty(rng: Rng): Faulty | null {
   return clash ? null : { printed, placed, short, residual, misplaced };
 }
 
-const suspenseConvention = 'First move any balance that is in the wrong column; any difference that then remains cannot be traced in time and goes to a Suspense Account.';
+export const suspenseConvention = 'First move any balance that is in the wrong column; any difference that then remains cannot be traced in time and goes to a Suspense Account.';
 
 export const numSuspenseResidualTemplate: Template<NumericQuestion> = {
   ...meta('A04.num-suspense-residual', 'c9', 'numeric', 'medium', 3),
@@ -486,43 +360,7 @@ export const numSuspenseResidualTemplate: Template<NumericQuestion> = {
   },
 };
 
-export const formatTbSuspenseTemplate: Template<FormatQuestion> = {
-  ...meta('A04.format-tb-suspense', 'c9', 'format', 'complex', 5),
-  generate(rng) {
-    const y = pickYearEnd(rng);
-    const f = drawFaulty(rng);
-    if (f === null) return null;
-    const final = [...f.placed, { name: 'Suspense A/c', side: f.short, amount: f.residual }];
-    const t = sideSum(final, 'dr');
-    return tbBody(rng, {
-      prompt: rich(`The trial balance of ${pickFirm(rng)} on ${tbDate(y)} is below, and its totals differ. Draw up the corrected trial balance. All the amounts are as they stand in the ledger.`, [printedTb(f.printed, 'Trial balance as drawn up')]),
-      conventions: [ONLY_THESE, suspenseConvention, WHOLE],
-      hints: ['Check each line against the rule for its column.', 'Move what is misplaced, then total both columns.', 'The Suspense Account goes in the column that is short.'],
-      working: [
-        { title: 'Move', text: `${f.misplaced.name} goes to the ${word(f.misplaced.side)} column.` },
-        { title: 'Suspense', text: `The ${word(f.short)} column is then short by ${rupees(f.residual)}, so Suspense A/c goes there.` },
-        { title: 'Totals', text: `Each column totals ${rupees(t)}.` },
-      ],
-      explanation: `After the move, Suspense A/c of ${rupees(f.residual)} in the ${word(f.short)} column makes both totals ${rupees(t)}. It stays until the error is found.`,
-      title: `Corrected trial balance on ${tbDate(y)}`,
-      columns: LEDGER_COLUMNS,
-      answer: tbRows(final),
-      distractors: ['Profit and Loss A/c', 'Closing Stock'],
-      errors: [
-        err('Suspense A/c', 'Put the whole printed difference in Suspense A/c.', 'First move the misplaced balance; only what remains is suspense.', true),
-        err(f.misplaced.name, `Left ${f.misplaced.name} where it was.`, `${f.misplaced.name} belongs in the ${word(f.misplaced.side)} column.`),
-      ],
-    });
-  },
-  verify(q) {
-    const placed = readPrinted(q.prompt.tables?.[0]).map((b) => ({ ...b, side: naturalSide(b.name) }));
-    const gap = sideSum(placed, 'dr') - sideSum(placed, 'cr');
-    const final: Bal[] = [...placed, { name: 'Suspense A/c', side: gap < 0 ? 'dr' : 'cr', amount: Math.abs(gap) }];
-    return formatOk(q, tbRows(final)) && q.errors.every((e) => q.labels.includes(e.value));
-  },
-};
-
-const suspenseAnswer = (x: number, column: string) => `Suspense A/c ${rupees(x)} in the ${column} column`;
+export const suspenseAnswer = (x: number, column: string) => `Suspense A/c ${rupees(x)} in the ${column} column`;
 
 export const mcqSuspenseSideTemplate: Template<McqQuestion> = {
   ...meta('A04.mcq-suspense-side', 'c9', 'mcq', 'easy', 1),
@@ -647,125 +485,7 @@ export const numTbMethodsTemplate: Template<NumericQuestion> = {
   },
 };
 
-const FOUR = ['Dr balance ₹', 'Cr balance ₹', 'Dr total ₹', 'Cr total ₹'];
-
-function fourRows(totals: { account: string; dr: number; cr: number }[]): FormatRow[] {
-  const rows = totals.map((t) => row(t.account, [t.dr > t.cr ? t.dr - t.cr : null, t.cr > t.dr ? t.cr - t.dr : null, t.dr > 0 ? t.dr : null, t.cr > 0 ? t.cr : null]));
-  const add = (i: number) => sumOf(rows.map((r) => r.cells[i] ?? 0));
-  return [...rows, row(L.total, [add(0), add(1), add(2), add(3)], { subtotal: true })];
-}
-
-export const formatTotalAndBalanceTemplate: Template<FormatQuestion> = {
-  ...meta('A04.format-total-and-balance', 'c6', 'format', 'complex', 6),
-  generate(rng) {
-    const { rows } = firstMonth(rng);
-    const answer = fourRows(accountTotals(rows));
-    const total = answer[answer.length - 1]?.cells ?? [];
-    return ledgerBody(rng, {
-      prompt: rich(`Using the totals below, prepare the trial balance of ${pickFirm(rng)} on 30 April by the total and balance method. The first two columns take each account’s balance and the last two take its side totals.`, [totalsTable(rows)]),
-      conventions: ['No account has been balanced yet, so the figures shown exclude any balance carried down.', 'Leave a cell blank when an account has no figure for it.', WHOLE],
-      hints: ['Copy the side totals into the last two columns.', 'Each account’s difference goes in the balance column of its bigger side.', 'Check each pair of columns agrees.'],
-      working: [
-        { title: 'Balance columns', text: `Debit balances and credit balances each total ${rupees(total[0] ?? 0)}.` },
-        { title: 'Total columns', text: `Debit totals and credit totals each total ${rupees(total[2] ?? 0)}.` },
-      ],
-      explanation: `The total columns agree at ${rupees(total[2] ?? 0)} and the balance columns at ${rupees(total[0] ?? 0)}: the method shows both checks on one statement.`,
-      title: 'Trial balance on 30 April',
-      columns: FOUR,
-      answer,
-      distractors: ['Closing Stock', 'Suspense A/c'],
-      errors: [err('Bank A/c', 'Put the Bank A/c side total in the balance column.', 'The balance is the difference between the two side totals.', true)],
-    });
-  },
-  verify(q) {
-    return ledgerOk(q, fourRows(readTotals(q.prompt.tables?.[0])));
-  },
-};
-
 // ---------------------------------------------------------------- c7: from journal to trial balance
-
-const SET_ID = 'A04.set-journal-to-tb';
-
-function monthLines(rows: JournalLine[]): Bal[] {
-  return accountTotals(rows).map((t) => ({ name: t.account, side: t.dr > t.cr ? 'dr' : 'cr', amount: Math.abs(t.dr - t.cr) }));
-}
-
-export const setJournalToTbTemplate: Template<SetQuestion> = {
-  ...meta(SET_ID, 'c7', 'set', 'complex', 10),
-  generate(rng, ctx) {
-    const firm = pickFirm(rng);
-    const { rows, supplier } = firstMonth(rng);
-    const bank = accountRows(rows, 'Bank A/c', null, 'carry');
-    const tb = monthLines(rows);
-    const owed = tb.find((b) => b.name === supplier)?.amount ?? 0;
-    const bought = rows.find((r) => r.credit === supplier)?.amount ?? 0;
-    const paid = rows.find((r) => r.debit === supplier)?.amount ?? 0;
-    const t = sideSum(tb, 'dr');
-    const base = (n: number) => ({ id: `gen:${SET_ID}:1:${ctx.seed}#${n}`, templateId: SET_ID, topicId: 'A04', conceptId: 'c7', difficulty: 'complex' as const });
-    const a = ledgerBody(rng, {
-      prompt: rich('(a) Post the entries to Bank A/c and balance it on 30 April.'),
-      conventions: [CARRY],
-      hints: [],
-      working: [],
-      explanation: 'Money in is on the debit side and money out on the credit side; the debit side is bigger, so the balance carried down goes on the credit side.',
-      title: 'Bank A/c',
-      columns: LEDGER_COLUMNS,
-      answer: bank,
-      distractors: [L.cdTo, L.bdBy, 'By Capital A/c', 'To Rent A/c'],
-      errors: [err(L.cdTo, 'Wrote the balance carried down on the debit side.', 'The debit side is the bigger one.', true)],
-    });
-    const b = numericBody({
-      prompt: rich(`(b) What is the balance of ${supplier} on 30 April?`),
-      conventions: [WHOLE_ANSWER],
-      hints: [],
-      working: [],
-      explanation: `${rupees(bought)} was bought on credit and ${rupees(paid)} paid, so ${rupees(owed)} is still owed.`,
-      answer: owed,
-      errors: [
-        err(bought, 'Gave the purchases.', 'The payment comes off.', true),
-        err(paid, 'Gave the payment.', 'The balance is what is still owed.'),
-        err(bought + paid, 'Added the payment.', 'A payment reduces what is owed.'),
-      ],
-    });
-    const c = tbBody(rng, {
-      prompt: rich('(c) Prepare the trial balance on 30 April by the balance method.'),
-      conventions: [BEFORE_CLOSING],
-      hints: [],
-      working: [],
-      explanation: `Every account’s balance goes in by its side, and each column totals ${rupees(t)}.`,
-      title: 'Trial balance on 30 April',
-      columns: LEDGER_COLUMNS,
-      answer: tbRows(tb),
-      distractors: ['Suspense A/c', 'Closing Stock'],
-      errors: [err('Drawings A/c', 'Put Drawings A/c in the credit column.', 'Drawings are a debit balance.', true)],
-    });
-    if (a === null || b === null || c === null) return null;
-    const items: SetQuestion['items'] = [
-      { ...base(1), kind: 'format', marks: 4, ...a },
-      { ...base(2), kind: 'numeric', marks: 2, ...b },
-      { ...base(3), kind: 'format', marks: 4, ...c },
-    ];
-    return {
-      prompt: rich(`${firm} started business on 1 April. The journal entries for April are below.`, [journalTable(rows)]),
-      conventions: [JOURNAL_RIGHT, WHOLE],
-      hints: ['Post first; the trial balance comes from the balanced accounts.', 'Each person’s account is opened in that person’s name.'],
-      working: [
-        { title: 'Bank', text: `The balance carried down is ${rupees(tb.find((x) => x.name === 'Bank A/c')?.amount ?? 0)}.` },
-        { title: 'Trial balance', text: `Each column totals ${rupees(t)}.` },
-      ],
-      explanation: 'The journal feeds the ledger, the ledger gives the balances, and the balances make the trial balance.',
-      items,
-    };
-  },
-  verify(q) {
-    const rows = readJournal(q.prompt.tables?.[0]);
-    const [a, b, c] = q.items;
-    if (a?.kind !== 'format' || b?.kind !== 'numeric' || c?.kind !== 'format') return false;
-    const owner = /of (.+? A\/c) on/.exec(b.prompt.text)?.[1] ?? '';
-    const tb = monthLines(rows);
-    return ledgerOk(a, accountRows(rows, 'Bank A/c', null, 'carry')) && near(b.answer, tb.find((x) => x.name === owner)?.amount ?? NaN) && formatOk(c, tbRows(tb)) && sumOf(q.items.map((i) => i.marks)) === q.marks;
-  },
-};
 
 export const trialTemplates = [
   mcqTbSideTemplate,
@@ -773,15 +493,9 @@ export const trialTemplates = [
   numTbTotalTemplate,
   numMissingCapitalTemplate,
   numMissingBankTemplate,
-  formatTbGivenTemplate,
   formatTbBalancesTemplate,
-  formatTbGstTemplate,
-  formatTbCorrectedTemplate,
   numSuspenseResidualTemplate,
-  formatTbSuspenseTemplate,
   mcqSuspenseSideTemplate,
   mcqTbMethodTemplate,
   numTbMethodsTemplate,
-  formatTotalAndBalanceTemplate,
-  setJournalToTbTemplate,
 ] as Template[];

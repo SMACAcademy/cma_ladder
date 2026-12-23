@@ -1,19 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import type { EntryQuestion, FormatQuestion, McqQuestion, NumericQuestion, Question, Response, SetQuestion } from '@/content/types';
+import type { EntryQuestion, McqQuestion, NumericQuestion, Question, Response } from '@/content/types';
 import { buildQuestion, type Template } from '@/generators/api';
 import { runHarness } from '@/generators/harness';
-import { templates } from '@/generators/A/A05';
+import { own as own, templates } from '@/generators/A/A05';
 import { sideTotal } from '@/generators/A/A05.shared';
 import { mark } from '@/play/marking';
 import { loadDenylist } from '../../../scripts/audit-originality';
 
-/** The topic without the multiple-choice twins of its numeric questions, which `mcqTwin.test.ts` and the harness check. */
-const ownTemplates = templates.filter((t) => !t.id.endsWith('-mcq'));
-
 const DENYLIST = loadDenylist();
 
 function byId(id: string): Template {
-  const t = templates.find((x) => x.id === id);
+  const t = [...own, ...templates].find((x) => x.id === id);
   if (!t) throw new Error(`no template ${id}`);
   return t;
 }
@@ -64,12 +61,13 @@ function tampered(q: Question): Question {
 }
 
 describe('A05 generators', () => {
-  it('has distinct ids, stays near the planned count and covers every concept', () => {
+  it('fits the exam: 18 templates or more, 70% mcq, five mcq at each difficulty, unique ids, every concept served', () => {
     expect(new Set(templates.map((t) => t.id)).size).toBe(templates.length);
-    expect(templates.length).toBeGreaterThanOrEqual(30);
-    expect(ownTemplates.length).toBeLessThanOrEqual(36);
-    expect(new Set(templates.map((t) => t.conceptId))).toEqual(new Set(['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9']));
-    for (const d of ['easy', 'medium', 'complex'] as const) expect(templates.some((t) => t.difficulty === d)).toBe(true);
+    expect(templates.length).toBeGreaterThanOrEqual(18);
+    const mcq = templates.filter((t) => t.kind === 'mcq');
+    expect(mcq.length / templates.length).toBeGreaterThanOrEqual(0.7);
+    for (const d of ['easy', 'medium', 'complex'] as const) expect(mcq.filter((t) => t.difficulty === d).length, d).toBeGreaterThanOrEqual(5);
+    for (const c of ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c10']) expect(templates.filter((t) => t.conceptId === c).length, c).toBeGreaterThanOrEqual(2);
   });
 
   it('all templates pass the harness over 300 seeds', () => {
@@ -153,26 +151,5 @@ describe('A05 generators', () => {
       const capital = q.answer.find((l) => l.account === 'Capital A/c')?.amount;
       expect(capital).toBe((n[0] ?? 0) + (n[1] ?? 0) + (n[2] ?? 0) + (n[3] ?? 0) + (n[4] ?? 0) - (n[5] ?? 0) - (n[6] ?? 0));
     }
-  });
-
-  it('A05.format-three-column covers both closing bank positions and its sides agree', () => {
-    let overdraft = 0;
-    let favourable = 0;
-    for (let seed = 1; seed <= 200; seed++) {
-      const q = build<FormatQuestion>('A05.format-three-column', seed);
-      const dr = q.answer.find((r) => r.label === 'Total of debit side');
-      const cr = q.answer.find((r) => r.label === 'Total of credit side');
-      expect(dr?.cells[1]).toBe(cr?.cells[1]);
-      expect(dr?.cells[2]).toBe(cr?.cells[2]);
-      if (q.answer.some((r) => r.label === 'To Balance c/d')) overdraft++;
-      else favourable++;
-    }
-    expect(overdraft).toBeGreaterThan(0);
-    expect(favourable).toBeGreaterThan(0);
-  });
-
-  it('A05.set-month-books adds its parts to its marks', () => {
-    const q = build<SetQuestion>('A05.set-month-books', 3);
-    expect(q.items.reduce((s, i) => s + i.marks, 0)).toBe(q.marks);
   });
 });

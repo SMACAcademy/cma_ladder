@@ -1,11 +1,11 @@
 /**
  * Shared pieces for the A01 templates (meaning and scope of accounting; concepts, principles and
  * conventions): the cast of a scenario, amount helpers, and template builders for scenario
- * multiple-choice, true/false, numeric and long questions. Every builder takes an independent
+ * multiple-choice, true/false and numeric questions. Every builder takes an independent
  * `judge` (or `check`) that decides the answer from the printed prompt alone, so `verify` never
  * trusts what `generate` chose.
  */
-import type { CommonError, LongQuestion, McqQuestion, NumericQuestion, Question, Table, TfQuestion } from '@/content/types';
+import type { CommonError, McqQuestion, NumericQuestion, Question, Table, TfQuestion } from '@/content/types';
 import { formatRupees, isWhole } from '@/engine/math/money';
 import type { Template } from '../api';
 import { mcqFromErrors } from '../errors';
@@ -20,7 +20,6 @@ export const TF_ASK = 'State whether the statement is true or false, and give a 
 export const FY_END = 'The financial year runs from 1 April 2026 to 31 March 2027.';
 export const ACCRUAL_BASIS = 'The business keeps its accounts on the accrual basis.';
 export const WHOLE_RUPEES = 'Give the answer in whole rupees.';
-export const AS1 = 'AS 1 here means the Accounting Standard on disclosure of accounting policies.';
 export const LOWER_OF = 'Inventory is valued at the lower of cost and net realisable value.';
 
 // ---------------------------------------------------------------- the cast of a scenario
@@ -253,56 +252,5 @@ export function numericBody(p: {
     tolerance: 0,
     display: rupees(p.answer),
     errors,
-  };
-}
-
-// ---------------------------------------------------------------- long answers
-
-export interface LongBody {
-  prompt: string;
-  steps: { text: string; marks: number }[];
-  hints: string[];
-  working: string;
-  explanation: string;
-  conventions?: string[];
-}
-
-/**
- * A long answer marked by steps. `check` is the independent rule list: one pattern per step, in
- * order, built from the printed prompt.
- */
-export function longTemplate(p: {
-  id: string;
-  conceptId: string;
-  difficulty: Question['difficulty'];
-  marks: number;
-  build: (c: Cast, rng: Rng) => LongBody | null;
-  check: (prompt: string) => RegExp[] | undefined;
-  version?: number;
-}): Template<LongQuestion> {
-  return {
-    ...meta(p.id, p.conceptId, 'long', p.difficulty, p.marks, p.version),
-    kind: 'long',
-    generate(rng): Body<LongQuestion> | null {
-      const b = p.build(pickCast(rng), rng);
-      if (b === null) return null;
-      return {
-        prompt: { text: b.prompt },
-        conventions: b.conventions ?? [],
-        hints: b.hints,
-        working: [{ title: 'Plan the answer', text: b.working }],
-        explanation: b.explanation,
-        steps: b.steps,
-      };
-    },
-    verify(q) {
-      const checks = p.check(q.prompt.text);
-      return (
-        checks !== undefined &&
-        q.steps.length === checks.length &&
-        q.steps.every((s, i) => s.marks > 0 && (checks[i]?.test(s.text) ?? false)) &&
-        q.steps.reduce((sum, s) => sum + s.marks, 0) === q.marks
-      );
-    },
   };
 }

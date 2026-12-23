@@ -10,7 +10,6 @@ const T = 'A05';
 const HW = 'hw';
 const TF_ASK = 'State whether the statement is true or false, and give a reason.';
 const WHOLE = 'Give the answer in whole rupees.';
-const NO_GST = 'Ignore GST.';
 
 // ---------------------------------------------------------------- concepts
 
@@ -49,7 +48,7 @@ const concepts: Concept[] = [
     id: 'c6',
     title: 'Three-column Cash Book',
     oneLiner: 'Discount, cash and bank columns sit together, with contra entries, cheques and overdrafts handled inside the Cash Book.',
-    links: ['c5', 'c7', 'c9'],
+    links: ['c5', 'c7', 'c10'],
   },
   {
     id: 'c7',
@@ -59,15 +58,15 @@ const concepts: Concept[] = [
   },
   {
     id: 'c8',
-    title: 'Petty cash on the imprest system',
-    oneLiner: 'A fixed sum pays for small items, and the amount spent is paid back at the end of each period.',
+    title: 'Petty cash',
+    oneLiner: 'A petty cashier pays small items from a sum in hand; on the imprest system, the amount spent is paid back at the end of each period.',
     links: ['c5'],
   },
   {
-    id: 'c9',
-    title: 'Debit and credit card sales',
-    oneLiner: 'To the seller, a card sale is like a cash sale through the bank, and the bank’s commission is a selling expense.',
-    links: ['c6'],
+    id: 'c10',
+    title: 'Bank Book',
+    oneLiner: 'A firm with many bank transactions keeps a separate book for them, and the Cash Book is left with cash alone.',
+    links: ['c1', 'c6'],
   },
 ];
 
@@ -85,7 +84,7 @@ const lessonChecks: Question[] = [
     prompt: {
       text: `In one week Kiran Crockery Store sold plates on credit to Lodha Caterers for ${r(18000)} and on credit to Hotel Pearl for ${r(12500)}, sold cups for cash for ${r(4000)}, and sold an old shop counter on credit for ${r(3000)}. Find the total of the Sales Book for the week.`,
     },
-    conventions: ['The store deals in crockery.', 'Amounts are net of any trade discount.', NO_GST, WHOLE],
+    conventions: ['The store deals in crockery.', 'Amounts are net of any trade discount.', WHOLE],
     hints: ['Which of these are credit sales of crockery?', 'Add only those.'],
     working: [{ title: 'Sales Book', text: `${r(18000)} + ${r(12500)} = ${r(30500)}` }],
     explanation: `The cash sale goes to the Cash Book and the old counter to the Journal proper. The Sales Book total is ${r(30500)}.`,
@@ -166,7 +165,7 @@ const lesson: LessonBlock[] = [
       { title: 'Amount column', md: `${r(57000)} − ${r(5700)} = ${r(51300)}` },
       {
         title: 'Posting',
-        md: `Vaidya Potteries A/c is credited with ${r(51300)}. At the month end the total of the Purchases Book is debited to Purchases A/c. Credits to suppliers and the debit to purchases are equal, so double entry is complete. The Sales Book works the same way, with customers debited and Sales A/c credited. If GST is charged, trade discount comes off first, and GST has its own columns.`,
+        md: `Vaidya Potteries A/c is credited with ${r(51300)}. At the month end the total of the Purchases Book is debited to Purchases A/c. Credits to suppliers and the debit to purchases are equal, so double entry is complete. The Sales Book works the same way, with customers debited and Sales A/c credited.`,
       },
     ],
   },
@@ -186,13 +185,13 @@ const lesson: LessonBlock[] = [
       '',
       '**Starting up, and cheques first treated as cash.** A new business enters the owner’s money as To Capital A/c; a running business opens with To Balance b/d. Cheques received normally go straight to the bank column. If a question says cheques are treated as cash first, they go to the cash column, and paying them into the bank is then a contra entry.',
       '',
-      '**Card sales** go straight to the bank column, because the seller treats them like cash sales. The commission the bank charges is a selling expense.',
+      '**A Bank Book instead of a bank column.** A firm with a great many bank transactions keeps them in a separate **Bank Book**, with receipts on the debit side and payments on the credit side, and one Bank Book for each bank account. Its Cash Book then needs only one column, for cash. The Bank Book is the firm’s own record; the statement that comes from the bank is a copy of the bank’s record.',
     ].join('\n'),
   },
   {
     type: 'example',
     title: 'Petty cash on the imprest system',
-    md: `Small items such as postage and auto fares would clutter the Cash Book, so Kiran gives a petty cashier a fixed sum, the **imprest**, say ${r(5000)}. In a fortnight the cashier spends ${r(3450)} and holds vouchers for it, with ${r(1550)} left in hand. The main cashier pays back exactly ${r(3450)}, restoring ${r(5000)}. Each analysis column total is debited to its own expense account and Petty Cash A/c is credited. The balance in hand is an asset, shown as part of cash.`,
+    md: `Small items such as postage and auto fares would clutter the Cash Book, so Kiran gives a petty cashier a fixed sum, the **imprest**, say ${r(5000)}. In a fortnight the cashier spends ${r(3450)} and holds vouchers for it, with ${r(1550)} left in hand. The main cashier pays back exactly ${r(3450)}, restoring ${r(5000)}. Each analysis column total is debited to its own expense account and Petty Cash A/c is credited. The balance in hand is an asset, shown as part of cash. On the older **ordinary system**, a lump sum is given instead, and the cashier hands in the details for a fresh payment once it is used up.`,
   },
   { type: 'check', question: lessonChecks[1] as Question },
 ];
@@ -212,8 +211,7 @@ const cards: Card[] = [
   card(1, 'c1', 'Subsidiary books (books of original entry)', 'Separate books for each class of transaction, in which a transaction is first recorded and from which the ledger is written up. Double entry is unchanged. They allow division of work, build skill, save time, group information and make checking easier.', `A credit sale of ${r(9000)} is written in the Sales Book and then posted to the customer’s account.`, 'Thinking subsidiary books replace double entry.'),
   card(2, 'c1', 'Principal books and subsidiary books', 'Principal books supply the figures for the trial balance and financial statements: the ledger and the Cash Book. Subsidiary books are where transactions are first recorded. The Cash Book is both.', `A closing cash balance of ${r(12000)} goes straight from the Cash Book to the trial balance.`, 'Calling the Cash Book only a subsidiary book.'),
   card(3, 'c2', 'Purchases Book', 'Takes credit purchases of goods dealt in or materials. Cash purchases go to the Cash Book, and assets bought on credit to the Journal proper. Suppliers are credited one by one, and the total is debited to Purchases A/c.', `A grocer buys rice on credit for ${r(40000)}: Purchases Book. The same grocer buys a weighing machine on credit for ${r(8000)}: Journal proper.`, 'Entering office assets or cash purchases in the Purchases Book.'),
-  card(4, 'c2', 'Sales Book', 'Takes credit sales of goods dealt in, net of trade discount. Customers are debited one by one, and the total is credited to Sales A/c. With GST, trade discount comes off first, freight on the invoice is added, and GST is shown in its own columns.', `List value ${r(50000)}, 10% trade discount, so ${r(45000)} is entered.`, 'Entering the list price, or adding cash sales.'),
-  card(5, 'c2', 'GST columns in the books', 'The Sales Book carries output CGST, SGST or IGST columns, and the Purchases Book carries input columns. Each column total goes to its own GST account; the party is posted with the invoice total.', `Goods ${r(20000)} plus CGST and SGST at 9% each: Purchases A/c ${r(20000)}, Input CGST A/c ${r(1800)}, Input SGST A/c ${r(1800)}, supplier ${r(23600)}.`, 'Debiting the whole invoice value to Purchases A/c.'),
+  card(4, 'c2', 'Sales Book', 'Takes credit sales of goods dealt in, net of trade discount. Customers are debited one by one, and the total is credited to Sales A/c.', `List value ${r(50000)}, 10% trade discount, so ${r(45000)} is entered.`, 'Entering the list price, or adding cash sales.'),
   card(6, 'c3', 'Sales Returns Book (Returns Inward Book)', 'Records goods sent back by customers. Customers are credited; the total is debited to Sales Returns A/c, the usual separate account, though it may go to Sales A/c itself. The firm issues a credit note to the customer.', `A customer returns goods worth ${r(3500)}: Sales Returns A/c Dr, customer Cr.`, 'Mixing up inward and outward returns.'),
   card(7, 'c3', 'Purchases Returns Book (Returns Outward Book)', 'Records goods sent back to suppliers. Suppliers are debited; the total is credited to Purchases Returns A/c, the usual separate account, though it may go to Purchases A/c itself. The firm sends a debit note. Goods bought for cash and refunded, and returned assets, stay out of this book.', `Goods worth ${r(6000)} go back on credit: supplier Dr, Purchases Returns A/c Cr, debit note sent.`, 'Entering a cash refund or a returned office asset in the Purchases Returns Book.'),
   card(8, 'c4', 'Bills Receivable Book and Bills Payable Book', 'If notes or bills are frequent, those received go to the Bills Receivable Book and those issued to the Bills Payable Book. Dishonour of a bill goes to the Journal proper.', `A customer gives a promissory note for ${r(25000)}: Bills Receivable Book. If it is dishonoured: Journal proper.`, 'Recording a dishonour in the bills book.'),
@@ -227,7 +225,9 @@ const cards: Card[] = [
   card(16, 'c7', 'Posting the Cash Book', 'From the debit side, credit each account named, including discount allowed. From the credit side, debit each account named, including discount received. The discount totals then go to their own accounts, or to the two sides of one Discount A/c if the firm keeps a single account.', `A customer pays ${r(9800)} with ${r(200)} discount: credit the customer with ${r(10000)}.`, 'Posting the customer with cash only.'),
   card(17, 'c8', 'Imprest system of petty cash', 'A fixed sum is given for a period, and the amount spent is paid back at its end, supported by vouchers. The petty cashier receives cash only from the main cashier. Benefits: saves the chief cashier’s time, saves work in the Cash Book and ledger, and controls small payments.', `Imprest ${r(4000)}, spent ${r(3100)}, left ${r(900)}: reimbursement ${r(3100)}.`, 'Paying back the balance in hand.'),
   card(18, 'c8', 'Posting the Petty Cash Book', 'Petty Cash A/c is debited when money is handed over and credited with total payments. Each analysis column is debited to its own expense account. The balance is an asset, shown as part of cash.', `Postage ${r(300)} and conveyance ${r(500)}: Postage A/c Dr, Conveyance A/c Dr, Petty Cash A/c Cr ${r(800)}.`, 'Crediting Cash A/c for payments made from petty cash.'),
-  card(19, 'c9', 'Sales through debit and credit cards', 'To the seller, a card sale is equivalent to a cash sale. Bank A/c Dr, Sales A/c Cr with the full amount. The commission is a selling expense: Commission A/c Dr, Bank A/c Cr.', `Card sales ${r(50000)} with 2% commission: Sales ${r(50000)}, commission ${r(1000)}, net bank ${r(49000)}.`, 'Recording sales net of commission.'),
+  card(20, 'c10', 'Bank Book', 'A separate book for all receipts and payments through the bank, kept by firms with many of them. Receipts are debited and payments credited. One can be kept for each bank account, and the Cash Book then needs a single cash column.', `Opening ${r(40000)}, cheques banked ${r(25000)}, cheques issued ${r(30000)}: the Bank Book closes at ${r(35000)}.`, 'Mixing it up with the Pass Book or Bank Statement, which is a copy of the bank’s own record.'),
+  card(21, 'c10', 'Cash paid into the bank, with separate books', 'The Cash Book shows a payment and the Bank Book a receipt. No third record is needed.', `Cash ${r(12000)} deposited: Bank Book debit side ${r(12000)}, Cash Book credit side ${r(12000)}.`, 'Writing the deposit only in the Bank Book, so that the cash balance stays too high.'),
+  card(22, 'c8', 'Ordinary system and imprest system', 'Ordinary system: a lump sum is given, and the details are handed in when it is used up. Imprest system: a fixed sum is set for a period, and the amount spent is paid back at its end.', `Imprest ${r(5000)}, spent ${r(4200)}: ${r(4200)} is paid back, and the next period opens with ${r(5000)}.`, 'Thinking the petty cashier starts each period with a different sum under the imprest system.'),
 ];
 
 // ---------------------------------------------------------------- hand-written questions
@@ -303,7 +303,7 @@ const handwritten: Question[] = [
     ...base(5, 'c5', 'medium', 1),
     kind: 'mcq',
     prompt: { text: `Rajat Mehra owes Devi Fabrics ${r(20000)} and clears the debt by paying ${r(19600)} in cash, with a cash discount allowed. How is this entered in the two-column Cash Book (discount and cash) of Devi Fabrics?` },
-    conventions: [NO_GST],
+    conventions: [],
     hints: ['Cash in goes on the debit side.', 'Debt less cash gives the discount.'],
     working: [{ title: 'Discount', text: `${r(20000)} − ${r(19600)} = ${r(400)}` }],
     explanation: `The actual cash goes in the cash column; the ${r(400)} goes in the discount column of the same side. Both are later posted to the credit of Rajat Mehra.`,
@@ -345,7 +345,7 @@ const handwritten: Question[] = [
     ...base(7, 'c2', 'easy', 2),
     kind: 'numeric',
     prompt: { text: `Rohit Glass House sold 40 glass tumbler sets at ${r(750)} each on credit to Hotel Sagar, at 10% trade discount, and offered a further 2% cash discount for payment within a week. What amount goes in the amount column of the Sales Book?` },
-    conventions: [NO_GST, WHOLE],
+    conventions: [WHOLE],
     hints: ['Only one of the two discounts comes off in the Sales Book.'],
     working: [
       { title: 'List value', text: `40 × ${r(750)} = ${r(30000)}` },
@@ -454,64 +454,66 @@ const handwritten: Question[] = [
     ],
   },
   {
-    ...base(11, 'c5', 'complex', 5),
-    kind: 'format',
-    prompt: {
-      text: 'Prepare the two-column Cash Book (discount and cash) of Hari Plywood for June 2026, and balance it. Amounts shown are the cash that changed hands.',
-      tables: [
-        {
-          head: ['Date', 'Transaction', 'Amount'],
-          rows: [
-            ['1 June 2026', 'Cash in hand', r(6000)],
-            ['4 June 2026', `Received cash from Sonal Arora in full settlement of ${r(5000)}`, r(4900)],
-            ['9 June 2026', 'Cash sales', r(12000)],
-            ['15 June 2026', `Paid Mukund Traders in cash in full settlement of ${r(8000)}`, r(7760)],
-            ['22 June 2026', 'Paid wages in cash', r(1500)],
-          ],
-        },
-      ],
-    },
-    conventions: ['A row starting To belongs to the debit side and a row starting By to the credit side.', 'Discount columns are totalled, not balanced.', 'Show each side’s totals on its own total row.'],
-    hints: ['Debt less cash gives the discount.', 'Only the cash column is balanced.'],
-    working: [
-      { title: 'Discounts', text: `Allowed ${r(100)}; received ${r(240)}` },
-      { title: 'Balance', text: `${r(22900)} − ${r(9260)} = ${r(13640)}` },
+    ...base(13, 'c10', 'easy', 1),
+    kind: 'mcq',
+    prompt: { text: 'Gulmohar Textiles keeps a Cash Book and a separate Bank Book. It pays a supplier by cheque. Where is the payment recorded?' },
+    conventions: [],
+    hints: ['Which balance goes down?'],
+    working: [{ title: 'Bank or cash?', text: 'The cheque takes money out of the bank account.' }],
+    explanation: 'Payments through the bank go on the credit side of the Bank Book. No cash moves, so the Cash Book is not touched.',
+    options: [
+      { id: 'a', text: 'Credit side of the Cash Book' },
+      { id: 'b', text: 'Debit side of the Bank Book' },
+      { id: 'c', text: 'Credit side of the Bank Book' },
+      { id: 'd', text: 'Credit side of both books' },
     ],
-    explanation: `The cash column balances at ${r(13640)}. The discount columns stand at ${r(100)} and ${r(240)}, and they stay unequal because they are not balanced.`,
-    title: 'Cash Book',
-    columns: ['Discount ₹', 'Cash ₹'],
-    labels: ['To Sonal Arora A/c', 'To Sales A/c', 'By Mukund Traders A/c', 'By Wages A/c', 'By Balance c/d', 'Total of debit side', 'Total of credit side', 'To Balance b/d', 'By Sales A/c', 'To Balance c/d'],
-    answer: [
-      { label: 'To Balance b/d', cells: [null, 6000], given: true },
-      { label: 'To Sonal Arora A/c', cells: [100, 4900] },
-      { label: 'To Sales A/c', cells: [null, 12000] },
-      { label: 'By Mukund Traders A/c', cells: [240, 7760] },
-      { label: 'By Wages A/c', cells: [null, 1500] },
-      { label: 'By Balance c/d', cells: [null, 13640] },
-      { label: 'Total of debit side', cells: [100, 22900], subtotal: true },
-      { label: 'Total of credit side', cells: [240, 22900], subtotal: true },
-      { label: 'To Balance b/d', cells: [null, 13640] },
-    ],
-    alternatives: {},
+    answer: 'c',
     errors: [
-      { value: 'Total of debit side', mistake: 'Balanced the discount columns.', why: 'Discount columns are only totalled.', key: true },
-      { value: 'To Sonal Arora A/c', mistake: 'Entered the debt in the cash column.', why: 'The cash column shows only the cash received.' },
-      { value: 'By Mukund Traders A/c', mistake: 'Put the discount received on the debit side.', why: 'Discount received goes beside the payment, on the credit side.' },
+      { value: 'a', mistake: 'Treated a cheque as cash.', why: 'With a separate Bank Book, the Cash Book takes cash alone.', key: true },
+      { value: 'b', mistake: 'Reversed the sides.', why: 'The Bank Book is the firm’s record: receipts are debited and payments credited.' },
+      { value: 'd', mistake: 'Recorded the payment twice.', why: 'Only the bank balance changes.' },
     ],
   },
   {
-    ...base(12, 'c8', 'medium', 4),
-    kind: 'long',
-    prompt: { text: 'Govind Motors makes many small payments every day. Explain how the imprest system of petty cash works and what the business gains from a Petty Cash Book.' },
+    ...base(14, 'c8', 'complex', 1),
+    kind: 'mcq',
+    prompt: { text: `Neem Tree Clinic gives its petty cashier an imprest of ${r(6000)} for each month. In April the cashier spent ${r(5150)}; in May, ${r(4700)}. How much did the main cashier hand over on 1 May, and how much cash did the petty cashier hold at the end of May?` },
     conventions: [],
-    hints: ['Start with the fixed sum.', 'Then say how it is restored, and why this helps.'],
-    working: [{ title: 'Plan the answer', text: 'Describe the system, its safeguards, then the benefits and the posting.' }],
-    explanation: 'A fixed sum is handed over, spending is paid back against vouchers, and the system saves time and work and controls small payments.',
-    steps: [
-      { text: 'A fixed sum sufficient for a short period is given to the petty cashier at the start, and what is spent is paid back at the end, restoring the sum.', marks: 1 },
-      { text: 'Safeguards: payments need vouchers and approval, large payments are left to the main cashier, and the petty cashier receives cash only as reimbursement.', marks: 1 },
-      { text: 'Gains: the chief cashier’s time is saved, the Cash Book and ledger carry less writing, and small payments are better controlled.', marks: 1 },
-      { text: 'Posting: each analysis column is debited to its own account, Petty Cash A/c is credited with the payments, and its balance is an asset shown with cash.', marks: 1 },
+    hints: ['On 1 May the fixed sum is made up again.'],
+    working: [{ title: 'Two steps', text: `1 May: ${r(5150)}, back to ${r(6000)}. End of May: ${r(6000)} − ${r(4700)} = ${r(1300)}` }],
+    explanation: `The amount spent in April, ${r(5150)}, is paid back. May then starts with ${r(6000)} and ends with ${r(1300)}.`,
+    options: [
+      { id: 'a', text: `${r(5150)} handed over; ${r(1300)} held` },
+      { id: 'b', text: `${r(850)} handed over; ${r(1300)} held` },
+      { id: 'c', text: `${r(6000)} handed over; ${r(2150)} held` },
+      { id: 'd', text: `${r(5150)} handed over; ${r(2150)} held` },
+    ],
+    answer: 'a',
+    errors: [
+      { value: 'b', mistake: 'Paid back the balance in hand.', why: 'What was spent is paid back, not what was left.', key: true },
+      { value: 'c', mistake: 'Handed over the full imprest again.', why: 'The cashier still held part of it, so only the amount spent is needed.' },
+      { value: 'd', mistake: 'Carried April’s balance on top of the fixed sum.', why: 'The balance is already part of the restored imprest.' },
+    ],
+  },
+  {
+    ...base(15, 'c7', 'medium', 1),
+    kind: 'mcq',
+    prompt: { text: `The discount columns of a Cash Book total ${r(1400)} on the debit side and ${r(900)} on the credit side. What is posted to the ledger?` },
+    conventions: [],
+    hints: ['Whose discount is on each side?'],
+    working: [{ title: 'Each total goes to its own account', text: 'Receipts from customers, with discount allowed, are on the debit side; payments to suppliers, with discount received, on the credit side.' }],
+    explanation: 'Discount allowed is an expense and is debited; discount received is an income and is credited. The two are not set off.',
+    options: [
+      { id: 'a', text: `Discount Allowed A/c Dr ${r(1400)}; Discount Received A/c Cr ${r(900)}` },
+      { id: 'b', text: `Discount Received A/c Dr ${r(1400)}; Discount Allowed A/c Cr ${r(900)}` },
+      { id: 'c', text: `Discount Allowed A/c Dr ${r(500)} only` },
+      { id: 'd', text: `Discount Allowed A/c Cr ${r(1400)}; Discount Received A/c Dr ${r(900)}` },
+    ],
+    answer: 'a',
+    errors: [
+      { value: 'b', mistake: 'Swapped the two accounts.', why: 'Discount beside a receipt is allowed to a customer.', key: true },
+      { value: 'c', mistake: 'Balanced the discount columns.', why: 'The columns are totalled one by one, not balanced against each other.' },
+      { value: 'd', mistake: 'Reversed the sides.', why: 'Discount allowed is an expense, so it is debited.' },
     ],
   },
 ];
@@ -523,21 +525,26 @@ const hw = (...ns: number[]) => ns.map((n) => `hw:${T}:${String(n).padStart(2, '
 const ladder = [
   lessonLevel(T, 1, 'Lesson: a home for every transaction'),
   cardsLevel(T, 2, 'Cards: books, discounts and cash'),
-  questionLevel(T, 3, 'recognition', 'Which book?', 10, 0.8, { kinds: ['tf', 'mcq'], difficulty: ['easy'], handwrittenIds: hw(1, 3, 4) }),
-  questionLevel(T, 4, 'practice', 'First entries and figures', 8, 0.7, { kinds: ['numeric', 'entry'], difficulty: ['easy'], handwrittenIds: hw(7) }),
-  questionLevel(T, 5, 'guided', 'Guided practice', 6, 0.7, { kinds: ['tf', 'mcq', 'numeric', 'entry'], difficulty: ['medium'], handwrittenIds: hw(2, 5) }, { hintsOpen: true }),
+  questionLevel(T, 3, 'recognition', 'Which book?', 10, 0.8, {
+    templateIds: ['A05.mcq-which-book', 'A05.mcq-post-book-total', 'A05.mcq-contra-entry', 'A05.mcq-bank-book', 'A05.mcq-petty-system', 'A05.tf-subsidiary-books', 'A05.tf-cash-book', 'A05.tf-petty-cash'],
+    handwrittenIds: hw(1, 3, 4, 13),
+  }),
+  questionLevel(T, 4, 'practice', 'First entries and figures', 8, 0.7, {
+    templateIds: ['A05.purchases-book-net-mcq', 'A05.simple-cash-balance-mcq', 'A05.petty-reimbursement-mcq', 'A05.discount-cash-received', 'A05.entry-post-returns-mcq', 'A05.entry-settle-with-discount-mcq'],
+    handwrittenIds: hw(7),
+  }),
+  questionLevel(T, 5, 'guided', 'Guided practice', 6, 0.7, { kinds: ['mcq', 'numeric', 'entry', 'tf'], difficulty: ['medium'], handwrittenIds: hw(2, 5) }, { hintsOpen: true }),
   questionLevel(T, 6, 'medium', 'Writing and posting the books', 8, 0.7, {
-    templateIds: ['A05.sales-book-total', 'A05.returns-book-total', 'A05.format-purchases-book', 'A05.entry-post-sales-book', 'A05.entry-opening', 'A05.mcq-journal-proper', 'A05.tf-returns-and-bills'],
+    templateIds: ['A05.sales-book-total-mcq', 'A05.returns-book-total-mcq', 'A05.entry-post-sales-book-mcq', 'A05.entry-opening', 'A05.mcq-journal-proper', 'A05.tf-returns-and-bills-pair', 'A05.mcq-trade-vs-cash-discount'],
     handwrittenIds: hw(6, 10),
   }),
   questionLevel(T, 7, 'medium', 'Cash, bank and petty cash', 8, 0.7, {
-    templateIds: ['A05.format-simple-cash-book', 'A05.bank-column-balance', 'A05.gst-inclusive-cash-sale', 'A05.tf-cheques', 'A05.format-petty-cash-book', 'A05.entry-petty-analysis', 'A05.card-net-receipt', 'A05.entry-card-sale'],
-    handwrittenIds: hw(8),
+    templateIds: ['A05.format-simple-cash-book', 'A05.bank-column-balance-mcq', 'A05.mcq-cheque-stage', 'A05.mcq-post-discount-total', 'A05.tf-bank-book-pair', 'A05.entry-petty-analysis'],
+    handwrittenIds: hw(8, 15),
   }),
-  questionLevel(T, 8, 'complex', 'Harder problems', 6, 0.7, { kinds: ['numeric', 'entry', 'mcq', 'format'], difficulty: ['complex'], handwrittenIds: hw(9, 11) }),
-  questionLevel(T, 9, 'mixed', 'Mixed review', 10, 0.7, { kinds: ['tf', 'mcq', 'numeric', 'entry', 'format', 'set', 'long'], difficulty: ['easy', 'medium', 'complex'], handwrittenIds: hw(12) }),
-  questionLevel(T, 10, 'challenge', 'Challenge', 10, 0.6, { kinds: ['tf', 'mcq', 'numeric', 'entry'], difficulty: ['medium', 'complex'] }),
-  questionLevel(T, 11, 'long', 'Exam-length questions', 3, 0.6, { templateIds: ['A05.format-three-column', 'A05.set-month-books', 'A05.long-cash-book', 'A05.long-subsidiary-books'] }),
+  questionLevel(T, 8, 'complex', 'Harder problems', 6, 0.7, { kinds: ['mcq', 'numeric'], difficulty: ['complex'], handwrittenIds: hw(9, 14) }),
+  questionLevel(T, 9, 'mixed', 'Mixed review', 10, 0.7, { kinds: ['tf', 'mcq', 'numeric', 'entry', 'format'], difficulty: ['easy', 'medium', 'complex'] }),
+  questionLevel(T, 10, 'challenge', 'Challenge', 10, 0.6, { kinds: ['mcq', 'numeric', 'entry'], difficulty: ['medium', 'complex'] }),
 ];
 
 // ---------------------------------------------------------------- glossary
@@ -554,6 +561,8 @@ const glossary = [
   { term: 'Contra entry', definition: 'An entry with both its sides in the Cash Book, such as cash deposited into the bank, marked C and not posted to the ledger.' },
   { term: 'Overdraft', definition: 'An amount owed to the bank when more has been withdrawn than was deposited. It is a credit balance in the bank column.' },
   { term: 'Imprest system', definition: 'A petty cash method in which a fixed sum is given and the amount spent is paid back at the end of each period.' },
+  { term: 'Bank Book', definition: 'A separate book for all receipts and payments through the bank, kept instead of a bank column in the Cash Book.' },
+  { term: 'Ordinary system', definition: 'A petty cash method in which a lump sum is given and the details are handed in when it has been used up.' },
 ];
 
 export const pack = definePack({
@@ -564,7 +573,7 @@ export const pack = definePack({
     unitTitle: 'Accounting fundamentals',
     title: 'Subsidiary books and cash book including petty cash',
     summary:
-      'Which book records what: purchases, sales, returns and bills books, the Journal proper and the opening entry; trade and cash discount; simple, two-column and three-column Cash Books with contra entries, cheques and overdrafts; posting the books; petty cash on the imprest system; and sales through debit and credit cards.',
+      'Which book records what: purchases, sales, returns and bills books, the Journal proper and the opening entry; trade and cash discount; simple, two-column and three-column Cash Books with contra entries, cheques and overdrafts; the Bank Book; posting the books; and petty cash on the ordinary and imprest systems.',
   },
   concepts,
   lesson,

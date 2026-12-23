@@ -4,7 +4,7 @@
  * organisation's subscriptions from the figures to the income and both adjusting entries. Each `verify`
  * reads the figures back from the prompt and rebuilds the answer from the rule.
  */
-import type { CommonError, EntryLine, EntryQuestion, FormatQuestion, NumericQuestion, SetQuestion } from '@/content/types';
+import type { CommonError, EntryLine, EntryQuestion, FormatQuestion } from '@/content/types';
 import { rich, table } from '@/content/rich';
 import type { Template } from '../api';
 import type { Rng } from '../rng';
@@ -16,9 +16,7 @@ import {
   FY_END,
   LIFE_RULE,
   LEGACY_RULE,
-  TOPIC,
   WHOLE,
-  WHOLE_ANSWER,
   entryBody,
   entryOk,
   err,
@@ -26,18 +24,14 @@ import {
   formatOk,
   line,
   meta,
-  near,
-  numericBody,
   pickOrg,
   pickYear,
   readAmount,
   rupees,
   rupeesIn,
-  sumOf,
   yearEnd,
   yearLabel,
   yearStart,
-  type Body,
   type Org,
 } from './A13.shared';
 import { fundFor } from './A13.case';
@@ -370,112 +364,9 @@ export const formatSubscriptionsAccountTemplate: Template<FormatQuestion> = {
   },
 };
 
-// ---------------------------------------------------------------- c2: a set on one organisation's subscriptions
-
-const ID = 'A13.set-subscriptions';
-
-export const setSubscriptionsTemplate: Template<SetQuestion> = {
-  ...meta(ID, 'c2', 'set', 'medium', 6),
-  generate(rng, ctx) {
-    const o = pickOrg(rng);
-    const y = pickYear(rng);
-    const f = subFigures(rng);
-    if (f === null) return null;
-    const inc = income(f);
-    const conventions = [FY_END, WHOLE, 'All subscriptions received were credited to Subscriptions A/c.'];
-    const num = numericBody({
-      prompt: rich(`(a) Find the subscription income of ${yearLabel(y)}.`),
-      conventions: [...conventions, WHOLE_ANSWER],
-      hints: ['h'],
-      working: [{ title: 'w', text: 'w' }],
-      explanation: `${rupees(f.recv)} - ${rupees(f.out1)} + ${rupees(f.out2)} + ${rupees(f.adv1)} - ${rupees(f.adv2)} = ${rupees(inc)}.`,
-      answer: inc,
-      errors: [
-        err(f.recv, 'Took the cash received as the income.', 'The four balances adjust the cash to the income of the year.', true),
-        err(f.recv + f.out1 + f.out2 - f.adv1 - f.adv2, 'Added last year’s arrears and deducted last year’s advance.', 'Arrears received were last year’s income; last year’s advance is this year’s.'),
-        err(f.recv + f.out2 - f.adv2, 'Ignored the opening balances.', 'The balances on 1 April also change what belongs to this year.'),
-      ],
-    });
-    const out = entryBody(rng, {
-      prompt: rich(`(b) Pass the adjusting entry for the subscriptions outstanding on ${yearEnd(y)}.`),
-      conventions,
-      hints: ['h'],
-      working: [{ title: 'w', text: 'w' }],
-      explanation: `${SUBS_OUT} Dr, ${SUBS} Cr ${rupees(f.out2)}.`,
-      answer: subscriptionEntry('outstanding', f.out2),
-      narration: 'Being subscriptions outstanding for the year.',
-      distractors: SUB_DISTRACTORS,
-      errors: subscriptionEntryErrors('outstanding', f.out2),
-    });
-    const adv = entryBody(rng, {
-      prompt: rich(`(c) Pass the adjusting entry for the subscriptions received in advance on ${yearEnd(y)}.`),
-      conventions,
-      hints: ['h'],
-      working: [{ title: 'w', text: 'w' }],
-      explanation: `${SUBS} Dr, ${SUBS_ADV} Cr ${rupees(f.adv2)}.`,
-      answer: subscriptionEntry('advance', f.adv2),
-      narration: 'Being subscriptions received in advance for next year.',
-      distractors: SUB_DISTRACTORS,
-      errors: subscriptionEntryErrors('advance', f.adv2),
-    });
-    if (num === null || out === null || adv === null) return null;
-    const head = (i: number, kind: 'numeric' | 'entry', marks: number) => ({
-      id: `gen:${ID}:1:${ctx.seed}#${i}`,
-      templateId: ID,
-      topicId: TOPIC,
-      conceptId: 'c2',
-      kind,
-      difficulty: 'medium' as const,
-      marks,
-      hints: [],
-      working: [],
-    });
-    const items: SetQuestion['items'] = [
-      { ...(num as Body<NumericQuestion>), ...head(1, 'numeric', 2), kind: 'numeric' },
-      { ...(out as Body<EntryQuestion>), ...head(2, 'entry', 2), kind: 'entry' },
-      { ...(adv as Body<EntryQuestion>), ...head(3, 'entry', 2), kind: 'entry' },
-    ];
-    return {
-      prompt: rich(
-        rng.pick([
-          `The subscription figures of ${o.name}, ${o.city}, for the year ended ${yearEnd(y)} are given below. Answer each part.`,
-          `${o.name} collects annual subscriptions from its ${o.payers}. Using the figures for ${yearLabel(y)} below, answer the parts that follow.`,
-        ]),
-        [subTable(y, f)],
-      ),
-      conventions,
-      hints: ['Income: cash received less last year’s arrears and next year’s advance, plus this year’s dues and last year’s advance.', 'Outstanding: an asset; received in advance: a liability.'],
-      working: [
-        { title: 'Subscription income', text: `${rupees(f.recv)} - ${rupees(f.out1)} + ${rupees(f.out2)} + ${rupees(f.adv1)} - ${rupees(f.adv2)} = ${rupees(inc)}` },
-        { title: 'Entries', text: `${SUBS_OUT} Dr, ${SUBS} Cr ${rupees(f.out2)}; ${SUBS} Dr, ${SUBS_ADV} Cr ${rupees(f.adv2)}` },
-      ],
-      explanation: `The income of the year is ${rupees(inc)}; the closing outstanding of ${rupees(f.out2)} is an asset and the advance of ${rupees(f.adv2)} a liability, each recorded by an adjusting entry.`,
-      items,
-    };
-  },
-  verify(q) {
-    const f = readSub(q.prompt.tables?.[0]?.rows);
-    if (Object.values(f).some((n) => !Number.isFinite(n))) return false;
-    const [a, b, c] = q.items;
-    return (
-      q.items.length === 3 &&
-      a?.kind === 'numeric' &&
-      near(a.answer, f.adv1 + f.recv + f.out2 - f.out1 - f.adv2) &&
-      a.errors.some((e) => e.key === true) &&
-      a.errors.every((e) => !near(e.value, a.answer)) &&
-      b?.kind === 'entry' &&
-      entryOk(b, [line(SUBS_OUT, 'dr', f.out2), line(SUBS, 'cr', f.out2)]) &&
-      c?.kind === 'entry' &&
-      entryOk(c, [line(SUBS, 'dr', f.adv2), line(SUBS_ADV, 'cr', f.adv2)]) &&
-      sumOf(q.items.map((i) => i.marks)) === q.marks
-    );
-  },
-};
-
 export const entryTemplates: Template[] = [
   entrySubscriptionTemplate,
   entryReceiptTemplate,
   entryFundTemplate,
   formatSubscriptionsAccountTemplate,
-  setSubscriptionsTemplate,
 ];

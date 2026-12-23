@@ -4,22 +4,15 @@
  * goes through it.
  */
 import type { EntryLine } from '@/content/types';
-import { AC, line, loanAccount, partyAccount, type Tax, taxLines } from './A03.shared';
+import { AC, line, loanAccount, partyAccount } from './A03.shared';
 
 const R = '₹ ([\\d,]+)';
 const N = '(.+?)';
 const P = '([\\d.]+)';
-const T = '(CGST and SGST at [\\d.]+% each|IGST at [\\d.]+%)';
+
 
 const num = (s: string | undefined) => Number((s ?? '').replace(/,/g, ''));
 const pair = (dr: string, cr: string, a: number): EntryLine[] => [line(dr, 'dr', a), line(cr, 'cr', a)];
-
-function taxOf(s: string | undefined): Tax | null {
-  const m = /^CGST and SGST at ([\d.]+)% each$|^IGST at ([\d.]+)%$/.exec(s ?? '');
-  if (!m) return null;
-  return m[1] !== undefined ? { intra: true, rate: Number(m[1]) } : { intra: false, rate: Number(m[2]) };
-}
-const whole = (t: Tax) => (t.intra ? 2 : 1) * t.rate;
 
 const expenseAccount: Record<string, string> = {
   rent: AC.rent,
@@ -69,85 +62,6 @@ const RULES: [RegExp, Reader][] = [
   [new RegExp(`^${N}, who owed ${R}, is declared insolvent and nothing can be recovered\\.$`), (m) => pair(AC.badDebts, partyAccount(m[1] ?? ''), num(m[2]))],
   [new RegExp(`^${N}, who owed ${R}, is declared insolvent and paid ${R} by cheque as a final payment; the rest is written off\\.$`), (m) => [line(AC.bank, 'dr', num(m[3])), line(AC.badDebts, 'dr', num(m[2]) - num(m[3])), line(partyAccount(m[1] ?? ''), 'cr', num(m[2]))]],
   [new RegExp(`^A debt of ${R} from ${N} was written off last year; ${N} has now paid ${R} by cheque\\.$`), (m) => pair(AC.bank, AC.badDebtsRecovered, num(m[4]))],
-
-  // GST
-  [new RegExp(`^Bought goods for resale from ${N} for ${R} plus ${T}, (on credit|paying by cheque)\\.$`), (m) => {
-    const t = taxOf(m[3]);
-    if (!t) return null;
-    const v = num(m[2]);
-    return [line(AC.purchases, 'dr', v), ...taxLines(t, v, 'input', 'dr'), line(m[4] === 'on credit' ? partyAccount(m[1] ?? '') : AC.bank, 'cr', v + (v * whole(t)) / 100)];
-  }],
-  [new RegExp(`^Sold goods to ${N} for ${R} plus ${T}, (on credit|receiving a cheque)\\.$`), (m) => {
-    const t = taxOf(m[3]);
-    if (!t) return null;
-    const v = num(m[2]);
-    return [line(m[4] === 'on credit' ? partyAccount(m[1] ?? '') : AC.bank, 'dr', v + (v * whole(t)) / 100), line(AC.sales, 'cr', v), ...taxLines(t, v, 'output', 'cr')];
-  }],
-  [new RegExp(`^Sold goods to ${N} for ${R} including ${T}, on credit\\.$`), (m) => {
-    const t = taxOf(m[3]);
-    if (!t) return null;
-    const g = num(m[2]);
-    const v = (g * 100) / (100 + whole(t));
-    return [line(partyAccount(m[1] ?? ''), 'dr', g), line(AC.sales, 'cr', v), ...taxLines(t, v, 'output', 'cr')];
-  }],
-  [new RegExp(`^Bought goods for resale from ${N} for ${R} including ${T}, on credit\\.$`), (m) => {
-    const t = taxOf(m[3]);
-    if (!t) return null;
-    const g = num(m[2]);
-    const v = (g * 100) / (100 + whole(t));
-    return [line(AC.purchases, 'dr', v), ...taxLines(t, v, 'input', 'dr'), line(partyAccount(m[1] ?? ''), 'cr', g)];
-  }],
-  [new RegExp(`^Returned goods valued at ${R} to ${N}; they had been bought with ${T} on credit and the amount is still owed\\.$`), (m) => {
-    const t = taxOf(m[3]);
-    if (!t) return null;
-    const v = num(m[1]);
-    return [line(partyAccount(m[2] ?? ''), 'dr', v + (v * whole(t)) / 100), line(AC.purchasesReturns, 'cr', v), ...taxLines(t, v, 'input', 'cr')];
-  }],
-  [new RegExp(`^${N} returned goods valued at ${R}; they had been sold with ${T} on credit and the amount is still unpaid\\.$`), (m) => {
-    const t = taxOf(m[3]);
-    if (!t) return null;
-    const v = num(m[2]);
-    return [line(AC.salesReturns, 'dr', v), ...taxLines(t, v, 'output', 'dr'), line(partyAccount(m[1] ?? ''), 'cr', v + (v * whole(t)) / 100)];
-  }],
-  [new RegExp(`^${N} was allowed a rebate of ${R} because goods supplied were defective; they had been sold with ${T} on credit and the amount is still unpaid\\.$`), (m) => {
-    const t = taxOf(m[3]);
-    if (!t) return null;
-    const v = num(m[2]);
-    return [line(AC.rebate, 'dr', v), ...taxLines(t, v, 'output', 'dr'), line(partyAccount(m[1] ?? ''), 'cr', v + (v * whole(t)) / 100)];
-  }],
-  [new RegExp(`^Sold goods at a list price of ${R} less ${P}% trade discount and ${P}% cash discount, plus ${T}, and received a cheque at once\\.$`), (m) => {
-    const t = taxOf(m[4]);
-    if (!t) return null;
-    const net = (num(m[1]) * (100 - num(m[2]))) / 100;
-    const disc = (net * num(m[3])) / 100;
-    return [line(AC.bank, 'dr', net + (net * whole(t)) / 100 - disc), line(AC.discountAllowed, 'dr', disc), line(AC.sales, 'cr', net), ...taxLines(t, net, 'output', 'cr')];
-  }],
-  [new RegExp(`^(The owner took goods costing ${R} for personal use|Goods costing ${R} were given away as free samples|Goods costing ${R} were lost in a fire and are not insured); they had been bought with ${T}\\.$`), (m) => {
-    const t = taxOf(m[5]);
-    if (!t) return null;
-    const v = num(m[2] ?? m[3] ?? m[4]);
-    const head = (m[1] ?? '').startsWith('The owner') ? AC.drawings : (m[1] ?? '').includes('samples') ? AC.advertisement : AC.lossByFire;
-    return [line(head, 'dr', v + (v * whole(t)) / 100), line(AC.purchases, 'cr', v), ...taxLines(t, v, 'input', 'cr')];
-  }],
-  [new RegExp(`^Paid rent of ${R} plus ${T} by cheque\\.$`), (m) => {
-    const t = taxOf(m[2]);
-    if (!t) return null;
-    const v = num(m[1]);
-    return [line(AC.rent, 'dr', v), ...taxLines(t, v, 'input', 'dr'), line(AC.bank, 'cr', v + (v * whole(t)) / 100)];
-  }],
-  [new RegExp(`^Received commission of ${R} plus ${T} by cheque\\.$`), (m) => {
-    const t = taxOf(m[2]);
-    if (!t) return null;
-    const v = num(m[1]);
-    return [line(AC.bank, 'dr', v + (v * whole(t)) / 100), line(AC.commissionReceived, 'cr', v), ...taxLines(t, v, 'output', 'cr')];
-  }],
-  [new RegExp(`^Bought a machine from ${N} for ${R} plus ${T}; paid ${R} by cheque and the rest is due later\\.$`), (m) => {
-    const t = taxOf(m[3]);
-    if (!t) return null;
-    const v = num(m[2]);
-    const paid = num(m[4]);
-    return [line(AC.machinery, 'dr', v), ...taxLines(t, v, 'input', 'dr'), line(AC.bank, 'cr', paid), line(partyAccount(m[1] ?? ''), 'cr', v + (v * whole(t)) / 100 - paid)];
-  }],
 ];
 
 /** The entry a transaction sentence calls for, or null when no rule reads it. */

@@ -1,5 +1,5 @@
 /**
- * Shared pieces for the A03 templates (journal entries and the accounting equation, including GST):
+ * Shared pieces for the A03 templates (the accounting cycle, journal entries and the accounting equation):
  * the cast, conventions, account names and the builders of multiple-choice, true/false and entry
  * questions. Account names follow the conventions of the accounts topics already written.
  */
@@ -8,7 +8,6 @@ import type {
   Difficulty,
   EntryLine,
   EntryQuestion,
-  LongQuestion,
   McqQuestion,
   QuestionKind,
   TfQuestion,
@@ -17,7 +16,7 @@ import { rich } from '@/content/rich';
 import type { Template } from '../api';
 import { mcqFromErrors } from '../errors';
 import type { Rng } from '../rng';
-import { entryBody, entryOk, sumOf, type Body } from '../shared/accountsBody';
+import { entryBody, entryOk, type Body } from '../shared/accountsBody';
 
 export * from '../shared/accountsBody';
 
@@ -33,9 +32,6 @@ export const WHOLE = 'Amounts are in whole rupees.';
 export const WHOLE_ANSWER = 'Give the answer in whole rupees.';
 export const GOODS = 'Goods bought for resale are debited to Purchases A/c and goods sold are credited to Sales A/c.';
 export const ONE_ENTRY = 'Pass one combined journal entry.';
-export const GST_RATE = 'The GST rates used are those stated in the question.';
-export const GST_NET = 'Purchases, expenses and sales are recorded without GST; GST goes to its own input or output accounts.';
-export const GST_CREDIT = 'Input tax credit is available on every purchase unless the question says otherwise.';
 export const STOCK_ASSET = 'Goods bought are counted as an asset until they are sold.';
 export const TF_ASK = 'State whether the statement is true or false, and give a reason.';
 
@@ -69,12 +65,6 @@ export const AC = {
   lossByFire: 'Loss by Fire A/c',
   debtors: 'Sundry Debtors A/c',
   creditors: 'Sundry Creditors A/c',
-  inputCgst: 'Input CGST A/c',
-  inputSgst: 'Input SGST A/c',
-  inputIgst: 'Input IGST A/c',
-  outputCgst: 'Output CGST A/c',
-  outputSgst: 'Output SGST A/c',
-  outputIgst: 'Output IGST A/c',
 } as const;
 
 export const partyAccount = (name: string) => `${name} A/c`;
@@ -110,34 +100,6 @@ export const pickCast = (rng: Rng): Cast => ({
   supplier: rng.pick(SUPPLIERS),
   lender: rng.pick(LENDERS),
 });
-
-// ---------------------------------------------------------------- tax
-
-/** A GST charge: CGST and SGST at `rate` each, or IGST at `rate`. */
-export interface Tax {
-  intra: boolean;
-  rate: number;
-}
-
-export const INTRA_RATES = [2.5, 6, 9] as const;
-export const INTER_RATES = [5, 12, 18] as const;
-
-export const pickTax = (rng: Rng, intra = rng.bool()): Tax => ({ intra, rate: rng.pick(intra ? INTRA_RATES : INTER_RATES) });
-export const taxText = (t: Tax) => (t.intra ? `CGST and SGST at ${t.rate}% each` : `IGST at ${t.rate}%`);
-/** The whole tax rate, as a percentage. */
-export const fullRate = (t: Tax) => (t.intra ? t.rate * 2 : t.rate);
-export const taxOn = (t: Tax, value: number) => (value * fullRate(t)) / 100;
-
-/** Input or output GST lines on `value`, on the given side. */
-export function taxLines(t: Tax, value: number, which: 'input' | 'output', side: 'dr' | 'cr'): EntryLine[] {
-  const part = (value * t.rate) / 100;
-  if (t.intra) {
-    return which === 'input'
-      ? [{ account: AC.inputCgst, side, amount: part }, { account: AC.inputSgst, side, amount: part }]
-      : [{ account: AC.outputCgst, side, amount: part }, { account: AC.outputSgst, side, amount: part }];
-  }
-  return [{ account: which === 'input' ? AC.inputIgst : AC.outputIgst, side, amount: part }];
-}
 
 // ---------------------------------------------------------------- objective bodies
 
@@ -250,9 +212,10 @@ export function entryTemplate(p: {
   read: (text: string) => EntryLine[] | null;
   fmt: (n: number) => string;
   marks?: number;
+  version?: number;
 }): Template<EntryQuestion> {
   return {
-    ...meta(p.id, p.conceptId, 'entry', p.difficulty, p.marks ?? 2),
+    ...meta(p.id, p.conceptId, 'entry', p.difficulty, p.marks ?? 2, p.version),
     generate(rng): Body<EntryQuestion> | null {
       const c = pickCast(rng);
       const s = p.make(rng, c);
@@ -270,14 +233,4 @@ export function entryTemplate(p: {
       return expected !== null && entryOk(q, expected);
     },
   };
-}
-
-// ---------------------------------------------------------------- long answers
-
-export function longOk(q: LongQuestion, checks: RegExp[]): boolean {
-  return (
-    q.steps.length === checks.length &&
-    q.steps.every((s, i) => checks[i]?.test(s.text) ?? false) &&
-    sumOf(q.steps.map((s) => s.marks)) === q.marks
-  );
 }

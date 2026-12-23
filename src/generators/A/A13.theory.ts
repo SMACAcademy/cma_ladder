@@ -17,7 +17,6 @@ import {
   LEGACY_RULE,
   LIFE_RULE,
   err,
-  longTemplate,
   lower,
   mcqBody,
   meta,
@@ -818,50 +817,6 @@ export const mcqCapitalFundTemplate: Template<McqQuestion> = {
   },
 };
 
-// ---------------------------------------------------------------- long answers
-
-export const longRpVsIeTemplate = longTemplate({
-  id: 'A13.long-receipts-and-payments-vs-income-and-expenditure',
-  conceptId: 'c1',
-  difficulty: 'easy',
-  prompts: [
-    (o) => `The secretary of ${o.name} asks why the treasurer prepares an Income and Expenditure Account when a Receipts and Payments Account is already ready. Distinguish between the two accounts.`,
-    (o) => `Give four points of difference between the Receipts and Payments Account and the Income and Expenditure Account of ${o.name}.`,
-    (o) => `Explain how the Income and Expenditure Account of ${o.name} differs from its Receipts and Payments Account.`,
-  ],
-  steps: [
-    'Nature: the Receipts and Payments Account is a summary of the cash book (a real account); the Income and Expenditure Account is a revenue account, like a Profit and Loss Account (a nominal account).',
-    'Items: the Receipts and Payments Account records all cash received and paid, capital or revenue, of any year; the Income and Expenditure Account records only revenue items of the current year.',
-    'Basis: the Receipts and Payments Account is on the cash basis; the Income and Expenditure Account is on the accrual basis, so it includes outstanding and prepaid items and non-cash items such as depreciation.',
-    'Balance: the Receipts and Payments Account opens and closes with the cash and bank balance; the Income and Expenditure Account ends with a surplus or deficit, carried to the capital fund.',
-  ],
-  checks: [/^Nature: .*cash book.*revenue account/, /^Items: .*capital or revenue.*only revenue items/, /^Basis: .*cash basis.*accrual basis.*depreciation/, /^Balance: .*cash and bank.*surplus or deficit/],
-  hints: ['Compare the two accounts on nature, items, basis and balance.'],
-  working: 'Four points: nature, items, basis, balance.',
-  explanation: 'The Receipts and Payments Account summarises cash of every kind and year; the Income and Expenditure Account measures the surplus or deficit of the year on the accrual basis.',
-});
-
-export const longSpecialItemsTemplate = longTemplate({
-  id: 'A13.long-special-items',
-  conceptId: 'c4',
-  difficulty: 'medium',
-  prompts: [
-    (o) => `The new treasurer of ${o.name} is unsure how to treat some receipts. Explain the treatment of legacies, donations, entrance fees, life membership fees and the sale of old assets.`,
-    (o) => `How are the following treated in the final statements of ${o.name}: legacies, donations, entrance fees, life membership fees and the sale of old assets? Explain each.`,
-  ],
-  steps: [
-    'Legacies: an amount left by will is a non-recurring capital receipt, added to the capital fund.',
-    'Donations: a donation for a stated purpose is credited to a fund for that purpose on the liabilities side; a general donation is usually treated as income, though a large one may be capitalised.',
-    'Entrance fees: paid once on joining; the organisation may capitalise them, or treat them as revenue because they are usually small and new members join every year. The rules of the organisation decide.',
-    'Life membership fees: paid once instead of yearly subscriptions, so they are a capital receipt, added to the capital fund (or a life membership fund).',
-    'Sale of old assets: the proceeds are a capital receipt; only the profit or loss over the book value goes to the Income and Expenditure Account. The sale of old newspapers is revenue income.',
-  ],
-  checks: [/^Legacies: .*capital fund/, /^Donations: .*stated purpose.*general donation/, /^Entrance fees: .*capitalise.*revenue/, /^Life membership fees: .*capital receipt/, /^Sale of old assets: .*profit or loss/],
-  hints: ['For each item ask: is it recurring, and was it given for a purpose?'],
-  working: 'Five points, one for each item.',
-  explanation: 'Recurring receipts of the year are income; one-off receipts, receipts for a stated purpose and the proceeds of assets are capital, with only the profit or loss on sale taken to income.',
-});
-
 export const theoryTemplates: Template[] = [
   tfRpTemplate,
   tfSubscriptionsTemplate,
@@ -877,6 +832,4 @@ export const theoryTemplates: Template[] = [
   mcqConsumablesTemplate,
   mcqFundExcessTemplate,
   mcqCapitalFundTemplate,
-  longRpVsIeTemplate,
-  longSpecialItemsTemplate,
 ];

@@ -1,22 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import type { EntryLine, EntryQuestion, FormatQuestion, McqQuestion, NumericQuestion, Question, SetQuestion, TfQuestion } from '@/content/types';
+import type { EntryLine, EntryQuestion, FormatQuestion, McqQuestion, NumericQuestion, Question, TfQuestion } from '@/content/types';
 import { buildQuestion, type Template } from '@/generators/api';
 import { runHarness, visibleStrings } from '@/generators/harness';
 import { makeRng } from '@/generators/rng';
-import { templates } from '@/generators/A/A06';
+import { own as ownTemplates, templates } from '@/generators/A/A06';
 import { accountsTouched, profitChange, readError, rectifyFrom, trialBalanceGap } from '@/generators/A/A06.check';
 import { NOMINAL_ACCOUNTS, SCENARIOS, isOneSided, nextYearOf, profitEffect, suspenseIn, wrongFigure } from '@/generators/A/A06.errors';
 import { sameLines } from '@/generators/A/A06.shared';
 import { mark } from '@/play/marking';
 import { loadDenylist } from '../../../scripts/audit-originality';
 
-/** The topic without the multiple-choice twins of its numeric questions, which `mcqTwin.test.ts` and the harness check. */
-const ownTemplates = templates.filter((t) => !t.id.endsWith('-mcq'));
-
 /** The local originality denylist (env ORIGINALITY_DENYLIST or .audit/denylist.txt); empty when neither exists. */
 const DENYLIST = loadDenylist();
 
 const IDS: [string, Question['kind'], Question['difficulty'], string][] = [
+  ['A06.mcq-adjust-or-rectify', 'mcq', 'easy', 'c8'],
+  ['A06.mcq-adjusting-entry', 'mcq', 'medium', 'c8'],
+  ['A06.mcq-adjusted-profit', 'mcq', 'complex', 'c8'],
+  ['A06.mcq-suspense-side', 'mcq', 'complex', 'c4'],
   ['A06.entry-two-sided', 'entry', 'easy', 'c5'],
   ['A06.entry-error-of-principle', 'entry', 'easy', 'c5'],
   ['A06.entry-wrong-figure-in-book', 'entry', 'medium', 'c5'],
@@ -31,9 +32,6 @@ const IDS: [string, Question['kind'], Question['difficulty'], string][] = [
   ['A06.corrected-net-profit', 'numeric', 'medium', 'c7'],
   ['A06.corrected-net-profit-with-suspense', 'numeric', 'complex', 'c7'],
   ['A06.format-suspense-account', 'format', 'medium', 'c4'],
-  ['A06.set-eight-errors-suspense', 'set', 'complex', 'c4'],
-  ['A06.set-effect-on-profit', 'set', 'complex', 'c7'],
-  ['A06.set-next-year', 'set', 'complex', 'c6'],
   ['A06.mcq-affects-trial-balance', 'mcq', 'easy', 'c2'],
   ['A06.mcq-disclosed-by-trial-balance', 'mcq', 'easy', 'c2'],
   ['A06.mcq-type-of-error', 'mcq', 'easy', 'c1'],
@@ -47,14 +45,10 @@ const IDS: [string, Question['kind'], Question['difficulty'], string][] = [
   ['A06.tf-suspense', 'tf', 'medium', 'c4'],
   ['A06.tf-rectification-stage', 'tf', 'medium', 'c6'],
   ['A06.tf-effect-on-profit', 'tf', 'medium', 'c7'],
-  ['A06.long-types-of-errors', 'long', 'easy', 'c1'],
-  ['A06.long-errors-not-disclosed', 'long', 'medium', 'c2'],
-  ['A06.long-stages-of-rectification', 'long', 'medium', 'c5'],
-  ['A06.long-suspense-account', 'long', 'medium', 'c4'],
 ];
 
 function byId(id: string): Template {
-  const t = templates.find((x) => x.id === id);
+  const t = [...ownTemplates, ...templates].find((x) => x.id === id);
   if (!t) throw new Error(`no template ${id}`);
   return t;
 }
@@ -99,13 +93,21 @@ function tampered(q: Question): Question {
 
 describe('A06 rectification of errors generators', () => {
   it('has every planned template with its kind, difficulty, concept and topic', () => {
-    expect(templates.length).toBeGreaterThanOrEqual(30);
     expect(ownTemplates.map((t) => t.id).sort()).toEqual(IDS.map((x) => x[0]).sort());
     for (const [id, kind, difficulty, concept] of IDS) {
       const t = byId(id);
       expect([t.kind, t.difficulty, t.conceptId, t.topicId], id).toEqual([kind, difficulty, concept, 'A06']);
     }
     expect(new Set(templates.map((t) => t.id)).size).toBe(templates.length);
+  });
+
+  it('fits the exam: 18 templates or more, 70% mcq, five mcq at each difficulty, unique ids, every concept served', () => {
+    expect(new Set(templates.map((t) => t.id)).size).toBe(templates.length);
+    expect(templates.length).toBeGreaterThanOrEqual(18);
+    const mcq = templates.filter((t) => t.kind === 'mcq');
+    expect(mcq.length / templates.length).toBeGreaterThanOrEqual(0.7);
+    for (const d of ['easy', 'medium', 'complex'] as const) expect(mcq.filter((t) => t.difficulty === d).length, d).toBeGreaterThanOrEqual(5);
+    for (const c of ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8']) expect(templates.filter((t) => t.conceptId === c).length, c).toBeGreaterThanOrEqual(2);
   });
 
   it('all A06 templates pass the harness over 300 seeds', () => {
@@ -260,7 +262,7 @@ describe('A06 error catalogue', () => {
 
   it('refuses errors it cannot read and names that do not match', () => {
     expect(readError('The sales book was miscast by ₹ 2,000.')).toBeNull();
-    expect(readError('Goods sold on credit to Kiran Joshi for ₹ 4,000 were correctly entered in the sales book but not posted to the account of Anita Verma.')).toBeNull();
+    expect(readError('Goods sold on credit to Kiran Joshi for ₹ 4,000 were correctly entered in the sales book but never posted to the account of Anita Verma.')).toBeNull();
     expect(readError('Cash of ₹ 3,000 paid to Rekha Stores was posted to the credit of the account of Gill Wholesalers.')).toBeNull();
   });
 
@@ -310,8 +312,6 @@ describe('A06 hand-checked templates', () => {
       const q = build<EntryQuestion>('A06.entry-next-year', seed);
       expect(q.answer.some((x) => NOMINAL_ACCOUNTS.has(x.account)), q.prompt.text).toBe(false);
       expect(q.answer.some((x) => x.account === 'Profit and Loss Adjustment A/c'), q.prompt.text).toBe(true);
-      const set = build<SetQuestion>('A06.set-next-year', seed);
-      for (const item of set.items) if (item.kind === 'entry') expect(item.answer.some((x) => NOMINAL_ACCOUNTS.has(x.account)), item.id).toBe(false);
     }
   });
 
@@ -333,38 +333,6 @@ describe('A06 hand-checked templates', () => {
       const rows = f.answer.slice(1, -1);
       const net = rows.reduce((s, r) => s + (r.cells[0] ?? 0) - (r.cells[1] ?? 0), 0);
       expect(f.answer[0]?.cells).toEqual(net < 0 ? [-net, null] : [null, net]);
-    }
-  });
-
-  it('the eight-error set is exam size and its Suspense Account takes exactly the entries through Suspense A/c', () => {
-    for (let seed = 1; seed <= 40; seed++) {
-      const q = build<SetQuestion>('A06.set-eight-errors-suspense', seed);
-      expect(q.marks).toBe(12);
-      expect(q.items.map((i) => i.kind)).toEqual([...Array<string>(8).fill('entry'), 'format']);
-      const entries = q.items.slice(0, 8) as EntryQuestion[];
-      const viaSuspense = entries.filter((e) => e.answer.some((x) => x.account === 'Suspense A/c'));
-      expect(viaSuspense.length).toBeGreaterThanOrEqual(5);
-      const format = q.items[8] as FormatQuestion;
-      expect(format.answer.length).toBe(viaSuspense.length + 2);
-      for (const e of viaSuspense) {
-        const s = e.answer.find((x) => x.account === 'Suspense A/c');
-        const other = e.answer.find((x) => x.account !== 'Suspense A/c');
-        const row = format.answer.find((r) => r.label === `${s?.side === 'dr' ? 'To' : 'By'} ${other?.account ?? ''}`);
-        expect(row?.cells, e.id).toEqual(s?.side === 'dr' ? [s.amount, null] : [null, s?.amount ?? 0]);
-      }
-    }
-  });
-
-  it('the corrected profit adds up the effects shown in the profit set', () => {
-    for (let seed = 1; seed <= 30; seed++) {
-      const q = build<SetQuestion>('A06.set-effect-on-profit', seed);
-      const p = Number((/net profit of ₹ ([\d,]+)\./.exec(q.prompt.text)?.[1] ?? '').replace(/,/g, ''));
-      const effects = (q.items.slice(0, 5) as McqQuestion[]).map((m) => {
-        const text = m.options.find((o) => o.id === m.answer)?.text ?? '';
-        const n = Number((/₹ ([\d,]+)/.exec(text)?.[1] ?? '0').replace(/,/g, ''));
-        return text.includes('increases') ? n : text.includes('decreases') ? -n : 0;
-      });
-      expect((q.items[5] as NumericQuestion).answer).toBe(p + effects.reduce((a, b) => a + b, 0));
     }
   });
 

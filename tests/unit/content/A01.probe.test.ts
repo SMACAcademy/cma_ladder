@@ -6,19 +6,16 @@
  * drawing past seed 1300 until every scenario the template can take has appeared.
  */
 import { describe, expect, it } from 'vitest';
-import type { LongQuestion, McqQuestion, NumericQuestion, Question, TfQuestion } from '@/content/types';
+import type { McqQuestion, NumericQuestion, Question, TfQuestion } from '@/content/types';
 import { buildQuestion } from '@/generators/api';
-import { templates } from '@/generators/A/A01';
-
-/** The topic without the multiple-choice twins of its numeric questions, which `mcqTwin.test.ts` and the harness check. */
-const ownTemplates = templates.filter((t) => !t.id.endsWith('-mcq'));
+import { own as ownTemplates } from '@/generators/A/A01';
 
 const SEEDS = Array.from({ length: 301 }, (_, i) => 1000 + i);
 
 const probed = new Set<string>();
 function build<Q extends Question>(id: string, seed: number): Q {
   probed.add(id);
-  const t = templates.find((x) => x.id === id);
+  const t = ownTemplates.find((x) => x.id === id);
   if (!t) throw new Error(`no template ${id}`);
   return buildQuestion(t, seed).question as Q;
 }
@@ -85,7 +82,7 @@ function theoryTf(id: string, rules: [string, RegExp, boolean | ((t: string) => 
 
 // ---------------------------------------------------------------- c1 to c3
 
-describe('A01 probe: meaning, users, sub-fields', () => {
+describe('A01 probe: meaning, users, book-keeping', () => {
   theoryMcq('A01.mcq-process-stage', [
     ['identify', /gift .* received from a relative must not/, 'Identifying the transaction'],
     ['record', /writes each day’s transactions in the journal/, 'Recording (journalising)'],
@@ -127,12 +124,15 @@ describe('A01 probe: meaning, users, sub-fields', () => {
     ['once a year', /only once a year/, false],
   ]);
 
-  theoryMcq('A01.mcq-subfield', [
-    ['financial', /Statement of Profit and Loss and the Balance Sheet for shareholders/, 'Financial accounting'],
-    ['cost', /cost of making one unit of each product/, 'Cost accounting'],
-    ['management', /budgets and reports .* make a part in-house or buy/, 'Management accounting'],
-    ['social', /reducing pollution/, 'Social responsibility accounting'],
-    ['human', /value on the skills and experience of its employees/, 'Human resource accounting'],
+  theoryMcq('A01.mcq-bookkeeping-or-accounting', [
+    ['cash book', /receipts and payments in the cash book/, 'Book-keeping'],
+    ['posting', /posts last week’s journal entries/, 'Book-keeping'],
+    ['invoices', /every purchase invoice .* in date order/, 'Book-keeping'],
+    ['statements', /into a Profit and Loss Account and a Balance Sheet/, 'Accounting beyond book-keeping'],
+    ['margin', /why the margin on sales fell/, 'Accounting beyond book-keeping'],
+    ['bank note', /sends the bank a note/, 'Accounting beyond book-keeping'],
+    ['course', /enrols for a course/, 'Accountancy as a discipline'],
+    ['one word', /one word that covers/, 'Accountancy as a discipline'],
   ]);
 
   theoryTf('A01.tf-bookkeeping', [
@@ -140,29 +140,12 @@ describe('A01 probe: meaning, users, sub-fields', () => {
     ['reversed', /accounting is one part of book-keeping/, false],
     ['base', /base on which accounting is built/, true],
     ['skill', /book-keeping calls for more analytical skill/, false],
-    ['subfields', /are all sub-fields of accounting/, true],
+    ['wider word', /Accountancy is a wider word than accounting/, true],
     ['bk analyses', /book-keeping ends with analysing/, false],
-    ['hra', /human resource accounting .* value of the people/, true],
-    ['sra', /Social responsibility accounting .* another name/, false],
+    ['posting', /posts journal entries to the ledger, the work is still book-keeping/, true],
+    ['wider reversed', /accounting is wider than accountancy/, false],
   ]);
 
-  it('long answers: one mark per point, marks add up, every basis order appears', () => {
-    const orders = new Set<string>();
-    for (const seed of SEEDS) {
-      const l = build<LongQuestion>('A01.long-limitations', seed);
-      expect(l.marks).toBe(5);
-      expect(l.steps.map((s) => s.marks)).toEqual([1, 1, 1, 1, 1]);
-      const b = build<LongQuestion>('A01.long-bookkeeping-vs-accounting', seed);
-      expect(b.marks).toBe(4);
-      expect(b.steps.map((s) => s.marks)).toEqual([1, 1, 1, 1]);
-      const asked = /in this order: (.+)\.$/.exec(b.prompt.text)?.[1]?.split(/, | and /) ?? [];
-      expect(b.steps.map((s) => (s.text.split(':')[0] ?? '').toLowerCase())).toEqual(asked);
-      for (const s of b.steps) expect(s.text, `seed ${seed}`).toMatch(/: book-keeping .*; accounting /);
-      orders.add([...asked].sort().join('|'));
-    }
-    // All five 4-of-5 selections of the bases appear.
-    expect(orders.size).toBe(5);
-  });
 });
 
 // ---------------------------------------------------------------- c4 to c6
@@ -210,6 +193,35 @@ describe('A01 probe: basic concepts, accrual, cost', () => {
     ['stop', /stop its operations/, false],
     ['capital figure', /has total assets of .* owes outsiders/, (t) => { const [a, l, c] = amts(t); return a - l === c; }],
   ]);
+
+  it('A01.mcq-capital-dual-aspect and A01.mcq-accrual-profit: every slip exact', () => {
+    for (const seed of SEEDS) {
+      const q = build<McqQuestion>('A01.mcq-capital-dual-aspect', seed);
+      const assets = row(q, /^Cash/) + row(q, /^Goods/) + row(q, /^Due from/) + row(q, /^Shop eq/);
+      const [owed, loan, card] = [row(q, /^Due to/), row(q, /^Bank loan/), row(q, /credit card/)];
+      expect(amt(answerText(q)), `seed ${seed}`).toBe(assets - owed - loan);
+      const slips: Record<string, number> = {
+        'Deducted the owner’s credit card dues.': assets - owed - loan - card,
+        'Took total assets as the capital.': assets,
+        'Deducted the creditors but not the bank loan.': assets - owed,
+        'Deducted the bank loan but not the creditors.': assets - loan,
+      };
+      for (const w of wrong(q)) expect(amt(w.text), `${seed} ${w.mistake}`).toBe(slips[w.mistake]);
+
+      const p = build<McqQuestion>('A01.mcq-accrual-profit', seed);
+      const [inn, next, due] = [row(p, /^Fees received/), row(p, /^Of the fees/), row(p, /^Fees for work/)];
+      const [out, ahead, unpaid] = [row(p, /^Expenses paid/), row(p, /^Of the expenses/), row(p, /^Expenses of the year not/)];
+      expect(amt(answerText(p)), `seed ${seed}`).toBe(inn - next + due - out + ahead - unpaid);
+      const slip: Record<string, number> = {
+        'Took cash received less cash paid.': inn - out,
+        'Added the unpaid items but left next year’s amounts in.': inn + due - out - unpaid,
+        'Adjusted the fees but not the expenses.': inn - next + due - out,
+        'Adjusted the expenses but not the fees.': inn - out + ahead - unpaid,
+        'Added the advance and deducted the fees due.': inn + next - due - out + ahead - unpaid,
+      };
+      for (const w of wrong(p)) expect(amt(w.text), `${seed} ${w.mistake}`).toBe(slip[w.mistake]);
+    }
+  });
 
   it('A01.numeric-accrual-revenue: cash sales plus credit sales; every slip exact', () => {
     for (const seed of SEEDS) {
@@ -317,9 +329,9 @@ describe('A01 probe: basic concepts, accrual, cost', () => {
   ]);
 });
 
-// ---------------------------------------------------------------- c7 to c9
+// ---------------------------------------------------------------- c7
 
-describe('A01 probe: conventions, assumptions, qualitative characteristics', () => {
+describe('A01 probe: conventions', () => {
   theoryMcq('A01.mcq-which-convention', [
     ['fifo every year', /first-in, first-out basis for years/, 'Consistency'],
     ['lawsuit', /lawsuit it is likely to lose/, 'Conservatism (prudence)'],
@@ -381,71 +393,15 @@ describe('A01 probe: conventions, assumptions, qualitative characteristics', () 
     ['nrv figure', /closing inventory of .* cost .* net realisable value is/, (t) => { const [c, n, s] = amts(t); return s === Math.min(c, n); }],
   ]);
 
-  it('A01.mcq-fundamental-assumption: every case; the three are going concern, consistency, accrual', () => {
-    sweep(['odd one out', 'all followed', 'departure', 'which three'], (seed, hit) => {
-      const q = build<McqQuestion>('A01.mcq-fundamental-assumption', seed);
-      const t = q.prompt.text;
-      const a = answerText(q);
-      if (/is not one of the fundamental accounting assumptions/.test(t)) {
-        hit('odd one out');
-        expect(['Going concern', 'Consistency', 'Accrual']).not.toContain(a);
-        expect(q.options.filter((o) => ['Going concern', 'Consistency', 'Accrual'].includes(o.text))).toHaveLength(3);
-      } else if (/follows all three/.test(t)) {
-        hit('all followed');
-        expect(a).toBe('No specific disclosure is needed');
-      } else if (/has not followed the accrual assumption/.test(t)) {
-        hit('departure');
-        expect(a).toBe('The fact that the assumption has not been followed must be disclosed');
-      } else if (/Which three are/.test(t)) {
-        hit('which three');
-        expect(a).toBe('Going concern, consistency and accrual');
-        // Point 7: the policy considerations appear as the key slip.
-        expect(wrong(q).find((w) => w.key)?.text).toBe('Prudence, substance over form and materiality');
-      } else throw new Error(`no rule: ${t}`);
+  it('A01.mcq-concept-or-convention: one option of the kind asked for, three of the other', () => {
+    const conventions = ['Conservatism', 'Consistency', 'Materiality', 'Full disclosure'];
+    sweep(['concept', 'convention'], (seed, hit) => {
+      const q = build<McqQuestion>('A01.mcq-concept-or-convention', seed);
+      const wantsConvention = /is an accounting convention, not/.test(q.prompt.text);
+      hit(wantsConvention ? 'convention' : 'concept');
+      expect(conventions.includes(answerText(q)), `seed ${seed}`).toBe(wantsConvention);
+      expect(q.options.filter((o) => conventions.includes(o.text)), `seed ${seed}`).toHaveLength(wantsConvention ? 1 : 3);
     });
-  });
-
-  theoryTf('A01.tf-fundamental', [
-    ['three named', /assumptions are going concern, consistency and accrual/, true],
-    ['considerations named', /assumptions are prudence, substance over form/, false],
-    ['no disclosure', /does not require it to disclose that it has followed them/, true],
-    ['must state', /requires .* to state in its accounts/, false],
-    ['departure', /does not follow one of the fundamental accounting assumptions/, true],
-    ['conservatism', /conservatism is one of the three/, false],
-    ['considerations', /asks it to consider prudence, substance over form and materiality/, true],
-    ['consistency convention', /consistency is only a convention/, false],
-  ]);
-
-  // Point 1: the four characteristics of the framework under Accounting Standards.
-  theoryMcq('A01.mcq-qualitative', [
-    ['comparability', /same format and accounting policies each year/, 'Comparability'],
-    ['reliability error', /free from material error and bias/, 'Reliability'],
-    ['relevance timely', /publishes its results soon after the year-end/, 'Relevance'],
-    ['understandability', /groups and labels the items/, 'Understandability'],
-    ['reliability substance', /substance and economic reality/, 'Reliability'],
-    ['relevance predictive', /judge past events and to predict future results/, 'Relevance'],
-  ]);
-
-  theoryTf('A01.tf-qualitative', [
-    ['relevance', /is relevant when it can influence/, true],
-    ['reliable relevant', /reliable is automatically relevant/, false],
-    ['reliable', /To be reliable/, true],
-    ['identical policies', /exactly the same accounting policies as every other company/, false],
-    ['reasonable knowledge', /reasonable knowledge of business/, true],
-    ['leave out complex', /leave information about complex matters out/, false],
-    ['material', /is material if leaving it out/, true],
-    ['late', /releases long after the year-end/, false],
-  ]);
-
-  it('qualitative-characteristic text never uses the newer fundamental/enhancing split or calls timeliness part of relevance', () => {
-    for (const id of ['A01.mcq-qualitative', 'A01.tf-qualitative']) {
-      for (const seed of SEEDS) {
-        const q = build<Question>(id, seed);
-        const text = JSON.stringify(q);
-        expect(text, `${id} ${seed}`).not.toMatch(/enhancing|fundamental qualitative/i);
-        expect(text, `${id} ${seed}`).not.toMatch(/timeliness is part of relevance/i);
-      }
-    }
   });
 });
 

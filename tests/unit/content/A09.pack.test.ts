@@ -16,8 +16,7 @@ const CONCEPT_TITLES: [string, string][] = [
   ['c2', 'Straight-line and written-down value methods'],
   ['c3', 'Charging for part of a year'],
   ['c4', 'Selling or scrapping an asset'],
-  ['c5', 'Changing the method or the estimated life'],
-  ['c6', 'Intangible assets and amortisation'],
+  ['c6', 'Amortisation, depletion and obsolescence'],
   ['c7', 'Recording depreciation: asset account or provision account'],
 ];
 
@@ -32,7 +31,6 @@ const LADDER: [string, string, number, number][] = [
   ['A09.L08', 'complex', 6, 0.7],
   ['A09.L09', 'mixed', 10, 0.7],
   ['A09.L10', 'challenge', 10, 0.6],
-  ['A09.L11', 'long', 2, 0.6],
 ];
 
 const HW_MARKS: Record<QuestionKind, [number, number]> = {
@@ -135,12 +133,12 @@ describe('A09 topic pack', () => {
       expect(c.links).not.toContain(c.id);
     }
 
-    expect(pack.cards).toHaveLength(14);
+    expect(pack.cards).toHaveLength(15);
     for (const [id] of CONCEPT_TITLES) {
       expect(pack.cards.filter((c) => c.conceptId === id).length).toBeGreaterThanOrEqual(2);
     }
-    expect(pack.glossary).toHaveLength(10);
-    expect(new Set(pack.glossary.map((g) => g.term)).size).toBe(10);
+    expect(pack.glossary).toHaveLength(11);
+    expect(new Set(pack.glossary.map((g) => g.term)).size).toBe(11);
   });
 
   it('lesson opens with the delivery-van story and has the required blocks', () => {
@@ -166,31 +164,29 @@ describe('A09 topic pack', () => {
   });
 
   it('cards each carry a worked example with figures and a usual mistake', () => {
-    expect(new Set(pack.cards.map((c) => c.id)).size).toBe(14);
+    expect(new Set(pack.cards.map((c) => c.id)).size).toBe(15);
     for (const c of pack.cards) {
       expect(c.example).toMatch(/₹ \d/);
       expect(c.usualMistake.length).toBeGreaterThan(20);
     }
   });
 
-  it('has 12 hand-written questions of the required kinds', () => {
+  it('has 11 hand-written questions, the largest group multiple choice', () => {
     expect(pack.handwritten.map((q) => q.id)).toEqual(
-      Array.from({ length: 12 }, (_, i) => `hw:A09:${String(i + 1).padStart(2, '0')}`),
+      [1, 2, 4, 6, 7, 8, 10, 11, 13, 14, 15].map((n) => `hw:A09:${String(n).padStart(2, '0')}`),
     );
     const kinds = pack.handwritten.map((q) => q.kind);
     const count = (k: QuestionKind) => kinds.filter((x) => x === k).length;
     expect([count('tf'), count('mcq'), count('numeric'), count('entry'), count('format'), count('long')]).toEqual([
-      3, 3, 3, 1, 1, 1,
+      2, 5, 2, 1, 1, 0,
     ]);
   });
 
-  it('ladder has the eleven levels with the agreed kinds, counts and pass marks', () => {
+  it('ladder has the ten levels with the agreed kinds, counts and pass marks', () => {
     expect(pack.ladder.map((l) => [l.id, l.kind, l.count, l.passMark])).toEqual(LADDER);
     const challenge = pack.ladder.find((l) => l.kind === 'challenge');
     expect(challenge?.timerSeconds).toBeUndefined();
     expect(pack.ladder.find((l) => l.kind === 'guided')?.hintsOpen).toBe(true);
-    const long = pack.ladder[10]!;
-    expect(long.source.templateIds).toEqual(['A09.format-asset-account-disposal', 'A09.long-slm-vs-wdv']);
   });
 
   it('every templateId referenced by the ladder exists in A09 templates', () => {

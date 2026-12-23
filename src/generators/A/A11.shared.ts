@@ -37,7 +37,6 @@ export const FY_END = 'The financial year ends on 31 March.';
 export const WHOLE = 'Amounts are in whole rupees.';
 export const WHOLE_ANSWER = 'Give the answer in whole rupees.';
 export const T_FORM = 'Prepare the accounts in the horizontal (T) form.';
-export const NO_ENTRY_YET = 'No entry has been made in the books for any adjustment yet.';
 
 // ---------------------------------------------------------------- traders and dates
 
@@ -70,8 +69,6 @@ const TRADERS: Trader[] = [
   { firm: 'Deepak Steel Traders', owner: 'Deepak Agarwal', city: 'Raipur', goods: 'steel sheets' },
   { firm: 'Sunita Kitchenware', owner: 'Sunita Joshi', city: 'Nagpur', goods: 'kitchenware' },
 ];
-
-export const TRADER_COUNT = TRADERS.length;
 
 export const pickTrader = (rng: Rng): Trader => rng.pick(TRADERS);
 

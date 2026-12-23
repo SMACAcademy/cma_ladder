@@ -1,8 +1,7 @@
 /**
- * A03 Journal entries and the accounting equation, including GST: the topic pack (concepts, lesson,
- * cards, hand-written questions, ladder and glossary). A new learner may meet this topic early, so the
- * lesson starts from a shop opening its doors and the first levels stay easy. GST rates here are the
- * givens of each example and are never taught as the law.
+ * A03 Accounting cycle and journal entries: the topic pack (concepts, lesson, cards, hand-written questions, ladder and
+ * glossary). A new learner may meet this topic early, so the lesson starts from a shop opening its doors and the first
+ * levels stay easy.
  */
 import { formatRupees as r } from '@/engine/math/money';
 import { cardsLevel, definePack, lessonLevel, questionLevel } from '../pack';
@@ -13,8 +12,6 @@ const TF_ASK = 'State whether the statement is true or false, and give a reason.
 const WHOLE = 'Amounts are in whole rupees.';
 const WHOLE_ANSWER = 'Give the answer in whole rupees.';
 const GOODS = 'Goods bought for resale are debited to Purchases A/c and goods sold are credited to Sales A/c.';
-const GST_NET = 'Purchases, expenses and sales are recorded without GST; GST goes to its own input or output accounts.';
-const GST_RATE = 'The GST rates used are those stated in the question.';
 
 // ---------------------------------------------------------------- concepts
 
@@ -24,13 +21,14 @@ const concepts: Concept[] = [
   { id: 'c3', title: 'Classifying accounts', oneLiner: 'Accounts are personal, real or nominal in the traditional view, and assets, liabilities, capital, revenue or expenses in the modern one.', links: ['c2', 'c4'] },
   { id: 'c4', title: 'The rules of debit and credit', oneLiner: 'The golden rules and the increase and decrease rules are two routes to the same entry.', links: ['c3', 'c5'] },
   { id: 'c5', title: 'The journal and simple entries', oneLiner: 'The journal is the first record, in date order, showing the account debited, the account credited and a narration.', links: ['c4', 'c6'] },
-  { id: 'c6', title: 'Compound entries, discounts, drawings and bad debts', oneLiner: 'One entry can hold several lines, trade discount stays out of the books, and goods not sold leave at cost.', links: ['c5', 'c8'] },
-  { id: 'c7', title: 'What GST is and which tax applies', oneLiner: 'GST is charged at each stage with credit for tax already paid; CGST and SGST apply within a State, and IGST between States.', links: ['c8', 'c9'] },
-  { id: 'c8', title: 'Input and output GST entries', oneLiner: 'Tax paid is input tax, an asset; tax charged is output tax, a liability; the price is always recorded without tax.', links: ['c6', 'c7', 'c9'] },
-  { id: 'c9', title: 'Setting off input tax credit', oneLiner: 'Each credit is used against its own tax first, and CGST and SGST credit can never pay each other.', links: ['c7', 'c8'] },
+  { id: 'c6', title: 'Compound entries, discounts, drawings and bad debts', oneLiner: 'One entry can hold several lines, trade discount stays out of the books, and goods not sold leave at cost.', links: ['c5'] },
+  { id: 'c10', title: 'The accounting cycle', oneLiner: 'Only events that change the financial position are recorded, and the record then passes through the same steps every year.', links: ['c1', 'c5'] },
+  { id: 'c11', title: 'Chart of accounts and codes', oneLiner: 'A chart of accounts lists every ledger account with a number, and the number shows what kind of account it is.', links: ['c3', 'c10'] },
 ];
 
 // ---------------------------------------------------------------- lesson
+
+const lessonBase = (n: number, conceptId: string) => ({ id: `lesson:${T}:${String(n).padStart(2, '0')}`, templateId: 'lesson', topicId: T, conceptId });
 
 const lessonChecks: Question[] = [
   {
@@ -57,21 +55,27 @@ const lessonChecks: Question[] = [
     ],
   },
   {
-    id: 'lesson:A03:02',
-    templateId: 'lesson',
-    topicId: T,
-    conceptId: 'c8',
-    kind: 'tf',
+    ...lessonBase(3, 'c10'),
+    kind: 'mcq',
     difficulty: 'easy',
-    marks: 2,
-    prompt: { text: `${TF_ASK}\n\nSneha’s shop buys goods for ${r(10000)} plus GST of ${r(1200)}. Input tax credit is available, so the goods cost the shop ${r(10000)}.` },
+    marks: 1,
+    prompt: { text: 'Which of these is recorded in the books of Sneha’s shop today?' },
     conventions: [],
-    hints: ['Does the tax come back to the shop?'],
-    working: [{ title: 'Think it through', text: `The ${r(1200)} is set off against tax the shop will charge, so it is not a cost.` }],
-    explanation: `True. The tax is recoverable, so it goes to input accounts and the goods stay at ${r(10000)}.`,
-    answer: true,
-    reason: 'Tax with input credit comes back through set-off, so it is no part of the cost of the goods.',
-    errors: [{ value: false, mistake: 'Added the tax to the cost.', why: 'A tax that will be recovered does not cost the business anything.', key: true }],
+    hints: ['What the shop owns or owes must change today.'],
+    working: [{ title: 'Test each event', text: 'Only the credit purchase changes what the shop owns and what it owes.' }],
+    explanation: 'The goods are in the shop and their price is owed, so two accounts change. The other three may lead to transactions later.',
+    options: [
+      { id: 'a', text: 'A new assistant is told to start work next Monday' },
+      { id: 'b', text: 'Notebooks arrive from a supplier, to be paid for next month' },
+      { id: 'c', text: 'A supplier sends the price list for the new season' },
+      { id: 'd', text: 'Sneha decides to look for a larger shop' },
+    ],
+    answer: 'b',
+    errors: [
+      { value: 'a', mistake: 'Recorded an appointment.', why: 'Nothing is owed until some work has been done.', key: true },
+      { value: 'c', mistake: 'Recorded a price list.', why: 'It changes nothing the shop owns or owes.' },
+      { value: 'd', mistake: 'Recorded a plan.', why: 'A decision alone moves no money and creates no debt.' },
+    ],
   },
 ];
 
@@ -138,21 +142,19 @@ const lesson: LessonBlock[] = [
     md: 'Why bother with the two views of accounts? They are two ways of asking one question, and they always agree. The rules of increase and decrease tie every entry to the equation; the golden rules are a quick habit for the same result. Use whichever makes you surer, and check with the other.',
   },
   {
-    type: 'example',
-    title: 'GST in the journal',
-    md: `GST is one tax on supply, charged at every stage, with credit for tax paid earlier, so tax does not pile on tax and the last buyer bears it. Within a State the supplier charges CGST and SGST (UTGST in a Union Territory without its own legislature); between States it charges IGST. Sneha’s shop buys goods for ${r(20000)} plus CGST and SGST at 9% each, and sells them to a customer in the same State for ${r(30000)} plus CGST and SGST at 9% each. The rates here are only for this example.`,
-    table: {
-      head: ['Event', 'Debit', 'Credit'],
-      rows: [
-        ['Buying', `Purchases A/c ${r(20000)}; Input CGST A/c ${r(1800)}; Input SGST A/c ${r(1800)}`, `Supplier ${r(23600)}`],
-        ['Selling', `Customer ${r(35400)}`, `Sales A/c ${r(30000)}; Output CGST A/c ${r(2700)}; Output SGST A/c ${r(2700)}`],
-        ['Set-off', `Output CGST A/c ${r(1800)}; Output SGST A/c ${r(1800)}`, `Input CGST A/c ${r(1800)}; Input SGST A/c ${r(1800)}`],
-      ],
-    },
+    type: 'steps',
+    title: 'The accounting cycle: from an event to the accounts of the year',
+    steps: [
+      { title: 'Identify', md: 'Ask whether an event changes what the business owns or owes. Buying goods on credit does. Placing an order, or appointing a manager, does not, so it is an event but not a transaction.' },
+      { title: 'Journal, then ledger', md: 'Each transaction is written in the journal and then posted to the accounts it touches in the ledger.' },
+      { title: 'Trial balance', md: 'The ledger balances are listed to see whether debits equal credits. This is the unadjusted trial balance.' },
+      { title: 'Adjust', md: 'Entries are passed for items such as unpaid rent or depreciation, and a second, adjusted trial balance is drawn up.' },
+      { title: 'Close and report', md: 'Income and expense accounts are closed at the year end. The profit and the Balance Sheet are prepared, and the cycle starts again.' },
+    ],
   },
   {
     type: 'why',
-    md: `Why does the order of set-off matter? IGST credit must first be used against IGST, and any balance can then go to CGST or SGST. CGST or SGST credit meets its own tax first, and can go to IGST only once the IGST credit is used up. CGST and SGST credit never pay each other, because one tax goes to the Centre and the other to the State. Why reverse tax? Credit stays only on goods sold onward, so it is reversed on purchases returns, goods taken by the owner, free samples or gifts, and goods lost by fire or theft. Output tax is reversed when a customer returns goods or gets a rebate for defective goods, but not for a cash discount given for prompt payment.`,
+    md: `Why give every account a number? A large business has hundreds of accounts, and a number is quicker to find and harder to mistake than a name. The list of all accounts with their numbers is the **chart of accounts**. The first digit usually shows the kind of account. One common plan is 1000s for assets, 2000s for liabilities, 3000s for the owner’s equity, 4000s for sales, 5000s for the cost of goods sold, 6000s for overhead expenses, 7000s for other income and 8000s for other losses. Gaps are left between numbers so that new accounts can be fitted in. A firm with branches may put a division and a department in front: 02-15-610 could be rent (610) of the stores (15) at the second branch (02).`,
   },
   { type: 'check', question: lessonChecks[1] as Question },
 ];
@@ -177,10 +179,11 @@ const cards: Card[] = [
   card('A03.card.13', 'c6', 'Trade and cash discount', 'Trade discount is off the list price and never recorded. Cash discount is for prompt payment and goes to Discount Allowed or Discount Received.', `List ${r(10000)} less 10% trade discount is recorded at ${r(9000)}.`, 'Recording the trade discount in a discount account.'),
   card('A03.card.14', 'c6', 'Goods that are not sold', 'Goods the owner takes go to Drawings A/c and free samples to Advertisement A/c, in each case by a credit to Purchases A/c at cost.', `Goods costing ${r(3000)} taken home: Drawings A/c debited, Purchases A/c credited.`, 'Crediting Sales A/c when nothing was sold.'),
   card('A03.card.15', 'c6', 'Bad debts and recovery', 'A debt lost is debited to Bad Debts A/c. Money later received on it is credited to Bad Debts Recovered A/c, not to the customer.', `${r(2000)} recovered: Bank A/c debited, Bad Debts Recovered A/c credited.`, 'Crediting the customer, whose account was closed when the debt was written off.'),
-  card('A03.card.16', 'c7', 'Intra-State and inter-State supply', 'Supplier and place of supply in one State: CGST and SGST. In two States, two Union Territories, or a State and a Union Territory: IGST. Within a Union Territory without a legislature: CGST and UTGST.', `A sale of ${r(25000)} from Pune to Surat carries IGST.`, 'Looking at where the buyer is registered instead of the place of supply.'),
-  card('A03.card.17', 'c8', 'Input and output GST', 'Input GST is tax paid on purchases and is an asset. Output GST is tax charged on supplies and is a liability.', `Tax of ${r(900)} paid on goods goes to the input accounts.`, 'Adding input GST to Purchases A/c, or output GST to Sales A/c.'),
-  card('A03.card.18', 'c8', 'Reversing GST', 'Input credit is reversed on purchases returns, goods taken by the owner, free samples, and goods lost by fire or theft. Output tax is reversed on sales returns and on a rebate for defective goods.', `Goods costing ${r(4000)} with tax of ${r(480)} taken home: Drawings A/c debited ${r(4480)}.`, 'Leaving the input credit in the books on goods that will never be sold.'),
-  card('A03.card.19', 'c9', 'Using input credit', 'IGST credit goes first to IGST, then to CGST or SGST. CGST credit goes to CGST, then IGST. SGST credit goes to SGST, then IGST, in each case only once IGST credit is used up. CGST and SGST credit never pay each other.', `Spare CGST credit of ${r(500)} cannot meet SGST of ${r(500)}.`, 'Adding all the credit together and setting it against all the tax.'),
+  card('A03.card.20', 'c10', 'Event or transaction?', 'Every transaction is an event, but an event is a transaction only if it changes the financial position and can be measured in money.', `Ordering goods worth ${r(50000)} is an event. Receiving them on credit is a transaction.`, 'Recording an order or an appointment as soon as it is made.'),
+  card('A03.card.21', 'c10', 'Steps of the accounting cycle', 'Identify, journalise, post to the ledger, trial balance, adjusting entries, adjusted trial balance, close the books, prepare the financial statements.', `Rent of ${r(9000)} still unpaid enters at the adjusting stage, after the first trial balance.`, 'Placing the ledger before the journal.'),
+  card('A03.card.22', 'c11', 'Chart of accounts', 'The full list of ledger accounts, each with its number. Balance Sheet accounts come first, then income and expenses.', `1010 Cash ${r(20000)} and 6120 Rent ${r(8000)} sit in different ranges.`, 'Mixing it up with a trial balance, which lists balances and not just accounts.'),
+  card('A03.card.23', 'c11', 'Reading a code', 'The first digit gives the kind of account. With branches, the division comes first, then the department, then the account.', `03-14-620 with ${r(5000)}: division 03, department 14, account 620.`, 'Reading the parts in the wrong order.'),
+  card('A03.card.24', 'c2', 'The equation before the books are closed', 'Assets + Expenses + Drawings = Liabilities + Capital + Revenue. The left side holds debit balances and the right side credit balances.', `${r(500000)} + ${r(90000)} + ${r(10000)} = ${r(150000)} + ${r(300000)} + ${r(150000)}.`, 'Putting drawings on the side of the liabilities.'),
 ];
 
 // ---------------------------------------------------------------- hand-written questions
@@ -322,63 +325,87 @@ const handwritten: Question[] = [
     ],
   },
   {
-    ...base(8, 'c8', 'medium', 2),
-    kind: 'entry',
-    prompt: { text: `Sold goods to Harish Gupta for ${r(60000)} plus IGST at 18%, on credit. Pass the journal entry.` },
-    conventions: [GOODS, GST_NET, GST_RATE, WHOLE],
-    hints: ['Sales A/c takes the price without tax.'],
-    working: [{ title: 'Tax', text: `${r(60000)} × 18% = ${r(10800)}` }],
-    explanation: `The customer owes ${r(70800)}; the tax of ${r(10800)} is a liability.`,
-    accounts: ['Harish Gupta A/c', 'Sales A/c', 'Output IGST A/c', 'Input IGST A/c'],
-    answer: [
-      { account: 'Harish Gupta A/c', side: 'dr', amount: 70800 },
-      { account: 'Sales A/c', side: 'cr', amount: 60000 },
-      { account: 'Output IGST A/c', side: 'cr', amount: 10800 },
+    ...base(11, 'c10', 'medium', 1),
+    kind: 'mcq',
+    prompt: { text: 'The accountant of Devika Stores has just passed an entry for insurance that covers part of next year. Which step comes next in the accounting cycle?' },
+    conventions: [],
+    hints: ['This was an adjusting entry. What checks the ledger after the adjustments?'],
+    working: [{ title: 'Place the entry in the cycle', text: 'Prepaid insurance is an adjustment, and adjustments are followed by the adjusted trial balance.' }],
+    explanation: 'The adjusted trial balance shows whether debits still equal credits. The financial statements are prepared from it.',
+    options: [
+      { id: 'a', text: 'Draw up the unadjusted trial balance' },
+      { id: 'b', text: 'Identify the transactions of the year' },
+      { id: 'c', text: 'Draw up the adjusted trial balance' },
+      { id: 'd', text: 'Record the sales of the year in the journal' },
     ],
-    narration: 'Being goods sold to Harish Gupta with IGST charged.',
+    answer: 'c',
     errors: [
-      { value: [{ account: 'Harish Gupta A/c', side: 'dr', amount: 70800 }, { account: 'Sales A/c', side: 'cr', amount: 70800 }], mistake: 'Credited the GST to Sales A/c.', why: 'GST collected is a liability, not income.', key: true },
-      { value: [{ account: 'Harish Gupta A/c', side: 'dr', amount: 70800 }, { account: 'Sales A/c', side: 'cr', amount: 60000 }, { account: 'Input IGST A/c', side: 'cr', amount: 10800 }], mistake: 'Credited Input IGST A/c.', why: 'Tax charged on a sale is output tax.' },
+      { value: 'a', mistake: 'Mixed up the two trial balances.', why: 'The unadjusted one is drawn up before any adjusting entry.', key: true },
+      { value: 'b', mistake: 'Went back to the first step.', why: 'The transactions were identified as they happened.' },
+      { value: 'd', mistake: 'Went back to the daily record.', why: 'Sales were journalised long before the adjustments began.' },
     ],
   },
   {
-    ...base(9, 'c9', 'complex', 3),
-    kind: 'numeric',
-    prompt: { text: `A trader has output CGST ${r(9000)}, output SGST ${r(9000)} and no IGST. Input CGST is ${r(11000)} and input SGST is ${r(6000)}. Find the cash payable.` },
-    conventions: ['CGST credit cannot be used against SGST, nor SGST credit against CGST.', WHOLE_ANSWER],
-    hints: ['Take each tax alone.'],
-    working: [
-      { title: 'CGST', text: `Credit ${r(11000)} clears ${r(9000)}; ${r(2000)} is carried forward.` },
-      { title: 'SGST', text: `${r(9000)} − ${r(6000)} = ${r(3000)} in cash.` },
+    ...base(12, 'c11', 'medium', 1),
+    kind: 'mcq',
+    prompt: { text: 'A shop uses the 1000s for assets, the 2000s for liabilities, the 4000s for sales, the 6000s for expenses and the 7000s for other income. It receives rent for a room it does not need. Which code suits the account?' },
+    conventions: [],
+    hints: ['Is this rent paid or rent received?'],
+    working: [{ title: 'Classify first', text: 'Rent received is income, but not from selling goods, so it belongs in the 7000s.' }],
+    explanation: 'The word rent does not decide the code. Here the shop earns the rent, and letting rooms is not its trade.',
+    options: [
+      { id: 'a', text: '6240' },
+      { id: 'b', text: '4110' },
+      { id: 'c', text: '2130' },
+      { id: 'd', text: '7120' },
     ],
-    explanation: `Only SGST needs cash: ${r(3000)}. Spare CGST credit waits for a later period.`,
-    unit: 'rupees',
-    answer: 3000,
-    tolerance: 0,
-    display: r(3000),
+    answer: 'd',
     errors: [
-      { value: 1000, mistake: 'Set total credit against total tax.', why: 'CGST credit cannot pay SGST.', key: true },
-      { value: 18000, mistake: 'Ignored the credit.', why: 'Only what the credit cannot cover is paid in cash.' },
+      { value: 'a', mistake: 'Treated rent received as rent paid.', why: 'The 6000s are for costs of the business.', key: true },
+      { value: 'b', mistake: 'Treated it as sales.', why: 'The 4000s are for what the shop sells.' },
+      { value: 'c', mistake: 'Treated income as a debt.', why: 'Nothing is owed to anyone for rent already earned.' },
     ],
   },
   {
-    ...base(10, 'c8', 'complex', 3),
-    kind: 'entry',
-    prompt: { text: `Goods costing ${r(15000)}, bought with CGST and SGST at 6% each, were destroyed by fire and are not insured. Input credit had been taken on them. Pass the journal entry.` },
-    conventions: [GOODS, GST_RATE, 'The input tax credit on these goods must be reversed.', 'The tax reversed is added to the account debited for the goods.', WHOLE],
-    hints: ['The loss takes the cost and the tax.'],
-    working: [{ title: 'Tax', text: `${r(15000)} × 6% = ${r(900)} each, so the loss is ${r(16800)}.` }],
-    explanation: 'The goods will never be sold, so the credit is given up and the tax becomes part of the loss.',
-    accounts: ['Loss by Fire A/c', 'Purchases A/c', 'Input CGST A/c', 'Input SGST A/c', 'Sales A/c'],
-    answer: [
-      { account: 'Loss by Fire A/c', side: 'dr', amount: 16800 },
-      { account: 'Purchases A/c', side: 'cr', amount: 15000 },
-      { account: 'Input CGST A/c', side: 'cr', amount: 900 },
-      { account: 'Input SGST A/c', side: 'cr', amount: 900 },
+    ...base(13, 'c2', 'complex', 1),
+    kind: 'mcq',
+    prompt: { text: `Prakash Hardware has assets of ${r(640000)} and liabilities of ${r(150000)}. During the year it earned revenue of ${r(320000)}, had expenses of ${r(230000)}, and the owner drew ${r(40000)}. What was the capital at the start of the year, if no fresh capital came in?` },
+    conventions: [],
+    hints: ['Assets + Expenses + Drawings = Liabilities + Capital + Revenue.'],
+    working: [{ title: 'Fill in the equation', text: `${r(640000)} + ${r(230000)} + ${r(40000)} − ${r(150000)} − ${r(320000)} = ${r(440000)}` }],
+    explanation: `The profit of ${r(90000)} less drawings of ${r(40000)} raised the capital from ${r(440000)} to ${r(490000)}.`,
+    options: [
+      { id: 'a', text: r(490000) },
+      { id: 'b', text: r(400000) },
+      { id: 'c', text: r(440000) },
+      { id: 'd', text: r(540000) },
     ],
-    narration: 'Being goods lost by fire and input tax reversed.',
+    answer: 'c',
     errors: [
-      { value: [{ account: 'Loss by Fire A/c', side: 'dr', amount: 15000 }, { account: 'Purchases A/c', side: 'cr', amount: 15000 }], mistake: 'Did not reverse the input tax.', why: 'Credit stays only on goods sold onward.', key: true },
+      { value: 'a', mistake: 'Gave the capital at the end of the year.', why: 'Assets less liabilities is the capital now, after profit and drawings.', key: true },
+      { value: 'b', mistake: 'Took off the profit but did not add back the drawings.', why: 'Drawings lowered the capital during the year, so they are added back.' },
+      { value: 'd', mistake: 'Went forward from the closing capital.', why: 'The question asks for the start of the year, so profit is taken off and drawings are added back.' },
+    ],
+  },
+  {
+    ...base(14, 'c6', 'complex', 1),
+    kind: 'mcq',
+    prompt: { text: `Lata Footwear buys goods with a list price of ${r(50000)} less 10% trade discount, and pays at once by cheque after a further cash discount of 2%. Which accounts are credited?` },
+    conventions: [],
+    hints: ['Work out the price after trade discount first. Only one of the two discounts has an account.'],
+    working: [{ title: 'Two discounts', text: `Price ${r(45000)}; cash discount ${r(900)}; cheque ${r(44100)}.` }],
+    explanation: `Purchases A/c is debited with ${r(45000)}. The credits must add up to the same amount: the cheque and the cash discount.`,
+    options: [
+      { id: 'a', text: `Bank A/c ${r(44100)}; Discount Received A/c ${r(5900)}` },
+      { id: 'b', text: `Bank A/c ${r(44100)}; Discount Received A/c ${r(900)}` },
+      { id: 'c', text: `Bank A/c ${r(45000)}; Discount Received A/c ${r(900)}` },
+      { id: 'd', text: `Bank A/c ${r(44000)}; Discount Received A/c ${r(1000)}` },
+    ],
+    answer: 'b',
+    errors: [
+      { value: 'a', mistake: 'Recorded the trade discount as well.', why: `The trade discount of ${r(5000)} never enters the books.`, key: true },
+      { value: 'c', mistake: 'Did not take the cash discount off the cheque.', why: 'The cheque is what is left after both discounts.' },
+      { value: 'd', mistake: 'Took the cash discount on the list price.', why: 'Cash discount is worked out on the price after trade discount.' },
     ],
   },
 ];
@@ -389,11 +416,11 @@ const hw = (...ns: number[]) => ns.map((n) => `hw:${T}:${String(n).padStart(2, '
 
 const ladder = [
   lessonLevel(T, 1, 'Lesson: from a transaction to a journal entry'),
-  cardsLevel(T, 2, 'Cards: accounts, rules, entries and GST'),
+  cardsLevel(T, 2, 'Cards: accounts, rules, entries and codes'),
   questionLevel(T, 3, 'recognition', 'Sides, classes and the equation', 10, 0.8, {
     kinds: ['mcq', 'tf'],
     difficulty: ['easy'],
-    conceptIds: ['c1', 'c2', 'c3', 'c4'],
+    conceptIds: ['c1', 'c2', 'c3', 'c4', 'c10', 'c11'],
     handwrittenIds: hw(1, 2),
   }),
   questionLevel(T, 4, 'practice', 'Your first journal entries', 8, 0.7, {
@@ -414,16 +441,16 @@ const ladder = [
     conceptIds: ['c4', 'c5', 'c6'],
     handwrittenIds: hw(5, 7),
   }),
-  questionLevel(T, 7, 'medium', 'GST: which tax, input and output', 8, 0.7, {
-    kinds: ['mcq', 'tf', 'numeric', 'entry'],
+  questionLevel(T, 7, 'medium', 'The accounting cycle and codes', 8, 0.7, {
+    kinds: ['mcq', 'tf'],
     difficulty: ['easy', 'medium'],
-    conceptIds: ['c7', 'c8'],
-    handwrittenIds: hw(8),
+    conceptIds: ['c1', 'c10', 'c11'],
+    handwrittenIds: hw(11, 12),
   }),
-  questionLevel(T, 8, 'complex', 'GST reversals, set-off and harder equations', 6, 0.7, {
-    kinds: ['numeric', 'entry', 'mcq'],
+  questionLevel(T, 8, 'complex', 'Harder equations, codes and journals', 6, 0.7, {
+    kinds: ['mcq'],
     difficulty: ['complex'],
-    handwrittenIds: hw(9, 10),
+    handwrittenIds: hw(13, 14),
   }),
   questionLevel(T, 9, 'mixed', 'Mixed review', 10, 0.7, {
     kinds: ['mcq', 'tf', 'numeric', 'entry'],
@@ -432,9 +459,6 @@ const ladder = [
   questionLevel(T, 10, 'challenge', 'Challenge', 10, 0.6, {
     kinds: ['mcq', 'tf', 'numeric', 'entry'],
     difficulty: ['medium', 'complex'],
-  }),
-  questionLevel(T, 11, 'long', 'Journalise, set out and explain', 2, 0.6, {
-    templateIds: ['A03.set-journalise-month', 'A03.set-journalise-gst', 'A03.format-position-after', 'A03.long-double-entry'],
   }),
 ];
 
@@ -451,9 +475,9 @@ const glossary = [
   { term: 'Ledger folio', definition: 'The journal column that shows the ledger page where the entry is posted.' },
   { term: 'Compound entry', definition: 'A journal entry with more than one debit or more than one credit.' },
   { term: 'Drawings', definition: 'Money or goods taken from the business by its owner for personal use.' },
-  { term: 'Input tax', definition: 'GST paid on goods or services bought, which can be set off.' },
-  { term: 'Output tax', definition: 'GST charged on goods or services supplied, payable to the government.' },
-  { term: 'Place of supply', definition: 'The place where goods or services are consumed; it decides, with the supplier’s location, which GST applies.' },
+  { term: 'Accounting cycle', definition: 'The steps repeated each year, from identifying a transaction to preparing the financial statements.' },
+  { term: 'Chart of accounts', definition: 'The list of all ledger accounts of a business, each with its code number.' },
+  { term: 'Adjusting entry', definition: 'An entry at the end of the period for an item not yet recorded in full, such as unpaid rent.' },
 ];
 
 export const pack = definePack({
@@ -464,7 +488,7 @@ export const pack = definePack({
     unitTitle: 'Accounting fundamentals',
     title: 'Accounting cycle and journal entries',
     summary:
-      'How double entry works: debit and credit, the accounting equation, classifying accounts the traditional and the modern way, passing simple and compound journal entries, discounts, drawings and bad debts, and recording GST on purchases and sales, with returns, reversals and set-off of input credit.',
+      'The steps of the accounting cycle, events and transactions, the chart of accounts and its codes, the accounting equation, classifying accounts in the traditional and the modern way, and passing simple and compound journal entries with discounts, drawings and bad debts.',
   },
   concepts,
   lesson,

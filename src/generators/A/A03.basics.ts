@@ -3,7 +3,7 @@
  * which accounts a transaction touches. Bank A/c is left out of every classification question on
  * purpose: it is taught through entries, not through its label.
  */
-import type { CommonError, LongQuestion, McqQuestion, NumericQuestion, SetQuestion } from '@/content/types';
+import type { CommonError, McqQuestion, NumericQuestion } from '@/content/types';
 import { rich, table } from '@/content/rich';
 import type { Template } from '../api';
 import type { Rng } from '../rng';
@@ -13,7 +13,6 @@ import {
   AC,
   WHOLE_ANSWER,
   err,
-  longOk,
   mcqBody,
   mcqOk,
   meta,
@@ -247,53 +246,6 @@ export const tfClassificationTemplate = tfTemplate({
   hints: ['Personal accounts are people or debts; real accounts are things owned; nominal accounts are expenses and incomes.'],
 });
 
-const SET_ID = 'A03.set-classify-accounts';
-
-export const setClassifyAccountsTemplate: Template<SetQuestion> = {
-  ...meta(SET_ID, 'c3', 'set', 'medium', 6),
-  generate(rng, ctx): Body<SetQuestion> | null {
-    const { firm } = pickCast(rng);
-    const kinds = rng.shuffle([...TRADITIONAL_KINDS, 'Real' as Traditional]);
-    const used = new Set<string>();
-    const items: McqQuestion[] = [];
-    for (const [i, kind] of kinds.entries()) {
-      const { account, errors } = traditionalParts(rng, kind);
-      if (used.has(account)) return null;
-      used.add(account);
-      const body = mcqBody(rng, {
-        prompt: rich(`(${String.fromCharCode(97 + i)}) ${account}`),
-        conventions: [],
-        hints: [],
-        working: [],
-        explanation: `${account} is ${kind}. ${TRADITIONAL_WHY[kind]}`,
-        correct: kind,
-        errors,
-      });
-      if (body === null) return null;
-      items.push({ ...body, id: `gen:${SET_ID}:1:${ctx.seed}#${i + 1}`, templateId: SET_ID, topicId: 'A03', conceptId: 'c3', kind: 'mcq', difficulty: 'medium', marks: 1 });
-    }
-    return {
-      prompt: rich(`While opening its ledger, ${firm} lists six accounts. Classify each under the traditional approach.`),
-      conventions: [],
-      hints: ['Ask of each one: a person, a thing owned, or an expense or income?', 'An amount owed or paid ahead stands for a person, even without a name.'],
-      working: [{ title: 'Method', text: 'People and debts are personal, things owned are real, and expenses and incomes are nominal.' }],
-      explanation: 'The name of an account can mislead: look at what the balance stands for.',
-      items,
-    };
-  },
-  verify(q) {
-    return (
-      q.items.length === 6 &&
-      q.items.every((it) => {
-        if (it.kind !== 'mcq') return false;
-        const name = it.prompt.text.replace(/^\([a-f]\) /, '');
-        return mcqOk(it, traditionalOf(name));
-      }) &&
-      sumOf(q.items.map((i) => i.marks)) === q.marks
-    );
-  },
-};
-
 // ---------------------------------------------------------------- c4: golden rules
 
 const RULES = {
@@ -414,48 +366,13 @@ export const mcqWhichAccountsTemplate: Template<McqQuestion> = {
   },
 };
 
-// ---------------------------------------------------------------- c1: written answer
-
-const LONG_CHECKS = [/two-fold|two aspects/i, /trial balance/i, /profit or loss/i, /financial position/i, /compare/i];
-
-export const longDoubleEntryTemplate: Template<LongQuestion> = {
-  ...meta('A03.long-double-entry', 'c1', 'long', 'medium', 5),
-  generate(rng): Body<LongQuestion> {
-    const { firm } = pickCast(rng);
-    return {
-      prompt: rich(
-        rng.pick([
-          `The owner of ${firm} keeps only a record of cash and asks why the double entry system is worth the effort. Explain the system and set out its advantages.`,
-          `${firm} is moving from a simple cash diary to the double entry system. Explain what the system is and what the firm gains from it.`,
-        ]),
-      ),
-      conventions: [],
-      hints: ['Start with what the system records, then give at least four advantages.'],
-      working: [{ title: 'Plan the answer', text: 'One point on meaning, then one each on accuracy, profit, financial position and comparison.' }],
-      explanation: 'The system records both aspects of every transaction, and its advantages all follow from that completeness.',
-      steps: [
-        { text: 'Meaning: every transaction has two aspects, a debit and a credit, and both are recorded, so at least two accounts are touched.', marks: 1 },
-        { text: 'Accuracy: the arithmetic of the work can be tested through a trial balance.', marks: 1 },
-        { text: 'Result: the profit or loss of a period can be found, with the details behind it.', marks: 1 },
-        { text: 'Position: the financial position at the end of the period can be shown in financial statements.', marks: 1 },
-        { text: 'Control: accounts can be as detailed as needed, and one year can be compared with earlier years to find reasons for change.', marks: 1 },
-      ],
-    };
-  },
-  verify(q) {
-    return longOk(q, LONG_CHECKS);
-  },
-};
-
 export const basicsTemplates: Template[] = [
   tfDoubleEntryTemplate,
   numericTAccountTemplate,
   mcqClassifyTraditionalTemplate,
   mcqClassifyModernTemplate,
   tfClassificationTemplate,
-  setClassifyAccountsTemplate,
   mcqGoldenRuleTemplate,
   mcqWhichAccountsTemplate,
-  longDoubleEntryTemplate,
 ];
 

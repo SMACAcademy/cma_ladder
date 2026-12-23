@@ -506,7 +506,7 @@ export const SCENARIOS: Scenario[] = [
         key: this.key,
         group: this.group,
         type: 'omission',
-        text: `Goods sold on credit to ${x} for ${rupees(a)} were correctly entered in the sales book but not posted to the account of ${x}.`,
+        text: `Goods sold on credit to ${x} for ${rupees(a)} were correctly entered in the sales book but never posted to the account of ${x}.`,
         amount: a,
         rectify: rect,
         slips: withReverse(rect, `The account of ${x} is short of a debit, so it is debited now; the other side is Suspense A/c.`, [
@@ -527,7 +527,7 @@ export const SCENARIOS: Scenario[] = [
         key: this.key,
         group: this.group,
         type: 'omission',
-        text: `Goods bought on credit from ${y} for ${rupees(a)} were correctly entered in the purchases book but not posted to the account of ${y}.`,
+        text: `Goods bought on credit from ${y} for ${rupees(a)} were correctly entered in the purchases book but never posted to the account of ${y}.`,
         amount: a,
         rectify: rect,
         slips: withReverse(rect, `The account of ${y} is short of a credit, so it is credited now; the other side is Suspense A/c.`, [

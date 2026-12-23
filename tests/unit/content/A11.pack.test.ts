@@ -17,10 +17,11 @@ const CONCEPT_TITLES: [string, string][] = [
   ['c2', 'Profit and Loss Account and net profit'],
   ['c3', 'Balance Sheet, capital and marshalling'],
   ['c4', 'Outstanding, prepaid, accrued and advance items'],
-  ['c5', 'Depreciation, bad debts, provisions and reserves'],
+  ['c5', 'Depreciation, bad debts and provisions'],
   ['c6', 'The proprietor: interest on capital and drawings, goods withdrawn and samples'],
   ['c7', 'Abnormal loss of goods'],
   ['c8', 'Closing and adjusting entries'],
+  ['c9', 'Manufacturing Account'],
 ];
 
 const LADDER: [string, string, number, number][] = [
@@ -34,12 +35,11 @@ const LADDER: [string, string, number, number][] = [
   ['A11.L08', 'complex', 6, 0.7],
   ['A11.L09', 'mixed', 10, 0.7],
   ['A11.L10', 'challenge', 10, 0.6],
-  ['A11.L11', 'long', 2, 0.6],
 ];
 
 const HW_MARKS: Record<QuestionKind, [number, number]> = {
   tf: [2, 2],
-  mcq: [1, 1],
+  mcq: [1, 2],
   numeric: [2, 4],
   entry: [2, 2],
   format: [5, 5],
@@ -133,7 +133,7 @@ describe('A11 topic pack', () => {
       expect(c.links.length).toBeGreaterThan(0);
       expect(c.links).not.toContain(c.id);
     }
-    expect(pack.cards).toHaveLength(16);
+    expect(pack.cards).toHaveLength(18);
     for (const [id] of CONCEPT_TITLES) expect(pack.cards.filter((c) => c.conceptId === id).length).toBeGreaterThanOrEqual(2);
     expect(new Set(pack.glossary.map((g) => g.term)).size).toBe(pack.glossary.length);
     expect(pack.glossary.length).toBeGreaterThanOrEqual(10);
@@ -167,24 +167,23 @@ describe('A11 topic pack', () => {
   });
 
   it('cards each carry a worked example with figures and a usual mistake', () => {
-    expect(new Set(pack.cards.map((c) => c.id)).size).toBe(16);
+    expect(new Set(pack.cards.map((c) => c.id)).size).toBe(18);
     for (const c of pack.cards) {
       expect(c.example).toMatch(/₹ \d/);
       expect(c.usualMistake.length).toBeGreaterThan(20);
     }
   });
 
-  it('has 12 hand-written questions of the required kinds', () => {
-    expect(pack.handwritten.map((q) => q.id)).toEqual(Array.from({ length: 12 }, (_, i) => `hw:A11:${String(i + 1).padStart(2, '0')}`));
+  it('has 15 hand-written questions, the largest group multiple choice', () => {
+    expect(pack.handwritten.map((q) => q.id)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 14, 15, 16].map((n) => `hw:A11:${String(n).padStart(2, '0')}`));
     const kinds = pack.handwritten.map((q) => q.kind);
     const count = (k: QuestionKind) => kinds.filter((x) => x === k).length;
-    expect([count('tf'), count('mcq'), count('numeric'), count('entry'), count('format'), count('long')]).toEqual([3, 3, 3, 1, 1, 1]);
+    expect([count('tf'), count('mcq'), count('numeric'), count('entry'), count('format'), count('long')]).toEqual([3, 7, 3, 1, 1, 0]);
   });
 
-  it('ladder has the eleven levels with the agreed kinds, counts and pass marks', () => {
+  it('ladder has the ten levels with the agreed kinds, counts and pass marks', () => {
     expect(pack.ladder.map((l) => [l.id, l.kind, l.count, l.passMark])).toEqual(LADDER);
     expect(pack.ladder.find((l) => l.kind === 'guided')?.hintsOpen).toBe(true);
-    expect(pack.ladder[10]?.source.templateIds).toEqual(['A11.set-final-accounts', 'A11.long-provision-vs-reserve']);
   });
 
   it('every templateId referenced by the ladder exists in A11 templates', () => {
@@ -210,8 +209,9 @@ describe('A11 topic pack', () => {
     }
   });
 
-  it('every concept is exercised by templates of more than one kind', () => {
-    for (const [id] of CONCEPT_TITLES) {
+  it('every concept is exercised by templates of more than one kind, the Manufacturing Account by mcq alone', () => {
+    expect(templates.filter((t) => t.conceptId === 'c9').length).toBeGreaterThanOrEqual(4);
+    for (const [id] of CONCEPT_TITLES.filter((c) => c[0] !== 'c9')) {
       const kinds = new Set(templates.filter((t) => t.conceptId === id).map((t) => t.kind));
       expect(kinds.size, id).toBeGreaterThanOrEqual(2);
     }

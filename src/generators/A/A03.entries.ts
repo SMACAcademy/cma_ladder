@@ -1,28 +1,16 @@
 /**
- * A03 journal entries without GST: opening a business, goods, expenses, choosing the account, compound
- * entries, discounts, goods not sold, bad debts and a month's journal as a set.
+ * A03 journal entries: opening a business, goods, expenses, choosing the account, compound
+ * entries, discounts, goods not sold and bad debts.
  */
-import type { EntryQuestion, SetQuestion } from '@/content/types';
-import { rich } from '@/content/rich';
+import type { EntryQuestion } from '@/content/types';
 import type { Template } from '../api';
 import type { Rng } from '../rng';
 import { readPrompt } from './A03.check';
 import * as deal from './A03.deals';
-import {
-  entryOk,
-  entryTemplate,
-  meta,
-  pickCast,
-  rupees,
-  specBody,
-  sumOf,
-  type Body,
-  type Cast,
-  type Spec,
-} from './A03.shared';
+import { entryTemplate, rupees, type Cast, type Spec } from './A03.shared';
 
-function template(id: string, conceptId: string, difficulty: EntryQuestion['difficulty'], hints: string[], make: (rng: Rng, c: Cast) => Spec | null) {
-  return entryTemplate({ id, conceptId, difficulty, hints, make, read: readPrompt, fmt: rupees });
+function template(id: string, conceptId: string, difficulty: EntryQuestion['difficulty'], hints: string[], make: (rng: Rng, c: Cast) => Spec | null, version = 1) {
+  return entryTemplate({ id, conceptId, difficulty, hints, make, read: readPrompt, fmt: rupees, version });
 }
 
 const amount = (rng: Rng) => rng.step(5000, 200000, 1000);
@@ -94,6 +82,7 @@ export const entryCompoundTemplate = template(
     const total = rng.step(40000, 200000, 2000);
     return deal.salariesPartPaid(total, total - rng.step(4000, Math.floor(total / 2000) * 1000, 2000));
   },
+  2,
 );
 
 export const entrySettlementTemplate = template(
@@ -135,6 +124,7 @@ export const entryGoodsNotSoldTemplate = template(
       () => deal.freeSamples(rng.step(2000, 30000, 500)),
       () => deal.cashDrawn(rng.step(2000, 50000, 500)),
     ])(),
+  2,
 );
 
 export const entryBadDebtsTemplate = template(
@@ -151,69 +141,8 @@ export const entryBadDebtsTemplate = template(
       () => deal.debtRecovered(owed, paid, c.customer),
     ])();
   },
+  2,
 );
-
-// ---------------------------------------------------------------- journalise a month
-
-const SET_ID = 'A03.set-journalise-month';
-const MONTHS = ['April', 'May', 'June', 'July'] as const;
-
-export function setItem(rng: Rng, setId: string, seed: string | number, n: number, s: Spec, date: string, difficulty: EntryQuestion['difficulty'], conceptId: string): EntryQuestion | null {
-  const label = String.fromCharCode(96 + n);
-  const body = specBody(rng, s, `(${label}) ${date}: ${s.text}`, { hints: [], working: [] });
-  if (body === null) return null;
-  return { ...body, id: `gen:${setId}:1:${seed}#${n}`, templateId: setId, topicId: 'A03', conceptId, kind: 'entry', difficulty, marks: 2 };
-}
-
-/** The screen shows a set's conventions, not its parts', so a set prints every convention its parts rely on. */
-export const partConventions = (specs: Spec[]) =>
-  [...new Set(specs.flatMap((x) => x.conventions))].map((c) => c.replace('on these goods', 'on goods taken by the owner'));
-
-export const setJournaliseMonthTemplate: Template<SetQuestion> = {
-  ...meta(SET_ID, 'c6', 'set', 'complex', 18),
-  generate(rng, ctx): Body<SetQuestion> | null {
-    const c = pickCast(rng);
-    const month = rng.pick(MONTHS);
-    const capital = rng.step(400000, 1200000, 50000);
-    const drawnFromBank = rng.step(10000, 50000, 5000);
-    const bought = rng.step(60000, 250000, 5000);
-    const sold = rng.step(40000, 200000, 5000);
-    const allowed = rng.step(200, 2000, 100);
-    const received = rng.step(200, 2000, 100);
-    const specs: [number, Spec][] = [
-      [1, deal.capitalIn(capital)],
-      [3, deal.cashFromBank(drawnFromBank)],
-      [6, deal.buyCredit(bought, c.supplier)],
-      [9, deal.sellCredit(sold, c.customer)],
-      [12, deal.customerSettles(sold, sold - allowed, c.customer)],
-      [16, deal.supplierSettled(bought, bought - received, c.supplier)],
-      [20, deal.goodsDrawn(rng.step(2000, 12000, 500))],
-      [24, deal.freeSamples(rng.step(1000, 8000, 500))],
-      [30, (() => { const total = rng.step(30000, 90000, 2000); return deal.salariesPartPaid(total, total - rng.step(4000, 12000, 2000)); })()],
-    ];
-    const items = specs.map(([day, s], i) => setItem(rng, SET_ID, ctx.seed, i + 1, s, `${day} ${month}`, 'complex', 'c6'));
-    if (items.some((x) => x === null)) return null;
-    return {
-      prompt: rich(`Journalise the following transactions of ${c.firm}, which begins business this month.`),
-      conventions: partConventions(specs.map(([, x]) => x)),
-      hints: ['Take one line at a time and ask which accounts move and on which side.', 'Part (e) and part (f) clear debts in full, so a discount must be recorded.'],
-      working: [{ title: 'Method', text: 'Name the accounts, class each one, apply the rule of debit and credit, and check that the two sides agree.' }],
-      explanation: 'Each part stands alone, but the debts run across them: the sale on credit is settled in part (e) and the credit purchase in part (f).',
-      items: items as EntryQuestion[],
-    };
-  },
-  verify(q) {
-    return (
-      q.items.length === 9 &&
-      q.items.every((it) => {
-        if (it.kind !== 'entry') return false;
-        const expected = readPrompt(it.prompt.text);
-        return expected !== null && entryOk(it, expected);
-      }) &&
-      sumOf(q.items.map((i) => i.marks)) === q.marks
-    );
-  },
-};
 
 export const entryTemplates: Template[] = [
   entryStartTemplate,
@@ -225,5 +154,4 @@ export const entryTemplates: Template[] = [
   entryTradeDiscountTemplate,
   entryGoodsNotSoldTemplate,
   entryBadDebtsTemplate,
-  setJournaliseMonthTemplate,
 ];

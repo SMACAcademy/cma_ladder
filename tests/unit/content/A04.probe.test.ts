@@ -4,16 +4,16 @@
  */
 import { describe, expect, it } from 'vitest';
 import { pack } from '@/content/A/A04.pack';
-import type { EntryQuestion, FormatQuestion, McqQuestion, NumericQuestion, Question, SetQuestion, TfQuestion } from '@/content/types';
+import type { EntryQuestion, FormatQuestion, McqQuestion, NumericQuestion, Question, TfQuestion } from '@/content/types';
 import { buildQuestion, type Template } from '@/generators/api';
 import { visibleStrings } from '@/generators/harness';
-import { templates } from '@/generators/A/A04';
+import { own, templates } from '@/generators/A/A04';
 import { mark } from '@/play/marking';
 
 const SEEDS = 1500;
 
 function byId(id: string): Template {
-  const t = templates.find((x) => x.id === id);
+  const t = [...own, ...templates].find((x) => x.id === id);
   if (!t) throw new Error(`no template ${id}`);
   return t;
 }
@@ -24,7 +24,7 @@ function all<Q extends Question>(id: string, seeds = SEEDS): Q[] {
 }
 
 const money = (s: string | undefined) => Number((s ?? '').replace(/[₹,\s]/g, ''));
-const CREDIT = new Set(['Capital', 'Sales', 'Sundry Creditors', 'Bank Loan', 'Bank Overdraft', 'Bills Payable', 'Purchases Returns', 'Discount Received', 'Interest Received', 'Commission Received', 'Output CGST', 'Output SGST']);
+const CREDIT = new Set(['Capital', 'Sales', 'Sundry Creditors', 'Bank Loan', 'Bank Overdraft', 'Bills Payable', 'Purchases Returns', 'Discount Received', 'Interest Received', 'Commission Received']);
 const isCredit = (name: string) => CREDIT.has(name);
 
 function listed(q: Question): { name: string; amount: number }[] {
@@ -274,36 +274,15 @@ describe('A04 probe: pools drain, verdicts hold', () => {
     }
   });
 
-  it('format-tb-suspense: the printed totals always differ, whatever the shortfall', () => {
-    for (const q of all<FormatQuestion>('A04.format-tb-suspense')) {
-      const lines = printed(q);
-      expect(add(lines.map((l) => l.dr))).not.toBe(add(lines.map((l) => l.cr)));
-      expect(q.conventions).toContain('These are all the ledger balances.');
-      const s = q.answer.find((r) => r.label === 'Suspense A/c');
-      expect(s).toBeDefined();
-    }
-  });
-
-  it('format-tb-corrected: printed totals agree and four lines move, in equal pairs', () => {
-    for (const q of all<FormatQuestion>('A04.format-tb-corrected', 300)) {
-      const lines = printed(q);
-      expect(add(lines.map((l) => l.dr))).toBe(add(lines.map((l) => l.cr)));
-      expect(lines.filter((l) => (isCredit(l.name) ? l.dr > 0 : l.cr > 0)).length).toBe(4);
-    }
-  });
-
   it('income stays believable for a small trader', () => {
     for (const q of all<EntryQuestion>('A04.entry-close-nominal', 500)) {
       if (/credit balance/.test(q.prompt.text)) expect(q.answer[0]?.amount).toBeLessThanOrEqual(24000);
-    }
-    for (const q of all<FormatQuestion>('A04.format-close-nominal', 500)) {
-      if (/Received/.test(q.title)) expect(q.answer.find((r) => r.subtotal)?.cells[0]).toBeLessThanOrEqual(24000);
     }
   });
 });
 
 describe('A04 probe: marking of the ledger formats', () => {
-  const ids = ['A04.format-post-simple', 'A04.format-post-compound'];
+  const ids = ['A04.format-post-simple'];
 
   // The screen sends the printed given rows back with the answer, so `echo` is the real response.
   it('a given opening row and a scored closing row of the same label mark properly', () => {
@@ -330,19 +309,9 @@ describe('A04 probe: marking of the ledger formats', () => {
   });
 
   it('rows may be entered in any order', () => {
-    for (const id of ['A04.format-tb-balances', 'A04.format-tb-suspense', 'A04.format-total-and-balance']) {
+    for (const id of ['A04.format-tb-balances']) {
       const q = all<FormatQuestion>(id, 1)[0] as FormatQuestion;
       expect(mark(q, { kind: 'format', rows: perfect(q, true).reverse() }).score).toBe(q.marks);
-    }
-  });
-
-  it('the set marks each part, and conventions needed by all parts sit on the set', () => {
-    for (const q of all<SetQuestion>('A04.set-journal-to-tb', 100)) {
-      expect(q.conventions).toEqual(['The journal entries shown are correct.', 'Amounts are in whole rupees.']);
-      for (const item of q.items) expect(item.conventions.length).toBeGreaterThan(0);
-      const [a, , c] = q.items as [FormatQuestion, NumericQuestion, FormatQuestion];
-      expect(mark(a, { kind: 'format', rows: perfect(a, false) }).score).toBe(a.marks);
-      expect(mark(c, { kind: 'format', rows: perfect(c, false) }).score).toBe(c.marks);
     }
   });
 });
@@ -355,12 +324,6 @@ describe('A04 probe: the pack', () => {
     expect(q.answer).toBe(dr - cr);
     expect(q.errors.find((e) => /Sales Returns/.test(e.mistake))?.value).toBe(dr - 5000 - (cr + 5000));
     expect(q.errors.find((e) => /Drawings/.test(e.mistake))?.value).toBe(dr - 18000 - cr);
-  });
-
-  it('the lesson teaches what the long answers mark', () => {
-    const lesson = JSON.stringify(pack.lesson);
-    expect(lesson).toMatch(/Its form is simple/);
-    expect(lesson).toMatch(/month-end trial balance lists Purchases, Sales and Rent/);
   });
 
   it('retired wordings stay out of everything a learner sees', () => {

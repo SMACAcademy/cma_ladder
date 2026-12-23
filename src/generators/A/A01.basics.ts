@@ -1,15 +1,12 @@
 /**
  * A01 templates on the meaning, process and objectives of accounting (c1), its users (c2), and
- * book-keeping, accounting and the sub-fields of accounting (c3).
+ * book-keeping, accounting and accountancy (c3).
  */
 import type { Template } from '../api';
-import type { Rng } from '../rng';
 import {
   byRules,
   caseMcqTemplate,
   err,
-  longTemplate,
-  poss,
   tf,
   tfTemplate,
   type Cast,
@@ -209,31 +206,6 @@ export const tfMeaningTemplate = tfTemplate({
   items: meaningItems,
   hints: ['Accounting runs from identifying transactions all the way to communicating results.', 'Only events that can be measured in money are recorded.'],
   judge: judgeMeaning,
-});
-
-// ---------------------------------------------------------------- c1: long answer on the limitations of financial statements
-
-const LIMITATIONS: [string, string][] = [
-  ['Historical cost', 'most assets are shown at cost, less depreciation, not at their current value, so the Balance Sheet does not show what the business would fetch or what it is worth.'],
-  ['Money measurement', 'facts that cannot be measured in money, such as the skill of the staff, the loyalty of customers or the quality of management, are left out, however important they are.'],
-  ['Estimates and judgment', 'figures such as depreciation, provisions and the value of inventory rest on estimates and on the policies chosen, so they are not exact and can differ between businesses.'],
-  ['Changing price levels', 'the rupee is treated as if its value were stable, so amounts recorded in different years are added together although their purchasing power differs.'],
-  ['Period and past focus', 'the statements report on a past period and split a continuing business into years, so the results are to some extent provisional and do not by themselves predict the future.'],
-];
-
-export const longLimitationsTemplate = longTemplate({
-  id: 'A01.long-limitations',
-  conceptId: 'c1',
-  difficulty: 'complex',
-  marks: 5,
-  build: (c: Cast) => ({
-    prompt: `${c.owner}, the owner of ${c.firm}, believes that the firm’s financial statements show exactly what the business is worth and everything that matters about it. Explain five limitations of financial statements that show why this belief is mistaken.`,
-    steps: LIMITATIONS.map(([head, body]) => ({ text: `${head}: ${body}`, marks: 1 })),
-    hints: ['Think about the basis on which assets are shown, and what cannot be put in rupees.', 'Think about estimates, inflation and the fact that the statements look back.'],
-    working: 'One mark for each limitation explained: historical cost, money measurement, estimates and judgment, changing price levels, and the period and past focus.',
-    explanation: `Financial statements are useful but limited: they show cost, not worth; they leave out what money cannot measure; they rest on estimates; they ignore changes in the value of money; and they look back at a past period. So they cannot show exactly what ${c.firm} is worth.`,
-  }),
-  check: (prompt) => (/Explain five limitations of financial statements/.test(prompt) ? LIMITATIONS.map(([head]) => new RegExp(`^${head}: `)) : undefined),
 });
 
 // ---------------------------------------------------------------- c2: users of accounting information
@@ -444,97 +416,55 @@ export const tfUsersTemplate = tfTemplate({
   judge: judgeUsers,
 });
 
-// ---------------------------------------------------------------- c3: sub-fields of accounting
+// ---------------------------------------------------------------- c3: book-keeping, accounting or accountancy
 
-const FINANCIAL = 'Financial accounting';
-const COST = 'Cost accounting';
-const MANAGEMENT_ACC = 'Management accounting';
-const SOCIAL = 'Social responsibility accounting';
-const HUMAN = 'Human resource accounting';
+const BOOKS = 'Book-keeping';
+const BEYOND = 'Accounting beyond book-keeping';
+const DISCIPLINE = 'Accountancy as a discipline';
+const AUDIT = 'Auditing of the accounts';
 
-const FIELD_ASK = 'Which sub-field of accounting is this?';
+/** Why each label is wrong for work that belongs under another one. */
+const NOT_THIS: Record<string, [mistake: string, why: string]> = {
+  [BOOKS]: ['Stretched book-keeping past the ledger.', 'Book-keeping stops once transactions are recorded in date order and grouped in the ledger.'],
+  [BEYOND]: ['Took work on the records for the later stages of accounting.', 'The stages beyond book-keeping start with statements and go on to analysing, interpreting and communicating.'],
+  [DISCIPLINE]: ['Used the name of the whole subject for one piece of work.', 'Accountancy is the whole body of theory and practice, which people study; a task done for one firm is a part of it.'],
+  [AUDIT]: ['Took ordinary accounting work for a check by an outsider.', 'An audit is an independent examination of accounts that others have prepared.'],
+};
 
-const fieldCase = (text: string, correct: string, errors: McqCase['errors'], working: string): McqCase => ({
-  text: `${text}\n\n${FIELD_ASK}`,
+const workCase = (text: string, correct: string, key: string, working: string): McqCase => ({
+  text: `${text}\n\nWhich name fits best?`,
   correct,
-  errors,
+  errors: Object.entries(NOT_THIS)
+    .filter(([label]) => label !== correct)
+    .map(([label, [mistake, why]]) => err(label, mistake, why, label === key ? true : undefined)),
   working,
   explanation: `${correct}. ${working}`,
 });
 
-const fieldCases = [
-  (c: Cast) =>
-    fieldCase(
-      `The accounts team of ${c.company} records the year’s transactions and prepares the Statement of Profit and Loss and the Balance Sheet for shareholders, lenders and other outsiders.`,
-      FINANCIAL,
-      [
-        err(MANAGEMENT_ACC, 'Thought any report by the accounts team is management accounting.', 'Management accounting serves managers’ internal decisions; recording transactions and preparing the year’s statements for outsiders is financial accounting.', true),
-        err(COST, 'Thought preparing profit statements means costing.', 'Cost accounting works out the cost of products and activities, not the year’s statements for outsiders.'),
-        err(SOCIAL, 'Thought reporting to outsiders makes it social responsibility accounting.', 'Social responsibility accounting reports social costs and benefits, not the ordinary financial statements.'),
-      ],
-      'Recording transactions and preparing the periodic financial statements for owners and outsiders is financial accounting.',
-    ),
-  (c: Cast) =>
-    fieldCase(
-      `The accounts team of ${c.company} works out the cost of making one unit of each product and the cost of running each department of the factory.`,
-      COST,
-      [
-        err(MANAGEMENT_ACC, 'Thought any internal figure work is management accounting.', 'Management accounting uses such data for decisions; finding the cost of each unit and department is cost accounting.', true),
-        err(FINANCIAL, 'Thought costs belong to financial accounting.', 'Financial accounting reports total expenses for the period, not the cost of each unit or department.'),
-        err(HUMAN, 'Thought department costs mean the cost of people.', 'Human resource accounting values the workforce; this is the cost of products and departments.'),
-      ],
-      'Ascertaining the cost of each product, process or department is cost accounting.',
-    ),
-  (c: Cast) =>
-    fieldCase(
-      `The accounts team of ${c.company} prepares budgets and reports that help its managers decide whether to make a part in-house or buy it from outside.`,
-      MANAGEMENT_ACC,
-      [
-        err(COST, 'Thought any decision about costs is cost accounting.', 'Cost accounting supplies the cost data; using information to help managers plan and decide is management accounting.', true),
-        err(FINANCIAL, 'Thought every report from the accounts team is financial accounting.', 'Financial accounting reports past results to outsiders; budgets and decision reports serve managers.'),
-        err(SOCIAL, 'Thought a make-or-buy choice concerns society.', 'The decision is about the company’s own costs and benefits, not social ones.'),
-      ],
-      'Providing information to managers for planning, control and decisions such as make or buy is management accounting.',
-    ),
-  (c: Cast) =>
-    fieldCase(
-      `The accounts team of ${c.company} reports what the company spent on reducing pollution and the benefits its work brings to the local community.`,
-      SOCIAL,
-      [
-        err(HUMAN, 'Mixed up social reporting with reporting on people.', 'Human resource accounting values the company’s workforce; costs and benefits to society at large are social responsibility accounting.', true),
-        err(FINANCIAL, 'Thought anything in the annual report is financial accounting.', 'Financial accounting does not set out the social costs and benefits of the company’s work.'),
-        err(COST, 'Thought any spending report is cost accounting.', 'Cost accounting costs products; this reports the company’s impact on society.'),
-      ],
-      'Measuring and reporting the social costs and benefits of a business is social responsibility accounting.',
-    ),
-  (c: Cast) =>
-    fieldCase(
-      `The accounts team of ${c.company} places a value on the skills and experience of its employees and reports the amount invested in training them.`,
-      HUMAN,
-      [
-        err(SOCIAL, 'Thought anything about people is social responsibility accounting.', 'Social responsibility accounting reports costs and benefits to society; valuing the workforce as a resource is human resource accounting.', true),
-        err(MANAGEMENT_ACC, 'Thought reports about staff are management accounting.', 'Management accounting helps managers decide; this measures the value of the people themselves.'),
-        err(COST, 'Thought the cost of training makes this cost accounting.', 'Cost accounting finds the cost of products and departments, not the value of employees.'),
-      ],
-      'Identifying, measuring and reporting the value of the people in a business is human resource accounting.',
-    ),
+const workCases = [
+  (c: Cast) => workCase(`At ${c.firm}, ${c.other} writes up each day’s receipts and payments in the cash book.`, BOOKS, BEYOND, 'Recording day-to-day transactions in the books is the book-keeper’s work.'),
+  (c: Cast) => workCase(`At ${c.firm}, ${c.other} posts last week’s journal entries to the accounts of customers and suppliers.`, BOOKS, BEYOND, 'Posting groups what is already recorded. It is the last step of book-keeping.'),
+  (c: Cast) => workCase(`At ${c.firm}, ${c.other} sees that every purchase invoice of the month is entered in date order.`, BOOKS, AUDIT, 'A complete record in order of date is the aim of book-keeping.'),
+  (c: Cast) => workCase(`At ${c.firm}, ${c.other} turns the ledger balances into a Profit and Loss Account and a Balance Sheet.`, BEYOND, BOOKS, 'Statements summarise what the ledger holds, so this goes beyond keeping the records.'),
+  (c: Cast) => workCase(`At ${c.firm}, ${c.other} explains to ${c.owner} why the margin on sales fell this year.`, BEYOND, BOOKS, 'Explaining what the figures mean is interpreting, a later stage of accounting.'),
+  (c: Cast) => workCase(`At ${c.firm}, ${c.other} sends the bank a note on how the year’s results support a loan.`, BEYOND, BOOKS, 'Passing information to a user is communicating, the last stage of accounting.'),
+  (c: Cast) => workCase(`${c.other} enrols for a course on the theory, principles and methods that everyone who prepares accounts relies on.`, DISCIPLINE, BEYOND, 'The whole body of theory and practice is accountancy; accounting is a part of it.'),
+  (c: Cast) => workCase(`${c.other} asks for one word that covers book-keeping, accounting and all the principles behind them.`, DISCIPLINE, BEYOND, 'Book-keeping is part of accounting, and accounting is part of accountancy, the widest of the three.'),
 ];
 
-const judgeField = byRules<string>([
-  [/records the year’s transactions and prepares the Statement of Profit and Loss/, FINANCIAL],
-  [/works out the cost of making one unit of each product/, COST],
-  [/prepares budgets and reports that help its managers decide/, MANAGEMENT_ACC],
-  [/spent on reducing pollution/, SOCIAL],
-  [/places a value on the skills and experience of its employees/, HUMAN],
+const judgeWork = byRules<string>([
+  [/in the cash book|posts last week|entered in date order/, BOOKS],
+  [/turns the ledger balances|explains to .* why the margin|sends the bank a note/, BEYOND],
+  [/enrols for a course|one word that covers/, DISCIPLINE],
 ]);
 
-export const mcqSubfieldTemplate = caseMcqTemplate({
-  id: 'A01.mcq-subfield',
+export const mcqWorkTemplate = caseMcqTemplate({
+  id: 'A01.mcq-bookkeeping-or-accounting',
   conceptId: 'c3',
   difficulty: 'medium',
-  cases: fieldCases,
-  hints: ['Ask who the information is for, and what it measures.', 'Outsiders get financial accounting; managers get management accounting.'],
-  judge: judgeField,
+  cases: workCases,
+  hints: ['Is a record being made, or is a finished record being used?', 'Of the three words, accountancy is the widest and book-keeping the narrowest.'],
+  judge: judgeWork,
 });
 
 // ---------------------------------------------------------------- c3: true/false on book-keeping and accounting
@@ -574,11 +504,11 @@ const bookItems = [
     ),
   (c: Cast) =>
     tf(
-      `The financial accounting, cost accounting and management accounting done at ${c.company} are all sub-fields of accounting.`,
+      `Accountancy is a wider word than accounting: it covers the whole body of theory and practice that ${c.other} studies to become an accountant.`,
       true,
-      'Financial, cost and management accounting, along with social responsibility and human resource accounting, are sub-fields of accounting.',
-      'Did not see cost and management accounting as branches of accounting.',
-      'Each sub-field applies accounting to a different purpose or group of users.',
+      'Accountancy is the discipline as a whole; accounting is a part of it, and book-keeping a part of accounting.',
+      'Took accountancy and accounting to be the same width.',
+      'Accounting is the process carried out in a business; accountancy is the subject that process belongs to.',
     ),
   (c: Cast) =>
     tf(
@@ -590,19 +520,19 @@ const bookItems = [
     ),
   (c: Cast) =>
     tf(
-      `The human resource accounting of ${c.company} tries to measure and report the value of the people working for it.`,
+      `When ${c.other} at ${c.firm} posts journal entries to the ledger, the work is still book-keeping.`,
       true,
-      'Human resource accounting identifies, measures and reports the investment in, and value of, the people in a business.',
-      'Mixed up human resource accounting with payroll accounting.',
-      'It treats the workforce as a resource with a value, not just as a salary cost.',
+      'Book-keeping covers recording transactions and grouping them in the ledger.',
+      'Ended book-keeping at the journal.',
+      'Posting only regroups what has been recorded, so it belongs to book-keeping.',
     ),
   (c: Cast) =>
     tf(
-      `Social responsibility accounting at ${c.company} is just another name for its financial accounting.`,
+      `${c.owner} says that accounting is wider than accountancy, because accounting is done every day at ${c.firm}.`,
       false,
-      'Social responsibility accounting reports the social costs and benefits of the business, which financial accounting does not set out.',
-      'Thought every report to outsiders is financial accounting.',
-      'Social responsibility accounting measures the effect of the business on society, a different purpose.',
+      'Accountancy is the wider term: it is the whole discipline, of which accounting is a part.',
+      'Took the daily process to be wider than the subject.',
+      'How often the work is done does not matter; accountancy takes in accounting and the principles behind it.',
     ),
 ];
 
@@ -611,10 +541,10 @@ const judgeBook = byRules<boolean>([
   [/says that accounting is one part of book-keeping/, false],
   [/book-keeping is the base on which accounting is built/, true],
   [/book-keeping calls for more analytical skill and judgment than accounting/, false],
-  [/are all sub-fields of accounting/, true],
+  [/Accountancy is a wider word than accounting/, true],
   [/book-keeping ends with analysing and interpreting the financial statements/, false],
-  [/tries to measure and report the value of the people/, true],
-  [/is just another name for its financial accounting/, false],
+  [/posts journal entries to the ledger, the work is still book-keeping/, true],
+  [/says that accounting is wider than accountancy/, false],
 ]);
 
 export const tfBookkeepingTemplate = tfTemplate({
@@ -622,55 +552,16 @@ export const tfBookkeepingTemplate = tfTemplate({
   conceptId: 'c3',
   difficulty: 'easy',
   items: bookItems,
-  hints: ['Book-keeping records; accounting records and then summarises, analyses, interprets and communicates.', 'Each sub-field serves a different purpose.'],
+  hints: ['Book-keeping records; accounting records and then summarises, analyses, interprets and communicates.', 'Of the three words, accountancy is the widest.'],
   judge: judgeBook,
-});
-
-// ---------------------------------------------------------------- c3: long answer distinguishing book-keeping and accounting
-
-const BASES: [string, string][] = [
-  ['Scope', 'book-keeping covers identifying, recording and posting transactions; accounting includes book-keeping and also summarises, analyses, interprets and communicates the results.'],
-  ['Stage', 'book-keeping is the first, primary stage; accounting begins where book-keeping ends and builds on its records.'],
-  ['Skill', 'book-keeping is largely routine and clerical; accounting needs analytical skill and judgment.'],
-  ['Objective', 'book-keeping aims to keep a complete and systematic record of transactions; accounting aims to find the results and financial position and give users information for decisions.'],
-  ['Who does the work', 'book-keeping is usually done by junior staff; accounting is done by senior staff with wider knowledge of accounting.'],
-];
-
-const baseWord = (name: string) => name.toLowerCase();
-
-export const longBookkeepingTemplate = longTemplate({
-  id: 'A01.long-bookkeeping-vs-accounting',
-  conceptId: 'c3',
-  difficulty: 'medium',
-  marks: 4,
-  build: (c: Cast, rng: Rng) => {
-    const chosen = rng.shuffle(BASES).slice(0, 4);
-    const names = chosen.map(([n]) => baseWord(n));
-    return {
-      prompt: `${c.other} has just joined ${c.firm} and thinks book-keeping and accounting are the same thing. Distinguish between book-keeping and accounting on these four bases, in this order: ${names.slice(0, 3).join(', ')} and ${names[3]}.`,
-      steps: chosen.map(([head, body]) => ({ text: `${head}: ${body}`, marks: 1 })),
-      hints: ['Book-keeping records; accounting goes on to summarise, analyse, interpret and communicate.', 'One mark for each basis, answered for both sides.'],
-      working: 'Take each basis in the order asked, and say what book-keeping does and what accounting does on it.',
-      explanation: `Book-keeping is the recording part of accounting; accounting is the wider process. ${poss(c.firm)} records come from book-keeping, and accounting turns them into information for users.`,
-    };
-  },
-  check: (prompt) => {
-    const list = /on these four bases, in this order: (.+)\.$/.exec(prompt)?.[1];
-    if (list === undefined) return undefined;
-    const names = list.split(/, | and /);
-    const heads = names.map((n) => BASES.find(([h]) => baseWord(h) === n)?.[0]);
-    if (heads.length !== 4 || heads.some((h) => h === undefined)) return undefined;
-    return heads.map((h) => new RegExp(`^${h}: book-keeping`));
-  },
+  version: 2,
 });
 
 export const basicsTemplates: Template[] = [
   mcqProcessStageTemplate,
   tfMeaningTemplate,
-  longLimitationsTemplate,
   mcqUserNeedTemplate,
   tfUsersTemplate,
-  mcqSubfieldTemplate,
+  mcqWorkTemplate,
   tfBookkeepingTemplate,
-  longBookkeepingTemplate,
 ] as Template[];

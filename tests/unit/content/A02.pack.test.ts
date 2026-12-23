@@ -11,7 +11,7 @@ import { loadDenylist } from '../../../scripts/audit-originality';
 /** The local originality denylist (env ORIGINALITY_DENYLIST or .audit/denylist.txt); empty when neither exists. */
 const DENYLIST = loadDenylist();
 
-const CONCEPT_IDS = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8'];
+const CONCEPT_IDS = ['c1', 'c9', 'c2', 'c10', 'c11', 'c3'];
 
 const LADDER: [string, string, number, number][] = [
   ['A02.L01', 'lesson', 0, 1],
@@ -23,7 +23,6 @@ const LADDER: [string, string, number, number][] = [
   ['A02.L07', 'complex', 6, 0.7],
   ['A02.L08', 'mixed', 10, 0.7],
   ['A02.L09', 'challenge', 10, 0.6],
-  ['A02.L10', 'long', 3, 0.6],
 ];
 
 const HW_MARKS: Record<QuestionKind, [number, number]> = {
@@ -137,12 +136,12 @@ describe('A02 topic pack', () => {
     }
   });
 
-  it('has 12 hand-written questions of the planned kinds', () => {
+  it('has 8 hand-written questions of the planned kinds', () => {
     expect(pack.handwritten.map((q) => q.id)).toEqual(
-      Array.from({ length: 12 }, (_, i) => `hw:A02:${String(i + 1).padStart(2, '0')}`),
+      [1, 3, 5, 9, 13, 14, 15, 16].map((n) => `hw:A02:${String(n).padStart(2, '0')}`),
     );
     const count = (k: QuestionKind) => pack.handwritten.filter((q) => q.kind === k).length;
-    expect([count('tf'), count('mcq'), count('numeric'), count('long')]).toEqual([4, 4, 2, 2]);
+    expect([count('tf'), count('mcq'), count('numeric'), count('long')]).toEqual([2, 5, 1, 0]);
   });
 
   it('ladder has the agreed levels', () => {
@@ -208,12 +207,10 @@ describe('A02 topic pack', () => {
     }
   });
 
-  it('hand-checked: the hand-written numeric answers', () => {
+  it('hand-checked: the hand-written numeric answer', () => {
     const kiln = pack.handwritten.find((q) => q.id === 'hw:A02:09');
-    const claims = pack.handwritten.find((q) => q.id === 'hw:A02:10');
-    if (kiln?.kind !== 'numeric' || claims?.kind !== 'numeric') throw new Error('missing numeric questions');
+    if (kiln?.kind !== 'numeric') throw new Error('missing numeric question');
     expect(kiln.answer).toBe(14000 + 9000);
-    expect(claims.answer).toBe(420000);
   });
 
   it('pack text follows the text rules and names no source', () => {
@@ -228,7 +225,7 @@ describe('A02 topic pack', () => {
 
   it('never teaches carrying deferred revenue expenditure forward as current practice', () => {
     const text = packStrings().join(' ');
-    expect(text).toMatch(/written off when incurred|written off in the year/);
+    expect(text).toMatch(/charge it when incurred|charges? .* when they are incurred/);
     expect(text).not.toMatch(/written off over (three|five|\d+) years/);
   });
 });

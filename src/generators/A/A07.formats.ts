@@ -3,8 +3,7 @@
  * the adjusted cash book, the statement that follows it, an exam-size statement and the two-part set
  * (adjusted cash book, then statement). Each `verify` reads the printed prompt back through A07.check.ts.
  */
-import type { CommonError, FormatQuestion, FormatRow, SetQuestion, WorkingStep } from '@/content/types';
-import { rich } from '@/content/rich';
+import type { CommonError, FormatQuestion, FormatRow, WorkingStep } from '@/content/types';
 import { isWhole } from '@/engine/math/money';
 import type { Template } from '../api';
 import type { Rng } from '../rng';
@@ -22,20 +21,17 @@ import {
   bookName,
   brsRows,
   buildCase,
-  buildFlipCase,
   casePrompt,
   dOf,
   mirrorLabel,
   other,
   startConvention,
-  startSentence,
-  itemsTable,
   type Book,
   type Case,
   type Item,
   type Mix,
 } from './A07.model';
-import { NOT_ADJUSTED, TOPIC, WHOLE, err, meta, rupees, statementDate, sumOf, type Body } from './A07.shared';
+import { NOT_ADJUSTED, WHOLE, err, meta, rupees, statementDate, type Body } from './A07.shared';
 
 type FormatBody = Body<FormatQuestion>;
 
@@ -221,28 +217,6 @@ export const formatBrsStarterTemplate = brsTemplate({
   key: 'timing',
 });
 
-export const formatBrsFromCashBookTemplate = brsTemplate({
-  id: 'A07.format-brs-from-cash-book',
-  conceptId: 'c2',
-  difficulty: 'medium',
-  marks: 5,
-  book: 'cash',
-  overdraft: false,
-  mix: { timing: [1, 2], bank: [2, 2], cbError: [1, 1], bankError: [0, 1] },
-  key: 'timing',
-});
-
-export const formatBrsFromPassBookTemplate = brsTemplate({
-  id: 'A07.format-brs-from-pass-book',
-  conceptId: 'c6',
-  difficulty: 'medium',
-  marks: 5,
-  book: 'pass',
-  overdraft: false,
-  mix: { timing: [1, 2], bank: [2, 2], cbError: [1, 1], bankError: [0, 1] },
-  key: 'timing',
-});
-
 export const formatBrsOverdraftPassBookTemplate = brsTemplate({
   id: 'A07.format-brs-overdraft-pass-book',
   conceptId: 'c5',
@@ -254,78 +228,9 @@ export const formatBrsOverdraftPassBookTemplate = brsTemplate({
   key: 'result',
 });
 
-export const formatBrsOverdraftCashBookTemplate = brsTemplate({
-  id: 'A07.format-brs-overdraft-cash-book',
-  conceptId: 'c5',
-  difficulty: 'complex',
-  marks: 6,
-  book: 'cash',
-  overdraft: true,
-  mix: { timing: [2, 2], bank: [2, 3], cbError: [1, 1], bankError: [0, 1] },
-  key: 'result',
-});
-
-export const formatBrsExamTemplate = brsTemplate({
-  id: 'A07.format-brs-exam',
-  conceptId: 'c6',
-  difficulty: 'complex',
-  marks: 10,
-  book: 'any',
-  overdraft: 'any',
-  mix: { timing: [2, 2], bank: [3, 4], cbError: [2, 3], bankError: [1, 1] },
-  key: 'first',
-});
-
-// ---------------------------------------------------------------- a statement whose result changes sign
-
-export const formatBrsSignChangeTemplate: Template<FormatQuestion> = {
-  ...meta('A07.format-brs-sign-change', 'c5', 'format', 'complex', 6),
-  generate(rng) {
-    const book: Book = rng.pick(['cash', 'pass'] as const);
-    const c = buildFlipCase(rng, { book, mix: { timing: [2, 2], bank: [2, 3], cbError: [0, 1], bankError: [0, 1] } });
-    if (c === null) return null;
-    const rows = brsRows({ book, start: c.start, items: c.items, startGiven: true });
-    const target = other(book);
-    const result = rows[rows.length - 1] as FormatRow;
-    const endsOverdraft = result.cells[1] !== null;
-    const [, ...itemErrs] = brsErrors(c, c.items, rows, 'result');
-    const keyErr = err(
-      result.label,
-      endsOverdraft ? 'Showed the result as a favourable balance because the starting balance was favourable.' : 'Showed the result as an overdraft because the starting balance was an overdraft.',
-      endsOverdraft
-        ? 'The Minus total exceeds the Plus total, so the result is an overdraft even though the starting balance was favourable.'
-        : 'The Plus total exceeds the Minus total, so the result is a favourable balance even though the starting balance was an overdraft.',
-      true,
-    );
-    const amount = rupees(result.cells[0] ?? result.cells[1] ?? 0);
-    return formatBody(rng, {
-      prompt: casePrompt(c, brsTask(rng, book)),
-      conventions: [startConvention(c), NOT_ADJUSTED, BRS_LAYOUT, WHOLE],
-      hints: [BRS_HINTS[0] as string, BRS_HINTS[1] as string, 'Read the result from the totals: it need not keep the sign of the starting figure.'],
-      working: brsWorking(rows),
-      explanation: `The ${endsOverdraft ? 'Minus' : 'Plus'} total is the larger, so the ${bookName(target).toLowerCase()} shows ${endsOverdraft ? 'an overdraft' : 'a favourable balance'} of ${amount} although the ${bookName(book).toLowerCase()} showed ${endsOverdraft ? 'a favourable balance' : 'an overdraft'}.`,
-      title: `Bank Reconciliation Statement of ${c.firm.name} as at ${statementDate(c.y)}`,
-      columns: PLUS_MINUS,
-      answer: rows,
-      distractors: brsDistractors(rng, rows, target),
-      errors: [keyErr, ...itemErrs],
-    });
-  },
-  verify(q) {
-    const s = readStart(q.prompt.text);
-    const reads = readItems(q.prompt.tables?.[0]);
-    if (s === null || reads === null) return false;
-    const expected = expectedBrs(s.book, s.balance, reads, true);
-    const last = expected[expected.length - 1];
-    const endsFavourable = last?.cells[0] !== null;
-    return endsFavourable === s.balance < 0 && formatOk(q, expected);
-  },
-};
-
 // ---------------------------------------------------------------- adjusted cash book, then the statement
 
 const ADJ_MIX: Mix = { timing: [2, 2], bank: [2, 3], cbError: [1, 2], bankError: [0, 1] };
-const SET_MIX: Mix = { timing: [2, 2], bank: [3, 3], cbError: [2, 2], bankError: [1, 1] };
 
 function acbErrors(items: Item[]): CommonError<string>[] {
   const fixes = items.filter((i) => adjustsCashBook(i.kind));
@@ -452,71 +357,9 @@ export const formatBrsAfterAdjustmentTemplate: Template<FormatQuestion> = {
   },
 };
 
-export const setAdjustedThenBrsTemplate: Template<SetQuestion> = {
-  ...meta('A07.set-adjusted-cash-book-and-brs', 'c7', 'set', 'complex', 10),
-  generate(rng, ctx) {
-    const c = buildCase(rng, { book: 'cash', overdraft: rng.bool(0.3), mix: SET_MIX, adjusted: true });
-    if (c === null) return null;
-    const date = statementDate(c.y);
-    const intro = rng.pick([
-      `The pass book of ${c.firm.name}, ${c.firm.city}, does not agree with the cash book because of the items below.`,
-      `${c.firm.name} received its pass book and found the items below.`,
-    ]);
-    const parts = [
-      acbBody(rng, c, rich(`(a) Prepare the adjusted cash book (bank column) as at ${date}.`), false),
-      afterAdjustmentBody(rng, c, rich(`(b) Starting from the adjusted cash book balance, prepare the bank reconciliation statement as at ${date}.`), false),
-    ];
-    if (parts.some((x) => x === null)) return null;
-    const marks = [5, 5];
-    const items = (parts as FormatBody[]).map((b, i) => ({
-      ...b,
-      id: `gen:A07.set-adjusted-cash-book-and-brs:1:${ctx.seed}#${i + 1}`,
-      templateId: 'A07.set-adjusted-cash-book-and-brs',
-      topicId: TOPIC,
-      conceptId: 'c7',
-      kind: 'format' as const,
-      difficulty: 'complex' as const,
-      marks: marks[i] ?? 5,
-    }));
-    const adj = adjustedOf(c);
-    const brs = items[1]?.answer ?? [];
-    const result = brs[brs.length - 1];
-    return {
-      prompt: rich(`${startSentence(c)} ${intro} Prepare (a) the adjusted cash book (bank column) and (b) the bank reconciliation statement as at ${date}.`, [itemsTable(c.items)]),
-      conventions: [startConvention(c, true), NOT_ADJUSTED, WHOLE],
-      hints: [
-        'Sort the items first: which does the cash book itself record or correct, and which stay for the statement?',
-        'The adjusted cash book balance is the starting figure of the statement.',
-        'Only timing differences and the bank’s own errors appear in the statement.',
-      ],
-      working: [
-        { title: 'Adjusted cash book', text: `Corrected items: ${c.items.filter((i) => adjustsCashBook(i.kind)).map((i) => `${i.acb} ${rupees(i.amount)}`).join('; ')}. Adjusted balance ${rupees(Math.abs(adj))} (${adj >= 0 ? 'favourable' : 'overdraft'}).` },
-        { title: 'Statement', text: `Items left: ${c.items.filter((i) => !adjustsCashBook(i.kind)).map((i) => `${i.label} ${rupees(i.amount)}`).join('; ')}. Result: ${(result?.label ?? '').toLowerCase()} ${rupees(result?.cells[0] ?? result?.cells[1] ?? 0)}.` },
-      ],
-      explanation: `The cash book is first brought up to date (adjusted balance ${rupees(Math.abs(adj))}); the statement then needs only the timing differences and the bank’s errors to reach the pass book figure.`,
-      items,
-    };
-  },
-  verify(q) {
-    const s = readStart(q.prompt.text);
-    const reads = readItems(q.prompt.tables?.[0]);
-    if (s === null || reads === null || s.book !== 'cash') return false;
-    const [a, b] = q.items;
-    if (q.items.length !== 2 || a?.kind !== 'format' || b?.kind !== 'format') return false;
-    const adj = reads.reduce((acc, r) => acc + (r.truth - r.cb), s.balance);
-    return formatOk(a, expectedAcb(s.balance, reads)) && formatOk(b, expectedBrs('cash', adj, reads, false, true)) && sumOf(q.items.map((x) => x.marks)) === q.marks;
-  },
-};
-
 export const formatTemplates: Template[] = [
   formatBrsStarterTemplate,
-  formatBrsFromCashBookTemplate,
-  formatBrsFromPassBookTemplate,
   formatBrsOverdraftPassBookTemplate,
-  formatBrsOverdraftCashBookTemplate,
-  formatBrsExamTemplate,
-  formatBrsSignChangeTemplate,
   formatAdjustedCashBookTemplate,
   formatBrsAfterAdjustmentTemplate,
-  setAdjustedThenBrsTemplate,
 ];

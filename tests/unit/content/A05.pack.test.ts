@@ -129,8 +129,8 @@ describe('A05 topic pack', () => {
     }
   });
 
-  it('has 12 hand-written questions with sequential ids', () => {
-    expect(pack.handwritten.map((q) => q.id)).toEqual(Array.from({ length: 12 }, (_, i) => `hw:A05:${String(i + 1).padStart(2, '0')}`));
+  it('has 13 hand-written questions, the ids of cut ones not reused', () => {
+    expect(pack.handwritten.map((q) => q.id)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 13, 14, 15].map((n) => `hw:A05:${String(n).padStart(2, '0')}`));
   });
 
   it('every templateId referenced by the ladder exists in A05 templates', () => {

@@ -1,17 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import type { EntryQuestion, FormatQuestion, McqQuestion, NumericQuestion, Question, SetQuestion, TfQuestion } from '@/content/types';
+import type { EntryQuestion, FormatQuestion, McqQuestion, NumericQuestion, Question, TfQuestion } from '@/content/types';
 import { buildQuestion, type Template } from '@/generators/api';
 import { runHarness, visibleStrings } from '@/generators/harness';
 import { makeRng } from '@/generators/rng';
-import { templates } from '@/generators/A/A11';
+import { own as ownTemplates, templates } from '@/generators/A/A11';
 import { adjTable, adjustmentTexts, buildCase, statementsOf, tbTable, type AdjKey } from '@/generators/A/A11.case';
 import { bsFrom, ledgerFrom, plFrom, tradingFrom } from '@/generators/A/A11.check';
 import { sameRows } from '@/generators/shared/accountsBody';
 import { mark } from '@/play/marking';
 import { loadDenylist } from '../../../scripts/audit-originality';
-
-/** The topic without the multiple-choice twins of its numeric questions, which `mcqTwin.test.ts` and the harness check. */
-const ownTemplates = templates.filter((t) => !t.id.endsWith('-mcq'));
 
 /** The local originality denylist (env ORIGINALITY_DENYLIST or .audit/denylist.txt); empty when neither exists. */
 const DENYLIST = loadDenylist();
@@ -30,8 +27,6 @@ const IDS: [string, Question['kind'], Question['difficulty'], string][] = [
   ['A11.closing-capital', 'numeric', 'medium', 'c3'],
   ['A11.capital-missing-from-trial-balance', 'numeric', 'medium', 'c3'],
   ['A11.gross-profit-after-adjustments', 'numeric', 'complex', 'c1'],
-  ['A11.net-profit-after-adjustments', 'numeric', 'complex', 'c2'],
-  ['A11.balance-sheet-total', 'numeric', 'complex', 'c3'],
   ['A11.entry-outstanding-expense', 'entry', 'easy', 'c4'],
   ['A11.entry-prepaid-expense', 'entry', 'easy', 'c4'],
   ['A11.entry-accrued-or-advance-income', 'entry', 'medium', 'c4'],
@@ -40,30 +35,28 @@ const IDS: [string, Question['kind'], Question['difficulty'], string][] = [
   ['A11.entry-interest-on-capital-or-drawings', 'entry', 'medium', 'c6'],
   ['A11.entry-provision-for-doubtful-debts', 'entry', 'medium', 'c5'],
   ['A11.entry-closing', 'entry', 'easy', 'c8'],
-  ['A11.set-closing-entries', 'set', 'medium', 'c8'],
   ['A11.format-trading', 'format', 'medium', 'c1'],
   ['A11.format-profit-and-loss', 'format', 'medium', 'c2'],
   ['A11.format-balance-sheet', 'format', 'complex', 'c3'],
-  ['A11.set-final-accounts', 'set', 'complex', 'c3'],
-  ['A11.set-final-accounts-core', 'set', 'medium', 'c2'],
   ['A11.tf-adjustment-placement', 'tf', 'easy', 'c4'],
   ['A11.tf-direct-or-indirect', 'tf', 'easy', 'c1'],
   ['A11.tf-closing-stock', 'tf', 'medium', 'c1'],
-  ['A11.tf-provision-or-reserve', 'tf', 'medium', 'c5'],
   ['A11.tf-goods-withdrawn-and-samples', 'tf', 'medium', 'c6'],
   ['A11.tf-abnormal-loss', 'tf', 'medium', 'c7'],
   ['A11.mcq-two-effects', 'mcq', 'easy', 'c4'],
   ['A11.mcq-trading-or-profit-and-loss', 'mcq', 'easy', 'c1'],
   ['A11.mcq-marshalling', 'mcq', 'medium', 'c3'],
   ['A11.mcq-effect-of-omission', 'mcq', 'medium', 'c2'],
-  ['A11.mcq-provision-or-reserve', 'mcq', 'easy', 'c5'],
-  ['A11.long-provision-vs-reserve', 'long', 'medium', 'c5'],
-  ['A11.long-trading-vs-profit-and-loss', 'long', 'easy', 'c2'],
-  ['A11.long-closing-entries', 'long', 'medium', 'c8'],
+  ['A11.mcq-manufacturing-item', 'mcq', 'easy', 'c9'],
+  ['A11.mcq-raw-materials-consumed', 'mcq', 'medium', 'c9'],
+  ['A11.mcq-cost-of-manufacture', 'mcq', 'complex', 'c9'],
+  ['A11.mcq-gross-profit-of-a-maker', 'mcq', 'complex', 'c9'],
+  ['A11.mcq-draft-profit-corrected', 'mcq', 'complex', 'c2'],
+  ['A11.mcq-balance-sheet-total', 'mcq', 'complex', 'c3'],
 ];
 
 function byId(id: string): Template {
-  const t = templates.find((x) => x.id === id);
+  const t = [...ownTemplates, ...templates].find((x) => x.id === id);
   if (!t) throw new Error(`no template ${id}`);
   return t;
 }
@@ -112,13 +105,21 @@ function tampered(q: Question): Question {
 
 describe('A11 final accounts generators', () => {
   it('has every planned template with its kind, difficulty, concept and topic', () => {
-    expect(templates.length).toBeGreaterThanOrEqual(30);
     expect(ownTemplates.map((t) => t.id).sort()).toEqual(IDS.map((x) => x[0]).sort());
     for (const [id, kind, difficulty, concept] of IDS) {
       const t = byId(id);
       expect([t.kind, t.difficulty, t.conceptId, t.topicId], id).toEqual([kind, difficulty, concept, 'A11']);
     }
     expect(new Set(templates.map((t) => t.id)).size).toBe(templates.length);
+  });
+
+  it('fits the exam: 18 templates or more, 70% mcq, five mcq at each difficulty, unique ids, every concept served', () => {
+    expect(new Set(templates.map((t) => t.id)).size).toBe(templates.length);
+    expect(templates.length).toBeGreaterThanOrEqual(18);
+    const mcq = templates.filter((t) => t.kind === 'mcq');
+    expect(mcq.length / templates.length).toBeGreaterThanOrEqual(0.7);
+    for (const d of ['easy', 'medium', 'complex'] as const) expect(mcq.filter((t) => t.difficulty === d).length, d).toBeGreaterThanOrEqual(5);
+    for (const c of ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9']) expect(templates.filter((t) => t.conceptId === c).length, c).toBeGreaterThanOrEqual(1);
   });
 
   it('all A11 templates pass the harness over 300 seeds', () => {
@@ -225,58 +226,14 @@ describe('A11 final accounts generators', () => {
     }
   });
 
-  it('a full final accounts set is exam size: three formats within 25 rows and 6 to 10 adjustments', () => {
-    for (let seed = 1; seed <= 60; seed++) {
-      const q = build<SetQuestion>('A11.set-final-accounts', seed);
-      expect(q.marks).toBe(15);
-      expect(q.items.map((i) => i.kind)).toEqual(['format', 'format', 'format']);
-      for (const item of q.items as FormatQuestion[]) expect(item.answer.length).toBeLessThanOrEqual(25);
-      const adjustments = q.prompt.tables?.[1]?.rows.length ?? 0;
-      expect(adjustments).toBeGreaterThanOrEqual(6);
-      expect(adjustments).toBeLessThanOrEqual(11);
-    }
-  });
-
-  it('the set links up: gross profit carried to the P&L, net profit to capital, and the Balance Sheet agrees', () => {
-    for (let seed = 1; seed <= 30; seed++) {
-      const q = build<SetQuestion>('A11.set-final-accounts', seed);
-      const [trading, pl, bs] = q.items as FormatQuestion[];
-      const cell = (f: FormatQuestion | undefined, label: string, i: 0 | 1) => f?.answer.find((r) => r.label === label)?.cells[i] ?? NaN;
-      expect(cell(pl, 'By Gross Profit b/d', 1)).toBe(cell(trading, 'To Gross Profit c/d', 0));
-      const tb = (label: string) => {
-        const row = q.prompt.tables?.[0]?.rows.find((r) => r[0] === label);
-        return row === undefined ? 0 : amount(row[1] === '—' ? row[2] : row[1]);
-      };
-      const text = (q.prompt.tables?.[1]?.rows ?? []).map((r) => r[1]).join(' ');
-      const withdrawn = Number((/took goods costing ₹ ([\d,]+)/.exec(text)?.[1] ?? '0').replace(/,/g, ''));
-      const np = cell(pl, 'To Net Profit transferred to Capital', 0);
-      const ioc = pl?.answer.find((r) => r.label === 'To Interest on Capital')?.cells[0] ?? 0;
-      const iod = pl?.answer.find((r) => r.label === 'By Interest on Drawings')?.cells[1] ?? 0;
-      expect(cell(bs, 'Capital', 0), `seed ${seed}`).toBe(tb('Capital') + np + ioc - tb('Drawings') - withdrawn - iod);
-      const total = bs?.answer.find((r) => r.subtotal)?.cells ?? [];
-      expect(total[0]).toBe(total[1]);
-    }
-  });
-
   it('format answers can be marked correct with their own rows', () => {
-    for (const t of templates.filter((x) => x.kind === 'format' || x.id.startsWith('A11.set-final'))) {
+    for (const t of templates.filter((x) => x.kind === 'format')) {
       const q = buildQuestion(t, 5).question;
       const formats = q.kind === 'set' ? (q.items as FormatQuestion[]) : [q as FormatQuestion];
       for (const f of formats) {
         const r = mark(f, { kind: 'format', rows: f.answer.map((x) => ({ label: x.label, cells: x.cells })) });
         expect(r.correct, t.id).toBe(true);
       }
-    }
-  });
-
-  it('closing entries set: eight entries that close every nominal account', () => {
-    for (const seed of [1, 2, 3]) {
-      const q = build<SetQuestion>('A11.set-closing-entries', seed);
-      expect(q.items).toHaveLength(8);
-      const gp = (q.items[3] as EntryQuestion).answer[0]?.amount ?? 0;
-      const v = (label: string) => amount(q.prompt.tables?.[0]?.rows.find((r) => r[0] === label)?.[1]);
-      expect(gp).toBe(v('Sales') + v('Closing Stock (valued on the last day)') - v('Opening Stock') - v('Purchases') - v('Wages') - v('Carriage Inwards'));
-      expect((q.items[6] as EntryQuestion).answer[0]?.amount).toBe(gp + v('Commission Received') - v('Salaries') - v('Rent'));
     }
   });
 

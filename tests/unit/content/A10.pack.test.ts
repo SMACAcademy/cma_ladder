@@ -18,8 +18,6 @@ const CONCEPT_TITLES: [string, string][] = [
   ['c4', 'Dishonour and noting charges'],
   ['c5', 'Renewal of a bill with interest'],
   ['c6', 'Retiring a bill with a rebate'],
-  ['c7', 'Insolvency of the acceptor'],
-  ['c8', 'Accommodation bills'],
   ['c9', 'Bills Receivable and Bills Payable books'],
 ];
 
@@ -34,7 +32,6 @@ const LADDER: [string, string, number, number][] = [
   ['A10.L08', 'complex', 6, 0.7],
   ['A10.L09', 'mixed', 10, 0.7],
   ['A10.L10', 'challenge', 10, 0.6],
-  ['A10.L11', 'long', 2, 0.6],
 ];
 
 const HW_MARKS: Record<QuestionKind, [number, number]> = {
@@ -119,7 +116,7 @@ function packStrings(): string[] {
 }
 
 describe('A10 topic pack', () => {
-  it('A10 pack validates with its topic, nine concepts, cards and glossary', () => {
+  it('A10 pack validates with its topic, seven concepts, cards and glossary', () => {
     const result = validatePack(pack);
     expect(result.ok ? [] : result.errors).toEqual([]);
     expect(pack.topic).toMatchObject({ id: 'A10', courseId: 'P02' });
@@ -129,15 +126,15 @@ describe('A10 topic pack', () => {
       expect(c.links.length).toBeGreaterThan(0);
       expect(c.links).not.toContain(c.id);
     }
-    expect(pack.cards).toHaveLength(16);
+    expect(pack.cards).toHaveLength(15);
     for (const [id] of CONCEPT_TITLES) expect(pack.cards.filter((c) => c.conceptId === id).length, id).toBeGreaterThanOrEqual(1);
-    expect(new Set(pack.cards.map((c) => c.id)).size).toBe(16);
+    expect(new Set(pack.cards.map((c) => c.id)).size).toBe(15);
     for (const c of pack.cards) {
       expect(c.example, c.id).toMatch(/₹ \d/);
       expect(c.usualMistake.length).toBeGreaterThan(20);
     }
-    expect(pack.glossary).toHaveLength(10);
-    expect(new Set(pack.glossary.map((g) => g.term)).size).toBe(10);
+    expect(pack.glossary).toHaveLength(9);
+    expect(new Set(pack.glossary.map((g) => g.term)).size).toBe(9);
   });
 
   it('lesson opens with the story and has the required blocks', () => {
@@ -150,17 +147,16 @@ describe('A10 topic pack', () => {
     expect(first?.type === 'text' && first.md.includes('Meera Handlooms')).toBe(true);
   });
 
-  it('has 12 hand-written questions of the required kinds', () => {
-    expect(pack.handwritten.map((q) => q.id)).toEqual(Array.from({ length: 12 }, (_, i) => `hw:A10:${String(i + 1).padStart(2, '0')}`));
+  it('has 13 hand-written questions, the largest group multiple choice', () => {
+    expect(pack.handwritten.map((q) => q.id)).toEqual([1, 2, 3, 4, 5, 6, 7, 10, 11, 12, 13, 14, 15].map((n) => `hw:A10:${String(n).padStart(2, '0')}`));
     const kinds = pack.handwritten.map((q) => q.kind);
     const count = (k: QuestionKind) => kinds.filter((x) => x === k).length;
-    expect([count('tf'), count('mcq'), count('numeric'), count('entry')]).toEqual([3, 3, 4, 2]);
+    expect([count('tf'), count('mcq'), count('numeric'), count('entry')]).toEqual([3, 6, 3, 1]);
   });
 
-  it('ladder has the eleven levels with the agreed kinds, counts and pass marks', () => {
+  it('ladder has the ten levels with the agreed kinds, counts and pass marks', () => {
     expect(pack.ladder.map((l) => [l.id, l.kind, l.count, l.passMark])).toEqual(LADDER);
     expect(pack.ladder.find((l) => l.kind === 'guided')?.hintsOpen).toBe(true);
-    expect(pack.ladder[10]?.source.templateIds).toEqual(['A10.set-renewal-two-books', 'A10.long-bill-vs-note']);
   });
 
   it('every question level draws from a non-empty pool of templates that match its filters', () => {

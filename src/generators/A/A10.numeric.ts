@@ -1,7 +1,6 @@
 /**
- * A10 numeric templates: discount on a bill (c3), interest on renewal (c5), rebate on retirement (c6), bad
- * debts on the acceptor's insolvency (c7) and the sharing of an accommodation bill (c8). Each `verify`
- * reads the printed facts back and recomputes the answer by its own route (dates by route B).
+ * A10 numeric templates: discount on a bill (c3), interest on renewal (c5) and rebate on
+ * retirement (c6). Each `verify` reads the printed facts back and recomputes the answer by its own route (dates by route B).
  */
 import type { NumericQuestion } from '@/content/types';
 import { rich } from '@/content/rich';
@@ -35,7 +34,6 @@ import {
   weekday,
   weekdayB,
   type Body,
-  poss,
 } from './A10.shared';
 
 const perYear = (rate: number) => `${rate}% a year`;
@@ -43,13 +41,13 @@ const perYear = (rate: number) => `${rate}% a year`;
 // ---------------------------------------------------------------- c3: discount on a bill
 
 export const discountTemplate: Template<NumericQuestion> = {
-  ...meta('A10.discount-on-bill', 'c3', 'numeric', 'easy', 2, 2),
+  ...meta('A10.discount-on-bill', 'c3', 'numeric', 'easy', 2, 3),
   generate(rng): Body<NumericQuestion> | null {
     const [drawer, drawee] = parties(rng, 2) as [string, string];
     const amount = rng.step(12000, 300000, 6000);
     const rate = rng.pick([9, 10, 12, 15, 18]);
-    const n = rng.int(2, 6);
-    const k = rng.int(1, n - 1);
+    const n = rng.int(3, 6);
+    const k = rng.int(1, n - 2);
     const drawn = randomDate(rng);
     const discounted = addMonths(drawn, k);
     const left = n - k;
@@ -83,6 +81,7 @@ export const discountTemplate: Template<NumericQuestion> = {
         err(amount - discount, 'Gave the amount received from the bank.', 'That is the amount of the bill less the discount; the question asks for the discount itself.'),
         err((amount * rate * k) / 1200, 'Charged discount for the months already run.', 'The bank is paid for the months it waits for its money, which are the months still to run.'),
         err((amount * rate) / 100, 'Charged discount for a full year.', `The rate is a yearly rate; the bill has only ${months(left)} to run.`),
+        err((amount * rate * (left > 2 ? left - 1 : left + 1)) / 1200, `Counted one month too ${left > 2 ? 'few' : 'many'}.`, `From ${fmt(discounted)} the bill has ${months(left)} to run.`),
       ],
     });
   },
@@ -111,7 +110,7 @@ function renewalFacts(q: NumericQuestion) {
 }
 
 export const renewalInterestTemplate: Template<NumericQuestion> = {
-  ...meta('A10.renewal-interest', 'c5', 'numeric', 'easy', 2),
+  ...meta('A10.renewal-interest', 'c5', 'numeric', 'easy', 2, 2),
   generate(rng) {
     const [drawer, drawee] = parties(rng, 2) as [string, string];
     const amount = rng.step(18000, 300000, 6000);
@@ -147,6 +146,8 @@ export const renewalInterestTemplate: Template<NumericQuestion> = {
       errors: [
         err((amount * rate * m) / 1200, 'Charged interest on the full amount of the old bill.', `${drawee} paid ${rupees(cash)} in cash, so interest runs only on the ${rupees(renewed)} renewed.`, true),
         err((renewed * rate) / 100, 'Charged interest for a full year.', `The new bill runs for ${months(m)} only.`),
+        err((cash * rate * m) / 1200, 'Charged interest on the cash paid.', 'The cash is settled at once. Interest runs on the part still owed.'),
+        err((renewed * rate * (m + 1)) / 1200, 'Charged a month more than the term of the new bill.', `The new bill runs for ${months(m)}.`),
         err(renewed + interest, 'Gave the amount of the new bill.', 'The new bill is the amount renewed plus interest; the question asks for the interest alone.'),
       ],
     });
@@ -158,14 +159,14 @@ export const renewalInterestTemplate: Template<NumericQuestion> = {
 };
 
 export const renewalNewBillTemplate: Template<NumericQuestion> = {
-  ...meta('A10.renewal-new-bill', 'c5', 'numeric', 'medium', 3, 2),
+  ...meta('A10.renewal-new-bill', 'c5', 'numeric', 'medium', 3, 3),
   generate(rng) {
     const [drawer, drawee] = parties(rng, 2) as [string, string];
     const amount = rng.step(18000, 300000, 6000);
-    const cash = rng.step(6000, Math.floor(amount / 12000) * 6000, 6000);
+    const cash = rng.step(Math.ceil((amount * 0.3) / 6000) * 6000, Math.floor(amount / 12000) * 6000, 6000);
     const noted = rng.bool();
     const noting = noted ? rng.step(100, 500, 100) : 0;
-    const rate = noted ? 12 : rng.pick([6, 9, 10, 12, 15, 18]);
+    const rate = noted ? 12 : rng.pick([10, 12, 15, 18]);
     const m = rng.int(2, 4);
     const renewed = amount + noting - cash;
     const interest = (renewed * rate * m) / 1200;
@@ -200,6 +201,7 @@ export const renewalNewBillTemplate: Template<NumericQuestion> = {
       answer: fresh,
       errors: [
         err(renewed + ((amount + noting) * rate * m) / 1200, 'Charged interest on the amount due before the cash payment.', `Interest runs only on the ${rupees(renewed)} left after the cash paid.`, true),
+        err(renewed * (1 + rate / 100), 'Charged interest for a full year.', `The new bill runs for ${months(m)} only.`),
         err(renewed, 'Left out the interest.', `The new bill includes interest for its ${m}-month term.`),
         err(amount + noting + ((amount + noting) * rate * m) / 1200, 'Did not deduct the cash paid.', `${drawee} paid ${rupees(cash)} in cash, which reduces the amount renewed.`),
         ...(noted ? [err(amount - cash + ((amount - cash) * rate * m) / 1200, 'Left out the noting charges.', 'The noting charges paid by the drawer are recovered from the acceptor, so they are part of the amount renewed.')] : []),
@@ -216,7 +218,7 @@ export const renewalNewBillTemplate: Template<NumericQuestion> = {
 // ---------------------------------------------------------------- c6: retirement with rebate
 
 export const rebateMonthsTemplate: Template<NumericQuestion> = {
-  ...meta('A10.rebate-months', 'c6', 'numeric', 'easy', 2),
+  ...meta('A10.rebate-months', 'c6', 'numeric', 'easy', 2, 2),
   generate(rng) {
     const [drawer, drawee] = parties(rng, 2) as [string, string];
     const amount = rng.step(12000, 300000, 6000);
@@ -246,6 +248,7 @@ export const rebateMonthsTemplate: Template<NumericQuestion> = {
       answer: rebate,
       errors: [
         err((amount * rate * term) / 1200, 'Allowed rebate for the whole term of the bill.', `The bill is paid only ${months(early)} early; rebate is for that time alone.`, true),
+        err((amount * rate * (early + 1)) / 1200, 'Counted one month too many.', `The bill is paid ${months(early)} before its due date.`),
         err(amount - rebate, 'Gave the amount paid by the acceptor.', 'That is the bill less the rebate; the question asks for the rebate.'),
         err((amount * rate) / 100, 'Allowed rebate for a full year.', `The rate is yearly, and the bill is paid only ${months(early)} early.`),
         err((amount * rate * (term - early)) / 1200, 'Allowed rebate for the months the bill had already run.', 'Rebate rewards paying early, so it is for the months saved before the due date.'),
@@ -324,137 +327,10 @@ export const rebateDaysTemplate: Template<NumericQuestion> = {
   },
 };
 
-// ---------------------------------------------------------------- c7: insolvency of the acceptor
-
-export const insolvencyTemplate: Template<NumericQuestion> = {
-  ...meta('A10.insolvency-bad-debts', 'c7', 'numeric', 'medium', 2),
-  generate(rng) {
-    const [drawer, drawee] = parties(rng, 2) as [string, string];
-    const amount = rng.step(10000, 300000, 1000);
-    const noting = rng.step(100, 500, 100);
-    const paise = rng.pick([20, 25, 40, 50, 60, 75]);
-    const due = amount + noting;
-    const received = (due * paise) / 100;
-    const bad = due - received;
-    return numericBody({
-      prompt: rich(
-        rng.pick([
-          `A bill drawn by ${drawer} on ${drawee} was dishonoured on its due date, and ${drawer} paid the noting charges. Later ${drawee} was declared insolvent, and a first and final dividend was received from the estate. Find the amount ${drawer} writes off as bad debts.`,
-          `${drawee}, the acceptor of a dishonoured bill drawn by ${drawer}, has become insolvent. Using the details below, find the bad debt in the books of ${drawer}.`,
-        ]),
-        [
-          details([
-            ['Amount of the bill', rupees(amount)],
-            ['Noting charges paid by the drawer', rupees(noting)],
-            ['First and final dividend', `${paise} paise in the rupee`],
-          ]),
-        ],
-      ),
-      conventions: ['On dishonour, the acceptor’s account was debited with the amount of the bill and the noting charges.', WHOLE_ANSWER],
-      hints: ['What does the acceptor owe after the dishonour?', `The estate pays ${paise} paise for every rupee owed; the rest is lost.`],
-      working: [
-        { title: 'Amount due', text: `${rupees(amount)} + ${rupees(noting)} = ${rupees(due)}` },
-        { title: 'Dividend received', text: `${rupees(due)} × ${paise}/100 = ${rupees(received)}` },
-        { title: 'Bad debts', text: `${rupees(due)} − ${rupees(received)} = ${rupees(bad)}` },
-      ],
-      explanation: `${drawee} owed ${rupees(due)}, including the noting charges. The estate paid ${rupees(received)}, so ${rupees(bad)} is written off as bad debts.`,
-      answer: bad,
-      errors: [
-        err((amount * (100 - paise)) / 100, 'Left out the noting charges.', 'The noting charges were debited to the acceptor and are part of the amount due, so the dividend and the loss are worked on both.', true),
-        err(received, 'Gave the dividend received instead of the loss.', `The estate paid ${paise} paise in the rupee; the bad debt is the part not received.`),
-        err(due, 'Wrote off the whole amount due.', 'Part of the debt was received as a dividend from the estate.'),
-      ],
-    });
-  },
-  verify(q) {
-    const due = detailAmount(q, 'Amount of the bill') + detailAmount(q, 'Noting charges paid by the drawer');
-    return numericOk(q, due - (due * detailAmount(q, 'First and final dividend')) / 100);
-  },
-};
-
-// ---------------------------------------------------------------- c8: accommodation bill
-
-const RATIOS: [number, number][] = [
-  [2, 1],
-  [3, 2],
-  [1, 2],
-  [3, 1],
-  [2, 3],
-  [1, 3],
-];
-
-export const accommodationTemplate: Template<NumericQuestion> = {
-  ...meta('A10.accommodation-sharing', 'c8', 'numeric', 'medium', 3, 2),
-  generate(rng) {
-    const [x, y] = parties(rng, 2) as [string, string];
-    const [a, b] = rng.pick(RATIOS);
-    const s = a + b;
-    const j = rng.int(Math.ceil(24000 / (1200 * s)), Math.floor(300000 / (1200 * s)));
-    const face = 1200 * s * j;
-    const rate = rng.pick([9, 10, 12, 15, 18]);
-    const m = rng.int(2, 4);
-    const discount = (face * rate * m) / 1200;
-    const proceeds = face - discount;
-    const askRemit = rng.bool();
-    const yProceeds = (proceeds * b) / s;
-    const yDiscount = (discount * b) / s;
-    const ask = askRemit ? `the amount ${x} sends to ${y} out of the proceeds` : `the share of the discount borne by ${y}`;
-    return numericBody({
-      prompt: rich(
-        `For their mutual accommodation, ${x} draws a bill on ${y}, payable ${m} months after date, and ${y} accepts it. ${x} discounts the bill with the bank at once and shares the proceeds with ${y} in the ratio ${a}:${b} (${x}:${y}). Find ${ask}.`,
-        [
-          details([
-            ['Amount of the bill', rupees(face)],
-            ['Term', `${m} months after date`],
-            ['Rate of discount', perYear(rate)],
-            ['Proceeds shared (drawer : acceptor)', `${a}:${b}`],
-          ]),
-        ],
-      ),
-      conventions: [DISCOUNT_MONTHS, 'The discount is borne in the same ratio as the proceeds are shared.', WHOLE_ANSWER],
-      hints: ['Discount = amount × rate × months ÷ 12.', `Split the ${askRemit ? 'proceeds (amount less discount)' : 'discount'} in the ratio ${a}:${b}.`],
-      working: [
-        { title: 'Discount', text: `${rupees(face)} × ${rate}% × ${m}/12 = ${rupees(discount)}` },
-        { title: 'Proceeds', text: `${rupees(face)} − ${rupees(discount)} = ${rupees(proceeds)}` },
-        askRemit
-          ? { title: `${poss(y)} share of the proceeds`, text: `${rupees(proceeds)} × ${b}/${s} = ${rupees(yProceeds)}` }
-          : { title: `${poss(y)} share of the discount`, text: `${rupees(discount)} × ${b}/${s} = ${rupees(yDiscount)}` },
-      ],
-      explanation: askRemit
-        ? `${y} is entitled to ${b}/${s} of the proceeds after discount: ${rupees(yProceeds)}.`
-        : `${y} uses ${b}/${s} of the funds, so ${y} bears ${b}/${s} of the discount: ${rupees(yDiscount)}.`,
-      answer: askRemit ? yProceeds : yDiscount,
-      errors: askRemit
-        ? [
-            err((face * b) / s, `Sent ${poss(y)} share of the amount of the bill, ignoring the discount.`, `The bank paid only ${rupees(proceeds)}; ${y} receives a share of that and so bears a share of the discount.`, true),
-            err((proceeds * a) / s, 'Used the drawer’s share of the ratio.', `${poss(y)} share is ${b} ${b === 1 ? 'part' : 'parts'} out of ${s}.`),
-            err(proceeds, 'Sent the whole of the proceeds.', `The proceeds are shared ${a}:${b}; only ${poss(y)} part is sent.`),
-          ]
-        : [
-            err(discount, `Charged the whole discount to ${y}.`, `The discount is shared ${a}:${b}, like the proceeds.`, true),
-            err((discount * a) / s, 'Used the drawer’s share of the ratio.', `${poss(y)} share is ${b} ${b === 1 ? 'part' : 'parts'} out of ${s}.`),
-            err((face * rate * b) / (100 * s), 'Worked the discount for a full year.', `The bill runs for ${months(m)} only.`),
-          ],
-    });
-  },
-  verify(q) {
-    const face = detailAmount(q, 'Amount of the bill');
-    const rate = detailAmount(q, 'Rate of discount');
-    const m = detailAmount(q, 'Term');
-    const [a, b] = (detail(q, 'Proceeds shared (drawer : acceptor)') ?? '').split(':').map(Number) as [number, number];
-    const discount = (face * rate * m) / 1200;
-    const share = b / (a + b);
-    const expected = /out of the proceeds\.$/.test(q.prompt.text) ? (face - discount) * share : /share of the discount borne by/.test(q.prompt.text) ? discount * share : NaN;
-    return numericOk(q, expected);
-  },
-};
-
 export const numericTemplates: Template[] = [
   discountTemplate,
   renewalInterestTemplate,
   renewalNewBillTemplate,
   rebateMonthsTemplate,
   rebateDaysTemplate,
-  insolvencyTemplate,
-  accommodationTemplate,
 ] as Template[];

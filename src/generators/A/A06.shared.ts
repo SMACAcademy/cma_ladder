@@ -10,7 +10,6 @@ import type {
   EntryQuestion,
   FormatQuestion,
   FormatRow,
-  LongQuestion,
   McqQuestion,
   NumericQuestion,
   QuestionKind,
@@ -43,7 +42,6 @@ export const BEFORE_FINAL = 'The errors were found before the final accounts wer
 export const NEXT_YEAR = 'The errors were found in the next accounting year, after the final accounts had been prepared; the balance of the Suspense Account was carried forward.';
 export const NO_DEPRECIATION = 'Ignore depreciation.';
 export const STOCK_RIGHT = 'The closing stock figure is correct and is not affected by any error.';
-export const CASH_BOOK_RIGHT = 'Unless an error says otherwise, the cash book and the subsidiary books are correct.';
 
 // ---------------------------------------------------------------- firms and parties
 
@@ -118,13 +116,6 @@ export const sumOf = (xs: Iterable<number>) => [...xs].reduce((a, b) => a + b, 0
 /** Every amount written as '₹ 1,20,000' in a string, in order. */
 export function rupeesIn(s: string): number[] {
   return [...s.matchAll(/₹ ([\d,]+)/g)].map((m) => Number((m[1] ?? '').replace(/,/g, '')));
-}
-
-/** Read an amount back from a cell such as '₹ 1,20,000' (NaN when there is none). */
-export function readAmount(cell: string | undefined): number {
-  if (cell === undefined) return NaN;
-  const m = /₹ ([\d,]+)/.exec(cell);
-  return m ? Number((m[1] ?? '').replace(/,/g, '')) : NaN;
 }
 
 /** '(a)', '(b)', ... */
@@ -362,39 +353,3 @@ export const TF_ASK = 'State whether the statement is true or false, and give a 
 
 // ---------------------------------------------------------------- long answers
 
-export interface LongSpec {
-  id: string;
-  conceptId: string;
-  difficulty: Difficulty;
-  prompts: ((f: Firm) => string)[];
-  steps: string[];
-  /** One pattern per step: verify checks each step says what its mark is for. */
-  checks: RegExp[];
-  hints: string[];
-  working: string;
-  explanation: string;
-}
-
-export function longTemplate(p: LongSpec): Template<LongQuestion> {
-  return {
-    ...meta(p.id, p.conceptId, 'long', p.difficulty, p.steps.length),
-    generate(rng): Body<LongQuestion> {
-      const f = pickFirm(rng);
-      return {
-        prompt: { text: rng.pick(p.prompts)(f) },
-        conventions: [],
-        hints: p.hints,
-        working: [{ title: 'Plan the answer', text: p.working }],
-        explanation: p.explanation,
-        steps: p.steps.map((text) => ({ text, marks: 1 })),
-      };
-    },
-    verify(q) {
-      return (
-        q.steps.length === p.checks.length &&
-        q.steps.every((s, i) => s.marks === 1 && (p.checks[i]?.test(s.text) ?? false)) &&
-        sumOf(q.steps.map((s) => s.marks)) === q.marks
-      );
-    },
-  };
-}

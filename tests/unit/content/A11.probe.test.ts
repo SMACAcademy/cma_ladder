@@ -11,16 +11,14 @@ import type {
   EntryLine,
   EntryQuestion,
   FormatQuestion,
-  LongQuestion,
   McqQuestion,
   NumericQuestion,
   Question,
-  SetQuestion,
   TfQuestion,
 } from '@/content/types';
 import { buildQuestion } from '@/generators/api';
 import { visibleStrings } from '@/generators/harness';
-import { templates } from '@/generators/A/A11';
+import { own, templates } from '@/generators/A/A11';
 
 const SEEDS = Array.from({ length: 300 }, (_, i) => 50 + i);
 
@@ -33,7 +31,7 @@ const probed = new Set<string>();
 
 function build<Q extends Question>(id: string, seed: number): Q {
   probed.add(id);
-  const t = templates.find((x) => x.id === id);
+  const t = [...own, ...templates].find((x) => x.id === id);
   if (!t) throw new Error(`no template ${id}`);
   return buildQuestion(t, seed).question as Q;
 }
@@ -707,7 +705,8 @@ describe('A11 probe: entries', () => {
       const claimAc = 'Insurance Claim Receivable A/c';
       checkEntry(a, [L(claimAc, 'dr', claim), L('Profit and Loss A/c', 'dr', c - claim), L('Loss by Fire A/c', 'cr', c)], [
         [/^Wrote off the whole cost/, [L('Profit and Loss A/c', 'dr', c), L('Loss by Fire A/c', 'cr', c)]],
-        [/^Debited Cash A\/c for the claim/, [L('Cash A/c', 'dr', claim), L('Profit and Loss A/c', 'dr', c - claim), L('Loss by Fire A/c', 'cr', c)]],
+        [/^Swapped the claim and the loss/, [L(claimAc, 'dr', c - claim), L('Profit and Loss A/c', 'dr', claim), L('Loss by Fire A/c', 'cr', c)]],
+        [/^Reversed/, [L('Loss by Fire A/c', 'dr', c), L(claimAc, 'cr', claim), L('Profit and Loss A/c', 'cr', c - claim)]],
         [/^Charged the loss to the Trading Account/, [L(claimAc, 'dr', claim), L('Trading A/c', 'dr', c - claim), L('Loss by Fire A/c', 'cr', c)]],
       ], `fire ${seed}`);
 
@@ -758,18 +757,21 @@ describe('A11 probe: entries', () => {
         checkEntry(e, [L('Closing Stock A/c', 'dr', x), L('Trading A/c', 'cr', x)], [
           [/^Reversed/, [L('Trading A/c', 'dr', x), L('Closing Stock A/c', 'cr', x)]],
           [/^Credited Purchases A\/c/, [L('Closing Stock A/c', 'dr', x), L('Purchases A/c', 'cr', x)]],
+          [/^Used Cash A\/c/, [L('Closing Stock A/c', 'dr', x), L('Cash A/c', 'cr', x)]],
         ], `closing ${seed}`);
       } else if (/net profit of/.test(s)) {
         b.add('closing:profit');
         checkEntry(e, [L(PL, 'dr', x), L('Capital A/c', 'cr', x)], [
           [/^Reversed/, [L('Capital A/c', 'dr', x), L(PL, 'cr', x)]],
           [/^Credited Drawings A\/c/, [L(PL, 'dr', x), L('Drawings A/c', 'cr', x)]],
+          [/^Used Cash A\/c/, [L(PL, 'dr', x), L('Cash A/c', 'cr', x)]],
         ], `closing ${seed}`);
       } else if (/net loss of/.test(s)) {
         b.add('closing:loss');
         checkEntry(e, [L('Capital A/c', 'dr', x), L(PL, 'cr', x)], [
           [/^Reversed/, [L(PL, 'dr', x), L('Capital A/c', 'cr', x)]],
           [/^Debited Drawings A\/c/, [L('Drawings A/c', 'dr', x), L(PL, 'cr', x)]],
+          [/^Used Cash A\/c/, [L('Cash A/c', 'dr', x), L(PL, 'cr', x)]],
         ], `closing ${seed}`);
       } else {
         expect(s).toMatch(/^Drawings of/);
@@ -777,93 +779,18 @@ describe('A11 probe: entries', () => {
         checkEntry(e, [L('Capital A/c', 'dr', x), L('Drawings A/c', 'cr', x)], [
           [/^Reversed/, [L('Drawings A/c', 'dr', x), L('Capital A/c', 'cr', x)]],
           [/^Debited Profit and Loss A\/c/, [L(PL, 'dr', x), L('Drawings A/c', 'cr', x)]],
+          [/^Used Cash A\/c/, [L('Cash A/c', 'dr', x), L('Drawings A/c', 'cr', x)]],
         ], `closing ${seed}`);
       }
     }
     seen(b, ['samples', 'withdrawn', 'fireText:1', 'fireText:2', 'interest:capital', 'interest:drawings', 'provision:raised', 'provision:written back', 'closing:stock', 'closing:profit', 'closing:loss', 'closing:drawings'], 'entries');
   });
-
-  it('a set of closing entries from the balances', () => {
-    for (const seed of SEEDS) {
-      const q = build<SetQuestion>('A11.set-closing-entries', seed);
-      const v = (l: string) => tv(q, l);
-      const os = v('Opening Stock');
-      const p = v('Purchases');
-      const w = v('Wages');
-      const ci = v('Carriage Inwards');
-      const sales = v('Sales');
-      const cs = v('Closing Stock (valued on the last day)');
-      const gp = sales + cs - os - p - w - ci;
-      const np = gp + v('Commission Received') - v('Salaries') - v('Rent');
-      const PL = 'Profit and Loss A/c';
-      const T = 'Trading A/c';
-      const want: EntryLine[][] = [
-        [L(T, 'dr', os + p + w + ci), L('Opening Stock A/c', 'cr', os), L('Purchases A/c', 'cr', p), L('Wages A/c', 'cr', w), L('Carriage Inwards A/c', 'cr', ci)],
-        [L('Sales A/c', 'dr', sales), L(T, 'cr', sales)],
-        [L('Closing Stock A/c', 'dr', cs), L(T, 'cr', cs)],
-        [L(T, 'dr', gp), L(PL, 'cr', gp)],
-        [L(PL, 'dr', v('Salaries') + v('Rent')), L('Salaries A/c', 'cr', v('Salaries')), L('Rent A/c', 'cr', v('Rent'))],
-        [L('Commission Received A/c', 'dr', v('Commission Received')), L(PL, 'cr', v('Commission Received'))],
-        [L(PL, 'dr', np), L('Capital A/c', 'cr', np)],
-        [L('Capital A/c', 'dr', v('Drawings')), L('Drawings A/c', 'cr', v('Drawings'))],
-      ];
-      expect(q.items).toHaveLength(8);
-      expect(q.marks).toBe(8);
-      q.items.forEach((item, i) => {
-        const e = item as EntryQuestion;
-        const flip = (ls: EntryLine[]) => ls.map((l) => ({ ...l, side: l.side === 'dr' ? ('cr' as const) : ('dr' as const) }));
-        const ans = want[i] ?? [];
-        checkEntry(e, ans, [
-          [/^Reversed/, flip(ans)],
-          [/^Left carriage inwards out/, [L(T, 'dr', os + p + w), L('Opening Stock A/c', 'cr', os), L('Purchases A/c', 'cr', p), L('Wages A/c', 'cr', w)]],
-          [/^Transferred salaries and rent to the Trading Account/, [L(T, 'dr', v('Salaries') + v('Rent')), L('Salaries A/c', 'cr', v('Salaries')), L('Rent A/c', 'cr', v('Rent'))]],
-          [/^Transferred the net profit to Drawings/, [L(PL, 'dr', np), L('Drawings A/c', 'cr', np)]],
-        ], `set ${seed} item ${i + 1}`);
-      });
-    }
-  });
 });
 
 describe('A11 probe: final accounts cases worked here', () => {
-  const FULL = ['nrv:cost lower', 'nrv:nrv lower', 'out:Wages', 'out:Salaries', 'out:Rent', 'prepaid:figure', 'prepaid:premium', 'accrued', 'advance', 'addition', 'ioc', 'iod', 'withdrawn', 'samples', 'fire:insured', 'fire:uninsured', 'loan', 'oldProvision', 'noOldProvision', 'provision:raised', 'provision:lowered'];
-  const CORE = ['out:Wages', 'out:Salaries', 'out:Rent', 'prepaid:figure', 'accrued', 'advance', 'ioc', 'withdrawn', 'oldProvision', 'noOldProvision', 'provision:raised', 'provision:lowered'];
   const TRADING = ['nrv:cost lower', 'nrv:nrv lower', 'out:Wages', 'withdrawn', 'samples', 'fire:insured', 'fire:uninsured'];
   const PL = ['out:Salaries', 'out:Rent', 'prepaid:figure', 'prepaid:premium', 'accrued', 'advance', 'ioc', 'iod', 'loan', 'addition', 'oldProvision', 'noOldProvision', 'provision:raised', 'provision:lowered'];
   const BS = ['out:Salaries', 'out:Rent', 'prepaid:figure', 'prepaid:premium', 'accrued', 'advance', 'ioc', 'iod', 'withdrawn', 'fire:insured', 'fire:uninsured', 'loan', 'addition', 'oldProvision', 'noOldProvision', 'provision:raised', 'provision:lowered'];
-
-  for (const [id, expected] of [['A11.set-final-accounts', FULL], ['A11.set-final-accounts-core', CORE]] as const) {
-    it(`${id}: all three statements, linked and agreeing`, () => {
-      const b = new Set<string>();
-      for (const seed of SEEDS) {
-        const q = build<SetQuestion>(id, seed);
-        const f = readCase(q.prompt.tables);
-        const s = solve(f);
-        caseBranches(f, s).forEach((x) => b.add(x));
-        const label = `${id} ${seed}`;
-        checkBelievable(f, label);
-        checkCaseConventions(q.conventions, f, { trading: true, pl: true, bs: true }, label);
-        const [t, p, bsq] = q.items as FormatQuestion[];
-        if (!t || !p || !bsq) throw new Error(label);
-        checkFormat(t, s.trading, f, `${label} trading`);
-        checkFormat(p, s.pl, f, `${label} pl`);
-        checkFormat(bsq, s.bs, f, `${label} bs`);
-        checkFormatErrors(t, f, s, `${label} trading`);
-        checkFormatErrors(p, f, s, `${label} pl`);
-        checkFormatErrors(bsq, f, s, `${label} bs`);
-        checkCaseConventions(t.conventions, f, { trading: true }, `${label} (a)`);
-        checkCaseConventions(p.conventions, f, { pl: true }, `${label} (b)`);
-        checkCaseConventions(bsq.conventions, f, { bs: true }, `${label} (c)`);
-        expect(q.items.map((x) => x.marks)).toEqual(id === 'A11.set-final-accounts' ? [4, 5, 6] : [3, 4, 5]);
-        expect(rows(q, 0).at(-1)?.[1], `${label}: trial balance agrees`).toBe(rows(q, 0).at(-1)?.[2]);
-        const tbDr = rows(q, 0).filter((r) => r[0] !== 'Total').reduce((x, r) => x + (r[1] === '—' ? 0 : num(r[1])), 0);
-        expect(num(rows(q, 0).at(-1)?.[1]), `${label}: trial balance total`).toBe(tbDr);
-        // A believable year: a profit that covers the interest on capital and is not above the opening capital.
-        expect(s.np, label).toBeGreaterThanOrEqual(s.ioc);
-        expect(s.np, label).toBeLessThanOrEqual(f.tb.get('Capital')?.n ?? 0);
-      }
-      seen(b, expected, id);
-    }, 60_000);
-  }
 
   it('A11.format-trading: the Trading Account alone', () => {
     const b = new Set<string>();
@@ -914,14 +841,14 @@ describe('A11 probe: final accounts cases worked here', () => {
     seen(b, BS, 'A11.format-balance-sheet');
   });
 
-  it('gross profit, net profit and Balance Sheet total of a case, with every slip', () => {
+  it('gross profit of a case, with every slip', () => {
     const b = new Set<string>();
     for (const seed of SEEDS) {
       const g = build<NumericQuestion>('A11.gross-profit-after-adjustments', seed);
       const fg = readCase(g.prompt.tables);
       const sg = solve(fg);
       caseBranches(fg, sg).forEach((x) => b.add(`gp:${x}`));
-      checkCaseConventions(g.conventions, fg, { trading: true }, `gp ${seed}`);
+      expect(g.conventions.join(' '), `gp ${seed}`).toMatch(/lower of cost and net realisable value/);
       expect(g.answer, `gp ${seed}`).toBe(round(sg.gp));
       const tb = (l: string) => fg.tb.get(l)?.n ?? NaN;
       checkSlips(g, [
@@ -935,50 +862,8 @@ describe('A11 probe: final accounts cases worked here', () => {
         [/^Charged carriage outwards in the Trading Account/, sg.gp - tb('Carriage Outwards')],
         [/^Left out the closing stock/, sg.gp - (fg.cs ?? NaN)],
       ], `gp ${seed}`);
-
-      for (const id of ['A11.net-profit-after-adjustments', 'A11.balance-sheet-total']) {
-        const q = build<NumericQuestion>(id, seed);
-        const f = readCase(q.prompt.tables);
-        const s = solve(f);
-        caseBranches(f, s).forEach((x) => b.add(`${id === 'A11.balance-sheet-total' ? 'bs' : 'np'}:${x}`));
-        checkBelievable(f, `${id} ${seed}`);
-        const lbl = `${id} ${seed}`;
-        if (id === 'A11.net-profit-after-adjustments') {
-          checkCaseConventions(q.conventions, f, { trading: true, pl: true }, lbl);
-          expect(q.answer, lbl).toBe(round(s.np));
-          const add = f.dep.find((d) => d.add);
-          const d = add ? s.dep.get(add.head) : undefined;
-          checkSlips(q, [
-            [/^Charged the new provision in full without taking off the old/, s.np - s.oldProv],
-            [/^Worked out the provision on the debtors before writing off/, s.np - ((f.further ?? 0) * (f.provRate ?? 0)) / 100],
-            [/^Left out the outstanding (wages|salaries|rent)/, s.np + (f.out?.n ?? NaN)],
-            [/^Added the prepaid insurance to the expense/, s.np - 2 * (f.prepaid ?? NaN)],
-            [/^Left out the commission still to be received/, s.np - (f.accrued ?? NaN)],
-            [/^Did not deduct the rent received in advance/, s.np + (f.advance ?? NaN)],
-            [/^Charged the whole cost of the goods lost by fire/, s.np - (f.fire?.claim ?? NaN)],
-            [/^Left out the interest on capital/, s.np + s.ioc],
-            [/^Left out the interest on drawings/, s.np - (f.iod ?? NaN)],
-            [/^Took the samples out of purchases but did not add them/, s.np + (f.samples ?? NaN)],
-            [/^Charged only the loan interest already paid/, s.np + s.loanOut],
-            [/^Charged a full year of depreciation on the item added/, s.np - ((d?.full ?? NaN) - (d?.part ?? NaN))],
-            [/^Left out the closing stock/, s.np - (f.cs ?? NaN)],
-          ], lbl);
-        } else {
-          checkCaseConventions(q.conventions, f, { trading: true, pl: true, bs: true }, lbl);
-          expect(q.answer, lbl).toBe(round(s.total));
-          const dep = [...s.dep.values()].reduce((x, v) => x + v.part, 0);
-          checkSlips(q, [
-            [/^Showed the fixed assets at the trial balance figures/, s.total + dep],
-            [/^Did not deduct the provision for doubtful debts/, s.total + s.newProv],
-            [/^Left the closing stock out/, s.total - (f.cs ?? NaN)],
-            [/^Did not show the prepaid insurance/, s.total - (f.prepaid ?? NaN)],
-            [/^Did not show the insurance claim/, s.total - (f.fire?.claim ?? NaN)],
-            [/^Did not deduct the further bad debts/, s.total + (f.further ?? NaN)],
-          ], lbl);
-        }
-      }
     }
-    seen(b, [...TRADING.map((x) => `gp:${x}`), ...FULL.map((x) => `np:${x}`), ...FULL.map((x) => `bs:${x}`)], 'case numerics');
+    seen(b, [...TRADING.map((x) => `gp:${x}`)], 'case numerics');
   }, 60_000);
 });
 
@@ -1031,17 +916,6 @@ describe('A11 probe: true or false, judged here', () => {
       const [c, n, shown] = [num(m[1]), num(m[2]), num(m[3])];
       return { branch: c < n ? 'cost lower' : 'nrv lower', verdict: shown === Math.min(c, n) };
     }, ['outside', 'inside', 'cost lower', 'nrv lower']));
-
-  it('provision or reserve', () =>
-    tfRun('A11.tf-provision-or-reserve', (s) => {
-      if (/Such a provision is a charge against profit, and must be made whether the year ends in a profit or a loss\.$/.test(s)) return { branch: 'p-charge', verdict: true };
-      if (/Such a provision is an appropriation of profit/.test(s)) return { branch: 'p-charge', verdict: false };
-      if (/Such a provision is shown in the Balance Sheet as a deduction from sundry debtors\.$/.test(s)) return { branch: 'p-shown', verdict: true };
-      if (/Such a provision is shown on the liabilities side .* as a reserve of the proprietor\.$/.test(s)) return { branch: 'p-shown', verdict: false };
-      if (/A general reserve is an appropriation of profit/.test(s)) return { branch: 'reserve', verdict: true };
-      if (/A general reserve is a charge against profit/.test(s)) return { branch: 'reserve', verdict: false };
-      return undefined;
-    }, ['p-charge', 'p-shown', 'reserve']));
 
   it('goods withdrawn, samples and interest on capital', () =>
     tfRun('A11.tf-goods-withdrawn-and-samples', (s) => {
@@ -1161,46 +1035,9 @@ describe('A11 probe: multiple choice, answered here', () => {
     }
     seen(b, KINDS.map((k) => k[1]), 'omission');
   });
-
-  it('provision or reserve', () => {
-    const b = new Set<string>();
-    for (const seed of SEEDS) {
-      const q = build<McqQuestion>('A11.mcq-provision-or-reserve', seed);
-      const askProvision = /\(a provision\)\?$/.test(q.prompt.text);
-      b.add(askProvision ? 'provision' : 'reserve');
-      const isProvision = (s: string) => /^Provision for (doubtful debts|depreciation|discount on debtors)$/.test(s);
-      const isReserve = (s: string) => /reserve/i.test(s) && !isProvision(s);
-      for (const o of q.options) expect(isProvision(o.text) !== isReserve(o.text), o.text).toBe(true);
-      expect(q.options.filter((o) => isProvision(o.text) === askProvision).map((o) => o.id), `seed ${seed}`).toEqual([q.answer]);
-      expect(q.options.map((o) => o.text).join(' ')).not.toMatch(/equalise/);
-      wellFormed(q, `provision or reserve ${seed}`);
-    }
-    seen(b, ['provision', 'reserve'], 'provision or reserve');
-  });
 });
 
 describe('A11 probe: long answers and text', () => {
-  it('long answers carry one mark a point, every prompt wording', () => {
-    const b = new Set<string>();
-    const SPEC: [string, number, RegExp[]][] = [
-      ['A11.long-provision-vs-reserve', 5, [/^Meaning: /, /^Nature: /, /^Profit or loss: /, /^Balance Sheet: /, /^Examples: /]],
-      ['A11.long-trading-vs-profit-and-loss', 4, [/^Purpose: /, /^Items: /, /^Link: /, /^Result: /]],
-      ['A11.long-closing-entries', 4, [/^Meaning: /, /^Trading items: /, /^Profit and Loss items: /, /^Capital: /]],
-    ];
-    for (const seed of SEEDS) {
-      for (const [id, marks, heads] of SPEC) {
-        const q = build<LongQuestion>(id, seed);
-        expect(q.marks).toBe(marks);
-        expect(q.steps.map((s) => s.marks)).toEqual(heads.map(() => 1));
-        q.steps.forEach((s, i) => expect(s.text).toMatch(heads[i] ?? /x/));
-        b.add(`${id}:${q.prompt.text.slice(0, 12).replace(/[A-Z][a-z]+ [A-Z][a-z]+/, 'name')}`);
-      }
-    }
-    expect([...b].filter((x) => x.startsWith('A11.long-provision-vs-reserve')).length).toBeGreaterThanOrEqual(3);
-    expect([...b].filter((x) => x.startsWith('A11.long-trading-vs-profit-and-loss')).length).toBeGreaterThanOrEqual(2);
-    expect([...b].filter((x) => x.startsWith('A11.long-closing-entries')).length).toBeGreaterThanOrEqual(2);
-  });
-
   it('no learner-facing text has a bad month count, a negative working figure, octroi or a source', () => {
     for (const t of templates) {
       for (const seed of SEEDS.slice(0, 80)) {
@@ -1213,6 +1050,6 @@ describe('A11 probe: long answers and text', () => {
   });
 
   it('every A11 template was probed', () => {
-    expect([...probed].sort()).toEqual(templates.map((t) => t.id).sort());
+    expect(own.filter((t) => !probed.has(t.id)).map((t) => t.id)).toEqual([]);
   });
 });

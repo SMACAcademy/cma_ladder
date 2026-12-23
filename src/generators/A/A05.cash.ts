@@ -3,7 +3,7 @@
  * and trade discount, contra entries, cheques, overdrafts and posting the cash book. Every `verify`
  * rebuilds the answer from the printed table by reading each row's wording.
  */
-import type { EntryLine, EntryQuestion, FormatQuestion, FormatRow, LongQuestion, McqQuestion, NumericQuestion, TfQuestion } from '@/content/types';
+import type { EntryLine, EntryQuestion, FormatQuestion, FormatRow, McqQuestion, NumericQuestion, TfQuestion } from '@/content/types';
 import { rich, table } from '@/content/rich';
 import type { Template } from '../api';
 import type { Rng } from '../rng';
@@ -12,10 +12,7 @@ import {
   CHEQUES_BANKED,
   CUSTOMERS,
   DATE_ORDER,
-  GST_RATE,
-  NO_GST,
   SEPARATE_DISCOUNTS,
-  SIDE_BY_LABEL,
   SUPPLIERS,
   WHOLE,
   WHOLE_ANSWER,
@@ -29,7 +26,6 @@ import {
   entryWithSlips,
   err,
   line,
-  longTemplate,
   mcqBody,
   mcqOk,
   meta,
@@ -293,7 +289,7 @@ export const formatSimpleCashBookTemplate: Template<FormatQuestion> = {
 // ---------------------------------------------------------------- c5: discounts
 
 export const discountCashTemplate: Template<NumericQuestion> = {
-  ...meta('A05.discount-cash-received', 'c5', 'numeric', 'easy', 2),
+  ...meta('A05.discount-cash-received', 'c5', 'numeric', 'easy', 2, 2),
   generate(rng) {
     const f = pickFirm(rng);
     const due = rng.step(5000, 90000, 1000);
@@ -306,7 +302,7 @@ export const discountCashTemplate: Template<NumericQuestion> = {
       : `${f.firm} owes ${name} ${rupees(due)} and pays within the discount period, earning a cash discount of ${rate}%. How much cash does ${f.firm} pay?`;
     return numericBody({
       prompt: rich(text),
-      conventions: [NO_GST, WHOLE_ANSWER],
+      conventions: [WHOLE_ANSWER],
       hints: ['Find the discount on the amount owed.', 'Only the rest changes hands.'],
       working: [
         { title: 'Discount', text: `${rupees(due)} × ${rate}% = ${rupees(y)}` },
@@ -329,7 +325,7 @@ export const discountCashTemplate: Template<NumericQuestion> = {
 };
 
 export const mcqTradeVsCashTemplate: Template<McqQuestion> = {
-  ...meta('A05.mcq-trade-vs-cash-discount', 'c5', 'mcq', 'medium', 2),
+  ...meta('A05.mcq-trade-vs-cash-discount', 'c5', 'mcq', 'medium', 2, 2),
   generate(rng) {
     const f = pickFirm(rng);
     const c = rng.pick(CUSTOMERS);
@@ -342,7 +338,7 @@ export const mcqTradeVsCashTemplate: Template<McqQuestion> = {
     const tradeAmount = list - sales;
     return mcqBody(rng, {
       prompt: { text: `${f.firm} sold goods with a list price of ${rupees(list)} on credit to ${c}, at ${t}% trade discount, with a further ${cd}% cash discount for payment within 10 days. ${c} paid within 10 days. What amounts reach Sales A/c and Discount Allowed A/c?` },
-      conventions: [NO_GST, SEPARATE_DISCOUNTS, 'Cash discount is worked out on the amount the customer owes.'],
+      conventions: [SEPARATE_DISCOUNTS, 'Cash discount is worked out on the amount the customer owes.'],
       hints: ['Trade discount never reaches a ledger account.', 'Cash discount is on the amount owed after trade discount.'],
       working: [
         { title: 'Sales', text: `${rupees(list)} − ${t}% = ${rupees(sales)}` },
@@ -532,7 +528,7 @@ export const tfChequesTemplate: Template<TfQuestion> = tfTemplate({
 });
 
 export const bankBalanceTemplate: Template<NumericQuestion> = {
-  ...meta('A05.bank-column-balance', 'c6', 'numeric', 'medium', 3),
+  ...meta('A05.bank-column-balance', 'c6', 'numeric', 'medium', 3, 2),
   generate(rng) {
     const f = pickFirm(rng);
     const m = pickMonth(rng);
@@ -541,7 +537,7 @@ export const bankBalanceTemplate: Template<NumericQuestion> = {
     const d = daysIn(rng, 8);
     const v = (lo: number, hi: number) => rng.step(lo, hi, 500);
     const open = v(60000, 150000);
-    const [a, b, c, e, g, p, card] = [v(10000, 40000), v(10000, 30000), v(5000, 20000), v(10000, 40000), v(5000, 15000), v(2000, 8000), v(5000, 30000)];
+    const [a, b, c, e, g, p, sales] = [v(10000, 40000), v(10000, 30000), v(5000, 20000), v(10000, 40000), v(5000, 15000), v(2000, 8000), v(5000, 30000)];
     if (b === c) return null;
     const row = (i: number, t: string, n: number) => [dateIn(m, d[i] as number), t, rupees(n)];
     const rows = [
@@ -553,24 +549,24 @@ export const bankBalanceTemplate: Template<NumericQuestion> = {
       row(4, `Received a cheque from ${c2}`, g),
       row(5, `The cheque received from ${c2} was dishonoured`, g),
       row(6, 'Withdrew cash from the bank for personal use', p),
-      row(7, 'Sales by debit and credit cards, with no commission charged', card),
+      row(7, 'Sales paid for by bank transfer', sales),
     ];
-    const answer = open + a + b - c - e + g - g - p + card;
+    const answer = open + a + b - c - e + g - g - p + sales;
     return numericBody({
       prompt: rich(`${f.firm} keeps a three-column Cash Book. Find the closing balance of the bank column for ${m.name} ${m.year}. The firm has no overdraft at any time in the month.`, [table(['Date', 'Transaction', 'Amount'], rows)]),
       conventions: [CHEQUES_BANKED, WHOLE_ANSWER],
       hints: ['Mark each row as bank in, bank out or no change.', 'A dishonoured cheque cancels its earlier receipt.'],
       working: [
-        { title: 'Bank in', text: `${rupees(open)} + ${rupees(a)} + ${rupees(b)} + ${rupees(g)} + ${rupees(card)} = ${rupees(open + a + b + g + card)}` },
+        { title: 'Bank in', text: `${rupees(open)} + ${rupees(a)} + ${rupees(b)} + ${rupees(g)} + ${rupees(sales)} = ${rupees(open + a + b + g + sales)}` },
         { title: 'Bank out', text: `${rupees(c)} + ${rupees(e)} + ${rupees(g)} + ${rupees(p)} = ${rupees(c + e + g + p)}` },
         { title: 'Balance', text: rupees(answer) },
       ],
-      explanation: `Card sales reach the bank like cash sales, the dishonoured cheque comes off again, and the closing balance is ${rupees(answer)}.`,
+      explanation: `The sales paid for by transfer go straight to the bank, the dishonoured cheque comes off again, and the closing balance is ${rupees(answer)}.`,
       answer,
       errors: [
         err(answer - 2 * b + 2 * c, 'Reversed the two contra entries.', 'A deposit increases the bank column and an office withdrawal reduces it.', true),
         err(answer + g, 'Ignored the dishonoured cheque.', 'The bank did not collect it, so it comes off the bank column.'),
-        err(answer - card, 'Left out the card sales.', 'Card sales are credited to the seller’s bank account.'),
+        err(answer - sales, 'Left out the sales paid for by transfer.', 'That money came straight into the bank account.'),
         err(answer + p, 'Left out the personal withdrawal.', 'Money drawn for personal use still left the bank.'),
       ],
     });
@@ -581,7 +577,7 @@ export const bankBalanceTemplate: Template<NumericQuestion> = {
     for (const r of rows) {
       const t = r[1] ?? '';
       const n = readAmount(r[2]);
-      if (/^Balance at bank|^Received a cheque|^Deposited|^Sales by/.test(t)) bal += n;
+      if (/^Balance at bank|^Received a cheque|^Deposited|^Sales paid/.test(t)) bal += n;
       else if (/^Withdrew|^Paid .* by cheque|dishonoured/.test(t)) bal -= n;
       else return false;
     }
@@ -640,264 +636,9 @@ export const mcqOverdraftTemplate: Template<McqQuestion> = {
   },
 };
 
-export const gstInclusiveTemplate: Template<NumericQuestion> = {
-  ...meta('A05.gst-inclusive-cash-sale', 'c6', 'numeric', 'medium', 3),
-  generate(rng) {
-    const f = pickFirm(rng);
-    const c = rng.pick(CUSTOMERS);
-    const rate = rng.pick([12, 18]);
-    const sale = 5000 * rng.int(1, 30);
-    if (sale === 80000) return null;
-    const gst = (sale * rate) / 100;
-    const total = sale + gst;
-    return numericBody({
-      prompt: rich(`${f.firm} received ${rupees(total)} in cash from ${c} for goods sold. This amount includes CGST and SGST at ${rate / 2}% each. What amount is credited to the Sales A/c?`),
-      conventions: ['Sales are recorded without GST; GST goes to its own output accounts.', GST_RATE, WHOLE_ANSWER],
-      hints: [`The amount received is ${100 + rate}% of the sale value.`, `Multiply by 100 and divide by ${100 + rate}.`],
-      working: [
-        { title: 'Sales', text: `${rupees(total)} × 100 ÷ ${100 + rate} = ${rupees(sale)}` },
-        { title: 'Check', text: `${rupees(sale)} + ${rate}% = ${rupees(total)}` },
-      ],
-      explanation: `The ${rupees(total)} already includes GST, so the sale value is ${rupees(sale)}. CGST and SGST of ${rupees(gst / 2)} each go to their output accounts.`,
-      answer: sale,
-      errors: [
-        err(total, 'Credited the full amount to sales.', 'GST collected is owed to the government; it is not sales.', true),
-        err((total * (100 - rate)) / 100, `Took ${rate}% off the amount received.`, 'The rate applies to the sale value, not to the amount that already includes GST.'),
-        err(sale + gst / 2, 'Took out only one of the two taxes.', 'Both CGST and SGST are inside the amount received.'),
-      ],
-    });
-  },
-  verify(q) {
-    const [total] = rupeesIn(q.prompt.text);
-    const r = /at (\d+)% each/.exec(q.prompt.text);
-    return total !== undefined && r !== null && near(q.answer, (total * 100) / (100 + 2 * Number(r[1])));
-  },
-};
-
 // ---------------------------------------------------------------- format: three-column cash book
 
-const THREE = ['Discount ₹', 'Cash ₹', 'Bank ₹'];
-const TOTAL_DR = 'Total of debit side';
-const TOTAL_CR = 'Total of credit side';
-
-const cells = (disc: number | null, cash: number | null, bank: number | null): (number | null)[] => [disc, cash, bank];
-
-/** Each side adds to its total, and the cash and bank totals agree across the two sides. */
-function threeBalanced(rows: FormatRow[]): boolean {
-  const at = rows.findIndex((r) => r.subtotal === true);
-  const dr = rows[at];
-  const cr = rows[at + 1];
-  if (dr?.label !== TOTAL_DR || cr?.label !== TOTAL_CR) return false;
-  const body = rows.slice(0, at);
-  const sum = (prefix: string, i: number) => sumOf(body.filter((r) => r.label.startsWith(prefix)).map((r) => r.cells[i] ?? 0));
-  return (
-    [0, 1, 2].every((i) => near(sum('To ', i), dr.cells[i] ?? 0) && near(sum('By ', i), cr.cells[i] ?? 0)) &&
-    near(dr.cells[1] ?? NaN, cr.cells[1] ?? NaN) &&
-    near(dr.cells[2] ?? NaN, cr.cells[2] ?? NaN)
-  );
-}
-
-/** Rebuild the Cash Book from the printed transactions, by the wording of each row. */
-function threeRowsFrom(rows: string[][]): FormatRow[] | null {
-  const to: FormatRow[] = [];
-  const by: FormatRow[] = [];
-  let cash = 0;
-  let bank = 0;
-  const full = (t: string) => rupeesIn(t)[0] ?? NaN;
-  for (const r of rows) {
-    const t = r[1] ?? '';
-    const n = readAmount(r[2]);
-    let m: RegExpExecArray | null;
-    if (/^Cash in hand/.test(t)) {
-      cash += n;
-    } else if (/^Balance at bank/.test(t)) {
-      bank += n;
-    } else if (/^Overdraft at bank/.test(t)) {
-      bank -= n;
-    } else if (/^Cash sales/.test(t)) {
-      to.push({ label: 'To Sales A/c', cells: cells(null, n, null) });
-      cash += n;
-    } else if (/^Sales by debit and credit cards/.test(t)) {
-      to.push({ label: 'To Sales A/c', cells: cells(null, null, n) });
-      bank += n;
-    } else if (/^Deposited office cash/.test(t)) {
-      to.push({ label: 'To Cash A/c', cells: cells(null, null, n) });
-      by.push({ label: 'By Bank A/c', cells: cells(null, n, null) });
-      cash -= n;
-      bank += n;
-    } else if (/for office use/.test(t)) {
-      to.push({ label: 'To Bank A/c', cells: cells(null, n, null) });
-      by.push({ label: 'By Cash A/c', cells: cells(null, null, n) });
-      cash += n;
-      bank -= n;
-    } else if (/for personal use/.test(t)) {
-      by.push({ label: 'By Drawings A/c', cells: cells(null, null, n) });
-      bank -= n;
-    } else if ((m = /^Received a cheque from (.+?) in full settlement of/.exec(t))) {
-      to.push({ label: `To ${acc(m[1] ?? '')}`, cells: cells(full(t) - n, null, n) });
-      bank += n;
-    } else if ((m = /^Received cash from (.+?) in full settlement of/.exec(t))) {
-      to.push({ label: `To ${acc(m[1] ?? '')}`, cells: cells(full(t) - n, n, null) });
-      cash += n;
-    } else if ((m = /^Received a cheque from (.+?) on account/.exec(t))) {
-      to.push({ label: `To ${acc(m[1] ?? '')}`, cells: cells(null, null, n) });
-      bank += n;
-    } else if ((m = /^Paid (.+?) by cheque in full settlement of/.exec(t))) {
-      by.push({ label: `By ${acc(m[1] ?? '')}`, cells: cells(full(t) - n, null, n) });
-      bank -= n;
-    } else if (/^Paid salaries in cash/.test(t)) {
-      by.push({ label: 'By Salaries A/c', cells: cells(null, n, null) });
-      cash -= n;
-    } else if ((m = /^The cheque from (.+?) was dishonoured/.exec(t))) {
-      by.push({ label: `By ${acc(m[1] ?? '')}`, cells: cells(null, null, n) });
-      bank -= n;
-    } else if (/commission/.test(t)) {
-      by.push({ label: 'By Commission A/c', cells: cells(null, null, n) });
-      bank -= n;
-    } else {
-      return null;
-    }
-  }
-  const openCash = readAmount(rows[0]?.[2]);
-  const openBank = readAmount(rows[1]?.[2]);
-  const overdrawn = /^Overdraft/.test(rows[1]?.[1] ?? '');
-  const head: FormatRow[] = overdrawn
-    ? [{ label: 'To Balance b/d', cells: cells(null, openCash, null), given: true }]
-    : [{ label: 'To Balance b/d', cells: cells(null, openCash, openBank), given: true }];
-  const byHead: FormatRow[] = overdrawn ? [{ label: 'By Balance b/d', cells: cells(null, null, openBank), given: true }] : [];
-  const close: FormatRow[] =
-    bank < 0
-      ? [
-          { label: 'To Balance c/d', cells: cells(null, null, -bank) },
-          { label: 'By Balance c/d', cells: cells(null, cash, null) },
-        ]
-      : [{ label: 'By Balance c/d', cells: cells(null, cash, bank) }];
-  const body = [...head, ...to, ...byHead, ...by, ...close];
-  const total = (prefix: string, i: number) => sumOf(body.filter((r) => r.label.startsWith(prefix)).map((r) => r.cells[i] ?? 0));
-  const tot = (label: string, prefix: string): FormatRow => ({ label, cells: [total(prefix, 0), total(prefix, 1), total(prefix, 2)], subtotal: true });
-  const again: FormatRow[] =
-    bank < 0
-      ? [
-          { label: 'To Balance b/d', cells: cells(null, cash, null) },
-          { label: 'By Balance b/d', cells: cells(null, null, -bank) },
-        ]
-      : [{ label: 'To Balance b/d', cells: cells(null, cash, bank) }];
-  return [...body, tot(TOTAL_DR, 'To '), tot(TOTAL_CR, 'By '), ...again];
-}
-
-export const formatThreeColumnTemplate: Template<FormatQuestion> = {
-  ...meta('A05.format-three-column', 'c6', 'format', 'complex', 10),
-  generate(rng) {
-    const f = pickFirm(rng);
-    const m = pickMonth(rng);
-    const [c1, c2, c3] = pickNames(rng, CUSTOMERS, 3) as [string, string, string];
-    const s = rng.pick(SUPPLIERS);
-    const d = daysIn(rng, 12);
-    const v = (lo: number, hi: number) => rng.step(lo, hi, 500);
-    const k = (lo: number, hi: number) => rng.step(lo, hi, 1000);
-    const openCash = v(8000, 25000);
-    const overdrawn = rng.bool(0.3);
-    const openBank = overdrawn ? v(5000, 20000) : v(20000, 80000);
-    const dueC1 = k(10000, 50000);
-    const dueS = k(10000, 50000);
-    const dueC2 = k(5000, 30000);
-    const rate = rng.pick([2, 5]);
-    const netC1 = (dueC1 * (100 - rate)) / 100;
-    const netS = (dueS * (100 - rate)) / 100;
-    const netC2 = (dueC2 * (100 - rate)) / 100;
-    const sales = v(20000, 60000);
-    const deposit = v(10000, 25000);
-    const cheque = v(4000, 20000);
-    const salaries = v(5000, 15000);
-    const card = k(10000, 50000);
-    const cardRate = rng.pick([1, 2]);
-    const commission = (card * cardRate) / 100;
-    const office = v(3000, 12000);
-    const personal = v(2000, 8000);
-    const row = (i: number, t: string, n: number) => [dateIn(m, d[i] as number), t, rupees(n)];
-    const rows = [
-      [dateIn(m, 1), 'Cash in hand', rupees(openCash)],
-      [dateIn(m, 1), overdrawn ? 'Overdraft at bank' : 'Balance at bank', rupees(openBank)],
-      row(0, 'Cash sales', sales),
-      row(1, 'Deposited office cash into the bank', deposit),
-      row(2, `Received a cheque from ${c1} in full settlement of ${rupees(dueC1)}`, netC1),
-      row(3, `Paid ${s} by cheque in full settlement of ${rupees(dueS)}`, netS),
-      row(4, `Received cash from ${c2} in full settlement of ${rupees(dueC2)}`, netC2),
-      row(5, `Received a cheque from ${c3} on account`, cheque),
-      row(6, 'Paid salaries in cash', salaries),
-      row(7, 'Sales by debit and credit cards', card),
-      row(8, `The cheque from ${c3} was dishonoured`, cheque),
-      row(9, 'Withdrew cash from the bank for office use', office),
-      row(10, 'Withdrew cash from the bank for personal use', personal),
-      row(11, `Bank charged commission on the card sales at ${cardRate}%`, commission),
-    ];
-    const answer = threeRowsFrom(rows);
-    if (answer === null) return null;
-    // Cash is lowest just after the salaries, so the cash column stays positive throughout.
-    if (openCash + sales - deposit <= 0 || openCash + sales - deposit + netC2 - salaries <= 0) return null;
-    const closeCash = openCash + sales - deposit + netC2 - salaries + office;
-    const closeBank = (overdrawn ? -openBank : openBank) + deposit + netC1 - netS + cheque + card - cheque - office - personal - commission;
-    if (closeBank === 0) return null;
-    const body = bookBody(rng, {
-      prompt: rich(`Prepare the three-column Cash Book of ${f.firm} for ${m.name} ${m.year} and balance it. The amount shown for each settlement is what actually changed hands.`, [table(['Date', 'Transaction', 'Amount'], rows)]),
-      conventions: [SIDE_BY_LABEL, DATE_ORDER, CHEQUES_BANKED, 'Discount columns are totalled, not balanced.', 'Show each side’s totals on its own total row.', NO_GST, WHOLE],
-      hints: ['Enter the opening balances first; an overdraft sits on the credit side.', 'For each settlement, the amount paid goes in cash or bank, and the rest of the debt in the discount column.', 'A contra entry uses one row on each side.'],
-      working: [
-        { title: 'Closing cash', text: rupees(closeCash) },
-        { title: 'Closing bank', text: closeBank < 0 ? `Overdraft ${rupees(-closeBank)}, written as To Balance c/d` : `${rupees(closeBank)}, written as By Balance c/d` },
-        { title: 'Discount columns', text: `Allowed ${rupees(dueC1 - netC1 + dueC2 - netC2)}; received ${rupees(dueS - netS)}. Both are totalled only.` },
-      ],
-      explanation: 'Contra entries use both sides, the dishonoured cheque goes on the credit side of the bank column, and the personal withdrawal goes against Drawings A/c. Commission on card sales is a selling expense paid through the bank.',
-      title: 'Cash Book',
-      columns: THREE,
-      answer,
-      distractors: ['By Purchases A/c', 'To Discount Allowed A/c', 'By Discount Received A/c', 'To Drawings A/c', 'By Sales A/c', TOTAL_DR, TOTAL_CR],
-      alternatives: {
-        'To Bank A/c': ['To Bank A/c (C)', 'To Bank'],
-        'By Bank A/c': ['By Bank A/c (C)', 'By Bank'],
-        'To Cash A/c': ['To Cash A/c (C)', 'To Cash'],
-        'By Cash A/c': ['By Cash A/c (C)', 'By Cash'],
-      },
-      errors: [
-        err('By Drawings A/c', 'Treated the personal withdrawal as a contra entry.', 'The cash never reached the office, so only the bank column changes, against Drawings A/c.', true),
-        err('To Cash A/c', 'Reversed a contra entry.', 'The receiver is debited: a deposit goes on the debit side of the bank column.'),
-        err(TOTAL_DR, 'Balanced the discount column.', 'Discount columns are only totalled.'),
-      ],
-      balanced: threeBalanced,
-    });
-    if (body === null) return null;
-    // Offer both overdraft labels every time, so the list does not show which way the bank closes.
-    const labels = [...new Set([...body.labels, 'To Balance c/d', 'By Balance b/d'])];
-    return { ...body, labels: rng.shuffle(labels) };
-  },
-  verify(q) {
-    const expected = threeRowsFrom(q.prompt.tables?.[0]?.rows ?? []);
-    return expected !== null && bookOk(q, expected, threeBalanced);
-  },
-};
-
 // ---------------------------------------------------------------- long answer
-
-export const longCashBookTemplate: Template<LongQuestion> = longTemplate({
-  id: 'A05.long-cash-book',
-  conceptId: 'c6',
-  difficulty: 'medium',
-  prompts: [
-    (f) => `${f.firm} is choosing a form of Cash Book. Explain the kinds of Cash Book, why a Cash Book is both a subsidiary book and a principal book, and the advantages of a three-column Cash Book.`,
-    (f) => `The bookkeeper of ${f.firm} asks what a three-column Cash Book would add. Explain the kinds of Cash Book, why a Cash Book is both a subsidiary book and a principal book, and the advantages of the three-column form.`,
-  ],
-  steps: [
-    'Kinds: a simple Cash Book has one amount column on each side; a two-column book adds a discount or a bank column; a three-column book has discount, cash and bank columns.',
-    'Subsidiary book: cash and bank transactions are first recorded here, and ledger accounts are prepared from it.',
-    'Principal book: it also serves as the cash and bank accounts, and its balances go straight to the trial balance.',
-    'Advantage: cash and bank accounts are written up together, so contra entries complete the double entry inside the Cash Book and can be cross-checked.',
-    'Advantage: cash in hand and bank balance can be found quickly, with no separate bank account in the ledger.',
-  ],
-  checks: [/^Kinds/, /^Subsidiary book/, /^Principal book/, /contra entries/, /cash in hand/i],
-  hints: ['Start with the columns of each kind.', 'Say what makes it subsidiary, then what makes it principal.'],
-  working: 'Take the kinds first, then the two roles of the Cash Book, then the two advantages.',
-  explanation: 'The Cash Book is a book of first record that also does the work of the cash and bank accounts. The three-column form brings both together and handles contra entries inside the Cash Book.',
-});
 
 export const cashTemplates: Template[] = [
   entryOpeningTemplate,
@@ -911,7 +652,4 @@ export const cashTemplates: Template[] = [
   tfChequesTemplate,
   bankBalanceTemplate,
   mcqOverdraftTemplate,
-  gstInclusiveTemplate,
-  formatThreeColumnTemplate,
-  longCashBookTemplate,
 ] as Template[];

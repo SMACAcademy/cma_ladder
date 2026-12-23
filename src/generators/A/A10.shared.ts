@@ -17,7 +17,7 @@ import type {
   TfQuestion,
 } from '@/content/types';
 import { table } from '@/content/rich';
-import { formatPercent, formatRupees, isWhole, roundTo } from '@/engine/math/money';
+import { formatRupees, isWhole, roundTo } from '@/engine/math/money';
 import type { Template } from '../api';
 import { mcqFromErrors } from '../errors';
 import type { Rng } from '../rng';
@@ -44,7 +44,7 @@ export const DISCOUNT_MONTHS = 'Discount is charged on the amount of the bill fo
 export const WHOLE = 'Amounts are in whole rupees.';
 export const WHOLE_ANSWER = 'Give the answer in whole rupees.';
 export const BY_CHEQUE = 'All payments and receipts are made by cheque unless stated otherwise.';
-export const NOTING_PAID = (who: string) => `The noting charges were paid by ${who}.`;
+
 export const renewalInterest = (rate: number) =>
   `Interest is charged at ${rate}% a year for the term of the new bill, on the amount renewed (the amount due less any cash paid), ignoring days of grace.`;
 export const rebateMonths = (rate: number) =>
@@ -59,7 +59,6 @@ const NAMES = [
   'Malabar Spice House', 'Patel Brothers', 'Indus Paper Mart', 'Nilgiri Tea House', 'Konark Furnishings', 'Deccan Agencies',
 ] as const;
 
-export const NAME_COUNT = NAMES.length;
 export const ALL_NAMES: readonly string[] = NAMES;
 
 /** `n` different party names. */
@@ -84,8 +83,7 @@ export const REBATE = 'Rebate on Bills A/c';
 export const INTEREST = 'Interest A/c';
 export const NOTING = 'Noting Charges A/c';
 export const BSC = 'Bills Sent for Collection A/c';
-export const BAD = 'Bad Debts A/c';
-export const DEFICIENCY = 'Deficiency A/c';
+
 export const CHARGES = 'Bank Charges A/c';
 export const SALES = 'Sales A/c';
 export const PURCHASES = 'Purchases A/c';
@@ -131,7 +129,7 @@ export function addMonthsOverflow(x: Ymd, n: number): Ymd {
 
 /** 0 = Sunday. */
 export const weekday = (x: Ymd) => toUtc(x).getUTCDay();
-export const daysBetween = (from: Ymd, to: Ymd) => Math.round((toUtc(to).getTime() - toUtc(from).getTime()) / 86400000);
+
 export const sameDate = (a: Ymd, b: Ymd) => a.y === b.y && a.m === b.m && a.d === b.d;
 
 /** '15 January 2026' */
@@ -196,7 +194,7 @@ export const parseDate = (s: string | undefined): Ymd | undefined => datesIn(s ?
 // ---------------------------------------------------------------- numbers and tables
 
 export const rupees = (n: number) => formatRupees(n);
-export const pct = (n: number) => formatPercent(n);
+
 export const months = (n: number) => `${n} ${n === 1 ? 'month' : 'months'}`;
 export const near = (a: number, b: number) => Math.abs(a - b) < 1e-6;
 export const sumOf = (xs: number[]) => xs.reduce((a, b) => a + b, 0);

@@ -4,7 +4,7 @@
  * profit, net profit and Balance Sheet total of a case. Each `verify` reads the printed tables back
  * through A11.check.ts and compares the ledger's statements with the answer.
  */
-import type { CommonError, FormatQuestion, NumericQuestion, SetQuestion, Table } from '@/content/types';
+import type { CommonError, FormatQuestion, NumericQuestion, Table } from '@/content/types';
 import { rich } from '@/content/rich';
 import type { Template } from '../api';
 import type { Rng } from '../rng';
@@ -14,16 +14,13 @@ import {
   NP_LINE,
   adjTable,
   adjustmentTexts,
-  bsSlips,
   buildCase,
   caseConventions,
   depLabel,
   gpSlips,
-  npSlips,
   outstandingLabel,
   statementsOf,
   tbExtract,
-  tbTable,
   workingNotes,
   type AdjKey,
   type CaseModel,
@@ -34,7 +31,6 @@ import {
   DR_CR,
   LIAB_ASSET,
   T_FORM,
-  TOPIC,
   err,
   formatBody,
   formatOk,
@@ -182,116 +178,6 @@ function bsBody(rng: Rng, m: CaseModel, s: Statements, prompt: FormatBody['promp
   });
 }
 
-// ---------------------------------------------------------------- the full final accounts as a set
-
-const FULL_POOL: AdjKey[] = ['outstanding', 'outstandingWages', 'prepaid', 'prepaidMonths', 'accrued', 'advance', 'addition', 'ioc', 'iod', 'withdrawn', 'samples', 'fire', 'loan', 'nrv'];
-const CORE_POOL: AdjKey[] = ['outstanding', 'outstandingWages', 'prepaid', 'accrued', 'advance', 'ioc', 'withdrawn'];
-
-interface SetSpec {
-  id: string;
-  conceptId: string;
-  difficulty: 'medium' | 'complex';
-  version: number;
-  pool: AdjKey[];
-  lo: number;
-  hi: number;
-  marks: [number, number, number];
-}
-
-function finalAccountsSet(p: SetSpec): Template<SetQuestion> {
-  const total = sumOf(p.marks);
-  return {
-    ...meta(p.id, p.conceptId, 'set', p.difficulty, total, p.version),
-    generate(rng, ctx): Body<SetQuestion> | null {
-      const m = caseFor(rng, p.pool, p.lo, p.hi);
-      if (m === null) return null;
-      const s = statementsOf(m);
-      const end = yearEnd(m.y);
-      const t = m.trader;
-      const text = rng.pick([
-        `From the trial balance of ${t.firm}, a ${t.goods} business in ${t.city} owned by ${t.owner}, and the adjustments below, prepare the Trading Account and the Profit and Loss Account for the year ended ${end}, and the Balance Sheet as at that date.`,
-        `${t.owner} runs ${t.firm}, dealing in ${t.goods}. Using the trial balance and the adjustments below, prepare the final accounts for the year ended ${end}: the Trading Account, the Profit and Loss Account and the Balance Sheet.`,
-        `The trial balance of ${t.firm} (proprietor ${t.owner}) on ${end} and the adjustments are given below. Prepare the Trading and Profit and Loss Account for the year ended ${end} and the Balance Sheet as at that date.`,
-      ]);
-      const conventions = [...caseConventions(m, { trading: true, pl: true, bs: true }), T_FORM];
-      const parts = [
-        tradingBody(rng, m, s, rich(`(a) Prepare the Trading Account for the year ended ${end}.`), caseConventions(m, { trading: true })),
-        plBody(rng, m, s, rich(`(b) Prepare the Profit and Loss Account for the year ended ${end}.`), caseConventions(m, { pl: true })),
-        bsBody(rng, m, s, rich(`(c) Prepare the Balance Sheet as at ${end}.`), caseConventions(m, { bs: true })),
-      ];
-      if (parts.some((x) => x === null)) return null;
-      const items = (parts as FormatBody[]).map((b, i) => ({
-        ...b,
-        id: `gen:${p.id}:${p.version}:${ctx.seed}#${i + 1}`,
-        templateId: p.id,
-        topicId: TOPIC,
-        conceptId: (['c1', 'c2', 'c3'] as const)[i] ?? 'c3',
-        kind: 'format' as const,
-        difficulty: p.difficulty,
-        marks: p.marks[i] ?? 1,
-        hints: [],
-        working: [],
-      }));
-      return {
-        prompt: rich(text, [tbTable(m), adjTable(adjustmentTexts(m))]),
-        conventions,
-        hints: [
-          'Work through the adjustments first: write the two effects of each before drawing up any account.',
-          'The gross profit of the Trading Account opens the credit side of the Profit and Loss Account.',
-          'The net profit goes to the capital; the Balance Sheet must then agree.',
-        ],
-        working: workingNotes(m, s),
-        explanation: `Gross profit ${rupees(s.gp)}, net profit ${rupees(s.np)}, closing capital ${rupees(s.closingCapital)}, and the Balance Sheet totals ${rupees(s.bsTotal)} on both sides.`,
-        items,
-      };
-    },
-    verify(q) {
-      const l = ledgerFrom(tables(q));
-      if (l === null) return false;
-      const t = tradingFrom(l);
-      const pl = plFrom(l);
-      const bs = bsFrom(l);
-      const [a, b, c] = q.items;
-      return (
-        t !== null &&
-        pl !== null &&
-        bs !== null &&
-        q.items.length === 3 &&
-        a?.kind === 'format' &&
-        b?.kind === 'format' &&
-        c?.kind === 'format' &&
-        formatOk(a, t.rows) &&
-        formatOk(b, pl.rows) &&
-        formatOk(c, bs.rows) &&
-        q.items.every((x) => x.kind === 'format' && x.errors.some((e) => e.key === true)) &&
-        sumOf(q.items.map((x) => x.marks)) === q.marks
-      );
-    },
-  };
-}
-
-export const setFinalAccountsTemplate = finalAccountsSet({
-  id: 'A11.set-final-accounts',
-  conceptId: 'c3',
-  difficulty: 'complex',
-  version: 2,
-  pool: FULL_POOL,
-  lo: 4,
-  hi: 5,
-  marks: [4, 5, 6],
-});
-
-export const setFinalAccountsCoreTemplate = finalAccountsSet({
-  id: 'A11.set-final-accounts-core',
-  conceptId: 'c2',
-  difficulty: 'medium',
-  version: 2,
-  pool: CORE_POOL,
-  lo: 2,
-  hi: 3,
-  marks: [3, 4, 5],
-});
-
 // ---------------------------------------------------------------- one statement at a time
 
 /** Carriage outwards is printed when the case has it, so the slip of charging it in the Trading Account can be made from the figures shown. */
@@ -427,10 +313,10 @@ export const gpCaseTemplate = caseNumeric({
   conceptId: 'c1',
   difficulty: 'complex',
   marks: 3,
-  version: 3,
+  version: 4,
   pool: TRADING_POOL,
   lo: 2,
-  hi: 4,
+  hi: 2,
   build(rng, m, s) {
     const t = m.trader;
     const end = yearEnd(m.y);
@@ -440,7 +326,7 @@ export const gpCaseTemplate = caseNumeric({
     ]);
     return numericBody({
       prompt: rich(text, [tbExtract(m, (lb) => TRADING_TB.has(lb)), adjTable(adjustmentTexts(m, TRADING_ADJ))]),
-      conventions: [...caseConventions(m, { trading: true }), 'Give the answer in whole rupees.'],
+      conventions: [...caseConventions(m, { trading: true }).filter((c) => !/^(?:In the Trading Account|Amounts are)/.test(c)), 'Give the answer in whole rupees.'],
       hints: ['List the debit side: opening stock, net purchases and direct expenses.', 'List the credit side: net sales, any goods lost by fire, and closing stock.'],
       working: [
         ...workingNotes(m, s).filter((w) => /Closing stock|Purchases/.test(w.title)),
@@ -454,71 +340,9 @@ export const gpCaseTemplate = caseNumeric({
   answerOf: (l) => tradingFrom(l)?.balance,
 });
 
-export const npCaseTemplate = caseNumeric({
-  id: 'A11.net-profit-after-adjustments',
-  conceptId: 'c2',
-  difficulty: 'complex',
-  marks: 4,
-  version: 2,
-  pool: FULL_POOL,
-  lo: 3,
-  hi: 4,
-  build(rng, m, s) {
-    const t = m.trader;
-    const end = yearEnd(m.y);
-    const text = rng.pick([
-      `From the trial balance of ${t.firm} and the adjustments below, find the net profit for the year ended ${end}.`,
-      `${t.owner} wants to know the net profit of ${t.firm} for the year ended ${end} after all the adjustments below. Work it out.`,
-    ]);
-    return numericBody({
-      prompt: rich(text, [tbTable(m), adjTable(adjustmentTexts(m))]),
-      conventions: [...caseConventions(m, { trading: true, pl: true }), 'Give the answer in whole rupees.'],
-      hints: ['Find the gross profit first.', 'Then charge the adjusted indirect expenses and add the adjusted other incomes.', 'Check the second effect of each adjustment is not double counted.'],
-      working: [...workingNotes(m, s).filter((w) => w.title !== 'Closing capital'), { title: 'Gross and net profit', text: `Gross profit ${rupees(s.gp)}; net profit ${rupees(s.np)}` }],
-      explanation: `Gross profit ${rupees(s.gp)}, less the adjusted indirect expenses, plus the adjusted other incomes, gives a net profit of ${rupees(s.np)}.`,
-      answer: s.np,
-      errors: npSlips(m, s),
-    });
-  },
-  answerOf: (l) => plFrom(l)?.balance,
-});
-
-export const bsTotalCaseTemplate = caseNumeric({
-  id: 'A11.balance-sheet-total',
-  conceptId: 'c3',
-  difficulty: 'complex',
-  marks: 4,
-  version: 2,
-  pool: FULL_POOL,
-  lo: 3,
-  hi: 4,
-  build(rng, m, s) {
-    const t = m.trader;
-    const end = yearEnd(m.y);
-    const text = rng.pick([
-      `From the trial balance of ${t.firm} and the adjustments below, find the total of the Balance Sheet as at ${end}.`,
-      `After making the adjustments below, what does each side of the Balance Sheet of ${t.firm} total on ${end}?`,
-    ]);
-    return numericBody({
-      prompt: rich(text, [tbTable(m), adjTable(adjustmentTexts(m))]),
-      conventions: [...caseConventions(m, { trading: true, pl: true, bs: true }), 'Give the answer in whole rupees.'],
-      hints: ['Add up the assets at their adjusted figures: it is quicker than the liabilities side.', 'Remember the assets that arise only from adjustments: closing stock, prepaid and accrued items, an insurance claim.'],
-      working: [...workingNotes(m, s), { title: 'Balance Sheet total', text: `Assets ${rupees(s.bsTotal)} = liabilities ${rupees(s.bsTotal)}` }],
-      explanation: `Every asset at its adjusted figure adds up to ${rupees(s.bsTotal)}, which equals the closing capital of ${rupees(s.closingCapital)} plus the outside liabilities.`,
-      answer: s.bsTotal,
-      errors: bsSlips(m, s),
-    });
-  },
-  answerOf: (l) => bsFrom(l)?.rows.find((r) => r.subtotal)?.cells[1] ?? undefined,
-});
-
 export const statementTemplates: Template[] = [
-  setFinalAccountsTemplate,
-  setFinalAccountsCoreTemplate,
   formatTradingTemplate,
   formatPlTemplate,
   formatBalanceSheetTemplate,
   gpCaseTemplate,
-  npCaseTemplate,
-  bsTotalCaseTemplate,
 ];

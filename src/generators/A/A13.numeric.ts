@@ -10,6 +10,7 @@ import { rich, table } from '@/content/rich';
 import type { Template } from '../api';
 import { buildCase, figuresOf, fundFor, openingTable } from './A13.case';
 import { soaFrom } from './A13.check';
+import { withRetries } from '../shared/objective';
 import {
   FUND_RULE,
   FY_END,
@@ -93,7 +94,7 @@ export const subscriptionIncomeTemplate: Template<NumericQuestion> = {
 };
 
 export const subscriptionFourBalancesTemplate: Template<NumericQuestion> = {
-  ...meta('A13.subscription-income-four-balances', 'c2', 'numeric', 'medium', 3),
+  ...meta('A13.subscription-income-four-balances', 'c2', 'numeric', 'medium', 3, 2),
   generate(rng) {
     const o = pickOrg(rng);
     const y = pickYear(rng);
@@ -104,7 +105,7 @@ export const subscriptionFourBalancesTemplate: Template<NumericQuestion> = {
     return numericBody({
       prompt: rich(
         rng.pick([
-          `From the figures of ${o.name} below, find the subscriptions to be credited to the Income and Expenditure Account for the year ended ${yearEnd(y)}.`,
+          `From the figures of ${o.name} below, find the subscriptions to be credited to the Income and Expenditure Account of the year to ${yearEnd(y)}.`,
           `The treasurer of ${o.name}, ${o.city}, has the subscription figures below for ${yearLabel(y)}. What is the subscription income of the year?`,
           `Work out the subscription income of ${o.name} for the year ended ${yearEnd(y)} from the balances and the cash received below.`,
         ]),
@@ -186,13 +187,13 @@ export const subscriptionFromMembersTemplate: Template<NumericQuestion> = {
 const INCOME = (y: number) => `Subscription income for ${yearLabel(y)} (Income and Expenditure Account)`;
 
 export const subscriptionCashTemplate: Template<NumericQuestion> = {
-  ...meta('A13.subscriptions-received-in-cash', 'c2', 'numeric', 'complex', 4),
-  generate(rng) {
+  ...meta('A13.subscriptions-received-in-cash', 'c2', 'numeric', 'complex', 4, 2),
+  generate: withRetries((rng) => {
     const o = pickOrg(rng);
     const y = pickYear(rng);
     const income = rng.step(150, 500, 10) * rng.step(600, 1200, 100);
     const [out1, out2, adv1, adv2] = [rng.step(3000, 20000, 500), rng.step(3000, 20000, 500), rng.step(2000, 12000, 500), rng.step(2000, 12000, 500)];
-    if (new Set([out1, out2, adv1, adv2]).size < 4) return null;
+    if (new Set([out1, out2, adv1, adv2]).size < 4 || Math.abs(out1 - out2) < 3000 || Math.abs(adv1 - adv2) < 3000 || Math.abs(out1 - out2 - adv1 + adv2) < 3000) return null;
     const answer = income + out1 - out2 - adv1 + adv2;
     return numericBody({
       prompt: rich(
@@ -212,9 +213,10 @@ export const subscriptionCashTemplate: Template<NumericQuestion> = {
         err(income, 'Took the income as the cash received.', 'Income and cash differ by the arrears and the advances.'),
         err(income + out1 - out2, 'Ignored the subscriptions received in advance.', 'Advances received bring in cash for next year; last year’s advance brought none this year.'),
         err(income - adv1 + adv2, 'Ignored the outstanding subscriptions.', 'Arrears collected bring in cash; dues unpaid do not.'),
+        err(income + out1 - out2 + adv1 - adv2, 'Took the advances the wrong way round.', 'Advances received this year bring in cash; last year’s advance was received last year.'),
       ],
     });
-  },
+  }),
   verify(q) {
     const y = yearOf(q);
     const rows = rowsOf(q);
@@ -230,9 +232,7 @@ export const subscriptionCashTemplate: Template<NumericQuestion> = {
 const STOCK_START = (c: string, y: number) => `Stock of ${lower(c)} on ${yearStart(y)}`;
 const STOCK_END = (c: string, y: number) => `Stock of ${lower(c)} on ${yearEnd(y)}`;
 const PURCHASES = (c: string) => `Purchases of ${lower(c)} during the year`;
-const PAID = (c: string) => `Paid to suppliers of ${lower(c)} during the year`;
-const CRED_START = (c: string, y: number) => `Creditors for ${lower(c)} on ${yearStart(y)}`;
-const CRED_END = (c: string, y: number) => `Creditors for ${lower(c)} on ${yearEnd(y)}`;
+
 const consumableIn = (q: NumericQuestion) => CONSUMABLES.find((c) => q.prompt.text.includes(`of ${lower(c)} consumed`)) ?? '';
 
 export const consumablesTemplate: Template<NumericQuestion> = {
@@ -275,54 +275,6 @@ export const consumablesTemplate: Template<NumericQuestion> = {
     const rows = rowsOf(q);
     // Stock account: debit opening + purchases; credit closing; consumed balances it.
     return answerIs(q, get(rows, STOCK_START(c, y)) + get(rows, PURCHASES(c)) - get(rows, STOCK_END(c, y)));
-  },
-};
-
-export const consumablesCreditorsTemplate: Template<NumericQuestion> = {
-  ...meta('A13.consumables-with-creditors', 'c3', 'numeric', 'medium', 3, 2),
-  generate(rng) {
-    const c = rng.pick(CONSUMABLES);
-    const o = pickOrgWith(rng, c);
-    const y = pickYear(rng);
-    const [s1, s2, c1, c2] = [rng.step(5000, 40000, 500), rng.step(5000, 40000, 500), rng.step(3000, 20000, 500), rng.step(3000, 20000, 500)];
-    if (new Set([s1, s2, c1, c2]).size < 4) return null;
-    const paid = rng.step(30000, 150000, 1000);
-    const purchases = paid - c1 + c2;
-    const answer = s1 + purchases - s2;
-    // A believable consumption, not a sliver of the year's purchases.
-    if (answer < 10000) return null;
-    return numericBody({
-      prompt: rich(
-        rng.pick([
-          `${o.name} buys ${lower(c)} on credit. From the figures below, find the cost of ${lower(c)} consumed to be charged in the Income and Expenditure Account for the year ended ${yearEnd(y)}.`,
-          `The Receipts and Payments Account of ${o.name}, ${o.city}, shows the payment to suppliers below. Find the cost of ${lower(c)} consumed in ${yearLabel(y)}.`,
-        ]),
-        [table(HEAD, [[STOCK_START(c, y), rupees(s1)], [CRED_START(c, y), rupees(c1)], [PAID(c), rupees(paid)], [STOCK_END(c, y), rupees(s2)], [CRED_END(c, y), rupees(c2)]])],
-      ),
-      conventions: [FY_END, WHOLE_ANSWER, 'Every purchase was on credit; the payments settle the creditors.'],
-      hints: ['First find the purchases: payments less opening creditors plus closing creditors.', 'Then opening stock plus purchases less closing stock.'],
-      working: [
-        { title: 'Purchases', text: `${rupees(paid)} - ${rupees(c1)} + ${rupees(c2)} = ${rupees(purchases)}` },
-        { title: `${c} consumed`, text: `${rupees(s1)} + ${rupees(purchases)} - ${rupees(s2)} = ${rupees(answer)}` },
-      ],
-      explanation: `The payment includes ${rupees(c1)} owed for last year’s purchases and leaves out ${rupees(c2)} still owed, so purchases are ${rupees(purchases)}; with the stocks, ${rupees(answer)} was consumed.`,
-      answer,
-      errors: [
-        err(s1 + paid - s2, 'Took the cash paid to suppliers as the purchases.', 'Payments settle last year’s creditors and leave this year’s unpaid purchases out.', true),
-        err(s1 + paid + c1 - c2 - s2, 'Added the opening creditors and deducted the closing creditors.', 'Opening creditors were last year’s purchases (deduct); closing creditors are this year’s unpaid purchases (add).'),
-        err(purchases, 'Gave the purchases, not the amount consumed.', 'The stocks also change what was used up.'),
-        err(s2 + purchases - s1, 'Swapped the opening and closing stock.', 'Opening stock is added and closing stock deducted.'),
-      ],
-    });
-  },
-  verify(q) {
-    const c = consumableIn(q);
-    const y = yearOf(q);
-    const rows = rowsOf(q);
-    // Creditors account gives credit purchases; the stock account gives the consumption.
-    const credit = get(rows, PAID(c)) + get(rows, CRED_END(c, y));
-    const purchases = credit - get(rows, CRED_START(c, y));
-    return answerIs(q, get(rows, STOCK_START(c, y)) + purchases - get(rows, STOCK_END(c, y)));
   },
 };
 
@@ -458,7 +410,7 @@ export const fundClosingTemplate: Template<NumericQuestion> = {
 };
 
 export const fundExcessTemplate: Template<NumericQuestion> = {
-  ...meta('A13.fund-excess-charged-to-income', 'c6', 'numeric', 'complex', 3),
+  ...meta('A13.fund-excess-charged-to-income', 'c6', 'numeric', 'complex', 3, 2),
   generate(rng) {
     const o = pickOrg(rng);
     const y = pickYear(rng);
@@ -471,7 +423,7 @@ export const fundExcessTemplate: Template<NumericQuestion> = {
     return numericBody({
       prompt: rich(
         rng.pick([
-          `${o.name} spent more on ${lower(f.spentHead)} in ${yearLabel(y)} than its ${f.name} could meet. From the figures below, find the amount to be debited to the Income and Expenditure Account for the year ended ${yearEnd(y)}.`,
+          `${o.name} spent more on ${lower(f.spentHead)} in ${yearLabel(y)} than its ${f.name} could meet. From the figures below, find the amount to be debited to the Income and Expenditure Account of the year to ${yearEnd(y)}.`,
           `The ${f.name} of ${o.name}, ${o.city}, cannot cover the year’s ${lower(f.spentHead)}. Using the figures below, how much is charged to the Income and Expenditure Account for ${yearLabel(y)}?`,
         ]),
         [table(HEAD, [[`${f.name} on ${yearStart(y)}`, rupees(open)], [`Interest received on ${f.name} investments`, rupees(interest)], [`${f.spentHead} during the year`, rupees(spent)]])],
@@ -506,7 +458,6 @@ export const numericTemplates: Template[] = [
   subscriptionFromMembersTemplate,
   subscriptionCashTemplate,
   consumablesTemplate,
-  consumablesCreditorsTemplate,
   accrualExpenseTemplate,
   capitalFundOpeningTemplate,
   fundClosingTemplate,

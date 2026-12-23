@@ -1,13 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import type { LongQuestion, McqQuestion, NumericQuestion, Question, TfQuestion } from '@/content/types';
+import type { McqQuestion, NumericQuestion, Question, TfQuestion } from '@/content/types';
 import { buildQuestion, type Template } from '@/generators/api';
 import { runHarness, visibleStrings } from '@/generators/harness';
-import { templates } from '@/generators/A/A01';
+import { own as ownTemplates, templates } from '@/generators/A/A01';
 import { mark } from '@/play/marking';
 import { loadDenylist } from '../../../scripts/audit-originality';
-
-/** The topic without the multiple-choice twins of its numeric questions, which `mcqTwin.test.ts` and the harness check. */
-const ownTemplates = templates.filter((t) => !t.id.endsWith('-mcq'));
 
 /** The local originality denylist (env ORIGINALITY_DENYLIST or .audit/denylist.txt); empty when neither exists. */
 const DENYLIST = loadDenylist();
@@ -15,12 +12,13 @@ const DENYLIST = loadDenylist();
 const IDS: [string, Question['kind'], Question['difficulty'], string][] = [
   ['A01.mcq-process-stage', 'mcq', 'easy', 'c1'],
   ['A01.tf-meaning', 'tf', 'easy', 'c1'],
-  ['A01.long-limitations', 'long', 'complex', 'c1'],
   ['A01.mcq-user-need', 'mcq', 'easy', 'c2'],
   ['A01.tf-users', 'tf', 'medium', 'c2'],
-  ['A01.mcq-subfield', 'mcq', 'medium', 'c3'],
+  ['A01.mcq-bookkeeping-or-accounting', 'mcq', 'medium', 'c3'],
+  ['A01.mcq-capital-dual-aspect', 'mcq', 'complex', 'c4'],
+  ['A01.mcq-accrual-profit', 'mcq', 'complex', 'c5'],
+  ['A01.mcq-concept-or-convention', 'mcq', 'easy', 'c7'],
   ['A01.tf-bookkeeping', 'tf', 'easy', 'c3'],
-  ['A01.long-bookkeeping-vs-accounting', 'long', 'medium', 'c3'],
   ['A01.mcq-basic-concept', 'mcq', 'easy', 'c4'],
   ['A01.mcq-entity-profit', 'mcq', 'medium', 'c4'],
   ['A01.tf-basic-concepts', 'tf', 'medium', 'c4'],
@@ -34,14 +32,10 @@ const IDS: [string, Question['kind'], Question['difficulty'], string][] = [
   ['A01.mcq-concept-violated', 'mcq', 'complex', 'c7'],
   ['A01.numeric-inventory-lower', 'numeric', 'medium', 'c7'],
   ['A01.tf-conventions', 'tf', 'complex', 'c7'],
-  ['A01.mcq-fundamental-assumption', 'mcq', 'medium', 'c8'],
-  ['A01.tf-fundamental', 'tf', 'complex', 'c8'],
-  ['A01.mcq-qualitative', 'mcq', 'medium', 'c9'],
-  ['A01.tf-qualitative', 'tf', 'complex', 'c9'],
 ];
 
 function byId(id: string): Template {
-  const t = templates.find((x) => x.id === id);
+  const t = [...ownTemplates, ...templates].find((x) => x.id === id);
   if (!t) throw new Error(`no template ${id}`);
   return t;
 }
@@ -69,8 +63,6 @@ function tampered(q: Question): Question {
       return { ...q, answer: q.options.find((o) => o.id !== q.answer)?.id ?? q.answer };
     case 'numeric':
       return { ...q, answer: q.answer + 1000, display: q.display };
-    case 'long':
-      return { ...q, steps: [...q.steps].reverse() };
     default:
       return q;
   }
@@ -140,15 +132,12 @@ describe('A01 meaning, concepts and conventions generators', () => {
     }
   });
 
-  it('every concept is exercised by templates of at least two kinds', () => {
-    for (let n = 1; n <= 9; n++) {
-      const c = `c${n}`;
-      expect(new Set(templates.filter((t) => t.conceptId === c).map((t) => t.kind)).size, c).toBeGreaterThanOrEqual(2);
-    }
-  });
-
-  it('every difficulty has at least five templates', () => {
-    for (const d of ['easy', 'medium', 'complex'] as const) expect(templates.filter((t) => t.difficulty === d).length, d).toBeGreaterThanOrEqual(5);
+  it('has at least 18 templates, five multiple choice at each difficulty and 70% multiple choice, on every concept', () => {
+    const mcq = templates.filter((t) => t.kind === 'mcq');
+    expect(templates.length).toBeGreaterThanOrEqual(18);
+    for (const d of ['easy', 'medium', 'complex'] as const) expect(mcq.filter((t) => t.difficulty === d).length, d).toBeGreaterThanOrEqual(5);
+    expect(mcq.length / templates.length).toBeGreaterThanOrEqual(0.7);
+    for (let n = 1; n <= 7; n++) expect(templates.filter((t) => t.conceptId === `c${n}`).length, `c${n}`).toBeGreaterThanOrEqual(2);
   });
 
   // ---------------------------------------------------------------- hand-computed checks from the printed figures
@@ -219,19 +208,25 @@ describe('A01 meaning, concepts and conventions generators', () => {
     }
   });
 
-  it('fundamental assumptions: the odd one out is never going concern, consistency or accrual', () => {
-    for (let seed = 1; seed <= 60; seed++) {
-      const q = build<McqQuestion>('A01.mcq-fundamental-assumption', seed);
-      expect(['Going concern', 'Consistency', 'Accrual'], `seed ${seed}`).not.toContain(answerOf(q));
+  it('capital by the dual aspect, seeds 1 to 30: shop assets less shop debts, with the card dues as the key slip', () => {
+    for (let seed = 1; seed <= 30; seed++) {
+      const q = build<McqQuestion>('A01.mcq-capital-dual-aspect', seed);
+      const assets = cell(q, /^Cash/) + cell(q, /^Goods/) + cell(q, /^Due from/) + cell(q, /^Shop equipment/);
+      const capital = assets - cell(q, /^Due to/) - cell(q, /^Bank loan/);
+      expect(amount(answerOf(q)), `seed ${seed}`).toBe(capital);
+      const key = q.options.find((o) => o.id === q.errors.find((e) => e.key === true)?.value);
+      expect(amount(key?.text), `seed ${seed}`).toBe(capital - cell(q, /credit card/));
     }
   });
 
-  it('the book-keeping answer follows the bases in the order the prompt asks', () => {
+  it('accrual profit, seeds 1 to 30: fees earned less expenses incurred, with the cash basis as the key slip', () => {
     for (let seed = 1; seed <= 30; seed++) {
-      const q = build<LongQuestion>('A01.long-bookkeeping-vs-accounting', seed);
-      const asked = /in this order: (.+)\.$/.exec(q.prompt.text)?.[1]?.split(/, | and /) ?? [];
-      expect(q.steps.map((s) => s.text.split(':')[0]?.toLowerCase()), `seed ${seed}`).toEqual(asked);
-      expect(q.marks).toBe(4);
+      const q = build<McqQuestion>('A01.mcq-accrual-profit', seed);
+      const fees = cell(q, /^Fees received/) - cell(q, /^Of the fees/) + cell(q, /^Fees for work done/);
+      const costs = cell(q, /^Expenses paid/) - cell(q, /^Of the expenses/) + cell(q, /^Expenses of the year not/);
+      expect(amount(answerOf(q)), `seed ${seed}`).toBe(fees - costs);
+      const key = q.options.find((o) => o.id === q.errors.find((e) => e.key === true)?.value);
+      expect(amount(key?.text), `seed ${seed}`).toBe(cell(q, /^Fees received/) - cell(q, /^Expenses paid/));
     }
   });
 

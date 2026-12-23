@@ -3,30 +3,24 @@
  * nature of a difference, what the adjusted cash book takes), the journal entry for an item found in
  * the pass book, and long answers.
  */
-import type { CommonError, EntryLine, EntryQuestion, LongQuestion, McqQuestion, TfQuestion } from '@/content/types';
+import type { CommonError, EntryLine, EntryQuestion, McqQuestion, TfQuestion } from '@/content/types';
 import { rich } from '@/content/rich';
 import type { Template } from '../api';
 import { mcqFromErrors } from '../errors';
 import type { Rng } from '../rng';
-import { classify, fixesCashBook, gapSign, natureOf, otherBalance, readItem, readItems, readStart, type Nature } from './A07.check';
+import { classify, fixesCashBook, gapSign, natureOf, readItem, type Nature } from './A07.check';
 import {
   EFFECT,
   GENERIC,
   STANDING,
   WHY,
-
-  bookName,
   itemsTable,
   makeItemRetry,
   other,
-  pickStart,
-  startSentence,
-  targetOf,
   type Book,
-  type Case,
   type ItemKind,
 } from './A07.model';
-import { WHOLE, customerIn, err, meta, near, pickCustomer, pickFirm, pickYear, rupees, rupeesIn, sumOf, type Body, type Firm } from './A07.shared';
+import { WHOLE, customerIn, err, meta, pickFirm, rupees, rupeesIn, sumOf, type Body, type Firm } from './A07.shared';
 
 const TF_ASK = 'State whether the statement is true or false, and give a reason.';
 
@@ -279,54 +273,6 @@ export const tfAdjustedCashBookTemplate = tfTemplate({
   },
 });
 
-/** Direction with numbers: a start, one item, and a claimed figure in the other book. */
-const DIRECTION_KINDS: ItemKind[] = ['issued', 'deposited', 'charges', 'direct', 'dishonoured', 'standing', 'cashColumn', 'bankDebit', 'bankCredit'];
-
-const claimText = (book: Book, v: number) =>
-  `Therefore the ${book === 'cash' ? 'bank column of the cash book' : 'pass book'} shows a ${sideOf(book, v >= 0)} balance${v >= 0 ? '' : ' (overdraft)'} of ${rupees(Math.abs(v))}.`;
-
-export const tfDirectionTemplate: Template<TfQuestion> = {
-  ...meta('A07.tf-direction', 'c6', 'tf', 'medium', 2),
-  generate(rng) {
-    const book: Book = rng.pick(['cash', 'pass'] as const);
-    const overdraft = rng.bool(0.4);
-    const kind = rng.pick([...DIRECTION_KINDS, overdraft ? 'odInterest' : 'interest'] as ItemKind[]);
-    const item = makeItemRetry(rng, kind);
-    if (item === null) return null;
-    const c: Case = { firm: pickFirm(rng), y: pickYear(rng), book, start: pickStart(rng, overdraft), items: [item] };
-    const right = targetOf(c);
-    if (Math.sign(right) !== Math.sign(c.start)) return null;
-    const answer = rng.bool();
-    const dir = book === 'cash' ? 1 : -1;
-    const wrong = c.start - dir * EFFECT[kind].e * item.amount;
-    const claimed = answer ? right : wrong;
-    const target = other(book);
-    const reason = `${WHY[kind]} So the ${bookName(target).toLowerCase()} shows ${right >= 0 ? 'a favourable balance' : 'an overdraft'} of ${rupees(Math.abs(right))}.`;
-    return {
-      prompt: rich(`${TF_ASK}\n\n${startSentence(c)} The only difference between the two books is the item below. ${claimText(target, claimed)}`, [itemsTable(c.items)]),
-      conventions: [],
-      hints: ['Decide whether the item makes the pass book higher or lower than the cash book.', 'An overdraft is a minus balance: making the balance higher makes the overdraft smaller.'],
-      working: [{ title: 'Check the statement', text: `Start: ${c.start >= 0 ? 'favourable balance' : 'overdraft'} of ${rupees(Math.abs(c.start))} in the ${bookName(book).toLowerCase()}. ${reason}` }],
-      explanation: `${answer ? 'True' : 'False'}. ${reason}`,
-      answer,
-      reason,
-      errors: [err(!answer, answer ? 'Turned the item the wrong way for this starting book.' : 'Accepted a figure worked in the wrong direction.', reason, true)],
-    };
-  },
-  verify(q) {
-    const s = readStart(q.prompt.text);
-    const reads = readItems(q.prompt.tables?.[0]);
-    const m = /Therefore the (bank column of the cash book|pass book) shows a (debit|credit) balance(?: \(overdraft\))? of ₹ ([\d,]+)/.exec(q.prompt.text);
-    if (s === null || reads === null || m === null) return false;
-    const book: Book = m[1] === 'pass book' ? 'pass' : 'cash';
-    if (book === s.book) return false;
-    const amount = Number((m[3] ?? '').replace(/,/g, ''));
-    const claimed = (book === 'cash') === (m[2] === 'debit') ? amount : -amount;
-    const truth = near(claimed, otherBalance(s.book, s.balance, reads));
-    return truth === q.answer && q.errors.every((e) => e.value !== q.answer);
-  },
-};
-
 // ---------------------------------------------------------------- recognition multiple choice
 
 const direction = (book: Book, kind: ItemKind) => (book === 'cash' ? 1 : -1) * EFFECT[kind].e;
@@ -521,7 +467,7 @@ function otherAccount(kind: ItemKind, text: string): string | undefined {
 }
 
 export const entryPassBookItemTemplate: Template<EntryQuestion> = {
-  ...meta('A07.entry-pass-book-item', 'c3', 'entry', 'medium', 2),
+  ...meta('A07.entry-pass-book-item', 'c3', 'entry', 'medium', 2, 2),
   generate(rng) {
     const kind = rng.pick(ENTRY_KINDS);
     const item = makeItemRetry(rng, kind);
@@ -539,6 +485,12 @@ export const entryPassBookItemTemplate: Template<EntryQuestion> = {
       err(cash, 'Used the cash account instead of the bank account.', 'The money moved through the bank, so it is the bank column that changes.'),
     ];
     const extra: string[] = ['Cash A/c', 'Suspense A/c'];
+    if (kind === 'charges' || kind === 'standing') {
+      errors.push(err([line(acct, 'dr', a), line('Suspense A/c', 'cr', a)], 'Credited the Suspense Account.', 'Nothing is in doubt: the pass book shows that the bank paid the money out.'));
+    }
+    if (kind === 'interest' || kind === 'dividend') {
+      errors.push(err([line('Bank A/c', 'dr', a), line('Suspense A/c', 'cr', a)], 'Credited the Suspense Account.', 'The pass book shows what the receipt is, so the income account is credited at once.'));
+    }
     if (kind === 'direct') {
       errors.push(err([line('Bank A/c', 'dr', a), line('Sales A/c', 'cr', a)], 'Treated the deposit as a fresh sale.', 'The customer was paying off what was owed, so the customer’s account is credited.'));
       extra.push('Sales A/c');
@@ -593,115 +545,14 @@ export const entryPassBookItemTemplate: Template<EntryQuestion> = {
 
 // ---------------------------------------------------------------- long answers
 
-interface LongSpec {
-  id: string;
-  conceptId: string;
-  difficulty: 'easy' | 'medium';
-  prompts: ((f: Firm, other: string) => string)[];
-  steps: string[];
-  checks: RegExp[];
-  hints: string[];
-  working: string;
-  explanation: string;
-}
-
-function longTemplate(p: LongSpec): Template<LongQuestion> {
-  return {
-    ...meta(p.id, p.conceptId, 'long', p.difficulty, p.steps.length),
-    generate(rng): Body<LongQuestion> {
-      return {
-        prompt: rich(rng.pick(p.prompts)(pickFirm(rng), pickCustomer(rng))),
-        conventions: [],
-        hints: p.hints,
-        working: [{ title: 'Plan the answer', text: p.working }],
-        explanation: p.explanation,
-        steps: p.steps.map((text) => ({ text, marks: 1 })),
-      };
-    },
-    verify(q) {
-      return (
-        q.steps.length === p.checks.length &&
-        q.steps.every((s, i) => s.marks === 1 && (p.checks[i]?.test(s.text) ?? false)) &&
-        sumOf(q.steps.map((s) => s.marks)) === q.marks
-      );
-    },
-  };
-}
-
-export const longReasonsTemplate = longTemplate({
-  id: 'A07.long-reasons-for-difference',
-  conceptId: 'c1',
-  difficulty: 'easy',
-  prompts: [
-    (f) => `The cash book of ${f.name}, ${f.city}, and its pass book seldom show the same balance on 31 March. Explain the reasons.`,
-    (f) => `Why may the bank balance in the cash book of ${f.name} differ from the balance in its pass book on the same date? Give the main causes.`,
-    (f, c) => `${f.name} finds that its cash book and pass book disagree, partly because of a cheque from ${c}. Explain the usual causes of such a difference.`,
-  ],
-  steps: [
-    'Timing: cheques issued but not yet presented for payment, and cheques deposited but not yet collected and credited, are in the cash book but not yet in the pass book.',
-    'Bank items: bank charges, interest allowed or charged, direct deposits by customers, payments under standing instructions and amounts collected by the bank appear in the pass book before the cash book.',
-    'Dishonour: a cheque deposited and entered in the cash book may be dishonoured; the bank debits it before the business learns of it.',
-    'Errors: mistakes in the cash book (wrong amounts, casting errors, entries in the cash column) or by the bank (wrong debits or credits) also make the balances differ.',
-  ],
-  checks: [/^Timing: .*not yet presented.*not yet collected/, /^Bank items: .*charges.*standing instructions/, /^Dishonour: .*dishonoured/, /^Errors: .*cash book.*by the bank/],
-  hints: ['Group the causes: timing, items only the bank knows of, dishonoured cheques, and errors.'],
-  working: 'Four groups of causes, each with examples.',
-  explanation: 'The balances differ because of timing (cheques not yet presented or credited), items the bank records first, dishonoured cheques, and errors in either book.',
-});
-
-export const longPurposeTemplate = longTemplate({
-  id: 'A07.long-purpose-of-brs',
-  conceptId: 'c1',
-  difficulty: 'easy',
-  prompts: [
-    (f) => `Explain why ${f.name} should prepare a bank reconciliation statement every month.`,
-    (f) => `What purposes does a bank reconciliation statement serve for a business such as ${f.name}?`,
-    (f) => `The accountant of ${f.name}, ${f.city}, reconciles the cash book with the pass book regularly. Explain why this is worth doing.`,
-  ],
-  steps: [
-    'Explains the difference: it shows, item by item, why the cash book and pass book balances differ on a date.',
-    'Finds errors: it brings to light errors and omissions in the cash book and mistakes made by the bank, so that they can be corrected.',
-    'Updates the cash book: items known only from the pass book, such as charges, interest and direct deposits, are found and entered.',
-    'Control: regular reconciliation discourages fraud and shows cheques that have stayed unpresented or uncollected for long.',
-  ],
-  checks: [/^Explains the difference: /, /^Finds errors: .*mistakes made by the bank/, /^Updates the cash book: /, /^Control: .*fraud/],
-  hints: ['Think of what the statement explains, what it finds, what it updates, and what it prevents.'],
-  working: 'Four purposes, each in a sentence.',
-  explanation: 'A bank reconciliation statement explains the difference between the two balances, finds errors, brings the cash book up to date and acts as a check against fraud.',
-});
-
-export const longAdjustedTemplate = longTemplate({
-  id: 'A07.long-adjusted-cash-book',
-  conceptId: 'c7',
-  difficulty: 'medium',
-  prompts: [
-    (f) => `The accountant of ${f.name} prepares an adjusted cash book before the bank reconciliation statement. Explain what goes into it, what stays out, and how the statement then changes.`,
-    (f) => `Explain the method of preparing an adjusted cash book first and a bank reconciliation statement after it, with reference to the books of ${f.name}.`,
-  ],
-  steps: [
-    'Meaning: an adjusted (amended) cash book enters the items the cash book has missed or got wrong, so that its bank balance becomes correct.',
-    'Items entered: bank charges, interest, direct deposits and payments, dishonoured cheques, amounts collected by the bank, and the cash book’s own errors.',
-    'Items left out: cheques issued but not presented, cheques deposited but not credited, and errors made by the bank, because the cash book recorded these correctly.',
-    'Statement: the bank reconciliation statement then starts from the adjusted balance and lists only the items left out; the adjusted balance is the correct bank balance for the accounts.',
-  ],
-  checks: [/^Meaning: .*missed or got wrong/, /^Items entered: .*charges.*own errors/, /^Items left out: .*not presented.*errors made by the bank/, /^Statement: .*adjusted balance/],
-  hints: ['Split the items into those the cash book must record or correct, and the rest.'],
-  working: 'Four points: meaning, items entered, items left out, the statement that follows.',
-  explanation: 'The adjusted cash book corrects the cash book itself; the statement that follows starts from the adjusted balance and needs only timing differences and the bank’s errors.',
-});
-
 export const theoryTemplates: Template[] = [
   tfMirrorTemplate,
   tfBalanceMeaningTemplate,
   tfTimingOrErrorTemplate,
   tfAdjustedCashBookTemplate,
-  tfDirectionTemplate,
   mcqPickTheItemTemplate,
   mcqNatureTemplate,
   mcqAdjustCashBookTemplate,
   entryPassBookItemTemplate,
-  longReasonsTemplate,
-  longPurposeTemplate,
-  longAdjustedTemplate,
 ];
 

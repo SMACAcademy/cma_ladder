@@ -1,19 +1,16 @@
 /**
  * A03 accounting equation: missing figures, the effect of a transaction, the position after several
- * transactions, profit from the change in equity, and a statement of the position. Each `verify`
+ * transactions, and profit from the change in equity. Each `verify`
  * rebuilds the answer from the printed tables.
  */
-import type { CommonError, FormatQuestion, FormatRow, McqQuestion, NumericQuestion } from '@/content/types';
+import type { CommonError, McqQuestion, NumericQuestion } from '@/content/types';
 import { rich, table } from '@/content/rich';
 import type { Template } from '../api';
 import type { Rng } from '../rng';
 import {
   STOCK_ASSET,
-  WHOLE,
   WHOLE_ANSWER,
   err,
-  formatBody,
-  formatOk,
   mcqBody,
   mcqOk,
   meta,
@@ -339,59 +336,6 @@ export const numericEquationAfterTemplate: Template<NumericQuestion> = {
   },
 };
 
-export const formatPositionTemplate: Template<FormatQuestion> = {
-  ...meta('A03.format-position-after', 'c2', 'format', 'complex', 5),
-  generate(rng): Body<FormatQuestion> | null {
-    const { firm } = pickCast(rng);
-    const m = drawMonth(rng);
-    if (m === null || closingCash(m) <= 0 || closingCreditors(m) <= 0 || closingCapital(m) <= 0 || closingStock(m) <= 0) return null;
-    const total = closingCash(m) + closingStock(m);
-    const rows: FormatRow[] = [
-      { label: 'Capital', cells: [closingCapital(m), null] },
-      { label: 'Creditors', cells: [closingCreditors(m), null] },
-      { label: 'Cash', cells: [null, closingCash(m)] },
-      { label: 'Stock', cells: [null, closingStock(m)] },
-      { label: 'Total', cells: [total, total], subtotal: true },
-    ];
-    return formatBody(rng, {
-      prompt: rich(`Prepare the statement of the position of ${firm} at the end of the month, so that the two sides of the accounting equation agree.`, [
-        table(['Opening position', 'Amount'], openingRows(m)),
-        table(['Event', 'Amount'], eventRows(m)),
-      ]),
-      conventions: [STOCK_ASSET, 'Stock falls by the cost of the goods sold.', WHOLE],
-      hints: ['Work out cash, stock, creditors and capital one at a time.', 'The two totals must agree; if they do not, an event has been missed.'],
-      working: [
-        { title: 'Cash', text: `${rupees(m.cash)} + ${rupees(m.soldFor)} − ${rupees(m.rent)} − ${rupees(m.drawn)} − ${rupees(m.paidCreditors)} = ${rupees(closingCash(m))}` },
-        { title: 'Stock', text: `${rupees(m.stock)} + ${rupees(m.bought)} − ${rupees(m.costSold)} = ${rupees(closingStock(m))}` },
-        { title: 'Creditors', text: `${rupees(m.creditors)} + ${rupees(m.bought)} − ${rupees(m.paidCreditors)} = ${rupees(closingCreditors(m))}` },
-        { title: 'Capital', text: `${rupees(m.capital)} + ${rupees(m.soldFor - m.costSold)} − ${rupees(m.rent)} − ${rupees(m.drawn)} = ${rupees(closingCapital(m))}` },
-      ],
-      explanation: `Both sides come to ${rupees(total)}, which is the check that every event was taken on both sides.`,
-      title: 'Position at the end of the month',
-      columns: ['Capital and liabilities ₹', 'Assets ₹'],
-      answer: rows,
-      distractors: ['Sales', 'Drawings', 'Rent'],
-      errors: [
-        err('Capital', 'Left drawings out of closing capital.', 'Drawings reduce the owner’s claim.', true),
-        err('Stock', 'Did not reduce stock for the goods sold.', 'Goods sold leave the stock at cost.'),
-        err('Creditors', 'Forgot the credit purchase or the payment.', 'Creditors rise with credit purchases and fall with payments.'),
-      ],
-    });
-  },
-  verify(q) {
-    const m = monthOf(q);
-    const a = closingCash(m) + closingStock(m);
-    const expected: FormatRow[] = [
-      { label: 'Capital', cells: [a - closingCreditors(m), null] },
-      { label: 'Creditors', cells: [closingCreditors(m), null] },
-      { label: 'Cash', cells: [null, closingCash(m)] },
-      { label: 'Stock', cells: [null, closingStock(m)] },
-      { label: 'Total', cells: [a, a], subtotal: true },
-    ];
-    return formatOk(q, expected) && near(a - closingCreditors(m), closingCapital(m));
-  },
-};
-
 // ---------------------------------------------------------------- profit from the change in equity
 
 const verdict = (x: number) => (x >= 0 ? `Profit of ${rupees(x)}` : `Loss of ${rupees(-x)}`);
@@ -496,5 +440,4 @@ export const equationTemplates: Template[] = [
   numericEquationAfterTemplate,
   mcqProfitOrLossTemplate,
   numericOpeningAssetsTemplate,
-  formatPositionTemplate,
 ];

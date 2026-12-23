@@ -72,8 +72,8 @@ const READERS: Reader[] = [
       return read({ [account]: side * num(m[3]) * (m[2] === 'undercast' ? 1 : -1) }, {}, 'commission');
     },
   ],
-  [new RegExp(`^Goods sold on credit to (.+?) for ${R} were correctly entered in the sales book but not posted to the account of (.+)\\.$`), (m) => (m[1] !== m[3] ? null : read({ [acc(m[1])]: num(m[2]) }, {}, 'omission'))],
-  [new RegExp(`^Goods bought on credit from (.+?) for ${R} were correctly entered in the purchases book but not posted to the account of (.+)\\.$`), (m) => (m[1] !== m[3] ? null : read({ [acc(m[1])]: -num(m[2]) }, {}, 'omission'))],
+  [new RegExp(`^Goods sold on credit to (.+?) for ${R} were correctly entered in the sales book but never posted to the account of (.+)\\.$`), (m) => (m[1] !== m[3] ? null : read({ [acc(m[1])]: num(m[2]) }, {}, 'omission'))],
+  [new RegExp(`^Goods bought on credit from (.+?) for ${R} were correctly entered in the purchases book but never posted to the account of (.+)\\.$`), (m) => (m[1] !== m[3] ? null : read({ [acc(m[1])]: -num(m[2]) }, {}, 'omission'))],
   [
     new RegExp(`^Cash of ${R} received from (.+?) was posted to the debit of the account of (.+)\\.$`),
     (m) => (m[2] === m[3] ? read({ [acc(m[2])]: -num(m[1]) }, { [acc(m[2])]: num(m[1]) }, 'commission') : read({ [acc(m[2])]: -num(m[1]) }, { [acc(m[3])]: num(m[1]) }, null)),

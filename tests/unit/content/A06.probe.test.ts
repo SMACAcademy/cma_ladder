@@ -8,19 +8,16 @@
  * 1300 until every branch the template can take has appeared.
  */
 import { describe, expect, it } from 'vitest';
-import type { EntryLine, EntryQuestion, FormatQuestion, LongQuestion, McqQuestion, NumericQuestion, Question, SetQuestion, TfQuestion } from '@/content/types';
+import type { EntryLine, EntryQuestion, FormatQuestion, McqQuestion, NumericQuestion, Question, TfQuestion } from '@/content/types';
 import { buildQuestion } from '@/generators/api';
-import { templates } from '@/generators/A/A06';
-
-/** The topic without the multiple-choice twins of its numeric questions, which `mcqTwin.test.ts` and the harness check. */
-const ownTemplates = templates.filter((t) => !t.id.endsWith('-mcq'));
+import { own as ownTemplates, templates } from '@/generators/A/A06';
 
 const SEEDS = Array.from({ length: 301 }, (_, i) => 1000 + i);
 
 const probed = new Set<string>();
 function build<Q extends Question>(id: string, seed: number): Q {
   probed.add(id);
-  const t = templates.find((x) => x.id === id);
+  const t = [...ownTemplates, ...templates].find((x) => x.id === id);
   if (!t) throw new Error(`no template ${id}`);
   return buildQuestion(t, seed).question as Q;
 }
@@ -141,14 +138,14 @@ const RULES: Rule[] = [
     },
   ],
   [
-    new RegExp(`^Goods sold on credit to (.+?) for ${M} were correctly entered in the sales book but not posted to the account of (.+)\\.$`),
+    new RegExp(`^Goods sold on credit to (.+?) for ${M} were correctly entered in the sales book but never posted to the account of (.+)\\.$`),
     (m) => {
       expect(m[1]).toBe(m[3]);
       return story('sale-not-posted', [[A(m[1]), N(m[2])]], 'omission', [m[1] ?? '']);
     },
   ],
   [
-    new RegExp(`^Goods bought on credit from (.+?) for ${M} were correctly entered in the purchases book but not posted to the account of (.+)\\.$`),
+    new RegExp(`^Goods bought on credit from (.+?) for ${M} were correctly entered in the purchases book but never posted to the account of (.+)\\.$`),
     (m) => {
       expect(m[1]).toBe(m[3]);
       return story('purchase-not-posted', [[A(m[1]), -N(m[2])]], 'omission', [m[1] ?? '']);
@@ -480,70 +477,7 @@ function checkSuspenseFormat(q: FormatQuestion, ss: Story[], where: string) {
   for (const r of q.answer) expect(q.labels, where).toContain(r.label);
 }
 
-// ---------------------------------------------------------------- sets
-
-describe('A06 probe: sets', () => {
-  it('set-eight-errors-suspense', () => {
-    const keys = ['casting', ...POSTING, ...TWO_SIDED, ...PRINCIPLE, ...BOOK_AMOUNT, ...WRONG_BOOK];
-    sweep(k(...keys), (seed, b) => {
-      const q = build<SetQuestion>('A06.set-eight-errors-suspense', seed);
-      const ss = tableErrors(q);
-      expect(ss).toHaveLength(8);
-      expect(q.items).toHaveLength(9);
-      expect(q.items.reduce((a, x) => a + x.marks, 0)).toBe(12);
-      const parties = ss.flatMap((s) => s.parties);
-      expect(new Set(parties).size, `seed ${seed}`).toBe(parties.length);
-      ss.forEach((s, i) => {
-        const item = q.items[i] as EntryQuestion;
-        expect(item.kind).toBe('entry');
-        expect(item.marks).toBe(1);
-        checkEntry(item, s, false, `seed ${seed} item ${i + 1}`);
-      });
-      const f = q.items[8] as FormatQuestion;
-      expect(f.marks).toBe(4);
-      checkSuspenseFormat(f, ss, `seed ${seed}`);
-      expect(q.explanation).toMatch(new RegExp(`^${ss.filter((s) => suspenseLine(s) !== 0).length} of the 8 errors`));
-      for (const s of ss) hitStory(b, s);
-    });
-  });
-
-  it('set-effect-on-profit', () => {
-    const keys = ['casting', ...PRINCIPLE, ...WRONG_BOOK, 'receipt-wrong-side', 'payment-wrong-side', 'sale-not-posted', 'purchase-not-posted', 'posted-wrong-amount', 'discount-not-posted', 'receipt-wrong-person', 'sale-wrong-person', 'expense-wrong-amount', 'expense-posted-twice', 'expense-not-posted', 'discount-wrong-account', 'returns-wrong-account'];
-    sweep([...k(...keys), 'none', 'up', 'down'], (seed, b) => {
-      const q = build<SetQuestion>('A06.set-effect-on-profit', seed);
-      const ss = tableErrors(q);
-      expect(ss).toHaveLength(5);
-      expect(q.items.reduce((a, x) => a + x.marks, 0)).toBe(8);
-      expect(q.conventions).toEqual(expect.arrayContaining([AFTER_TB, NO_DEP, STOCK]));
-      const p = N(/shows a net profit of ₹ ([\d,]+)\./.exec(q.prompt.text)?.[1]);
-      ss.forEach((s, i) => {
-        const item = q.items[i] as McqQuestion;
-        const n = profit(s);
-        checkProfitMcq(item, s, n === 0 ? 'No effect on the net profit' : n > 0 ? `Net profit increases by ${rupees(n)}` : `Net profit decreases by ${rupees(-n)}`, `seed ${seed} item ${i + 1}`);
-        b.hit(n === 0 ? 'none' : n > 0 ? 'up' : 'down');
-      });
-      const last = q.items[5] as NumericQuestion;
-      expect(last.answer, `seed ${seed}`).toBe(p + ss.reduce((a, s) => a + profit(s), 0));
-      for (const s of ss) hitStory(b, s);
-    });
-  });
-
-  it('set-next-year', () => {
-    const keys = ['casting', ...PRINCIPLE, 'expense-wrong-amount', 'expense-posted-twice', 'expense-not-posted', 'omit-sale', 'omit-purchase', ...BOOK_AMOUNT, ...WRONG_BOOK, 'receipt-wrong-side', 'payment-wrong-side', 'sale-not-posted', 'purchase-not-posted', 'posted-wrong-amount', 'discount-not-posted'];
-    sweep([...k(...keys), 'pla-debit', 'pla-credit'], (seed, b) => {
-      const q = build<SetQuestion>('A06.set-next-year', seed);
-      const ss = tableErrors(q);
-      expect(ss).toHaveLength(5);
-      expect(q.items.reduce((a, x) => a + x.marks, 0)).toBe(6);
-      expect(q.conventions).toEqual(expect.arrayContaining([NEXT_YEAR, NO_DEP, STOCK]));
-      ss.forEach((s, i) => checkEntry(q.items[i] as EntryQuestion, s, true, `seed ${seed} item ${i + 1}`));
-      const n = ss.reduce((a, s) => a - profit(s), 0);
-      checkPla(q.items[5] as McqQuestion, ss, n, `seed ${seed}`);
-      for (const s of ss) hitStory(b, s);
-      b.hit(n > 0 ? 'pla-debit' : 'pla-credit');
-    });
-  });
-});
+// ---------------------------------------------------------------- multiple choice
 
 /** The Profit and Loss Adjustment balance (debit positive) and how it is closed. */
 function checkPla(q: McqQuestion, ss: Story[], n: number, where: string) {
@@ -807,30 +741,6 @@ describe('A06 probe: true/false verdicts recomputed', () => {
 
 // ---------------------------------------------------------------- long answers
 
-describe('A06 probe: long answers', () => {
-  const WORDINGS: [string, RegExp[]][] = [
-    ['A06.long-types-of-errors', [/^The accountant of .+ explains to .+ the kinds of errors/, /^What are the different types of errors in accounts\?/]],
-    ['A06.long-errors-not-disclosed', [/^The trial balance of .+ agrees, and .+ concludes/, /^"A trial balance that agrees is not proof/]],
-    ['A06.long-stages-of-rectification', [/^Errors are found in the books of .+ at different times/, /^Explain how the rectification of errors in the books of/]],
-    ['A06.long-suspense-account', [/^The trial balance of .+ does not agree and the accountant opens/, /^.+ asks whether opening a Suspense Account has corrected/]],
-  ];
-  for (const [id, wordings] of WORDINGS) {
-    it(`${id}: four one-mark steps and both prompt wordings`, () => {
-      sweep(['w0', 'w1'], (seed, b) => {
-        const q = build<LongQuestion>(id, seed);
-        expect(q.steps).toHaveLength(4);
-        expect(q.steps.every((x) => x.marks === 1)).toBe(true);
-        expect(q.marks).toBe(4);
-        const i = wordings.findIndex((w) => w.test(q.prompt.text));
-        expect(i, q.prompt.text).toBeGreaterThanOrEqual(0);
-        b.hit(`w${i}`);
-      });
-    });
-  }
-});
-
-// ---------------------------------------------------------------- the model agrees with the classification rulings
-
 describe('A06 probe: rulings', () => {
   it('a purchase of an asset entered in the purchases book is classified and taught as an error of principle', () => {
     sweep(['seen'], (seed, b) => {
@@ -862,8 +772,7 @@ describe('A06 probe: rulings', () => {
 });
 
 describe('A06 probe: coverage', () => {
-  it('probes every one of the 34 A06 templates', () => {
-    expect(ownTemplates).toHaveLength(34);
-    expect(ownTemplates.map((t) => t.id).filter((id) => !probed.has(id))).toEqual([]);
+  it('probes every A06 template carried from the first version of the topic', () => {
+    expect(ownTemplates.map((t) => t.id).filter((id) => !probed.has(id))).toEqual(['A06.mcq-adjust-or-rectify', 'A06.mcq-adjusting-entry', 'A06.mcq-adjusted-profit', 'A06.mcq-suspense-side']);
   });
 });

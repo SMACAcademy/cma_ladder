@@ -368,6 +368,22 @@ const cards: Card[] = [
     example: `${r(61700)} + cheques not presented ${r(12600)} − cheques not credited ${r(9800)} = pass book ${r(64500)}.`,
     usualMistake: 'Listing the bank charges again in the statement after they were entered in the cash book.',
   },
+  {
+    id: 'A07.card.16',
+    front: 'Is a bank reconciliation statement an account?',
+    back: 'No. It is a statement the firm draws up on a chosen date to explain why its bank column and the pass book show different balances. Nothing is posted from it, and the bank does not prepare it.',
+    example: `Cash book ${r(40000)}, pass book ${r(46000)}, one cheque of ${r(6000)} not presented: the statement sets out that one item.`,
+    usualMistake: 'Taking the pass book, which the bank writes up, for the reconciliation statement.',
+    conceptId: 'c1',
+  },
+  {
+    id: 'A07.card.17',
+    front: 'A deposit was entered on the payments side of the cash book. How far apart are the two balances?',
+    back: 'By twice the amount. The receipt is missing and a payment is shown that was never made, so the pass book is higher by both.',
+    example: `A deposit of ${r(4000)} on the wrong side: the pass book is ${r(8000)} higher than the cash book.`,
+    usualMistake: 'Adjusting by the amount of the cheque only once.',
+    conceptId: 'c4',
+  },
 ];
 
 // ---------------------------------------------------------------- hand-written questions
@@ -597,18 +613,66 @@ const handwritten: Question[] = [
     ],
   },
   {
-    ...base(11, 'c1', 'long', 'medium', 4),
-    kind: 'long',
-    prompt: { text: 'Distinguish between a cash book (bank column) and a pass book, with reference to the books of Lakshmi Silk Emporium.' },
+    ...base(12, 'c1', 'mcq', 'easy', 1),
+    kind: 'mcq',
+    prompt: { text: 'Who prepares the bank reconciliation statement of Lakshmi Silk Emporium, and from what?' },
     conventions: [],
-    hints: ['Think of who keeps each book, which side entries go on, what a balance means, and what each is used for.'],
-    working: [{ title: 'Plan the answer', text: 'Four points: who keeps it, sides of entries, meaning of a balance, purpose.' }],
-    explanation: 'The cash book is the firm’s own record and the pass book the bank’s copy of its account, so their entries and balances mirror each other.',
-    steps: [
-      { text: 'Kept by: the cash book is written up by the firm itself; the pass book is a copy of the firm’s account written up by the bank.', marks: 1 },
-      { text: 'Entries: money paid into the bank is debited in the cash book and credited in the pass book; withdrawals and cheques paid are credited in the cash book and debited in the pass book.', marks: 1 },
-      { text: 'Balance: a favourable balance is a debit in the cash book and a credit in the pass book; an overdraft is the reverse.', marks: 1 },
-      { text: 'Purpose: the cash book is part of the firm’s books of account; the pass book tells the firm what the bank has recorded, so the two can be reconciled.', marks: 1 },
+    hints: ['Who has both records to compare?'],
+    working: [{ title: 'Two records, one reader', text: 'The firm keeps the cash book and receives the pass book from the bank.' }],
+    explanation: 'The firm compares the bank column of its own cash book with the pass book, item by item, and explains the difference.',
+    options: [
+      { id: 'a', text: 'The bank, from its own ledger' },
+      { id: 'b', text: 'The firm, from its cash book and the pass book' },
+      { id: 'c', text: 'The bank, from the cash book of the firm' },
+      { id: 'd', text: 'The firm, from its cash book and a count of cash' },
+    ],
+    answer: 'b',
+    errors: [
+      { value: 'a', mistake: 'Took the pass book for the reconciliation statement.', why: 'The bank writes up the pass book. It has no reason to explain what is in the firm’s cash book.', key: true },
+      { value: 'c', mistake: 'Thought the bank sees the cash book.', why: 'The cash book is the firm’s own record; the bank does not see it.' },
+      { value: 'd', mistake: 'Mixed up cash in hand with money in the bank.', why: 'Counting cash checks the cash column. This statement deals with the bank column.' },
+    ],
+  },
+  {
+    ...base(13, 'c4', 'mcq', 'complex', 2),
+    kind: 'mcq',
+    prompt: { text: `On 31 March 2026 the cash book of Tara Book House showed a debit balance of ${r(36000)} in the bank column. A customer’s cheque of ${r(4000)}, credited by the bank on 20 March, had been entered on the payments side of the cash book. Cheques of ${r(5500)} issued had not been presented. What balance does the pass book show?` },
+    conventions: [],
+    hints: ['What did the wrong entry do to the cash book, and what should have been done?'],
+    working: [{ title: 'Twice the cheque, then the cheques not presented', text: `${r(36000)} + ${r(8000)} + ${r(5500)} = ${r(49500)}` }],
+    explanation: `The cash book went down by ${r(4000)} when it should have gone up by ${r(4000)}, so it is ${r(8000)} too low. The cheques not presented add another ${r(5500)}.`,
+    options: [
+      { id: 'a', text: `${r(38500)}` },
+      { id: 'b', text: `${r(41500)}` },
+      { id: 'c', text: `${r(45500)}` },
+      { id: 'd', text: `${r(49500)}` },
+    ],
+    answer: 'd',
+    errors: [
+      { value: 'c', mistake: 'Corrected the wrong entry only once.', why: 'A false payment has to be taken out and the receipt put in, so the effect is twice the cheque.', key: true },
+      { value: 'a', mistake: 'Deducted the cheques not yet presented.', why: 'The bank has still to pay them, so the pass book is higher.' },
+      { value: 'b', mistake: 'Left out the deposit because the bank had it right.', why: 'The mistake is in the cash book, so the two balances differ by it.' },
+    ],
+  },
+  {
+    ...base(14, 'c7', 'mcq', 'complex', 2),
+    kind: 'mcq',
+    prompt: { text: `The cash book of Rohan Sports Corner shows a debit balance of ${r(30000)} at the bank. Bank charges of ${r(500)} and a direct deposit of ${r(6500)} are not in it. Cheques of ${r(8000)} paid in are not yet credited. Which figures are right?` },
+    conventions: [],
+    hints: ['Which of the three items does the cash book lack?'],
+    working: [{ title: 'Cash book first, then the cheques', text: `Adjusted cash book: ${r(30000)} - ${r(500)} + ${r(6500)} = ${r(36000)}. Pass book: ${r(36000)} - ${r(8000)} = ${r(28000)}` }],
+    explanation: 'The charges and the direct deposit go into the cash book. The cheques paid in are there already and appear only in the statement.',
+    options: [
+      { id: 'a', text: `Adjusted cash book ${r(36000)}; pass book ${r(28000)}` },
+      { id: 'b', text: `Adjusted cash book ${r(36000)}; pass book ${r(44000)}` },
+      { id: 'c', text: `Adjusted cash book ${r(24000)}; pass book ${r(16000)}` },
+      { id: 'd', text: `Adjusted cash book ${r(22000)}; pass book ${r(28000)}` },
+    ],
+    answer: 'a',
+    errors: [
+      { value: 'b', mistake: 'Added the cheques not yet credited.', why: 'The bank has not credited them, so the pass book is lower than the cash book.', key: true },
+      { value: 'c', mistake: 'Entered the charges and the deposit on the wrong sides.', why: 'Charges lower the balance and a direct deposit raises it.' },
+      { value: 'd', mistake: 'Entered the cheques not yet credited in the cash book.', why: 'They are already in it; the charges and the direct deposit are what it lacks.' },
     ],
   },
 ];
@@ -623,42 +687,42 @@ const ladder = [
   questionLevel(T, 3, 'recognition', 'Which book, which side?', 10, 0.8, {
     kinds: ['tf', 'mcq'],
     difficulty: ['easy'],
-    handwrittenIds: hw(1, 2, 3),
+    handwrittenIds: hw(1, 2, 3, 12),
   }),
   questionLevel(T, 4, 'practice', 'First statements', 8, 0.7, {
-    kinds: ['numeric', 'format'],
-    difficulty: ['easy'],
+    templateIds: ['A07.format-brs-starter', 'A07.pass-book-from-cash-book-mcq', 'A07.mcq-one-item-from-cash-book', 'A07.mcq-pick-the-item'],
     handwrittenIds: hw(4),
   }),
   questionLevel(T, 5, 'guided', 'One item at a time', 6, 0.7, {
-    kinds: ['numeric', 'mcq', 'entry'],
+    kinds: ['numeric', 'mcq'],
     difficulty: ['easy', 'medium'],
     conceptIds: ['c2', 'c3', 'c4', 'c6', 'c7'],
     handwrittenIds: hw(7),
   }, { hintsOpen: true }),
   questionLevel(T, 6, 'medium', 'Statements from either book', 6, 0.7, {
-    templateIds: ['A07.format-brs-from-cash-book', 'A07.format-brs-from-pass-book', 'A07.cash-book-from-pass-book', 'A07.mcq-one-item-from-pass-book', 'A07.tf-direction'],
+    templateIds: ['A07.cash-book-from-pass-book-mcq', 'A07.mcq-one-item-from-pass-book', 'A07.mcq-other-book-side', 'A07.overdraft-pass-book-mcq', 'A07.tf-timing-or-error-pair'],
     handwrittenIds: hw(10),
   }),
   questionLevel(T, 7, 'medium', 'Adjusted cash book first', 6, 0.7, {
-    templateIds: ['A07.format-adjusted-cash-book', 'A07.adjusted-cash-book-balance', 'A07.corrected-cash-book', 'A07.mcq-adjusted-cash-book-item', 'A07.tf-adjusted-cash-book'],
+    templateIds: ['A07.format-adjusted-cash-book', 'A07.adjusted-cash-book-balance', 'A07.corrected-cash-book-mcq', 'A07.mcq-adjusted-cash-book-item', 'A07.tf-adjusted-cash-book-pair'],
     handwrittenIds: hw(8),
   }),
   questionLevel(T, 8, 'complex', 'Overdrafts and harder statements', 6, 0.7, {
-    kinds: ['numeric', 'format'],
+    kinds: ['mcq', 'format'],
     difficulty: ['complex'],
+    handwrittenIds: hw(13, 14),
   }),
   questionLevel(T, 9, 'mixed', 'Mixed review', 10, 0.7, {
-    kinds: ['tf', 'mcq', 'numeric', 'entry', 'format', 'set', 'long'],
+    kinds: ['tf', 'mcq', 'numeric', 'format'],
     difficulty: ['easy', 'medium', 'complex'],
-    handwrittenIds: hw(5, 6, 9, 11),
+    handwrittenIds: hw(5, 6, 9),
   }),
   questionLevel(T, 10, 'challenge', 'Challenge', 10, 0.6, {
-    kinds: ['tf', 'mcq', 'numeric', 'entry'],
+    kinds: ['mcq', 'numeric'],
     difficulty: ['medium', 'complex'],
   }),
-  questionLevel(T, 11, 'long', 'Exam-length reconciliation', 2, 0.6, {
-    templateIds: ['A07.set-adjusted-cash-book-and-brs', 'A07.format-brs-exam', 'A07.long-adjusted-cash-book'],
+  questionLevel(T, 11, 'long', 'Whole statements, row by row', 2, 0.6, {
+    templateIds: ['A07.format-brs-overdraft-pass-book', 'A07.format-brs-after-adjustment'],
   }),
 ];
 

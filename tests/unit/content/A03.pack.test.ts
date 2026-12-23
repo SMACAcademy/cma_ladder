@@ -126,10 +126,4 @@ describe('A03 topic pack', () => {
       expect(s).not.toMatch(/study material|the book\b|ICAI/);
     }
   });
-
-  it('teaches no GST rate as the law: rates in the lesson are marked as an example', () => {
-    const gst = pack.lesson.find((b) => b.type === 'example' && b.title.startsWith('GST'));
-    if (gst?.type !== 'example') throw new Error('no GST block');
-    expect(gst.md).toContain('only for this example');
-  });
 });

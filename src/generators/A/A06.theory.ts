@@ -11,9 +11,8 @@ import type { Rng } from '../rng';
 import { accountsTouched, profitChange, readError, rectifyFrom, trialBalanceGap } from './A06.check';
 import { ERROR_PREFIX, NEXT_YEAR_WHY, errorLineOf } from './A06.entries';
 import { TYPE_NAME, buildError, buildErrors, isOneSided, keysOf, nextYearOf, profitEffect, suspenseIn, type BuiltError, type Ctx, type ErrorType } from './A06.errors';
-import { errorTable, readTable } from './A06.numeric';
+import { errorTable, readTable, EXPENSE_ONE_SIDED, PERSONAL_ALL } from './A06.numeric';
 import { errorPhrase, plaErrors, plaNet, plaPhrase, profitErrors, profitPhrase, tbErrors, tbPhrase } from './A06.options';
-import { NEXT_YEAR_LISTS } from './A06.sets';
 import {
   AFTER_TB,
   FY_END,
@@ -22,7 +21,6 @@ import {
   STOCK_RIGHT,
   err,
   linesText,
-  longTemplate,
   mcqBody,
   mcqOk,
   meta,
@@ -72,7 +70,7 @@ function freshError(rng: Rng, keys: readonly string[], ctx: Ctx, seen: Set<strin
 // ---------------------------------------------------------------- c2: does it affect the trial balance?
 
 export const mcqTrialBalanceTemplate: Template<McqQuestion> = {
-  ...meta('A06.mcq-affects-trial-balance', 'c2', 'mcq', 'easy', 1, 2),
+  ...meta('A06.mcq-affects-trial-balance', 'c2', 'mcq', 'easy', 1, 3),
   generate(rng): Body<McqQuestion> | null {
     const f = pickFirm(rng);
     const e = errorFrom(rng, rng.bool() ? NOT_DISCLOSED : DISCLOSED, freshCtx(f));
@@ -97,7 +95,7 @@ export const mcqTrialBalanceTemplate: Template<McqQuestion> = {
 // ---------------------------------------------------------------- c2: which error is (not) disclosed?
 
 export const mcqDisclosedTemplate: Template<McqQuestion> = {
-  ...meta('A06.mcq-disclosed-by-trial-balance', 'c2', 'mcq', 'easy', 1, 2),
+  ...meta('A06.mcq-disclosed-by-trial-balance', 'c2', 'mcq', 'easy', 1, 3),
   generate(rng): Body<McqQuestion> | null {
     const f = pickFirm(rng);
     const askNot = rng.bool();
@@ -175,7 +173,7 @@ function typeSlip(actual: ErrorType, chosen: ErrorType): CommonError<string> {
 }
 
 export const mcqTypeTemplate: Template<McqQuestion> = {
-  ...meta('A06.mcq-type-of-error', 'c1', 'mcq', 'easy', 1),
+  ...meta('A06.mcq-type-of-error', 'c1', 'mcq', 'easy', 1, 2),
   generate(rng): Body<McqQuestion> | null {
     const f = pickFirm(rng);
     const e = errorFrom(rng, rng.bool(0.2) ? ['compensating'] : TYPED, freshCtx(f));
@@ -207,7 +205,7 @@ export const TYPE_REASON: Record<ErrorType, string> = {
 // ---------------------------------------------------------------- c3: one-sided or two-sided
 
 export const mcqOneSidedTemplate: Template<McqQuestion> = {
-  ...meta('A06.mcq-one-sided-or-two-sided', 'c3', 'mcq', 'easy', 1, 2),
+  ...meta('A06.mcq-one-sided-or-two-sided', 'c3', 'mcq', 'easy', 1, 3),
   generate(rng): Body<McqQuestion> | null {
     const f = pickFirm(rng);
     const askOne = rng.bool();
@@ -266,7 +264,7 @@ const noteText = (l: { account: string; side: 'dr' | 'cr'; amount: number }) => 
 const journalText = (lines: { account: string; side: 'dr' | 'cr'; amount: number }[]) => `Journal entry: ${linesText(lines)}`;
 
 export const mcqStageTemplate: Template<McqQuestion> = {
-  ...meta('A06.mcq-rectification-stage', 'c5', 'mcq', 'medium', 1, 2),
+  ...meta('A06.mcq-rectification-stage', 'c5', 'mcq', 'medium', 1, 3),
   generate(rng): Body<McqQuestion> | null {
     const f = pickFirm(rng);
     const e = errorFrom(rng, NOMINAL_ONE_SIDED, freshCtx(f));
@@ -335,7 +333,7 @@ export const mcqStageTemplate: Template<McqQuestion> = {
 // ---------------------------------------------------------------- c7: effect on the net profit
 
 export const mcqProfitTemplate: Template<McqQuestion> = {
-  ...meta('A06.mcq-effect-on-profit', 'c7', 'mcq', 'medium', 1, 2),
+  ...meta('A06.mcq-effect-on-profit', 'c7', 'mcq', 'medium', 1, 3),
   generate(rng): Body<McqQuestion> | null {
     const f = pickFirm(rng);
     const e = errorFrom(rng, NO_COMPENSATING, freshCtx(f));
@@ -363,8 +361,11 @@ export const mcqProfitTemplate: Template<McqQuestion> = {
 
 // ---------------------------------------------------------------- c6: Profit and Loss Adjustment Account
 
+/** Kinds of error for a question on last year's books: at least one of each list keeps the balance of the adjustment account varied. */
+const NEXT_YEAR_LISTS: string[][] = [['casting'], keysOf('principle'), EXPENSE_ONE_SIDED, ['omit-sale', 'omit-purchase', ...keysOf('book-amount', 'wrong-book')], PERSONAL_ALL];
+
 export const mcqPlaTemplate: Template<McqQuestion> = {
-  ...meta('A06.mcq-pl-adjustment-balance', 'c6', 'mcq', 'complex', 2, 2),
+  ...meta('A06.mcq-pl-adjustment-balance', 'c6', 'mcq', 'complex', 2, 3),
   generate(rng): Body<McqQuestion> | null {
     const f = pickFirm(rng);
     const y = pickYear(rng);
@@ -418,6 +419,7 @@ const TB_REASON = (e: BuiltError): string => {
 
 export const tfTrialBalanceTemplate = tfTemplate({
   id: 'A06.tf-trial-balance',
+  version: 2,
   conceptId: 'c2',
   difficulty: 'easy',
   hints: ['Compare the debits and credits actually posted.'],
@@ -453,6 +455,7 @@ const ARTICLE: Record<ErrorType, string> = {
 
 export const tfTypesTemplate = tfTemplate({
   id: 'A06.tf-types-of-errors',
+  version: 2,
   conceptId: 'c1',
   difficulty: 'easy',
   hints: ['Was something left out, posted wrongly, put in the wrong class of account, or cancelled by another error?'],
@@ -481,6 +484,7 @@ export const tfTypesTemplate = tfTemplate({
 
 export const tfOneSidedTemplate = tfTemplate({
   id: 'A06.tf-one-or-two-sided',
+  version: 2,
   conceptId: 'c3',
   difficulty: 'easy',
   hints: ['Count the accounts that were posted wrongly.'],
@@ -512,6 +516,7 @@ export const tfOneSidedTemplate = tfTemplate({
 
 export const tfSuspenseTemplate = tfTemplate({
   id: 'A06.tf-suspense',
+  version: 2,
   conceptId: 'c4',
   difficulty: 'medium',
   hints: ['The difference is placed on the side of the trial balance that is short.', 'Only errors that upset the trial balance go through Suspense A/c.'],
@@ -576,6 +581,7 @@ export const tfSuspenseTemplate = tfTemplate({
 
 export const tfStageTemplate = tfTemplate({
   id: 'A06.tf-rectification-stage',
+  version: 2,
   conceptId: 'c6',
   difficulty: 'medium',
   hints: ['After the final accounts, only nominal accounts give way to Profit and Loss Adjustment A/c.', 'Before the trial balance there is no Suspense A/c.'],
@@ -647,6 +653,7 @@ export const tfStageTemplate = tfTemplate({
 
 export const tfProfitTemplate = tfTemplate({
   id: 'A06.tf-effect-on-profit',
+  version: 2,
   conceptId: 'c7',
   difficulty: 'medium',
   conventions: [AFTER_TB, NO_DEPRECIATION, STOCK_RIGHT],
@@ -681,86 +688,6 @@ export const tfProfitTemplate = tfTemplate({
 
 // ---------------------------------------------------------------- long answers
 
-export const longTypesTemplate = longTemplate({
-  id: 'A06.long-types-of-errors',
-  conceptId: 'c1',
-  difficulty: 'easy',
-  prompts: [
-    (f) => `The accountant of ${f.firm} explains to ${f.owner} the kinds of errors that can creep into the books. Describe the four types of errors, with an example of each.`,
-    (f) => `What are the different types of errors in accounts? Explain each with an example from the books of ${f.firm}.`,
-  ],
-  steps: [
-    'Errors of omission: a transaction is left out of the books wholly (not recorded at all) or partly (recorded in the book of original entry but not posted to one account); for example, a credit sale not recorded at all.',
-    'Errors of commission: a transaction is recorded with a wrong amount, in the wrong account of the right class, on the wrong side, or with a wrong total or balance; for example, the sales book undercast.',
-    'Errors of principle: an item is recorded in the wrong class of account, against the principles of accounting, such as capital expenditure treated as revenue or a private payment treated as a business expense; for example, furniture bought debited to Purchases A/c.',
-    'Compensating errors: two or more errors whose effects cancel each other, so the trial balance still agrees; for example, the purchases book and the sales book both undercast by the same amount.',
-  ],
-  checks: [/^Errors of omission: .*wholly.*partly/, /^Errors of commission: .*wrong amount/, /^Errors of principle: .*capital expenditure/, /^Compensating errors: .*cancel/],
-  hints: ['Take the four types in turn: omission, commission, principle, compensating.'],
-  working: 'Four types, each with its meaning and one example.',
-  explanation: 'Errors are of omission, commission or principle, and two or more of them may compensate each other; only some of them upset the trial balance.',
-});
-
-export const longNotDisclosedTemplate = longTemplate({
-  id: 'A06.long-errors-not-disclosed',
-  conceptId: 'c2',
-  difficulty: 'medium',
-  prompts: [
-    (f) => `The trial balance of ${f.firm} agrees, and ${f.owner} concludes that the books are free from errors. Explain four kinds of errors that a trial balance does not disclose.`,
-    (f) => `"A trial balance that agrees is not proof that the books are correct." Explain with four kinds of errors, using the books of ${f.firm} for examples.`,
-  ],
-  steps: [
-    'Errors of principle: an item is recorded in the wrong class of account, such as a capital expense debited to a revenue account; the debit and the credit are still equal.',
-    'Errors of complete omission: a transaction left out of the books altogether touches neither the debit total nor the credit total.',
-    'Compensating errors: two or more errors cancel each other, such as an excess debit in one account offset by an equal excess credit in another.',
-    'Errors of commission that keep both sides equal: posting to the wrong account on the right side, or entering a wrong amount in the book of original entry so that both accounts carry the same wrong figure.',
-  ],
-  checks: [/^Errors of principle: .*capital.*revenue/, /^Errors of complete omission: /, /^Compensating errors: .*cancel/, /^Errors of commission .*wrong account.*book of original entry/],
-  hints: ['A trial balance checks only that total debits equal total credits.', 'Think of errors that change debits and credits by equal amounts, or not at all.'],
-  working: 'Four kinds of error, each with why the totals still agree.',
-  explanation: 'A trial balance proves only that debits equal credits; errors of principle, complete omissions, compensating errors and some errors of commission leave the totals equal.',
-});
-
-export const longStagesTemplate = longTemplate({
-  id: 'A06.long-stages-of-rectification',
-  conceptId: 'c5',
-  difficulty: 'medium',
-  prompts: [
-    (f) => `Errors are found in the books of ${f.firm} at different times of the year. Explain how errors are rectified at each stage.`,
-    (f) => `Explain how the rectification of errors in the books of ${f.firm} differs before the trial balance, after the trial balance, and after the final accounts.`,
-  ],
-  steps: [
-    'Before the trial balance: a one-sided error is put right by posting the amount on the correct side of the account concerned, with a note, without a journal entry; a two-sided error needs a journal entry.',
-    'After the trial balance but before the final accounts: the difference has been placed in a Suspense Account, so a one-sided error is rectified by a journal entry whose other side is Suspense A/c; a two-sided error by a journal entry between the accounts concerned.',
-    'After the final accounts, in the next year: nominal accounts have been closed, so Profit and Loss Adjustment A/c is used in their place; personal and real accounts and Suspense A/c are corrected directly.',
-    'Closing: the balance of Profit and Loss Adjustment A/c is transferred to the capital account, and Suspense A/c closes once every error that upset the trial balance has been rectified.',
-  ],
-  checks: [/^Before the trial balance: .*note.*without a journal entry/, /^After the trial balance but before the final accounts: .*Suspense/, /^After the final accounts, in the next year: .*Profit and Loss Adjustment/, /^Closing: .*capital/],
-  hints: ['Three stages: before the trial balance, after it, and after the final accounts.'],
-  working: 'Three stages and how the accounts are closed afterwards.',
-  explanation: 'Before the trial balance one-sided errors need no journal entry; after it they go through Suspense A/c; after the final accounts nominal accounts give way to Profit and Loss Adjustment A/c, which is closed to capital.',
-});
-
-export const longSuspenseTemplate = longTemplate({
-  id: 'A06.long-suspense-account',
-  conceptId: 'c4',
-  difficulty: 'medium',
-  prompts: [
-    (f) => `The trial balance of ${f.firm} does not agree and the accountant opens a Suspense Account. Explain what a Suspense Account is and how it is used.`,
-    (f) => `${f.owner} asks whether opening a Suspense Account has corrected the errors in the books of ${f.firm}. Explain the nature and use of a Suspense Account.`,
-  ],
-  steps: [
-    'Meaning: a Suspense Account is a temporary account that holds the difference in the trial balance so that the trial balance agrees and the final accounts can be prepared.',
-    'Opening: the difference is placed on the side of the trial balance that is short, so a short debit side gives Suspense A/c a debit balance.',
-    'Clearing: as each error that upset the trial balance is found, its rectifying entry passes through Suspense A/c, which closes once all such errors are rectified.',
-    'Limits: it is not a remedy for errors; errors that do not upset the trial balance never pass through it, and any balance not traced by the year end is carried forward until the errors are found.',
-  ],
-  checks: [/^Meaning: .*temporary account/, /^Opening: .*short/, /^Clearing: .*closes/, /^Limits: .*not a remedy/],
-  hints: ['Cover what it is, which side it is opened on, how it is cleared and what it cannot do.'],
-  working: 'Four points: meaning, opening, clearing, limits.',
-  explanation: 'A Suspense Account is a temporary home for the difference in the trial balance; it is cleared as the errors that caused the difference are rectified, and it corrects nothing by itself.',
-});
-
 export const theoryTemplates: Template[] = [
   mcqTrialBalanceTemplate,
   mcqDisclosedTemplate,
@@ -775,9 +702,5 @@ export const theoryTemplates: Template[] = [
   tfSuspenseTemplate,
   tfStageTemplate,
   tfProfitTemplate,
-  longTypesTemplate,
-  longNotDisclosedTemplate,
-  longStagesTemplate,
-  longSuspenseTemplate,
 ];
 

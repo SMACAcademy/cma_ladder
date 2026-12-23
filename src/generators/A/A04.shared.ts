@@ -9,7 +9,6 @@ import type {
   Difficulty,
   FormatQuestion,
   FormatRow,
-  LongQuestion,
   McqQuestion,
   QuestionKind,
   Table,
@@ -38,9 +37,9 @@ export const FY_END = 'The financial year ends on 31 March.';
 export const JOURNAL_RIGHT = 'The journal entries shown are correct.';
 export const CARRY = 'Balance the account at the end of the period and bring the balance down.';
 export const TB_BY_BALANCE = 'The trial balance is prepared by the balance method.';
-export const BEFORE_CLOSING = 'The balances are taken before the final accounts are prepared.';
+
 export const NO_CLOSING_STOCK = 'Closing stock has not yet been entered in the books, so it is not a ledger balance; opening stock is.';
-export const GST_GROSS = 'GST balances are shown as they stand in the ledger, before any set-off.';
+
 export const ONLY_THESE = 'These are all the ledger balances.';
 export const ALL_OTHERS = 'These are all the other ledger balances.';
 export const TF_ASK = 'State whether the statement is true or false, and give a reason.';
@@ -237,7 +236,7 @@ export function complete(rng: Rng, lines: Bal[]): Bal[] | null {
   return [{ name: 'Capital', side: 'cr', amount: capital }, ...all];
 }
 
-const CREDIT_NAMES = /^(Capital|Sales$|Sundry Creditors|Bank Loan|Bank Overdraft|Bills Payable|Purchases Returns|Discount Received|Interest Received|Commission Received|Output )/;
+const CREDIT_NAMES = /^(Capital|Sales$|Sundry Creditors|Bank Loan|Bank Overdraft|Bills Payable|Purchases Returns|Discount Received|Interest Received|Commission Received)/;
 
 /** The column a balance belongs in, by the rule taught: liabilities, income, gains and capital are credits. */
 export const naturalSide = (name: string): Side => (CREDIT_NAMES.test(name) ? 'cr' : 'dr');
@@ -361,9 +360,9 @@ export interface McqItem {
 }
 
 /** A multiple-choice template drawing one item per seed; verify finds the item by its printed stem. */
-export function mcqPool(p: { id: string; conceptId: string; difficulty: Difficulty; items: McqItem[]; hints: string[] }): Template<McqQuestion> {
+export function mcqPool(p: { id: string; conceptId: string; difficulty: Difficulty; items: McqItem[]; hints: string[]; version?: number }): Template<McqQuestion> {
   return {
-    ...meta(p.id, p.conceptId, 'mcq', p.difficulty, 1),
+    ...meta(p.id, p.conceptId, 'mcq', p.difficulty, p.version ?? 1),
     generate(rng) {
       const item = rng.pick(p.items);
       return mcqBody(rng, {
@@ -420,31 +419,3 @@ export function tfPool(p: { id: string; conceptId: string; difficulty: Difficult
 
 // ---------------------------------------------------------------- long answers
 
-export function longTemplate(p: {
-  id: string;
-  conceptId: string;
-  difficulty: Difficulty;
-  prompts: ((firm: string) => string)[];
-  steps: string[];
-  checks: RegExp[];
-  hints: string[];
-  working: string;
-  explanation: string;
-}): Template<LongQuestion> {
-  return {
-    ...meta(p.id, p.conceptId, 'long', p.difficulty, p.steps.length),
-    generate(rng) {
-      return {
-        prompt: rich(rng.pick(p.prompts)(pickFirm(rng))),
-        conventions: [],
-        hints: p.hints,
-        working: [{ title: 'Plan the answer', text: p.working }],
-        explanation: p.explanation,
-        steps: p.steps.map((text) => ({ text, marks: 1 })),
-      };
-    },
-    verify(q) {
-      return q.steps.length === p.checks.length && q.steps.every((s, i) => s.marks === 1 && (p.checks[i]?.test(s.text) ?? false)) && sumOf(q.steps.map((s) => s.marks)) === q.marks;
-    },
-  };
-}

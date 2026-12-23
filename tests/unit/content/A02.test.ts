@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import type { McqQuestion, NumericQuestion, Question, SetQuestion, TfQuestion } from '@/content/types';
+import type { McqQuestion, NumericQuestion, Question, TfQuestion } from '@/content/types';
 import { buildQuestion, type Template } from '@/generators/api';
 import { runHarness } from '@/generators/harness';
-import { templates } from '@/generators/A/A02';
+import { own, templates } from '@/generators/A/A02';
 import { CAPEX, CAPREC, REVEX, REVREC, classify } from '@/generators/A/A02.items';
 import { rupeesIn } from '@/generators/A/A02.shared';
 import { mark } from '@/play/marking';
@@ -17,33 +17,23 @@ const PLAN: [string, Question['kind'], Question['difficulty'], string][] = [
   ['A02.mcq-which-receipt', 'mcq', 'easy', 'c2'],
   ['A02.tf-capital-revenue-expenditure', 'tf', 'easy', 'c1'],
   ['A02.tf-capital-revenue-receipts', 'tf', 'medium', 'c2'],
-  ['A02.num-capex-charged-to-revenue', 'numeric', 'medium', 'c1'],
-  ['A02.mcq-net-profit-effect', 'mcq', 'complex', 'c1'],
-  ['A02.num-repair-or-improvement', 'numeric', 'medium', 'c1'],
+  ['A02.num-capex-charged-to-revenue', 'numeric', 'medium', 'c11'],
+  ['A02.mcq-net-profit-effect', 'mcq', 'complex', 'c11'],
+  ['A02.num-repair-or-improvement', 'numeric', 'medium', 'c9'],
   ['A02.num-revenue-receipts', 'numeric', 'easy', 'c2'],
-  ['A02.set-classify-six', 'set', 'medium', 'c1'],
+  ['A02.mcq-same-spending-two-classes', 'mcq', 'easy', 'c9'],
+  ['A02.mcq-cost-of-asset', 'mcq', 'medium', 'c9'],
+  ['A02.mcq-capital-receipts-total', 'mcq', 'medium', 'c2'],
+  ['A02.mcq-profit-or-loss-class', 'mcq', 'easy', 'c10'],
+  ['A02.mcq-capital-and-revenue-profit', 'mcq', 'complex', 'c10'],
+  ['A02.mcq-corrected-profit', 'mcq', 'complex', 'c11'],
   ['A02.tf-deferred-revenue', 'tf', 'easy', 'c3'],
-  ['A02.mcq-asset-or-expense', 'mcq', 'complex', 'c3'],
-  ['A02.mcq-contingency-treatment', 'mcq', 'medium', 'c4'],
-  ['A02.tf-contingent', 'tf', 'medium', 'c4'],
-  ['A02.num-provisions-total', 'numeric', 'complex', 'c4'],
-  ['A02.mcq-contingent-liability-total', 'mcq', 'complex', 'c4'],
-  ['A02.mcq-fundamental-assumption', 'mcq', 'easy', 'c5'],
-  ['A02.mcq-policy-change-reason', 'mcq', 'medium', 'c5'],
-  ['A02.tf-accounting-policy', 'tf', 'easy', 'c5'],
-  ['A02.mcq-identify-basis', 'mcq', 'easy', 'c6'],
-  ['A02.mcq-value-under-basis', 'mcq', 'medium', 'c6'],
-  ['A02.num-present-value', 'numeric', 'complex', 'c6'],
-  ['A02.tf-measurement-bases', 'tf', 'medium', 'c6'],
-  ['A02.mcq-policy-or-estimate', 'mcq', 'medium', 'c7'],
-  ['A02.tf-change-in-estimate', 'tf', 'medium', 'c7'],
-  ['A02.num-revised-life-effect', 'numeric', 'complex', 'c7'],
-  ['A02.tf-accounting-standards', 'tf', 'easy', 'c8'],
-  ['A02.mcq-accounting-standards', 'mcq', 'easy', 'c8'],
+  ['A02.mcq-asset-or-expense', 'mcq', 'medium', 'c3'],
+  ['A02.mcq-deferred-amount', 'mcq', 'complex', 'c3'],
 ];
 
 function byId(id: string): Template {
-  const t = templates.find((x) => x.id === id);
+  const t = [...own, ...templates].find((x) => x.id === id);
   if (!t) throw new Error(`no template ${id}`);
   return t;
 }
@@ -53,7 +43,6 @@ function build<Q extends Question>(id: string, seed: number): Q {
 }
 
 const answerText = (q: McqQuestion) => q.options.find((o) => o.id === q.answer)?.text ?? '';
-const amount = (s: string | undefined) => Number((s ?? '').replace(/[^\d.]/g, ''));
 
 /** The same question with its answer changed in a way that still looks well formed. */
 function tampered(q: Question): Question {
@@ -64,29 +53,27 @@ function tampered(q: Question): Question {
       return { ...q, answer: !q.answer, errors: [] };
     case 'mcq':
       return { ...q, answer: q.options.find((o) => o.id !== q.answer)?.id ?? q.answer };
-    case 'set':
-      return { ...q, items: q.items.map((item, i) => (i === 0 ? (tampered(item) as typeof item) : item)) };
     default:
       return q;
   }
 }
 
 describe('A02 generators', () => {
-  it('has the planned templates, at least 15, with unique ids', () => {
-    expect(templates.length).toBeGreaterThanOrEqual(15);
-    expect(templates.map((t) => t.id).sort()).toEqual(PLAN.map(([id]) => id).sort());
+  it('has the planned sources, with unique ids', () => {
+    expect(own.map((t) => t.id).sort()).toEqual(PLAN.map(([id]) => id).sort());
     for (const [id, kind, difficulty, concept] of PLAN) {
       const t = byId(id);
       expect([t.kind, t.difficulty, t.conceptId, t.topicId], id).toEqual([kind, difficulty, concept, 'A02']);
     }
   });
 
-  it('every template is mostly mcq and tf, with each difficulty present', () => {
-    const share = templates.filter((t) => t.kind === 'mcq' || t.kind === 'tf').length / templates.length;
-    expect(share).toBeGreaterThanOrEqual(0.6);
-    for (const d of ['easy', 'medium', 'complex'] as const) {
-      expect(templates.filter((t) => t.difficulty === d).length, d).toBeGreaterThanOrEqual(5);
-    }
+  it('fits the exam: 18 templates or more, 70% mcq, five mcq at each difficulty, every concept served', () => {
+    expect(new Set(templates.map((t) => t.id)).size).toBe(templates.length);
+    expect(templates.length).toBeGreaterThanOrEqual(18);
+    const mcq = templates.filter((t) => t.kind === 'mcq');
+    expect(mcq.length / templates.length).toBeGreaterThanOrEqual(0.7);
+    for (const d of ['easy', 'medium', 'complex'] as const) expect(mcq.filter((t) => t.difficulty === d).length, d).toBeGreaterThanOrEqual(5);
+    for (const c of ['c1', 'c2', 'c3', 'c9', 'c10', 'c11']) expect(templates.filter((t) => t.conceptId === c).length, c).toBeGreaterThanOrEqual(2);
   });
 
   it('all A02 templates pass the harness over 300 seeds', () => {
@@ -137,7 +124,7 @@ describe('A02 generators', () => {
   });
 
   it('true/false templates are true on 35% to 65% of 300 seeds and carry a reason', () => {
-    for (const t of templates.filter((x) => x.kind === 'tf')) {
+    for (const t of own.filter((x) => x.kind === 'tf')) {
       let trues = 0;
       for (let seed = 1; seed <= 300; seed++) {
         const q = buildQuestion(t, seed).question as TfQuestion;
@@ -154,10 +141,10 @@ describe('A02 generators', () => {
     for (const id of ['A02.tf-deferred-revenue', 'A02.mcq-asset-or-expense']) {
       for (let seed = 1; seed <= 100; seed++) {
         const q = build<Question>(id, seed);
-        if (q.kind === 'tf' && /written off over|carried in the Balance Sheet|carried forward as deferred/.test(q.prompt.text)) {
+        if (q.kind === 'tf' && /^(?![\s\S]*Before the present standards)[\s\S]*(written off over|carried forward as deferred)/.test(q.prompt.text)) {
           expect(q.answer, `${id} seed ${seed}`).toBe(false);
         }
-        if (q.kind === 'mcq') expect(answerText(q), `${id} seed ${seed}`).toMatch(/AS 26 condition|patent/);
+        if (q.kind === 'mcq') expect(answerText(q), `${id} seed ${seed}`).toMatch(/patent|licence|cold room/);
       }
     }
   });
@@ -185,33 +172,12 @@ describe('A02 generators', () => {
     }
   });
 
-  it('hand-checked: provisions take only probable claims at their best estimate', () => {
-    for (const seed of [1, 2, 3, 4, 5]) {
-      const q = build<NumericQuestion>('A02.num-provisions-total', seed);
-      const rows = q.prompt.tables?.[0]?.rows ?? [];
-      const sum = rows.filter((r) => r[3] === 'Probable' && !/transporter/.test(r[0] ?? '')).reduce((s, r) => s + amount(r[2]), 0);
-      expect(q.answer).toBe(sum);
-    }
-  });
-
-  it('hand-checked: present value of three end-of-year inflows', () => {
-    for (const seed of [1, 2, 3]) {
-      const q = build<NumericQuestion>('A02.num-present-value', seed);
-      const rate = Number(/Discount at (\d+)%/.exec(q.conventions[0] ?? '')?.[1]);
-      const flows = (q.prompt.tables?.[0]?.rows ?? []).map((r) => amount(r[1]));
-      const pv = flows.reduce((s, c, t) => s + c / (1 + rate / 100) ** (t + 1), 0);
-      expect(q.answer).toBe(Math.round(pv));
-      expect(q.errors.find((e) => e.key)?.value).toBe(flows.reduce((s, c) => s + c, 0));
-    }
-  });
-
-  it('hand-checked: the six-item set has one item of each class at least and six marks', () => {
-    for (const seed of [1, 2, 3, 4]) {
-      const q = build<SetQuestion>('A02.set-classify-six', seed);
-      expect(q.items).toHaveLength(6);
-      expect(q.marks).toBe(6);
-      const classes = new Set(q.items.map((i) => classify(i.prompt.text)));
-      expect(classes.size).toBe(4);
-    }
+  it('hand-checked: cost of an asset, set-off of profits and the corrected profit', () => {
+    const cost = build<McqQuestion>('A02.mcq-cost-of-asset', 1);
+    expect(answerText(cost)).toBe('₹ 2,81,500'); // 2,10,000 + 17,000 + 45,000 + 9,500
+    const split = build<McqQuestion>('A02.mcq-capital-and-revenue-profit', 1);
+    expect(answerText(split)).toBe('₹ 20,000'); // 60,000 − 40,000
+    const fixed = build<McqQuestion>('A02.mcq-corrected-profit', 1);
+    expect(answerText(fixed)).toBe('₹ 9,97,000'); // 9,00,000 + 1,45,000 − 12,000 − 36,000
   });
 });

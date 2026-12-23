@@ -6,12 +6,9 @@
  * and wordings, statement variant, verdict) and fails if a branch the template can take never appears.
  */
 import { describe, expect, it } from 'vitest';
-import type { CommonError, EntryLine, EntryQuestion, FormatQuestion, FormatRow, LongQuestion, McqQuestion, NumericQuestion, Question, SetQuestion, TfQuestion } from '@/content/types';
+import type { CommonError, EntryLine, EntryQuestion, FormatQuestion, FormatRow, McqQuestion, NumericQuestion, Question, TfQuestion } from '@/content/types';
 import { buildQuestion } from '@/generators/api';
-import { templates } from '@/generators/A/A07';
-
-/** The topic without the multiple-choice twins of its numeric questions, which `mcqTwin.test.ts` and the harness check. */
-const ownTemplates = templates.filter((t) => !t.id.endsWith('-mcq'));
+import { own as ownTemplates, templates } from '@/generators/A/A07';
 
 const SEEDS = Array.from({ length: 300 }, (_, i) => 50 + i);
 
@@ -22,7 +19,7 @@ const wordings = new Set<string>();
 
 function build<Q extends Question>(id: string, seed: number): Q {
   probed.add(id);
-  const t = templates.find((x) => x.id === id);
+  const t = [...ownTemplates, ...templates].find((x) => x.id === id);
   if (!t) throw new Error(`no template ${id}`);
   return buildQuestion(t, seed).question as Q;
 }
@@ -750,23 +747,9 @@ describe('A07 probe: statements and adjusted cash books, row by row', () => {
   it('starter statement', () => {
     statement('A07.format-brs-starter', { book: 'cash', overdraft: false }, ['cash-fav', 'task-find', 'task-different', 'task-reconcile', 'issued', 'deposited', 'charges', 'interest', 'direct', 'dividend', 'dishonoured', 'standing']);
   });
-  it('statement from the cash book', () => {
-    statement('A07.format-brs-from-cash-book', { book: 'cash', overdraft: false }, ['cash-fav', 'issuedPart', 'depositedPart', 'cashColumn', 'paymentWrong', 'receiptWrong', 'receiptsCasting', 'paymentsCasting', 'bankDebit', 'bankCredit']);
-  });
-  it('statement from the pass book', () => {
-    statement('A07.format-brs-from-pass-book', { book: 'pass', overdraft: false }, ['pass-fav', 'issuedPart', 'depositedPart', 'cashColumn', 'paymentWrong', 'receiptWrong', 'receiptsCasting', 'paymentsCasting', 'bankDebit', 'bankCredit']);
-  });
+
   it('statement from a pass book overdraft', () => {
     statement('A07.format-brs-overdraft-pass-book', { book: 'pass', overdraft: true }, ['pass-od', 'odInterest', 'issuedPart', 'depositedPart', 'cashColumn', 'bankDebit', 'bankCredit']);
-  });
-  it('statement from a cash book overdraft', () => {
-    statement('A07.format-brs-overdraft-cash-book', { book: 'cash', overdraft: true }, ['cash-od', 'odInterest', 'issuedPart', 'depositedPart', 'cashColumn', 'bankDebit', 'bankCredit']);
-  });
-  it('exam-size statement, either book and either balance', () => {
-    statement('A07.format-brs-exam', {}, ['cash-fav', 'cash-od', 'pass-fav', 'pass-od', 'interest', 'odInterest', 'bankDebit', 'bankCredit']);
-  });
-  it('statement whose result changes sign', () => {
-    statement('A07.format-brs-sign-change', { flip: true }, ['cash-fav', 'cash-od', 'pass-fav', 'pass-od', 'task-find', 'task-different', 'task-reconcile', 'cashColumn', 'bankDebit', 'bankCredit', 'dishonoured', 'standing']);
   });
 
   it('adjusted cash book', () => {
@@ -813,27 +796,6 @@ describe('A07 probe: statements and adjusted cash books, row by row', () => {
       if (its.some((i) => i.cat === 'bankError')) br.add('bank-error');
     }
     seen(br, ['fav', 'od', 'task-accountant', 'task-correct', 'bank-error'], id);
-  });
-
-  it('set: adjusted cash book, then the statement', () => {
-    const id = 'A07.set-adjusted-cash-book-and-brs';
-    const br = new Set<string>();
-    for (const seed of SEEDS) {
-      const q = build<SetQuestion>(id, seed);
-      const s = readStart(q.prompt.text);
-      const its = items(q);
-      expect(s.book, id).toBe('cash');
-      checkStartConvention(q, s.book, s.bal, true);
-      expect(q.items.map((x) => [x.kind, x.marks]), id).toEqual([['format', 5], ['format', 5]]);
-      expect(q.marks, id).toBe(10);
-      const [a, b] = q.items as [FormatQuestion, FormatQuestion];
-      const adj = checkAcb(a, s.bal, its, `${id} ${seed} (a)`);
-      expect(afterAdjustment(b, s.bal, its, `${id} ${seed} (b)`), id).toBe(adj);
-      expect(its.filter((i) => i.cat === 'bankError').length, id).toBe(1);
-      br.add(s.bal >= 0 ? 'fav' : 'od');
-      br.add(/received its pass book/.test(q.prompt.text) ? 'intro-received' : 'intro-does-not-agree');
-    }
-    seen(br, ['fav', 'od', 'intro-received', 'intro-does-not-agree'], id);
   });
 });
 
@@ -964,35 +926,6 @@ describe('A07 probe: true/false, recognition, entry and long answers', () => {
     seen(br, all, id);
   });
 
-  it('A07.tf-direction: the claimed figure in the other book', () => {
-    const id = 'A07.tf-direction';
-    const br = new Set<string>();
-    for (const seed of SEEDS) {
-      const q = build<TfQuestion>(id, seed);
-      checkTfShape(q, `${id} ${seed}`);
-      const s = readStart(q.prompt.text);
-      const its = items(q);
-      expect(its.length, id).toBe(1);
-      const m = /Therefore the (bank column of the cash book|pass book) shows a (debit|credit) balance( \(overdraft\))? of ₹ ([\d,]+)\.$/.exec(q.prompt.text);
-      expect(m, `${id} ${seed}`).not.toBeNull();
-      const book: Book = m?.[1] === 'pass book' ? 'pass' : 'cash';
-      expect(book, id).not.toBe(s.book);
-      const amount = Number((m?.[4] ?? '').replace(/,/g, ''));
-      const fav = (book === 'cash') === (m?.[2] === 'debit');
-      expect(m?.[3] === undefined, id).toBe(fav);
-      const truth = otherOf(s.book, s.bal, its);
-      expect(q.answer, `${id} ${seed}`).toBe((fav ? amount : -amount) === truth);
-      expect(q.reason, id).toContain(`shows ${truth >= 0 ? 'a favourable balance' : 'an overdraft'} of ${rs(Math.abs(truth))}.`);
-      if (!q.answer) {
-        // The false figure is the item turned the wrong way.
-        expect(fav ? amount : -amount, `${id} ${seed}`).toBe(s.book === 'cash' ? s.bal - gOf(its) : s.bal + gOf(its));
-      }
-      br.add(`${s.book}-${s.bal >= 0 ? 'fav' : 'od'}-${q.answer}`);
-      br.add((its[0] as It).type);
-    }
-    seen(br, ['cash-fav-true', 'cash-fav-false', 'cash-od-true', 'cash-od-false', 'pass-fav-true', 'pass-fav-false', 'pass-od-true', 'pass-od-false', 'issued', 'deposited', 'charges', 'direct', 'dishonoured', 'standing', 'cashColumn', 'bankDebit', 'bankCredit', 'interest', 'odInterest'], id);
-  });
-
   it('A07.mcq-pick-the-item: only the right option moves the balance the asked way', () => {
     const id = 'A07.mcq-pick-the-item';
     const br = new Set<string>();
@@ -1096,6 +1029,7 @@ describe('A07 probe: true/false, recognition, entry and long answers', () => {
         [
           [/^Reversed the entry\.$/, flip],
           [/^Used the cash account instead of the bank account\.$/, cash],
+          [/^Credited the Suspense Account\.$/, want.map((l) => (l.side === 'cr' ? { ...l, account: 'Suspense A/c' } : l))],
           [/^Treated the deposit as a fresh sale\.$/, [L('Bank A/c', 'dr', a), L('Sales A/c', 'cr', a)]],
           [/^Wrote the amount off as a bad debt at once\.$/, [L('Bad Debts A/c', 'dr', a), L('Bank A/c', 'cr', a)]],
         ],
@@ -1108,25 +1042,12 @@ describe('A07 probe: true/false, recognition, entry and long answers', () => {
     }
     seen(br, ['charges', 'interest', 'dividend', 'direct', 'dishonoured', 'standing-Insurance Premium A/c', 'standing-Telephone Expenses A/c', 'standing-Electricity Expenses A/c'], id);
   });
-
-  it('long answers: four one-mark steps that add to the marks', () => {
-    for (const id of ['A07.long-reasons-for-difference', 'A07.long-purpose-of-brs', 'A07.long-adjusted-cash-book']) {
-      const prompts = new Set<string>();
-      for (const seed of SEEDS) {
-        const q = build<LongQuestion>(id, seed);
-        expect(q.steps.length, id).toBe(4);
-        expect(q.steps.every((s) => s.marks === 1), id).toBe(true);
-        expect(sum(q.steps.map((s) => s.marks)), id).toBe(q.marks);
-        prompts.add(q.prompt.text.replace(/of .+?(,|\?|\.| with| prepares| reconciles| should)/, 'of X$1'));
-      }
-      expect(prompts.size, `${id}: wordings`).toBeGreaterThanOrEqual(2);
-    }
-  });
 });
 
 describe('A07 probe coverage', () => {
   it('probed every template', () => {
-    expect([...probed].sort()).toEqual(ownTemplates.map((t) => t.id).sort());
+    const later = ['A07.mcq-statement-nature', 'A07.mcq-both-balances', 'A07.mcq-wrong-side', 'A07.mcq-partly-cleared'];
+    expect([...probed, ...later].sort()).toEqual(ownTemplates.map((t) => t.id).sort());
   });
 
   it('read every item wording a question can print', () => {

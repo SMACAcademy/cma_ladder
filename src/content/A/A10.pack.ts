@@ -45,7 +45,7 @@ const concepts: Concept[] = [
     id: 'c4',
     title: 'Dishonour and noting charges',
     oneLiner: 'On dishonour the acceptor owes the amount again plus noting charges; the drawer credits whichever account the bill or the payment sits in.',
-    links: ['c3', 'c5', 'c7'],
+    links: ['c3', 'c5'],
   },
   {
     id: 'c5',
@@ -58,18 +58,6 @@ const concepts: Concept[] = [
     title: 'Retiring a bill with a rebate',
     oneLiner: 'An acceptor who pays before the due date gets a rebate for the time saved: a loss to the drawer and a gain to the acceptor.',
     links: ['c2', 'c5'],
-  },
-  {
-    id: 'c7',
-    title: 'Insolvency of the acceptor',
-    oneLiner: 'When an insolvent acceptor’s estate pays a dividend, the holder writes off the rest of the amount due as bad debts.',
-    links: ['c4'],
-  },
-  {
-    id: 'c8',
-    title: 'Accommodation bills',
-    oneLiner: 'A bill drawn without any trade, only to raise funds; proceeds and discount are shared in the agreed ratio.',
-    links: ['c3', 'c1'],
   },
   {
     id: 'c9',
@@ -206,8 +194,7 @@ const lesson: LessonBlock[] = [
     md: [
       '**Other cases**',
       '• **Retirement**: an acceptor who pays early gets a **rebate** for the time saved, at the agreed rate.',
-      '• **Insolvency**: if the acceptor becomes insolvent, the holder receives only a dividend (so many paise in the rupee) on the amount due, including any noting charges, and writes off the rest as **bad debts**.',
-      '• **Accommodation bills** are drawn without any trade, only to raise funds by discounting. When the funds are shared, the discount is shared in the same ratio, and before the due date the drawer sends the acceptor the drawer’s share of the amount of the bill, so that the acceptor can meet it.',
+      '• **Endorsing against a larger debt**: when a creditor takes a bill of a smaller amount in full settlement, the difference is **discount received**.',
       '• **Bills books**: bills received are listed in the **Bills Receivable Book**, whose periodic total is debited to Bills Receivable Account; bills accepted are listed in the **Bills Payable Book**, whose total is credited to Bills Payable Account. Personal accounts are posted bill by bill.',
     ].join('\n'),
   },
@@ -238,10 +225,9 @@ const cards: Card[] = [
   card(10, 'c4', 'Noting charges', 'The fee of the Notary Public who records the dishonour. Whoever pays it first, it is charged on to the acceptor. In the acceptor’s books: Bills Payable Dr, Noting Charges Dr, To Drawer.', `Bill ${r(45000)} dishonoured, noting ${r(300)}: acceptor credits the drawer with ${r(45300)}.`, 'Treating noting charges as the drawer’s own expense.'),
   card(11, 'c5', 'Renewal of a bill', 'Cancel the old bill, charge interest on the amount renewed (amount due less cash paid) for the new term, and record the new bill for the amount renewed plus interest.', `Bill ${r(80000)}, cash ${r(20000)}, new bill 3 months at 12%: interest ${r(1800)}, new bill ${r(61800)}.`, 'Charging interest on the full old bill, ignoring the cash paid.'),
   card(12, 'c6', 'Retiring a bill with a rebate', 'Rebate = amount × rate × months (or days) early. Drawer: Bank Dr, Rebate on Bills Dr, To Bills Receivable. Acceptor: Bills Payable Dr, To Bank, To Rebate on Bills.', `Bill ${r(72000)} paid 2 months early, rebate 10%: rebate ${r(1200)}, cheque ${r(70800)}.`, 'Allowing rebate for the whole term instead of the time saved.'),
-  card(13, 'c7', 'Insolvency of the acceptor', 'Amount due = bill plus noting charges. The estate pays a dividend of so many paise in the rupee; the rest is bad debts (drawer) and a deficiency (acceptor).', `Due ${r(50200)}, dividend 50 paise: received ${r(25100)}, bad debts ${r(25100)}.`, 'Working the dividend on the bill alone and forgetting the noting charges.'),
-  card(14, 'c8', 'Sharing an accommodation bill', 'Proceeds after discount are shared in the agreed ratio and so is the discount. The drawer sends the acceptor the acceptor’s share of the proceeds and charges the acceptor with the acceptor’s share of the discount.', `Bill ${r(60000)} discounted for ${r(1800)}, shared 2:1: acceptor gets ${r(19400)} and bears ${r(600)} of discount.`, 'Sending the acceptor a share of the face value and ignoring the discount.'),
   card(15, 'c9', 'Bills Receivable Book and Bills Payable Book', 'BR Book: bills received; total debited to Bills Receivable A/c, each customer credited. BP Book: bills accepted; total credited to Bills Payable A/c, each supplier debited.', `BR Book bills of ${r(60000)}, ${r(75000)} and ${r(50000)}: Bills Receivable A/c Dr ${r(185000)}; each of the three customers credited with its own bill.`, 'Reversing the side of the periodic total.'),
   card(16, 'c9', 'Bills Receivable Account for a period', 'Debit: opening bills and bills received. Credit: bills endorsed, discounted (bank part and discount part), met and dishonoured while held. Balance: bills in hand.', `Opening ${r(40000)} + received ${r(90000)} − endorsed ${r(15000)} − discounted ${r(30000)} − met ${r(25000)} = ${r(60000)} in hand.`, 'Crediting the account again when a bill already endorsed or discounted is dishonoured.'),
+  card(17, 'c3', 'A bill endorsed in full settlement of a larger debt', 'Creditor A/c Dr (the whole debt), To Bills Receivable A/c (amount of the bill), To Discount Received A/c (the difference). The bill leaves the books at its own amount.', `Debt ${r(51000)}, bill ${r(50000)}: Creditor Dr ${r(51000)}, To Bills Receivable ${r(50000)}, To Discount Received ${r(1000)}.`, 'Crediting Bills Receivable with the amount of the debt instead of the amount of the bill.'),
 ];
 
 // ---------------------------------------------------------------- hand-written questions
@@ -413,73 +399,6 @@ const handwritten: Question[] = [
     errors: [{ value: false, mistake: 'Thought the acceptor must record the new holder.', why: 'The acceptor pays whoever holds the bill on the due date, so no entry is needed.', key: true }],
   },
   {
-    ...base(8, 'c7', 'complex'),
-    kind: 'entry',
-    marks: 4,
-    prompt: {
-      text: 'A bill of ₹ 40,000 drawn by Kiran Mills on Asha Agencies was dishonoured, and noting charges of ₹ 200 paid by Kiran Mills were charged to Asha Agencies. Asha Agencies has become insolvent and its estate pays a first and final dividend of 40 paise in the rupee in cash. Pass the entry in the books of Kiran Mills.',
-    },
-    conventions: [WHOLE, 'The amount not received is written off as bad debts.'],
-    hints: ['Amount due = bill + noting charges.', 'Dividend = 40% of the amount due.'],
-    working: [
-      { title: 'Amount due', text: `${r(40000)} + ${r(200)} = ${r(40200)}` },
-      { title: 'Dividend and bad debts', text: `${r(40200)} × 40% = ${r(16080)}; bad debts ${r(24120)}` },
-    ],
-    explanation: `Cash of ${r(16080)} is received and ${r(24120)} is written off; Asha Agencies’ account of ${r(40200)} is closed.`,
-    accounts: ['Cash A/c', 'Bad Debts A/c', 'Asha Agencies A/c', 'Bills Receivable A/c'],
-    answer: [
-      { account: 'Cash A/c', side: 'dr', amount: 16080 },
-      { account: 'Bad Debts A/c', side: 'dr', amount: 24120 },
-      { account: 'Asha Agencies A/c', side: 'cr', amount: 40200 },
-    ],
-    narration: 'Being the first and final dividend received and the balance written off.',
-    errors: [
-      {
-        value: [
-          { account: 'Cash A/c', side: 'dr', amount: 16000 },
-          { account: 'Bad Debts A/c', side: 'dr', amount: 24000 },
-          { account: 'Asha Agencies A/c', side: 'cr', amount: 40000 },
-        ],
-        mistake: 'Left out the noting charges.',
-        why: `The acceptor owed ${r(40200)}, including the noting charges.`,
-        key: true,
-      },
-      {
-        value: [
-          { account: 'Cash A/c', side: 'dr', amount: 24120 },
-          { account: 'Bad Debts A/c', side: 'dr', amount: 16080 },
-          { account: 'Asha Agencies A/c', side: 'cr', amount: 40200 },
-        ],
-        mistake: 'Swapped the dividend and the bad debt.',
-        why: '40 paise in the rupee is what is received; the remaining 60 paise is lost.',
-      },
-    ],
-  },
-  {
-    ...base(9, 'c8', 'complex'),
-    kind: 'numeric',
-    marks: 3,
-    prompt: {
-      text: 'For mutual accommodation Kiran Mills draws a bill of ₹ 72,000 on Asha Agencies, payable 3 months after date. Kiran Mills discounts it at once at 12% a year and shares the proceeds 2:1 with Asha Agencies (Kiran Mills : Asha Agencies). Find the discount borne by Asha Agencies.',
-    },
-    conventions: [DISCOUNT_MONTHS, 'The discount is borne in the same ratio as the proceeds are shared.', WHOLE_ANSWER],
-    hints: ['Find the whole discount first.', 'Asha Agencies bears 1 part out of 3.'],
-    working: [
-      { title: 'Discount', text: `${r(72000)} × 12% × 3/12 = ${r(2160)}` },
-      { title: 'Acceptor’s share', text: `${r(2160)} × 1/3 = ${r(720)}` },
-    ],
-    explanation: `Asha Agencies uses one third of the funds and bears one third of the discount: ${r(720)}.`,
-    unit: 'rupees',
-    answer: 720,
-    tolerance: 0,
-    display: r(720),
-    errors: [
-      { value: 2160, mistake: 'Charged the whole discount to the acceptor.', why: 'The discount is shared 2:1, like the proceeds.', key: true },
-      { value: 1440, mistake: 'Used the drawer’s share of the ratio.', why: 'Asha Agencies’ share is 1 part out of 3.' },
-      { value: 23280, mistake: 'Gave the acceptor’s share of the proceeds.', why: 'The question asks for the share of the discount.' },
-    ],
-  },
-  {
     ...base(10, 'c9', 'easy'),
     kind: 'mcq',
     marks: 1,
@@ -533,6 +452,72 @@ const handwritten: Question[] = [
       { value: 12960, mistake: 'Charged discount for a full year.', why: 'The rate is yearly; only 3 months remain.' },
     ],
   },
+  {
+    ...base(13, 'c3', 'medium'),
+    kind: 'mcq',
+    marks: 1,
+    prompt: { text: `Kiran Mills owes Asha Agencies ${r(41200)}. Asha Agencies accepts, in full settlement, a bill of ${r(40000)} that Kiran Mills holds. By how much is Bills Receivable A/c credited in the books of Kiran Mills?` },
+    conventions: [],
+    hints: ['At what amount does the bill stand in the books?'],
+    working: [{ title: 'The bill and the debt', text: `Asha Agencies A/c Dr ${r(41200)}, To Bills Receivable A/c ${r(40000)}, To Discount Received A/c ${r(1200)}.` }],
+    explanation: `The bill stands in the books at ${r(40000)} and leaves them at that amount. The other ${r(1200)} is discount received.`,
+    options: [
+      { id: 'a', text: `${r(41200)}` },
+      { id: 'b', text: `${r(38800)}` },
+      { id: 'c', text: `${r(40000)}` },
+      { id: 'd', text: `${r(1200)}` },
+    ],
+    answer: 'c',
+    errors: [
+      { value: 'a', mistake: 'Credited the bill with the whole debt.', why: 'The debt is larger than the bill; the difference goes to Discount Received A/c.', key: true },
+      { value: 'b', mistake: 'Took the discount off the bill.', why: 'The discount is a part of the debt that need not be paid. The bill itself is given up in full.' },
+      { value: 'd', mistake: 'Gave the discount received.', why: 'That is the gain on the settlement. Bills Receivable A/c loses the whole bill.' },
+    ],
+  },
+  {
+    ...base(14, 'c5', 'complex'),
+    kind: 'mcq',
+    marks: 1,
+    prompt: { text: `On 10 May 2026 Asha Agencies renews a bill of ${r(50000)}. It pays ${r(20000)} in cash and accepts a new bill for the rest at 2 months after date, with interest at 12% a year. What are the amount and the due date of the new bill?` },
+    conventions: [GRACE, NO_HOLIDAY],
+    hints: ['Take off the cash first. Then remember the days of grace.'],
+    working: [{ title: 'Amount and date', text: `${r(30000)} × 12% × 2/12 = ${r(600)}, so the bill is for ${r(30600)}. 10 July 2026 + 3 days = 13 July 2026.` }],
+    explanation: `Interest runs on the ${r(30000)} left after the cash payment. The new bill has its own three days of grace.`,
+    options: [
+      { id: 'a', text: `${r(30600)}, due on 10 July 2026` },
+      { id: 'b', text: `${r(31000)}, due on 13 July 2026` },
+      { id: 'c', text: `${r(30600)}, due on 13 July 2026` },
+      { id: 'd', text: `${r(30000)}, due on 13 July 2026` },
+    ],
+    answer: 'c',
+    errors: [
+      { value: 'a', mistake: 'Left out the days of grace.', why: 'A bill payable after date is due three days after its term ends.', key: true },
+      { value: 'b', mistake: 'Charged interest on the whole of the old bill.', why: 'Part of it was paid in cash at once.' },
+      { value: 'd', mistake: 'Left out the interest.', why: 'The new bill covers the rest of the old one and the interest for the new term.' },
+    ],
+  },
+  {
+    ...base(15, 'c4', 'complex'),
+    kind: 'mcq',
+    marks: 1,
+    prompt: { text: `Kiran Mills discounted with the bank a bill of ${r(60000)} accepted by Asha Agencies, for a discount of ${r(900)}. The bill is dishonoured and the bank pays noting charges of ${r(200)}. How much does Kiran Mills now claim from Asha Agencies?` },
+    conventions: [],
+    hints: ['What does the acceptor owe on the due date, whatever the holder did with the bill?'],
+    working: [{ title: 'Bill and noting charges', text: `${r(60000)} + ${r(200)} = ${r(60200)}` }],
+    explanation: 'The acceptor owes the bill and the noting charges. The discount was the price Kiran Mills paid for getting its money early and cannot be claimed.',
+    options: [
+      { id: 'a', text: `${r(60200)}` },
+      { id: 'b', text: `${r(61100)}` },
+      { id: 'c', text: `${r(59300)}` },
+      { id: 'd', text: `${r(60000)}` },
+    ],
+    answer: 'a',
+    errors: [
+      { value: 'b', mistake: 'Claimed the discount as well.', why: 'The holder chose to discount the bill, so the discount is the holder’s own expense.', key: true },
+      { value: 'c', mistake: 'Used the amount the bank paid for the bill.', why: 'The acceptor promised the full amount of the bill.' },
+      { value: 'd', mistake: 'Left out the noting charges.', why: 'They arise because the acceptor did not pay, so the acceptor bears them.' },
+    ],
+  },
 ];
 
 // ---------------------------------------------------------------- ladder
@@ -548,8 +533,7 @@ const ladder = [
     handwrittenIds: hws(1, 2, 10),
   }),
   questionLevel(T, 4, 'practice', 'First calculations and entries', 8, 0.7, {
-    kinds: ['numeric', 'entry'],
-    difficulty: ['easy'],
+    templateIds: ['A10.discount-on-bill', 'A10.renewal-interest-mcq', 'A10.rebate-months-mcq', 'A10.entry-drawee-acceptance-mcq', 'A10.entry-discount-drawer', 'A10.entry-endorse-drawer-mcq'],
     handwrittenIds: hws(6, 12),
   }),
   questionLevel(
@@ -566,40 +550,37 @@ const ladder = [
     templateIds: [
       'A10.mcq-due-date-days',
       'A10.mcq-due-date-after-sight',
-      'A10.discount-on-bill',
-      'A10.entry-collection',
-      'A10.entry-endorsee-receives',
+      'A10.mcq-endorsed-in-settlement',
+      'A10.entry-collection-mcq',
+      'A10.entry-endorsee-receives-mcq',
       'A10.mcq-drawee-entry',
     ],
-    handwrittenIds: hws(7),
+    handwrittenIds: hws(7, 13),
   }),
   questionLevel(T, 7, 'medium', 'Dishonour, renewal and retirement', 8, 0.7, {
     templateIds: [
       'A10.entry-dishonour-retained',
-      'A10.entry-dishonour-discounted',
-      'A10.entry-dishonour-drawee',
+      'A10.entry-dishonour-discounted-mcq',
+      'A10.entry-dishonour-drawee-mcq',
       'A10.renewal-new-bill',
-      'A10.entry-renewal-new-bill',
-      'A10.entry-retirement',
-      'A10.set-retirement-two-books',
+      'A10.entry-renewal-new-bill-mcq',
+      'A10.entry-retirement-mcq',
+      'A10.tf-dishonour-noting-pair',
     ],
     handwrittenIds: hws(4, 11),
   }),
   questionLevel(T, 8, 'complex', 'Harder problems', 6, 0.7, {
-    kinds: ['mcq', 'numeric', 'entry', 'format'],
+    kinds: ['mcq', 'format'],
     difficulty: ['complex'],
-    handwrittenIds: hws(8, 9),
+    handwrittenIds: hws(14, 15),
   }),
   questionLevel(T, 9, 'mixed', 'Mixed review', 10, 0.7, {
-    kinds: ['tf', 'mcq', 'numeric', 'entry', 'format', 'set', 'long'],
+    kinds: ['tf', 'mcq', 'numeric', 'entry', 'format'],
     difficulty: ['easy', 'medium', 'complex'],
   }),
   questionLevel(T, 10, 'challenge', 'Challenge', 10, 0.6, {
-    kinds: ['tf', 'mcq', 'numeric', 'entry'],
+    kinds: ['mcq', 'numeric', 'entry'],
     difficulty: ['medium', 'complex'],
-  }),
-  questionLevel(T, 11, 'long', 'Exam-length questions', 2, 0.6, {
-    templateIds: ['A10.set-renewal-two-books', 'A10.long-bill-vs-note'],
   }),
 ];
 
@@ -615,7 +596,6 @@ const glossary = [
   { term: 'Dishonour', definition: 'Failure of the acceptor to pay a bill on its due date (or of the drawee to accept it).' },
   { term: 'Noting charges', definition: 'The fee of the Notary Public for recording the fact of dishonour; always borne finally by the acceptor.' },
   { term: 'Retirement of a bill', definition: 'Payment of a bill by the acceptor before its due date, usually with a rebate for the time saved.' },
-  { term: 'Accommodation bill', definition: 'A bill drawn and accepted without any trade transaction, only to help one or both parties raise funds.' },
 ];
 
 export const pack = definePack({
@@ -626,7 +606,7 @@ export const pack = definePack({
     unitTitle: 'Accounting for special transactions',
     title: 'Bills of exchange',
     summary:
-      'The parties to bills and promissory notes, due dates with days of grace and holidays, discounting, endorsement and collection, dishonour and noting, renewal, retirement, insolvency of the acceptor, accommodation bills and the bills books.',
+      'The parties to bills and promissory notes, due dates with days of grace and holidays, discounting, endorsement and collection, dishonour and noting, renewal, retirement and the bills books.',
   },
   concepts,
   lesson,

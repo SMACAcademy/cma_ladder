@@ -6,23 +6,15 @@ import type { EntryLine } from '@/content/types';
 import {
   AC,
   GOODS,
-  GST_CREDIT,
-  GST_NET,
-  GST_RATE,
   ONE_ENTRY,
   WHOLE,
   err,
-  fullRate,
   line,
   loanAccount,
   partyAccount,
   reversed,
   rupees,
-  taxLines,
-  taxOn,
-  taxText,
   type Spec,
-  type Tax,
 } from './A03.shared';
 
 const pair = (dr: string, cr: string, a: number): EntryLine[] => [line(dr, 'dr', a), line(cr, 'cr', a)];
@@ -315,6 +307,7 @@ export const rentAndSalaries = (rent: number, salaries: number) => {
     narration: 'Being rent and salaries paid.',
     errors: [
       err([line(AC.salaries, 'dr', total), line(AC.bank, 'cr', total)], 'Debited the whole amount to one expense.', 'Each expense keeps its own account.', true),
+      err([line(AC.rent, 'dr', rent), line(AC.salaries, 'dr', salaries), line(AC.cash, 'cr', total)], 'Credited Cash A/c.', 'The payment was by cheque, so Bank A/c is credited.'),
       err([line(AC.bank, 'dr', total), line(AC.rent, 'cr', rent), line(AC.salaries, 'cr', salaries)], 'Reversed the entry.', 'Expenses are debited and the bank is credited.'),
     ],
   });
@@ -455,6 +448,7 @@ export const cashDrawn = (a: number) =>
     errors: [
       err(pair(AC.salaries, AC.cash, a), 'Treated it as an expense.', 'Money the owner takes is not a cost of earning profit; it is a withdrawal of capital.', true),
       err(pair(AC.cash, AC.drawings, a), 'Reversed the entry.', 'Cash left the business, so Cash A/c is credited.'),
+      err(pair(AC.drawings, AC.bank, a), 'Credited Bank A/c.', 'The money was taken in cash, so it is the cash balance that falls.'),
     ],
   });
 
@@ -470,6 +464,7 @@ export const debtLost = (owed: number, customer: string) => {
     errors: [
       err(pair(party, AC.badDebts, owed), 'Reversed the entry.', 'A loss is debited, and the customer’s debit balance is cleared by a credit.', true),
       err(pair(AC.discountAllowed, party, owed), 'Debited Discount Allowed A/c.', 'Discount is agreed for settling a debt. This debt simply cannot be collected.'),
+      err(pair(AC.badDebts, AC.sales, owed), 'Credited Sales A/c.', 'The sale is already on record. What has to be cleared now is the customer’s debt.'),
     ],
   });
 };
@@ -503,225 +498,3 @@ export const debtRecovered = (written: number, got: number, customer: string) =>
     ],
   });
 };
-
-// ---------------------------------------------------------------- GST
-
-const GST_CONV = [GST_NET, GST_RATE, GST_CREDIT, WHOLE];
-const gstWord = (t: Tax) => (t.intra ? 'CGST and SGST' : 'IGST');
-
-/** The same value carried in the other kind of tax. */
-const otherTax = (t: Tax): Tax => (t.intra ? { intra: false, rate: t.rate * 2 } : { intra: true, rate: t.rate / 2 });
-
-export const buyGst = (v: number, t: Tax, supplier: string, credit: boolean) => {
-  const party = partyAccount(supplier);
-  const tax = taxOn(t, v);
-  const gross = v + tax;
-  const payee = credit ? party : AC.bank;
-  return spec({
-    text: `Bought goods for resale from ${supplier} for ${rupees(v)} plus ${taxText(t)}, ${credit ? 'on credit' : 'paying by cheque'}.`,
-    conventions: [GOODS, ...GST_CONV],
-    why: `${AC.purchases} takes the price without tax. The ${rupees(tax)} of ${gstWord(t)} can be set off later, so it goes to input accounts as an asset. ${payee} is credited with the full ${rupees(gross)}.`,
-    answer: [line(AC.purchases, 'dr', v), ...taxLines(t, v, 'input', 'dr'), line(payee, 'cr', gross)],
-    narration: `Being goods bought from ${supplier} with ${gstWord(t)} paid on them.`,
-    errors: [
-      err(pair(AC.purchases, payee, gross), 'Added the GST to the purchases.', 'GST with input credit is recoverable, so it is no part of the cost of the goods.', true),
-      err([line(AC.purchases, 'dr', v), ...taxLines(otherTax(t), v, 'input', 'dr'), line(payee, 'cr', gross)], t.intra ? 'Used IGST where the supplier charged CGST and SGST.' : 'Used CGST and SGST where the supplier charged IGST.', 'Each tax has its own input account, so use the tax actually charged.'),
-      err([line(AC.purchases, 'dr', v), ...taxLines(t, v, 'output', 'dr'), line(payee, 'cr', gross)], 'Debited the output accounts.', 'Tax paid on a purchase is input tax; output tax is what the business charges on its own sales.'),
-    ],
-  });
-};
-
-export const sellGst = (v: number, t: Tax, customer: string, credit: boolean) => {
-  const party = partyAccount(customer);
-  const tax = taxOn(t, v);
-  const gross = v + tax;
-  const payer = credit ? party : AC.bank;
-  return spec({
-    text: `Sold goods to ${customer} for ${rupees(v)} plus ${taxText(t)}, ${credit ? 'on credit' : 'receiving a cheque'}.`,
-    conventions: [GOODS, ...GST_CONV],
-    why: `${AC.sales} takes the price without tax. The ${rupees(tax)} of ${gstWord(t)} is collected for the government, so it goes to output accounts as a liability. ${payer} is debited with the full ${rupees(gross)}.`,
-    answer: [line(payer, 'dr', gross), line(AC.sales, 'cr', v), ...taxLines(t, v, 'output', 'cr')],
-    narration: `Being goods sold to ${customer} with ${gstWord(t)} charged.`,
-    errors: [
-      err(pair(payer, AC.sales, gross), 'Credited the GST to Sales A/c.', 'GST collected belongs to the government. It is a liability, not income.', true),
-      err([line(payer, 'dr', gross), line(AC.sales, 'cr', v), ...taxLines(otherTax(t), v, 'output', 'cr')], t.intra ? 'Used IGST where the invoice shows CGST and SGST.' : 'Used CGST and SGST where the invoice shows IGST.', 'Each tax has its own output account, so use the tax actually charged.'),
-      err([line(payer, 'dr', gross), line(AC.sales, 'cr', v), ...taxLines(t, v, 'input', 'cr')], 'Credited the input accounts.', 'Tax charged on a sale is output tax, a liability of the business.'),
-    ],
-  });
-};
-
-export const sellGstInclusive = (v: number, t: Tax, customer: string) => {
-  const party = partyAccount(customer);
-  const gross = v + taxOn(t, v);
-  const wrongTax = (gross * fullRate(t)) / 100;
-  const part = (x: number) => (t.intra ? x / 2 : x);
-  const outs = t.intra ? [AC.outputCgst, AC.outputSgst] : [AC.outputIgst];
-  return spec({
-    text: `Sold goods to ${customer} for ${rupees(gross)} including ${taxText(t)}, on credit.`,
-    conventions: [GOODS, ...GST_CONV],
-    why: `${rupees(gross)} is 100 + ${fullRate(t)} parts, so the price is ${rupees(gross)} × 100 ÷ ${100 + fullRate(t)} = ${rupees(v)} and the tax is ${rupees(gross - v)}.`,
-    answer: [line(party, 'dr', gross), line(AC.sales, 'cr', v), ...taxLines(t, v, 'output', 'cr')],
-    narration: `Being goods sold to ${customer} at a price including GST.`,
-    errors: [
-      err([line(party, 'dr', gross), line(AC.sales, 'cr', gross - wrongTax), ...outs.map((a) => line(a, 'cr', part(wrongTax)))], 'Worked out the tax on the amount that already includes it.', `The rate applies to the price before tax, so divide by ${100 + fullRate(t)} and multiply by 100.`, true),
-      err(pair(party, AC.sales, gross), 'Credited the whole amount to Sales A/c.', 'The amount includes tax, which must be shown separately.'),
-    ],
-  });
-};
-
-export const buyGstInclusive = (v: number, t: Tax, supplier: string) => {
-  const party = partyAccount(supplier);
-  const gross = v + taxOn(t, v);
-  const wrongTax = (gross * fullRate(t)) / 100;
-  const part = (x: number) => (t.intra ? x / 2 : x);
-  const ins = t.intra ? [AC.inputCgst, AC.inputSgst] : [AC.inputIgst];
-  return spec({
-    text: `Bought goods for resale from ${supplier} for ${rupees(gross)} including ${taxText(t)}, on credit.`,
-    conventions: [GOODS, ...GST_CONV],
-    why: `${rupees(gross)} is 100 + ${fullRate(t)} parts, so the price is ${rupees(gross)} × 100 ÷ ${100 + fullRate(t)} = ${rupees(v)} and the tax is ${rupees(gross - v)}.`,
-    answer: [line(AC.purchases, 'dr', v), ...taxLines(t, v, 'input', 'dr'), line(party, 'cr', gross)],
-    narration: `Being goods bought from ${supplier} at a price including GST.`,
-    errors: [
-      err([line(AC.purchases, 'dr', gross - wrongTax), ...ins.map((a) => line(a, 'dr', part(wrongTax))), line(party, 'cr', gross)], 'Worked out the tax on the amount that already includes it.', `The rate applies to the price before tax, so divide by ${100 + fullRate(t)} and multiply by 100.`, true),
-      err(pair(AC.purchases, party, gross), 'Debited the whole amount to Purchases A/c.', 'GST with input credit is recoverable, so it is no part of the cost of the goods.'),
-    ],
-  });
-};
-
-export const returnToSupplier = (v: number, t: Tax, supplier: string) => {
-  const party = partyAccount(supplier);
-  const gross = v + taxOn(t, v);
-  return spec({
-    text: `Returned goods valued at ${rupees(v)} to ${supplier}; they had been bought with ${taxText(t)} on credit and the amount is still owed.`,
-    conventions: [GOODS, ...GST_CONV, 'Returns are credited to Purchases Returns A/c.'],
-    why: `The goods will not be sold, so the input credit taken on them is reversed. ${party} is debited with the price and the tax together, ${rupees(gross)}.`,
-    answer: [line(party, 'dr', gross), line(AC.purchasesReturns, 'cr', v), ...taxLines(t, v, 'input', 'cr')],
-    narration: `Being goods returned to ${supplier} and input tax reversed.`,
-    errors: [
-      err(pair(party, AC.purchasesReturns, v), 'Did not reverse the input tax.', 'Credit stays only on goods the business keeps; the supplier also owes back the tax.', true),
-      err(pair(party, AC.purchasesReturns, gross), 'Credited the tax to Purchases Returns A/c.', 'The price and the tax are kept apart; the tax goes back through the input accounts.'),
-    ],
-  });
-};
-
-export const returnFromCustomer = (v: number, t: Tax, customer: string) => {
-  const party = partyAccount(customer);
-  const gross = v + taxOn(t, v);
-  return spec({
-    text: `${customer} returned goods valued at ${rupees(v)}; they had been sold with ${taxText(t)} on credit and the amount is still unpaid.`,
-    conventions: [GOODS, ...GST_CONV, 'Returns are debited to Sales Returns A/c.'],
-    why: `The sale is undone, so the output tax charged on it is reversed. ${party} is credited with the price and the tax together, ${rupees(gross)}.`,
-    answer: [line(AC.salesReturns, 'dr', v), ...taxLines(t, v, 'output', 'dr'), line(party, 'cr', gross)],
-    narration: `Being goods returned by ${customer} and output tax reversed.`,
-    errors: [
-      err(pair(AC.salesReturns, party, v), 'Did not reverse the output tax.', 'The customer was charged tax on these goods and no longer owes it.', true),
-      err(pair(AC.salesReturns, party, gross), 'Debited the tax to Sales Returns A/c.', 'The price and the tax are kept apart; the tax goes back through the output accounts.'),
-    ],
-  });
-};
-
-export const rebateDefective = (v: number, t: Tax, customer: string) => {
-  const party = partyAccount(customer);
-  const gross = v + taxOn(t, v);
-  return spec({
-    text: `${customer} was allowed a rebate of ${rupees(v)} because goods supplied were defective; they had been sold with ${taxText(t)} on credit and the amount is still unpaid.`,
-    conventions: [...GST_CONV, 'A rebate is debited to Rebate A/c, and on defective goods the output tax on it is reversed.'],
-    why: `A rebate for defective goods works like a sales return, so the output tax on it is reversed. ${party} is credited with the rebate and the tax together, ${rupees(gross)}.`,
-    answer: [line(AC.rebate, 'dr', v), ...taxLines(t, v, 'output', 'dr'), line(party, 'cr', gross)],
-    narration: `Being a rebate allowed to ${customer} on defective goods and output tax reversed.`,
-    errors: [
-      err(pair(AC.rebate, party, v), 'Did not reverse the output tax.', 'The customer was charged tax on this amount and no longer owes it.', true),
-      err(pair(AC.rebate, party, gross), 'Debited the tax to Rebate A/c.', 'The rebate and the tax are kept apart; the tax goes back through the output accounts.'),
-    ],
-  });
-};
-
-export const sellCashDiscount = (list: number, pct: number, cashPct: number, t: Tax) => {
-  const net = (list * (100 - pct)) / 100;
-  const disc = (net * cashPct) / 100;
-  const tax = taxOn(t, net);
-  const lower = net - disc;
-  return spec({
-    text: `Sold goods at a list price of ${rupees(list)} less ${pct}% trade discount and ${cashPct}% cash discount, plus ${taxText(t)}, and received a cheque at once.`,
-    conventions: [GOODS, GST_RATE, ONE_ENTRY, 'GST is charged on the price after trade discount; the cash discount does not reduce it.', 'The cash discount is worked out on the price after trade discount, before GST.', WHOLE],
-    why: `Sales go in at ${rupees(net)}, after trade discount, and GST of ${rupees(tax)} is charged on that price. The cash discount of ${rupees(disc)} is for prompt payment, so it goes to ${AC.discountAllowed}, and ${AC.bank} takes the ${rupees(net + tax - disc)} received.`,
-    answer: [line(AC.bank, 'dr', net + tax - disc), line(AC.discountAllowed, 'dr', disc), line(AC.sales, 'cr', net), ...taxLines(t, net, 'output', 'cr')],
-    narration: 'Being goods sold after trade discount, with GST charged and cash discount allowed.',
-    errors: [
-      err([line(AC.bank, 'dr', lower + taxOn(t, lower)), line(AC.sales, 'cr', lower), ...taxLines(t, lower, 'output', 'cr')], 'Took the cash discount off before charging GST.', 'Under the stated basis GST is charged on the price after trade discount only, and cash discount has its own account.', true),
-      err([line(AC.bank, 'dr', net + tax - disc), line(AC.discountAllowed, 'dr', list - lower), line(AC.sales, 'cr', list), ...taxLines(t, net, 'output', 'cr')], 'Recorded the trade discount as discount allowed.', 'Trade discount never enters the books. Only cash discount has an account.'),
-    ],
-  });
-};
-
-export type LostGoods = 'drawn' | 'samples' | 'fire';
-
-export const inputReversal = (kind: LostGoods, v: number, t: Tax) => {
-  const gross = v + taxOn(t, v);
-  const head = kind === 'drawn' ? AC.drawings : kind === 'samples' ? AC.advertisement : AC.lossByFire;
-  const opening =
-    kind === 'drawn'
-      ? `The owner took goods costing ${rupees(v)} for personal use`
-      : kind === 'samples'
-        ? `Goods costing ${rupees(v)} were given away as free samples`
-        : `Goods costing ${rupees(v)} were lost in a fire and are not insured`;
-  const word = kind === 'drawn' ? 'a withdrawal' : kind === 'samples' ? 'an advertising cost' : 'a loss';
-  return spec({
-    text: `${opening}; they had been bought with ${taxText(t)}.`,
-    conventions: [GOODS, GST_RATE, 'Input tax credit was taken when the goods were bought, and it must be reversed on these goods.', 'The tax reversed is added to the account debited for the goods.', WHOLE],
-    why: `The goods will never be sold, so the input credit on them is given up. ${head} is debited with the cost and the tax, ${rupees(gross)}, because the tax is now part of ${word}.`,
-    answer: [line(head, 'dr', gross), line(AC.purchases, 'cr', v), ...taxLines(t, v, 'input', 'cr')],
-    narration: 'Being goods taken out of the business and input tax reversed.',
-    errors: [
-      err(pair(head, AC.purchases, v), 'Did not reverse the input tax.', 'Credit stays only on goods sold onward; these goods are not.', true),
-      err([line(head, 'dr', gross), line(AC.sales, 'cr', v), ...taxLines(t, v, 'output', 'cr')], 'Treated it as a sale with output tax.', 'Nothing was sold, so no output tax arises; the input credit is reversed.'),
-    ],
-  });
-};
-
-export const rentWithGst = (v: number, t: Tax) => {
-  const gross = v + taxOn(t, v);
-  return spec({
-    text: `Paid rent of ${rupees(v)} plus ${taxText(t)} by cheque.`,
-    conventions: GST_CONV,
-    why: `Tax on a service bought is input tax too, so ${AC.rent} takes the rent alone and the tax goes to the input accounts.`,
-    answer: [line(AC.rent, 'dr', v), ...taxLines(t, v, 'input', 'dr'), line(AC.bank, 'cr', gross)],
-    narration: 'Being rent paid with GST.',
-    errors: [
-      err(pair(AC.rent, AC.bank, gross), 'Added the GST to the rent.', 'GST with input credit is recoverable, so it is no part of the expense.', true),
-      err([line(AC.rent, 'dr', v), ...taxLines(t, v, 'output', 'dr'), line(AC.bank, 'cr', gross)], 'Debited the output accounts.', 'Tax paid on something bought is input tax.'),
-    ],
-  });
-};
-
-export const commissionWithGst = (v: number, t: Tax) => {
-  const gross = v + taxOn(t, v);
-  return spec({
-    text: `Received commission of ${rupees(v)} plus ${taxText(t)} by cheque.`,
-    conventions: GST_CONV,
-    why: `Commission is a service supplied, so the tax charged on it is output tax. ${AC.commissionReceived} takes the commission alone.`,
-    answer: [line(AC.bank, 'dr', gross), line(AC.commissionReceived, 'cr', v), ...taxLines(t, v, 'output', 'cr')],
-    narration: 'Being commission received with GST charged.',
-    errors: [
-      err(pair(AC.bank, AC.commissionReceived, gross), 'Credited the GST to the commission.', 'GST collected belongs to the government, not to the business.', true),
-      err([line(AC.bank, 'dr', gross), line(AC.commissionReceived, 'cr', v), ...taxLines(t, v, 'input', 'cr')], 'Credited the input accounts.', 'Tax charged by the business is output tax, a liability.'),
-    ],
-  });
-};
-
-export const machineWithGst = (v: number, t: Tax, paid: number, supplier: string) => {
-  const party = partyAccount(supplier);
-  const gross = v + taxOn(t, v);
-  return spec({
-    text: `Bought a machine from ${supplier} for ${rupees(v)} plus ${taxText(t)}; paid ${rupees(paid)} by cheque and the rest is due later.`,
-    conventions: [ONE_ENTRY, ...GST_CONV],
-    why: `The machine goes in without tax and the tax goes to input accounts. ${AC.bank} is credited with ${rupees(paid)}, and ${party} with the rest of the ${rupees(gross)}, ${rupees(gross - paid)}.`,
-    answer: [line(AC.machinery, 'dr', v), ...taxLines(t, v, 'input', 'dr'), line(AC.bank, 'cr', paid), line(party, 'cr', gross - paid)],
-    narration: `Being a machine bought from ${supplier}, part paid by cheque, with GST.`,
-    errors: [
-      err([line(AC.machinery, 'dr', gross), line(AC.bank, 'cr', paid), line(party, 'cr', gross - paid)], 'Added the GST to the machine.', 'GST with input credit is recoverable, so it is no part of the cost of the machine.', true),
-      err([line(AC.machinery, 'dr', v), ...taxLines(t, v, 'input', 'dr'), line(AC.bank, 'cr', gross)], 'Credited the bank with the whole amount.', `Only ${rupees(paid)} left the bank; the rest is owed to the supplier.`),
-    ],
-  });
-};
-

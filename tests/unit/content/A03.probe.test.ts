@@ -4,15 +4,15 @@
  * also records which branch each seed took and fails if a branch the template can take never appears.
  */
 import { describe, expect, it } from 'vitest';
-import type { EntryLine, EntryQuestion, FormatQuestion, McqQuestion, NumericQuestion, Question, SetQuestion, TfQuestion } from '@/content/types';
+import type { EntryLine, EntryQuestion, McqQuestion, NumericQuestion, Question, TfQuestion } from '@/content/types';
 import { buildQuestion } from '@/generators/api';
 import { visibleStrings } from '@/generators/harness';
-import { templates } from '@/generators/A/A03';
+import { own, templates } from '@/generators/A/A03';
 
 const SEEDS = Array.from({ length: 301 }, (_, i) => 1000 + i);
 
 const build = <Q extends Question>(id: string, seed: number): Q => {
-  const t = templates.find((x) => x.id === id);
+  const t = [...own, ...templates].find((x) => x.id === id);
   if (t === undefined) throw new Error(id);
   return buildQuestion(t, seed).question as Q;
 };
@@ -23,66 +23,11 @@ const answerText = (q: McqQuestion) => q.options.find((o) => o.id === q.answer)?
 const total = (ls: EntryLine[], side: 'dr' | 'cr') => ls.filter((l) => l.side === side).reduce((a, l) => a + l.amount, 0);
 const amountOf = (ls: EntryLine[], account: string, side: 'dr' | 'cr') => ls.filter((l) => l.account === account && l.side === side).reduce((a, l) => a + l.amount, 0);
 
-/** The whole rate and whether it is split, read from the sentence. */
-function rateIn(text: string): { whole: number; intra: boolean } | null {
-  const c = /CGST and SGST at ([\d.]+)% each/.exec(text);
-  if (c) return { whole: Number(c[1]) * 2, intra: true };
-  const i = /IGST at ([\d.]+)%/.exec(text);
-  return i ? { whole: Number(i[1]), intra: false } : null;
-}
-
-/** Checks the GST lines of an entry on one side and kind. */
-function expectTax(ls: EntryLine[], kind: 'Input' | 'Output', side: 'dr' | 'cr', r: { whole: number; intra: boolean }, base: number) {
-  const tax = (base * r.whole) / 100;
-  if (r.intra) {
-    expect(amountOf(ls, `${kind} CGST A/c`, side)).toBeCloseTo(tax / 2, 6);
-    expect(amountOf(ls, `${kind} SGST A/c`, side)).toBeCloseTo(tax / 2, 6);
-  } else {
-    expect(amountOf(ls, `${kind} IGST A/c`, side)).toBeCloseTo(tax, 6);
-  }
-}
-
 /** Reworks one transaction from its words; returns a branch name. */
 function rework(text: string, a: EntryLine[]): string {
   const m = money(text);
   const [x = 0, y = 0] = m;
-  const r = rateIn(text);
   expect(total(a, 'dr')).toBeCloseTo(total(a, 'cr'), 6);
-  if (r) {
-    const tax = (v: number) => (v * r.whole) / 100;
-    if (/rebate of/.test(text)) { expect(amountOf(a, 'Rebate A/c', 'dr')).toBe(x); expectTax(a, 'Output', 'dr', r, x); return 'rebate'; }
-    if (/cash discount, plus/.test(text)) {
-      const [, td = '0', cd = '0'] = /less ([\d.]+)% trade discount and ([\d.]+)% cash/.exec(text) ?? [];
-      const net = x * (1 - Number(td) / 100);
-      const disc = (net * Number(cd)) / 100;
-      expect(amountOf(a, 'Sales A/c', 'cr')).toBeCloseTo(net, 6);
-      expect(amountOf(a, 'Discount Allowed A/c', 'dr')).toBeCloseTo(disc, 6);
-      expect(amountOf(a, 'Bank A/c', 'dr')).toBeCloseTo(net + tax(net) - disc, 6);
-      expectTax(a, 'Output', 'cr', r, net);
-      return 'cash-discount';
-    }
-    if (/including/.test(text)) {
-      const v = (x * 100) / (100 + r.whole);
-      expect(amountOf(a, /^Sold/.test(text) ? 'Sales A/c' : 'Purchases A/c', /^Sold/.test(text) ? 'cr' : 'dr')).toBeCloseTo(v, 6);
-      expectTax(a, /^Sold/.test(text) ? 'Output' : 'Input', /^Sold/.test(text) ? 'cr' : 'dr', r, v);
-      return /^Sold/.test(text) ? 'inclusive-sale' : 'inclusive-buy';
-    }
-    if (/^Returned goods/.test(text)) { expect(amountOf(a, 'Purchases Returns A/c', 'cr')).toBe(x); expectTax(a, 'Input', 'cr', r, x); return 'return-out'; }
-    if (/returned goods/.test(text)) { expect(amountOf(a, 'Sales Returns A/c', 'dr')).toBe(x); expectTax(a, 'Output', 'dr', r, x); return 'return-in'; }
-    if (/they had been bought with/.test(text)) {
-      const head = /personal use/.test(text) ? 'Drawings A/c' : /samples/.test(text) ? 'Advertisement A/c' : 'Loss by Fire A/c';
-      expect(amountOf(a, head, 'dr')).toBeCloseTo(x + tax(x), 6);
-      expect(amountOf(a, 'Purchases A/c', 'cr')).toBe(x);
-      expectTax(a, 'Input', 'cr', r, x);
-      return `reversal:${head}`;
-    }
-    if (/^Paid rent/.test(text)) { expect(amountOf(a, 'Rent A/c', 'dr')).toBe(x); expectTax(a, 'Input', 'dr', r, x); expect(amountOf(a, 'Bank A/c', 'cr')).toBeCloseTo(x + tax(x), 6); return 'rent-gst'; }
-    if (/commission/.test(text)) { expect(amountOf(a, 'Commission Received A/c', 'cr')).toBe(x); expectTax(a, 'Output', 'cr', r, x); return 'commission-gst'; }
-    if (/machine/.test(text)) { expect(amountOf(a, 'Machinery A/c', 'dr')).toBe(x); expectTax(a, 'Input', 'dr', r, x); expect(amountOf(a, 'Bank A/c', 'cr')).toBe(y); return 'machine-gst'; }
-    if (/^Bought/.test(text)) { expect(amountOf(a, 'Purchases A/c', 'dr')).toBe(x); expectTax(a, 'Input', 'dr', r, x); return 'buy-gst'; }
-    if (/^Sold/.test(text)) { expect(amountOf(a, 'Sales A/c', 'cr')).toBe(x); expectTax(a, 'Output', 'cr', r, x); return 'sell-gst'; }
-    throw new Error(text);
-  }
   const check = (dr: string, cr: string, v: number) => { expect(amountOf(a, dr, 'dr')).toBe(v); expect(amountOf(a, cr, 'cr')).toBe(v); };
   const name = (re: RegExp) => `${re.exec(text)?.[1] ?? '?'} A/c`;
   if (/started the business/.test(text)) { check('Bank A/c', 'Capital A/c', x); return 'capital'; }
@@ -156,46 +101,19 @@ describe('A03 probe: entries reworked from the sentence', () => {
     ['A03.entry-trade-discount', ['trade-buy', 'trade-sell', 'both-discounts']],
     ['A03.entry-goods-not-sold', ['goods-drawn', 'samples', 'cash-drawn']],
     ['A03.entry-bad-debts', ['debt-lost', 'debt-part', 'recovered']],
-    ['A03.entry-gst-purchase', ['buy-gst', 'rent-gst']],
-    ['A03.entry-gst-sale', ['sell-gst', 'commission-gst', 'cash-discount']],
-    ['A03.entry-gst-return', ['return-out', 'return-in', 'rebate']],
-    ['A03.entry-gst-inclusive', ['inclusive-sale', 'inclusive-buy']],
-    ['A03.entry-gst-reversal', ['reversal:Drawings A/c', 'reversal:Advertisement A/c', 'reversal:Loss by Fire A/c']],
   ];
   it.each(cases)('%s', (id, want) => coverage(id, want));
-
-  it('a set prints every convention its parts rely on, since the screen shows only the set-level list', () => {
-    const month = build<SetQuestion>('A03.set-journalise-month', 1).conventions.join(' ');
-    for (const want of [/combined journal entry/, /accrual basis/, /Purchases A\/c/]) expect(month).toMatch(want);
-    const gst = build<SetQuestion>('A03.set-journalise-gst', 1).conventions.join(' ');
-    for (const want of [/rates used are those stated/, /Purchases Returns A\/c/, /reversed on goods taken by the owner/, /added to the account debited/]) expect(gst).toMatch(want);
-  });
-
-  it('both sets rework part by part', () => {
-    for (const id of ['A03.set-journalise-month', 'A03.set-journalise-gst']) {
-      for (const seed of SEEDS.slice(0, 60)) {
-        const q = build<SetQuestion>(id, seed);
-        for (const it2 of q.items) {
-          expect(it2.kind).toBe('entry');
-          rework(firstLine(it2.prompt.text), (it2 as EntryQuestion).answer);
-        }
-      }
-    }
-  });
 });
 
 describe('A03 probe: wrong entries', () => {
-  it('every slip balances, offers its accounts and differs from the answer, in sets too', () => {
-    for (const t of templates) {
+  it('every slip balances, offers its accounts and differs from the answer', () => {
+    for (const t of own) {
       for (const seed of SEEDS.slice(0, 80)) {
-        const top = buildQuestion(t, seed).question;
-        const qs = top.kind === 'set' ? top.items : [top];
-        for (const q of qs) {
-          if (q.kind !== 'entry') continue;
-          for (const e of q.errors) {
-            expect(total(e.value, 'dr'), `${t.id}: ${e.mistake}`).toBeCloseTo(total(e.value, 'cr'), 6);
-            for (const l of e.value) expect(q.accounts, `${t.id}: ${e.mistake}`).toContain(l.account);
-          }
+        const q = buildQuestion(t, seed).question;
+        if (q.kind !== 'entry') continue;
+        for (const e of q.errors) {
+          expect(total(e.value, 'dr'), `${t.id}: ${e.mistake}`).toBeCloseTo(total(e.value, 'cr'), 6);
+          for (const l of e.value) expect(q.accounts, `${t.id}: ${e.mistake}`).toContain(l.account);
         }
       }
     }
@@ -224,7 +142,7 @@ describe('A03 probe: numbers from the printed tables', () => {
     expect(seen.size).toBe(3);
   });
 
-  it('numeric-equation-after and format-position-after', () => {
+  it('numeric-equation-after, both questions', () => {
     const seen = new Set<string>();
     for (const seed of SEEDS) {
       const q = build<NumericQuestion>('A03.numeric-equation-after', seed);
@@ -238,9 +156,6 @@ describe('A03 probe: numbers from the printed tables', () => {
       const want = /closing capital/.test(q.prompt.text) ? capital : assets;
       seen.add(/closing capital/.test(q.prompt.text) ? 'capital' : 'assets');
       expect(q.answer).toBe(want);
-      const f = build<FormatQuestion>('A03.format-position-after', seed);
-      const totalRow = f.answer.find((r) => r.label === 'Total');
-      expect(totalRow?.cells[0]).toBe(totalRow?.cells[1]);
     }
     expect(seen.size).toBe(2);
   });
@@ -267,54 +182,13 @@ describe('A03 probe: numbers from the printed tables', () => {
       expect(q.answer).toBe(v[0]! - v[2]! + v[3]! - v[4]! + v[5]!);
     }
   });
-
-  it('numeric-gst-invoice', () => {
-    for (const seed of SEEDS) {
-      const q = build<NumericQuestion>('A03.numeric-gst-invoice', seed);
-      const r = q.prompt.tables?.[0]?.rows[0] ?? [];
-      const pct = r[1] === 'None' ? 0 : amt(r[1]);
-      const rate = rateIn(r[2] ?? '');
-      expect(rate).not.toBeNull();
-      expect(q.answer).toBeCloseTo(amt(r[0]) * (1 - pct / 100) * (1 + (rate?.whole ?? 0) / 100), 6);
-    }
-  });
-
-  it('GST set-off: one order only, under the printed rules and the law alike', () => {
-    for (const seed of SEEDS) {
-      const q = build<NumericQuestion>('A03.numeric-gst-cash', seed);
-      const r = (q.prompt.tables?.[0]?.rows ?? []).map((x) => [amt(x[1]), amt(x[2])] as [number, number]);
-      const [[oc, ic], [os, is], [oi, ii]] = r as [[number, number], [number, number], [number, number]];
-      expect(ii).toBeLessThan(oi); // IGST credit is all used on IGST, so no choice arises for it
-      expect(is).toBeLessThan(os); // no spare SGST credit, so only CGST credit can reach IGST
-      const spare = ic - oc;
-      expect(spare).toBeGreaterThanOrEqual(oi - ii); // spare CGST covers the IGST balance
-      expect(q.answer).toBe(os - is);
-      const e = build<EntryQuestion>('A03.entry-gst-set-off', seed);
-      expect(total(e.answer, 'dr')).toBe(total(e.answer, 'cr'));
-      expect(e.conventions.join(' ')).toMatch(/used up before any CGST or SGST credit/);
-    }
-  });
 });
 
 describe('A03 probe: theory and house rulings', () => {
-  it('which tax: every kind of supply, UTGST only inside a Union Territory without a legislature', () => {
-    const seen = new Set<string>();
-    const UT = /Chandigarh|Lakshadweep|Ladakh|Andaman/;
-    for (const seed of SEEDS) {
-      const q = build<McqQuestion>('A03.mcq-which-tax', seed);
-      const [, from = '', to = ''] = /located in (.+), supplies goods\. The place of supply is (.+)\. Which/.exec(q.prompt.text) ?? [];
-      const want = from !== to ? 'IGST' : UT.test(from) ? 'CGST and UTGST' : 'CGST and SGST';
-      seen.add(want);
-      expect(answerText(q)).toBe(want);
-    }
-    expect(seen.size).toBe(3);
-  });
-
-  it('modern classification: Capital is never offered Liability as a wrong option, and no GST account at the easy level', () => {
+  it('modern classification: Capital is never offered Liability as a wrong option', () => {
     let capital = 0;
     for (const seed of SEEDS) {
       const q = build<McqQuestion>('A03.mcq-classify-modern', seed);
-      expect(q.prompt.text).not.toMatch(/Input|Output/);
       if (/does Capital A\/c/.test(q.prompt.text)) {
         capital++;
         expect(q.options.map((o) => o.text)).not.toContain('Liability');
@@ -332,20 +206,24 @@ describe('A03 probe: theory and house rulings', () => {
   });
 
   it('true/false pools come out both ways', () => {
-    for (const id of ['A03.tf-double-entry', 'A03.tf-classification', 'A03.tf-gst']) {
+    for (const id of ['A03.tf-double-entry', 'A03.tf-classification']) {
       expect(new Set(SEEDS.map((s) => build<TfQuestion>(id, s).answer)).size, id).toBe(2);
     }
   });
 
-  it('a percentage rate of GST always carries the convention that it is a given, and no source or pronoun shows', () => {
+  it('mentions GST nowhere, and no source shows', () => {
     for (const t of templates) {
       for (const seed of SEEDS.slice(0, 40)) {
-        const top = buildQuestion(t, seed).question;
-        for (const q of top.kind === 'set' ? [top, ...top.items] : [top]) {
-          if (/(GST at [\d.]+%)/.test(q.prompt.text) && !/set-/.test(t.id)) expect(q.conventions.join(' '), t.id).toMatch(/rates used are those stated/);
-        }
-        for (const s of visibleStrings(top)) expect(s).not.toMatch(/study material|the book\b|ICAI/);
+        for (const s of visibleStrings(buildQuestion(t, seed).question)) expect(s, t.id).not.toMatch(/GST|study material|the book\b|ICAI/);
       }
     }
+  });
+
+  it('the cycle and code questions take every branch', () => {
+    const seen = (id: string, re: RegExp) => new Set(SEEDS.map((s) => re.exec(build<McqQuestion>(id, s).prompt.text)?.[0])).size;
+    expect(seen('A03.mcq-next-step', /“.+”/)).toBe(5);
+    expect(seen('A03.mcq-event-or-transaction', /an event that|a transaction to/)).toBe(2);
+    expect(seen('A03.mcq-expanded-equation', /capital at the start|total of its assets/)).toBe(2);
+    expect(seen('A03.mcq-code-for-account', /called .+\?/)).toBeGreaterThan(10);
   });
 });

@@ -1,5 +1,5 @@
 /**
- * A05 templates, part 3: petty cash on the imprest system, and sales through debit and credit cards.
+ * A05 templates, part 3: petty cash on the imprest system.
  * Each `verify` adds up the printed table again.
  */
 import type { EntryLine, EntryQuestion, FormatQuestion, FormatRow, NumericQuestion, TfQuestion } from '@/content/types';
@@ -9,7 +9,6 @@ import type { Rng } from '../rng';
 import {
   AC,
   DATE_ORDER,
-  NO_GST,
   WHOLE,
   WHOLE_ANSWER,
   bookBody,
@@ -204,87 +203,9 @@ export const entryPettyAnalysisTemplate: Template<EntryQuestion> = {
 
 // ---------------------------------------------------------------- c9: card sales
 
-export const cardNetTemplate: Template<NumericQuestion> = {
-  ...meta('A05.card-net-receipt', 'c9', 'numeric', 'medium', 3),
-  generate(rng) {
-    const f = pickFirm(rng);
-    const debit = rng.step(10000, 60000, 1000);
-    const credit = rng.step(10000, 60000, 1000);
-    const cash = rng.step(5000, 30000, 1000);
-    const rate = rng.pick([1, 2, 3]);
-    const cards = debit + credit;
-    const commission = (cards * rate) / 100;
-    const answer = cards - commission;
-    return numericBody({
-      prompt: rich(`During a week, ${f.firm} made the sales below. The bank charges commission of ${rate}% on card sales and debits it at once. By how much do these sales increase the bank column of the Cash Book?`, [
-        table(['Sales by', 'Amount'], [['Debit card', rupees(debit)], ['Credit card', rupees(credit)], ['Cash, kept in the office', rupees(cash)]]),
-      ]),
-      conventions: [NO_GST, 'The commission rate is the one stated in the question.', WHOLE_ANSWER],
-      hints: ['Card sales go to the bank; office cash does not.', 'Commission comes off card sales only.'],
-      working: [
-        { title: 'Card sales', text: `${rupees(debit)} + ${rupees(credit)} = ${rupees(cards)}` },
-        { title: 'Commission', text: `${rupees(cards)} × ${rate}% = ${rupees(commission)}` },
-        { title: 'Net', text: `${rupees(cards)} − ${rupees(commission)} = ${rupees(answer)}` },
-      ],
-      explanation: `A card sale is treated like a cash sale received through the bank, and the commission is a selling expense: ${rupees(answer)} net.`,
-      answer,
-      errors: [
-        err(cards, 'Left out the commission.', 'The bank debits its commission at once.', true),
-        err(cards + cash - ((cards + cash) * rate) / 100, 'Treated the office cash as a card sale.', 'Cash kept in the office goes to the cash column and bears no commission.'),
-        err(commission, 'Gave the commission instead of the net increase.', 'The commission is the part the bank keeps.'),
-        err(cards + commission, 'Added the commission.', 'Commission is a charge, so it reduces the bank balance.'),
-      ],
-    });
-  },
-  verify(q) {
-    const rows = q.prompt.tables?.[0]?.rows ?? [];
-    const r = /commission of (\d+)%/.exec(q.prompt.text);
-    const cards = readAmount(rows[0]?.[1]) + readAmount(rows[1]?.[1]);
-    return r !== null && near(q.answer, (cards * (100 - Number(r[1]))) / 100);
-  },
-};
-
-export const entryCardSaleTemplate: Template<EntryQuestion> = {
-  ...meta('A05.entry-card-sale', 'c9', 'entry', 'medium', 3),
-  generate(rng): Body<EntryQuestion> | null {
-    const f = pickFirm(rng);
-    const sales = rng.step(20000, 200000, 1000);
-    const rate = rng.pick([1, 2, 3]);
-    const c = (sales * rate) / 100;
-    const net = sales - c;
-    return entryWithSlips(rng, {
-      prompt: rich(`${f.firm} sold goods for ${rupees(sales)} to customers paying by debit and credit cards. The bank credited the amount and at once charged commission of ${rate}%. Pass one combined journal entry.`),
-      conventions: [NO_GST, 'Record the sale and the commission in one combined entry.', WHOLE],
-      hints: ['Sales are recorded in full.', 'Commission is a selling expense, and the bank holds the rest.'],
-      working: [
-        { title: 'Commission', text: `${rupees(sales)} × ${rate}% = ${rupees(c)}` },
-        { title: 'Entry', text: `${AC.bank} Dr ${rupees(net)}; ${AC.commission} Dr ${rupees(c)}; ${AC.sales} Cr ${rupees(sales)}` },
-      ],
-      explanation: `From the seller’s side a card sale is like a cash sale, so Sales A/c gets the full ${rupees(sales)}, and the commission of ${rupees(c)} is an expense.`,
-      answer: [line(AC.bank, 'dr', net), line(AC.commission, 'dr', c), line(AC.sales, 'cr', sales)],
-      narration: 'Being sales through debit and credit cards, and the commission charged by the bank.',
-      distractors: [],
-      errors: [
-        err([line(AC.bank, 'dr', net), line(AC.sales, 'cr', net)], 'Recorded sales net of commission.', 'Sales are recorded in full, and the commission is a separate expense.', true),
-        err([line(AC.debtors, 'dr', net), line(AC.commission, 'dr', c), line(AC.sales, 'cr', sales)], 'Treated the card sale as a credit sale.', 'From the seller’s side a card sale is like a cash sale, and the bank credits the amount.'),
-        err([line(AC.cash, 'dr', net), line(AC.commission, 'dr', c), line(AC.sales, 'cr', sales)], 'Debited Cash A/c.', 'The money reaches the seller’s bank account.'),
-      ],
-    });
-  },
-  verify(q) {
-    const [sales] = rupeesIn(q.prompt.text);
-    const r = /commission of (\d+)%/.exec(q.prompt.text);
-    if (sales === undefined || r === null) return false;
-    const c = (sales * Number(r[1])) / 100;
-    return entryOk(q, [line(AC.bank, 'dr', sales - c), line(AC.commission, 'dr', c), line(AC.sales, 'cr', sales)]);
-  },
-};
-
 export const pettyTemplates: Template[] = [
   pettyReimbursementTemplate,
   tfPettyTemplate,
   formatPettyTemplate,
   entryPettyAnalysisTemplate,
-  cardNetTemplate,
-  entryCardSaleTemplate,
 ] as Template[];

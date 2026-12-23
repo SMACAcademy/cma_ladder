@@ -32,7 +32,6 @@ export const meta = <K extends Template['kind']>(id: string, conceptId: string, 
 
 export const FY_END = 'The financial year ends on 31 March.';
 export const WHOLE_RUPEES = 'Give the answer in whole rupees.';
-export const AS29 = 'Apply AS 29 (Provisions, Contingent Liabilities and Contingent Assets).';
 export const MONTHS_IN_USE = 'Depreciation is charged for the months the asset is in use.';
 export const TF_ASK = 'State whether the statement is true or false, and give a reason.';
 

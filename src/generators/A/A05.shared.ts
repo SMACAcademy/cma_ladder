@@ -1,5 +1,5 @@
 /**
- * Shared pieces for the A05 templates (subsidiary books, cash book, petty cash and card sales): firms
+ * Shared pieces for the A05 templates (subsidiary books, cash book, petty cash): firms
  * and what they deal in, parties, dates within one month, account names, conventions, and the bodies
  * of multiple-choice, true/false, long and book-style format questions. Whole-rupee numeric and entry
  * bodies come from the shared Accounts module.
@@ -11,7 +11,6 @@ import type {
   EntryQuestion,
   FormatQuestion,
   FormatRow,
-  LongQuestion,
   McqQuestion,
   QuestionKind,
   TfQuestion,
@@ -51,13 +50,9 @@ export const WHOLE_ANSWER = 'Give the answer in whole rupees.';
 export const ALL_BOOKS = 'The business keeps a Cash Book, the purchases, sales and two returns books, both bills books and the Journal proper.';
 export const SEPARATE_RETURNS = 'Returns are posted to a separate Sales Returns A/c and Purchases Returns A/c.';
 export const SEPARATE_DISCOUNTS = 'Discounts are posted to a separate Discount Allowed A/c and Discount Received A/c.';
-export const GST_NET = 'Purchases and sales are recorded without GST; GST goes to its own input or output accounts.';
-export const GST_RATE = 'The GST rates used are those stated in the question.';
-export const NO_GST = 'Ignore GST.';
-export const FREIGHT_TAXED = 'Trade discount comes off first; freight charged on the invoice is added next, and GST is worked out on that total.';
+
 export const CHEQUES_BANKED = 'A cheque received is banked on the same day and entered straight in the bank column.';
 export const DATE_ORDER = 'Enter the rows of each side in date order.';
-export const SIDE_BY_LABEL = 'A row starting To belongs to the debit side and a row starting By to the credit side.';
 
 // ---------------------------------------------------------------- firms, goods and parties
 
@@ -116,12 +111,6 @@ export const AC = {
   pettyCash: 'Petty Cash A/c',
   commission: 'Commission A/c',
   debtors: 'Sundry Debtors A/c',
-  inputCgst: 'Input CGST A/c',
-  inputSgst: 'Input SGST A/c',
-  inputIgst: 'Input IGST A/c',
-  outputCgst: 'Output CGST A/c',
-  outputSgst: 'Output SGST A/c',
-  outputIgst: 'Output IGST A/c',
 } as const;
 
 // ---------------------------------------------------------------- dates inside one month
@@ -232,36 +221,6 @@ export function tfTemplate(p: {
 }
 
 // ---------------------------------------------------------------- long answers
-
-export function longTemplate(p: {
-  id: string;
-  conceptId: string;
-  difficulty: Difficulty;
-  prompts: ((f: Firm) => string)[];
-  steps: string[];
-  checks: RegExp[];
-  hints: string[];
-  working: string;
-  explanation: string;
-}): Template<LongQuestion> {
-  return {
-    ...meta(p.id, p.conceptId, 'long', p.difficulty, p.steps.length),
-    generate(rng): Body<LongQuestion> {
-      const f = pickFirm(rng);
-      return {
-        prompt: { text: rng.pick(p.prompts)(f) },
-        conventions: [],
-        hints: p.hints,
-        working: [{ title: 'Plan the answer', text: p.working }],
-        explanation: p.explanation,
-        steps: p.steps.map((text) => ({ text, marks: 1 })),
-      };
-    },
-    verify(q) {
-      return q.steps.length === p.checks.length && q.steps.every((s, i) => s.marks === 1 && (p.checks[i]?.test(s.text) ?? false));
-    },
-  };
-}
 
 // ---------------------------------------------------------------- book-style formats
 

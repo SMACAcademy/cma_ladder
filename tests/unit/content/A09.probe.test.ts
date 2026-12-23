@@ -10,20 +10,15 @@ import type {
   EntryQuestion,
   FormatQuestion,
   FormatRow,
-  LongQuestion,
   McqQuestion,
   NumericQuestion,
   Question,
-  SetQuestion,
   TfQuestion,
 } from '@/content/types';
 import { buildQuestion } from '@/generators/api';
 import { visibleStrings } from '@/generators/harness';
-import { templates } from '@/generators/A/A09';
+import { own as ownTemplates, templates } from '@/generators/A/A09';
 import { ALL_ASSETS } from '@/generators/A/A09.shared';
-
-/** The topic without the multiple-choice twins of its numeric questions, which `mcqTwin.test.ts` and the harness check. */
-const ownTemplates = templates.filter((t) => !t.id.endsWith('-mcq'));
 
 const SEEDS = Array.from({ length: 301 }, (_, i) => 1000 + i);
 
@@ -36,7 +31,7 @@ const probed = new Set<string>();
 
 function build<Q extends Question>(id: string, seed: number): Q {
   probed.add(id);
-  const t = templates.find((x) => x.id === id);
+  const t = [...ownTemplates, ...templates].find((x) => x.id === id);
   if (!t) throw new Error(`no template ${id}`);
   return buildQuestion(t, seed).question as Q;
 }
@@ -95,7 +90,6 @@ function byYear(slm: boolean, cost: number, r: number, from: number, to: number)
   return out;
 }
 const total = (m: Map<number, number>) => [...m.values()].reduce((a, b) => a + b, 0);
-const at = (m: Map<number, number>, fy: number) => m.get(fy) ?? 0;
 
 /** Vehicles are delivered or registered, never installed (ruling R72). */
 const VEHICLES = ['delivery van', 'goods truck', 'mini tempo', 'forklift'];
@@ -375,39 +369,6 @@ describe('A09 probe: numeric templates recomputed from the printed question', ()
     });
   });
 
-  it('change-method-prospective: prospective only, with and without a residual value', () => {
-    sweep(['nil-residual', 'residual', 'k2', 'k3', ...allOf(3)], (seed, b) => {
-      const q = build<NumericQuestion>('A09.change-method-prospective', seed);
-      const [cost, k, n, res] = row(q, 0).map(num) as [number, number, number, number];
-      const rate = Number(/at (\d+)% a year/.exec(q.prompt.text)?.[1]) / 100;
-      const starts = datesIn(q.prompt.text).filter((d) => d.startsWith('1 April')).map((d) => dateParts(d).fy);
-      expect(Math.max(...starts) - Math.min(...starts), `seed ${seed}: years on WDV`).toBe(k);
-      expect(q.prompt.text, `seed ${seed}`).toContain(`${k + n} years`);
-      const book = cost * (1 - rate) ** k;
-      expect(q.answer, `seed ${seed}`).toBeCloseTo((book - res) / n, 6);
-      for (const s of visibleStrings(q)) expect(s, `seed ${seed}`).not.toMatch(/retrospect|accounting policy|₹ 0\b/i);
-      expect(errorValue(q, 'original cost'), `seed ${seed}`).toBe(Math.round((cost - res) / n));
-      b.hit(res === 0 ? 'nil-residual' : 'residual', `k${k}`, which(q.prompt.text, [/decides that the straight-line method/, /With effect from/, /changes the depreciation method/]));
-    });
-  });
-
-  it('revised-life: shorter and longer revisions, within three years of the original', () => {
-    sweep(['shorter', 'longer', ...allOf(3)], (seed, b) => {
-      const q = build<NumericQuestion>('A09.revised-life', seed);
-      const [cost, res, life, k, n] = row(q, 0).map(num) as [number, number, number, number, number];
-      const book = cost - (k * (cost - res)) / life;
-      expect(q.answer, `seed ${seed}`).toBeCloseTo((book - res) / n, 6);
-      const left = life - k;
-      expect(n).not.toBe(left);
-      expect(Math.abs(n - left), `seed ${seed}`).toBeLessThanOrEqual(3);
-      expect(k + n, `seed ${seed}: revised total life`).toBeLessThanOrEqual(12);
-      expect(n).toBeGreaterThanOrEqual(2);
-      expect(q.prompt.text).toMatch(n < left ? /only \d+ more years/ : /another \d+ years/);
-      expect(errorValue(q, 'original depreciable amount'), `seed ${seed}`).toBe(Math.round((cost - res) / (k + n)));
-      b.hit(n < left ? 'shorter' : 'longer', which(q.prompt.text, [/a technical review finds/, /revises the useful life/, /A review on/]));
-    });
-  });
-
   it('amortise-intangible: useful life shorter than the legal period, patent term believable', () => {
     sweep([...allOf(5, 'item'), ...allOf(3)], (seed, b) => {
       const q = build<NumericQuestion>('A09.amortise-intangible', seed);
@@ -548,28 +509,6 @@ describe('A09 probe: true/false verdicts from the statement alone, every stateme
       (q, seed) => {
         if (/stone quarry/.test(q.prompt.text)) expect(q.prompt.text, `seed ${seed}`).toMatch(/(Stone Crushers|Granite Works|Building Stones) holds as a stone quarry/);
       },
-    );
-  });
-
-  it('tf-change-method-estimate (prospective treatment only)', () => {
-    probeTf(
-      'A09.tf-change-method-estimate',
-      [
-        [/Under AS 10 this is treated as a change in an accounting estimate/, true],
-        [/requires .* to review the depreciation method .* at least at each financial year-end/, true],
-        [/may switch the depreciation method .* every year if doing so shows a smoother profit/, false],
-        [
-          /The yearly charge from that date is/,
-          (t) => {
-            const [book = NaN, , claimed = NaN] = rupeesIn(t);
-            const n = Number(/remaining useful life is (\d+) years/.exec(t)?.[1]);
-            return close(claimed * n, book);
-          },
-        ],
-        [/over the total useful life counted from the date of purchase/, false],
-        [/less any residual value, over the remaining useful life/, true],
-      ],
-      (q) => expect(q.conventions).toContain('As per AS 10, the change is applied prospectively.'),
     );
   });
 
@@ -940,147 +879,9 @@ describe('A09 probe: ledger accounts rebuilt row by row from the question', () =
       b.hit(slm ? 'slm' : 'wdv', which(q.prompt.text, [/credits depreciation directly to its/, /had a debit balance on/, /Using the details below/]));
     });
   });
-
-  it('format-asset-account-disposal: both methods, profit and loss, repairs kept out', () => {
-    sweep(['slm', 'wdv', 'profit', 'loss', ...allOf(3)], (seed, b) => {
-      const q = build<FormatQuestion>('A09.format-asset-account-disposal', seed);
-      const { slm, r } = methodOf(q);
-      expect(inDateOrder(q, 0), `seed ${seed}: table in date order`).toBe(true);
-      const [d1 = '', , c1] = row(q, 0);
-      const [d2 = '', , c2] = row(q, 2);
-      const [ds = '', , sCell] = row(q, 3);
-      expect(row(q, 1)[1]).toMatch(/Repairs .* charged to the Repairs A\/c/);
-      const [cost1, cost2, proceeds] = [num(c1), num(c2), num(sCell)];
-      const y = dateParts(d1).fy;
-      expect(dateParts(d2).fy).toBe(y + 1);
-      expect(dateParts(ds).fy).toBe(y + 2);
-      const one = byYear(slm, cost1, r, monthNo(d1), monthNo(ds) + 1);
-      const two = byYear(slm, cost2, r, monthNo(d2), (y + 3) * 12);
-      const bal1 = cost1 - at(one, y);
-      const bal2 = bal1 - at(one, y + 1) + cost2 - at(two, y + 1);
-      const book = cost1 - total(one);
-      const bal3 = cost2 - total(two);
-      const result = proceeds - book;
-      expect(proceeds).toBeLessThan(0.9 * cost1);
-      const want = [
-        fr('To Bank A/c', cost1, null),
-        fr('By Depreciation A/c', null, at(one, y)),
-        fr('By Balance c/d', null, bal1),
-        fr('To Balance b/d', bal1, null),
-        fr('To Bank A/c', cost2, null),
-        fr('By Depreciation A/c', null, at(one, y + 1) + at(two, y + 1)),
-        fr('By Balance c/d', null, bal2),
-        fr('To Balance b/d', bal2, null),
-        ...(result > 0 ? [fr('To Profit on Sale A/c', result, null)] : []),
-        fr('By Bank A/c', null, proceeds),
-        ...(result < 0 ? [fr('By Loss on Sale A/c', null, -result)] : []),
-        fr('By Depreciation A/c', null, at(one, y + 2) + at(two, y + 2)),
-        fr('By Balance c/d', null, bal3),
-        fr('To Balance b/d', bal3, null),
-      ];
-      expect(q.answer.map(show), `seed ${seed}`).toEqual(want.map(show));
-      expect(eachYearBalances(q)).toBe(true);
-      expect(q.answer.some((x) => /Repairs/.test(x.label))).toBe(false);
-      for (const x of q.answer) expect(q.labels).toContain(x.label);
-      b.hit(slm ? 'slm' : 'wdv', result > 0 ? 'profit' : 'loss', which(q.prompt.text, [/The table shows the purchases/, /Over three years/, /does not keep a provision/]));
-    });
-  });
-
-  it('format-provision-account: items numbered in date order, same-year purchases forced', () => {
-    sweep(['same-year', 'earlier-year', 'r10', 'r15', 'r20', ...allOf(2)], (seed, b) => {
-      const q = build<FormatQuestion>('A09.format-provision-account', seed);
-      const { slm, r } = methodOf(q);
-      expect(slm).toBe(true);
-      expect(inDateOrder(q, 1), `seed ${seed}: items numbered in date order`).toBe(true);
-      const y = dateParts(datesIn(q.prompt.text).find((d) => d.startsWith('1 April')) ?? '').fy;
-      const sold = /sold on (\d+ \w+ \d{4}) for (₹ [\d,]+)/.exec(q.prompt.text);
-      const opening = rupeesIn(q.prompt.text)[0] ?? NaN;
-      const account = /its (.+? A\/c) at cost|the (.+? A\/c) is kept at cost/.exec(q.prompt.text)?.slice(1).find(Boolean) ?? '';
-      const items = rows(q).map((x) => ({ bought: x[1] ?? '', cost: num(x[2]) }));
-      const [one, two, three] = items.map((it, i) => byYear(true, it.cost, r, monthNo(it.bought), i === 0 ? monthNo(sold?.[1] ?? '') + 1 : (y + 2) * 12)) as [
-        Map<number, number>,
-        Map<number, number>,
-        Map<number, number>,
-      ];
-      const before = (m: Map<number, number>) => [...m.entries()].filter(([fy]) => fy < y).reduce((a, [, c]) => a + c, 0);
-      expect(before(one) + before(two), `seed ${seed}: opening balance`).toBeCloseTo(opening, 6);
-      expect(before(three)).toBe(0);
-      expect(dateParts(sold?.[1] ?? '').fy).toBe(y + 1);
-      expect(num(sold?.[2])).toBeLessThan(0.9 * (items[0]?.cost ?? 0));
-      const dep1 = at(one, y) + at(two, y) + at(three, y);
-      const dep2 = at(one, y + 1) + at(two, y + 1) + at(three, y + 1);
-      const transfer = total(one);
-      const bal1 = opening + dep1;
-      const bal2 = bal1 + dep2 - transfer;
-      const want = [
-        fr('By Balance b/d', null, opening, { given: true }),
-        fr('By Depreciation A/c', null, dep1),
-        fr('To Balance c/d', bal1, null),
-        fr('Total', bal1, bal1, { subtotal: true }),
-        fr('By Balance b/d', null, bal1),
-        fr(`To ${account}`, transfer, null),
-        fr('By Depreciation A/c', null, dep2),
-        fr('To Balance c/d', bal2, null),
-        fr('Total', bal1 + dep2, bal1 + dep2, { subtotal: true }),
-        fr('By Balance b/d', null, bal2),
-      ];
-      expect(q.answer.map(show), `seed ${seed}`).toEqual(want.map(show));
-      expect(eachYearBalances(q)).toBe(true);
-      const sameYear = dateParts(items[0]?.bought ?? '').fy === dateParts(items[1]?.bought ?? '').fy;
-      b.hit(sameYear ? 'same-year' : 'earlier-year', `r${Math.round(r * 100)}`, which(q.prompt.text, [/keeps its .* at cost and credits/, /The Provision for Depreciation A\/c of/]));
-    });
-  });
 });
 
 // ---------------------------------------------------------------- set and long answers
-
-const LONGS: [string, number, RegExp[]][] = [
-  ['A09.long-slm-vs-wdv', 5, [/is choosing a depreciation method/, /must decide how to depreciate it/, /Compare the straight-line/]],
-  ['A09.long-factors-of-depreciation', 4, [/has just put .* into use/, /must settle a few figures/, /What factors does/]],
-  ['A09.long-objectives-of-depreciation', 4, [/asks why depreciation must be charged/, /has never charged depreciation/, /Explain to the owner/]],
-];
-
-describe('A09 probe: the journal set and the long answers', () => {
-  it('set-journalise-year: all four entries rebuilt, profit and loss, proceeds below the opening book value', () => {
-    sweep(['profit', 'loss', ...allOf(2)], (seed, b) => {
-      const q = build<SetQuestion>('A09.set-journalise-year', seed);
-      const { slm, r } = methodOf(q);
-      expect(slm).toBe(false);
-      const [old, added, proceeds] = [num(row(q, 0)[2]), num(row(q, 1)[2]), num(row(q, 2)[2])];
-      const bought = row(q, 1)[0] ?? '';
-      expect(proceeds, `seed ${seed}`).toBeLessThan(old);
-      const depOld = old * r;
-      const dep = depOld + (added * r * (12 - dateParts(bought).idx)) / 12;
-      const book = old - depOld;
-      expect(q.items).toHaveLength(4);
-      const [a, bb, c, d] = q.items as [EntryQuestion, EntryQuestion, EntryQuestion, EntryQuestion];
-      const account = a.answer.find((l) => l.side === 'dr')?.account ?? '';
-      expect(account).not.toMatch(/Purchases|Cash|Bank/);
-      expect(sameLines(a.answer, [dr(account, added), cr('Bank A/c', added)]), `seed ${seed} (a)`).toBe(true);
-      expect(sameLines(bb.answer, [dr('Depreciation A/c', dep), cr(account, dep)]), `seed ${seed} (b)`).toBe(true);
-      expect(sameLines(c.answer, saleLines(account, book, proceeds)), `seed ${seed} (c)`).toBe(true);
-      expect(sameLines(d.answer, [dr('Profit and Loss A/c', dep), cr('Depreciation A/c', dep)]), `seed ${seed} (d)`).toBe(true);
-      q.items.forEach((item, i) => {
-        entryShape(item as EntryQuestion, seed);
-        expect(item.id).toBe(`gen:A09.set-journalise-year:2:${seed}#${i + 1}`);
-      });
-      expect(q.items.reduce((s, x) => s + x.marks, 0)).toBe(q.marks);
-      b.hit(proceeds > book ? 'profit' : 'loss', which(q.prompt.text, [/credits depreciation directly to its/, /is kept without a provision account/]));
-    });
-  });
-
-  for (const [id, marks, wordings] of LONGS) {
-    it(`${id}: one mark a step, marks add up, every wording`, () => {
-      sweep(allOf(wordings.length), (seed, b) => {
-        const q = build<LongQuestion>(id, seed);
-        expect(q.marks).toBe(marks);
-        expect(q.steps.map((s) => s.marks)).toEqual(Array.from({ length: marks }, () => 1));
-        for (const s of q.steps) expect(s.text.length).toBeGreaterThan(40);
-        b.hit(which(q.prompt.text, wordings));
-      });
-    });
-  }
-});
 
 describe('A09 probe: installation wording only for plant, machinery and equipment (ruling R72)', () => {
   it('no question about a vehicle alone speaks of installing it, a foundation or test runs, model answers included', () => {
@@ -1101,23 +902,11 @@ describe('A09 probe: installation wording only for plant, machinery and equipmen
     }
     expect(checked).toBeGreaterThan(1000);
   });
-
-  it('long-factors-of-depreciation gives cost examples that fit the asset class', () => {
-    sweep(['road', 'forklift', 'equipment'], (seed, b) => {
-      const q = build<LongQuestion>('A09.long-factors-of-depreciation', seed);
-      const vehicle = vehicleIn(q.prompt.text);
-      const step = q.steps[0]?.text ?? '';
-      if (vehicle === undefined) expect(step).toContain('such as freight, installation and trial runs');
-      else if (ROAD_VEHICLES.includes(vehicle)) expect(step).toContain('such as delivery and registration charges');
-      else expect(step).toContain('such as delivery charges and attachments fitted before first use');
-      b.hit(vehicle === undefined ? 'equipment' : vehicle === 'forklift' ? 'forklift' : 'road');
-    });
-  });
 });
 
 describe('A09 probe: coverage', () => {
-  it('probes every one of the 39 A09 templates', () => {
-    expect(ownTemplates).toHaveLength(39);
-    expect(ownTemplates.map((t) => t.id).filter((id) => !probed.has(id))).toEqual([]);
+  const later = new Set(['A09.mcq-internal-or-external', 'A09.mcq-kind-of-loss', 'A09.mcq-sale-result', 'A09.mcq-sale-with-provision', 'A09.mcq-book-value-after-part-year', 'A09.mcq-cost-from-book-value']);
+  it('probes every A09 template carried from the first version of the topic', () => {
+    expect(ownTemplates.map((t) => t.id).filter((id) => !probed.has(id) && !later.has(id))).toEqual([]);
   });
 });

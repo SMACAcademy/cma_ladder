@@ -1,56 +1,47 @@
 import { describe, expect, it } from 'vitest';
-import type { EntryLine, EntryQuestion, FormatQuestion, McqQuestion, NumericQuestion, Question, SetQuestion, TfQuestion } from '@/content/types';
+import type { EntryLine, EntryQuestion, FormatQuestion, McqQuestion, NumericQuestion, Question, TfQuestion } from '@/content/types';
 import { buildQuestion, type Template } from '@/generators/api';
 import { runHarness, visibleStrings } from '@/generators/harness';
-import { templates } from '@/generators/A/A04';
+import { own as ownTemplates, templates } from '@/generators/A/A04';
 import { J, accountRows, accountTotals, naturalSide, readBalances, sideSum, tbRows } from '@/generators/A/A04.shared';
 import { mark } from '@/play/marking';
 import { loadDenylist } from '../../../scripts/audit-originality';
 
-/** The topic without the multiple-choice twins of its numeric questions, which `mcqTwin.test.ts` and the harness check. */
-const ownTemplates = templates.filter((t) => !t.id.endsWith('-mcq'));
-
 const DENYLIST = loadDenylist();
 
 const PLAN: [string, Question['kind'], Question['difficulty'], string][] = [
+  ['A04.mcq-balance-from-journal', 'mcq', 'complex', 'c3'],
+  ['A04.mcq-corrected-total', 'mcq', 'complex', 'c7'],
+  ['A04.mcq-suspense-after-move', 'mcq', 'complex', 'c9'],
   ['A04.mcq-ledger-terms', 'mcq', 'easy', 'c1'],
   ['A04.mcq-posting', 'mcq', 'easy', 'c2'],
   ['A04.tf-posting', 'tf', 'easy', 'c2'],
-  ['A04.format-post-compound', 'format', 'medium', 'c2'],
   ['A04.mcq-balance-side', 'mcq', 'easy', 'c3'],
   ['A04.num-balance-amount', 'numeric', 'easy', 'c3'],
   ['A04.num-missing-ledger', 'numeric', 'medium', 'c3'],
   ['A04.format-post-simple', 'format', 'easy', 'c3'],
   ['A04.tf-nominal', 'tf', 'easy', 'c4'],
   ['A04.entry-close-nominal', 'entry', 'easy', 'c4'],
-  ['A04.format-close-nominal', 'format', 'medium', 'c4'],
   ['A04.mcq-tb-purpose', 'mcq', 'easy', 'c5'],
   ['A04.tf-tb-purpose', 'tf', 'easy', 'c5'],
   ['A04.mcq-tb-method', 'mcq', 'easy', 'c6'],
   ['A04.num-tb-methods', 'numeric', 'medium', 'c6'],
-  ['A04.format-total-and-balance', 'format', 'complex', 'c6'],
   ['A04.mcq-tb-side', 'mcq', 'easy', 'c7'],
   ['A04.mcq-misplaced', 'mcq', 'medium', 'c7'],
   ['A04.num-tb-total', 'numeric', 'easy', 'c7'],
   ['A04.num-missing-capital', 'numeric', 'medium', 'c7'],
   ['A04.num-missing-bank', 'numeric', 'complex', 'c7'],
-  ['A04.format-tb-given', 'format', 'easy', 'c7'],
   ['A04.format-tb-balances', 'format', 'medium', 'c7'],
-  ['A04.format-tb-gst', 'format', 'complex', 'c7'],
-  ['A04.format-tb-corrected', 'format', 'complex', 'c7'],
-  ['A04.set-journal-to-tb', 'set', 'complex', 'c7'],
   ['A04.mcq-which-error', 'mcq', 'easy', 'c8'],
   ['A04.mcq-tb-effect', 'mcq', 'medium', 'c8'],
   ['A04.tf-limits', 'tf', 'medium', 'c8'],
-  ['A04.long-limits', 'long', 'medium', 'c8'],
   ['A04.mcq-suspense-side', 'mcq', 'easy', 'c9'],
   ['A04.tf-suspense', 'tf', 'medium', 'c9'],
   ['A04.num-suspense-residual', 'numeric', 'medium', 'c9'],
-  ['A04.format-tb-suspense', 'format', 'complex', 'c9'],
 ];
 
 function byId(id: string): Template {
-  const t = templates.find((x) => x.id === id);
+  const t = [...ownTemplates, ...templates].find((x) => x.id === id);
   if (!t) throw new Error(`no template ${id}`);
   return t;
 }
@@ -76,10 +67,8 @@ function tampered(q: Question): Question {
       const at = q.answer.findIndex((r) => !r.given && !r.subtotal);
       return { ...q, answer: q.answer.map((r, i) => (i === at ? { ...r, cells: r.cells.map((c) => (c === null ? null : c + 1000)) } : r)) };
     }
-    case 'set':
-      return { ...q, items: q.items.map((item, i) => (i === 0 ? (tampered(item) as typeof item) : item)) };
-    case 'long':
-      return { ...q, steps: [...q.steps].reverse() };
+    default:
+      return q;
   }
 }
 
@@ -92,7 +81,15 @@ describe('A04 ledger and trial balance generators', () => {
       const t = byId(id);
       expect([t.kind, t.difficulty, t.conceptId, t.topicId], id).toEqual([kind, difficulty, concept, 'A04']);
     }
-    expect(templates.length).toBeGreaterThanOrEqual(30);
+  });
+
+  it('fits the exam: 18 templates or more, 70% mcq, five mcq at each difficulty, unique ids, every concept served', () => {
+    expect(new Set(templates.map((t) => t.id)).size).toBe(templates.length);
+    expect(templates.length).toBeGreaterThanOrEqual(18);
+    const mcq = templates.filter((t) => t.kind === 'mcq');
+    expect(mcq.length / templates.length).toBeGreaterThanOrEqual(0.7);
+    for (const d of ['easy', 'medium', 'complex'] as const) expect(mcq.filter((t) => t.difficulty === d).length, d).toBeGreaterThanOrEqual(5);
+    for (const c of ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9']) expect(templates.filter((t) => t.conceptId === c).length, c).toBeGreaterThanOrEqual(1);
   });
 
   it('all A04 templates pass the harness over 300 seeds', () => {
@@ -141,8 +138,8 @@ describe('A04 ledger and trial balance generators', () => {
   });
 
   it('format templates mark their own rows for full marks and offer each label named in a slip', () => {
-    const formats = (q: Question): FormatQuestion[] => (q.kind === 'format' ? [q] : q.kind === 'set' ? q.items.flatMap(formats) : []);
-    for (const t of templates.filter((x) => x.kind === 'format' || x.kind === 'set')) {
+    const formats = (q: Question): FormatQuestion[] => (q.kind === 'format' ? [q] : []);
+    for (const t of templates.filter((x) => x.kind === 'format')) {
       for (const seed of [2, 9, 21]) {
         for (const q of formats(buildQuestion(t, seed).question)) {
           const r = mark(q, { kind: 'format', rows: q.answer.map((x) => ({ label: x.label, cells: x.cells })) });
@@ -219,8 +216,8 @@ describe('A04 hand-computed checks', () => {
   });
 
   it('the column rule places the accounts that catch people out', () => {
-    const dr = ['Drawings', 'Sales Returns', 'Discount Allowed', 'Opening Stock', 'Input CGST', 'Input IGST', 'Rent', 'Purchases', 'Bad Debts', 'Cash at Bank'];
-    const cr = ['Capital', 'Sales', 'Purchases Returns', 'Discount Received', 'Bank Overdraft', 'Bank Loan', 'Output SGST', 'Commission Received', 'Bills Payable'];
+    const dr = ['Drawings', 'Sales Returns', 'Discount Allowed', 'Opening Stock', 'Rent', 'Purchases', 'Bad Debts', 'Cash at Bank'];
+    const cr = ['Capital', 'Sales', 'Purchases Returns', 'Discount Received', 'Bank Overdraft', 'Bank Loan', 'Commission Received', 'Bills Payable'];
     for (const n of dr) expect(naturalSide(n), n).toBe('dr');
     for (const n of cr) expect(naturalSide(n), n).toBe('cr');
   });
@@ -237,19 +234,6 @@ describe('A04 hand-computed checks', () => {
     }
   });
 
-  it('a corrected trial balance moves lines but keeps its total; a suspense trial balance agrees only with Suspense A/c', () => {
-    for (let seed = 1; seed <= 60; seed++) {
-      const q = build<FormatQuestion>('A04.format-tb-corrected', seed);
-      const printedTotal = q.prompt.tables?.[0]?.rows.at(-1);
-      expect(printedTotal?.[1]).toBe(printedTotal?.[2]);
-      expect(q.answer.at(-1)?.cells[0]).toBe(q.answer.at(-1)?.cells[1]);
-      const s = build<FormatQuestion>('A04.format-tb-suspense', seed);
-      expect(s.answer.some((r) => r.label === 'Suspense A/c')).toBe(true);
-      const printed = s.prompt.tables?.[0]?.rows.at(-1);
-      expect(printed?.[1]).not.toBe(printed?.[2]);
-    }
-  });
-
   it('a trial balance has blank cells only opposite each amount', () => {
     const rows = tbRows([
       { name: 'Cash in Hand', side: 'dr', amount: 500 },
@@ -260,13 +244,5 @@ describe('A04 hand-computed checks', () => {
       [null, 500],
       [500, 500],
     ]);
-  });
-
-  it('the set adds to ten marks and ends in a trial balance that agrees', () => {
-    for (const seed of [1, 2, 3, 4, 5]) {
-      const q = build<SetQuestion>('A04.set-journal-to-tb', seed);
-      expect(q.items.map((i) => i.id)).toEqual([1, 2, 3].map((n) => `gen:A04.set-journal-to-tb:1:${seed}#${n}`));
-      expect(q.items.reduce((a, i) => a + i.marks, 0)).toBe(10);
-    }
   });
 });

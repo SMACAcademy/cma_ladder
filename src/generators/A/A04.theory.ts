@@ -6,7 +6,7 @@
 import type { McqQuestion } from '@/content/types';
 import { rich } from '@/content/rich';
 import type { Template } from '../api';
-import { err, longTemplate, mcqBody, mcqOk, mcqPool, meta, pickCustomer, pickFirm, pickSupplier, rupees, tfPool } from './A04.shared';
+import { err, mcqBody, mcqOk, mcqPool, meta, pickCustomer, pickFirm, pickSupplier, rupees, tfPool } from './A04.shared';
 
 // ---------------------------------------------------------------- recognition
 
@@ -71,13 +71,14 @@ export const mcqLedgerTermsTemplate = mcqPool({
 
 export const mcqTbPurposeTemplate = mcqPool({
   id: 'A04.mcq-tb-purpose',
+  version: 2,
   conceptId: 'c5',
   difficulty: 'easy',
   hints: ['Think about where a trial balance comes from and what it leads to.'],
   items: [
     {
       stem: 'Which of these comes straight after the ledger accounts have been balanced?',
-      correct: 'Drawing up the list of balances to test the books',
+      correct: 'Drawing up the trial balance',
       why: 'The order is journal, ledger, trial balance, then the financial statements.',
       wrong: [
         ['Showing assets and liabilities in the Balance Sheet', 'Skipped a step.', 'The Balance Sheet comes after the trial balance.'],
@@ -107,10 +108,10 @@ export const mcqTbPurposeTemplate = mcqPool({
     },
     {
       stem: 'Which of these is an objective of preparing a trial balance?',
-      correct: 'To summarise the ledger as a base for the financial statements',
-      why: 'It checks arithmetical accuracy, summarises the ledger and is the base for the financial statements.',
+      correct: 'To give a summary of all the ledger balances',
+      why: 'It checks arithmetical accuracy, and its summary of the ledger is the base for the financial statements.',
       wrong: [
-        ['To replace the ledger', 'Thought the summary replaces the books.', 'The ledger is still needed when detail of an account is wanted.'],
+        ['To take the place of the ledger once it is balanced', 'Thought the summary replaces the books.', 'The ledger is still needed when detail of an account is wanted.'],
         ['To record transactions for the first time', 'Described the journal.', 'First entry is made in the journal.'],
         ['To show the amount due to each customer on each date', 'Described a personal account.', 'That detail stays in the customer’s ledger account.'],
       ],
@@ -409,28 +410,6 @@ export const mcqWhichErrorTemplate: Template<McqQuestion> = {
 
 // ---------------------------------------------------------------- long
 
-export const longLimitsTemplate = longTemplate({
-  id: 'A04.long-limits',
-  conceptId: 'c8',
-  difficulty: 'medium',
-  prompts: [
-    (f) => `The owner of ${f} says: “My trial balance agrees, so my books must be right.” Is the owner right? Explain, with the kinds of error that can stay hidden.`,
-    (f) => `The accountant of ${f} treats an agreed trial balance as proof that the books are free of error. Explain why this is not safe, naming the errors that an agreed trial balance can hide.`,
-  ],
-  steps: [
-    'State that agreement shows arithmetical accuracy only and is not conclusive proof.',
-    'A transaction missing from the journal altogether is missing from both totals.',
-    'The same wrong figure on both sides of a journal entry leaves the totals equal.',
-    'Naming the wrong account in the journal leaves the amount on its proper side, so the totals stay equal.',
-    'A journal entry never carried to the ledger is absent from both totals.',
-    'A journal entry carried to both its accounts twice raises both totals equally.',
-  ],
-  checks: [/arithmetical accuracy/, /missing from the journal/, /wrong figure/, /wrong account/, /never carried/, /twice/],
-  hints: ['Start with what agreement does show.', 'List errors that affect both sides equally.'],
-  working: 'Say what agreement proves, then give each kind of error that changes both sides equally or neither side.',
-  explanation: 'A trial balance tests only whether debits equal credits. Any error that leaves them equal stays hidden, so the trial balance is useful but not conclusive.',
-});
-
 export const theoryTemplates = [
   mcqLedgerTermsTemplate,
   mcqTbPurposeTemplate,
@@ -441,5 +420,4 @@ export const theoryTemplates = [
   tfSuspenseTemplate,
   mcqTbEffectTemplate,
   mcqWhichErrorTemplate,
-  longLimitsTemplate,
 ] as Template[];

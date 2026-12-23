@@ -1,6 +1,6 @@
 /**
- * A09 Depreciation and amortisation: the topic pack (concepts, lesson, cards, hand-written questions,
- * ladder and glossary). Treatments follow AS 10 and AS 26 as taught at Foundation.
+ * A09 Depreciation: the topic pack (concepts, lesson, cards, hand-written questions,
+ * ladder and glossary). The methods are the straight-line and written-down value methods only.
  */
 import { formatRupees as r } from '@/engine/math/money';
 import { cardsLevel, definePack, lessonLevel, questionLevel } from '../pack';
@@ -27,7 +27,7 @@ const concepts: Concept[] = [
     id: 'c2',
     title: 'Straight-line and written-down value methods',
     oneLiner: 'Straight-line charges the same amount each year; written-down value charges a fixed rate on a shrinking book value.',
-    links: ['c1', 'c3', 'c5'],
+    links: ['c1', 'c3'],
   },
   {
     id: 'c3',
@@ -42,15 +42,9 @@ const concepts: Concept[] = [
     links: ['c3', 'c7'],
   },
   {
-    id: 'c5',
-    title: 'Changing the method or the estimated life',
-    oneLiner: 'A new method, life or residual value is applied from the year of change onwards, to the book value on that date.',
-    links: ['c2', 'c1'],
-  },
-  {
     id: 'c6',
-    title: 'Intangible assets and amortisation',
-    oneLiner: 'Bought intangibles such as patents and software are written off over their useful life; this is called amortisation.',
+    title: 'Amortisation, depletion and obsolescence',
+    oneLiner: 'Intangible assets are amortised, natural resources are depleted as they are taken out, and an asset made out of date by something newer is obsolete.',
     links: ['c1', 'c2'],
   },
   {
@@ -232,7 +226,7 @@ const lesson: LessonBlock[] = [
       '• **Straight-line method (SLM)**: yearly depreciation = (cost − residual value) ÷ useful life. The charge is the same every year.',
       '• **Written-down value method (WDV)**: yearly depreciation = book value at the start of the year × rate. The charge falls every year.',
       '',
-      'The same idea handles every other case. An asset used for part of a year is charged for the months in use. When an asset is sold, its book value on the date of sale is compared with the sale price to find a profit or loss. A change in method, useful life or residual value is applied from the year of change onwards, to the book value on that date. Land is usually not depreciated because its life is not limited. Bought intangible assets such as software are written off in the same way, and this is called **amortisation**. Depreciation can be credited to the asset account itself or to a provision for depreciation account.',
+      'The same idea handles every other case. An asset used for part of a year is charged for the months in use. When an asset is sold, its book value on the date of sale is compared with the sale price to find a profit or loss. When a natural resource such as a quarry is used up, the fall in value is called **depletion**; when a patent or a software licence is written off, it is **amortisation**; when something newer makes an asset out of date, it is **obsolescence**. Land is usually not depreciated because its life is not limited. Bought intangible assets such as software are written off in the same way, and this is called **amortisation**. Depreciation can be credited to the asset account itself or to a provision for depreciation account.',
     ].join('\n'),
   },
   {
@@ -364,36 +358,12 @@ const cards: Card[] = [
     'Crediting the asset account with the sale proceeds and leaving the difference sitting in the asset account.',
   ),
   card(
-    9,
-    'c5',
-    'Change in the method of depreciation (AS 10)',
-    'Treated as a change in accounting estimate and applied prospectively: from the year of change, apply the new method to the book value on that date. Earlier years’ figures stay as they are.',
-    `Book value on 1 April 2025 after three years on the straight-line method: ${r(420000)}. Switching to 20% WDV: 2025–26 depreciation = ${r(420000)} × 20% = ${r(84000)}.`,
-    'Applying the new rate to the original cost instead of the book value on the date of change.',
-  ),
-  card(
-    10,
-    'c5',
-    'Revised useful life or residual value',
-    'Spread the book value on the date of revision, less the revised residual value, over the useful life still remaining from that date.',
-    `Book value ${r(300000)} on 1 April 2025; 5 years of life now remain; residual value ${r(20000)}: (${r(300000)} − ${r(20000)}) ÷ 5 = ${r(56000)} a year.`,
-    'Dividing by the total revised life counted from the purchase date instead of the years still remaining.',
-  ),
-  card(
     11,
     'c6',
     'Amortisation',
-    'The depreciation of an intangible asset (AS 26): its cost less residual value, usually nil, spread over its useful life, normally on the straight-line method.',
+    'The depreciation of an intangible asset: its cost less residual value, usually nil, spread over its useful life, normally on the straight-line method.',
     `A software licence bought for ${r(360000)} with a useful life of 4 years and no residual value: amortisation ${r(90000)} a year.`,
     'Writing off a bought intangible in full in the year of purchase, or using a longer legal life when the useful life is shorter.',
-  ),
-  card(
-    12,
-    'c6',
-    'Which intangibles are recorded as assets?',
-    'Those the business controls, that will bring future benefits and whose cost can be measured, such as bought patents, copyrights, trademarks, software, licences and purchased goodwill. Goodwill, brands and customer lists built up inside the business are not recorded as assets.',
-    `Meera & Co. pays ${r(200000)} for a patent with 8 years of useful life left: record a Patents A/c and amortise ${r(25000)} a year. The goodwill the firm has built through its own good service is not recorded.`,
-    'Recording the firm’s own reputation as an asset because it clearly has value.',
   ),
   card(
     13,
@@ -410,6 +380,38 @@ const cards: Card[] = [
     'Depreciation A/c Dr; Provision for Depreciation A/c Cr. The asset account stays at original cost while the provision builds up the accumulated depreciation. The balance sheet shows cost less accumulated depreciation. On a sale, the accumulated depreciation on the asset sold is transferred out of the provision.',
     `Machinery cost ${r(800000)}, accumulated depreciation ${r(240000)}: the balance sheet shows Machinery ${r(800000)} less Provision for Depreciation ${r(240000)} = ${r(560000)}.`,
     'Crediting the year’s depreciation to the asset account when the question says a provision for depreciation account is kept.',
+  ),
+  card(
+    15,
+    'c1',
+    'Internal and external causes of depreciation',
+    'Internal: wear from use, damage from poor handling or from lying idle, and a natural resource running out. External: the passing of time, the end of a legal right, new technology or a change in taste, and accidents such as fire.',
+    `A printer bought for ${r(60000)} still works well, but a better model has cut its value to ${r(15000)}: an external cause.`,
+    'Taking the passing of time for an internal cause. Time runs even if the asset is never used.',
+  ),
+  card(
+    16,
+    'c6',
+    'Depreciation, amortisation, depletion or obsolescence?',
+    'Depreciation: a tangible asset that wears out. Amortisation: an intangible asset such as a patent. Depletion: a natural resource such as a mine, quarry or oil well. Obsolescence: an asset made out of date, often suddenly, by something newer.',
+    `A quarry bought for ${r(900000)} holds 9,000 tonnes of stone. Taking out 1,000 tonnes depletes it by ${r(100000)}.`,
+    'Using the word amortisation for a mine or a quarry, which is a physical asset.',
+  ),
+  card(
+    17,
+    'c4',
+    'Asset Disposal A/c: what goes where',
+    'Debit it with the original cost of the asset sold. Credit it with the depreciation provided on that asset and with the sale price. What is left is the profit (more on the credit side) or the loss (more on the debit side), closed to the Profit and Loss Account.',
+    `Cost ${r(500000)}, provision ${r(320000)}, sold for ${r(200000)}: credits of ${r(520000)} against ${r(500000)}, a profit of ${r(20000)}.`,
+    'Transferring the whole balance of the provision account when only one of several assets has been sold.',
+  ),
+  card(
+    18,
+    'c1',
+    'Three facts about depreciation',
+    'It is charged against profit whether the year ends in a profit or a loss. It is an estimate, because useful life and residual value are estimates. It shares out cost and does not measure what the asset would sell for.',
+    `A firm makes a loss of ${r(40000)} before depreciation of ${r(30000)}: the depreciation is still charged and the loss is ${r(70000)}.`,
+    'Leaving out depreciation in a year of loss.',
   ),
 ];
 
@@ -486,39 +488,6 @@ const handwritten: Question[] = [
     ],
   },
   {
-    id: 'hw:A09:03',
-    templateId: HW,
-    topicId: T,
-    conceptId: 'c6',
-    kind: 'tf',
-    difficulty: 'easy',
-    marks: 2,
-    prompt: {
-      text: `${TF_ASK}\n\nOver fifteen years, Kesar Sweets has built a loyal following through the quality of its sweets. The firm should record this self-built goodwill as an intangible asset and amortise it over its useful life.`,
-    },
-    conventions: ['The firm follows AS 26 (intangible assets).'],
-    hints: ['Was this goodwill bought, or built up inside the business?', 'An intangible is recorded only when its cost can be measured reliably.'],
-    working: [
-      {
-        title: 'Check the statement',
-        text: 'Goodwill built up inside the business has no cost that can be measured reliably and cannot be separated from the business, so it is not recorded as an asset.',
-      },
-    ],
-    explanation:
-      'False. Under AS 26, goodwill generated inside the business is not recognised as an asset. Only goodwill that is bought is recorded.',
-    answer: false,
-    reason:
-      'Under AS 26, goodwill generated inside the business is not recognised as an asset, because its cost cannot be measured reliably and it cannot be separated from the business. Only goodwill that is bought is recorded.',
-    errors: [
-      {
-        value: true,
-        mistake: 'Recorded an intangible because it clearly has value, without asking whether it was bought at a measurable cost.',
-        why: 'Self-built goodwill has no reliable cost and cannot be separated from the business, so it is not recorded as an asset.',
-        key: true,
-      },
-    ],
-  },
-  {
     id: 'hw:A09:04',
     templateId: HW,
     topicId: T,
@@ -559,56 +528,6 @@ const handwritten: Question[] = [
         value: 'd',
         mistake: 'Added the residual value instead of taking it off.',
         why: 'The residual value reduces the amount to be written off; it is never added to cost.',
-      },
-    ],
-  },
-  {
-    id: 'hw:A09:05',
-    templateId: HW,
-    topicId: T,
-    conceptId: 'c5',
-    kind: 'mcq',
-    difficulty: 'medium',
-    marks: 1,
-    prompt: {
-      text: `Indus Packaging bought a sealing machine on 1 April 2022 for ${r(600000)}, expecting to use it for 6 years with no residual value. On 1 April 2025, after three years’ depreciation, a technical review finds the machine will last 5 more years from that date. How much depreciation should be charged each year from 2025–26 onwards?`,
-    },
-    conventions: [
-      'Depreciation is charged on the straight-line method.',
-      'As per AS 10, the revised estimate is applied prospectively.',
-      'The residual value is still nil.',
-      FY_END,
-    ],
-    hints: ['Find the book value on 1 April 2025.', 'Spread that book value over the years still remaining.'],
-    working: [
-      { title: 'Depreciation charged so far', text: `${r(600000)} ÷ 6 × 3 = ${r(300000)}` },
-      { title: 'Book value on 1 April 2025', text: `${r(600000)} − ${r(300000)} = ${r(300000)}` },
-      { title: 'Revised yearly charge', text: `${r(300000)} ÷ 5 = ${r(60000)}` },
-    ],
-    explanation: `A revised useful life changes the charge from the year of revision onwards: the book value of ${r(300000)} is spread over the 5 years that remain.`,
-    options: [
-      { id: 'a', text: r(60000) },
-      { id: 'b', text: r(75000) },
-      { id: 'c', text: r(100000) },
-      { id: 'd', text: r(37500) },
-    ],
-    answer: 'a',
-    errors: [
-      {
-        value: 'b',
-        mistake: 'Spread the original cost over the revised total life.',
-        why: 'Three years’ depreciation has already been charged; only the book value on the date of revision is left to spread.',
-      },
-      {
-        value: 'c',
-        mistake: 'Ignored the revised estimate.',
-        why: 'Useful life is reviewed, and a revised estimate changes the charge from the year of revision.',
-      },
-      {
-        value: 'd',
-        mistake: 'Divided by the total life instead of the remaining life.',
-        why: 'The book value has to be written off over the 5 years still to come, not over the whole life since purchase.',
-        key: true,
       },
     ],
   },
@@ -750,56 +669,6 @@ const handwritten: Question[] = [
         value: 14700,
         mistake: 'Counted 7 months by leaving out August.',
         why: 'The machine was in use from 1 August, so August counts: August to March is 8 months.',
-      },
-    ],
-  },
-  {
-    id: 'hw:A09:09',
-    templateId: HW,
-    topicId: T,
-    conceptId: 'c5',
-    kind: 'numeric',
-    difficulty: 'complex',
-    marks: 4,
-    prompt: {
-      text: `Jyoti Polymers bought an extrusion machine on 1 April 2022 for ${r(900000)} and charged depreciation at 10% a year of original cost on the straight-line method. From 1 April 2025 the firm decides that the written-down value method at 15% a year better matches how the machine is used. Find the depreciation for the year ended 31 March 2026.`,
-    },
-    conventions: [
-      'As per AS 10, the change in method is a change in accounting estimate and is applied prospectively.',
-      'The machine was put to use on the day it was bought.',
-      FY_END,
-      WHOLE_RUPEES,
-    ],
-    hints: [
-      'Find the book value on 1 April 2025 after three years on the straight-line method.',
-      'Apply the new rate to that book value.',
-    ],
-    working: [
-      { title: 'Straight-line depreciation for 2022–23 to 2024–25', text: `${r(900000)} × 10% × 3 = ${r(270000)}` },
-      { title: 'Book value on 1 April 2025', text: `${r(900000)} − ${r(270000)} = ${r(630000)}` },
-      { title: 'Depreciation for 2025–26', text: `${r(630000)} × 15% = ${r(94500)}` },
-    ],
-    explanation: `Applied prospectively, the new method starts from the book value on the date of change: ${r(630000)} × 15% = ${r(94500)}.`,
-    unit: 'rupees',
-    answer: 94500,
-    tolerance: 0,
-    display: r(94500),
-    errors: [
-      {
-        value: 135000,
-        mistake: 'Applied the new rate to the original cost.',
-        why: `The written-down value method works on the book value, which on 1 April 2025 is ${r(630000)}.`,
-        key: true,
-      },
-      {
-        value: 90000,
-        mistake: 'Kept charging on the old method.',
-        why: 'The change takes effect from 2025–26, so that year is charged on the new method.',
-      },
-      {
-        value: 108000,
-        mistake: 'Took off only two years’ depreciation to find the book value.',
-        why: 'The machine was depreciated for three years, 2022–23, 2023–24 and 2024–25, before the change.',
       },
     ],
   },
@@ -956,46 +825,81 @@ const handwritten: Question[] = [
     ],
   },
   {
-    id: 'hw:A09:12',
+    id: 'hw:A09:13',
     templateId: HW,
     topicId: T,
-    conceptId: 'c7',
-    kind: 'long',
-    difficulty: 'medium',
-    marks: 4,
-    prompt: {
-      text: 'Mehta Hardware has always credited depreciation on its shop fittings to the Shop Fittings A/c. Its accountant proposes keeping a Provision for Depreciation A/c instead. Explain how the two ways of recording depreciation differ.',
-    },
+    conceptId: 'c6',
+    difficulty: 'easy',
+    marks: 1,
+    kind: 'mcq',
+    prompt: { text: `Vindhya Stone Works bought a quarry for ${r(1200000)}. Each year its book value is reduced by the share of the stone taken out. What is this called?` },
     conventions: [],
-    hints: [
-      'Compare which account is credited each year and what the asset account then shows.',
-      'Then compare the balance sheet, the profit, and the entries on a sale.',
+    hints: ['Is a quarry an intangible asset, a machine or a natural resource?'],
+    working: [{ title: 'Natural resource used up', text: 'The stone is taken out and cannot be replaced.' }],
+    explanation: 'A mine or a quarry holds a fixed quantity of a natural resource. The fall in value as it is taken out is depletion.',
+    options: [
+      { id: 'a', text: 'Amortisation' },
+      { id: 'b', text: 'Obsolescence' },
+      { id: 'c', text: 'Depletion' },
+      { id: 'd', text: 'Appreciation' },
     ],
-    working: [
-      {
-        title: 'Plan the answer',
-        text: 'Take one point at a time: the yearly entry, the asset account, the balance sheet, then the effect on profit and on a sale.',
-      },
+    answer: 'c',
+    errors: [
+      { value: 'a', mistake: 'Used the word for an intangible asset.', why: 'Amortisation applies to patents, copyrights and the like. A quarry is a physical asset.', key: true },
+      { value: 'b', mistake: 'Took the using up of stone for going out of date.', why: 'Obsolescence comes from something newer or a change in taste.' },
+      { value: 'd', mistake: 'Mixed up a fall in value with a rise.', why: 'Appreciation is an increase in value.' },
     ],
-    explanation:
-      'Both ways charge the same depreciation and give the same book value. They differ in which account is credited and in how much detail the accounts and the balance sheet show.',
-    steps: [
-      {
-        text: 'Yearly entry: under the asset account method, Depreciation A/c is debited and the Shop Fittings A/c credited; under the provision method, the credit goes to Provision for Depreciation A/c instead.',
-        marks: 1,
-      },
-      {
-        text: 'Asset account: under the asset account method it falls each year to the written-down value; under the provision method it stays at original cost and the provision builds up the accumulated depreciation.',
-        marks: 1,
-      },
-      {
-        text: 'Balance sheet: the asset account method shows only the written-down value; the provision method shows original cost less accumulated depreciation, so a reader sees both the cost and how much has been written off.',
-        marks: 1,
-      },
-      {
-        text: 'Profit and sale: the depreciation charged to the Profit and Loss A/c is the same either way; on a sale under the provision method, the accumulated depreciation on the asset sold must be transferred out of the provision before the profit or loss is found.',
-        marks: 1,
-      },
+  },
+  {
+    id: 'hw:A09:14',
+    templateId: HW,
+    topicId: T,
+    conceptId: 'c4',
+    difficulty: 'complex',
+    marks: 1,
+    kind: 'mcq',
+    prompt: { text: `Tara Printers keeps its machines at cost with a Provision for Depreciation A/c. A machine that cost ${r(400000)}, with ${r(160000)} provided on 1 April 2025, was sold on 30 September 2025 for ${r(210000)}. What was the result of the sale?` },
+    conventions: ['Depreciation is charged at 10% of original cost a year on the straight-line method.', 'Depreciation is charged for the months the asset is in use.', FY_END],
+    hints: ['Six months of the year of sale have still to be charged.'],
+    working: [{ title: 'Provision, book value, result', text: `Provision: ${r(160000)} + ${r(20000)} = ${r(180000)}. Book value: ${r(400000)} − ${r(180000)} = ${r(220000)}. Result: ${r(210000)} − ${r(220000)} = loss ${r(10000)}` }],
+    explanation: `Depreciation for six months, ${r(20000)}, is added to the provision first. The book value is then ${r(220000)}, and the price of ${r(210000)} is ${r(10000)} less.`,
+    options: [
+      { id: 'a', text: `Loss of ${r(10000)}` },
+      { id: 'b', text: `Profit of ${r(10000)}` },
+      { id: 'c', text: `Loss of ${r(30000)}` },
+      { id: 'd', text: `Loss of ${r(190000)}` },
+    ],
+    answer: 'a',
+    errors: [
+      { value: 'c', mistake: 'Left out the depreciation for the year of sale.', why: 'The machine was used for six months of that year, so those months are charged before the sale.', key: true },
+      { value: 'b', mistake: 'Took the loss for a profit.', why: 'The price is below the book value.' },
+      { value: 'd', mistake: 'Compared the price with the cost.', why: 'The provision on the machine is taken off its cost first.' },
+    ],
+  },
+  {
+    id: 'hw:A09:15',
+    templateId: HW,
+    topicId: T,
+    conceptId: 'c2',
+    difficulty: 'medium',
+    marks: 1,
+    kind: 'mcq',
+    prompt: { text: 'Under which method can the book value of a machine reach exactly nil at the end of its useful life?' },
+    conventions: [],
+    hints: ['Which method takes off the same amount every year?'],
+    working: [{ title: 'Look at what is left each year', text: 'Taking a fixed percentage of what is left always leaves something behind.' }],
+    explanation: 'The straight-line method takes off an equal amount each year, so with no residual value the last charge brings the book value to nil. A percentage of a falling balance never does.',
+    options: [
+      { id: 'a', text: 'The written-down value method, at any rate' },
+      { id: 'b', text: 'The straight-line method, with no residual value' },
+      { id: 'c', text: 'Both methods, if the rate is the same' },
+      { id: 'd', text: 'Neither method, whatever the residual value' },
+    ],
+    answer: 'b',
+    errors: [
+      { value: 'a', mistake: 'Mixed up the two methods.', why: 'The written-down value charge is a share of what is left, so something always remains.', key: true },
+      { value: 'c', mistake: 'Thought equal rates give equal charges.', why: 'One rate works on the cost and the other on a falling balance.' },
+      { value: 'd', mistake: 'Carried the feature of the written-down value method over to both.', why: 'Equal charges can use up the whole cost.' },
     ],
   },
 ];
@@ -1010,11 +914,10 @@ const ladder = [
   questionLevel(T, 3, 'recognition', 'Spot the idea', 10, 0.8, {
     kinds: ['tf', 'mcq'],
     difficulty: ['easy'],
-    handwrittenIds: hw(1, 3, 4),
+    handwrittenIds: hw(1, 4, 13),
   }),
   questionLevel(T, 4, 'practice', 'First calculations', 8, 0.7, {
-    kinds: ['numeric'],
-    difficulty: ['easy'],
+    templateIds: ['A09.slm-annual', 'A09.slm-rate-from-life', 'A09.wdv-annual-mcq', 'A09.cost-to-capitalise-mcq', 'A09.amortise-intangible'],
     handwrittenIds: hw(7),
   }),
   questionLevel(
@@ -1024,14 +927,14 @@ const ladder = [
     'Guided practice',
     6,
     0.7,
-    { kinds: ['tf', 'mcq', 'numeric', 'entry', 'format'], difficulty: ['medium'], handwrittenIds: hw(2, 5) },
+    { kinds: ['mcq', 'numeric', 'entry'], difficulty: ['medium'], handwrittenIds: hw(15) },
     { hintsOpen: true },
   ),
   questionLevel(T, 6, 'medium', 'Methods and part-years', 8, 0.7, {
     templateIds: [
-      'A09.wdv-second-year',
-      'A09.book-value-after-n',
-      'A09.prorata-purchase',
+      'A09.wdv-second-year-mcq',
+      'A09.book-value-after-n-mcq',
+      'A09.prorata-purchase-mcq',
       'A09.residual-from-charge',
       'A09.mcq-method-suits-asset',
       'A09.format-asset-account-one-year',
@@ -1039,25 +942,22 @@ const ladder = [
     handwrittenIds: hw(6, 8),
   }),
   questionLevel(T, 7, 'medium', 'Selling an asset', 8, 0.7, {
-    templateIds: ['A09.disposal-slm-profit', 'A09.entry-disposal-loss', 'A09.set-journalise-year'],
+    templateIds: ['A09.disposal-slm-profit', 'A09.mcq-sale-result', 'A09.entry-disposal-loss-mcq', 'A09.entry-annual-charge-provision-mcq', 'A09.tf-provision-account-asset-at-cost-pair'],
     handwrittenIds: hw(10),
   }),
   questionLevel(T, 8, 'complex', 'Harder problems', 6, 0.7, {
-    kinds: ['numeric', 'entry', 'format'],
+    kinds: ['mcq', 'numeric'],
     difficulty: ['complex'],
-    handwrittenIds: hw(9, 11),
+    handwrittenIds: hw(14),
   }),
   questionLevel(T, 9, 'mixed', 'Mixed review', 10, 0.7, {
-    kinds: ['tf', 'mcq', 'numeric', 'entry', 'format', 'set', 'long'],
+    kinds: ['tf', 'mcq', 'numeric', 'entry', 'format'],
     difficulty: ['easy', 'medium', 'complex'],
-    handwrittenIds: hw(12),
+    handwrittenIds: hw(2, 11),
   }),
   questionLevel(T, 10, 'challenge', 'Challenge', 10, 0.6, {
-    kinds: ['tf', 'mcq', 'numeric', 'entry'],
+    kinds: ['mcq', 'numeric', 'entry'],
     difficulty: ['medium', 'complex'],
-  }),
-  questionLevel(T, 11, 'long', 'Exam-length questions', 2, 0.6, {
-    templateIds: ['A09.format-asset-account-disposal', 'A09.long-slm-vs-wdv'],
   }),
 ];
 
@@ -1079,11 +979,8 @@ const glossary = [
     definition: 'An account credited with each year’s depreciation so that the asset account can stay at original cost.',
   },
   { term: 'Accumulated depreciation', definition: 'The total depreciation charged on an asset from the date it was put to use up to a given date.' },
-  {
-    term: 'Change in accounting estimate',
-    definition:
-      'A revision of an estimate such as useful life or residual value; a change in the depreciation method is treated the same way. It is applied from the year of the change onwards.',
-  },
+  { term: 'Depletion', definition: 'The fall in value of a natural resource, such as a mine or a quarry, as it is taken out and used up.' },
+  { term: 'Obsolescence', definition: 'The loss of value of an asset that is made out of date by new technology or a change in taste, even when it still works.' },
 ];
 
 export const pack = definePack({
@@ -1094,7 +991,7 @@ export const pack = definePack({
     unitTitle: 'Accounting fundamentals',
     title: 'Depreciation: straight line and diminishing balance',
     summary:
-      'Why the cost of an asset is shared across the years that use it: the straight-line and written-down value methods, part-year charges, sales, changes in estimates, amortisation of intangibles and the two ways of recording depreciation.',
+      'Why the cost of an asset is shared across the years that use it: the straight-line and written-down value methods, part-year charges, sales, amortisation, depletion and obsolescence, and the two ways of recording depreciation.',
   },
   concepts,
   lesson,

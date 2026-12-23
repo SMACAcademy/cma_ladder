@@ -3,12 +3,11 @@
  * prompt carries a table of facts, including whose books the entry is for; `verify` reads that table back,
  * rebuilds the expected lines by its own rules and compares.
  */
-import type { CommonError, EntryLine, EntryQuestion } from '@/content/types';
+import type { EntryLine, EntryQuestion } from '@/content/types';
 import { rich } from '@/content/rich';
 import type { Template } from '../api';
 import type { Rng } from '../rng';
 import {
-  BAD,
   BANK,
   BP,
   BR,
@@ -16,7 +15,6 @@ import {
   BY_CHEQUE,
   CASH,
   CHARGES,
-  DEFICIENCY,
   DISC,
   DISCOUNT_MONTHS,
   INTEREST,
@@ -135,6 +133,7 @@ export const entryDiscountTemplate = entryTemplate({
   conceptId: 'c3',
   difficulty: 'easy',
   marks: 2,
+  version: 2,
   build(rng) {
     const [x, y] = parties(rng, 2) as [string, string];
     const a = rng.step(12000, 300000, 6000);
@@ -159,7 +158,7 @@ export const entryDiscountTemplate = entryTemplate({
       errors: [
         err([L(BANK, 'dr', a - d), L(DISC, 'dr', d), L(acc(y), 'cr', a)], `Credited ${acc(y)}.`, `${poss(y)} account was settled when the bill was received; what leaves the books now is the bill.`, true),
         err([L(BANK, 'dr', a), L(BR, 'cr', a)], 'Left out the discount.', `The bank keeps ${rupees(d)} as discount, so only ${rupees(a - d)} comes into the bank.`),
-        err([L(BANK, 'dr', a - d), L(BR, 'cr', a - d)], 'Credited Bills Receivable with the net proceeds.', 'The whole bill leaves the books, so Bills Receivable is credited with its full amount and the discount is debited separately.'),
+        err([L(BANK, 'dr', a), L(BR, 'cr', a - d), L(DISC, 'cr', d)], 'Treated the discount as a gain.', 'The bank keeps the discount, so it is an expense and is debited. The bill leaves the books at its full amount.'),
       ],
     });
   },
@@ -211,6 +210,7 @@ export const entryCollectionTemplate = entryTemplate({
   conceptId: 'c3',
   difficulty: 'medium',
   marks: 3,
+  version: 2,
   build(rng) {
     const [x, y] = parties(rng, 2) as [string, string];
     const a = amountOf(rng);
@@ -252,7 +252,7 @@ export const entryCollectionTemplate = entryTemplate({
       errors: [
         err([L(BANK, 'dr', a - ch), L(CHARGES, 'dr', ch), L(BR, 'cr', a)], 'Credited Bills Receivable.', 'Bills Receivable was credited when the bill was sent for collection; the bill now sits in Bills Sent for Collection.', true),
         err([L(BANK, 'dr', a), L(BSC, 'cr', a)], 'Left out the collection charges.', `The bank keeps ${rupees(ch)}, so only ${rupees(a - ch)} is credited to the bank.`),
-        err([L(BANK, 'dr', a - ch), L(BSC, 'cr', a - ch)], 'Closed the account with the net amount.', 'Bills Sent for Collection holds the full amount of the bill, and the charges are debited separately.'),
+        err([L(BANK, 'dr', a), L(BSC, 'cr', a - ch), L(CHARGES, 'cr', ch)], 'Treated the charges as an income.', 'The bank keeps its charges, so they are an expense and are debited. The bill leaves the account at its full amount.'),
       ],
     });
   },
@@ -342,12 +342,13 @@ export const entryDishonourDiscountedTemplate = entryTemplate({
   conceptId: 'c4',
   difficulty: 'medium',
   marks: 3,
+  version: 2,
   build(rng) {
     const [x, y] = parties(rng, 2) as [string, string];
     const a = amountOf(rng);
     const n = notingOf(rng);
     return entryBody(rng, {
-      prompt: rich(`${x} had discounted with the bank a bill accepted by ${y}. On the due date the bill was dishonoured; the bank paid the noting charges and debited ${poss(x)} account. Pass the entry in the books of ${x}.`, [
+      prompt: rich(`${x} had discounted with the bank a bill accepted by ${y}. The bill was dishonoured on maturity; the bank paid the noting charges and debited ${poss(x)} account. Pass the entry in the books of ${x}.`, [
         facts({ drawer: x, drawee: y, rows: [['Amount of the bill', rupees(a)], ['Noting charges paid by the bank', rupees(n)]], books: x }),
       ]),
       conventions: [WHOLE, 'The noting charges are to be recovered from the acceptor.'],
@@ -565,121 +566,6 @@ export const entryRetirementTemplate = entryTemplate({
   },
 });
 
-// ---------------------------------------------------------------- c7: insolvency
-
-export const entryInsolvencyTemplate = entryTemplate({
-  id: 'A10.entry-insolvency',
-  conceptId: 'c7',
-  difficulty: 'complex',
-  marks: 4,
-  build(rng) {
-    const [x, y] = parties(rng, 2) as [string, string];
-    const a = amountOf(rng);
-    const n = rng.step(100, 500, 100);
-    const p = rng.pick([20, 25, 40, 50, 60, 75]);
-    const due = a + n;
-    const got = (due * p) / 100;
-    const lost = due - got;
-    const inY = rng.bool();
-    const books = inY ? y : x;
-    const mk = (g: number, l: number, total: number) =>
-      inY ? [L(acc(x), 'dr', total), L(CASH, 'cr', g), L(DEFICIENCY, 'cr', l)] : [L(CASH, 'dr', g), L(BAD, 'dr', l), L(acc(y), 'cr', total)];
-    const aGot = (a * p) / 100;
-    return entryBody(rng, {
-      prompt: rich(`A bill drawn by ${x} on ${y} was dishonoured; the noting charges paid by ${x} were charged to ${y}. ${y} was later declared insolvent, and a first and final dividend was paid in cash from the estate. Pass the entry for the final settlement in the books of ${books}.`, [
-        facts({ drawer: x, drawee: y, rows: [['Amount of the bill', rupees(a)], ['Noting charges', rupees(n)], ['First and final dividend', `${p} paise in the rupee`]], books }),
-      ]),
-      conventions: [WHOLE, 'The dishonour and the noting charges have already been recorded in both sets of books.', inY ? 'The insolvent acceptor transfers the amount not paid to a Deficiency Account.' : 'The amount not received is written off as bad debts.'],
-      hints: ['Amount due = bill + noting charges.', `The estate pays ${p} paise for every rupee due.`],
-      working: [
-        { title: 'Amount due', text: `${rupees(a)} + ${rupees(n)} = ${rupees(due)}` },
-        { title: 'Dividend', text: `${rupees(due)} × ${p}/100 = ${rupees(got)}; not paid ${rupees(lost)}` },
-      ],
-      explanation: inY
-        ? `${y} owed ${x} ${rupees(due)}; paying ${rupees(got)} closes the account, and the ${rupees(lost)} not paid goes to the Deficiency Account.`
-        : `${x} receives ${rupees(got)} of the ${rupees(due)} due and writes off ${rupees(lost)} as bad debts.`,
-      answer: mk(got, lost, due),
-      narration: 'Being the first and final dividend on insolvency, and the balance written off.',
-      distractors: inY ? [BP, BAD] : [BR, DEFICIENCY],
-      errors: [
-        err(mk(aGot, a - aGot, a), 'Left out the noting charges.', `${y} owed the noting charges too, so the amount due is ${rupees(due)}.`, true),
-        err(mk(lost, got, due), 'Swapped the dividend and the amount not paid.', `${p} paise in the rupee is what is paid; the rest is not paid.`),
-        err(inY ? [L(acc(x), 'dr', due), L(CASH, 'cr', due)] : [L(CASH, 'dr', due), L(acc(y), 'cr', due)], 'Recorded the whole amount as paid.', `Only ${p} paise in the rupee is paid on insolvency.`),
-      ],
-    });
-  },
-  expected(q) {
-    const w = who(q);
-    const due = detailAmount(q, 'Amount of the bill') + detailAmount(q, 'Noting charges');
-    const got = (due * detailAmount(q, 'First and final dividend')) / 100;
-    if (!w.drawer || !w.drawee) return null;
-    if (w.books === w.drawee) return [L(acc(w.drawer), 'dr', due), L(CASH, 'cr', got), L(DEFICIENCY, 'cr', due - got)];
-    if (w.books === w.drawer) return [L(CASH, 'dr', got), L(BAD, 'dr', due - got), L(acc(w.drawee), 'cr', due)];
-    return null;
-  },
-});
-
-// ---------------------------------------------------------------- c8: accommodation, remitting the acceptor's share
-
-const RATIOS: [number, number][] = [
-  [2, 1],
-  [3, 2],
-  [1, 2],
-  [3, 1],
-  [2, 3],
-  [1, 3],
-];
-
-export const entryAccommodationTemplate = entryTemplate({
-  id: 'A10.entry-accommodation-remit',
-  version: 2,
-  conceptId: 'c8',
-  difficulty: 'complex',
-  marks: 4,
-  build(rng) {
-    const [x, y] = parties(rng, 2) as [string, string];
-    const [a, b] = rng.pick(RATIOS);
-    const s = a + b;
-    const j = rng.int(Math.ceil(24000 / (1200 * s)), Math.floor(300000 / (1200 * s)));
-    const face = 1200 * s * j;
-    const rate = rng.pick([9, 10, 12, 15, 18]);
-    const m = rng.int(2, 4);
-    const disc = (face * rate * m) / 1200;
-    const yFace = (face * b) / s;
-    const yDisc = (disc * b) / s;
-    const yCash = yFace - yDisc;
-    const errors: CommonError<EntryLine[]>[] = [
-      err([L(acc(y), 'dr', yCash), L(BANK, 'cr', yCash)], 'Left out the acceptor’s share of the discount.', `${y} uses ${b}/${s} of the funds, so ${y} bears ${rupees(yDisc)} of the discount, which is charged to ${acc(y)}.`, true),
-      err([L(acc(y), 'dr', yFace), L(BANK, 'cr', yFace)], 'Sent the acceptor a share of the full amount of the bill.', `The bank paid only the amount less discount; ${poss(y)} share of the cash is ${rupees(yCash)}.`),
-      err([L(acc(y), 'dr', (face - disc) * (a / s) + (disc * a) / s), L(BANK, 'cr', ((face - disc) * a) / s), L(DISC, 'cr', (disc * a) / s)], 'Used the drawer’s share of the ratio.', `${poss(y)} share is ${b} ${b === 1 ? 'part' : 'parts'} out of ${s}.`),
-    ];
-    return entryBody(rng, {
-      prompt: rich(`For mutual accommodation ${x} drew a bill on ${y}, payable ${m} months after date, which ${y} accepted. ${x} discounted it at once and now sends ${y} the acceptor’s share of the proceeds by cheque, charging ${y} with the acceptor’s share of the discount. Pass this entry in the books of ${x}.`, [
-        facts({ drawer: x, drawee: y, rows: [['Amount of the bill', rupees(face)], ['Term', months(m)], ['Rate of discount', perYear(rate)], ['Proceeds shared (drawer : acceptor)', `${a}:${b}`]], books: x }),
-      ]),
-      conventions: [DISCOUNT_MONTHS, 'The discount is borne in the same ratio as the proceeds are shared.', 'The whole discount was debited to Discount on Bills Account when the bill was discounted.', WHOLE],
-      hints: ['Find the discount and the acceptor’s share of it.', 'The acceptor’s account is debited with the acceptor’s share of the bill: cash sent plus discount charged.'],
-      working: [
-        { title: 'Discount', text: `${rupees(face)} × ${rate}% × ${m}/12 = ${rupees(disc)}; ${poss(y)} share ${b}/${s} = ${rupees(yDisc)}` },
-        { title: 'Cash sent', text: `${rupees(yFace)} − ${rupees(yDisc)} = ${rupees(yCash)}` },
-      ],
-      explanation: `${acc(y)} is debited with ${poss(y)} share of the bill, ${rupees(yFace)}: ${rupees(yCash)} sent by cheque and ${rupees(yDisc)} of discount transferred from ${DISC}.`,
-      answer: [L(acc(y), 'dr', yFace), L(BANK, 'cr', yCash), L(DISC, 'cr', yDisc)],
-      narration: `Being ${poss(y)} share of the proceeds sent and ${poss(y)} share of the discount charged.`,
-      distractors: [BR, BP],
-      errors,
-    });
-  },
-  expected(q) {
-    const w = who(q);
-    const face = detailAmount(q, 'Amount of the bill');
-    const disc = (face * detailAmount(q, 'Rate of discount') * detailAmount(q, 'Term')) / 1200;
-    const [a, b] = (detail(q, 'Proceeds shared (drawer : acceptor)') ?? '').split(':').map(Number) as [number, number];
-    const share = b / (a + b);
-    return w.drawee && w.books === w.drawer ? [L(acc(w.drawee), 'dr', face * share), L(BANK, 'cr', (face - disc) * share), L(DISC, 'cr', disc * share)] : null;
-  },
-});
-
 export const entryTemplates: Template[] = [
   entryAcceptanceTemplate,
   entryDiscountTemplate,
@@ -692,6 +578,4 @@ export const entryTemplates: Template[] = [
   entryDishonourDraweeTemplate,
   entryRenewalTemplate,
   entryRetirementTemplate,
-  entryInsolvencyTemplate,
-  entryAccommodationTemplate,
 ] as Template[];

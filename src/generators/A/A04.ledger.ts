@@ -317,87 +317,10 @@ export const formatPostSimpleTemplate: Template<FormatQuestion> = {
   verify: postOk,
 };
 
-export const formatPostCompoundTemplate: Template<FormatQuestion> = {
-  ...meta('A04.format-post-compound', 'c2', 'format', 'medium', 4),
-  generate(rng) {
-    const open = rng.step(15000, 40000, 500);
-    const flow = rng.step(40000, 90000, 500);
-    const small = rng.step(1000, 5000, 500);
-    const disc = rng.step(300, 1500, 100);
-    const paid = open - disc;
-    if (rng.bool()) {
-      const account = `${pickSupplier(rng)} A/c`;
-      return postFormat(rng, {
-        account,
-        rows: [J('7 April', 'Purchases A/c', account, flow), J('11 April', account, 'Purchases Returns A/c', small), J('19 April', account, 'Bank A/c', paid), J('19 April', account, 'Discount Received A/c', disc)],
-        opening: { side: 'cr', amount: open },
-        lead: pickFirm(rng),
-        extraHint: 'The payment on 19 April came with a discount, so two lines debit the supplier.',
-        distractors: [L.cdBy, L.bdTo, 'By Bank A/c', 'To Purchases A/c', 'By Discount Received A/c', 'To Discount Allowed A/c'],
-        errors: [
-          err(L.cdBy, 'Wrote the balance carried down on the credit side.', 'The credit side is the bigger one, so the line goes on the debit side.', true),
-          err('By Discount Received A/c', 'Posted the discount to the credit side.', 'The discount reduces what is owed, so it is debited to the supplier with the payment.'),
-          err('To Purchases A/c', 'Posted the purchase to the debit side.', 'The journal credits the supplier, so the purchase is on the credit side.'),
-        ],
-      });
-    }
-    const account = `${pickCustomer(rng)} A/c`;
-    return postFormat(rng, {
-      account,
-      rows: [J('7 April', account, 'Sales A/c', flow), J('19 April', 'Bank A/c', account, paid), J('19 April', 'Discount Allowed A/c', account, disc), J('26 April', 'Bad Debts A/c', account, small)],
-      opening: { side: 'dr', amount: open },
-      lead: pickFirm(rng),
-      extraHint: 'The receipt on 19 April came with a discount, so two lines credit the customer.',
-      distractors: [L.cdTo, L.bdBy, 'To Bank A/c', 'By Sales A/c', 'To Discount Allowed A/c', 'By Discount Received A/c'],
-      errors: [
-        err(L.cdTo, 'Wrote the balance carried down on the debit side.', 'The debit side is the bigger one, so the line goes on the credit side.', true),
-        err('To Discount Allowed A/c', 'Posted the discount to the debit side.', 'The discount clears part of the debt, so it is credited to the customer with the receipt.'),
-        err('By Sales A/c', 'Posted the sale to the credit side.', 'The journal debits the customer, so the sale is on the debit side.'),
-      ],
-    });
-  },
-  verify: postOk,
-};
-
 // ---------------------------------------------------------------- c4: closing nominal accounts
 
 const EXPENSES = ['Rent A/c', 'Salaries A/c', 'Advertisement A/c', 'Insurance A/c'] as const;
 const INCOMES = ['Commission Received A/c', 'Interest Received A/c'] as const;
-
-export const formatCloseNominalTemplate: Template<FormatQuestion> = {
-  ...meta('A04.format-close-nominal', 'c4', 'format', 'medium', 3),
-  generate(rng) {
-    const y = pickYearEnd(rng);
-    const expense = rng.bool();
-    const account = expense ? rng.pick(EXPENSES) : rng.pick(INCOMES);
-    const a = expense ? rng.step(8000, 40000, 500) : rng.step(4000, 16000, 500);
-    const b = expense ? rng.step(4000, 24000, 500) : rng.step(2000, 8000, 500);
-    const rows = expense
-      ? [J(`12 June ${y - 1}`, account, 'Bank A/c', a), J(`20 January ${y}`, account, 'Cash A/c', b)]
-      : [J(`12 June ${y - 1}`, 'Bank A/c', account, a), J(`20 January ${y}`, 'Cash A/c', account, b)];
-    const total = a + b;
-    return ledgerBody(rng, {
-      prompt: rich(`Post the entries below to ${account} for the year ended 31 March ${y} and close the account for the year.`, [journalTable(rows)]),
-      conventions: [FY_END, JOURNAL_RIGHT, 'This account has no opening balance.', WHOLE],
-      hints: ['First post the two lines.', 'Is this an asset or liability to carry forward, or an income or expense of the year?'],
-      working: [
-        { title: 'Post', text: `Two entries, ${rupees(a)} and ${rupees(b)}, total ${rupees(total)}.` },
-        { title: 'Close', text: `A nominal account is not carried forward: ${rupees(total)} is transferred to the Profit and Loss Account.` },
-      ],
-      explanation: `${account} is nominal, so its whole ${rupees(total)} goes to the Profit and Loss Account and nothing is brought down.`,
-      title: account,
-      columns: LEDGER_COLUMNS,
-      answer: accountRows(rows, account, null, 'pl'),
-      distractors: expense ? [L.cdBy, L.plTo, 'By Bank A/c', 'By Cash A/c', L.bdTo] : [L.cdTo, L.plBy, 'To Bank A/c', 'To Cash A/c', L.bdBy],
-      errors: expense
-        ? [err(L.cdBy, 'Carried the expense forward.', 'An expense belongs to the year and is closed to the Profit and Loss Account.', true), err(L.plTo, 'Put the transfer on the debit side.', 'The debit side is the bigger one, so the transfer goes on the credit side.')]
-        : [err(L.cdTo, 'Carried the income forward.', 'An income belongs to the year and is closed to the Profit and Loss Account.', true), err(L.plBy, 'Put the transfer on the credit side.', 'The credit side is the bigger one, so the transfer goes on the debit side.')],
-    });
-  },
-  verify(q) {
-    return ledgerOk(q, accountRows(readJournal(q.prompt.tables?.[0]), q.title, null, 'pl'));
-  },
-};
 
 const PL = 'Profit and Loss A/c';
 const CLOSE_ASK = /The (.+? A\/c) shows a (debit|credit) balance of ₹ ([\d,]+)/;
@@ -444,7 +367,5 @@ export const ledgerTemplates = [
   numBalanceAmountTemplate,
   numMissingLedgerTemplate,
   formatPostSimpleTemplate,
-  formatPostCompoundTemplate,
-  formatCloseNominalTemplate,
   entryCloseNominalTemplate,
 ] as Template[];

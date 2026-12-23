@@ -4,12 +4,11 @@
  * entries, and a set of closing entries. Each `verify` reads the figures back from the prompt and rebuilds
  * the entry from the rule, independent of how `generate` built it.
  */
-import type { CommonError, EntryLine, EntryQuestion, SetQuestion } from '@/content/types';
+import type { EntryLine, EntryQuestion } from '@/content/types';
 import { rich, table } from '@/content/rich';
 import type { Template } from '../api';
 import {
   FY_END,
-  TOPIC,
   WHOLE,
   entryBody,
   entryOk,
@@ -25,7 +24,6 @@ import {
   readAmount,
   rupees,
   rupeesIn,
-  sumOf,
   yearEnd,
 } from './A11.shared';
 
@@ -247,7 +245,7 @@ const LOSS = 'Loss by Fire A/c';
 const RECORDED = 'The cost of the goods destroyed has already been recorded by debiting Loss by Fire A/c and crediting Trading A/c.';
 
 export const entryAbnormalLossTemplate: Template<EntryQuestion> = {
-  ...meta('A11.entry-abnormal-loss-claim', 'c7', 'entry', 'medium', 2, 2),
+  ...meta('A11.entry-abnormal-loss-claim', 'c7', 'entry', 'medium', 2, 3),
   generate(rng) {
     const t = pickTrader(rng);
     const y = pickYear(rng);
@@ -270,7 +268,8 @@ export const entryAbnormalLossTemplate: Template<EntryQuestion> = {
       distractors: [TRADING, PURCHASES, CASH],
       errors: [
         err([line(PL, 'dr', cost), line(LOSS, 'cr', cost)], 'Wrote off the whole cost and ignored the claim.', 'The insurer will pay the claim, so only the part not covered is a loss.', true),
-        err([line(CASH, 'dr', claim), line(PL, 'dr', loss), line(LOSS, 'cr', cost)], 'Debited Cash A/c for the claim.', 'The claim has been admitted but not yet received; it is a receivable.'),
+        err([line(CLAIM, 'dr', loss), line(PL, 'dr', claim), line(LOSS, 'cr', cost)], 'Swapped the claim and the loss.', 'The insurer owes the claim; only the rest of the cost is a loss.'),
+        err([line(LOSS, 'dr', cost), line(CLAIM, 'cr', claim), line(PL, 'cr', loss)], 'Reversed the entry.', 'The claim is an asset and the loss an expense, so both are debited; Loss by Fire A/c is closed by a credit.'),
         err([line(CLAIM, 'dr', claim), line(TRADING, 'dr', loss), line(LOSS, 'cr', cost)], 'Charged the loss to the Trading Account.', 'An abnormal loss is not part of the cost of goods sold; it is charged to the Profit and Loss Account.'),
       ],
     });
@@ -405,7 +404,7 @@ function roundTo100(n: number): number {
 const STOCK_VIA_TRADING = 'Closing stock is brought into the books through the Trading Account; purchases are not adjusted for it.';
 
 export const entryClosingTemplate: Template<EntryQuestion> = {
-  ...meta('A11.entry-closing', 'c8', 'entry', 'easy', 1, 2),
+  ...meta('A11.entry-closing', 'c8', 'entry', 'easy', 1, 3),
   generate(rng) {
     const t = pickTrader(rng);
     const y = pickYear(rng);
@@ -416,6 +415,7 @@ export const entryClosingTemplate: Template<EntryQuestion> = {
       stock: {
         text: `Closing stock of ${t.firm} on ${end} is valued at ${rupees(x)}. Pass the closing entry to bring it into the books.`,
         answer: [line('Closing Stock A/c', 'dr', x), line(TRADING, 'cr', x)],
+        kept: 'Closing Stock A/c',
         explain: `Closing stock is brought into the books by debiting Closing Stock A/c (an asset) and crediting the Trading Account, ${rupees(x)}.`,
         narration: 'Being closing stock brought into the books.',
         wrong: [line(TRADING, 'dr', x), line('Closing Stock A/c', 'cr', x)],
@@ -425,6 +425,7 @@ export const entryClosingTemplate: Template<EntryQuestion> = {
       profit: {
         text: `The Profit and Loss Account of ${t.firm} for the year ended ${end} shows a net profit of ${rupees(x)}. Pass the closing entry to transfer it.`,
         answer: [line(PL, 'dr', x), line(CAPITAL, 'cr', x)],
+        kept: PL,
         explain: `The net profit belongs to the proprietor: Profit and Loss A/c is debited and Capital A/c credited with ${rupees(x)}.`,
         narration: 'Being net profit transferred to the capital account.',
         wrong: [line(CAPITAL, 'dr', x), line(PL, 'cr', x)],
@@ -434,6 +435,7 @@ export const entryClosingTemplate: Template<EntryQuestion> = {
       loss: {
         text: `The Profit and Loss Account of ${t.firm} for the year ended ${end} shows a net loss of ${rupees(x)}. Pass the closing entry to transfer it.`,
         answer: [line(CAPITAL, 'dr', x), line(PL, 'cr', x)],
+        kept: PL,
         explain: `A net loss reduces the proprietor’s capital: Capital A/c is debited and Profit and Loss A/c credited with ${rupees(x)}.`,
         narration: 'Being net loss transferred to the capital account.',
         wrong: [line(PL, 'dr', x), line(CAPITAL, 'cr', x)],
@@ -443,6 +445,7 @@ export const entryClosingTemplate: Template<EntryQuestion> = {
       drawings: {
         text: `Drawings of ${t.owner} from ${t.firm} for the year ended ${end} total ${rupees(x)}. Pass the closing entry to transfer them.`,
         answer: [line(CAPITAL, 'dr', x), line(DRAWINGS, 'cr', x)],
+        kept: DRAWINGS,
         explain: `Drawings reduce the capital: Capital A/c is debited and Drawings A/c credited (closed) with ${rupees(x)}.`,
         narration: 'Being drawings transferred to the capital account.',
         wrong: [line(DRAWINGS, 'dr', x), line(CAPITAL, 'cr', x)],
@@ -459,7 +462,7 @@ export const entryClosingTemplate: Template<EntryQuestion> = {
       answer: spec.answer,
       narration: spec.narration,
       distractors: [PL, CAPITAL, DRAWINGS, TRADING].filter((a) => !spec.answer.some((l) => l.account === a)).slice(0, 2),
-      errors: [err(spec.wrong, 'Reversed the entry.', 'The account being closed goes on the side opposite its balance.', true), err(spec.other, spec.otherWhy[0] ?? '', spec.otherWhy[1] ?? '')],
+      errors: [err(spec.wrong, 'Reversed the entry.', 'The account being closed goes on the side opposite its balance.', true), err(spec.other, spec.otherWhy[0] ?? '', spec.otherWhy[1] ?? ''), err(spec.answer.map((l) => (l.account === spec.kept ? l : { ...l, account: CASH })), 'Used Cash A/c.', 'Closing an account moves no cash.')],
     });
   },
   verify(q) {
@@ -479,150 +482,6 @@ export const entryClosingTemplate: Template<EntryQuestion> = {
   },
 };
 
-// ---------------------------------------------------------------- c8: a set of closing entries
-
-const SET_ID = 'A11.set-closing-entries';
-const SET_VERSION = 1;
-
-interface ClosingFacts {
-  os: number;
-  purchases: number;
-  wages: number;
-  carriage: number;
-  sales: number;
-  cs: number;
-  salaries: number;
-  rent: number;
-  commission: number;
-  drawings: number;
-}
-
-/** The eight closing entries for the balances, in order, from the facts alone. */
-function closingEntries(f: ClosingFacts): EntryLine[][] {
-  const debits = f.os + f.purchases + f.wages + f.carriage;
-  const gp = f.sales + f.cs - debits;
-  const np = gp + f.commission - f.salaries - f.rent;
-  return [
-    [line(TRADING, 'dr', debits), line('Opening Stock A/c', 'cr', f.os), line(PURCHASES, 'cr', f.purchases), line('Wages A/c', 'cr', f.wages), line('Carriage Inwards A/c', 'cr', f.carriage)],
-    [line(SALES, 'dr', f.sales), line(TRADING, 'cr', f.sales)],
-    [line('Closing Stock A/c', 'dr', f.cs), line(TRADING, 'cr', f.cs)],
-    [line(TRADING, 'dr', gp), line(PL, 'cr', gp)],
-    [line(PL, 'dr', f.salaries + f.rent), line('Salaries A/c', 'cr', f.salaries), line('Rent A/c', 'cr', f.rent)],
-    [line('Commission Received A/c', 'dr', f.commission), line(PL, 'cr', f.commission)],
-    [line(PL, 'dr', np), line(CAPITAL, 'cr', np)],
-    [line(CAPITAL, 'dr', f.drawings), line(DRAWINGS, 'cr', f.drawings)],
-  ];
-}
-
-const FACT_ROWS: [keyof ClosingFacts, string][] = [
-  ['os', 'Opening Stock'],
-  ['purchases', 'Purchases'],
-  ['wages', 'Wages'],
-  ['carriage', 'Carriage Inwards'],
-  ['sales', 'Sales'],
-  ['cs', 'Closing Stock (valued on the last day)'],
-  ['salaries', 'Salaries'],
-  ['rent', 'Rent'],
-  ['commission', 'Commission Received'],
-  ['drawings', 'Drawings'],
-];
-
-export const setClosingEntriesTemplate: Template<SetQuestion> = {
-  ...meta(SET_ID, 'c8', 'set', 'medium', 8, SET_VERSION),
-  generate(rng, ctx) {
-    const t = pickTrader(rng);
-    const y = pickYear(rng);
-    const sales = rng.step(800000, 3000000, 10000);
-    const purchases = Math.round((sales * rng.int(60, 72)) / 100 / 1000) * 1000;
-    const f: ClosingFacts = {
-      os: Math.round((sales * rng.int(8, 14)) / 100 / 1000) * 1000,
-      purchases,
-      wages: Math.round((sales * rng.int(2, 5)) / 100 / 1000) * 1000,
-      carriage: rng.step(5000, 25000, 500),
-      sales,
-      cs: Math.round((sales * rng.int(8, 15)) / 100 / 1000) * 1000,
-      salaries: Math.round((sales * rng.int(5, 9)) / 100 / 1000) * 1000,
-      rent: rng.step(36000, 120000, 3000),
-      commission: rng.step(5000, 30000, 500),
-      drawings: Math.round((sales * rng.int(2, 4)) / 100 / 1000) * 1000,
-    };
-    const want = closingEntries(f);
-    const gp = want[3]?.[0]?.amount ?? 0;
-    const np = want[6]?.[0]?.amount ?? 0;
-    if (!(gp > 0 && np > 0)) return null;
-    const asks = [
-      'Transfer opening stock, purchases, wages and carriage inwards to the Trading Account.',
-      'Transfer sales to the Trading Account.',
-      'Bring the closing stock into the books.',
-      'Transfer the gross profit to the Profit and Loss Account.',
-      'Transfer salaries and rent to the Profit and Loss Account.',
-      'Transfer commission received to the Profit and Loss Account.',
-      'Transfer the net profit to the capital account.',
-      'Close the drawings account.',
-    ];
-    const narrations = [
-      'Being the debit balances of the trading items transferred to the Trading Account.',
-      'Being sales transferred to the Trading Account.',
-      'Being closing stock brought into the books.',
-      'Being gross profit transferred to the Profit and Loss Account.',
-      'Being indirect expenses transferred to the Profit and Loss Account.',
-      'Being commission received transferred to the Profit and Loss Account.',
-      'Being net profit transferred to the capital account.',
-      'Being drawings transferred to the capital account.',
-    ];
-    const reversed = (lines: EntryLine[]) => lines.map((l) => ({ ...l, side: l.side === 'dr' ? ('cr' as const) : ('dr' as const) }));
-    const items: EntryQuestion[] = [];
-    for (let i = 0; i < want.length; i++) {
-      const answer = want[i] ?? [];
-      const extra: CommonError<EntryLine[]>[] = [];
-      if (i === 0) extra.push(err([line(TRADING, 'dr', f.os + f.purchases + f.wages), line('Opening Stock A/c', 'cr', f.os), line(PURCHASES, 'cr', f.purchases), line('Wages A/c', 'cr', f.wages)], 'Left carriage inwards out of the Trading Account.', 'Carriage inwards is a direct expense of bringing goods in, so it goes to the Trading Account.'));
-      if (i === 4) extra.push(err([line(TRADING, 'dr', f.salaries + f.rent), line('Salaries A/c', 'cr', f.salaries), line('Rent A/c', 'cr', f.rent)], 'Transferred salaries and rent to the Trading Account.', 'They are costs of running the business, so they go to the Profit and Loss Account.'));
-      if (i === 6) extra.push(err([line(PL, 'dr', np), line(DRAWINGS, 'cr', np)], 'Transferred the net profit to Drawings A/c.', 'The profit belongs to the proprietor and is added to the capital.'));
-      const body = entryBody(rng, {
-        prompt: rich(`(${String.fromCharCode(97 + i)}) ${asks[i]}`),
-        conventions: [FY_END, WHOLE],
-        hints: [],
-        working: [],
-        explanation: answer.map((l) => `${l.account} ${l.side === 'dr' ? 'Dr' : 'Cr'} ${rupees(l.amount)}`).join('; '),
-        answer,
-        narration: narrations[i] ?? '',
-        distractors: [PL, TRADING, CAPITAL].filter((a) => !answer.some((l) => l.account === a)),
-        errors: [err(reversed(answer), 'Reversed the entry.', 'A closing entry puts each account on the side opposite its balance, so the balance becomes nil.', true), ...extra],
-      });
-      if (body === null) return null;
-      items.push({ ...body, id: `gen:${SET_ID}:${SET_VERSION}:${ctx.seed}#${i + 1}`, templateId: SET_ID, topicId: TOPIC, conceptId: 'c8', kind: 'entry', difficulty: 'medium', marks: 1 });
-    }
-    const end = yearEnd(y);
-    return {
-      prompt: rich(`The balances below are taken from the books of ${t.firm} on ${end}, after all adjustments. Pass the closing entries asked for in each part.`, [
-        table(['Account', 'Balance'], FACT_ROWS.map(([k, label]) => [label, rupees(f[k])]), `Balances of ${t.firm} on ${end}`),
-      ]),
-      conventions: [FY_END, WHOLE],
-      hints: ['Close the trading items first, then find the gross profit.', 'Gross profit and the other P&L items give the net profit, which goes to capital.', 'Drawings are closed to the capital account last.'],
-      working: [
-        { title: 'Gross profit', text: `${rupees(f.sales)} + ${rupees(f.cs)} - (${rupees(f.os)} + ${rupees(f.purchases)} + ${rupees(f.wages)} + ${rupees(f.carriage)}) = ${rupees(gp)}` },
-        { title: 'Net profit', text: `${rupees(gp)} + ${rupees(f.commission)} - ${rupees(f.salaries)} - ${rupees(f.rent)} = ${rupees(np)}` },
-      ],
-      explanation: `The closing entries empty every nominal account into the Trading Account (gross profit ${rupees(gp)}) and the Profit and Loss Account (net profit ${rupees(np)}), then carry the profit and the drawings to the capital.`,
-      items,
-    };
-  },
-  verify(q) {
-    const rows = q.prompt.tables?.[0]?.rows ?? [];
-    const f = Object.fromEntries(FACT_ROWS.map(([k, label]) => [k, readAmount(rows.find((r) => r[0] === label)?.[1])])) as unknown as ClosingFacts;
-    if (Object.values(f).some((v) => !Number.isFinite(v))) return false;
-    // Gross and net profit the long way: total credits less total debits of each account.
-    const want = closingEntries(f);
-    const gp = sumOf([f.sales, f.cs]) - sumOf([f.os, f.purchases, f.wages, f.carriage]);
-    return (
-      near(want[3]?.[0]?.amount ?? NaN, gp) &&
-      q.items.length === 8 &&
-      q.items.every((item, i) => item.kind === 'entry' && entryOk(item, want[i] ?? [])) &&
-      sumOf(q.items.map((x) => x.marks)) === q.marks
-    );
-  },
-};
-
 export const entryTemplates: Template[] = [
   entryOutstandingTemplate,
   entryPrepaidTemplate,
@@ -632,6 +491,5 @@ export const entryTemplates: Template[] = [
   entryInterestTemplate,
   entryProvisionTemplate,
   entryClosingTemplate,
-  setClosingEntriesTemplate,
 ];
 

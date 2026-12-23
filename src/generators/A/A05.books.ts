@@ -8,10 +8,8 @@ import type {
   EntryQuestion,
   FormatQuestion,
   FormatRow,
-  LongQuestion,
   McqQuestion,
   NumericQuestion,
-  SetQuestion,
   TfQuestion,
 } from '@/content/types';
 import { rich, table } from '@/content/rich';
@@ -21,14 +19,9 @@ import {
   AC,
   ALL_BOOKS,
   CUSTOMERS,
-  FREIGHT_TAXED,
-  GST_NET,
-  GST_RATE,
-  NO_GST,
   SEPARATE_DISCOUNTS,
   SEPARATE_RETURNS,
   SUPPLIERS,
-  TOPIC,
   WHOLE,
   WHOLE_ANSWER,
   acc,
@@ -40,7 +33,6 @@ import {
   entryWithSlips,
   err,
   line,
-  longTemplate,
   mcqBody,
   mcqOk,
   meta,
@@ -51,7 +43,6 @@ import {
   pickNames,
   readAmount,
   rupees,
-  rupeesIn,
   sumOf,
   tfTemplate,
   type Body,
@@ -232,7 +223,7 @@ export const mcqWhichBookTemplate: Template<McqQuestion> = {
 // ---------------------------------------------------------------- c4: Journal proper
 
 export const mcqJournalProperTemplate: Template<McqQuestion> = {
-  ...meta('A05.mcq-journal-proper', 'c4', 'mcq', 'medium', 1),
+  ...meta('A05.mcq-journal-proper', 'c4', 'mcq', 'medium', 1, 2),
   generate(rng) {
     const f = pickFirm(rng);
     const [customer, other] = pickNames(rng, CUSTOMERS, 2) as [string, string];
@@ -241,7 +232,7 @@ export const mcqJournalProperTemplate: Template<McqQuestion> = {
     const right = rng.pick([
       `Bought a delivery van on credit from ${supplier} for use in the business`,
       `Wrote off the amount due from ${customer}, who has become insolvent`,
-      'Recorded goods destroyed by fire',
+      'Recorded goods lost in a fire',
       'Recorded the opening balances of assets and liabilities at the start of the year',
       'Transferred the net profit to the Capital A/c',
       'Recorded salaries due at the year end but not yet paid',
@@ -257,13 +248,13 @@ export const mcqJournalProperTemplate: Template<McqQuestion> = {
       errors: [
         err(`Bought ${g} on credit from ${supplier}`, 'Journalised a credit purchase of goods.', `The firm deals in ${f.trade}, so a credit purchase of ${g} goes to the Purchases Book.`, true),
         err(`Sold ${g} for cash to ${other}`, 'Journalised a cash sale.', 'Cash received goes to the Cash Book.'),
-        err(`Paid wages in cash`, 'Journalised a cash payment.', 'Cash paid goes to the Cash Book.'),
+        err('Paid the counter staff their wages for the month in cash', 'Journalised a cash payment.', 'Cash paid goes to the Cash Book.'),
         err(`${other} returned ${g} bought earlier on credit`, 'Journalised a sales return.', 'Goods returned by a customer go to the Sales Returns Book.'),
       ],
     });
   },
   verify(q) {
-    const journal = /delivery van|insolvent|by fire|opening balances|net profit|salaries due|allowance/;
+    const journal = /delivery van|insolvent|in a fire|opening balances|net profit|salaries due|allowance/;
     const hits = q.options.filter((o) => journal.test(o.text));
     return hits.length === 1 && mcqOk(q, hits[0]?.text);
   },
@@ -324,7 +315,7 @@ const POST: PostCase[] = [
 
 const POST_DISCOUNT: PostCase[] = [
   {
-    book: 'the discount column on the debit side of the Cash Book',
+    book: 'the Cash Book’s discount column on the debit side',
     right: 'Debit Discount Allowed A/c',
     slipSide: 'Credit Discount Allowed A/c',
     why: 'Discount allowed to customers is a loss to the firm, so its total is debited.',
@@ -334,7 +325,7 @@ const POST_DISCOUNT: PostCase[] = [
     ],
   },
   {
-    book: 'the discount column on the credit side of the Cash Book',
+    book: 'the Cash Book’s discount column on the credit side',
     right: 'Credit Discount Received A/c',
     slipSide: 'Debit Discount Received A/c',
     why: 'Discount received from suppliers is a gain to the firm, so its total is credited.',
@@ -378,14 +369,14 @@ export const mcqPostTotalTemplate: Template<McqQuestion> = {
 };
 
 export const mcqPostDiscountTemplate: Template<McqQuestion> = {
-  ...meta('A05.mcq-post-discount-total', 'c7', 'mcq', 'medium', 1),
+  ...meta('A05.mcq-post-discount-total', 'c7', 'mcq', 'medium', 1, 2),
   generate(rng) {
     const f = pickFirm(rng);
     const p = rng.pick(POST_DISCOUNT);
     const total = rng.step(1000, 20000, 100);
     const m = pickMonth(rng);
     return mcqBody(rng, {
-      prompt: { text: `The total of ${p.book} of ${f.firm} for ${m.name} ${m.year} is ${rupees(total)}. How is this total posted to the ledger?` },
+      prompt: { text: `At ${f.firm}, ${p.book} adds up to ${rupees(total)} for ${m.name} ${m.year}. How is this total posted to the ledger?` },
       conventions: [SEPARATE_DISCOUNTS],
       hints: ['Ask whether the total is a gain or a loss to the firm.', 'Losses are debits and gains are credits.'],
       working: [{ title: 'Posting', text: `${p.right} with ${rupees(total)}. ${p.why}` }],
@@ -500,14 +491,14 @@ function itemsIn(text: string): { gross: number; rate: number } | null {
 }
 
 export const purchasesBookNetTemplate: Template<NumericQuestion> = {
-  ...meta('A05.purchases-book-net', 'c2', 'numeric', 'easy', 2),
+  ...meta('A05.purchases-book-net', 'c2', 'numeric', 'easy', 2, 2),
   generate(rng) {
     const f = pickFirm(rng);
     const s = rng.pick(SUPPLIERS);
     const i = invoiceOf(rng, f, 10, [5, 10, 15, 20]);
     return numericBody({
       prompt: rich(`${f.firm} bought ${itemsText(f, i)} on credit from ${s}, less ${i.rate}% trade discount. What amount goes in the amount column of the Purchases Book against ${s}?`),
-      conventions: [NO_GST, WHOLE_ANSWER],
+      conventions: [WHOLE_ANSWER],
       hints: ['Add the two lines of goods first.', 'Take the trade discount off the total of the two lines.'],
       working: [
         { title: 'Details', text: `${rupees(i.a)} + ${rupees(i.b)} = ${rupees(i.gross)}` },
@@ -550,7 +541,7 @@ const bookTable = (rows: BookRow[], m: { name: string; year: number }) =>
 const listValue = (rng: Rng) => rng.step(10000, 120000, 2000);
 
 export const salesBookTotalTemplate: Template<NumericQuestion> = {
-  ...meta('A05.sales-book-total', 'c2', 'numeric', 'medium', 3),
+  ...meta('A05.sales-book-total', 'c2', 'numeric', 'medium', 3, 2),
   generate(rng) {
     const f = pickFirm(rng);
     const m = pickMonth(rng);
@@ -571,7 +562,7 @@ export const salesBookTotalTemplate: Template<NumericQuestion> = {
     const gross = sumOf(inBook.map((r) => r.list));
     return numericBody({
       prompt: rich(`The transactions of ${f.firm}, which deals in ${f.trade}, for ${m.name} ${m.year} are below. Find the total of the Sales Book for the month.`, [bookTable(rows, m)]),
-      conventions: [NO_GST, WHOLE_ANSWER],
+      conventions: [WHOLE_ANSWER],
       hints: ['Cross out what the Sales Book does not take.', 'Take the trade discount off each sale that is left.'],
       working: [
         { title: 'Left out', text: 'The cash sale goes to the Cash Book, and the credit sale of the old printer goes to the Journal proper.' },
@@ -599,7 +590,7 @@ export const salesBookTotalTemplate: Template<NumericQuestion> = {
 };
 
 export const returnsBookTotalTemplate: Template<NumericQuestion> = {
-  ...meta('A05.returns-book-total', 'c3', 'numeric', 'medium', 3),
+  ...meta('A05.returns-book-total', 'c3', 'numeric', 'medium', 3, 2),
   generate(rng) {
     const f = pickFirm(rng);
     const m = pickMonth(rng);
@@ -618,7 +609,7 @@ export const returnsBookTotalTemplate: Template<NumericQuestion> = {
     const asset = rows.find((r) => /photocopier/.test(r.text))?.list ?? 0;
     return numericBody({
       prompt: rich(`The returns of ${f.firm}, which deals in ${f.trade}, for ${m.name} ${m.year} are below. Trade discount shown is the rate given on the original purchase. Find the total of the Purchases Returns Book for the month.`, [bookTable(rows, m)]),
-      conventions: [NO_GST, WHOLE_ANSWER],
+      conventions: [WHOLE_ANSWER],
       hints: ['The Purchases Returns Book takes goods dealt in that were bought on credit.', 'Return each item at the price actually charged, after trade discount.'],
       working: [
         { title: 'Left out', text: 'The return with a cash refund goes to the Cash Book, and the photocopier is an asset, so it stays out of this book.' },
@@ -658,7 +649,7 @@ const pbBalanced = (rows: FormatRow[]) => {
 };
 
 export const formatPurchasesBookTemplate: Template<FormatQuestion> = {
-  ...meta('A05.format-purchases-book', 'c2', 'format', 'medium', 5),
+  ...meta('A05.format-purchases-book', 'c2', 'format', 'medium', 5, 2),
   generate(rng) {
     const f = pickFirm(rng);
     const m = pickMonth(rng);
@@ -681,7 +672,7 @@ export const formatPurchasesBookTemplate: Template<FormatQuestion> = {
     const answer: FormatRow[] = [...lines, { label: 'Total', cells: [total(0), total(1), total(2)], subtotal: true }];
     return bookBody(rng, {
       prompt: rich(`Prepare the Purchases Book of ${f.firm}, which deals in ${f.trade}, for ${m.name} ${m.year}. Use one row for each supplier that belongs in it and a Total row.`, [bookTable(rows, m)]),
-      conventions: [NO_GST, 'Show the list value in the details column, the trade discount next to it and the net amount in the amount column.', WHOLE],
+      conventions: ['Show the list value in the details column, the trade discount next to it and the net amount in the amount column.', WHOLE],
       hints: ['Leave out the cash purchase and the asset.', 'Details less trade discount gives the amount.', 'Total all three columns.'],
       working: [
         { title: 'Left out', text: 'The cash purchase goes to the Cash Book and the photocopier to the Journal proper.' },
@@ -715,61 +706,12 @@ export const formatPurchasesBookTemplate: Template<FormatQuestion> = {
 
 // ---------------------------------------------------------------- GST in the books
 
-interface Tax {
-  intra: boolean;
-  rate: number;
-}
-
-const taxText = (t: Tax) => (t.intra ? `CGST and SGST at ${t.rate / 2}% each` : `IGST at ${t.rate}%`);
-
-export const salesBookGstTemplate: Template<NumericQuestion> = {
-  ...meta('A05.sales-book-gst', 'c2', 'numeric', 'complex', 4),
-  generate(rng) {
-    const f = pickFirm(rng);
-    const c = rng.pick(CUSTOMERS);
-    const i = invoiceOf(rng, f, 20, [5, 10, 15, 20]);
-    const freight = rng.step(500, 3000, 100);
-    const t: Tax = { intra: rng.bool(), rate: rng.pick([12, 18]) };
-    const value = i.net + freight;
-    const gst = (value * t.rate) / 100;
-    const answer = value + gst;
-    return numericBody({
-      prompt: rich(`${f.firm} sold ${itemsText(f, i)} on credit to ${c}, less ${i.rate}% trade discount. The invoice adds freight of ${rupees(freight)} and ${taxText(t)}. What total goes in the Sales Book against ${c}?`),
-      conventions: [FREIGHT_TAXED, GST_RATE, WHOLE_ANSWER],
-      hints: ['Take off the trade discount first.', 'Add the freight, then work out the GST on that figure.'],
-      working: [
-        { title: 'After trade discount', text: `${rupees(i.gross)} − ${rupees(i.discount)} = ${rupees(i.net)}` },
-        { title: 'Add freight', text: `${rupees(i.net)} + ${rupees(freight)} = ${rupees(value)}` },
-        { title: 'GST', text: `${rupees(value)} × ${t.rate}% = ${rupees(gst)}` },
-        { title: 'Invoice total', text: `${rupees(value)} + ${rupees(gst)} = ${rupees(answer)}` },
-      ],
-      explanation: `The customer is debited with the invoice total of ${rupees(answer)}.`,
-      answer,
-      errors: [
-        err(value + ((i.gross + freight) * t.rate) / 100, 'Worked out GST before taking off trade discount.', 'Trade discount comes off first, and GST is on the reduced value.', true),
-        err(value + (i.net * t.rate) / 100, 'Left the freight out of the GST base.', 'In this question GST is worked out on the value including freight.'),
-        err(value, 'Left out GST.', 'The customer’s invoice includes GST.'),
-        err(i.net + (i.net * t.rate) / 100, 'Left out the freight.', 'Freight charged on the invoice is part of what the customer owes.'),
-      ],
-    });
-  },
-  verify(q) {
-    const r = itemsIn(q.prompt.text);
-    const [freight] = rupeesIn(q.prompt.text.slice(q.prompt.text.indexOf('freight of')));
-    const intra = /CGST and SGST at (\d+)% each/.exec(q.prompt.text);
-    const inter = /IGST at (\d+)%/.exec(q.prompt.text);
-    const rate = intra ? 2 * Number(intra[1]) : Number(inter?.[1]);
-    if (r === null || freight === undefined || !(rate > 0)) return false;
-    return near(q.answer, ((r.gross * (100 - r.rate)) / 100 + freight) * (1 + rate / 100));
-  },
-};
-
 // ---------------------------------------------------------------- posting entries
 
 type EntryBody = Body<EntryQuestion>;
 
 export const entryPostSalesBookTemplate: Template<EntryQuestion> = {
-  ...meta('A05.entry-post-sales-book', 'c2', 'entry', 'medium', 3),
+  ...meta('A05.entry-post-sales-book', 'c2', 'entry', 'medium', 3, 2),
   generate(rng): EntryBody | null {
     const f = pickFirm(rng);
     const m = pickMonth(rng);
@@ -782,7 +724,7 @@ export const entryPostSalesBookTemplate: Template<EntryQuestion> = {
       prompt: rich(`The Sales Book of ${f.firm} for ${m.name} ${m.year} shows the amounts below. Show the debits and credits that posting this book makes in the ledger, as one entry.`, [
         table(['Customer', 'Amount'], names.map((n, i) => [n, rupees(amounts[i] as number)])),
       ]),
-      conventions: [NO_GST, WHOLE],
+      conventions: [WHOLE],
       hints: ['Each customer now owes the firm.', 'The total goes to one account.'],
       working: [{ title: 'Posting', text: `Debit each customer with the amount shown; credit ${AC.sales} with the total, ${rupees(total)}.` }],
       explanation: 'Each customer received goods and is debited. The total is credited to the Sales A/c, so the two sides agree.',
@@ -804,7 +746,7 @@ export const entryPostSalesBookTemplate: Template<EntryQuestion> = {
 };
 
 export const entryPostReturnsTemplate: Template<EntryQuestion> = {
-  ...meta('A05.entry-post-returns', 'c3', 'entry', 'easy', 2),
+  ...meta('A05.entry-post-returns', 'c3', 'entry', 'easy', 2, 2),
   generate(rng): EntryBody | null {
     const f = pickFirm(rng);
     const amount = rng.step(2000, 40000, 500);
@@ -813,7 +755,7 @@ export const entryPostReturnsTemplate: Template<EntryQuestion> = {
       const c = rng.pick(CUSTOMERS);
       return entryWithSlips(rng, {
         prompt: rich(`The Sales Returns Book of ${f.firm} shows goods worth ${rupees(amount)} returned by ${c}. The amount was credited to the customer’s account and no cash was paid. Show the ledger posting as one entry.`),
-        conventions: [SEPARATE_RETURNS, NO_GST],
+        conventions: [SEPARATE_RETURNS],
         hints: ['Does the customer owe more or less now?', 'Which account collects returns from customers?'],
         working: [{ title: 'Posting', text: `${AC.salesReturns} Dr ${rupees(amount)}; ${acc(c)} Cr ${rupees(amount)}` }],
         explanation: 'The return cuts down sales, so the Sales Returns A/c is debited. The customer owes less and is credited.',
@@ -830,7 +772,7 @@ export const entryPostReturnsTemplate: Template<EntryQuestion> = {
     const s = rng.pick(SUPPLIERS);
     return entryWithSlips(rng, {
       prompt: rich(`The Purchases Returns Book of ${f.firm} shows goods worth ${rupees(amount)} returned to ${s}. A debit note was sent and no cash was received. Show the ledger posting as one entry.`),
-      conventions: [SEPARATE_RETURNS, NO_GST],
+      conventions: [SEPARATE_RETURNS],
       hints: ['Does the firm owe the supplier more or less now?', 'Which account collects returns to suppliers?'],
       working: [{ title: 'Posting', text: `${acc(s)} Dr ${rupees(amount)}; ${AC.purchasesReturns} Cr ${rupees(amount)}` }],
       explanation: 'The firm owes the supplier less, so the supplier is debited. The Purchases Returns A/c is credited.',
@@ -856,209 +798,7 @@ export const entryPostReturnsTemplate: Template<EntryQuestion> = {
   },
 };
 
-export const entryPostPurchasesGstTemplate: Template<EntryQuestion> = {
-  ...meta('A05.entry-post-purchases-book-gst', 'c2', 'entry', 'complex', 4),
-  generate(rng): EntryBody | null {
-    const f = pickFirm(rng);
-    const m = pickMonth(rng);
-    const [s1, s2] = pickNames(rng, SUPPLIERS, 2) as [string, string];
-    const rate = rng.pick([12, 18]);
-    const local = rng.step(10000, 120000, 1000);
-    const away = rng.step(10000, 120000, 1000);
-    const half = (local * rate) / 200;
-    const igst = (away * rate) / 100;
-    const localTotal = local + half + half;
-    const awayTotal = away + igst;
-    const purchases = local + away;
-    const rows = [
-      [s1, rupees(local), rupees(half), rupees(half), '—', rupees(localTotal)],
-      [s2, rupees(away), '—', '—', rupees(igst), rupees(awayTotal)],
-    ];
-    const answer: EntryLine[] = [
-      line(AC.purchases, 'dr', purchases),
-      line(AC.inputCgst, 'dr', half),
-      line(AC.inputSgst, 'dr', half),
-      line(AC.inputIgst, 'dr', igst),
-      line(acc(s1), 'cr', localTotal),
-      line(acc(s2), 'cr', awayTotal),
-    ];
-    return entryWithSlips(rng, {
-      prompt: rich(`The Purchases Book of ${f.firm} for ${m.name} ${m.year} shows the columns below. Show the debits and credits that posting this book makes in the ledger, as one entry.`, [
-        table(['Supplier', 'Goods', 'Input CGST', 'Input SGST', 'Input IGST', 'Total'], rows),
-      ]),
-      conventions: [GST_NET, GST_RATE, WHOLE],
-      hints: ['Each column total has its own account.', 'The suppliers are owed the Total column.'],
-      working: [
-        { title: 'Debits', text: `${AC.purchases} ${rupees(purchases)}; ${AC.inputCgst} ${rupees(half)}; ${AC.inputSgst} ${rupees(half)}; ${AC.inputIgst} ${rupees(igst)}` },
-        { title: 'Credits', text: `${acc(s1)} ${rupees(localTotal)}; ${acc(s2)} ${rupees(awayTotal)}` },
-      ],
-      explanation: 'The goods column goes to Purchases A/c and each GST column to its own input account; the suppliers are credited with the invoice totals.',
-      answer,
-      narration: `Being credit purchases for ${m.name} ${m.year} posted from the Purchases Book.`,
-      distractors: [AC.outputIgst],
-      errors: [
-        err([line(AC.purchases, 'dr', localTotal + awayTotal), line(acc(s1), 'cr', localTotal), line(acc(s2), 'cr', awayTotal)], 'Debited the whole invoice value to Purchases A/c.', 'GST goes to its input accounts, so that it can be set off against output GST.', true),
-        err(
-          [line(AC.purchases, 'dr', purchases), line(AC.outputCgst, 'dr', half), line(AC.outputSgst, 'dr', half), line(AC.outputIgst, 'dr', igst), line(acc(s1), 'cr', localTotal), line(acc(s2), 'cr', awayTotal)],
-          'Used the output GST accounts.',
-          'GST paid on purchases is input GST; output GST is charged on sales.',
-        ),
-        err([line(AC.purchases, 'dr', purchases), line(AC.inputCgst, 'dr', half), line(AC.inputSgst, 'dr', half), line(AC.inputIgst, 'dr', igst), line(AC.sales, 'cr', localTotal + awayTotal)], 'Credited Sales A/c.', 'The amounts are owed to the suppliers, so the suppliers are credited.'),
-      ],
-    });
-  },
-  verify(q) {
-    const rows = q.prompt.tables?.[0]?.rows ?? [];
-    const col = (i: number) => sumOf(rows.map((r) => readAmount(r[i]) || 0));
-    if (rows.length !== 2) return false;
-    return entryOk(q, [
-      line(AC.purchases, 'dr', col(1)),
-      line(AC.inputCgst, 'dr', col(2)),
-      line(AC.inputSgst, 'dr', col(3)),
-      line(AC.inputIgst, 'dr', col(4)),
-      ...rows.map((r) => line(acc(r[0] ?? ''), 'cr', readAmount(r[5]))),
-    ]);
-  },
-};
-
-// ---------------------------------------------------------------- long answer
-
-export const longSubsidiaryTemplate: Template<LongQuestion> = longTemplate({
-  id: 'A05.long-subsidiary-books',
-  conceptId: 'c1',
-  difficulty: 'medium',
-  prompts: [
-    (f) => `${f.firm} records every transaction in one journal, and the work has fallen behind. Explain the advantages it would gain from keeping subsidiary books, and say what would still go to the Journal proper.`,
-    (f) => `The owner of ${f.firm} asks why a growing business should move from one journal to subsidiary books. Set out the advantages, and say what would still go to the Journal proper.`,
-  ],
-  steps: [
-    'Division of work: with several books in place of one journal, the work can be shared among several clerks.',
-    'Specialisation and efficiency: a person who keeps the same book for a long time comes to know it fully and handles it well.',
-    'Saving of time: several books can be written up at the same time, so the work finishes sooner.',
-    'Information at one place: each class of transactions, such as credit sales, can be seen together in its own book.',
-    'Easier checking: separate books help to locate errors when the trial balance does not agree, and help to check errors and frauds.',
-    'Journal proper still takes opening, closing, adjusting, transfer and rectifying entries, dishonour of bills and anything else no special book fits.',
-  ],
-  checks: [/Division of work/, /Specialisation/, /Saving of time/, /Information at one place/, /checking/, /Journal proper/],
-  hints: ['Think of what changes when one register becomes eight.', 'Close with what no special book can take.'],
-  working: 'Give one advantage per point, then list the entries that stay in the Journal proper.',
-  explanation: 'Subsidiary books divide the work, build skill, save time, group information and make checking easier, but the Journal proper stays for what no special book fits.',
-});
-
 // ---------------------------------------------------------------- set: a month's rough records
-
-export const setMonthBooksTemplate: Template<SetQuestion> = {
-  ...meta('A05.set-month-books', 'c1', 'set', 'complex', 8),
-  generate(rng, ctx): Body<SetQuestion> | null {
-    const f = pickFirm(rng);
-    const m = pickMonth(rng);
-    const [c1, c2] = pickNames(rng, CUSTOMERS, 2) as [string, string];
-    const [s1, s2, s3] = pickNames(rng, SUPPLIERS, 3) as [string, string, string];
-    const d = daysIn(rng, 8);
-    const g = f.goods[0].name;
-    const v = (lo: number, hi: number) => rng.step(lo, hi, 2000);
-    const buy1 = v(20000, 90000);
-    const buy2 = v(20000, 90000);
-    const buyCash = v(10000, 40000);
-    const sell1 = v(30000, 120000);
-    const sell2 = v(30000, 120000);
-    const back = v(4000, 14000);
-    const out = v(4000, 14000);
-    const van = rng.step(300000, 600000, 10000);
-    const rows: [string, number][] = [
-      [`Bought ${g} on credit from ${s1}`, buy1],
-      [`Sold ${g} on credit to ${c1}`, sell1],
-      [`Bought ${g} for cash from ${s3}`, buyCash],
-      [`Bought ${g} on credit from ${s2}`, buy2],
-      [`${c1} returned ${g}; the amount was credited to the customer’s account`, back],
-      [`Sold ${g} on credit to ${c2}`, sell2],
-      [`Returned ${g} bought on credit to ${s1}; debit note sent`, out],
-      [`Bought a delivery van on credit from ${s2} for use in the business`, van],
-    ];
-    const purchases = buy1 + buy2;
-    const sales = sell1 + sell2;
-    const nameBase = `gen:A05.set-month-books:1:${ctx.seed}`;
-    const numeric = (n: number, text: string, answer: number, why: string): NumericQuestion => ({
-      id: `${nameBase}#${n}`,
-      templateId: 'A05.set-month-books',
-      topicId: TOPIC,
-      conceptId: 'c2',
-      kind: 'numeric',
-      difficulty: 'complex',
-      marks: 2,
-      prompt: rich(text),
-      conventions: [WHOLE_ANSWER],
-      hints: [],
-      working: [],
-      explanation: why,
-      unit: 'rupees',
-      answer,
-      tolerance: 0,
-      display: rupees(answer),
-      errors: [],
-    });
-    const entry: EntryQuestion = {
-      id: `${nameBase}#4`,
-      templateId: 'A05.set-month-books',
-      topicId: TOPIC,
-      conceptId: 'c4',
-      kind: 'entry',
-      difficulty: 'complex',
-      marks: 2,
-      prompt: rich('Pass the entry for the one transaction that goes to the Journal proper.'),
-      conventions: [WHOLE],
-      hints: [],
-      working: [],
-      explanation: `The van is an asset bought on credit, so it is journalised: Delivery Van A/c Dr; ${acc(s2)} Cr.`,
-      accounts: rng.shuffle(['Delivery Van A/c', acc(s2), AC.purchases, AC.cash, AC.sales]),
-      answer: [line('Delivery Van A/c', 'dr', van), line(acc(s2), 'cr', van)],
-      narration: 'Being a delivery van bought on credit for use in the business.',
-      errors: [],
-    };
-    return {
-      prompt: rich(`The rough records of ${f.firm}, which deals in ${f.trade}, for ${m.name} ${m.year} are below. Answer every part.`, [
-        table(['Date', 'Transaction', 'Amount'], rows.map(([t, a], i) => [dateIn(m, d[i] as number), t, rupees(a)])),
-      ]),
-      conventions: [ALL_BOOKS, NO_GST, 'Amounts shown are net of any trade discount.'],
-      hints: ['Sort each row into its book before adding anything.', 'Exactly one row goes to the Journal proper.'],
-      working: [
-        { title: 'Purchases Book', text: `${rupees(buy1)} + ${rupees(buy2)} = ${rupees(purchases)}` },
-        { title: 'Sales Book', text: `${rupees(sell1)} + ${rupees(sell2)} = ${rupees(sales)}` },
-        { title: 'Returns books', text: `Sales Returns Book ${rupees(back)}; Purchases Returns Book ${rupees(out)}` },
-        { title: 'Other rows', text: 'The cash purchase goes to the Cash Book and the van to the Journal proper.' },
-      ],
-      explanation: 'Each row belongs to exactly one book. The cash purchase and the van stay out of the Purchases Book.',
-      items: [
-        numeric(1, 'Find the total of the Purchases Book.', purchases, `Only the two credit purchases of goods enter it: ${rupees(purchases)}.`),
-        numeric(2, 'Find the total of the Sales Book.', sales, `The two credit sales enter it: ${rupees(sales)}.`),
-        numeric(3, `Find the amount ${c1} owes at the end of the month, if nothing was owed before and nothing has been paid.`, sell1 - back, `${rupees(sell1)} − ${rupees(back)} = ${rupees(sell1 - back)}.`),
-        entry,
-      ],
-    };
-  },
-  verify(q) {
-    const rows = q.prompt.tables?.[0]?.rows ?? [];
-    const pick = (re: RegExp) => sumOf(rows.filter((r) => re.test(r[1] ?? '')).map((r) => readAmount(r[2])));
-    const [a, b, c, e] = q.items;
-    const returnedBy = /^(.+?) returned/.exec(rows.find((r) => / returned /.test(r[1] ?? '') && !/^Returned/.test(r[1] ?? ''))?.[1] ?? '')?.[1];
-    const owed = sumOf(rows.filter((r) => returnedBy !== undefined && (r[1] ?? '').endsWith(`on credit to ${returnedBy}`)).map((r) => readAmount(r[2])));
-    const back = pick(/ returned .*customer/);
-    const van = rows.find((r) => /delivery van/.test(r[1] ?? ''));
-    const vendor = /from (.+?) for use/.exec(van?.[1] ?? '')?.[1];
-    return (
-      a?.kind === 'numeric' &&
-      b?.kind === 'numeric' &&
-      c?.kind === 'numeric' &&
-      e?.kind === 'entry' &&
-      near(a.answer, pick(/^Bought (?!a delivery).* on credit/)) &&
-      near(b.answer, pick(/^Sold .* on credit/)) &&
-      near(c.answer, owed - back) &&
-      e.answer.some((l) => l.account === 'Delivery Van A/c' && l.side === 'dr' && l.amount === readAmount(van?.[2])) &&
-      e.answer.some((l) => l.account === acc(vendor ?? '') && l.side === 'cr' && l.amount === readAmount(van?.[2])) &&
-      q.items.reduce((s, i) => s + i.marks, 0) === q.marks
-    );
-  },
-};
 
 export const bookTemplates: Template[] = [
   mcqWhichBookTemplate,
@@ -1071,10 +811,6 @@ export const bookTemplates: Template[] = [
   salesBookTotalTemplate,
   returnsBookTotalTemplate,
   formatPurchasesBookTemplate,
-  salesBookGstTemplate,
   entryPostSalesBookTemplate,
   entryPostReturnsTemplate,
-  entryPostPurchasesGstTemplate,
-  longSubsidiaryTemplate,
-  setMonthBooksTemplate,
 ] as Template[];

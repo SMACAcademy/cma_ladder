@@ -1,12 +1,13 @@
 /**
- * A02 capital and revenue templates (concepts c1 expenditure and c2 receipts): pick-the-item
- * MCQs, true/false with a reason, numeric effects on profit, and the six-item classification set.
+ * A02 capital and revenue templates (concepts c1 expenditure, c2 receipts, c9 cost of an asset and c11 effect on
+ * profit): pick-the-item MCQs, true/false with a reason, and numeric effects on profit.
  * Verify re-derives every class with the independent keyword classifier in A02.items.
  */
-import type { McqQuestion, NumericQuestion, SetQuestion, TfQuestion } from '@/content/types';
+import type { McqQuestion, NumericQuestion, TfQuestion } from '@/content/types';
 import { rich, table } from '@/content/rich';
 import type { Template } from '../api';
 import type { Rng } from '../rng';
+import { withRetries } from '../shared/objective';
 import {
   CAPEX,
   CAPREC,
@@ -22,7 +23,6 @@ import {
 import {
   FY_END,
   MONTHS_IN_USE,
-  TOPIC,
   WHOLE_RUPEES,
   answerText,
   meta,
@@ -114,17 +114,17 @@ export const mcqWhichCapexTemplate = pickTemplate('A02.mcq-which-capital-expendi
   correct: CAPEX,
   wrong: REVEX,
   asked: 'capex',
-}));
+}), 2);
 
 export const mcqWhichRevexTemplate = pickTemplate('A02.mcq-which-revenue-expenditure', 'c1', 'medium', () => ({
   correct: REVEX,
   wrong: CAPEX,
   asked: 'revex',
-}));
+}), 2);
 
 export const mcqWhichReceiptTemplate = pickTemplate('A02.mcq-which-receipt', 'c2', 'easy', (rng) =>
   rng.bool() ? { correct: CAPREC, wrong: REVREC, asked: 'caprec' } : { correct: REVREC, wrong: CAPREC, asked: 'revrec' },
-  2,
+  3,
 );
 
 // ---------------------------------------------------------------- tf: expenditure (c1)
@@ -272,7 +272,7 @@ const slmRate = (r: number) => `Depreciation on machinery is charged at ${r}% a 
 const NONE_CHARGED = 'No depreciation has yet been charged on the amount wrongly debited.';
 
 export const numCapexChargedTemplate: Template<NumericQuestion> = {
-  ...meta('A02.num-capex-charged-to-revenue', 'c1', 'medium', 'numeric', 2),
+  ...meta('A02.num-capex-charged-to-revenue', 'c11', 'medium', 'numeric', 2),
   generate(rng): NumericBody | null {
     const name = firm(rng);
     const y = rng.int(2022, 2025);
@@ -322,7 +322,7 @@ export const numCapexChargedTemplate: Template<NumericQuestion> = {
 const effect = (n: number) => (n >= 0 ? `Profit is understated by ${rupees(n)}` : `Profit is overstated by ${rupees(-n)}`);
 
 export const mcqNetProfitEffectTemplate: Template<McqQuestion> = {
-  ...meta('A02.mcq-net-profit-effect', 'c1', 'complex', 'mcq', 1),
+  ...meta('A02.mcq-net-profit-effect', 'c11', 'complex', 'mcq', 1),
   generate(rng): McqBody | null {
     const name = firm(rng);
     const y = rng.int(2022, 2025);
@@ -419,8 +419,8 @@ const JOB_CAPITAL = /extra storey|attachment|refrigerated body/i;
 const JOB_REVENUE = /repainting|leaking|pest control|worn-out belts|annual servicing|oil and cleaning|worn-out tyres|engine tuning|insurance premium/i;
 
 export const numRepairImprovementTemplate: Template<NumericQuestion> = {
-  ...meta('A02.num-repair-or-improvement', 'c1', 'medium', 'numeric', 2),
-  generate(rng): NumericBody | null {
+  ...meta('A02.num-repair-or-improvement', 'c9', 'medium', 'numeric', 3),
+  generate: withRetries((rng: Rng): NumericBody | null => {
     const name = firm(rng);
     const y = rng.int(2022, 2025);
     const job = rng.pick(JOBS);
@@ -437,6 +437,7 @@ export const numRepairImprovementTemplate: Template<NumericQuestion> = {
       ...rev,
     ]);
     const all = capTotal + revTotal;
+    if (all > 9 * revTotal) return null;
     const answer = askRevenue ? revTotal : capTotal;
     const ask = askRevenue
       ? `How much of this spending should be charged to the Profit and Loss Account for the year ended ${yearEnd(y)}?`
@@ -460,14 +461,16 @@ export const numRepairImprovementTemplate: Template<NumericQuestion> = {
             err(all, 'Charged all spending on the asset to profit.', 'The improvement and its fees bring benefit for future years and are capital expenditure.', true),
             err(capTotal, 'Swapped the capital and revenue items.', 'Upkeep is revenue; the improvement is capital.'),
             err(revTotal + fees, 'Treated the fees for the improvement as revenue.', 'Fees paid to carry out an improvement are part of its cost.'),
+            err(revTotal - (rev[0]?.amount ?? 0), `Capitalised one upkeep item (${lower(rev[0]?.text ?? '')}).`, 'It only keeps the asset in its usual condition, so it is revenue expenditure.'),
           ]
         : [
             err(main, 'Left out the fees for carrying out the improvement.', 'Fees paid to carry out an improvement are part of its cost.', true),
             err(all, 'Capitalised the upkeep as well.', 'Spending that only keeps the asset in its usual condition is revenue expenditure.'),
             err(revTotal, 'Swapped the capital and revenue items.', 'Upkeep is revenue; the improvement is capital.'),
+            err(capTotal + (rev[0]?.amount ?? 0), `Capitalised one upkeep item (${lower(rev[0]?.text ?? '')}).`, 'It only keeps the asset in its usual condition, so it is revenue expenditure.'),
           ],
     });
-  },
+  }),
   verify(q) {
     const rows = q.prompt.tables?.[0]?.rows ?? [];
     let cap = 0;
@@ -486,8 +489,8 @@ export const numRepairImprovementTemplate: Template<NumericQuestion> = {
 // ---------------------------------------------------------------- numeric: total revenue receipts (c2)
 
 export const numRevenueReceiptsTemplate: Template<NumericQuestion> = {
-  ...meta('A02.num-revenue-receipts', 'c2', 'easy', 'numeric', 2),
-  generate(rng): NumericBody | null {
+  ...meta('A02.num-revenue-receipts', 'c2', 'easy', 'numeric', 3),
+  generate: withRetries((rng: Rng): NumericBody | null => {
     const name = firm(rng);
     const y = rng.int(2022, 2025);
     const caps = rng.shuffle(CAPREC).slice(0, 2);
@@ -498,6 +501,7 @@ export const numRevenueReceiptsTemplate: Template<NumericQuestion> = {
     const sum = (rs: { amount: number }[]) => rs.reduce((s, r) => s + r.amount, 0);
     const answer = sum(revRows);
     const trapCap = capRows.find((r) => r.it.key) ?? capRows[0];
+    if (sum(capRows) > 8 * answer) return null;
     const trapRev = revRows.find((r) => r.it.key) ?? revRows[0];
     if (!trapCap || !trapRev) return null;
     const rows = rng.shuffle([...capRows, ...revRows]);
@@ -520,7 +524,7 @@ export const numRevenueReceiptsTemplate: Template<NumericQuestion> = {
         err(answer - trapRev.amount, `Left out a revenue receipt (${lower(trapRev.it.text)}).`, `That item is a revenue receipt: ${lower(trapRev.it.reason)}`),
       ],
     });
-  },
+  }),
   verify(q) {
     let total = 0;
     for (const [text, cell] of q.prompt.tables?.[0]?.rows ?? []) {
@@ -529,64 +533,6 @@ export const numRevenueReceiptsTemplate: Template<NumericQuestion> = {
       else if (c !== 'caprec') return false;
     }
     return near(q.answer, total);
-  },
-};
-
-// ---------------------------------------------------------------- set: classify six items (c1, c2)
-
-const SET_ID = 'A02.set-classify-six';
-const SET_VERSION = 2;
-
-export const setClassifySixTemplate: Template<SetQuestion> = {
-  ...meta(SET_ID, 'c1', 'medium', 'set', 6, SET_VERSION),
-  generate(rng, ctx) {
-    const name = firm(rng);
-    const y = rng.int(2022, 2025);
-    // At least one item of each class; the other two are drawn from what is left.
-    const firsts = [rng.pick(CAPEX), rng.pick(REVEX), rng.pick(CAPREC), rng.pick(REVREC)];
-    const rest = rng.shuffle([...CAPEX, ...REVEX, ...CAPREC, ...REVREC].filter((it) => !firsts.includes(it))).slice(0, 2);
-    const picked = rng.shuffle([...firsts, ...rest]);
-    const items = picked.map((it, k): McqQuestion => {
-      const exp = it.cls === 'capex' || it.cls === 'revex';
-      const labels = exp ? [CLASS_LABEL.capex, CLASS_LABEL.revex] : [CLASS_LABEL.caprec, CLASS_LABEL.revrec];
-      const right = CLASS_LABEL[it.cls];
-      const options = labels.map((text, j) => ({ id: j === 0 ? ('a' as const) : ('b' as const), text }));
-      const answer = options.find((o) => o.text === right)?.id ?? 'a';
-      const wrongId = answer === 'a' ? 'b' : 'a';
-      return {
-        id: `gen:${SET_ID}:${SET_VERSION}:${ctx.seed}#${k + 1}`,
-        templateId: SET_ID,
-        topicId: TOPIC,
-        conceptId: exp ? 'c1' : 'c2',
-        kind: 'mcq',
-        difficulty: 'medium',
-        marks: 1,
-        prompt: rich(`${it.text}: ${rupees(amountFor(rng, it))}.`),
-        conventions: [],
-        hints: [],
-        working: [],
-        explanation: `${right}. ${it.reason}`,
-        options,
-        answer,
-        errors: [err(wrongId, it.trap, `It is ${classPhrase(it.cls)}, not ${classPhrase(OTHER[it.cls])}: ${lower(it.reason)}`, true)],
-      };
-    });
-    return {
-      prompt: rich(`Classify each of the following items of ${name} for the year ended ${yearEnd(y)} as capital or revenue, and be ready to give the reason for each.`),
-      conventions: [],
-      hints: ['For spending: does it buy or improve an asset for future years, or keep the business running this year?', 'For receipts: is the money earned in the normal course of business?'],
-      working: picked.map((it) => ({ title: it.text, text: `${CLASS_LABEL[it.cls]}: ${lower(it.reason)}` })),
-      explanation: 'Capital items bring or give up benefit beyond the year (assets, loans, capital); revenue items belong to the earning activity of the year itself.',
-      items,
-    };
-  },
-  verify(q) {
-    if (q.items.length !== 6 || q.items.reduce((s, i) => s + i.marks, 0) !== q.marks) return false;
-    return q.items.every((item) => {
-      if (item.kind !== 'mcq') return false;
-      const c = classify(item.prompt.text);
-      return c !== undefined && answerText(item) === CLASS_LABEL[c];
-    });
   },
 };
 
@@ -600,5 +546,4 @@ export const classifyTemplates: Template[] = [
   mcqNetProfitEffectTemplate,
   numRepairImprovementTemplate,
   numRevenueReceiptsTemplate,
-  setClassifySixTemplate,
 ] as Template[];

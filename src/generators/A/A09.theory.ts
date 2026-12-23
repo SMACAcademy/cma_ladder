@@ -10,14 +10,12 @@ import type { Template } from '../api';
 import { mcqFromErrors } from '../errors';
 import type { Rng } from '../rng';
 import {
-  PROSPECTIVE,
   PUT_TO_USE,
   TOPIC,
   assetScenario,
   capital,
   costFor,
   err,
-  firstOf,
   pct,
   readAmount,
   rupees,
@@ -244,97 +242,6 @@ export const tfLandNotDepreciatedTemplate = tfTemplate({
 });
 
 // ---------------------------------------------------------------- tf: change of method (c5)
-
-const changeItems = [
-  (s: AssetScenario) =>
-    item(
-      `${s.owner} moves its ${s.asset.the} from the written-down value method to the straight-line method because the benefits from it are now being used up evenly. Under AS 10 this is treated as a change in an accounting estimate.`,
-      true,
-      'AS 10 treats a change in the depreciation method as a change in an accounting estimate, dealt with from the date of the change.',
-      'Did not see a change of method as a change in estimate.',
-      'Under AS 10 the method is an estimate of how the benefits are used up, so changing it is a change in estimate.',
-    ),
-  (s: AssetScenario) =>
-    item(
-      `AS 10 requires ${s.owner} to review the depreciation method of its ${s.asset.the} at least at each financial year-end.`,
-      true,
-      'AS 10 requires the method to be reviewed at least at each financial year-end and changed if the expected pattern of use has changed significantly.',
-      'Thought the method, once chosen, is never reviewed.',
-      'The method must keep matching how the benefits are used up, so it is reviewed every year.',
-    ),
-  (s: AssetScenario) =>
-    item(
-      `${s.owner} may switch the depreciation method of its ${s.asset.the} every year if doing so shows a smoother profit.`,
-      false,
-      'The method is changed only when the expected pattern of using up the asset’s benefits has changed significantly, not to manage profit.',
-      'Thought the method can be changed at will.',
-      'A change of method must reflect a real change in how the asset’s benefits are used up.',
-    ),
-  (s: AssetScenario, rng: Rng) => {
-    const n = rng.int(3, 7);
-    const total = n + rng.int(2, 4);
-    const book = n * total * rng.int(4, 40) * 500;
-    const cost = n * 1000 * Math.ceil((book * (1.3 + rng.int(0, 60) / 100)) / (n * 1000));
-    const variant = rng.pick(['true', 'cost', 'total'] as const);
-    const claimed = variant === 'true' ? book / n : variant === 'cost' ? cost / n : book / total;
-    const date = firstOf(s.startYear + 2, 0);
-    return item(
-      `${s.owner} changes the method for its ${s.asset.the} from written-down value to straight-line on ${date}. On that date the book value is ${rupees(book)}, against an original cost of ${rupees(cost)}. The total useful life was estimated at ${years(total)} when bought, and the remaining useful life is ${years(n)}, with no residual value expected. The yearly charge from that date is ${rupees(claimed)}.`,
-      variant === 'true',
-      variant === 'true'
-        ? `Applied prospectively, the book value on the date of change is spread over the remaining life: ${rupees(book)} / ${n} = ${rupees(book / n)}.`
-        : `The charge is the book value on the date of change spread over the remaining life: ${rupees(book)} / ${n} = ${rupees(book / n)}, not ${rupees(claimed)}.`,
-      variant === 'true'
-        ? 'Expected the original cost or the total life to be used.'
-        : variant === 'cost'
-          ? 'Accepted a charge based on the original cost.'
-          : 'Accepted a charge spread over the total useful life.',
-      'The new method starts from the book value on the date of change and spreads it over the remaining useful life.',
-    );
-  },
-  (s: AssetScenario) =>
-    item(
-      `When ${s.owner} changes the depreciation method of its ${s.asset.the}, the new yearly charge is found by spreading the book value on the date of change over the total useful life counted from the date of purchase.`,
-      false,
-      'The book value on the date of change is spread over the remaining useful life, not the total life from purchase.',
-      'Used the total useful life instead of the remaining life.',
-      'The years already used are behind the asset; only the remaining years absorb the book value.',
-    ),
-  (s: AssetScenario) =>
-    item(
-      `After a change from the written-down value method to the straight-line method, ${s.owner} depreciates the book value of its ${s.asset.the} on the date of change, less any residual value, over the remaining useful life.`,
-      true,
-      'That is how the new method is applied prospectively: book value less residual value, spread over the remaining useful life.',
-      'Thought the new charge starts again from the original cost.',
-      'The change works forward from the book value on the date of change.',
-    ),
-];
-
-const judgeChange = byRules([
-  [/this is treated as a change in an accounting estimate/, true],
-  [/review the depreciation method .* at least at each financial year-end/, true],
-  [/every year if doing so shows a smoother profit/, false],
-  [
-    /The yearly charge from that date is/,
-    (t) => {
-      const [book, , claimed] = rupeesIn(t);
-      const n = Number(/remaining useful life is (\d+) years/.exec(t)?.[1]);
-      return book !== undefined && claimed !== undefined && near(claimed * n, book);
-    },
-  ],
-  [/over the total useful life counted from the date of purchase/, false],
-  [/less any residual value, over the remaining useful life/, true],
-]);
-
-export const tfChangeMethodEstimateTemplate = tfTemplate({
-  id: 'A09.tf-change-method-estimate',
-  conceptId: 'c5',
-  difficulty: 'medium',
-  items: changeItems,
-  conventions: [PROSPECTIVE],
-  hints: ['AS 10 treats the depreciation method as an estimate of how the benefits are used up.', 'A change works forward from the book value on the date of change.'],
-  judge: judgeChange,
-});
 
 // ---------------------------------------------------------------- tf: depreciation and cash (c1)
 
@@ -807,7 +714,7 @@ export const mcqEffectOnProfitTemplate: Template<McqQuestion> = {
     return {
       prompt: rich(text, tables),
       conventions: ['Depreciation is credited directly to the asset account.', 'The error was not corrected before the final accounts were prepared.'],
-      hints: ['Depreciation is debited to the Depreciation Account and credited to the asset account.', 'Ask whether the error makes the expense too low or too high.'],
+      hints: ['The entry debits Depreciation A/c and credits the account of the asset.', 'Ask whether the error makes the expense too low or too high.'],
       working: [{ title: 'Effect of the error', text: workingText }],
       explanation: `${correct}.`,
       options,
@@ -966,7 +873,6 @@ export const mcqMethodSuitsAssetTemplate: Template<McqQuestion> = {
 export const theoryTemplates: Template[] = [
   tfWdvUniformChargeTemplate,
   tfLandNotDepreciatedTemplate,
-  tfChangeMethodEstimateTemplate,
   tfDepreciationCashTemplate,
   tfAmortisationVsDepreciationTemplate,
   tfProvisionAccountTemplate,

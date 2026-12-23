@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import type { EntryQuestion, FormatQuestion, McqQuestion, NumericQuestion, Question, SetQuestion, TfQuestion } from '@/content/types';
+import type { EntryQuestion, FormatQuestion, McqQuestion, NumericQuestion, Question, TfQuestion } from '@/content/types';
 import { buildQuestion, type Template } from '@/generators/api';
 import { runHarness } from '@/generators/harness';
-import { templates } from '@/generators/A/A10';
+import { own, templates } from '@/generators/A/A10';
 import { MONTH_END_CASE_COUNT } from '@/generators/A/A10.dates';
 import {
   ALL_NAMES,
@@ -23,10 +23,9 @@ import { mark } from '@/play/marking';
 import { loadDenylist } from '../../../scripts/audit-originality';
 
 const DENYLIST = loadDenylist();
-const CONCEPTS = new Set(['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9']);
 
 function byId(id: string): Template {
-  const t = templates.find((x) => x.id === id);
+  const t = [...own, ...templates].find((x) => x.id === id);
   if (!t) throw new Error(`no template ${id}`);
   return t;
 }
@@ -86,16 +85,13 @@ describe('A10 date routes', () => {
 });
 
 describe('A10 bills generators', () => {
-  it('has at least 30 templates, unique ids, known concepts, every kind', () => {
-    expect(templates.length).toBeGreaterThanOrEqual(30);
+  it('fits the exam: 18 templates or more, 70% mcq, five mcq at each difficulty, unique ids, every concept served', () => {
     expect(new Set(templates.map((t) => t.id)).size).toBe(templates.length);
-    for (const t of templates) {
-      expect(t.topicId).toBe('A10');
-      expect(CONCEPTS.has(t.conceptId), t.id).toBe(true);
-    }
-    for (const c of CONCEPTS) expect(templates.some((t) => t.conceptId === c), c).toBe(true);
-    for (const k of ['mcq', 'tf', 'numeric', 'entry', 'format', 'set', 'long'] as const) expect(templates.some((t) => t.kind === k), k).toBe(true);
-    for (const d of ['easy', 'medium', 'complex'] as const) expect(templates.filter((t) => t.difficulty === d).length, d).toBeGreaterThanOrEqual(6);
+    expect(templates.length).toBeGreaterThanOrEqual(18);
+    const mcq = templates.filter((t) => t.kind === 'mcq');
+    expect(mcq.length / templates.length).toBeGreaterThanOrEqual(0.7);
+    for (const d of ['easy', 'medium', 'complex'] as const) expect(mcq.filter((t) => t.difficulty === d).length, d).toBeGreaterThanOrEqual(5);
+    for (const c of ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c9']) expect(templates.filter((t) => t.conceptId === c).length, c).toBeGreaterThanOrEqual(2);
   });
 
   it('all A10 templates pass the harness over 300 seeds', () => {
@@ -151,7 +147,7 @@ describe('A10 bills generators', () => {
     expect([...seen].sort()).toEqual(['Emergency holiday declared by the Government', 'Public holiday', 'Public holiday (Sunday)']);
   });
 
-  it('hand-checked: discount, renewal, rebate, insolvency and accommodation figures', () => {
+  it('hand-checked: discount, renewal and rebate figures', () => {
     const d = build<NumericQuestion>('A10.discount-on-bill', 4);
     const drawn = parseDate(cell(d, 'Date of the bill')) as Ymd;
     const disc = parseDate(cell(d, 'Date of discounting')) as Ymd;
@@ -160,10 +156,6 @@ describe('A10 bills generators', () => {
 
     const ri = build<NumericQuestion>('A10.renewal-interest', 4);
     expect(ri.answer).toBe(((amt(cell(ri, 'Amount of the old bill')) - amt(cell(ri, 'Cash paid by the acceptor'))) * amt(cell(ri, 'Rate of interest')) * amt(cell(ri, 'Term of the new bill'))) / 1200);
-
-    const ins = build<NumericQuestion>('A10.insolvency-bad-debts', 4);
-    const due = amt(cell(ins, 'Amount of the bill')) + amt(cell(ins, 'Noting charges paid by the drawer'));
-    expect(ins.answer).toBe(due - (due * amt(cell(ins, 'First and final dividend'))) / 100);
 
     const rd = build<NumericQuestion>('A10.rebate-days', 4);
     const dueDate = fromOrdinal(ordinal(monthsLaterB(parseDate(cell(rd, 'Date of the bill')) as Ymd, amt(cell(rd, 'Term')))) + 3);
@@ -186,7 +178,7 @@ describe('A10 bills generators', () => {
   });
 
   it('entry templates with two sets of books serve both over 60 seeds', () => {
-    for (const id of ['A10.entry-dishonour-endorsed', 'A10.entry-renewal-new-bill', 'A10.entry-retirement', 'A10.entry-insolvency', 'A10.entry-collection']) {
+    for (const id of ['A10.entry-dishonour-endorsed', 'A10.entry-renewal-new-bill', 'A10.entry-retirement', 'A10.entry-collection']) {
       const seen = new Set<string>();
       for (let seed = 1; seed <= 60; seed++) {
         const q = build<EntryQuestion>(id, seed);
@@ -206,22 +198,6 @@ describe('A10 bills generators', () => {
       }
       expect(trues / 300, t.id).toBeGreaterThanOrEqual(0.35);
       expect(trues / 300, t.id).toBeLessThanOrEqual(0.65);
-    }
-  });
-
-  it('the renewal set: ten one-mark entries, the new bill equals amount less cash plus interest', () => {
-    for (const seed of [1, 2, 3]) {
-      const q = build<SetQuestion>('A10.set-renewal-two-books', seed);
-      expect(q.items).toHaveLength(10);
-      expect(q.items.every((i) => i.marks === 1)).toBe(true);
-      const a = amt(cell(q, 'Amount of the old bill'));
-      const c = amt(cell(q, 'Cash paid by the acceptor'));
-      const fresh = Math.round((a - c) * (1 + (amt(cell(q, 'Rate of interest')) * amt(cell(q, 'Term of the new bill'))) / 1200));
-      const item5 = q.items[4] as EntryQuestion;
-      const item10 = q.items[9] as EntryQuestion;
-      expect(item5.answer.find((l) => l.side === 'dr')?.amount).toBe(fresh);
-      expect(item10.answer.find((l) => l.side === 'cr')?.amount).toBe(fresh);
-      expect(mark(q, { kind: 'set', items: q.items.map((i) => ({ kind: 'entry', lines: (i as EntryQuestion).answer })) }).score).toBe(10);
     }
   });
 

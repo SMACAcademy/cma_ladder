@@ -6,9 +6,7 @@ import type { Difficulty, NumericQuestion } from '@/content/types';
 import { rich, table } from '@/content/rich';
 import {
   amortisation,
-  changeOfMethodProspective,
   disposal,
-  revisedLifeCharge,
   schedule,
   slmAnnual,
   slmRateFromLife,
@@ -19,7 +17,6 @@ import type { Template } from '../api';
 import {
   FY_END,
   MONTHS_IN_USE,
-  PROSPECTIVE,
   PUT_TO_USE,
   SIGNED_RESULT,
   SLM,
@@ -696,124 +693,6 @@ export const disposalWdvProrataTemplate: Template<NumericQuestion> = {
   },
 };
 
-// ---------------------------------------------------------------- c5: change of method or life
-
-export const changeMethodProspectiveTemplate: Template<NumericQuestion> = {
-  ...meta('A09.change-method-prospective', 'c5', 'complex', 2),
-  generate(rng) {
-    const s = assetScenario(rng);
-    const n = rng.int(3, 8);
-    // Yearly charges in whole rupees and a book value in whole hundreds, so a residual in hundreds always fits.
-    const factorsOf = (rate: number, k: number) => {
-      const f = 1 - rate / 100;
-      return [...range(0, k - 1).map((j) => f ** j * (rate / 100)), f ** k / 100];
-    };
-    const combo = rng.shuffle(WDV_RATES.flatMap((rate) => [2, 3].map((k) => ({ rate, k })))).find((c) => costGrain(factorsOf(c.rate, c.k), 1000000) !== null);
-    if (combo === undefined) return null;
-    const { rate, k } = combo;
-    const cost = costFor(rng, factorsOf(rate, k), 100000);
-    if (cost === null) return null;
-    const lines = schedule({ cost, residual: 0, ratePct: rate, purchasedMonth: 12 }, 'wdv', k);
-    const book = lines.at(-1)?.closing ?? NaN;
-    const residual = pickWhere(rng, range(0, Math.min(cost / 10, book / 4), 100), (r) => isWhole((book - r) / n));
-    if (residual === null) return null;
-    const charge = changeOfMethodProspective(book, 'slm', { remainingLife: n, residual });
-    const from = yearStart(s.startYear + k);
-    // With no residual value the table shows 'Nil', so the working divides the book value alone.
-    const spread = residual === 0 ? `${rupees(book)} / ${n}` : `(${rupees(book)} - ${rupees(residual)}) / ${n}`;
-    const text = rng.pick([
-      `${s.owner} bought ${s.asset.a} on ${yearStart(s.startYear)} for the cost below and charged depreciation at ${rate}% a year on the written-down value method. From ${from}, the business decides that the straight-line method better reflects how the asset is used. When bought, its total useful life was estimated at ${years(k + n)}. Find the depreciation for the year ending ${yearEnd(s.startYear + k)}.`,
-      `${s.owner} has depreciated its ${s.asset.the}, bought on ${yearStart(s.startYear)}, at ${rate}% a year on the written-down value method. With effect from ${from} it moves to the straight-line method because the benefits are now being used up evenly. The original estimate of total useful life was ${years(k + n)}. How much depreciation is charged for the year ending ${yearEnd(s.startYear + k)}?`,
-      `On ${from}, ${s.owner} changes the depreciation method for ${s.asset.a} (bought on ${yearStart(s.startYear)}) from written-down value at ${rate}% a year to straight-line. The ${s.asset.the} was expected to last ${years(k + n)} in total. Work out the depreciation for the year ending ${yearEnd(s.startYear + k)}.`,
-    ]);
-    return numericBody({
-      prompt: rich(text, [
-        table(['Cost', 'Years on written-down value', 'Remaining useful life from the change', 'Residual value'], [[rupees(cost), years(k), years(n), residualCell(residual)]]),
-      ]),
-      conventions: [PROSPECTIVE, PUT_TO_USE, 'Depreciation is charged for a full year in every year.', FY_END, WHOLE_RUPEES],
-      hints: ['Find the book value on the date of the change by running the written-down value method up to that date.', 'Spread that book value, less the residual value, over the remaining useful life.'],
-      working: [
-        ...lines.map((l) => ({ title: `Year ending ${yearEnd(s.startYear + l.year - 1)}`, text: `${rupees(l.opening + l.addition)} × ${rate}% = ${rupees(l.depreciation)}; book value ${rupees(l.closing)}` })),
-        { title: 'Straight-line from the change', text: `${spread} = ${rupees(charge)}` },
-      ],
-      explanation: `The book value on ${from} is ${rupees(book)}. Applied prospectively, the straight-line charge is ${spread} = ${rupees(charge)} a year.`,
-      answer: charge,
-      errors: [
-        err((cost - residual) / n, 'Spread the original cost instead of the book value.', 'The change starts from the book value on the date of change; the depreciation already charged stays as it is.', true),
-        err((book - residual) / (k + n), 'Used the total useful life instead of the remaining life.', `Only the ${years(n)} left from the date of change are available to absorb the book value.`),
-        err(book / n, 'Ignored the residual value.', 'The amount to spread is the book value less the expected residual value.'),
-        err((book * rate) / 100, 'Carried on with the written-down value method.', 'The business has changed to the straight-line method from the date of change.'),
-      ],
-    });
-  },
-  verify(q) {
-    const [cost, k, n, residual] = nums(q);
-    const rate = Number(/at (\d+)% a year/.exec(q.prompt.text)?.[1]);
-    if (cost === undefined || k === undefined || n === undefined || residual === undefined || !(rate > 0)) return false;
-    // Closed-form book value on the date of change; the new charge must use it up over the remaining life.
-    const book = cost * (1 - rate / 100) ** k;
-    return near(q.answer * n + residual, book);
-  },
-};
-
-export const revisedLifeTemplate: Template<NumericQuestion> = {
-  ...meta('A09.revised-life', 'c5', 'complex', 2),
-  generate(rng) {
-    const s = assetScenario(rng);
-    const life = rng.int(6, 10);
-    const k = rng.int(2, Math.min(4, life - 2));
-    s.startYear = startBy(s.startYear, k + 1);
-    const left = life - k;
-    // A technical review moves the remaining life by at most three years either way; the revised total stays within 12 years.
-    const n = rng.pick(range(Math.max(2, left - 3), Math.min(12 - k, left + 3)).filter((x) => x !== left));
-    const cost = rng.step(100000, 2000000, 10000);
-    const residual = pickWhere(rng, range(1000, cost / 10, 1000), (r) => isWhole((cost - r) / life) && isWhole((((cost - r) / life) * left) / n));
-    if (residual === null) return null;
-    const annual = slmAnnual(cost, residual, life);
-    const lines = schedule({ cost, residual, lifeYears: life, purchasedMonth: 12 }, 'slm', k);
-    const book = lines.at(-1)?.closing ?? NaN;
-    const charge = revisedLifeCharge(book, residual, n);
-    const from = yearStart(s.startYear + k);
-    const finding = n < left ? `can be used for only ${n} more years` : `will last for another ${n} years`;
-    const text = rng.pick([
-      `${s.owner} bought ${s.asset.a} on ${yearStart(s.startYear)} and has depreciated it on the straight-line method. On ${from}, a technical review finds that the ${s.asset.the} ${finding}. The residual value estimate is unchanged. Find the depreciation for the year ending ${yearEnd(s.startYear + k)}.`,
-      `On ${from}, ${s.owner} revises the useful life of its ${s.asset.the} (bought on ${yearStart(s.startYear)}): it ${finding}. The expected residual value stays the same. What depreciation is charged for the year ending ${yearEnd(s.startYear + k)}?`,
-      `The ${s.asset.the} of ${s.owner}, bought on ${yearStart(s.startYear)}, is depreciated on the straight-line method. A review on ${from} concludes that it ${finding}, with no change in residual value. Calculate the depreciation for the year ending ${yearEnd(s.startYear + k)}.`,
-    ]);
-    return numericBody({
-      prompt: rich(text, [
-        table(
-          ['Cost', 'Residual value', 'Original useful life', 'Years used before the review', 'Revised remaining life'],
-          [[rupees(cost), rupees(residual), years(life), years(k), years(n)]],
-        ),
-      ]),
-      conventions: [SLM, PUT_TO_USE, 'A revised estimate of useful life is applied prospectively from the date of revision, as per AS 10.', FY_END, WHOLE_RUPEES],
-      hints: ['Find the book value on the date of the review using the original estimate.', 'Spread that book value, less the residual value, over the revised remaining life.'],
-      working: [
-        { title: 'Original yearly charge', text: `(${rupees(cost)} - ${rupees(residual)}) / ${life} = ${rupees(annual)}` },
-        { title: `Book value on ${from}`, text: `${rupees(cost)} - ${rupees(annual)} × ${k} = ${rupees(book)}` },
-        { title: 'Revised charge', text: `(${rupees(book)} - ${rupees(residual)}) / ${n} = ${rupees(charge)}` },
-      ],
-      explanation: `A change in useful life is a change in estimate, so the book value of ${rupees(book)} on ${from}, less the residual value, is spread over the ${years(n)} left: ${rupees(charge)} a year.`,
-      answer: charge,
-      errors: [
-        err((cost - residual) / (k + n), 'Spread the original depreciable amount over the revised total life.', 'The revision works forward from the book value on the date of review; earlier charges are not reworked.', true),
-        err(annual, 'Kept the original yearly charge.', 'Once the life is revised, the remaining depreciable amount is spread over the revised remaining life.'),
-        err((book - residual) / (k + n), 'Divided by the revised total life instead of the remaining life.', `Only the ${years(n)} still to come absorb the remaining amount.`),
-        err(book / n, 'Ignored the residual value.', 'The amount to spread is the book value less the residual value.'),
-      ],
-    });
-  },
-  verify(q) {
-    const [cost, residual, life, k, n] = nums(q);
-    if (cost === undefined || residual === undefined || life === undefined || k === undefined || n === undefined) return false;
-    // Year-by-year with the original charge, then the revised charge must use up the rest exactly.
-    let book = cost;
-    for (let y = 0; y < k; y++) book -= (cost - residual) / life;
-    return near(q.answer * n, book - residual);
-  },
-};
-
 // ---------------------------------------------------------------- c6: intangibles
 
 const INTANGIBLES = [
@@ -1046,8 +925,6 @@ export const numericTemplates: Template[] = [
   residualFromChargeTemplate,
   disposalSlmProfitTemplate,
   disposalWdvProrataTemplate,
-  changeMethodProspectiveTemplate,
-  revisedLifeTemplate,
   amortiseIntangibleTemplate,
   totalDepMixedAssetsTemplate,
   costToCapitaliseTemplate,

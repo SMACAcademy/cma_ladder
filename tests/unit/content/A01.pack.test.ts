@@ -14,13 +14,11 @@ const DENYLIST = loadDenylist();
 const CONCEPT_TITLES: [string, string][] = [
   ['c1', 'Meaning, process and objectives of accounting'],
   ['c2', 'Users of accounting information'],
-  ['c3', 'Book-keeping, accounting and its sub-fields'],
+  ['c3', 'Book-keeping, accounting and accountancy'],
   ['c4', 'Entity, money measurement, periodicity and dual aspect'],
   ['c5', 'Accrual, matching and realisation'],
   ['c6', 'Going concern and historical cost'],
   ['c7', 'Consistency, conservatism, materiality and full disclosure'],
-  ['c8', 'Fundamental accounting assumptions'],
-  ['c9', 'Qualitative characteristics of financial statements'],
 ];
 
 const LADDER: [string, string, number, number][] = [
@@ -34,7 +32,6 @@ const LADDER: [string, string, number, number][] = [
   ['A01.L08', 'complex', 6, 0.7],
   ['A01.L09', 'mixed', 10, 0.7],
   ['A01.L10', 'challenge', 10, 0.6],
-  ['A01.L11', 'long', 2, 0.6],
 ];
 
 const HW_MARKS: Partial<Record<QuestionKind, number>> = { tf: 2, mcq: 1, numeric: 2 };
@@ -168,11 +165,11 @@ describe('A01 topic pack', () => {
     expect(cash + credit).toBe(900000);
   });
 
-  it('has 8 hand-written questions of the planned kinds', () => {
-    expect(pack.handwritten.map((q) => q.id)).toEqual(Array.from({ length: 8 }, (_, i) => `hw:A01:${String(i + 1).padStart(2, '0')}`));
+  it('has 8 hand-written questions, mostly multiple choice', () => {
+    expect(pack.handwritten.map((q) => q.id)).toEqual(['01', '02', '03', '04', '05', '06', '09', '10'].map((n) => `hw:A01:${n}`));
     const kinds = pack.handwritten.map((q) => q.kind);
     const count = (k: QuestionKind) => kinds.filter((x) => x === k).length;
-    expect([count('tf'), count('mcq'), count('numeric')]).toEqual([2, 5, 1]);
+    expect([count('tf'), count('mcq'), count('numeric')]).toEqual([1, 6, 1]);
   });
 
   it('the hand-written figures work out: commission earned and inventory at the lower figure', () => {
@@ -186,7 +183,7 @@ describe('A01 topic pack', () => {
     expect(amount(inventory.options.find((o) => o.id === inventory.answer)?.text)).toBe(Math.min(cost ?? NaN, nrv ?? NaN));
   });
 
-  it('ladder has the eleven levels with the agreed kinds, counts and pass marks', () => {
+  it('ladder has the ten levels with the agreed kinds, counts and pass marks', () => {
     expect(pack.ladder.map((l) => [l.id, l.kind, l.count, l.passMark])).toEqual(LADDER);
     expect(pack.ladder.find((l) => l.kind === 'guided')?.hintsOpen).toBe(true);
   });

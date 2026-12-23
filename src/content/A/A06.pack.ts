@@ -62,6 +62,12 @@ const concepts: Concept[] = [
     oneLiner: 'A rectification raises the profit when it credits an income or expense account and lowers it when it debits one; the error had the opposite effect.',
     links: ['c5', 'c6'],
   },
+  {
+    id: 'c8',
+    title: 'Adjustment entries',
+    oneLiner: 'At the year end, adjustment entries bring correct balances up to the true figures for the year; they do not put right mistakes.',
+    links: ['c5', 'c7'],
+  },
 ];
 
 // ---------------------------------------------------------------- the worked example
@@ -75,7 +81,7 @@ export const EXAMPLE_ERRORS = [
   `Cash of ${r(5200)} received from Kiran Joshi was posted to the debit of the account of Kiran Joshi.`,
   `Furniture bought on credit from Ganesh Traders for ${r(18000)} was entered in the purchases book.`,
   `Rent of ${r(9500)} paid in cash was posted to Rent A/c as ${r(5900)}.`,
-  `Goods bought on credit from Rekha Stores for ${r(7400)} were correctly entered in the purchases book but not posted to the account of Rekha Stores.`,
+  `Goods bought on credit from Rekha Stores for ${r(7400)} were correctly entered in the purchases book but never posted to the account of Rekha Stores.`,
 ];
 
 export const EXAMPLE_RESULT = {
@@ -193,6 +199,7 @@ const lesson: LessonBlock[] = [
       '• **One-sided or two-sided.** A one-sided error affects a single account (a casting error, a posting missed or posted wrongly in one account). A two-sided error affects two or more accounts.',
       '• **Rectify by comparing.** Write what should have been posted and what was posted; the rectifying entry makes up the difference in each account. If the debits and credits of that entry do not balance, the gap goes to **Suspense A/c**.',
       '• **Stages.** Before the trial balance, a one-sided error is corrected in the account with a note, without a journal entry. After the trial balance, one-sided errors go through Suspense A/c. After the final accounts (in the next year), nominal accounts are replaced by the **Profit and Loss Adjustment Account**, whose balance goes to capital.',
+      '• **Not every year-end entry is a correction.** Salaries still unpaid, insurance paid for next year, income due and closing stock need **adjustment entries**. The books were right as far as they went; the entry brings them up to the full figures of the year.',
     ].join('\n'),
   },
   {
@@ -270,7 +277,7 @@ const card = (n: number, conceptId: string, front: string, back: string, example
 });
 
 const cards: Card[] = [
-  card(1, 'c1', 'Error of omission', 'A transaction left out wholly (not recorded at all) or partly (recorded in a book but not posted to one account).', `Credit sale of ${r(12000)} to Kiran Joshi not recorded: complete omission. Entered in the sales book but not posted to Kiran Joshi: partial omission.`, 'Calling a partial omission an error of commission; part of the transaction is simply missing.'),
+  card(1, 'c1', 'Error of omission', 'A transaction left out wholly (not recorded at all) or partly (recorded in a book but not posted to one account).', `Credit sale of ${r(12000)} to Kiran Joshi not recorded: complete omission. Entered in the sales book but never posted to Kiran Joshi: partial omission.`, 'Calling a partial omission an error of commission; part of the transaction is simply missing.'),
   card(2, 'c1', 'Error of principle or error of commission?', 'Principle: an item in the wrong class of account (capital as revenue, private as business). Commission: a wrong amount, a wrong account of the same class, the wrong side or a wrong total.', `Repairs of ${r(6000)} debited to Machinery A/c: principle. Cash of ${r(6000)} from Anita Verma credited to Farah Khan: commission.`, 'Calling every wrong account an error of principle; a wrong customer’s account is commission.'),
   card(3, 'c1', 'Compensating errors', 'Two or more errors whose effects cancel each other, so the trial balance still agrees.', `Purchases book undercast by ${r(900)} and sales book undercast by ${r(900)}: the short debit and the short credit cancel.`, 'Treating the agreement of the trial balance as proof that no error exists.'),
   card(4, 'c2', 'Errors a trial balance does not show', 'Errors of principle, complete omissions, compensating errors, the right amount posted to the wrong account on the right side, and a wrong amount in the book of original entry.', `Sale of ${r(8400)} entered in the sales book as ${r(4800)}: both accounts carry ${r(4800)}, so the totals agree.`, 'Thinking an error in two accounts must upset the trial balance.'),
@@ -285,6 +292,8 @@ const cards: Card[] = [
   card(13, 'c6', 'Personal and real accounts in the next year', 'Corrected directly, exactly as before the final accounts; only nominal accounts are replaced.', `Cash of ${r(3000)} from Neha Kapoor credited to Salim Ansari last year: Salim Ansari A/c Dr; Neha Kapoor A/c Cr ${r(3000)}.`, 'Sending every correction of last year through the adjustment account.'),
   card(14, 'c7', 'Effect of a rectification on profit', 'A credit to an income or expense account raises the profit; a debit lowers it; personal, real and suspense accounts leave it alone.', `Furniture of ${r(20000)} debited to Purchases A/c: the rectification credits Purchases A/c, so the profit rises by ${r(20000)}.`, 'Reading the effect of the error as the effect of its rectification.'),
   card(15, 'c7', 'One-sided errors and profit', 'A one-sided error in an income or expense account changes the profit even though its other side is Suspense A/c.', `Sales book undercast by ${r(2200)}: the profit rises by ${r(2200)} on rectification.`, 'Ignoring errors corrected through Suspense A/c when finding the corrected profit.'),
+  card(16, 'c8', 'Adjustment entry or rectification entry?', 'An adjustment entry brings a correct balance up to the true figure for the year: unpaid or prepaid expenses, income due or received early, closing stock, depreciation. A rectification entry puts right a mistake.', `Rent of ${r(5000)} for March still unpaid: adjustment. Rent of ${r(5000)} posted twice: rectification.`, 'Calling every entry passed at the year end a rectification.'),
+  card(17, 'c8', 'Four common adjustment entries', 'Unpaid expense: Expense A/c Dr; Outstanding Expense A/c Cr. Prepaid expense: Prepaid Expense A/c Dr; Expense A/c Cr. Income due: Accrued Income A/c Dr; Income A/c Cr. Income received early: Income A/c Dr; Income Received in Advance A/c Cr.', `Insurance of ${r(12000)} for a year paid on 1 January: nine months, ${r(9000)}, are prepaid on 31 March.`, 'Crediting or debiting Cash A/c, although no cash moves on the date of the adjustment.'),
 ];
 
 // ---------------------------------------------------------------- hand-written questions
@@ -548,18 +557,66 @@ const handwritten: Question[] = [
     ],
   },
   {
-    ...base(12, 'c3', 'long', 'medium', 4),
-    kind: 'long',
-    prompt: { text: 'The accountant of Pereira Bakery Supplies sorts the errors found this year into one-sided and two-sided errors. Explain the difference and how each kind is rectified, with an example of each.' },
+    ...base(13, 'c8', 'mcq', 'easy', 1),
+    kind: 'mcq',
+    prompt: { text: 'On 31 March the accountant of Malar Textiles passes four journal entries. Which one is an adjustment entry?' },
     conventions: [],
-    hints: ['Count the accounts affected, then think about the trial balance and the Suspense Account.'],
-    working: [{ title: 'Plan the answer', text: 'Meaning of each kind, effect on the trial balance, and rectification at each stage.' }],
-    explanation: 'A one-sided error affects one account and is cleared through Suspense A/c after the trial balance; a two-sided error affects two or more accounts and is always corrected by a journal entry between them.',
-    steps: [
-      { text: `One-sided error: only one account is wrong, such as the sales book undercast by ${r(2000)}; it always upsets the trial balance.`, marks: 1 },
-      { text: 'Rectifying a one-sided error: before the trial balance, the account is corrected with a note and no journal entry; after it, by a journal entry whose other side is Suspense A/c.', marks: 1 },
-      { text: `Two-sided error: two or more accounts are wrong, such as repairs of ${r(3000)} debited to Machinery A/c; it upsets the trial balance only if the amounts posted were unequal.`, marks: 1 },
-      { text: 'Rectifying a two-sided error: always by a journal entry between the accounts concerned, at any stage, with Suspense A/c only for any difference in the amounts.', marks: 1 },
+    hints: ['In which case was nothing recorded wrongly?'],
+    working: [{ title: 'Mistake or update?', text: 'The electricity bill for March has yet to be paid, but the expense belongs to the year.' }],
+    explanation: 'An unpaid expense is added by an adjustment entry. The other three put mistakes right.',
+    options: [
+      { id: 'a', text: 'Taking a computer out of Purchases A/c' },
+      { id: 'b', text: 'Adding the unpaid electricity bill for March' },
+      { id: 'c', text: 'Cancelling a cash sale entered twice' },
+      { id: 'd', text: 'Correcting the total of the sales returns book' },
+    ],
+    answer: 'b',
+    errors: [
+      { value: 'a', mistake: 'Took an error of principle for an adjustment.', why: 'The computer was debited to the wrong account, so this is a rectification.', key: true },
+      { value: 'c', mistake: 'Took a repeated entry for an adjustment.', why: 'The second record should not exist, so removing it is a rectification.' },
+      { value: 'd', mistake: 'Took a casting error for an adjustment.', why: 'The total was added wrongly, so this is a rectification.' },
+    ],
+  },
+  {
+    ...base(14, 'c4', 'mcq', 'complex', 1),
+    kind: 'mcq',
+    prompt: { text: `The debit total of a trial balance was ${r(3400)} more than the credit total, and a Suspense Account was opened. It is then found that cash of ${r(2600)} received from Hema Pai was posted to the debit of the account of Hema Pai. What is left in the Suspense Account after this is rectified?` },
+    conventions: [],
+    hints: ['A posting on the wrong side is out by twice the amount.'],
+    working: [{ title: 'Opening balance, then the entry', text: `Opening: credit ${r(3400)}. Suspense A/c Dr ${r(5200)}; Hema Pai A/c Cr ${r(5200)}. Left: debit ${r(1800)}` }],
+    explanation: `The entry debits the Suspense Account with ${r(5200)}, more than its credit balance of ${r(3400)}. A debit balance of ${r(1800)} is left, so another error has still to be found.`,
+    options: [
+      { id: 'a', text: `Credit balance of ${r(800)}` },
+      { id: 'b', text: `Debit balance of ${r(8600)}` },
+      { id: 'c', text: `Credit balance of ${r(1800)}` },
+      { id: 'd', text: `Debit balance of ${r(1800)}` },
+    ],
+    answer: 'd',
+    errors: [
+      { value: 'a', mistake: 'Corrected the posting by the amount once.', why: 'The wrong debit has to be cancelled and the right credit made, so the entry is for twice the amount.', key: true },
+      { value: 'b', mistake: 'Opened the Suspense Account on the bigger side.', why: 'The credit total was short, so the account opens with a credit balance.' },
+      { value: 'c', mistake: 'Named the wrong side for the balance.', why: 'The debit of the entry is larger than the opening credit, so a debit balance is left.' },
+    ],
+  },
+  {
+    ...base(15, 'c3', 'mcq', 'medium', 1),
+    kind: 'mcq',
+    prompt: { text: 'Before any trial balance is drawn up, it is found that the purchases returns book was added short by ₹ 700. How is this put right?' },
+    conventions: [],
+    hints: ['How many accounts are wrong, and is there a Suspense Account yet?'],
+    working: [{ title: 'One account, no Suspense Account', text: 'Only Purchases Returns A/c is wrong.' }],
+    explanation: 'A one-sided error found before the trial balance is corrected in the account itself. A journal entry needs a second account, and no Suspense Account has been opened.',
+    options: [
+      { id: 'a', text: 'Credit Purchases Returns A/c with ₹ 700, with a note' },
+      { id: 'b', text: 'Pass an entry between Purchases Returns A/c and Suspense A/c' },
+      { id: 'c', text: 'Debit Purchases Returns A/c with ₹ 700, with a note' },
+      { id: 'd', text: 'Pass an entry between Purchases Returns A/c and the suppliers' },
+    ],
+    answer: 'a',
+    errors: [
+      { value: 'b', mistake: 'Used a Suspense Account that does not exist yet.', why: 'It is opened only when a trial balance fails to agree.', key: true },
+      { value: 'c', mistake: 'Corrected on the wrong side.', why: 'Returns to suppliers are credited, and the credit was short.' },
+      { value: 'd', mistake: 'Corrected the suppliers as well.', why: 'The suppliers were posted one by one from the book and are right.' },
     ],
   },
 ];
@@ -577,9 +634,8 @@ const ladder = [
     handwrittenIds: hw(1, 4),
   }),
   questionLevel(T, 4, 'practice', 'First rectifying entries', 8, 0.7, {
-    kinds: ['entry', 'numeric'],
-    difficulty: ['easy'],
-    handwrittenIds: hw(7),
+    templateIds: ['A06.entry-two-sided-mcq', 'A06.entry-error-of-principle-mcq', 'A06.entry-casting-mcq', 'A06.mcq-adjust-or-rectify', 'A06.difference-from-wrong-amount'],
+    handwrittenIds: hw(7, 13),
   }),
   questionLevel(T, 5, 'guided', 'One-sided, two-sided and suspense', 6, 0.7, {
     kinds: ['entry', 'mcq', 'numeric'],
@@ -588,29 +644,25 @@ const ladder = [
     handwrittenIds: hw(5, 9),
   }, { hintsOpen: true }),
   questionLevel(T, 6, 'medium', 'The Suspense Account', 6, 0.7, {
-    templateIds: ['A06.entry-one-sided-posting', 'A06.format-suspense-account', 'A06.suspense-opening-balance', 'A06.tf-suspense', 'A06.mcq-rectification-stage'],
-    handwrittenIds: hw(2, 11),
+    templateIds: ['A06.entry-one-sided-posting-mcq', 'A06.format-suspense-account', 'A06.tf-suspense', 'A06.mcq-rectification-stage', 'A06.tf-one-or-two-sided-pair', 'A06.tf-types-of-errors-pair'],
+    handwrittenIds: hw(2, 11, 15),
   }),
-  questionLevel(T, 7, 'medium', 'Profit and the next year', 6, 0.7, {
-    templateIds: ['A06.corrected-net-profit', 'A06.mcq-effect-on-profit', 'A06.tf-rectification-stage', 'A06.tf-effect-on-profit', 'A06.entry-wrong-figure-in-book', 'A06.entry-wrong-book'],
+  questionLevel(T, 7, 'medium', 'Profit, adjustments and the next year', 6, 0.7, {
+    templateIds: ['A06.corrected-net-profit-mcq', 'A06.mcq-effect-on-profit', 'A06.mcq-adjusting-entry', 'A06.entry-wrong-figure-in-book-mcq', 'A06.entry-wrong-book-mcq'],
     handwrittenIds: hw(3, 6, 8),
   }),
   questionLevel(T, 8, 'complex', 'Harder problems', 6, 0.7, {
-    kinds: ['numeric', 'entry', 'mcq', 'format'],
+    kinds: ['numeric', 'entry', 'mcq'],
     difficulty: ['complex'],
-    handwrittenIds: hw(10),
+    handwrittenIds: hw(10, 14),
   }),
   questionLevel(T, 9, 'mixed', 'Mixed review', 10, 0.7, {
-    kinds: ['tf', 'mcq', 'numeric', 'entry', 'format', 'set', 'long'],
+    kinds: ['tf', 'mcq', 'numeric', 'entry', 'format'],
     difficulty: ['easy', 'medium', 'complex'],
-    handwrittenIds: hw(12),
   }),
   questionLevel(T, 10, 'challenge', 'Challenge', 10, 0.6, {
-    kinds: ['tf', 'mcq', 'numeric', 'entry'],
+    kinds: ['mcq', 'numeric', 'entry'],
     difficulty: ['medium', 'complex'],
-  }),
-  questionLevel(T, 11, 'long', 'Exam-length rectification', 2, 0.6, {
-    templateIds: ['A06.set-eight-errors-suspense', 'A06.set-effect-on-profit', 'A06.set-next-year', 'A06.long-stages-of-rectification', 'A06.long-errors-not-disclosed'],
   }),
 ];
 
@@ -629,6 +681,7 @@ const glossary = [
   { term: 'Profit and Loss Adjustment Account', definition: 'The account used in the next year in place of nominal accounts to correct last year’s profit; its balance is transferred to capital.' },
   { term: 'Nominal account', definition: 'An account of an income, expense, gain or loss, closed to the Profit and Loss Account at the year end.' },
   { term: 'Book of original entry', definition: 'The journal or a subsidiary book (sales, purchases, returns or cash book) in which a transaction is first recorded.' },
+  { term: 'Adjustment entry', definition: 'A journal entry passed at the year end to bring a correct ledger balance up to the true figure for the year, such as an unpaid or prepaid expense.' },
 ];
 
 export const pack = definePack({

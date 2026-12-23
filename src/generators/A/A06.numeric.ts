@@ -69,7 +69,7 @@ function suspenseStep(rects: number[]): string {
 // ---------------------------------------------------------------- c2: difference caused by one wrong posting
 
 export const differenceTemplate: Template<NumericQuestion> = {
-  ...meta('A06.difference-from-wrong-amount', 'c2', 'numeric', 'easy', 2),
+  ...meta('A06.difference-from-wrong-amount', 'c2', 'numeric', 'easy', 2, 2),
   generate(rng) {
     const f = pickFirm(rng);
     const e = buildError(rng, ['posted-wrong-amount', 'expense-wrong-amount'], { used: new Set(), owner: f.owner });
@@ -100,7 +100,7 @@ export const differenceTemplate: Template<NumericQuestion> = {
 // ---------------------------------------------------------------- c4: the difference placed in the Suspense Account
 
 export const suspenseOpeningTemplate: Template<NumericQuestion> = {
-  ...meta('A06.suspense-opening-balance', 'c4', 'numeric', 'medium', 3),
+  ...meta('A06.suspense-opening-balance', 'c4', 'numeric', 'medium', 3, 2),
   generate(rng) {
     const f = pickFirm(rng);
     const y = pickYear(rng);
@@ -147,7 +147,7 @@ export const suspenseOpeningTemplate: Template<NumericQuestion> = {
 // ---------------------------------------------------------------- c4: what is left in the Suspense Account
 
 export const suspenseRemainingTemplate: Template<NumericQuestion> = {
-  ...meta('A06.suspense-remaining', 'c4', 'numeric', 'complex', 4),
+  ...meta('A06.suspense-remaining', 'c4', 'numeric', 'complex', 4, 2),
   generate(rng) {
     const f = pickFirm(rng);
     const y = pickYear(rng);
@@ -159,6 +159,9 @@ export const suspenseRemainingTemplate: Template<NumericQuestion> = {
     if (opening === 0) return null;
     const ws = errors.findIndex((e) => WRONG_SIDE.includes(e.key));
     const wsU = u[ws] ?? 0;
+    // The three slips must be three different figures.
+    const slips = [Math.abs(left - wsU / 2), Math.abs(-opening + sumOf(u)), Math.abs(Math.abs(opening) - sumOf(u.map(Math.abs))), Math.abs(left)];
+    if (new Set(slips).size < 4 || slips.includes(0)) return null;
     const shortSide = opening > 0 ? 'debit' : 'credit';
     const sideOf = (n: number) => (n > 0 ? 'debit' : 'credit');
     return numericBody({
@@ -255,7 +258,7 @@ export const MIXED_NOMINAL = ['repairs-wrong-account-amount', 'discount-wrong-ac
 export const PERSONAL_ALL = [...WRONG_SIDE, ...PERSONAL_ONE_SIDED];
 
 export const correctedProfitSuspenseTemplate: Template<NumericQuestion> = {
-  ...meta('A06.corrected-net-profit-with-suspense', 'c7', 'numeric', 'complex', 4),
+  ...meta('A06.corrected-net-profit-with-suspense', 'c7', 'numeric', 'complex', 4, 2),
   generate(rng) {
     const f = pickFirm(rng);
     const y = pickYear(rng);
@@ -341,7 +344,7 @@ export function suspenseFormatErrors(rows: FormatRow[], wrongSideLabel: string |
 }
 
 export const formatSuspenseTemplate: Template<FormatQuestion> = {
-  ...meta('A06.format-suspense-account', 'c4', 'format', 'medium', 4),
+  ...meta('A06.format-suspense-account', 'c4', 'format', 'medium', 4, 2),
   generate(rng): Body<FormatQuestion> | null {
     const f = pickFirm(rng);
     const y = pickYear(rng);

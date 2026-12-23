@@ -218,6 +218,61 @@ export const mcqEntityProfitTemplate: Template<McqQuestion> = {
   },
 };
 
+// ---------------------------------------------------------------- c4: capital found from the two sides of the business
+
+export const mcqCapitalTemplate: Template<McqQuestion> = {
+  ...meta('A01.mcq-capital-dual-aspect', 'c4', 'mcq', 'complex', 1),
+  kind: 'mcq',
+  generate(rng): Body<McqQuestion> | null {
+    const c = pickCast(rng);
+    const [cash, stock, debtors] = [rng.step(20000, 120000, 5000), rng.step(90000, 400000, 10000), rng.step(40000, 180000, 5000)];
+    const [equipment, creditors, loan] = [rng.step(100000, 500000, 10000), rng.step(30000, 160000, 5000), rng.step(50000, 250000, 10000)];
+    const flat = rng.step(1500000, 4000000, 100000);
+    const cardDues = rng.step(15000, 60000, 1000);
+    const assets = cash + stock + debtors + equipment;
+    const correct = assets - creditors - loan;
+    if (correct < 100000 || cardDues === creditors) return null;
+    const { options, answer, errors } = mcqFromErrors(rng, rupees(correct), [
+      err(rupees(correct - cardDues), 'Deducted the owner’s credit card dues.', 'The owner owes that amount for personal spending; it is not a liability of the business.', true),
+      err(rupees(assets), 'Took total assets as the capital.', 'Outsiders have a claim on part of the assets. Capital is what is left after the creditors and the loan.'),
+      err(rupees(assets - creditors), 'Deducted the creditors but not the bank loan.', 'The bank is an outsider too, so its loan is a liability of the business.'),
+      err(rupees(assets - loan), 'Deducted the bank loan but not the creditors.', 'Suppliers who have not been paid also have a claim on the assets.'),
+    ]);
+    return {
+      prompt: {
+        text: `${c.owner} owns ${c.firm}. On 31 March 2027 ${c.owner} lists the items below. What is the capital of the business on that date?`,
+        tables: [
+          table(['Item', 'Amount'], [
+            ['Cash and bank balance of the shop', rupees(cash)],
+            ['Goods for resale', rupees(stock)],
+            ['Due from customers of the shop', rupees(debtors)],
+            ['Shop equipment', rupees(equipment)],
+            ['Family flat', rupees(flat)],
+            ['Due to suppliers of the shop', rupees(creditors)],
+            ['Bank loan taken for the shop', rupees(loan)],
+            ['Dues on the family’s credit card', rupees(cardDues)],
+          ]),
+        ],
+      },
+      conventions: [],
+      hints: ['First strike out what belongs to the family and not to the business.', 'Assets = liabilities + capital.'],
+      working: [
+        { title: 'Business items only', text: 'The family flat and the credit card dues are personal, so they stay out.' },
+        { title: 'Assets', text: `${rupees(cash)} + ${rupees(stock)} + ${rupees(debtors)} + ${rupees(equipment)} = ${rupees(assets)}` },
+        { title: 'Capital', text: `${rupees(assets)} − ${rupees(creditors)} − ${rupees(loan)} = ${rupees(correct)}` },
+      ],
+      explanation: `Only the shop’s own items count (business entity). Assets of ${rupees(assets)} less liabilities of ${rupees(creditors + loan)} leave capital of ${rupees(correct)} (dual aspect).`,
+      options,
+      answer,
+      errors,
+    };
+  },
+  verify(q) {
+    const at = (re: RegExp) => rowAmount(q.prompt.tables?.[0], re);
+    return mcqOk(q, rupees(at(/^Cash/) + at(/^Goods/) + at(/^Due from/) + at(/^Shop eq/) - at(/^Due to/) - at(/^Bank loan/)));
+  },
+};
+
 // ---------------------------------------------------------------- c4: true/false on the basic concepts
 
 const basicItems = [
@@ -437,6 +492,59 @@ export const mcqMatchingExpenseTemplate: Template<McqQuestion> = {
     const expense = rowAmount(t, /^Rent paid/) - rowAmount(t, /March 2026/) - rowAmount(t, /April 2027/) + rowAmount(t, /still unpaid/);
     // A second route: the expense must be exactly twelve months of a whole-rupee monthly rent.
     return mcqOk(q, rupees(expense)) && expense % 12 === 0 && rowAmount(t, /March 2026/) === expense / 12;
+  },
+};
+
+// ---------------------------------------------------------------- c5: profit on the accrual basis
+
+const FEES_IN = 'Fees received in the year';
+const FEES_NEXT = 'Of the fees received, the amount for work to be done in May 2027';
+const FEES_DUE = 'Fees for work done in the year but not yet received';
+const COSTS_PAID = 'Expenses paid in the year';
+const COSTS_NEXT = 'Of the expenses paid, the amount for April 2027 onwards';
+const COSTS_DUE = 'Expenses of the year not yet paid';
+
+export const mcqAccrualProfitTemplate: Template<McqQuestion> = {
+  ...meta('A01.mcq-accrual-profit', 'c5', 'mcq', 'complex', 1),
+  kind: 'mcq',
+  generate(rng): Body<McqQuestion> | null {
+    const c = pickCast(rng);
+    const [feesIn, feesNext, feesDue] = [rng.step(400000, 900000, 10000), rng.step(20000, 60000, 2000), rng.step(20000, 70000, 3000)];
+    const [paid, ahead, due] = [rng.step(180000, 350000, 10000), rng.step(6000, 24000, 1000), rng.step(8000, 30000, 1000)];
+    const income = feesIn - feesNext + feesDue;
+    const cost = paid - ahead + due;
+    const correct = income - cost;
+    const shown = [feesIn - paid, feesIn + feesDue - (paid + due), income - paid, feesIn - cost, feesIn + feesNext - feesDue - cost];
+    if (new Set([correct, ...shown]).size !== 6) return null;
+    const [cashBasis, kept, noCost, noFees, flipped] = shown.map(rupees) as [string, string, string, string, string];
+    const { options, answer, errors } = mcqFromErrors(rng, rupees(correct), [
+      err(cashBasis, 'Took cash received less cash paid.', 'That is the cash basis. Accrual counts what was earned and incurred in the year.', true),
+      err(kept, 'Added the unpaid items but left next year’s amounts in.', 'Fees and expenses that belong to next year must be taken out of this year’s figures.'),
+      err(noCost, 'Adjusted the fees but not the expenses.', 'Expenses are also counted when incurred: take out the prepaid part and add the unpaid part.'),
+      err(noFees, 'Adjusted the expenses but not the fees.', 'Fees are counted when earned: take out the advance and add the fees still due.'),
+      err(flipped, 'Added the advance and deducted the fees due.', 'The advance is not yet earned, so it comes out; the fees due are earned, so they go in.'),
+    ]);
+    return {
+      prompt: {
+        text: `${c.other} runs a repair workshop and gives these figures for the year ended 31 March 2027. What is the profit of the year?`,
+        tables: [table(['Item', 'Amount'], [[FEES_IN, rupees(feesIn)], [FEES_NEXT, rupees(feesNext)], [FEES_DUE, rupees(feesDue)], [COSTS_PAID, rupees(paid)], [COSTS_NEXT, rupees(ahead)], [COSTS_DUE, rupees(due)]])],
+      },
+      conventions: [FY_END, ACCRUAL_BASIS, 'Nothing was due or paid in advance at the start of the year.'],
+      hints: ['Work out the fees earned first, then the expenses incurred.', 'Take out what belongs to next year and add what is still due for this year.'],
+      working: [
+        { title: 'Fees earned', text: `${rupees(feesIn)} − ${rupees(feesNext)} + ${rupees(feesDue)} = ${rupees(income)}` },
+        { title: 'Expenses incurred', text: `${rupees(paid)} − ${rupees(ahead)} + ${rupees(due)} = ${rupees(cost)}` },
+        { title: 'Profit', text: `${rupees(income)} − ${rupees(cost)} = ${rupees(correct)}` },
+      ],
+      explanation: `On the accrual basis the fees earned are ${rupees(income)} and the expenses incurred ${rupees(cost)}, so the profit is ${rupees(correct)}. When the cash moved does not matter.`,
+      options,
+      answer,
+      errors,
+    };
+  },
+  verify(q) {
+    const at = (label: string) => rowAmount(q.prompt.tables?.[0], new RegExp(`^${label}$`));
+    return mcqOk(q, rupees(at(FEES_IN) + at(FEES_DUE) + at(COSTS_NEXT) - at(FEES_NEXT) - at(COSTS_PAID) - at(COSTS_DUE)));
   },
 };
 
@@ -755,9 +863,11 @@ export const tfGoingConcernCostTemplate = tfTemplate({
 export const conceptsTemplates: Template[] = [
   mcqBasicConceptTemplate,
   mcqEntityProfitTemplate,
+  mcqCapitalTemplate,
   tfBasicConceptsTemplate,
   numericAccrualRevenueTemplate,
   mcqMatchingExpenseTemplate,
+  mcqAccrualProfitTemplate,
   mcqRealisationPointTemplate,
   tfAccrualMatchingTemplate,
   mcqCostConceptValueTemplate,

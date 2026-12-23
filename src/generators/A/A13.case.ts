@@ -345,18 +345,6 @@ export function bsRows(m: CaseModel, x = figuresOf(m)): FormatRow[] {
   return rows;
 }
 
-/** Opening statement of affairs rows: the capital fund is the balancing figure; furniture and cash are given. */
-export function soaRows(m: CaseModel, x = figuresOf(m)): FormatRow[] {
-  const c = m.org.consumable;
-  const rows: FormatRow[] = [dr(L.capitalFund, x.capitalFund1)];
-  if (m.fund) rows.push(dr(m.fund.name, m.fund.open));
-  rows.push(dr(L.advance, m.subsAdv1), dr(L.creditors(c), m.creditors1), dr(L.outSal, m.outSal1));
-  rows.push(cr(L.furniture, m.furniture1, true));
-  if (m.fund) rows.push(cr(L.investments(m.fund.name), m.fund.investments));
-  rows.push(cr(L.stock(c), m.stock1), cr(L.outstanding, m.subsOut1), cr(L.cash, m.cash1, true), totalRow(x.soaTotal));
-  return rows;
-}
-
 // ---------------------------------------------------------------- printed tables
 
 /** Labels the printed tables use; A13.check.ts reads them back. */

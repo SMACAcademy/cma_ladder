@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import type { EntryQuestion, McqQuestion, NumericQuestion, Question, Response, SetQuestion, TfQuestion } from '@/content/types';
+import type { EntryQuestion, McqQuestion, Question, TfQuestion } from '@/content/types';
 import { buildQuestion } from '@/generators/api';
 import { runHarness, visibleStrings } from '@/generators/harness';
-import { templates } from '@/generators/A/A03';
+import { own, templates } from '@/generators/A/A03';
 import { readPrompt, readSentence } from '@/generators/A/A03.check';
 import { mark } from '@/play/marking';
 import { loadDenylist } from '../../../scripts/audit-originality';
@@ -10,17 +10,20 @@ import { loadDenylist } from '../../../scripts/audit-originality';
 const DENYLIST = loadDenylist();
 
 const build = <Q extends Question>(id: string, seed: number): Q => {
-  const t = templates.find((x) => x.id === id);
+  const t = [...own, ...templates].find((x) => x.id === id);
   if (t === undefined) throw new Error(id);
   return buildQuestion(t, seed).question as Q;
 };
 
 describe('A03 templates', () => {
-  it('has the planned number of templates with unique ids and a topic id of A03', () => {
-    expect(templates.length).toBeGreaterThanOrEqual(30);
-    expect(templates.length).toBeLessThanOrEqual(36);
+  it('fits the exam: 18 templates or more, 70% mcq, five mcq at each difficulty, unique ids, every concept served', () => {
     expect(new Set(templates.map((t) => t.id)).size).toBe(templates.length);
     for (const t of templates) expect(t.topicId).toBe('A03');
+    expect(templates.length).toBeGreaterThanOrEqual(18);
+    const mcq = templates.filter((t) => t.kind === 'mcq');
+    expect(mcq.length / templates.length).toBeGreaterThanOrEqual(0.7);
+    for (const d of ['easy', 'medium', 'complex'] as const) expect(mcq.filter((t) => t.difficulty === d).length, d).toBeGreaterThanOrEqual(5);
+    for (const c of ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c10', 'c11']) expect(templates.filter((t) => t.conceptId === c).length, c).toBeGreaterThanOrEqual(2);
   });
 
   it('every template passes the harness over 300 seeds', () => {
@@ -81,32 +84,6 @@ describe('A03 hand-worked checks', () => {
     ]);
   });
 
-  it('reads a purchase with CGST and SGST at 9% each', () => {
-    expect(readSentence('Bought goods for resale from Rekha Stores for ₹ 1,00,000 plus CGST and SGST at 9% each, on credit.')).toEqual([
-      { account: 'Purchases A/c', side: 'dr', amount: 100000 },
-      { account: 'Input CGST A/c', side: 'dr', amount: 9000 },
-      { account: 'Input SGST A/c', side: 'dr', amount: 9000 },
-      { account: 'Rekha Stores A/c', side: 'cr', amount: 118000 },
-    ]);
-  });
-
-  it('reads a sale at a price including IGST at 18%', () => {
-    expect(readSentence('Sold goods to Deepa Nair for ₹ 1,18,000 including IGST at 18%, on credit.')).toEqual([
-      { account: 'Deepa Nair A/c', side: 'dr', amount: 118000 },
-      { account: 'Sales A/c', side: 'cr', amount: 100000 },
-      { account: 'Output IGST A/c', side: 'cr', amount: 18000 },
-    ]);
-  });
-
-  it('reads goods drawn with input tax reversed', () => {
-    expect(readSentence('The owner took goods costing ₹ 20,000 for personal use; they had been bought with CGST and SGST at 9% each.')).toEqual([
-      { account: 'Drawings A/c', side: 'dr', amount: 23600 },
-      { account: 'Purchases A/c', side: 'cr', amount: 20000 },
-      { account: 'Input CGST A/c', side: 'cr', amount: 1800 },
-      { account: 'Input SGST A/c', side: 'cr', amount: 1800 },
-    ]);
-  });
-
   it('a recovered bad debt never touches the customer’s account', () => {
     expect(readSentence('A debt of ₹ 30,000 from Harish Gupta was written off last year; Harish Gupta has now paid ₹ 5,000 by cheque.')).toEqual([
       { account: 'Bank A/c', side: 'dr', amount: 5000 },
@@ -115,20 +92,9 @@ describe('A03 hand-worked checks', () => {
   });
 
   it('every sentence-based entry question is read by the independent reader', () => {
-    for (const t of templates.filter((x) => x.kind === 'entry' && x.id !== 'A03.entry-opening' && x.id !== 'A03.entry-gst-set-off')) {
+    for (const t of own.filter((x) => x.kind === 'entry')) {
       const q = buildQuestion(t, 7).question as EntryQuestion;
       expect(readPrompt(q.prompt.text), t.id).not.toBeNull();
-    }
-  });
-
-  it('GST set-off leaves CGST credit unused rather than paying SGST with it', () => {
-    for (let seed = 1; seed <= 60; seed++) {
-      const q = build<NumericQuestion>('A03.numeric-gst-cash', seed);
-      const [c, s, i] = (q.prompt.tables?.[0]?.rows ?? []).map((r) => [Number((r[1] ?? '').replace(/\D/g, '')), Number((r[2] ?? '').replace(/\D/g, ''))] as const);
-      if (!c || !s || !i) throw new Error('table');
-      const spare = c[1] - c[0];
-      expect(spare).toBeGreaterThan(0);
-      expect(q.answer).toBe(s[0] - s[1] + Math.max(i[0] - i[1] - spare, 0));
     }
   });
 
@@ -142,17 +108,20 @@ describe('A03 hand-worked checks', () => {
 
   it('true/false statements come out both ways', () => {
     const seen = new Set<boolean>();
-    for (let seed = 1; seed <= 30; seed++) seen.add(build<TfQuestion>('A03.tf-gst', seed).answer);
+    for (let seed = 1; seed <= 30; seed++) seen.add(build<TfQuestion>('A03.tf-classification', seed).answer);
     expect(seen.size).toBe(2);
   });
 
-  it('sets mark in full when answered in full', () => {
-    for (const id of ['A03.set-journalise-month', 'A03.set-journalise-gst', 'A03.set-classify-accounts']) {
-      const q = build<SetQuestion>(id, 3);
-      const items: Response[] = q.items.map((i) => (i.kind === 'entry' ? { kind: 'entry', lines: i.answer } : i.kind === 'mcq' ? { kind: 'mcq', option: i.answer } : { kind: 'skip' }));
-      const r = mark(q, { kind: 'set', items });
-      expect(r.correct, id).toBe(true);
-      expect(r.score, id).toBe(q.marks);
-    }
+  it('hand-worked: profit from codes and the total of a journal', () => {
+    const amounts = (rows: string[][] | undefined) => (rows ?? []).map((r) => Number((r[1] ?? '').replace(/\D/g, '')));
+    const shown = (q: McqQuestion) => Number((q.options.find((o) => o.id === q.answer)?.text ?? '').replace(/\D/g, ''));
+    const byCode = build<McqQuestion>('A03.mcq-profit-by-code', 3);
+    const [, , sales = 0, cost = 0, overhead = 0, other = 0, loss = 0] = amounts(byCode.prompt.tables?.[1]?.rows);
+    expect(shown(byCode)).toBe(sales + other - cost - overhead - loss);
+    const journal = build<McqQuestion>('A03.mcq-journal-total', 3);
+    const text = (journal.prompt.tables?.[0]?.rows ?? []).map((r) => r[1] ?? '');
+    const first = (s: string | undefined) => Number((/₹ ([\d,]+)/.exec(s ?? '')?.[1] ?? '').replace(/,/g, ''));
+    const pct = Number(/discount (\d+)%/.exec(text[0] ?? '')?.[1]);
+    expect(shown(journal)).toBe((first(text[0]) * (100 - pct)) / 100 + first(text[2]) + first(text[3]));
   });
 });

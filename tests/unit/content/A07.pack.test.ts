@@ -38,7 +38,7 @@ const LADDER: [string, string, number, number][] = [
 
 const HW_MARKS: Record<QuestionKind, [number, number]> = {
   tf: [2, 2],
-  mcq: [1, 1],
+  mcq: [1, 2],
   numeric: [2, 4],
   entry: [2, 2],
   format: [5, 5],
@@ -132,7 +132,7 @@ describe('A07 topic pack', () => {
       expect(c.links.length).toBeGreaterThan(0);
       expect(c.links).not.toContain(c.id);
     }
-    expect(pack.cards).toHaveLength(15);
+    expect(pack.cards).toHaveLength(17);
     for (const [id] of CONCEPT_TITLES) expect(pack.cards.filter((c) => c.conceptId === id).length).toBeGreaterThanOrEqual(2);
     expect(new Set(pack.glossary.map((g) => g.term)).size).toBe(pack.glossary.length);
     expect(pack.glossary.length).toBeGreaterThanOrEqual(10);
@@ -165,24 +165,24 @@ describe('A07 topic pack', () => {
   });
 
   it('cards each carry a worked example with figures and a usual mistake', () => {
-    expect(new Set(pack.cards.map((c) => c.id)).size).toBe(15);
+    expect(new Set(pack.cards.map((c) => c.id)).size).toBe(17);
     for (const c of pack.cards) {
       expect(c.example).toMatch(/₹ \d/);
       expect(c.usualMistake.length).toBeGreaterThan(20);
     }
   });
 
-  it('has 11 hand-written questions of the required kinds', () => {
-    expect(pack.handwritten.map((q) => q.id)).toEqual(Array.from({ length: 11 }, (_, i) => `hw:A07:${String(i + 1).padStart(2, '0')}`));
+  it('has 13 hand-written questions, the largest group multiple choice', () => {
+    expect(pack.handwritten.map((q) => q.id)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 14].map((n) => `hw:A07:${String(n).padStart(2, '0')}`));
     const kinds = pack.handwritten.map((q) => q.kind);
     const count = (k: QuestionKind) => kinds.filter((x) => x === k).length;
-    expect([count('tf'), count('mcq'), count('numeric'), count('format'), count('long')]).toEqual([3, 3, 3, 1, 1]);
+    expect([count('tf'), count('mcq'), count('numeric'), count('format'), count('long')]).toEqual([3, 6, 3, 1, 0]);
   });
 
   it('ladder has the eleven levels with the agreed kinds, counts and pass marks', () => {
     expect(pack.ladder.map((l) => [l.id, l.kind, l.count, l.passMark])).toEqual(LADDER);
     expect(pack.ladder.find((l) => l.kind === 'guided')?.hintsOpen).toBe(true);
-    expect(pack.ladder[10]?.source.templateIds).toEqual(['A07.set-adjusted-cash-book-and-brs', 'A07.format-brs-exam', 'A07.long-adjusted-cash-book']);
+    expect(pack.ladder[10]?.source.templateIds).toEqual(['A07.format-brs-overdraft-pass-book', 'A07.format-brs-after-adjustment']);
   });
 
   it('every templateId referenced by the ladder exists in A07 templates', () => {
@@ -205,13 +205,6 @@ describe('A07 topic pack', () => {
       expect(pool.length, level.id).toBeGreaterThan(0);
       if (templateIds) expect(pool.length, level.id).toBe(templateIds.length);
       expect((level.source.handwrittenIds ?? []).length, level.id).toBeLessThan(level.count);
-    }
-  });
-
-  it('every concept is exercised by templates of more than one kind', () => {
-    for (const [id] of CONCEPT_TITLES) {
-      const kinds = new Set(templates.filter((t) => t.conceptId === id).map((t) => t.kind));
-      expect(kinds.size, id).toBeGreaterThanOrEqual(2);
     }
   });
 

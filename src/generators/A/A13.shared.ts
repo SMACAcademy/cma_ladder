@@ -4,12 +4,11 @@
  * numeric, entry and format questions (whole rupees, distinct named mistakes, sides that agree) come
  * from the shared accounts module the A11 final accounts templates also use, so both topics mark alike.
  */
-import type { CommonError, Difficulty, LongQuestion, McqQuestion, QuestionKind, TfQuestion } from '@/content/types';
-import { rich } from '@/content/rich';
+import type { CommonError, Difficulty, McqQuestion, QuestionKind, TfQuestion } from '@/content/types';
 import type { Template } from '../api';
 import { mcqFromErrors } from '../errors';
 import type { Rng } from '../rng';
-import { err, sumOf, type Body } from '../shared/accountsBody';
+import { err, type Body } from '../shared/accountsBody';
 
 export {
   entryBody,
@@ -82,7 +81,6 @@ const ORGS: Org[] = [
   { name: 'Lotus Yoga Society', city: 'Haridwar', kind: 'society', consumable: 'Sports Material', payers: 'members' },
 ];
 
-export const ORG_COUNT = ORGS.length;
 export const pickOrg = (rng: Rng): Org => rng.pick(ORGS);
 /** An organisation that buys the given consumable. */
 export const pickOrgWith = (rng: Rng, consumable: string): Org => rng.pick(ORGS.filter((o) => o.consumable === consumable));
@@ -169,39 +167,3 @@ export function tfTemplate(p: {
 
 // ---------------------------------------------------------------- long answers
 
-export interface LongSpec {
-  id: string;
-  conceptId: string;
-  difficulty: Difficulty;
-  prompts: ((o: Org) => string)[];
-  steps: string[];
-  /** One pattern per step: verify checks each step says what its mark is for. */
-  checks: RegExp[];
-  hints: string[];
-  working: string;
-  explanation: string;
-}
-
-export function longTemplate(p: LongSpec): Template<LongQuestion> {
-  return {
-    ...meta(p.id, p.conceptId, 'long', p.difficulty, p.steps.length),
-    generate(rng): Body<LongQuestion> {
-      const o = pickOrg(rng);
-      return {
-        prompt: rich(rng.pick(p.prompts)(o)),
-        conventions: [],
-        hints: p.hints,
-        working: [{ title: 'Plan the answer', text: p.working }],
-        explanation: p.explanation,
-        steps: p.steps.map((text) => ({ text, marks: 1 })),
-      };
-    },
-    verify(q) {
-      return (
-        q.steps.length === p.checks.length &&
-        q.steps.every((s, i) => s.marks === 1 && (p.checks[i]?.test(s.text) ?? false)) &&
-        sumOf(q.steps.map((s) => s.marks)) === q.marks
-      );
-    },
-  };
-}
