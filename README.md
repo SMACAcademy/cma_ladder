@@ -35,7 +35,7 @@ We say what is not written yet, so you can plan around it. For those papers, use
 | Intermediate | 5 | Business Laws and Ethics | Not written yet |  |
 | Intermediate | 6 | Financial Accounting | Not written yet |  |
 | Intermediate | 7 | Direct and Indirect Taxation | Not written yet |  |
-| Intermediate | 8 | Cost Accounting | Pilot only: Process costing: losses, gains and equivalent units | 36 |
+| Intermediate | 8 | Cost Accounting | **Complete**: 23 topics | 667 |
 | Intermediate | 9 | Operations Management and Strategic Management | Not written yet |  |
 | Intermediate | 10 | Corporate Accounting and Auditing | Not written yet |  |
 | Intermediate | 11 | Financial Management and Business Data Analytics | Not written yet |  |

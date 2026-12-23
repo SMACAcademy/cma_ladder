@@ -20,8 +20,9 @@ Order of work, not promised dates. A box is ticked when the work is on `main` an
 - [ ] Real two-paper session mock
 
 ## Phase 3: Intermediate, the stable numerical papers
-- [ ] Paper 8 Cost Accounting, then 12 Management Accounting, 6 Financial Accounting, 11 Financial Management and Data Analytics
-  - Paper 8 still needs joint products and by-products (syllabus 5.4); the process costing topic says they are left out
+- [x] Paper 8 Cost Accounting: 23 topics, each with written questions for the Answer Desk
+- [ ] Paper 12 Management Accounting, then 6 Financial Accounting, 11 Financial Management and Data Analytics
+- [ ] Mock for an Intermediate paper: 15 multiple-choice questions and written answers
 
 ## Phase 4: Intermediate complete
 - [ ] Papers 10 and 9

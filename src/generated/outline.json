@@ -1,5 +1,5 @@
 {
-  "generatedAt": "content-fe003f6a5d2e",
+  "generatedAt": "content-56294c12f1c7",
   "courses": [
     {
       "id": "P01",
@@ -8496,14 +8496,1284 @@
       "title": "Cost Accounting",
       "units": [
         {
+          "id": "P08-M1",
+          "title": "Introduction to cost accounting",
+          "topics": [
+            {
+              "id": "C06",
+              "title": "Cost terms, classification and the full cost sheet",
+              "summary": "What cost accounting does and its systems; cost objects, units, cost and responsibility centres; terms used in decisions; the bases of classification; step costs and the splitting of semi-variable cost; the full cost sheet with three stocks, shared expenses, scrap and GST; missing figures; tenders from past figures; and estimates for the next year.",
+              "order": 1,
+              "levels": [
+                {
+                  "id": "C06.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: from terms to a tender"
+                },
+                {
+                  "id": "C06.L02",
+                  "kind": "cards",
+                  "title": "Cards: terms, places and rates"
+                },
+                {
+                  "id": "C06.L03",
+                  "kind": "recognition",
+                  "title": "Know the terms"
+                },
+                {
+                  "id": "C06.L04",
+                  "kind": "practice",
+                  "title": "First practice"
+                },
+                {
+                  "id": "C06.L05",
+                  "kind": "guided",
+                  "title": "Classify and decide"
+                },
+                {
+                  "id": "C06.L06",
+                  "kind": "medium",
+                  "title": "Build the cost sheet"
+                },
+                {
+                  "id": "C06.L07",
+                  "kind": "medium",
+                  "title": "Rates, tenders and estimates"
+                },
+                {
+                  "id": "C06.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "C06.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "C06.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Cost accounting and its systems"
+                },
+                {
+                  "id": "c2",
+                  "title": "Objects, units and centres"
+                },
+                {
+                  "id": "c3",
+                  "title": "Costs for decisions"
+                },
+                {
+                  "id": "c4",
+                  "title": "Classification of cost"
+                },
+                {
+                  "id": "c5",
+                  "title": "Behaviour, and splitting mixed costs"
+                },
+                {
+                  "id": "c6",
+                  "title": "The full cost sheet"
+                },
+                {
+                  "id": "c7",
+                  "title": "Percentages and missing figures"
+                },
+                {
+                  "id": "c8",
+                  "title": "Tenders and estimates"
+                }
+              ],
+              "counts": {
+                "concepts": 8,
+                "cards": 24,
+                "handwritten": 5,
+                "templates": 27
+              }
+            }
+          ]
+        },
+        {
+          "id": "P08-M2",
+          "title": "Cost ascertainment: elements of cost",
+          "topics": [
+            {
+              "id": "C07",
+              "title": "Material: buying, stock levels and order size",
+              "summary": "How material is bought and which paper records each step; central and separate buying and stores, codes, bin cards, perpetual records and stocktaking; reorder, minimum, maximum, average and danger levels; the economic order quantity and quantity discounts; ABC, VED, FSN and HML analysis; just-in-time buying and stock turnover.",
+              "order": 1,
+              "levels": [
+                {
+                  "id": "C07.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: neither too much nor too little"
+                },
+                {
+                  "id": "C07.L02",
+                  "kind": "cards",
+                  "title": "Cards: papers, levels and lots"
+                },
+                {
+                  "id": "C07.L03",
+                  "kind": "recognition",
+                  "title": "Know the papers and terms"
+                },
+                {
+                  "id": "C07.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "C07.L05",
+                  "kind": "guided",
+                  "title": "Stock levels, step by step"
+                },
+                {
+                  "id": "C07.L06",
+                  "kind": "medium",
+                  "title": "Order size and its cost"
+                },
+                {
+                  "id": "C07.L07",
+                  "kind": "medium",
+                  "title": "Stores, records and selective control"
+                },
+                {
+                  "id": "C07.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "C07.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "C07.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Buying: steps and papers"
+                },
+                {
+                  "id": "c2",
+                  "title": "Stores and stock records"
+                },
+                {
+                  "id": "c3",
+                  "title": "Stock levels"
+                },
+                {
+                  "id": "c4",
+                  "title": "Economic order quantity"
+                },
+                {
+                  "id": "c5",
+                  "title": "Quantity discounts"
+                },
+                {
+                  "id": "c6",
+                  "title": "ABC, VED and FSN analysis"
+                },
+                {
+                  "id": "c7",
+                  "title": "Just-in-time and stock turnover"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 20,
+                "handwritten": 6,
+                "templates": 34
+              }
+            },
+            {
+              "id": "C08",
+              "title": "Material: issue prices, stock checks and losses",
+              "summary": "What bought and imported material costs, with losses on the way; pricing issues by first in, first out, the weighted average and other methods, and their effect when prices move; returns, shortages and physical verification; slow-moving, non-moving and obsolete stock; waste, scrap, spoilage and defectives, normal and abnormal.",
+              "order": 2,
+              "levels": [
+                {
+                  "id": "C08.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: one tank of oil, many prices"
+                },
+                {
+                  "id": "C08.L02",
+                  "kind": "cards",
+                  "title": "Cards: prices, checks and losses"
+                },
+                {
+                  "id": "C08.L03",
+                  "kind": "recognition",
+                  "title": "Know the terms"
+                },
+                {
+                  "id": "C08.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "C08.L05",
+                  "kind": "guided",
+                  "title": "Cost of a purchase and issue prices"
+                },
+                {
+                  "id": "C08.L06",
+                  "kind": "medium",
+                  "title": "Methods, checks and returns"
+                },
+                {
+                  "id": "C08.L07",
+                  "kind": "medium",
+                  "title": "Slow stock and losses"
+                },
+                {
+                  "id": "C08.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "C08.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "C08.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "What bought material costs"
+                },
+                {
+                  "id": "c2",
+                  "title": "First in, first out"
+                },
+                {
+                  "id": "c3",
+                  "title": "Weighted average"
+                },
+                {
+                  "id": "c4",
+                  "title": "Other methods and rising prices"
+                },
+                {
+                  "id": "c5",
+                  "title": "Returns, shortages and stock checks"
+                },
+                {
+                  "id": "c6",
+                  "title": "Slow, idle and obsolete stock"
+                },
+                {
+                  "id": "c7",
+                  "title": "Waste, scrap, spoilage, defectives"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 20,
+                "handwritten": 6,
+                "templates": 37
+              }
+            },
+            {
+              "id": "C09",
+              "title": "Employee cost: time, wages, incentives and turnover",
+              "summary": "What belongs to employee cost; time keeping, time booking and payroll; time and piece wages; the Halsey and Rowan plans, task schemes such as Taylor, Merrick, Gantt, Emerson and Bedaux, and plans for groups and for the whole workforce; overtime and idle time, normal and abnormal; labour ratios; measuring labour turnover, its costs and the profit forgone.",
+              "order": 3,
+              "levels": [
+                {
+                  "id": "C09.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: what an hour of work costs"
+                },
+                {
+                  "id": "C09.L02",
+                  "kind": "cards",
+                  "title": "Cards: wages, schemes and turnover"
+                },
+                {
+                  "id": "C09.L03",
+                  "kind": "recognition",
+                  "title": "Know the terms"
+                },
+                {
+                  "id": "C09.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "C09.L05",
+                  "kind": "guided",
+                  "title": "Employee cost and premium plans"
+                },
+                {
+                  "id": "C09.L06",
+                  "kind": "medium",
+                  "title": "Records, wages and schemes"
+                },
+                {
+                  "id": "C09.L07",
+                  "kind": "medium",
+                  "title": "Overtime, idle time and turnover"
+                },
+                {
+                  "id": "C09.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "C09.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "C09.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "What employees cost"
+                },
+                {
+                  "id": "c2",
+                  "title": "Time keeping, time booking, payroll"
+                },
+                {
+                  "id": "c3",
+                  "title": "Time rate and piece rate"
+                },
+                {
+                  "id": "c4",
+                  "title": "Halsey and Rowan plans"
+                },
+                {
+                  "id": "c5",
+                  "title": "Task schemes and group bonus"
+                },
+                {
+                  "id": "c6",
+                  "title": "Overtime"
+                },
+                {
+                  "id": "c7",
+                  "title": "Idle time and labour ratios"
+                },
+                {
+                  "id": "c8",
+                  "title": "Labour turnover"
+                }
+              ],
+              "counts": {
+                "concepts": 8,
+                "cards": 25,
+                "handwritten": 6,
+                "templates": 40
+              }
+            },
+            {
+              "id": "C11",
+              "title": "Direct expenses and sharing overheads",
+              "summary": "What makes an expense direct and how CAS 10 measures it; collecting, coding and classifying overheads; allocation and the usual bases of apportionment; primary distribution to all departments; and passing service costs to production departments by the direct, step, repeated distribution and simultaneous equation methods.",
+              "order": 4,
+              "levels": [
+                {
+                  "id": "C11.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: one job’s cost, and everybody’s cost"
+                },
+                {
+                  "id": "C11.L02",
+                  "kind": "cards",
+                  "title": "Cards: direct expenses and overheads"
+                },
+                {
+                  "id": "C11.L03",
+                  "kind": "recognition",
+                  "title": "Know the terms"
+                },
+                {
+                  "id": "C11.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "C11.L05",
+                  "kind": "guided",
+                  "title": "Direct expenses and bases, step by step"
+                },
+                {
+                  "id": "C11.L06",
+                  "kind": "medium",
+                  "title": "Direct and step methods"
+                },
+                {
+                  "id": "C11.L07",
+                  "kind": "medium",
+                  "title": "Service in both directions"
+                },
+                {
+                  "id": "C11.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "C11.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "C11.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "What a direct expense is"
+                },
+                {
+                  "id": "c2",
+                  "title": "Measuring direct expenses"
+                },
+                {
+                  "id": "c3",
+                  "title": "Collecting and classifying overheads"
+                },
+                {
+                  "id": "c4",
+                  "title": "Allocation and bases of sharing"
+                },
+                {
+                  "id": "c5",
+                  "title": "Primary distribution"
+                },
+                {
+                  "id": "c6",
+                  "title": "Direct and step methods"
+                },
+                {
+                  "id": "c7",
+                  "title": "Departments that serve each other"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 21,
+                "handwritten": 5,
+                "templates": 26
+              }
+            },
+            {
+              "id": "C12",
+              "title": "Absorbing overheads: rates, and over- or under-absorption",
+              "summary": "Rates set in advance on normal capacity; idle capacity; six bases of absorption; ordinary and comprehensive machine hour rates with set-up time; blanket and departmental rates; under- and over-absorption and its treatment by a supplementary rate, the Costing Profit and Loss Account or carrying forward; and administrative, selling and distribution overheads with their reporting.",
+              "order": 5,
+              "levels": [
+                {
+                  "id": "C12.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: a rate known before the work is done"
+                },
+                {
+                  "id": "C12.L02",
+                  "kind": "cards",
+                  "title": "Cards: rates, hours and differences"
+                },
+                {
+                  "id": "C12.L03",
+                  "kind": "recognition",
+                  "title": "Know the terms"
+                },
+                {
+                  "id": "C12.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "C12.L05",
+                  "kind": "guided",
+                  "title": "Bases and machine hours, step by step"
+                },
+                {
+                  "id": "C12.L06",
+                  "kind": "medium",
+                  "title": "Departments and selling costs"
+                },
+                {
+                  "id": "C12.L07",
+                  "kind": "medium",
+                  "title": "Differences and their treatment"
+                },
+                {
+                  "id": "C12.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "C12.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "C12.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Capacity and the rate set in advance"
+                },
+                {
+                  "id": "c2",
+                  "title": "Bases of absorption"
+                },
+                {
+                  "id": "c3",
+                  "title": "Machine hour rate"
+                },
+                {
+                  "id": "c4",
+                  "title": "Comprehensive rate and set-up time"
+                },
+                {
+                  "id": "c5",
+                  "title": "Blanket and departmental rates"
+                },
+                {
+                  "id": "c6",
+                  "title": "Under- and over-absorption"
+                },
+                {
+                  "id": "c7",
+                  "title": "What to do with the difference"
+                },
+                {
+                  "id": "c8",
+                  "title": "Other overheads, and reporting"
+                }
+              ],
+              "counts": {
+                "concepts": 8,
+                "cards": 22,
+                "handwritten": 5,
+                "templates": 32
+              }
+            }
+          ]
+        },
+        {
+          "id": "P08-M3",
+          "title": "Cost Accounting Standards (CAS 1 to CAS 24)",
+          "topics": [
+            {
+              "id": "C13",
+              "title": "Cost Accounting Standards 1 to 12",
+              "summary": "Why the standards exist and how each is built; classification, capacity, production and administrative overheads, cost of production and supply, transport, material, employees, utilities, packing, direct expenses and repairs; how each is measured, assigned, presented and disclosed; and the common rules on abnormal cost, subsidies, penalties, finance cost and imputed cost.",
+              "order": 1,
+              "levels": [
+                {
+                  "id": "C13.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: twelve standards, one way to think"
+                },
+                {
+                  "id": "C13.L02",
+                  "kind": "cards",
+                  "title": "Cards: numbers, terms and treatments"
+                },
+                {
+                  "id": "C13.L03",
+                  "kind": "recognition",
+                  "title": "Know the standards"
+                },
+                {
+                  "id": "C13.L04",
+                  "kind": "practice",
+                  "title": "First practice"
+                },
+                {
+                  "id": "C13.L05",
+                  "kind": "guided",
+                  "title": "Rules with the hints open"
+                },
+                {
+                  "id": "C13.L06",
+                  "kind": "medium",
+                  "title": "From rule to figure"
+                },
+                {
+                  "id": "C13.L07",
+                  "kind": "medium",
+                  "title": "Rules and figures together"
+                },
+                {
+                  "id": "C13.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "C13.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "C13.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Why standards, and how each is built"
+                },
+                {
+                  "id": "c2",
+                  "title": "Capacity (CAS 2)"
+                },
+                {
+                  "id": "c3",
+                  "title": "Material and packing (CAS 6 and 9)"
+                },
+                {
+                  "id": "c4",
+                  "title": "Employees and direct expenses (CAS 7, 10)"
+                },
+                {
+                  "id": "c5",
+                  "title": "Overheads (CAS 3 and 11)"
+                },
+                {
+                  "id": "c6",
+                  "title": "Utilities and repairs (CAS 8 and 12)"
+                },
+                {
+                  "id": "c7",
+                  "title": "Cost of supply, and transport (CAS 4, 5)"
+                },
+                {
+                  "id": "c8",
+                  "title": "Rules common to all"
+                }
+              ],
+              "counts": {
+                "concepts": 8,
+                "cards": 22,
+                "handwritten": 5,
+                "templates": 29
+              }
+            },
+            {
+              "id": "C14",
+              "title": "Cost Accounting Standards 13 to 24",
+              "summary": "Service cost centres, pollution control, selling and distribution overheads, depreciation and amortisation, interest and financing charges, research and development, joint costs, royalty and know-how, quality control, manufacturing cost, overburden removal and the treatment of revenue: how each is measured, assigned, presented and disclosed, with short computations.",
+              "order": 2,
+              "levels": [
+                {
+                  "id": "C14.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: from service centres to revenue"
+                },
+                {
+                  "id": "C14.L02",
+                  "kind": "cards",
+                  "title": "Cards: numbers, terms and treatments"
+                },
+                {
+                  "id": "C14.L03",
+                  "kind": "recognition",
+                  "title": "Know the standards"
+                },
+                {
+                  "id": "C14.L04",
+                  "kind": "practice",
+                  "title": "First practice"
+                },
+                {
+                  "id": "C14.L05",
+                  "kind": "guided",
+                  "title": "Rules with the hints open"
+                },
+                {
+                  "id": "C14.L06",
+                  "kind": "medium",
+                  "title": "From rule to figure"
+                },
+                {
+                  "id": "C14.L07",
+                  "kind": "medium",
+                  "title": "Rules and figures together"
+                },
+                {
+                  "id": "C14.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "C14.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "C14.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Standards 13 to 24 at a glance"
+                },
+                {
+                  "id": "c2",
+                  "title": "Service centres, pollution (CAS 13, 14)"
+                },
+                {
+                  "id": "c3",
+                  "title": "Selling cost and revenue (CAS 15, 24)"
+                },
+                {
+                  "id": "c4",
+                  "title": "Depreciation (CAS 16)"
+                },
+                {
+                  "id": "c5",
+                  "title": "Interest and financing (CAS 17)"
+                },
+                {
+                  "id": "c6",
+                  "title": "Research and royalty (CAS 18, 20)"
+                },
+                {
+                  "id": "c7",
+                  "title": "Joint cost, quality, making (CAS 19, 21, 22)"
+                },
+                {
+                  "id": "c8",
+                  "title": "Overburden (CAS 23)"
+                }
+              ],
+              "counts": {
+                "concepts": 8,
+                "cards": 24,
+                "handwritten": 5,
+                "templates": 34
+              }
+            }
+          ]
+        },
+        {
+          "id": "P08-M4",
+          "title": "Cost book keeping",
+          "topics": [
+            {
+              "id": "C15",
+              "title": "Cost ledgers and control accounts",
+              "summary": "Separate cost books and what they leave out; the cost ledger, subsidiary ledgers and control accounts; the General Ledger Adjustment Account; entries for material, wages, overheads, completed jobs and sales; the Costing Profit and Loss Account; and the trial balance of the cost ledger.",
+              "order": 1,
+              "levels": [
+                {
+                  "id": "C15.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: the books of the cost office"
+                },
+                {
+                  "id": "C15.L02",
+                  "kind": "cards",
+                  "title": "Cards: accounts and entries"
+                },
+                {
+                  "id": "C15.L03",
+                  "kind": "recognition",
+                  "title": "Know the books"
+                },
+                {
+                  "id": "C15.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "C15.L05",
+                  "kind": "guided",
+                  "title": "Entries, step by step"
+                },
+                {
+                  "id": "C15.L06",
+                  "kind": "medium",
+                  "title": "Stores, wages and overheads"
+                },
+                {
+                  "id": "C15.L07",
+                  "kind": "medium",
+                  "title": "The outside world, and the trial balance"
+                },
+                {
+                  "id": "C15.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "C15.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "C15.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Two sets of books"
+                },
+                {
+                  "id": "c2",
+                  "title": "Cost ledger and subsidiary ledgers"
+                },
+                {
+                  "id": "c3",
+                  "title": "General Ledger Adjustment Account"
+                },
+                {
+                  "id": "c4",
+                  "title": "Entries for material"
+                },
+                {
+                  "id": "c5",
+                  "title": "Entries for wages and overheads"
+                },
+                {
+                  "id": "c6",
+                  "title": "From completed jobs to costing profit"
+                },
+                {
+                  "id": "c7",
+                  "title": "Closing balances and trial balance"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 19,
+                "handwritten": 5,
+                "templates": 23
+              }
+            },
+            {
+              "id": "C16",
+              "title": "Reconciling costing and financial profit",
+              "summary": "Why the profits of separate cost and financial books differ; items found in one set of books only; overheads under- and over-absorbed; stock values and depreciation; the reconciliation statement from either profit; the Memorandum Reconciliation Account; and results that are losses.",
+              "order": 2,
+              "levels": [
+                {
+                  "id": "C16.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: two profits for one year"
+                },
+                {
+                  "id": "C16.L02",
+                  "kind": "cards",
+                  "title": "Cards: causes and signs"
+                },
+                {
+                  "id": "C16.L03",
+                  "kind": "recognition",
+                  "title": "Know the causes"
+                },
+                {
+                  "id": "C16.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "C16.L05",
+                  "kind": "guided",
+                  "title": "Add or deduct?"
+                },
+                {
+                  "id": "C16.L06",
+                  "kind": "medium",
+                  "title": "Overheads, stock and depreciation"
+                },
+                {
+                  "id": "C16.L07",
+                  "kind": "medium",
+                  "title": "From either profit"
+                },
+                {
+                  "id": "C16.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "C16.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "C16.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Why the two profits differ"
+                },
+                {
+                  "id": "c2",
+                  "title": "Items in the financial books only"
+                },
+                {
+                  "id": "c3",
+                  "title": "Items in the cost books only"
+                },
+                {
+                  "id": "c4",
+                  "title": "Overheads absorbed and incurred"
+                },
+                {
+                  "id": "c5",
+                  "title": "Stock values and depreciation"
+                },
+                {
+                  "id": "c6",
+                  "title": "The statement, from either profit"
+                },
+                {
+                  "id": "c7",
+                  "title": "Memorandum account, and losses"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 17,
+                "handwritten": 5,
+                "templates": 21
+              }
+            },
+            {
+              "id": "C17",
+              "title": "Integrated accounts",
+              "summary": "One set of books for cost and financial accounting; what has to be settled before the books are joined; entries with bank, creditors, debtors and provisions; control accounts and the analysis of costs; outstanding and prepaid amounts; the trial balance and balance sheet; and the comparison with separate cost books.",
+              "order": 3,
+              "levels": [
+                {
+                  "id": "C17.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: one set of books"
+                },
+                {
+                  "id": "C17.L02",
+                  "kind": "cards",
+                  "title": "Cards: entries and terms"
+                },
+                {
+                  "id": "C17.L03",
+                  "kind": "recognition",
+                  "title": "Know the system"
+                },
+                {
+                  "id": "C17.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "C17.L05",
+                  "kind": "guided",
+                  "title": "Entries, step by step"
+                },
+                {
+                  "id": "C17.L06",
+                  "kind": "medium",
+                  "title": "Bank, customers and wages"
+                },
+                {
+                  "id": "C17.L07",
+                  "kind": "medium",
+                  "title": "From cost to final accounts"
+                },
+                {
+                  "id": "C17.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "C17.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "C17.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "One set of books"
+                },
+                {
+                  "id": "c2",
+                  "title": "What must be settled first"
+                },
+                {
+                  "id": "c3",
+                  "title": "Entries with real accounts"
+                },
+                {
+                  "id": "c4",
+                  "title": "Control accounts and cost analysis"
+                },
+                {
+                  "id": "c5",
+                  "title": "Profit, trial balance, balance sheet"
+                },
+                {
+                  "id": "c6",
+                  "title": "Compared with separate books"
+                }
+              ],
+              "counts": {
+                "concepts": 6,
+                "cards": 17,
+                "handwritten": 5,
+                "templates": 23
+              }
+            }
+          ]
+        },
+        {
           "id": "P08-M5",
           "title": "Methods of costing",
           "topics": [
             {
+              "id": "C18",
+              "title": "Job and batch costing",
+              "summary": "Costing work done to order: the job cost sheet and the records behind it; overhead rates by department; estimates, quotations and the two ways of adding profit; spoilage and rework on jobs; the cost of a batch; set-up and carrying cost; the economic batch quantity; and work in progress, finished jobs and reports.",
+              "order": 1,
+              "levels": [
+                {
+                  "id": "C18.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: forty gate frames and a batch of caps"
+                },
+                {
+                  "id": "C18.L02",
+                  "kind": "cards",
+                  "title": "Cards: jobs, batches and prices"
+                },
+                {
+                  "id": "C18.L03",
+                  "kind": "recognition",
+                  "title": "Know the terms"
+                },
+                {
+                  "id": "C18.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "C18.L05",
+                  "kind": "guided",
+                  "title": "Job costs and prices, step by step"
+                },
+                {
+                  "id": "C18.L06",
+                  "kind": "medium",
+                  "title": "Spoilage and rework"
+                },
+                {
+                  "id": "C18.L07",
+                  "kind": "medium",
+                  "title": "Batches and their size"
+                },
+                {
+                  "id": "C18.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "C18.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "C18.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Work done to order"
+                },
+                {
+                  "id": "c2",
+                  "title": "The job cost sheet"
+                },
+                {
+                  "id": "c3",
+                  "title": "Estimates and quotations"
+                },
+                {
+                  "id": "c4",
+                  "title": "Spoilage and rework on jobs"
+                },
+                {
+                  "id": "c5",
+                  "title": "The cost of a batch"
+                },
+                {
+                  "id": "c6",
+                  "title": "Set-up cost and carrying cost"
+                },
+                {
+                  "id": "c7",
+                  "title": "Economic batch quantity"
+                },
+                {
+                  "id": "c8",
+                  "title": "Finished jobs and reports"
+                }
+              ],
+              "counts": {
+                "concepts": 8,
+                "cards": 18,
+                "handwritten": 5,
+                "templates": 26
+              }
+            },
+            {
+              "id": "C19",
+              "title": "Contract costing",
+              "summary": "The Contract Account and what enters it; plant at the site by both methods; work certified, work uncertified and retention money; fixed prices, escalation clauses and cost-plus terms; notional and estimated profit and the share taken on a contract that is not finished; work in progress in the balance sheet; finishing a contract in a later year; and how the accounting standard differs from the costing convention.",
+              "order": 2,
+              "levels": [
+                {
+                  "id": "C19.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: a bridge, its costs and its profit"
+                },
+                {
+                  "id": "C19.L02",
+                  "kind": "cards",
+                  "title": "Cards: contract accounts and profit"
+                },
+                {
+                  "id": "C19.L03",
+                  "kind": "recognition",
+                  "title": "Know the terms"
+                },
+                {
+                  "id": "C19.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "C19.L05",
+                  "kind": "guided",
+                  "title": "Cost of the work and plant, step by step"
+                },
+                {
+                  "id": "C19.L06",
+                  "kind": "medium",
+                  "title": "Notional profit and the share taken"
+                },
+                {
+                  "id": "C19.L07",
+                  "kind": "medium",
+                  "title": "Near the end, and in the balance sheet"
+                },
+                {
+                  "id": "C19.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "C19.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "C19.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "The Contract Account"
+                },
+                {
+                  "id": "c2",
+                  "title": "Plant at the site"
+                },
+                {
+                  "id": "c3",
+                  "title": "Certified work and retention money"
+                },
+                {
+                  "id": "c4",
+                  "title": "Price terms"
+                },
+                {
+                  "id": "c5",
+                  "title": "Notional profit and the share taken"
+                },
+                {
+                  "id": "c6",
+                  "title": "Contracts near completion"
+                },
+                {
+                  "id": "c7",
+                  "title": "Work in progress in the balance sheet"
+                },
+                {
+                  "id": "c8",
+                  "title": "What the accounting standard requires"
+                }
+              ],
+              "counts": {
+                "concepts": 8,
+                "cards": 20,
+                "handwritten": 6,
+                "templates": 32
+              }
+            },
+            {
               "id": "C10",
               "title": "Process costing: losses, gains and equivalent units",
               "summary": "When process costing suits and how a process account is laid out; normal loss, abnormal loss and abnormal gain with their scrap value; goods passing through several processes; equivalent units and the valuation of work in progress by FIFO and weighted average; and the profit held in stocks when processes charge one another more than cost. Joint products and by-products are not covered here.",
-              "order": 1,
+              "order": 3,
               "levels": [
                 {
                   "id": "C10.L01",
@@ -8595,6 +9865,886 @@
                 "cards": 16,
                 "handwritten": 6,
                 "templates": 36
+              }
+            },
+            {
+              "id": "C20",
+              "title": "Joint products and by-products",
+              "summary": "Joint products, by-products and co-products; the split-off point; joint cost shared by quantity, points, sales value at split-off, net realisable value and constant gross margin; what the cost accounting standard allows; four treatments of by-products, with the reverse cost method; and the choice to sell at split-off or to process further.",
+              "order": 4,
+              "levels": [
+                {
+                  "id": "C20.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: oil, cake and a little husk"
+                },
+                {
+                  "id": "C20.L02",
+                  "kind": "cards",
+                  "title": "Cards: joint cost and by-products"
+                },
+                {
+                  "id": "C20.L03",
+                  "kind": "recognition",
+                  "title": "Know the terms"
+                },
+                {
+                  "id": "C20.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "C20.L05",
+                  "kind": "guided",
+                  "title": "Sharing the joint cost, step by step"
+                },
+                {
+                  "id": "C20.L06",
+                  "kind": "medium",
+                  "title": "By-products"
+                },
+                {
+                  "id": "C20.L07",
+                  "kind": "medium",
+                  "title": "Values, margins and choices"
+                },
+                {
+                  "id": "C20.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "C20.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "C20.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "One process, several products"
+                },
+                {
+                  "id": "c2",
+                  "title": "Sharing by quantity or points"
+                },
+                {
+                  "id": "c3",
+                  "title": "Sharing by sales value at split-off"
+                },
+                {
+                  "id": "c4",
+                  "title": "Sharing by net realisable value"
+                },
+                {
+                  "id": "c5",
+                  "title": "Equal margins, and what sharing shows"
+                },
+                {
+                  "id": "c6",
+                  "title": "By-products and their treatment"
+                },
+                {
+                  "id": "c7",
+                  "title": "The reverse cost method"
+                },
+                {
+                  "id": "c8",
+                  "title": "Sell now or process further"
+                }
+              ],
+              "counts": {
+                "concepts": 8,
+                "cards": 18,
+                "handwritten": 5,
+                "templates": 27
+              }
+            },
+            {
+              "id": "C21",
+              "title": "Operating costing: transport, hotels and healthcare",
+              "summary": "How services differ from goods; standing, running and maintenance charges; composite units; absolute and commercial tonne-km; passenger-km and seats filled; the cost of a vehicle and of a delivery; fares and freight with commission and profit on takings; hotel rents by season and by kind of room; patient-days, contribution and break-even in a hospital; and other services such as power, canteens and laundries.",
+              "order": 5,
+              "levels": [
+                {
+                  "id": "C21.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: a mini-bus, a lodge and a clinic"
+                },
+                {
+                  "id": "C21.L02",
+                  "kind": "cards",
+                  "title": "Cards: units and charges"
+                },
+                {
+                  "id": "C21.L03",
+                  "kind": "recognition",
+                  "title": "Know the units and the charges"
+                },
+                {
+                  "id": "C21.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "C21.L05",
+                  "kind": "guided",
+                  "title": "Units of service, step by step"
+                },
+                {
+                  "id": "C21.L06",
+                  "kind": "medium",
+                  "title": "Vehicles, fares and freight"
+                },
+                {
+                  "id": "C21.L07",
+                  "kind": "medium",
+                  "title": "Hotels, hospitals and power"
+                },
+                {
+                  "id": "C21.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "C21.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "C21.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Services and their costs"
+                },
+                {
+                  "id": "c2",
+                  "title": "Units of service"
+                },
+                {
+                  "id": "c3",
+                  "title": "Absolute and commercial tonne-km"
+                },
+                {
+                  "id": "c4",
+                  "title": "Passenger-km and seats filled"
+                },
+                {
+                  "id": "c5",
+                  "title": "Cost of running a vehicle"
+                },
+                {
+                  "id": "c6",
+                  "title": "Fares and freight"
+                },
+                {
+                  "id": "c7",
+                  "title": "Room-days and hotel rents"
+                },
+                {
+                  "id": "c8",
+                  "title": "Hospitals and other services"
+                }
+              ],
+              "counts": {
+                "concepts": 8,
+                "cards": 18,
+                "handwritten": 5,
+                "templates": 27
+              }
+            }
+          ]
+        },
+        {
+          "id": "P08-M6",
+          "title": "Cost accounting techniques",
+          "topics": [
+            {
+              "id": "C22",
+              "title": "Marginal and absorption costing",
+              "summary": "What marginal cost, contribution and marginal costing mean; income statements under marginal and absorption costing; how each values stock, with under- and over-absorbed overhead; why the two profits differ and how to reconcile them; and the uses and limits of the technique, with differential cost.",
+              "order": 1,
+              "levels": [
+                {
+                  "id": "C22.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: one more lamp, and two profits"
+                },
+                {
+                  "id": "C22.L02",
+                  "kind": "cards",
+                  "title": "Cards: contribution, stock and the two statements"
+                },
+                {
+                  "id": "C22.L03",
+                  "kind": "recognition",
+                  "title": "Know the terms"
+                },
+                {
+                  "id": "C22.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "C22.L05",
+                  "kind": "guided",
+                  "title": "Profit both ways, step by step"
+                },
+                {
+                  "id": "C22.L06",
+                  "kind": "medium",
+                  "title": "From one profit to the other"
+                },
+                {
+                  "id": "C22.L07",
+                  "kind": "medium",
+                  "title": "Uses, limits and differential cost"
+                },
+                {
+                  "id": "C22.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "C22.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "C22.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Marginal cost and marginal costing"
+                },
+                {
+                  "id": "c2",
+                  "title": "Contribution"
+                },
+                {
+                  "id": "c3",
+                  "title": "The income statement both ways"
+                },
+                {
+                  "id": "c4",
+                  "title": "What stock is worth"
+                },
+                {
+                  "id": "c5",
+                  "title": "Why the two profits differ"
+                },
+                {
+                  "id": "c6",
+                  "title": "Reconciling the two profits"
+                },
+                {
+                  "id": "c7",
+                  "title": "Uses, limits and differential cost"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 15,
+                "handwritten": 5,
+                "templates": 26
+              }
+            },
+            {
+              "id": "C23",
+              "title": "Cost, volume and profit; margin of safety",
+              "summary": "How cost, volume and profit move together: the P/V ratio, the break-even point in units and rupees, sales for a target profit before and after tax, the margin of safety and angle of incidence, figures from two periods, break-even and P/V charts, several products, cash break-even, and the effect of changes in price, cost or volume.",
+              "order": 2,
+              "levels": [
+                {
+                  "id": "C23.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: how many fans before the year pays?"
+                },
+                {
+                  "id": "C23.L02",
+                  "kind": "cards",
+                  "title": "Cards: ratio, break-even, safety and charts"
+                },
+                {
+                  "id": "C23.L03",
+                  "kind": "recognition",
+                  "title": "Know the terms"
+                },
+                {
+                  "id": "C23.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "C23.L05",
+                  "kind": "guided",
+                  "title": "Break-even, profit and safety, step by step"
+                },
+                {
+                  "id": "C23.L06",
+                  "kind": "medium",
+                  "title": "Two years, and charts"
+                },
+                {
+                  "id": "C23.L07",
+                  "kind": "medium",
+                  "title": "Several products, changes and cash"
+                },
+                {
+                  "id": "C23.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "C23.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "C23.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "The P/V ratio"
+                },
+                {
+                  "id": "c2",
+                  "title": "The break-even point"
+                },
+                {
+                  "id": "c3",
+                  "title": "Sales for a wanted profit"
+                },
+                {
+                  "id": "c4",
+                  "title": "Margin of safety and angle of incidence"
+                },
+                {
+                  "id": "c5",
+                  "title": "Working from two periods"
+                },
+                {
+                  "id": "c6",
+                  "title": "Break-even and P/V charts"
+                },
+                {
+                  "id": "c7",
+                  "title": "Several products"
+                },
+                {
+                  "id": "c8",
+                  "title": "Changes and cash break-even"
+                }
+              ],
+              "counts": {
+                "concepts": 8,
+                "cards": 17,
+                "handwritten": 5,
+                "templates": 29
+              }
+            },
+            {
+              "id": "C24",
+              "title": "Marginal costing in decisions",
+              "summary": "Using contribution and relevant cost to choose: ranking products by a key factor and finding the best mix, make or buy, special orders and export prices, working on or closing for a time, dropping a product, the indifference point between two methods, the best level of output, and replacing a machine.",
+              "order": 3,
+              "levels": [
+                {
+                  "id": "C24.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: what would be different?"
+                },
+                {
+                  "id": "C24.L02",
+                  "kind": "cards",
+                  "title": "Cards: the rule for each choice"
+                },
+                {
+                  "id": "C24.L03",
+                  "kind": "recognition",
+                  "title": "Know what counts"
+                },
+                {
+                  "id": "C24.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "C24.L05",
+                  "kind": "guided",
+                  "title": "What is short, and what to make"
+                },
+                {
+                  "id": "C24.L06",
+                  "kind": "medium",
+                  "title": "Orders, prices and buying"
+                },
+                {
+                  "id": "C24.L07",
+                  "kind": "medium",
+                  "title": "Closing, dropping and methods"
+                },
+                {
+                  "id": "C24.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "C24.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "C24.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Costs that matter to a choice"
+                },
+                {
+                  "id": "c2",
+                  "title": "Key factor and product mix"
+                },
+                {
+                  "id": "c3",
+                  "title": "Make or buy"
+                },
+                {
+                  "id": "c4",
+                  "title": "Special orders and export prices"
+                },
+                {
+                  "id": "c5",
+                  "title": "Working on or closing for a time"
+                },
+                {
+                  "id": "c6",
+                  "title": "Dropping a product"
+                },
+                {
+                  "id": "c7",
+                  "title": "Choosing between two methods"
+                },
+                {
+                  "id": "c8",
+                  "title": "Level of output and replacement"
+                }
+              ],
+              "counts": {
+                "concepts": 8,
+                "cards": 15,
+                "handwritten": 5,
+                "templates": 28
+              }
+            },
+            {
+              "id": "C25",
+              "title": "Standard costing and material variances",
+              "summary": "What a unit should cost and why the actual cost differs: standard, estimated and budgeted costs, kinds of standard and how to set them, benefits and limits, management by exception, and the material cost, price, usage, mix and yield variances, with the price variance on use and on purchase.",
+              "order": 4,
+              "levels": [
+                {
+                  "id": "C25.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: what should it have cost?"
+                },
+                {
+                  "id": "C25.L02",
+                  "kind": "cards",
+                  "title": "Cards: standards and the five variances"
+                },
+                {
+                  "id": "C25.L03",
+                  "kind": "recognition",
+                  "title": "Know the standards"
+                },
+                {
+                  "id": "C25.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "C25.L05",
+                  "kind": "guided",
+                  "title": "Price and usage"
+                },
+                {
+                  "id": "C25.L06",
+                  "kind": "medium",
+                  "title": "Setting standards and using them"
+                },
+                {
+                  "id": "C25.L07",
+                  "kind": "medium",
+                  "title": "Mix and yield"
+                },
+                {
+                  "id": "C25.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "C25.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "C25.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Standard, estimated and budgeted cost"
+                },
+                {
+                  "id": "c2",
+                  "title": "Kinds of standard"
+                },
+                {
+                  "id": "c3",
+                  "title": "Setting standards"
+                },
+                {
+                  "id": "c4",
+                  "title": "Management by exception"
+                },
+                {
+                  "id": "c5",
+                  "title": "Material cost and usage variances"
+                },
+                {
+                  "id": "c6",
+                  "title": "Material price variance"
+                },
+                {
+                  "id": "c7",
+                  "title": "Material mix variance"
+                },
+                {
+                  "id": "c8",
+                  "title": "Material yield variance"
+                }
+              ],
+              "counts": {
+                "concepts": 8,
+                "cards": 17,
+                "handwritten": 5,
+                "templates": 28
+              }
+            },
+            {
+              "id": "C26",
+              "title": "Labour variances",
+              "summary": "Why the wages for an output differ from standard: standard hours, the labour cost, rate, efficiency and idle time variances, the mix of grades in a gang (gang composition) and its yield (sub-efficiency), the causes behind them, and reports that set material and labour variances side by side.",
+              "order": 5,
+              "levels": [
+                {
+                  "id": "C26.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: hours, rates and gangs"
+                },
+                {
+                  "id": "C26.L02",
+                  "kind": "cards",
+                  "title": "Cards: the labour variances"
+                },
+                {
+                  "id": "C26.L03",
+                  "kind": "recognition",
+                  "title": "Know the hours"
+                },
+                {
+                  "id": "C26.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "C26.L05",
+                  "kind": "guided",
+                  "title": "Rate, idle time and efficiency"
+                },
+                {
+                  "id": "C26.L06",
+                  "kind": "medium",
+                  "title": "Working back"
+                },
+                {
+                  "id": "C26.L07",
+                  "kind": "medium",
+                  "title": "Gangs and combined effects"
+                },
+                {
+                  "id": "C26.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "C26.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "C26.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Standard hours and labour cost variance"
+                },
+                {
+                  "id": "c2",
+                  "title": "Labour rate variance"
+                },
+                {
+                  "id": "c3",
+                  "title": "Labour efficiency variance"
+                },
+                {
+                  "id": "c4",
+                  "title": "Idle time variance"
+                },
+                {
+                  "id": "c5",
+                  "title": "Mix of grades (gang composition)"
+                },
+                {
+                  "id": "c6",
+                  "title": "Labour yield (sub-efficiency)"
+                },
+                {
+                  "id": "c7",
+                  "title": "Causes and combined reports"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 15,
+                "handwritten": 5,
+                "templates": 25
+              }
+            },
+            {
+              "id": "C27",
+              "title": "Budgets, budgetary control and flexible budgets",
+              "summary": "What a budget is and how it differs from a forecast; the manual, committee, officer, centres and period; the key factor and the order of budgets; kinds by time, function and capacity; fixed and flexible budgets with semi-variable costs; results against the flexible budget and the control ratios; zero-based and performance budgeting; and the gains and limits of budgetary control beside standard costing.",
+              "order": 6,
+              "levels": [
+                {
+                  "id": "C27.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: did we really save money?"
+                },
+                {
+                  "id": "C27.L02",
+                  "kind": "cards",
+                  "title": "Cards: budgets and budgetary control"
+                },
+                {
+                  "id": "C27.L03",
+                  "kind": "recognition",
+                  "title": "Know the terms"
+                },
+                {
+                  "id": "C27.L04",
+                  "kind": "practice",
+                  "title": "First questions"
+                },
+                {
+                  "id": "C27.L05",
+                  "kind": "guided",
+                  "title": "Costs at another level, step by step"
+                },
+                {
+                  "id": "C27.L06",
+                  "kind": "medium",
+                  "title": "Organising the budget"
+                },
+                {
+                  "id": "C27.L07",
+                  "kind": "medium",
+                  "title": "Control, ratios and new methods"
+                },
+                {
+                  "id": "C27.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "C27.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "C27.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Budget and budgetary control"
+                },
+                {
+                  "id": "c2",
+                  "title": "Who runs the budget"
+                },
+                {
+                  "id": "c3",
+                  "title": "The key factor"
+                },
+                {
+                  "id": "c4",
+                  "title": "Kinds of budget"
+                },
+                {
+                  "id": "c5",
+                  "title": "Costs at each level of activity"
+                },
+                {
+                  "id": "c6",
+                  "title": "Results against the flexible budget"
+                },
+                {
+                  "id": "c7",
+                  "title": "Zero-based and performance budgeting"
+                },
+                {
+                  "id": "c8",
+                  "title": "Gains, limits and standard costing"
+                }
+              ],
+              "counts": {
+                "concepts": 8,
+                "cards": 21,
+                "handwritten": 5,
+                "templates": 28
+              }
+            },
+            {
+              "id": "C28",
+              "title": "Functional budgets and the cash budget",
+              "summary": "Sales, production, material usage and purchase, labour and machine, overhead, selling and capital budgets, each worked out from the one before; the master budget; and the cash budget by receipts and payments, with credit periods, late payments, items without cash, the least balance to be kept, and what to do about a surplus or a shortfall.",
+              "order": 7,
+              "levels": [
+                {
+                  "id": "C28.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: a good season and an empty bank"
+                },
+                {
+                  "id": "C28.L02",
+                  "kind": "cards",
+                  "title": "Cards: functional and cash budgets"
+                },
+                {
+                  "id": "C28.L03",
+                  "kind": "recognition",
+                  "title": "Which budget, and is it cash?"
+                },
+                {
+                  "id": "C28.L04",
+                  "kind": "practice",
+                  "title": "First questions"
+                },
+                {
+                  "id": "C28.L05",
+                  "kind": "guided",
+                  "title": "From sales to purchases, step by step"
+                },
+                {
+                  "id": "C28.L06",
+                  "kind": "medium",
+                  "title": "Functional budgets"
+                },
+                {
+                  "id": "C28.L07",
+                  "kind": "medium",
+                  "title": "Money in, money out"
+                },
+                {
+                  "id": "C28.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "C28.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "C28.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Sales budget"
+                },
+                {
+                  "id": "c2",
+                  "title": "Production budget"
+                },
+                {
+                  "id": "c3",
+                  "title": "Material usage and purchases"
+                },
+                {
+                  "id": "c4",
+                  "title": "Labour and machine hours"
+                },
+                {
+                  "id": "c5",
+                  "title": "Other budgets and the master budget"
+                },
+                {
+                  "id": "c6",
+                  "title": "What belongs in a cash budget"
+                },
+                {
+                  "id": "c7",
+                  "title": "Credit periods and delays"
+                },
+                {
+                  "id": "c8",
+                  "title": "Closing cash and what to do"
+                }
+              ],
+              "counts": {
+                "concepts": 8,
+                "cards": 21,
+                "handwritten": 5,
+                "templates": 29
               }
             }
           ]

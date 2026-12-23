@@ -364,10 +364,98 @@ export const catalogue: Record<string, CatalogueEntry> = {
     pack: () => import('./topics/M06'),
     templates: () => import('./topics/M06'),
   },
+  C06: {
+    pack: () => import('./topics/C06'),
+    templates: () => import('./topics/C06'),
+  },
+  C07: {
+    pack: () => import('./topics/C07'),
+    templates: () => import('./topics/C07'),
+  },
+  C08: {
+    pack: () => import('./topics/C08'),
+    templates: () => import('./topics/C08'),
+  },
+  C09: {
+    pack: () => import('./topics/C09'),
+    templates: () => import('./topics/C09'),
+  },
+  C11: {
+    pack: () => import('./topics/C11'),
+    templates: () => import('./topics/C11'),
+  },
+  C12: {
+    pack: () => import('./topics/C12'),
+    templates: () => import('./topics/C12'),
+  },
+  C13: {
+    pack: () => import('./topics/C13'),
+    templates: () => import('./topics/C13'),
+  },
+  C14: {
+    pack: () => import('./topics/C14'),
+    templates: () => import('./topics/C14'),
+  },
+  C15: {
+    pack: () => import('./topics/C15'),
+    templates: () => import('./topics/C15'),
+  },
+  C16: {
+    pack: () => import('./topics/C16'),
+    templates: () => import('./topics/C16'),
+  },
+  C17: {
+    pack: () => import('./topics/C17'),
+    templates: () => import('./topics/C17'),
+  },
+  C18: {
+    pack: () => import('./topics/C18'),
+    templates: () => import('./topics/C18'),
+  },
+  C19: {
+    pack: () => import('./topics/C19'),
+    templates: () => import('./topics/C19'),
+  },
   C10: {
     pack: () => import('./topics/C10'),
     templates: () => import('./topics/C10'),
   },
+  C20: {
+    pack: () => import('./topics/C20'),
+    templates: () => import('./topics/C20'),
+  },
+  C21: {
+    pack: () => import('./topics/C21'),
+    templates: () => import('./topics/C21'),
+  },
+  C22: {
+    pack: () => import('./topics/C22'),
+    templates: () => import('./topics/C22'),
+  },
+  C23: {
+    pack: () => import('./topics/C23'),
+    templates: () => import('./topics/C23'),
+  },
+  C24: {
+    pack: () => import('./topics/C24'),
+    templates: () => import('./topics/C24'),
+  },
+  C25: {
+    pack: () => import('./topics/C25'),
+    templates: () => import('./topics/C25'),
+  },
+  C26: {
+    pack: () => import('./topics/C26'),
+    templates: () => import('./topics/C26'),
+  },
+  C27: {
+    pack: () => import('./topics/C27'),
+    templates: () => import('./topics/C27'),
+  },
+  C28: {
+    pack: () => import('./topics/C28'),
+    templates: () => import('./topics/C28'),
+  },
 };
 
-export const allTopicIds: string[] = ['L01', 'L21', 'L22', 'L02', 'L03', 'L04', 'L05', 'L06', 'L07', 'L08', 'L09', 'L10', 'L23', 'L11', 'L12', 'L13', 'L14', 'L20', 'L24', 'L25', 'B01', 'B02', 'B03', 'B04', 'B05', 'A25', 'A01', 'A02', 'A03', 'A04', 'A05', 'A07', 'A06', 'A09', 'A26', 'A27', 'A28', 'A10', 'A11', 'A13', 'C01', 'C02', 'C03', 'C04', 'C05', 'Q01', 'Q05', 'Q06', 'Q10', 'Q27', 'Q11', 'Q02', 'Q08', 'Q09', 'Q03', 'Q13', 'Q19', 'Q20', 'Q21', 'Q28', 'Q24', 'Q25', 'Q22', 'Q26', 'Q29', 'E01', 'E02', 'E03', 'E24', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E17', 'E25', 'E26', 'E18', 'E27', 'E28', 'M01', 'M02', 'M03', 'M04', 'M05', 'M06', 'C10'];
+export const allTopicIds: string[] = ['L01', 'L21', 'L22', 'L02', 'L03', 'L04', 'L05', 'L06', 'L07', 'L08', 'L09', 'L10', 'L23', 'L11', 'L12', 'L13', 'L14', 'L20', 'L24', 'L25', 'B01', 'B02', 'B03', 'B04', 'B05', 'A25', 'A01', 'A02', 'A03', 'A04', 'A05', 'A07', 'A06', 'A09', 'A26', 'A27', 'A28', 'A10', 'A11', 'A13', 'C01', 'C02', 'C03', 'C04', 'C05', 'Q01', 'Q05', 'Q06', 'Q10', 'Q27', 'Q11', 'Q02', 'Q08', 'Q09', 'Q03', 'Q13', 'Q19', 'Q20', 'Q21', 'Q28', 'Q24', 'Q25', 'Q22', 'Q26', 'Q29', 'E01', 'E02', 'E03', 'E24', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E17', 'E25', 'E26', 'E18', 'E27', 'E28', 'M01', 'M02', 'M03', 'M04', 'M05', 'M06', 'C06', 'C07', 'C08', 'C09', 'C11', 'C12', 'C13', 'C14', 'C15', 'C16', 'C17', 'C18', 'C19', 'C10', 'C20', 'C21', 'C22', 'C23', 'C24', 'C25', 'C26', 'C27', 'C28'];
