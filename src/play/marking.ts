@@ -72,8 +72,9 @@ function markNumeric(q: NumericQuestion, text: string): MarkResult {
   return simple(q, false, q.errors.find((e) => within(e.value)));
 }
 
+/** Amounts are matched to a millionth of a rupee, so a figure worked out as 12,999.999… is the 13,000 a learner types. */
 function entryKey(line: EntryLine): string {
-  return `${normaliseLabel(line.account)}|${line.side}|${line.amount}`;
+  return `${normaliseLabel(line.account)}|${line.side}|${roundTo(line.amount, 6)}`;
 }
 
 function sameEntry(a: EntryLine[], b: EntryLine[]): boolean {

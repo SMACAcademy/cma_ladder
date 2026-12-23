@@ -1,5 +1,5 @@
 import type { Question } from '@/content/types';
-import { isWhole } from '@/engine/math/money';
+import { isWhole, roundTo } from '@/engine/math/money';
 import { SeedRejectedError, buildQuestion, type Template } from './api';
 
 export interface HarnessIssue {
@@ -276,6 +276,14 @@ function sameValue(a: unknown, b: unknown): boolean {
   return keys.every((k) => k in right && sameValue(left[k], right[k]));
 }
 
+/** Amounts a learner has to match by typing them: every line of an entry and every blank cell of a format. */
+function typedAmounts(q: Question): number[] {
+  if (q.kind === 'entry') return q.answer.map((line) => line.amount);
+  if (q.kind === 'format') return q.answer.flatMap((row) => (row.given ? [] : row.cells.filter((c): c is number => c !== null)));
+  if (q.kind === 'set') return q.items.flatMap(typedAmounts);
+  return [];
+}
+
 /** Check one built question against every harness rule. */
 export function checkQuestion(t: Template, q: Question, seed: number, opts: HarnessOptions): HarnessIssue[] {
   const issues: HarnessIssue[] = [];
@@ -292,6 +300,11 @@ export function checkQuestion(t: Template, q: Question, seed: number, opts: Harn
   checkShape(q, true, top);
   if (q.kind === 'set') {
     q.items.forEach((item, i) => checkShape(item, false, report(`items[${i}]: `)));
+  }
+
+  // A figure with parts of a paisa can never be typed, so the right answer would be marked wrong.
+  for (const amount of typedAmounts(q)) {
+    if (Math.abs(amount - roundTo(amount, 2)) > 1e-9) top('typed-amount', `${amount} is not a whole number of paise`);
   }
 
   const strings: Located[] = [];

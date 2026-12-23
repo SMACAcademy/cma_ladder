@@ -221,6 +221,13 @@ describe('mark entry', () => {
     expect(r).toEqual({ correct: true, score: 4, maxScore: 4 });
   });
 
+  it('accepts the typed figure when the stored one carries floating point noise', () => {
+    const noisy: EntryQuestion = { ...entry, answer: entry.answer.map((line) => ({ ...line, amount: 13_000 - 2e-12 })) };
+    const typed = entry.answer.map((line) => ({ ...line, amount: 13_000 }));
+    expect(noisy.answer[0]?.amount).not.toBe(13_000);
+    expect(mark(noisy, { kind: 'entry', lines: typed }).correct).toBe(true);
+  });
+
   it('rejects wrong amount, side, missing or extra lines', () => {
     const cash = { account: 'Cash', side: 'dr' as const, amount: 5000 };
     const capital = { account: 'Capital', side: 'cr' as const, amount: 5000 };
