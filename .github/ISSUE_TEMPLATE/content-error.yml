@@ -1,0 +1,77 @@
+name: Report a mistake
+description: Something in a lesson, card, question, answer or explanation is wrong or out of date.
+title: "Mistake: "
+labels: [content-error]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. A mistake is fixed fastest when it comes with evidence: please cite the source precisely.
+        CMA Ladder is a free, independent site provided as is; see the [disclaimer](https://github.com/SMACAcademy/cma_ladder/blob/main/DISCLAIMER.md).
+  - type: dropdown
+    id: paper
+    attributes:
+      label: Paper
+      options:
+        - "Paper 1: Fundamentals of Business Laws and Business Communication"
+        - "Paper 2: Fundamentals of Financial and Cost Accounting"
+        - "Paper 3: Fundamentals of Business Mathematics and Statistics"
+        - "Paper 4: Fundamentals of Business Economics and Management"
+        - "Paper 5: Business Laws and Ethics"
+        - "Paper 6: Financial Accounting"
+        - "Paper 7: Direct and Indirect Taxation"
+        - "Paper 8: Cost Accounting"
+        - "Paper 9: Operations Management and Strategic Management"
+        - "Paper 10: Corporate Accounting and Auditing"
+        - "Paper 11: Financial Management and Business Data Analytics"
+        - "Paper 12: Management Accounting"
+        - "Paper 13: Corporate and Economic Laws"
+        - "Paper 14: Strategic Financial Management"
+        - "Paper 15: Direct Tax Laws and International Taxation"
+        - "Paper 16: Strategic Cost Management"
+        - "Paper 17: Cost and Management Audit"
+        - "Paper 18: Corporate Financial Reporting"
+        - "Paper 19: Indirect Tax Laws and Practice"
+        - "Paper 20A: Strategic Performance Management and Business Valuation"
+        - "Paper 20B: Risk Management in Banking and Insurance"
+        - "Paper 20C: Entrepreneurship and Start Up"
+        - Dates, rules or the Journey page
+        - Not sure / the whole site
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where is it?
+      description: The topic and the question id (the app's "Report a mistake" link fills this in), or the lesson, card or page.
+      placeholder: "Depreciation and amortisation, question gen:A09.slm-annual:1:42"
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What is wrong?
+      description: Quote the text, figure or answer that is wrong.
+    validations:
+      required: true
+  - type: textarea
+    id: correct
+    attributes:
+      label: What should it be?
+      description: The corrected answer, figure or wording.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: The source that supports the correction, precisely. For example the Act and section, the rule or notification with its date, or the official study material with chapter, unit and page.
+    validations:
+      required: true
+  - type: checkboxes
+    id: own-words
+    attributes:
+      label: Before you send
+      options:
+        - label: I described the problem in my own words and did not paste copyrighted study material.
+          required: true

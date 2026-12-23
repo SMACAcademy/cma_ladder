@@ -1,0 +1,35 @@
+# Roadmap
+
+Order of work, not promised dates. A box is ticked when the work is on `main` and its tests pass.
+
+## Phase 1: the ladder stands up
+- [ ] Fork the engine, with its own storage, caches and address
+- [ ] Licences, notices, privacy, corrections, contribution guide, issue forms
+- [ ] Course map: three levels, 22 papers, 231 modules, each with an honest status
+- [ ] Start, Journey (deadlines, gates, pass calculator) and module pages
+- [ ] Foundation topics that carry over from CA Ladder, fitted to the CMA syllabus
+- [ ] Foundation mock: 50 questions of 2 marks, no negative marking
+- [ ] Answer Desk pilot: one Paper 8 module (process costing)
+- [ ] First public release
+
+## Phase 2: Foundation complete
+- [ ] Paper 2: cost accounting; consignment; joint venture; doubtful debts
+- [ ] Paper 4: management; banking; business environment; demand forecasting
+- [ ] Paper 1: business communication; cheques and crossing; e-contracts; legal system
+- [ ] Paper 3: time and distance; skewness; time series
+- [ ] Real two-paper session mock
+
+## Phase 3: Intermediate, the stable numerical papers
+- [ ] Paper 8 Cost Accounting, then 12 Management Accounting, 6 Financial Accounting, 11 Financial Management and Data Analytics
+
+## Phase 4: Intermediate complete
+- [ ] Papers 10 and 9
+- [ ] Papers 5 and 7, after the institute's June 2027 circular
+
+## Phase 5: Final
+- [ ] Papers 16, 14, 18, 17, then 13, 15, 19
+- [ ] Electives 20A, 20B, 20C
+
+## Every term
+- [ ] Read the new circular and supplements, retest affected topics, publish the list of changes
+- [ ] Update dates on the Journey page

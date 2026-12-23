@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Ask a doubt or share a study plan
+    url: https://github.com/SMACAcademy/cma_ladder/discussions
+    about: Questions about a topic, the exam or how to study go to Discussions.
+  - name: Fix a mistake yourself
+    url: https://github.com/SMACAcademy/cma_ladder/blob/main/CONTRIBUTING.md
+    about: Send the correction as a pull request, with the evidence.

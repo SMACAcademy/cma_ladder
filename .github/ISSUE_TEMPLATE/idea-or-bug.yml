@@ -1,0 +1,16 @@
+name: Something is broken, or an idea
+description: A page does not work, is hard to use or to read, or could be better.
+labels: [site]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, or what would help?
+      description: For a problem, say what you did, what you expected and what you saw. Leave out names and other personal details.
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Your phone or computer, and browser
+      placeholder: "Android phone, Chrome"
