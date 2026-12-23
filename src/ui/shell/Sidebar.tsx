@@ -133,7 +133,8 @@ export function Sidebar() {
   const own = (href: string): Current => (samePath(pathname, href) ? 'page' : undefined);
 
   const learnHref = courseId ? routes.course(courseId) : routes.learners;
-  const underMocks = mockCurrent(pathname) !== undefined;
+  const atDesk = pathname.startsWith(routes.desk);
+  const underSubItem = mockCurrent(pathname) !== undefined || (atDesk && learner !== null && hasWrittenPapers(learner));
 
   return (
     <nav
@@ -175,10 +176,10 @@ export function Sidebar() {
 
       <GroupLabel id={`${id}-practise`}>Practise</GroupLabel>
       <ul aria-labelledby={`${id}-practise`} className="flex flex-col gap-0.5">
-        {/* On a mock page the sidebar marks Mock papers alone (the bottom navigation, with no such link, marks Practice). */}
-        <NavItem href={mine(routes.practice)} icon="target" label="Practice" current={underMocks ? undefined : at(mine(routes.practice), 'practice')} />
+        {/* On a mock or desk page the sidebar marks that link alone (the bottom navigation, with no such link, marks Practice). */}
+        <NavItem href={mine(routes.practice)} icon="target" label="Practice" current={underSubItem ? undefined : at(mine(routes.practice), 'practice')} />
         {/* Foundation is wholly multiple choice, so the desk for written answers waits until Intermediate. */}
-        {learner && hasWrittenPapers(learner) ? <SubItem href={routes.desk} label="Answer Desk" current={pathname.startsWith(routes.desk) ? 'page' : undefined} /> : null}
+        {learner && hasWrittenPapers(learner) ? <SubItem href={routes.desk} label="Answer Desk" current={atDesk ? 'page' : undefined} /> : null}
         <SubItem href={mine(routes.mocks)} label="Mock papers" current={learner ? mockCurrent(pathname) : undefined} />
         <PracticeSetItem
           href={courseId ? routes.practicePlay('smart', courseId) : routes.learners}
@@ -237,8 +238,8 @@ function GoToButton() {
 /** What the learner is studying for, leading to where it is changed. */
 function StudyingFor({ learner }: { learner: Learner }) {
   return (
-    <Link href={routes.settings} className="fl-card my-4 flex w-full items-center justify-between gap-2 px-3 py-2 text-left">
-      <span className="min-w-0">
+    <Link href={routes.settings} className="fl-card my-4 flex w-full flex-wrap items-center justify-between gap-x-2 px-3 py-2 text-left">
+      <span>
         <span className="block text-xs font-semibold tracking-wider text-muted uppercase">Studying for</span>
         <span className="block font-semibold break-words">{choiceTitle(learner)}</span>
       </span>
