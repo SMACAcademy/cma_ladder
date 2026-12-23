@@ -209,8 +209,8 @@ export const worksFromListTemplate = figureTemplate({
       answer,
       errors: [
         err(answer + office, 'Included the office salaries.', 'They are an administration overhead, added after works cost.', true),
-        err(answer - lost[1], `Left out ${low(lost[0])}.`, 'It is a cost of the factory.'),
-        err(answer + sold[1], `Included ${low(sold[0])}.`, 'It is a selling and distribution overhead.'),
+        err(answer - lost[1], `Left out ${low(lost[0])}.`, 'This is a cost of the factory.'),
+        err(answer + sold[1], `Included ${low(sold[0])}.`, 'This is a selling and distribution overhead.'),
         err(mat + wages, 'Stopped at prime cost.', 'The three factory overheads must be added.'),
       ],
     };
@@ -424,7 +424,7 @@ export const productionCostTemplate = figureTemplate({
         err(works + (wages * ap) / 100, 'Took administration overheads on direct wages.', 'Their base is works cost.', true),
         err(works, 'Stopped at works cost.', 'Administration overheads related to production are added next.'),
         err(works + ((mat + wages) * ap) / 100, 'Took administration overheads on prime cost.', 'Their base is works cost, which includes factory overheads.'),
-        err(mat + wages + (wages * ap) / 100 + ((mat + wages) * fp) / 100, 'Exchanged the bases of the two overheads.', 'Factory overheads follow wages; administration overheads follow works cost.'),
+        err(mat + wages + (wages * ap) / 100 + ((mat + wages) * fp) / 100, 'Took factory overheads on prime cost and administration overheads on wages.', 'Factory overheads follow wages; administration overheads follow works cost.'),
       ],
     };
   },
@@ -523,10 +523,10 @@ export const costOfSalesTemplate = figureTemplate({
       explanation: `Without stocks, the cost of sales is the cost of production and the selling and distribution overheads: ${rupees(answer)}. ${x[0]} is left out.`,
       answer,
       errors: [
-        err(answer + x[1], `Included ${low(x[0])}.`, 'It is a financial item or a share of profit, so it never enters a cost sheet.', true),
+        err(answer + x[1], `Included ${low(x[0])}.`, 'This is a financial item or a share of profit, and never enters a cost sheet.', true),
         err(answer - total2(sell), 'Stopped at the cost of production.', 'Selling and distribution overheads must be added.'),
         err(answer - adm, 'Left out the administration overheads.', 'They are part of the cost of production.'),
-        err(answer - (sell[0] as [string, number])[1], `Left out ${low((sell[0] as [string, number])[0])}.`, 'It is a selling and distribution overhead.'),
+        err(answer - (sell[0] as [string, number])[1], `Left out ${low((sell[0] as [string, number])[0])}.`, 'This is a selling and distribution overhead.'),
       ],
     };
   },
@@ -599,8 +599,8 @@ export const leftOutTotalTemplate = figureTemplate({
       answer,
       errors: [
         err(answer + dep[1], 'Left out depreciation as well.', 'Depreciation is a cost, although no cash is paid.', true),
-        err(answer - lost[1], `Kept ${low(lost[0])} in the cost sheet.`, 'It is a financial item or a share of profit.'),
-        err(answer + s[1], `Left out ${low(s[0])} as well.`, 'It is a selling and distribution overhead.'),
+        err(answer - lost[1], `Kept ${low(lost[0])} in the cost sheet.`, 'This is a financial item or a share of profit.'),
+        err(answer + s[1], `Left out ${low(s[0])} as well.`, 'This is a selling and distribution overhead.'),
         err(answer + adm[1], 'Left out the administration overheads as well.', 'They are a cost of managing the business.'),
       ],
     };
@@ -628,13 +628,13 @@ export const overstatedCostTemplate = figureTemplate({
         { title: 'Take out', text: `${rupees(wrong)} - ${rupees(a[1])} - ${rupees(b[1])} = ${rupees(wrong - a[1] - b[1])}` },
         { title: 'Put in', text: `${rupees(wrong - a[1] - b[1])} + ${rupees(missed[1])} = ${rupees(right)}` },
       ],
-      explanation: `${a[0]} and ${low(b[0])} are not costs; ${low(missed[0])} is one. The correct cost of sales is ${rupees(right)}.`,
+      explanation: `${a[0]} and ${low(b[0])} are taken out, because they are not costs. The cost left out, ${low(missed[0])}, is added. The correct cost of sales is ${rupees(right)}.`,
       answer: right,
       errors: [
-        err(wrong - a[1] - b[1], `Did not put in ${low(missed[0])}.`, 'It is a cost of making the goods and belongs in the cost sheet.', true),
+        err(wrong - a[1] - b[1], `Did not put in ${low(missed[0])}.`, 'This is a cost of making the goods and belongs in the cost sheet.', true),
         err(wrong + missed[1], 'Did not take out the two financial items.', 'They are not costs of making or selling.'),
-        err(wrong - a[1] - b[1] - missed[1], `Took out ${low(missed[0])} instead of adding it.`, 'It had been left out, so it must be added.'),
-        err(wrong - b[1] + missed[1], `Did not take out ${low(a[0])}.`, 'It is not a cost of making or selling.'),
+        err(wrong - a[1] - b[1] - missed[1], `Deducted ${low(missed[0])} instead of adding.`, 'This cost had been left out, so it must be added.'),
+        err(wrong - b[1] + missed[1], `Did not take out ${low(a[0])}.`, 'This is not a cost of making or selling.'),
       ],
     };
   },

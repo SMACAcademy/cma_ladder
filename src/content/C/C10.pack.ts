@@ -162,12 +162,26 @@ const lesson: LessonBlock[] = [
     },
   },
   {
+    type: 'why',
+    md: [
+      '**Why does a normal loss get no equivalent units?**',
+      'Equivalent units share out the cost, and a normal loss carries none. The good units bear it. What it sells for is taken off the cost of material before the rate is found, unless the question says otherwise.',
+      'An **abnormal loss** is counted like closing stock: for each element, only as far as the work had gone when the units were lost. An **abnormal gain** is taken off in full, because the units gained are finished ones.',
+      'Under FIFO the finished units then have three parts: the cost brought forward with the opening units, the cost of finishing those units, and the units both started and finished this month at the full rate.',
+    ].join('\n'),
+  },
+  {
     type: 'text',
     md: [
       '**When processes charge one another a profit**',
       'Output usually moves on at cost. Some firms add a profit, to compare each process with the market. Then a stock in a later process holds profit that no customer has paid for.',
       '',
       `Suppose Process I has a cost of ${r(80000)} and charges ${r(100000)}. If ${r(20000)} of these goods are still with Process II at the month end, one fifth of that, ${r(4000)}, is **unrealised profit**. It is taken out of the stock, and out of the profit, until the goods are sold outside.`,
+      '',
+      'Stock inside a process is often valued at **prime cost**: goods received, material and wages, before that process adds its overheads. The question will say so. Finished stock is valued at the price charged by the last process, so it can hold the profit of every process before it.',
+      '',
+      '**What this topic leaves out**',
+      'Every process here makes one product. When one process yields joint products or a by-product, the cost up to the point where they separate has to be shared out. That is a subject of its own and is not covered in this topic.',
     ].join('\n'),
   },
 ];
@@ -338,7 +352,7 @@ export const pack = definePack({
     unitTitle: 'Methods of costing',
     title: 'Process costing: losses, gains and equivalent units',
     summary:
-      'When process costing suits and how a process account is laid out; normal loss, abnormal loss and abnormal gain with their scrap value; goods passing through several processes; equivalent units and the valuation of work in progress by FIFO and weighted average; and the profit held in stocks when processes charge one another more than cost.',
+      'When process costing suits and how a process account is laid out; normal loss, abnormal loss and abnormal gain with their scrap value; goods passing through several processes; equivalent units and the valuation of work in progress by FIFO and weighted average; and the profit held in stocks when processes charge one another more than cost. Joint products and by-products are not covered here.',
   },
   concepts,
   lesson,

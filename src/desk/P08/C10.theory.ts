@@ -28,12 +28,12 @@ const suits = (x: Scene) => ({
   points: [
     `**Identical units.** One pack of ${x.makes} is like any other. No unit can be told apart, so an average cost for the period is a fair cost for each.`,
     `**Continuous flow through fixed stages.** The goods pass through ${x.flow} in the same order every time. The output of one stage is the input of the next, and its cost moves with it.`,
-    '**Cost collected by process and period.** Material, wages and overheads are charged to each process, not to an order. The total is divided by the output of the period.',
+    '**Production for stock, without a break.** Goods are not made to the order of any customer, so there is no job to charge. Material, wages and overheads can only be collected for each process over a period.',
   ],
   guide: [
     'Says that the units are identical, so an average cost is fair',
     'Says that goods flow through a fixed series of processes, each feeding the next',
-    'Says that costs are collected by process for a period and divided by its output',
+    'Says that goods are made for stock and not to order, so costs are collected by process for a period',
   ],
 });
 
@@ -57,7 +57,7 @@ function build(rng: Rng): DeskSheet {
   const a = rng.pick([suits, differs])(x);
   return {
     prompt: {
-      text: `${x.firm} makes ${x.makes} in three processes: ${x.flow}. Some material is lost on the way. A small loss is expected in every batch, for example ${x.normal}. Now and then more is lost, as in the case of ${x.abnormal}. In some months less is lost than expected.\n\n${a.ask}\n(b) Explain how normal loss, abnormal loss and abnormal gain are treated in the cost accounts, with reasons. (4 marks)`,
+      text: `${x.firm} makes ${x.makes} in three processes: ${x.flow}. Some material is lost on the way. A small loss is expected in every batch, for example ${x.normal}. Now and then more is lost, as in the case of ${x.abnormal}. In some months less is lost than expected.\n\n${a.ask}\n(b) Explain how each of these is treated in the cost accounts, with the reason: normal loss, the scrap value of normal loss, abnormal loss, and abnormal gain. (4 marks)`,
     },
     conventions: ['Some of the lost material can be sold as scrap.', 'Give each point one or two sentences. No figures are needed.'],
     checkpoints: [],
@@ -67,18 +67,18 @@ function build(rng: Rng): DeskSheet {
         text: [
           '**(b) Treatment of losses and gains**',
           `1. **Normal loss: who bears it.** It is expected and cannot be avoided, like ${x.normal}. It is given no share of the cost, so the good units bear it and each costs a little more.`,
-          '2. **Normal loss: its scrap value.** Where the lost material can be sold, the process account is credited with the money. This lowers the cost of the good units.',
+          '2. **Normal loss: its scrap value.** Where the lost material can be sold, the process account is credited with the money. The good units bear the cost of the loss, so they also get the benefit of what it sells for.',
           `3. **Abnormal loss.** This is loss beyond the normal, like ${x.abnormal}. It is valued at the cost per good unit and credited to the process account. After any scrap money, the balance is charged to the Costing Profit and Loss Account, because an avoidable loss should not raise the cost of the product.`,
-          '4. **Abnormal gain.** When less is lost than the normal, the extra good units are valued at the cost per good unit and debited to the process account. Any scrap sales given up come off, and the balance is credited to the Costing Profit and Loss Account.',
+          '4. **Abnormal gain.** When less is lost than the normal, the extra good units are valued at the cost per good unit and debited to the process account. Any scrap sales given up come off, and the balance is credited to the Costing Profit and Loss Account, because one good month should not lower the normal cost of the product.',
         ].join('\n'),
       },
     ],
     guide: [
       ...a.guide.map((g) => step(1, `Part (a): ${g.charAt(0).toLowerCase()}${g.slice(1)}`)),
       step(1, 'Part (b), normal loss: carries no cost, so good units bear it, because it cannot be avoided'),
-      step(1, 'Part (b), normal loss: its scrap value is credited to the process account'),
-      step(1, 'Part (b), abnormal loss: valued like good units and, after scrap, charged to the Costing Profit and Loss Account'),
-      step(1, 'Part (b), abnormal gain: valued like good units, debited to the process and, less scrap given up, credited to the Costing Profit and Loss Account'),
+      step(1, 'Part (b), normal loss: its scrap value is credited to the process account, because good units bear the loss'),
+      step(1, 'Part (b), abnormal loss: valued like good units and, after scrap, charged to the Costing Profit and Loss Account, because it could have been avoided'),
+      step(1, 'Part (b), abnormal gain: valued like good units, debited to the process and, less scrap given up, credited to the Costing Profit and Loss Account, so that the cost of good units stays normal'),
     ],
     watch: [
       'Write separate points, one for each mark. The same idea in new words is still one point.',

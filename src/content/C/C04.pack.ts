@@ -89,6 +89,15 @@ const lesson: LessonBlock[] = [
     },
   },
   {
+    type: 'text',
+    md: [
+      '**Administration overheads: read what the question says**',
+      'Only administration that serves production, such as the office that plans the factory’s work, belongs in the cost of production. General administration comes later, after the cost of goods sold.',
+      'Many solved cost sheets do not make this split. They add the whole of the office and administration overheads to works cost. When a question gives one figure and says nothing about it, do the same, and write the assumption down: “Administration overheads are taken as related to production.”',
+      'The choice matters when there is closing stock of finished goods, because that stock is valued at the cost of production. The questions here always say how to treat these overheads when the answer depends on it.',
+    ].join('\n'),
+  },
+  {
     type: 'example',
     title: 'Worked example: a month at a soap maker',
     md: [
@@ -145,6 +154,7 @@ const cards = [
   card('c4', 'Overhead rate', 'Overhead ÷ base. The base may be direct wages, works cost, machine hours or labour hours.', `Overheads of ${r(40000)} on wages of ${r(80000)} are 50% of direct wages.`, 'Applying a rate to the wrong base.'),
   card('c4', 'Machine hour rate', 'Factory overheads ÷ machine hours. A job bears its own machine hours × the rate.', `${r(90000)} ÷ 1,500 hours = ${r(60)}. A job of 20 machine hours bears ${r(1200)}.`, 'Multiplying the rate by labour hours.'),
   card('c5', 'Cost of production', 'Works cost + administration overheads related to production.', `${r(280000)} + ${r(28000)} = ${r(308000)}.`, 'Adding selling costs at this stage.'),
+  card('c5', 'Administration overheads when the question is silent', 'Add the whole amount to works cost and state the assumption that it relates to production. General administration, when shown apart, comes after the cost of goods sold.', `Works cost ${r(280000)}, office overheads ${r(28000)}, nothing else said: cost of production ${r(308000)}.`, 'Changing the treatment without saying so in the answer.'),
   card('c5', 'Conversion cost', 'Direct wages + direct expenses + factory overheads: the factory’s cost of turning material into a product.', `${r(80000)} + ${r(10000)} + ${r(40000)} = ${r(130000)}, or works cost ${r(280000)} less material ${r(150000)}.`, 'Mixing it up with prime cost, which includes material and leaves out overheads.'),
   card('c6', 'Cost of sales', 'Cost of goods sold + selling and distribution overheads. Without finished stock, the cost of goods sold equals the cost of production.', `${r(308000)} + ${r(22000)} = ${r(330000)}.`, 'Adding profit or tax to reach it.'),
   card('c6', 'Order of the totals', 'Prime cost, works cost, cost of production, cost of goods sold, cost of sales, and then sales.', 'Direct costs, factory, administration, stock, selling, profit.', 'Learning the names without the group of costs that comes before each.'),

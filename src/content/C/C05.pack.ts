@@ -81,6 +81,7 @@ const lesson: LessonBlock[] = [
       '**Raw material** is adjusted while finding the material consumed.',
       '**Work in progress** holds material, wages and factory overheads. It is adjusted just before works cost.',
       '**Finished goods** hold the whole cost of production. They are adjusted just after it, to reach the cost of goods sold.',
+      'Administration overheads that relate to production are part of that cost, so they are in the value of the stock. When a question gives one figure for office overheads and says nothing more, treat it this way and write down the assumption.',
     ].join('\n'),
   },
   {

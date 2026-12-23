@@ -154,7 +154,7 @@ function build(rng: Rng): DeskSheet | null {
         ],
       },
       {
-        text: `**Profit really earned**\nSales ${inr(c.sales)} − cost of the goods sold ${inr(sold.cost)} = **${inr(realised)}**.\nCheck: profits shown in the three accounts, less the profit still in the two closing stocks.`,
+        text: `**Profit really earned**\nSales ${inr(c.sales)} − cost of the goods sold ${inr(sold.cost)} = **${inr(realised)}**.\nThe table below only checks this figure and earns no marks. It takes the profits shown in the three accounts, less the profit still in the two closing stocks.`,
         tables: [
           {
             caption: 'Check of the profit earned',

@@ -33,7 +33,7 @@ export const notionalCostTemplate = figureTemplate({
     const rent = rng.step(12000, 40000, 1000);
     const actual = mat + wages + other;
     return {
-      text: `${f} works in its own building, so it pays no rent. A similar building would cost ${rupees(rent)} a month to rent. The costs paid in ${m} are shown below. What is the total cost of the month if notional rent is included?`,
+      text: `${f} has its own building, so it pays no rent. A similar building would cost ${rupees(rent)} a month to rent. The costs paid in ${m} are shown below. What is the total cost of the month if notional rent is included?`,
       tables: [money([['Material used', mat], ['Wages', wages], ['Other expenses', other]])],
       hints: ['Notional rent is charged although no cash is paid.'],
       working: [
@@ -74,7 +74,7 @@ export const economicProfitTemplate = figureTemplate({
         { title: 'Income given up', text: `${rupees(rent)} + ${rupees(salary)} = ${rupees(rent + salary)}` },
         { title: 'What is left', text: `${rupees(sales - paid)} - ${rupees(rent + salary)} = ${rupees(left)}` },
       ],
-      explanation: `The books show ${rupees(sales - paid)}, but the shop also cost ${who} the rent and the salary given up. It is better than the alternatives by ${rupees(left)}.`,
+      explanation: `The books show ${rupees(sales - paid)}, but the business also cost ${who} the rent and the salary given up. It is better than the alternatives by ${rupees(left)}.`,
       answer: left,
       errors: [
         err(left + salary, 'Left out the salary given up.', 'The owner’s time has an alternative use, so its value is a cost.', true),

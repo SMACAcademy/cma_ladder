@@ -214,7 +214,7 @@ export const closingUnitsTemplate = figureTemplate({
         err(Math.abs(made - sold), 'Left out the opening stock.', 'The units held at the start could also be sold.', true),
         err(Math.abs(made - sold - o), 'Deducted the opening stock.', 'It adds to the units ready for sale.'),
         err(o, 'Took the closing stock as equal to the opening stock.', 'The stock changes when units made and units sold differ.'),
-        err(o + Math.abs(made - sold) + o, 'Counted the opening stock twice.', 'It is added once.'),
+        err(answer + o, 'Counted the opening stock twice.', 'It is added once.'),
       ],
     };
   },
@@ -437,7 +437,7 @@ export const convertProfitTemplate = figureTemplate({
       text: `A maker of ${p.many} earns a profit of ${x}% on ${from}. What percentage is this on ${to}?`,
       hints: [`Take the ${from} as ₹ 100 and find the ${to}.`],
       working: [
-        { title: `If ${from} is ₹ 100`, text: `Profit is ₹ ${x} and ${to} ₹ ${onCost ? price : cost}` },
+        { title: `If ${from} ${onCost ? 'is' : 'are'} ₹ 100`, text: `Profit is ₹ ${x} and ${to} ${onCost ? 'are' : 'is'} ₹ ${onCost ? price : cost}` },
         { title: `On ${to}`, text: `${x} ÷ ${onCost ? price : cost} × 100 = ${PERCENT.text(answer)}` },
       ],
       explanation: `The profit is the same ₹ ${x}, but it is now compared with ₹ ${onCost ? price : cost}: ${PERCENT.text(answer)} on ${to}.`,

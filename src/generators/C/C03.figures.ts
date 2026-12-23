@@ -92,9 +92,9 @@ export const sellingDistributionTemplate = figureTemplate({
       explanation: `The total ${want} cost is ${rupees(answer)}. The office rent is an administration cost, and the other three items belong to ${want === 'selling' ? 'distribution' : 'selling'}.`,
       answer,
       errors: [
-        err(answer + added[1], `Included ${added[0].charAt(0).toLowerCase()}${added[0].slice(1)}.`, `It is a ${want === 'selling' ? 'distribution' : 'selling'} cost.`, true),
+        err(answer + added[1], `Included ${added[0].charAt(0).toLowerCase()}${added[0].slice(1)}.`, `This is a ${want === 'selling' ? 'distribution' : 'selling'} cost.`, true),
         err(answer + total(other), 'Took selling and distribution together.', `Only the ${want} cost is asked for.`),
-        err(answer - slip[1], `Left out ${slip[0].charAt(0).toLowerCase()}${slip[0].slice(1)}.`, `It is a ${want} cost.`),
+        err(answer - slip[1], `Left out ${slip[0].charAt(0).toLowerCase()}${slip[0].slice(1)}.`, `This is a ${want} cost.`),
         err(answer + office, 'Included the office rent.', 'It is an administration cost.'),
         err(total(other), `Found the ${want === 'selling' ? 'distribution' : 'selling'} cost instead.`, `The question asks for the ${want} cost.`),
       ],

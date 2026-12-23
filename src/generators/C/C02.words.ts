@@ -315,7 +315,7 @@ export const matchUnitTemplate = matchTemplate({
 
 const UNIT_FACTS: Fact[] = [
   fact('A tonne-kilometre is one tonne of goods carried for one kilometre.', 'A tonne-kilometre is one tonne of goods, whatever the distance.', 'It joins two measures, because cost depends on both weight and distance.'),
-  fact('A room-day suits a hotel, because a room let for two days earns twice.', 'A tonne suits a hotel, because its furniture has weight.', 'The unit must measure what the business sells.'),
+  fact('A room-day suits a hotel, because it counts both the rooms let and the days.', 'A tonne suits a hotel, because its furniture has weight.', 'The unit must measure what the business sells.'),
   fact('A patient-day is a composite cost unit.', 'A tonne of cement is a composite cost unit.', 'A composite unit joins two measures, such as patients and days; a tonne is a simple unit.'),
   fact('The cost unit may be a group of articles, such as a thousand bricks.', 'The cost unit must always be a single article.', 'One brick costs so little that a thousand is the more useful unit.'),
   fact('Two businesses in the same trade usually choose the same cost unit.', 'Two businesses in the same trade must always choose different cost units.', 'A common unit lets their costs be compared.'),

@@ -138,6 +138,8 @@ function abnormalFigure(p: { id: string; conceptId: string; difficulty: 'medium'
       const units = c.abnormalLoss + c.abnormalGain;
       const [value, net] = [c.abnormalValue, c.abnormalNet];
       const scrapMoney = units * c.scrap;
+      /** The later step is still taken, so that each wrong figure holds only the mistake it names. */
+      const after = p.net ? scrapMoney : 0;
       return {
         text: `The figures below are for the ${g.name} process of ${f} in ${m}. ${p.ask}`,
         tables: [table(HEAD, lossRows(c, g))],
@@ -159,15 +161,15 @@ function abnormalFigure(p: { id: string; conceptId: string; difficulty: 'medium'
           p.net
             ? err(value, `Stopped at the value ${side} to the process account.`, p.turn === 1 ? 'The scrap money from these units comes off before the balance is written off.' : 'The scrap sales given up come off before the balance is a gain.', true)
             : err(net, 'Took scrap value off inside the process account.', 'Scrap value of abnormal units is dealt with in their own account, not in the process account.', true),
-          err((units * c.cost) / c.expectedOutput, 'Left the scrap value of the normal loss out of the rate.', 'It is credited to the process before the cost per good unit is found.'),
-          err((units * (c.cost - c.normalScrap)) / c.input, 'Found the rate on the input.', 'Units of normal loss carry no cost, so the rate uses the expected output.'),
+          err((units * c.cost) / c.expectedOutput - after, 'Left the scrap value of the normal loss out of the rate.', 'It is credited to the process before the cost per good unit is found.'),
+          err((units * (c.cost - c.normalScrap)) / c.input - after, 'Found the rate on the input.', 'Units of normal loss carry no cost, so the rate uses the expected output.'),
           err(scrapMoney, 'Valued the units at scrap value.', 'Abnormal units are valued like good units, at full cost.'),
           err(
             units * (c.unitCost + c.scrap),
             'Added the scrap value to the cost of these units.',
             p.net ? (p.turn === 1 ? 'Scrap money makes the loss smaller.' : 'Scrap sales were given up, which makes the gain smaller.') : 'Scrap value of abnormal units has no place in the process account.',
           ),
-          err((c.input - c.output) * c.unitCost, 'Valued every unit lost.', 'The normal loss carries no cost; only the abnormal units are valued.'),
+          err((c.input - c.output) * (p.net ? c.unitCost - c.scrap : c.unitCost), 'Valued every unit lost.', 'The normal loss carries no cost; only the abnormal units are valued.'),
         ],
       };
     },
