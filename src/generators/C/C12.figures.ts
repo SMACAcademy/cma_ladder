@@ -26,8 +26,8 @@ const normalRate = figureTemplate({
     const rate = rng.step(20, 90, 5);
     const cost = normal * rate;
     return {
-      text: `${pickFirm(rng)} can run its machines for at most ${count(installed)} hours a year. Planned maintenance and usual stoppages take ${count(lost)} hours in an ordinary year. This year the machines ran ${count(actual)} hours because orders were short. Fixed production overheads are ${rupees(cost)}. At what rate per machine hour are they absorbed?`,
-      conventions: ['CAS 2 and CAS 3 are followed.'],
+      text: `${pickFirm(rng)} can run its machines for at most ${count(installed)} hours a year. Over several ordinary years, stoppages of every usual kind have taken ${count(lost)} hours a year on an average. This year the machines ran ${count(actual)} hours because orders were short. Fixed production overheads are ${rupees(cost)}. At what rate per machine hour are they absorbed?`,
+      conventions: ['Overheads are absorbed as CAS 3 requires.'],
       hints: ['Fixed production overheads are absorbed on normal capacity.'],
       working: [
         { title: 'Normal capacity', text: `${count(installed)} − ${count(lost)} = ${count(normal)} hours` },
@@ -43,7 +43,7 @@ const normalRate = figureTemplate({
       ],
     };
   },
-  check: (q) => (amounts(q)[0] ?? NaN) / (grab(q, /at most ([\d,]+) hours/) - grab(q, /take ([\d,]+) hours/)),
+  check: (q) => (amounts(q)[0] ?? NaN) / (grab(q, /at most ([\d,]+) hours/) - grab(q, /taken ([\d,]+) hours/)),
 });
 
 const idleCost = figureTemplate({
@@ -62,7 +62,7 @@ const idleCost = figureTemplate({
     if (!Number.isInteger(installed)) return null;
     return {
       text: `Installed capacity of a plant of ${pickFirm(rng)} is ${count(installed)} machine hours a year, and normal capacity is ${share}% of it. In 2026-27 a strike held the plant to ${count(actual)} hours. Fixed production overheads were ${rupees(cost)}. What is the cost of abnormal idle capacity?`,
-      conventions: ['CAS 2 and CAS 3 are followed.'],
+      conventions: ['Overheads are absorbed as CAS 3 requires. Abnormal idle capacity is measured from normal capacity.'],
       hints: ['Abnormal idle hours = normal hours − actual hours.'],
       working: [
         { title: 'Normal capacity', text: `${count(installed)} × ${share}% = ${count(normal)} hours` },
@@ -84,6 +84,85 @@ const idleCost = figureTemplate({
   check: (q) => {
     const normal = (grab(q, /is ([\d,]+) machine hours/) * (percents(q)[0] ?? NaN)) / 100;
     return ((amounts(q)[0] ?? NaN) / normal) * (normal - grab(q, /plant to ([\d,]+) hours/));
+  },
+});
+
+const practical = figureTemplate({
+  id: 'C12.practical-capacity-of-a-plant',
+  conceptId: 'c1',
+  difficulty: 'medium',
+  format: COUNT,
+  build(rng) {
+    const perHour = rng.step(40, 240, 20);
+    const shifts = rng.pick([2, 3]);
+    const holidays = rng.int(9, 16);
+    const days = 365 - 52 - holidays;
+    const answer = days * 7 * shifts * perHour;
+    return {
+      text: `By the maker’s specifications a machine of ${pickFirm(rng)} makes ${count(perHour)} units an hour. The plant works ${shifts} shifts of 8 hours. In a year of 365 days it closes on 52 weekly offs and ${holidays} other holidays, and servicing is done on those days. In each shift 1 hour goes in set-up and cleaning, which cannot be avoided. What is the practical capacity for the year, in units?`,
+      hints: ['Start from the days on which the plant is open, then take the hours of a shift that can be worked.'],
+      working: [
+        { title: 'Working days', text: `365 − 52 − ${holidays} = ${days}` },
+        { title: 'Hours', text: `${days} × ${shifts} shifts × (8 − 1) = ${count(days * shifts * 7)}` },
+        { title: 'Units', text: `${count(days * shifts * 7)} × ${count(perHour)} = ${count(answer)}` },
+      ],
+      explanation: `Holidays and the hour lost in each shift are unavoidable stoppages inside the plant, so they come off the maximum. What remains is ${count(answer)} units.`,
+      answer,
+      errors: [
+        err(365 * 8 * shifts * perHour, 'Gave the installed capacity.', 'Practical capacity allows for holidays and for set-up and cleaning.', true),
+        err(days * 8 * shifts * perHour, 'Left the hour of set-up and cleaning in.', 'It is lost in every shift and cannot be avoided.'),
+        err(365 * 7 * shifts * perHour, 'Left the holidays in.', 'The plant makes nothing on the days when it is closed.'),
+        err((365 - 52) * 7 * shifts * perHour, 'Took off the weekly offs only.', 'The other holidays are days without work too.'),
+        err(days * 7 * perHour, 'Counted one shift a day.', `The plant works ${shifts} shifts.`),
+      ],
+    };
+  },
+  check: (q) => (365 - 52 - grab(q, /and (\d+) other holidays/)) * 7 * grab(q, /works (\d) shifts/) * grab(q, /makes ([\d,]+) units/),
+});
+
+const YEARS = ['2022-23', '2023-24', '2024-25', '2025-26'] as const;
+
+const pastYears = figureTemplate({
+  id: 'C12.normal-capacity-from-past-years',
+  conceptId: 'c1',
+  difficulty: 'medium',
+  format: COUNT,
+  build(rng) {
+    const normal = rng.step(24_000, 60_000, 1000);
+    const [d, e] = [rng.step(500, 2500, 500), rng.step(500, 2500, 500)];
+    const usual = [normal + d, normal - d - e, normal + e];
+    const low = rng.bool();
+    const upset = low ? normal - rng.step(8000, 14_000, 500) : normal + rng.step(6000, 12_000, 500);
+    const at = rng.int(0, 3);
+    const output = [...usual.slice(0, at), upset, ...usual.slice(at)];
+    const idle = rng.step(2000, 6000, 500);
+    const actual = normal - idle;
+    const installed = normal + rng.step(6000, 14_000, 1000);
+    const least = Math.min(...usual) - actual;
+    const all = sum(output) / 4;
+    return {
+      text: `Installed capacity of a plant of ${pickFirm(rng)} is ${count(installed)} units a year. Its output in the last four years is given below. In 2026-27 it made ${count(actual)} units. Taking normal capacity as the average of the normal years, how many units is the abnormal idle capacity of 2026-27?`,
+      tables: [table(['Year', 'Units made', 'Note'], YEARS.map((y, i) => [y, count(output[i] as number), i === at ? (low ? 'Lock-out for three months' : 'Extra plant hired for this year only') : 'Normal year']))],
+      conventions: ['Abnormal idle capacity is normal capacity less actual output.'],
+      hints: ['Which year does not belong in the average?'],
+      working: [
+        { title: 'Normal capacity', text: `(${usual.map(count).join(' + ')}) ÷ 3 = ${count(normal)} units` },
+        { title: 'Abnormal idle capacity', text: `${count(normal)} − ${count(actual)} = ${count(idle)} units` },
+      ],
+      explanation: `The unusual year is left out of the average. Normal capacity is ${count(normal)} units, and the plant fell ${count(idle)} short of it.`,
+      answer: idle,
+      errors: [
+        err(all - actual, 'Took the average of all four years.', 'One of them was not a normal year.', true),
+        err(installed - actual, 'Measured from installed capacity.', 'That gives the whole idle capacity. The part down to normal capacity is normal.'),
+        err(installed - normal, 'Gave the normal idle capacity.', 'That is installed less normal capacity.'),
+        ...(least > 0 ? [err(least, 'Measured from the lowest normal year.', 'Normal capacity is an average of ordinary years, not the poorest of them.')] : []),
+        err(Math.max(...usual) - actual, 'Measured from the best year.', 'Normal capacity is an average of ordinary years.'),
+      ],
+    };
+  },
+  check: (q) => {
+    const good = (q.prompt.tables?.[0]?.rows ?? []).filter((r) => r[2] === 'Normal year').map((r) => Number((r[1] ?? '').replace(/,/g, '')));
+    return sum(good) / good.length - grab(q, /it made ([\d,]+) units/);
   },
 });
 
@@ -631,6 +710,46 @@ const supplementary = figureTemplate({
   },
 });
 
+const V = { sales: 'Cost of sales', finished: 'Finished stock', wip: 'Work in progress' } as const;
+
+const onValues = figureTemplate({
+  id: 'C12.difference-shared-on-values',
+  conceptId: 'c7',
+  difficulty: 'medium',
+  format: RUPEES,
+  build(rng) {
+    const [sales, finished, wip] = [rng.step(8, 20, 1), rng.step(2, 7, 1), rng.step(1, 5, 1)].map((x) => x * 1_00_000) as [number, number, number];
+    const all = sales + finished + wip;
+    const absorbed = rng.step(2_00_000, 4_00_000, 10_000);
+    const gap = (all * rng.pick([2, 3, 4, 5])) / 100;
+    const stock = (gap * (finished + wip)) / all;
+    return {
+      text: `Overheads of ${pickFirm(rng)} incurred in the year were ${rupees(absorbed + gap)}, and ${rupees(absorbed)} was absorbed. The difference is due to a rise in normal costs and is shared by a supplementary rate on the values below. By how much does the value of closing stocks, finished and in progress, rise?`,
+      tables: [table(['Particulars', 'Value before the adjustment'], [[V.sales, rupees(sales)], [V.finished, rupees(finished)], [V.wip, rupees(wip)]])],
+      hints: ['Find the rate first: the difference divided by the total of the three values.'],
+      working: [
+        { title: 'Under-absorbed', text: `${rupees(absorbed + gap)} − ${rupees(absorbed)} = ${rupees(gap)}` },
+        { title: 'Rate on value', text: `${rupees(gap)} ÷ ${rupees(all)} = ${Number(((gap * 100) / all).toFixed(2))}%` },
+        { title: 'Both stocks', text: `(${rupees(finished)} + ${rupees(wip)}) × ${Number(((gap * 100) / all).toFixed(2))}% = ${rupees(stock)}` },
+      ],
+      explanation: `Stocks take ${rupees(stock)} of the ${rupees(gap)}. The rest, ${rupees(gap - stock)}, is added to cost of sales and lowers the profit of the year.`,
+      answer: stock,
+      errors: [
+        err(gap - stock, 'Gave the share of cost of sales.', 'That part lowers this year’s profit. The question asks about the stocks.', true),
+        err((gap * finished) / all, 'Took finished stock only.', 'Work in progress was charged with too little as well.'),
+        err((gap * 2) / 3, 'Gave a third of the difference to each.', 'It is shared in proportion to the values.'),
+        err((gap * (finished + wip)) / sales, 'Divided the difference by cost of sales only.', 'The rate is found on all three values together.'),
+        err(gap, 'Added the whole difference to stock.', 'Most of the output has been sold and bears its own share.'),
+      ],
+    };
+  },
+  check: (q) => {
+    const [spent = NaN, charged = NaN] = amounts(q);
+    const stocks = val(q, V.finished) + val(q, V.wip);
+    return ((spent - charged) * stocks) / (stocks + val(q, V.sales));
+  },
+});
+
 const partAbnormal = figureTemplate({
   id: 'C12.profit-after-splitting-the-difference',
   conceptId: 'c7',
@@ -733,5 +852,5 @@ const orderCost = figureTemplate({
 });
 
 export const figureTemplates: Template[] = [
-  normalRate, idleCost, twoBases, ratesFromJobs, hourRate, effective, setupJob, minded, deptCharge, blanketGap, difference, actualHours, supplementary, partAbnormal, orderCost,
+  normalRate, idleCost, practical, pastYears, twoBases, ratesFromJobs, hourRate, effective, setupJob, minded, deptCharge, blanketGap, difference, actualHours, supplementary, onValues, partAbnormal, orderCost,
 ].map((t) => twoMarks(t));

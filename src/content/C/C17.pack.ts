@@ -136,7 +136,7 @@ const lesson: LessonBlock[] = [
       '- *People.* The two offices use the same papers and must work together.',
       '',
       '**Three steps for a cost**',
-      'First the voucher is entered: a control account is debited, and bank or creditors are credited. Next, the cost is analysed day by day on sheets: which job, which department? Last, at the end of the period, the totals of the analysis are posted from the control accounts to work in progress, overheads or, for a machine that the firm builds itself, to the asset. Because the analysis follows the usual debit and credit, it is known as the **third entry**.',
+      'First the voucher is entered: a control account is debited, and bank or creditors are credited. Next, the cost is analysed day by day on sheets: which job, which department? Last, at the end of the period, the totals of the analysis are posted from the control accounts to work in progress, overheads or, for a machine that the firm builds itself, to the asset. Because the analysis follows the usual debit and credit, it is known as the **third entry**. By the **double entry method** there are no such sheets: the ledger itself carries each step of the analysis as a posting.',
       '',
       '**Outstanding and prepaid.** Wages earned but unpaid are added to Wages Control and shown as a liability. Rent paid for later months is taken out of overheads and shown as an asset.',
     ].join('\n'),

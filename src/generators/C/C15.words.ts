@@ -199,6 +199,7 @@ const entries = matchTemplate({
     ['The costing profit is transferred', 'Costing Profit and Loss Dr. To General Ledger Adjustment'],
     ['Selling overheads are absorbed', 'Cost of Sales Dr. To Selling Overhead Control'],
     ['Units are lost through an accident in the shop', 'Costing Profit and Loss Dr. To WIP'],
+    ['Office overheads are charged to finished goods', 'Finished Goods Control Dr. To Administrative Overhead Control'],
     ['Production overheads are absorbed', 'WIP Dr. To Production Overhead Control'],
   ],
 });
@@ -211,6 +212,7 @@ const FLOW_FACTS: Fact[] = [
   fact('Wages Control has no balance after all the wages are analysed.', 'Wages Control always carries a debit balance to the next month.', 'Direct wages go to jobs and indirect wages to overheads.'),
   fact('A debit balance left in the overhead account means under-absorption.', 'A debit balance left in the overhead account means over-absorption.', 'More was incurred, on the debit side, than was absorbed, on the credit side.'),
   fact('A transfer of material from one job to another changes no control account.', 'A transfer of material from one job to another is credited to Stores Ledger Control.', 'Both jobs are inside work in progress; only their own accounts change.'),
+  fact('Goods returned by a customer are debited to the Costing Profit and Loss Account at selling value.', 'Goods returned by a customer are credited to the Costing Profit and Loss Account at selling value.', 'The return takes back a part of the sales, so General Ledger Adjustment is credited.'),
   fact('Direct expenses of a job are debited to the Work-in-Progress Control Account.', 'Direct expenses of a job are debited to the Production Overhead Control Account.', 'They belong to one job, as direct material and wages do.'),
 ];
 

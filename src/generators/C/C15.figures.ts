@@ -282,6 +282,43 @@ const soldCost = figureTemplate({
   check: (q) => v(q, F.opening) + v(q, F.completed) - v(q, F.closing),
 });
 
+const AO = { officeIn: 'Office overheads incurred', officeAb: 'Office overheads absorbed' } as const;
+
+const withOffice = figureTemplate({
+  id: 'C15.finished-goods-with-office-overheads',
+  conceptId: 'c6',
+  difficulty: 'medium',
+  format: RUPEES,
+  build(rng) {
+    const opening = rng.step(10_000, 40_000, 500);
+    const done = rng.step(1_20_000, 2_60_000, 1000);
+    const closing = rng.step(10_000, 44_000, 500);
+    const office = rng.step(12_000, 30_000, 500);
+    const spent = office + rng.pick([-1, 1]) * rng.step(1000, 4000, 500);
+    const right = opening + done + office - closing;
+    return {
+      text: `From the cost ledger of ${pickFirm(rng)} for ${pickMonth(rng)}, find the amount transferred from the Finished Goods Control Account to the Cost of Sales Account.`,
+      tables: [money([[F.opening, opening], [F.completed, done], [AO.officeIn, spent], [AO.officeAb, office], [F.closing, closing]])],
+      conventions: [SEPARATE, 'In this question office overheads absorbed are charged to finished goods, and the opening and closing balances include them.'],
+      hints: ['Which figure of office overheads enters the account: incurred or absorbed?'],
+      working: [
+        { title: 'Debit side', text: `${rupees(opening)} + ${rupees(done)} + ${rupees(office)} = ${rupees(opening + done + office)}` },
+        { title: 'Transferred to Cost of Sales', text: `${rupees(opening + done + office)} − ${rupees(closing)} = ${rupees(right)}` },
+      ],
+      explanation: `${rupees(right)} is transferred. The office overheads incurred are on the debit side of the Administrative Overhead Control Account.`,
+      answer: right,
+      errors: [
+        err(right - office + spent, 'Took the office overheads incurred.', 'Goods are charged with what is absorbed; the difference stays in the overhead account.', true),
+        err(right - office, 'Left out the office overheads.', 'The question says that they are charged to finished goods.'),
+        err(opening + done + office, 'Did not deduct the closing balance.', 'Goods still in the store have not been sold.'),
+        err(right - 2 * opening + 2 * closing, 'Exchanged the opening and the closing balance.', 'The opening balance is added and the closing balance deducted.'),
+        err(right - 2 * office, 'Deducted the office overheads.', 'They add to the cost of the goods.'),
+      ],
+    };
+  },
+  check: (q) => v(q, F.opening) + v(q, F.completed) + v(q, AO.officeAb) - v(q, F.closing),
+});
+
 const costingProfit = figureTemplate({
   id: 'C15.costing-profit-of-the-month',
   conceptId: 'c6',
@@ -474,5 +511,5 @@ const conversion = figureTemplate({
 });
 
 export const figureTemplates: Template[] = [
-  issued, shortage, overheadBalance, missingWages, completed, soldCost, costingProfit, balancing, adjustment, conversion,
+  issued, shortage, overheadBalance, missingWages, completed, soldCost, withOffice, costingProfit, balancing, adjustment, conversion,
 ].map((t) => twoMarks(t));

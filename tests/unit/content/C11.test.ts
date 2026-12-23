@@ -100,6 +100,15 @@ describe('C11 direct expenses and sharing overheads: templates', () => {
   });
   levelSuite(templates, pack);
 
+  it('the two principles are put as those of CAS 3, since other texts also list ability to pay', () => {
+    for (const id of ['C11.true-principles-of-sharing', 'C11.tf-primary-distribution', 'C11.three-statements-distribution']) {
+      for (let seed = 1; seed <= 300; seed++) {
+        const text = JSON.stringify(build(templates, id, seed));
+        for (const [line] of text.matchAll(/[^".]*(?:ability of|to pay)[^".]*/g)) expect(line, `${id} ${seed}`).toContain('CAS 3');
+      }
+    }
+  });
+
   it('keyed answers of the word banks follow simple rules', () => {
     for (let seed = 1; seed <= 200; seed++) {
       const cas = build<McqQuestion>(templates, 'C11.how-cas-10-treats-it', seed);

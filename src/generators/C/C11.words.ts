@@ -185,7 +185,7 @@ const basisFor = classifyTemplate({
 
 const PRINCIPLE_FACTS: Fact[] = [
   fact('A cost caused by one department alone is allocated to it whole.', 'A cost caused by one department alone is shared by all departments.', 'Sharing is needed only where several departments caused the cost.'),
-  fact('An overhead is shared by cause and effect, or by benefits received.', 'An overhead is shared by the ability of each department to bear it.', 'These two ideas tie the charge to what the department did or gained.'),
+  fact('CAS 3 shares overheads by cause and effect, or by benefits received.', 'CAS 3 shares overheads by the ability of each department to pay.', 'These two principles tie the charge to what the department did or gained.'),
   fact('A stand-by facility is shared on the benefits expected from it.', 'A stand-by facility is shared on the hours it was really used.', 'It is kept ready for all, even in a month in which nobody uses it.'),
   fact('Meter readings are a better basis for lighting than light points.', 'Light points are a better basis for lighting than meter readings.', 'A meter measures the use itself; the number of points only suggests it.'),
   fact('Apportionment always holds some element of judgement.', 'Apportionment gives a figure as exact as an invoice.', 'Different fair bases give different answers, so the figures need care in decisions.'),
@@ -197,6 +197,30 @@ const PRINCIPLE_FACTS: Fact[] = [
 const truePrinciples = factTemplate({
   id: 'C11.true-principles-of-sharing', conceptId: 'c4', difficulty: 'medium', about: 'charging overheads to departments', facts: PRINCIPLE_FACTS,
   hints: ['A fair charge follows what caused the cost, or who gained from it.'],
+});
+
+const ideaOfShare = classifyTemplate({
+  id: 'C11.idea-behind-the-share',
+  conceptId: 'c4',
+  difficulty: 'medium',
+  cats: {
+    services: { label: 'Services received', means: 'Here each department is charged according to the service it gets.' },
+    ability: { label: 'Ability to pay', means: 'Here the departments that earn the most bear the largest shares.' },
+    survey: { label: 'Survey or analysis', means: 'Here a study over a period fixes the shares, because no ready basis fits.' },
+    efficiency: { label: 'Efficiency', means: 'Here the shares rest on production targets, and beating the target lowers the cost of a unit.' },
+  },
+  ask: 'On which idea are the overheads shared?',
+  hints: ['What was looked at before the shares were fixed: service taken, income, a study, or targets?'],
+  items: [
+    item('Repairs cost is charged on the hours that the repair crew spent in each department.', 'services', 'efficiency', 'More hours of repair mean more service received.'),
+    item('Stores cost is charged on the number of requisitions each department raised.', 'services', 'survey', 'Each requisition is a service given by the store.'),
+    item('The department with the most profitable product bears the largest part of canteen cost.', 'ability', 'services', 'The share follows income, not the use of the canteen.'),
+    item('Service costs are shared in the ratio of the income that each department’s products bring in.', 'ability', 'services', 'The higher the income, the higher the charge.'),
+    item('Letters were counted for a year, and postage has been shared in that proportion ever since.', 'survey', 'services', 'A past study, not a monthly record of use, fixed the shares.'),
+    item('A two-month study of telephone calls was used to fix the share of each department in the bill.', 'survey', 'services', 'The shares come from the study, since no regular record is kept.'),
+    item('Each department takes overheads on its target output. One that makes more has a lower cost per unit.', 'efficiency', 'ability', 'The charge is tied to a target, so good work lowers the unit cost.'),
+    item('Overheads are fixed on production targets, so that a shop that falls short shows a higher unit cost.', 'efficiency', 'ability', 'The unit cost reveals how each shop did against its target.'),
+  ],
 });
 
 // ---------------------------------------------------------------- c5 to c7: distribution
@@ -285,6 +309,6 @@ const tfPrimary = tfTemplate({
 });
 
 export const wordTemplates: Template[] = [
-  ...[kindOfExpense, trueDirect, measure, threeDirect, sourceDocument, trueCollecting, basisFor, truePrinciples, whichMethod, matchService, trueMethods, threeDistribution].map((t) => twoMarks(t)),
+  ...[kindOfExpense, trueDirect, measure, threeDirect, sourceDocument, trueCollecting, basisFor, truePrinciples, ideaOfShare, whichMethod, matchService, trueMethods, threeDistribution].map((t) => twoMarks(t)),
   tfPrimary,
 ];

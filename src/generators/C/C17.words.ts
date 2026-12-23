@@ -139,6 +139,7 @@ const THIRD_FACTS: Fact[] = [
   fact('Prepaid rent is taken out of the overheads of the month.', 'Prepaid rent stays in the overheads of the month.', 'It belongs to a later month, and it is an asset until then.'),
   fact('Wages for building the firm’s own machine are debited to the asset.', 'Wages for building the firm’s own machine are debited to production overheads.', 'They are part of the cost of the machine.'),
   fact('Wages Control is closed when wages have been analysed.', 'Wages Control keeps a balance equal to the direct wages.', 'Direct wages go to jobs and indirect wages to overheads.'),
+  fact('The two usual ways of integrating accounts are the double entry and the third entry method.', 'The two usual ways of integrating accounts are the double entry and the single entry method.', 'They differ in where the analysis of costs is made: in the ledger, or on sheets beside it.'),
 ];
 
 const trueThird = factTemplate({

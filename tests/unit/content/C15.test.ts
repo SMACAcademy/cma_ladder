@@ -37,6 +37,10 @@ describe('C15 cost ledgers and control accounts: templates', () => {
         return material + wages + (wages * (pc(q)[0] ?? NaN)) / 100 - (close - open);
       },
       'C15.cost-of-finished-goods-sold': (q) => at(q, 'Cost of jobs completed') - (at(q, 'Closing balance of finished goods') - at(q, 'Opening balance of finished goods')),
+      'C15.finished-goods-with-office-overheads': (q) => {
+        const [open = NaN, done = NaN, , absorbed = NaN, close = NaN] = column(q);
+        return done + absorbed - (close - open);
+      },
       'C15.costing-profit-of-the-month': (q) => {
         const [open = NaN, done = NaN, close = NaN, selling = NaN, gap = NaN, sales = NaN] = column(q);
         const credit = sales + close + (q.prompt.tables?.[0]?.rows[4]?.[0]?.endsWith('over-absorbed') ? gap : 0);
@@ -55,6 +59,12 @@ describe('C15 cost ledgers and control accounts: templates', () => {
     },
   });
   levelSuite(templates, pack);
+
+  it('the lesson states both treatments of office overheads', () => {
+    const text = JSON.stringify(pack.lesson);
+    expect(text).toContain('CAS 25');
+    expect(text).toContain('Finished Goods Control Dr. To Administrative Overhead Control');
+  });
 
   it('keyed answers of the word banks follow simple rules', () => {
     for (let seed = 1; seed <= 200; seed++) {

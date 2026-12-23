@@ -11,8 +11,8 @@ const read = (x: string | undefined) => Number((x ?? '').replace(/[*,]/g, ''));
 const add = (rows: string[][], i: number) => rows.reduce((a, r) => a + read(r[i]), 0);
 
 describe('the written questions of C17', () => {
-  it('are numbered in order', () => expect(units.map((u) => u.id)).toEqual(['C17.d1', 'C17.d2', 'C17.d3']));
-  deskSuite(units, { noAccounts: ['C17.d2'] });
+  it('are numbered in order', () => expect(units.map((u) => u.id)).toEqual(['C17.d1', 'C17.d2', 'C17.d3', 'C17.d4']));
+  deskSuite(units, { theory: ['C17.d4'], noAccounts: ['C17.d2'] });
 
   it('trial balances, journals and balance sheets agree', () => {
     for (let seed = 1; seed <= 200; seed++) {
@@ -24,6 +24,19 @@ describe('the written questions of C17', () => {
       for (const i of [1, 3]) expect(add(sheet.slice(0, -1), i)).toBe(read(sheet.at(-1)?.[i]));
     }
   });
+});
+
+it('the theory question raises both objections, and answers the one it raises', () => {
+  const replies = new Set<string>();
+  for (let seed = 1; seed <= 100; seed++) {
+    const s = deskSheet(unit(4), seed);
+    const onJobs = s.prompt.text.includes('cost of each job');
+    const reply = s.answer[2]?.text ?? '';
+    expect(reply.includes('third entry')).toBe(onJobs);
+    expect(reply.includes('trial balance')).toBe(!onJobs);
+    replies.add(reply);
+  }
+  expect(replies.size).toBe(2);
 });
 
 /** One question of each kind worked by hand from its printed figures, which are repeated in the first lines. */

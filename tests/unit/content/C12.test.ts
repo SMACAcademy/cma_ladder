@@ -13,11 +13,26 @@ describe('C12 absorbing overheads: templates', () => {
     atLeast: 24,
     concepts: ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8'],
     figures: {
-      'C12.fixed-overhead-rate-on-normal-capacity': (q) => (rs(q)[0] ?? NaN) / (cap(q, /at most ([\d,]+)/) - cap(q, /stoppages take ([\d,]+)/)),
+      'C12.fixed-overhead-rate-on-normal-capacity': (q) => (rs(q)[0] ?? NaN) / (cap(q, /at most ([\d,]+)/) - cap(q, /have taken ([\d,]+)/)),
       'C12.cost-of-abnormal-idle-capacity': (q) => {
         const normal = cap(q, /is ([\d,]+) machine hours a year/) * ((pc(q)[0] ?? NaN) / 100);
         const cost = rs(q)[0] ?? NaN;
         return cost - (cost * cap(q, /held the plant to ([\d,]+)/)) / normal;
+      },
+      'C12.practical-capacity-of-a-plant': (q) => {
+        const [perHour = NaN, shifts = NaN, length = NaN, year = NaN, offs = NaN, holidays = NaN, lost = NaN] = [...q.prompt.text.matchAll(/\d+/g)].map((m) => Number(m[0]));
+        return (year - offs - holidays) * shifts * (length - lost) * perHour;
+      },
+      'C12.normal-capacity-from-past-years': (q) => {
+        const all = (q.prompt.tables?.[0]?.rows ?? []).map((r) => [n(r[1]), r[2]] as const);
+        expect(all.filter((r) => /Lock-out|Extra plant/.test(r[1] ?? ''))).toHaveLength(1);
+        const usual = all.filter((r) => !/Lock-out|Extra plant/.test(r[1] ?? '')).map((r) => r[0]);
+        return usual.reduce((a, b) => a + b, 0) / 3 - cap(q, /it made ([\d,]+)/);
+      },
+      'C12.difference-shared-on-values': (q) => {
+        const [[sales = NaN] = [], [finished = NaN] = [], [wip = NaN] = []] = rows(q);
+        const [spent = NaN, charged = NaN] = rs(q);
+        return (spent - charged) * (1 - sales / (sales + finished + wip));
       },
       'C12.job-charge-on-two-bases': (q) => {
         const [, [wages = NaN, jobWages = NaN] = [], [hours = NaN, jobHours = NaN] = []] = rows(q);
@@ -87,7 +102,9 @@ describe('C12 absorbing overheads: templates', () => {
   it('keyed answers of the word banks follow simple rules', () => {
     for (let seed = 1; seed <= 200; seed++) {
       const cap2 = build<McqQuestion>(templates, 'C12.name-the-capacity', seed);
-      if (/strike|storm|shortage/.test(cap2.prompt.text)) expect(answerOf(cap2), cap2.prompt.text).toBe('Abnormal idle capacity');
+      if (/strike|storm|a shortage of orders kept/.test(cap2.prompt.text)) expect(answerOf(cap2), cap2.prompt.text).toBe('Abnormal idle capacity');
+      // CAS 2 (Revised 2024): unavoidable stoppages inside the plant lead to practical, not normal, capacity.
+      if (/holidays|weekly offs|300 working days/.test(cap2.prompt.text)) expect(answerOf(cap2), cap2.prompt.text).toBe('Practical capacity');
       const mhr = build<McqQuestion>(templates, 'C12.place-in-machine-hour-rate', seed);
       if (/Interest|fire/.test(mhr.prompt.text)) expect(answerOf(mhr), mhr.prompt.text).toBe('Left out of the rate');
       const t = build<McqQuestion>(templates, 'C12.treatment-of-the-difference', seed);

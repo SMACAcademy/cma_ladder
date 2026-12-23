@@ -10,12 +10,12 @@ const cells = (s: DeskSheet) => (s.prompt.tables ?? []).flatMap((t) => t.rows).m
 const read = (x: string | undefined) => Number((x ?? '').replace(/[*,]/g, ''));
 
 describe('the written questions of C16', () => {
-  it('are numbered in order', () => expect(units.map((u) => u.id)).toEqual(['C16.d1', 'C16.d2', 'C16.d3']));
-  deskSuite(units, { noAccounts: ['C16.d1'] });
+  it('are numbered in order', () => expect(units.map((u) => u.id)).toEqual(['C16.d1', 'C16.d2', 'C16.d3', 'C16.d4']));
+  deskSuite(units, { noAccounts: ['C16.d1', 'C16.d4'] });
 
-  it('the printed statement of d1 walks from one profit to the other', () => {
+  it.each([1, 4])('the printed statement of d%i walks from one profit to the other', (d) => {
     for (let seed = 1; seed <= 200; seed++) {
-      const rows = deskSheet(unit(1), seed).answer[0]?.tables?.[0]?.rows ?? [];
+      const rows = deskSheet(unit(d), seed).answer[0]?.tables?.[0]?.rows ?? [];
       let sign = 1;
       let total = read(rows[0]?.[2]);
       for (const r of rows.slice(1, -1)) {
@@ -52,5 +52,13 @@ describe('worked by hand', () => {
     // A unit costs 33 + 14 + 10.50 = 57.50 in the cost books: 1,920 × (86 − 57.50 − 12) = 31,680.
     // Financial: 1,65,120 − 1,35,500 × 0.8 − 17,040 − 12,000 + 9,000 = 36,680.
     expect(values(s)).toEqual({ finStock: 27100, financial: 36680, costStock: 27600, costing: 31680, gapStock: 500 });
+  });
+
+  it('from the financial to the costing profit', () => {
+    const s = deskSheet(unit(4), 11);
+    expect(cells(s)).toEqual(['32,000 | —', '5,77,900 | —', '76,000 | —', '50,600 | —', '55,800 | —', '28,200 | —', '10,500 | —', '9,000 | —', '55,000 | —', '— | 8,40,000', '— | 44,500', '— | 10,500', '8,95,000 | 8,95,000', '60%', '7%', '3%', '₹ 43,500']);
+    // Absorbed: 45,600, 58,800 and 25,200. 55,000 + 5,000 − 3,000 + 3,000 − 1,000 + 10,500 + 9,000 − 10,500 = 68,000.
+    // Proof: 32,000 + 5,77,900 + 76,000 + 45,600 − 43,500 = 6,88,000; + 84,000 = 7,72,000; 8,40,000 − 7,72,000 = 68,000.
+    expect(values(s)).toEqual({ factory: 5000, office: 3000, selling: 3000, costing: 68000, sold: 688000, cost: 772000 });
   });
 });

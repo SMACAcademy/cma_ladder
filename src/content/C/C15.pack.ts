@@ -164,6 +164,9 @@ const lesson: LessonBlock[] = [
       { title: 'Follow the cost', md: 'Stores and wages first, then overheads, work in progress, finished goods and cost of sales. Each account hands a figure to the next.' },
       { title: 'Deal with overheads', md: 'Compare incurred with absorbed. Read whether the difference is carried forward or transferred to Costing Profit and Loss.' },
       { title: 'Losses and shortages', md: 'A normal shortage of stores goes to Production Overhead Control. An abnormal loss goes to Costing Profit and Loss.' },
+      { title: 'Office overheads', md: 'They are debited to Administrative Overhead Control when incurred. The cost standard on inventory, CAS 25, keeps general office costs out of the value of stock, so they are charged to the month: to Cost of Sales, or straight to Costing Profit and Loss. Many exam questions direct otherwise and charge them to finished goods: Finished Goods Control Dr. To Administrative Overhead Control. Follow the question, and say in a note what you did.' },
+      { title: 'Goods returned by a customer', md: 'At selling value: Costing Profit and Loss Dr. To General Ledger Adjustment. At cost: Finished Goods Control Dr. To Cost of Sales.' },
+      { title: 'Work for the factory itself', md: 'The cost of a machine built for the firm’s own use is collected in a Capital Order Account. When the machine is ready, its cost leaves the cost books: General Ledger Adjustment Dr. To Capital Order.' },
       { title: 'Prove it', md: 'Transfer the profit, draw up the trial balance, and check that both sides agree.' },
     ],
   },
@@ -199,6 +202,8 @@ const cards = [
   card('c6', 'Jobs completed', 'Finished Goods Control Dr. To Work-in-Progress Control, at cost.', 'Jobs costing ₹ 2,26,000 move to the finished goods store.', 'Using the selling value.'),
   card('c6', 'Goods sold: two entries', 'Cost: Cost of Sales Dr. To Finished Goods Control. Selling value: General Ledger Adjustment Dr. To Costing Profit and Loss.', 'Cost ₹ 2,30,000, sales ₹ 2,80,000.', 'Crediting Finished Goods Control with the sales.'),
   card('c6', 'Costing Profit and Loss Account', 'Debit: cost of sales, abnormal losses, under-absorbed overheads. Credit: sales, abnormal gains, over-absorbed overheads. The profit goes to General Ledger Adjustment.', '₹ 2,80,000 + ₹ 2,000 − ₹ 2,45,000 = ₹ 37,000.', 'Entering interest or income tax.'),
+  card('c6', 'Office overheads in the cost ledger', 'As a cost of the month: Cost of Sales Dr. To Administrative Overhead Control. If the question charges them to finished goods: Finished Goods Control Dr.', 'Absorbed ₹ 18,000 on goods completed: the question’s direction decides the account.', 'Charging finished goods with the office overheads incurred in place of those absorbed.'),
+  card('c6', 'Goods returned by a customer: two entries', 'Selling value: Costing Profit and Loss Dr. To General Ledger Adjustment. Cost: Finished Goods Control Dr. To Cost of Sales.', 'Sold for ₹ 5,000, cost ₹ 4,000: both entries are needed.', 'Reversing the sale but leaving the goods out of the store.'),
   card('c7', 'Trial balance of the cost ledger', 'Debit: stores, work in progress, finished goods, and overheads under-absorbed and carried forward. Credit: General Ledger Adjustment.', '₹ 45,000 + ₹ 28,000 + ₹ 32,000 = ₹ 1,05,000.', 'Leaving out overheads carried forward.'),
 ];
 
@@ -294,7 +299,7 @@ const ladder = [
     handwrittenIds: hwIds(T, 2),
   }, { hintsOpen: true }),
   questionLevel(T, 6, 'medium', 'Stores, wages and overheads', 10, 0.7, {
-    templateIds: ['C15.abnormal-shortage-of-stores', 'C15.balance-of-overhead-account', 'C15.cost-of-jobs-completed', 'C15.account-credited-for-wages-and-overheads'],
+    templateIds: ['C15.abnormal-shortage-of-stores', 'C15.balance-of-overhead-account', 'C15.cost-of-jobs-completed', 'C15.finished-goods-with-office-overheads', 'C15.account-credited-for-wages-and-overheads'],
   }),
   questionLevel(T, 7, 'medium', 'The outside world, and the trial balance', 10, 0.7, {
     templateIds: ['C15.credits-to-adjustment-account', 'C15.balance-of-adjustment-account', 'C15.true-general-ledger-adjustment'],
@@ -313,6 +318,7 @@ const glossary = [
   { term: 'General Ledger Adjustment Account', definition: 'The account that stands in the cost ledger for all accounts kept only in the financial books.' },
   { term: 'Cost Ledger Control Account', definition: 'Another name for the General Ledger Adjustment Account.' },
   { term: 'Work-in-Progress Control Account', definition: 'The total account for the cost of all jobs in hand.' },
+  { term: 'Capital Order Account', definition: 'An account that collects the cost of an asset that the factory makes for its own use.' },
   { term: 'Overheads Suspense Account', definition: 'An account in which under- or over-absorbed overheads are carried to later months.' },
   { term: 'Costing Profit and Loss Account', definition: 'The account of the cost ledger in which sales meet cost of sales, abnormal items and overhead differences.' },
   { term: 'Notional cost', definition: 'A cost assumed for comparison, for which nothing is paid.' },
