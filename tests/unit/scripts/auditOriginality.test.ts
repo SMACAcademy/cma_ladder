@@ -22,6 +22,16 @@ describe('originality audit', () => {
     expect(auditPaths(['public/notes.txt'], [], { root: dir })).toEqual([{ file: 'public/notes.txt', category: 'generic' }]);
   });
 
+  it('passes the uses already read in a file, and reports one more', () => {
+    const file = 'src/costing.ts';
+    const one = root({ [file]: 'A publisher is costing a novel.' });
+    const two = root({ [file]: 'A publisher is costing a novel. See page 12.' });
+    const reviewed = { [file]: 1 };
+    expect(auditPaths([file], [], { root: one, reviewed })).toEqual([]);
+    expect(auditPaths([file], [], { root: two, reviewed })).toEqual([{ file, category: 'generic' }]);
+    expect(auditPaths([file], [], { root: one, reviewed: {} })).toEqual([{ file, category: 'generic' }]);
+  });
+
   it('leaves the font licence text alone, but still checks it against the denylist', () => {
     const dir = root({ 'public/fonts/OFL.txt': `${licence}\nSome Listed Term` });
     expect(auditPaths(['public/fonts/OFL.txt'], [], { root: dir })).toEqual([]);

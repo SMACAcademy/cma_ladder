@@ -35,7 +35,30 @@ export const DEFAULT_GENERIC_GLOBS = ['src/**', 'app/**', 'public/**'];
  * Font licences shipped word for word (the OFL says "the Author(s)"): skipped by GENERIC_PATTERNS
  * only; the denylist still applies to them.
  */
-export const LICENCE_FILES = /(^|\/)OFL\.txt$/;
+export const LICENCE_FILES = /(^|\/)(OFL|third-party-notices)\.txt$/;
+
+/**
+ * Files whose generic hits a person has read and found to be plain uses of the word (the law of copyright,
+ * a publisher in a costing sum, a link to the institute's free material), with how many hits were read.
+ * One hit more than that is reported again.
+ */
+export const REVIEWED: Readonly<Record<string, number>> = {
+  'src/content/A/A06.pack.ts': 1,
+  'src/content/B/B05.pack.ts': 3,
+  'src/generators/A/A01.basics.ts': 1,
+  'src/generators/A/A05.exam.ts': 2,
+  'src/generators/A/A09.exam.ts': 1,
+  'src/generators/B/B05.bank.ts': 7,
+  'src/generators/C/C03.words.ts': 1,
+  'src/generators/E/E08.pricing.ts': 1,
+  'src/generators/E/E24.words.ts': 1,
+  'src/ui/home/HomeScreen.tsx': 1,
+  'src/ui/journey/JourneyScreen.tsx': 1,
+  'src/ui/updates/UpdatesScreen.tsx': 1,
+};
+
+const countHits = (text: string): number =>
+  GENERIC_PATTERNS.reduce((n, p) => n + [...text.matchAll(new RegExp(p.source, `${p.flags}g`))].length, 0);
 
 export type AuditCategory = 'denylist' | 'generic' | 'filename';
 export interface AuditFinding {
@@ -103,6 +126,8 @@ export interface AuditOptions {
   root?: string;
   /** Globs of files whose content is checked against GENERIC_PATTERNS (default: src, app, public). */
   genericGlobs?: string[];
+  /** Generic hits already read, by file; the default is REVIEWED. */
+  reviewed?: Readonly<Record<string, number>>;
 }
 
 /**
@@ -113,6 +138,7 @@ export function auditPaths(files: string[], denylist: string[], opts: AuditOptio
   const root = opts.root ?? process.cwd();
   const terms = denylist.map(collapse).filter((t) => t !== '');
   const genericScope = (opts.genericGlobs ?? DEFAULT_GENERIC_GLOBS).map(globToRegExp);
+  const reviewed = opts.reviewed ?? REVIEWED;
   const findings: AuditFinding[] = [];
 
   for (const file of files) {
@@ -128,7 +154,7 @@ export function auditPaths(files: string[], denylist: string[], opts: AuditOptio
       const normalised = collapse(text);
       if (terms.some((t) => normalised.includes(t))) findings.push({ file, category: 'denylist' });
     }
-    if (!LICENCE_FILES.test(file) && genericScope.some((g) => g.test(file)) && GENERIC_PATTERNS.some((p) => p.test(text))) {
+    if (!LICENCE_FILES.test(file) && genericScope.some((g) => g.test(file)) && countHits(text) > (reviewed[file] ?? 0)) {
       findings.push({ file, category: 'generic' });
     }
   }

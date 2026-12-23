@@ -5,18 +5,18 @@ Order of work, not promised dates. A box is ticked when the work is on `main` an
 ## Phase 1: the ladder stands up
 - [ ] Fork the engine, with its own storage, caches and address
 - [ ] Licences, notices, privacy, corrections, contribution guide, issue forms
-- [ ] Course map: three levels, 22 papers, 231 modules, each with an honest status
-- [ ] Start, Journey (deadlines, gates, pass calculator) and module pages
-- [ ] Foundation topics that carry over from CA Ladder, fitted to the CMA syllabus
-- [ ] Foundation mock: 50 questions of 2 marks, no negative marking
+- [x] Course map: three levels, 22 papers, 231 modules, each with an honest status
+- [x] Start, Journey (deadlines, gates, pass calculator) and module pages
+- [x] Foundation topics that carry over from CA Ladder, fitted to the CMA syllabus
+- [x] Foundation mock: 50 questions of 2 marks, no negative marking
 - [x] Answer Desk pilot: one Paper 8 module (process costing), examined
 - [ ] First public release
 
 ## Phase 2: Foundation complete
-- [ ] Paper 2: cost accounting; consignment; joint venture; doubtful debts
-- [ ] Paper 4: management; banking; business environment; demand forecasting
-- [ ] Paper 1: business communication; cheques and crossing; e-contracts; legal system
-- [ ] Paper 3: time and distance; skewness; time series
+- [x] Paper 2: cost accounting; consignment; joint venture; doubtful debts
+- [x] Paper 4: management; banking; business environment; demand forecasting
+- [x] Paper 1: business communication; cheques and crossing; e-contracts; legal system
+- [x] Paper 3: time and distance; skewness; time series
 - [ ] Real two-paper session mock
 
 ## Phase 3: Intermediate, the stable numerical papers

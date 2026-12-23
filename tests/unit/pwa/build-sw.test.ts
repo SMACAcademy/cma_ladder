@@ -48,13 +48,13 @@ afterEach(async () => {
 describe('buildServiceWorker', () => {
   it('serves under a base path: fills BASE, keeps the list as exported, and gets its own version', async () => {
     const { version: rootVersion, files: rootFiles } = await buildServiceWorker(outDir);
-    const { version, files } = await buildServiceWorker(outDir, { basePath: '/ca-ladder' });
+    const { version, files } = await buildServiceWorker(outDir, { basePath: '/cma-ladder' });
     const source = await readFile(join(outDir, 'sw.js'), 'utf8');
-    expect(source).toContain("const BASE = '/ca-ladder';");
+    expect(source).toContain("const BASE = '/cma-ladder';");
     expect(source).not.toContain('__BASE__');
     expect(files).toEqual(rootFiles);
     expect(version).not.toBe(rootVersion);
-    await expect(buildServiceWorker(outDir, { basePath: 'ca-ladder' })).rejects.toThrow(/basePath/);
+    await expect(buildServiceWorker(outDir, { basePath: 'cma-ladder' })).rejects.toThrow(/basePath/);
     await expect(buildServiceWorker(outDir, { basePath: '/a/b' })).rejects.toThrow(/basePath/);
   });
 
@@ -125,7 +125,7 @@ describe('buildServiceWorker', () => {
 
   it('keeps the link-preview picture out of the precache and the version', async () => {
     const before = await buildServiceWorker(outDir);
-    await put('share/ca-ladder.png', Buffer.alloc(200_000));
+    await put('share/cma-ladder.png', Buffer.alloc(200_000));
     const after = await buildServiceWorker(outDir);
     expect(after.files.some((f) => f.startsWith('/share/'))).toBe(false);
     expect(after.totalBytes).toBe(before.totalBytes);
