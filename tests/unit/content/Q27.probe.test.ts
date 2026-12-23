@@ -116,6 +116,9 @@ describe('Q27 probe', () => {
     probe('average-speed-there-and-back', (_q, t) => {
       const [u, v] = read(t).v;
       const mean = 2 / (1 / u + 1 / v);
+      const [slow, fast] = [Math.min(u, v), Math.max(u, v)];
+      // Equal times, not equal distances: the simple mean is the answer.
+      if (/travelling time|equal time/.test(t)) return { answer: (u + v) / 2, slips: [[/^Used 2uv/, mean], [/geometric/, Math.sqrt(u * v)], [/higher speed twice/, (slow + 2 * fast) / 3], [/lower speed twice/, (2 * slow + fast) / 3]] };
       return { answer: mean, slips: [[/simple mean/, (u + v) / 2], [/Left out the 2/, mean / 2], [/geometric/, Math.sqrt(u * v)], [/twice the weight/, (u + v + Math.max(u, v)) / 3]] };
     });
     probe('speed-needed-for-the-rest', (_q, t) => {
@@ -166,18 +169,18 @@ describe('Q27 probe', () => {
       const sum = (u + v) * h;
       const diff = (u - v) * h;
       const apart = /opposite/.test(t);
-      return { answer: apart ? sum : diff, slips: [[/Added the speeds/, sum], [/Took one speed/, diff], [/by the (cyclist|bus|car) alone/, u * h], [/by the (jogger|lorry|scooter) alone/, v * h], [/mean of the two/, sum / 2]] };
+      return { answer: apart ? sum : diff, slips: [[/Added the speeds/, sum], [/Took one speed/, diff], [/by the (cyclist|bus|car) alone/, u * h], [/by the (jogger|lorry|scooter) alone/, v * h], [/after one hour/, apart ? u + v : u - v], [/mean of the two/, sum / 2]] };
     });
     probe('meeting-point', (_q, t) => {
       const { v: [u, v], km: [D] } = read(t);
       const x = (D * u) / (u + v);
-      return { answer: x, slips: [[/halfway/, D / 2], [/second village/, D - x], [/ratio of the two speeds/, (D * Math.min(u, v)) / Math.max(u, v)], [/one hour/, u]] };
+      return { answer: x, slips: [[/halfway/, D / 2], [/second town/, D - x], [/ratio of the two speeds/, (D * Math.min(u, v)) / Math.max(u, v)], [/one hour/, u]] };
     });
     probe('catching-up', (_q, t) => {
       const { v: [u, v], min: [head] } = read(t);
       const lead = (u * head) / 60;
       const x = (lead / (v - u)) * 60;
-      return { answer: x, slips: [[/had stopped/, (lead / v) * 60], [/sum of the speeds/, (lead / (u + v)) * 60], [/set out\.$/, x + head], [/^Worked out the lead/, (v * head) / (v - u) + head]] };
+      return { answer: x, slips: [[/had stopped/, (lead / v) * 60], [/sum of the speeds/, (lead / (u + v)) * 60], [/set out\.$/, x + head], [/same \d+ minutes as the head start/, head]] };
     });
     probe('meeting-clock-time', (_q, t) => {
       const { v: [u, v], km: [D] } = read(t);
@@ -244,6 +247,14 @@ describe('Q27 probe', () => {
       return { answer: x, slips: [[/downstream speed/, x + s], [/upstream speed/, x - s], [/Left out the part/, (s * b) / (b - a)], [/not divide/, s * a + s * b]] };
     });
   }, 30_000);
+
+  it('equal times and equal distances both come up', () => {
+    const t = templates.find((x) => x.id === 'Q27.average-speed-there-and-back');
+    if (!t) throw new Error('template missing');
+    const timed = SEEDS.filter((s) => /travelling time|equal time/.test(buildQuestion(t, s).question.prompt.text)).length;
+    expect(timed).toBeGreaterThan(50);
+    expect(timed).toBeLessThan(200);
+  });
 
   it('every template was probed', () => {
     expect([...probed].sort()).toEqual(templates.map((t) => t.id).sort());

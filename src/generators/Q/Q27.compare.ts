@@ -43,9 +43,12 @@ export const inverseRatioTemplate: Template<McqQuestion> = {
     const t = b * rng.int(4, 15);
     const ans = (t * a) / b;
     if (t < 20 || t > 90) return null;
-    const [x, y] = rng.pick([['bus', 'car'], ['tractor', 'jeep'], ['old lift van', 'new lift van'], ['cycle rickshaw', 'electric rickshaw'], ['moped', 'motorcycle']] as const);
+    // Each pair is slower, then faster, so the ratio never makes a tractor outrun a jeep.
+    const [slow, fast] = rng.pick([['bus', 'car'], ['tractor', 'jeep'], ['loaded lorry', 'empty lorry'], ['cycle rickshaw', 'electric rickshaw'], ['moped', 'motorcycle']] as const);
+    const [x, y] = a < b ? [slow, fast] : [fast, slow];
+    const article = (w: string) => (/^[aeiou]/.test(w) ? `an ${w}` : `a ${w}`);
     return numericMcq(rng, {
-      prompt: rich(`The speeds of a${x.startsWith('o') ? 'n' : ''} ${x} and a${/^[aeiou]/.test(y) ? 'n' : ''} ${y} are in the ratio ${a}:${b}. The ${x} covers a certain route in ${t} minutes. How long does the ${y} take on the same route?`),
+      prompt: rich(`The speeds of ${article(x)} and ${article(y)} are in the ratio ${a}:${b}. The ${x} covers a certain route in ${t} minutes. How long does the ${y} take on the same route?`),
       conventions: [STEADY, ONE_DP_NOTE],
       hints: ['Over one distance, the faster traveller takes less time.', 'The times are in the reverse ratio of the speeds.'],
       working: [
@@ -58,7 +61,7 @@ export const inverseRatioTemplate: Template<McqQuestion> = {
         err((t * b) / a, 'Put the times in the same ratio as the speeds.', 'Over one distance the time falls when the speed rises, so the ratio is reversed.', true),
         err((t * a) / (a + b), `Shared the ${t} minutes in the ratio of the speeds.`, `The ${t} minutes belong to one traveller; they are not a total to be shared.`),
         err((t * b) / (a + b), `Shared the ${t} minutes and gave the other part.`, `The ${t} minutes belong to one traveller; they are not a total to be shared.`),
-        err(t * (1 - (b - a) / a), 'Changed the time by the same fraction as the speed.', 'A rise of one third in speed cuts the time by one quarter, not by one third.'),
+        err(t * (1 - (b - a) / a), 'Changed the time by the same fraction as the speed.', `The ${y} moves at ${b}/${a} of the speed of the ${x}, so it takes ${a}/${b} of the time.`),
       ],
       format: inUnits(1, 'minutes'),
     });
@@ -80,7 +83,7 @@ export const percentTimeTemplate: Template<McqQuestion> = {
     const ans = roundSafe(up ? (100 * p) / (100 + p) : (100 * p) / (100 - p), 2);
     if (ans === null) return null;
     const who = person(rng);
-    const place = rng.pick(['the same route to work', 'a fixed delivery round', 'the road from the mill to the market', 'the usual school run']);
+    const place = rng.pick(['the same route to work', 'a fixed delivery round', 'the road from the mill to the market', 'the daily school run']);
     return numericMcq(rng, {
       prompt: rich(`${who} drives ${place} ${p}% ${up ? 'faster' : 'slower'} than usual. By what percentage does the time taken ${up ? 'fall' : 'rise'}?`),
       conventions: ['The change is a percentage of the usual time.', TWO_DP],
@@ -93,7 +96,8 @@ export const percentTimeTemplate: Template<McqQuestion> = {
       answer: ans,
       errors: [
         err(p, 'Took the time to change by the same percentage as the speed.', 'Time varies inversely as speed, so the two percentages are not equal.', true),
-        err(up ? (100 * p) / (100 - p) : (100 * p) / (100 + p), `Divided by ${up ? 100 - p : 100 + p} in place of ${up ? 100 + p : 100 - p}.`, 'The change in speed is divided by the new speed.'),
+        // A fall of 100% or more is impossible, so that slip is left out for a faster journey at 50% and above.
+        err(up && p >= 50 ? NaN : up ? (100 * p) / (100 - p) : (100 * p) / (100 + p), `Divided by ${up ? 100 - p : 100 + p} in place of ${up ? 100 + p : 100 - p}.`, 'The change in speed is divided by the new speed.'),
         err(p / 2, 'Shared the change equally between speed and time.', 'The distance is fixed; the whole change in speed shows up in the time.'),
         err(10000 / (up ? 100 + p : 100 - p), 'Gave the new time as a percentage of the usual time.', 'The question asks for the change, not for the new time.'),
       ],
@@ -127,7 +131,7 @@ export const usualTimeTemplate: Template<McqQuestion> = {
       working: [
         { title: 'New time', text: `${q}/${p} of the usual time` },
         { title: 'Difference', text: `${Math.abs(q - p)}/${p} of the usual time = ${gap} minutes` },
-        { title: 'Usual time', text: `${gap} × ${p}/${Math.abs(q - p)} = ${plain(usual)} minutes` },
+        { title: 'Usual time', text: `${gap} × ${Math.abs(q - p) === 1 ? p : `${p}/${Math.abs(q - p)}`} = ${plain(usual)} minutes` },
       ],
       explanation: `The time becomes ${q}/${p} of usual, a change of ${Math.abs(q - p)}/${p}. That change is ${gap} minutes, so the usual time is ${plain(usual)} minutes.`,
       answer: usual,
@@ -163,7 +167,7 @@ export const lateEarlyTemplate: Template<McqQuestion> = {
     const how = v <= 6 ? 'Walking' : v <= 20 ? 'Cycling' : 'Driving';
     const to = rng.pick(['the training centre', 'work', 'the railway station', 'the exam hall']);
     return numericMcq(rng, {
-      prompt: rich(`${how} at ${u} km/h, ${who} reaches ${to} ${a} minutes late. At ${v} km/h, starting at the same time, ${who} arrives ${b} minutes early. How far is ${to}?`),
+      prompt: rich(`${how} at ${u} km/h, ${who} reaches ${to} ${a} minutes late. At ${v} km/h, starting at the same time, ${who} arrives ${b} minutes early. What is the distance to ${to}?`),
       conventions: ['Late and early are measured from the same fixed time.', 'Distances in the options are shown to one decimal place.'],
       hints: ['The two journey times differ by the late minutes plus the early minutes.', 'Distance ÷ slower speed − distance ÷ faster speed = that difference, in hours.'],
       working: [
@@ -224,6 +228,7 @@ export const distanceApartTemplate: Template<McqQuestion> = {
         err((same ? u + v : u - v) * t, same ? 'Added the speeds.' : 'Took one speed away from the other.', same ? 'Travelling the same way, the faster one gains only the difference of the speeds.' : 'Moving away from each other, the two distances add up.', true),
         err(u * t, `Gave the distance covered by the ${p.a} alone.`, `The ${p.b} moves as well.`),
         err(v * t, `Gave the distance covered by the ${p.b} alone.`, `The ${p.a} moves as well.`),
+        err(same ? u - v : u + v, 'Gave the gap after one hour.', `The gap goes on growing for all ${t} hours.`),
         err(((u + v) / 2) * t, 'Used the mean of the two speeds.', 'The gap depends on the sum or the difference of the speeds, not on their mean.'),
       ],
       format: inUnits(1, 'km'),
@@ -252,9 +257,9 @@ export const meetingPointTemplate: Template<McqQuestion> = {
     const [x, y] = [person(rng), person(rng)];
     if (x === y) return null;
     return numericMcq(rng, {
-      prompt: rich(`Two villages are ${D} km apart. ${x} leaves the first at ${u} km/h and, at the same moment, ${y} leaves the second at ${v} km/h, each towards the other. How far from the first village do they meet?`),
+      prompt: rich(`Two towns are ${D} km apart. ${x} leaves the first at ${u} km/h and, at the same moment, ${y} leaves the second at ${v} km/h, each towards the other. How far from the first town do they meet?`),
       conventions: [SAME_LINE, 'Distances in the options are shown to one decimal place.'],
-      hints: ['They close the gap at the sum of their speeds.', 'Find the time to meeting, then the distance covered from the first village.'],
+      hints: ['They close the gap at the sum of their speeds.', 'Find the time to meeting, then the distance covered from the first town.'],
       working: [
         { title: 'Time to meeting', text: `${D} ÷ (${u} + ${v}) = ${plain(t)} ${t === 1 ? 'hour' : 'hours'}` },
         { title: 'Distance', text: `${u} × ${plain(t)} = ${plain(u * t)} km` },
@@ -263,7 +268,7 @@ export const meetingPointTemplate: Template<McqQuestion> = {
       answer: u * t,
       errors: [
         err(D / 2, 'Took the meeting point to be halfway.', 'They meet halfway only when the two speeds are equal.', true),
-        err(v * t, 'Gave the distance from the second village.', 'The question asks how far the meeting point is from the first village.'),
+        err(v * t, 'Gave the distance from the second town.', 'The question asks how far the meeting point is from the first town.'),
         err(D * (Math.min(u, v) / Math.max(u, v)), 'Took the ratio of the two speeds as the share of the distance.', 'The share is one speed divided by the sum of both.'),
         err(u, 'Gave the distance covered in one hour.', 'The distance depends on the time to the meeting.'),
       ],
@@ -289,7 +294,7 @@ export const catchUpTemplate: Template<McqQuestion> = {
     const [x, y] = [person(rng), person(rng)];
     if (x === y) return null;
     return numericMcq(rng, {
-      prompt: rich(`${x} sets out along a road at ${u} km/h. ${head} minutes later ${y} follows from the same place at ${v} km/h. How long after setting out does ${y} catch up with ${x}?`),
+      prompt: rich(`${x} sets out along a road at ${u} km/h. ${head} minutes later ${y} follows from the same place at ${v} km/h. How long does ${y} travel before catching up with ${x}?`),
       conventions: [SAME_LINE, ONE_DP_NOTE],
       hints: [`Find the lead ${x} has when ${y} starts.`, 'The lead shrinks at the difference of the two speeds.'],
       working: [
@@ -302,8 +307,8 @@ export const catchUpTemplate: Template<McqQuestion> = {
       errors: [
         err((u * head) / v, `Took the time to cover the lead at ${v} km/h, as if ${x} had stopped.`, `${x} keeps moving, so the lead shrinks only at the difference of the speeds.`, true),
         err((u * head) / (u + v), 'Divided the lead by the sum of the speeds.', 'The sum is for two travellers moving towards each other.'),
-        err(ans + head, `Counted the time from the moment ${x} set out.`, `The question asks for the time after ${y} set out.`),
-        err((v * head) / (v - u) + head, `Worked out the lead with the speed of ${y} and added the ${head} minutes.`, `The lead is built up at the speed of ${x}.`),
+        err(ans + head, `Counted the time from the moment ${x} set out.`, `The question asks how long ${y} travels, and ${y} set out ${head} minutes later.`),
+        err(head, `Took ${y} to need the same ${head} minutes as the head start.`, 'The time depends on both speeds: the lead is divided by their difference.'),
       ],
       format: inUnits(1, 'minutes'),
     });

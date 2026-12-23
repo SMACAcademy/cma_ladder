@@ -7,7 +7,7 @@ import { rich } from '@/content/rich';
 import type { Template } from '../api';
 import { ADDITIVE, DP2, MULTIPLICATIVE, after, answerText, deviation, err, figure, figureMcq, mcqMeta, near, plain, roundSafe, showsSigned, signedNumber, withRetries, type McqBody } from './Q29.shared';
 
-const WHAT = ['the sales of a bookshop (₹ ’000)', 'the output of a brick kiln (’000 bricks)', 'the passengers of a ferry (’00)', 'the bookings of a guest house', 'the orders of a printing press', 'the milk sold by a booth (litres)'] as const;
+const WHAT = ['the sales of a bookshop (₹ ’000)', 'the output of a brick kiln (’000 bricks)', 'the passengers of a ferry (’00)', 'the receipts of a guest house (₹ ’000)', 'the orders of a printing press (₹ ’000)', 'the milk sold by a dairy (’000 litres)'] as const;
 const QUARTERS = ['first', 'second', 'third', 'fourth'] as const;
 
 // ---------------------------------------------------------------- additive: the figure

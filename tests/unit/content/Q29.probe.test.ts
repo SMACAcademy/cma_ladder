@@ -135,11 +135,12 @@ describe('Q29 probe', () => {
     probe('how-many-averages', (_q, t) => {
       const [n, from, to] = [get(t, 'for the '), get(t, 'from '), get(t, ' to ')];
       expect(to - from + 1).toBe(n);
+      expect(to, 'no figures from the future').toBeLessThanOrEqual(2025);
       const lost = /without a trend/.test(t);
       const k = get(t, lost ? 'If ' : 'How many ');
       return lost
-        ? { answer: String(k - 1), slips: [[/one end only/, String((k - 1) / 2)], [/whole period/, String(k)], [/middle year/, String(k + 1)]] }
-        : { answer: String(n - k + 1), slips: [[/left out the 1/, String(n - k)], [/too many/, String(n - k + 2)], [/one end only/, String(n - (k - 1) / 2)]] };
+        ? { answer: String(k - 1), slips: [[/one end only/, String((k - 1) / 2)], [/whole period/, String(k)], [/one year to be lost at each end/, '2'], [/years to be lost at each end/, String(2 * (k - 1))], [/number of moving averages/, String(n - k + 1)]] }
+        : { answer: String(n - k + 1), slips: [[/left out the 1/, String(n - k)], [/instead of adding it/, String(n - k - 1)], [/without an average/, String(k - 1)], [/one end only/, String(n - (k - 1) / 2)], [/every year/, String(n)]] };
     });
     probe('next-moving-average', (_q, t) => {
       const [, k = NaN, avg = NaN] = (/over the (\d) years \d+ to \d+ is (\d+)/.exec(t) ?? []).map(Number);
@@ -162,7 +163,7 @@ describe('Q29 probe', () => {
       const pair = (n: number) => `Between ${n} and ${n + 1}`;
       return Number.isInteger(mid)
         ? { answer: `Against ${mid}`, slips: [[/last year/, `Against ${b}`], [/even one\.$/, pair(mid)], [/year early/, pair(mid - 1)]] }
-        : { answer: pair(mid - 0.5), slips: [[/years on from/, `Against ${mid + 0.5}`], [/last year/, `Against ${b}`], [/as the middle year/, `Against ${mid - 0.5}`]] };
+        : { answer: pair(mid - 0.5), slips: [[/years on from/, `Against ${mid + 0.5}`], [/last year/, `Against ${b}`], [/as the middle year/, `Against ${mid - 0.5}`], [/too early/, pair(mid - 1.5)], [/too far/, pair(mid + 0.5)]] };
     });
     probe('centred-from-two-totals', (_q, t) => {
       const [a, b, k] = [get(t, 'moving total of '), get(t, 'and of '), get(t, 'the centred ')];
@@ -223,7 +224,10 @@ describe('Q29 probe', () => {
       };
       expect(straight(p)).toBe(true);
       for (let k = 2; k < p; k++) expect(straight(k)).toBe(false);
-      return { answer: `${p} years`, slips: [[/^Counted both/, `${p + 1} years`], [/^Counted only/, `${p - 1} years`], [/two cycles/, `${2 * p} years`]] };
+      let low = peaks[0] ?? NaN;
+      while ((x[low + 1] ?? NaN) < (x[low] ?? NaN)) low++;
+      const fall = low - (peaks[0] ?? NaN);
+      return { answer: `${p} years`, slips: [[/^Counted both/, `${p + 1} years`], [/^Counted only/, `${p - 1} years`], [/two cycles/, `${2 * p} years`], [/next low point/, `${fall} years`], [/whole table/, `${x.length} years`]] };
     });
     probe('fluctuation-from-table', (q, t) => {
       const k = get(t, 'Take the ');

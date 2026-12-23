@@ -82,7 +82,8 @@ const shape = (lean: number): Worked => {
       [/to be balanced/, SYM],
       [/leaning to the right/, POS],
       [/leaning to the left/, NEG],
-      [/Joined the word/, 'Positively skewed, with the longer tail on the left'],
+      [/Joined the word positive/, 'Positively skewed, with the longer tail on the left'],
+      [/Joined the word negative/, 'Negatively skewed, with the longer tail on the right'],
     ],
   };
 };
@@ -115,6 +116,7 @@ const pearsonWork = (gap: number, sd: number, times: 1 | 3): Worked => {
       [/^Took the mean away from the (mode|median)\.$/, -sk],
       [/^Multiplied by 3/, (3 * gap) / sd],
       [/^Multiplied by 2/, (2 * gap) / sd],
+      [/^Worked out the mode/, (3 * 3 * gap) / sd],
       [/^Divided by 3 as well/, gap / sd / 3],
       [/^Left out the 3/, gap / sd],
       [/^Divided by the variance/, (times * gap) / sd ** 2],
@@ -145,9 +147,11 @@ describe('Q28 probe', () => {
       return { answer: find(1, -1), slips: [[/^Reversed/, find(-1, 1)], [k > 0 ? /both averages above/ : /both averages below/, find(1, 1)], [k > 0 ? /both averages below/ : /both averages above/, find(-1, -1)]] };
     });
     probe('most-skewed-group', (q) => {
-      const rows = (q.prompt.tables?.[0]?.rows ?? []).map((r) => ({ name: r[0] ?? '', gap: Number(r[1]) - Number(r[2]), sd: Number(r[3]) }));
+      const rows = (q.prompt.tables?.[0]?.rows ?? []).map((r) => ({ name: r[0] ?? '', mean: Number(r[1]), gap: Number(r[1]) - Number(r[2]), sd: Number(r[3]) }));
+      // Three times the gap stays within three standard deviations, as it must for real figures.
+      for (const r of rows) expect(Math.abs(r.gap)).toBeLessThanOrEqual(r.sd);
       const top = (f: (r: (typeof rows)[number]) => number) => [...rows].sort((a, b) => f(b) - f(a))[0]?.name ?? '';
-      return { answer: top((r) => Math.abs(r.gap) / r.sd), slips: [[/largest gap/, top((r) => Math.abs(r.gap))], [/with its sign/, top((r) => r.gap / r.sd)], [/largest standard deviation/, top((r) => r.sd)]] };
+      return { answer: top((r) => Math.abs(r.gap) / r.sd), slips: [[/largest gap/, top((r) => Math.abs(r.gap))], [/with its sign/, top((r) => r.gap / r.sd)], [/largest mean/, top((r) => r.mean)], [/largest standard deviation/, top((r) => r.sd)]] };
     });
   }, 30_000);
 
@@ -222,7 +226,7 @@ describe('Q28 probe', () => {
       const gap = get(t, 'mean is ') - get(t, median ? 'median is ' : 'mode is ');
       const k = get(t, 'skewness is ');
       const sd = ((median ? 3 : 1) * gap) / k;
-      return { answer: sd, slips: [[/^Left out the 3/, gap / k], [/^Multiplied the difference by 3/, (3 * gap) / k], [/twice/, (9 * gap) / k], [/^Squared/, sd * sd], [/share away/, sd - sd * Math.abs(k)], [/once more/, sd + sd * Math.abs(k)], [/^Divided the difference by 3/, gap / k / 3]] };
+      return { answer: sd, slips: [[/^Left out the 3/, gap / k], [/^Multiplied the difference by 3/, (3 * gap) / k], [/twice/, (9 * gap) / k], [/^Squared/, sd * sd], [/^Stopped at the numerator/, Math.abs((median ? 3 : 1) * gap)], [/^Multiplied the numerator/, Math.abs((median ? 3 : 1) * gap * k)], [/^Divided the difference by 3/, gap / k / 3]] };
     });
     probe('median-from-bowley', (_q, t) => {
       const [a, b, k] = [get(t, 'Q₁ = '), get(t, 'Q₃ = '), get(t, 'skewness is ')];
@@ -256,6 +260,18 @@ describe('Q28 probe', () => {
       };
     });
   }, 30_000);
+
+  it('the most skewed group leans to the right about as often as to the left', () => {
+    const t = templates.find((x) => x.id === 'Q28.most-skewed-group');
+    if (!t) throw new Error('template missing');
+    const right = SEEDS.filter((s) => {
+      const q = buildQuestion(t, s).question as McqQuestion;
+      const row = q.prompt.tables?.[0]?.rows.find((r) => r[0] === answerText(q));
+      return Number(row?.[1]) > Number(row?.[2]);
+    }).length;
+    expect(right / SEEDS.length).toBeGreaterThan(0.35);
+    expect(right / SEEDS.length).toBeLessThan(0.65);
+  });
 
   it('every template was probed', () => {
     expect([...probed].sort()).toEqual(templates.map((t) => t.id).sort());

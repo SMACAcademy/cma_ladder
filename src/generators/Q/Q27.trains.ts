@@ -115,7 +115,7 @@ export const walkerTemplate: Template<McqQuestion> = {
         { title: 'Relative speed', text: `${V} ${same ? '−' : '+'} ${w} = ${rel} km/h = ${plain(ms(rel))} m/s` },
         { title: 'Time', text: `${L} ÷ ${plain(ms(rel))} = ${plain(t)} seconds` },
       ],
-      explanation: `The train gains its own length at ${rel} km/h, or ${plain(ms(rel))} m/s, in ${plain(t)} seconds.`,
+      explanation: `Measured against the ${w <= 6 ? 'walker' : 'cyclist'}, the train moves at ${rel} km/h, or ${plain(ms(rel))} m/s, and covers its own ${L} m in ${plain(t)} seconds.`,
       answer: t,
       errors: [
         err(L / ms(other), same ? 'Added the two speeds.' : 'Subtracted one speed from the other.', same ? 'Both move the same way, so the train gains only the difference of the speeds.' : 'They move towards each other, so the speeds add up.', true),
@@ -143,7 +143,7 @@ export const trainLengthTemplate: Template<McqQuestion> = {
     const a = rng.int(8, 20);
     const b = a + rng.int(6, 24);
     const [L, P] = [v * a, v * (b - a)];
-    if (!Number.isInteger(L) || !Number.isInteger(P) || P < 100 || b === 2 * a) return null;
+    if (!Number.isInteger(L) || !Number.isInteger(P) || P < 100 || L < 100 || b === 2 * a) return null;
     const what = rng.pick(['platform', 'bridge', 'tunnel']);
     return numericMcq(rng, {
       prompt: rich(`${rng.pick(TRAINS)} passes a signal post in ${a} seconds and crosses a ${what} ${P} m long in ${b} seconds. How long is the train?`),

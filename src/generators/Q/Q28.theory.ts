@@ -6,6 +6,7 @@
 import type { McqQuestion } from '@/content/types';
 import { rich, table } from '@/content/rich';
 import type { Template } from '../api';
+import type { Rng } from '../rng';
 import { SCENES, answerText, after, err, mcqMeta, person, plain, signed, signedNumber, textMcq, withRetries, type McqBody } from './Q28.shared';
 
 const SHAPES = {
@@ -13,6 +14,7 @@ const SHAPES = {
   negative: 'Negatively skewed, with the longer tail on the left',
   symmetrical: 'Symmetrical, with two tails of the same length',
   mixed: 'Positively skewed, with the longer tail on the left',
+  crossed: 'Negatively skewed, with the longer tail on the right',
 } as const;
 type Shape = 'positive' | 'negative' | 'symmetrical';
 
@@ -23,9 +25,11 @@ const SHAPE_WHY: Record<Shape, string> = {
 };
 
 /** The three wrong shapes, the most common slip first. */
-function shapeErrors(right: Shape, why: string) {
+function shapeErrors(rng: Rng, right: Shape, why: string) {
   const opposite: Shape = right === 'positive' ? 'negative' : 'positive';
-  const mixed = err<string>(SHAPES.mixed, 'Joined the word positive to a tail on the left.', 'Skewness is named after the side of the longer tail: positive for the right, negative for the left.');
+  // Either mismatch may appear, so a name that contradicts its tail does not always start with the same word.
+  const naming = 'Skewness is named after the side of the longer tail: positive for the right, negative for the left.';
+  const mixed = rng.bool() ? err<string>(SHAPES.mixed, 'Joined the word positive to a tail on the left.', naming) : err<string>(SHAPES.crossed, 'Joined the word negative to a tail on the right.', naming);
   if (right === 'symmetrical')
     return [err<string>(SHAPES.positive, 'Read a balanced distribution as leaning to the right.', why, true), err<string>(SHAPES.negative, 'Read a balanced distribution as leaning to the left.', why), mixed];
   return [
@@ -65,7 +69,7 @@ export const shapeFromSceneTemplate: Template<McqQuestion> = {
       working: [{ title: 'Tail', text: SHAPE_WHY[right] }],
       explanation: SHAPE_WHY[right],
       correct: SHAPES[right],
-      errors: shapeErrors(right, SHAPE_WHY[right]),
+      errors: shapeErrors(rng, right, SHAPE_WHY[right]),
     });
   }),
   verify(q) {
@@ -138,7 +142,7 @@ export const shapeFromAveragesTemplate: Template<McqQuestion> = {
       working: [{ title: 'Order', text: why }],
       explanation: why,
       correct: SHAPES[right],
-      errors: shapeErrors(right, why),
+      errors: shapeErrors(rng, right, why),
     });
   }),
   verify(q) {
@@ -167,7 +171,7 @@ export const shapeFromQuartilesTemplate: Template<McqQuestion> = {
       working: [{ title: 'Distances', text: why }],
       explanation: why,
       correct: SHAPES[right],
-      errors: shapeErrors(right, why),
+      errors: shapeErrors(rng, right, why),
     });
   }),
   verify(q) {
@@ -226,6 +230,7 @@ export const mostSkewedTemplate: Template<McqQuestion> = {
   ...mcqMeta('most-skewed-group', 'c4', 'medium'),
   generate: withRetries((rng): McqBody | null => {
     const [kind, names] = rng.pick(GROUPS);
+    const wantPositive = rng.bool();
     const rows = names.map((name) => {
       const sd = rng.int(4, 20);
       const gap = (rng.bool() ? 1 : -1) * rng.int(1, 5);
@@ -237,11 +242,17 @@ export const mostSkewedTemplate: Template<McqQuestion> = {
       const [a, b] = [...rows].sort((x, y) => score(y) - score(x));
       return a && b && score(a) - score(b) > 0.05 ? a.name : null;
     };
+    // The mean and the median are never more than one SD apart; coefficients beyond 2 are not believable either.
+    if (rows.some((r) => Math.abs(r.sk) > 2)) return null;
     const right = top((r) => Math.abs(r.sk));
     const byGap = top((r) => Math.abs(r.gap));
     const bySign = top((r) => r.sk);
     const bySd = top((r) => r.sd);
-    if (!right || !byGap || !bySign || !bySd || new Set([right, byGap, bySign, bySd]).size < 4) return null;
+    const byMean = top((r) => r.median + r.gap);
+    if (!right || !byGap || !bySign || !bySd || !byMean) return null;
+    // When the most skewed group leans to the right, the sign slip would give the answer, so the largest mean takes its place.
+    const positive = right === bySign;
+    if (positive !== wantPositive || new Set([right, byGap, positive ? byMean : bySign, bySd]).size < 4) return null;
     const list = rows.map((r) => `${r.name}: ${signed(r.sk)}`).join('; ');
     return textMcq(rng, {
       prompt: rich(`The table gives the mean, median and standard deviation of the daily output of workers, by ${kind}. Which ${kind} has the most skewed distribution, whatever the direction?`, [
@@ -254,11 +265,13 @@ export const mostSkewedTemplate: Template<McqQuestion> = {
       correct: right,
       errors: [
         err(byGap, 'Went by the largest gap between mean and median.', 'The gap must be divided by the standard deviation before groups are compared.', true),
-        err(bySign, 'Took the largest coefficient with its sign.', 'A negative coefficient can show more skewness; the sign gives only the direction.'),
+        positive
+          ? err(byMean, 'Chose the group with the largest mean.', 'The mean tells where the centre lies, not how far the shape leans.')
+          : err(bySign, 'Took the largest coefficient with its sign.', 'A negative coefficient can show more skewness; the sign gives only the direction.'),
         err(bySd, 'Chose the group with the largest standard deviation.', 'The standard deviation measures spread, not lack of symmetry.'),
       ],
     });
-  }, 200),
+  }, 600),
   verify(q) {
     const size = (r: string[]) => Math.abs(Number(r[1]) - Number(r[2])) / Number(r[3]);
     const rows = q.prompt.tables?.[0]?.rows ?? [];

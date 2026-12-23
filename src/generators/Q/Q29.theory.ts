@@ -17,7 +17,7 @@ type Component = keyof typeof COMPONENTS;
 
 const WHY: Record<Component, string> = {
   T: 'A smooth movement in one direction over many years is the trend.',
-  S: 'A pattern that comes back within every year, at about the same time, is seasonal.',
+  S: 'A pattern that repeats at fixed times within every year is seasonal.',
   C: 'Ups and downs that take more than a year and follow the state of business are cyclical.',
   I: 'A change from a sudden event that follows no pattern is irregular.',
 };
@@ -84,7 +84,7 @@ export const FACTS: Fact[] = [
   { truth: 'A moving average of the length of the cycle removes a regular cycle best.', slip: 'A moving average should always cover three years, whatever the length of the cycle.', mistake: 'Fixed the period without looking at the cycle.', why: 'Averaging over one full cycle lets its ups and downs cancel.' },
   { truth: 'A moving average gives no trend value for some years at the start and at the end.', slip: 'A moving average gives a trend value for every year of the series.', mistake: 'Overlooked the years lost at the two ends.', why: 'The first and last years do not have enough years on both sides of them.' },
   { truth: 'A moving average of four years has to be centred before it can be set against a year.', slip: 'A moving average of five years has to be centred before it can be set against a year.', mistake: 'Asked for centring when the period is odd.', why: 'Five years have a middle year; four years have their middle between two years.' },
-  { truth: 'If a series rises by the same amount every year, its moving averages equal the figures themselves.', slip: 'If a series rises by the same amount every year, its moving averages lie above the figures.', mistake: 'Took averaging to lift a straight line.', why: 'On a straight line the figures below and above the middle year balance each other.' },
+  { truth: 'If a series rises by the same amount every year, its 3-year moving averages equal the figures themselves.', slip: 'If a series rises by the same amount every year, its 3-year moving averages lie above the figures.', mistake: 'Took averaging to lift a straight line.', why: 'On a straight line the figures below and above the middle year balance each other.' },
   { truth: 'In a weighted moving average the latest figures are usually given the larger weights.', slip: 'In a weighted moving average the oldest figures are usually given the larger weights.', mistake: 'Reversed the order of the weights.', why: 'Recent figures say more about the present, so they are allowed to count for more.' },
 ];
 
@@ -94,7 +94,7 @@ export const trueStatementTemplate: Template<McqQuestion> = {
     const [right, ...rest] = rng.shuffle(FACTS);
     if (!right) return null;
     return textMcq(rng, {
-      prompt: rich(rng.pick(['Which of these statements about time series is true?', `${person(rng)} sorts notes on time series into right and wrong. Which one belongs with the right ones?`, `${person(rng)} from ${rng.pick(TOWNS)} writes four notes on time series. Which one is right?`, 'Which one of the following is correct?'])),
+      prompt: rich(rng.pick(['Which of these statements about time series is true?', `${person(rng)} reads four statements about time series. Which of them is true?`, `${person(rng)} from ${rng.pick(TOWNS)} writes four notes on time series. Which one is right?`, 'Which one of the following is correct?'])),
       conventions: [],
       hints: ['Think of a small yearly table and test each statement on it.'],
       working: [{ title: 'Reason', text: right.why }],

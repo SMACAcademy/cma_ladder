@@ -7,6 +7,7 @@ import type { Template } from '../api';
 import { STILL, answerText, at, err, hoursIn, inUnits, kmIn, kmhIn, mcqMeta, near, numericMcq, person, plain, readNumber, shows, withRetries, type McqBody } from './Q27.shared';
 
 const CRAFT = ['ferry', 'fishing boat', 'motor boat', 'patrol boat', 'cargo barge'] as const;
+const hrs = (n: number) => `${plain(n)} ${n === 1 ? 'hour' : 'hours'}`;
 const neat = (n: number) => near(n * 10, Math.round(n * 10));
 
 // ---------------------------------------------------------------- distance with or against the stream
@@ -118,11 +119,11 @@ export const roundTripTemplate: Template<McqQuestion> = {
       conventions: [STILL, 'The boat turns round at once.', 'Times in the options are shown to one decimal place.'],
       hints: ['Work out the two journeys separately: the speeds are different.', `Down: ${b} + ${s}. Back: ${b} − ${s}.`],
       working: [
-        { title: 'Down', text: `${D} ÷ ${b + s} = ${plain(D / (b + s))} hours` },
-        { title: 'Back', text: `${D} ÷ ${b - s} = ${plain(D / (b - s))} hours` },
+        { title: 'Down', text: `${D} ÷ ${b + s} = ${hrs(D / (b + s))}` },
+        { title: 'Back', text: `${D} ÷ ${b - s} = ${hrs(D / (b - s))}` },
         { title: 'Total', text: `${plain(D / (b + s))} + ${plain(D / (b - s))} = ${plain(t)} hours` },
       ],
-      explanation: `The way down takes ${plain(D / (b + s))} hours and the way back ${plain(D / (b - s))}, ${plain(t)} hours in all.`,
+      explanation: `The way down takes ${hrs(D / (b + s))} and the way back ${hrs(D / (b - s))}, which makes ${plain(t)} hours in all.`,
       answer: t,
       errors: [
         err((2 * D) / b, 'Took the stream to cancel out over the two journeys.', 'The boat spends longer going against the stream, so the time lost is more than the time gained.', true),
@@ -149,6 +150,7 @@ export const stillFromTimesTemplate: Template<McqQuestion> = {
     const b = (s * (t1 + t2)) / (t2 - t1);
     if (!neat(b) || b < 6 || b > 30) return null;
     const craft = rng.pick(CRAFT);
+    const lhs = t2 - t1 === 1 ? 'b' : `${t2 - t1}b`;
     return numericMcq(rng, {
       prompt: rich(
         rng.pick([
@@ -160,10 +162,10 @@ export const stillFromTimesTemplate: Template<McqQuestion> = {
       hints: ['The two distances are equal: write each as speed × time.', `(b + ${s}) × ${t1} = (b − ${s}) × ${t2}`],
       working: [
         { title: 'Equal distances', text: `(b + ${s}) × ${t1} = (b − ${s}) × ${t2}` },
-        { title: 'Collect', text: `${t2 - t1}b = ${s} × (${t1} + ${t2}) = ${plain(s * (t1 + t2))}` },
+        { title: 'Collect', text: `${lhs} = ${s} × (${t1} + ${t2}) = ${plain(s * (t1 + t2))}` },
         { title: 'Still water', text: `b = ${plain(b)} km/h` },
       ],
-      explanation: `Equal distances give ${t2 - t1}b = ${plain(s * (t1 + t2))}, so the speed in still water is ${plain(b)} km/h.`,
+      explanation: `Equal distances give ${lhs} = ${plain(s * (t1 + t2))}, so the speed in still water is ${plain(b)} km/h.`,
       answer: b,
       errors: [
         err(b + s, 'Gave the downstream speed.', 'Take the stream’s speed away to get still water.', true),

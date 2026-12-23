@@ -5,6 +5,7 @@
 import type { McqQuestion } from '@/content/types';
 import { rich } from '@/content/rich';
 import type { Template } from '../api';
+import { count } from '../shared/objective';
 import {
   NO_STOPS,
   STEADY,
@@ -55,7 +56,7 @@ export const convertSpeedTemplate: Template<McqQuestion> = {
       conventions: [STEADY, 'Speeds in the options are shown to two decimal places.'],
       hints: ['1 km = 1,000 m and 1 hour = 3,600 seconds.', toMetres ? 'Multiply by 1,000 and divide by 3,600, that is, multiply by 5/18.' : 'Multiply by 3,600 and divide by 1,000, that is, multiply by 18/5.'],
       working: [{ title: 'Convert', text: toMetres ? `${v} × 5/18 = ${plain(w)} m/s` : `${plain(w)} × 18/5 = ${v} km/h` }],
-      explanation: toMetres ? `${v} km an hour is ${v * 1000} m in 3,600 seconds: ${plain(w)} m/s.` : `${plain(w)} m a second is ${plain(w * 3600)} m, or ${v} km, in an hour.`,
+      explanation: toMetres ? `${v} km an hour is ${count(v * 1000)} m in 3,600 seconds: ${plain(w)} m/s.` : `${plain(w)} m a second is ${count(Math.round(w * 3600))} m, or ${v} km, in an hour.`,
       correct: show(toMetres ? w : v),
       errors: toMetres
         ? [
@@ -214,16 +215,41 @@ export const thereAndBackTemplate: Template<McqQuestion> = {
     const [x, y] = rng.bool() ? [u, v] : [v, u];
     const avg = roundSafe((2 * u * v) / (u + v), 2);
     if (avg === null) return null;
+    // One question in three gives equal times in place of equal distances, where the simple mean is right.
+    if (rng.int(1, 3) === 3) {
+      const mean = (u + v) / 2;
+      const who = person(rng);
+      return numericMcq(rng, {
+        prompt: rich(
+          rng.pick([
+            `${who} travels at ${x} km/h for the first half of the travelling time and at ${y} km/h for the second half. What is the average speed for the whole journey?`,
+            `On a journey, ${who} keeps to ${x} km/h for a certain time and then to ${y} km/h for an equal time. Find the average speed for the whole journey.`,
+          ]),
+        ),
+        conventions: ['Average speed is total distance ÷ total time; there are no stops.', TWO_DP],
+        hints: ['Are the two distances equal, or the two times?', 'Take 1 hour at each speed and add the distances.'],
+        working: [{ title: 'Average speed', text: `(${x} + ${y}) km in 1 + 1 = 2 hours: ${x + y} ÷ 2 = ${mean.toFixed(2)} km/h` }],
+        explanation: `Each speed is kept for the same time, so the two count equally and the average is their simple mean, ${mean.toFixed(2)} km/h.`,
+        answer: mean,
+        errors: [
+          err((2 * u * v) / (u + v), 'Used 2uv ÷ (u + v).', 'That is for equal distances; here the times are equal, so the distances are not.', true),
+          err(Math.sqrt(u * v), 'Took the geometric mean of the speeds.', 'Total distance ÷ total time gives the simple mean when the times are equal.'),
+          err((u + 2 * v) / 3, 'Gave the higher speed twice the weight.', 'Both speeds are kept for the same time, so they count equally.'),
+          err((2 * u + v) / 3, 'Gave the lower speed twice the weight.', 'Both speeds are kept for the same time, so they count equally.'),
+        ],
+        format: inUnits(2, 'km/h'),
+      });
+    }
     return numericMcq(rng, {
       prompt: rich(
         rng.pick([
           `${person(rng)} goes from home to a farm at ${x} km/h and comes back by the same road at ${y} km/h. What is the average speed for the round trip?`,
-          `The first half of a route, measured in kilometres, is covered at ${x} km/h and the second half at ${y} km/h. Find the average speed over the route.`,
+          `Half the length of a route is covered at ${x} km/h and the other half at ${y} km/h. Find the average speed over the route.`,
         ]),
       ),
       conventions: ['Average speed is total distance ÷ total time; time spent not moving is left out.', TWO_DP],
-      hints: ['Take the one-way distance as d and add the two times d ÷ speed.', 'For two equal distances the average speed is 2uv ÷ (u + v).'],
-      working: [{ title: 'Average speed', text: `2 × ${x} × ${y} ÷ (${x} + ${y}) = ${2 * x * y} ÷ ${x + y} = ${avg.toFixed(2)} km/h` }],
+      hints: ['Take each of the two equal distances as d and add the two times d ÷ speed.', 'For two equal distances the average speed is 2uv ÷ (u + v).'],
+      working: [{ title: 'Average speed', text: `2 × ${x} × ${y} ÷ (${x} + ${y}) = ${count(2 * x * y)} ÷ ${x + y} = ${avg.toFixed(2)} km/h` }],
       explanation: `The two distances are equal, so more time is spent at the slower speed and the average, ${avg.toFixed(2)} km/h, lies below the simple mean ${plain((u + v) / 2)}.`,
       answer: avg,
       errors: [
@@ -237,7 +263,8 @@ export const thereAndBackTemplate: Template<McqQuestion> = {
   }),
   verify(q) {
     const [x, y] = [at(kmhIn(q), 0), at(kmhIn(q), 1)];
-    // Take each way as x × y km, so the times are whole.
+    // Equal times: one hour at each speed. Equal distances: take each way as x × y km, so the times are whole.
+    if (/half of the travelling time|equal time/.test(q.prompt.text)) return shows(q, (x + y) / 2);
     return shows(q, (2 * x * y) / (y + x));
   },
 };
@@ -282,7 +309,7 @@ export const speedForRestTemplate: Template<McqQuestion> = {
         { title: 'Time used', text: `${d} ÷ ${u} = ${t} ${t === 1 ? 'hour' : 'hours'}` },
         { title: 'Rest', text: `(${D} − ${d}) ÷ (${T} − ${t}) = ${D - d} ÷ ${T - t} = ${w} km/h` },
       ],
-      explanation: `${D - d} km are left and ${T - t} of the ${T} hours remain, so the speed must be ${w} km/h.`,
+      explanation: `${D - d} km are left and ${T - t} of the ${T} hours ${T - t === 1 ? 'remains' : 'remain'}, so the speed must be ${w} km/h.`,
       answer: w,
       errors: [
         err(2 * V - u, 'Chose a speed whose simple mean with the first speed is the planned average.', 'Speeds can be averaged simply only when each is kept for the same time.', true),

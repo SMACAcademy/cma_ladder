@@ -30,9 +30,11 @@ const minus = (s: string) => s.replace('-', '−');
 /** −0.45 with a true minus sign. */
 export const signed = (n: number, dp = 2) => minus((roundTo(n, dp) + 0).toFixed(dp));
 /** A coefficient of skewness, to two decimals. */
-export const COEFFICIENT: FigureFormat = { dp: 2, text: (n) => signed(n), signed: true, roundingNote: 'Coefficients in the options are rounded to two decimal places.' };
-/** Up to two decimals, without closing zeros, with a true minus sign. */
-export const plain = (n: number) => minus(String(roundTo(n, 2) + 0));
+export const COEFFICIENT: FigureFormat = { dp: 2, text: (n) => signed(n), signed: true, roundingNote: DP2 };
+/** Up to two decimals, without closing zeros, with a true minus sign and Indian digit grouping. */
+export const plain = (n: number) => minus(String(roundTo(n, 2) + 0)).replace(/^(−?)(\d+)/, (_m, sign: string, whole: string) => `${sign}${count(Number(whole))}`);
+/** `from − n`, with a bracket round n only when n is negative: '66 − 3', '66 − (−3)'. */
+export const less = (from: number, n: number) => `${plain(from)} − ${n < 0 ? `(${plain(n)})` : plain(n)}`;
 
 /** True when the answer option shows `value`, sign included. */
 export function showsSigned(q: McqQuestion, value: number): boolean {

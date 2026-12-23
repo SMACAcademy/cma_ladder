@@ -3,7 +3,7 @@
  * trend with the short-term fluctuations around it (c6). Each verify reads the printed table or
  * figures and works by totals or by weights on the single figures.
  */
-import type { McqQuestion } from '@/content/types';
+import type { CommonError, McqQuestion } from '@/content/types';
 import { rich, table } from '@/content/rich';
 import type { Rng } from '../rng';
 import type { Template } from '../api';
@@ -39,6 +39,23 @@ import {
 
 const yearly = (head: string, y0: number, xs: (number | string)[]) => table(['Year', head], xs.map((x, i) => [String(y0 + i), String(x)]));
 const list = (xs: number[]) => xs.join(' + ');
+
+type Slip = CommonError<number>;
+
+/**
+ * The key slip and two others for options that are small whole numbers. How many of the two lie below
+ * the answer is drawn first, so the answer does not always take the same place among the figures.
+ */
+function spread(rng: Rng, answer: number, key: Slip, others: Slip[], show: (n: number) => string = String): CommonError<string>[] {
+  const seen = new Set([answer, key.value]);
+  const usable = others.filter((e) => e.value > 0 && !seen.has(e.value) && seen.add(e.value));
+  const below = rng.shuffle(usable.filter((e) => e.value < answer));
+  const above = rng.shuffle(usable.filter((e) => e.value > answer));
+  const takes = [0, 1, 2].filter((n) => n <= below.length && 2 - n <= above.length);
+  if (takes.length === 0) return [];
+  const n = rng.pick(takes);
+  return [key, ...below.slice(0, n), ...above.slice(0, 2 - n)].map((e) => ({ ...e, value: show(e.value) }));
+}
 
 // ---------------------------------------------------------------- c3: a value from the table
 
@@ -90,7 +107,7 @@ export const howManyTemplate: Template<McqQuestion> = {
     const k = rng.pick([3, 5, 7, 9]);
     const n = rng.int(k + 5, 26);
     const lost = rng.bool();
-    const y0 = rng.int(1995, 2004);
+    const y0 = rng.int(1992, 2000);
     const what = rng.pick(['sales', 'rainfall', 'output', 'exports', 'admissions']);
     return textMcq(rng, {
       prompt: rich(`Yearly figures of ${what} are available for the ${n} years from ${y0} to ${y0 + n - 1}. ${lost ? `If ${k}-year moving averages are found, how many years in all are left without a trend value?` : `How many ${k}-year moving averages can be found from them?`}`),
@@ -100,16 +117,28 @@ export const howManyTemplate: Template<McqQuestion> = {
       explanation: lost ? `The first and last ${(k - 1) / 2} years cannot be the middle of ${k} years, so ${k - 1} years have no trend value.` : `Each average needs ${k} years; the last one starts in year ${n - k + 1}, so there are ${n - k + 1} averages.`,
       correct: String(lost ? k - 1 : n - k + 1),
       errors: lost
-        ? [
-            err(String((k - 1) / 2), 'Counted the years lost at one end only.', 'Years are lost at the start and at the end.', true),
-            err(String(k), 'Took a whole period to be lost.', 'The middle year of the first and of the last period does get a value.'),
-            err(String(k + 1), 'Counted the middle year of the first period and of the last as lost.', 'Those years do get a value.'),
-          ]
-        : [
-            err(String(n - k), 'Took the period away from the number of years and left out the 1.', 'The first average is there before any year is dropped, so add 1.', true),
-            err(String(n - k + 2), 'Counted one average too many.', `The last period must still hold ${k} years.`),
-            err(String(n - (k - 1) / 2), 'Allowed for the years lost at one end only.', 'Years are lost at both ends.'),
-          ],
+        ? spread(
+            rng,
+            k - 1,
+            err(k, 'Took a whole period to be lost.', 'The middle year of the first and of the last period does get a value.', true),
+            [
+              err((k - 1) / 2, 'Counted the years lost at one end only.', 'Years are lost at the start and at the end.'),
+              err(2, 'Took one year to be lost at each end, whatever the period.', `Half of ${k - 1} years are lost at each end, so a longer period loses more.`),
+              err(2 * (k - 1), `Took ${k - 1} years to be lost at each end.`, `${k - 1} years are lost in all, half of them at each end.`),
+              err(n - k + 1, 'Gave the number of moving averages.', 'The question asks for the years that get none.'),
+            ],
+          )
+        : spread(
+            rng,
+            n - k + 1,
+            err(n - k, 'Took the period away from the number of years and left out the 1.', 'The first average is there before any year is dropped, so add 1.', true),
+            [
+              err(n - k - 1, 'Took away the 1 instead of adding it.', `The first period ends in year ${k}, so years ${k} to ${n} each close one period.`),
+              err(k - 1, 'Gave the number of years without an average.', 'The question asks how many averages there are.'),
+              err(n - (k - 1) / 2, 'Allowed for the years lost at one end only.', 'Years are lost at both ends.'),
+              err(n, 'Took every year to get an average.', `The first and last ${(k - 1) / 2} years are not the middle of any period.`),
+            ],
+          ),
     });
   }),
   verify(q) {
@@ -181,7 +210,7 @@ export const figureFromAveragesTemplate: Template<McqQuestion> = {
     return figureMcq(rng, {
       prompt: rich(`For a yearly series, ${s.head}, the ${k}-year moving averages for ${m1} and ${m2} are ${a} and ${b}. The figure for ${y} is ${first}. What is the figure for ${y + k}?`),
       conventions: [MIDDLE],
-      hints: [`The two averages share the years ${y + 1} to ${y + k - 1}.`, `${k} × (second average − first average) = figure for ${y + k} − figure for ${y}.`],
+      hints: [`The two averages share the years ${y + 1} ${k === 3 ? 'and' : 'to'} ${y + k - 1}.`, `${k} × (second average − first average) = figure for ${y + k} − figure for ${y}.`],
       working: [
         { title: 'Totals', text: `${k} × ${a} = ${k * a} for ${y} to ${y + k - 1}; ${k} × ${b} = ${k * b} for ${y + 1} to ${y + k}` },
         { title: 'Figure', text: `${first} + ${k * b} − ${k * a} = ${last}` },
@@ -218,6 +247,7 @@ export const placementTemplate: Template<McqQuestion> = {
     const even = k % 2 === 0;
     const lower = y + k / 2 - 1;
     const mid = y + (k - 1) / 2;
+    const yrs = (n: number) => `${n} ${n === 1 ? 'year' : 'years'}`;
     return textMcq(rng, {
       prompt: rich(`${rng.pick(['A moving average', 'A moving total'])} covers the ${k} years from ${y} to ${end}. ${rng.pick(['Where in the table does it belong before any centring?', 'If nothing has been centred yet, where is it placed?'])}`),
       conventions: [MIDDLE],
@@ -229,7 +259,9 @@ export const placementTemplate: Template<McqQuestion> = {
         ? [
             err(against(lower + 1), `Counted ${k / 2} years on from ${y}.`, `${lower + 1} has ${k / 2} years before it but only ${k / 2 - 1} after it.`, true),
             err(against(end), 'Placed it against the last year covered.', 'It belongs to the middle of the period, not to its end.'),
-            err(against(lower), `Took ${lower} as the middle year.`, `${lower} has ${k / 2 - 1} years before it and ${k / 2} after it.`),
+            err(against(lower), `Took ${lower} as the middle year.`, `${lower} has ${yrs(k / 2 - 1)} before it and ${k / 2} after it.`),
+            err(between(lower - 1), 'Stopped a year too early.', `Only ${yrs(k / 2 - 1)} of the period ${k === 4 ? 'lies' : 'lie'} up to ${lower - 1}; half of the ${k} years must lie on each side.`),
+            err(between(lower + 1), 'Went a year too far.', `${k / 2 + 1} years of the period lie up to ${lower + 1}; half of the ${k} years must lie on each side.`),
           ]
         : [
             err(against(end), 'Placed it against the last year covered.', 'It belongs to the middle of the period, not to its end.', true),
@@ -344,7 +376,7 @@ export const centredMissingTemplate: Template<McqQuestion> = {
     const [a = 0, b = 0, , d = 0, e = 0] = xs;
     const known = a + 2 * b + 2 * d + e;
     const c = (known + 2 * x) / 8;
-    if (!Number.isInteger(4 * c)) return null;
+    if (!Number.isInteger(c)) return null;
     return figureMcq(rng, {
       prompt: rich(`The centred 4-year moving average for ${y0 + 2} is ${plain(c)}. Find the missing figure x in the table.`, [yearly(s.head, y0, xs.map((v, i) => (i === 2 ? 'x' : v)))]),
       conventions: [CENTRED],
@@ -365,7 +397,7 @@ export const centredMissingTemplate: Template<McqQuestion> = {
       ],
       format: figure(0),
     });
-  }, 30),
+  }, 100),
   verify(q) {
     const row = (q.prompt.tables?.[0]?.rows ?? []).map((r) => Number(r[1] === 'x' ? signedNumber(answerText(q)) : r[1]));
     const [a = NaN, b = NaN, x = NaN, d = NaN, e = NaN] = row;
@@ -502,6 +534,7 @@ export const fluctuationTemplate: Template<McqQuestion> = {
     const Y = (trend * pc) / 100;
     if (!Number.isInteger(Y * 10)) return null;
     const s = rng.pick(SERIES);
+    if (s.head === 'New members' && !Number.isInteger(Y)) return null;
     const y = rng.int(2010, 2022);
     return figureMcq(rng, {
       prompt: rich(`In a series, ${s.head}, the figure for ${y} is ${plain(Y)} and the moving average, taken as the trend, is ${trend}. What is the short-term fluctuation of ${y} as a percentage of the trend?`),
@@ -516,7 +549,7 @@ export const fluctuationTemplate: Template<McqQuestion> = {
         err(200 - pc, 'Placed the figure on the wrong side of the trend.', `The figure is ${pc > 100 ? 'above' : 'below'} the trend, so the percentage is ${pc > 100 ? 'above' : 'below'} 100.`),
         err((200 * Y) / (Y + trend), 'Divided the figure by the mean of the figure and the trend.', 'The base is the trend alone.'),
       ],
-      format: { dp: 2, text: (n) => `${n.toFixed(2)}%`, signed: false, roundingNote: 'Figures in the options are rounded to two decimal places.' },
+      format: { dp: 2, text: (n) => `${n.toFixed(2)}%`, signed: false, roundingNote: DP2 },
     });
   }),
   verify(q) {
@@ -553,6 +586,8 @@ export const bestPeriodTemplate: Template<McqQuestion> = {
     const [a, b] = [y0 + (peaks[0] as number), y0 + (peaks[1] as number)];
     const s = rng.pick(SERIES);
     const yrs = (m: number) => `${m} years`;
+    const fall = (troughs.find((i) => i > (peaks[0] as number)) ?? NaN) - (peaks[0] as number);
+    if (!(fall > 1)) return null;
     return textMcq(rng, {
       prompt: rich('The series in the table moves in a regular cycle. Which period should a moving average cover to smooth the cycle out best?', [yearly(s.head, y0, xs)]),
       conventions: ['The best period is the length of one full cycle, from a peak to the next peak.'],
@@ -560,11 +595,18 @@ export const bestPeriodTemplate: Template<McqQuestion> = {
       working: [{ title: 'Peaks', text: `${peaks.map((i) => y0 + i).join(', ')}: ${p} years apart` }],
       explanation: `The peaks come every ${p} years, so averaging over ${p} years takes in one full cycle each time.`,
       correct: yrs(p),
-      errors: [
-        err(yrs(p + 1), `Counted both peak years, ${a} and ${b}.`, `From ${a} to ${b} is ${b} − ${a} = ${p} years.`, true),
-        err(yrs(p - 1), 'Counted only the years lying between two peaks.', `From ${a} to ${b} is ${b} − ${a} = ${p} years.`),
-        err(yrs(2 * p), 'Took two cycles as one.', 'One cycle runs from a peak to the very next peak.'),
-      ],
+      errors: spread(
+        rng,
+        p,
+        err(p + 1, `Counted both peak years, ${a} and ${b}.`, `From ${a} to ${b} is ${b} − ${a} = ${p} years.`, true),
+        [
+          err(p - 1, 'Counted only the years lying between two peaks.', `From ${a} to ${b} is ${b} − ${a} = ${p} years.`),
+          err(fall, 'Counted from a peak only down to the next low point.', 'That is only the falling part of the cycle; the rise to the next peak belongs to it as well.'),
+          err(2 * p, 'Took two cycles as one.', 'One cycle runs from a peak to the very next peak.'),
+          err(n, 'Took the whole table as one cycle.', 'The table holds more than one cycle: the peak comes back within it.'),
+        ],
+        yrs,
+      ),
     });
   }, 60),
   verify(q) {

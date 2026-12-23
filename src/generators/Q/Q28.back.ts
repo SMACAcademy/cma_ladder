@@ -6,7 +6,7 @@
 import type { McqQuestion } from '@/content/types';
 import { rich } from '@/content/rich';
 import type { Template } from '../api';
-import { BOWLEY, SCENES, WITH_MEDIAN, WITH_MODE, after, answerText, coefficient, err, figureMcq, mcqMeta, near, plain, signed, signedNumber, wholeIn, withRetries, type McqBody } from './Q28.shared';
+import { BOWLEY, SCENES, WITH_MEDIAN, WITH_MODE, after, answerText, coefficient, err, figureMcq, less, mcqMeta, near, plain, signed, signedNumber, wholeIn, withRetries, type McqBody } from './Q28.shared';
 
 const CV = 'Coefficient of variation = standard deviation ÷ mean × 100.';
 const whole = (n: number) => near(n, Math.round(n));
@@ -33,7 +33,7 @@ export const averageFromCoefficientTemplate: Template<McqQuestion> = {
       working: [
         { title: 'Coefficient × SD', text: `${signed(k)} × ${plain(sd)} = ${plain(gap)}` },
         { title: `Mean − ${word}`, text: median ? `${plain(gap)} ÷ 3 = ${plain(step)}` : plain(step) },
-        { title: word === 'mode' ? 'Mode' : 'Median', text: `${plain(mean)} − (${plain(step)}) = ${s.show(Math.round(mean - step))}` },
+        { title: word === 'mode' ? 'Mode' : 'Median', text: `${less(mean, step)} = ${s.show(Math.round(mean - step))}` },
       ],
       explanation: `The mean is ${plain(Math.abs(step))} ${k > 0 ? 'above' : 'below'} the ${word}, so the ${word} is ${s.show(Math.round(mean - step))}.`,
       answer: Math.round(mean - step),
@@ -81,8 +81,8 @@ export const sdFromCoefficientTemplate: Template<McqQuestion> = {
       errors: [
         median ? err(sd / 3, 'Left out the 3.', 'The form based on the median has 3 × (mean − median) on top.', true) : err(3 * sd, 'Multiplied the difference by 3.', 'The 3 belongs to the form that uses the median.', true),
         err(sd * sd, 'Squared the result.', 'That is the variance; the formula gives the standard deviation directly.'),
-        err(sd * (1 - Math.abs(k)), 'Took the coefficient’s share away from the standard deviation.', 'The difference of the averages is divided by the coefficient, nothing is taken away.'),
-        err(sd * (1 + Math.abs(k)), 'Added the difference of the averages once more.', 'The difference is divided by the coefficient and that is all.'),
+        err(Math.abs(gap), 'Stopped at the numerator and dropped any minus sign.', 'The numerator is the coefficient times the standard deviation, so it is still to be divided by the coefficient.'),
+        err(Math.abs(gap * k), 'Multiplied the numerator by the coefficient instead of dividing.', 'Coefficient = numerator ÷ standard deviation, so standard deviation = numerator ÷ coefficient.'),
         median ? err(3 * sd, 'Multiplied by 3 twice.', 'The 3 is used once.') : err(sd / 3, 'Divided the difference by 3.', 'The form based on the mode has no 3.'),
       ],
       format: wholeIn(s),
@@ -113,7 +113,7 @@ export const medianFromBowleyTemplate: Template<McqQuestion> = {
       hints: ['2 × median = Q₃ + Q₁ − coefficient × (Q₃ − Q₁).'],
       working: [
         { title: 'Coefficient × range', text: `${signed(k)} × ${plain(range)} = ${plain(k * range)}` },
-        { title: 'Twice the median', text: `${plain(a + b)} − (${plain(k * range)}) = ${plain(2 * m)}` },
+        { title: 'Twice the median', text: `${less(a + b, k * range)} = ${plain(2 * m)}` },
         { title: 'Median', text: s.show(Math.round(m)) },
       ],
       explanation: `Twice the median is ${plain(2 * m)}, so the median is ${s.show(Math.round(m))}, nearer to the ${k > 0 ? 'lower' : 'upper'} quartile.`,
@@ -204,7 +204,7 @@ export const modeFromCvTemplate: Template<McqQuestion> = {
       working: [
         { title: 'Standard deviation', text: `${cv}% of ${plain(mean)} = ${plain(sd)}` },
         { title: `Mean − ${word}`, text: `${signed(k)} × ${plain(sd)}${median ? ' ÷ 3' : ''} = ${plain(step)}` },
-        { title: median ? 'Median' : 'Mode', text: `${plain(mean)} − (${plain(step)}) = ${s.show(Math.round(mean - step))}` },
+        { title: median ? 'Median' : 'Mode', text: `${less(mean, step)} = ${s.show(Math.round(mean - step))}` },
       ],
       explanation: `The standard deviation is ${plain(sd)}, so the ${word} is ${plain(Math.abs(step))} ${k > 0 ? 'below' : 'above'} the mean: ${s.show(Math.round(mean - step))}.`,
       answer: Math.round(mean - step),
@@ -236,16 +236,18 @@ export const meanFromCvTemplate: Template<McqQuestion> = {
     const mode = mean * (1 - (k * cv) / 100);
     if (!whole(mode) || Math.abs(k * cv) < 4) return null;
     const share = (k * cv) / 100;
+    /** Up to four decimals, which is exact here. */
+    const exact = (n: number) => String(Number(n.toFixed(4))).replace('-', '−');
     return figureMcq(rng, {
       prompt: rich(`For ${s.about}, the mode is ${s.show(Math.round(mode))}, the coefficient of variation is ${cv}% and Karl Pearson’s coefficient of skewness is ${signed(k)}. Find the mean.`),
       conventions: [WITH_MODE, CV],
       hints: [`Write the standard deviation as ${plain(cv / 100)} × mean.`, 'Then mean − mode = coefficient × standard deviation has only the mean unknown.'],
       working: [
-        { title: 'Mean − mode', text: `${signed(k)} × ${plain(cv / 100)} × mean = ${signed(share, 3)} × mean` },
-        { title: 'Mode', text: `(1 − (${signed(share, 3)})) × mean = ${(1 - share).toFixed(3)} × mean` },
-        { title: 'Mean', text: `${plain(Math.round(mode))} ÷ ${(1 - share).toFixed(3)} = ${s.show(mean)}` },
+        { title: 'Mean − mode', text: `${signed(k)} × ${plain(cv / 100)} × mean = ${exact(share)} × mean` },
+        { title: 'Mode', text: `(1 − ${share < 0 ? `(${exact(share)})` : exact(share)}) × mean = ${exact(1 - share)} × mean` },
+        { title: 'Mean', text: `${plain(Math.round(mode))} ÷ ${exact(1 - share)} = ${s.show(mean)}` },
       ],
-      explanation: `The mode is ${(1 - share).toFixed(3)} of the mean, so the mean is ${s.show(mean)}.`,
+      explanation: `The mode is ${exact(1 - share)} times the mean, so the mean is ${s.show(mean)}.`,
       answer: mean,
       errors: [
         err(mode * (1 - share), 'Moved from the mode in the wrong direction.', 'Mean − mode has the sign of the coefficient, so the mean lies on the other side of the mode.', true),

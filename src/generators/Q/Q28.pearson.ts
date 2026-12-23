@@ -64,6 +64,7 @@ export const pearsonMedianTemplate: Template<McqQuestion> = {
         err(-sk, 'Took the mean away from the median.', 'The numerator is mean minus median.'),
         err(-gap / sd, 'Took the mean away from the median and left out the 3.', 'The numerator is 3 × (mean − median).'),
         err((2 * gap) / sd, 'Multiplied by 2 instead of 3.', 'Mean minus mode is about three times mean minus median.'),
+        err(Math.abs((9 * gap) / sd) <= 3 ? (9 * gap) / sd : NaN, 'Worked out the mode as 3 × median − 2 × mean and then multiplied by 3 again.', 'Mean minus that mode already equals 3 × (mean − median), so no second 3 is needed.'),
       ],
       format: COEFFICIENT,
     });
@@ -81,7 +82,7 @@ export const pearsonVarianceTemplate: Template<McqQuestion> = {
     const gap = (rng.bool() ? 1 : -1) * rng.pick([0.5, 1, 1.5, 2, 2.5, 3, 4]);
     const sk = roundSafe(gap / sd, 2);
     if (sk === null || Math.abs(sk) > 1.2) return null;
-    const about = rng.pick(['the minutes customers wait at a bank', 'the pieces packed by a team each hour', 'the marks in a short test', 'the litres of milk sold by a booth each morning', 'the cups of tea sold each hour']);
+    const about = rng.pick(['the minutes customers wait at a bank', 'the marks in a short test', 'the litres of milk sold by a booth each morning', 'the kilometres driven by taxis in a shift', 'the kilograms of vegetables sold from carts in a day']);
     return figureMcq(rng, {
       prompt: rich(`For ${about}, the mean is ${plain(mean)}, the mode is ${plain(mean - gap)} and the variance is ${plain(sd * sd)}. What is Karl Pearson’s coefficient of skewness?`),
       conventions: [WITH_MODE, DP2],
@@ -143,6 +144,7 @@ function fromSums(name: string, conceptId: string, difficulty: 'medium' | 'compl
           median
             ? err(-gap / sd, 'Took the mean away from the median and left out the 3.', 'The numerator is 3 × (mean − median).')
             : err(-gap / (sd * sd), 'Took the mean away from the mode and divided by the variance.', 'The numerator is mean minus mode and the divisor is the standard deviation.'),
+          ...(median ? [err(Math.abs((9 * gap) / sd) <= 3 ? (9 * gap) / sd : NaN, 'Worked out the mode as 3 × median − 2 × mean and then multiplied by 3 again.', 'Mean minus that mode already equals 3 × (mean − median), so no second 3 is needed.')] : []),
         ],
         format: COEFFICIENT,
       });

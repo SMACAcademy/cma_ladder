@@ -141,6 +141,7 @@ const lesson: LessonBlock[] = [
     type: 'text',
     md: [
       '**Measuring it**',
+      '• **Reading the shape**: with positive skewness mean > median > mode, and Q₃ lies further from the median than Q₁ does. With negative skewness both are reversed.',
       '• **Absolute measures**: mean − mode, mean − median or median − mode. They carry the unit of the data, so sets in different units cannot be compared.',
       '• **Karl Pearson’s coefficient**: (mean − mode) ÷ standard deviation.',
       '• **When the mode is ill defined**, as when two values tie for the highest frequency: 3 × (mean − median) ÷ standard deviation. It lies between −3 and +3, and in practice mostly between −1 and +1.',
