@@ -10,6 +10,7 @@ import type { Template } from '../api';
 import { person } from './Q05.shared';
 import {
   Fraction,
+  LN,
   answerFigure,
   answerText,
   between,
@@ -141,6 +142,44 @@ export const limitByFactorsTemplate: Template<McqQuestion> = {
     const f = between(q.prompt.text, 'limit of ', ' as x');
     const at = numIn(q.prompt.text, /tends to (\d+)/);
     return [at - 1e-5, at + 1e-5].every((x) => near(evalExpr(f, { x }), answerFigure(q)));
+  },
+};
+
+// ---------------------------------------------------------------- c10: the two standard limits
+
+export const standardLimitTemplate: Template<McqQuestion> = {
+  ...mcqMeta('standard-limit', 'c10', 'medium'),
+  generate: withRetries((rng): McqBody | null => {
+    const [a, b] = [rng.int(2, 9), rng.int(2, 9)];
+    if (a === b) return null;
+    const exponential = rng.bool();
+    const top = exponential ? `(e^(${a}x) − 1)` : `log(1 + ${a}x)`;
+    const answer = new Fraction(a, b);
+    return valueMcq(rng, {
+      prompt: rich(`Find the limit of ${top}/(${b}x) as x tends to 0.`),
+      conventions: exponential ? [] : [LN],
+      hints: [
+        exponential ? 'As t tends to 0, (eᵗ − 1)/t tends to 1.' : 'As t tends to 0, log(1 + t)/t tends to 1.',
+        `Take t as ${a}x, so that ${a}x is needed under the line too.`,
+      ],
+      working: [
+        step('Make the standard form', `${top}/(${b}x) = ${top}/(${a}x) × ${a}/${b}`),
+        step('Limit of the first part', `${top}/(${a}x) tends to 1`),
+        step('Limit', `1 × ${a}/${b} = ${answer.toString()}`),
+      ],
+      explanation: `The standard limit needs the same ${a}x above and below the line. Only the factor ${a}/${b} is left over.`,
+      answer,
+      errors: [
+        err(whole(1), 'Used the standard limit without matching the coefficients.', `The top has ${a}x but the bottom has ${b}x, so a factor of ${a}/${b} remains.`, true),
+        err(whole(0), 'Read 0/0 as 0.', '0/0 has no value of its own; bring in the standard limit.'),
+        err(new Fraction(b, a), 'Turned the factor upside down.', `The ${a} comes from the top and the ${b} from the bottom, so the factor is ${a}/${b}.`),
+        err(whole(a), `Left out the ${b} under the line.`, `The ${b} in ${b}x still divides the limit.`),
+      ],
+    });
+  }),
+  verify(q) {
+    const f = between(q.prompt.text, 'limit of ', ' as x');
+    return [-1e-5, 1e-5].every((x) => near(evalExpr(f, { x }), answerFigure(q)));
   },
 };
 

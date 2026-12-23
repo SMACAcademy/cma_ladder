@@ -39,6 +39,7 @@ const PLAN: [string, Difficulty, string][] = [
   ['Q13.marginal-profit-from-demand', 'medium', 'c8'],
   ['Q13.maximum-of-a-profit-function', 'medium', 'c9'],
   ['Q13.limit-by-factors', 'medium', 'c10'],
+  ['Q13.standard-limit', 'medium', 'c10'],
   ['Q13.limit-at-infinity', 'medium', 'c10'],
   ['Q13.constant-for-continuity', 'medium', 'c10'],
   ['Q13.where-a-curve-rises-or-falls', 'medium', 'c9'],

@@ -494,6 +494,10 @@ describe('Q13 probe: functions, limits, demand and slopes', () => {
       const at = n(m?.[2]);
       const L = evalExpr(m?.[1] ?? '', { x: at + 1e-5 });
       for (const o of q.options) expect(near(figure(o.text), L, 1e-3), `${seed} ${o.text}`).toBe(o.id === q.answer);
+      const s = build('standard-limit', seed);
+      const h = /limit of (.+) as x tends to 0/.exec(s.prompt.text)?.[1] ?? '';
+      const S = evalExpr(h, { x: 1e-5 });
+      for (const o of s.options) expect(near(figure(o.text), S, 1e-3), `${seed} ${o.text}`).toBe(o.id === s.answer);
       const r = build('limit-at-infinity', seed);
       const g = /limit of (.+) as x tends/.exec(r.prompt.text)?.[1] ?? '';
       const G = evalExpr(g, { x: 1e7 });

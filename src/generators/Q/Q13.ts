@@ -46,6 +46,7 @@ import {
   functionValueTemplate,
   limitAtInfinityTemplate,
   limitByFactorsTemplate,
+  standardLimitTemplate,
   marginalRevenueTemplate,
   risingRangeTemplate,
 } from './Q13.limits';
@@ -82,6 +83,7 @@ export const templates: Template[] = [
   marginalProfitTemplate,
   quadraticProfitTemplate,
   limitByFactorsTemplate,
+  standardLimitTemplate,
   limitAtInfinityTemplate,
   continuityConstantTemplate,
   risingRangeTemplate,

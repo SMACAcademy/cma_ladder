@@ -160,7 +160,7 @@ const lesson: LessonBlock[] = [
     md: [
       '**Functions, limits and the derivative**',
       '• **Function**: y = f(x) gives one value of y for each value of x it accepts. The accepted values of x are the domain and the values of y obtained are the range. f is **even** when f(−x) = f(x), and **odd** when f(−x) = −f(x).',
-      '• **Limit**: the value f(x) closes in on as x closes in on a number, whether or not f has a value there. If direct substitution gives 0/0, factorise and cancel first. As x tends to infinity, divide the top and the bottom by the highest power of x.',
+      '• **Limit**: the value f(x) closes in on as x closes in on a number, whether or not f has a value there. If direct substitution gives 0/0, factorise and cancel first. Two standard limits at 0/0: as x tends to 0, (eˣ − 1)/x and log(1 + x)/x both tend to 1. As x tends to infinity, divide the top and the bottom by the highest power of x.',
       '• **Continuity**: f is continuous at x = a when the limit from the left, the limit from the right and f(a) are all the same number, so the curve has no break there.',
       '• **Definition**: for y = f(x), the derivative is the limit of [f(x + h) − f(x)]/h as h tends to 0. It is written dy/dx or f′(x), and is also called the differential coefficient of y with respect to x. Finding it is called differentiation, and finding it straight from the limit is working from the first principle (ab initio).',
       '• **At a point**: f is differentiable at x = c when the limit of [f(x) − f(c)]/(x − c) as x tends to c exists. A function differentiable at a point is continuous there.',
@@ -285,6 +285,7 @@ const cards: Card[] = [
   card(31, 'c10', 'Limit as x grows without end', 'Divide the top and the bottom by the highest power of x. Every term with x left under the line tends to 0.', '(6x² + x)/(2x² − 7) tends to 6/2 = 3.', 'Keeping the constant terms, which fade away for large x.'),
   card(32, 'c10', 'Continuous at a point', 'f is continuous at x = a when the left limit, the right limit and f(a) are equal.', 'f(x) = 2x + 1 for x ≤ 3 and 10 − x for x > 3: both sides give 7 at x = 3, so there is no break.', 'Checking only that f(a) exists.'),
   card(33, 'c9', 'Increasing and decreasing', 'f(x) rises where f′(x) is positive and falls where f′(x) is negative.', 'f(x) = x² − 8x: f′(x) = 2x − 8, so f falls for x < 4 and rises for x > 4.', 'Reading the sign of f(x) instead of f′(x).'),
+  card(34, 'c10', 'Two standard limits', 'As x tends to 0, (eˣ − 1)/x tends to 1 and log(1 + x)/x tends to 1. The same x must stand above and below the line.', '(e^(6x) − 1)/(2x) as x tends to 0: this is (e^(6x) − 1)/(6x) × 6/2, so the limit is 3.', 'Answering 1 when the coefficients of x do not match.'),
 ];
 
 // ---------------------------------------------------------------- hand-written questions
@@ -565,6 +566,7 @@ const ladder = [
   questionLevel(T, 6, 'medium', 'Rules at work', 10, 0.7, {
     templateIds: [
       'Q13.limit-by-factors',
+      'Q13.standard-limit',
       'Q13.limit-at-infinity',
       'Q13.constant-for-continuity',
       'Q13.quotient-rule',
