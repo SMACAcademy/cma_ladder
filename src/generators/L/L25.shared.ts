@@ -28,7 +28,7 @@ export const INTERIM_PCT = 20;
 export const DEPOSIT_PCT = 20;
 
 export const PERIODS = `Take the periods as: a cheque is valid for ${VALIDITY_TEXT} from its date (for cheques dated from ${validFrom}); notice of demand within ${NOTICE_DAYS} days of the information from the bank; payment within ${PAY_DAYS} days of receipt of the notice; complaint within 1 month of the date the cause of action arises.`;
-export const COUNTING = 'Leave out the day a period starts from. A period in months ends on the same date of the final month. Take every date as a day on which the step can be done.';
+export const COUNTING = 'Leave out the day a period starts from. A period in months ends on the same date of the final month, or on its last day if it has no such date. Take every date as a day on which the step can be done.';
 export const CAUSE_DAY = 'The cause of action arises on the day after the days allowed for payment end.';
 
 // ---------------------------------------------------------------- dates, by two routes
@@ -113,15 +113,15 @@ export const TIMES: Stmt[] = [
 // ---------------------------------------------------------------- c3: punishment and money
 
 export const PENALTY: Stmt[] = [
-  T('jail', 'The punishment may be imprisonment of up to two years.', 'Section 138 fixes two years as the longest term.', 'Thought the section allows only a fine.'),
-  F('jail', 'Section 138 allows only a fine and never imprisonment.', 'The court may order imprisonment, a fine, or both.', 'Thought the section allows only a fine.'),
-  T('fine', 'The fine may go up to twice the amount of the cheque.', 'The limit is set by the amount of the cheque and not by the total debt.', 'Worked on the wrong amount.'),
+  T('jail', 'The court may send the drawer to prison for a term of up to two years.', 'Section 138 fixes two years as the longest term.', 'Thought the section allows only a fine.'),
+  F('jail', 'Section 138 allows the court to order a fine but never to order imprisonment.', 'The court may order imprisonment, a fine, or both.', 'Thought the section allows only a fine.'),
+  T('fine', 'The fine may go up to twice the amount of the cheque, whatever the total debt is.', 'The limit is set by the amount of the cheque and not by the total debt.', 'Worked on the wrong amount.'),
   F('fine', 'The fine may go up to twice the total debt, even if the cheque was for a part of it.', 'The limit is twice the amount of the cheque.', 'Worked on the debt instead of the cheque.'),
   T('interim', 'Interim compensation cannot be more than 20% of the amount of the cheque.', 'Section 143A sets this ceiling.', 'Forgot the ceiling.'),
   F('interim', 'The court must order interim compensation in every case under Section 138.', 'Section 143A says “may”: the court decides whether to order it.', 'Took a choice for a duty.'),
-  T('repay', 'If the drawer is acquitted, the complainant must repay the interim compensation with interest.', 'Section 143A provides for repayment at the bank rate.', 'Thought the money is kept in every case.'),
+  T('repay', 'If the drawer is acquitted, interim compensation must be repaid with interest.', 'Section 143A provides for repayment at the bank rate.', 'Thought the money is kept in every case.'),
   F('add', 'Interim compensation already paid is added to the fine that is payable at the end.', 'The fine or compensation is reduced by what was paid as interim compensation.', 'Added what should be taken away.'),
-  T('appeal', 'An appeal court may order a convicted drawer to deposit at least 20% of the fine or compensation.', 'Section 148 says so, and the sum is in addition to any interim compensation paid.', 'Forgot the deposit on appeal.'),
+  T('appeal', 'An appeal court may order a deposit of at least 20% of the fine or compensation.', 'Section 148 says so, and the sum is in addition to any interim compensation paid.', 'Forgot the deposit on appeal.'),
   F('both', 'A court has to choose between imprisonment and a fine and cannot order both.', 'The section allows either or both.', 'Overlooked the words “or with both”.'),
 ];
 
@@ -129,13 +129,13 @@ export const PENALTY: Stmt[] = [
 
 export const PRESUME: Stmt[] = [
   T('presume', 'The court presumes that the holder received the cheque for a debt or liability.', 'Section 139 says so, until the drawer shows the contrary.', 'Put the first burden on the holder.'),
-  F('presume', 'The holder must first prove the debt with documents before the case can go on.', 'Section 139 starts with a presumption in favour of the holder.', 'Put the first burden on the holder.'),
+  F('presume', 'The holder must first prove the debt with documents before the case can go any further.', 'Section 139 starts with a presumption in favour of the holder.', 'Put the first burden on the holder.'),
   T('rebut', 'The drawer may rebut the presumption by showing that no debt probably existed.', 'The drawer need show only that this is probable, not prove it beyond reasonable doubt.', 'Thought the presumption is final.'),
-  F('final', 'The presumption of a debt under Section 139 can never be displaced by evidence.', 'It lasts only until the contrary is proved.', 'Thought the presumption is final.'),
+  F('final', 'The presumption of a debt under Section 139 can never be displaced, whatever the evidence.', 'It lasts only until the contrary is proved.', 'Thought the presumption is final.'),
   T('belief', 'It is no defence that the drawer had no reason to think the cheque might be returned.', 'Section 140 shuts out this defence.', 'Took honest belief for a defence.'),
   F('belief', 'A drawer who honestly forgot how much was in the account has a good defence.', 'Section 140 shuts out the plea that the drawer had no reason to believe the cheque might be dishonoured.', 'Took honest belief for a defence.'),
   T('paid', 'Full payment of the cheque within 15 days of receiving the notice prevents the offence.', 'The offence needs a failure to pay within that time.', 'Thought the return alone makes the offence.'),
-  F('late', 'Payment two months after the notice wipes out the offence by itself.', 'By then the offence was complete. The parties may still settle the case.', 'Took a late payment for a payment in time.'),
+  F('late', 'Payment two months after the notice still wipes out the offence, without any settlement.', 'By then the offence was complete. The parties may still settle the case.', 'Took a late payment for a payment in time.'),
   T('slip', 'The bank’s slip marked “cheque returned” is accepted as proof of dishonour until disproved.', 'Section 146 lets the court presume dishonour from the slip.', 'Thought a bank officer must always give evidence.'),
   F('refuse', 'A drawer who refuses to take the notice from the postal worker has not been given notice.', 'A notice sent to the right address and refused is treated as served.', 'Let the drawer gain by refusing the notice.'),
 ];

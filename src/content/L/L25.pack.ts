@@ -14,7 +14,7 @@ const FRAME = 'Answer under the Negotiable Instruments Act, 1881, as in force no
 const validity = factEntry('chequeValidityMonths', '2027-01-03');
 const VALID = `${validity.value} months`;
 const PERIODS = `Take the periods as: a cheque is valid for ${VALID} from its date; notice of demand within 30 days of the information from the bank; payment within 15 days of receipt of the notice; complaint within 1 month of the date the cause of action arises.`;
-const COUNTING = 'Leave out the day a period starts from. A period in months ends on the same date of the final month. The cause of action arises on the day after the days allowed for payment end.';
+const COUNTING = 'Leave out the day a period starts from. A period in months ends on the same date of the final month, or on its last day if it has no such date. The cause of action arises on the day after the days allowed for payment end. Take every date as a day on which the step can be done.';
 
 const concepts: Concept[] = [
   { id: 'c1', title: 'The ingredients of the offence', oneLiner: 'A cheque on the drawer’s own account, for an enforceable debt, returned for want of funds, then a notice and no payment.', links: ['c2', 'c4'] },
@@ -96,7 +96,7 @@ const lesson: LessonBlock[] = [
         ['A company’s cheque: who is liable? (Section 141)', 'The company, and every person in charge of and responsible for its business at the time; also any officer whose consent, connivance or neglect led to the offence. A firm is treated as a company and a partner as a director'],
         ['Who is not?', 'A director merely as a director; a shareholder; a person in charge who proves lack of knowledge or all due care; a nominee of the Government on the board'],
         ['Who complains, and how?', 'The payee or the holder in due course, in writing, to the court. Not the police'],
-        ['Which court?', 'A Judicial Magistrate of the first class, where the payee’s branch is if the cheque was collected through an account; otherwise where the drawee branch is'],
+        ['Which court?', 'A Judicial Magistrate of the first class, where the payee keeps the account through which the cheque was collected; if no account was used, where the drawer’s branch is'],
         ['Can the parties settle?', 'Yes. The offence is compoundable (Section 147)'],
       ],
     },
@@ -134,12 +134,12 @@ const cards: Card[] = [
   card(17, 'c5', 'Defences under Section 141', 'No knowledge of the offence, or all due care to prevent it; the person in charge must prove it. Government nominees on the board are exempt.', 'A director in charge proves that it happened without any knowledge of it.', 'Thinking the company is freed as well.'),
   card(18, 'c5', 'Does Section 141 cover a firm?', 'Yes. “Company” includes a firm and “director” includes a partner. A sole owner is simply the drawer.', 'A partner who runs the firm is liable with it.', 'Reading “company” too narrowly.'),
   card(19, 'c6', 'Who complains, and to whom?', 'The payee or the holder in due course, in writing, to a court not below a Judicial Magistrate of the first class.', 'A complaint at a police station does not start the case.', 'Expecting the bank or the police to act.'),
-  card(20, 'c6', 'Which place?', 'Cheque collected through an account: the court of the payee’s home branch. Otherwise: the court of the drawee branch.', 'Payee’s account in Kochi, drawer in Jaipur: Kochi.', 'Going to the place where the drawer lives.'),
+  card(20, 'c6', 'Which place?', 'Cheque collected through an account: the court of the payee’s home branch. Otherwise: the court of the branch where the drawer has the account.', 'Payee’s account in Kochi, drawer in Jaipur: Kochi.', 'Going to the place where the drawer lives.'),
   card(21, 'c6', 'Can the case be settled?', 'Yes, every offence under the Act is compoundable (Section 147). A civil suit for the money is also open.', 'The drawer pays the cheque and costs during the trial.', 'Thinking that a criminal case can never be settled.'),
 ];
 
 const handwritten: McqQuestion[] = [
-  ask('hw:L25:01', 'c1', 'easy', 'Naina promises a donation of ₹ 60,000 to a music club and gives a cheque. It is returned for insufficient funds. The club sends a notice in time and Naina does not pay. Is this an offence under Section 138?', [
+  ask('hw:L25:01', 'c1', 'easy', 'Naina promises a donation of ₹ 60,000 to a music club and gives a cheque. The club has spent nothing on the strength of the promise. The cheque is returned for insufficient funds. The club sends a notice in time and Naina does not pay. Is this an offence under Section 138?', [
     ['No, as a promised donation is not an enforceable debt'],
     ['Yes, as the cheque was returned and notice was given', 'Left out the debt.', 'The cheque must also be for a legally enforceable debt or liability.'],
     ['Yes, as a club depends on its donors', 'Decided by sympathy.', 'The need of the club does not create a debt.'],

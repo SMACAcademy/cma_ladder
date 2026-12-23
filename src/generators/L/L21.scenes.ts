@@ -7,12 +7,14 @@ const UNION = 'Parliament alone, under the Union List';
 const STATE = 'The State Legislature, under the State List';
 const BOTH = 'Parliament and the State Legislature, under the Concurrent List';
 const REST = 'Parliament alone, under its residuary power';
+const NOBODY = 'No legislature, until the Constitution is amended';
 
 const list = classScene({
   [UNION]: 'The Union List holds matters of national reach, such as defence, currency and banking.',
   [STATE]: 'The State List holds local matters, such as police, public health and agriculture.',
   [BOTH]: 'The Concurrent List holds shared matters, such as contracts, insolvency and education.',
   [REST]: 'The residuary power covers only a subject that none of the three lists contains.',
+  [NOBODY]: 'No amendment is needed: the residuary power already covers such a subject.',
 });
 
 export const LISTS: Scene[] = [
@@ -25,7 +27,7 @@ export const LISTS: Scene[] = [
   list('contract', 'A law is planned on contracts, other than contracts about agricultural land.', BOTH, 'Contracts are in the Concurrent List, so both can legislate, and the central law ordinarily prevails in a conflict.', [UNION, 'Thought commerce belongs to Parliament alone.'], [STATE, 'Thought private dealings are a State matter.'], [REST, 'Thought contracts are missing from the lists.']),
   list('insolvency', 'A law is planned on bankruptcy and insolvency.', BOTH, 'Bankruptcy and insolvency are in the Concurrent List.', [UNION, 'Thought the subject belongs to Parliament because the Code of 2016 is a central Act.'], [STATE, 'Thought debts are a local matter.'], [REST, 'Thought insolvency is missing from the lists.']),
   list('education', 'A law is planned on the running of schools and colleges.', BOTH, 'Education has been in the Concurrent List since the Constitution was amended in 1976.', [STATE, 'Used the position before education was moved.'], [UNION, 'Thought education belongs to Parliament alone.'], [REST, 'Thought education is missing from the lists.']),
-  list('new', 'A law is planned on a new kind of activity that appears in none of the three lists.', REST, 'A subject outside all three lists falls to Parliament’s residuary power.', [STATE, 'Gave unlisted subjects to the States.'], [BOTH, 'Thought an unlisted subject is shared.'], [UNION, 'Reached the right body by the wrong route: the subject is not in the Union List.']),
+  list('new', 'A law is planned on a new kind of activity that appears in none of the three lists.', REST, 'A subject outside all three lists falls to Parliament’s residuary power.', [STATE, 'Gave unlisted subjects to the States.'], [BOTH, 'Thought an unlisted subject is shared.'], [NOBODY, 'Thought a subject outside the lists is closed to every legislature.']),
 ];
 
 // ---------------------------------------------------------------- c4: what kind of law is it

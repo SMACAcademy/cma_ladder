@@ -15,7 +15,7 @@ export const VALID: Stmt[] = [
   F('minor', 'An online purchase by a person aged 15 binds that person like any other.', 'A minor is not competent to contract, on paper or online.', 'Let the electronic form cure a lack of capacity.'),
   T('sign', 'Many contracts, online and on paper, are valid without any signature at all.', 'A signature is needed only where a law or the parties require one; most contracts may even be oral.', 'Thought every contract must be signed.'),
   F('sign', 'Every electronic contract is void unless both parties sign it digitally.', 'Consent may be shown by conduct such as a click; a digital signature is needed only where a law or the parties ask for it.', 'Made a signature a condition of every contract.'),
-  T('stage', 'Section 10A covers proposals, acceptances and revocations sent electronically.', 'It names the communication of proposals, their acceptance, their revocation and acceptances, all in electronic form.', 'Thought only the final contract may be electronic.'),
+  T('stage', 'Section 10A covers proposals, acceptances and revocations sent electronically.', 'It names proposals, acceptances and the revocation of either, expressed in electronic form.', 'Thought only the final contract may be electronic.'),
   F('record', 'A law that asks for writing can never be satisfied by an electronic record.', 'Section 4 accepts an electronic record that can be used later, unless the document is excluded.', 'Forgot the legal recognition of electronic records.'),
   T('proof', 'An electronic record can be used as evidence if the law of evidence is followed.', 'The Bharatiya Sakshya Adhiniyam, 2023 allows it and asks for a certificate in certain cases.', 'Thought a court accepts only paper.'),
   F('void', 'An agreement for an unlawful object becomes enforceable if it is made on a website.', 'Electronic form does not cure an unlawful object.', 'Let the electronic form cure an unlawful object.'),
@@ -54,16 +54,16 @@ export const SENDER: Stmt[] = [
 // ---------------------------------------------------------------- c4: time and place
 
 export const CLOCK: Stmt[] = [
-  T('out', 'A message is dispatched when it enters a computer resource outside the originator’s control.', 'Section 13 fixes the moment of dispatch in this way.', 'Took the moment of writing for the moment of dispatch.'),
+  T('out', 'A message is dispatched when it enters a computer resource that the originator does not control.', 'Section 13 fixes the moment of dispatch in this way.', 'Took the moment of writing for the moment of dispatch.'),
   F('out', 'A message is dispatched when it is typed and saved in the originator’s own drafts folder.', 'It is still under the originator’s control at that point.', 'Took saving for sending.'),
-  T('named', 'If an inbox has been named, a message is received when it enters that inbox.', 'It need not have been opened or read.', 'Waited for the message to be read.'),
+  T('named', 'A message sent to the inbox that the addressee named is received once it enters that inbox.', 'It need not have been opened or read.', 'Waited for the message to be read.'),
   F('named', 'A message sent to the inbox that the addressee named is received only when it is read.', 'Entry into the named inbox is enough.', 'Waited for the message to be read.'),
-  T('other', 'A message sent to an inbox other than the named one is received when the addressee retrieves it.', 'The sender did not use the agreed route, so entry alone is not enough.', 'Applied the rule for the named inbox.'),
+  T('other', 'A message sent to an inbox other than the named one is received when it is retrieved.', 'The sender did not use the agreed route, so entry alone is not enough.', 'Applied the rule for the named inbox.'),
   F('other', 'A message sent to an inbox other than the named one is never received, even if it is opened.', 'It is received when the addressee retrieves it.', 'Thought a wrong route defeats the message for good.'),
-  T('place', 'A message is treated as received at the addressee’s place of business, wherever the server is.', 'Section 13 looks at the place of business and not at the machines.', 'Looked at the place of the server.'),
+  T('place', 'A message is received at the addressee’s place of business, wherever the server is.', 'Section 13 looks at the place of business and not at the machines.', 'Looked at the place of the server.'),
   F('place', 'A message is treated as sent from the city where the originator happens to be travelling.', 'It is treated as sent from the originator’s place of business, unless otherwise agreed.', 'Looked at where the person was.'),
-  T('main', 'If a trader has several places of business, the principal one counts.', 'Section 13 picks the principal place of business.', 'Picked the branch that handled the message.'),
-  F('agree', 'The parties can never agree on a time of receipt different from that in the Act.', 'The rules on time and place apply unless the originator and the addressee agree otherwise.', 'Thought the rules cannot be changed by agreement.'),
+  T('main', 'Where a trader has several places of business, the principal one is the one that counts.', 'Section 13 picks the principal place of business.', 'Picked the branch that handled the message.'),
+  F('agree', 'The parties can never agree on a time of receipt that is different from the one in the Act.', 'The rules on time and place apply unless the originator and the addressee agree otherwise.', 'Thought the rules cannot be changed by agreement.'),
 ];
 
 // ---------------------------------------------------------------- c5: signatures

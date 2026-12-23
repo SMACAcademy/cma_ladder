@@ -118,8 +118,8 @@ interface Ladder {
 }
 
 const LADDERS: readonly Ladder[] = [
-  { matter: 'A suit for the price of goods was decided by a Civil Judge.', steps: ['Civil Judge', 'District Judge', 'High Court', 'Supreme Court'] },
-  { matter: 'A complaint about a faulty lift was decided by a District Consumer Commission.', steps: ['District Consumer Commission', 'State Consumer Commission', 'National Consumer Commission', 'Supreme Court'] },
+  { matter: 'A suit for a small sum due on goods was decided by a Civil Judge.', steps: ['Civil Judge', 'District Judge', 'High Court', 'Supreme Court'] },
+  { matter: 'A complaint about a faulty lift was decided by a District Consumer Commission.', steps: ['District Consumer Commission', 'State Consumer Commission', 'National Consumer Commission'] },
   { matter: 'A petition about the running of a company was decided by the National Company Law Tribunal.', steps: ['National Company Law Tribunal', 'National Company Law Appellate Tribunal', 'Supreme Court'] },
   { matter: 'A penalty on a stock broker was ordered by SEBI.', steps: ['SEBI', 'Securities Appellate Tribunal', 'Supreme Court'] },
   { matter: 'An income tax appeal was decided by the Income Tax Appellate Tribunal.', steps: ['Income Tax Appellate Tribunal', 'High Court', 'Supreme Court'] },
@@ -143,7 +143,7 @@ export const appealPath = custom(
       const i = l.steps.indexOf(s);
       return i <= at ? err<string>(s, 'Gave the forum that has already decided the appeal.', `${who} has lost there; the next step is the ${right}.`) : err<string>(s, `Missed out the ${right}.`, `The ${right} comes first.`);
     });
-    const others = rng.shuffle(FORUMS.filter((f) => !l.steps.includes(f))).map((f) => err<string>(f, 'Took a forum from a different ladder.', `It does not hear appeals in this kind of case. The next step is the ${right}.`));
+    const others = rng.shuffle(FORUMS.filter((f) => !l.steps.includes(f))).map((f) => err<string>(f, 'Took a forum from a different ladder.', `From the ${l.steps[at]} the next step in this kind of case is the ${right}.`));
     const all = [...wrong, ...others];
     return {
       prompt: { text: `${l.matter} ${lost} Where does the next appeal lie?` },

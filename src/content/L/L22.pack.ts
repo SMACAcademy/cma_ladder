@@ -55,7 +55,7 @@ const lesson: LessonBlock[] = [
       caption: 'Civil side and criminal side below the High Court',
       head: ['Civil', 'Criminal'],
       rows: [
-        ['Court of the District Judge: principal civil court of the district; also hears appeals', 'Court of Session: any sentence the law allows; a death sentence needs the High Court’s confirmation'],
+        ['Court of the District Judge: principal civil court of the district; also hears appeals from Civil Judges. A further appeal goes to the High Court on a substantial question of law', 'Court of Session: any sentence the law allows; a death sentence needs the High Court’s confirmation. It also hears appeals from Judicial Magistrates'],
         ['Civil Judges of the senior and junior divisions (names differ between States)', 'Chief Judicial Magistrate: up to 7 years. Judicial Magistrate, first class: up to 3 years. Second class: up to 1 year'],
         ['Procedure: Code of Civil Procedure, 1908', 'Procedure: Bharatiya Nagarik Suraksha Sanhita, 2023. Offences: Bharatiya Nyaya Sanhita, 2023. Proof: Bharatiya Sakshya Adhiniyam, 2023. All three began on 1 July 2024'],
       ],
@@ -81,7 +81,7 @@ const lesson: LessonBlock[] = [
       caption: 'Some tribunals and commissions',
       head: ['Dispute', 'First forum', 'Next step'],
       rows: [
-        ['Company matters; insolvency of companies', 'National Company Law Tribunal', 'National Company Law Appellate Tribunal'],
+        ['Company matters; insolvency of companies', 'National Company Law Tribunal', 'National Company Law Appellate Tribunal, then the Supreme Court on a question of law'],
         ['Income tax (after the departmental appeal)', 'Income Tax Appellate Tribunal', 'High Court, on a substantial question of law'],
         ['Recovery of bank loans', 'Debts Recovery Tribunal', 'Debts Recovery Appellate Tribunal'],
         ['Orders of SEBI', 'Securities Appellate Tribunal', 'Supreme Court, on a question of law'],

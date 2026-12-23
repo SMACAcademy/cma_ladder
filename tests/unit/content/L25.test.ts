@@ -25,7 +25,7 @@ const KEYS: Record<string, Record<string, string>> = {
 const WRONG: Record<string, string[]> = {
   INGREDIENTS: ['birthday gift', 'covers the whole', 'as soon as the bank returns', 'bill of exchange', 'meant to cheat'],
   TIMES: ['date written on the cheque', 'notice was written', 'day after the notice is posted', 'can never accept', 'by telephone'],
-  PENALTY: ['never imprisonment', 'twice the total debt', 'must order interim', 'is added to the fine', 'cannot order both'],
+  PENALTY: ['never to order imprisonment', 'twice the total debt', 'must order interim', 'is added to the fine', 'cannot order both'],
   PRESUME: ['must first prove', 'can never be displaced', 'honestly forgot', 'two months after', 'refuses to take'],
   COMPANY: ['Every director', 'has nothing to say', 'shareholders of a company', 'only its officers', 'resigned a year before'],
   COURT: ['bank that returned', 'no longer settle', 'police', 'convenient', 'gives up the right'],
