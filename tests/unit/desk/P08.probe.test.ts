@@ -167,7 +167,7 @@ describe('inter-process profit', () => {
 
 describe('all units as a marker reads them', () => {
   it('rupee figures of the guide appear in the answer, and every account asked for is given with a heading', () => {
-    for (const u of units.filter((x) => x.id !== 'C10.d8')) {
+    for (const u of units.filter((x) => x.topicId === 'C10' && x.id !== 'C10.d8')) {
       for (const seed of SEEDS.slice(0, 150)) {
         const s = deskSheet(u, seed);
         const answer = s.answer.flatMap((p) => [p.text, ...(p.tables ?? []).flatMap((t) => [t.caption ?? '', ...t.rows.flat()])]).join('\n');

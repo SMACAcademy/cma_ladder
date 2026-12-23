@@ -96,6 +96,15 @@ export function deskSuite(units: readonly DeskUnit[], { theory = [], noAccounts 
       expect(linked).toBeGreaterThanOrEqual(2 * SEEDS.length);
     });
 
+    it('shows every rupee figure of the guide in the answer, and gives no checkpoint away in its hint', () => {
+      for (const seed of SEEDS) {
+        const s = deskSheet(u, seed);
+        const answer = s.answer.flatMap(flat).join('\n');
+        for (const g of s.guide) for (const m of g.text.matchAll(/₹ ([\d,]+\d|\d)/g)) expect(answer, `seed ${seed}: ${g.text}`).toContain(m[1]);
+        for (const c of s.checkpoints) expect(`${c.look} `.includes(`₹ ${c.value.toLocaleString('en-IN')} `), c.look).toBe(false);
+      }
+    });
+
     it('fails its own check when a figure is changed', () => {
       const s = deskSheet(u, 9);
       const last = s.checkpoints.length - 1;
