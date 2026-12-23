@@ -1,7 +1,6 @@
 /**
  * E09 word templates: the features of perfect competition (c1), the price taker (c2), the two
- * equilibrium conditions (c3), reading a price against costs (c5), the supply curve (c6) and the
- * long run (c7). Wrong options are the confusions a learner really makes, usually the feature of
+ * equilibrium conditions (c3), reading a price against costs (c5), and the long run (c7). Wrong options are the confusions a learner really makes, usually the feature of
  * another market form or a condition taken for its neighbour.
  */
 import type { McqQuestion } from '@/content/types';
@@ -36,8 +35,16 @@ const FEATURE_WRONG = [
 
 export const featureTemplate = wordTemplate('feature-of-perfect-competition', 'c1', 'easy', [
   {
+    stem: 'What does perfect knowledge mean in a perfectly competitive market?',
+    correct: 'Every buyer and seller knows the going price',
+    wrong: FEATURE_WRONG,
+    hints: ['Whose knowledge, and of what?'],
+    working: 'Buyers and sellers are both fully informed about prices and conditions.',
+    explanation: 'Since everybody knows the price, nobody can sell for more or needs to accept less.',
+  },
+  {
     stem: 'Which of these is a feature of a perfectly competitive market?',
-    correct: 'A large number of buyers and sellers, none able to affect the price',
+    correct: 'No single buyer or seller is able to affect the price',
     wrong: FEATURE_WRONG,
     hints: ['Think of how much one seller matters to the whole market.'],
     working: 'Each seller’s share of total supply is too small to move the price.',
@@ -53,13 +60,13 @@ export const featureTemplate = wordTemplate('feature-of-perfect-competition', 'c
   },
   {
     stem: 'What must be true of the products sold in a perfectly competitive market?',
-    correct: 'They are identical, so buyers treat them as perfect substitutes',
+    correct: 'They are identical, whichever seller they come from',
     wrong: FEATURE_WRONG,
     hints: ['Would a buyer care which seller’s unit is bought?'],
     working: 'Identical goods mean no buyer prefers one seller to another.',
     explanation: 'Because the goods are perfect substitutes, all of them sell at one market price.',
   },
-]);
+], [], 2);
 
 const MARKET_WRONG = [
   err('Branded soaps and shampoos', 'Chose a market of differentiated brands.', 'Brands make products differ, which marks monopolistic competition.', true),
@@ -95,48 +102,11 @@ export const closestMarketTemplate = wordTemplate('closest-real-market', 'c1', '
   },
 ]);
 
-const IDENTICAL_GOODS = 'All firms sell an identical good';
-const MANY_SELLERS = 'There are a large number of buyers and sellers';
-const FREE_ENTRY = 'Firms are free to enter and leave the market';
-
-const PURE_WRONG = [
-  err(IDENTICAL_GOODS, 'Took a condition of pure competition for an extra condition.', 'Identical goods are already required for pure competition.', true),
-  err(MANY_SELLERS, 'Took a condition of pure competition for an extra condition.', 'A large number of buyers and sellers is already required for pure competition.'),
-  err(FREE_ENTRY, 'Took a condition of pure competition for an extra condition.', 'Free entry and exit is already required for pure competition.'),
-];
-
-export const pureOrPerfectTemplate = wordTemplate('pure-or-perfect-competition', 'c1', 'medium', [
-  {
-    stem: 'A market is purely competitive. Which further condition does it need to be perfectly competitive?',
-    correct: 'Buyers and sellers have perfect knowledge of the market',
-    wrong: PURE_WRONG,
-    hints: ['Pure competition rests on three conditions. Which of these is not one of them?'],
-    working: 'Pure competition needs many sellers, identical goods and free entry. Perfect knowledge goes beyond these.',
-    explanation: 'Perfect competition adds conditions such as perfect knowledge of the market to those of pure competition.',
-  },
-  {
-    stem: 'Which of these is required for perfect competition but not for pure competition?',
-    correct: 'Very low costs of finding a trading partner and completing a deal',
-    wrong: PURE_WRONG,
-    hints: ['Pure competition rests on three conditions. Which of these is not one of them?'],
-    working: 'Pure competition needs many sellers, identical goods and free entry. Very low transaction costs go beyond these.',
-    explanation: 'Very low transaction costs are one of the extra conditions that turn pure competition into perfect competition.',
-  },
-  {
-    stem: 'Which of these belongs to perfect competition but is not needed for pure competition?',
-    correct: 'Factors of production can move freely between firms and industries',
-    wrong: PURE_WRONG,
-    hints: ['Pure competition rests on three conditions. Which of these is not one of them?'],
-    working: 'Perfect mobility of factors goes beyond many sellers, identical goods and free entry.',
-    explanation: 'Perfect mobility of factors of production is one of the extra conditions of perfect competition.',
-  },
-], [], 2);
-
 // ---------------------------------------------------------------- c2: the price taker
 
 const CURVE_WRONG = [
-  err('Sloping downwards from left to right', 'Took the market demand curve for the firm’s.', 'The market’s demand curve slopes down, but one firm can sell any quantity at the market price.', true),
-  err('Vertical at the firm’s current output', 'Read perfectly elastic as perfectly inelastic.', 'A vertical curve has zero elasticity; a price taker’s curve is infinitely elastic.'),
+  err('Sloping downwards, as more is sold only at a lower price', 'Took the market demand curve for the firm’s.', 'The market’s demand curve slopes down, but one firm can sell any quantity at the market price.', true),
+  err('A vertical line at the output the firm makes at present', 'Read perfectly elastic as perfectly inelastic.', 'A vertical curve has zero elasticity; a price taker’s curve is infinitely elastic.'),
   err('Sloping upwards from left to right', 'Mixed the firm’s demand curve with its supply curve.', 'A supply curve slopes upwards; the demand facing the firm does not depend on its output.'),
   err('A rectangular hyperbola', 'Took the curve of unit elasticity.', 'That curve has elasticity of one; the firm’s curve is infinitely elastic.'),
 ];
@@ -152,7 +122,7 @@ export const firmDemandCurveTemplate = wordTemplate('firm-demand-curve', 'c2', '
   },
   {
     stem: 'Under perfect competition, which description fits the average revenue curve of a firm?',
-    correct: 'A horizontal line that is also its marginal revenue curve',
+    correct: 'A horizontal line, like its marginal revenue curve',
     wrong: CURVE_WRONG,
     hints: ['Every unit sells at the same price.'],
     working: 'Every unit sells at the market price, so AR = MR = price at every output.',
@@ -160,13 +130,13 @@ export const firmDemandCurveTemplate = wordTemplate('firm-demand-curve', 'c2', '
   },
   {
     stem: 'A firm’s demand curve is perfectly elastic because the firm is a price taker. How would that curve be described?',
-    correct: 'A horizontal line: the firm sells all it wishes at one price',
+    correct: 'Flat, at the one price the firm can get',
     wrong: CURVE_WRONG,
     hints: ['Perfectly elastic means an unlimited response at one price.'],
     working: 'Perfectly elastic demand is drawn as a horizontal line.',
     explanation: 'Infinite elasticity at the market price gives a horizontal line.',
   },
-], [], 2);
+], [], 3);
 
 const TAKER_WRONG = [
   err('Its sales stay the same, because the market demand curve slopes downwards', 'Applied the market’s demand curve to one firm.', 'Buyers can get an identical good elsewhere, so the firm’s own sales are what change.', true),
@@ -289,42 +259,6 @@ export const priceAgainstCostsTemplate: Template<McqQuestion> = {
     return answerText(q) === verdict(price, avc, atc);
   },
 };
-
-// ---------------------------------------------------------------- c6: which curve is supply
-
-const SUPPLY_WRONG = [
-  err('The whole of its marginal cost curve', 'Forgot the shut-down point.', 'Below the lowest average variable cost the firm supplies nothing.', true),
-  err('Its marginal cost curve above the lowest average total cost', 'Took the lowest ATC as the shut-down point.', 'Between the lowest AVC and the lowest ATC the firm makes a loss but keeps producing.'),
-  err('Its average variable cost curve above its lowest point', 'Read output from AVC.', 'The firm’s output at each price comes from price = MC, not from AVC.'),
-  err('Its average total cost curve above its lowest point', 'Read output from ATC.', 'The firm’s output at each price comes from price = MC, not from ATC.'),
-];
-
-export const supplyCurveTemplate = wordTemplate('which-part-is-supply', 'c6', 'medium', [
-  {
-    stem: 'Which curve is the short-run supply curve of a perfectly competitive firm?',
-    correct: 'Its marginal cost curve above the lowest average variable cost',
-    wrong: SUPPLY_WRONG,
-    hints: ['At each price the firm sets price = MC, unless it shuts down.'],
-    working: 'Price = MC gives output at each price; below the lowest AVC, output is zero.',
-    explanation: 'The firm’s short-run supply curve is the part of its MC curve above the lowest AVC.',
-  },
-  {
-    stem: 'For prices at which a perfectly competitive firm produces, the quantity it supplies is read from which curve?',
-    correct: 'The part of its marginal cost curve above the lowest average variable cost',
-    wrong: SUPPLY_WRONG,
-    hints: ['Which cost does the firm equate with the price?'],
-    working: 'The firm equates price with MC, so the MC curve shows the quantity at each price, above the lowest AVC.',
-    explanation: 'Each price picks out the output where price = MC, as long as AVC is covered.',
-  },
-  {
-    stem: 'A perfectly competitive firm is asked how much it will sell at each price. Which part of its cost curves gives the answer?',
-    correct: 'Marginal cost, from the lowest average variable cost upwards',
-    wrong: SUPPLY_WRONG,
-    hints: ['Below some price the firm sells nothing. Which price?'],
-    working: 'The firm supplies where price = MC, starting from the lowest AVC.',
-    explanation: 'The MC curve from the lowest AVC upwards shows the quantity supplied at each price.',
-  },
-]);
 
 // ---------------------------------------------------------------- c7: the long run
 

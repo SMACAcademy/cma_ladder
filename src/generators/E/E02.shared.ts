@@ -6,7 +6,6 @@
  */
 import type { Difficulty, Question } from '@/content/types';
 import type { Template } from '../api';
-import type { Statement } from './E01.shared';
 
 export { answerText, count, err, numericMcq, readNumber, RUPEES, rupeesIn, shows, withRetries, type McqBody, type OptionFormat } from '../shared/objective';
 
@@ -39,9 +38,6 @@ export function own<Q extends Question>(t: Template<Q>): Template<Q> {
     },
   };
 }
-
-/** A statement whose slip is explained by its model reason. */
-export const stated = (text: string, truth: boolean, reason: string, mistake: string): Statement => ({ text, truth, reason, mistake, why: reason });
 
 export const ON_THE_CURVE = 'Every combination in the table lies on the curve: all resources are fully used and technology does not change.';
 export const OC_MEANS = 'The opportunity cost of 1 more unit of a good is the amount of the other good given up to make it.';

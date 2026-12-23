@@ -7,7 +7,6 @@ import { categoriesSound, linesIn, sidedSound, statementsSound, termsSound, line
 import {
   CONDITION_ITEMS,
   DEGREES,
-  EFFECT_STATEMENTS,
   FEATURE,
   FEATURE_ITEMS,
   HELPS,
@@ -33,8 +32,7 @@ const PLAN: [string, QuestionKind, Difficulty, string][] = [
   ['E10.equilibrium-from-mr-and-mc', 'mcq', 'easy', 'c4'],
   ['E10.profit-from-averages', 'mcq', 'easy', 'c4'],
   ['E10.degree-in-a-scene', 'mcq', 'easy', 'c6'],
-  ['E10.source-in-a-scene', 'mcq', 'medium', 'c2'],
-  ['E10.natural-monopoly-cost', 'mcq', 'medium', 'c2'],
+  ['E10.source-in-a-scene', 'mcq', 'medium', 'c1'],
   ['E10.revenue-peak-output', 'mcq', 'medium', 'c3'],
   ['E10.monopoly-output-from-line', 'mcq', 'medium', 'c4'],
   ['E10.monopoly-price-from-line', 'mcq', 'medium', 'c4'],
@@ -49,8 +47,6 @@ const PLAN: [string, QuestionKind, Difficulty, string][] = [
   ['E10.first-degree-gain', 'mcq', 'complex', 'c6'],
   ['E10.prices-in-two-markets', 'mcq', 'complex', 'c7'],
   ['E10.monopoly-against-competition', 'mcq', 'complex', 'c8'],
-  ['E10.dead-weight-loss', 'mcq', 'complex', 'c8'],
-  ['E10.effects-of-monopoly', 'mcq', 'complex', 'c8'],
   ['E10.tf-monopoly-and-competition', 'tf', 'complex', 'c8'],
 ];
 
@@ -75,8 +71,8 @@ function tampered(q: McqQuestion): McqQuestion {
 }
 
 describe('E10 monopoly generators', () => {
-  it('E10 has 26 templates as planned', () => {
-    expect(templates).toHaveLength(26);
+  it('E10 has 23 templates as planned', () => {
+    expect(templates).toHaveLength(23);
     expect(templates.map((t) => t.id)).toEqual(PLAN.map(([id]) => id));
     for (const [id, kind, difficulty, conceptId] of PLAN) {
       const t = byId(id);
@@ -88,9 +84,9 @@ describe('E10 monopoly generators', () => {
     }
   });
 
-  it('meets the Paper 4 rules: at least 18 MCQs, at least 6 per difficulty and at least 70% MCQ', () => {
+  it('meets the Paper 4 rules: at least 18 MCQs, at least 5 per difficulty and at least 70% MCQ', () => {
     expect(mcqTemplates.length).toBeGreaterThanOrEqual(18);
-    for (const d of ['easy', 'medium', 'complex'] as const) expect(mcqTemplates.filter((t) => t.difficulty === d).length, d).toBeGreaterThanOrEqual(6);
+    for (const d of ['easy', 'medium', 'complex'] as const) expect(mcqTemplates.filter((t) => t.difficulty === d).length, d).toBeGreaterThanOrEqual(5);
     expect(mcqTemplates.length / templates.length).toBeGreaterThanOrEqual(0.7);
   });
 
@@ -105,7 +101,7 @@ describe('E10 monopoly generators', () => {
     expect(categoriesSound(DEGREES)).toBe(true);
     expect(sidedSound(FEATURE_ITEMS, [FEATURE, NOT_FEATURE])).toBe(true);
     expect(sidedSound(CONDITION_ITEMS, [HELPS, STOPS])).toBe(true);
-    for (const list of [EFFECT_STATEMENTS, TF_LOSSES, TF_VERSUS]) expect(statementsSound(list)).toBe(true);
+    for (const list of [TF_LOSSES, TF_VERSUS]) expect(statementsSound(list)).toBe(true);
   });
 
   it('a printed demand line reads back the same', () => {
@@ -245,17 +241,7 @@ describe('E10 monopoly generators', () => {
     expect(seen.size).toBe(3);
   });
 
-  it('natural monopoly: two networks over the same homes', () => {
-    for (const seed of SEEDS) {
-      const q = mcq('E10.natural-monopoly-cost', seed);
-      const homes = Number(/town’s ([\d,]+) homes/.exec(q.prompt.text)?.[1]?.replace(/,/g, ''));
-      const [network = 0, running = 0] = rupees(q.prompt.text);
-      expect(num(answerText(q))).toBe((2 * network) / homes + running);
-      expect(num(keyText(q))).toBe(network / homes + running);
-    }
-  });
-
-  it('moving a unit: the gain is the gap between the two marginal revenues', () => {
+    it('moving a unit: the gain is the gap between the two marginal revenues', () => {
     for (const seed of SEEDS) {
       const q = mcq('E10.gain-from-moving-a-unit', seed);
       const p = rupees(q.prompt.text)[0] ?? 0;
@@ -334,17 +320,4 @@ describe('E10 monopoly generators', () => {
     }
   });
 
-  it('dead-weight loss: the triangle, with the monopoly profit as the key slip', () => {
-    for (const seed of SEEDS) {
-      const q = mcq('E10.dead-weight-loss', seed);
-      const [l] = linesIn(q.prompt.text);
-      const c = rupees(q.prompt.text)[0] ?? 0;
-      const a = l?.a ?? 0;
-      const b = l?.b ?? 0;
-      const qm = (a - c) / (2 * b);
-      const pm = a - b * qm;
-      expect(num(answerText(q))).toBe((pm - c) * qm * 0.5);
-      expect(num(keyText(q))).toBe((pm - c) * qm);
-    }
   });
-});

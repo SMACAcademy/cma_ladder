@@ -12,7 +12,7 @@ import { templates } from '@/generators/E/E07';
 import { COST_SCENES } from '@/generators/E/E07.concepts';
 import { CURVES } from '@/generators/E/E07.short';
 import { LONG_RUN_STATEMENTS, SCALE_STATEMENTS, TF_SCALE, SCALE_GRID, INTERNAL_KINDS } from '@/generators/E/E07.long';
-import { SHORT_LONG_TF, BEHAVIOURS } from '@/generators/E/E07.concepts';
+import { SHORT_LONG_TF } from '@/generators/E/E07.concepts';
 
 const SEEDS = Array.from({ length: 301 }, (_, i) => 1000 + i);
 
@@ -199,24 +199,7 @@ describe('E07 probe: branches', () => {
     expect(seen.size).toBe(3);
   });
 
-  it('sunk-cost-in-a-decision: gain and loss, sunk cost never counted', () => {
-    const seen = new Set<string>();
-    for (const s of SEEDS) {
-      const q = build('sunk-cost-in-a-decision', s);
-      const [sunk = 0, more = 0, income = 0] = rupees(q.prompt.text);
-      const net = income - more;
-      seen.add(net > 0 ? 'gain' : 'loss');
-      expect(income).toBeGreaterThan(0);
-      expect(answer(q)).toBe(`A ${net > 0 ? 'gain' : 'loss'} of ₹ ${Math.abs(net).toLocaleString('en-IN')}`);
-      const byMistake = Object.fromEntries((q.errors ?? []).map((e) => [e.mistake, text(q, e.value as string)]));
-      expect(byMistake['Counted the sunk cost in the decision.']).toBe(`A loss of ₹ ${(sunk - net).toLocaleString('en-IN')}`);
-      expect(byMistake['Left out the further cost.']).toBe(`A gain of ₹ ${income.toLocaleString('en-IN')}`);
-      expect(byMistake['Added up the costs and left out the receipts.']).toBe(`A loss of ₹ ${(sunk + more).toLocaleString('en-IN')}`);
-    }
-    expect(seen.size).toBe(2);
-  });
-
-  it('diminishing-returns-from-costs: first rise of marginal cost, and each slip', () => {
+    it('diminishing-returns-from-costs: first rise of marginal cost, and each slip', () => {
     const lows = new Set<number>();
     for (const s of SEEDS) {
       const q = build('diminishing-returns-from-costs', s);
@@ -336,7 +319,6 @@ describe('E07 probe: theory pools', () => {
   it('every scene is reached, and no barred category is offered with it', () => {
     for (const [id, list] of [
       ['cost-concept-in-a-scene', COST_SCENES],
-      ['cost-behaviour-scene', BEHAVIOURS],
       ['internal-economy-kind', INTERNAL_KINDS],
       ['cost-curve-in-words', CURVES],
     ] as const) {

@@ -14,9 +14,6 @@ import {
   unitElasticPriceTemplate,
 } from './E03.function';
 import {
-  advertBudgetTemplate,
-  advertElasticityTemplate,
-  advertNewSalesTemplate,
   crossClassifyTemplate,
   crossElasticityTemplate,
   crossNewQuantityTemplate,
@@ -62,7 +59,6 @@ export const templates: Template[] = [
   incomeElasticityTemplate,
   incomeClassFromResponseTemplate,
   crossElasticityTemplate,
-  advertElasticityTemplate,
   // medium
   lawReasonTemplate,
   shiftCauseTemplate,
@@ -75,7 +71,6 @@ export const templates: Template[] = [
   outlayTableTemplate,
   incomeClassifyTemplate,
   crossClassifyTemplate,
-  advertNewSalesTemplate,
   externalEffectTemplate,
   // complex
   functionShiftTemplate,
@@ -88,5 +83,4 @@ export const templates: Template[] = [
   incomeNewQuantityTemplate,
   priceAndIncomeTemplate,
   crossNewQuantityTemplate,
-  advertBudgetTemplate,
 ] as Template[];

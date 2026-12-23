@@ -1,37 +1,19 @@
 /**
  * E04 Consumer behaviour: question templates. Every template is a one-mark, four-option MCQ, as in
- * the Paper 4 exam; numeric questions offer the exact results of named slips as the wrong options,
- * and indifference curves are given as schedules or in words. The templates live in helper files by
- * idea; only this file is picked up by the catalogue.
+ * the Paper 4 exam; numeric questions offer the exact results of named slips as the wrong options.
+ * The templates live in helper files by idea; only this file is picked up by the catalogue.
  */
 import type { Template } from '../api';
-import {
-  adjustTemplate,
-  budgetAfterChangeTemplate,
-  budgetShiftTemplate,
-  bundleOnLineTemplate,
-  classifyScheduleTemplate,
-  equilibriumConditionTemplate,
-  equilibriumFromTableTemplate,
-  icMeaningTemplate,
-  icPropertyTemplate,
-  intersectLogicTemplate,
-  maxQuantityTemplate,
-  mrsFromMuTemplate,
-  mrsFromScheduleTemplate,
-  nextCombinationTemplate,
-} from './E04.curves';
+import * as law from './E04.law';
 import {
   onePurchaseTemplate,
   priceFallTemplate,
   surplusFromTableTemplate,
   surplusTriangleTemplate,
-  surplusUsesTemplate,
   unitsBoughtTemplate,
 } from './E04.surplus';
 import {
   allocateTemplate,
-  classifyWantTemplate,
   equalRatioTemplate,
   lawAssumptionsTemplate,
   lawStatementTemplate,
@@ -48,17 +30,14 @@ import {
 export const templates: Template[] = [
   // easy
   wantFeatureTemplate,
-  classifyWantTemplate,
   muFromTuTemplate,
   tuFromMuTemplate,
   lawStatementTemplate,
   equalRatioTemplate,
   onePurchaseTemplate,
   unitsBoughtTemplate,
-  icMeaningTemplate,
-  icPropertyTemplate,
-  maxQuantityTemplate,
-  equilibriumConditionTemplate,
+  law.lawUseTemplate,
+  law.consumptionTemplate,
   // medium
   utilityMeaningTemplate,
   relationTemplate,
@@ -66,20 +45,13 @@ export const templates: Template[] = [
   rearrangeTemplate,
   surplusFromTableTemplate,
   surplusTriangleTemplate,
-  surplusUsesTemplate,
-  mrsFromScheduleTemplate,
-  mrsFromMuTemplate,
-  classifyScheduleTemplate,
-  bundleOnLineTemplate,
-  budgetShiftTemplate,
-  adjustTemplate,
+  law.lawExceptionsTemplate,
+  law.consumptionPairTemplate,
   // complex
   partialScheduleTemplate,
   scheduleShowingLawTemplate,
   allocateTemplate,
   priceFallTemplate,
-  nextCombinationTemplate,
-  intersectLogicTemplate,
-  budgetAfterChangeTemplate,
-  equilibriumFromTableTemplate,
+  law.lawTwoTemplate,
+  law.lawUsePairTemplate,
 ] as Template[];

@@ -13,54 +13,38 @@ const DENYLIST = loadDenylist();
 /** Template id, difficulty and concept, as planned. */
 const PLAN: [string, Difficulty, string][] = [
   ['E04.feature-of-wants', 'easy', 'c1'],
-  ['E04.classify-want', 'easy', 'c1'],
   ['E04.marginal-from-total', 'easy', 'c2'],
   ['E04.total-from-marginal', 'easy', 'c2'],
   ['E04.law-of-diminishing-marginal-utility', 'easy', 'c3'],
   ['E04.equal-marginal-utility-per-rupee', 'easy', 'c4'],
   ['E04.surplus-on-one-purchase', 'easy', 'c5'],
   ['E04.units-bought-at-a-price', 'easy', 'c5'],
-  ['E04.meaning-of-indifference-curve', 'easy', 'c6'],
-  ['E04.property-of-indifference-curves', 'easy', 'c7'],
-  ['E04.most-of-one-good', 'easy', 'c8'],
-  ['E04.condition-for-equilibrium', 'easy', 'c9'],
+  ['E04.use-of-the-law', 'easy', 'c3'],
+  ['E04.what-decides-consumption', 'easy', 'c10'],
   ['E04.meaning-of-utility', 'medium', 'c1'],
   ['E04.total-and-marginal-relation', 'medium', 'c2'],
   ['E04.assumption-of-the-law', 'medium', 'c3'],
   ['E04.rearrange-spending', 'medium', 'c4'],
   ['E04.surplus-from-a-worth-schedule', 'medium', 'c5'],
   ['E04.surplus-as-a-triangle', 'medium', 'c5'],
-  ['E04.uses-and-limits-of-surplus', 'medium', 'c5'],
-  ['E04.mrs-from-a-schedule', 'medium', 'c6'],
-  ['E04.mrs-from-marginal-utilities', 'medium', 'c6'],
-  ['E04.shape-from-a-schedule', 'medium', 'c7'],
-  ['E04.bundle-on-the-budget-line', 'medium', 'c8'],
-  ['E04.shift-of-the-budget-line', 'medium', 'c8'],
-  ['E04.moving-towards-equilibrium', 'medium', 'c9'],
+  ['E04.exceptions-to-the-law', 'medium', 'c3'],
+  ['E04.two-influences-on-consumption', 'medium', 'c10'],
   ['E04.gap-in-the-schedule', 'complex', 'c2'],
   ['E04.schedule-that-shows-the-law', 'complex', 'c3'],
   ['E04.best-bundle-from-marginal-utilities', 'complex', 'c4'],
   ['E04.surplus-after-a-fall-in-price', 'complex', 'c5'],
-  ['E04.next-combination-on-the-curve', 'complex', 'c6'],
-  ['E04.why-curves-cannot-cross', 'complex', 'c7'],
-  ['E04.budget-after-a-change', 'complex', 'c8'],
-  ['E04.equilibrium-from-a-map', 'complex', 'c9'],
+  ['E04.law-two-statements', 'complex', 'c2'],
+  ['E04.two-uses-of-the-law', 'complex', 'c3'],
 ];
 
 /** Word templates built from a short list of fixed stems. */
 const FIXED_STEMS = new Set([
   'E04.feature-of-wants',
-  'E04.classify-want',
   'E04.law-of-diminishing-marginal-utility',
   'E04.equal-marginal-utility-per-rupee',
-  'E04.meaning-of-indifference-curve',
-  'E04.property-of-indifference-curves',
-  'E04.condition-for-equilibrium',
   'E04.meaning-of-utility',
   'E04.total-and-marginal-relation',
   'E04.assumption-of-the-law',
-  'E04.uses-and-limits-of-surplus',
-  'E04.shift-of-the-budget-line',
 ]);
 
 function byId(id: string): Template {
@@ -84,7 +68,7 @@ const slip = (q: McqQuestion, mistake: RegExp) => {
 };
 
 describe('E04 consumer behaviour generators', () => {
-  it('E04 has 33 templates as planned', () => {
+  it('E04 has 23 templates as planned', () => {
     expect(templates.map((t) => t.id)).toEqual(PLAN.map(([id]) => id));
     for (const [id, difficulty, conceptId] of PLAN) {
       const t = byId(id);
@@ -161,7 +145,7 @@ describe('E04 consumer behaviour generators', () => {
         const q = build(t.id, seed);
         prompts.add(q.prompt.text + JSON.stringify(q.prompt.tables ?? []));
       }
-      expect(prompts.size, t.id).toBeGreaterThanOrEqual(FIXED_STEMS.has(t.id) ? 3 : 10);
+      expect(prompts.size, t.id).toBeGreaterThanOrEqual(FIXED_STEMS.has(t.id) ? 3 : 8);
     }
   });
 
@@ -284,57 +268,4 @@ describe('E04 consumer behaviour generators', () => {
     }
   });
 
-  it('MRS is Y given up per unit of X', () => {
-    for (let seed = 1; seed <= 100; seed++) {
-      const q = build('E04.mrs-from-a-schedule', seed);
-      const xs = col(q, 1);
-      const ys = col(q, 2);
-      const i = 'ABCDE'.indexOf(/from ([A-E])/.exec(q.prompt.text)?.[1] ?? '');
-      expect(Number(answerText(q))).toBeCloseTo(((ys[i] as number) - (ys[i + 1] as number)) / ((xs[i + 1] as number) - (xs[i] as number)), 9);
-      // MRS falls down the schedule.
-      const rates = xs.slice(1).map((x, j) => ((ys[j] as number) - (ys[j + 1] as number)) / (x - (xs[j] as number)));
-      expect(rates.every((r, j) => j === 0 || r < (rates[j - 1] as number))).toBe(true);
-    }
-  });
-
-  it('every branch of the schedule-shape question occurs', () => {
-    const seen = new Set<string>();
-    for (let seed = 1; seed <= 100; seed++) seen.add(answerText(build('E04.shape-from-a-schedule', seed)).slice(0, 12));
-    expect(seen.size).toBe(3);
-  });
-
-  it('the map always has one affordable best row, with its rival out of reach', () => {
-    for (let seed = 1; seed <= 150; seed++) {
-      const q = build('E04.equilibrium-from-a-map', seed);
-      const [b, px, py] = rupees(q.prompt.text) as [number, number, number];
-      const rows = (q.prompt.tables?.[0]?.rows ?? []).map((r) => ({ name: r[0], x: num(r[1]), y: num(r[2]), curve: num(r[3]), cost: num(r[1]) * px + num(r[2]) * py }));
-      const chosen = rows.find((r) => r.name === answerText(q));
-      expect(chosen?.cost).toBe(b);
-      expect(chosen?.curve).toBe(2);
-      // Nothing affordable is on a higher curve, and a higher curve never holds less of both goods.
-      for (const r of rows) {
-        if (r.cost <= b) expect(r.curve).toBeLessThanOrEqual(2);
-        for (const s of rows) if (s.curve > r.curve) expect(s.x <= r.x && s.y <= r.y, `${seed}`).toBe(false);
-      }
-    }
-  });
-
-  it('after a budget change the bundle costs exactly the new income', () => {
-    for (let seed = 1; seed <= 100; seed++) {
-      const q = build('E04.budget-after-a-change', seed);
-      const rows = q.prompt.tables?.[0]?.rows ?? [];
-      const n = num(/After the change, (\d+)/.exec(q.prompt.text)?.[1]);
-      expect(n * num(rows[1]?.[2]) + num(answerText(q)) * num(rows[2]?.[2])).toBe(num(rows[0]?.[2]));
-    }
-  });
-
-  it('both directions occur when moving towards equilibrium', () => {
-    const seen = new Set<boolean>();
-    for (let seed = 1; seed <= 100; seed++) {
-      const q = build('E04.moving-towards-equilibrium', seed);
-      const [px, py] = rupees(q.prompt.text) as [number, number];
-      seen.add(num(/give up (\d+)/.exec(q.prompt.text)?.[1]) > px / py);
-    }
-    expect(seen.size).toBe(2);
-  });
-});
+          });

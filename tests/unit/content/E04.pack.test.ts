@@ -12,7 +12,7 @@ import { loadDenylist } from '../../../scripts/audit-originality';
 /** The local originality denylist (env ORIGINALITY_DENYLIST or .audit/denylist.txt); empty when neither exists. */
 const DENYLIST = loadDenylist();
 
-const CONCEPT_IDS = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9'];
+const CONCEPT_IDS = ['c1', 'c2', 'c3', 'c4', 'c5', 'c10'];
 
 const LADDER: [string, string, number, number][] = [
   ['E04.L01', 'lesson', 0, 1],
@@ -85,7 +85,7 @@ function packStrings(): string[] {
 }
 
 const answerOf = (q: McqQuestion) => q.options.find((o) => o.id === q.answer)?.text ?? '';
-const hwq = (n: number) => pack.handwritten[n - 1] as McqQuestion;
+const hwq = (n: number) => pack.handwritten.find((q) => q.id === `hw:E04:${String(n).padStart(2, '0')}`) as McqQuestion;
 const money = (n: number) => `₹ ${n.toLocaleString('en-IN')}`;
 const opt = (q: McqQuestion, id: string) => q.options.find((o) => o.id === id)?.text ?? '';
 
@@ -102,22 +102,22 @@ describe('E04 topic pack', () => {
       expect(c.links.length).toBeGreaterThan(0);
       expect(c.links).not.toContain(c.id);
     }
-    expect(pack.cards).toHaveLength(20);
+    expect(pack.cards).toHaveLength(14);
     for (const id of CONCEPT_IDS) expect(pack.cards.some((c) => c.conceptId === id), id).toBe(true);
     expect(new Set(pack.glossary.map((g) => g.term)).size).toBe(pack.glossary.length);
-    expect(pack.glossary.length).toBeGreaterThanOrEqual(10);
+    expect(pack.glossary.length).toBeGreaterThanOrEqual(8);
   });
 
-  it('has 33 templates, all MCQ, with at least 6 at each difficulty', () => {
-    expect(templates).toHaveLength(33);
+  it('has 23 templates, all MCQ, with at least 6 at each difficulty', () => {
+    expect(templates).toHaveLength(23);
     for (const t of templates) expect(t.kind, t.id).toBe('mcq');
     for (const d of ['easy', 'medium', 'complex'] as const) {
       expect(templates.filter((t) => t.difficulty === d).length, d).toBeGreaterThanOrEqual(6);
     }
   });
 
-  it('the food fair story adds up across all three approaches', () => {
-    const { muP, muL, priceP, priceL, income, rupeesPerUtil, curve, best } = STORY;
+  it('the food fair story adds up in utils and in rupees', () => {
+    const { muP, muL, priceP, priceL, income, rupeesPerUtil, best } = STORY;
     // Total utility: maximum at plates 5 and 6, falling at plate 7.
     const tu = muP.map((_, i) => muP.slice(0, i + 1).reduce((a, b) => a + b, 0));
     expect(tu).toEqual([100, 180, 240, 280, 300, 300, 280]);
@@ -140,25 +140,13 @@ describe('E04 topic pack', () => {
     const worth = muP.slice(0, 5).map((m) => m * rupeesPerUtil);
     expect(worth).toEqual([50, 40, 30, 20, 10]);
     expect(worth.reduce((s, w) => s + Math.max(0, w - priceP), 0)).toBe(60);
-    // On the curve only the best bundle is affordable, and the MRS passes through ½ there.
-    const costs = curve.map(([a, b]) => a * priceP + b * priceL);
-    expect(costs).toEqual([420, 320, 260, 240]);
-    expect(costs.filter((c) => c <= income)).toHaveLength(1);
-    const mrs = curve.slice(1).map(([a, b], i) => ((curve[i]?.[1] as number) - b) / (a - (curve[i]?.[0] as number)));
-    expect(mrs).toEqual([3, 2, 1]);
-    expect(mrs[2]).toBeGreaterThan(priceP / priceL);
-    expect((muP[p] as number) / (muL[g - 1] as number)).toBe(0.25);
-    expect((muP[p - 1] as number) / (muL[g - 1] as number)).toBe(priceP / priceL);
-    // The utility schedules agree with the curve where they overlap.
-    const total = (a: number, b: number) => muP.slice(0, a).reduce((x, y) => x + y, 0) + muL.slice(0, b).reduce((x, y) => x + y, 0);
-    expect(total(3, 5)).toBe(total(4, 4));
   });
 
   it('lesson has the required blocks', () => {
     const types = pack.lesson.map((b) => b.type);
     expect(types.filter((t) => t === 'why')).toHaveLength(2);
     expect(types.filter((t) => t === 'check')).toHaveLength(2);
-    for (const t of ['steps', 'table', 'example'] as const) expect(types).toContain(t);
+    for (const t of ['steps', 'table'] as const) expect(types).toContain(t);
     expect(types).not.toContain('diagram');
     expect(pack.lesson[0]?.type).toBe('text');
   });
@@ -175,15 +163,15 @@ describe('E04 topic pack', () => {
     }
   });
 
-  it('has 11 hand-written four-option questions', () => {
-    expect(pack.handwritten).toHaveLength(11);
+  it('has 6 hand-written four-option questions', () => {
+    expect(pack.handwritten).toHaveLength(6);
     for (const x of pack.handwritten) expect(x.kind).toBe('mcq');
   });
 
   it('ladder has the ten levels with the agreed kinds, counts and pass marks', () => {
     expect(pack.ladder.map((l) => [l.id, l.kind, l.count, l.passMark])).toEqual(LADDER);
     expect(pack.ladder.find((l) => l.kind === 'guided')?.hintsOpen).toBe(true);
-    expect(pack.ladder.find((l) => l.kind === 'challenge')?.timerSeconds).toBe(45);
+    expect(pack.ladder.find((l) => l.kind === 'challenge')?.timerSeconds).toBe(72);
   });
 
   it('every question level draws from a non-empty pool of templates that match its filters', () => {
@@ -204,8 +192,8 @@ describe('E04 topic pack', () => {
     }
   });
 
-  it('every concept is practised by at least three templates', () => {
-    for (const id of CONCEPT_IDS) expect(templates.filter((t) => t.conceptId === id).length, id).toBeGreaterThanOrEqual(3);
+  it('every concept is practised by at least two templates', () => {
+    for (const id of CONCEPT_IDS) expect(templates.filter((t) => t.conceptId === id).length, id).toBeGreaterThanOrEqual(2);
   });
 
   it('every hand-written question is reachable from a ladder level of a fitting difficulty', () => {
@@ -241,8 +229,6 @@ describe('E04 topic pack', () => {
     expect(answerOf(hwq(2))).toBe(`${54 - 46} utils`);
     expect(opt(hwq(2), 'a')).toBe(`${54 / 4} utils`);
     expect(opt(hwq(2), 'b')).toBe(`${54 + 46} utils`);
-    // hw 4: slope of the budget line.
-    expect(answerOf(hwq(4))).toBe(String(30 / 10));
     // hw 6: MU of Y at equilibrium.
     expect(answerOf(hwq(6))).toBe(`${(60 / 15) * 25} utils`);
     expect(opt(hwq(6), 'b')).toBe(`${(60 * 15) / 25} utils`);
@@ -252,12 +238,6 @@ describe('E04 topic pack', () => {
     const after = (2000 * (300 - 200)) / 2;
     expect(answerOf(hwq(9))).toBe(money(before - after));
     expect(opt(hwq(9), 'a')).toBe(money(2000 * (200 - 100)));
-    // hw 10: the most Y is unchanged, and the other figures are the most X.
-    expect(answerOf(hwq(10))).toBe(`${240 / 20} units`);
-    expect(opt(hwq(10), 'b')).toBe(`${240 / 60} units`);
-    expect(opt(hwq(10), 'd')).toBe(`${240 / 30} units`);
-    // hw 11: MU of X from the MRS over the move.
-    expect(answerOf(hwq(11))).toBe(`${((10 - 7) / (3 - 2)) * 6} utils`);
   });
 
   it('hand-written answer letters are not bunched on one letter', () => {

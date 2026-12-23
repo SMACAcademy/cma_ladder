@@ -137,16 +137,6 @@ export const twiceSchedule = (rng: Rng) => buildSchedule(rng, TWICE_SHAPES);
 /** Index of the smallest value; the first when values tie. */
 export const indexOfMin = (xs: readonly number[]) => xs.reduce((best, x, i) => (x < (xs[best] as number) ? i : best), 0);
 
-/** Equilibrium output by the marginal rule: the last output at which MC is rising and no higher than the price. */
-export function equilibriumIndex(s: Pick<Schedule, 'mc'>, price: number): number {
-  const low = indexOfMin(s.mc);
-  let at = -1;
-  s.mc.forEach((m, i) => {
-    if (i >= low && m <= price) at = i;
-  });
-  return at;
-}
-
 /** Profit at each output when the price is `price`. */
 export const profits = (s: Pick<Schedule, 'q' | 'tc'>, price: number) => s.q.map((q, i) => price * q - (s.tc[i] as number));
 

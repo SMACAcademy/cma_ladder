@@ -18,13 +18,7 @@ const concepts: Concept[] = [
     id: 'c1',
     title: 'What makes a monopoly',
     oneLiner: 'A single seller of a product with no close substitute, behind barriers to entry, with power over price; firm and industry are one.',
-    links: ['c2', 'c3'],
-  },
-  {
-    id: 'c2',
-    title: 'How monopolies arise',
-    oneLiner: 'Barriers to entry are the root: control of inputs, government grants, patents, cartels, heavy start-up cost, scale, goodwill and predatory tactics.',
-    links: ['c1'],
+    links: ['c3', 'c6'],
   },
   {
     id: 'c3',
@@ -47,7 +41,7 @@ const concepts: Concept[] = [
   {
     id: 'c6',
     title: 'Price discrimination',
-    oneLiner: 'Different prices for the same product, for reasons not linked to cost; it needs price power, separate markets, different elasticities and no resale.',
+    oneLiner: 'Different prices for the same product, for reasons not linked to cost; elasticity must differ, and distance, a tariff or ignorance must keep the markets apart.',
     links: ['c3', 'c7'],
   },
   {
@@ -59,7 +53,7 @@ const concepts: Concept[] = [
   {
     id: 'c8',
     title: 'Monopoly against competition',
-    oneLiner: 'Higher price, lower output, price above MC, a transfer from buyers to the seller, and a dead-weight loss on the units not produced.',
+    oneLiner: 'The profit rule is the same, but a monopolist charges more, produces less, keeps price above MC and can hold on to its profit.',
     links: ['c4'],
   },
 ];
@@ -136,19 +130,14 @@ const lesson: LessonBlock[] = [
       '**One ferry, one island**',
       'Only one boat service runs to a small island in the backwaters. There is no bridge, the jetty permit went to this one operator, and the island’s people have no other way across. Whatever fare Thomas’s ferry sets is the fare.',
       '',
-      'That is a monopoly: a **single seller** of a product with **no close substitute**. The cross elasticity of demand with other goods is zero or very small. Other firms are kept out by **barriers to entry**, which may be economic, institutional, legal or artificial. The firm and the industry are the same thing, and the firm has **market power**: it can charge more than marginal cost. Pure monopoly is hardly ever found in practice, but one firm can come close to it. Many utilities once run as monopolies have been opened to competition; in India, rail transport and the production of nuclear power are still monopolies.',
+      'That is a monopoly: a **single seller** of a product with **no close substitute**. Other firms are kept out by **barriers to entry**. The firm and the industry are the same thing, and the firm is a **price maker**. Pure monopoly is hardly ever found in practice, but one firm can come close to it.',
       '',
-      'Monopolies arise from the following, and in each the root cause is a barrier to entry:',
-      '- control of a scarce resource, input or technology',
-      '- a unique product that is hard or costly to copy',
+      'Common barriers to entry:',
+      '- a patent or copyright',
       '- an exclusive right granted by the government',
-      '- patents and copyrights',
-      '- business combinations and cartels',
-      '- very high start-up cost and costly technical know-how',
-      '- natural monopoly: scale so large that one firm supplies the market more cheaply than two could',
-      '- long-standing goodwill',
-      '- strict legal and regulatory requirements',
-      '- predatory tactics such as limit pricing',
+      '- control of a scarce input',
+      '- the huge investment needed to start',
+      '- technology that new firms do not have',
     ].join('\n'),
   },
   {
@@ -197,8 +186,8 @@ const lesson: LessonBlock[] = [
       caption: 'Price discrimination by degree',
       head: ['Degree', 'How the price is set', 'Consumer surplus', 'Example'],
       rows: [
-        ['First', 'Each buyer pays the most that buyer is willing and able to pay', 'All taken by the seller', 'Fees settled client by client, auctions, negotiated prices'],
-        ['Second', 'The price depends on the quantity bought', 'A part taken by the seller', 'Family packs, a higher rate past a limit of use'],
+        ['First', 'Each buyer pays the most that buyer is willing and able to pay', 'All taken by the seller', 'Fees settled client by client; also called perfect price discrimination'],
+        ['Second', 'The price depends on the quantity bought', 'A part taken by the seller', 'A new rate past a limit of use; also called block pricing'],
         ['Third', 'Buyers are split into sub-markets by location or type', 'Differs by sub-market', 'Home and factory tariffs, senior citizen fares, dumping'],
       ],
     },
@@ -207,17 +196,15 @@ const lesson: LessonBlock[] = [
     type: 'text',
     md: [
       '**Charging different prices for the same thing**',
-      'Price discrimination means selling a product to different buyers at different prices, for reasons not linked to differences in cost. Its aims include maximum profit, disposal of surplus stock, economies of scale, capture of foreign markets and equity through pricing. Prices may vary with the buyer’s income or age, the place, the size of the purchase or its time.',
+      'Price discrimination means selling a product to different buyers at different prices, for reasons not linked to differences in cost. The aim is a larger total profit.',
       '',
       'A monopolist that charges all its buyers one price is a **simple monopolist**; one that charges different buyers different prices is a **discriminating monopolist**.',
       '',
-      'Discrimination works only if four conditions hold: the seller has **power over price** (necessary, but not enough by itself), the market can be **divided into sub-markets**, **elasticity differs** between them, and **no one can resell** from the cheap market to the dear one. It cannot persist under perfect competition.',
+      'Discrimination needs a seller with power over price, so it cannot last under perfect competition. It becomes possible when **elasticity differs** between the markets, and when something keeps the markets apart: a **tariff barrier**, a long **distance**, buyers’ **ignorance** of the other price, or buyers who take a **high price as a sign of quality**. If goods could be resold from the cheap market to the dear one, the two prices would come together.',
       '',
       '**Which market pays more?** Marginal revenue = price × (1 − 1 ÷ elasticity). At one price of ₹ 60, with elasticities of 2 and 3, MR is ₹ 30 in the first market and ₹ 40 in the second. Moving a unit to the second market gains ₹ 10. So output moves to the more elastic market until the two MRs are equal, and the less elastic market ends up paying more.',
       '',
       '**How much in all?** The firm adds the sub-market MR curves sideways to get aggregate MR, and sets it equal to MC for total output. It shares that output so that each sub-market’s MR equals that MC, and then reads each price from that sub-market’s demand curve.',
-      '',
-      '**Is it good or bad?** It lowers consumer surplus and price stays above MC. But it can keep a firm or an essential service alive, spread demand to off-peak times, and let poorer buyers buy who could not at a uniform high price.',
     ].join('\n'),
   },
   {
@@ -240,10 +227,9 @@ const lesson: LessonBlock[] = [
   {
     type: 'why',
     md: [
-      '**Why economists object: the dead-weight loss**',
-      'Say an industry has demand P = 200 − 2Q and marginal cost of ₹ 40. Competition gives a price of ₹ 40 and output of 80 units. A monopolist sets 200 − 4Q = 40, so it sells 40 units at ₹ 120.',
-      'The extra ₹ 80 on those 40 units, ₹ 3,200 in all, moves from buyers to the seller: a transfer. The other 40 units are not produced at all, though buyers value them above their cost. That lost value is a triangle, ½ × ₹ 80 × 40 = ₹ 1,600, the **dead-weight loss**. Nobody gets it. This is the loss of aggregate economic welfare, through lost productive and allocative efficiency, of which monopoly is accused.',
-      'Monopoly is also blamed for restricted consumer choice, weak pressure to innovate, X-inefficiency in management, spending on keeping rivals out, lower prices paid to suppliers, and political influence. So governments act to prevent or regulate it.',
+      '**Why a monopoly sells less than a competitive market**',
+      'Say demand is P = 200 − 2Q and marginal cost is ₹ 40. Under perfect competition the price falls to ₹ 40, and 80 units are sold. A monopolist sets 200 − 4Q = 40, so it sells 40 units at ₹ 120.',
+      'It stops there because one more sale would mean a lower price on all the earlier units. With a straight-line demand and a constant marginal cost, the monopoly output is half the competitive output.',
     ].join('\n'),
   },
 ];
@@ -262,10 +248,8 @@ const card = (n: number, conceptId: string, front: string, back: string, example
 const cards: Card[] = [
   card(1, 'c1', 'Monopoly', 'A market with a single seller of a product that has no close substitute. Firm and industry are the same, entry is barred, and the firm is a price maker with market power. Pure monopoly is hardly ever found in practice.', 'The only ropeway up a hill, with no road to the top, has this position for travellers.', 'Thinking a big firm is a monopoly. What matters is one seller and no close substitute.'),
   card(2, 'c1', 'Simple and discriminating monopoly', 'A simple monopolist charges all its buyers one uniform price. A discriminating monopolist charges different buyers different prices for the same good or service.', 'One fare for every passenger in a coach is simple monopoly. A fare that changes with demand on chosen trains is discriminating.', 'Thinking every monopolist discriminates.'),
-  card(3, 'c1', 'Market power', 'The ability of a firm to charge a price above marginal cost and earn a positive profit. A monopoly firm has it because it controls the whole supply.', 'A sole gas supplier whose marginal cost is ₹ 30 a unit can charge ₹ 45 and still find buyers.', 'Thinking market power means selling at any price. Demand still limits what buyers will take.'),
-  card(4, 'c2', 'Barriers to entry', 'The fundamental cause of monopoly: anything that stops other firms coming in. They may be economic, institutional, legal or artificial, such as patents, exclusive licences, control of inputs, or very high start-up cost.', 'A patent bars rivals by law; ownership of the only mine bars them by denying the input.', 'Listing the sources of monopoly without seeing that each one is a barrier to entry.'),
-  card(5, 'c2', 'Natural monopoly', 'Economies of scale are so large that one firm can produce the industry’s whole output at a lower unit cost than two or more firms. Duplicating the infrastructure would be wasteful.', 'If a town’s pipe network costs ₹ 500 a home a year, a second network makes it ₹ 1,000 a home for the same water.', 'Thinking the government must have created it. It comes from cost conditions.'),
-  card(6, 'c2', 'Other sources of monopoly', 'Control of a scarce resource, a unique product hard to copy, exclusive government rights, patents and copyrights, cartels, huge start-up cost, long-standing goodwill, strict regulation, and predatory tactics such as limit pricing.', 'A dairy that sells below cost until a new rival gives up is using a predatory tactic.', 'Treating a cartel as a natural monopoly. A cartel is an agreement among rivals, usually illegal.'),
+  card(3, 'c1', 'Price maker', 'A firm that decides its own price, as a monopolist does. It can fix the price or the quantity sold, but not both at once: demand ties the two together.', 'A sole gas supplier can ask ₹ 45 a unit and sell what buyers take at ₹ 45, or decide to sell 900 units and accept the price that clears them.', 'Thinking a price maker can sell any amount at any price.'),
+  card(4, 'c1', 'Barriers to entry', 'Whatever stops other firms from coming in: a patent, an exclusive right from the government, control of an input, a huge investment, or technology that others lack.', 'A patent bars rivals by law; ownership of the only mine bars them by denying the input.', 'Thinking that being first in a market is enough. Without a barrier, others follow.'),
   card(7, 'c3', 'Monopolist’s AR curve', 'As the only producer, the monopolist faces the market demand curve, and with one price for all units that curve is its average revenue curve. It slopes downward, so to sell more it must lower its price.', 'If 100 units sell at ₹ 40 each and 120 only at ₹ 35 each, the firm has to accept the lower price to sell 120.', 'Drawing a horizontal demand curve, which belongs to a competitive firm.'),
   card(8, 'c3', 'Monopolist’s MR curve', 'MR is below AR, because the lower price applies to all units. On a straight-line demand P = a − bQ, MR = a − 2bQ: same starting point, twice as steep, half-way between AR and the price axis. MR can be zero or negative; AR cannot be zero while anything sells.', 'With P = 90 − 3Q, MR = 90 − 6Q. At Q = 10, price is ₹ 60 and MR is ₹ 30.', 'Using the price as MR.'),
   card(9, 'c3', 'Where total revenue peaks', 'Total revenue rises while MR is positive, is largest where MR is zero, and falls when MR is negative. The total revenue curve has an inverted U shape.', 'With P = 90 − 3Q, MR is zero at Q = 15, so revenue peaks at 15 units, half of the 30 at which price falls to zero.', 'Looking for the peak where price is zero. At that point revenue is zero.'),
@@ -274,13 +258,11 @@ const cards: Card[] = [
   card(12, 'c5', 'Losses and shut-down', 'A monopolist is not sure of a profit. If ATC is above AR at the best output, it makes a loss. In the short run it stays open while price covers AVC and some fixed cost, and it shuts down if it cannot meet AVC.', 'Price ₹ 90, ATC ₹ 110, AVC ₹ 80: it loses ₹ 20 a unit but stays open, as ₹ 10 a unit goes towards fixed cost.', 'Thinking a monopoly always makes a profit.'),
   card(13, 'c5', 'Long-run equilibrium of a monopolist', 'The monopolist can adjust its plant. It will not continue with losses. Entry is blocked, so supernormal profit can last. It need not produce at the lowest LAC: it stops where profit is greatest.', 'A patent-protected drug maker keeps a plant smaller than the lowest-cost size, and rivals cannot come in to compete the profit away.', 'Carrying over zero economic profit from the competitive long run.'),
   card(14, 'c6', 'Price discrimination', 'Selling a product to different buyers at different prices for reasons not linked to differences in cost. It needs an element of monopoly, so it cannot persist under perfect competition.', 'A journal charges students less than other readers, though both copies cost the same to send.', 'Calling a price that reflects a real difference in cost discrimination.'),
-  card(15, 'c6', 'Conditions for price discrimination', 'Four are needed: the seller has control over supply and price, the market can be divided into sub-markets, price elasticity differs between them, and buyers in the cheap market cannot resell to the dear market.', 'A haircut cannot be resold, so a lower price for children holds. A bag of rice can be resold, so a low price for one group is hard to hold.', 'Forgetting that the same elasticity everywhere leaves nothing to gain.'),
+  card(15, 'c6', 'Conditions for price discrimination', 'Elasticity of demand differs between the markets, and something keeps the markets apart: a tariff barrier, distance, or buyers who do not know the other price. It also works where buyers take a high price as a sign of quality.', 'A firm sells cheaply abroad and dearly at home, because a tariff stops the cheap goods from coming back.', 'Forgetting that resale from the cheap market to the dear one would end the price difference.'),
   card(16, 'c6', 'Three degrees of price discrimination', 'First degree: each buyer pays the most that buyer will pay, and all consumer surplus goes. Second degree: the price depends on the quantity bought, and part of the surplus goes. Third degree: sub-markets by location or type pay different prices.', 'Auction, first. Lower price per kg on a family pack, second. Lower fare for senior citizens, third.', 'Putting a bulk discount in the third degree. It depends on quantity, not on who the buyer is.'),
   card(17, 'c7', 'Allocating output between sub-markets', 'Aggregate MR is found by adding the sub-market MR curves sideways. Total output is where aggregate MR = MC. It is shared so that the MR of each sub-market equals that MC. Each price is read from that sub-market’s demand curve.', 'If MC is ₹ 20 and a unit earns MR of ₹ 25 in one market and ₹ 15 in the other, moving a unit to the first adds ₹ 10.', 'Setting prices equal across markets, or leaving MC out of the rule.'),
   card(18, 'c7', 'Elasticity and price across markets', 'MR = price × (1 − 1 ÷ elasticity). At one price, MR is higher in the more elastic market, so output moves there until the MRs are equal. The less elastic market ends up paying the higher price.', 'At ₹ 120 with elasticities 2 and 4: MR is ₹ 60 and ₹ 90, so a unit moved to the second market gains ₹ 30.', 'Charging more where demand is more elastic.'),
   card(19, 'c8', 'Monopoly against competition', 'With the same demand and cost, monopoly gives a higher price and lower output. Price is above MC, income moves from buyers to the seller, and consumer choice is restricted. On a straight line with constant MC, monopoly output is half the competitive output.', 'P = 150 − Q and MC ₹ 50: competition gives ₹ 50 and 100 units, and monopoly gives ₹ 100 and 50 units.', 'Thinking the monopolist always produces more because it is large.'),
-  card(20, 'c8', 'Dead-weight loss', 'The value of the units not produced under monopoly, less what they would have cost: a triangle = ½ × price rise × output lost. It differs from the transfer, price rise × monopoly output, which moves from buyers to seller.', 'P = 150 − Q and MC ₹ 50: the transfer is ₹ 50 × 50 = ₹ 2,500, and the dead-weight loss is ½ × ₹ 50 × 50 = ₹ 1,250.', 'Counting the monopoly profit as the loss to society.'),
-  card(21, 'c8', 'Other effects of monopoly', 'Loss of productive and allocative efficiency, unjustified long-run profit, less consumer sovereignty, spending to keep rivals out, political influence, weak incentive to innovate, lower prices forced on suppliers, and X-inefficiency: loss of management efficiency where competition is absent.', 'A sole supplier with no rival lets costs drift up, as nothing presses it to keep them down.', 'Thinking the only harm is a high price.'),
 ];
 
 // ---------------------------------------------------------------- hand-written questions
@@ -342,22 +324,6 @@ const handwritten: Question[] = [
       a: { mistake: 'Picked the market with the most sellers.', why: 'There an industry has a large number of firms.', key: true },
       b: { mistake: 'Thought a few sellers count as one.', why: 'In oligopoly there are a few firms in the industry, each separate.' },
       d: { mistake: 'Took the word “monopolistic” to mean one seller.', why: 'That market has a large number of firms.' },
-    },
-  }),
-  hw({
-    n: 2,
-    conceptId: 'c2',
-    difficulty: 'easy',
-    text: 'A natural monopoly arises when',
-    hints: ['Think about what happens to unit cost as one firm supplies more.'],
-    working: [['Recall', 'Very large economies of scale let one firm supply the market at a lower unit cost than two.']],
-    explanation: 'It comes from cost conditions: one firm can supply the whole market more cheaply than two or more firms.',
-    options: ['a firm has very large economies of scale', 'a firm owns natural resources such as forests', 'the government bans all other firms', 'a firm has enjoyed goodwill for a long time'],
-    answer: 'a',
-    errors: {
-      b: { mistake: 'Read “natural” as natural resources.', why: 'Control of a resource is a different source of monopoly.', key: true },
-      c: { mistake: 'Took an exclusive right for a natural monopoly.', why: 'That is a barrier made by law, not by cost conditions.' },
-      d: { mistake: 'Took goodwill for a natural monopoly.', why: 'Goodwill is a separate barrier to entry.' },
     },
   }),
   hw({
@@ -569,23 +535,19 @@ const handwritten: Question[] = [
     },
   }),
   hw({
-    n: 15,
-    conceptId: 'c8',
-    difficulty: 'complex',
-    text: 'A competitive industry sells 200 units at ₹ 50. A monopolist of the same industry sells 100 units at ₹ 90, with the same constant marginal cost of ₹ 50. Which figures are the transfer from buyers to the seller, and the dead-weight loss?',
-    conventions: ['Demand is a straight line.', 'Dead-weight loss is the value buyers place on the units no longer produced, less what those units would have cost: a triangle under the demand line and above marginal cost.'],
-    hints: ['The transfer is on units still sold. The dead-weight loss is a triangle over units no longer sold.'],
-    working: [
-      ['Transfer', '(₹ 90 − ₹ 50) × 100 = ₹ 4,000'],
-      ['Dead-weight loss', '½ × ₹ 40 × 100 = ₹ 2,000'],
-    ],
-    explanation: 'Buyers lose ₹ 4,000 to the seller on the 100 units still sold. The ₹ 2,000 of value on the units no longer sold goes to nobody.',
-    options: ['Transfer ₹ 2,000; dead-weight loss ₹ 4,000', 'Transfer ₹ 4,000; dead-weight loss ₹ 4,000', 'Transfer ₹ 9,000; dead-weight loss ₹ 2,000', 'Transfer ₹ 4,000; dead-weight loss ₹ 2,000'],
-    answer: 'd',
+    n: 16,
+    conceptId: 'c1',
+    difficulty: 'easy',
+    text: 'A monopolist can decide',
+    hints: ['Demand ties price and quantity together.'],
+    working: [['Reasoning', 'If the firm fixes its price, buyers decide how much they take. If it fixes the quantity, buyers decide what they will pay.']],
+    explanation: 'A single seller controls the price or the supply, but not both at the same time.',
+    options: ['both price and quantity at once', 'only the quantity, never the price', 'either the price or the quantity, not both', 'neither the price nor the quantity'],
+    answer: 'c',
     errors: {
-      a: { mistake: 'Swapped the two.', why: 'The rectangle on units sold is the transfer; the triangle is the loss.', key: true },
-      b: { mistake: 'Left out the ½ in the triangle.', why: 'The value of the lost units falls from ₹ 90 to ₹ 50, so the average gap is ₹ 20.' },
-      c: { mistake: 'Took the monopolist’s whole revenue as the transfer.', why: 'Only the rise in price over ₹ 50 moves from buyers to the seller.' },
+      a: { mistake: 'Thought a price maker is free of demand.', why: 'At a higher price buyers take less, whatever the seller wishes.', key: true },
+      b: { mistake: 'Took a monopolist for a price taker.', why: 'A single seller can set its price.' },
+      d: { mistake: 'Thought the market decides both.', why: 'Even a price taker decides its own quantity, and a monopolist can set a price as well.' },
     },
   }),
 ];
@@ -599,23 +561,23 @@ const ladder = [
   cardsLevel(T, 2, 'Cards: monopoly from sources to welfare'),
   questionLevel(T, 3, 'recognition', 'Spot the idea', 10, 0.8, {
     templateIds: ['E10.monopoly-term', 'E10.monopoly-feature', 'E10.degree-in-a-scene'],
-    handwrittenIds: hwIds(1, 2, 3, 4),
+    handwrittenIds: hwIds(1, 3, 4, 16),
   }),
   questionLevel(T, 4, 'practice', 'First figures', 10, 0.7, {
     templateIds: ['E10.mr-from-schedule', 'E10.mr-from-demand-line', 'E10.equilibrium-from-mr-and-mc', 'E10.profit-from-averages'],
   }),
   questionLevel(T, 5, 'guided', 'Guided practice', 8, 0.7, { kinds: ['mcq', 'tf'], difficulty: ['medium'], handwrittenIds: hwIds(5) }, { hintsOpen: true }),
   questionLevel(T, 6, 'medium', 'Equilibrium at work', 10, 0.7, {
-    templateIds: ['E10.source-in-a-scene', 'E10.natural-monopoly-cost', 'E10.revenue-peak-output', 'E10.monopoly-output-from-line', 'E10.monopoly-price-from-line', 'E10.largest-profit-from-schedule', 'E10.short-run-verdict', 'E10.tf-losses-and-long-run'],
+    templateIds: ['E10.source-in-a-scene', 'E10.revenue-peak-output', 'E10.monopoly-output-from-line', 'E10.monopoly-price-from-line', 'E10.largest-profit-from-schedule', 'E10.short-run-verdict', 'E10.tf-losses-and-long-run'],
     handwrittenIds: hwIds(6),
   }),
   questionLevel(T, 7, 'medium', 'Price discrimination', 10, 0.7, {
     templateIds: ['E10.discrimination-condition', 'E10.gain-from-moving-a-unit', 'E10.which-market-pays-more'],
     handwrittenIds: hwIds(7, 8, 9, 10),
   }),
-  questionLevel(T, 8, 'complex', 'Harder problems', 8, 0.7, { kinds: ['mcq', 'tf'], difficulty: ['complex'], handwrittenIds: hwIds(11, 12, 13, 14, 15) }),
+  questionLevel(T, 8, 'complex', 'Harder problems', 8, 0.7, { kinds: ['mcq', 'tf'], difficulty: ['complex'], handwrittenIds: hwIds(11, 12, 13, 14) }),
   questionLevel(T, 9, 'mixed', 'Mixed review', 12, 0.7, { kinds: ['mcq', 'tf'], difficulty: ['easy', 'medium', 'complex'], handwrittenIds: hwIds(9, 11) }),
-  questionLevel(T, 10, 'challenge', 'Challenge: exam pace', 20, 0.6, { kinds: ['mcq'], difficulty: ['medium', 'complex'] }, { timerSeconds: 45 }),
+  questionLevel(T, 10, 'challenge', 'Challenge: exam pace', 20, 0.6, { kinds: ['mcq'], difficulty: ['medium', 'complex'] }, { timerSeconds: 72 }),
 ];
 
 // ---------------------------------------------------------------- glossary
@@ -623,18 +585,15 @@ const ladder = [
 const glossary = [
   { term: 'Monopoly', definition: 'A market with a single seller of a product that has no close substitute.' },
   { term: 'Barrier to entry', definition: 'Anything that keeps other firms from entering a market.' },
+  { term: 'Block pricing', definition: 'Second-degree price discrimination: one price up to a limit of purchase and another beyond it.' },
+  { term: 'Tariff barrier', definition: 'A tax at the border that keeps the home and the foreign market apart.' },
   { term: 'Price maker', definition: 'A firm that sets its own price, in place of taking the price from the market.' },
-  { term: 'Market power', definition: 'The ability to charge a price above marginal cost and earn a positive profit.' },
-  { term: 'Natural monopoly', definition: 'A market where one firm can supply the whole output at a lower unit cost than two or more firms.' },
   { term: 'Simple monopoly', definition: 'A monopolist that charges all its buyers one uniform price.' },
   { term: 'Discriminating monopoly', definition: 'A monopolist that charges different buyers different prices for the same product.' },
   { term: 'Price discrimination', definition: 'Selling a product at different prices to different buyers for reasons not linked to cost.' },
   { term: 'Sub-market', definition: 'A separate group of buyers that a seller can charge its own price.' },
-  { term: 'Market arbitrage', definition: 'Buying in a low-priced market to resell in a high-priced one.' },
   { term: 'Aggregate marginal revenue', definition: 'The sub-market marginal revenue curves added sideways.' },
   { term: 'Consumer surplus', definition: 'What buyers would be willing to pay over and above what they do pay.' },
-  { term: 'Dead-weight loss', definition: 'The value lost because units that buyers value above their cost are not produced.' },
-  { term: 'X-inefficiency', definition: 'The loss of management efficiency in markets where competition is limited or absent.' },
 ];
 
 export const pack = definePack({
@@ -645,7 +604,7 @@ export const pack = definePack({
     unitTitle: 'Forms of market',
     title: 'Monopoly and price discrimination',
     summary:
-      'The features and sources of monopoly, the monopolist’s revenue curves, short-run and long-run equilibrium, losses and shut-down, price discrimination by degree and the equilibrium of a discriminating monopolist, and how monopoly compares with perfect competition, including the dead-weight loss.',
+      'The features of monopoly and the barriers behind it, the monopolist’s revenue curves, short-run and long-run equilibrium, losses and shut-down, price discrimination by degree and the equilibrium of a discriminating monopolist, and how monopoly compares with perfect competition.',
   },
   concepts,
   lesson,

@@ -6,7 +6,6 @@
  */
 import type { Template } from '../api';
 import {
-  behaviourTemplate,
   costSceneTemplate,
   costTermTemplate,
   economicProfitTemplate,
@@ -14,7 +13,6 @@ import {
   fixedOrVariableTemplate,
   opportunityCostTemplate,
   profitVerdictTemplate,
-  sunkDecisionTemplate,
   tfShortLongTemplate,
 } from './E07.concepts';
 import {
@@ -58,7 +56,6 @@ export const templates: Template[] = [
   economicProfitTemplate,
   opportunityCostTemplate,
   costSceneTemplate,
-  behaviourTemplate,
   tfShortLongTemplate,
   avcFromTotalTemplate,
   mcOverRangeTemplate,
@@ -68,7 +65,6 @@ export const templates: Template[] = [
   internalKindTemplate,
   // complex
   profitVerdictTemplate,
-  sunkDecisionTemplate,
   totalFromAveragesTemplate,
   diminishingReturnsTemplate,
   fixedCostRiseTemplate,

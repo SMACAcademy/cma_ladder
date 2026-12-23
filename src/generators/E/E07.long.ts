@@ -323,12 +323,14 @@ export const SCALE_GRID: GridItem[] = [
   { text: 'As the bicycle industry grows, firms making chains and spokes set up nearby, and the input costs of all cycle makers fall.', a: 'External', b: 'economy', trap: 'a', because: 'Ancillary industries come with the growth of the whole industry and cut every member’s cost.' },
   { text: 'As many new spinning mills open, the price of raw cotton is bid up, and every mill’s cost rises.', a: 'External', b: 'diseconomy', trap: 'a', because: 'The rise starts in the input market through the growth of the industry, and it raises cost.' },
   { text: 'So many foundries crowd one estate that the roads clog and each foundry’s freight bill goes up.', a: 'External', b: 'diseconomy', trap: 'b', because: 'Crowding by the industry is an outside cause, and it raises cost.' },
+  { text: 'A paint company grows large enough to keep a specialist manager for each department, and its cost per litre falls.', a: 'Internal', b: 'economy', trap: 'b', because: 'Specialist managers come with the company’s own size, and they cut its cost per unit.' },
 ];
 
 export const scaleGridTemplate = gridTemplate({
   name: 'scale-grid',
   conceptId: 'c9',
   difficulty: 'complex',
+  version: 2,
   axes: SCALE_AXES,
   pair: scalePair,
   items: SCALE_GRID,

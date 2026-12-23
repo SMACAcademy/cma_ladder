@@ -1,19 +1,17 @@
 /**
- * E05 templates on the market: equilibrium from a schedule and from linear functions (c7), the
- * effect of shifts with figures (c8), and producer, consumer and total surplus (c9). Each verify
+ * E05 templates on the market: equilibrium from a schedule and from linear functions (c7) and
+ * the effect of shifts with figures (c8). Each verify
  * reads the schedule or functions back and tests the shown answer by substituting it.
  */
 import type { McqQuestion } from '@/content/types';
 import { rich, table } from '@/content/rich';
 import type { Template } from '../api';
 import {
-  FARMERS,
   GOODS,
   LINEAR_MARKET,
   MARKET_FIXED,
   RUPEES,
   answerText,
-  amountOf,
   count,
   demandText,
   err,
@@ -317,212 +315,5 @@ export const demandShiftTemplate: Template<McqQuestion> = {
     const a2 = /raises the quantity/.test(t) ? a + s : a - s;
     const p = readSigned(answerText(q));
     return Math.abs(a2 - b * p - (i + d * p)) < 1e-6;
-  },
-};
-
-export const taxShiftTemplate: Template<McqQuestion> = {
-  ...mcqMeta('new-equilibrium-after-unit-tax', 'c8', 'complex'),
-  generate: withRetries((rng): McqBody | null => {
-    const good = rng.pick(GOODS);
-    const m = market(rng, good);
-    if (m === null) return null;
-    const { a, b, c, d, pe, qe } = m;
-    const k = rng.pick([1, 2, 3]);
-    const t = (b + d) * k;
-    if (t > pe / 2) return null;
-    const rise = d * k;
-    const p2 = pe + rise;
-    const q2 = qe - b * rise;
-    if (q2 <= 0) return null;
-    return figureMcq(rng, {
-      prompt: rich(`In a competitive market for ${good.name}, ${demandText(a, b)} and ${supplyText(-c, d)}. The government levies a tax of ${rupees(t)} a unit, collected from sellers. What is the new equilibrium price paid by buyers?`),
-      conventions: [LINEAR_MARKET, 'P in the demand function is the price buyers pay. After the tax, sellers keep P − the tax, so supply becomes Qs = −c + d(P − tax).'],
-      hints: [`Replace P in the supply function by (P − ${t}).`, 'Then set Qd = Qs again.'],
-      working: [
-        { title: 'New supply', text: `Qs = −${count(c)} + ${d}(P − ${t}) = −${count(c + d * t)} + ${d}P` },
-        { title: 'New equilibrium', text: `${count(a)} + ${count(c + d * t)} = ${b + d}P, so P = ${count(p2)}` },
-      ],
-      explanation: `Buyers pay ${rupees(p2)} against ${rupees(pe)} before, and sellers keep ${rupees(p2 - t)}. The tax shifts supply to the left, the price rises by less than the tax, and the quantity falls to ${count(q2)} units.`,
-      answer: p2,
-      errors: [
-        err(pe + t, 'Added the whole tax to the old price.', 'The quantity falls as the price rises, so the rise in price is smaller than the tax unless demand does not respond.', true),
-        err(pe, 'Left the price unchanged.', 'A tax on sellers shifts the supply curve, so the price changes.'),
-        err(pe + t / (b + d), 'Took the tax off the supply function without multiplying it by the slope.', `The tax sits inside the bracket, so it becomes ${d} × ${t} = ${count(d * t)}.`),
-        err((a + c + d * t) / d, 'Left out the slope of the demand function.', `After the tax, the P terms are collected as ${b} + ${d}.`),
-        err((a + c + d * t) / b, 'Left out the slope of the supply function.', `After the tax, the P terms are collected as ${b} + ${d}.`),
-        err(p2 - t, 'Gave the price sellers keep.', 'The question asks for the price buyers pay, which includes the tax.'),
-        err(pe - rise, 'Replaced P by (P + tax) in the supply function.', 'Sellers keep less than buyers pay, so the supply function takes (P − tax).'),
-      ],
-      format: RUPEES,
-    });
-  }),
-  verify(q) {
-    const t = q.prompt.text;
-    const [a, b] = readDemand(t);
-    const [i, d] = readSupply(t);
-    const tax = Number(/tax of ₹ ([\d,]+) a unit/.exec(t)?.[1]?.replace(/,/g, ''));
-    const p = readSigned(answerText(q));
-    return Math.abs(a - b * p - (i + d * (p - tax))) < 1e-6;
-  },
-};
-
-// ---------------------------------------------------------------- c9: surplus
-
-export const sellerSurplusTemplate: Template<McqQuestion> = {
-  ...mcqMeta('producer-surplus-of-a-seller', 'c9', 'easy'),
-  generate: withRetries((rng): McqBody | null => {
-    const good = rng.pick(GOODS);
-    const who = rng.pick(FARMERS);
-    const p = rng.pick(good.prices);
-    const margin = p * rng.pick([0.2, 0.25, 0.3, 0.4, 0.6, 0.75]);
-    if (!isWhole(margin)) return null;
-    const least = p - margin;
-    const n = rng.step(10, 200, 10);
-    const surplus = n * margin;
-    return figureMcq(rng, {
-      prompt: rich(`${who} would be prepared to supply ${good.name} at any price of ${rupees(least)} a ${good.unit} or more. The market price is ${rupees(p)}, and ${who} sells ${amountOf(good, n)} at it. What is the producer surplus on this sale?`),
-      conventions: [`Producer surplus = (price received − the least price the seller would accept) × units sold. The least price is the same for every ${good.unit}.`],
-      hints: ['Find the gain on one unit first.', 'Multiply by the units sold.'],
-      working: [
-        { title: 'Gain on one unit', text: `${rupees(p)} − ${rupees(least)} = ${rupees(margin)}` },
-        { title: 'On all units', text: `${rupees(margin)} × ${count(n)} = ${rupees(surplus)}` },
-      ],
-      explanation: `${who} receives ${rupees(margin)} a ${good.unit} more than the least acceptable price, so the producer surplus is ${rupees(surplus)}.`,
-      answer: surplus,
-      errors: [
-        err(p * n, 'Gave the total receipts.', 'Surplus is what is received above the least acceptable price, not the whole amount.', true),
-        err(least * n, 'Gave the least amount the seller would accept.', 'Surplus is the excess over that amount.'),
-        err(margin, 'Stopped at the gain on one unit.', `The sale is of ${count(n)} units, so multiply.`),
-        err((p + least) * n, 'Added the two prices.', 'Surplus uses the difference between the prices.'),
-        err(surplus / 2, 'Halved the result as if for a triangle.', 'The least acceptable price is the same for every unit, so the shape is a rectangle: no half.'),
-      ],
-      format: RUPEES,
-    });
-  }),
-  verify(q) {
-    const t = q.prompt.text;
-    const [least, p] = [...t.matchAll(/₹ ([\d,]+)/g)].map((m) => Number((m[1] ?? '').replace(/,/g, ''))) as [number, number];
-    const n = Number(/sells ([\d,]+) /.exec(t)?.[1]?.replace(/,/g, ''));
-    return showsValue(q, n * (p - least));
-  },
-};
-
-export const surplusListTemplate: Template<McqQuestion> = {
-  ...mcqMeta('surplus-from-a-list', 'c9', 'medium'),
-  generate: withRetries((rng): McqBody | null => {
-    const sellers = rng.bool();
-    const p = rng.pick([100, 120, 150, 200, 250]);
-    const step = rng.pick([10, 15, 20]);
-    const people = rng.shuffle([...FARMERS]).slice(0, 5);
-    // Three people trade; the other two have limits beyond the market price.
-    const gaps = [3 * step, 2 * step, step];
-    const out = [step, 2 * step];
-    const limits = sellers ? [...gaps.map((g) => p - g), ...out.map((g) => p + g)] : [...gaps.map((g) => p + g), ...out.map((g) => p - g)];
-    const rows = people.map((name, i) => [name, rupees(limits[i] as number)]);
-    const inSum = gaps.reduce((s, g) => s + g, 0);
-    const outSum = out.reduce((s, g) => s + g, 0);
-    const text = sellers
-      ? `Five sellers each have one unit of a good. The table shows the least each would accept. The market price is ${rupees(p)}. What is the total producer surplus?`
-      : `Five buyers each want one unit of a good. The table shows the most each would pay. The market price is ${rupees(p)}. What is the total consumer surplus?`;
-    const person = sellers ? 'A seller' : 'A buyer';
-    return figureMcq(rng, {
-      prompt: rich(text, [table(['Person', sellers ? 'Least acceptable price' : 'Highest price willing to pay'], rows)]),
-      conventions: [
-        `${person} trades only if the market price is ${sellers ? 'at or above the least acceptable price' : 'at or below the highest price willing to pay'}.`,
-        sellers ? 'Producer surplus of a seller = market price − least acceptable price.' : 'Consumer surplus of a buyer = highest price willing to pay − market price.',
-      ],
-      hints: ['First decide who actually trades at the market price.', 'Add the gains of those people only.'],
-      working: [
-        { title: 'Who trades', text: `${gaps.length} people, with gains of ${gaps.map(rupees).join(', ')}` },
-        { title: 'Total surplus', text: rupees(inSum) },
-      ],
-      explanation: `Only those who gain from trade take part, and their gains add up to ${rupees(inSum)}.`,
-      answer: inSum,
-      errors: [
-        err(inSum + outSum, 'Counted the gap for those who do not trade as a gain.', 'People who would lose at the market price do not trade, so they add nothing.', true),
-        err(inSum - outSum, 'Subtracted the losses of those who do not trade.', 'People who would lose at the market price stay out, so they lose nothing.'),
-        err(p * gaps.length, 'Gave the value of the trades.', 'Surplus is the gain above or below the limits, not price × units.'),
-        err(gaps[0] as number, 'Took only the person with the largest gain.', 'Everyone who trades has a surplus, so add them all.'),
-        err(inSum / gaps.length, 'Took the average gain.', 'The total is asked for, so add the gains.'),
-      ],
-      format: RUPEES,
-    });
-  }),
-  verify(q) {
-    const sellers = /producer surplus\?/.test(q.prompt.text);
-    const p = Number(/market price is ₹ ([\d,]+)/.exec(q.prompt.text)?.[1]?.replace(/,/g, ''));
-    const n = q.prompt.tables?.[0]?.rows.length ?? 0;
-    let total = 0;
-    for (let r = 0; r < n; r++) {
-      const limit = readSigned(q.prompt.tables?.[0]?.rows[r]?.[1]);
-      total += Math.max(0, sellers ? p - limit : limit - p);
-    }
-    return showsValue(q, total);
-  },
-};
-
-export const socialSurplusTemplate: Template<McqQuestion> = {
-  ...mcqMeta('social-surplus-at-equilibrium', 'c9', 'complex'),
-  generate: withRetries((rng): McqBody | null => {
-    const good = rng.pick(GOODS);
-    const b = rng.pick([4, 5, 6, 8, 10, 12]);
-    const d = rng.pick([4, 5, 6, 8, 10, 12]);
-    const k = rng.pick([2, 3, 4, 5, 6, 8, 10]);
-    const low = rng.pick(good.prices);
-    const pe = low + b * k;
-    const high = pe + d * k;
-    const qe = b * d * k;
-    const a = b * high;
-    const c = d * low;
-    const cs = (qe * (high - pe)) / 2;
-    const ps = (qe * (pe - low)) / 2;
-    const ask = rng.pick(['total', 'producer', 'consumer'] as const);
-    const answer = ask === 'total' ? cs + ps : ask === 'producer' ? ps : cs;
-    if (!isWhole(cs) || !isWhole(ps)) return null;
-    const label = ask === 'total' ? 'social surplus (consumer surplus + producer surplus)' : ask === 'producer' ? 'producer surplus' : 'consumer surplus';
-    const errors =
-      ask === 'total'
-        ? [
-            err(2 * answer, 'Forgot the half in the area of a triangle.', 'Each surplus is a triangle: ½ × base × height.', true),
-            err(cs, 'Gave consumer surplus alone.', 'Social surplus adds producer surplus too.'),
-            err(ps, 'Gave producer surplus alone.', 'Social surplus adds consumer surplus too.'),
-            err(pe * qe, 'Gave the total spending at equilibrium.', 'Spending is a transfer between buyers and sellers, not a surplus.'),
-          ]
-        : [
-            err(2 * answer, 'Forgot the half in the area of a triangle.', 'Each surplus is a triangle: ½ × base × height.', true),
-            err(ask === 'producer' ? cs : ps, `Gave ${ask === 'producer' ? 'consumer' : 'producer'} surplus instead.`, ask === 'producer' ? 'Producer surplus lies between the price and the supply line.' : 'Consumer surplus lies between the demand line and the price.'),
-            err(cs + ps, 'Gave the whole social surplus.', 'Only one of the two triangles is asked for.'),
-            err(pe * qe, 'Gave the total spending at equilibrium.', 'Spending is a transfer between buyers and sellers, not a surplus.'),
-          ];
-    return figureMcq(rng, {
-      prompt: rich(`In a competitive market for ${good.name}, ${demandText(a, b)} and ${supplyText(-c, d)}. What is the ${label} at the equilibrium?`),
-      conventions: [
-        LINEAR_MARKET,
-        'Buyers stop buying at the price where Qd = 0; sellers start selling at the price where Qs = 0.',
-        'Consumer surplus is the triangle between the demand line and the price; producer surplus is the triangle between the price and the supply line.',
-      ],
-      hints: ['Find the equilibrium price and quantity.', 'Find the prices where Qd and Qs are zero.', 'Use ½ × quantity × height of each triangle.'],
-      working: [
-        { title: 'Equilibrium', text: `P = ${count(a + c)} ÷ ${b + d} = ${count(pe)}, Q = ${count(qe)}` },
-        { title: 'Prices at zero quantity', text: `Qd = 0 at ${rupees(high)}; Qs = 0 at ${rupees(low)}` },
-        { title: 'Consumer surplus', text: `½ × ${count(qe)} × (${count(high)} − ${count(pe)}) = ${rupees(cs)}` },
-        { title: 'Producer surplus', text: `½ × ${count(qe)} × (${count(pe)} − ${count(low)}) = ${rupees(ps)}` },
-      ],
-      explanation: `Consumer surplus is ${rupees(cs)} and producer surplus is ${rupees(ps)}, so social surplus is ${rupees(cs + ps)}, the largest the market can give.`,
-      answer,
-      errors,
-      format: RUPEES,
-    });
-  }),
-  verify(q) {
-    const t = q.prompt.text;
-    const [a, b] = readDemand(t);
-    const [i, d] = readSupply(t);
-    const p = (a - i) / (b + d);
-    const n = a - b * p;
-    const high = a / b;
-    const low = -i / d;
-    const value = /social surplus/.test(t) ? (n * (high - low)) / 2 : /producer surplus/.test(t) ? (n * (p - low)) / 2 : (n * (high - p)) / 2;
-    return showsValue(q, value);
   },
 };

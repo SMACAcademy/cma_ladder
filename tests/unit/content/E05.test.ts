@@ -22,27 +22,22 @@ const PLAN: [string, Difficulty, string][] = [
   ['E05.time-period-and-supply-elasticity', 'easy', 'c6'],
   ['E05.equilibrium-from-schedule', 'easy', 'c7'],
   ['E05.effect-of-a-shift-on-equilibrium', 'easy', 'c8'],
-  ['E05.producer-surplus-of-a-seller', 'easy', 'c9'],
   ['E05.direction-of-a-determinant', 'medium', 'c1'],
   ['E05.law-of-supply-reason-and-exception', 'medium', 'c2'],
   ['E05.which-change-shifts-supply', 'medium', 'c3'],
   ['E05.arc-supply-elasticity', 'medium', 'c5'],
   ['E05.point-supply-elasticity-from-function', 'medium', 'c5'],
-  ['E05.straight-line-supply-reading', 'medium', 'c5'],
   ['E05.what-decides-supply-elasticity', 'medium', 'c6'],
   ['E05.equilibrium-price-from-functions', 'medium', 'c7'],
   ['E05.equilibrium-quantity-from-functions', 'medium', 'c7'],
   ['E05.excess-demand-or-supply-at-a-price', 'medium', 'c7'],
   ['E05.new-equilibrium-from-schedule', 'medium', 'c8'],
-  ['E05.surplus-from-a-list', 'medium', 'c9'],
   ['E05.supply-function-shift-or-movement', 'complex', 'c3'],
   ['E05.price-for-given-supply-elasticity', 'complex', 'c5'],
   ['E05.supply-elasticity-at-equilibrium', 'complex', 'c5'],
   ['E05.limited-capacity-supply-schedule', 'complex', 'c6'],
   ['E05.new-equilibrium-after-demand-shift', 'complex', 'c8'],
-  ['E05.new-equilibrium-after-unit-tax', 'complex', 'c8'],
   ['E05.both-curves-shift', 'complex', 'c8'],
-  ['E05.social-surplus-at-equilibrium', 'complex', 'c9'],
 ];
 
 /** Templates whose options are words or labelled figures rather than a single figure. */
@@ -56,7 +51,6 @@ const TEXT_OPTIONS = new Set([
   'E05.direction-of-a-determinant',
   'E05.law-of-supply-reason-and-exception',
   'E05.which-change-shifts-supply',
-  'E05.straight-line-supply-reading',
   'E05.what-decides-supply-elasticity',
   'E05.excess-demand-or-supply-at-a-price',
   'E05.new-equilibrium-from-schedule',
@@ -84,8 +78,6 @@ const num = (s: string | undefined) => {
   return m[1] ? -v : v;
 };
 const cells = (q: McqQuestion, row = 0) => (q.prompt.tables?.[0]?.rows[row] ?? []).map(num);
-const amounts = (s: string) => [...s.matchAll(/₹ ([\d,]+)/g)].map((m) => Number((m[1] ?? '').replace(/,/g, '')));
-
 /** Shape of an option's figures: rupee prefix, decimals of every number, and the words after the last number. */
 function shape(text: string): string {
   const nums = [...text.matchAll(/\d[\d,]*(?:\.(\d+))?/g)];
@@ -95,8 +87,8 @@ function shape(text: string): string {
 }
 
 describe('E05 supply and equilibrium generators', () => {
-  it('E05 has 32 templates as planned', () => {
-    expect(templates).toHaveLength(32);
+  it('E05 has 27 templates as planned', () => {
+    expect(templates).toHaveLength(27);
     expect(templates.map((t) => t.id)).toEqual(PLAN.map(([id]) => id));
     for (const [id, difficulty, conceptId] of PLAN) {
       const t = byId(id);
@@ -252,32 +244,7 @@ describe('E05 supply and equilibrium generators', () => {
     }
   });
 
-  it('after a tax the buyers’ price rises by less than the tax, and the sellers’ price falls', () => {
-    for (let seed = 1; seed <= 60; seed++) {
-      const q = build('E05.new-equilibrium-after-unit-tax', seed);
-      const { a, b, i, s } = fn(q.prompt.text);
-      const tax = amounts(q.prompt.text)[0] as number;
-      const old = (a - i) / (b + s);
-      const p = num(answerText(q));
-      expect(p, `seed ${seed}`).toBeGreaterThan(old);
-      expect(p - tax, `seed ${seed}`).toBeLessThan(old);
-    }
-  });
-
-  it('social surplus equals the two triangles added', () => {
-    for (let seed = 1; seed <= 60; seed++) {
-      const q = build('E05.social-surplus-at-equilibrium', seed);
-      const { a, b, i, s } = fn(q.prompt.text);
-      const p = (a - i) / (b + s);
-      const n = a - b * p;
-      const cs = (n * (a / b - p)) / 2;
-      const ps = (n * (p + i / s)) / 2;
-      const want = /social surplus/.test(q.prompt.text) ? cs + ps : /What is the producer/.test(q.prompt.text) ? ps : cs;
-      expect(num(answerText(q)), `seed ${seed}`).toBeCloseTo(want, 6);
-    }
-  });
-
-  it('both-curves-shift gives the direction a linear market gives', () => {
+      it('both-curves-shift gives the direction a linear market gives', () => {
     for (let seed = 1; seed <= 60; seed++) {
       const q = build('E05.both-curves-shift', seed);
       const m = /want ([\d,]+) .*? (more|less) at every price, and sellers now offer ([\d,]+) /.exec(q.prompt.text);

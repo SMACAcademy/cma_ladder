@@ -6,29 +6,12 @@
  */
 import type { Template } from '../api';
 import {
-  capitalKindTemplate,
-  capitalWealthTemplate,
-  economistsTemplate,
-  enterpriseObjectiveTemplate,
-  enterpriseProblemTemplate,
-  entrepreneurTemplate,
   factorRewardTemplate,
-  formationStageTemplate,
   isItProductionTemplate,
   landOrLabourTemplate,
-  profitIdeasTemplate,
-  utilityKindTemplate,
 } from './E06.factors';
-import {
-  isocostEndPointsTemplate,
-  isocostOtherInputTemplate,
-  isoquantIdeasTemplate,
-  leastCostCombinationTemplate,
-  mrtsTwoCombinationsTemplate,
-  nextRowTemplate,
-  substituteVerdictTemplate,
-} from './E06.isoquant';
-import { cobbDouglasReturnsTemplate, cobbDouglasTimesTemplate, returnsFromPercentTemplate, returnsFromTableTemplate, scaleCausesTemplate } from './E06.scale';
+import { capitalTwoTemplate, featureTemplate, lawsTwoTemplate, roleTemplate, taskPairTemplate, taskTemplate } from './E06.words';
+import { returnsFromPercentTemplate, returnsFromTableTemplate, scaleCausesTemplate } from './E06.scale';
 import {
   apAfterHireTemplate,
   apFromTpTemplate,
@@ -47,43 +30,31 @@ import {
 
 export const templates: Template[] = [
   // easy
-  utilityKindTemplate,
   factorRewardTemplate,
-  capitalKindTemplate,
+  featureTemplate,
+  roleTemplate,
   shortOrLongRunTemplate,
   mpFromTpTemplate,
   apFromTpTemplate,
   tpFromMpTemplate,
   returnsFromPercentTemplate,
-  isocostEndPointsTemplate,
-  isoquantIdeasTemplate,
   // medium
   isItProductionTemplate,
   landOrLabourTemplate,
-  formationStageTemplate,
-  enterpriseObjectiveTemplate,
-  enterpriseProblemTemplate,
-  economistsTemplate,
+  taskTemplate,
   functionIdeasTemplate,
   mpFromApTemplate,
   mpMeetsApTemplate,
   stageFromBehaviourTemplate,
   marginalFallsFromTemplate,
-  cobbDouglasReturnsTemplate,
   scaleCausesTemplate,
-  mrtsTwoCombinationsTemplate,
-  isocostOtherInputTemplate,
-  nextRowTemplate,
   // complex
-  capitalWealthTemplate,
-  entrepreneurTemplate,
-  profitIdeasTemplate,
   apAfterHireTemplate,
   stageFromScheduleTemplate,
   stageTwoRangeTemplate,
   lawIdeasTemplate,
   returnsFromTableTemplate,
-  cobbDouglasTimesTemplate,
-  leastCostCombinationTemplate,
-  substituteVerdictTemplate,
+  capitalTwoTemplate,
+  taskPairTemplate,
+  lawsTwoTemplate,
 ] as Template[];

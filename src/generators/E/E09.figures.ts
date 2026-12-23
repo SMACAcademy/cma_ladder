@@ -24,7 +24,6 @@ import {
   closeTo,
   columnOf,
   count,
-  equilibriumIndex,
   err,
   figureMcq,
   firm,
@@ -515,105 +514,6 @@ export const lossAfterBestChoiceTemplate: Template<McqQuestion> = {
     if (p === undefined || output === undefined || avc === undefined || fc === undefined) return false;
     const ifProduced = avc * output + fc - p * output;
     return shows(q, Math.min(ifProduced, fc));
-  },
-};
-
-// ---------------------------------------------------------------- c6: the firm's supply
-
-export const supplyFromFunctionTemplate: Template<McqQuestion> = {
-  ...mcqMeta('supply-from-mc-function', 'c6', 'medium', 3),
-  generate: withRetries((rng): McqBody | null => {
-    const good = rng.pick(GOODS);
-    const a = rng.step(10, 60, 5);
-    const b = rng.pick([1, 2, 4, 5]);
-    if (a % b !== 0) return null;
-    const q = rng.step(20, 200, 10);
-    const p = a + b * q;
-    const line = `${a} + ${b === 1 ? '' : b}q`;
-    return figureMcq(rng, {
-      prompt: rich(`The marginal cost of ${firm(rng)} rises steadily with output, as MC = ${line}, where MC is in rupees and q is output in ${good.units} of ${good.name}. The market price is shown below. How much will the firm supply?`, [
-        table(['Item', 'Figure'], [
-          ['Starting level of marginal cost', rupees(a)],
-          [`Rise in marginal cost per extra ${good.unit}`, rupees(b)],
-          [`Market price per ${good.unit}`, rupees(p)],
-        ]),
-      ]),
-      conventions: [PRICE_TAKER, 'The price is above minimum average variable cost, so the firm stays open.'],
-      hints: ['On its supply curve the firm sets price equal to marginal cost.', `Solve ${p} = ${line}.`],
-      working: [
-        { title: 'Price = marginal cost', text: `${p} = ${line}` },
-        { title: 'Output', text: `q = (${p} − ${a}) ÷ ${b} = ${count(q)}` },
-      ],
-      explanation: `The firm’s marginal cost curve above minimum average variable cost is its supply curve, so at ${rupees(p)} it supplies ${count(q)} ${good.units}.`,
-      answer: q,
-      errors: [
-        err(p / b, 'Forgot the starting level of marginal cost.', `The price must first cover the ${rupees(a)} starting level, so it is taken away before dividing.`, true),
-        err(2 * q, 'Set the price equal to average variable cost.', 'When marginal cost rises in a straight line, average variable cost rises half as fast, so this doubles the output. Supply is read where price equals marginal cost.'),
-        err((p + a) / b, 'Added the starting level instead of taking it away.', 'Solving the equation moves the starting level across with a minus sign.'),
-        err((p - a) * b, 'Multiplied by the slope instead of dividing.', 'Output is the gap divided by the rise in MC per unit.'),
-        err(p / b - a, 'Divided the price by the slope before taking off the starting level.', `The ${rupees(a)} starting level comes off the price first; the whole gap is then divided by the rise per unit.`),
-      ],
-      format: unitsFigure(good.units),
-    });
-  }),
-  verify(q) {
-    const [a, b, p] = columnOf(q, 1);
-    if (a === undefined || b === undefined || p === undefined) return false;
-    return shows(q, (p - a) / b);
-  },
-};
-
-/** One option of the supply question: the quantity at each of three prices. */
-const supplyLine = (units: string, prices: readonly number[], quantities: readonly number[]) =>
-  prices.map((p, i) => `${count(at(quantities, i))} ${units} at ${rupees(p)}`).join('; ');
-
-export const supplyAtThreePricesTemplate: Template<McqQuestion> = {
-  ...mcqMeta('supply-at-three-prices', 'c6', 'complex'),
-  generate: withRetries((rng): McqBody | null => {
-    const good = rng.pick(GOODS);
-    const s = schedule(rng);
-    const low = indexOfMin(s.mc);
-    const [p1, p2, p3] = [at(s.mc, low + 1), at(s.mc, low + 2), at(s.mc, low + 3)];
-    const floor = Math.min(...s.avc);
-    const full = Math.min(...s.atc);
-    if (!(p1 < floor && p2 > floor && p2 < full && p3 > full)) return null;
-    const [q1, q2, q3] = [at(s.q, low + 1), at(s.q, low + 2), at(s.q, low + 3)];
-    const prices = [p1, p2, p3];
-    const line = (a: number, b: number, c: number) => supplyLine(good.units, prices, [a, b, c]);
-    return textMcq(rng, {
-      prompt: rich(`The costs of ${firm(rng)} are shown below. Which line gives the firm’s short-run supply of ${good.name} at market prices of ${rupees(p1)}, ${rupees(p2)} and ${rupees(p3)}?`, [
-        table(
-          [`Output (${good.units})`, `MC per ${good.unit}`, `AVC per ${good.unit}`, `ATC per ${good.unit}`],
-          s.q.map((q, i) => [count(q), rupees(at(s.mc, i)), rupees2(at(s.avc, i)), rupees2(at(s.atc, i))]),
-        ),
-      ]),
-      conventions: [PRICE_TAKER, MC_PER_UNIT, 'AVC and ATC are rounded to two decimal places.', 'At each price the firm chooses the output on the rising stretch of MC where MC equals the price, unless it shuts down.'],
-      hints: ['Find the lowest AVC first: below it the firm supplies nothing.', 'At each price above it, read the output where MC equals the price.'],
-      working: [
-        { title: 'Shut-down price', text: `Lowest AVC = ${rupees2(floor)}` },
-        { title: `At ${rupees(p1)}`, text: 'Below the lowest AVC, so the firm supplies nothing.' },
-        { title: `At ${rupees(p2)} and ${rupees(p3)}`, text: `MC equals the price at ${count(q2)} and ${count(q3)} ${good.units}.` },
-      ],
-      explanation: `The firm’s supply curve is its MC curve above the lowest AVC. Below ${rupees2(floor)} it supplies nothing; a price below ATC but above AVC still brings output.`,
-      correct: line(0, q2, q3),
-      errors: [
-        err(line(q1, q2, q3), 'Read MC at every price and forgot the shut-down point.', `At ${rupees(p1)} the price does not cover the lowest AVC, so the firm supplies nothing.`, true),
-        err(line(0, 0, q3), 'Took the lowest ATC as the shut-down point.', `At ${rupees(p2)} the firm makes a loss but covers its AVC, so it keeps producing.`),
-        err(line(0, at(s.q, 6), at(s.q, 6)), 'Supplied the largest output at any price above AVC.', 'The firm supplies only up to where MC equals the price.'),
-      ],
-    });
-  }),
-  verify(q) {
-    const rows = rowsOf(q);
-    const avc = rows.map((r) => amount(r[2]));
-    const mc = rows.map((r) => amount(r[1]));
-    const outputs = rows.map((r) => amount(r[0]));
-    const floor = Math.min(...avc);
-    const lowest = mc.indexOf(Math.min(...mc));
-    const prices = amountsIn(q.prompt.text).slice(0, 3);
-    const units = /Output \((.+)\)/.exec(q.prompt.tables?.[0]?.head[0] ?? '')?.[1] ?? '';
-    const supply = prices.map((p) => (p < floor ? 0 : at(outputs, mc.findIndex((m, i) => i > lowest && m === p))));
-    return answerText(q) === supplyLine(units, prices, supply);
   },
 };
 

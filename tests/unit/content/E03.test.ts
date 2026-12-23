@@ -22,7 +22,6 @@ const PLAN: [string, Difficulty, string][] = [
   ['E03.income-elasticity', 'easy', 'c7'],
   ['E03.good-from-income-response', 'easy', 'c7'],
   ['E03.cross-elasticity', 'easy', 'c8'],
-  ['E03.advertisement-elasticity', 'easy', 'c9'],
   ['E03.law-reasons', 'medium', 'c2'],
   ['E03.which-change-shifts-demand', 'medium', 'c3'],
   ['E03.price-for-sales-target', 'medium', 'c4'],
@@ -34,7 +33,6 @@ const PLAN: [string, Difficulty, string][] = [
   ['E03.total-outlay-schedule', 'medium', 'c6'],
   ['E03.income-elasticity-and-class', 'medium', 'c7'],
   ['E03.cross-elasticity-and-relation', 'medium', 'c8'],
-  ['E03.advertisement-new-sales', 'medium', 'c9'],
   ['E03.external-effect-on-demand', 'medium', 'c1'],
   ['E03.demand-function-shift-or-movement', 'complex', 'c1'],
   ['E03.income-substitution-effects', 'complex', 'c2'],
@@ -46,7 +44,6 @@ const PLAN: [string, Difficulty, string][] = [
   ['E03.income-elasticity-new-quantity', 'complex', 'c7'],
   ['E03.price-and-income-together', 'complex', 'c7'],
   ['E03.cross-elasticity-new-quantity', 'complex', 'c8'],
-  ['E03.advertisement-budget-needed', 'complex', 'c9'],
 ];
 
 /** Templates whose options are words or labelled figures rather than a single figure. */
@@ -108,8 +105,8 @@ function shape(text: string): string {
 }
 
 describe('E03 demand and elasticity generators', () => {
-  it('E03 has 35 templates as planned', () => {
-    expect(templates).toHaveLength(36);
+  it('E03 has 33 templates as planned', () => {
+    expect(templates).toHaveLength(33);
     expect(templates.map((t) => t.id)).toEqual(PLAN.map(([id]) => id));
     for (const [id, difficulty, conceptId] of PLAN) {
       const t = byId(id);

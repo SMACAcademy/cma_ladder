@@ -1,5 +1,5 @@
 /**
- * E03 income elasticity (c7), cross elasticity (c8) and advertisement elasticity (c9). Income and
+ * E03 income elasticity (c7) and cross elasticity (c8). Income and
  * cross elasticities keep their sign, so these options may be negative, and "dropped the sign" is a
  * named slip. Each verify recomputes from the printed table or sentence by a different route.
  */
@@ -8,10 +8,8 @@ import { rich, table } from '@/content/rich';
 import type { Rng } from '../rng';
 import type { Template } from '../api';
 import {
-  ELASTICITY,
   ORIGINAL_BASE,
   OTHERS_FIXED,
-  RUPEES,
   SIGNED_ELASTICITY,
   SIGNED_PCT,
   SIGN_KEPT,
@@ -448,142 +446,5 @@ export const priceAndIncomeTemplate: Template<McqQuestion> = {
     const y = Number(/incomes (rise|fall) by (\d+)%/.exec(t)?.[2]) * (/incomes rise/.test(t) ? 1 : -1);
     // Quantity index after both changes, to first order: 1 − ep·p + ey·y.
     return showsSigned(q, (1 - (ep * p) / 100 + (ey * y) / 100 - 1) * 100);
-  },
-};
-
-// ---------------------------------------------------------------- c9: advertisement elasticity
-
-function adData(rng: Rng) {
-  const e = rng.pick([0.2, 0.25, 0.3, 0.4, 0.5, 0.6, 0.8, 1.2, 1.5]);
-  const a1 = rng.step(200000, 3000000, 100000);
-  const da = rng.pick([10, 20, 25, 40, 50]);
-  const a2 = a1 * (1 + da / 100);
-  const s1 = rng.step(1000, 30000, 100);
-  const s2 = s1 * (1 + (e * da) / 100);
-  if (!isWhole(a2) || !isWhole(s2)) return null;
-  return { e, a1, a2: Math.round(a2), da, s1, s2: Math.round(s2) };
-}
-
-export const advertElasticityTemplate: Template<McqQuestion> = {
-  ...mcqMeta('advertisement-elasticity', 'c9', 'easy'),
-  generate: withRetries((rng): McqBody | null => {
-    const d = adData(rng);
-    if (d === null) return null;
-    const { e, a1, a2, da, s1, s2 } = d;
-    const who = seller(rng);
-    const text = rng.pick([
-      `${who} raises its monthly advertising budget, and its monthly sales change as shown below. What is the advertisement elasticity of demand?`,
-      `The table shows ${who}’s advertising spending and sales in two months. Find the advertisement (promotional) elasticity of demand.`,
-    ]);
-    return figureMcq(rng, {
-      prompt: rich(text, [
-        table(
-          ['When', 'Advertising spending', 'Units sold'],
-          [
-            ['Before', rupees(a1), count(s1)],
-            ['After', rupees(a2), count(s2)],
-          ],
-        ),
-      ]),
-      conventions: [ORIGINAL_BASE, TWO_DP, 'The price and all other determinants stay unchanged.'],
-      hints: ['Advertisement elasticity = % change in sales ÷ % change in advertising spending.'],
-      working: [
-        { title: 'Change in sales', text: `${count(s2 - s1)} ÷ ${count(s1)} = ${pctText(pctChange(s1, s2))}` },
-        { title: 'Change in advertising', text: `${rupees(a2 - a1)} ÷ ${rupees(a1)} = ${pctText(da)}` },
-        { title: 'Elasticity', text: `${pctText(pctChange(s1, s2))} ÷ ${pctText(da)} = ${signed(e)}` },
-      ],
-      explanation: `Sales rise ${signed(e)}% for each 1% more advertising: ${e < 1 ? 'less than in proportion' : 'more than in proportion'} to the extra spending.`,
-      answer: e,
-      errors: [
-        err(((s2 - s1) / s2) / ((a2 - a1) / a2), 'Took the new spending and sales as the base.', 'Percentage changes are measured from the original values.', true),
-        err(1 / e, 'Divided the change in advertising by the change in sales.', 'The change in sales goes on top.'),
-        err(((s2 - s1) / (s1 + s2)) / ((a2 - a1) / (a1 + a2)), 'Used the arc (mid-point) formula.', 'The question measures changes from the original values.'),
-        err(((s2 - s1) / s2) / ((a2 - a1) / a1), 'Measured the change in sales from the new sales.', 'Both changes are measured from the original values.'),
-        err(((s2 - s1) / s1) / ((a2 - a1) / a2), 'Measured the change in advertising from the new budget.', 'Both changes are measured from the original values.'),
-      ],
-      format: ELASTICITY,
-    });
-  }),
-  verify(q) {
-    return showsSigned(q, tableElasticity(q));
-  },
-};
-
-export const advertNewSalesTemplate: Template<McqQuestion> = {
-  ...mcqMeta('advertisement-new-sales', 'c9', 'medium'),
-  generate: withRetries((rng): McqBody | null => {
-    const d = adData(rng);
-    if (d === null) return null;
-    const { e, a1, a2, da, s1, s2 } = d;
-    const text = `${seller(rng)} sells ${count(s1)} units a month with a monthly advertising budget of ${rupees(a1)}. Its advertisement elasticity of demand is ${signed(e)}. If the budget is raised to ${rupees(a2)}, how many units a month will it sell?`;
-    return figureMcq(rng, {
-      prompt: rich(text),
-      conventions: [ORIGINAL_BASE, 'The price and all other determinants stay unchanged.'],
-      hints: ['% change in sales = advertisement elasticity × % change in advertising.', 'Measure the budget change from the old budget.'],
-      working: [
-        { title: 'Change in advertising', text: `${rupees(a2 - a1)} ÷ ${rupees(a1)} = ${pctText(da)}` },
-        { title: 'Change in sales', text: `${signed(e)} × ${pctText(da)} = ${pctText(e * da)}` },
-        { title: 'New sales', text: `${count(s1)} + ${pctText(e * da)} of ${count(s1)} = ${count(s2)}` },
-      ],
-      explanation: `A ${pctText(da)} rise in advertising with elasticity ${signed(e)} lifts sales by ${pctText(e * da)}, to ${count(s2)} units.`,
-      answer: s2,
-      errors: [
-        err(s1 * (1 + (e * (a2 - a1)) / a2), 'Measured the budget change from the new budget.', 'Percentage changes are measured from the original budget.', true),
-        err(s1 * (1 + da / e / 100), 'Divided the budget change by the elasticity.', 'The change in sales is elasticity × change in advertising.'),
-        err(s1 * (1 + da / 100), 'Raised sales by the same percentage as the budget.', `That holds only for an elasticity of 1; here it is ${signed(e)}.`),
-        err((s1 * e * da) / 100, 'Gave the rise in sales, not the new sales.', 'The question asks how many units will be sold.'),
-      ],
-      format: unitsFormat('units'),
-    });
-  }),
-  verify(q) {
-    const t = q.prompt.text;
-    const s1 = num(/sells ([\d,]+) units/.exec(t)?.[1]);
-    const e = Number(/demand is (\d+\.\d+)\./.exec(t)?.[1]);
-    const [a1, a2] = [...t.matchAll(/₹ ([\d,]+)/g)].map((m) => num(m[1]));
-    if (a1 === undefined || a2 === undefined) return false;
-    return showsSigned(q, s1 * (1 + e * (a2 / a1 - 1)));
-  },
-};
-
-export const advertBudgetTemplate: Template<McqQuestion> = {
-  ...mcqMeta('advertisement-budget-needed', 'c9', 'complex'),
-  generate: withRetries((rng): McqBody | null => {
-    const e = rng.pick([0.25, 0.4, 0.5, 0.8, 1.25, 1.5, 2]);
-    const x = rng.pick([4, 5, 6, 8, 10, 12, 15]);
-    const a1 = rng.step(200000, 2500000, 50000);
-    const rise = x / e;
-    if (rise > 60) return null;
-    const a2 = a1 * (1 + rise / 100);
-    if (!isWhole(a2)) return null;
-    const who = seller(rng);
-    const text = `${who} spends ${rupees(a1)} a month on advertising. Its advertisement elasticity of demand is ${signed(e)}. To raise sales by ${x}%, what monthly advertising budget does ${who} need?`;
-    return figureMcq(rng, {
-      prompt: rich(text),
-      conventions: [ORIGINAL_BASE, 'The price and all other determinants stay unchanged.'],
-      hints: ['% change in advertising needed = % change in sales wanted ÷ advertisement elasticity.', 'Add that percentage to the present budget.'],
-      working: [
-        { title: 'Rise in advertising', text: `${x}% ÷ ${signed(e)} = ${pctText(rise)}` },
-        { title: 'New budget', text: `${rupees(a1)} + ${pctText(rise)} of ${rupees(a1)} = ${rupees(a2)}` },
-      ],
-      explanation: `With an elasticity of ${signed(e)}, a ${x}% rise in sales needs ${pctText(rise)} more advertising, a budget of ${rupees(a2)}.`,
-      answer: a2,
-      errors: [
-        err(a1 * (1 + (x * e) / 100), 'Multiplied the sales target by the elasticity.', 'The change in advertising needed is the sales change ÷ elasticity.', true),
-        err(a1 * (1 + x / 100), `Raised the budget by ${x}%, the same as the sales target.`, `That holds only for an elasticity of 1; here it is ${signed(e)}.`),
-        err(a1 / (1 - rise / 100), 'Measured the rise from the new budget.', 'Percentage changes are measured from the present budget.'),
-        err((a1 * rise) / 100, 'Gave the extra spending, not the new budget.', 'The question asks for the whole monthly budget.'),
-      ],
-      format: RUPEES,
-    });
-  }),
-  verify(q) {
-    const t = q.prompt.text;
-    const a1 = num(/spends ₹ ([\d,]+)/.exec(t)?.[1]);
-    const e = Number(/demand is (\d+\.\d+)\./.exec(t)?.[1]);
-    const x = Number(/by (\d+)%/.exec(t)?.[1]);
-    const a2 = readSigned(answerText(q));
-    // The shown budget, at that elasticity, must lift sales by exactly x%.
-    return Math.abs(e * (a2 / a1 - 1) * 100 - x) < 1e-6;
   },
 };

@@ -42,7 +42,6 @@ export const firm = (rng: Rng) => rng.pick(FIRMS);
 
 export const SINGLE_PRICE = 'The monopolist charges one price for all units sold.';
 export const LINE_UNITS = 'P is the price in rupees and Q is the quantity in units.';
-export const CONSTANT_MC = 'Marginal cost is the same at every output, so it is also the average variable cost.';
 export const NO_RESALE = 'The two markets are kept apart, so no buyer can resell from one to the other.';
 
 // ---------------------------------------------------------------- straight-line demand
@@ -244,51 +243,6 @@ export interface Statement {
   /** The slip of a learner who gives the statement the other verdict. */
   mistake: string;
   why: string;
-}
-
-export const ASK_CORRECT = 'Which of these statements is correct?';
-export const ASK_NOT_CORRECT = 'Which of these statements is not correct?';
-
-/** A one-mark question over a pool of statements: one true among three false, or the reverse. */
-export function statementTemplate(p: {
-  name: string;
-  conceptId: string;
-  difficulty: Difficulty;
-  leads: ((rng: Rng) => string)[];
-  statements: Statement[];
-  hints: string[];
-  keyTexts?: string[];
-  version?: number;
-}): Template<McqQuestion> {
-  return {
-    ...mcqMeta(p.name, p.conceptId, p.difficulty, p.version),
-    generate: withRetries((rng): McqBody | null => {
-      const askCorrect = rng.bool();
-      const right = rng.pick(p.statements.filter((x) => x.truth === askCorrect));
-      const wrong = rng.shuffle(p.statements.filter((x) => x.truth !== askCorrect)).slice(0, 3);
-      const keyAt = Math.max(0, wrong.findIndex((s) => (p.keyTexts ?? []).includes(s.text)));
-      return textMcq(rng, {
-        prompt: { text: `${rng.pick(p.leads)(rng)} ${askCorrect ? ASK_CORRECT : ASK_NOT_CORRECT}` },
-        conventions: [],
-        hints: p.hints,
-        working: [
-          { title: askCorrect ? 'The correct statement' : 'The statement that is not correct', text: `${right.text} ${right.reason}` },
-          { title: 'The other three', text: askCorrect ? 'Each of the other statements gets the idea wrong, as its feedback explains.' : 'Each of the other statements is a correct account of the idea.' },
-        ],
-        explanation: `“${noStop(right.text)}” is ${askCorrect ? 'correct' : 'not correct'}. ${right.reason}`,
-        correct: right.text,
-        errors: wrong.map((s, i) => err(s.text, s.mistake, s.reason, i === keyAt ? true : undefined)),
-      });
-    }),
-    verify(q) {
-      const askCorrect = q.prompt.text.endsWith(ASK_CORRECT);
-      if (!askCorrect && !q.prompt.text.endsWith(ASK_NOT_CORRECT)) return false;
-      const found = q.options.map((o) => p.statements.find((s) => s.text === o.text));
-      if (found.some((s) => s === undefined)) return false;
-      const fits = q.options.filter((_, i) => found[i]?.truth === askCorrect);
-      return fits.length === 1 && fits[0]?.id === q.answer;
-    },
-  };
 }
 
 /** A true/false-with-reason template over a pool of statements, true and false drawn evenly. */

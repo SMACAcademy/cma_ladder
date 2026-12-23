@@ -8,7 +8,6 @@ import type { Template } from '../api';
 import {
   againstCompetitionTemplate,
   bestProfitTemplate,
-  deadWeightTemplate,
   equilibriumTableTemplate,
   firstDegreeTemplate,
   fixedCostRiseTemplate,
@@ -16,7 +15,6 @@ import {
   marginalCostRiseTemplate,
   mrFromLineTemplate,
   mrFromScheduleTemplate,
-  naturalMonopolyTemplate,
   outputFromLineTemplate,
   priceFromLineTemplate,
   profitFromAveragesTemplate,
@@ -28,7 +26,6 @@ import {
 import {
   conditionTemplate,
   degreeSceneTemplate,
-  effectStatementsTemplate,
   monopolyFeatureTemplate,
   monopolyTermTemplate,
   sourceSceneTemplate,
@@ -47,7 +44,6 @@ export const templates: Template[] = [
   degreeSceneTemplate,
   // medium
   sourceSceneTemplate,
-  naturalMonopolyTemplate,
   revenuePeakTemplate,
   outputFromLineTemplate,
   priceFromLineTemplate,
@@ -63,7 +59,5 @@ export const templates: Template[] = [
   firstDegreeTemplate,
   twoMarketPricesTemplate,
   againstCompetitionTemplate,
-  deadWeightTemplate,
-  effectStatementsTemplate,
   tfVersusTemplate,
 ] as Template[];

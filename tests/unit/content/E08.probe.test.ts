@@ -25,12 +25,6 @@ const money = (s: string) => {
 const num = (s: string) => Number(/\d[\d,]*(\.\d+)?/.exec(s)?.[0].replace(/,/g, '') ?? NaN);
 const rupees = (s: string) => [...s.matchAll(/₹ ([\d,]+)/g)].map((m) => Number((m[1] ?? '').replace(/,/g, '')));
 const rows = (q: McqQuestion) => (q.prompt.tables?.[0]?.rows ?? []).map((r) => r.map(num));
-const market = (s: string) => {
-  const d = /Qd = (\d+) − (\d+)P/.exec(s);
-  const u = /Qs = (\d+)P ([+−]) (\d+)/.exec(s);
-  if (!d || !u) throw new Error(s);
-  return { a: Number(d[1]), b: Number(d[2]), d: Number(u[1]), c: Number(u[3]) * (u[2] === '−' ? -1 : 1) };
-};
 /** A slip shown to the option's precision. */
 const shown = (v: number, dp = 0) => Number((Math.round(Number(v.toFixed(6)) * 10 ** dp) / 10 ** dp).toFixed(dp));
 
@@ -260,93 +254,8 @@ describe('E08 examiner probe', () => {
     expect(seen.size).toBe(4);
   });
 
-  it('equilibrium from lines and the surplus or shortage', () => {
-    each('equilibrium-from-lines', (q) => {
-      const { a, b, c, d } = market(q.prompt.text);
-      expect(money(answer(q))).toBe((a - c) / (b + d));
-      table(q, money, {
-        'Moved the supply constant across without changing its sign.': (a + c) / (b + d),
-        'Ignored the P term in supply.': (a - c) / b,
-        'Ignored the P term in demand.': (a - c) / d,
-        'Subtracted the slopes.': (a - c) / Math.abs(b - d),
-      });
-      for (const e of q.errors) expect(e.why).not.toContain('b + d');
-    });
-    each('surplus-or-shortage', (q) => {
-      const { a, b, c, d } = market(q.prompt.text);
-      const [p] = rupees(q.prompt.text) as [number];
-      const [qd, qs] = [a - b * p, c + d * p];
-      const gap = (Math.abs(qs - qd)).toLocaleString('en-IN');
-      expect(answer(q)).toBe(`${qs > qd ? 'Surplus' : 'Shortage'} of ${gap} kg; price tends to ${qs > qd ? 'fall' : 'rise'}`);
-    });
-  });
-
-  it('after one shift: every slip, no stray zero or symbol in the working', () => {
-    const kinds = new Set<string>();
-    each('equilibrium-after-shift', (q) => {
-      const { a, b, c, d } = market(q.prompt.text);
-      const hit = /Now (demand|supply) (rises|falls) by (\d+) kg/.exec(q.prompt.text);
-      const k = Number(hit?.[3]) * (hit?.[2] === 'rises' ? 1 : -1);
-      kinds.add(`${hit?.[1]} ${hit?.[2]}`);
-      const [na, nc] = hit?.[1] === 'demand' ? [a + k, c] : [a, c + k];
-      const p0 = (a - c) / (b + d);
-      const p1 = (na - nc) / (b + d);
-      const way = Math.sign(p1 - p0);
-      const size = Math.abs(k);
-      expect(money(answer(q))).toBe(p1);
-      table(q, money, {
-        'Moved the price the wrong way.': p0 - (p1 - p0),
-        'Kept the old price.': p0,
-        'Divided the shift by the demand slope alone.': p0 + way * (size / b),
-        'Divided the shift by the supply slope alone.': p0 + way * (size / d),
-      });
-      const text = [...q.working.map((w) => w.text), q.explanation, ...q.errors.map((e) => e.why)].join(' ');
-      expect(text).not.toMatch(/\+ 0\b|b \+ d/);
-    });
-    expect(kinds.size).toBe(4);
-  });
-
-  it('after two shifts: every option is its own market', () => {
-    each('both-curves-shift', (q) => {
-      const { a, b, c, d } = market(q.prompt.text);
-      let [da, sc, flip] = [0, 0, 0];
-      for (const h of q.prompt.text.matchAll(/(demand|supply) (rises|falls) by (\d+) kg/g)) {
-        const k = Number(h[3]) * (h[2] === 'rises' ? 1 : -1);
-        if (h[1] === 'demand') da = k;
-        else [sc, flip] = [k, -k];
-      }
-      const out = (na: number, nc: number) => {
-        const p = (na - nc) / (b + d);
-        return `Price ₹ ${p.toLocaleString('en-IN')} per kg and quantity ${(na - b * p).toLocaleString('en-IN')} kg`;
-      };
-      expect(answer(q)).toBe(out(a + da, c + sc));
-      for (const s of slips(q)) {
-        const want: Record<string, string> = {
-          'Applied only the shift in demand.': out(a + da, c),
-          'Applied only the shift in supply.': out(a, c + sc),
-          'Moved supply the wrong way.': out(a + da, c + flip),
-        };
-        expect(s.text).toBe(want[s.mistake]);
-      }
-      expect(q.working.map((w) => w.text).join(' ')).not.toMatch(/\+ 0\b/);
-    });
-  });
-
-  it('single shift: a slip named as one wrong direction differs from the answer in exactly one', () => {
-    each('single-shift', (q) => {
-      const dirs = (t: string) => [t.includes('price rises'), t.includes('quantity rises')];
-      const [ap, aq] = dirs(answer(q));
-      for (const s of slips(q)) {
-        const [p, u] = dirs(s.text);
-        const off = Number(p !== ap) + Number(u !== aq);
-        if (s.mistake === 'Got the direction of one effect wrong.') expect(off).toBe(1);
-        if (s.mistake === 'Got both directions wrong.') expect(off).toBe(2);
-      }
-    });
-  });
-
   it('every bank item appears, on every stem, and a word question names its basis', () => {
-    for (const name of ['market-meaning', 'value-and-price', 'market-classes', 'classify-example', 'structure-feature', 'structure-traits', 'revenue-terms', 'behavioural-principle', 'equilibrium-terms', 'single-shift', 'shifts-same-direction', 'shifts-combined']) {
+    for (const name of ['market-meaning', 'market-classes', 'classify-example', 'structure-feature', 'structure-traits', 'revenue-terms', 'behavioural-principle']) {
       const answers = new Set<string>();
       each(name, (q) => {
         answers.add(answer(q));
@@ -355,17 +264,7 @@ describe('E08 examiner probe', () => {
       });
       expect(answers.size, name).toBeGreaterThanOrEqual(3);
     }
-    each('classify-example', (q) => expect(q.prompt.text).toMatch(/Classified as a product or a factor market|basis of area|By (area|time|regulation|volume of business|the nature of the transaction)/));
-  });
-
-  it('rounding notes appear only when a shown option was rounded', () => {
-    each('equilibrium-from-lines', (q) => {
-      const { a, b, c, d } = market(q.prompt.text);
-      const exact = [(a + c) / (b + d), (a - c) / b, (a - c) / d, (a - c) / Math.abs(b - d)];
-      const anyRounded = q.options.some((o) => !exact.includes(money(o.text)) && money(o.text) !== (a - c) / (b + d));
-      const noted = q.conventions.some((t) => t.includes('nearest rupee'));
-      expect(noted).toBe(anyRounded);
-    });
+    each('classify-example', (q) => expect(q.prompt.text).toMatch(/basis of area|By (area|time|competition)/));
   });
 });
 
@@ -413,21 +312,7 @@ describe('E08 probe: the answer’s place among the options', () => {
     expect(share).toBeGreaterThanOrEqual(0.25);
   });
 
-  it('equilibrium-from-lines: a supply line below zero puts the sign slip under the answer', () => {
-    const signs = new Set<string>();
-    const share = middleShare('equilibrium-from-lines', money, (q) => {
-      const { a, b, c, d } = market(q.prompt.text);
-      signs.add(c < 0 ? 'negative' : 'positive');
-      expect(c + (d * (a - c)) / (b + d)).toBeGreaterThan(0);
-      const s = q.errors.find((x) => x.mistake === 'Moved the supply constant across without changing its sign.');
-      if (c < 0) expect(s?.why).toBe(`Taking − ${-c} to the other side of the equals sign makes it + ${-c}.`);
-      return ['Moved the supply constant across without changing its sign.', Math.round((a + c) / (b + d))];
-    });
-    expect([...signs].sort()).toEqual(['negative', 'positive']);
-    expect(share).toBeGreaterThanOrEqual(0.25);
-  });
-
-  it('profit-max-from-lines: doubling the MC slope is the slip shown, and the answer is not always the smallest', () => {
+    it('profit-max-from-lines: doubling the MC slope is the slip shown, and the answer is not always the smallest', () => {
     const share = middleShare('profit-max-from-lines', num, (q) => {
       const m = /AR = (\d+) − (\d+)Q and marginal cost MC = (\d+) \+ (\d+)Q/.exec(q.prompt.text);
       const [a, b, c, d] = (m?.slice(1) ?? []).map(Number) as [number, number, number, number];

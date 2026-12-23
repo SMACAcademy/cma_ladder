@@ -266,195 +266,15 @@ describe('E04 probe: consumer surplus', () => {
   });
 });
 
-describe('E04 probe: curves, budget and equilibrium', () => {
-  it('mrs-from-a-schedule, every move', () => {
-    const moves = new Set<string>();
-    for (const s of SEEDS) {
-      const q = build('mrs-from-a-schedule', s);
-      const m = /from ([A-E]) to ([A-E])/.exec(q.prompt.text) as RegExpExecArray;
-      moves.add(m[1] as string);
-      const i = 'ABCDE'.indexOf(m[1] as string);
-      const xs = col(q, 1);
-      const ys = col(q, 2);
-      const d = (ys[i] as number) - (ys[i + 1] as number);
-      const g = (xs[i + 1] as number) - (xs[i] as number);
-      const rates = ys.slice(1).map((y, j) => ((ys[j] as number) - y) / g);
-      expect(rates.every((r, j) => j === 0 || r < (rates[j - 1] as number))).toBe(true);
-      check(q, d / g, {
-        'Gave the units of Y given up without dividing.': d,
-        'Gave the units of X gained.': g,
-        'Divided the gain in X by the loss of Y.': g / d,
-        'Used the next move down the schedule.': rates[i + 1] as number,
-        [`Divided Y by X at ${m[2]}.`]: (ys[i + 1] as number) / (xs[i + 1] as number),
-      });
-    }
-    expect([...moves].sort()).toEqual(['A', 'B', 'C']);
-  });
-
-  it('mrs-from-marginal-utilities', () => {
-    for (const s of SEEDS) {
-      const q = build('mrs-from-marginal-utilities', s);
-      const [mx, my] = col(q, 1) as [number, number];
-      check(q, mx / my, {
-        'Divided MU of Y by MU of X.': my / mx,
-        'Subtracted the marginal utilities.': mx - my,
-        'Gave the marginal utility of X.': mx,
-        'Gave the marginal utility of Y.': my,
-      });
-    }
-  });
-
-  it('next-combination: only the answer gives up a smaller, positive amount', () => {
-    for (const s of SEEDS) {
-      const q = build('next-combination-on-the-curve', s);
-      const ys = col(q, 2);
-      const xs = col(q, 1);
-      const last = (ys[1] as number) - (ys[2] as number);
-      expect((ys[0] as number) - (ys[1] as number)).toBeGreaterThan(last);
-      const ok = q.options.filter((o) => {
-        const [a, b] = nums(o.text) as [number, number];
-        const drop = (ys[2] as number) - b;
-        return a === (xs[2] as number) + 1 && b > 0 && drop > 0 && drop < last;
-      });
-      expect(ok.map((o) => o.id)).toEqual([q.answer]);
-    }
-  });
-
-  it('shape-from-a-schedule: all three branches read correctly from the table', () => {
-    const seen = new Set<string>();
-    for (const s of SEEDS) {
-      const q = build('shape-from-a-schedule', s);
-      const xs = col(q, 1);
-      const ys = col(q, 2);
-      const dx = xs.slice(1).map((v, i) => v - (xs[i] as number));
-      const dy = ys.slice(1).map((v, i) => (ys[i] as number) - v);
-      const a = answer(q);
-      if (dx.some((d) => d <= 0)) {
-        seen.add('complements');
-        expect(a).toMatch(/^Perfect complements/);
-        expect(new Set(xs).size).toBe(2);
-        expect(Math.min(...xs)).toBe(Math.min(...ys));
-      } else if (dy.every((d, i) => d === dx[i])) {
-        seen.add('substitutes');
-        expect(a).toMatch(/^Perfect substitutes/);
-      } else {
-        seen.add('ordinary');
-        expect(a).toMatch(/^Ordinary goods/);
-        expect(dy.every((d, i) => i === 0 || d < (dy[i - 1] as number))).toBe(true);
-      }
-    }
-    expect(seen.size).toBe(3);
-  });
-
-  it('why-curves-cannot-cross: C beats B on both goods, and A does not rank with C by quantity alone', () => {
-    for (const s of SEEDS) {
-      const q = build('why-curves-cannot-cross', s);
-      const [, bx, cx] = col(q, 1) as [number, number, number];
-      const [ay, by, cy] = col(q, 2) as [number, number, number];
-      expect(cx).toBeGreaterThan(bx);
-      expect(cy).toBeGreaterThan(by);
-      expect(ay).toBeGreaterThan(cy);
-      expect(answer(q).startsWith('No:')).toBe(true);
-      for (const e of q.errors) expect(opt(q, e.value).startsWith('Yes:')).toBe(true);
-    }
-  });
-
-  it('most-of-one-good', () => {
-    for (const s of SEEDS) {
-      const q = build('most-of-one-good', s);
-      const [b, px, py] = rupeesIn(q.prompt.text) as [number, number, number];
-      check(q, b / px, {
-        'Divided by the price of the other good.': b / py,
-        'Divided by the sum of the two prices.': b / (px + py),
-        'Spent only half the income.': b / (2 * px),
-        'Added the two end points of the budget line.': b / px + b / py,
-      });
-    }
-  });
-
-  it('bundle-on-the-budget-line: exactly one option costs the income', () => {
-    for (const s of SEEDS) {
-      const q = build('bundle-on-the-budget-line', s);
-      const [income, px, py] = rupeesIn(q.prompt.text) as [number, number, number];
-      const cost = (t: string) => {
-        const [a, b] = nums(t) as [number, number];
-        return a * px + b * py;
-      };
-      expect(q.options.filter((o) => cost(o.text) === income).map((o) => o.id)).toEqual([q.answer]);
-      for (const e of q.errors) {
-        const c = cost(opt(q, e.value));
-        if (/inside/.test(e.mistake)) expect(c).toBeLessThan(income);
-        if (/outside/.test(e.mistake)) expect(c).toBeGreaterThan(income);
-      }
-    }
-  });
-
-  it('budget-after-a-change', () => {
-    for (const s of SEEDS) {
-      const q = build('budget-after-a-change', s);
-      const r = rows(q);
-      const [i1, i2] = [n(r[0]?.[1]), n(r[0]?.[2])];
-      const [p1, p2] = [n(r[1]?.[1]), n(r[1]?.[2])];
-      const py = n(r[2]?.[2]);
-      const u = n(/After the change, (\d+)/.exec(q.prompt.text)?.[0]);
-      check(q, (i2 - u * p2) / py, {
-        'Used the old price of the first good.': (i2 - u * p1) / py,
-        'Used the old income.': (i1 - u * p2) / py,
-        'Used the old income and the old price.': (i1 - u * p1) / py,
-        'Forgot the spending on the first good.': i2 / py,
-      });
-    }
-  });
-
-  it('moving-towards-equilibrium: both directions', () => {
-    const dir = new Set<boolean>();
-    for (const s of SEEDS) {
-      const q = build('moving-towards-equilibrium', s);
-      const [px, py] = rupeesIn(q.prompt.text) as [number, number];
-      const mrs = n(/give up (\d+)/.exec(q.prompt.text)?.[0]);
-      expect(mrs).not.toBe(px / py);
-      dir.add(mrs > px / py);
-      const firstPrice = /market price of (.+?) is ₹/.exec(q.prompt.text)?.[1] as string;
-      expect(answer(q).startsWith(`Buy more of the ${firstPrice}`)).toBe(mrs > px / py);
-    }
-    expect(dir.size).toBe(2);
-  });
-
-  it('equilibrium-from-a-map: the highest curve within the income, with slips as named', () => {
-    const incomes = new Set<number>();
-    for (const s of SEEDS) {
-      const q = build('equilibrium-from-a-map', s);
-      const [b, px, py] = rupeesIn(q.prompt.text) as [number, number, number];
-      incomes.add(b);
-      const all = rows(q).map((r) => ({ name: r[0] as string, x: n(r[1]), y: n(r[2]), curve: n(r[3]), cost: n(r[1]) * px + n(r[2]) * py }));
-      const within = all.filter((r) => r.cost <= b);
-      const top = Math.max(...within.map((r) => r.curve));
-      const best = within.filter((r) => r.curve === top);
-      expect(best).toHaveLength(1);
-      expect(answer(q)).toBe(best[0]?.name);
-      expect(best[0]?.cost).toBe(b);
-      // A map is coherent: no point on a lower curve holds at least as much of both as a higher one.
-      for (const lo of all) for (const hi of all) if (lo.curve < hi.curve) expect(lo.x >= hi.x && lo.y >= hi.y).toBe(false);
-    }
-    expect(incomes.size).toBeGreaterThanOrEqual(8);
-  });
-});
-
 describe('E04 probe: word templates', () => {
   it('every stem of every word template is served', () => {
     const counts: Record<string, number> = {
       'feature-of-wants': 4,
-      'classify-want': 5,
       'meaning-of-utility': 3,
       'total-and-marginal-relation': 4,
       'law-of-diminishing-marginal-utility': 3,
       'assumption-of-the-law': 5,
       'equal-marginal-utility-per-rupee': 3,
-      'uses-and-limits-of-surplus': 5,
-      'meaning-of-indifference-curve': 4,
-      'property-of-indifference-curves': 5,
-      'shift-of-the-budget-line': 6,
-      'condition-for-equilibrium': 4,
     };
     for (const [id, stems] of Object.entries(counts)) {
       const seen = new Set(SEEDS.map((s) => build(id, s).prompt.text));
@@ -478,11 +298,10 @@ describe('E04 probe: word templates', () => {
 });
 
 describe('E04 probe: the lesson story', () => {
-  it('no row is on the far side of satiation, and the curve agrees with the utility schedules', () => {
-    const { curve, muP, muL } = STORY;
-    for (const [plates] of curve) expect(muP[plates - 1] as number).toBeGreaterThan(0);
-    const total = (a: number, b: number) => sum(muP.slice(0, a)) + sum(muL.slice(0, b));
-    expect(total(3, 5)).toBe(total(4, 4));
+  it('the best division spends all the income and gives equal utility per rupee', () => {
+    const { best, income, muP, muL, priceP, priceL } = STORY;
+    expect(best[0] * priceP + best[1] * priceL).toBe(income);
+    expect((muP[best[0] - 1] as number) / priceP).toBe((muL[best[1] - 1] as number) / priceL);
   });
 });
 

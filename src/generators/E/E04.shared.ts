@@ -39,9 +39,6 @@ export const BUY_RULE = 'The consumer buys a unit only if it is worth at least t
 export const LINEAR = 'The market demand curve is a straight line, so consumer surplus is the triangle below it and above the price.';
 export const ALL_SPENT = 'The consumer spends the whole income on the two goods.';
 export const WHOLE_UNITS = 'Only whole units can be bought.';
-export const SAME_SATISFACTION = 'Every combination in the table gives the consumer the same satisfaction.';
-export const MRS_POSITIVE = 'The MRS of X for Y is reported as a positive number: units of Y given up for each extra unit of X.';
-export const MORE_IS_BETTER = 'The consumer prefers more of a good to less.';
 
 // ---------------------------------------------------------------- names and goods
 

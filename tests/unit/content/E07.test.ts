@@ -3,7 +3,7 @@ import type { Difficulty, McqQuestion, OptionId, QuestionKind } from '@/content/
 import { buildQuestion, type Template } from '@/generators/api';
 import { runHarness } from '@/generators/harness';
 import { templates } from '@/generators/E/E07';
-import { BEHAVIOURS, COST_SCENES, COST_TERMS, EXPLICIT, EXPLICIT_ITEMS, FIXED, FIXED_VARIABLE_ITEMS, IMPLICIT, SHORT_LONG_TF, VARIABLE } from '@/generators/E/E07.concepts';
+import { COST_SCENES, COST_TERMS, EXPLICIT, EXPLICIT_ITEMS, FIXED, FIXED_VARIABLE_ITEMS, IMPLICIT, SHORT_LONG_TF, VARIABLE } from '@/generators/E/E07.concepts';
 import {
   EXTERNAL,
   INTERNAL,
@@ -39,7 +39,6 @@ const PLAN: [string, QuestionKind, Difficulty, string][] = [
   ['E07.economic-profit', 'mcq', 'medium', 'c1'],
   ['E07.opportunity-cost-choice', 'mcq', 'medium', 'c2'],
   ['E07.cost-concept-in-a-scene', 'mcq', 'medium', 'c2'],
-  ['E07.cost-behaviour-scene', 'mcq', 'medium', 'c3'],
   ['E07.tf-short-and-long-run', 'tf', 'medium', 'c3'],
   ['E07.avc-from-total-cost', 'mcq', 'medium', 'c4'],
   ['E07.marginal-cost-over-a-range', 'mcq', 'medium', 'c5'],
@@ -48,7 +47,6 @@ const PLAN: [string, QuestionKind, Difficulty, string][] = [
   ['E07.plant-choice', 'mcq', 'medium', 'c7'],
   ['E07.internal-economy-kind', 'mcq', 'medium', 'c8'],
   ['E07.profit-verdict', 'mcq', 'complex', 'c1'],
-  ['E07.sunk-cost-in-a-decision', 'mcq', 'complex', 'c2'],
   ['E07.total-cost-from-averages', 'mcq', 'complex', 'c4'],
   ['E07.diminishing-returns-from-costs', 'mcq', 'complex', 'c5'],
   ['E07.rise-in-fixed-cost', 'mcq', 'complex', 'c5'],
@@ -81,8 +79,8 @@ function tampered(q: McqQuestion): McqQuestion {
 }
 
 describe('E07 theory of cost generators', () => {
-  it('E07 has 31 templates as planned', () => {
-    expect(templates).toHaveLength(31);
+  it('E07 has 29 templates as planned', () => {
+    expect(templates).toHaveLength(29);
     expect(templates.map((t) => t.id)).toEqual(PLAN.map(([id]) => id));
     for (const [id, kind, difficulty, conceptId] of PLAN) {
       const t = byId(id);
@@ -108,7 +106,7 @@ describe('E07 theory of cost generators', () => {
   it('the banks behind the templates are sound', () => {
     expect(termsSound(COST_TERMS)).toBe(true);
     expect(termsSound(LONG_RUN_TERMS)).toBe(true);
-    for (const list of [COST_SCENES, BEHAVIOURS, CURVES, INTERNAL_KINDS]) expect(categoriesSound(list)).toBe(true);
+    for (const list of [COST_SCENES, CURVES, INTERNAL_KINDS]) expect(categoriesSound(list)).toBe(true);
     expect(sidedSound(EXPLICIT_ITEMS, [EXPLICIT, IMPLICIT])).toBe(true);
     expect(sidedSound(FIXED_VARIABLE_ITEMS, [FIXED, VARIABLE])).toBe(true);
     expect(sidedSound(INTERNAL_EXTERNAL_ITEMS, [INTERNAL, EXTERNAL])).toBe(true);
@@ -197,18 +195,7 @@ describe('E07 theory of cost generators', () => {
     }
   });
 
-  it('a sunk cost stays out of the decision', () => {
-    for (let seed = 1; seed <= 40; seed++) {
-      const q = mcq('E07.sunk-cost-in-a-decision', seed);
-      const [sunk = 0, more = 0, income = 0] = rupees(q.prompt.text);
-      expect(answerText(q)).toMatch(income > more ? /^A gain of/ : /^A loss of/);
-      expect(num(answerText(q))).toBe(Math.abs(income - more));
-      expect(keyText(q)).toMatch(/^A loss of/);
-      expect(num(keyText(q))).toBe(sunk + more - income);
-    }
-  });
-
-  it('average costs are recomputed from the printed figures', () => {
+    it('average costs are recomputed from the printed figures', () => {
     for (let seed = 1; seed <= 40; seed++) {
       const q = mcq('E07.avc-from-total-cost', seed);
       const tc = totals(q);

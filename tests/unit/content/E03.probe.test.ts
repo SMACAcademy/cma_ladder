@@ -77,10 +77,10 @@ describe('E03 probe: recognition and theory', () => {
       const t = q.prompt.text;
       const kind = /no longer afford/.test(t)
         ? 'Giffen'
-        : /sign of status/.test(t)
+        : /sign of (status|poor quality)/.test(t)
           ? 'Veblen'
-          : /standard of living/.test(t)
-            ? 'conspicuous necessity'
+          : /they know have all bought/.test(t)
+            ? 'bandwagon'
             : /expecting it to rise further/.test(t)
               ? 'Expectation'
               : /falls in .+ buy more/.test(t)
@@ -92,28 +92,27 @@ describe('E03 probe: recognition and theory', () => {
       const keyText = optText(q, key?.value ?? '');
       if (kind === 'Giffen') expect(keyText).toContain('Veblen');
       if (kind === 'Veblen') expect(keyText).toContain('Giffen');
-      if (kind === 'conspicuous necessity') expect(keyText).toContain('Veblen');
+      if (kind === 'bandwagon') expect(keyText).toContain('Veblen');
     }
-    expectBranches(seen, ['Giffen', 'Veblen', 'conspicuous necessity', 'Expectation', 'No exception']);
+    expectBranches(seen, ['Giffen', 'Veblen', 'bandwagon', 'Expectation', 'No exception']);
   });
 
-  it('external-effect-on-demand: others’ buying or the price decides the effect; snob and Veblen are told apart', () => {
+  it('external-effect-on-demand: others’ buying, the price today or the price later decides the effect', () => {
     const seen = new Set<string>();
     for (const s of SEEDS) {
       const q = build('E03.external-effect-on-demand', s);
       const t = q.prompt.text;
-      const kind = /friends and neighbours have bought/.test(t) ? 'bandwagon' : /has become common/.test(t) ? 'snob' : /price is raised/.test(t) ? 'Veblen' : '?';
+      const kind = /friends and neighbours have bought/.test(t) ? 'bandwagon' : /hoping to sell later/.test(t) ? 'speculation' : /price is raised/.test(t) ? 'Veblen' : '?';
       seen.add(kind);
       expect(answer(q).toLowerCase()).toContain(kind.toLowerCase());
       expect(q.options).toHaveLength(4);
       // Every scene reads as a sentence: no 'buy more a ...'.
       expect(t).not.toMatch(/buy more an? /);
       const keyText = optText(q, q.errors?.find((e) => e.key === true)?.value ?? '');
-      if (kind === 'bandwagon') expect(keyText).toContain('snob');
-      if (kind === 'snob') expect(keyText).toContain('Veblen');
-      if (kind === 'Veblen') expect(keyText).toContain('snob');
+      if (kind === 'Veblen') expect(keyText).toContain('bandwagon');
+      else expect(keyText).toContain('Veblen');
     }
-    expectBranches(seen, ['bandwagon', 'snob', 'Veblen']);
+    expectBranches(seen, ['bandwagon', 'speculation', 'Veblen']);
   });
 
   it('law-reasons: each case gets its own explanation', () => {
@@ -128,9 +127,9 @@ describe('E03 probe: recognition and theory', () => {
       } else if (/Veblen good rise/.test(t)) {
         seen.add('veblen');
         expect(a).toMatch(/mark of status/);
-      } else if (/conspicuous necessity still bought/.test(t)) {
-        seen.add('necessity');
-        expect(a).toMatch(/standard of living/);
+      } else if (/explains this bandwagon effect/.test(t)) {
+        seen.add('bandwagon');
+        expect(a).toMatch(/keep up with them/);
       } else if (/shortage/.test(t)) {
         seen.add('expect');
         expect(a).toMatch(/expect its price to rise/);
@@ -140,7 +139,7 @@ describe('E03 probe: recognition and theory', () => {
         expect(a).toMatch(/^Sellers offer more|sign of status/);
       }
     }
-    expectBranches(seen, ['giffen', 'veblen', 'necessity', 'expect', 'not-a-reason']);
+    expectBranches(seen, ['giffen', 'veblen', 'bandwagon', 'expect', 'not-a-reason']);
   });
 
   /** Effect of one event on the market's demand, from the relations the question states. */
@@ -613,9 +612,9 @@ describe('E03 probe: demand function', () => {
   });
 });
 
-// ---------------------------------------------------------------- income, cross and advertisement
+// ---------------------------------------------------------------- income and cross
 
-describe('E03 probe: income, cross and advertisement elasticity', () => {
+describe('E03 probe: income and cross elasticity', () => {
   const classOf = (e: number) => (e < 0 ? 'an inferior good' : e < 1 ? 'a normal good and a necessity' : 'a normal good and a luxury');
 
   it('income-elasticity: sign kept, original base', () => {
@@ -754,56 +753,7 @@ describe('E03 probe: income, cross and advertisement elasticity', () => {
     expectBranches(seen, ['sub/up', 'sub/down', 'comp/up', 'comp/down']);
   });
 
-  it('advertisement-elasticity: mixed-base slips are each one base taken from the new values', () => {
-    for (const s of SEEDS) {
-      const q = build('E03.advertisement-elasticity', s);
-      const [a1, s1, a2, s2] = [cell(q, 0, 1), cell(q, 0, 2), cell(q, 1, 1), cell(q, 1, 2)] as [number, number, number, number];
-      const ds = s2 - s1;
-      const da = a2 - a1;
-      checkFigures(q, ds / s1 / (da / a1), {
-        'Took the new spending and sales as the base.': ds / s2 / (da / a2),
-        'Divided the change in advertising by the change in sales.': da / a1 / (ds / s1),
-        'Used the arc (mid-point) formula.': ds / (s1 + s2) / (da / (a1 + a2)),
-        'Measured the change in sales from the new sales.': ds / s2 / (da / a1),
-        'Measured the change in advertising from the new budget.': ds / s1 / (da / a2),
       });
-    }
-  });
-
-  it('advertisement-new-sales', () => {
-    for (const s of SEEDS) {
-      const q = build('E03.advertisement-new-sales', s);
-      const t = q.prompt.text;
-      const s1 = n(/sells ([\d,]+) units/.exec(t)?.[1]);
-      const e = n(/demand is (\d+\.\d+)\./.exec(t)?.[1]);
-      const [a1, a2] = rupeesIn(t) as [number, number];
-      const d = (a2 - a1) / a1;
-      checkFigures(q, s1 * (1 + e * d), {
-        'Measured the budget change from the new budget.': s1 * (1 + (e * (a2 - a1)) / a2),
-        'Divided the budget change by the elasticity.': s1 * (1 + d / e),
-        'Raised sales by the same percentage as the budget.': s1 * (1 + d),
-        'Gave the rise in sales, not the new sales.': s1 * e * d,
-      });
-    }
-  });
-
-  it('advertisement-budget-needed', () => {
-    for (const s of SEEDS) {
-      const q = build('E03.advertisement-budget-needed', s);
-      const t = q.prompt.text;
-      const a1 = rupeesIn(t)[0] as number;
-      const e = n(/demand is (\d+\.\d+)\./.exec(t)?.[1]);
-      const x = Number(/by (\d+)%/.exec(t)?.[1]);
-      const rise = x / e / 100;
-      checkFigures(q, a1 * (1 + rise), {
-        'Multiplied the sales target by the elasticity.': a1 * (1 + (x * e) / 100),
-        [`Raised the budget by ${x}%, the same as the sales target.`]: a1 * (1 + x / 100),
-        'Measured the rise from the new budget.': a1 / (1 - rise),
-        'Gave the extra spending, not the new budget.': a1 * rise,
-      });
-    }
-  });
-});
 
 describe('E03 probe: coverage', () => {
   it('every template was probed', () => {
@@ -817,7 +767,7 @@ describe('E03 examiner probe: external effects', () => {
     const letters = new Set<string>();
     for (let s = 1000; s <= 1600; s++) {
       const q = build('E03.external-effect-on-demand', s);
-      const m = /buy (.+?) because|stop buying (.+?) now|buy more (.+?) after/.exec(q.prompt.text);
+      const m = /buy (.+?) because|The price of (.+?) has been going up|buy more (.+?) after/.exec(q.prompt.text);
       goods.add(m?.[1] ?? m?.[2] ?? m?.[3] ?? '?');
       letters.add(q.answer);
     }

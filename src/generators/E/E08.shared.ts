@@ -67,34 +67,6 @@ export const MR_RULE = 'MR = AR × (e − 1) ÷ e, where e is the price elastici
 export const IGNORE_SIGN = 'Elasticity is stated as a positive number (ignore the minus sign).';
 export const MR_STEP = 'Marginal revenue is the change in total revenue ÷ the change in units sold.';
 export const LINEAR_MR = 'For a straight-line AR = a − bQ, MR = a − 2bQ.';
-export const CETERIS = 'Other things remain equal apart from the change stated.';
-
-// ---------------------------------------------------------------- straight-line markets
-
-/** Qd = a − bP and Qs = c + dP. */
-export interface Market {
-  a: number;
-  b: number;
-  c: number;
-  d: number;
-}
-
-export const eqPrice = (m: Market) => (m.a - m.c) / (m.b + m.d);
-export const eqQuantity = (m: Market) => m.c + (m.d * (m.a - m.c)) / (m.b + m.d);
-
-const signedTerm = (n: number) => (n < 0 ? `− ${-n}` : `+ ${n}`);
-export const demandText = (m: Market) => `Qd = ${m.a} − ${m.b}P`;
-export const supplyText = (m: Market) => (m.c === 0 ? `Qs = ${m.d}P` : `Qs = ${m.d}P ${signedTerm(m.c)}`);
-
-/** Reads 'Qd = 200 − 5P' and 'Qs = 3P + 40' back out of a printed prompt; null when either is missing. */
-export function marketIn(text: string): Market | null {
-  const d = /Qd = (\d+) − (\d+)P/.exec(text);
-  const s = /Qs = (\d+)P(?: ([+−]) (\d+))?/.exec(text);
-  if (!d || !s) return null;
-  const tail = s[3] === undefined ? 0 : Number(s[3]) * (s[2] === '−' ? -1 : 1);
-  return { a: Number(d[1]), b: Number(d[2]), c: tail, d: Number(s[1]) };
-}
-
 // ---------------------------------------------------------------- people and goods
 
 export const PEOPLE = [

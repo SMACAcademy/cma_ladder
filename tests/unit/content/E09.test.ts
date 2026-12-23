@@ -19,21 +19,19 @@ const PLAN: [string, Difficulty, string][] = [
   ['E09.profit-or-loss-at-equilibrium', 'easy', 'c4'],
   ['E09.price-against-costs', 'easy', 'c5'],
   ['E09.long-run-condition', 'easy', 'c7'],
-  ['E09.pure-or-perfect-competition', 'medium', 'c1'],
+  ['E09.feature-in-a-scene', 'medium', 'c1'],
   ['E09.price-taker-reason', 'medium', 'c2'],
   ['E09.price-from-market-schedule', 'medium', 'c2'],
   ['E09.output-from-mc-table', 'medium', 'c3'],
   ['E09.maximum-profit-from-tc-table', 'medium', 'c4'],
   ['E09.price-for-normal-profit', 'medium', 'c4'],
   ['E09.shut-down-price-from-table', 'medium', 'c5'],
-  ['E09.supply-from-mc-function', 'medium', 'c6'],
-  ['E09.which-part-is-supply', 'medium', 'c6'],
   ['E09.long-run-price-from-lac', 'medium', 'c7'],
   ['E09.entry-exit-adjustment', 'medium', 'c7'],
+  ['E09.two-features-at-work', 'complex', 'c1'],
   ['E09.mc-cuts-price-twice', 'complex', 'c3'],
   ['E09.profit-from-market-and-cost-tables', 'complex', 'c4'],
   ['E09.loss-after-best-choice', 'complex', 'c5'],
-  ['E09.supply-at-three-prices', 'complex', 'c6'],
   ['E09.number-of-firms-in-long-run', 'complex', 'c7'],
   ['E09.which-firm-is-in-long-run-equilibrium', 'complex', 'c7'],
 ];
@@ -45,9 +43,7 @@ const FIXED_STEMS = new Set([
   'E09.firm-demand-curve',
   'E09.equilibrium-conditions',
   'E09.long-run-condition',
-  'E09.pure-or-perfect-competition',
   'E09.price-taker-reason',
-  'E09.which-part-is-supply',
 ]);
 
 function byId(id: string): Template {
@@ -66,7 +62,7 @@ const col = (q: McqQuestion, c: number, t = 0) => (q.prompt.tables?.[t]?.rows ??
 const firstRupee = (s: string) => num(/₹ [\d,]+/.exec(s)?.[0]);
 
 describe('E09 perfect competition generators', () => {
-  it('E09 has 25 templates as planned', () => {
+  it('E09 has 23 templates as planned', () => {
     expect(templates.map((t) => t.id)).toEqual(PLAN.map(([id]) => id));
     for (const [id, difficulty, conceptId] of PLAN) {
       const t = byId(id);
@@ -246,31 +242,7 @@ describe('E09 perfect competition generators', () => {
     expect(seen.size).toBe(4);
   });
 
-  it('supply at three prices is zero below the lowest AVC, positive between AVC and ATC', () => {
-    for (let seed = 1; seed <= 100; seed++) {
-      const q = build('E09.supply-at-three-prices', seed);
-      const parts = answerText(q).split('; ');
-      expect(parts).toHaveLength(3);
-      expect(parts[0]?.startsWith('0 ')).toBe(true);
-      const prices = [...q.prompt.text.matchAll(/₹ [\d,]+/g)].map((m) => num(m[0]));
-      const avc = col(q, 2);
-      const atc = col(q, 3);
-      expect(prices[0]).toBeLessThan(Math.min(...avc));
-      expect(prices[1]).toBeGreaterThan(Math.min(...avc));
-      expect(prices[1]).toBeLessThan(Math.min(...atc));
-      expect(prices[2]).toBeGreaterThan(Math.min(...atc));
-    }
-  });
-
-  it('supply from MC = a + bq solves price = marginal cost', () => {
-    for (let seed = 1; seed <= 100; seed++) {
-      const q = build('E09.supply-from-mc-function', seed);
-      const [a, b, p] = col(q, 1) as [number, number, number];
-      expect(a + b * num(answerText(q))).toBe(p);
-    }
-  });
-
-  it('normal-profit price makes average revenue equal to full economic cost', () => {
+      it('normal-profit price makes average revenue equal to full economic cost', () => {
     for (let seed = 1; seed <= 100; seed++) {
       const q = build('E09.price-for-normal-profit', seed);
       const [output, paid, k, r, rent] = col(q, 1) as [number, number, number, number, number];

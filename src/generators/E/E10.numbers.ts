@@ -9,7 +9,6 @@ import { rich, table } from '@/content/rich';
 import type { Template } from '../api';
 import type { Rng } from '../rng';
 import {
-  CONSTANT_MC,
   LINE_UNITS,
   NO_RESALE,
   RUPEES,
@@ -260,42 +259,6 @@ export const profitFromAveragesTemplate: Template<McqQuestion> = {
     const n = after(q, /sells ([\d,]+) units/);
     const [, atc, p] = rupeesIn(q.prompt.text);
     return shows(q, n * ((p ?? NaN) - (atc ?? NaN)));
-  },
-};
-
-// ---------------------------------------------------------------- c2 medium: natural monopoly
-
-export const naturalMonopolyTemplate: Template<McqQuestion> = {
-  ...mcqMeta('natural-monopoly-cost', 'c2', 'medium'),
-  generate: withRetries((rng): McqBody | null => {
-    const homes = rng.step(20000, 80000, 10000);
-    const perHome = rng.step(200, 900, 100);
-    const running = rng.step(100, 400, 50);
-    const network = homes * perHome;
-    const two = 2 * perHome + running;
-    return numericMcq(rng, {
-      prompt: rich(`A pipe network to serve a town’s ${count(homes)} homes costs ${rs(network)} a year, and running costs are ${rs(running)} a year for each home. One firm could serve the whole town. If instead two firms each laid a full network and each served half the homes, what would be the average cost per home a year?`),
-      conventions: ['Each firm bears the whole network cost of its own network. Running cost per home is the same at any size.'],
-      hints: ['Two firms means two networks, serving the same homes.'],
-      working: [
-        { title: 'Cost of two networks', text: `2 × ${rs(network)} = ${rs(2 * network)}, spread over ${count(homes)} homes = ${rs(2 * perHome)} a home` },
-        { title: 'Add running cost', text: `${rs(2 * perHome)} + ${rs(running)} = ${rs(two)}` },
-      ],
-      explanation: `Two networks cost ${rs(two)} per home against ${rs(perHome + running)} with one firm. That duplication is why one supplier is the cheaper way to serve the town: a natural monopoly.`,
-      answer: two,
-      errors: [
-        err(perHome + running, 'Gave the cost with one firm.', 'That is one network; the second network doubles the cost to be spread over the same homes.', true),
-        err(perHome / 2 + running, 'Halved the network cost because each firm serves half the homes.', 'A full network costs the same however few homes use it, so sharing the homes does not halve it.'),
-        err(2 * perHome, 'Left out the running cost.', 'Running cost per home has to be added.'),
-        err(2 * (perHome + running), 'Doubled the running cost too.', 'Each home is served once, so its running cost is not doubled.'),
-      ],
-      format: RUPEES,
-    });
-  }),
-  verify(q) {
-    const homes = after(q, /town’s ([\d,]+) homes/);
-    const [network, running] = rupeesIn(q.prompt.text);
-    return shows(q, (2 * (network ?? NaN)) / homes + (running ?? NaN));
   },
 };
 
@@ -808,49 +771,5 @@ export const againstCompetitionTemplate: Template<McqQuestion> = {
     const compete = (line.a - c) / line.b;
     const mono = (line.a - c) / (2 * line.b);
     return answerText(q) === gapText(line.a - line.b * mono - c, compete - mono, 'higher');
-  },
-};
-
-// ---------------------------------------------------------------- c8 complex: dead-weight loss
-
-export const deadWeightTemplate: Template<McqQuestion> = {
-  ...mcqMeta('dead-weight-loss', 'c8', 'complex'),
-  generate: withRetries((rng): McqBody | null => {
-    const b = rng.int(1, 4);
-    const k = rng.step(5, 30, 5);
-    const c = rng.step(20, 120, 10);
-    const a = c + 4 * b * k;
-    const q = 2 * k;
-    const price = c + 2 * b * k;
-    const loss = 2 * b * k * k;
-    const rise = price - c;
-    return numericMcq(rng, {
-      prompt: rich(`An industry has demand ${lineText({ a, b })} and a constant marginal cost of ${rs(c)} at every output. It moves from competition to a single monopolist. What is the dead-weight loss?`),
-      conventions: [LINE_UNITS, SINGLE_PRICE, 'Competitive firms produce where price equals marginal cost.', 'Dead-weight loss is the value buyers place on the units no longer produced, less what those units would have cost: a triangle under the demand line and above marginal cost.'],
-      hints: ['Find both outputs and the monopoly price.', 'Area of the triangle = ½ × price rise × output lost.'],
-      working: [
-        { title: 'Outputs', text: `Competition: ${units(2 * q)}. Monopoly: ${units(q)}. Output lost: ${units(q)}.` },
-        { title: 'Price rise', text: `${rs(price)} − ${rs(c)} = ${rs(rise)}` },
-        { title: 'Triangle', text: `½ × ${rs(rise)} × ${q} = ${rs(loss)}` },
-      ],
-      explanation: `The ${units(q)} no longer produced were worth more to buyers than they cost, and that ${rs(loss)} is lost to everyone. The monopoly profit of ${rs(rise * q)} is a transfer from buyers, not a loss to society as a whole.`,
-      answer: loss,
-      errors: [
-        err(rise * q, 'Gave the rectangle, the monopoly profit.', 'That is a transfer from buyers to the seller. The loss to society is the triangle.', true),
-        err((a - c) * q, 'Gave the whole consumer surplus under competition.', 'Buyers keep a part of that, and a part goes to the seller; only the triangle is lost.'),
-        err(loss / 2, 'Halved the triangle twice.', 'The ½ in the area is to be used once.'),
-        err((price * q) / 2, 'Used the monopoly price in place of the price rise.', 'The height of the triangle is the gap between the monopoly price and marginal cost.'),
-      ],
-      format: RUPEES,
-    });
-  }),
-  verify(q) {
-    const [line] = linesIn(q.prompt.text);
-    const [c] = rupeesIn(q.prompt.text);
-    if (line === undefined || c === undefined) return false;
-    // The surplus at each output, compared directly: total value less total cost under the line.
-    const surplus = (x: number) => (line.a - c) * x - (line.b * x * x) / 2;
-    const qc = (line.a - c) / line.b;
-    return shows(q, surplus(qc) - surplus(qc / 2));
   },
 };

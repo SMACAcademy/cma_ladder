@@ -30,7 +30,6 @@ import {
   textMcq,
   unitsAt,
   withRetries,
-  wordTemplate,
   worthFrom,
   type McqBody,
 } from './E04.shared';
@@ -222,68 +221,3 @@ export const priceFallTemplate: Template<McqQuestion> = {
   },
 };
 
-const NOT_MEASURABLE = 'Marginal utilities of different units cannot be measured accurately';
-const MONEY_CHANGES = 'The marginal utility of money changes as money is spent';
-const NECESSARIES = 'For necessaries the early units have almost limitless marginal utility';
-const SUBSTITUTES = 'The surplus from a good is affected by the availability of substitutes';
-const USE_FIRM = 'It helps a firm to judge how a price rise will affect its sales';
-const USE_DISCRIM = 'It helps a firm to set different prices for different groups of buyers';
-const USE_PROJECT = 'It enters the cost-benefit study of a large investment';
-
-const A_USE = ['Took a use of the idea for a limitation.', 'This is a practical use of consumer surplus, not a weakness.'] as const;
-const A_LIMIT = ['Took a limitation for a use.', 'This is a weakness of the idea, not a practical use.'] as const;
-
-export const surplusUsesTemplate = wordTemplate('uses-and-limits-of-surplus', 'c5', 'medium', [
-  {
-    stem: 'Which of these is a limitation of the idea of consumer surplus?',
-    correct: MONEY_CHANGES,
-    wrong: [err(USE_FIRM, ...A_USE, true), err(USE_DISCRIM, ...A_USE), err(USE_PROJECT, ...A_USE)],
-    hints: ['A limitation is a reason the measure cannot be trusted.'],
-    working: 'As purchases are made the stock of money falls, so its marginal utility does not stay constant.',
-    explanation: 'Measuring surplus in money assumes that money’s marginal utility stays constant, which is unrealistic.',
-  },
-  {
-    stem: 'Which of these is a practical use of the idea of consumer surplus?',
-    correct: USE_PROJECT,
-    wrong: [err(NOT_MEASURABLE, ...A_LIMIT, true), err(MONEY_CHANGES, ...A_LIMIT), err(NECESSARIES, ...A_LIMIT)],
-    hints: ['A use is a decision the idea helps someone to make.'],
-    working: 'A project’s benefits to buyers are part of weighing it up.',
-    explanation: 'Large investment decisions take account of the surplus a project may bring.',
-  },
-  {
-    stem: 'Why is consumer surplus hard to state for a necessary such as drinking water?',
-    correct: NECESSARIES,
-    wrong: [
-      err(SUBSTITUTES, 'Reached for substitutes.', 'The difficulty here is the very high value of the first units.', true),
-      err('Necessaries have no market price', 'Thought necessaries are unpriced.', 'Necessaries have prices; the problem lies in what the first units are worth.'),
-      err('Necessaries give no utility', 'Thought necessaries give no satisfaction.', 'The first units of a necessary give the most utility of all.'),
-    ],
-    hints: ['What would a person pay for the first litre rather than go without?'],
-    working: 'The first units are so vital that no finite price measures their worth.',
-    explanation: 'For necessaries the marginal utility of the earlier units is so large that the surplus cannot be stated.',
-  },
-  {
-    stem: 'A firm raises the price of its product. By the reasoning of consumer surplus, which customers are the first to stop buying?',
-    correct: 'Those who enjoyed only a small surplus',
-    wrong: [
-      err('Those who enjoyed a large surplus', 'Reversed the reasoning.', 'A large surplus leaves room to absorb the rise.', true),
-      err('All customers at the same moment', 'Treated all customers as alike.', 'Customers differ in what they are willing to pay.'),
-      err('None, because surplus does not depend on price', 'Thought surplus ignores price.', 'A higher price reduces surplus.'),
-    ],
-    hints: ['Who has the least room between price and worth?'],
-    working: 'A small rise wipes out a small surplus.',
-    explanation: 'Customers with little surplus may no longer be willing to buy at the higher price.',
-  },
-  {
-    stem: 'By the reasoning of consumer surplus, on which commodities does a tax, or a rise in tax, cause the least loss of welfare to citizens?',
-    correct: 'Commodities yielding a high consumer surplus',
-    wrong: [
-      err('Commodities yielding a low consumer surplus', 'Reversed the reasoning.', 'Where the surplus is small, a tax soon takes all of it and buyers drop out.', true),
-      err('Commodities yielding no consumer surplus at all', 'Took no surplus as nothing to lose.', 'Buyers with no surplus left stop buying as soon as the price rises.'),
-      err('Commodities that nobody buys', 'Thought an untraded good can bear a tax.', 'A tax on a good nobody buys collects nothing.'),
-    ],
-    hints: ['Where is there most surplus for a tax to fall on?'],
-    working: 'A high surplus means buyers still gain after the tax.',
-    explanation: 'Taxing goods that yield a high surplus keeps the loss of welfare small.',
-  },
-]);

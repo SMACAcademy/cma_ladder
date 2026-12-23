@@ -12,7 +12,7 @@ import { loadDenylist } from '../../../scripts/audit-originality';
 /** The local originality denylist (env ORIGINALITY_DENYLIST or .audit/denylist.txt); empty when neither exists. */
 const DENYLIST = loadDenylist();
 
-const CONCEPT_IDS = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7'];
+const CONCEPT_IDS = ['c1', 'c2', 'c3', 'c4', 'c5', 'c7'];
 
 const LADDER: [string, string, number, number][] = [
   ['E09.L01', 'lesson', 0, 1],
@@ -84,7 +84,7 @@ function packStrings(): string[] {
 }
 
 const answerOf = (q: McqQuestion) => q.options.find((o) => o.id === q.answer)?.text ?? '';
-const hwq = (n: number) => pack.handwritten[n - 1] as McqQuestion;
+const hwq = (n: number) => pack.handwritten.find((q) => q.id === `hw:E09:${String(n).padStart(2, '0')}`) as McqQuestion;
 const money = (n: number) => `₹ ${n.toLocaleString('en-IN')}`;
 const opt = (q: McqQuestion, id: string) => q.options.find((o) => o.id === id)?.text ?? '';
 
@@ -106,14 +106,14 @@ describe('E09 topic pack', () => {
       expect(c.links.length).toBeGreaterThan(0);
       expect(c.links).not.toContain(c.id);
     }
-    expect(pack.cards).toHaveLength(16);
+    expect(pack.cards).toHaveLength(15);
     for (const id of CONCEPT_IDS) expect(pack.cards.some((c) => c.conceptId === id), id).toBe(true);
     expect(new Set(pack.glossary.map((g) => g.term)).size).toBe(pack.glossary.length);
     expect(pack.glossary.length).toBeGreaterThanOrEqual(10);
   });
 
-  it('has 25 templates, all MCQ, with at least 6 at each difficulty', () => {
-    expect(templates).toHaveLength(25);
+  it('has 23 templates, all MCQ, with at least 6 at each difficulty', () => {
+    expect(templates).toHaveLength(23);
     for (const t of templates) expect(t.kind, t.id).toBe('mcq');
     for (const d of ['easy', 'medium', 'complex'] as const) {
       expect(templates.filter((t) => t.difficulty === d).length, d).toBeGreaterThanOrEqual(6);
@@ -168,15 +168,15 @@ describe('E09 topic pack', () => {
     }
   });
 
-  it('has 10 hand-written four-option questions', () => {
-    expect(pack.handwritten).toHaveLength(10);
+  it('has 9 hand-written four-option questions', () => {
+    expect(pack.handwritten).toHaveLength(9);
     for (const x of pack.handwritten) expect(x.kind).toBe('mcq');
   });
 
   it('ladder has the ten levels with the agreed kinds, counts and pass marks', () => {
     expect(pack.ladder.map((l) => [l.id, l.kind, l.count, l.passMark])).toEqual(LADDER);
     expect(pack.ladder.find((l) => l.kind === 'guided')?.hintsOpen).toBe(true);
-    expect(pack.ladder.find((l) => l.kind === 'challenge')?.timerSeconds).toBe(45);
+    expect(pack.ladder.find((l) => l.kind === 'challenge')?.timerSeconds).toBe(72);
   });
 
   it('every question level draws from a non-empty pool of templates that match its filters', () => {

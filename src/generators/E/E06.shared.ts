@@ -48,11 +48,6 @@ export const AP_TWO_DP = 'Give average product correct to two decimal places.';
 export const STAGE_LINES =
   'Stage 1 ends at the employment, beyond the first worker, where marginal product equals average product. Stage 2 ends at the employment where marginal product is zero. Stage 3 is where marginal product is negative.';
 export const ALL_INPUTS = 'Technology does not change, and all inputs are varied in the same proportion.';
-export const MRTS_MEANS = 'MRTS is the units of factor Y given up per extra unit of factor X, output staying the same. It is reported as a positive number.';
-export const TWO_DP = 'Give the answer correct to two decimal places.';
-export const SAME_OUTPUT = 'Every combination in the table gives the same output.';
-export const WHOLE_OUTLAY = 'The firm spends the whole outlay and buys only these two factors.';
-
 // ---------------------------------------------------------------- firms
 
 export interface Workshop {
@@ -75,14 +70,6 @@ export const WORKSHOPS: readonly Workshop[] = [
 ];
 
 export const FACTORIES = ['Ganga Tiles', 'Deccan Pumps', 'Thar Textiles', 'Malabar Foods', 'Aravalli Cement', 'Narmada Plastics', 'Satpura Tools', 'Chilika Exports'] as const;
-
-/** Paired factor names for isoquant questions; X and Y are kept in the wording for the formulas. */
-export const FACTOR_PAIRS: readonly [string, string][] = [
-  ['labour hours', 'machine hours'],
-  ['skilled workers', 'unskilled workers'],
-  ['workers', 'machines'],
-  ['fertiliser bags', 'farm workers'],
-];
 
 // ---------------------------------------------------------------- the product schedule
 
@@ -197,18 +184,6 @@ export const units2Format = (output: string): OptionFormat => ({
   text: (n) => `${roundTo(n, 2).toFixed(2)} ${output}`,
   roundingNote: 'Figures in the options are rounded to two decimal places.',
 });
-
-export const TIMES: OptionFormat = {
-  dp: 0,
-  text: (n) => `${count(n)} times`,
-  roundingNote: 'Figures in the options are rounded to the nearest whole number.',
-};
-
-export const PLAIN2: OptionFormat = {
-  dp: 2,
-  text: (n) => roundTo(n, 2).toFixed(2),
-  roundingNote: 'Figures in the options are rounded to two decimal places.',
-};
 
 /** All numbers in a string, in order (commas removed). */
 export function numbersIn(s: string): number[] {

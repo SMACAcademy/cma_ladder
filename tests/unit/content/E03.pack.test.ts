@@ -12,7 +12,7 @@ import { loadDenylist } from '../../../scripts/audit-originality';
 /** The local originality denylist (env ORIGINALITY_DENYLIST or .audit/denylist.txt); empty when neither exists. */
 const DENYLIST = loadDenylist();
 
-const CONCEPT_IDS = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9'];
+const CONCEPT_IDS = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8'];
 
 const LADDER: [string, string, number, number][] = [
   ['E03.L01', 'lesson', 0, 1],
@@ -84,7 +84,7 @@ function packStrings(): string[] {
 }
 
 const answerOf = (q: McqQuestion) => q.options.find((o) => o.id === q.answer)?.text ?? '';
-const hwq = (n: number) => pack.handwritten[n - 1] as McqQuestion;
+const hwq = (n: number) => pack.handwritten.find((q) => q.id === `hw:E03:${String(n).padStart(2, '0')}`) as McqQuestion;
 const r2 = (x: number) => (Math.round(x * 100) / 100).toFixed(2);
 
 describe('E03 topic pack', () => {
@@ -100,14 +100,14 @@ describe('E03 topic pack', () => {
       expect(c.links.length).toBeGreaterThan(0);
       expect(c.links).not.toContain(c.id);
     }
-    expect(pack.cards).toHaveLength(18);
+    expect(pack.cards).toHaveLength(17);
     for (const id of CONCEPT_IDS) expect(pack.cards.some((c) => c.conceptId === id), id).toBe(true);
     expect(new Set(pack.glossary.map((g) => g.term)).size).toBe(pack.glossary.length);
     expect(pack.glossary.length).toBeGreaterThanOrEqual(10);
   });
 
-  it('has 35 templates, all MCQ, with at least 6 at each difficulty', () => {
-    expect(templates).toHaveLength(36);
+  it('has 33 templates, all MCQ, with at least 6 at each difficulty', () => {
+    expect(templates).toHaveLength(33);
     for (const t of templates) expect(t.kind, t.id).toBe('mcq');
     for (const d of ['easy', 'medium', 'complex'] as const) {
       expect(templates.filter((t) => t.kind === 'mcq' && t.difficulty === d).length, d).toBeGreaterThanOrEqual(6);
@@ -142,15 +142,15 @@ describe('E03 topic pack', () => {
   });
 
   it('cards each carry a worked example and a usual mistake', () => {
-    expect(new Set(pack.cards.map((c) => c.id)).size).toBe(18);
+    expect(new Set(pack.cards.map((c) => c.id)).size).toBe(17);
     for (const c of pack.cards) {
       expect(c.example.length, c.id).toBeGreaterThan(30);
       expect(c.usualMistake.length, c.id).toBeGreaterThan(20);
     }
   });
 
-  it('has 10 hand-written four-option questions', () => {
-    expect(pack.handwritten.map((q) => q.id)).toEqual(Array.from({ length: 10 }, (_, i) => `hw:E03:${String(i + 1).padStart(2, '0')}`));
+  it('has 9 hand-written four-option questions', () => {
+    expect(pack.handwritten.map((q) => q.id)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `hw:E03:${String(n).padStart(2, '0')}`));
     for (const q of pack.handwritten) {
       expect(q.kind, q.id).toBe('mcq');
       expect(q.marks, q.id).toBe(1);
@@ -165,7 +165,7 @@ describe('E03 topic pack', () => {
     expect(pack.ladder.find((l) => l.kind === 'guided')?.source.difficulty).toEqual(['medium']);
     expect(pack.ladder.find((l) => l.kind === 'practice')?.source.difficulty).toEqual(['easy']);
     const challenge = pack.ladder.find((l) => l.kind === 'challenge');
-    expect(challenge?.timerSeconds).toBe(45);
+    expect(challenge?.timerSeconds).toBe(72);
     for (const l of pack.ladder) if (l.kind !== 'challenge') expect(l.timerSeconds, l.id).toBeUndefined();
   });
 
@@ -252,9 +252,6 @@ describe('E03 topic pack', () => {
     // hw 9: cross elasticity and its new-base slip.
     expect(answerOf(hwq(9))).toBe(`${r2(0.15 / 0.25)}: substitutes`);
     expect(opt(hwq(9), 'd')).toBe(`${r2(60 / 460 / (50 / 250))}: substitutes`);
-    // hw 10: advertisement.
-    expect(answerOf(hwq(10))).toBe(`${(8000 * (1 + 0.5 * 0.25)).toLocaleString('en-IN')} units`);
-    expect(opt(hwq(10), 'a')).toBe(`${(8000 * (1 + 0.5 * 0.2)).toLocaleString('en-IN')} units`);
     // Lesson checks.
     const c1 = checks[0] as McqQuestion;
     expect(answerOf(c1)).toBe(r2(0.1 / 0.2));

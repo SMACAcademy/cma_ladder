@@ -179,7 +179,7 @@ export const directionTemplate: Template<McqQuestion> = {
   },
 };
 
-// ---------------------------------------------------------------- c2: the law and its exception
+// ---------------------------------------------------------------- c2: the law and its exceptions
 
 const LAW_HOLDS: [string, string][] = [
   ['A farmer brings more wheat to the market after the wheat price rises', 'More is offered at a higher price: this is the law of supply at work.'],
@@ -196,22 +196,29 @@ const REASONS_WRONG: [string, string, string][] = [
 ];
 
 const LAW_REASON = 'A higher price means greater profit, and so a greater incentive to produce and offer the good for sale';
-const LABOUR = 'At very high wages, workers offer fewer hours of work than before';
+
+/** Cases that do not follow the law: the case, the reason, and the hint that points to it. */
+const EXCEPTIONS: [string, string][] = [
+  ['At very high wages, workers offer fewer hours of work than before', 'Once wages are very high, extra income matters less to workers than leisure, so a higher wage can bring less work.'],
+  ['The rent of land in a city doubles, but no more land is offered', 'The amount of land is fixed, so a higher price cannot bring out more of it.'],
+  ['Bids for an old painter’s works soar, but no more of them are offered', 'A rare good cannot be made again, so a higher price brings out no more of it.'],
+];
 
 export const lawTemplate: Template<McqQuestion> = {
-  ...mcqMeta('law-of-supply-reason-and-exception', 'c2', 'medium'),
+  ...mcqMeta('law-of-supply-reason-and-exception', 'c2', 'medium', 2),
   generate: withRetries((rng): McqBody | null => {
     const who = rng.pick(FARMERS);
     const good = rng.pick(GOODS);
     if (rng.bool()) {
       const shown = rng.shuffle(LAW_HOLDS);
+      const [right, reason] = rng.pick(EXCEPTIONS);
       return textMcq(rng, {
-        prompt: rich(`${who} is revising the law of supply for ${good.name} and for other markets. Other things remaining the same, which of these runs against the law of supply?`),
+        prompt: rich(`${who} is revising the law of supply for ${good.name} and for other markets. Other things remaining the same, which of these is an exception to the law of supply?`),
         conventions: [],
-        hints: ['The law says quantity supplied moves in the same direction as the own price.', 'Look for a case where a higher price brings a smaller quantity offered.'],
-        working: [{ title: 'Testing each case', text: 'Only the labour case shows a higher price (wage) bringing a smaller quantity offered.' }],
-        explanation: 'Very high wages can lead workers to offer less work, because extra income matters less to them than leisure. That is the usual exception to the law of supply.',
-        correct: LABOUR,
+        hints: ['The law says quantity supplied moves in the same direction as the own price.', 'Look for a case where a higher price does not bring a larger quantity offered.'],
+        working: [{ title: 'Testing each case', text: reason }],
+        explanation: `${reason} This is an exception to the law of supply.`,
+        correct: right,
         errors: shown.slice(0, 3).map(([f, why], k) => err(f, 'Picked a case that does not break the law of supply.', why, k === 0 ? true : undefined)),
       });
     }
@@ -226,7 +233,7 @@ export const lawTemplate: Template<McqQuestion> = {
     });
   }),
   verify(q) {
-    return answerText(q) === (/runs against/.test(q.prompt.text) ? LABOUR : LAW_REASON);
+    return /an exception to/.test(q.prompt.text) ? EXCEPTIONS.some(([f]) => f === answerText(q)) : answerText(q) === LAW_REASON;
   },
 };
 

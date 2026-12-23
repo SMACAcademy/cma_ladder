@@ -93,45 +93,14 @@ export const wantFeatureTemplate = wordTemplate('feature-of-wants', 'c1', 'easy'
   },
 ]);
 
-const LIFE = 'Necessary for life';
-const EFFICIENCY = 'Necessary for efficiency';
-const CONVENTIONAL = 'Conventional necessary';
-const COMFORT = 'Comfort';
-const LUXURY = 'Luxury';
-
-const CLASS_WRONG = [
-  err(LIFE, 'Read every essential as a need of survival.', 'Necessaries for life are only the minimum needed to stay alive.'),
-  err(EFFICIENCY, 'Read it as raising working energy.', 'Necessaries for efficiency keep a person fit and productive, beyond bare survival.'),
-  err(CONVENTIONAL, 'Read it as forced by custom.', 'Conventional necessaries arise from habit or social custom, not from survival or efficiency.'),
-  err(COMFORT, 'Read it as a pleasant extra.', 'Comforts make life easier and are less urgent than necessaries.'),
-  err(LUXURY, 'Read it as superfluous and expensive.', 'Luxuries are costly and not essential for living.'),
-];
-
-const classItem = (stem: string, correct: string, working: string): WordItem => ({
-  stem,
-  correct,
-  wrong: othersWithKey(CLASS_WRONG, correct),
-  hints: ['Ask what would be lost without it: life, efficiency, social standing, ease, or only display.'],
-  working,
-  explanation: 'The classification is not rigid: the same item can move between classes across people and over time.',
-});
-
-export const classifyWantTemplate = wordTemplate('classify-want', 'c1', 'easy', [
-  classItem('For a daily wage worker, the bare minimum of food and shelter needed to stay alive is which class of want?', LIFE, 'It meets the minimum physical needs of staying alive.'),
-  classItem('For a student preparing for examinations, nourishing food and clean water that keep up energy for work are which class of want?', EFFICIENCY, 'They go beyond survival and keep the student fit to work.'),
-  classItem('In a village where custom demands it, the cost of a community feast at a family wedding is which class of want?', CONVENTIONAL, 'It arises from social custom, not from survival or efficiency.'),
-  classItem('For a salaried family, a washing machine that saves labour at home is which class of want?', COMFORT, 'It makes life easier but is less urgent than a necessary.'),
-  classItem('For a trader, an exclusive vintage car kept mainly for show is which class of want?', LUXURY, 'It is costly and superfluous.'),
-]);
-
 export const utilityMeaningTemplate = wordTemplate('meaning-of-utility', 'c1', 'medium', [
   {
     stem: 'Tobacco harms health, yet a smoker wants it and gets satisfaction from it. Has tobacco any utility in the economic sense for this smoker?',
-    correct: 'Yes: it has the power to satisfy this person’s want',
+    correct: 'Yes: it satisfies a want of the smoker',
     wrong: [
-      err('No: a harmful good has no utility', 'Brought in moral or health judgement.', 'Utility has no concern with moral or ethical values.', true),
-      err('No: only a useful good has utility', 'Mixed utility with usefulness.', 'Utility is different from usefulness.'),
-      err('No: only necessaries have utility', 'Limited utility to necessaries.', 'Comforts and luxuries satisfy wants too.'),
+      err('No: a harmful good can have no utility', 'Brought in moral or health judgement.', 'Utility has no concern with moral or ethical values.', true),
+      err('No: only a good that is useful has utility', 'Mixed utility with usefulness.', 'Utility is different from usefulness.'),
+      err('No: only the necessaries of life have utility', 'Limited utility to necessaries.', 'Comforts and luxuries satisfy wants too.'),
     ],
     hints: ['Utility asks whether a want is satisfied, not whether the want is good.'],
     working: 'The good satisfies a want of this consumer, so it has utility for this consumer.',
@@ -139,10 +108,10 @@ export const utilityMeaningTemplate = wordTemplate('meaning-of-utility', 'c1', '
   },
   {
     stem: 'A woollen coat gives great satisfaction in a hill town in winter and almost none in a coastal town in May. What does this show about utility?',
-    correct: 'Utility is relative: it varies with place, time and person',
+    correct: 'Utility varies with place, time and person',
     wrong: [
       err('Utility is a fixed physical property of the good', 'Took utility to lie in the good itself.', 'The same coat gives different satisfaction in different settings.', true),
-      err('Utility is the same as the price of the good', 'Mixed utility with price.', 'The coat’s price need not change between the two towns.'),
+      err('Utility is another word for the price of a good', 'Mixed utility with price.', 'The coat’s price need not change between the two towns.'),
       err('Utility can be measured exactly and is equal for all', 'Took utility to be objective.', 'Utility is subjective and psychological.'),
     ],
     hints: ['Has the coat changed, or the setting?'],
@@ -151,17 +120,17 @@ export const utilityMeaningTemplate = wordTemplate('meaning-of-utility', 'c1', '
   },
   {
     stem: 'Which description of utility fits its economic meaning?',
-    correct: 'The want-satisfying power of a good or service',
+    correct: 'The power of a good to satisfy a want',
     wrong: [
-      err('The usefulness of a good to society', 'Mixed utility with usefulness.', 'A good may satisfy a want without being useful to society.', true),
-      err('The market price of a good', 'Mixed utility with price.', 'Price is what is paid; utility is the satisfaction expected.'),
+      err('The usefulness of a good to society as a whole', 'Mixed utility with usefulness.', 'A good may satisfy a want without being useful to society.', true),
+      err('The price a good fetches in the market', 'Mixed utility with price.', 'Price is what is paid; utility is the satisfaction expected.'),
       err('The cost of producing a good', 'Mixed utility with cost.', 'Utility is about the consumer’s want, not the producer’s cost.'),
     ],
     hints: ['It depends on the intensity of a want.'],
     working: 'A good has utility when it can satisfy a want.',
     explanation: 'Utility is a psychological idea: the power of a good to satisfy a want.',
   },
-]);
+], [], 2);
 
 // ---------------------------------------------------------------- c2: total and marginal utility
 
@@ -346,9 +315,9 @@ export const partialScheduleTemplate: Template<McqQuestion> = {
 export const lawStatementTemplate = wordTemplate('law-of-diminishing-marginal-utility', 'c3', 'easy', [
   {
     stem: 'What does the law of diminishing marginal utility say?',
-    correct: 'Each extra unit of a good adds less satisfaction than the unit before it',
+    correct: 'Each extra unit of a good adds less satisfaction than the last',
     wrong: [
-      err('Total satisfaction falls with every extra unit of a good', 'Took total utility for marginal utility.', 'The law is about the extra from each unit. Total utility keeps rising while that extra is positive.', true),
+      err('Total satisfaction from a good falls with every extra unit taken', 'Took total utility for marginal utility.', 'The law is about the extra from each unit. Total utility keeps rising while that extra is positive.', true),
       err('A consumer buys more of a good when its price falls', 'Gave the law of demand.', 'That is about price and quantity; this law is about satisfaction from units.'),
       err('Each extra unit of a good costs more than the unit before it', 'Took a statement about cost for one about satisfaction.', 'The law concerns what a consumer gets, not what a unit costs.'),
     ],
@@ -370,17 +339,17 @@ export const lawStatementTemplate = wordTemplate('law-of-diminishing-marginal-ut
   },
   {
     stem: 'On which fact about wants does the law of diminishing marginal utility rest?',
-    correct: 'Each single want can be satisfied, though wants as a whole cannot',
+    correct: 'Each single want can be satisfied',
     wrong: [
       err('Wants as a whole are limited', 'Took one want being satiable for all wants being satiable.', 'Wants as a whole are virtually unlimited; it is each single want that is satiable.', true),
-      err('Every want is equally urgent', 'Ignored differences of intensity.', 'Wants differ in intensity, and a want grows weaker as it is met.'),
-      err('Wants never change', 'Treated wants as fixed.', 'Tastes are held unchanged only as an assumption of the law.'),
+      err('Every want is felt with equal force', 'Ignored differences of intensity.', 'Wants differ in intensity, and a want grows weaker as it is met.'),
+      err('Wants stay the same for life', 'Treated wants as fixed.', 'Tastes are held unchanged only as an assumption of the law.'),
     ],
     hints: ['What happens to a want as you go on meeting it?'],
     working: 'As the want is met, its intensity falls, so each further unit adds less.',
     explanation: 'Because each want is satiable, its intensity falls as more units are consumed.',
   },
-]);
+], [], 2);
 
 const LAW_GAP = 'Consumption must be continuous, with no long gap between units';
 const LAW_SIZE = 'Units must be of a standard, suitable size';

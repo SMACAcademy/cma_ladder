@@ -5,13 +5,11 @@
  * average product, stage 2 where marginal product is zero; MRTS of X for Y is the Y given up per
  * extra unit of X, reported as a positive number. Curves are given in words or tables.
  */
-import { formatRupees } from '@/engine/math/money';
 import { cardsLevel, definePack, lessonLevel, questionLevel } from '../pack';
 import type { Card, Concept, LessonBlock, McqQuestion, OptionId, Question } from '../types';
 
 const T = 'E06';
 const HW = 'hw';
-const rs = formatRupees;
 
 // ---------------------------------------------------------------- concepts
 
@@ -19,25 +17,25 @@ const concepts: Concept[] = [
   {
     id: 'c1',
     title: 'What production means',
-    oneLiner: 'Production creates utility of form, place, time or personal service, and is meant for exchange; it is not the creation of matter.',
+    oneLiner: 'Production is the creation of utility for sale. Its four factors earn rent, wages, interest and profit.',
     links: ['c2', 'c5'],
   },
   {
     id: 'c2',
-    title: 'Land, labour and their rewards',
-    oneLiner: 'Land is nature’s fixed and passive gift and earns rent; labour is perishable human effort and earns wages.',
+    title: 'Features of land and labour',
+    oneLiner: 'Land is a limited, immobile gift of nature; labour is perishable and cannot be separated from the worker.',
     links: ['c1', 'c3', 'c4'],
   },
   {
     id: 'c3',
-    title: 'Capital and capital formation',
-    oneLiner: 'Capital is a produced means of production, a stock; capital formation runs from saving through mobilisation to investment.',
+    title: 'Capital and what it does',
+    oneLiner: 'Capital is made by people: it supplies tools, materials and transport, and pays factors before goods are sold.',
     links: ['c2', 'c4'],
   },
   {
     id: 'c4',
-    title: 'The entrepreneur and the enterprise',
-    oneLiner: 'The entrepreneur initiates, bears uncertainty and innovates, and earns the uncertain surplus called profit.',
+    title: 'The entrepreneur',
+    oneLiner: 'The entrepreneur starts the business, takes the main decisions, chooses the technology, innovates and bears the result.',
     links: ['c2', 'c3'],
   },
   {
@@ -61,14 +59,8 @@ const concepts: Concept[] = [
   {
     id: 'c8',
     title: 'Returns to scale',
-    oneLiner: 'With all inputs varied together, output rises more than, as much as, or less than in proportion; a + b gives the answer for Cobb-Douglas.',
+    oneLiner: 'With all inputs varied together, output rises more than, as much as, or less than in proportion.',
     links: ['c5', 'c7'],
-  },
-  {
-    id: 'c9',
-    title: 'Isoquants and least-cost production',
-    oneLiner: 'An isoquant is equal output, an iso-cost line is equal outlay, and the producer’s equilibrium is where they touch.',
-    links: ['c5', 'c8'],
   },
 ];
 
@@ -156,25 +148,18 @@ const lesson: LessonBlock[] = [
     type: 'text',
     md: [
       '**Production and its four factors**',
-      '**Production** in economics means creating utility, not matter: changing a thing’s form (clay into a pot), its place (fish from the coast to an inland market), its time (cold storage) or giving a personal service (a doctor’s care). Services count. Work out of love and affection, voluntary service and goods made for one’s own use do not, because **the intention to exchange in the market** is essential.',
-      '',
-      '• **Land** means all free gifts of nature. It is fixed in total, permanent, passive, immobile, of many uses and varied in quality, and it earns **rent**. Its supply is perfectly inelastic for the economy, though one firm can get more of it.',
-      '• **Labour** is human effort of body or mind done for a reward. It is perishable, inseparable from the worker, active, mobile and unequal, with poor bargaining power. Its supply does not adjust quickly to demand, and it can bend backward at high wages as people choose leisure. It earns **wages**.',
-      '• **Capital** is the part of wealth used for further production: a produced means of production and a stock. It may be fixed or circulating, real or human, tangible or intangible, individual or social, and it earns **interest**. **Capital formation** (investment) runs through three stages: **savings**, **mobilisation of savings** and **investment**.',
-      '• The **entrepreneur** initiates and coordinates the business, **bears uncertainty** (the one task that cannot be delegated or insured; Frank Knight saw profit as its reward) and **innovates** (for Schumpeter, the true function of the entrepreneur). The reward, **profit**, is the uncertain surplus left after the hired factors have been paid their fixed amounts.',
-      '',
-      'An enterprise has **organic** (survival and growth), **economic** (profit), **social**, **human** and **national** objectives. These may conflict and are limited by lack of information, weak infrastructure and sudden outside changes. Its problems concern objectives, location and size, physical facilities, finance, organisation, marketing, legal formalities and industrial relations.',
-      '',
-      '**Accounting profit** is revenue less explicit costs. **Economic profit** also takes off implicit costs, the cost of the owner’s own factors, so it is generally lower. **Normal profit** is part of costs, the least an owner needs to stay in the business; **supernormal profit** is anything above it.',
-      '',
-      'Not every firm is taken to maximise profit. Baumol stressed sales revenue, Marris the balanced growth of the firm, H. A. Simon satisfactory rather than highest profits, and Williamson the utility of managers subject to a minimum profit. Elsewhere in this course, firms are assumed to maximise profit unless stated.',
+      '**Production** in economics is the creation of utility, in goods or services, **for sale**. A meal cooked for one’s own family is not production; the same meal sold in a hotel is.',
+      [
+        '• **Land** means all natural resources. It is a gift of nature, limited in supply, immobile and of varied fertility, and early writers held that it is subject to diminishing returns. It earns **rent**.',
+        '• **Labour** is physical or mental work done to earn an income. It is perishable, inseparable from the worker and unequal in efficiency, and its bargaining power is weak. At high wages people may choose leisure, so its supply curve can bend backward. It earns **wages**.',
+        '• **Capital** is made by people. It supplies tools, machines, raw materials and transport, raises the output of each worker, and pays wages before the goods are sold. It earns **interest**.',
+        '• The **entrepreneur** starts the business, takes the main decisions, chooses the technology, innovates, pays the other factors and bears the **profit** or loss.',
+      ].join('\n'),
       '',
       '**The production function**',
       'A **production function**, Q = f(L, K), states the technical relationship between inputs and output: the most output that given inputs can yield in a period, under a given state of technology. A new technique means a new function.',
       '',
       'The **short run** is a period in which at least one input is fixed. The **long run** is one in which all inputs can vary. The difference is not a number of months: it is about what the firm is able to change. Short-run behaviour is the subject of the law of variable proportions, and long-run behaviour is the subject of returns to scale.',
-      '',
-      'The famous statistical form is the **Cobb-Douglas** production function, Q = K L^a C^(1−a), where Q is output, L labour, C capital and K and a are positive constants. It was first estimated for the whole of American manufacturing, where labour contributed about three-fourths of the rise in output and capital about one-fourth. It was later written with free exponents as Q = K L^a C^b.',
     ].join('\n'),
   },
   {
@@ -226,20 +211,15 @@ const lesson: LessonBlock[] = [
       '**Returns to scale**',
       'Now all inputs change together. If output rises by a **larger** proportion, returns to scale are **increasing** (lumpy factors get fully used, specialisation grows, a bigger container holds much more for the material used). If it rises in the **same** proportion, they are **constant**, also called a linear homogeneous production function. If it rises by a **smaller** proportion, they are **decreasing**, because management, coordination and control get harder. Returns to scale are settled by technology, not by the firm’s economic decisions or by the market.',
       '',
-      'For Q = K L^a C^b, the test is the sum of the exponents: **a + b > 1** increasing, **a + b = 1** constant, **a + b < 1** decreasing. If labour and capital are both multiplied by k, output is multiplied by k^(a + b). Do not confuse increasing returns to scale (long run) with increasing marginal returns (short run).',
-      '',
-      '**Isoquants and the least-cost point**',
-      'An **isoquant** (equal-product curve, iso-product curve or production indifference curve) joins all the input combinations that give the same output. It slopes downward, is convex to the origin because the **marginal rate of technical substitution** (MRTS) diminishes, and never meets another isoquant. A curve farther out means more output, and the output is measured in units.',
-      '',
-      'An **iso-cost line** (also called a budget line) joins all the combinations a given outlay can buy. Its ends are outlay ÷ price of each factor. The firm making a chosen output wants the lowest iso-cost line that reaches its isoquant: the point where the line just touches the curve. That **tangency** is the **producer’s equilibrium**.',
+      'Do not confuse increasing returns to scale (long run, all inputs) with increasing marginal returns (short run, one input).',
     ].join('\n'),
   },
   {
     type: 'why',
     md: [
-      '**Why the firm looks for a tangency**',
-      `Suppose an extra unit of X can replace 3 units of Y, while X costs ${rs(20)} and Y costs ${rs(10)}. Swapping saves ${rs(30)} of Y for ${rs(20)} of X, so the firm goes on using more X. As it does so, MRTS falls, because each unit of X replaces less Y. The saving stops when MRTS equals the price ratio.`,
-      'At that point the slope of the isoquant equals the slope of the iso-cost line, and that is what touching means. If the line cuts the curve instead, a lower iso-cost line can still reach the same output.',
+      '**Why growth in size helps at first and hurts later**',
+      'A bigger kitchen lets Meera give each worker one job, and it lets a costly packing machine run all day. That is division of labour and fuller use of an indivisible factor, so output grows faster than the inputs.',
+      'With ten kitchens, orders go astray and nobody can watch every table. Trouble in managing and coordinating then makes output grow more slowly than the inputs.',
     ].join('\n'),
   },
   { type: 'check', question: lessonChecks[1] as Question },
@@ -261,23 +241,15 @@ const cards: Card[] = [
     1,
     'c1',
     'Production in economics',
-    'The creation of utility in goods and services, by changing form, place or time, or by giving a personal service, with the intention to exchange in the market.',
+    'The creation of utility, in goods or in services, for sale in the market.',
     'A paid tutor produces; a parent teaching a child at home out of affection does not.',
     'Thinking production means making material goods only, or creating matter.',
-  ),
-  card(
-    2,
-    'c1',
-    'Form, place, time and personal utility',
-    'Form: changing the shape of a resource. Place: moving it to where it is more useful. Time: keeping it until it is wanted. Personal: giving a skill as a service.',
-    'Milk made into cheese is form utility; cheese taken to a city is place utility; cheese stored for the festive season is time utility.',
-    'Calling storage place utility because the goods sit in a warehouse.',
   ),
   card(
     3,
     'c2',
     'Land as a factor of production',
-    'All free gifts of nature: fixed in total supply, passive, immobile, of many uses and of varied quality. Its supply is perfectly inelastic to the economy and relatively elastic to one firm. Its reward is rent.',
+    'All natural resources: a gift of nature, limited in total supply, immobile and of varied fertility. Its supply is perfectly inelastic to the economy and relatively elastic to one firm. Its reward is rent.',
     'A town’s total land does not grow when rents rise, yet one shopkeeper can rent a second plot.',
     'Saying land’s supply is perfectly inelastic to a single firm too.',
   ),
@@ -285,7 +257,7 @@ const cards: Card[] = [
     4,
     'c2',
     'Labour as a factor of production',
-    'Mental or physical effort done for a reward. It is perishable, inseparable from the worker, active and unequal, with poor bargaining power. Its supply curve can bend backward at high wages. Its reward is wages.',
+    'Mental or physical effort done for a reward. It is perishable, inseparable from the worker and unequal in efficiency, with poor bargaining power. Its supply curve can bend backward at high wages. Its reward is wages.',
     'A driver who misses a day cannot store that day’s work for later; a person singing for fun is not supplying labour.',
     'Counting work done out of love and affection as labour.',
   ),
@@ -298,36 +270,12 @@ const cards: Card[] = [
     'Calling capital a primary factor, or treating all wealth as capital.',
   ),
   card(
-    6,
-    'c3',
-    'Kinds of capital',
-    'Fixed (durable) or circulating (used up in one use); real (physical) or human (skills); tangible or intangible (patents, goodwill); individual or social (roads, bridges).',
-    'A bakery’s oven is fixed capital and its flour is circulating capital.',
-    'Calling raw materials fixed capital because a firm always needs them.',
-  ),
-  card(
-    7,
-    'c3',
-    'Stages of capital formation',
-    'Savings (ability and willingness to save), mobilisation of savings (banks and other institutions gather them), and investment (savings become real assets). Capital formation means a sustained rise in the stock of real capital.',
-    'A household saves, a bank collects the deposit and lends it, and a firm buys a machine with the loan.',
-    'Stopping at bank deposits and calling that capital formation.',
-  ),
-  card(
     8,
     'c4',
     'Functions of the entrepreneur',
-    'Initiating and coordinating the business, bearing risk and uncertainty, and introducing innovations. Risk bearing cannot be delegated. Profit is the uncertain surplus after wages, rent and interest. Uninsurable uncertainty earns it; insurable risk does not.',
-    'Fire can be insured against, but a sudden change in tastes cannot, so the entrepreneur bears that.',
+    'Starting the business, taking the main decisions, choosing the technology, bringing in new methods and products, paying the other factors, and bearing the profit or loss.',
+    'After a poor season a hotel owner still pays the staff in full and bears the loss.',
     'Thinking profit is fixed in advance like wages or interest.',
-  ),
-  card(
-    9,
-    'c4',
-    'Objectives and problems of an enterprise',
-    'Objectives: organic (survival, growth), economic (profit), social, human and national. Problems: objectives, location and size, physical facilities, finance, organisation, marketing, legal formalities and industrial relations.',
-    'Treating waste water is a social objective; training staff is a human objective.',
-    'Mixing up survival (organic) with profit (economic).',
   ),
   card(
     10,
@@ -386,44 +334,28 @@ const cards: Card[] = [
     'Mixing this up with the law of variable proportions, where one input is fixed.',
   ),
   card(
-    17,
+    22,
+    'c3',
+    'Functions of capital',
+    'It supplies tools and machines, raises the output of each worker, supplies raw materials, provides transport, creates jobs, and pays factors before the goods are sold.',
+    'A builder pays masons every week, long before the flats are sold.',
+    'Treating all money as capital. Money is capital only when it helps in further production.',
+  ),
+  card(
+    23,
+    'c7',
+    'Why returns diminish',
+    'The fixed factor becomes too small for the variable one, the factors cannot fully replace each other, and the mix moves away from the best proportion.',
+    'Eight workers at one table get in one another’s way.',
+    'Blaming the extra workers. The law assumes that all units of labour are alike.',
+  ),
+  card(
+    24,
     'c8',
-    'Returns to scale in Cobb-Douglas',
-    'In Q = K L^a C^b, returns to scale are increasing if a + b > 1, constant if a + b = 1 and decreasing if a + b < 1. The original form had exponents adding to 1, and found labour contributing about three-fourths of the rise in output and capital about one-fourth.',
-    'Q = 4 L^0.7 C^0.5 has a + b = 1.2, so returns to scale are increasing.',
-    'Testing each exponent separately against 1.',
-  ),
-  card(
-    18,
-    'c9',
-    'Isoquant',
-    'A curve of all input combinations giving the same output. It slopes downward, is convex to the origin because MRTS diminishes, and cannot meet another isoquant. A curve farther out means more output.',
-    'If 6 units of X and 25 of Y give the same output as 7 of X and 20 of Y, MRTS over that step is 5.',
-    'Thinking all points on an isoquant cost the same.',
-  ),
-  card(
-    19,
-    'c9',
-    'Iso-cost line and producer’s equilibrium',
-    'An iso-cost line shows the combinations a given outlay can buy. The least-cost combination for a chosen output is where the isoquant touches the lowest iso-cost line it can reach.',
-    `With ${rs(6000)} to spend and factor prices of ${rs(30)} and ${rs(60)}, the line runs from 200 units of X to 100 units of Y.`,
-    'Choosing the combination with the fewest units rather than the fewest rupees.',
-  ),
-  card(
-    20,
-    'c4',
-    'Accounting, economic, normal and supernormal profit',
-    'Accounting profit is revenue less explicit costs. Economic profit also takes off implicit costs, so it is generally lower. Normal profit is part of costs, the least needed to stay in business. Supernormal profit is anything above normal profit.',
-    'An owner who uses a self-owned shop charges no rent in the accounts, but economic profit takes off the rent the shop could have earned.',
-    'Calling normal profit a surplus: it is counted within total costs.',
-  ),
-  card(
-    21,
-    'c4',
-    'Economists on the entrepreneur and the firm',
-    'Schumpeter: the true function of the entrepreneur is innovation. Frank Knight: profit rewards uninsurable uncertainty. Baumol: sales revenue maximisation. Marris: the balanced growth rate of the firm. H. A. Simon: satisfactory profits. Williamson: managers’ utility, subject to a minimum profit.',
-    'A manager who chases sales even at some cost to profit fits the view of Baumol.',
-    'Linking growth of the firm with Baumol and sales with Marris.',
+    'Causes of changing returns to scale',
+    'Increasing: division of labour, indivisible factors, discounts on large orders. Decreasing: trouble in managing and coordinating a very large firm.',
+    'A packing machine too big for a small unit is fully used in a large one.',
+    'Giving crowding on a fixed machine as the cause. That belongs to the short run.',
   ),
 ];
 
@@ -473,23 +405,6 @@ function hw(s: HwSpec): McqQuestion {
 
 const handwritten: Question[] = [
   hw({
-    n: 1,
-    conceptId: 'c1',
-    difficulty: 'easy',
-    text: 'A trader in Srinagar keeps walnuts in a store after the harvest and sells them in the winter months. What kind of utility does this create?',
-    conventions: [],
-    hints: ['Ask what has changed for the buyer: the good’s form, place or availability in time.'],
-    working: [['Match', 'The walnuts are unchanged and in the same place; they are available later.']],
-    explanation: 'Keeping a good until it is wanted creates time utility.',
-    options: ['Place utility', 'Personal utility', 'Form utility', 'Time utility'],
-    answer: 'd',
-    errors: {
-      a: { mistake: 'Took storage for movement.', why: 'The goods have not moved to a place of greater use.', key: true },
-      b: { mistake: 'Took the trader’s effort for a personal service.', why: 'What adds the value here is the later date of sale.' },
-      c: { mistake: 'Thought the good was changed.', why: 'The walnuts are the same as before.' },
-    },
-  }),
-  hw({
     n: 2,
     conceptId: 'c2',
     difficulty: 'easy',
@@ -499,8 +414,8 @@ const handwritten: Question[] = [
     working: [['Reasoning', 'Total land cannot change with demand, but one firm can get more of it by outbidding others.']],
     explanation: 'Land is perfectly inelastic in supply to the economy and relatively elastic to a single firm.',
     options: [
-      'Perfectly inelastic to the economy, relatively elastic to one firm',
-      'Perfectly inelastic to one firm, relatively elastic to the economy',
+      'Fixed for the economy, but elastic to one firm',
+      'Fixed for one firm, but elastic to the economy',
       'Perfectly elastic to the economy and to one firm',
       'Relatively elastic to the economy whenever rent rises',
     ],
@@ -509,23 +424,6 @@ const handwritten: Question[] = [
       b: { mistake: 'Swapped the economy and the firm.', why: 'One firm can get more land; the economy cannot.', key: true },
       c: { mistake: 'Thought land can be had in any amount.', why: 'Land is strictly limited in quantity.' },
       d: { mistake: 'Thought a higher rent brings more land into existence.', why: 'No change in demand affects the amount of land that exists.' },
-    },
-  }),
-  hw({
-    n: 3,
-    conceptId: 'c3',
-    difficulty: 'medium',
-    text: 'People in a district save more, but their savings stay at home in cash boxes and no firm can borrow them. Which stage of capital formation is missing?',
-    conventions: [],
-    hints: ['Saved money has to reach those who will invest it.'],
-    working: [['Reasoning', 'Saving has happened; collection by institutions has not.']],
-    explanation: 'Without banks and financial products to collect them, savings are not mobilised.',
-    options: ['Saving', 'Mobilisation of savings', 'Consumption', 'Depreciation'],
-    answer: 'b',
-    errors: {
-      a: { mistake: 'Missed that the people do save.', why: 'The question says that saving has risen.', key: true },
-      c: { mistake: 'Named something that is not a stage.', why: 'Consumption is given up to save; it is not a stage of capital formation.' },
-      d: { mistake: 'Named something that is not a stage.', why: 'The three stages are savings, mobilisation and investment.' },
     },
   }),
   hw({
@@ -616,76 +514,14 @@ const handwritten: Question[] = [
     options: [
       'One input doubled and output doubled',
       'All inputs doubled and output more than doubled',
-      'All inputs doubled and output exactly doubled',
       'All inputs doubled and output less than doubled',
+      'All inputs doubled and output exactly doubled',
     ],
-    answer: 'c',
+    answer: 'd',
     errors: {
       a: { mistake: 'Varied one input only.', why: 'Returns to scale need all inputs to change together.', key: true },
       b: { mistake: 'Described increasing returns to scale.', why: 'Constant returns need output to rise in the same proportion.' },
-      d: { mistake: 'Described decreasing returns to scale.', why: 'Constant returns need output to rise in the same proportion.' },
-    },
-  }),
-  hw({
-    n: 9,
-    conceptId: 'c8',
-    difficulty: 'complex',
-    text: 'A firm’s production function is Q = 6 L^0.9 C^0.3, where Q is output, L labour and C capital. Which statement is correct?',
-    conventions: ['All inputs are varied in the same proportion.', 'L^a means L raised to the power a.'],
-    hints: ['Add the exponents.'],
-    working: [['Sum', 'a + b = 0.9 + 0.3 = 1.20']],
-    explanation: 'The exponents add to 1.20, which is above 1, so returns to scale are increasing.',
-    options: [
-      'Decreasing returns to scale, because each exponent is below 1',
-      'Increasing returns to scale, because a + b = 1.20',
-      'Constant returns to scale, because both inputs are used',
-      'Decreasing returns to scale, because a + b is less than 6',
-    ],
-    answer: 'b',
-    errors: {
-      a: { mistake: 'Tested each exponent alone against 1.', why: 'The test is the sum of the exponents.', key: true },
-      c: { mistake: 'Thought using both inputs makes returns constant.', why: 'Constant returns need a + b = 1.' },
-      d: { mistake: 'Compared the sum with the constant.', why: 'The sum is compared with 1.' },
-    },
-  }),
-  hw({
-    n: 10,
-    conceptId: 'c9',
-    difficulty: 'medium',
-    text: `Two combinations give a firm the same output: 4 units of X with 18 units of Y, and 6 units of X with 12 units of Y. What is the MRTS of X for Y between them?`,
-    conventions: ['MRTS is the units of factor Y given up per extra unit of factor X, output staying the same. It is reported as a positive number.'],
-    hints: ['Divide the Y given up by the X gained.'],
-    working: [
-      ['Changes', 'Y falls by 6 and X rises by 2.'],
-      ['MRTS', '6 ÷ 2 = 3'],
-    ],
-    explanation: 'The firm gives up 6 units of Y for 2 of X, which is 3 units of Y per unit of X.',
-    options: ['2', '6', '0.33', '3'],
-    answer: 'd',
-    errors: {
-      a: { mistake: 'Divided the new Y by the new X.', why: 'MRTS uses the changes, not the amounts: 12 ÷ 6 is not a rate of substitution.' },
-      b: { mistake: 'Stopped at the change in Y.', why: 'X changes by 2 units, so the change in Y is divided by 2.' },
-      c: { mistake: 'Turned the ratio upside down.', why: 'MRTS of X for Y is Y given up per unit of X.', key: true },
-    },
-  }),
-  hw({
-    n: 11,
-    conceptId: 'c9',
-    difficulty: 'complex',
-    text: `A firm can make a set output with 2 units of X and 14 of Y, 3 of X and 9 of Y, or 5 of X and 7 of Y. X costs ${rs(30)} a unit and Y costs ${rs(20)} a unit. What is the least cost of this output?`,
-    conventions: ['Each combination gives the same output.'],
-    hints: ['Cost each combination in rupees, then compare.'],
-    working: [
-      ['Costs', `2 × ${rs(30)} + 14 × ${rs(20)} = ${rs(340)}; 3 × ${rs(30)} + 9 × ${rs(20)} = ${rs(270)}; 5 × ${rs(30)} + 7 × ${rs(20)} = ${rs(290)}`],
-      ['Least', `${rs(270)}, with 3 units of X and 9 of Y`],
-    ],
-    explanation: `The combination of 3 units of X and 9 of Y costs ${rs(270)}, the lowest of the three.`,
-    options: [rs(340), rs(270), rs(290), rs(330)],
-    answer: 'b',
-    errors: {
-      a: { mistake: 'Chose the combination with the least X.', why: 'Its large amount of Y makes it the dearest.' },
-      c: { mistake: 'Chose the combination with the least Y.', why: 'Its large amount of X costs more than the Y it saves.' },
-      d: { mistake: 'Swapped the two prices on the least-cost combination.', why: `X costs ${rs(30)} and Y costs ${rs(20)}, so 3 × ${rs(20)} + 9 × ${rs(30)} is not what the firm pays.`, key: true },
+      c: { mistake: 'Described decreasing returns to scale.', why: 'Constant returns need output to rise in the same proportion.' },
     },
   }),
 ];
@@ -698,22 +534,19 @@ const ladder = [
   lessonLevel(T, 1, 'Lesson: one small kitchen'),
   cardsLevel(T, 2, 'Cards: factors, stages and scale'),
   questionLevel(T, 3, 'recognition', 'Spot the idea', 10, 0.8, {
-    templateIds: ['E06.utility-kind', 'E06.factor-reward', 'E06.capital-kind', 'E06.short-or-long-run', 'E06.isoquant-ideas'],
-    handwrittenIds: hwIds(1, 2, 5, 8),
+    templateIds: ['E06.factor-reward', 'E06.feature-of-a-factor', 'E06.what-capital-does', 'E06.short-or-long-run'],
+    handwrittenIds: hwIds(2, 5, 8),
   }),
-  questionLevel(T, 4, 'practice', 'First schedules', 10, 0.7, { kinds: ['mcq'], difficulty: ['easy'], handwrittenIds: hwIds(1, 2) }),
+  questionLevel(T, 4, 'practice', 'First schedules', 10, 0.7, { kinds: ['mcq'], difficulty: ['easy'], handwrittenIds: hwIds(2) }),
   questionLevel(T, 5, 'guided', 'Guided practice', 8, 0.7, { kinds: ['mcq'], difficulty: ['medium'], handwrittenIds: hwIds(6) }, { hintsOpen: true }),
-  questionLevel(T, 6, 'medium', 'Factors and the enterprise', 10, 0.7, {
+  questionLevel(T, 6, 'medium', 'Production and its factors', 10, 0.7, {
     templateIds: [
       'E06.is-it-production',
       'E06.land-or-labour',
-      'E06.capital-formation-stage',
-      'E06.enterprise-objective',
-      'E06.enterprise-problem',
-      'E06.economists-on-the-firm',
+      'E06.function-of-the-entrepreneur',
       'E06.production-function-ideas',
     ],
-    handwrittenIds: hwIds(3, 4),
+    handwrittenIds: hwIds(4),
   }),
   questionLevel(T, 7, 'medium', 'Products, stages and scale', 10, 0.7, {
     templateIds: [
@@ -721,21 +554,17 @@ const ladder = [
       'E06.mp-meets-ap',
       'E06.stage-from-behaviour',
       'E06.marginal-falls-from',
-      'E06.cobb-douglas-returns',
       'E06.scale-causes',
-      'E06.mrts-two-combinations',
-      'E06.isocost-other-input',
-      'E06.isoquant-missing-row',
     ],
-    handwrittenIds: hwIds(6, 7, 10),
+    handwrittenIds: hwIds(6, 7),
   }),
-  questionLevel(T, 8, 'complex', 'Harder problems', 8, 0.7, { kinds: ['mcq'], difficulty: ['complex'], handwrittenIds: hwIds(9, 11) }),
+  questionLevel(T, 8, 'complex', 'Harder problems', 8, 0.7, { kinds: ['mcq'], difficulty: ['complex'] }),
   questionLevel(T, 9, 'mixed', 'Mixed review', 12, 0.7, {
     kinds: ['mcq'],
     difficulty: ['easy', 'medium', 'complex'],
-    handwrittenIds: hwIds(7, 9, 11),
+    handwrittenIds: hwIds(7),
   }),
-  questionLevel(T, 10, 'challenge', 'Challenge: exam pace', 20, 0.6, { kinds: ['mcq'], difficulty: ['medium', 'complex'] }, { timerSeconds: 45 }),
+  questionLevel(T, 10, 'challenge', 'Challenge: exam pace', 20, 0.6, { kinds: ['mcq'], difficulty: ['medium', 'complex'] }, { timerSeconds: 72 }),
 ];
 
 // ---------------------------------------------------------------- glossary
@@ -743,10 +572,7 @@ const ladder = [
 const glossary = [
   { term: 'Production', definition: 'The creation of utility in goods and services with the intention to exchange them in the market.' },
   { term: 'Factors of production', definition: 'The inputs used in production: land, labour, capital and the entrepreneur.' },
-  { term: 'Capital formation', definition: 'A sustained increase in the stock of real capital in a country; also called investment.' },
-  { term: 'Entrepreneur', definition: 'The person who initiates a business, coordinates the factors, bears uncertainty and innovates.' },
-  { term: 'Economic profit', definition: 'Total revenue less both explicit and implicit costs; generally lower than accounting profit.' },
-  { term: 'Normal profit', definition: 'The part of costs that is the least an owner needs to stay in the business; zero economic profit.' },
+  { term: 'Entrepreneur', definition: 'The person who starts a business, brings the factors together, innovates and bears the profit or loss.' },
   { term: 'Production function', definition: 'The technical relationship between inputs and the maximum output, for a given period and state of technology.' },
   { term: 'Short run', definition: 'A period in which at least one input is fixed.' },
   { term: 'Long run', definition: 'A period in which all inputs can be varied.' },
@@ -755,11 +581,6 @@ const glossary = [
   { term: 'Marginal product', definition: 'The change in total product from one more unit of the variable factor.' },
   { term: 'Law of variable proportions', definition: 'As more of one input is used with others fixed, its marginal product must eventually fall; also called the law of diminishing returns.' },
   { term: 'Returns to scale', definition: 'The behaviour of output when all inputs change in the same proportion.' },
-  { term: 'Cobb-Douglas production function', definition: 'A statistical function Q = K L^a C^b relating output to labour and capital; a + b shows the returns to scale.' },
-  { term: 'Isoquant', definition: 'A curve of all input combinations that give the same output; also an equal-product curve.' },
-  { term: 'Marginal rate of technical substitution', definition: 'The units of one factor given up for one extra unit of another, output staying the same.' },
-  { term: 'Iso-cost line', definition: 'A line of all the input combinations that can be bought with a given outlay.' },
-  { term: 'Producer’s equilibrium', definition: 'The least-cost combination of factors for a given output, where an isoquant touches an iso-cost line.' },
 ];
 
 export const pack = definePack({
@@ -770,7 +591,7 @@ export const pack = definePack({
     unitTitle: 'Basic concepts',
     title: 'Theory of production',
     summary:
-      'What production means, the four factors and their rewards, capital formation, the entrepreneur and the enterprise, the production function, the short and long run, total, average and marginal product, the law of variable proportions, returns to scale, and isoquants, iso-cost lines and the least-cost combination.',
+      'What production means, the four factors with their features, functions and rewards, the production function, the short and long run, total, average and marginal product, the law of variable proportions, and returns to scale.',
   },
   concepts,
   lesson,

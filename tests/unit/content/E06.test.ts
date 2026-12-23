@@ -1,27 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { Difficulty, McqQuestion, OptionId } from '@/content/types';
 import { buildQuestion, type Template } from '@/generators/api';
-import { fixedItemsSound, sidedSound, statementsSound, termsSound, categoriesSound } from '@/generators/E/E01.shared';
+import { sidedSound, statementsSound, termsSound, categoriesSound } from '@/generators/E/E01.shared';
 import { templates } from '@/generators/E/E06';
-import {
-  CAPITAL_KINDS,
-  CAPITAL_STATEMENTS,
-  ECONOMISTS,
-  ENTREPRENEUR_ITEMS,
-  FORMATION_STAGES,
-  LABOUR,
-  LAND,
-  LAND_LABOUR_ITEMS,
-  NOT_PRODUCTION,
-  OBJECTIVES,
-  PROBLEMS,
-  PRODUCTION,
-  PRODUCTION_ITEMS,
-  PROFIT_STATEMENTS,
-  REWARDS,
-  UTILITIES,
-} from '@/generators/E/E06.factors';
-import { ISOQUANT_STATEMENTS } from '@/generators/E/E06.isoquant';
+import { LABOUR, LAND, LAND_LABOUR_ITEMS, NOT_PRODUCTION, PRODUCTION, PRODUCTION_ITEMS, REWARDS } from '@/generators/E/E06.factors';
 import { SCALE_CAUSES, WHY_DECREASING, WHY_INCREASING } from '@/generators/E/E06.scale';
 import { FUNCTION_STATEMENTS, LAW_STATEMENTS, LONG, PHASES, RUN_ITEMS, SHORT } from '@/generators/E/E06.schedule';
 import { makeSchedule, ordinal } from '@/generators/E/E06.shared';
@@ -35,43 +17,31 @@ const DENYLIST = loadDenylist();
 
 /** Template id, difficulty and concept, as planned. */
 const PLAN: [string, Difficulty, string][] = [
-  ['E06.utility-kind', 'easy', 'c1'],
-  ['E06.factor-reward', 'easy', 'c2'],
-  ['E06.capital-kind', 'easy', 'c3'],
+  ['E06.factor-reward', 'easy', 'c1'],
+  ['E06.feature-of-a-factor', 'easy', 'c2'],
+  ['E06.what-capital-does', 'easy', 'c3'],
   ['E06.short-or-long-run', 'easy', 'c5'],
   ['E06.mp-from-tp', 'easy', 'c6'],
   ['E06.ap-from-tp', 'easy', 'c6'],
   ['E06.tp-from-mp', 'easy', 'c6'],
   ['E06.returns-from-percent', 'easy', 'c8'],
-  ['E06.isocost-end-points', 'easy', 'c9'],
-  ['E06.isoquant-ideas', 'easy', 'c9'],
   ['E06.is-it-production', 'medium', 'c1'],
   ['E06.land-or-labour', 'medium', 'c2'],
-  ['E06.capital-formation-stage', 'medium', 'c3'],
-  ['E06.enterprise-objective', 'medium', 'c4'],
-  ['E06.enterprise-problem', 'medium', 'c4'],
-  ['E06.economists-on-the-firm', 'medium', 'c4'],
+  ['E06.function-of-the-entrepreneur', 'medium', 'c4'],
   ['E06.production-function-ideas', 'medium', 'c5'],
   ['E06.mp-from-ap', 'medium', 'c6'],
   ['E06.mp-meets-ap', 'medium', 'c6'],
   ['E06.stage-from-behaviour', 'medium', 'c7'],
   ['E06.marginal-falls-from', 'medium', 'c7'],
-  ['E06.cobb-douglas-returns', 'medium', 'c8'],
   ['E06.scale-causes', 'medium', 'c8'],
-  ['E06.mrts-two-combinations', 'medium', 'c9'],
-  ['E06.isocost-other-input', 'medium', 'c9'],
-  ['E06.isoquant-missing-row', 'medium', 'c9'],
-  ['E06.capital-ideas', 'complex', 'c3'],
-  ['E06.entrepreneur-function', 'complex', 'c4'],
-  ['E06.profit-ideas', 'complex', 'c4'],
   ['E06.ap-after-hire', 'complex', 'c6'],
   ['E06.stage-from-schedule', 'complex', 'c7'],
   ['E06.stage-two-range', 'complex', 'c7'],
   ['E06.law-of-variable-proportions-ideas', 'complex', 'c7'],
   ['E06.returns-from-table', 'complex', 'c8'],
-  ['E06.cobb-douglas-output-times', 'complex', 'c8'],
-  ['E06.least-cost-combination', 'complex', 'c9'],
-  ['E06.substitute-verdict', 'complex', 'c9'],
+  ['E06.capital-two-statements', 'complex', 'c3'],
+  ['E06.two-functions-of-the-entrepreneur', 'complex', 'c4'],
+  ['E06.two-laws-compared', 'complex', 'c8'],
 ];
 
 function byId(id: string): Template {
@@ -115,15 +85,12 @@ describe('E06 theory of production generators', () => {
 
   it('banks are sound', () => {
     expect(termsSound(REWARDS)).toBe(true);
-    expect(termsSound(CAPITAL_KINDS)).toBe(true);
-    expect(termsSound(ECONOMISTS)).toBe(true);
-    for (const list of [UTILITIES, FORMATION_STAGES, OBJECTIVES, PROBLEMS, PHASES]) expect(categoriesSound(list)).toBe(true);
+    for (const list of [PHASES]) expect(categoriesSound(list)).toBe(true);
     expect(sidedSound(PRODUCTION_ITEMS, [PRODUCTION, NOT_PRODUCTION])).toBe(true);
     expect(sidedSound(LAND_LABOUR_ITEMS, [LAND, LABOUR])).toBe(true);
     expect(sidedSound(RUN_ITEMS, [SHORT, LONG])).toBe(true);
     expect(sidedSound(SCALE_CAUSES, [WHY_INCREASING, WHY_DECREASING])).toBe(true);
-    for (const list of [CAPITAL_STATEMENTS, PROFIT_STATEMENTS, FUNCTION_STATEMENTS, LAW_STATEMENTS, ISOQUANT_STATEMENTS]) expect(statementsSound(list)).toBe(true);
-    expect(fixedItemsSound(ENTREPRENEUR_ITEMS)).toBe(true);
+    for (const list of [FUNCTION_STATEMENTS, LAW_STATEMENTS]) expect(statementsSound(list)).toBe(true);
   });
 
   it('all E06 templates pass the harness over 300 seeds', () => {
@@ -264,22 +231,7 @@ describe('E06 theory of production generators', () => {
     expect(seen.size).toBe(4);
   });
 
-  it('the Cobb-Douglas verdict follows the sum of the exponents and all three verdicts occur', () => {
-    const seen = new Set<string>();
-    for (let seed = 1; seed <= 300; seed++) {
-      const q = build('E06.cobb-douglas-returns', seed);
-      const m = /L\^([\d.]+) C\^([\d.]+)/.exec(q.prompt.text);
-      const sum = Math.round((Number(m?.[1]) + Number(m?.[2])) * 100) / 100;
-      const text = answerText(q);
-      expect(text, `seed ${seed}`).toMatch(sum > 1 ? /^Increasing/ : sum < 1 ? /^Decreasing/ : /^Constant/);
-      expect(text).toContain(sum.toFixed(2));
-      for (const o of q.options) if (o.id !== q.answer) expect(o.text).not.toMatch(new RegExp(`^${text.split(',')[0] ?? ''}`));
-      seen.add(text.split(',')[0] ?? '');
-    }
-    expect(seen.size).toBe(3);
-  });
-
-  it('no wrong option of a returns verdict reaches the right verdict', () => {
+    it('no wrong option of a returns verdict reaches the right verdict', () => {
     for (const id of ['E06.returns-from-percent', 'E06.returns-from-table']) {
       for (let seed = 1; seed <= 200; seed++) {
         const q = build(id, seed);
@@ -290,42 +242,4 @@ describe('E06 theory of production generators', () => {
     }
   });
 
-  it('output multiples are k to the power a + b', () => {
-    for (let seed = 1; seed <= 60; seed++) {
-      const q = build('E06.cobb-douglas-output-times', seed);
-      const m = /L\^([\d.]+) C\^([\d.]+)/.exec(q.prompt.text);
-      const k = Number(/both made (\d+) times/.exec(q.prompt.text)?.[1]);
-      expect(num(answerText(q)), `seed ${seed}`).toBeCloseTo(k ** (Number(m?.[1]) + Number(m?.[2])), 6);
-    }
-  });
-
-  it('MRTS keeps diminishing down every printed isoquant', () => {
-    for (const id of ['E06.mrts-two-combinations', 'E06.least-cost-combination']) {
-      for (let seed = 1; seed <= 100; seed++) {
-        const rows = build(id, seed).prompt.tables?.[0]?.rows ?? [];
-        const x = rows.map((r) => Number(r[1]));
-        const y = rows.map((r) => Number(r[2]));
-        const steps = x.slice(1).map((v, i) => ((y[i] as number) - (y[i + 1] as number)) / (v - (x[i] as number)));
-        for (let i = 1; i < steps.length; i++) expect(steps[i] as number, `${id} seed ${seed}`).toBeLessThan(steps[i - 1] as number);
-        expect(Math.min(...y), `${id} seed ${seed}`).toBeGreaterThan(0);
-      }
-    }
-  });
-
-  it('the least-cost answer is cheaper than every other row', () => {
-    for (let seed = 1; seed <= 100; seed++) {
-      const q = build('E06.least-cost-combination', seed);
-      const [px, py] = [...q.prompt.text.matchAll(/₹ ([\d,]+)/g)].map((m) => num(m[1])) as [number, number];
-      const rows = q.prompt.tables?.[0]?.rows ?? [];
-      const cost = (r: string[] | undefined) => px * Number(r?.[1]) + py * Number(r?.[2]);
-      const best = rows.find((r) => r[0] === answerText(q).replace('Combination ', ''));
-      for (const r of rows) if (r !== best) expect(cost(r), `seed ${seed}`).toBeGreaterThan(cost(best));
-    }
-  });
-
-  it('the substitution verdict follows MRTS against the price ratio, and every verdict occurs', () => {
-    const seen = new Set<string>();
-    for (let seed = 1; seed <= 300; seed++) seen.add(answerText(build('E06.substitute-verdict', seed)));
-    expect(seen.size).toBe(3);
-  });
-});
+        });

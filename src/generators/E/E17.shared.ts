@@ -48,10 +48,7 @@ export const crore = (n: number) => CRORE.text(n);
 // ---------------------------------------------------------------- conventions
 
 export const FISHER_RULE = 'Equation of exchange: MV = PT.';
-export const FISHER_EXPANDED_RULE = 'Equation of exchange with bank deposits: MV + M′V′ = PT, where M′ is credit money and V′ its velocity.';
 export const CAMBRIDGE_RULE = 'Cambridge cash balance equation: Md = kPY, where PY is nominal income and k the share of it held as money.';
-export const SQUARE_ROOT_RULE =
-  'Square root rule: C = √(2bY ÷ r), where C is the cost-minimising amount of each cash withdrawal (the withdrawals being equal, this is also the average withdrawal), b the broker’s fee for each transfer, Y the income for the period and r the interest rate for the same period, as a decimal.';
 export const ILLUSTRATIVE = 'The figures are for the question only, not those of any real economy.';
 
 // ---------------------------------------------------------------- people and settings

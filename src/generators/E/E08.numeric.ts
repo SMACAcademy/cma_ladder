@@ -10,9 +10,7 @@ import type { CommonError, McqQuestion } from '@/content/types';
 import { rich, table } from '@/content/rich';
 import { formatRupees } from '@/engine/math/money';
 import type { Template } from '../api';
-import type { Rng } from '../rng';
 import {
-  CETERIS,
   ELASTICITY,
   IGNORE_SIGN,
   LINEAR_MR,
@@ -23,24 +21,16 @@ import {
   UNITS,
   answerText,
   count,
-  demandText,
-  eqPrice,
-  eqQuantity,
   err,
   figureMcq,
   firm,
-  good,
-  marketIn,
   mcqMeta,
   near,
   numericMcq,
   readNumber,
   rowNumbers,
   rupeesIn,
-  supplyText,
-  textMcq,
   withRetries,
-  type Market,
   type McqBody,
   type OptionFormat,
 } from './E08.shared';
@@ -410,7 +400,7 @@ export const profitFunctionsTemplate: Template<McqQuestion> = {
 };
 
 export const shutdownPriceTemplate: Template<McqQuestion> = {
-  ...mcqMeta('shutdown-price-from-table', 'c6', 'complex', 2),
+  ...mcqMeta('shutdown-price-from-table', 'c6', 'complex', 3),
   generate: withRetries((rng): McqBody | null => {
     const outputs = [10, 20, 30, 40, 50];
     const low = rng.step(40, 150, 5);
@@ -429,7 +419,7 @@ export const shutdownPriceTemplate: Template<McqQuestion> = {
         { title: 'AVC at each output', text: outputs.map((x, i) => `${x}: ${formatRupees(avc[i] as number)}`).join('; ') },
         { title: 'Shut-down price', text: `The lowest AVC is ${formatRupees(min)}.` },
       ],
-      explanation: 'The shut-down price is minimum AVC: below it, revenue does not even cover variable cost. Fixed cost is sunk and plays no part.',
+      explanation: 'The shut-down price is minimum AVC: below it, revenue does not even cover variable cost. Fixed cost is the same either way and plays no part.',
       answer: min,
       format: RUPEES,
       errors: [
@@ -494,244 +484,5 @@ export const shutdownLossTemplate: Template<McqQuestion> = {
     const units = Number((m[1] ?? '').replace(/,/g, ''));
     const profitIfProducing = p * units - avc * units - fixed;
     return answerIs(q, RUPEES, Math.min(-profitIfProducing, fixed));
-  },
-};
-
-// ---------------------------------------------------------------- c7: equilibrium price
-
-export const scheduleEquilibriumTemplate: Template<McqQuestion> = {
-  ...mcqMeta('equilibrium-from-schedule', 'c7', 'easy'),
-  generate: withRetries((rng): McqBody | null => {
-    const step = rng.pick([5, 10, 20]);
-    const base = rng.step(10, 60, 10);
-    const prices = [0, 1, 2, 3, 4].map((i) => base + i * step);
-    const at = rng.int(1, 3);
-    const eq = rng.step(100, 300, 10);
-    const dd = rng.pick([10, 15, 20]);
-    const ds = rng.pick([10, 15, 25]);
-    const demand = prices.map((_, i) => eq - (i - at) * dd);
-    const supply = prices.map((_, i) => eq + (i - at) * ds);
-    if (Math.min(...demand, ...supply) <= 0) return null;
-    const answer = prices[at] as number;
-    const above = prices[at + 1] as number;
-    const others = prices.filter((_, i) => i !== at && i !== at + 1);
-    return numericMcq(rng, {
-      prompt: rich(`Here is the market schedule for ${good(rng)}. What is the equilibrium price per kg?`, [table(['Price per kg (₹)', 'Quantity demanded (kg)', 'Quantity supplied (kg)'], prices.map((x, i) => [String(x), cell(demand[i] as number), cell(supply[i] as number)]))]),
-      conventions: ['The equilibrium price is the price at which quantity demanded equals quantity supplied.'],
-      hints: ['Find the row in which the two quantities are equal.'],
-      working: [{ title: 'Market clears', text: `At ${formatRupees(answer)}, quantity demanded and supplied are both ${count(eq)} kg.` }],
-      explanation: 'At any higher price there is a surplus and sellers cut prices; at any lower price there is a shortage and buyers bid prices up.',
-      answer,
-      format: RUPEES,
-      errors: [
-        err(above, 'Picked a price at which supply exceeds demand.', 'At this price sellers are left with unsold stock, so the price will fall.', true),
-        ...others.map((x) => err(x, x < answer ? 'Picked a price at which demand exceeds supply.' : 'Picked a price at which supply exceeds demand.', x < answer ? 'At this price there is a shortage, so the price will rise.' : 'At this price there is a surplus, so the price will fall.')),
-      ],
-    });
-  }),
-  verify(q) {
-    const row = dataRows(q).find((r) => r[1] === r[2]);
-    return row !== undefined && answerIs(q, RUPEES, row[0] ?? NaN);
-  },
-};
-
-function drawMarket(rng: Rng): { m: Market; p: number } {
-  const p = rng.step(20, 80, 2);
-  const b = rng.int(2, 8);
-  const d = rng.int(2, 8);
-  const c = rng.step(10, 100, 10);
-  return { m: { a: c + (b + d) * p, b, c, d }, p };
-}
-
-export const linearEquilibriumTemplate: Template<McqQuestion> = {
-  ...mcqMeta('equilibrium-from-lines', 'c7', 'medium', 3),
-  generate: withRetries((rng): McqBody | null => {
-    const drawn = drawMarket(rng);
-    const p = drawn.p;
-    // Half the supply lines start below zero (Qs = dP − c), so keeping the constant's sign lands below the answer.
-    const c = rng.bool() ? drawn.m.c : -drawn.m.c;
-    const m: Market = { a: c + (drawn.m.b + drawn.m.d) * p, b: drawn.m.b, c, d: drawn.m.d };
-    if (m.b === m.d || m.c + m.d * p <= 0) return null;
-    return numericMcq(rng, {
-      prompt: rich(`In the market for ${good(rng)}, ${demandText(m)} and ${supplyText(m)}, where P is the price per kg in rupees and Q is in kg. What is the equilibrium price?`),
-      conventions: ['At equilibrium, Qd = Qs.'],
-      hints: ['Set the two expressions equal and solve for P.'],
-      working: [{ title: 'Qd = Qs', text: `${m.a} − ${m.b}P = ${supplyText(m).slice(5)}, so ${m.a - m.c} = ${m.b + m.d}P and P = ${p}` }],
-      explanation: 'The equilibrium price is the one at which the quantity buyers want equals the quantity sellers offer.',
-      answer: p,
-      format: RUPEES,
-      errors: [
-        err((m.a + m.c) / (m.b + m.d), 'Moved the supply constant across without changing its sign.', `Taking ${m.c < 0 ? `− ${-m.c}` : m.c} to the other side of the equals sign makes it ${m.c < 0 ? `+ ${-m.c}` : `− ${m.c}`}.`, true),
-        err((m.a - m.c) / m.b, 'Ignored the P term in supply.', 'Both P terms must be collected.'),
-        err((m.a - m.c) / m.d, 'Ignored the P term in demand.', 'Both P terms must be collected.'),
-        err((m.a - m.c) / Math.abs(m.b - m.d), 'Subtracted the slopes.', 'The two P coefficients add, because the demand term changes sign when it crosses over.'),
-      ],
-    });
-  }),
-  verify(q) {
-    const m = marketIn(q.prompt.text);
-    if (!m) return false;
-    const p = readNumber(answerText(q));
-    // Substitute the answer into both lines.
-    return near(m.a - m.b * p, m.c + m.d * p);
-  },
-};
-
-export const surplusShortageTemplate: Template<McqQuestion> = {
-  ...mcqMeta('surplus-or-shortage', 'c7', 'medium'),
-  generate: withRetries((rng): McqBody | null => {
-    const { m, p } = drawMarket(rng);
-    const higher = rng.bool();
-    const gap = rng.step(2, 10, 2);
-    const at = higher ? p + gap : p - gap;
-    const qd = m.a - m.b * at;
-    const qs = m.c + m.d * at;
-    if (qd <= 0 || qs <= 0) return null;
-    const excess = Math.abs(qs - qd);
-    const label = higher ? 'Surplus' : 'Shortage';
-    const other = higher ? 'Shortage' : 'Surplus';
-    const pressure = higher ? 'price tends to fall' : 'price tends to rise';
-    const opposite = higher ? 'price tends to rise' : 'price tends to fall';
-    const text = (name: string, n: number, way: string) => `${name} of ${count(n)} kg; ${way}`;
-    return textMcq(rng, {
-      prompt: rich(`In the market for ${good(rng)}, ${demandText(m)} and ${supplyText(m)}, with P in rupees per kg and Q in kg. The price today is ${formatRupees(at)}. What is the state of the market?`),
-      conventions: ['Other things remain equal; surplus or shortage is the gap between quantity supplied and demanded at the price given.'],
-      hints: ['Put the price into both lines and compare.'],
-      working: [
-        { title: 'Quantities', text: `Qd = ${count(qd)} kg and Qs = ${count(qs)} kg.` },
-        { title: 'Gap', text: `${label} of ${count(excess)} kg, so ${pressure}.` },
-      ],
-      explanation: 'Above equilibrium, unsold stock makes sellers cut prices; below it, unmet demand makes buyers bid prices up. Either way the gap closes.',
-      correct: text(label, excess, pressure),
-      errors: [
-        err(text(other, excess, opposite), 'Reversed which quantity is the larger.', 'Compare Qs and Qd at the price given: more supplied than demanded is a surplus.', true),
-        err(text(label, excess, opposite), 'Got the pressure on price backwards.', 'A surplus pushes price down and a shortage pushes it up.'),
-        err(text(label, higher ? qs : qd, pressure), 'Gave one quantity instead of the gap.', 'Surplus or shortage is the difference between the two quantities.'),
-      ],
-    });
-  }),
-  verify(q) {
-    const m = marketIn(q.prompt.text);
-    const [at] = rupeesIn(q.prompt.text);
-    if (!m || at === undefined) return false;
-    const gap = m.c + m.d * at - (m.a - m.b * at);
-    const shown = answerText(q);
-    const surplus = gap > 0;
-    return shown === `${surplus ? 'Surplus' : 'Shortage'} of ${count(Math.abs(gap))} kg; price tends to ${surplus ? 'fall' : 'rise'}`;
-  },
-};
-
-// ---------------------------------------------------------------- c8: equilibrium after a shift
-
-type ShiftKind = 'demand rises' | 'demand falls' | 'supply rises' | 'supply falls';
-
-const shiftWords: Record<ShiftKind, (k: number) => string> = {
-  'demand rises': (k) => `demand rises by ${k} kg at every price`,
-  'demand falls': (k) => `demand falls by ${k} kg at every price`,
-  'supply rises': (k) => `supply rises by ${k} kg at every price`,
-  'supply falls': (k) => `supply falls by ${k} kg at every price`,
-};
-
-/** The market after a shift by `k` at every price. */
-function shifted(m: Market, kind: ShiftKind, k: number): Market {
-  switch (kind) {
-    case 'demand rises':
-      return { ...m, a: m.a + k };
-    case 'demand falls':
-      return { ...m, a: m.a - k };
-    case 'supply rises':
-      return { ...m, c: m.c + k };
-    case 'supply falls':
-      return { ...m, c: m.c - k };
-  }
-}
-
-export const afterShiftTemplate: Template<McqQuestion> = {
-  ...mcqMeta('equilibrium-after-shift', 'c8', 'complex', 2),
-  generate: withRetries((rng): McqBody | null => {
-    const { m, p } = drawMarket(rng);
-    const s = m.b + m.d;
-    const t = rng.int(1, 5);
-    const k = t * s;
-    const kind = rng.pick(['demand rises', 'demand falls', 'supply rises', 'supply falls'] as ShiftKind[]);
-    const next = shifted(m, kind, k);
-    const newP = eqPrice(next);
-    if (m.b === m.d || newP <= 0 || eqQuantity(next) <= 0) return null;
-    const direction = newP - p;
-    return numericMcq(rng, {
-      prompt: rich(`In the market for ${good(rng)}, ${demandText(m)} and ${supplyText(m)}, with P in rupees per kg and Q in kg. Now ${shiftWords[kind](k)}, the other curve staying where it was. What is the new equilibrium price?`),
-      conventions: ['The shift adds to or takes from the constant in that line; the slopes do not change.', CETERIS],
-      hints: ['Change the constant in the line that shifts, then set Qd = Qs.'],
-      working: [
-        { title: 'New line', text: kind.startsWith('demand') ? demandText(next) : supplyText(next) },
-        { title: 'New equilibrium', text: `${next.c === 0 ? next.a : `(${next.a} − ${next.c < 0 ? `(−${-next.c})` : next.c})`} ÷ (${m.b} + ${m.d}) = ${newP}` },
-      ],
-      explanation: 'Price changes by the shift ÷ the sum of the two P coefficients: both lines share the adjustment, so price moves by less than if one alone took it.',
-      answer: newP,
-      format: RUPEES,
-      errors: [
-        err(p - direction, 'Moved the price the wrong way.', 'More demand or less supply raises price; less demand or more supply lowers it.', true),
-        err(p, 'Kept the old price.', 'A shift of one curve alone always moves the equilibrium price.'),
-        err(p + k / m.b * Math.sign(direction), 'Divided the shift by the demand slope alone.', 'Both lines share the adjustment, so divide by the sum of the two P coefficients.'),
-        err(p + k / m.d * Math.sign(direction), 'Divided the shift by the supply slope alone.', 'Both lines share the adjustment, so divide by the sum of the two P coefficients.'),
-      ],
-    });
-  }),
-  verify(q) {
-    const m = marketIn(q.prompt.text);
-    const hit = /Now (demand|supply) (rises|falls) by (\d+) kg/.exec(q.prompt.text);
-    if (!m || !hit) return false;
-    const next = shifted(m, `${hit[1]} ${hit[2]}` as ShiftKind, Number(hit[3]));
-    const p = readNumber(answerText(q));
-    return near(next.a - next.b * p, next.c + next.d * p);
-  },
-};
-
-const outcome = (m: Market) => `Price ${formatRupees(eqPrice(m))} per kg and quantity ${count(eqQuantity(m))} kg`;
-
-export const bothShiftTemplate: Template<McqQuestion> = {
-  ...mcqMeta('both-curves-shift', 'c8', 'complex', 2),
-  generate: withRetries((rng): McqBody | null => {
-    const { m } = drawMarket(rng);
-    const s = m.b + m.d;
-    const kd = rng.int(1, 4) * s;
-    const ks = rng.int(1, 4) * s;
-    const dKind = rng.pick(['demand rises', 'demand falls'] as ShiftKind[]);
-    const sKind = rng.pick(['supply rises', 'supply falls'] as ShiftKind[]);
-    const demandOnly = shifted(m, dKind, kd);
-    const supplyOnly = shifted(m, sKind, ks);
-    const next = shifted(demandOnly, sKind, ks);
-    const reversed = shifted(demandOnly, sKind === 'supply rises' ? 'supply falls' : 'supply rises', ks);
-    const all = [next, demandOnly, supplyOnly, reversed];
-    if (all.some((x) => eqPrice(x) <= 0 || eqQuantity(x) <= 0)) return null;
-    if (new Set(all.map(outcome)).size !== 4) return null;
-    return textMcq(rng, {
-      prompt: rich(`In the market for ${good(rng)}, ${demandText(m)} and ${supplyText(m)}, with P in rupees per kg and Q in kg. Now ${shiftWords[dKind](kd)}, and ${shiftWords[sKind](ks)}. What are the new equilibrium price and quantity?`),
-      conventions: ['A shift adds to or takes from the constant in that line; the slopes do not change.', CETERIS],
-      hints: ['Change both constants, then set Qd = Qs.'],
-      working: [
-        { title: 'New lines', text: `${demandText(next)}; ${supplyText(next)}` },
-        { title: 'New equilibrium', text: outcome(next) },
-      ],
-      explanation: 'With both curves shifting, the size of each shift decides the result; both constants must change before solving.',
-      correct: outcome(next),
-      errors: [
-        err(outcome(demandOnly), 'Applied only the shift in demand.', 'Both curves move, so both constants must change.', true),
-        err(outcome(supplyOnly), 'Applied only the shift in supply.', 'Both curves move, so both constants must change.'),
-        err(outcome(reversed), 'Moved supply the wrong way.', 'A rise in supply adds to the constant in the supply line, and a fall takes from it.'),
-      ],
-    });
-  }),
-  verify(q) {
-    const m = marketIn(q.prompt.text);
-    const hits = [...q.prompt.text.matchAll(/(demand|supply) (rises|falls) by (\d+) kg/g)];
-    if (!m || hits.length !== 2) return false;
-    let next = m;
-    for (const h of hits) next = shifted(next, `${h[1]} ${h[2]}` as ShiftKind, Number(h[3]));
-    const [p] = rupeesIn(answerText(q));
-    const qty = /quantity ([\d,]+) kg/.exec(answerText(q));
-    if (p === undefined || !qty) return false;
-    const x = Number((qty[1] ?? '').replace(/,/g, ''));
-    return near(next.a - next.b * p, x) && near(next.c + next.d * p, x);
   },
 };

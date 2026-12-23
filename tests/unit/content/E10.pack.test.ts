@@ -12,7 +12,7 @@ import { loadDenylist } from '../../../scripts/audit-originality';
 /** The local originality denylist (env ORIGINALITY_DENYLIST or .audit/denylist.txt); empty when neither exists. */
 const DENYLIST = loadDenylist();
 
-const CONCEPT_IDS = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8'];
+const CONCEPT_IDS = ['c1', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8'];
 
 const LADDER: [string, string, number, number][] = [
   ['E10.L01', 'lesson', 0, 1],
@@ -75,7 +75,7 @@ function packStrings(): string[] {
 }
 
 const answerOf = (q: McqQuestion) => q.options.find((o) => o.id === q.answer)?.text ?? '';
-const hwq = (n: number) => pack.handwritten[n - 1] as McqQuestion;
+const hwq = (n: number) => pack.handwritten.find((q) => q.id === `hw:E10:${String(n).padStart(2, '0')}`) as McqQuestion;
 const opt = (q: McqQuestion, id: string) => q.options.find((o) => o.id === id)?.text ?? '';
 const inr = (n: number) => `₹ ${n.toLocaleString('en-IN')}`;
 
@@ -92,7 +92,7 @@ describe('E10 topic pack', () => {
       expect(c.links.length).toBeGreaterThan(0);
       expect(c.links).not.toContain(c.id);
     }
-    expect(pack.cards).toHaveLength(21);
+    expect(pack.cards).toHaveLength(17);
     for (const id of CONCEPT_IDS) expect(pack.cards.some((c) => c.conceptId === id), id).toBe(true);
     expect(new Set(pack.glossary.map((g) => g.term)).size).toBe(pack.glossary.length);
     expect(pack.glossary.length).toBeGreaterThanOrEqual(10);
@@ -124,15 +124,15 @@ describe('E10 topic pack', () => {
   });
 
   it('cards each carry a worked example and a usual mistake', () => {
-    expect(new Set(pack.cards.map((c) => c.id)).size).toBe(21);
+    expect(new Set(pack.cards.map((c) => c.id)).size).toBe(17);
     for (const c of pack.cards) {
       expect(c.example.length, c.id).toBeGreaterThan(30);
       expect(c.usualMistake.length, c.id).toBeGreaterThan(20);
     }
   });
 
-  it('has 15 hand-written four-option questions', () => {
-    expect(pack.handwritten.map((q) => q.id)).toEqual(Array.from({ length: 15 }, (_, i) => `hw:E10:${String(i + 1).padStart(2, '0')}`));
+  it('has 14 hand-written four-option questions', () => {
+    expect(pack.handwritten.map((q) => q.id)).toEqual([1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 16].map((n) => `hw:E10:${String(n).padStart(2, '0')}`));
     for (const q of pack.handwritten) {
       expect(q.kind, q.id).toBe('mcq');
       expect(q.marks, q.id).toBe(1);
@@ -144,7 +144,7 @@ describe('E10 topic pack', () => {
   it('ladder has the ten levels with the agreed kinds, counts and pass marks', () => {
     expect(pack.ladder.map((l) => [l.id, l.kind, l.count, l.passMark])).toEqual(LADDER);
     expect(pack.ladder.find((l) => l.kind === 'guided')?.hintsOpen).toBe(true);
-    expect(pack.ladder.find((l) => l.kind === 'challenge')?.timerSeconds).toBe(45);
+    expect(pack.ladder.find((l) => l.kind === 'challenge')?.timerSeconds).toBe(72);
   });
 
   it('E10 pack references existing templates', () => {
@@ -220,8 +220,6 @@ describe('E10 topic pack', () => {
     // hw 14: P = 300 − 2Q, MC 100.
     const q14 = (300 - 100) / 4;
     expect(answerOf(hwq(14))).toBe(`${inr(300 - 2 * q14 - 100)} and ${(300 - 100) / 2 - q14} units`);
-    // hw 15: the rectangle and the triangle.
-    expect(answerOf(hwq(15))).toBe(`Transfer ${inr((90 - 50) * 100)}; dead-weight loss ${inr(0.5 * (90 - 50) * (200 - 100))}`);
     // Lesson check 1.
     const c1 = checks[0] as McqQuestion;
     expect(answerOf(c1)).toBe(inr(7 * 140 - 6 * 150));
@@ -231,14 +229,14 @@ describe('E10 topic pack', () => {
     expect(answerOf(c2)).toBe(`${(500 - 100) / 8} units at ${inr(500 - 4 * 50)}`);
   });
 
-  it('the dead-weight example in the lesson works out', () => {
+  it('the comparison with competition in the lesson works out', () => {
     const qc = (200 - 40) / 2;
     const qm = (200 - 40) / 4;
     const pm = 200 - 2 * qm;
-    expect([qc, qm, pm, (pm - 40) * qm, 0.5 * (pm - 40) * (qc - qm)]).toEqual([80, 40, 120, 3200, 1600]);
+    expect([qc, qm, pm]).toEqual([80, 40, 120]);
     const text = pack.lesson.flatMap((b) => (b.type === 'why' ? [b.md] : [])).join(' ');
-    expect(text).toContain('₹ 3,200');
-    expect(text).toContain('₹ 1,600');
+    expect(text).toContain('80 units are sold');
+    expect(text).toContain('40 units at ₹ 120');
   });
 
   it('hand-written answer letters are not bunched on one letter', () => {

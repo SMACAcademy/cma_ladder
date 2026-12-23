@@ -258,47 +258,7 @@ describe('E09 probe: figures', () => {
     expectAll(sides, [true, false]);
   });
 
-  it('supply-from-mc-function: every shown slip is exact, and a slope of 1 is not printed', () => {
-    const slopes = new Set<number>();
-    for (const s of SEEDS) {
-      const q = build('supply-from-mc-function', s);
-      const [a, b, p] = col(q, 1) as [number, number, number];
-      slopes.add(b);
-      expect(q.prompt.text).toContain(b === 1 ? `MC = ${a} + q,` : `MC = ${a} + ${b}q,`);
-      const supply = (p - a) / b;
-      // Linear MC gives AVC = a + (b/2)q, so price = AVC doubles the output.
-      check(q, supply, {
-        'Forgot the starting level of marginal cost.': p / b,
-        'Set the price equal to average variable cost.': (p - a) / (b / 2),
-        'Added the starting level instead of taking it away.': (p + a) / b,
-        'Multiplied by the slope instead of dividing.': (p - a) * b,
-        'Divided the price by the slope before taking off the starting level.': p / b - a,
-      }, exact);
-    }
-    expectAll(slopes, [1, 2, 4, 5]);
-  });
-
-  it('supply-at-three-prices', () => {
-    for (const s of SEEDS) {
-      const q = build('supply-at-three-prices', s);
-      const outputs = col(q, 0);
-      const mc = col(q, 1);
-      const avc = col(q, 2);
-      const atc = col(q, 3);
-      const [p1, p2, p3] = rupeesIn(q.prompt.text) as [number, number, number];
-      const low = mc.indexOf(Math.min(...mc));
-      const floor = Math.min(...avc);
-      expect(p1).toBeLessThan(floor);
-      expect(p2).toBeGreaterThan(floor);
-      expect(p2).toBeLessThan(Math.min(...atc));
-      expect(p3).toBeGreaterThan(Math.min(...atc));
-      const rowOf = (p: number) => outputs[mc.findIndex((m, i) => i > low && m === p)] as number;
-      const nums = [...answer(q).matchAll(/([\d,]+) \w+ at/g)].map((m) => n(m[1]));
-      expect(nums).toEqual([0, rowOf(p2), rowOf(p3)]);
-    }
-  });
-
-  it('long-run-price-from-lac: the price falls to the lowest LAC', () => {
+      it('long-run-price-from-lac: the price falls to the lowest LAC', () => {
     for (const s of SEEDS) {
       const q = build('long-run-price-from-lac', s);
       const outputs = col(q, 0);
@@ -367,16 +327,8 @@ describe('E09 probe: words', () => {
     expectAll(sides, [true, false]);
   });
 
-  it('pure-or-perfect-competition: no answer rests on a condition of pure competition', () => {
-    for (const s of SEEDS) {
-      const q = build('pure-or-perfect-competition', s);
-      expect(answer(q)).toMatch(/perfect knowledge|Very low costs|Factors of production/);
-      for (const e of q.errors ?? []) expect(opt(q, e.value)).toMatch(/identical good|large number|free to enter/);
-    }
-  });
-
-  it('every other word template offers four distinct options and a key slip', () => {
-    const ids = ['feature-of-perfect-competition', 'closest-real-market', 'firm-demand-curve', 'equilibrium-conditions', 'long-run-condition', 'price-taker-reason', 'which-part-is-supply'];
+    it('every other word template offers four distinct options and a key slip', () => {
+    const ids = ['feature-of-perfect-competition', 'closest-real-market', 'firm-demand-curve', 'equilibrium-conditions', 'long-run-condition', 'price-taker-reason'];
     for (const id of ids) {
       for (const s of SEEDS) {
         const q = build(id, s);
@@ -402,7 +354,7 @@ describe('E09 probe: the pack', () => {
   });
 
   it('hand-written questions 5 and 9 recompute', () => {
-    const hw = (k: number) => pack.handwritten[k - 1] as McqQuestion;
+    const hw = (k: number) => pack.handwritten.find((q) => q.id === `hw:E09:${String(k).padStart(2, '0')}`) as McqQuestion;
     const q5 = hw(5);
     const paid = 1000000;
     const ret = (1250000 * 8) / 100;
@@ -425,24 +377,7 @@ describe('E09 probe: the answer’s place among the options', () => {
     return e === undefined ? undefined : opt(q, e.value);
   };
 
-  it('supply-from-mc-function: dividing first is exact, and the answer is not always the smallest', () => {
-    let mid = 0;
-    let drawn = 0;
-    for (const s of SEEDS) {
-      const q = build('supply-from-mc-function', s);
-      if (middle(q)) mid++;
-      const [a, b, p] = col(q, 1) as [number, number, number];
-      const text = shownSlip(q, 'Divided the price by the slope before taking off the starting level.');
-      if (text !== undefined) {
-        drawn++;
-        expect(exact(text, p / b - a)).toBe(true);
-      }
-    }
-    expect(mid / SEEDS.length).toBeGreaterThanOrEqual(0.25);
-    expect(drawn).toBeGreaterThan(0);
-  });
-
-  it('profit-from-market-and-cost-tables: the next output is exact, and the answer is not always the smallest', () => {
+    it('profit-from-market-and-cost-tables: the next output is exact, and the answer is not always the smallest', () => {
     let mid = 0;
     let drawn = 0;
     for (const s of SEEDS) {

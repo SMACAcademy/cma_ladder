@@ -498,57 +498,6 @@ export const priceForElasticityTemplate: Template<McqQuestion> = {
   },
 };
 
-// ---------------------------------------------------------------- c5: the point formula on a straight line
-
-const ELASTIC = 'Elastic at every point: Es above 1';
-const UNITARY = 'Unit elastic at every point: Es = 1';
-const INELASTIC = 'Inelastic at every point: Es between 0 and 1';
-const VARIES = 'Es is 1 at the mid-point of the line, above 1 on one side and below 1 on the other';
-
-export const lineReadingTemplate: Template<McqQuestion> = {
-  ...mcqMeta('straight-line-supply-reading', 'c5', 'medium'),
-  generate: withRetries((rng): McqBody | null => {
-    const good = rng.pick(GOODS);
-    const kind = rng.pick(['price', 'origin', 'quantity'] as const);
-    const start = rng.pick(good.prices);
-    const units = rng.step(200, 2000, 100);
-    const text =
-      kind === 'origin'
-        ? `The supply curve of ${good.name} is a straight line which, extended downward, passes through the origin. How does the elasticity of supply behave along the line?`
-        : kind === 'price'
-          ? `The supply curve of ${good.name} is a straight line which, extended downward, meets the price axis at ${rupees(start)}. Sellers offer nothing at or below that price. How does the elasticity of supply behave along the line?`
-          : `The supply curve of ${good.name} is a straight line which, extended downward, meets the quantity axis at ${count(units)} ${good.units}. How does the elasticity of supply behave along the line?`;
-    const correct = kind === 'origin' ? UNITARY : kind === 'price' ? ELASTIC : INELASTIC;
-    const reason =
-      kind === 'origin'
-        ? 'Quantity and price change in the same proportion, because the line is Q = dP.'
-        : kind === 'price'
-          ? 'The line is Q = −c + dP: the part dP is larger than Q, so dP ÷ Q is above 1.'
-          : 'The line is Q = c + dP: the part dP is smaller than Q, so dP ÷ Q is below 1.';
-    const pool = [ELASTIC, UNITARY, INELASTIC].filter((x) => x !== correct);
-    const swap = kind === 'price' ? INELASTIC : kind === 'quantity' ? ELASTIC : (pool[0] as string);
-    return textMcq(rng, {
-      prompt: rich(text),
-      conventions: ['Only the part of the line at positive quantities and prices is read.', OTHERS_FIXED],
-      hints: ['Write the line as Q = (a fixed number) + dP, and use Es = dP ÷ Q.', 'Compare dP with Q.'],
-      working: [{ title: 'Es = dP ÷ Q', text: reason }],
-      explanation: `${reason} So the supply is ${correct.split(':')[0]?.toLowerCase()}.`,
-      correct,
-      errors: [
-        err(swap, kind === 'origin' ? 'Took a line from the origin for a line from the price axis.' : 'Swapped the two axis rules.', 'A line from the price axis is elastic; a line from the quantity axis is inelastic; a line from the origin is unit elastic.', true),
-        err(VARIES, 'Carried over the rule for a straight-line demand curve.', 'That rule is for a falling line that meets both axes; a rising supply line does not behave that way.'),
-        ...pool.filter((x) => x !== swap).map((x) => err(x, 'Picked the wrong axis rule.', 'A line from the price axis is elastic; a line from the quantity axis is inelastic; a line from the origin is unit elastic.')),
-      ],
-    });
-  }),
-  verify(q) {
-    const t = q.prompt.text;
-    const a = answerText(q);
-    if (/through the origin/.test(t)) return a === UNITARY;
-    return a === (/meets the price axis/.test(t) ? ELASTIC : INELASTIC);
-  },
-};
-
 // ---------------------------------------------------------------- c6: limited capacity
 
 export const capacityTemplate: Template<McqQuestion> = {

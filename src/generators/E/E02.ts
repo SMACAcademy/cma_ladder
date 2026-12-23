@@ -1,46 +1,36 @@
 /**
- * E02 Basic problems and price mechanism: question templates. Paper 4 is MCQ-only in the exam, so 18
- * of the 21 templates are one-mark, four-option MCQs whose wrong options are named confusions or the
- * exact results of named slips; three are two-mark true/false-with-reason templates on the same
- * ideas. The templates live in helper files by concept; only this file is picked up by the catalogue.
+ * E02 Basic problems, wealth and production: question templates, all four-option MCQs as in the Paper 4 exam. Word
+ * questions come from banks of scenes, items and statements; the wrong options of the figure questions
+ * are the exact results of named slips. Only this file is picked up by the catalogue.
  */
 import type { Template } from '../api';
-import { featureAtWorkTemplate, marketAnswerTemplate, priceTermTemplate, systemFeatureTemplate, techniqueTemplate, tfPriceTemplate } from './E02.market';
-import { opportunityCostTemplate, ppcEventTemplate, ppcTermTemplate } from './E02.ppc';
-import { basicProblemTemplate, problemCaseTemplate, scarcityStatementTemplate, scarcityTermTemplate, tfScarcityTemplate } from './E02.problem';
-import {
-  meritTemplate,
-  mixedStatementTemplate,
-  sectorTemplate,
-  socialistAtWorkTemplate,
-  socialistStatementTemplate,
-  systemCaseTemplate,
-  tfMixedTemplate,
-} from './E02.systems';
+import * as figures from './E02.figures';
+import * as market from './E02.market';
+import * as ppc from './E02.ppc';
+import * as words from './E02.words';
 
 export const templates: Template[] = [
   // easy
-  scarcityTermTemplate,
-  basicProblemTemplate,
-  ppcTermTemplate,
-  systemFeatureTemplate,
-  priceTermTemplate,
-  sectorTemplate,
-  tfScarcityTemplate,
+  words.problemTemplate,
+  ppc.ppcTermTemplate,
+  market.systemFeatureTemplate,
+  words.nationTemplate,
+  words.productionTemplate,
+  words.factorTemplate,
+  words.investTemplate,
   // medium
-  scarcityStatementTemplate,
-  opportunityCostTemplate,
-  marketAnswerTemplate,
-  socialistStatementTemplate,
-  mixedStatementTemplate,
-  meritTemplate,
-  tfPriceTemplate,
+  ppc.opportunityCostTemplate,
+  words.marketTemplate,
+  words.systemSpotTemplate,
+  words.stockTemplate,
+  words.marxTemplate,
+  figures.netInvestmentTemplate,
   // complex
-  problemCaseTemplate,
-  ppcEventTemplate,
-  featureAtWorkTemplate,
-  techniqueTemplate,
-  socialistAtWorkTemplate,
-  systemCaseTemplate,
-  tfMixedTemplate,
+  words.problemPairTemplate,
+  ppc.ppcEventTemplate,
+  market.techniqueTemplate,
+  words.systemPairTemplate,
+  words.wealthTwoTemplate,
+  figures.capitalStockTemplate,
+  words.meansTemplate,
 ] as Template[];

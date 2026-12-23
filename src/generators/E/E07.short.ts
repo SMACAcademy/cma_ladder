@@ -402,43 +402,43 @@ export const CURVES: Category[] = [
     name: 'Total fixed cost',
     meaning: 'the same amount at every output, so it is a horizontal straight line.',
     confused: 'Average fixed cost',
-    scenes: ['A horizontal straight line that starts on the cost axis and stays at the same height at every output.'],
+    scenes: ['A horizontal straight line that starts on the cost axis and stays at the same height at every output.', 'A line that shows ₹ 8,000 at no output, ₹ 8,000 at 10 units and ₹ 8,000 at 100 units.'],
   },
   {
     name: 'Total variable cost',
     meaning: 'zero at no output, then rising, first at a decreasing rate and then at an increasing rate.',
     confused: 'Total cost',
-    scenes: ['A curve that starts from the origin and rises throughout, gently at first and then more and more steeply.'],
+    scenes: ['A curve that starts from the origin and rises throughout, gently at first and then more and more steeply.', 'A curve of the cost of material and hired labour only: nothing at no output, and more for every unit added.'],
   },
   {
     name: 'Total cost',
     meaning: 'total fixed cost plus total variable cost, so it starts above zero and has the same slope as total variable cost.',
     confused: 'Total variable cost',
-    scenes: ['A curve that starts above zero on the cost axis and rises, keeping a constant vertical distance above total variable cost.'],
+    scenes: ['A curve that starts above zero on the cost axis and rises, keeping a constant vertical distance above total variable cost.', 'A curve that shows ₹ 5,000 at no output, and rises from there as more material and labour are used.'],
   },
   {
     name: 'Average fixed cost',
     meaning: 'a fixed total spread over more and more units, so it falls throughout and never reaches zero.',
     confused: 'Average variable cost',
-    scenes: ['A curve that slopes downward along its whole length and comes closer and closer to the output axis without touching it.'],
+    scenes: ['A curve that slopes downward along its whole length and comes closer and closer to the output axis without touching it.', 'A curve that shows ₹ 1,200 a unit at 10 units, ₹ 600 at 20 units and ₹ 300 at 40 units, and goes on halving each time output doubles.'],
   },
   {
     name: 'Average variable cost',
     meaning: 'variable cost per unit: it falls, reaches a minimum and rises, and it lies below average total cost.',
     confused: 'Average total cost',
-    scenes: ['A U-shaped curve that lies below average total cost, with the gap between the two narrowing as output grows.'],
+    scenes: ['A U-shaped curve that lies below average total cost, with the gap between the two narrowing as output grows.', 'A U-shaped curve that shows only the material and labour used up for each unit, with nothing for rent or insurance.'],
   },
   {
     name: 'Average total cost',
     meaning: 'average fixed cost plus average variable cost; it is U-shaped and its lowest point is where marginal cost meets it.',
     confused: 'Average variable cost',
-    scenes: ['A U-shaped curve whose height at any output is the sum of average fixed cost and average variable cost.'],
+    scenes: ['A U-shaped curve whose height at any output is the sum of average fixed cost and average variable cost.', 'A U-shaped curve that shows the cost of a unit with its share of the rent and insurance counted in.'],
   },
   {
     name: 'Marginal cost',
     meaning: 'the addition to total cost from one more unit; it falls and then rises, with its lowest point at the point of inflexion of total cost.',
     confused: 'Average total cost',
-    scenes: ['A U-shaped curve that reaches its lowest point where the total cost curve changes from rising at a decreasing rate to rising at an increasing rate.'],
+    scenes: ['A U-shaped curve that reaches its lowest point where the total cost curve changes from rising at a decreasing rate to rising at an increasing rate.', 'A U-shaped curve that shows, at each output, how much the last unit made has added to the total.'],
   },
 ];
 
@@ -446,6 +446,7 @@ export const curveInWordsTemplate = categoryTemplate({
   name: 'cost-curve-in-words',
   conceptId: 'c6',
   difficulty: 'easy',
+  version: 2,
   categories: CURVES,
   ask: 'Which cost curve is this?',
   hint: 'Ask where the curve starts, whether it rises, falls or does both, and what it stays close to.',
@@ -453,16 +454,16 @@ export const curveInWordsTemplate = categoryTemplate({
 
 // ---------------------------------------------------------------- c6 medium: where average cost goes next
 
-const FALLS = 'It falls, because the next unit costs less than the average so far';
-const RISES = 'It rises, because the next unit costs more than the average so far';
-const SAME = 'It stays the same, because the next unit costs exactly the average so far';
-const RISES_MC = 'It rises, because marginal cost is rising';
-const FALLS_AFC = 'It falls, because average fixed cost keeps falling';
+const FALLS = 'It falls, as the next unit costs less than the average';
+const RISES = 'It rises, as the next unit costs more than the average';
+const SAME = 'It stays the same, as the next unit costs the average';
+const RISES_MC = 'It rises, because marginal cost has been rising so far';
+const FALLS_AFC = 'It falls, because average fixed cost falls at every output';
 const SAME_TFC = 'It stays the same, because total fixed cost does not change';
 const FALLS_MISREAD = 'It falls, because marginal cost is below average total cost';
 
 export const atcAfterNextUnitTemplate: Template<McqQuestion> = {
-  ...mcqMeta('average-cost-after-next-unit', 'c6', 'medium'),
+  ...mcqMeta('average-cost-after-next-unit', 'c6', 'medium', 2),
   generate: withRetries((rng): McqBody | null => {
     const q = rng.int(5, 20);
     const a = rng.step(120, 300, 10);

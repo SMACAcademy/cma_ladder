@@ -1,7 +1,6 @@
 /**
- * E04 Consumer behaviour: the topic pack (concepts, lesson, cards, hand-written questions, ladder
- * and glossary). Paper 4 conventions: indifference curves are described in words or tables, never
- * as a picture, and the lesson's story uses one set of figures from utility through to equilibrium.
+ * E04 Utility and consumer behaviour: the topic pack (concepts, lesson, cards, hand-written questions, ladder
+ * and glossary). The lesson's story uses one set of figures from utility to consumer surplus.
  */
 import { formatRupees as r } from '@/engine/math/money';
 import { cardsLevel, definePack, lessonLevel, questionLevel } from '../pack';
@@ -16,7 +15,7 @@ const concepts: Concept[] = [
   {
     id: 'c1',
     title: 'Wants and utility',
-    oneLiner: 'Wants are unlimited though each one is satiable; they are necessaries, comforts or luxuries. Utility is a good’s want-satisfying power: subjective, relative and free of moral judgement.',
+    oneLiner: 'Wants are unlimited though each one is satiable. Utility is a good’s want-satisfying power: subjective, relative and free of moral judgement.',
     links: ['c2', 'c3'],
   },
   {
@@ -28,44 +27,26 @@ const concepts: Concept[] = [
   {
     id: 'c3',
     title: 'Law of diminishing marginal utility',
-    oneLiner: 'Each extra unit adds less satisfaction than the one before, given identical standard units, continuous consumption and unchanged tastes. Gold and cash may be exceptions.',
+    oneLiner: 'Each extra unit adds less satisfaction than the one before, given identical standard units, no gap in time and unchanged tastes. Rare collections, hobbies, misers, money and reading are the usual exceptions.',
     links: ['c2', 'c4', 'c5'],
   },
   {
     id: 'c4',
     title: 'Dividing income among goods',
     oneLiner: 'Satisfaction is greatest when the last rupee on each good adds the same utility: MUx ÷ Px = MUy ÷ Py, with the income fully spent.',
-    links: ['c3', 'c9'],
+    links: ['c3'],
   },
   {
     id: 'c5',
     title: 'Consumer surplus',
-    oneLiner: 'What a consumer is ready to pay less what is actually paid: the area below the demand curve and above the price. A fall in price raises it. It has real uses and real limits.',
+    oneLiner: 'What a consumer is ready to pay less what is actually paid: the area below the demand curve and above the price. A fall in price raises it.',
     links: ['c3'],
   },
   {
-    id: 'c6',
-    title: 'Indifference curves and MRS',
-    oneLiner: 'An indifference curve joins combinations of equal satisfaction. Preferences are ranked, not measured. MRS of X for Y is Y given up per unit of X gained, equal to MUx ÷ MUy, and it diminishes.',
-    links: ['c7', 'c9'],
-  },
-  {
-    id: 'c7',
-    title: 'Properties of indifference curves',
-    oneLiner: 'They slope down to the right, are convex to the origin, never cross, stay off the axes, and a higher curve is better. Perfect substitutes give straight lines; perfect complements give L shapes.',
-    links: ['c6'],
-  },
-  {
-    id: 'c8',
-    title: 'The budget line',
-    oneLiner: 'All the bundles that exactly use the income at given prices: PxQx + PyQy = B. Its slope is Px ÷ Py. Income moves it parallel; one price swings it.',
-    links: ['c9'],
-  },
-  {
-    id: 'c9',
-    title: 'Consumer’s equilibrium',
-    oneLiner: 'The best affordable bundle is where the budget line is tangent to the highest reachable indifference curve: MRS = MUx ÷ MUy = Px ÷ Py.',
-    links: ['c4', 'c6', 'c8'],
+    id: 'c10',
+    title: 'What decides consumption',
+    oneLiner: 'Consumption is the use of goods and services to satisfy wants. How much a household consumes depends on its present income, the income it expects and the wealth it owns.',
+    links: ['c1'],
   },
 ];
 
@@ -82,13 +63,7 @@ export const STORY = {
   muL: [200, 160, 120, 80, 40],
   /** Rupee worth of one util. */
   rupeesPerUtil: 0.5,
-  /** Combinations of equal satisfaction: plates, glasses. */
-  curve: [
-    [1, 10],
-    [2, 7],
-    [3, 5],
-    [4, 4],
-  ] as [number, number][],
+  /** The best division of the income: plates, glasses. */
   best: [4, 4] as [number, number],
 };
 
@@ -125,39 +100,26 @@ const lessonChecks: McqQuestion[] = [
     id: 'lesson:E04:02',
     templateId: 'lesson',
     topicId: T,
-    conceptId: 'c9',
+    conceptId: 'c10',
     kind: 'mcq',
     difficulty: 'easy',
     marks: 1,
-    prompt: {
-      text: `Kavya has ${r(240)}. Plates cost ${r(20)} and glasses cost ${r(40)}. All these combinations lie on one indifference curve. Which does Kavya choose?`,
-      tables: [
-        {
-          head: ['Combination', 'Plates', 'Glasses'],
-          rows: [
-            ['A', '1', '10'],
-            ['B', '2', '7'],
-            ['C', '3', '5'],
-            ['D', '4', '4'],
-          ],
-        },
-      ],
-    },
-    conventions: ['Kavya spends the whole income on the two goods.'],
-    hints: ['Cost each combination.'],
-    working: [{ title: 'Cost of D', text: `4 × ${r(20)} + 4 × ${r(40)} = ${r(240)}` }],
-    explanation: `Only D is within ${r(240)}. The curve just touches the budget line there.`,
+    prompt: { text: 'Kavya’s pocket money is the same as before, but a job letter promises good pay from next month. Kavya spends more at the fair today. What explains the extra spending?' },
+    conventions: [],
+    hints: ['Has anything been received yet?'],
+    working: [{ title: 'What changed', text: 'Only the income Kavya expects has changed.' }],
+    explanation: 'Consumption depends on expected income as well as on income received now.',
     options: [
-      { id: 'a', text: 'Combination A' },
-      { id: 'b', text: 'Combination B' },
-      { id: 'c', text: 'Combination C' },
-      { id: 'd', text: 'Combination D' },
+      { id: 'a', text: 'A rise in present income' },
+      { id: 'b', text: 'A rise in wealth' },
+      { id: 'c', text: 'A fall in prices' },
+      { id: 'd', text: 'A rise in expected income' },
     ],
     answer: 'd',
     errors: [
-      { value: 'c', mistake: 'Stopped one step short of the budget line.', why: `Combination C costs ${r(260)}, more than the income.`, key: true },
-      { value: 'a', mistake: 'Chose the most glasses.', why: `Combination A costs ${r(420)}, more than the income.` },
-      { value: 'b', mistake: 'Did not cost the combination.', why: `Combination B costs ${r(320)}, more than the income.` },
+      { value: 'a', mistake: 'Treated a promise of pay as pay received.', why: 'The pay starts next month; present income is unchanged.', key: true },
+      { value: 'b', mistake: 'Took income to come for assets owned.', why: 'Wealth is what is already owned. A job letter is not an asset in hand.' },
+      { value: 'c', mistake: 'Brought in prices.', why: 'Nothing is said about prices at the fair.' },
     ],
   },
 ];
@@ -171,7 +133,7 @@ const lesson: LessonBlock[] = [
       '',
       'The first plate is wonderful. The second is very good. By the sixth Kavya wants no more, and a seventh would feel like a punishment.',
       '',
-      'So how much of each should Kavya buy? Two approaches answer this. One pretends that satisfaction can be counted; the other only asks Kavya to rank bundles. Both reach the same point.',
+      'So how much of each should Kavya buy? To answer, economists pretend that satisfaction can be counted, in units called utils.',
     ].join('\n'),
   },
   {
@@ -186,11 +148,11 @@ const lesson: LessonBlock[] = [
     type: 'text',
     md: [
       '**From the story to the rules**',
-      '• **Wants**: unlimited in number, each satiable, different in intensity, competitive, complementary, recurring, and able to become habits. They vary with time, place and person.',
-      '• **Classes**: necessaries (for life, for efficiency, and conventional), comforts and luxuries. The classes are not rigid.',
+      '• **Wants**: unlimited in number, each satiable, different in intensity and competing for the same income. They vary with time, place and person.',
       '• **Utility**: the want-satisfying power of a good. It is subjective and relative, differs from usefulness and has no concern with morals.',
       '• **TU and MU**: TU = sum of MU; MU = TUn − TUn−1. At the first unit, TU = MU.',
-      '• **The law** holds for identical, standard-sized units consumed without a gap, with tastes, habits and income unchanged. It may not apply to gold or cash, and substitutes or complements can alter the utility curve.',
+      '• **The law** holds for identical, standard-sized units consumed without a gap, with tastes, habits and income unchanged. The usual exceptions are rare collections, hobbies, misers, money and gold, and the reading of books.',
+      '• **What it explains**: why water is cheap and pearls are dear (price follows marginal utility), why demand slopes down, and why taxes that rise with income and help for the poor are defended.',
     ].join('\n'),
   },
   {
@@ -221,36 +183,20 @@ const lesson: LessonBlock[] = [
   {
     type: 'why',
     md: [
-      '**Why rank rather than measure**',
-      'Satisfaction is a psychological fact. Kavya can say that one bundle is better than another without saying by how many utils, so the ordinal approach asks only for that ranking.',
-      'It also studies two goods at a time, does not need the marginal utility of money to stay constant, and can separate the income effect from the substitution effect.',
+      '**Why water is cheap and pearls are dear**',
+      'Water keeps us alive, so its total utility is enormous. Yet one more bucket adds almost nothing where water is plentiful, so nobody pays much for it.',
+      'Pearls are scarce, so one more pearl still adds a good deal. Price follows the marginal utility, not the total. This is the paradox of value.',
     ].join('\n'),
   },
   {
     type: 'text',
     md: [
-      '**Indifference curves and the budget line**',
-      '• **Assumptions**: the consumer knows all tastes and prices, is rational, can rank combinations, is consistent (transitive), and prefers more to less.',
-      '• **Indifference curve**: all combinations of equal satisfaction. A set of them is an indifference map, and a curve farther out is better.',
-      '• **MRS of X for Y**: Y given up for each extra unit of X with satisfaction unchanged. MRS = MUx ÷ MUy, the slope of the curve, and it falls along the curve.',
-      '• **Properties**: slope down to the right, convex to the origin, never cross, do not touch the axes.',
-      '• **Two extremes**: perfect substitutes have a constant MRS and straight parallel lines. Perfect complements are used in fixed proportions, give an L shape, and have no defined MRS.',
-      '• **Budget line**: PxQx + PyQy = B. Its slope is Px ÷ Py. A bundle inside it leaves money over; one outside is out of reach. A change in income moves it parallel; a change in one price swings it.',
-      '• **Equilibrium**: the line is tangent to the highest reachable curve, so MRS = MUx ÷ MUy = Px ÷ Py.',
+      '**What decides how much a household consumes**',
+      'Consumption is the use of goods and services to satisfy wants. Three things decide its size:',
+      '• **Present income**: what is being earned now.',
+      '• **Expected future income**: a promised job raises spending today; a feared closure cuts it.',
+      '• **Wealth**: of two households on the same pay, the one that owns more usually consumes more.',
     ].join('\n'),
-  },
-  {
-    type: 'example',
-    title: 'Where Kavya stops',
-    md: `Kavya’s budget line runs from 12 plates and no lassi to 6 glasses and no pani puri, with a slope of ${r(20)} ÷ ${r(40)} = ½. The combinations below give Kavya equal satisfaction. Only 4 plates and 4 glasses is within ${r(240)}, so the curve just touches the line there. The step before gives up 1 glass for a plate, more than ½. A fifth plate adds only 20 utils while a glass is worth 80, so Kavya would give up only ¼ of a glass for it, less than ½. The market’s rate of ½ falls between them: the same bundle that the utility approach found.`,
-    table: {
-      caption: 'One indifference curve, costed',
-      head: ['Plates', 'Glasses', 'Cost', 'MRS from the row above'],
-      rows: STORY.curve.map(([p, g], i) => {
-        const prev = STORY.curve[i - 1];
-        return [String(p), String(g), r(p * STORY.priceP + g * STORY.priceL), prev === undefined ? '—' : ['3', '2', '1'][i - 1] as string];
-      }),
-    },
   },
   { type: 'check', question: lessonChecks[1] as Question },
 ];
@@ -271,7 +217,7 @@ const cards: Card[] = [
     1,
     'c1',
     'Features of human wants',
-    'Unlimited in number, each satiable, different in intensity, competitive, complementary, met in alternative ways, recurring, able to become habits, and varying with time, place and person.',
+    'Unlimited in number, each satiable, different in intensity, competing for the same income, recurring, and varying with time, place and person.',
     'Hunger can be met today, yet it returns tomorrow, and it can be met by rice or by rotis.',
     'Thinking wants as a whole can be satisfied because a single want can.',
   ),
@@ -279,8 +225,8 @@ const cards: Card[] = [
     2,
     'c1',
     'Classes of wants',
-    'Necessaries (for life, for efficiency, and conventional), comforts and luxuries. The classes are not rigid: a luxury of one time or person can be a necessary of another.',
-    'A community feast that custom demands is a conventional necessary, though neither life nor efficiency needs it.',
+    'Necessaries, comforts and luxuries, in falling order of urgency. The classes are not rigid: a luxury of one time or person can be a necessary of another.',
+    'Rice is a necessary, a fan a comfort and a diamond ring a luxury for most families.',
     'Treating the classes as fixed for all people and all times.',
   ),
   card(
@@ -319,7 +265,7 @@ const cards: Card[] = [
     7,
     'c3',
     'Assumptions of the law of diminishing marginal utility',
-    'Units are identical and of a standard size, consumption is continuous, and habit, taste and income stay unchanged. The law may not apply to gold or cash, and substitutes or complements can affect the utility curve.',
+    'Units are identical and of a standard size, consumption is continuous, and habit, taste and income stay unchanged. If a condition is broken, a rise in satisfaction does not disprove the law.',
     'Water by the few drops breaks the standard-unit condition, so a later sip can satisfy more.',
     'Calling a case an exception when an assumption has simply been broken.',
   ),
@@ -356,76 +302,28 @@ const cards: Card[] = [
     'Counting only the gain to those already buying.',
   ),
   card(
-    12,
-    'c5',
-    'Uses and limits of consumer surplus',
-    'Uses: judging repeat purchases, pricing decisions, price discrimination, cost-benefit study of large projects, and choosing what to tax. Limits: it cannot be measured precisely, is unbounded for necessaries, depends on substitutes, is unclear for prestige goods, and assumes constant marginal utility of money.',
-    'A firm with a group of buyers willing to pay more can charge that group a higher price.',
-    'Mixing a use with a limitation in a question that asks for one of them.',
+    21,
+    'c3',
+    'Exceptions to the law of diminishing marginal utility',
+    'Rare collections, hobbies, misers, money and gold, and the reading of books are usually listed as exceptions, because having more is said to sharpen the wish for still more.',
+    'A stamp collector with 90 of a set of 100 wants the next stamp more than the first.',
+    'Calling food an exception because the first few mouthfuls seem to get better.',
   ),
   card(
-    13,
-    'c6',
-    'Indifference curve and map',
-    'An indifference curve (also an iso-utility curve) joins all combinations of two goods that give the same satisfaction. An indifference map is a set of such curves, each for a different level of satisfaction. The analysis, here as given by Hicks and Allen, is ordinal: bundles are ranked, not measured.',
-    'If 3 plates and 5 glasses satisfy Kavya as much as 4 plates and 4 glasses, both lie on one curve.',
-    'Confusing it with the budget line, which joins bundles of equal cost.',
+    22,
+    'c3',
+    'Uses of the law of diminishing marginal utility',
+    'It explains the paradox of value (price follows marginal, not total, utility) and the downward slope of demand, and it supports progressive taxation and the redistribution of wealth.',
+    'Water has great total utility but is cheap, because one more litre adds little.',
+    'Explaining the low price of water by a low total utility.',
   ),
   card(
-    14,
-    'c6',
-    'Assumptions of indifference curve analysis',
-    'The consumer knows all tastes and the economic setting, is rational, can rank all combinations, makes transitive choices, and prefers more to less.',
-    'If A is preferred to B and B to C, then A is preferred to C.',
-    'Thinking the consumer must say by how much one bundle is better.',
-  ),
-  card(
-    15,
-    'c6',
-    'Marginal rate of substitution',
-    'MRS of X for Y is the amount of Y the consumer will give up for one more unit of X with satisfaction unchanged. It equals MUx ÷ MUy and the slope of the curve (as an absolute value). It diminishes as X rises, because each want is satiable and most goods are imperfect substitutes.',
-    'Giving up 6 units of Y for 2 more of X is an MRS of 3.',
-    'Forgetting to divide by the gain in X, or inverting the ratio.',
-  ),
-  card(
-    16,
-    'c7',
-    'Properties of indifference curves',
-    'They slope downwards to the right, are convex to the origin, never touch or cross, do not touch either axis, and a higher curve gives more satisfaction.',
-    'If two curves crossed, a bundle with more of both goods would be equal to one with less.',
-    'Saying curves must be parallel: they need not be, they only must not meet.',
-  ),
-  card(
-    17,
-    'c7',
-    'Perfect substitutes and perfect complements',
-    'Perfect substitutes: straight, parallel lines with a constant MRS. Perfect complements: used in fixed proportions, an L-shaped curve with a right-angle bend, and no defined MRS.',
-    'Tyres and rims wanted only in matched pairs are complements: a spare tyre alone adds nothing.',
-    'Taking every pair of goods used together as perfect complements.',
-  ),
-  card(
-    18,
-    'c8',
-    'Budget line',
-    'All bundles of two goods that a consumer can buy with the whole income at given prices: PxQx + PyQy = B. Its slope is Px ÷ Py. It meets each axis at income ÷ that good’s price.',
-    `With ${r(200)}, X at ${r(20)} and Y at ${r(40)}, the ends are 10 of X and 5 of Y, and the slope is ½.`,
-    'Inverting the slope, or dividing the income by the other good’s price.',
-  ),
-  card(
-    19,
-    'c8',
-    'Shifts of the budget line',
-    'A change in income alone moves it parallel. A change in one price alone swings it about its end on the other axis. Doubling income and both prices leaves it where it is.',
-    'If X alone gets cheaper, the most Y that can be bought stays the same, while the most X rises.',
-    'Thinking a change in the price of X changes how much Y can be bought with the whole income.',
-  ),
-  card(
-    20,
-    'c9',
-    'Consumer’s equilibrium',
-    'The consumer is in equilibrium, with no reason to rearrange purchases, where the budget line is tangent to the highest reachable indifference curve: MRS = MUx ÷ MUy = Px ÷ Py, so MUx ÷ Px = MUy ÷ Py. It assumes a given indifference map, a fixed income wholly spent on the two goods, given prices, homogeneous and divisible goods, and a rational consumer.',
-    'With Px ÷ Py = ½, the consumer settles where ½ of Y is just worth one more X.',
-    'Choosing a bundle on a higher curve that the income cannot reach.',
+    23,
+    'c10',
+    'Consumption and what decides it',
+    'Consumption is the satisfaction of wants through the use of goods and services. Its size depends on present income, expected future income and wealth.',
+    'With the same salary, a family that has inherited land spends more than one that has not.',
+    'Counting only present income, and forgetting expected income and wealth.',
   ),
 ];
 
@@ -531,23 +429,6 @@ const handwritten: Question[] = [
     },
   }),
   hw({
-    n: 4,
-    conceptId: 'c8',
-    difficulty: 'easy',
-    text: `The price of X is ${r(30)} and the price of Y is ${r(10)}. What is the slope of the budget line, with X on the X-axis, as an absolute value?`,
-    conventions: ['The slope is reported as a positive number.'],
-    hints: ['The slope is the ratio of the two prices, with the price of X on top.'],
-    working: [['Slope', `${r(30)} ÷ ${r(10)} = 3`]],
-    explanation: 'One unit of X trades for 3 units of Y at these prices.',
-    options: ['1/3', '3', '40', '20'],
-    answer: 'b',
-    errors: {
-      a: { mistake: 'Inverted the price ratio.', why: 'The slope is Px ÷ Py.', key: true },
-      c: { mistake: 'Added the two prices.', why: 'The slope is a ratio of prices.' },
-      d: { mistake: 'Subtracted the two prices.', why: 'The slope is a ratio of prices.' },
-    },
-  }),
-  hw({
     n: 5,
     conceptId: 'c3',
     difficulty: 'medium',
@@ -590,50 +471,6 @@ const handwritten: Question[] = [
     },
   }),
   hw({
-    n: 7,
-    conceptId: 'c7',
-    difficulty: 'medium',
-    text: 'A consumer wants tyres and rims only in matched pairs: a spare tyre alone adds nothing. What is the marginal rate of substitution between them?',
-    conventions: [],
-    hints: ['Does the consumer allow any substitution at all?'],
-    working: [['Reasoning', 'Preferences allow no trade of one for the other, so no rate of substitution exists.']],
-    explanation: 'For perfect complements the curve is L-shaped and the MRS is not defined.',
-    options: [
-      'It is constant at 1',
-      'It is not defined, as no substitution is possible',
-      'It falls steadily along a smooth curve',
-      'It rises steadily along a smooth curve',
-    ],
-    answer: 'b',
-    errors: {
-      a: { mistake: 'Took complements for perfect substitutes.', why: 'A constant MRS belongs to perfect substitutes.', key: true },
-      c: { mistake: 'Used the ordinary curve.', why: 'A smooth convex curve needs some willingness to substitute.' },
-      d: { mistake: 'Used a rising MRS.', why: 'No exchange at all is acceptable here, at any rate.' },
-    },
-  }),
-  hw({
-    n: 8,
-    conceptId: 'c9',
-    difficulty: 'medium',
-    text: `A consumer’s MRS of X for Y is 3. The price of X is ${r(60)} and the price of Y is ${r(20)}. Is the consumer in equilibrium, with the whole income spent?`,
-    conventions: ['The MRS of X for Y is reported as a positive number.'],
-    hints: ['Compare the MRS with Px ÷ Py.'],
-    working: [['Ratio of prices', `${r(60)} ÷ ${r(20)} = 3, which equals the MRS.`]],
-    explanation: 'The rate at which the consumer will trade equals the rate at which the market allows trade.',
-    options: [
-      'No: the MRS must equal 1/3',
-      'No: the MRS must equal 1',
-      'No: the two prices must be equal',
-      'Yes: the MRS equals the ratio of prices',
-    ],
-    answer: 'd',
-    errors: {
-      a: { mistake: 'Inverted the price ratio.', why: 'The condition is MRS = Px ÷ Py.', key: true },
-      b: { mistake: 'Thought the goods must trade one for one.', why: 'The condition depends on the ratio of prices.' },
-      c: { mistake: 'Equated the prices.', why: 'Prices are given by the market and need not be equal.' },
-    },
-  }),
-  hw({
     n: 9,
     conceptId: 'c5',
     difficulty: 'complex',
@@ -654,43 +491,6 @@ const handwritten: Question[] = [
       d: { mistake: 'Gave the surplus at the old price.', why: 'The fall is the old surplus less the new.' },
     },
   }),
-  hw({
-    n: 10,
-    conceptId: 'c8',
-    difficulty: 'complex',
-    text: `Income is ${r(240)}. The price of X is ${r(30)} and the price of Y is ${r(20)}. The price of X then doubles, with income and the price of Y unchanged. What is now the most Y that can be bought?`,
-    conventions: ['Prices do not change with the quantity bought.'],
-    hints: ['For the most Y, how much of X is bought?'],
-    working: [['All income on Y', `${r(240)} ÷ ${r(20)} = 12 units, as before`]],
-    explanation: 'A change in the price of X swings the budget line about its end on the Y-axis, which stays put.',
-    options: ['6 units', '4 units', '12 units', '8 units'],
-    answer: 'c',
-    errors: {
-      a: { mistake: 'Halved the old maximum of Y.', why: 'The price of Y has not changed, and the most Y uses no X.', key: true },
-      b: { mistake: 'Gave the new maximum of X.', why: `${r(240)} ÷ ${r(60)} = 4 is the most X, not the most Y.` },
-      d: { mistake: 'Gave the old maximum of X.', why: `${r(240)} ÷ ${r(30)} = 8 is the old most X, not the most Y.` },
-    },
-  }),
-  hw({
-    n: 11,
-    conceptId: 'c6',
-    difficulty: 'complex',
-    text: 'A consumer moves from 2 units of X and 10 units of Y to 3 units of X and 7 units of Y, with satisfaction unchanged. The marginal utility of Y is 6 utils. What is the marginal utility of X over this move?',
-    conventions: ['MRS of X for Y = MU of X ÷ MU of Y, taken over the move.'],
-    hints: ['Find the MRS from the two combinations first.'],
-    working: [
-      ['MRS', '3 units of Y for 1 unit of X, so the MRS is 3.'],
-      ['MU of X', '3 × 6 = 18 utils'],
-    ],
-    explanation: 'The utility gained on the extra X just makes up for the utility lost on 3 units of Y.',
-    options: ['18 utils', '3 utils', '2 utils', '6 utils'],
-    answer: 'a',
-    errors: {
-      b: { mistake: 'Gave the MRS.', why: 'The MRS is the ratio, and the question asks for the marginal utility of X.', key: true },
-      c: { mistake: 'Divided by the MRS.', why: 'MU of X = MRS × MU of Y.' },
-      d: { mistake: 'Gave the marginal utility of Y.', why: 'The extra X must make up for 3 units of Y, not 1.' },
-    },
-  }),
 ];
 
 // ---------------------------------------------------------------- ladder
@@ -699,24 +499,24 @@ const hwIds = (...ns: number[]) => ns.map((n) => `hw:${T}:${String(n).padStart(2
 
 const ladder = [
   lessonLevel(T, 1, 'Lesson: two stalls and ₹ 240'),
-  cardsLevel(T, 2, 'Cards: utility, surplus and curves'),
+  cardsLevel(T, 2, 'Cards: utility, consumption and surplus'),
   questionLevel(T, 3, 'recognition', 'Spot the idea', 10, 0.8, {
-    templateIds: ['E04.feature-of-wants', 'E04.classify-want', 'E04.law-of-diminishing-marginal-utility', 'E04.meaning-of-indifference-curve', 'E04.property-of-indifference-curves', 'E04.condition-for-equilibrium'],
+    templateIds: ['E04.feature-of-wants', 'E04.law-of-diminishing-marginal-utility', 'E04.equal-marginal-utility-per-rupee', 'E04.use-of-the-law', 'E04.what-decides-consumption'],
     handwrittenIds: hwIds(1, 3),
   }),
-  questionLevel(T, 4, 'practice', 'First calculations', 10, 0.7, { kinds: ['mcq'], difficulty: ['easy'], handwrittenIds: hwIds(2, 4) }),
+  questionLevel(T, 4, 'practice', 'First calculations', 10, 0.7, { kinds: ['mcq'], difficulty: ['easy'], handwrittenIds: hwIds(2) }),
   questionLevel(T, 5, 'guided', 'Guided practice', 8, 0.7, { kinds: ['mcq'], difficulty: ['medium'], handwrittenIds: hwIds(5) }, { hintsOpen: true }),
-  questionLevel(T, 6, 'medium', 'Utility, spending and surplus', 10, 0.7, {
-    templateIds: ['E04.meaning-of-utility', 'E04.total-and-marginal-relation', 'E04.assumption-of-the-law', 'E04.rearrange-spending', 'E04.surplus-from-a-worth-schedule', 'E04.surplus-as-a-triangle', 'E04.uses-and-limits-of-surplus'],
+  questionLevel(T, 6, 'medium', 'Utility and the law', 10, 0.7, {
+    templateIds: ['E04.meaning-of-utility', 'E04.total-and-marginal-relation', 'E04.assumption-of-the-law', 'E04.exceptions-to-the-law'],
+    handwrittenIds: hwIds(5),
+  }),
+  questionLevel(T, 7, 'medium', 'Spending, consumption and surplus', 10, 0.7, {
+    templateIds: ['E04.rearrange-spending', 'E04.two-influences-on-consumption', 'E04.surplus-from-a-worth-schedule', 'E04.surplus-as-a-triangle'],
     handwrittenIds: hwIds(6),
   }),
-  questionLevel(T, 7, 'medium', 'Curves, budgets and choice', 10, 0.7, {
-    templateIds: ['E04.mrs-from-a-schedule', 'E04.mrs-from-marginal-utilities', 'E04.shape-from-a-schedule', 'E04.bundle-on-the-budget-line', 'E04.shift-of-the-budget-line', 'E04.moving-towards-equilibrium'],
-    handwrittenIds: hwIds(7, 8),
-  }),
-  questionLevel(T, 8, 'complex', 'Harder problems', 8, 0.7, { kinds: ['mcq'], difficulty: ['complex'], handwrittenIds: hwIds(9, 10, 11) }),
+  questionLevel(T, 8, 'complex', 'Harder problems', 8, 0.7, { kinds: ['mcq'], difficulty: ['complex'], handwrittenIds: hwIds(9) }),
   questionLevel(T, 9, 'mixed', 'Mixed review', 12, 0.7, { kinds: ['mcq'], difficulty: ['easy', 'medium', 'complex'], handwrittenIds: hwIds(6, 9) }),
-  questionLevel(T, 10, 'challenge', 'Challenge: exam pace', 20, 0.6, { kinds: ['mcq'], difficulty: ['medium', 'complex'] }, { timerSeconds: 45 }),
+  questionLevel(T, 10, 'challenge', 'Challenge: exam pace', 20, 0.6, { kinds: ['mcq'], difficulty: ['medium', 'complex'] }, { timerSeconds: 72 }),
 ];
 
 // ---------------------------------------------------------------- glossary
@@ -724,21 +524,13 @@ const ladder = [
 const glossary = [
   { term: 'Want', definition: 'A wish, desire or motive to own or use goods and services that give satisfaction.' },
   { term: 'Utility', definition: 'The want-satisfying power of a good or service.' },
-  { term: 'Conventional necessary', definition: 'A want that arises from habit or social custom, not from survival or efficiency.' },
   { term: 'Total utility (TU)', definition: 'The sum of the marginal utilities of all the units consumed.' },
   { term: 'Marginal utility (MU)', definition: 'The addition to total utility from one more unit.' },
   { term: 'Util', definition: 'An imagined unit in which utility is counted in a schedule.' },
   { term: 'Consumer surplus', definition: 'What a consumer is ready to pay less what the consumer actually pays.' },
   { term: 'Cardinal utility', definition: 'The view that satisfaction can be measured, as in marginal utility analysis.' },
-  { term: 'Ordinal utility', definition: 'The view that combinations can be ranked but satisfaction cannot be measured.' },
-  { term: 'Transitivity', definition: 'If A is preferred to B and B to C, then A is preferred to C.' },
-  { term: 'Indifference curve', definition: 'All combinations of two goods that give the consumer the same satisfaction.' },
-  { term: 'Indifference map', definition: 'A set of indifference curves, each for a different level of satisfaction.' },
-  { term: 'Marginal rate of substitution (MRS)', definition: 'The amount of Y a consumer will give up for one more unit of X with satisfaction unchanged.' },
-  { term: 'Perfect substitutes', definition: 'Goods the consumer will exchange at a constant rate; their indifference curves are straight lines.' },
-  { term: 'Perfect complements', definition: 'Goods wanted only in fixed proportions; their indifference curves are L-shaped.' },
-  { term: 'Budget line', definition: 'All the bundles of two goods a consumer can buy with the whole income at given prices. Also called the price line.' },
-  { term: 'Consumer’s equilibrium', definition: 'The position of maximum satisfaction, with no reason to rearrange purchases.' },
+  { term: 'Paradox of value', definition: 'A vital good such as water can be cheap while a trinket is dear, because price follows marginal utility.' },
+  { term: 'Consumption', definition: 'The satisfaction of wants through the use of goods and services.' },
 ];
 
 export const pack = definePack({
@@ -749,7 +541,7 @@ export const pack = definePack({
     unitTitle: 'Basic concepts',
     title: 'Utility and consumer behaviour',
     summary:
-      'What wants and utility are, how total and marginal utility move together, why marginal utility diminishes, how a consumer divides income among goods, what consumer surplus measures, and how indifference curves and the budget line find the consumer’s best bundle.',
+      'What wants and utility are, how total and marginal utility move together, why marginal utility diminishes, where the law fails and what it explains, how a consumer divides income among goods, what decides consumption, and what consumer surplus measures.',
   },
   concepts,
   lesson,

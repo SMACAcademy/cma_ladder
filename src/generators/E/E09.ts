@@ -5,6 +5,7 @@
  * up by the catalogue.
  */
 import type { Template } from '../api';
+import { featurePairTemplate, featureSceneTemplate } from './E09.features';
 import {
   longRunCheckTemplate,
   longRunPriceTemplate,
@@ -18,8 +19,6 @@ import {
   priceThenProfitTemplate,
   profitOrLossTemplate,
   shutDownPriceTemplate,
-  supplyAtThreePricesTemplate,
-  supplyFromFunctionTemplate,
   twoCrossingsTemplate,
 } from './E09.figures';
 import {
@@ -31,8 +30,6 @@ import {
   longRunConditionTemplate,
   priceAgainstCostsTemplate,
   priceTakerReasonTemplate,
-  pureOrPerfectTemplate,
-  supplyCurveTemplate,
 } from './E09.words';
 
 export const templates: Template[] = [
@@ -46,22 +43,20 @@ export const templates: Template[] = [
   priceAgainstCostsTemplate,
   longRunConditionTemplate,
   // medium
-  pureOrPerfectTemplate,
+  featureSceneTemplate,
   priceTakerReasonTemplate,
   marketPriceTemplate,
   outputFromMcTemplate,
   maximumProfitTemplate,
   normalProfitPriceTemplate,
   shutDownPriceTemplate,
-  supplyFromFunctionTemplate,
-  supplyCurveTemplate,
   longRunPriceTemplate,
   entryExitTemplate,
   // complex
+  featurePairTemplate,
   twoCrossingsTemplate,
   priceThenProfitTemplate,
   lossAfterBestChoiceTemplate,
-  supplyAtThreePricesTemplate,
   numberOfFirmsTemplate,
   longRunCheckTemplate,
 ] as Template[];

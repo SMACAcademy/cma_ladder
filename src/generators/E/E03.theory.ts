@@ -94,20 +94,20 @@ export const determinantTemplate: Template<McqQuestion> = {
 
 // ---------------------------------------------------------------- c2: the law and its exceptions
 
-type Exception = 'giffen' | 'veblen' | 'necessity' | 'expect' | 'normal';
+type Exception = 'giffen' | 'veblen' | 'bandwagon' | 'expect' | 'normal';
 
 const EXCEPTION_TEXT: Record<Exception, string> = {
   giffen: 'A Giffen good',
   veblen: 'A Veblen (conspicuous) good',
-  necessity: 'A conspicuous necessity',
+  bandwagon: 'The bandwagon effect',
   expect: 'Expectation of a further price change',
   normal: 'No exception: the law of demand holds',
 };
 
 const EXCEPTION_WHY: Record<Exception, string> = {
   giffen: 'A Giffen good is an inferior staple whose price rise makes poor buyers buy more of it, because they can no longer afford dearer foods.',
-  veblen: 'A Veblen good is bought for show: a higher price makes it a stronger sign of status.',
-  necessity: 'A conspicuous necessity is bought even at a higher price because it has become part of the expected standard of living.',
+  veblen: 'A Veblen good is wanted because it is dear: its high price is read as a sign of status or of quality.',
+  bandwagon: 'Under the bandwagon effect people buy more of a good, even at a higher price, because others in their circle are buying it.',
   expect: 'When buyers expect the price to rise further, they buy more now, even at a higher price.',
   normal: 'When quantity demanded moves opposite to price, the law of demand holds.',
 };
@@ -115,7 +115,7 @@ const EXCEPTION_WHY: Record<Exception, string> = {
 const CONFUSED: Record<Exception, Exception> = {
   giffen: 'veblen',
   veblen: 'giffen',
-  necessity: 'veblen',
+  bandwagon: 'veblen',
   expect: 'giffen',
   normal: 'giffen',
 };
@@ -130,11 +130,13 @@ function exceptionScene(rng: Rng, kind: Exception): string {
     }
     case 'veblen': {
       const item = rng.pick(['a designer handbag label', 'a luxury watch brand', 'a rare imported perfume', 'a diamond jewellery line']);
-      return `A store in ${city} raises the price of ${item}, and wealthy buyers buy more of it, because the higher price makes it a sign of status.`;
+      return rng.bool()
+        ? `A store in ${city} raises the price of ${item}, and wealthy buyers buy more of it, because the higher price makes it a sign of status.`
+        : `A store in ${city} cuts the price of ${item}, and its buyers stop buying it, because they take the lower price as a sign of poor quality.`;
     }
-    case 'necessity': {
-      const item = rng.pick(['refrigerators', 'smartphones', 'television sets', 'washing machines']);
-      return `The price of ${item} has risen, yet households in ${city} keep buying them as before, because they have become part of the standard of living everyone expects.`;
+    case 'bandwagon': {
+      const item = rng.pick(['golf kits', 'cycling gear', 'tennis rackets', 'running shoes']);
+      return `The price of ${item} rises, yet more office managers in ${city} buy them, because the other managers they know have all bought them.`;
     }
     case 'expect': {
       const item = rng.pick(['onions', 'gold', 'cooking oil', 'cement']);
@@ -150,16 +152,16 @@ function exceptionScene(rng: Rng, kind: Exception): string {
 /** Marker words that pick out each scene. */
 const EXCEPTION_MARKER: [Exception, RegExp][] = [
   ['giffen', /spend most of their income/],
-  ['veblen', /sign of status/],
-  ['necessity', /standard of living/],
+  ['veblen', /sign of (status|poor quality)/],
+  ['bandwagon', /they know have all bought them/],
   ['expect', /expecting it to rise further/],
   ['normal', /falls in .+, and buyers there buy more/],
 ];
 
 export const exceptionTemplate: Template<McqQuestion> = {
-  ...mcqMeta('law-exception-identify', 'c2', 'easy'),
+  ...mcqMeta('law-exception-identify', 'c2', 'easy', 2),
   generate: withRetries((rng): McqBody | null => {
-    const kind = rng.pick<Exception>(['giffen', 'veblen', 'necessity', 'expect', 'normal']);
+    const kind = rng.pick<Exception>(['giffen', 'veblen', 'bandwagon', 'expect', 'normal']);
     const others = (Object.keys(EXCEPTION_TEXT) as Exception[]).filter((k) => k !== kind);
     const errors = others.map((k) =>
       err(EXCEPTION_TEXT[k], `Took the case as ${EXCEPTION_TEXT[k].charAt(0).toLowerCase()}${EXCEPTION_TEXT[k].slice(1)}.`, EXCEPTION_WHY[k], k === CONFUSED[kind] ? true : undefined),
@@ -167,7 +169,7 @@ export const exceptionTemplate: Template<McqQuestion> = {
     return textMcq(rng, {
       prompt: rich(`${exceptionScene(rng, kind)} Which of these best describes the case?`),
       conventions: [],
-      hints: ['First ask whether quantity moved with price or against it.', 'Then ask why: poverty, show, habit of living standard, or expectation.'],
+      hints: ['First ask whether quantity moved with price or against it.', 'Then ask why: poverty, a high price that attracts, what others buy, or expectation.'],
       working: [{ title: 'Reading the case', text: EXCEPTION_WHY[kind] }],
       explanation: `${EXCEPTION_TEXT[kind]}. ${EXCEPTION_WHY[kind]}`,
       correct: EXCEPTION_TEXT[kind],
@@ -191,7 +193,7 @@ const GIFFEN_RIGHT = 'Its negative income effect is stronger than its substituti
 const INFERIOR_ONLY = 'Its income effect is negative but weaker than its substitution effect.';
 const SHOW = 'A higher price makes it a stronger mark of status for wealthy buyers.';
 const SPECULATE = 'Buyers expect its price to rise further, so they buy now.';
-const STANDARD = 'It has become part of the accepted standard of living, so households feel they must have it.';
+const FOLLOW = 'People they know are buying it, and they want to keep up with them.';
 
 const REASONS: Reason[] = [
   {
@@ -210,18 +212,18 @@ const REASONS: Reason[] = [
     correct: SHOW,
     wrong: [
       [GIFFEN_RIGHT, 'Mixed it up with a Giffen good.', 'The Giffen case is about poor buyers and a cheap inferior staple, not luxury goods.', true],
-      [STANDARD, 'Mixed it up with a conspicuous necessity.', 'A conspicuous necessity is bought from habit of living standard; a Veblen good is bought to show off wealth.'],
+      [FOLLOW, 'Mixed it up with the bandwagon effect.', 'Bandwagon buyers copy other buyers; Veblen buyers are drawn by the high price itself.'],
       [SPECULATE, 'Mixed it up with buying ahead of a price rise.', 'Veblen demand comes from display, not from expectations.'],
     ],
   },
   {
-    ask: (rng) => `Households in ${rng.pick(CITIES)} keep buying ${rng.pick(['refrigerators', 'smartphones', 'television sets'])} after a price rise. Why is such a conspicuous necessity still bought at the higher price?`,
-    marker: /conspicuous necessity still bought/,
-    correct: STANDARD,
+    ask: (rng) => `Golf comes into fashion among the managers of a firm in ${rng.pick(CITIES)}, and more of them buy ${rng.pick(['golf kits', 'golf shoes', 'golf club memberships'])} even though the price has gone up. What explains this bandwagon effect?`,
+    marker: /explains this bandwagon effect/,
+    correct: FOLLOW,
     wrong: [
-      [SHOW, 'Mixed it up with a Veblen good.', 'A conspicuous necessity is bought because everyone is expected to have it, not because a high price shows status.', true],
-      [GIFFEN_RIGHT, 'Mixed it up with a Giffen good.', 'A Giffen good is a cheap inferior staple; household appliances are not.'],
-      [SPECULATE, 'Mixed it up with buying ahead of a price rise.', 'The buying goes on whatever buyers expect about future prices.'],
+      [SHOW, 'Mixed it up with a Veblen good.', 'Here the buyers copy one another; the high price is not what draws them.', true],
+      [GIFFEN_RIGHT, 'Mixed it up with a Giffen good.', 'A Giffen good is a cheap inferior staple; golf goods are not.'],
+      [SPECULATE, 'Mixed it up with buying ahead of a price rise.', 'Nothing in the case is about the price later.'],
     ],
   },
   {
@@ -231,7 +233,7 @@ const REASONS: Reason[] = [
     wrong: [
       [GIFFEN_RIGHT, 'Called it a Giffen good.', 'Nothing in the case is about a cheap staple crowding out dearer foods; buyers are acting on expected prices.', true],
       [SHOW, 'Called it a Veblen good.', 'Buyers are not after status; they fear higher prices later.'],
-      [STANDARD, 'Called it a conspicuous necessity.', 'The extra buying comes from the shortage and expected prices, not from living standards.'],
+      [FOLLOW, 'Called it the bandwagon effect.', 'The extra buying comes from the shortage and expected prices, not from copying others.'],
     ],
   },
 ];
@@ -249,7 +251,7 @@ const SLOPE_REASONS: [string, string][] = [
 ];
 
 export const lawReasonTemplate: Template<McqQuestion> = {
-  ...mcqMeta('law-reasons', 'c2', 'medium'),
+  ...mcqMeta('law-reasons', 'c2', 'medium', 2),
   generate: withRetries((rng): McqBody | null => {
     const variant = rng.int(0, REASONS.length);
     if (variant === REASONS.length) {
@@ -830,24 +832,24 @@ export const giffenEffectsTemplate: Template<McqQuestion> = {
 
 // ---------------------------------------------------------------- c1: external effects on demand (tastes)
 
-type ExternalEffect = 'bandwagon' | 'snob' | 'veblen';
+type ExternalEffect = 'bandwagon' | 'expect' | 'veblen';
 
 const EFFECT_TEXT: Record<ExternalEffect | 'giffen', string> = {
-  bandwagon: 'The bandwagon (demonstration) effect',
-  snob: 'The snob effect',
+  bandwagon: 'The bandwagon effect',
+  expect: 'Speculation on the price',
   veblen: 'The Veblen effect',
   giffen: 'The Giffen paradox',
 };
 
 const EFFECT_WHY: Record<ExternalEffect | 'giffen', string> = {
-  bandwagon: 'The bandwagon or demonstration effect raises a buyer’s demand because others are buying the good.',
-  snob: 'The snob effect lowers a buyer’s demand because others are buying the good: it depends on what others consume.',
+  bandwagon: 'The bandwagon effect raises a buyer’s demand because others are buying the good.',
+  expect: 'Speculation raises demand today because buyers expect the price to go up further.',
   veblen: 'The Veblen effect raises demand because the price is high: it depends on the price, not on what others consume.',
   giffen: 'The Giffen paradox is about poor households buying more of a cheap staple when its price rises, not about status or other buyers.',
 };
 
 /** The most likely confusion for each case. */
-const EFFECT_KEY: Record<ExternalEffect, ExternalEffect> = { bandwagon: 'snob', snob: 'veblen', veblen: 'snob' };
+const EFFECT_KEY: Record<ExternalEffect, ExternalEffect> = { bandwagon: 'veblen', expect: 'veblen', veblen: 'bandwagon' };
 
 function effectScene(rng: Rng, kind: ExternalEffect): string {
   const city = rng.pick(CITIES);
@@ -856,35 +858,35 @@ function effectScene(rng: Rng, kind: ExternalEffect): string {
       const item = rng.pick(['a new smartwatch', 'a popular brand of sneakers', 'a new phone model', 'a trendy jacket']);
       return `More and more young people in ${city} buy ${item} because so many of their friends and neighbours have bought one.`;
     }
-    case 'snob': {
-      const item = rng.pick(['a designer handbag', 'a luxury car model', 'an imported perfume', 'a limited-edition watch']);
-      return `A few wealthy buyers in ${city} stop buying ${item} now that it has become common among ordinary buyers, and look for something rarer.`;
+    case 'expect': {
+      const item = rng.pick(['shares of a steel company', 'gold coins', 'plots of land', 'shares of a new bank']);
+      return `The price of ${item} has been going up for weeks, and people in ${city} buy more, hoping to sell later at a still higher price.`;
     }
     case 'veblen': {
       const item = rng.pick(['diamond jewellery', 'watches of a premium brand', 'cars of a luxury model', 'designer silk sarees']);
-      return `Wealthy buyers in ${city} buy more ${item} after its price is raised, because they value it as a mark of wealth for being so costly.`;
+      return `Wealthy buyers in ${city} buy more ${item} after the price is raised, because they value it as a mark of wealth for being so costly.`;
     }
   }
 }
 
 const EFFECT_MARKER: [ExternalEffect, RegExp][] = [
   ['bandwagon', /because so many of their friends/],
-  ['snob', /now that it has become common/],
-  ['veblen', /after its price is raised/],
+  ['expect', /hoping to sell later/],
+  ['veblen', /after the price is raised/],
 ];
 
 export const externalEffectTemplate: Template<McqQuestion> = {
-  ...mcqMeta('external-effect-on-demand', 'c1', 'medium'),
+  ...mcqMeta('external-effect-on-demand', 'c1', 'medium', 2),
   generate: withRetries((rng): McqBody | null => {
-    const kind = rng.pick<ExternalEffect>(['bandwagon', 'snob', 'veblen']);
-    const others = (['bandwagon', 'snob', 'veblen', 'giffen'] as const).filter((k) => k !== kind);
+    const kind = rng.pick<ExternalEffect>(['bandwagon', 'expect', 'veblen']);
+    const others = (['bandwagon', 'expect', 'veblen', 'giffen'] as const).filter((k) => k !== kind);
     const errors = others.map((k) =>
       err(EFFECT_TEXT[k], `Took the case as ${EFFECT_TEXT[k].charAt(0).toLowerCase()}${EFFECT_TEXT[k].slice(1)}.`, EFFECT_WHY[k], k === EFFECT_KEY[kind] ? true : undefined),
     );
     return textMcq(rng, {
       prompt: rich(`${effectScene(rng, kind)} Which effect on demand does this show?`),
       conventions: [],
-      hints: ['Ask what moves the buyer: what others buy, or the price itself.', 'Does the buyer want to follow others, or to stand apart from them?'],
+      hints: ['Ask what moves the buyer: what others buy, or the price itself.', 'Does the buyer look at other people, at the price today, or at the price later?'],
       working: [{ title: 'Reading the case', text: EFFECT_WHY[kind] }],
       explanation: `${EFFECT_TEXT[kind]}. ${EFFECT_WHY[kind]}`,
       correct: EFFECT_TEXT[kind],

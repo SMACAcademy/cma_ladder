@@ -1,13 +1,13 @@
 /**
- * E06 returns to scale (c8): classifying by proportions, the Cobb-Douglas exponents, and why returns
- * change as a firm grows. Each verify recomputes the multiples or the sum of exponents from the
+ * E06 returns to scale (c8): classifying by proportions and why returns
+ * change as a firm grows. Each verify recomputes the multiples from the
  * printed question.
  */
 import type { McqQuestion } from '@/content/types';
 import { rich, table } from '@/content/rich';
 import type { Template } from '../api';
 import { pickTemplate, type Sided } from './E01.shared';
-import { ALL_INPUTS, FACTORIES, TIMES, answerText, count, err, mcqMeta, numericMcq, numbersIn, own, textMcq, withRetries, type McqBody } from './E06.shared';
+import { ALL_INPUTS, FACTORIES, answerText, count, err, mcqMeta, numbersIn, own, textMcq, withRetries, type McqBody } from './E06.shared';
 
 const INCREASING = 'Increasing returns to scale';
 const CONSTANT = 'Constant returns to scale';
@@ -122,118 +122,6 @@ export const returnsFromTableTemplate: Template<McqQuestion> = {
     if (l1 === undefined || c1 === undefined || q1 === undefined || l2 === undefined || c2 === undefined || q2 === undefined) return false;
     if (Math.abs(l2 * c1 - c2 * l1) > 1e-9) return false;
     return answerText(q).startsWith(verdict(l2 / l1, q2 / q1));
-  },
-};
-
-// ---------------------------------------------------------------- Cobb-Douglas: the sum of exponents
-
-/** Exponent pairs written with one or two decimals, picked so that a + b is exact on paper. */
-const EXPONENTS: readonly [number, number][] = [
-  [0.75, 0.25],
-  [0.6, 0.4],
-  [0.5, 0.5],
-  [0.7, 0.3],
-  [0.8, 0.4],
-  [0.7, 0.5],
-  [0.6, 0.6],
-  [0.9, 0.3],
-  [0.5, 0.3],
-  [0.6, 0.2],
-  [0.4, 0.3],
-  [0.5, 0.4],
-];
-
-const sumText = (a: number, b: number) => (Math.round((a + b) * 100) / 100).toFixed(2);
-
-export const cobbDouglasReturnsTemplate: Template<McqQuestion> = {
-  ...mcqMeta('cobb-douglas-returns', 'c8', 'medium'),
-  generate: withRetries((rng): McqBody | null => {
-    const firm = rng.pick(FACTORIES);
-    const [a, b] = rng.pick(EXPONENTS);
-    const K = rng.pick([2, 3, 4, 5, 8, 10]);
-    const s = sumText(a, b);
-    const n = Number(s);
-    const right = verdict(1, n);
-    const because = `because a + b = ${s}`;
-    const correct = `${right}, ${because}`;
-    const eachBelow = a < 1 && b < 1;
-    const wrongs = [
-      right !== DECREASING && eachBelow ? err(`${DECREASING}, because each exponent is below 1`, 'Tested each exponent alone against 1.', 'The test is the sum of the exponents, not each one.', true) : null,
-      right !== INCREASING ? err(`${INCREASING}, because a + b is positive`, 'Compared the sum with zero.', 'The sum is compared with 1.', right === DECREASING ? true : undefined) : null,
-      right !== CONSTANT ? err(`${CONSTANT}, because both inputs are used`, 'Thought using both inputs makes returns constant.', 'Constant returns need a + b = 1.') : null,
-      right !== INCREASING ? err(`${INCREASING}, because K is above 1`, 'Looked at the constant K.', 'K scales output but says nothing about returns to scale.') : null,
-      right !== DECREASING ? err(`${DECREASING}, because a + b is less than K`, 'Compared the sum with the constant K.', 'The sum is compared with 1, not with K.') : null,
-      right !== CONSTANT ? err(`${CONSTANT}, because a and b are each a share of output`, 'Assumed the original form of the function.', 'The original form had exponents adding to one; these exponents need not.') : null,
-    ].filter((e) => e !== null);
-    if (right === CONSTANT && !wrongs.some((e) => e.key === true)) return null;
-    return textMcq(rng, {
-      prompt: rich(`The production function of ${firm} is Q = ${K} L^${a} C^${b}, where Q is output, L labour and C capital. What are its returns to scale?`),
-      conventions: [ALL_INPUTS, 'L^a means L raised to the power a.'],
-      hints: ['Add the two exponents and compare the sum with 1.'],
-      working: [{ title: 'Sum of exponents', text: `a + b = ${a} + ${b} = ${s}` }],
-      explanation: `The sum of the exponents, ${s}, is ${n > 1 ? 'above' : n < 1 ? 'below' : 'equal to'} 1, so this is ${right.toLowerCase()}.`,
-      correct,
-      errors: wrongs,
-    });
-  }),
-  verify(q) {
-    const m = /L\^([\d.]+) C\^([\d.]+)/.exec(q.prompt.text);
-    const sum = Number(m?.[1]) + Number(m?.[2]);
-    return answerText(q).startsWith(verdict(1, Math.round(sum * 100) / 100));
-  },
-};
-
-/** [multiple of inputs, a, b]: k, k^a, k^b and k^(a+b) are all whole numbers. */
-const TIMES_CASES: readonly [number, number, number][] = [
-  [16, 0.25, 0.25],
-  [81, 0.25, 0.25],
-  [16, 0.5, 0.25],
-  [81, 0.5, 0.25],
-  [16, 0.75, 0.5],
-  [81, 0.75, 0.5],
-  [16, 0.75, 0.75],
-  [16, 1, 0.5],
-  [4, 1, 0.5],
-  [9, 1, 0.5],
-  [4, 0.5, 0.5],
-  [16, 0.5, 0.5],
-];
-
-export const cobbDouglasTimesTemplate: Template<McqQuestion> = {
-  ...mcqMeta('cobb-douglas-output-times', 'c8', 'complex'),
-  generate: withRetries((rng): McqBody | null => {
-    const firm = rng.pick(FACTORIES);
-    const [k, a, b] = rng.pick(TIMES_CASES);
-    const K = rng.pick([2, 3, 5, 10]);
-    const sum = a + b;
-    const answer = k ** sum;
-    const errors = [
-      err(sum === 1 ? k ** a : k, sum === 1 ? 'Raised the multiple to one exponent only.' : 'Assumed output grows in the same proportion as inputs.', sum === 1 ? 'Both inputs are multiplied, so both exponents count.' : 'That holds only when a + b = 1.', true),
-      err(k * k, 'Multiplied by the multiple once for each input.', 'The multiple is raised to the exponents of the inputs, not simply multiplied for each input.'),
-      ...(Number.isInteger(k * sum) ? [err(k * sum, 'Multiplied the multiple by a + b.', 'The sum of the exponents is a power, not a factor.')] : []),
-      err(k ** a, 'Raised the multiple to the exponent of labour only.', 'Capital is multiplied too, so its exponent counts as well.'),
-      err(k ** b, 'Raised the multiple to the exponent of capital only.', 'Labour is multiplied too, so its exponent counts as well.'),
-      err(K * answer, 'Multiplied by the constant as well.', `The constant ${K} is in both the old and the new output, so it cancels.`),
-    ];
-    return numericMcq(rng, {
-      prompt: rich(`The production function of ${firm} is Q = ${K} L^${a} C^${b}, where Q is output, L labour and C capital. If labour and capital are both made ${k} times their present amounts, how many times its present level does output become?`),
-      conventions: [ALL_INPUTS, 'L^a means L raised to the power a.'],
-      hints: ['Put kL and kC into the function and collect the powers of k.', 'Output becomes k^(a + b) times.'],
-      working: [
-        { title: 'New output', text: `Q′ = ${K} (${k}L)^${a} (${k}C)^${b} = ${k}^(${a} + ${b}) × Q` },
-        { title: 'Multiple', text: `${k}^${sum} = ${count(answer)}` },
-      ],
-      explanation: `Output becomes ${k} raised to the power a + b, which is ${count(answer)} times its present level.`,
-      answer,
-      errors,
-      format: TIMES,
-    });
-  }),
-  verify(q) {
-    const m = /L\^([\d.]+) C\^([\d.]+)/.exec(q.prompt.text);
-    const k = Number(/both made (\d+) times/.exec(q.prompt.text)?.[1]);
-    const logMultiple = (Number(m?.[1]) + Number(m?.[2])) * Math.log(k);
-    return Math.abs(Math.log(Number(answerText(q).replace(/[^\d.]/g, ''))) - logMultiple) < 1e-9;
   },
 };
 

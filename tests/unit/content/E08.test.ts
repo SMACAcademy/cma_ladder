@@ -3,7 +3,6 @@ import type { Difficulty, McqQuestion } from '@/content/types';
 import { buildQuestion, type Template } from '@/generators/api';
 import { runHarness } from '@/generators/harness';
 import { templates } from '@/generators/E/E08';
-import { eqPrice, eqQuantity, marketIn } from '@/generators/E/E08.shared';
 import { mark } from '@/play/marking';
 import { loadDenylist } from '../../../scripts/audit-originality';
 
@@ -12,7 +11,7 @@ const DENYLIST = loadDenylist();
 
 /** Template id, difficulty and concept, as planned. */
 const PLAN: [string, Difficulty, string][] = [
-  ['E08.market-meaning', 'easy', 'c1'],
+  ['E08.market-meaning', 'easy', 'c2'],
   ['E08.market-classes', 'easy', 'c2'],
   ['E08.structure-feature', 'easy', 'c3'],
   ['E08.revenue-terms', 'easy', 'c4'],
@@ -20,19 +19,15 @@ const PLAN: [string, Difficulty, string][] = [
   ['E08.mr-from-total-revenue', 'easy', 'c4'],
   ['E08.mr-sign-from-elasticity', 'easy', 'c5'],
   ['E08.behavioural-principle', 'easy', 'c6'],
-  ['E08.equilibrium-from-schedule', 'easy', 'c7'],
-  ['E08.equilibrium-terms', 'easy', 'c7'],
-  ['E08.single-shift', 'easy', 'c8'],
-  ['E08.value-and-price', 'medium', 'c1'],
+  ['E08.pricing-strategy-in-a-scene', 'easy', 'c10'],
   ['E08.classify-example', 'medium', 'c2'],
   ['E08.structure-traits', 'medium', 'c3'],
   ['E08.mr-from-price-schedule', 'medium', 'c4'],
   ['E08.highest-revenue-output', 'medium', 'c4'],
   ['E08.mr-from-ar-elasticity', 'medium', 'c5'],
   ['E08.shutdown-decision', 'medium', 'c6'],
-  ['E08.equilibrium-from-lines', 'medium', 'c7'],
-  ['E08.surplus-or-shortage', 'medium', 'c7'],
-  ['E08.shifts-same-direction', 'medium', 'c8'],
+  ['E08.pricing-two-statements', 'medium', 'c10'],
+  ['E08.aim-behind-a-price', 'medium', 'c10'],
   ['E08.loss-on-earlier-units', 'complex', 'c4'],
   ['E08.elasticity-from-ar-mr', 'complex', 'c5'],
   ['E08.straight-line-position', 'complex', 'c5'],
@@ -40,9 +35,7 @@ const PLAN: [string, Difficulty, string][] = [
   ['E08.profit-max-from-lines', 'complex', 'c6'],
   ['E08.shutdown-price-from-table', 'complex', 'c6'],
   ['E08.better-of-two-losses', 'complex', 'c6'],
-  ['E08.equilibrium-after-shift', 'complex', 'c8'],
-  ['E08.both-curves-shift', 'complex', 'c8'],
-  ['E08.shifts-combined', 'complex', 'c8'],
+  ['E08.two-pricing-strategies', 'complex', 'c10'],
 ];
 
 function byId(id: string): Template {
@@ -70,8 +63,8 @@ const rupees = (s: string) => [...s.matchAll(/₹ ([\d,]+)/g)].map((m) => Number
 const rows = (q: McqQuestion) => (q.prompt.tables?.[0]?.rows ?? []).map((r) => r.map(num));
 
 describe('E08 markets, revenue and price determination generators', () => {
-  it('E08 has 31 templates as planned, all one-mark MCQs', () => {
-    expect(templates).toHaveLength(31);
+  it('E08 has 25 templates as planned, all one-mark MCQs', () => {
+    expect(templates).toHaveLength(25);
     expect(templates.map((t) => t.id)).toEqual(PLAN.map(([id]) => id));
     for (const [id, difficulty, conceptId] of PLAN) {
       const t = byId(id);
@@ -276,73 +269,4 @@ describe('E08 markets, revenue and price determination generators', () => {
     expect(goes).toBeGreaterThan(0);
   });
 
-  it('equilibrium from a schedule and from lines', () => {
-    seedsOf('E08.equilibrium-from-schedule', 60, (q) => {
-      const equal = rows(q).filter((x) => x[1] === x[2]);
-      expect(equal).toHaveLength(1);
-      expect(money(answerText(q))).toBe(equal[0]?.[0]);
-      const key = rows(q).find((x) => x[0] === money(keyText(q)));
-      expect(key?.[2]).toBeGreaterThan(key?.[1] as number);
-    });
-    seedsOf('E08.equilibrium-from-lines', 60, (q) => {
-      const m = marketIn(q.prompt.text);
-      if (!m) throw new Error('no market');
-      expect(money(answerText(q))).toBe(eqPrice(m));
-      expect(Math.abs(money(keyText(q)) - (m.a + m.c) / (m.b + m.d))).toBeLessThanOrEqual(0.5);
-    });
-  });
-
-  it('surplus or shortage: gap and pressure are read from the two lines', () => {
-    const kinds = new Set<string>();
-    seedsOf('E08.surplus-or-shortage', 100, (q) => {
-      const m = marketIn(q.prompt.text);
-      const [at] = rupees(q.prompt.text) as [number];
-      if (!m) throw new Error('no market');
-      const gap = m.c + m.d * at - (m.a - m.b * at);
-      const text = answerText(q);
-      kinds.add(text.split(' ')[0] as string);
-      expect(text).toBe(`${gap > 0 ? 'Surplus' : 'Shortage'} of ${Math.abs(gap).toLocaleString('en-IN')} kg; price tends to ${gap > 0 ? 'fall' : 'rise'}`);
-    });
-    expect(kinds.size).toBe(2);
-  });
-
-  it('after one shift, the new price clears the market, and every shift kind appears', () => {
-    const kinds = new Set<string>();
-    seedsOf('E08.equilibrium-after-shift', 120, (q) => {
-      const m = marketIn(q.prompt.text);
-      const hit = /Now (demand|supply) (rises|falls) by (\d+) kg/.exec(q.prompt.text);
-      if (!m || !hit) throw new Error('no market');
-      kinds.add(`${hit[1]} ${hit[2]}`);
-      const k = Number(hit[3]) * (hit[2] === 'rises' ? 1 : -1);
-      const next = hit[1] === 'demand' ? { ...m, a: m.a + k } : { ...m, c: m.c + k };
-      const p = money(answerText(q));
-      expect(next.a - next.b * p).toBeCloseTo(next.c + next.d * p, 9);
-      // The price moves the right way for the curve that moved.
-      const up = (hit[1] === 'demand') === (hit[2] === 'rises');
-      expect(Math.sign(p - eqPrice(m))).toBe(up ? 1 : -1);
-    });
-    expect(kinds.size).toBe(4);
-  });
-
-  it('after two shifts, both lines agree at the printed price and quantity', () => {
-    seedsOf('E08.both-curves-shift', 80, (q) => {
-      const m = marketIn(q.prompt.text);
-      if (!m) throw new Error('no market');
-      let { a, c } = m;
-      for (const h of q.prompt.text.matchAll(/(demand|supply) (rises|falls) by (\d+) kg/g)) {
-        const k = Number(h[3]) * (h[2] === 'rises' ? 1 : -1);
-        if (h[1] === 'demand') a += k;
-        else c += k;
-      }
-      const next = { ...m, a, c };
-      expect(answerText(q)).toContain(`₹ ${eqPrice(next).toLocaleString('en-IN')} per kg`);
-      expect(answerText(q)).toContain(`quantity ${eqQuantity(next).toLocaleString('en-IN')} kg`);
-    });
-  });
-
-  it('shift questions never leave a wrong option with the right conclusion', () => {
-    seedsOf('E08.shifts-same-direction', 60, (q) => {
-      for (const o of q.options) if (o.id !== q.answer) expect(o.text).not.toBe(answerText(q));
-    });
-  });
-});
+          });

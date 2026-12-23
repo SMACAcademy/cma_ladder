@@ -12,7 +12,7 @@ import { loadDenylist } from '../../../scripts/audit-originality';
 /** The local originality denylist (env ORIGINALITY_DENYLIST or .audit/denylist.txt); empty when neither exists. */
 const DENYLIST = loadDenylist();
 
-const CONCEPT_IDS = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9'];
+const CONCEPT_IDS = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8'];
 
 const LADDER: [string, string, number, number][] = [
   ['E05.L01', 'lesson', 0, 1],
@@ -85,7 +85,7 @@ function packStrings(): string[] {
 
 const answerOf = (q: McqQuestion) => q.options.find((o) => o.id === q.answer)?.text ?? '';
 const opt = (q: McqQuestion, id: string) => q.options.find((o) => o.id === id)?.text ?? '';
-const hwq = (n: number) => pack.handwritten[n - 1] as McqQuestion;
+const hwq = (n: number) => pack.handwritten.find((q) => q.id === `hw:E05:${String(n).padStart(2, '0')}`) as McqQuestion;
 const r2 = (x: number) => (Math.round(x * 100) / 100).toFixed(2);
 const rs = (x: number) => `₹ ${x.toLocaleString('en-IN')}`;
 
@@ -102,7 +102,7 @@ describe('E05 topic pack', () => {
       expect(c.links.length).toBeGreaterThan(0);
       expect(c.links).not.toContain(c.id);
     }
-    expect(pack.cards).toHaveLength(19);
+    expect(pack.cards).toHaveLength(16);
     for (const id of CONCEPT_IDS) expect(pack.cards.some((c) => c.conceptId === id), id).toBe(true);
     expect(new Set(pack.glossary.map((g) => g.term)).size).toBe(pack.glossary.length);
     expect(pack.glossary.length).toBeGreaterThanOrEqual(10);
@@ -144,15 +144,15 @@ describe('E05 topic pack', () => {
   });
 
   it('cards each carry a worked example and a usual mistake', () => {
-    expect(new Set(pack.cards.map((c) => c.id)).size).toBe(19);
+    expect(new Set(pack.cards.map((c) => c.id)).size).toBe(16);
     for (const c of pack.cards) {
       expect(c.example.length, c.id).toBeGreaterThan(30);
       expect(c.usualMistake.length, c.id).toBeGreaterThan(20);
     }
   });
 
-  it('has 12 hand-written four-option questions', () => {
-    expect(pack.handwritten.map((q) => q.id)).toEqual(Array.from({ length: 12 }, (_, i) => `hw:E05:${String(i + 1).padStart(2, '0')}`));
+  it('has 10 hand-written four-option questions', () => {
+    expect(pack.handwritten.map((q) => q.id)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 11].map((n) => `hw:E05:${String(n).padStart(2, '0')}`));
     for (const q of pack.handwritten) {
       expect(q.kind, q.id).toBe('mcq');
       expect(q.marks, q.id).toBe(1);
@@ -167,7 +167,7 @@ describe('E05 topic pack', () => {
     expect(pack.ladder.find((l) => l.kind === 'guided')?.source.difficulty).toEqual(['medium']);
     expect(pack.ladder.find((l) => l.kind === 'practice')?.source.difficulty).toEqual(['easy']);
     const challenge = pack.ladder.find((l) => l.kind === 'challenge');
-    expect(challenge?.timerSeconds).toBe(45);
+    expect(challenge?.timerSeconds).toBe(72);
     for (const l of pack.ladder) if (l.kind !== 'challenge') expect(l.timerSeconds, l.id).toBeUndefined();
   });
 
@@ -258,17 +258,10 @@ describe('E05 topic pack', () => {
     expect(opt(hwq(8), 'a')).toBe(`${rs(1200 / 30)} and ${(1800 - 12 * 40).toLocaleString('en-IN')} units`);
     expect(opt(hwq(8), 'c')).toBe(`${rs(1800 / 30)} and ${(1800 - 12 * 60).toLocaleString('en-IN')} units`);
     expect(opt(hwq(8), 'd')).toBe(`${rs(80)} and ${(1800 + 12 * 80).toLocaleString('en-IN')} units`);
-    // hw 10: social surplus.
-    expect(answerOf(hwq(10))).toBe(rs(95 - 60 + (120 - 95)));
     // hw 11: new equilibrium quantity.
     expect((1850 + 400) / 30).toBe(75);
     expect(answerOf(hwq(11))).toBe(`${(1850 - 750).toLocaleString('en-IN')} units`);
     expect(opt(hwq(11), 'b')).toBe(`${(800 + 450).toLocaleString('en-IN')} units`);
-    // hw 12: producer surplus and its slips.
-    expect(answerOf(hwq(12))).toBe(rs((1080 * (46 - 10)) / 2));
-    expect(opt(hwq(12), 'a')).toBe(rs(1080 * (46 - 10)));
-    expect(opt(hwq(12), 'c')).toBe(rs(46 * 1080));
-    expect(opt(hwq(12), 'd')).toBe(rs((1080 * (100 - 46)) / 2));
     // Lesson check.
     const c1 = checks[0] as McqQuestion;
     expect(answerOf(c1)).toBe(r2(0.3 / 0.2));

@@ -23,7 +23,7 @@ const concepts: Concept[] = [
   {
     id: 'c2',
     title: 'The law of demand and its exceptions',
-    oneLiner: 'Other things equal, quantity demanded moves opposite to price; the main exceptions are Giffen goods, Veblen goods, conspicuous necessities and expected price rises.',
+    oneLiner: 'Other things equal, quantity demanded moves opposite to price; the main exceptions are Giffen goods, Veblen goods, the bandwagon effect and expected price rises.',
     links: ['c1', 'c3'],
   },
   {
@@ -60,12 +60,6 @@ const concepts: Concept[] = [
     id: 'c8',
     title: 'Cross elasticity',
     oneLiner: '% change in quantity of X ÷ % change in price of Y: positive for substitutes, negative for complements, zero for unrelated goods.',
-    links: ['c4', 'c7'],
-  },
-  {
-    id: 'c9',
-    title: 'Advertisement elasticity',
-    oneLiner: '% change in sales ÷ % change in advertising spending: it tells a firm how far extra advertising lifts sales.',
     links: ['c4', 'c7'],
   },
 ];
@@ -164,12 +158,12 @@ const lesson: LessonBlock[] = [
     type: 'text',
     md: [
       '**From the story to the rules**',
-      '• **Determinants**: the good’s own price, prices of substitutes and complements, disposable income, tastes, expectations, population and its age make-up, national income and its distribution, credit and interest rates, and government taxes, subsidies and bans. Tastes are moved by others too: the **bandwagon (demonstration) effect** raises demand because others buy, the **snob effect** lowers it for the same reason, and the **Veblen effect** raises it because the price is high. **Demand function**: Dx = f(Px, Pr, Y, T, E, N).',
-      '• **Law of demand**: other things equal, quantity demanded moves opposite to price. **Main exceptions**: Giffen goods (an inferior staple whose negative income effect outweighs the substitution effect), Veblen goods (bought for status), conspicuous necessities (part of the expected standard of living), and buying ahead of an expected price rise (strictly a change in expectations, which were held constant). Others listed: speculative goods such as shares, necessaries bought in minimum quantities whatever the price, and incomplete information or impulse buying.',
+      '• **Determinants**: the good’s own price, prices of substitutes and complements, disposable income, tastes, expectations, population and its age make-up, national income and its distribution, credit and interest rates, and government taxes, subsidies and bans. Tastes are moved by others too: the **bandwagon effect** raises demand because others buy, and the **Veblen effect** raises it because the price is high. **Demand function**: Dx = f(Px, Pr, Y, T, E, N).',
+      '• **Law of demand**: other things equal, quantity demanded moves opposite to price. **Main exceptions**: Giffen goods (an inferior staple whose negative income effect outweighs the substitution effect), Veblen or conspicuous goods (wanted because a high price stands for status or quality), the bandwagon effect (bought because others buy), and buying ahead of an expected price rise (strictly a change in expectations, which were held constant). Shares are the usual example: people buy more while the price is climbing.',
       '• **Movement or shift**: own price changes move buyers along the curve (extension or contraction); other determinants shift it (increase or decrease).',
       '• **Price elasticity** = % change in quantity ÷ % change in price, from the original values, reported as a positive number. **Arc**: [ΔQ ÷ (Q1 + Q2)] ÷ [ΔP ÷ (P1 + P2)]. **Point**: (ΔQ ÷ ΔP) × P ÷ Q. **Geometric**: lower segment ÷ upper segment of a straight-line curve.',
       '• **Degrees**: 0 perfectly inelastic (vertical curve); below 1 inelastic; 1 unitary; above 1 elastic; infinite perfectly elastic (horizontal curve).',
-      '• **Income elasticity**: above 1 luxury, 0 to 1 necessity, below 0 inferior. **Cross elasticity**: positive substitutes, negative complements. **Advertisement elasticity**: % change in sales ÷ % change in advertising. These keep their sign.',
+      '• **Income elasticity**: above 1 luxury, 0 to 1 necessity, below 0 inferior. **Cross elasticity**: positive substitutes, negative complements. These keep their sign.',
     ].join('\n'),
   },
   {
@@ -261,9 +255,9 @@ const cards: Card[] = [
   card(
     5,
     'c2',
-    'Veblen goods and conspicuous necessities',
-    'A Veblen good is bought to display wealth, so a higher price can raise its demand. A conspicuous necessity, such as a refrigerator, has become part of the expected standard of living, so it is bought even after a price rise.',
-    `A designer watch sells more after its price is raised to ${r(250000)}; households keep buying smartphones even when prices go up.`,
+    'Veblen (conspicuous) goods',
+    'Goods wanted because they are dear, such as diamond jewellery. Buyers read a high price as a sign of status or of quality, so a price rise can raise demand and a price cut can lower it.',
+    `A designer watch sells more after its price is raised to ${r(250000)}.`,
     'Explaining these by income and substitution effects, which explain the Giffen case.',
   ),
   card(
@@ -339,14 +333,6 @@ const cards: Card[] = [
     'Reading a positive value as complements, or dropping the sign of a negative one.',
   ),
   card(
-    15,
-    'c9',
-    'Advertisement elasticity',
-    'Ea = % change in sales ÷ % change in advertising spending. Above 1: sales respond more than in proportion; between 0 and 1: less than in proportion.',
-    `Budget ${r(400000)} to ${r(500000)} (25%) with Ea = 0.5: sales rise 12.5%, from 8,000 to 9,000 units.`,
-    'Measuring the budget change from the new budget.',
-  ),
-  card(
     16,
     'c4',
     'What makes demand more elastic',
@@ -357,16 +343,16 @@ const cards: Card[] = [
   card(
     17,
     'c1',
-    'Bandwagon, demonstration, snob and Veblen effects',
-    'External effects on tastes. Bandwagon or demonstration effect: a buyer wants a good because others have it, so demand rises. Snob effect: a buyer drops a good because others have it, so demand falls; it depends on what others consume. Veblen effect: a buyer wants a good because it is dear; it depends on the price.',
-    'Friends all buy a new phone and so does Ravi (bandwagon); a rich buyer drops a handbag once it is common (snob); a jeweller raises prices and sells more (Veblen).',
-    'Mixing up the snob and Veblen effects: the first reacts to other buyers, the second to the price.',
+    'Bandwagon and Veblen effects',
+    'Bandwagon effect: a buyer wants a good because others have it, so demand rises with fashion. Veblen effect: a buyer wants a good because it is dear, so demand follows the price.',
+    'Friends all buy a new phone and so does Ravi (bandwagon); a jeweller raises prices and sells more (Veblen).',
+    'Mixing up the two: the first reacts to other buyers, the second to the price.',
   ),
   card(
     18,
     'c2',
     'Other exceptions to the law of demand',
-    'Besides Giffen goods, Veblen goods and conspicuous necessities: speculative goods such as shares, bought more as prices rise; necessaries, bought in minimum quantities whatever the price; and incomplete information or impulse buying. Buying ahead of an expected price rise is strictly a change in expectations, which the law holds constant.',
+    'Besides Giffen and Veblen goods: the bandwagon effect, when people buy a dearer good because others are buying it; and speculation, when people buy a share or a good now because they expect its price to climb. The second is strictly a change in expectations, which the law holds constant.',
     'Investors buy more of a share as its price climbs, expecting it to climb further.',
     'Calling every price rise with more buying a Giffen case.',
   ),
@@ -450,11 +436,11 @@ const handwritten: Question[] = [
     hints: ['Who are the buyers, and is the good a luxury or a cheap staple?'],
     working: [['Reading the case', 'A cheap staple of the poor, bought in larger quantity after a price rise because dearer foods are dropped.']],
     explanation: 'Jowar here is a Giffen good: its negative income effect outweighs the substitution effect.',
-    options: ['a Veblen good', 'a conspicuous necessity', 'a normal good obeying the law of demand', 'a Giffen good'],
+    options: ['a Veblen good', 'a bandwagon good', 'a normal good obeying the law of demand', 'a Giffen good'],
     answer: 'd',
     errors: {
       a: { mistake: 'Mixed it up with a Veblen good.', why: 'A Veblen good is bought for status by the rich; jowar is a staple of the poor.', key: true },
-      b: { mistake: 'Called it a conspicuous necessity.', why: 'A conspicuous necessity is bought because it is part of the expected standard of living, not because dearer foods are dropped.' },
+      b: { mistake: 'Called it the bandwagon effect.', why: 'Bandwagon buyers copy what others buy; these families buy more because dearer foods are out of reach.' },
       c: { mistake: 'Said the law holds.', why: 'More is bought at a higher price, so the law fails here.' },
     },
   }),
@@ -601,27 +587,6 @@ const handwritten: Question[] = [
       d: { mistake: 'Took the new values as the base.', why: 'Percentage changes are measured from the original values.' },
     },
   }),
-  hw({
-    n: 10,
-    conceptId: 'c9',
-    difficulty: 'complex',
-    text: `A firm sells 8,000 units a month with an advertising budget of ${r(400000)}. Its advertisement elasticity of demand is 0.5. If the budget is raised to ${r(500000)}, how many units a month will it sell?`,
-    conventions: [BASE, 'The price and all other determinants stay unchanged.'],
-    hints: ['% change in sales = advertisement elasticity × % change in advertising.'],
-    working: [
-      ['Change in advertising', `${r(100000)} ÷ ${r(400000)} = 25%`],
-      ['Change in sales', '0.5 × 25% = 12.5%'],
-      ['New sales', '8,000 × 1.125 = 9,000'],
-    ],
-    explanation: 'A 25% rise in advertising with elasticity 0.5 lifts sales by 12.5%, to 9,000 units.',
-    options: ['8,800 units', '12,000 units', '10,000 units', '9,000 units'],
-    answer: 'd',
-    errors: {
-      a: { mistake: 'Measured the budget change from the new budget.', why: 'Percentage changes are measured from the original budget.', key: true },
-      b: { mistake: 'Divided the budget change by the elasticity.', why: 'The change in sales is elasticity × change in advertising.' },
-      c: { mistake: 'Raised sales by the same percentage as the budget.', why: 'That holds only for an elasticity of 1.' },
-    },
-  }),
 ];
 
 // ---------------------------------------------------------------- ladder
@@ -650,12 +615,12 @@ const ladder = [
     handwrittenIds: hwIds(6, 7),
   }),
   questionLevel(T, 7, 'medium', 'Exceptions, shifts, income and cross', 10, 0.7, {
-    templateIds: ['E03.law-reasons', 'E03.external-effect-on-demand', 'E03.which-change-shifts-demand', 'E03.income-elasticity-and-class', 'E03.cross-elasticity-and-relation', 'E03.advertisement-new-sales'],
+    templateIds: ['E03.law-reasons', 'E03.external-effect-on-demand', 'E03.which-change-shifts-demand', 'E03.income-elasticity-and-class', 'E03.cross-elasticity-and-relation'],
     handwrittenIds: hwIds(8),
   }),
-  questionLevel(T, 8, 'complex', 'Harder problems', 8, 0.7, { kinds: ['mcq'], difficulty: ['complex'], handwrittenIds: hwIds(9, 10) }),
+  questionLevel(T, 8, 'complex', 'Harder problems', 8, 0.7, { kinds: ['mcq'], difficulty: ['complex'], handwrittenIds: hwIds(9) }),
   questionLevel(T, 9, 'mixed', 'Mixed review', 12, 0.7, { kinds: ['mcq'], difficulty: ['easy', 'medium', 'complex'], handwrittenIds: hwIds(5, 9) }),
-  questionLevel(T, 10, 'challenge', 'Challenge: exam pace', 20, 0.6, { kinds: ['mcq'], difficulty: ['medium', 'complex'] }, { timerSeconds: 45 }),
+  questionLevel(T, 10, 'challenge', 'Challenge: exam pace', 20, 0.6, { kinds: ['mcq'], difficulty: ['medium', 'complex'] }, { timerSeconds: 72 }),
 ];
 
 // ---------------------------------------------------------------- glossary
@@ -666,7 +631,6 @@ const glossary = [
   { term: 'Law of demand', definition: 'Other things remaining the same, quantity demanded moves in the opposite direction to price.' },
   { term: 'Giffen good', definition: 'An inferior staple whose negative income effect outweighs its substitution effect, so more is bought at a higher price.' },
   { term: 'Veblen good', definition: 'A good bought to display wealth, whose demand can rise as its price rises.' },
-  { term: 'Conspicuous necessity', definition: 'A good that has become part of the expected standard of living and is bought even after its price rises.' },
   { term: 'Extension and contraction', definition: 'Movements along the same demand curve caused by a fall or a rise in the good’s own price.' },
   { term: 'Increase and decrease in demand', definition: 'Shifts of the whole demand curve to the right or left, caused by a change in a determinant other than own price.' },
   { term: 'Price elasticity of demand', definition: 'The percentage change in quantity demanded divided by the percentage change in price.' },
@@ -675,7 +639,6 @@ const glossary = [
   { term: 'Total outlay', definition: 'Total spending by buyers on a good: price × quantity demanded.' },
   { term: 'Income elasticity of demand', definition: 'The percentage change in quantity demanded divided by the percentage change in income.' },
   { term: 'Cross elasticity of demand', definition: 'The percentage change in quantity demanded of one good divided by the percentage change in the price of another.' },
-  { term: 'Advertisement elasticity', definition: 'The percentage change in sales divided by the percentage change in advertising spending.' },
 ];
 
 export const pack = definePack({
@@ -686,7 +649,7 @@ export const pack = definePack({
     unitTitle: 'Basic concepts',
     title: 'Demand and its elasticity',
     summary:
-      'What decides demand and how the demand function writes it, the law of demand and its exceptions, movements along and shifts of the curve, and elasticity: price elasticity by the percentage, arc, point, total outlay and geometric methods, with income, cross and advertisement elasticity.',
+      'What decides demand and how the demand function writes it, the law of demand and its exceptions, movements along and shifts of the curve, and elasticity: price elasticity by the percentage, arc, point, total outlay and geometric methods, with income and cross elasticity.',
   },
   concepts,
   lesson,

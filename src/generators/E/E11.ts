@@ -1,12 +1,9 @@
 /**
- * E11 Monopolistic competition and oligopoly: question templates. Paper 4 is MCQ-only in the exam, so
- * 25 of the 27 templates are one-mark, four-option MCQs: theory banks whose wrong options are named
- * confusions, and schedule questions whose wrong options are the exact results of named slips. Two are
- * two-mark true/false-with-reason templates. Curves are given in words or tables. The templates live
- * in helper files; only this file is picked up by the catalogue.
+ * E11 Monopolistic competition, oligopoly and duopoly: question templates, all one-mark, four-option MCQs.
+ * Theory banks use named confusions as wrong options, and schedule questions use the exact results of named
+ * slips. Curves are given in words or tables. Only this file is picked up by the catalogue.
  */
 import type { Template } from '../api';
-import { nashInTableTemplate, oneDominantTemplate } from './E11.games';
 import {
   equilibriumConditionsTemplate,
   excessCapacityTemplate,
@@ -19,23 +16,14 @@ import {
   sellingOrProductionTemplate,
   shortRunLossTemplate,
   supernormalProfitTemplate,
-  tfFeaturesTemplate,
 } from './E11.monopolistic';
 import {
-  cartelQuotaTemplate,
   cartelStatementsTemplate,
-  fringeSalesTemplate,
   kinkedCostChangeTemplate,
-  kinkedElasticitiesTemplate,
   kinkedStatementsTemplate,
-  leaderBestPriceTemplate,
-  leaderKindTemplate,
-  modelTermTemplate,
   oligopolyStatementsTemplate,
-  oligopolyTypeTemplate,
-  otherFormTemplate,
-  tfOligopolyTemplate,
 } from './E11.oligopoly';
+import { conductTemplate, cournotOutputTemplate, duopolyFactsTemplate, duopolyModelTemplate, duopolyPairTemplate, oligopolyFeatureTemplate, twoCurvesTemplate } from './E11.words';
 
 export const templates: Template[] = [
   // easy
@@ -43,29 +31,24 @@ export const templates: Template[] = [
   marketSceneTemplate,
   sellingOrProductionTemplate,
   supernormalProfitTemplate,
-  oligopolyTypeTemplate,
-  otherFormTemplate,
-  leaderKindTemplate,
-  tfFeaturesTemplate,
+  oligopolyFeatureTemplate,
+  conductTemplate,
   // medium
   shortRunLossTemplate,
   equilibriumConditionsTemplate,
   longRunStatementsTemplate,
   oligopolyStatementsTemplate,
-  modelTermTemplate,
   kinkedStatementsTemplate,
-  kinkedElasticitiesTemplate,
   cartelStatementsTemplate,
-  fringeSalesTemplate,
-  nashInTableTemplate,
-  tfOligopolyTemplate,
+  twoCurvesTemplate,
+  duopolyModelTemplate,
+  cournotOutputTemplate,
   // complex
   marketCompareTemplate,
   sellingCostGainTemplate,
   profitScheduleTemplate,
   excessCapacityTemplate,
   kinkedCostChangeTemplate,
-  cartelQuotaTemplate,
-  leaderBestPriceTemplate,
-  oneDominantTemplate,
+  duopolyPairTemplate,
+  duopolyFactsTemplate,
 ] as Template[];

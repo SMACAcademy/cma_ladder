@@ -30,7 +30,6 @@ import {
   shows,
   statementTemplate,
   termTemplate,
-  tfStatementTemplate,
   withRetries,
   type Category,
   type McqBody,
@@ -137,89 +136,18 @@ export const marketSceneTemplate = categoryTemplate({
   hint: 'Count the sellers, then ask whether their products are the same, close substitutes, or without any substitute.',
 });
 
-// ---------------------------------------------------------------- c1 easy: true or false
-
-export const FEATURE_TF: Statement[] = [
-  {
-    text: 'Under monopolistic competition, a firm that raises its price loses some customers but not all of them.',
-    truth: true,
-    reason: 'Differentiation holds some buyers to the brand, but close substitutes draw others away, so the demand curve slopes down and is relatively elastic.',
-    mistake: 'Thought any rise in price loses all the customers, as under perfect competition.',
-    why: 'That happens only with a homogeneous product; a differentiated product keeps some loyal buyers.',
-  },
-  {
-    text: 'Monopolistic competition is a blend of monopoly and perfect competition.',
-    truth: true,
-    reason: 'Each firm is the only seller of its own brand, which is the element of monopoly, while many close substitutes and free entry bring the element of competition.',
-    mistake: 'Treated monopolistic competition as a form of monopoly only.',
-    why: 'It has many sellers and free entry as well as an element of monopoly.',
-  },
-  {
-    text: 'Product differentiation under monopolistic competition may be real or only imagined by buyers.',
-    truth: true,
-    reason: 'What matters is that buyers see the brands as different, whether the difference lies in the product or only in its image.',
-    mistake: 'Thought only a physical difference in the product counts.',
-    why: 'A difference that buyers merely believe in still gives the seller some hold over them.',
-  },
-  {
-    text: 'The less differentiated a firm’s product is from its rivals’, the more elastic its demand curve is.',
-    truth: true,
-    reason: 'When buyers see little difference between brands, a small rise in price sends more of them to a rival.',
-    mistake: 'Reversed the link between differentiation and elasticity.',
-    why: 'Closer substitutes make buyers quicker to switch, so demand is more elastic.',
-  },
-  {
-    text: 'A firm under monopolistic competition faces a perfectly elastic demand curve.',
-    truth: false,
-    reason: 'Its product is differentiated, so it faces a downward-sloping demand curve and has some control over its price.',
-    mistake: 'Gave the monopolistically competitive firm the demand curve of a price taker.',
-    why: 'A perfectly elastic demand curve goes with a homogeneous product.',
-  },
-  {
-    text: 'Barriers to entry are high under monopolistic competition.',
-    truth: false,
-    reason: 'Barriers are comparatively low, so new firms enter when they see profit and existing firms are free to leave.',
-    mistake: 'Took the strong barriers of monopoly for a feature of monopolistic competition.',
-    why: 'Entry and exit are free here, which is why profit does not last.',
-  },
-  {
-    text: 'Each firm under monopolistic competition holds a large share of the market.',
-    truth: false,
-    reason: 'There are many independent firms and each has only a small share of the market.',
-    mistake: 'Took a feature of oligopoly for one of monopolistic competition.',
-    why: 'A few large firms with big shares is oligopoly.',
-  },
-  {
-    text: 'Firms under monopolistic competition sell a homogeneous product.',
-    truth: false,
-    reason: 'Their products are close substitutes but differentiated; a homogeneous product belongs to perfect competition.',
-    mistake: 'Took close substitutes to mean identical products.',
-    why: 'Close substitutes are similar, not the same.',
-  },
-];
-
-export const tfFeaturesTemplate = tfStatementTemplate({
-  name: 'tf-features',
-  conceptId: 'c1',
-  difficulty: 'easy',
-  version: 2,
-  leads: [(c) => `${c.who} notes this point about the many shops of ${c.town}.`, () => 'Consider this statement about monopolistic competition.'],
-  statements: FEATURE_TF,
-  hints: ['Think of many firms selling close, but not identical, products with free entry.'],
-});
-
 // ---------------------------------------------------------------- c1 complex: comparing the market forms
 
 export const COMPARE_STATEMENTS: Statement[] = [
   {
-    text: 'Price is above marginal cost under both monopoly and monopolistic competition, but equals marginal cost under perfect competition.',
+    text: 'Price is above marginal cost under both monopoly and monopolistic competition.',
     truth: true,
     reason: 'A firm with a downward-sloping demand curve has marginal revenue below price, so at MC = MR the price exceeds marginal cost; a price taker’s marginal revenue is the price itself.',
     mistake: 'Did not connect a downward-sloping demand curve with a price above marginal cost.',
     why: 'Where MR lies below price, the output at MC = MR has a price above MC.',
   },
   {
-    text: 'In the long run, a firm under monopolistic competition produces on the falling part of its average cost curve, while a perfectly competitive firm produces at the lowest point.',
+    text: 'In the long run only the perfectly competitive firm produces at the lowest point of average cost, not the firm under monopolistic competition.',
     truth: true,
     reason: 'A downward-sloping demand curve can touch the U-shaped average cost curve only on its falling part; a horizontal one touches it at the bottom.',
     mistake: 'Thought both firms end up at the lowest point of average cost.',
@@ -233,7 +161,7 @@ export const COMPARE_STATEMENTS: Statement[] = [
     why: 'Entry is what wipes supernormal profit away.',
   },
   {
-    text: 'Selling costs are vital under monopolistic competition, are generally low under monopoly and are absent under perfect competition.',
+    text: 'Selling costs matter most under monopolistic competition and are absent under perfect competition.',
     truth: true,
     reason: 'Rival brands must persuade buyers, a monopolist need only inform them, and a price taker can sell all it wants at the market price without advertising.',
     mistake: 'Did not rank the three markets by their need to persuade buyers.',
@@ -273,6 +201,7 @@ export const marketCompareTemplate = statementTemplate({
   name: 'market-compare',
   conceptId: 'c1',
   difficulty: 'complex',
+  version: 2,
   leads: [() => 'Compare perfect competition, monopoly and monopolistic competition.', (c) => `${c.who} is comparing three market forms.`],
   statements: COMPARE_STATEMENTS,
   hints: ['Go through price and MC, the slope of demand, entry, selling costs and the point on the average cost curve.'],

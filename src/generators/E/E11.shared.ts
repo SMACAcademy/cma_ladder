@@ -5,7 +5,7 @@
  * true/false-with-reason bank. The option builders come from the shared objective-paper module, so
  * Paper 4 options look the same as Paper 3 ones. The figures themselves live in `E11.math.ts`.
  */
-import type { CommonError, Difficulty, McqQuestion, TfQuestion } from '@/content/types';
+import type { Difficulty, McqQuestion } from '@/content/types';
 import { formatRupees } from '@/engine/math/money';
 import type { Template } from '../api';
 import type { Rng } from '../rng';
@@ -28,17 +28,9 @@ export {
 
 export const TOPIC = 'E11';
 
-type StaticKeys = 'id' | 'templateId' | 'topicId' | 'conceptId' | 'kind' | 'difficulty' | 'marks';
-export type TfBody = Omit<TfQuestion, StaticKeys>;
-
 /** Static fields of an E11 multiple-choice template: one mark, four options. */
 export function mcqMeta(name: string, conceptId: string, difficulty: Difficulty, version = 1) {
   return { id: `${TOPIC}.${name}`, topicId: TOPIC, conceptId, kind: 'mcq' as const, difficulty, version, marks: 1 };
-}
-
-/** Static fields of an E11 true/false template: two marks, verdict and reason. */
-export function tfMeta(name: string, conceptId: string, difficulty: Difficulty, version = 1) {
-  return { id: `${TOPIC}.${name}`, topicId: TOPIC, conceptId, kind: 'tf' as const, difficulty, version, marks: 2 };
 }
 
 const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
@@ -75,8 +67,6 @@ export const LONG_RUN = 'Long run: firms are free to enter and leave the market.
 export const AT_EQUILIBRIUM = 'The firm is in equilibrium: marginal cost equals marginal revenue and marginal cost cuts marginal revenue from below.';
 export const TABLE_OUTPUTS = 'The firm can choose only the outputs shown in the table.';
 export const SAME_PERIOD = 'All amounts are for the same period.';
-export const NO_AGREEMENT = 'Each firm chooses once, without knowing the other’s choice, and they cannot make a binding agreement.';
-
 export const TOWNS = ['Hosapete', 'Karimnagar', 'Bhilwara', 'Sangli', 'Tezpur', 'Palakkad', 'Rewa', 'Jalna', 'Kurnool', 'Hisar', 'Udupi', 'Bokaro'] as const;
 
 export interface Cast {
@@ -152,12 +142,6 @@ export function termTemplate(p: {
   };
 }
 
-/** Every confused partner exists, differs from its term, and no two definitions are the same. */
-export function termsSound(list: Term[]): boolean {
-  const names = new Set(list.map((t) => t.term));
-  return list.every((t) => names.has(t.confused) && t.confused !== t.term) && new Set(list.map((t) => t.definition)).size === list.length && names.size === list.length;
-}
-
 // ---------------------------------------------------------------- classify a scene
 
 export interface Category {
@@ -216,17 +200,6 @@ export function categoryTemplate(p: {
       return owner.length === 1 && owner[0]?.name === answerText(q) && q.options.every((o) => names.has(o.text) && !barred.includes(o.text));
     },
   };
-}
-
-/** Every partner exists, every scene has one owner, and at least three wrong options always remain. */
-export function categoriesSound(list: Category[]): boolean {
-  const names = new Set(list.map((c) => c.name));
-  const scenes = list.flatMap((c) => c.scenes);
-  const barredOk = (c: Category) => {
-    const barred = c.alsoFits ?? [];
-    return barred.every((b) => names.has(b) && b !== c.name && b !== c.confused) && list.length - 1 - new Set(barred).size >= 3;
-  };
-  return list.length >= 4 && list.every((c) => names.has(c.confused) && c.confused !== c.name && c.scenes.length > 0 && barredOk(c)) && new Set(scenes).size === scenes.length;
 }
 
 // ---------------------------------------------------------------- two-sided picker
@@ -291,12 +264,6 @@ export function pickTemplate(p: {
   };
 }
 
-/** Each side has at least four items, texts are unique and every item is on a known side. */
-export function sidedSound(items: Sided[], sides: string[]): boolean {
-  return new Set(items.map((x) => x.text)).size === items.length && items.every((x) => sides.includes(x.side)) && sides.every((s) => items.filter((x) => x.side === s).length >= 4);
-}
-
-
 // ---------------------------------------------------------------- statements
 
 export interface Statement {
@@ -356,44 +323,4 @@ export function statementTemplate(p: {
       return fits.length === 1 && fits[0]?.id === q.answer;
     },
   };
-}
-
-/** A true/false-with-reason template over a pool of statements, true and false drawn evenly. */
-export function tfStatementTemplate(p: {
-  name: string;
-  conceptId: string;
-  difficulty: Difficulty;
-  leads: ((c: Cast) => string)[];
-  statements: Statement[];
-  hints: string[];
-  version?: number;
-}): Template<TfQuestion> {
-  return {
-    ...tfMeta(p.name, p.conceptId, p.difficulty, p.version),
-    generate(rng): TfBody {
-      const truth = rng.bool();
-      const s = rng.pick(p.statements.filter((x) => x.truth === truth));
-      const wrongVerdict: CommonError<boolean> = err(!truth, s.mistake, s.why, true);
-      return {
-        prompt: { text: `${rng.pick(p.leads)(cast(rng))}\n\n“${s.text}”\n\nIs the statement true or false? Give the reason.` },
-        conventions: [],
-        hints: p.hints,
-        working: [{ title: truth ? 'Why it is true' : 'Why it is false', text: s.reason }],
-        explanation: `${truth ? 'True' : 'False'}. ${s.reason}`,
-        answer: truth,
-        reason: s.reason,
-        errors: [wrongVerdict],
-      };
-    },
-    verify(q) {
-      const quoted = /“([^”]+)”/.exec(q.prompt.text)?.[1];
-      const s = p.statements.find((x) => x.text === quoted);
-      return s !== undefined && s.truth === q.answer && s.reason === q.reason && q.errors.every((e) => e.value !== q.answer);
-    },
-  };
-}
-
-/** Statement texts are unique, and each verdict has at least four statements. */
-export function statementsSound(list: Statement[]): boolean {
-  return new Set(list.map((s) => s.text)).size === list.length && list.filter((s) => s.truth).length >= 4 && list.filter((s) => !s.truth).length >= 4;
 }

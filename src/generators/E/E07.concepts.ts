@@ -1,8 +1,8 @@
 /**
- * E07 cost concepts: explicit, implicit and economic costs with normal profit (c1), the pairs of cost
- * concepts with opportunity and sunk costs (c2), and fixed, variable, semi-variable and stair-step
- * costs with the short and long run (c3). The key confusions are stopping at the accounting figure,
- * adding up every rejected alternative, and counting a sunk cost in a decision.
+ * E07 cost concepts: explicit, implicit and economic costs with normal profit (c1), real, private and social cost
+ * with opportunity cost (c2), and fixed and variable
+ * costs with the short and long run (c3). The key confusions are stopping at the accounting figure
+ * and adding up every rejected alternative.
  */
 import type { McqQuestion } from '@/content/types';
 import { rich, table } from '@/content/rich';
@@ -20,7 +20,6 @@ import {
   person,
   pickTemplate,
   readNumber,
-  rupeesIn,
   shows,
   termTemplate,
   textMcq,
@@ -42,20 +41,21 @@ export const IMPLICIT = 'Implicit cost';
 
 export const EXPLICIT_ITEMS: Sided[] = [
   { text: 'Wages paid to the workers on the shop floor', side: EXPLICIT, why: 'Cash goes to people outside the firm, so it is an explicit cost.', mistake: 'Took a cash payment for an implicit cost.' },
-  { text: 'Rent paid to the landlord of a hired godown', side: EXPLICIT, why: 'The rent is paid to an outsider and recorded in the accounts, so it is an explicit cost.', mistake: 'Took rent paid to an outsider for an implicit cost.', trap: true },
-  { text: 'Interest paid to a bank on a business loan', side: EXPLICIT, why: 'Interest on borrowed money is a cash payment to a lender, so it is an explicit cost.', mistake: 'Took interest paid to a bank for the interest forgone on the owner’s own money.', trap: true },
-  { text: 'The bill for raw materials bought this month', side: EXPLICIT, why: 'A payment to a supplier is an explicit cost.', mistake: 'Took a supplier’s bill for an implicit cost.' },
+  { text: 'Rent paid every month to the landlord of a hired godown', side: EXPLICIT, why: 'The rent is paid to an outsider and recorded in the accounts, so it is an explicit cost.', mistake: 'Took rent paid to an outsider for an implicit cost.', trap: true },
+  { text: 'Interest paid each quarter to a bank on a business loan', side: EXPLICIT, why: 'Interest on borrowed money is a cash payment to a lender, so it is an explicit cost.', mistake: 'Took interest paid to a bank for the interest forgone on the owner’s own money.', trap: true },
+  { text: 'The bill from a supplier for raw materials bought this month', side: EXPLICIT, why: 'A payment to a supplier is an explicit cost.', mistake: 'Took a supplier’s bill for an implicit cost.' },
   { text: 'Charges paid for fuel and power', side: EXPLICIT, why: 'A payment to a supplier of fuel and power is an explicit cost.', mistake: 'Took a cash payment for an implicit cost.' },
-  { text: 'The salary the owner could earn by working for another firm', side: IMPLICIT, why: 'Nothing is paid out, but the owner gives up that salary, so it is an implicit cost.', mistake: 'Thought a cost needs a cash payment.', trap: true },
-  { text: 'The interest the owner’s own capital would earn in its next best use', side: IMPLICIT, why: 'The owner’s money earns nothing separately in the business, so the interest forgone is an implicit cost.', mistake: 'Took interest forgone for interest paid.', trap: true },
-  { text: 'The rent the owner’s own building could fetch if let out', side: IMPLICIT, why: 'The firm pays no rent for it, but the rent given up is an implicit cost.', mistake: 'Thought the use of an owned building costs nothing.' },
-  { text: 'The normal profit the owner needs to stay in this line of business', side: IMPLICIT, why: 'Normal profit is part of implicit cost: it is what the owner’s resources could earn elsewhere.', mistake: 'Thought normal profit lies outside cost.' },
+  { text: 'The salary the owner could earn in another firm', side: IMPLICIT, why: 'Nothing is paid out, but the owner gives up that salary, so it is an implicit cost.', mistake: 'Thought a cost needs a cash payment.', trap: true },
+  { text: 'The interest the owner’s capital could earn in a bank', side: IMPLICIT, why: 'The owner’s money earns nothing separately in the business, so the interest forgone is an implicit cost.', mistake: 'Took interest forgone for interest paid.', trap: true },
+  { text: 'The rent the owner’s building could fetch if let out', side: IMPLICIT, why: 'The firm pays no rent for it, but the rent given up is an implicit cost.', mistake: 'Thought the use of an owned building costs nothing.' },
+  { text: 'The hire that the owner’s van could fetch from others', side: IMPLICIT, why: 'Nobody is paid for the van, but the hire given up is an implicit cost.', mistake: 'Thought the use of an owned van costs nothing.' },
 ];
 
 export const explicitOrImplicitTemplate = pickTemplate({
   name: 'explicit-or-implicit',
   conceptId: 'c1',
   difficulty: 'easy',
+  version: 2,
   asks: { [EXPLICIT]: 'Which of these is an explicit cost?', [IMPLICIT]: 'Which of these is an implicit cost?' },
   leads: [
     (rng) => `${person(rng)} is listing the costs of a small business.`,
@@ -69,107 +69,86 @@ export const explicitOrImplicitTemplate = pickTemplate({
 // ---------------------------------------------------------------- c2 easy: terms
 
 export const COST_TERMS: Term[] = [
-  { term: 'Outlay cost', definition: 'An actual spending of funds, such as wages, materials or rent, recorded in the accounts.', confused: 'Opportunity cost' },
-  { term: 'Opportunity cost', definition: 'The value of the next best alternative given up by choosing an action; in general it is not recorded in the accounts.', confused: 'Outlay cost' },
-  { term: 'Direct cost', definition: 'A cost that can be readily traced to a particular product, process or plant.', confused: 'Indirect cost' },
-  { term: 'Indirect cost', definition: 'A cost that cannot be easily traced to one product or process, such as a common cost that benefits all products.', confused: 'Direct cost' },
-  { term: 'Incremental cost', definition: 'The additional cost a firm takes on as a result of a business decision.', confused: 'Sunk cost' },
-  { term: 'Sunk cost', definition: 'A cost already incurred once and for all, which cannot be recovered or reversed.', confused: 'Incremental cost' },
-  { term: 'Historical cost', definition: 'The cost actually incurred in the past to acquire an asset.', confused: 'Replacement cost' },
-  { term: 'Replacement cost', definition: 'The money that has to be spent now to replace an old asset.', confused: 'Historical cost' },
-  { term: 'Private cost', definition: 'The cost actually incurred or provided for by a firm, whether explicit or implicit.', confused: 'Social cost' },
-  { term: 'Social cost', definition: 'The total cost that society bears for a business activity: private cost plus external cost.', confused: 'Private cost' },
+  { term: 'Real cost', definition: 'The effort of all kinds of labour, with the waiting and sacrifice of those who save, that goes into making a good.', confused: 'Explicit cost' },
+  { term: 'Explicit cost', definition: 'Money actually paid to others for resources bought or hired, such as wages, materials and rent, and entered in the accounts.', confused: 'Implicit cost' },
+  { term: 'Implicit cost', definition: 'The estimated earnings of resources that belong to the owner and are used in the business without any payment.', confused: 'Explicit cost' },
+  { term: 'Opportunity cost', definition: 'The value of the next best alternative that is given up when one course of action is chosen.', confused: 'Real cost' },
+  { term: 'Private cost', definition: 'The cost of production that falls on the firm itself, leaving out any harm or benefit to others.', confused: 'Social cost' },
+  { term: 'Social cost', definition: 'The cost that society as a whole bears for an activity: the firm’s own cost with the harm done to others added.', confused: 'Private cost' },
 ];
 
 export const costTermTemplate = termTemplate({
   name: 'cost-term',
   conceptId: 'c2',
   difficulty: 'easy',
+  version: 2,
   terms: COST_TERMS,
   noun: 'cost concept',
-  hint: 'Each pair turns on one question: was money spent, can it be traced, is it still to come, is it old or new, and who bears it?',
+  hint: 'Ask what is being measured: effort, money paid, the owner’s own resources, or an alternative given up. Then ask who bears it.',
 });
 
 // ---------------------------------------------------------------- c2 medium: which cost is in the scene?
 
 export const COST_SCENES: Category[] = [
   {
-    name: 'Sunk cost',
-    meaning: 'already incurred once and for all, and it cannot be recovered whatever the firm decides now.',
-    confused: 'Incremental cost',
-    alsoFits: ['Historical cost'],
+    name: 'Real cost',
+    meaning: 'the toil, waiting and sacrifice behind a good, not a sum of money.',
+    confused: 'Explicit cost',
     scenes: [
-      'A soap maker spent ₹ 6,00,000 on a television campaign last year. The money cannot be got back, whatever the firm does next.',
-      'A drug company paid for three years of research on a formula that it has now dropped. None of that spending can be recovered.',
-      'A shipping firm built a jetty that has no other use and no buyer. The money that went into it is gone.',
+      'A writer on village crafts measures a carpet not in rupees but by the months of toil the weavers put into it.',
+      'A student describes the cost of a dam as the hard labour of its builders and the waiting of the families whose savings paid for it.',
     ],
   },
   {
-    name: 'Incremental cost',
-    meaning: 'the additional cost that comes from a business decision.',
-    confused: 'Sunk cost',
-    alsoFits: ['Replacement cost'],
+    name: 'Explicit cost',
+    meaning: 'money actually paid to outsiders for resources, and entered in the accounts.',
+    confused: 'Implicit cost',
+    alsoFits: ['Private cost'],
     scenes: [
-      'A garment unit is deciding whether to add a night shift. It adds up the extra wages, power and supervision that the shift alone would bring.',
-      'A bakery is thinking of launching a range of cakes. It works out the additional spending the new line would cause.',
-      'A courier firm wants to know what its costs would go up by if it took on a large new client.',
+      'A printing press pays ₹ 60,000 for paper and ₹ 12,000 as interest to a bank, and enters both in its books.',
+      'A tea stall pays its two helpers ₹ 18,000 in wages for the month.',
+      'A garment unit hires a shed from its neighbour and pays ₹ 35,000 a month as rent.',
+    ],
+  },
+  {
+    name: 'Implicit cost',
+    meaning: 'the estimated earnings of the owner’s own resources, for which nobody is paid.',
+    confused: 'Explicit cost',
+    alsoFits: ['Private cost', 'Opportunity cost'],
+    scenes: [
+      'A baker runs the shop in a building the family owns. No rent is paid, but the usual rent of such a building is counted.',
+      'A potter puts personal savings into the kiln. Nobody is paid interest, but the usual interest on that sum is counted.',
+      'A tailor works full time in the family’s own unit without a salary, and the usual pay for that work is counted.',
     ],
   },
   {
     name: 'Opportunity cost',
     meaning: 'the value of the next best alternative that was given up.',
-    confused: 'Incremental cost',
+    confused: 'Real cost',
+    alsoFits: ['Implicit cost'],
     scenes: [
-      'A restaurant owner houses the kitchen staff in a spare flat, and gives up the ₹ 25,000 a month it could have been let for.',
       'A farmer grows turmeric on a plot that could otherwise have earned ₹ 90,000 under sugarcane, the best other crop.',
       'A consultant spends a day on a free workshop and turns down the best paying assignment on offer for that day.',
+      'A country moves steel and labour into making tanks, and counts the tractors it could have made with them.',
     ],
   },
   {
-    name: 'Historical cost',
-    meaning: 'what was actually paid in the past to acquire the asset.',
-    confused: 'Replacement cost',
-    alsoFits: ['Sunk cost'],
+    name: 'Private cost',
+    meaning: 'the cost that falls on the firm itself.',
+    confused: 'Social cost',
+    alsoFits: ['Explicit cost', 'Implicit cost'],
     scenes: [
-      'The accounts of a printing press carry its machine at ₹ 12,00,000, the price paid for it in 2017.',
-      'A hospital values its scanner at what it paid the supplier nine years ago.',
-    ],
-  },
-  {
-    name: 'Replacement cost',
-    meaning: 'what has to be spent now to replace the old asset.',
-    confused: 'Historical cost',
-    alsoFits: ['Incremental cost'],
-    scenes: [
-      'A taxi operator checks what the same model of car would cost if bought today in place of the worn-out one.',
-      'A press owner finds that a new machine to take the place of the old one would now cost ₹ 19,00,000.',
+      'A dye works adds up everything it bears itself to make a batch of dye. The harm its waste does to the river is left out.',
+      'A brick kiln works out what each brick costs the kiln, and says the smoke over the village is not its concern.',
     ],
   },
   {
     name: 'Social cost',
-    meaning: 'the total cost borne by society: the firm’s private cost plus the external cost.',
-    confused: 'Indirect cost',
+    meaning: 'the firm’s private cost with the harm done to others added.',
+    confused: 'Private cost',
     scenes: [
-      'A tannery’s own costs are ₹ 40 lakh a year, and its waste adds a further ₹ 15 lakh of damage to the river and to the farms downstream. All of it taken together is the cost that matters here.',
+      'A tannery’s own costs are ₹ 40 lakh a year, and its waste does ₹ 15 lakh of damage to farms downstream. An inspector puts the cost of its output at ₹ 55 lakh.',
       'A cement plant’s spending is added to the harm its dust does to nearby villages, to measure what its output really costs the community.',
-    ],
-  },
-  {
-    name: 'Direct cost',
-    meaning: 'readily traced to a particular product, process or plant.',
-    confused: 'Indirect cost',
-    scenes: [
-      'A tailoring unit can say exactly how many metres of cloth went into each batch of shirts.',
-      'A furniture maker records the teak used for each order of tables against that order.',
-    ],
-  },
-  {
-    name: 'Indirect cost',
-    meaning: 'not easily traced to one product, because it serves several together.',
-    confused: 'Direct cost',
-    scenes: [
-      'A factory making three products pays one security contract for the whole site, and cannot say how much of it belongs to each product.',
-      'A food company’s head office serves all its brands, and its cost has to be shared out among them.',
     ],
   },
 ];
@@ -178,9 +157,10 @@ export const costSceneTemplate = categoryTemplate({
   name: 'cost-concept-in-a-scene',
   conceptId: 'c2',
   difficulty: 'medium',
+  version: 2,
   categories: COST_SCENES,
   ask: 'Which cost concept does this show best?',
-  hint: 'Ask whether the money is gone, still to come, given up, old, new, traceable, or borne by others.',
+  hint: 'Ask whether the case is about effort, a payment, the owner’s own resources, something given up, or harm to others.',
 });
 
 // ---------------------------------------------------------------- c3 easy: fixed or variable
@@ -208,58 +188,6 @@ export const fixedOrVariableTemplate = pickTemplate({
   leads: [(rng) => `${firm(rng)} is sorting its monthly costs.`, (rng) => `${person(rng)} is reading the cost statement of a factory.`, () => 'A factory’s monthly costs include the four items below.'],
   items: FIXED_VARIABLE_ITEMS,
   hints: ['Ask what happens to the cost if output doubles next month. A fixed cost stays where it is; a variable cost goes up.'],
-});
-
-// ---------------------------------------------------------------- c3 medium: how does the cost behave?
-
-export const BEHAVIOURS: Category[] = [
-  {
-    name: 'Fixed cost',
-    meaning: 'the same amount at every output, within the capacity of the plant.',
-    confused: 'Stair-step cost',
-    scenes: [
-      'A dairy pays ₹ 75,000 a month for its premises, whether it packs 2,000 litres a day or 9,000.',
-      'A mill pays the same yearly premium on its building at every level of output.',
-    ],
-  },
-  {
-    name: 'Variable cost',
-    meaning: 'zero at no output, and rising as output rises.',
-    confused: 'Semi-variable cost',
-    scenes: [
-      'A box maker pays for cardboard by the sheet. It buys none in a month with no orders, and more in every busier month.',
-      'A printer pays only for the paper and ink used, and that bill grows with every extra job.',
-    ],
-  },
-  {
-    name: 'Semi-variable cost',
-    meaning: 'partly fixed and partly variable: a set charge plus an amount that moves with use.',
-    confused: 'Stair-step cost',
-    scenes: [
-      'A transport firm hires a forklift for a set ₹ 8,000 a month, plus a charge for each hour it runs.',
-      'A courier firm pays a set monthly rent for each van, plus a charge for every kilometre driven.',
-      'A factory’s water bill has a set connection charge, plus a rate for each kilolitre used.',
-    ],
-  },
-  {
-    name: 'Stair-step cost',
-    meaning: 'constant over a range of output, then a sudden jump to a higher level once output crosses a limit.',
-    confused: 'Semi-variable cost',
-    scenes: [
-      'A coaching centre has one instructor for up to 40 students. The 41st student means a second instructor, and the salary bill jumps.',
-      'A call centre adds one team leader for every 30 operators, so its supervision cost stays flat and then leaps.',
-      'A warehouse rents one more storage bay each time its stock crosses a set level, and the rent stays the same until the next bay is needed.',
-    ],
-  },
-];
-
-export const behaviourTemplate = categoryTemplate({
-  name: 'cost-behaviour-scene',
-  conceptId: 'c3',
-  difficulty: 'medium',
-  categories: BEHAVIOURS,
-  ask: 'How does this cost behave as output changes?',
-  hint: 'Picture the cost as output grows: flat, a steady rise from zero, a fixed part plus a rise, or flat stretches with sudden jumps.',
 });
 
 // ---------------------------------------------------------------- c3 medium: true or false
@@ -392,7 +320,7 @@ export const profitVerdictTemplate: Template<McqQuestion> = {
     return textMcq(rng, {
       prompt: rich(`${firm(rng)} has the figures below. The owner’s capital could earn ${f.rate}% a year in its next best use. Which description of the year’s result is right?`, [factsTable(f, revenue)]),
       conventions: [NORMAL_RETURN],
-      hints: ['Add the explicit and the implicit costs, then compare the total with revenue.', 'Normal profit is part of implicit cost.'],
+      hints: ['Add the explicit and the implicit costs, then compare the total with revenue.', 'Normal profit is all the owner earns when revenue just equals the total.'],
       working: [
         { title: 'Explicit cost', text: `${rs(f.wages)} + ${rs(f.materials)} + ${rs(f.rent)} = ${rs(f.explicit)}` },
         { title: 'Implicit cost', text: `${rs(f.salary)} + ${rs(f.interest)} = ${rs(implicit)}` },
@@ -452,47 +380,5 @@ export const opportunityCostTemplate: Template<McqQuestion> = {
     const others = rows.filter((r) => (r[0] ?? '').toLowerCase() !== chosen.toLowerCase());
     if (others.length !== 3) return false;
     return shows(q, others.map((r) => readNumber(r[1])).sort((a, b) => b - a)[0] ?? NaN);
-  },
-};
-
-// ---------------------------------------------------------------- c2 complex: a sunk cost in a decision
-
-const gain = (n: number) => `A gain of ${rs(n)}`;
-const lossOf = (n: number) => `A loss of ${rs(n)}`;
-const PROJECTS = ['an export order of printed fabric', 'a new mobile application', 'a half-built cold store', 'a trial batch of herbal soap'];
-
-export const sunkDecisionTemplate: Template<McqQuestion> = {
-  ...mcqMeta('sunk-cost-in-a-decision', 'c2', 'complex'),
-  generate: withRetries((rng): McqBody | null => {
-    const sunk = rng.step(400000, 1500000, 50000);
-    const more = rng.step(200000, 800000, 50000);
-    const worthwhile = rng.bool();
-    const gap = rng.step(100000, 400000, 50000);
-    if (!worthwhile && gap >= more) return null;
-    const income = worthwhile ? more + gap : more - gap;
-    if (income >= sunk + more) return null;
-    const name = firm(rng);
-    const project = rng.pick(PROJECTS);
-    return textMcq(rng, {
-      prompt: rich(`${name} has already spent ${rs(sunk)} on ${project}, and none of it can be recovered. Going on would cost a further ${rs(more)} and bring in ${rs(income)}. If the firm stops now, it pays nothing more and receives nothing. What difference does going on make to the firm, compared with stopping now?`),
-      conventions: ['There is no other use for the further spending, and the figures are certain.'],
-      hints: ['Money already gone is the same whichever way the firm decides.', 'Compare only what changes between going on and stopping.'],
-      working: [
-        { title: 'Set aside the sunk cost', text: `${rs(sunk)} is gone either way, so it does not enter the decision.` },
-        { title: 'Compare what changes', text: worthwhile ? `Further receipts ${rs(income)} − further cost ${rs(more)} = ${rs(gap)}` : `Further cost ${rs(more)} − further receipts ${rs(income)} = ${rs(gap)} more spent than received` },
-      ],
-      explanation: `The ${rs(sunk)} is sunk. Going on adds ${rs(income)} of receipts for ${rs(more)} of further cost, ${worthwhile ? 'a gain' : 'a loss'} of ${rs(gap)} against stopping now.`,
-      correct: worthwhile ? gain(gap) : lossOf(gap),
-      errors: [
-        err(lossOf(sunk + more - income), 'Counted the sunk cost in the decision.', 'The money already spent cannot be recovered either way, so it should not affect the choice.', true),
-        err(gain(income), 'Left out the further cost.', `Going on brings in ${rs(income)} but needs ${rs(more)} more to be spent.`),
-        err(lossOf(sunk + more), 'Added up the costs and left out the receipts.', 'Going on also brings in receipts, and the money already spent is common to both choices.'),
-      ],
-    });
-  }),
-  verify(q) {
-    const [sunk, more, income] = rupeesIn(q.prompt.text);
-    if (sunk === undefined || more === undefined || income === undefined) return false;
-    return readNumber(answerText(q)) === Math.abs(income - more) && answerText(q).startsWith(income > more ? 'A gain' : 'A loss');
   },
 };

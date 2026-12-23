@@ -1,7 +1,6 @@
 /**
- * E08 word-option templates: what a market and a price are, how markets are classified, the four
- * market structures, the language of revenue, the behavioural principles, and how shifts of demand
- * and supply move equilibrium. Bank templates are verified from the marker each prompt carries; the
+ * E08 word-option templates: what a market is, how markets are classified, the four
+ * market structures, the language of revenue and the behavioural principles. Bank templates are verified from the marker each prompt carries; the
  * custom ones (the sign of MR, a position on a straight-line demand curve, the shut-down decision)
  * recompute their answer from the printed figures.
  */
@@ -9,137 +8,66 @@ import type { McqQuestion } from '@/content/types';
 import { rich } from '@/content/rich';
 import { formatRupees } from '@/engine/math/money';
 import type { Template } from '../api';
-import { CETERIS, IGNORE_SIGN, MR_RULE, answerText, bankTemplate, err, firm, mcqMeta, rupeesIn, textMcq, w, withRetries, type BankItem, type McqBody, type Wrong } from './E08.shared';
+import { IGNORE_SIGN, MR_RULE, answerText, bankTemplate, err, firm, mcqMeta, rupeesIn, textMcq, w, withRetries, type BankItem, type McqBody, type Wrong } from './E08.shared';
 
-// ---------------------------------------------------------------- c1: market, price and value
+// ---------------------------------------------------------------- c2: what a market is
 
 const MEANING: BankItem[] = [
   {
     marker: 'market in economics',
     stems: ['What does the word market in economics mean?', 'Which statement best describes a market in economics?'],
-    correct: 'All the buyers and sellers of a good or service whose dealings settle its price',
+    correct: 'The buyers and sellers of a good who deal with one another',
     wrong: [
-      w('A fixed place where buyers and sellers meet in person', 'Took the everyday meaning of market.', 'A market needs no fixed place: goods sold online or through a classified advertisement still have a market.', true),
-      w('The shops of one town selling one kind of good', 'Limited a market to one town.', 'A market extends as far as buyers and sellers can deal with each other.'),
+      w('A fixed place where buyers and sellers meet in person', 'Took the everyday meaning of market.', 'A market needs no fixed place: goods sold online or by telephone still have a market.', true),
+      w('The shops of one town that sell one kind of good', 'Limited a market to one town.', 'A market extends as far as buyers and sellers can deal with each other.'),
       w('The government office that fixes the price of a good', 'Took a market as a price-fixing authority.', 'In a market, price comes from the dealings of buyers and sellers.'),
     ],
     hint: 'Ask whether a meeting place is really needed.',
-    working: 'A market is a collection of buyers and sellers with the potential to trade; their dealings determine the price.',
-    explanation: 'A market is defined by buyers and sellers who influence the price, not by a place.',
+    working: 'What makes a market is contact between buyers and sellers, through which goods change hands.',
+    explanation: 'A market is defined by buyers and sellers in contact, not by a place.',
   },
   {
-    marker: 'an element of a market',
-    stems: ['Which of these is NOT an element of a market?', 'Pick the item that is not an element of a market.'],
-    correct: 'A permanent building where trading takes place',
+    marker: 'must be present',
+    stems: ['What must be present for a market to exist?', 'Which of these must be present before we can speak of a market?'],
+    correct: 'Contact between buyers and sellers',
     wrong: [
-      w('Buyers and sellers', 'Thought the parties to a trade are optional.', 'Buyers and sellers are the first element of a market.', true),
-      w('A product or service', 'Thought a market needs nothing to trade.', 'There must be a good or service to exchange.'),
-      w('Knowledge about market conditions', 'Thought market knowledge is not needed.', 'Buyers and sellers need to know market conditions to bargain.'),
-      w('One price for the product at a given time', 'Dropped the single price from the list.', 'A single price at a given time is one of the elements.'),
+      w('A building in which goods are shown', 'Took a market as a place.', 'Deals can be struck by telephone or online, with no building.', true),
+      w('A large number of sellers', 'Took perfect competition for every market.', 'A monopoly has one seller and is a market too.'),
+      w('A price fixed by the government', 'Thought a market needs an official price.', 'Buyers and sellers settle prices between them.'),
     ],
-    hint: 'Five elements are listed: parties, a product, bargaining, knowledge and one price.',
-    working: 'The elements are buyers and sellers, a product or service, bargaining, knowledge of conditions and one price at a given time. A building is not among them.',
-    explanation: 'A market can run online or by telephone, so a building is not an element of it.',
+    hint: 'What is common to a village fair and a website?',
+    working: 'Goods change hands because buyers and sellers are in touch with one another.',
+    explanation: 'Contact is enough; the place, the number of sellers and the rules on price can differ.',
   },
   {
-    marker: 'free good',
-    stems: ['Which item is a free good?', 'Which of these would an economist call a free good?'],
-    correct: 'Sunlight on an open field',
+    marker: 'sold only on a website',
+    stems: ['Second-hand books are sold only on a website, and buyer and seller never meet. Is there a market?', 'Buyers and sellers of used phones, sold only on a website, live in different States. Is there a market?'],
+    correct: 'Yes, since buyers and sellers are in contact',
     wrong: [
-      w('Bottled drinking water', 'Took anything natural as a free good.', 'Bottled water is scarce relative to demand, costs resources and commands a price, so it is an economic good.', true),
-      w('A used car', 'Took a second-hand item as free.', 'A used car is scarce and has a price.'),
-      w('A government notebook sold at a low price', 'Took a low price as a zero price.', 'A low price is still a price; the notebook uses scarce resources.'),
+      w('No, since there is no common meeting place', 'Took a market as a place.', 'No place is needed as long as the two sides can deal with each other.', true),
+      w('No, since the goods are not new', 'Thought only new goods have a market.', 'Used goods are bought and sold like any others.'),
+      w('Yes, but only if a shop is opened later', 'Thought an online sale does not count.', 'The sale on the website is already an exchange between buyer and seller.'),
     ],
-    hint: 'A free good is abundant and needs no sacrifice to obtain.',
-    working: 'Free goods are so abundant that they have no opportunity cost and no price. Sunlight fits; the others use scarce resources.',
-    explanation: 'Free goods are abundant and have no price; economic goods are scarce, have an opportunity cost and command a price.',
+    hint: 'Do buyers and sellers deal with each other?',
+    working: 'The website brings the two sides into contact, and goods are exchanged.',
+    explanation: 'Contact, not a place, makes a market.',
   },
   {
-    marker: 'economic good',
-    stems: ['What makes something an economic good?', 'An economic good is one that:'],
-    correct: 'is scarce relative to its demand, has an opportunity cost and commands a price',
+    marker: 'one firm sells',
+    stems: ['In a town, one firm sells piped water to all homes. Which statement is right?', 'Only one firm sells electricity in a region. Which statement is right?'],
+    correct: 'It is a market with a single seller',
     wrong: [
-      w('is abundant, so that it needs no cost to obtain', 'Described a free good.', 'Abundance with no cost describes a free good.', true),
-      w('is produced only by the government', 'Linked the term to who produces.', 'The idea rests on scarcity, not on the producer.'),
-      w('is used only by business firms', 'Linked the term to who uses it.', 'Households buy economic goods too.'),
+      w('It is not a market, as there is no rival', 'Thought a market needs competition.', 'Buyers and a seller are in contact, so there is a market, though not a competitive one.', true),
+      w('It is a perfect market, as all pay one price', 'Took one price as proof of perfect competition.', 'Perfect competition needs many sellers.'),
+      w('It is a market with a single buyer', 'Swapped seller and buyer.', 'All the homes are buyers.'),
     ],
-    hint: 'Think of scarcity.',
-    working: 'Scarcity relative to demand gives a good an opportunity cost, and so a price.',
-    explanation: 'Scarcity is what makes a good economic: it is exchanged in the market and commands a price.',
+    hint: 'Count the sellers and the buyers.',
+    working: 'There are many buyers and one seller, in contact with each other.',
+    explanation: 'A market can have any number of sellers; with one it is a monopoly.',
   },
 ];
 
-export const marketMeaningTemplate = bankTemplate('market-meaning', 'c1', 'easy', MEANING);
-
-const VALUE: BankItem[] = [
-  {
-    marker: 'value in use',
-    stems: ['What does value in use refer to?', 'The term value in use means:'],
-    correct: 'The usefulness of a thing, its power to satisfy a human need',
-    wrong: [
-      w('The amount of other goods a thing can command in exchange', 'Gave value in exchange.', 'What a thing commands in exchange is its value in exchange, not its value in use.', true),
-      w('The money value of a thing at market price', 'Gave price.', 'Price is exchange value expressed in money.'),
-      w('The personal attachment an owner feels to a thing', 'Gave sentimental value.', 'A personal attachment is sentimental value.'),
-    ],
-    hint: 'The clue is the word use.',
-    working: 'Value in use is utility: the attribute of satisfying a need.',
-    explanation: 'Value in use is utility; value in exchange is what the thing commands in the market.',
-  },
-  {
-    marker: 'value in exchange',
-    stems: ['What does value in exchange refer to?', 'The term value in exchange means:'],
-    correct: 'The amount of other goods and services a thing can command in the market',
-    wrong: [
-      w('The usefulness of a thing to its owner', 'Gave value in use.', 'Usefulness is value in use.', true),
-      w('The cost of producing a thing', 'Took cost as exchange value.', 'Exchange value is what others give up to get the thing, whatever it cost to make.'),
-      w('The sentimental worth of a thing to its owner', 'Gave sentimental value.', 'Sentimental value is subjective and has no standing in a market.'),
-    ],
-    hint: 'Ask what the thing fetches from others.',
-    working: 'Value in exchange is measured by what someone will give up in other goods and services to get the thing.',
-    explanation: 'Value in exchange is command over other goods; money measures it because money stands for all the other goods given up.',
-  },
-  {
-    marker: 'concerned with',
-    stems: ['Which kind of value is economics concerned with?', 'Economic analysis of a market is concerned with which kind of value?'],
-    correct: 'Exchange value',
-    wrong: [
-      w('Sentimental value', 'Took personal worth as economic value.', 'Sentimental value is subjective and means little in a market economy.', true),
-      w('Value in use alone', 'Stopped at usefulness.', 'Prices record what is exchanged, not usefulness alone.'),
-      w('Value on the books of the seller', 'Took an accounting figure as economic value.', 'Book figures are not what buyers give up in the market.'),
-    ],
-    hint: 'A market records what people actually give up.',
-    working: 'A price records exchange, so economics works with exchange value.',
-    explanation: 'Economics is concerned with exchange value, which is settled in the market.',
-  },
-  {
-    marker: 'expresses',
-    stems: ['Price expresses which of the following?', 'In a market, the price of a good expresses what?'],
-    correct: 'Its value in relation to money, the money for which it will exchange',
-    wrong: [
-      w('Its usefulness to the buyer', 'Took price as a measure of usefulness.', 'Water is highly useful and cheap; price measures exchange value, not usefulness.', true),
-      w('Its cost of production alone', 'Took price as cost.', 'Price comes from buyers and sellers dealing in the market.'),
-      w('Its sentimental worth to the seller', 'Took price as sentimental worth.', 'Sentimental worth does not set a market price.'),
-    ],
-    hint: 'What do you hand over to get a good?',
-    working: 'Price is exchange value expressed in money: the purchasing power of the article in terms of money.',
-    explanation: 'Price is the money expression of exchange value.',
-  },
-  {
-    marker: 'command over commodities',
-    stems: ['Which economist described exchange value as command over commodities in general?'],
-    correct: 'David Ricardo',
-    wrong: [
-      w('Alfred Marshall', 'Took the economist of the time element.', 'Marshall conceived the time element in markets; the phrase on exchange value is Ricardo’s.', true),
-      w('Adam Smith', 'Named the best-known classical economist.', 'The phrase on command over commodities is Ricardo’s.'),
-      w('John Maynard Keynes', 'Named a macroeconomist.', 'The phrase on command over commodities is Ricardo’s.'),
-    ],
-    hint: 'The same economist is linked with the idea of power in exchange over goods.',
-    working: 'Ricardo described exchange value as command over commodities in general, or power in exchange over purchasable goods.',
-    explanation: 'Exchange value, to Ricardo, is command over commodities in general.',
-  },
-];
-
-export const valueConceptsTemplate = bankTemplate('value-and-price', 'c1', 'medium', VALUE, [], 2);
+export const marketMeaningTemplate = bankTemplate('market-meaning', 'c2', 'easy', MEANING, [], 2);
 
 // ---------------------------------------------------------------- c2: classification of markets
 
@@ -151,7 +79,7 @@ const CLASSES: BankItem[] = [
     wrong: [
       w('Supply can be raised by hiring more variable factors', 'Described the short period.', 'Variable factors can be added only in the short period.', true),
       w('All factors can be changed, so supply fully adjusts', 'Described the long period.', 'All factors vary only in the long period.'),
-      w('Population and capital change, so supply follows them', 'Described the secular period.', 'Slow changes in population and capital belong to the very long period.'),
+      w('Supply is fixed, so demand has no effect on price', 'Missed what demand does when supply cannot move.', 'With supply fixed, a change in demand acts fully on price.'),
     ],
     hint: 'Think of today’s catch of fish on a stall.',
     working: 'Supply cannot be raised or lowered in this period, so price moves with demand alone.',
@@ -164,173 +92,107 @@ const CLASSES: BankItem[] = [
     wrong: [
       w('Change every factor and the scale of production', 'Described the long period.', 'The scale can change only in the long period.', true),
       w('Do nothing, as supply is fixed', 'Described the very short period.', 'Supply is fixed only in the very short period.'),
-      w('Wait for population and capital to change', 'Described the secular period.', 'Those slow changes belong to the very long period.'),
+      w('Close the plant and build a larger one', 'Described the long period.', 'Changing the size of the plant takes a long period.'),
     ],
     hint: 'Fixed factors stay; variable factors can change.',
     working: 'Short-period supply adjusts moderately through variable factors, with fixed factors and technology given.',
     explanation: 'Because supply adjusts a little, a change in demand moves price less than in the very short period.',
   },
   {
-    marker: 'normal price',
-    stems: ['In which time period is normal price determined?', 'Which time period settles normal price?'],
-    correct: 'The long period',
+    marker: 'long period market',
+    stems: ['What can a producer change in the long period market?', 'In the long period market, which factors can a producer change?'],
+    correct: 'All factors, the size of the plant included',
     wrong: [
-      w('The very short period', 'Took the market period as the normal price period.', 'Very short period price rests on demand with fixed supply.', true),
-      w('The short period', 'Took the short period as enough.', 'Normal price needs all factors to be variable.'),
-      w('The spot market only', 'Mixed the time basis with the transaction basis.', 'Spot describes the nature of a transaction, not a time period of supply.'),
+      w('Only the variable factors, such as labour', 'Described the short period.', 'In the short period the plant stays as it is.', true),
+      w('No factor at all, as supply is fixed', 'Described the very short period.', 'Supply is fixed only in the very short period.'),
+      w('Only the price, since output cannot move', 'Described the very short period.', 'Output adjusts fully in the long period.'),
     ],
-    hint: 'Normal price needs supply to adjust fully.',
-    working: 'All factors vary in the long period, so supply fully adjusts and normal price emerges.',
-    explanation: 'The long-run equilibrium price is also called normal price.',
-  },
-  {
-    marker: 'factor market',
-    stems: ['What is traded in a factor market?', 'A factor market is one where:'],
-    correct: 'Firms buy land, labour, capital and entrepreneurship',
-    wrong: [
-      w('Households buy goods and services from firms', 'Described a product market.', 'Households buying goods is the product market.', true),
-      w('Exporters sell goods to foreign buyers', 'Took factor to mean an export agent.', 'Factors here are productive resources.'),
-      w('Wholesalers sell goods in bulk to retailers', 'Gave the wholesale market.', 'The wholesale market is a classification by volume of business.'),
-    ],
-    hint: 'Factors of production are what firms need.',
-    working: 'Factor markets allocate productive resources to producers; their prices are factor prices.',
-    explanation: 'Product markets allocate goods to consumers; factor markets allocate resources to producers.',
-  },
-  {
-    marker: 'Spot markets',
-    stems: ['Spot markets are those in which:', 'What marks Spot markets?'],
-    correct: 'Goods are exchanged for money payable at once or within a short span',
-    wrong: [
-      w('A contract promises payment and delivery at a future date', 'Described a forward market.', 'A promise to pay and deliver later is a forward or future contract.', true),
-      w('Goods are sold only in bulk between traders', 'Described a wholesale market.', 'That is a classification by volume of business.'),
-      w('Dealing is under statute to stop unfair practices', 'Described a regulated market.', 'That is a classification by regulation.'),
-    ],
-    hint: 'Spot means on the spot.',
-    working: 'The classification is by nature of transaction: immediate exchange is spot, and later delivery is forward.',
-    explanation: 'A spot deal settles now or within a short span; a forward deal is a contract to settle at a future date.',
+    hint: 'Is any factor still fixed when time is long enough?',
+    working: 'Given enough time, every factor can be varied, so supply can adjust fully to demand.',
+    explanation: 'The longer the period, the more fully supply can adjust.',
   },
   {
     marker: 'bases for classifying markets',
     stems: ['Which of these is NOT among the bases for classifying markets?', 'Pick the item that is not one of the bases for classifying markets.'],
     correct: 'Colour of the product',
     wrong: [
-      w('Volume of business', 'Left out the wholesale and retail basis.', 'Wholesale and retail markets are a classification by volume of business.', true),
-      w('Geographical area', 'Left out the area basis.', 'Local, regional, national and international markets are classed by area.'),
-      w('Time', 'Left out the time basis.', 'Very short, short, long and very long periods are classed by time.'),
-      w('Type of competition', 'Left out the competition basis.', 'Perfect and imperfect markets are classed by competition.'),
+      w('Area or locality', 'Left out the area basis.', 'Local, national and international markets are classed by area.', true),
+      w('Time', 'Left out the time basis.', 'Very short, short and long period markets are classed by time.'),
+      w('Competition among sellers', 'Left out the competition basis.', 'Perfect and imperfect markets are classed by competition.'),
     ],
-    hint: 'The bases are area, time, nature of transaction, regulation, volume of business and competition.',
-    working: 'Six bases are used: area, time, transaction, regulation, volume and competition. Colour is not one.',
-    explanation: 'Markets are classified by area, time, nature of transaction, regulation, volume of business and competition.',
+    hint: 'Three bases are used: where, how long, and how much rivalry.',
+    working: 'Markets are classed by area, by time and by competition. Colour is not a basis.',
+    explanation: 'The three bases are area, time and competition.',
   },
   {
-    marker: 'secular',
-    stems: ['What marks the very long or secular period?', 'Which changes belong to the secular period?'],
-    correct: 'Slow movements in population, capital supply and raw materials',
+    marker: 'basis of area',
+    stems: ['On the basis of area, markets are divided into which types?', 'Which list gives the types of market on the basis of area?'],
+    correct: 'Local, national and international',
     wrong: [
-      w('A change in the scale of production with all factors variable', 'Described the long period.', 'Changing all factors and the scale is the long period.', true),
-      w('A fixed supply of goods already on hand', 'Described the very short period.', 'Fixed supply is the very short period.'),
-      w('More output from more variable factors', 'Described the short period.', 'Adding variable factors to fixed ones is the short period.'),
+      w('Very short, short and long period', 'Gave the types by time.', 'Those three are classed by time.', true),
+      w('Perfect and imperfect', 'Gave the types by competition.', 'Those two are classed by competition.'),
+      w('Monopoly, duopoly and oligopoly', 'Gave forms of imperfect competition.', 'Those are classed by the number of sellers.'),
     ],
-    hint: 'Think of changes that take many years.',
-    working: 'In the very long or secular period, slow movements are recorded in population, capital supply and raw materials.',
-    explanation: 'The secular period is the longest of the four time periods.',
+    hint: 'Area is about how far buyers and sellers are spread.',
+    working: 'A good may be traded in one locality, all over a country, or between countries.',
+    explanation: 'By area, markets are local, national or international.',
   },
   {
-    marker: 'time element',
-    stems: ['Who conceived the time element in markets?', 'Which economist introduced the time element into the classification of markets?'],
-    correct: 'Alfred Marshall',
+    marker: 'basis of competition',
+    stems: ['On the basis of competition, markets are divided into which types?', 'Which list gives the types of market on the basis of competition?'],
+    correct: 'Perfect and imperfect',
     wrong: [
-      w('David Ricardo', 'Took the economist of exchange value.', 'Ricardo is linked with exchange value as command over commodities.', true),
-      w('Adam Smith', 'Named the best-known classical economist.', 'The time element is Marshall’s.'),
-      w('John Maynard Keynes', 'Named a macroeconomist.', 'The time element is Marshall’s.'),
+      w('Local, national and international', 'Gave the types by area.', 'Those three are classed by area.', true),
+      w('Very short, short and long period', 'Gave the types by time.', 'Those three are classed by time.'),
+      w('Monopoly and duopoly only', 'Gave two forms of one type.', 'Both are forms of imperfect competition.'),
     ],
-    hint: 'The same economist’s periods run from very short to very long.',
-    working: 'Alfred Marshall conceived the time element, which gives the very short, short, long and very long periods.',
-    explanation: 'The classification by time comes from Alfred Marshall.',
+    hint: 'The question is how much rivalry there is among sellers.',
+    working: 'A market is perfect or imperfect; the imperfect type has several forms.',
+    explanation: 'Imperfect competition takes in monopoly, duopoly, oligopoly and monopolistic competition.',
   },
   {
-    marker: 'by area',
-    stems: ['Why is classifying markets by area now thought more or less out of date?'],
-    correct: 'Even highly perishable goods now have international markets',
+    marker: 'basis of time',
+    stems: ['On the basis of time, markets are divided into which types?', 'Which list gives the types of market on the basis of time?'],
+    correct: 'Very short, short and long period',
     wrong: [
-      w('Every good is now sold only in its local market', 'Reversed the trend.', 'Markets have widened, not narrowed.', true),
-      w('Regulation has replaced all market areas', 'Mixed the area basis with the regulation basis.', 'Regulation is a separate basis.'),
-      w('Area was never used as a basis', 'Denied the basis.', 'Local, regional, national and international markets are still the classes by area.'),
+      w('Daily, weekly and yearly', 'Took the days on which a market is held.', 'Time here means how far supply can adjust, not the calendar.', true),
+      w('Local, national and international', 'Gave the types by area.', 'Those three are classed by area.'),
+      w('Perfect and imperfect', 'Gave the types by competition.', 'Those two are classed by competition.'),
     ],
-    hint: 'Think of how far fresh flowers travel today.',
-    working: 'Perishable goods were once tied to local markets; today even these are traded internationally.',
-    explanation: 'The classes by area remain, but the old link between perishable goods and local markets has weakened.',
+    hint: 'Time decides how far supply can be changed.',
+    working: 'Supply is fixed in the very short period, moves a little in the short period and fully in the long period.',
+    explanation: 'By time, markets are very short period, short period and long period.',
+  },
+  {
+    marker: 'imperfect competition',
+    stems: ['Which of these is NOT a form of imperfect competition?', 'Pick the market that is not a form of imperfect competition.'],
+    correct: 'Many sellers of one identical good',
+    wrong: [
+      w('A single seller', 'Took monopoly as outside the group.', 'Monopoly is a form of imperfect competition.', true),
+      w('Two sellers', 'Took duopoly as outside the group.', 'Duopoly is a form of imperfect competition.'),
+      w('A few sellers', 'Took oligopoly as outside the group.', 'Oligopoly is a form of imperfect competition.'),
+    ],
+    hint: 'Which of these gives a seller no say over price?',
+    working: 'Many sellers of an identical good make perfect competition.',
+    explanation: 'Monopoly, duopoly, oligopoly and monopolistic competition are the forms of imperfect competition.',
   },
 ];
 
-export const marketClassesTemplate = bankTemplate('market-classes', 'c2', 'easy', CLASSES, [], 2);
+export const marketClassesTemplate = bankTemplate('market-classes', 'c2', 'easy', CLASSES, [], 3);
 
 const EXAMPLES: BankItem[] = [
-  {
-    marker: 'welders for its plant',
-    stems: ['A truck maker in Pune hires welders for its plant. Classified as a product or a factor market, where does this hiring take place?'],
-    correct: 'Factor market',
-    wrong: [
-      w('Product market', 'Took every purchase by a firm as a product market.', 'Labour is a factor of production, and firms buy factors in the factor market.', true),
-      w('Retail market', 'Answered on another basis.', 'Retail is a classification of goods sold in small quantities to final consumers.'),
-      w('Spot market', 'Answered on another basis.', 'The question asks about product against factor markets.'),
-    ],
-    hint: 'Labour is a resource used to produce.',
-    working: 'Labour is a factor of production; firms buy it in the factor market.',
-    explanation: 'Hiring labour happens in a factor market; the trucks are later sold in a product market.',
-  },
   {
     marker: 'fresh bread',
     stems: ['A village bakery sells fresh bread only to households nearby. On the basis of area, the bakery serves which market?'],
     correct: 'Local market',
     wrong: [
       w('National market', 'Ignored how perishable the good is.', 'Highly perishable goods are not usually carried far.', true),
-      w('Regional market', 'Took a wider area than the facts give.', 'A regional market spreads across adjacent cities or parts of States.'),
+      w('Very short period market', 'Answered on another basis.', 'That is a class by time; the question asks about area.'),
       w('International market', 'Took a far wider area than the facts give.', 'International trade is typical of high-value goods of small bulk.'),
     ],
     hint: 'How far does a fresh loaf travel?',
     working: 'Buyers and sellers are limited to one locality, so this is a local market.',
     explanation: 'Perishable and bulky goods and locally supplied services usually have local markets.',
-  },
-  {
-    marker: 'three months from now',
-    stems: ['An importer in Chennai signs a contract today to buy US dollars at a stated rate, three months from now. By the nature of the transaction, this is which market?'],
-    correct: 'Forward market',
-    wrong: [
-      w('Spot market', 'Went by the date the contract was signed.', 'Payment and delivery are both at a future date, so the deal is forward, even though it is signed today.', true),
-      w('Regulated market', 'Answered on another basis.', 'Regulation is a separate basis; the question asks for the nature of the transaction.'),
-      w('Wholesale market', 'Answered on another basis.', 'Wholesale is a classification by volume of business.'),
-    ],
-    hint: 'When do payment and delivery take place?',
-    working: 'A promise to pay and deliver at a later date is a forward contract.',
-    explanation: 'Forward or future markets deal in contracts to pay and deliver at a future date.',
-  },
-  {
-    marker: 'weekly haat',
-    stems: ['Villagers trade vegetables at a weekly haat with no statutory rules on the dealings. By regulation, this is which market?'],
-    correct: 'Unregulated market',
-    wrong: [
-      w('Regulated market', 'Took any regular trading day as regulation.', 'A regulated market is one whose dealings are controlled by statute; a haat has no such stipulations.', true),
-      w('Retail market', 'Answered on another basis.', 'Retail is a classification by volume of business.'),
-      w('Local market', 'Answered on another basis.', 'Local is a classification by area.'),
-    ],
-    hint: 'Are there any legal stipulations on the deals?',
-    working: 'With no statutory stipulations on dealings, this is an unregulated or free market.',
-    explanation: 'Regulated markets are statutorily controlled to end unfair practices; unregulated ones are not.',
-  },
-  {
-    marker: 'cartons of biscuits to retailers',
-    stems: ['A distributor in Indore sells 800 cartons of biscuits to retailers. By volume of business, this is which market?'],
-    correct: 'Wholesale market',
-    wrong: [
-      w('Retail market', 'Took any sale of finished goods as retail.', 'Retail sales are small sales to final consumers; bulk sales between traders are wholesale.', true),
-      w('Spot market', 'Answered on another basis.', 'Spot is a classification by nature of transaction.'),
-      w('National market', 'Answered on another basis.', 'National is a classification by area.'),
-    ],
-    hint: 'Who is the buyer, and in what quantity?',
-    working: 'Bulk sales between traders (business to business) are wholesale.',
-    explanation: 'Wholesale is business to business, in bulk; retail is business to consumer, in small quantities.',
   },
   {
     marker: 'caught this morning',
@@ -339,37 +201,11 @@ const EXAMPLES: BankItem[] = [
     wrong: [
       w('Short period market', 'Thought more output can be arranged today.', 'No variable factor can add to today’s stock.', true),
       w('Long period market', 'Ignored the fixed stock.', 'In the long period all factors can vary.'),
-      w('Secular period market', 'Took a far longer period than the facts give.', 'The secular period covers slow changes such as population.'),
+      w('Local market', 'Answered on another basis.', 'Local is a class by area.'),
     ],
     hint: 'Can supply change today?',
     working: 'Supply cannot be changed, so this is the very short or market period.',
     explanation: 'Perishable goods whose supply cannot change at once fall in the very short period; price then depends on demand.',
-  },
-  {
-    marker: 'adjacent districts',
-    stems: ['A dairy sells its sweets across a few adjacent districts of two States and nowhere else. By area, this is which market?'],
-    correct: 'Regional market',
-    wrong: [
-      w('Local market', 'Took a limited spread as local.', 'A local market is one locality; several adjacent districts of two States make a region.', true),
-      w('National market', 'Took any spread across States as national.', 'A national market reaches the whole country.'),
-      w('International market', 'Took a far wider area than the facts give.', 'Nothing here crosses a border.'),
-    ],
-    hint: 'Wider than one town, narrower than the country.',
-    working: 'A few adjacent cities, parts of States or a cluster of States is a regional market.',
-    explanation: 'Regional markets lie between local and national markets.',
-  },
-  {
-    marker: 'recognised stock exchange',
-    stems: ['Shares change hands on a recognised stock exchange, where every deal follows rules laid down by statute to stop unfair practices. By regulation, this is which market?'],
-    correct: 'Regulated market',
-    wrong: [
-      w('Unregulated market', 'Took any open trading as free of rules.', 'Dealings here are controlled by statute, so the market is regulated.', true),
-      w('Wholesale market', 'Answered on another basis.', 'Wholesale is a classification by volume of business.'),
-      w('International market', 'Answered on another basis.', 'International is a classification by area.'),
-    ],
-    hint: 'Does a statute control the deals?',
-    working: 'Dealings controlled by statute to end unfair practices make a regulated market.',
-    explanation: 'A regulated market may be set up for one product or a group of products; statute controls its dealings.',
   },
   {
     marker: 'polished diamonds',
@@ -377,7 +213,7 @@ const EXAMPLES: BankItem[] = [
     correct: 'International market',
     wrong: [
       w('National market', 'Stopped at the border.', 'Buyers are in many countries, so the market crosses national boundaries.', true),
-      w('Regional market', 'Took a far smaller area than the facts give.', 'A regional market covers a few adjacent cities or States.'),
+      w('Perfect market', 'Answered on another basis.', 'Perfect is a class by competition.'),
       w('Local market', 'Took a far smaller area than the facts give.', 'A local market is limited to one locality.'),
     ],
     hint: 'How far can goods of high value and small bulk travel?',
@@ -390,16 +226,68 @@ const EXAMPLES: BankItem[] = [
     correct: 'National market',
     wrong: [
       w('International market', 'Ignored the bar on export.', 'Trade stops at the border, so the market is national.', true),
-      w('Regional market', 'Took a smaller area than the facts give.', 'Buyers are all over the country, not in a few adjacent States.'),
+      w('Short period market', 'Answered on another basis.', 'That is a class by time.'),
       w('Local market', 'Took a far smaller area than the facts give.', 'A local market is limited to one locality.'),
     ],
     hint: 'Where do the buyers stop?',
     working: 'Demand limited to the boundaries of one country, here by trade policy, makes a national market.',
     explanation: 'A national market reaches the whole country and stops at its boundary.',
   },
+  {
+    marker: 'adding night shifts',
+    stems: ['Demand for umbrellas jumps, and a factory answers by adding night shifts in the same building. By time, this is which market?'],
+    correct: 'Short period market',
+    wrong: [
+      w('Long period market', 'Took any rise in output as the long period.', 'The building is unchanged; only labour has been added.', true),
+      w('Very short period market', 'Thought output cannot move at all.', 'Output has gone up, so supply is not fixed.'),
+      w('National market', 'Answered on another basis.', 'National is a class by area.'),
+    ],
+    hint: 'What has changed, and what has stayed the same?',
+    working: 'More labour is used with the same building, so only variable factors have changed.',
+    explanation: 'In the short period supply adjusts through variable factors.',
+  },
+  {
+    marker: 'builds a second plant',
+    stems: ['Demand for tiles has grown for years, so a maker builds a second plant and trains a new workforce. By time, this is which market?'],
+    correct: 'Long period market',
+    wrong: [
+      w('Short period market', 'Missed the change in plant.', 'A plant is a fixed factor in the short period.', true),
+      w('Very short period market', 'Thought supply is fixed.', 'Supply is fixed only when there is no time to change output.'),
+      w('International market', 'Answered on another basis.', 'International is a class by area.'),
+    ],
+    hint: 'Can the size of the plant change?',
+    working: 'Plant and workforce have both changed, so all factors are variable.',
+    explanation: 'In the long period supply can adjust fully.',
+  },
+  {
+    marker: 'two telephone companies',
+    stems: ['Only two telephone companies serve an island. By competition, this is which market?'],
+    correct: 'Imperfect market',
+    wrong: [
+      w('Perfect market', 'Took any rivalry as perfect competition.', 'Perfect competition needs a large number of sellers.', true),
+      w('Local market', 'Answered on another basis.', 'Local is a class by area.'),
+      w('Short period market', 'Answered on another basis.', 'That is a class by time.'),
+    ],
+    hint: 'Count the sellers.',
+    working: 'Two sellers make a duopoly, one of the forms of imperfect competition.',
+    explanation: 'With few sellers each can influence the price, so the market is imperfect.',
+  },
+  {
+    marker: 'same grade of rice',
+    stems: ['Thousands of farmers bring the same grade of rice, and nobody can get more than the going price. By competition, this is which market?'],
+    correct: 'Perfect market',
+    wrong: [
+      w('Imperfect market', 'Thought each farmer can set a price.', 'A farmer who asks for more finds no buyer.', true),
+      w('National market', 'Answered on another basis.', 'National is a class by area.'),
+      w('Long period market', 'Answered on another basis.', 'That is a class by time.'),
+    ],
+    hint: 'Does any seller have a say over the price?',
+    working: 'Very many sellers of an identical good, with no power over price, make a perfect market.',
+    explanation: 'In a perfect market each seller is a price taker.',
+  },
 ];
 
-export const classifyExampleTemplate = bankTemplate('classify-example', 'c2', 'medium', EXAMPLES, [], 2);
+export const classifyExampleTemplate = bankTemplate('classify-example', 'c2', 'medium', EXAMPLES, [], 3);
 
 // ---------------------------------------------------------------- c3: market structures
 
@@ -746,7 +634,7 @@ const PRINCIPLES: BankItem[] = [
     correct: 'Minimum average variable cost',
     wrong: [
       w('Minimum average total cost', 'Used average total cost as the test.', 'Minimum ATC is the break-even price; below it, the firm can still gain by covering variable cost.', true),
-      w('Average fixed cost', 'Took fixed cost as the test.', 'Fixed cost is sunk and irrelevant to the decision.'),
+      w('Average fixed cost', 'Took fixed cost as the test.', 'Fixed cost is the same whether the firm produces or not.'),
       w('Marginal revenue at zero output', 'Took a revenue figure as the test.', 'The test compares price with AVC.'),
     ],
     hint: 'Below this price, not even variable cost is met.',
@@ -756,7 +644,7 @@ const PRINCIPLES: BankItem[] = [
   {
     marker: 'equals minimum average total cost',
     stems: ['What does a firm earn when price equals minimum average total cost?'],
-    correct: 'Normal profit, that is, zero economic profit',
+    correct: 'Normal profit, and no more',
     wrong: [
       w('Supernormal profit', 'Took covering all costs as earning a surplus.', 'At this price, revenue just covers all costs including a normal return.', true),
       w('A loss equal to its fixed cost', 'Applied the shut-down result.', 'That loss arises when the firm stops producing.'),
@@ -769,7 +657,7 @@ const PRINCIPLES: BankItem[] = [
   {
     marker: 'fixed cost irrelevant',
     stems: ['Why is fixed cost irrelevant to the decision to shut down?', 'Which reason makes fixed cost irrelevant when deciding to shut down?'],
-    correct: 'It is already incurred and has to be borne whether or not the firm produces',
+    correct: 'It is borne whether the firm produces or not',
     wrong: [
       w('It is always smaller than variable cost', 'Rested the reason on size.', 'Fixed cost can be large; it is irrelevant because it cannot be avoided by stopping.', true),
       w('It is recovered in full once the firm shuts down', 'Thought that stopping recovers fixed cost.', 'A firm that shuts down loses its fixed cost.'),
@@ -777,12 +665,12 @@ const PRINCIPLES: BankItem[] = [
     ],
     hint: 'Does stopping avoid this cost?',
     working: 'Fixed cost does not change with the decision, so it cannot affect it.',
-    explanation: 'A sunk fixed cost is the same either way, so only variable cost matters to shutting down.',
+    explanation: 'Fixed cost is the same either way, so only variable cost matters to shutting down.',
   },
   {
     marker: 'shutting down mean',
     stems: ['What does shutting down mean for a firm in the short run?', 'Does shutting down mean going out of business?'],
-    correct: 'Production stops for now; the firm need not go out of business',
+    correct: 'Production stops for the time being',
     wrong: [
       w('The firm leaves the industry for good', 'Took shutting down as closing for good.', 'Shutting down is temporary and does not necessarily mean going out of business.', true),
       w('The firm stops paying its fixed cost', 'Thought stopping avoids fixed cost.', 'Fixed cost is still borne while production is stopped.'),
@@ -794,7 +682,7 @@ const PRINCIPLES: BankItem[] = [
   },
 ];
 
-export const principleTemplate = bankTemplate('behavioural-principle', 'c6', 'easy', PRINCIPLES, [], 2);
+export const principleTemplate = bankTemplate('behavioural-principle', 'c6', 'easy', PRINCIPLES, [], 3);
 
 const STOP = 'Shut down, as price does not cover AVC; the loss equals fixed cost';
 const LOSS = 'Keep producing, covering variable cost and part of fixed cost, at a loss';
@@ -838,307 +726,3 @@ export const shutdownDecisionTemplate: Template<McqQuestion> = {
     return answerText(q) === decide(p, avc, atc);
   },
 };
-
-// ---------------------------------------------------------------- c7: the language of equilibrium
-
-const EQUILIBRIUM: BankItem[] = [
-  {
-    marker: 'market clearing price',
-    stems: ['What is the market clearing price?', 'The market clearing price is the price at which:'],
-    correct: 'Quantity demanded equals quantity supplied, with no unsold stock and no unmet demand',
-    wrong: [
-      w('Sellers earn the highest possible profit', 'Looked at the sellers alone.', 'The price is set by demand and supply together, not by what suits sellers.', true),
-      w('The government has fixed the price by order', 'Took a clearing price as a fixed price.', 'A clearing price comes from the market.'),
-      w('Buyers pay the lowest price any seller offers', 'Looked at the buyers alone.', 'Sellers would then offer less than buyers want.'),
-    ],
-    hint: 'What must be true of the two quantities?',
-    working: 'At the market clearing price, what all firms wish to sell equals what all buyers wish to buy.',
-    explanation: 'Equilibrium price and market clearing price are the same thing.',
-  },
-  {
-    marker: 'stable',
-    stems: ['When is an equilibrium said to be stable?', 'An equilibrium is stable when:'],
-    correct: 'Any disturbance corrects itself, so the market returns to equilibrium',
-    wrong: [
-      w('The price never changes for any reason', 'Took stable to mean unchanging.', 'Prices do move; a stable equilibrium is one the market returns to after a disturbance.', true),
-      w('The government holds the price at that level', 'Brought in government.', 'The adjustment comes from the market itself.'),
-      w('The demand and supply curves can never shift', 'Took stable to mean fixed curves.', 'Curves do shift, and equilibrium then moves to a new point.'),
-    ],
-    hint: 'What happens after the market is disturbed?',
-    working: 'A surplus lowers price and a shortage raises it, so the market finds its way back.',
-    explanation: 'Stable equilibrium is restored through the working of the market, other things being equal.',
-  },
-  {
-    marker: 'free market',
-    stems: ['What is a free market?', 'Which statement best describes a free market?'],
-    correct: 'One in which demand and supply take their own course, with no outside intervention',
-    wrong: [
-      w('One in which goods are given away at no price', 'Mixed a free market with free goods.', 'Free refers to freedom from intervention, not to a zero price.', true),
-      w('One in which the government fixes every price', 'Described the opposite.', 'Fixing prices is intervention.'),
-      w('One with only a single seller', 'Described a monopoly.', 'The number of sellers is a separate matter.'),
-    ],
-    hint: 'Free from what?',
-    working: 'In a free market, demand and supply act with no intervention by the government or any other entity.',
-    explanation: 'A free market leaves price to demand and supply.',
-  },
-  {
-    marker: 'rent, wages, interest and profit',
-    stems: ['Which statement is right about rent, wages, interest and profit?'],
-    correct: 'They express the value of the services of land, labour, capital and organisation',
-    wrong: [
-      w('They are the prices of finished goods', 'Took factor prices as product prices.', 'These are prices of the services of factors of production.', true),
-      w('They are taxes collected by the government', 'Took factor incomes as taxes.', 'These are payments for the services of factors.'),
-      w('They arise only in the very short period', 'Tied them to one time period.', 'Factor prices are not limited to any one period.'),
-    ],
-    hint: 'Who earns each of these?',
-    working: 'Rent, wages, interest and profit are the prices of the services of land, labour, capital and organisation.',
-    explanation: 'Prices express the value of goods and of the services of factors of production alike.',
-  },
-  {
-    marker: 'procurement prices',
-    stems: ['Why does a government fix procurement prices of foodgrains?'],
-    correct: 'To protect the interests of both producers and consumers',
-    wrong: [
-      w('To protect exporters alone', 'Narrowed the aim to one group.', 'The aim covers both producers and consumers.', true),
-      w('To add to its tax collection', 'Took a price as a tax.', 'A procurement price is what is paid for the grain.'),
-      w('To stop demand and supply from existing', 'Took intervention as ending the market.', 'Demand and supply still exist; government steps in fully or partly.'),
-    ],
-    hint: 'Who gains from a known price for grain?',
-    working: 'Governments sometimes determine a price fully or partly; procurement prices protect both producers and consumers.',
-    explanation: 'Price is generally set by demand and supply, but government sometimes intervenes.',
-  },
-  {
-    marker: 'above equilibrium',
-    stems: ['At a market price above equilibrium, what follows?', 'What happens when price stands above equilibrium?'],
-    correct: 'A surplus appears, and competing sellers lower the price',
-    wrong: [
-      w('A shortage appears, and buyers bid the price up', 'Reversed surplus and shortage.', 'Above equilibrium, more is supplied than demanded, so there is a surplus.', true),
-      w('A surplus appears, and the price rises further', 'Got the pressure on price backwards.', 'Unsold stock makes sellers cut prices.'),
-      w('Nothing changes, as the market has cleared', 'Took any price as clearing the market.', 'The market clears only at equilibrium.'),
-    ],
-    hint: 'Compare quantity supplied and quantity demanded.',
-    working: 'Above equilibrium, quantity supplied exceeds quantity demanded, so sellers cut prices until the gap closes.',
-    explanation: 'Surplus lowers price; quantity demanded rises and quantity supplied falls until equilibrium returns.',
-  },
-];
-
-export const equilibriumTermsTemplate = bankTemplate('equilibrium-terms', 'c7', 'easy', EQUILIBRIUM);
-
-// ---------------------------------------------------------------- c8: effects of shifts
-
-const UP_UP = 'Equilibrium price rises and quantity rises';
-const UP_DOWN = 'Equilibrium price rises and quantity falls';
-const DOWN_UP = 'Equilibrium price falls and quantity rises';
-const DOWN_DOWN = 'Equilibrium price falls and quantity falls';
-
-/** True when two outcomes differ on both price and quantity. */
-const bothDiffer = (a: string, b: string) => a.includes('price rises') !== b.includes('price rises') && a.includes('quantity rises') !== b.includes('quantity rises');
-
-function shift(marker: string, stems: string[], correct: string, keyText: string, keyMistake: string, keyWhy: string, hint: string, working: string): BankItem {
-  const rest = [UP_UP, UP_DOWN, DOWN_UP, DOWN_DOWN].filter((t) => t !== correct && t !== keyText);
-  return {
-    marker,
-    stems,
-    correct,
-    wrong: [w(keyText, keyMistake, keyWhy, true), ...rest.map((t) => w(t, bothDiffer(t, correct) ? 'Got both directions wrong.' : 'Got the direction of one effect wrong.', 'Decide which curve shifts and which way, then read off price and quantity.'))],
-    hint,
-    working,
-    explanation: working,
-  };
-}
-
-const SINGLE: BankItem[] = [
-  shift(
-    'buyers’ incomes rise',
-    ['The good is a normal good, and buyers’ incomes rise while supply is unchanged. What happens?'],
-    UP_UP,
-    UP_DOWN,
-    'Thought a higher price must cut the quantity bought.',
-    'The demand curve has shifted right, so the price rise moves along the supply curve and quantity rises too.',
-    'Income shifts demand, not supply.',
-    'Demand shifts right. Price rises, and the quantity supplied rises along the supply curve.',
-  ),
-  shift(
-    'buyers’ incomes fall',
-    ['The good is a normal good, and buyers’ incomes fall while supply is unchanged. What happens?'],
-    DOWN_DOWN,
-    DOWN_UP,
-    'Thought a lower price must raise the quantity bought.',
-    'Demand itself has shifted left, so the new equilibrium quantity is smaller.',
-    'Income shifts demand, not supply.',
-    'Demand shifts left. Price falls, and the quantity falls.',
-  ),
-  shift(
-    'improved technology',
-    ['Producers adopt improved technology, cutting unit costs, while demand is unchanged. What happens?'],
-    DOWN_UP,
-    UP_UP,
-    'Treated the change as an increase in demand.',
-    'Improved technology raises supply; a rightward shift of supply lowers price.',
-    'Technology shifts supply.',
-    'Supply shifts right. Price falls, and the quantity rises.',
-  ),
-  shift(
-    'heavy unseasonal rain',
-    ['A heavy unseasonal rain destroys much of a crop while demand is unchanged. What happens to that crop’s market?'],
-    UP_DOWN,
-    UP_UP,
-    'Thought a higher price must raise the quantity sold.',
-    'Supply has shifted left, so the quantity bought and sold falls, even though price rises.',
-    'The rain changes how much can be sold at each price.',
-    'Supply shifts left. Price rises, and the quantity falls.',
-  ),
-  shift(
-    'price of a complement falls',
-    ['The price of a complement falls while the supply of this good is unchanged. What happens in the market for this good?'],
-    UP_UP,
-    DOWN_DOWN,
-    'Took the fall in the complement’s price as bad for this good.',
-    'A cheaper complement raises demand for this good.',
-    'Think of cheaper printers and the demand for ink.',
-    'Demand shifts right. Price rises, and the quantity rises.',
-  ),
-  shift(
-    'expect the price to rise next year',
-    ['Buyers of scooters expect the price to rise next year, and supply is unchanged this year. What happens in this year’s market?'],
-    UP_UP,
-    UP_DOWN,
-    'Thought a higher price must cut the quantity bought.',
-    'Buyers bring purchases forward, so demand shifts right and quantity rises too.',
-    'What do buyers do now, if the price will be higher later?',
-    'Demand shifts right. Price rises, and the quantity rises.',
-  ),
-];
-
-export const singleShiftTemplate = bankTemplate('single-shift', 'c8', 'easy', SINGLE, [CETERIS], 2);
-
-const QTY_UP_P_UNSURE = 'Quantity rises; the change in price cannot be told';
-const QTY_DOWN_P_UNSURE = 'Quantity falls; the change in price cannot be told';
-const P_UP_Q_UNSURE = 'Price rises; the change in quantity cannot be told';
-const P_DOWN_Q_UNSURE = 'Price falls; the change in quantity cannot be told';
-const P_SAME_Q_UP = 'Price is unchanged and quantity rises';
-const P_SAME_Q_DOWN = 'Price is unchanged and quantity falls';
-
-const both = (marker: string, stem: string, correct: string, key: Wrong, others: Wrong[], working: string): BankItem => ({
-  marker,
-  stems: [stem],
-  correct,
-  wrong: [key, ...others],
-  hint: 'Shift each curve in turn, and note which effect is certain.',
-  working,
-  explanation: working,
-});
-
-const SAME: BankItem[] = [
-  both(
-    'both increase, sizes not stated',
-    'Demand and supply both increase, sizes not stated. What can be said for certain?',
-    QTY_UP_P_UNSURE,
-    w(P_SAME_Q_UP, 'Assumed the two shifts are equal.', 'Price is unchanged only if the shifts happen to be equal, and the sizes are not stated.', true),
-    [w(UP_UP, 'Assumed demand shifts by more.', 'Price rises only if demand shifts by more, and the sizes are not stated.'), w(DOWN_UP, 'Assumed supply shifts by more.', 'Price falls only if supply shifts by more, and the sizes are not stated.')],
-    'Both shifts raise quantity, so that is certain. They pull price in opposite directions, so its change is uncertain.',
-  ),
-  both(
-    'both decrease, sizes not stated',
-    'Demand and supply both decrease, sizes not stated. What can be said for certain?',
-    QTY_DOWN_P_UNSURE,
-    w(P_SAME_Q_DOWN, 'Assumed the two shifts are equal.', 'Price is unchanged only if the shifts happen to be equal, and the sizes are not stated.', true),
-    [w(DOWN_DOWN, 'Assumed demand falls by more.', 'Price falls only if demand falls by more, and the sizes are not stated.'), w(UP_DOWN, 'Assumed supply falls by more.', 'Price rises only if supply falls by more, and the sizes are not stated.')],
-    'Both shifts cut quantity, so that is certain. They pull price in opposite directions, so its change is uncertain.',
-  ),
-  both(
-    'increase by equal amounts',
-    'Demand and supply increase by equal amounts. What happens?',
-    P_SAME_Q_UP,
-    w(UP_UP, 'Forgot that the supply increase pushes price down.', 'Equal shifts cancel out on price.', true),
-    [w(DOWN_UP, 'Forgot that the demand increase pushes price up.', 'Equal shifts cancel out on price.'), w(P_SAME_Q_DOWN, 'Got the quantity direction wrong.', 'Both increases raise quantity.')],
-    'Equal increases leave price where it was and raise quantity.',
-  ),
-  both(
-    'increases by more than supply increases',
-    'Demand increases by more than supply increases. What happens?',
-    UP_UP,
-    w(DOWN_UP, 'Reversed which shift is larger.', 'The larger demand shift dominates, so price rises.', true),
-    [w(P_SAME_Q_UP, 'Treated the shifts as equal.', 'They are not equal, so price moves.'), w(UP_DOWN, 'Got the quantity direction wrong.', 'Both increases raise quantity.')],
-    'The larger demand shift pulls price up; both shifts raise quantity.',
-  ),
-  both(
-    'increases by more than demand increases',
-    'Supply increases by more than demand increases. What happens?',
-    DOWN_UP,
-    w(UP_UP, 'Reversed which shift is larger.', 'The larger supply shift dominates, so price falls.', true),
-    [w(P_SAME_Q_UP, 'Treated the shifts as equal.', 'They are not equal, so price moves.'), w(DOWN_DOWN, 'Got the quantity direction wrong.', 'Both increases raise quantity.')],
-    'The larger supply shift pulls price down; both shifts raise quantity.',
-  ),
-  both(
-    'falls by more than supply falls',
-    'Demand falls by more than supply falls. What happens?',
-    DOWN_DOWN,
-    w(UP_DOWN, 'Reversed which shift is larger.', 'The larger fall in demand dominates, so price falls.', true),
-    [w(P_SAME_Q_DOWN, 'Treated the shifts as equal.', 'They are not equal, so price moves.'), w(DOWN_UP, 'Got the quantity direction wrong.', 'Both decreases cut quantity.')],
-    'The larger fall in demand pulls price down; both shifts cut quantity.',
-  ),
-  both(
-    'falls by more than demand falls',
-    'Supply falls by more than demand falls. What happens?',
-    UP_DOWN,
-    w(DOWN_DOWN, 'Reversed which shift is larger.', 'The larger fall in supply dominates, so price rises.', true),
-    [w(P_SAME_Q_DOWN, 'Treated the shifts as equal.', 'They are not equal, so price moves.'), w(UP_UP, 'Got the quantity direction wrong.', 'Both decreases cut quantity.')],
-    'The larger fall in supply pulls price up; both shifts cut quantity.',
-  ),
-];
-
-export const sameDirectionTemplate = bankTemplate('shifts-same-direction', 'c8', 'medium', SAME, [CETERIS]);
-
-const OPPOSITE: BankItem[] = [
-  both(
-    'demand increases and supply decreases, sizes not stated',
-    'In a market, demand increases and supply decreases, sizes not stated. What can be said for certain?',
-    P_UP_Q_UNSURE,
-    w(UP_UP, 'Assumed the demand shift is the larger.', 'Quantity rises only if the increase in demand is the larger shift, and the sizes are not stated.', true),
-    [w(UP_DOWN, 'Assumed the supply shift is the larger.', 'Quantity falls only if the decrease in supply is the larger shift, and the sizes are not stated.'), w(QTY_UP_P_UNSURE, 'Swapped what is certain and what is uncertain.', 'Both shifts push price up, so price is the certain one.')],
-    'Both shifts push price up, so that is certain. They pull quantity opposite ways, so its change is uncertain.',
-  ),
-  both(
-    'demand decreases and supply increases, sizes not stated',
-    'In a market, demand decreases and supply increases, sizes not stated. What can be said for certain?',
-    P_DOWN_Q_UNSURE,
-    w(DOWN_UP, 'Assumed the supply shift is the larger.', 'Quantity rises only if the increase in supply is the larger shift, and the sizes are not stated.', true),
-    [w(DOWN_DOWN, 'Assumed the demand shift is the larger.', 'Quantity falls only if the decrease in demand is the larger shift, and the sizes are not stated.'), w(QTY_DOWN_P_UNSURE, 'Swapped what is certain and what is uncertain.', 'Both shifts push price down, so price is the certain one.')],
-    'Both shifts push price down, so that is certain. They pull quantity opposite ways, so its change is uncertain.',
-  ),
-  both(
-    'larger than the decrease in supply',
-    'The increase in demand is larger than the decrease in supply. What happens?',
-    UP_UP,
-    w(UP_DOWN, 'Reversed which shift is larger.', 'The larger shift decides quantity; here it is demand, so quantity rises.', true),
-    [w(DOWN_UP, 'Got the price direction wrong.', 'Both shifts push price up.'), w(DOWN_DOWN, 'Got both directions wrong.', 'Both shifts push price up, and the larger shift raises quantity.')],
-    'Both shifts raise price, and the larger increase in demand raises quantity.',
-  ),
-  both(
-    'larger than the increase in demand',
-    'The decrease in supply is larger than the increase in demand. What happens?',
-    UP_DOWN,
-    w(UP_UP, 'Reversed which shift is larger.', 'The larger shift decides quantity; here it is supply, so quantity falls.', true),
-    [w(DOWN_DOWN, 'Got the price direction wrong.', 'Both shifts push price up.'), w(DOWN_UP, 'Got both directions wrong.', 'Both shifts push price up, and the larger shift cuts quantity.')],
-    'Both shifts raise price, and the larger decrease in supply cuts quantity.',
-  ),
-  both(
-    'costlier input',
-    'Buyers’ incomes rise for a normal good, while a costlier input cuts its supply, sizes not stated. What can be said for certain?',
-    P_UP_Q_UNSURE,
-    w(UP_UP, 'Looked only at the increase in demand.', 'The fall in supply pulls quantity the other way, and the sizes are not stated.', true),
-    [w(UP_DOWN, 'Looked only at the fall in supply.', 'The increase in demand pulls quantity the other way, and the sizes are not stated.'), w(QTY_UP_P_UNSURE, 'Treated the shifts as being in the same direction.', 'Demand rises and supply falls, so these are opposite shifts.')],
-    'Demand increases and supply decreases: price rises, and the quantity change is uncertain.',
-  ),
-  both(
-    'cheaper complement',
-    'A cheaper complement raises demand for a good, while better technology raises its supply, sizes not stated. What can be said for certain?',
-    QTY_UP_P_UNSURE,
-    w(P_UP_Q_UNSURE, 'Treated the shifts as being in opposite directions.', 'Both demand and supply rise, so quantity is certain and price is not.', true),
-    [w(UP_UP, 'Looked only at the increase in demand.', 'The supply increase pulls price down, and the sizes are not stated.'), w(DOWN_UP, 'Looked only at the increase in supply.', 'The demand increase pulls price up, and the sizes are not stated.')],
-    'Demand and supply both increase: quantity rises, and the price change is uncertain.',
-  ),
-];
-
-export const oppositeShiftsTemplate = bankTemplate('shifts-combined', 'c8', 'complex', OPPOSITE, [CETERIS]);

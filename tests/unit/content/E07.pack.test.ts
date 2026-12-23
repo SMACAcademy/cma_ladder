@@ -75,7 +75,7 @@ function packStrings(): string[] {
 }
 
 const answerOf = (q: McqQuestion) => q.options.find((o) => o.id === q.answer)?.text ?? '';
-const hwq = (n: number) => pack.handwritten[n - 1] as McqQuestion;
+const hwq = (n: number) => pack.handwritten.find((q) => q.id === `hw:E07:${String(n).padStart(2, '0')}`) as McqQuestion;
 const opt = (q: McqQuestion, id: string) => q.options.find((o) => o.id === id)?.text ?? '';
 const inr = (n: number) => `₹ ${n.toLocaleString('en-IN')}`;
 
@@ -92,7 +92,7 @@ describe('E07 topic pack', () => {
       expect(c.links.length).toBeGreaterThan(0);
       expect(c.links).not.toContain(c.id);
     }
-    expect(pack.cards).toHaveLength(20);
+    expect(pack.cards).toHaveLength(18);
     for (const id of CONCEPT_IDS) expect(pack.cards.some((c) => c.conceptId === id), id).toBe(true);
     expect(new Set(pack.glossary.map((g) => g.term)).size).toBe(pack.glossary.length);
     expect(pack.glossary.length).toBeGreaterThanOrEqual(10);
@@ -129,7 +129,7 @@ describe('E07 topic pack', () => {
   });
 
   it('cards each carry a worked example and a usual mistake', () => {
-    expect(new Set(pack.cards.map((c) => c.id)).size).toBe(20);
+    expect(new Set(pack.cards.map((c) => c.id)).size).toBe(18);
     for (const c of pack.cards) {
       expect(c.example.length, c.id).toBeGreaterThan(30);
       expect(c.usualMistake.length, c.id).toBeGreaterThan(20);
@@ -137,7 +137,7 @@ describe('E07 topic pack', () => {
   });
 
   it('has 15 hand-written four-option questions', () => {
-    expect(pack.handwritten.map((q) => q.id)).toEqual(Array.from({ length: 15 }, (_, i) => `hw:E07:${String(i + 1).padStart(2, '0')}`));
+    expect(pack.handwritten.map((q) => q.id)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 16].map((n) => `hw:E07:${String(n).padStart(2, '0')}`));
     for (const q of pack.handwritten) {
       expect(q.kind, q.id).toBe('mcq');
       expect(q.marks, q.id).toBe(1);
@@ -149,7 +149,7 @@ describe('E07 topic pack', () => {
   it('ladder has the ten levels with the agreed kinds, counts and pass marks', () => {
     expect(pack.ladder.map((l) => [l.id, l.kind, l.count, l.passMark])).toEqual(LADDER);
     expect(pack.ladder.find((l) => l.kind === 'guided')?.hintsOpen).toBe(true);
-    expect(pack.ladder.find((l) => l.kind === 'challenge')?.timerSeconds).toBe(45);
+    expect(pack.ladder.find((l) => l.kind === 'challenge')?.timerSeconds).toBe(72);
   });
 
   it('E07 pack references existing templates', () => {

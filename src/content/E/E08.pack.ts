@@ -1,5 +1,5 @@
 /**
- * E08 Markets, revenue concepts and price determination: the topic pack (concepts, lesson, cards,
+ * E08 Markets, revenue concepts and pricing strategies: the topic pack (concepts, lesson, cards,
  * hand-written questions, ladder and glossary). Paper 4 conventions: elasticity is stated as a
  * positive number; MR = AR × (e − 1) ÷ e; curves are given in words, schedules or straight-line
  * equations, never as a picture to read. No dated figure is used, so nothing here goes through facts.
@@ -14,16 +14,10 @@ const HW = 'hw';
 
 const concepts: Concept[] = [
   {
-    id: 'c1',
-    title: 'Market, price and value',
-    oneLiner: 'A market is all the buyers and sellers who influence a price; price is exchange value in money, and economics is concerned with exchange value.',
-    links: ['c2', 'c7'],
-  },
-  {
     id: 'c2',
-    title: 'Classification of markets',
-    oneLiner: 'Markets are product or factor markets, classed by area, time, nature of transaction, regulation, volume of business and competition.',
-    links: ['c1', 'c3'],
+    title: 'What a market is, and its types',
+    oneLiner: 'A market is buyers and sellers in contact with one another; markets are classed by area, by time and by competition.',
+    links: ['c3', 'c10'],
   },
   {
     id: 'c3',
@@ -50,16 +44,10 @@ const concepts: Concept[] = [
     links: ['c4', 'c5'],
   },
   {
-    id: 'c7',
-    title: 'Equilibrium price',
-    oneLiner: 'The market clears where quantity demanded equals quantity supplied; a surplus pushes price down and a shortage pushes it up.',
-    links: ['c1', 'c8'],
-  },
-  {
-    id: 'c8',
-    title: 'Shifts of demand and supply',
-    oneLiner: 'One shift moves price and quantity predictably; with two shifts together, one of price and quantity is certain and the other depends on sizes.',
-    links: ['c7', 'c4'],
+    id: 'c10',
+    title: 'Pricing strategies and aims of a firm',
+    oneLiner: 'A firm may aim at sales, steady prices, market share, a set return or keeping rivals out, and it picks a pricing strategy to match.',
+    links: ['c2', 'c6'],
   },
 ];
 
@@ -96,26 +84,26 @@ const lessonChecks: McqQuestion[] = [
     id: 'lesson:E08:02',
     templateId: 'lesson',
     topicId: T,
-    conceptId: 'c8',
+    conceptId: 'c10',
     kind: 'mcq',
     difficulty: 'easy',
     marks: 1,
-    prompt: { text: 'Demand for a good rises and its supply falls, sizes not stated. What can be said for certain?' },
-    conventions: ['Other things remain equal apart from the change stated.'],
-    hints: ['Which way does each shift push price? Which way does each push quantity?'],
-    working: [{ title: 'Each shift', text: 'More demand and less supply both push price up; they pull quantity opposite ways.' }],
-    explanation: 'When demand and supply shift in opposite directions, the direction of price is certain and quantity depends on which shift is larger.',
+    prompt: { text: 'A new brand of noodles is sold at a very low price for six months to win buyers, and the price is raised after that. Which pricing strategy is this?' },
+    conventions: [],
+    hints: ['Why is the price low at the start, and what happens to it later?'],
+    working: [{ title: 'Reading the case', text: 'The low price is there to gain a share of the market, and it ends once the share is won.' }],
+    explanation: 'Starting low to win a share of the market and raising the price later is penetration pricing.',
     options: [
-      { id: 'a', text: 'Quantity rises; the change in price cannot be told' },
-      { id: 'b', text: 'Price rises and quantity falls' },
-      { id: 'c', text: 'Price falls; the change in quantity cannot be told' },
-      { id: 'd', text: 'Price rises; the change in quantity cannot be told' },
+      { id: 'a', text: 'Cost-plus pricing' },
+      { id: 'b', text: 'Psychological pricing' },
+      { id: 'c', text: 'Limit pricing' },
+      { id: 'd', text: 'Penetration pricing' },
     ],
     answer: 'd',
     errors: [
-      { value: 'b', mistake: 'Assumed the supply shift is the larger.', why: 'Quantity falls only if the fall in supply is the larger shift, and sizes are not stated.', key: true },
-      { value: 'a', mistake: 'Swapped what is certain and what is uncertain.', why: 'Both shifts push price up, so price is the certain one.' },
-      { value: 'c', mistake: 'Got the direction of price wrong.', why: 'More demand and less supply both raise price.' },
+      { value: 'c', mistake: 'Took a low opening price as a bar to entry.', why: 'A limit price is set by a firm already in the market to keep others out; here the firm is the newcomer.', key: true },
+      { value: 'a', mistake: 'Took any price as cost plus profit.', why: 'Nothing in the case is about adding a percentage to cost.' },
+      { value: 'b', mistake: 'Took a low price as a trick of figures.', why: 'Psychological pricing is about figures such as ₹ 99, not about a low price that ends.' },
     ],
   },
 ];
@@ -125,28 +113,23 @@ const lesson: LessonBlock[] = [
     type: 'text',
     md: [
       '**What a market really is**',
-      'Rekha sells a used scooter through a classified advertisement to a buyer in another town. They never stand in the same shop, yet there is a market: a buyer, a seller, a good, some bargaining, knowledge of what such scooters fetch, and one agreed price.',
+      'Rekha sells a used scooter through a classified advertisement to a buyer in another town. They never stand in the same shop, yet there is a market, because buyer and seller are in contact and agree on a price.',
       '',
-      '• **Market**: all the buyers and sellers of a good or service who influence its price. No fixed place is needed.',
-      '• **Free and economic goods**: free goods, such as sunlight, are abundant and have no price. Economic goods are scarce, have an opportunity cost and command a price.',
-      '• **Value**: value in use is usefulness; value in exchange is what a thing commands in other goods, or in David Ricardo’s words, command over commodities in general. Economics is concerned with exchange value, and price is exchange value expressed in money. Sentimental value has no standing in a market.',
-      '• **Five elements**: buyers and sellers; a product or service; bargaining for a price; knowledge about market conditions; one price for the product at a given time.',
+      '• **Market**: buyers and sellers in contact with one another, through which goods and services change hands. No fixed place is needed.',
+      '• **Types**: markets are classed by area, by time and by competition.',
       '',
-      'The type of market depends on the nature of the commodity, the size of production and the extent of demand.',
+      'What a seller can charge depends on the type of market. That is why the form of the market comes first, revenue next, and the choice of a price last.',
     ].join('\n'),
   },
   {
     type: 'table',
     table: {
-      caption: 'How markets are classified (product markets sell goods to households; factor markets sell resources to firms)',
+      caption: 'How markets are classified',
       head: ['Basis', 'Types', 'What decides it'],
       rows: [
-        ['Geographical area', 'Local, regional, national, international', 'How far buyers and sellers reach; bulky goods stay local, and high-value goods of small bulk travel. The basis is now more or less out of date, as even highly perishable goods reach international markets'],
-        ['Time', 'Very short period, short period, long period, very long (secular) period', 'The time element, conceived by Alfred Marshall: how far supply can adjust: fixed; through variable factors; through all factors (normal price); with slow change in population and capital'],
-        ['Nature of transaction', 'Spot (cash), forward (future)', 'Whether goods are exchanged for money now or within a short span, or under a contract to pay and deliver at a future date'],
-        ['Regulation', 'Regulated, unregulated (free)', 'Whether dealings are controlled by statute to stop unfair practices, as on a stock exchange'],
-        ['Volume of business', 'Wholesale (B2B), retail (B2C)', 'Bulk sales between traders, or small sales to final consumers'],
-        ['Competition', 'Perfect; imperfect (monopolistic competition, oligopoly, monopoly)', 'The structure of sellers, set out in the next table'],
+        ['Area', 'Local, national, international', 'How far buyers and sellers are spread: flowers in one town, sugar across the country, gold across the world'],
+        ['Time', 'Very short period, short period, long period', 'How far supply can adjust: not at all; through variable factors; through all factors'],
+        ['Competition', 'Perfect; imperfect (monopoly, duopoly, oligopoly, monopolistic competition)', 'How many sellers there are and whether their goods are alike'],
       ],
     },
   },
@@ -196,30 +179,30 @@ const lesson: LessonBlock[] = [
     ].join('\n'),
   },
   {
-    type: 'steps',
-    title: 'Worked example: equilibrium and shifts',
-    steps: [
-      { title: 'Free market and intervention', md: 'In a free market, demand and supply take their own course. Sometimes the government determines a price fully or partly, as with procurement prices of foodgrains, to protect producers and consumers. Taxes, subsidies, price ceilings and floor prices can be studied with the same equilibrium analysis. Prices also express the value of the services of land, labour, capital and organisation: rent, wages, interest and profit.' },
-      { title: 'Equilibrium', md: 'Qd = 240 − 6P and Qs = 4P + 40. Setting them equal gives 200 = 10P, so P = ₹ 20 and Q = 120. The market clears: no unsold stock and no unmet demand.' },
-      { title: 'Out of equilibrium', md: 'At ₹ 25, Qd = 90 and Qs = 140: a surplus of 50, so sellers cut prices. At ₹ 15, Qd = 150 and Qs = 100: a shortage of 50, so buyers bid prices up. Equilibrium is stable, because each disturbance corrects itself.' },
-      { title: 'One shift', md: 'Demand rises by 30 at every price: Qd = 270 − 6P. Then 230 = 10P, so P = ₹ 23 and Q = 132. Price and quantity both rise.' },
-      { title: 'Two shifts', md: 'Supply also rises by 20 at every price: Qs = 4P + 60. Then 210 = 10P, so P = ₹ 21 and Q = 144. Quantity is up again; price depends on which shift is larger.' },
-    ],
+    type: 'text',
+    md: [
+      '**Aims other than the highest profit**',
+      'A firm may put something else first: the largest sales, steady prices that make planning possible, a bigger share of the market, a target return above the cost of its capital, keeping new firms out, or moderate prices that earn a good name. The aim decides the pricing strategy.',
+    ].join('\n'),
   },
   {
     type: 'table',
     table: {
-      caption: 'What moves when demand and supply shift',
-      head: ['Change', 'Price', 'Quantity'],
+      caption: 'Pricing strategies',
+      head: ['Strategy', 'How the price is set', 'Example'],
       rows: [
-        ['Demand increases, supply unchanged', 'Rises', 'Rises'],
-        ['Demand decreases, supply unchanged', 'Falls', 'Falls'],
-        ['Supply increases, demand unchanged', 'Falls', 'Rises'],
-        ['Supply decreases, demand unchanged', 'Rises', 'Falls'],
-        ['Demand and supply both increase', 'Depends on sizes: unchanged if equal, up if demand shifts more, down if supply shifts more', 'Rises'],
-        ['Demand and supply both decrease', 'Depends on sizes: unchanged if equal, down if demand shifts more, up if supply shifts more', 'Falls'],
-        ['Demand increases, supply decreases', 'Rises', 'Depends on sizes: up if demand shifts more, down if supply shifts more'],
-        ['Demand decreases, supply increases', 'Falls', 'Depends on sizes: down if demand shifts more, up if supply shifts more'],
+        ['Cost-plus', 'Cost and a percentage for profit', 'Cost ₹ 800, plus 25%: ₹ 1,000'],
+        ['Absorption', 'Variable cost, a share of fixed cost, and profit; a form of cost-plus', 'Each table carries its share of the rent'],
+        ['Marginal-cost', 'Equal to the extra cost of one more unit', 'An extra seat costs ₹ 60 and is sold at ₹ 60'],
+        ['Target', 'Worked back from the return wanted on investment', 'A power tariff that earns 12% on capital'],
+        ['Limit', 'Kept low so that new firms do not enter', 'A sole maker gives up some profit to stay alone'],
+        ['Penetration', 'Low at first to win buyers, raised later', 'A new telecom plan'],
+        ['Skimming', 'High at first, lowered later', 'A new games console'],
+        ['Price discrimination', 'Different prices to different buyers of the same thing', 'Student tickets at a museum'],
+        ['Psychological', 'A figure that seems smaller', '₹ 999 in place of ₹ 1,000'],
+        ['Dynamic', 'Moves all the time with demand, mostly online', 'Taxi app fares'],
+        ['Price leadership', 'One dominant firm leads and others follow', 'The biggest steel maker moves first'],
+        ['High-low', 'Regular prices high, a few items cut through offers', 'Weekly coupons for rice and oil'],
       ],
     },
   },
@@ -238,13 +221,9 @@ const card = (n: number, conceptId: string, front: string, back: string, example
 });
 
 const cards: Card[] = [
-  card(1, 'c1', 'Meaning of a market', 'All the buyers and sellers of a good or service who influence its price. A market needs no fixed place.', 'A used scooter sold through a classified advertisement is sold in a market, with no shop involved.', 'Thinking a market is a place where people meet.'),
-  card(2, 'c1', 'Elements of a market', 'Buyers and sellers; a product or service; bargaining for a price; knowledge about market conditions; one price for the product at a given time.', 'A mandi for onions has all five, and so does a website selling second-hand books.', 'Listing a building or a fixed place as an element.'),
-  card(3, 'c1', 'Free goods and economic goods', 'Free goods are abundant, need no cost to obtain and have no price. Economic goods are scarce relative to demand, have an opportunity cost and command a price.', 'Sunlight is a free good; bottled water is an economic good.', 'Calling a good free because it is natural or cheap.'),
-  card(4, 'c1', 'Value in use and value in exchange', 'Value in use is usefulness. Value in exchange is what a thing commands in other goods; David Ricardo called it command over commodities in general. Economics deals with exchange value, and price is exchange value in money.', 'Water has great value in use and little value in exchange.', 'Treating sentimental value as economic value.'),
-  card(5, 'c2', 'Product and factor markets', 'In product markets, households buy goods and services from firms. In factor markets, firms buy land, labour, capital and entrepreneurship; the prices there are factor prices.', 'A family buying rice is in a product market; a mill hiring workers is in a factor market.', 'Treating every purchase by a firm as a product market deal.'),
-  card(6, 'c2', 'Markets classified by time', 'Alfred Marshall conceived the time element. Very short period: supply fixed. Short period: supply adjusts through variable factors. Long period: all factors vary, giving normal price. Very long or secular period: population, capital and raw material supply change.', 'Fish on a stall this morning is a very short period market; a new plant belongs to the long period.', 'Placing normal price in the short period.'),
-  card(7, 'c2', 'Other bases of classification', 'Area: local, regional, national, international, a basis now more or less out of date as even perishable goods travel. Transaction: spot, forward. Regulation: regulated, unregulated. Volume: wholesale (B2B), retail (B2C). Competition: perfect, imperfect.', 'A contract today for delivery of dollars in three months is a forward deal.', 'Calling a deal spot because it was signed today, when payment and delivery are later.'),
+  card(1, 'c2', 'Meaning of a market', 'Buyers and sellers in contact with one another, so that goods and services change hands. A market needs no fixed place.', 'A used scooter sold through a classified advertisement is sold in a market, with no shop involved.', 'Thinking a market is a place where people meet.'),
+  card(6, 'c2', 'Markets classified by time', 'Very short period: supply is fixed, so demand decides the price. Short period: supply adjusts through variable factors. Long period: all factors can change, so supply adjusts fully.', 'Fish on a stall this morning is a very short period market; a new plant belongs to the long period.', 'Counting the days on a calendar. What matters is how far supply can adjust.'),
+  card(7, 'c2', 'Markets classified by area and competition', 'Area: local, national, international. Competition: perfect, or imperfect, which takes in monopoly, duopoly, oligopoly and monopolistic competition.', 'Flowers often have a local market, sugar a national one and gold an international one.', 'Taking duopoly or monopoly as a type by area or time.'),
   card(8, 'c3', 'Perfect competition and monopolistic competition', 'Perfect competition: very many sellers, identical products, no control over price, infinite elasticity for the firm. Monopolistic competition: many sellers, slightly differentiated products, some control, large elasticity.', 'Wheat of one quality from thousands of farmers, against hundreds of restaurants with their own recipes.', 'Missing that the two differ in only one respect: the product.'),
   card(9, 'c3', 'Oligopoly and monopoly', 'Oligopoly: a few sellers, product differentiation from none to substantial, some control, each firm watching its rivals. Monopoly: one seller, no close substitute, very considerable control over price.', 'Three cement makers in a State are an oligopoly; one licensed water supplier is a monopoly.', 'Calling a market of two or three firms a monopoly.'),
   card(10, 'c4', 'Total and average revenue', 'TR = P × Q, the money a firm realises from sales. AR = TR ÷ Q = P, so the AR curve is the firm’s demand curve.', '100 units at ₹ 15 give TR of ₹ 1,500 and AR of ₹ 15.', 'Reading AR as anything other than price.'),
@@ -252,15 +231,13 @@ const cards: Card[] = [
   card(12, 'c4', 'Why MR lies below a falling AR', 'To sell more, the firm cuts price on all units. MR = new price − loss on earlier units. With a constant price, as under perfect competition, MR = AR.', 'At ₹ 60 for 20 units and ₹ 59 for 21, MR = ₹ 59 − ₹ 20 = ₹ 39.', 'Forgetting that earlier units also sell for less.'),
   card(13, 'c5', 'MR, AR and elasticity', 'MR = AR × (e − 1) ÷ e. Where e is above 1, MR is positive; at e = 1, MR is zero and TR is highest; where e is below 1, MR is negative.', 'AR ₹ 90 and e = 3 give MR = ₹ 90 × 2 ÷ 3 = ₹ 60.', 'Writing the fraction upside down as e ÷ (e − 1).'),
   card(14, 'c5', 'Straight-line demand curve and revenue', 'At the middle point, e = 1, MR = 0 and TR is highest. Above it, demand is elastic and MR positive; below it, demand is inelastic and MR negative. For AR = a − bQ, MR = a − 2bQ.', 'With P = 24 − 2Q, MR = 24 − 4Q = 0 at Q = 6, where TR is ₹ 72.', 'Placing the elastic part on the lower half of the curve.'),
-  card(15, 'c6', 'When to shut down', 'A firm should not produce if revenue does not cover total variable cost, that is, if price is below AVC. Minimum AVC is the shut-down price. Fixed cost is sunk, and shutting down is temporary.', 'With AVC ₹ 50 and a price of ₹ 45, stopping limits the loss to fixed cost.', 'Using ATC as the test, and closing a firm that covers its variable cost.'),
+  card(15, 'c6', 'When to shut down', 'A firm should not produce if revenue does not cover total variable cost, that is, if price is below AVC. Minimum AVC is the shut-down price. Fixed cost is there either way, and shutting down is temporary.', 'With AVC ₹ 50 and a price of ₹ 45, stopping limits the loss to fixed cost.', 'Using ATC as the test, and closing a firm that covers its variable cost.'),
   card(16, 'c6', 'What a price covers', 'Price below minimum AVC: shut down. Between minimum AVC and minimum ATC: variable cost and part of fixed cost. At minimum ATC: normal profit. Above minimum ATC: supernormal profit.', 'With minimum AVC ₹ 40 and minimum ATC ₹ 55, a price of ₹ 48 gives a loss, but the firm produces.', 'Treating normal profit as a loss, or as a surplus.'),
   card(17, 'c6', 'Profit-maximising output', 'A firm expands while MR exceeds MC and stops where MR = MC. Beyond it, each unit adds more to cost than to revenue.', 'With MR = 150 − 6Q and MC = 30 + 2Q, 120 = 8Q and Q = 15.', 'Setting AR = MC, or stopping at the highest TR.'),
-  card(18, 'c7', 'Equilibrium price', 'The market-clearing price, at which quantity demanded equals quantity supplied, with no unsold stock and no unmet demand. It is stable if any disturbance corrects itself.', 'With Qd = 240 − 6P and Qs = 4P + 40, P = ₹ 20 and Q = 120.', 'Adding the two constants instead of subtracting.'),
-  card(19, 'c7', 'Surplus and shortage', 'Above equilibrium, quantity supplied exceeds quantity demanded: a surplus, and price falls. Below equilibrium, quantity demanded exceeds quantity supplied: a shortage, and price rises.', 'At ₹ 25, Qd = 90 and Qs = 140, a surplus of 50.', 'Calling a price above equilibrium a shortage because it feels dear.'),
-  card(23, 'c7', 'Free market and government prices', 'In a free market, demand and supply act with no outside intervention. Sometimes the government determines a price fully or partly, to protect producers and consumers.', 'Procurement prices of foodgrains are fixed by the government.', 'Thinking that intervention ends demand and supply.'),
-  card(20, 'c8', 'One curve shifts', 'Demand up: price and quantity rise. Demand down: both fall. Supply up: price falls, quantity rises. Supply down: price rises, quantity falls.', 'Better technology raises supply, so price falls and quantity rises.', 'Reading a shift of a curve as a movement along it.'),
-  card(21, 'c8', 'Both curves shift the same way', 'Quantity moves with them for certain. The change in price depends on sizes: with equal shifts it is unchanged; otherwise the larger shift decides.', 'Demand and supply both up by the same amount leave price unchanged and quantity higher.', 'Giving a definite price change when sizes are not stated.'),
-  card(22, 'c8', 'Curves shift in opposite directions', 'Price moves with demand for certain. The change in quantity depends on sizes, and the curve that shifts more decides it.', 'Demand up and supply down raise price; quantity depends on which shift is larger.', 'Giving a definite quantity change when sizes are not stated.'),
+  card(24, 'c10', 'Aims other than the highest profit', 'Largest sales, steady prices, a bigger market share, a target return on capital, keeping competitors out, and ethical prices that build a good name.', 'A cement firm changes its price only once a year so that it can plan stock and finance: it wants steady prices.', 'Taking the highest profit as the only aim a firm can have.'),
+  card(25, 'c10', 'Prices built on cost or return', 'Cost-plus: cost and a percentage for profit. Absorption: the full cost, with a share of fixed cost, and profit. Marginal-cost: equal to the extra cost of one more unit. Target: worked back from the return wanted on investment.', 'A chair costs ₹ 800; with 25% added the price is ₹ 1,000.', 'Mixing up cost-plus and target pricing: one starts from cost, the other from the return on capital.'),
+  card(26, 'c10', 'Limit, penetration and skimming pricing', 'A limit price is kept low by a firm in the market to stop others from entering. A penetration price is low at first to win buyers and is raised later. A skimming price does the opposite: it is high at first and comes down later.', 'A sole maker holds its price down so that no rival starts; a new tea brand sells cheaply in its first months.', 'Calling every low price a penetration price.'),
+  card(27, 'c10', 'Prices aimed at buyers', 'Psychological: a figure such as ₹ 999 that seems smaller. High-low: regular prices high, a few items cut through offers. Dynamic: changes all the time with demand, mostly online. Price discrimination: different buyers pay different prices for the same thing.', 'A taxi app raises its fare at rush hour: dynamic pricing.', 'Taking a price of ₹ 999 as a real discount.'),
 ];
 
 // ---------------------------------------------------------------- hand-written questions
@@ -307,26 +284,7 @@ function hw(s: HwSpec): McqQuestion {
 
 const MR_RULE = 'MR = AR × (e − 1) ÷ e, where e is the price elasticity of demand.';
 const IGNORE_SIGN = 'Elasticity is stated as a positive number (ignore the minus sign).';
-const CETERIS = 'Other things remain equal apart from the change stated.';
-
 const handwritten: Question[] = [
-  hw({
-    n: 1,
-    conceptId: 'c1',
-    difficulty: 'easy',
-    text: 'Which statement about economic goods is correct?',
-    conventions: [],
-    hints: ['Think of scarcity.'],
-    working: [['Reasoning', 'Economic goods are scarce relative to demand, so they have an opportunity cost and a price.']],
-    explanation: 'Scarcity gives a good its opportunity cost and so its price.',
-    options: ['They are scarce relative to demand and command a price', 'They are abundant and have no price', 'They are produced only by the government', 'They are used only by firms'],
-    answer: 'a',
-    errors: {
-      b: { mistake: 'Described free goods.', why: 'Abundance with no price describes a free good.', key: true },
-      c: { mistake: 'Linked the term to who produces.', why: 'Private firms produce economic goods too.' },
-      d: { mistake: 'Linked the term to who uses it.', why: 'Households buy economic goods too.' },
-    },
-  }),
   hw({
     n: 2,
     conceptId: 'c2',
@@ -334,8 +292,8 @@ const handwritten: Question[] = [
     text: 'In which period can a firm change all its factors and the scale of production?',
     conventions: [],
     hints: ['No factor stays fixed.'],
-    working: [['Reasoning', 'All factors vary only in the long period, so supply can fully adjust to demand.']],
-    explanation: 'In the long period supply can adjust fully, and long-run supply and demand settle normal price.',
+    working: [['Reasoning', 'All factors can be varied only in the long period, so supply can fully adjust to demand.']],
+    explanation: 'In the long period every factor can be changed, the size of the plant included, so supply can adjust fully.',
     options: ['The very short period', 'The short period', 'The long period', 'No period at all'],
     answer: 'c',
     errors: {
@@ -430,57 +388,6 @@ const handwritten: Question[] = [
     },
   }),
   hw({
-    n: 8,
-    conceptId: 'c7',
-    difficulty: 'medium',
-    text: 'In a market, Qd = 320 − 6P and Qs = 2P + 80, with P in rupees. What is the equilibrium price?',
-    conventions: ['At equilibrium, Qd = Qs.'],
-    hints: ['Collect the P terms on one side.'],
-    working: [['Qd = Qs', '320 − 6P = 2P + 80, so 240 = 8P and P = 30']],
-    explanation: 'At ₹ 30, both quantities are 140.',
-    options: ['₹ 30', '₹ 50', '₹ 40', '₹ 120'],
-    answer: 'a',
-    errors: {
-      b: { mistake: 'Moved the supply constant across without changing its sign.', why: 'Taking 80 to the other side of the equals sign makes it − 80.', key: true },
-      c: { mistake: 'Ignored the P term in supply.', why: 'Both P terms must be collected.' },
-      d: { mistake: 'Ignored the P term in demand.', why: 'Both P terms must be collected.' },
-    },
-  }),
-  hw({
-    n: 9,
-    conceptId: 'c8',
-    difficulty: 'medium',
-    text: 'Demand and supply of a good both decrease by equal amounts. What happens?',
-    conventions: [CETERIS],
-    hints: ['What does each fall do to price?'],
-    working: [['Each shift', 'Less demand pulls price down and less supply pushes it up; equal shifts cancel out. Both cut quantity.']],
-    explanation: 'Equal falls in demand and supply leave price unchanged and quantity lower.',
-    options: ['Price rises and quantity falls', 'Price falls and quantity falls', 'Price is unchanged and quantity falls', 'Price is unchanged and quantity rises'],
-    answer: 'c',
-    errors: {
-      a: { mistake: 'Looked only at the fall in supply.', why: 'The fall in demand cancels the push on price.', key: true },
-      b: { mistake: 'Looked only at the fall in demand.', why: 'The fall in supply cancels the pull on price.' },
-      d: { mistake: 'Got the quantity direction wrong.', why: 'Both decreases cut quantity.' },
-    },
-  }),
-  hw({
-    n: 10,
-    conceptId: 'c8',
-    difficulty: 'complex',
-    text: 'In a market, Qd = 320 − 6P and Qs = 2P + 80, with P in rupees. Demand then rises by 40 units at every price, and supply stays where it was. What is the new equilibrium price?',
-    conventions: ['The shift adds to the constant in the demand line; the slopes do not change.', CETERIS],
-    hints: ['Change 320 to 360, then solve.'],
-    working: [['New equilibrium', '360 − 6P = 2P + 80, so 280 = 8P and P = 35']],
-    explanation: 'Price rises by the shift ÷ (6 + 2), that is, by ₹ 5.',
-    options: ['₹ 25', '₹ 30', '₹ 50', '₹ 35'],
-    answer: 'd',
-    errors: {
-      a: { mistake: 'Moved the price the wrong way.', why: 'More demand raises price.', key: true },
-      b: { mistake: 'Kept the old price.', why: 'A shift of one curve alone moves the equilibrium price.' },
-      c: { mistake: 'Divided the shift by the supply slope alone.', why: 'Both slopes share the adjustment, so divide by 6 + 2.' },
-    },
-  }),
-  hw({
     n: 11,
     conceptId: 'c6',
     difficulty: 'complex',
@@ -517,6 +424,43 @@ const handwritten: Question[] = [
       d: { mistake: 'Took the first unit’s MR.', why: 'That is AR at one unit; at four units the price is lower.' },
     },
   }),
+  hw({
+    n: 13,
+    conceptId: 'c10',
+    difficulty: 'medium',
+    text: 'A lamp costs ₹ 640 to make. The maker follows cost-plus pricing and adds 25% of cost. What is the selling price?',
+    conventions: ['The percentage is taken on cost.'],
+    hints: ['Find 25% of the cost, then add it to the cost.'],
+    working: [
+      ['Profit added', '25% of ₹ 640 = ₹ 160'],
+      ['Selling price', '₹ 640 + ₹ 160 = ₹ 800'],
+    ],
+    explanation: 'Cost-plus pricing adds a percentage of cost to the cost itself, which gives ₹ 800.',
+    options: ['₹ 800', '₹ 665', '₹ 160', '₹ 853'],
+    answer: 'a',
+    errors: {
+      b: { mistake: 'Added 25 rupees in place of 25%.', why: 'The addition is 25% of ₹ 640, which is ₹ 160.' },
+      c: { mistake: 'Stopped at the profit added.', why: 'The selling price is the cost and the profit together.' },
+      d: { mistake: 'Took the 25% on the selling price.', why: 'That needs ₹ 640 ÷ 0.75; here the percentage is on cost.', key: true },
+    },
+  }),
+  hw({
+    n: 14,
+    conceptId: 'c2',
+    difficulty: 'medium',
+    text: 'A flower seller has 60 garlands for a festival evening, and no more can be made that day. Many more buyers than usual come. What happens?',
+    conventions: ['Garlands left over at night have no value.'],
+    hints: ['Can supply change that evening?'],
+    working: [['Reasoning', 'Supply is fixed at 60, so the rise in demand can only push up the price.']],
+    explanation: 'This is a very short period market: supply cannot move, so demand decides the price.',
+    options: ['Supply rises and the price stays the same', 'The price rises and supply rises too', 'The price rises while supply stays at 60', 'The price falls, as many buyers have come'],
+    answer: 'c',
+    errors: {
+      a: { mistake: 'Treated it as a long period market.', why: 'There is no time to make more garlands.' },
+      b: { mistake: 'Treated it as a short period market.', why: 'Even variable factors cannot add to the stock that evening.', key: true },
+      d: { mistake: 'Reversed the effect of demand on price.', why: 'More buyers for the same stock push the price up.' },
+    },
+  }),
 ];
 
 // ---------------------------------------------------------------- ladder
@@ -525,10 +469,10 @@ const hwIds = (...ns: number[]) => ns.map((n) => `hw:${T}:${String(n).padStart(2
 
 const ladder = [
   lessonLevel(T, 1, 'Lesson: what a market really is'),
-  cardsLevel(T, 2, 'Cards: markets, revenue and equilibrium'),
+  cardsLevel(T, 2, 'Cards: markets, revenue and pricing'),
   questionLevel(T, 3, 'recognition', 'Spot the idea', 10, 0.8, {
-    templateIds: ['E08.market-meaning', 'E08.market-classes', 'E08.structure-feature', 'E08.revenue-terms', 'E08.behavioural-principle', 'E08.equilibrium-terms'],
-    handwrittenIds: hwIds(1),
+    templateIds: ['E08.market-meaning', 'E08.market-classes', 'E08.structure-feature', 'E08.revenue-terms', 'E08.behavioural-principle', 'E08.pricing-strategy-in-a-scene'],
+    handwrittenIds: hwIds(2, 3),
   }),
   questionLevel(T, 4, 'practice', 'First calculations and effects', 10, 0.7, { kinds: ['mcq'], difficulty: ['easy'], handwrittenIds: hwIds(2, 3, 4) }),
   questionLevel(T, 5, 'guided', 'Guided practice', 8, 0.7, { kinds: ['mcq'], difficulty: ['medium'], handwrittenIds: hwIds(5) }, { hintsOpen: true }),
@@ -536,33 +480,31 @@ const ladder = [
     templateIds: ['E08.structure-traits', 'E08.mr-from-price-schedule', 'E08.highest-revenue-output', 'E08.mr-from-ar-elasticity', 'E08.shutdown-decision'],
     handwrittenIds: hwIds(6, 7),
   }),
-  questionLevel(T, 7, 'medium', 'Value, examples and equilibrium', 10, 0.7, {
-    templateIds: ['E08.value-and-price', 'E08.classify-example', 'E08.equilibrium-from-lines', 'E08.surplus-or-shortage', 'E08.shifts-same-direction'],
-    handwrittenIds: hwIds(8, 9),
+  questionLevel(T, 7, 'medium', 'Markets, aims and pricing', 10, 0.7, {
+    templateIds: ['E08.classify-example', 'E08.structure-traits', 'E08.pricing-two-statements', 'E08.aim-behind-a-price'],
+    handwrittenIds: hwIds(13, 14),
   }),
-  questionLevel(T, 8, 'complex', 'Harder problems', 8, 0.7, { kinds: ['mcq'], difficulty: ['complex'], handwrittenIds: hwIds(10, 11, 12) }),
-  questionLevel(T, 9, 'mixed', 'Mixed review', 12, 0.7, { kinds: ['mcq'], difficulty: ['easy', 'medium', 'complex'], handwrittenIds: hwIds(5, 10) }),
-  questionLevel(T, 10, 'challenge', 'Challenge: exam pace', 20, 0.6, { kinds: ['mcq'], difficulty: ['medium', 'complex'] }, { timerSeconds: 45 }),
+  questionLevel(T, 8, 'complex', 'Harder problems', 8, 0.7, { kinds: ['mcq'], difficulty: ['complex'], handwrittenIds: hwIds(11, 12) }),
+  questionLevel(T, 9, 'mixed', 'Mixed review', 12, 0.7, { kinds: ['mcq'], difficulty: ['easy', 'medium', 'complex'], handwrittenIds: hwIds(5) }),
+  questionLevel(T, 10, 'challenge', 'Challenge: exam pace', 20, 0.6, { kinds: ['mcq'], difficulty: ['medium', 'complex'] }, { timerSeconds: 72 }),
 ];
 
 // ---------------------------------------------------------------- glossary
 
 const glossary = [
-  { term: 'Market', definition: 'All the buyers and sellers of a good or service who influence its price.' },
-  { term: 'Free good', definition: 'A good so abundant that it needs no cost to obtain and has no price.' },
-  { term: 'Economic good', definition: 'A good that is scarce relative to demand, has an opportunity cost and commands a price.' },
-  { term: 'Exchange value', definition: 'What a thing commands in other goods and services; price is exchange value in money.' },
-  { term: 'Normal price', definition: 'The long-run equilibrium price, set when supply has fully adjusted to demand.' },
+  { term: 'Market', definition: 'Buyers and sellers in contact with one another, through which goods and services change hands.' },
+  { term: 'Perfect competition', definition: 'Very many buyers and sellers of an identical good, with no control over price.' },
+  { term: 'Imperfect competition', definition: 'Monopoly, duopoly, oligopoly and monopolistic competition.' },
+  { term: 'Cost-plus pricing', definition: 'Adding a percentage for profit to the cost of the product.' },
+  { term: 'Limit pricing', definition: 'Keeping the price low so that new firms do not enter.' },
+  { term: 'Penetration pricing', definition: 'Starting with a low price to win a share of the market, and raising it later.' },
+  { term: 'Target pricing', definition: 'Setting the price that earns a chosen return on the money invested.' },
   { term: 'Total revenue', definition: 'The money a firm realises from its sales: P × Q.' },
   { term: 'Average revenue', definition: 'Revenue per unit: TR ÷ Q, which equals price.' },
   { term: 'Marginal revenue', definition: 'The change in total revenue from selling one more unit.' },
   { term: 'Shut-down price', definition: 'Minimum average variable cost; below it a firm stops production in the short run.' },
   { term: 'Normal profit', definition: 'Zero economic profit: revenue just covers all costs.' },
   { term: 'Supernormal profit', definition: 'Positive economic profit: revenue above all costs.' },
-  { term: 'Equilibrium price', definition: 'The market-clearing price, at which quantity demanded equals quantity supplied.' },
-  { term: 'Stable equilibrium', definition: 'An equilibrium to which the market returns by itself after a disturbance.' },
-  { term: 'Surplus', definition: 'Excess of quantity supplied over quantity demanded at a price above equilibrium.' },
-  { term: 'Shortage', definition: 'Excess of quantity demanded over quantity supplied at a price below equilibrium.' },
 ];
 
 export const pack = definePack({
@@ -573,7 +515,7 @@ export const pack = definePack({
     unitTitle: 'Forms of market',
     title: 'Forms of market and revenue',
     summary:
-      'What a market is and how markets are classified, the four market structures, total, average and marginal revenue and their link with elasticity, the behavioural principles of a firm, and how demand and supply set an equilibrium price and move it when one or both curves shift.',
+      'What a market is and how markets are classified, the four market structures, total, average and marginal revenue and their link with elasticity, when a firm produces and how much, the aims of a firm, and its pricing strategies.',
   },
   concepts,
   lesson,

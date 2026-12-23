@@ -16,7 +16,7 @@ const concepts: Concept[] = [
   {
     id: 'c1',
     title: 'Features of perfect competition',
-    oneLiner: 'Many buyers and sellers, identical goods and free entry and exit make pure competition; perfect knowledge, very low transaction costs and perfect mobility of factors make it perfect.',
+    oneLiner: 'Many buyers and sellers, a homogeneous product, free entry and exit, mobile factors, no transport cost and perfect knowledge.',
     links: ['c2'],
   },
   {
@@ -41,13 +41,7 @@ const concepts: Concept[] = [
     id: 'c5',
     title: 'The shut-down point',
     oneLiner: 'Fixed cost is already spent, so the firm keeps producing while price covers AVC. Below the lowest AVC it shuts down and loses only its fixed cost.',
-    links: ['c4', 'c6'],
-  },
-  {
-    id: 'c6',
-    title: 'The firm’s supply curve',
-    oneLiner: 'The short-run supply curve is the part of the MC curve above the lowest AVC; below that price the firm supplies nothing.',
-    links: ['c3', 'c5'],
+    links: ['c4'],
   },
   {
     id: 'c7',
@@ -156,13 +150,12 @@ const lesson: LessonBlock[] = [
     type: 'text',
     md: [
       '**From the story to the rules**',
-      '• **Pure competition**: many buyers and sellers, identical goods, free entry and exit. **Perfect competition** adds perfect knowledge of the market, very low transaction costs, perfect mobility of factors, no government interference and no collusion.',
+      '• **Features of a perfect market**: many buyers and sellers, a homogeneous product, free entry and exit, factors that can move from one use to another, no transport cost in the price, and perfect knowledge of the market. The result is one price everywhere.',
       '• **Close examples**: farm goods, financial instruments and precious metals. No market meets every condition in full.',
       '• **Equilibrium of the industry**: total demand = total supply, which sets the price. **Equilibrium of the firm**: maximum profit, with no reason to change output.',
       '• **Two conditions**: MR = MC, and MC cuts MR from below. For a price taker this is price = MC with MC rising.',
       '• **Short-run results**: AR above ATC gives supernormal profit, AR = ATC gives normal profit (zero economic profit), AR below ATC gives a loss. Normal profit is already inside ATC.',
       '• **Shut-down**: stay open while price covers AVC. Below the lowest AVC, close; closing is temporary.',
-      '• **Supply curve**: the MC curve above the lowest AVC.',
       '• **Long run**: profit brings entry and losses bring exit, until P = LMC = LAC at the lowest LAC.',
     ].join('\n'),
   },
@@ -183,7 +176,6 @@ const lesson: LessonBlock[] = [
       { title: `At ${r(2100)}`, md: `The step to 40 quintals costs ${r(1800)} a quintal and the next costs ${r(2500)}, so Harpreet stops at 40. Revenue is ${r(84000)} and total cost ${r(89000)}: a loss of ${r(5000)}.` },
       { title: 'Why stay open at a loss?', md: `Closing would lose the whole ${r(6000)} of fixed cost. Producing loses only ${r(5000)}, because revenue covers the variable cost of ${r(83000)} and ${r(1000)} of the fixed cost.` },
       { title: `At ${r(2000)}`, md: `The lowest AVC is ${r(83000)} ÷ 40 = ${r(2075)}. A price of ${r(2000)} does not cover it, so producing 40 quintals would lose ${r(9000)}. Closing loses ${r(6000)}, so the farm shuts down.` },
-      { title: 'The supply curve', md: `Each price picks out an output on the MC curve, down to the shut-down price of ${r(2075)}. Below that, supply is zero.` },
     ],
   },
   {
@@ -217,18 +209,18 @@ const cards: Card[] = [
   card(
     1,
     'c1',
-    'Conditions of pure competition',
-    'Three conditions: a large number of buyers and sellers, identical goods, and freedom to enter and leave the market. No element of monopoly is present.',
-    'A town’s wholesale grain market with hundreds of traders and no licence limit comes close.',
-    'Thinking pure and perfect competition are the same thing: perfect competition asks for more.',
+    'Features of perfect competition: the market',
+    'Many buyers and sellers, so that no one of them can move the price; a homogeneous product, alike from every seller; and free entry and exit of firms.',
+    'Thousands of growers bring the same grade of wheat, and anyone may take up or give up wheat farming.',
+    'Allowing small differences of brand or design: those mark monopolistic competition.',
   ),
   card(
     2,
     'c1',
-    'Conditions added by perfect competition',
-    'Perfect knowledge of the market on the part of buyers and sellers, very low transaction costs, perfect mobility of factors, no government interference and no collusion. All firms and consumers are price takers.',
-    'Traders who all see the same live price and can deal in seconds at almost no cost meet these conditions.',
-    'Listing identical goods or free entry here; both are already part of pure competition.',
+    'Features of perfect competition: movement and knowledge',
+    'Factors of production can move to better-paying uses, transport cost is left out of the price, and buyers and sellers know the market fully. Together these keep one price throughout the market.',
+    'If transport cost were added, a distant town would pay more than a near one, and there would be two prices for the same good.',
+    'Forgetting transport cost, the feature most easily left off the list.',
   ),
   card(
     3,
@@ -311,14 +303,6 @@ const cards: Card[] = [
     'Taking a shut-down to mean leaving the industry, which is a long-run decision.',
   ),
   card(
-    13,
-    'c6',
-    'Short-run supply curve of the firm',
-    'The part of the MC curve above the lowest AVC. At each price the firm supplies the output where price = MC; below the lowest AVC it supplies nothing.',
-    `Lowest AVC ${r(50)}. MC is ${r(70)} at 300 units: at ${r(70)} the firm supplies 300 units; at ${r(45)}, none.`,
-    'Using the whole MC curve, or starting it from the lowest ATC.',
-  ),
-  card(
     14,
     'c7',
     'Long-run equilibrium of the firm',
@@ -395,22 +379,17 @@ const handwritten: Question[] = [
     n: 1,
     conceptId: 'c1',
     difficulty: 'easy',
-    text: 'Which three conditions together make a market purely competitive?',
+    text: 'Which of these is not a feature of perfect competition?',
     conventions: [],
-    hints: ['One is about numbers, one about the product and one about getting in and out.'],
-    working: [['The three conditions', 'Many buyers and sellers, identical goods, free entry and exit.']],
-    explanation: 'Pure competition has no element of monopoly. Perfect knowledge and low transaction costs are extra conditions of perfect competition.',
-    options: [
-      'Many sellers, branded goods, free entry and exit',
-      'Many buyers and sellers, identical goods, free entry and exit',
-      'Many buyers and sellers, identical goods, barriers to entry',
-      'A few sellers, identical goods, free entry and exit',
-    ],
+    hints: ['Think of what keeps the price the same everywhere.'],
+    working: [['Reasoning', 'A heavy cost of transport would give two prices for one good, one near the producer and one far away.']],
+    explanation: 'Transport cost is taken to be absent, so that a single price holds throughout the market.',
+    options: ['Perfect knowledge of the market', 'High transport cost', 'Free entry and exit of firms', 'A homogeneous product'],
     answer: 'b',
     errors: {
-      a: { mistake: 'Allowed branded goods.', why: 'Brands make goods differ; pure competition needs identical goods.', key: true },
-      c: { mistake: 'Included barriers to entry.', why: 'Firms must be free to enter and leave.' },
-      d: { mistake: 'Allowed a few sellers.', why: 'A few sellers can affect the price, which marks oligopoly.' },
+      a: { mistake: 'Forgot that buyers and sellers are fully informed.', why: 'Full knowledge of prices is one of the features.', key: true },
+      c: { mistake: 'Took free entry for a feature of some other market.', why: 'Firms may enter and leave a perfect market as they wish.' },
+      d: { mistake: 'Expected products to differ.', why: 'The product is alike from every seller.' },
     },
   }),
   hw({
@@ -535,31 +514,6 @@ const handwritten: Question[] = [
     },
   }),
   hw({
-    n: 8,
-    conceptId: 'c6',
-    difficulty: 'medium',
-    text: `A firm’s lowest AVC is ${r(150)}. Its MC, rising, is ${r(120)} at 200 units, ${r(180)} at 300 units and ${r(240)} at 400 units. How much does it supply at prices of ${r(120)} and ${r(240)}?`,
-    conventions: [TAKER],
-    hints: ['Check each price against the lowest AVC first.'],
-    working: [
-      [`At ${r(120)}`, `Below the lowest AVC of ${r(150)}: nothing.`],
-      [`At ${r(240)}`, 'Price = MC at 400 units.'],
-    ],
-    explanation: 'The supply curve is the MC curve above the lowest AVC.',
-    options: [
-      `200 units at ${r(120)}; 400 units at ${r(240)}`,
-      `Nothing at ${r(120)}; 400 units at ${r(240)}`,
-      `Nothing at ${r(120)}; 300 units at ${r(240)}`,
-      `Nothing at either price`,
-    ],
-    answer: 'b',
-    errors: {
-      a: { mistake: 'Forgot the shut-down point.', why: `At ${r(120)} the price does not cover the lowest AVC.`, key: true },
-      c: { mistake: 'Read the wrong row of MC.', why: `MC equals ${r(240)} at 400 units.` },
-      d: { mistake: 'Took both prices to be below the shut-down point.', why: `${r(240)} is above the lowest AVC, so the firm produces.` },
-    },
-  }),
-  hw({
     n: 9,
     conceptId: 'c7',
     difficulty: 'complex',
@@ -617,23 +571,23 @@ const ladder = [
   questionLevel(T, 4, 'practice', 'First calculations', 10, 0.7, { kinds: ['mcq'], difficulty: ['easy'], handwrittenIds: hwIds(4) }),
   questionLevel(T, 5, 'guided', 'Guided practice', 8, 0.7, { kinds: ['mcq'], difficulty: ['medium'], handwrittenIds: hwIds(5) }, { hintsOpen: true }),
   questionLevel(T, 6, 'medium', 'Reading cost tables', 10, 0.7, {
-    templateIds: ['E09.output-from-mc-table', 'E09.maximum-profit-from-tc-table', 'E09.price-for-normal-profit', 'E09.shut-down-price-from-table', 'E09.supply-from-mc-function'],
-    handwrittenIds: hwIds(6, 8),
+    templateIds: ['E09.output-from-mc-table', 'E09.maximum-profit-from-tc-table', 'E09.price-for-normal-profit', 'E09.shut-down-price-from-table'],
+    handwrittenIds: hwIds(6),
   }),
   questionLevel(T, 7, 'medium', 'Price takers, supply and the long run', 10, 0.7, {
-    templateIds: ['E09.pure-or-perfect-competition', 'E09.price-taker-reason', 'E09.price-from-market-schedule', 'E09.which-part-is-supply', 'E09.long-run-price-from-lac', 'E09.entry-exit-adjustment'],
+    templateIds: ['E09.feature-in-a-scene', 'E09.price-taker-reason', 'E09.price-from-market-schedule', 'E09.long-run-price-from-lac', 'E09.entry-exit-adjustment'],
     handwrittenIds: hwIds(7),
   }),
   questionLevel(T, 8, 'complex', 'Harder problems', 8, 0.7, { kinds: ['mcq'], difficulty: ['complex'], handwrittenIds: hwIds(9, 10) }),
   questionLevel(T, 9, 'mixed', 'Mixed review', 12, 0.7, { kinds: ['mcq'], difficulty: ['easy', 'medium', 'complex'], handwrittenIds: hwIds(5, 9) }),
-  questionLevel(T, 10, 'challenge', 'Challenge: exam pace', 20, 0.6, { kinds: ['mcq'], difficulty: ['medium', 'complex'] }, { timerSeconds: 45 }),
+  questionLevel(T, 10, 'challenge', 'Challenge: exam pace', 20, 0.6, { kinds: ['mcq'], difficulty: ['medium', 'complex'] }, { timerSeconds: 72 }),
 ];
 
 // ---------------------------------------------------------------- glossary
 
 const glossary = [
-  { term: 'Pure competition', definition: 'A market with many buyers and sellers, identical goods and free entry and exit.' },
-  { term: 'Perfect competition', definition: 'Pure competition together with perfect knowledge of the market, very low transaction costs and perfect mobility of factors.' },
+  { term: 'Perfect competition', definition: 'A market of many buyers and sellers of a homogeneous product, with free entry, mobile factors, no transport cost and full knowledge.' },
+  { term: 'Homogeneous product', definition: 'A product that is alike in every way, whoever sells it.' },
   { term: 'Price taker', definition: 'A buyer or seller who must accept the market price and cannot influence it.' },
   { term: 'Equilibrium of the firm', definition: 'The output at which the firm maximises profit and has no reason to change.' },
   { term: 'Equilibrium of the industry', definition: 'The position in which the total output of the industry equals total demand.' },
@@ -644,7 +598,6 @@ const glossary = [
   { term: 'Shut-down price', definition: 'The lowest average variable cost: below this price the firm stops producing in the short run.' },
   { term: 'Long-run average cost (LAC)', definition: 'Cost per unit when all inputs, including plant size, can be changed.' },
   { term: 'Optimum firm', definition: 'A firm producing at the lowest point of its long-run average cost curve.' },
-  { term: 'Transaction costs', definition: 'The time and money spent finding a trading partner and completing a deal.' },
 ];
 
 export const pack = definePack({
@@ -655,7 +608,7 @@ export const pack = definePack({
     unitTitle: 'Forms of market',
     title: 'Perfect competition',
     summary:
-      'What makes a market perfectly competitive, why each firm takes the price as given, how it chooses output in the short run, when it earns profit, makes a loss or shuts down, how its supply curve follows from marginal cost, and where entry and exit lead in the long run.',
+      'What makes a market perfectly competitive, why each firm takes the price as given, how it chooses output in the short run, when it earns profit, makes a loss or shuts down, and where entry and exit lead in the long run.',
   },
   concepts,
   lesson,

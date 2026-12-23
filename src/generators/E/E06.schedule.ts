@@ -67,24 +67,23 @@ export const shortOrLongRunTemplate = own(
 );
 
 export const FUNCTION_STATEMENTS: Statement[] = [
+  { text: 'Output in a production function depends on the amounts of the factors used.', truth: true, reason: 'It is written Q = f(F₁, F₂, …), with the factors as inputs.', mistake: 'Thought output depends on the price of the good.', why: 'The function links quantities of inputs to the quantity of output.' },
+  { text: 'In the short run some factors are fixed and others are variable.', truth: true, reason: 'Land, buildings and machines are the usual fixed factors, while labour and materials can be changed.', mistake: 'Thought nothing can be changed in the short run.', why: 'Variable factors can be changed even in the short run.' },
+  { text: 'Better technology leaves the production function as it was.', truth: false, reason: 'With better technology the same inputs give more output, so the function changes.', mistake: 'Overlooked the place of technology.', why: 'The function holds only for a given state of technology.' },
   { text: 'A production function states the technological relationship between inputs and output.', truth: true, reason: 'It shows the maximum output from given inputs under a given state of technology.', mistake: 'Thought a production function is about money costs.', why: 'It is a physical relationship.' },
   { text: 'A production function assumes that the output shown is the maximum obtainable from each input combination.', truth: true, reason: 'This is one of its three assumptions, along with a specific period and given technology.', mistake: 'Thought it shows any output the inputs might give.', why: 'It gives the most that can be obtained.' },
   { text: 'A production function relates to a specific period: output is a rate, not a total accumulated over time.', truth: true, reason: 'Q is output per period, not accumulated output.', mistake: 'Treated output as piling up over time.', why: 'It is a flow per period.' },
   { text: 'An innovation changes the production function, because the same inputs can now give a different output.', truth: true, reason: 'The function holds for a given state of technology.', mistake: 'Thought technology is one of the inputs that may vary along the function.', why: 'A new technique gives a new function.' },
-  { text: 'In the original Cobb-Douglas function Q = K L^a C^(1−a), the exponents add up to one.', truth: true, reason: 'a + (1 − a) = 1, which gives constant returns to scale.', mistake: 'Misread the exponents.', why: 'The exponents add to one by construction.' },
-  { text: 'The Cobb-Douglas study found that labour contributed about three-fourths of the rise in manufacturing output and capital about one-fourth.', truth: true, reason: 'That was the conclusion of the study of American manufacturing.', mistake: 'Swapped the shares of labour and capital.', why: 'Labour had the larger share.' },
-  { text: 'The Cobb-Douglas study found that capital contributed about three-fourths of the rise in manufacturing output and labour about one-fourth.', truth: false, reason: 'It was the other way round: labour contributed about three-fourths and capital about one-fourth.', mistake: 'Swapped the shares of labour and capital.', why: 'Labour had the larger share.' },
   { text: 'The difference between the short run and the long run is fixed at one year.', truth: false, reason: 'The difference lies in whether any input is fixed, not in any measure of time.', mistake: 'Thought the two runs are measured by the calendar.', why: 'They depend on which inputs can vary.' },
   { text: 'In the long run at least one input remains fixed.', truth: false, reason: 'All inputs can be varied in the long run; a fixed input marks the short run.', mistake: 'Swapped the two runs.', why: 'A fixed input marks the short run.' },
   { text: 'A production function includes the prices of the inputs.', truth: false, reason: 'It is a physical relationship between quantities of input and output.', mistake: 'Mixed the production function with a cost function.', why: 'Prices enter when costs are studied.' },
   { text: 'A production function shows the most output for any technology a firm may adopt in future.', truth: false, reason: 'It holds for a given state of technology only.', mistake: 'Thought the function covers all technologies.', why: 'Technology is held given.' },
-  { text: 'The original Cobb-Douglas study was of a single small firm.', truth: false, reason: 'It applied to the whole of manufacturing in the United States.', mistake: 'Thought the study was of one firm.', why: 'It covered an entire manufacturing sector.' },
 ];
 
 export const functionIdeasTemplate = own(
   statementTemplate({
     name: 'production-function-ideas',
-    version: 2,
+    version: 3,
     conceptId: 'c5',
     difficulty: 'medium',
     leads: [() => 'Think about the production function.', (c) => `${c.who} has noted four points on the production function.`],
@@ -146,7 +145,7 @@ export const apFromTpTemplate: Template<McqQuestion> = {
     return numericMcq(rng, {
       prompt: rich(`${workshopLead(w)} What is the average product when ${L} workers are employed?`, [scheduleTable(s, w.output)]),
       conventions: [SHORT_RUN, AP_MEANS, AP_TWO_DP],
-      hints: ['Average product is total product divided by the number of workers.'],
+      hints: ['Share the total output equally among the workers.'],
       working: [{ title: 'Average product', text: `${count(tp)} ÷ ${L} = ${ap.toFixed(2)} ${w.output}` }],
       explanation: `${count(tp)} ${w.output} shared over ${L} workers is ${ap.toFixed(2)} a worker.`,
       answer: tp / L,

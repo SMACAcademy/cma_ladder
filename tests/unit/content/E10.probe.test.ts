@@ -126,22 +126,7 @@ describe('E10 examiner probe', () => {
     });
   });
 
-  it('natural monopoly', () => {
-    slips('natural-monopoly-cost', (q) => {
-      const homes = num(/town’s ([\d,]+) homes/.exec(q.prompt.text)?.[1]);
-      const [net = 0, run = 0] = rupees(q.prompt.text);
-      const each = net / homes;
-      expect(num(answerOf(q))).toBe(2 * each + run);
-      return {
-        'Gave the cost with one firm.': each + run,
-        'Halved the network cost because each firm serves half the homes.': each / 2 + run,
-        'Left out the running cost.': 2 * each,
-        'Doubled the running cost too.': 2 * (each + run),
-      };
-    });
-  });
-
-  it('output from a line', () => {
+    it('output from a line', () => {
     slips('monopoly-output-from-line', (q) => {
       const [l] = linesIn(q.prompt.text);
       const a = l?.a ?? 0;
@@ -361,26 +346,7 @@ describe('E10 examiner probe', () => {
     }
   });
 
-  it('dead-weight loss', () => {
-    slips('dead-weight-loss', (q) => {
-      const [l] = linesIn(q.prompt.text);
-      const a = l?.a ?? 0;
-      const b = l?.b ?? 0;
-      const c = rupees(q.prompt.text)[0] ?? 0;
-      const qc = (a - c) / b;
-      const qm = qc / 2;
-      const pm = a - b * qm;
-      expect(num(answerOf(q))).toBe(0.5 * (pm - c) * qm);
-      return {
-        'Gave the rectangle, the monopoly profit.': (pm - c) * qm,
-        'Gave the whole consumer surplus under competition.': 0.5 * (a - c) * qc,
-        'Halved the triangle twice.': 0.25 * (pm - c) * qm,
-        'Used the monopoly price in place of the price rise.': 0.5 * pm * qm,
-      };
-    });
-  });
-
-  it('source scenes: a patent scene never offers the exclusive right, and all scenes are reached', () => {
+    it('source scenes: a patent scene never offers the exclusive right, and all scenes are reached', () => {
     const scenes = new Set<string>();
     for (let seed = 1; seed <= 1500; seed++) {
       const q = build('source-in-a-scene', seed);

@@ -22,7 +22,7 @@ const concepts: Concept[] = [
   {
     id: 'c2',
     title: 'The law of supply and market supply',
-    oneLiner: 'Other things equal, quantity supplied moves with price; market supply adds what all sellers offer at each price; very high wages can cut the labour offered.',
+    oneLiner: 'Other things equal, quantity supplied moves with price; market supply adds what all sellers offer at each price; land, rare goods and labour at very high wages are exceptions.',
     links: ['c1', 'c3'],
   },
   {
@@ -40,7 +40,7 @@ const concepts: Concept[] = [
   {
     id: 'c5',
     title: 'Point and arc measures',
-    oneLiner: 'Point: Es = (dQ ÷ dP) × (P ÷ Q). Arc: uses the sums of the old and new values. On a straight line the point formula shows: from the origin unit elastic, from the price axis elastic, from the quantity axis inelastic.',
+    oneLiner: 'Point: Es = (dQ ÷ dP) × (P ÷ Q). Arc: uses the sums of the old and new values.',
     links: ['c4', 'c6'],
   },
   {
@@ -53,19 +53,13 @@ const concepts: Concept[] = [
     id: 'c7',
     title: 'Equilibrium price and quantity',
     oneLiner: 'The market clears where quantity demanded equals quantity supplied; excess supply pushes the price down and excess demand pushes it up.',
-    links: ['c8', 'c9'],
+    links: ['c8'],
   },
   {
     id: 'c8',
     title: 'Effects of shifts on equilibrium',
     oneLiner: 'More demand raises price and quantity; more supply lowers price and raises quantity; when both curves move, compare the two shifts.',
     links: ['c3', 'c7'],
-  },
-  {
-    id: 'c9',
-    title: 'Surplus and social efficiency',
-    oneLiner: 'Producer surplus is the price received above the least acceptable price; with consumer surplus it makes up social surplus, which is largest at the market equilibrium.',
-    links: ['c7', 'c8'],
   },
 ];
 
@@ -157,12 +151,11 @@ const lesson: LessonBlock[] = [
     md: [
       '**From the story to the rules**',
       '• **Determinants of supply**: own price, prices of related goods (a dearer alternative draws resources away), prices of inputs, technology, government policy (taxes and quotas reduce supply, subsidies raise it), the nature of competition, expectations (a higher expected price cuts supply today) and the number of sellers.',
-      '• **Law of supply**: other things remaining the same, quantity supplied rises with price and falls with price. The **supply curve** shows the highest quantity offered at each price and the least price that brings out each quantity. **Market supply** adds what all sellers offer at each price. A known exception: at very high wages, workers may offer less labour.',
+      '• **Law of supply**: other things remaining the same, quantity supplied rises with price and falls with price. The **supply curve** shows the highest quantity offered at each price and the least price that brings out each quantity. **Market supply** adds what all sellers offer at each price. **Exceptions**: land and rare goods, whose quantity is fixed whatever the price (a vertical curve), and labour at very high wages, where workers may choose more leisure (a curve that bends backward).',
       '• **Movement or shift**: own price moves sellers along the curve (expansion or contraction); anything else shifts it (increase or decrease in supply).',
-      '• **Elasticity of supply**: Es = % change in quantity supplied ÷ % change in price. **Point**: (dQ ÷ dP) × (P ÷ Q). **Arc**: [(Q2 − Q1) ÷ (Q2 + Q1)] × [(P2 + P1) ÷ (P2 − P1)]. **Straight lines**, from the point formula: from the origin Es = 1, from the price axis Es is above 1, from the quantity axis Es is below 1.',
+      '• **Elasticity of supply**: Es = % change in quantity supplied ÷ % change in price. **Point**: (dQ ÷ dP) × (P ÷ Q). **Arc**: [(Q2 − Q1) ÷ (Q2 + Q1)] × [(P2 + P1) ÷ (P2 − P1)].',
       '• **Degrees**: 0 perfectly inelastic (vertical curve); below 1 relatively less elastic; 1 unit elastic; above 1 relatively greater elastic; infinite perfectly elastic (horizontal curve).',
       '• **What decides Es**: time, spare capacity, how fast cost rises with output, complexity of production, stocks, ease of getting inputs, mobility of workers and machines, the number of producers, barriers to entry and expected prices.',
-      '• **Surplus**: producer surplus is the price received above the least acceptable price; consumer surplus is the most a buyer would pay above the price paid. **Social surplus** is their sum, and it is largest at the market equilibrium.',
     ].join('\n'),
   },
   {
@@ -180,13 +173,11 @@ const lesson: LessonBlock[] = [
   { type: 'check', question: lessonChecks[0] as Question },
   {
     type: 'steps',
-    title: 'Worked example: one market, three answers',
+    title: 'Worked example: price, quantity and elasticity',
     steps: [
       { title: 'The facts', md: 'Qd = 1,000 − 10P and Qs = −500 + 20P, with P in rupees and Q in kg a week.' },
       { title: 'Equilibrium', md: `Set Qd = Qs: 1,000 + 500 = 10P + 20P, so P = ${r(50)}. Then Q = 1,000 − 500 = 500 kg.` },
       { title: 'Elasticity of supply at equilibrium', md: 'Es = 20 × 50 ÷ 500 = 2.00, so supply is relatively elastic here.' },
-      { title: 'Prices at zero quantity', md: `Buyers stop at ${r(100)}, where Qd = 0. Sellers start at ${r(25)}, where Qs = 0.` },
-      { title: 'Surplus', md: `Consumer surplus = ½ × 500 × (100 − 50) = ${r(12500)}. Producer surplus = ½ × 500 × (50 − 25) = ${r(6250)}. Social surplus = ${r(18750)}.` },
     ],
   },
   {
@@ -197,9 +188,9 @@ const lesson: LessonBlock[] = [
   {
     type: 'why',
     md: [
-      '**Why the equilibrium is socially efficient**',
-      'Every unit up to the equilibrium is worth more to a buyer than it costs a seller, so trading it adds to surplus. On the last unit the two are equal, so the producer’s surplus on that unit disappears, though the total surplus from all the earlier units remains. Any unit beyond would cost more to supply than a buyer would pay.',
-      'So stopping short of the equilibrium leaves gains untaken, and going past it destroys them. Only at the equilibrium are consumer and producer surplus together as large as they can be.',
+      '**Why the price settles at the equilibrium**',
+      'Above it, sellers bring more than buyers want. Goods stay unsold, and sellers cut the price to clear them. As the price falls, buyers take more and sellers offer less, so the gap closes.',
+      'Below it, buyers want more than sellers bring. Some go without and bid the price up, and the gap closes from the other side. Only where the two quantities are equal has nobody a reason to change the price.',
     ].join('\n'),
   },
   { type: 'check', question: lessonChecks[1] as Question },
@@ -260,8 +251,8 @@ const cards: Card[] = [
   card(
     6,
     'c2',
-    'Exception to the law of supply',
-    'At very high wages, the supply of labour may fall: workers who already earn a lot may prefer more leisure to more income.',
+    'Exceptions to the law of supply',
+    'Land and rare goods: the quantity is fixed, so a higher price brings out no more and the curve is vertical. Labour: at very high wages workers may choose leisure over more income, so the curve bends backward.',
     'A consultant paid a very high daily fee chooses to work four days a week instead of six.',
     'Calling a shift of the curve an exception: a change at the same price is not a failure of the law.',
   ),
@@ -306,14 +297,6 @@ const cards: Card[] = [
     'Using dQ ÷ dP alone, or the ratio Q ÷ P instead of P ÷ Q.',
   ),
   card(
-    12,
-    'c5',
-    'Straight-line supply curves',
-    'Es = dP ÷ Q on a line Q = i + dP. A line through the origin has Es = 1 at every point. A line from the price axis (i negative) has Es above 1. A line from the quantity axis (i positive) has Es below 1.',
-    'Qs = 200 + 4P at P = 50 gives Q = 400 and Es = 200 ÷ 400 = 0.50, below 1 as the rule says.',
-    'Carrying over the demand rule, where elasticity changes from above 1 to below 1 along a falling line.',
-  ),
-  card(
     13,
     'c6',
     'What makes supply more elastic',
@@ -352,22 +335,6 @@ const cards: Card[] = [
     'If both shift the same way, quantity moves that way, and price depends on which shift is larger at the old price. Equal shifts leave the price unchanged.',
     'Buyers want 300 units more and sellers offer 500 more at each price: quantity rises and price falls.',
     'Giving a definite price effect without comparing the two shifts.',
-  ),
-  card(
-    18,
-    'c9',
-    'Producer surplus',
-    'The price a seller receives above the least price the seller would accept. For a market, it is the area below the price and above the supply curve.',
-    `A seller who would accept ${r(35)} and receives ${r(50)} gains ${r(15)} a unit.`,
-    'Taking total receipts as the surplus: the cost side must come off.',
-  ),
-  card(
-    19,
-    'c9',
-    'Social efficiency',
-    'Social surplus is consumer surplus plus producer surplus, the net gain to society from trade in a market. In a competitive market it is largest at the equilibrium, where the last unit gives no further gain.',
-    `With a consumer surplus of ${r(12500)} and a producer surplus of ${r(6250)}, social surplus is ${r(18750)}.`,
-    'Thinking the seller’s receipts are a gain to society: what buyers pay is a transfer to sellers.',
   ),
 ];
 
@@ -609,27 +576,6 @@ const handwritten: Question[] = [
     },
   }),
   hw({
-    n: 10,
-    conceptId: 'c9',
-    difficulty: 'medium',
-    text: `A potter would accept ${r(60)} for a pot but sells it at ${r(95)}. A buyer who would have paid up to ${r(120)} buys it. What is the social surplus on this one sale?`,
-    conventions: ['Producer surplus = price − least acceptable price. Consumer surplus = highest price willing to pay − price.'],
-    hints: ['Find each person’s gain, then add.'],
-    working: [
-      ['Producer surplus', `${r(95)} − ${r(60)} = ${r(35)}`],
-      ['Consumer surplus', `${r(120)} − ${r(95)} = ${r(25)}`],
-      ['Social surplus', `${r(35)} + ${r(25)} = ${r(60)}`],
-    ],
-    explanation: `The sale gives ${r(35)} to the potter and ${r(25)} to the buyer, so ${r(60)} in all. The price paid only divides this gain between them.`,
-    options: [r(35), r(25), r(60), r(95)],
-    answer: 'c',
-    errors: {
-      a: { mistake: 'Gave producer surplus alone.', why: 'Social surplus adds the buyer’s gain too.', key: true },
-      b: { mistake: 'Gave consumer surplus alone.', why: 'Social surplus adds the seller’s gain too.' },
-      d: { mistake: 'Gave the price paid.', why: 'The price is a transfer from buyer to seller, not a gain to society.' },
-    },
-  }),
-  hw({
     n: 11,
     conceptId: 'c8',
     difficulty: 'complex',
@@ -647,30 +593,6 @@ const handwritten: Question[] = [
       a: { mistake: 'Gave the old equilibrium quantity.', why: 'Demand has shifted, so the market clears at a new quantity.', key: true },
       b: { mistake: 'Added the whole shift to the old quantity.', why: 'The price rises, so buyers take up less than the full shift.' },
       d: { mistake: 'Took the new first number of the demand function.', why: 'That is the quantity at a zero price.' },
-    },
-  }),
-  hw({
-    n: 12,
-    conceptId: 'c9',
-    difficulty: 'complex',
-    text: 'In a competitive market, Qd = 2,000 − 20P and Qs = −300 + 30P. What is the producer surplus at the equilibrium?',
-    conventions: [
-      MARKET,
-      'Producer surplus is the triangle between the price and the supply line: ½ × equilibrium quantity × (equilibrium price − the price at which Qs = 0).',
-    ],
-    hints: ['Find P and Q at equilibrium.', 'Sellers start offering at the price where Qs = 0.'],
-    working: [
-      ['Equilibrium', '2,300 = 50P, so P = 46 and Q = 1,080'],
-      ['Price at which Qs = 0', `300 ÷ 30 = ${r(10)}`],
-      ['Producer surplus', `½ × 1,080 × (46 − 10) = ${r(19440)}`],
-    ],
-    explanation: `Sellers start at ${r(10)} and the market pays ${r(46)}, so producer surplus is ½ × 1,080 × 36 = ${r(19440)}.`,
-    options: [r(38880), r(19440), r(49680), r(29160)],
-    answer: 'b',
-    errors: {
-      a: { mistake: 'Forgot the half in the area of a triangle.', why: 'Producer surplus here is a triangle: ½ × base × height.', key: true },
-      c: { mistake: 'Gave the total spending at equilibrium.', why: 'Spending is a transfer, not a surplus.' },
-      d: { mistake: 'Gave consumer surplus instead.', why: 'Consumer surplus is the triangle above the price; the question asks for the sellers’ side.' },
     },
   }),
 ];
@@ -696,22 +618,21 @@ const ladder = [
   questionLevel(T, 4, 'practice', 'First calculations', 10, 0.7, { kinds: ['mcq'], difficulty: ['easy'], handwrittenIds: hwIds(2, 4) }),
   questionLevel(T, 5, 'guided', 'Guided practice', 8, 0.7, { kinds: ['mcq'], difficulty: ['medium'], handwrittenIds: hwIds(8) }, { hintsOpen: true }),
   questionLevel(T, 6, 'medium', 'Measuring elasticity of supply', 10, 0.7, {
-    templateIds: ['E05.arc-supply-elasticity', 'E05.point-supply-elasticity-from-function', 'E05.straight-line-supply-reading', 'E05.what-decides-supply-elasticity'],
+    templateIds: ['E05.arc-supply-elasticity', 'E05.point-supply-elasticity-from-function', 'E05.what-decides-supply-elasticity'],
     handwrittenIds: hwIds(5, 6, 7),
   }),
-  questionLevel(T, 7, 'medium', 'Markets, shifts and surplus', 10, 0.7, {
+  questionLevel(T, 7, 'medium', 'Markets and shifts', 10, 0.7, {
     templateIds: [
       'E05.equilibrium-price-from-functions',
       'E05.equilibrium-quantity-from-functions',
       'E05.excess-demand-or-supply-at-a-price',
       'E05.new-equilibrium-from-schedule',
-      'E05.surplus-from-a-list',
     ],
-    handwrittenIds: hwIds(9, 10),
+    handwrittenIds: hwIds(9),
   }),
-  questionLevel(T, 8, 'complex', 'Harder problems', 8, 0.7, { kinds: ['mcq'], difficulty: ['complex'], handwrittenIds: hwIds(11, 12) }),
+  questionLevel(T, 8, 'complex', 'Harder problems', 8, 0.7, { kinds: ['mcq'], difficulty: ['complex'], handwrittenIds: hwIds(11) }),
   questionLevel(T, 9, 'mixed', 'Mixed review', 12, 0.7, { kinds: ['mcq'], difficulty: ['easy', 'medium', 'complex'], handwrittenIds: hwIds(6, 11) }),
-  questionLevel(T, 10, 'challenge', 'Challenge: exam pace', 20, 0.6, { kinds: ['mcq'], difficulty: ['medium', 'complex'] }, { timerSeconds: 45 }),
+  questionLevel(T, 10, 'challenge', 'Challenge: exam pace', 20, 0.6, { kinds: ['mcq'], difficulty: ['medium', 'complex'] }, { timerSeconds: 72 }),
 ];
 
 // ---------------------------------------------------------------- glossary
@@ -728,12 +649,8 @@ const glossary = [
   { term: 'Point elasticity of supply', definition: 'Elasticity at one point on the supply curve: (dQ ÷ dP) × (P ÷ Q).' },
   { term: 'Arc elasticity of supply', definition: 'Elasticity between two prices, using the sums of the old and new values.' },
   { term: 'Equilibrium price', definition: 'The price at which quantity demanded equals quantity supplied; also called the market-clearing price.' },
-  { term: 'Price theory', definition: 'Another name for micro-economic theory, because the determination of market price is its central theme.' },
   { term: 'Excess supply', definition: 'The amount by which quantity supplied is above quantity demanded at a price; it pushes the price down.' },
   { term: 'Excess demand', definition: 'The amount by which quantity demanded is above quantity supplied at a price; it pushes the price up.' },
-  { term: 'Producer surplus', definition: 'The price sellers receive above the least they would accept.' },
-  { term: 'Consumer surplus', definition: 'The most buyers would pay above the price they actually pay.' },
-  { term: 'Social surplus', definition: 'Consumer surplus plus producer surplus: the net gain to society from trade in a market.' },
 ];
 
 export const pack = definePack({
@@ -744,7 +661,7 @@ export const pack = definePack({
     unitTitle: 'Basic concepts',
     title: 'Supply and equilibrium',
     summary:
-      'What supply is and what decides it, the law of supply and market supply, movements along and shifts of the curve, elasticity of supply by the percentage, point and arc methods, what decides that elasticity, equilibrium price and quantity from schedules and functions, the effects of shifts, and producer surplus and social efficiency.',
+      'What supply is and what decides it, the law of supply and market supply, movements along and shifts of the curve, elasticity of supply by the percentage, point and arc methods, what decides that elasticity, equilibrium price and quantity from schedules and functions, and the effects of shifts.',
   },
   concepts,
   lesson,

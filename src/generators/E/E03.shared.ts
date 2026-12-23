@@ -128,11 +128,6 @@ export function rowOf(q: McqQuestion, r = 0, t = 0): number[] {
   return (q.prompt.tables?.[t]?.rows[r] ?? []).map(readSigned);
 }
 
-/** Column `c` of every row of the first table, read as numbers. */
-export function columnOf(q: McqQuestion, c: number, t = 0): number[] {
-  return (q.prompt.tables?.[t]?.rows ?? []).map((row) => readSigned(row[c]));
-}
-
 /** True when the answer option shows `value` at the decimals it is printed with. */
 export function showsSigned(q: McqQuestion, value: number): boolean {
   const text = q.options.find((o) => o.id === q.answer)?.text ?? '';

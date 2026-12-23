@@ -1,14 +1,12 @@
 /**
- * E10 monopoly in words: what marks a monopoly (c1), how monopolies arise (c2), losses and the long
- * run (c5), the conditions and degrees of price discrimination (c6) and the economic effects of
- * monopoly (c8). Every statement here is drawn so that none needs a claim about whether the
+ * E10 monopoly in words: what marks a monopoly and keeps others out (c1), losses and the long run
+ * (c5), the conditions and degrees of price discrimination (c6) and monopoly against competition (c8). Every statement here is drawn so that none needs a claim about whether the
  * monopolist's demand is elastic or inelastic at its chosen output.
  */
 import {
   categoryTemplate,
   firm,
   pickTemplate,
-  statementTemplate,
   termTemplate,
   tfStatementTemplate,
   type Category,
@@ -22,13 +20,15 @@ import {
 export const MONOPOLY_TERMS: Term[] = [
   { term: 'Simple monopoly', definition: 'A single seller that charges one uniform price to all its buyers.', confused: 'Discriminating monopoly' },
   { term: 'Discriminating monopoly', definition: 'A single seller that charges different prices to different buyers of the same good or service.', confused: 'Simple monopoly' },
-  { term: 'Natural monopoly', definition: 'A market where economies of scale are so large that one firm can supply the whole output at a lower unit cost than two or more firms could.', confused: 'Barrier to entry' },
-  { term: 'Barrier to entry', definition: 'Anything, whether economic, institutional, legal or artificial, that keeps other firms from coming into a market.', confused: 'Market power' },
-  { term: 'Market power', definition: 'The ability of a firm to charge a price above marginal cost and earn a positive profit.', confused: 'Barrier to entry' },
+  { term: 'Barrier to entry', definition: 'Anything, such as a patent or a huge outlay, that keeps other firms from coming into a market.', confused: 'Tariff barrier' },
+  { term: 'Tariff barrier', definition: 'A tax on goods crossing a border, which keeps the home market and a foreign market apart.', confused: 'Barrier to entry' },
+  { term: 'Price maker', definition: 'A firm that decides its own price and does not have to accept one from the market.', confused: 'Price taker' },
+  { term: 'Price taker', definition: 'A firm that has to sell at the price ruling in the market.', confused: 'Price maker' },
 ];
 
 export const monopolyTermTemplate = termTemplate({
   name: 'monopoly-term',
+  version: 2,
   conceptId: 'c1',
   difficulty: 'easy',
   terms: MONOPOLY_TERMS,
@@ -64,89 +64,66 @@ export const monopolyFeatureTemplate = pickTemplate({
   hints: ['Think of one seller, no close substitute, barriers to entry and power over price.'],
 });
 
-// ---------------------------------------------------------------- c2 medium: how the monopoly arose
+// ---------------------------------------------------------------- c1 medium: what keeps others out
 
 export const SOURCES: Category[] = [
   {
     name: 'Patent or copyright',
-    meaning: 'the government protects an invention or a work for a period, so that others may not copy it.',
-    confused: 'Control of a scarce resource',
+    meaning: 'the law protects an invention or a work for a period, so that others may not copy it.',
+    confused: 'Lack of technology',
     alsoFits: ['Exclusive right granted by the government'],
     scenes: [
       'A drug maker invents a new heart medicine, and the law bars every other firm from making it for a period of years.',
       'A small engineering firm registers its design for a new water filter, and no rival may legally make the same filter.',
+      'Other firms know how to make a certain lamp, but its inventor alone may do so until the protection of the design runs out.',
     ],
   },
   {
     name: 'Exclusive right granted by the government',
     meaning: 'the government itself allows only one supplier to produce and sell a good or service.',
     confused: 'Patent or copyright',
-    alsoFits: ['Natural monopoly'],
     scenes: [
       'A state government lets only one company run the buses in a hill district, and no other operator may apply.',
       'A city licenses a single firm to collect its waste, and bars all others from the work.',
     ],
   },
   {
-    name: 'Control of a scarce resource',
+    name: 'Control of a scarce input',
     meaning: 'one firm holds an input that the others need and cannot get.',
-    confused: 'Very high start-up cost',
+    confused: 'Huge investment',
     scenes: [
       'One company owns the only mine of a rare clay in the country, and every potential rival needs that clay.',
       'A firm has bought up all the land around the only spring that gives this mineral water.',
     ],
   },
   {
-    name: 'Natural monopoly',
-    meaning: 'economies of scale are so large that one firm can serve the whole market at a lower unit cost than two or more firms could.',
-    confused: 'Control of a scarce resource',
-    alsoFits: ['Very high start-up cost'],
+    name: 'Huge investment',
+    meaning: 'the money needed even to start is so large that new firms stay away.',
+    confused: 'Control of a scarce input',
     scenes: [
-      'Laying a second set of water pipes along every street of a town would be a waste, as one network can serve every house more cheaply.',
-      'One set of power lines can carry electricity to all the homes in a district at a lower unit cost than two rival sets could.',
+      'A second railway to the port would need thousands of crores before it carried a single wagon, so nobody builds one.',
+      'Anyone may lay a rival gas network in the city, but the cost of the pipes frightens off every firm that looks at it.',
     ],
   },
   {
-    name: 'Very high start-up cost',
-    meaning: 'the money and the costly know-how needed even to start in a modest way discourage new firms.',
-    confused: 'Control of a scarce resource',
-    alsoFits: ['Natural monopoly'],
-    scenes: ['A new maker of aircraft engines would need thousands of crores and rare technical knowledge before selling a single unit, so nobody tries.'],
-  },
-  {
-    name: 'Long-standing goodwill',
-    meaning: 'buyers have trusted one firm for so long that newcomers cannot win them over.',
-    confused: 'Very high start-up cost',
-    scenes: ['A family brand of hair oil has had the trust of buyers for eighty years, and each new brand fails to win them over.'],
-  },
-  {
-    name: 'Business combination or cartel',
-    meaning: 'former rivals join together and cooperate on price or market share.',
-    confused: 'Predatory pricing',
+    name: 'Lack of technology',
+    meaning: 'new firms do not know how to make the product.',
+    confused: 'Patent or copyright',
     scenes: [
-      'The only three cement makers in a region secretly agree to act as one on price and to share the market.',
-      'Rival sugar mills in a district merge into one company so that they no longer compete.',
-    ],
-  },
-  {
-    name: 'Predatory pricing',
-    meaning: 'a firm uses anti-competitive tactics, such as a very low price for a time, to drive out existing or potential rivals.',
-    confused: 'Business combination or cartel',
-    scenes: [
-      'A large bus operator cuts its fare below cost on one route until the small rival goes out of business, then raises it again.',
-      'As soon as a new dairy opens, the old one sells milk at a loss until the newcomer gives up.',
+      'Several firms have the money to make a special glass, and no law stops them, but none can work out how it is made.',
+      'Only one company has the technical skill to build this kind of engine, and others have tried and failed.',
     ],
   },
 ];
 
 export const sourceSceneTemplate = categoryTemplate({
   name: 'source-in-a-scene',
-  version: 2,
-  conceptId: 'c2',
+  version: 3,
+  conceptId: 'c1',
   difficulty: 'medium',
   categories: SOURCES,
-  ask: 'What gives rise to the monopoly here?',
-  hint: 'Ask what exactly stops a new firm: the law, an input, cost, an agreement, or a tactic.',
+  ask: 'Which barrier keeps other firms out?',
+  hint: 'Ask what exactly stops a new firm: the law, the government, an input, money, or know-how.',
 });
 
 // ---------------------------------------------------------------- c5 medium: true or false
@@ -237,50 +214,27 @@ export const HELPS = 'Needed';
 export const STOPS = 'Stops it';
 
 export const CONDITION_ITEMS: Sided[] = [
-  { text: 'The seller has some control over the supply and price of its product', side: HELPS, why: 'Without price-setting power, a seller cannot charge different prices at all.', mistake: 'Took a needed condition for an obstacle.' },
-  { text: 'The seller can divide its market into two or more sub-markets', side: HELPS, why: 'Different prices need separate groups of buyers.', mistake: 'Took a needed condition for an obstacle.' },
-  { text: 'Price elasticity of demand differs between the sub-markets', side: HELPS, why: 'If elasticities were the same, marginal revenues would be equal at one price, and nothing would be gained by moving output.', mistake: 'Took a needed condition for an obstacle.', trap: true },
-  { text: 'Buyers in the low-priced market cannot resell to those in the high-priced market', side: HELPS, why: 'Resale would bring the two prices together.', mistake: 'Took a needed condition for an obstacle.', trap: true },
-  { text: 'Buyers of the low-priced market freely resell to those of the high-priced market', side: STOPS, why: 'Such resale is market arbitrage, and it would wipe out the price difference.', mistake: 'Did not see that arbitrage defeats the price difference.', trap: true },
-  { text: 'Price elasticity of demand is the same in every sub-market', side: STOPS, why: 'Marginal revenues are then equal at one price, so there is no gain from charging different prices.', mistake: 'Thought only the existence of sub-markets matters.', trap: true },
-  { text: 'The seller is a price taker in a perfectly competitive market', side: STOPS, why: 'A price taker has no influence over the price, so it cannot discriminate.', mistake: 'Forgot that some monopoly power is needed.' },
-  { text: 'All buyers deal with the seller in one undivided market', side: STOPS, why: 'The seller then has no separate groups to charge separately.', mistake: 'Forgot that the market has to be divided.' },
+  { text: 'Price elasticity of demand differs between the two markets', side: HELPS, why: 'A higher price can then be charged where demand is less elastic.', mistake: 'Took a helpful condition for an obstacle.', trap: true },
+  { text: 'A tariff wall stands between the home market and the foreign one', side: HELPS, why: 'The tariff keeps goods sold cheaply abroad from coming back.', mistake: 'Thought a tariff ties the two prices together.', trap: true },
+  { text: 'The two markets are a long way apart', side: HELPS, why: 'Distance makes it costly to carry goods from the cheap market to the dear one.', mistake: 'Took a helpful condition for an obstacle.' },
+  { text: 'Buyers in one market do not know the price in the other', side: HELPS, why: 'Buyers who do not know of the lower price cannot ask for it.', mistake: 'Took a helpful condition for an obstacle.' },
+  { text: 'One group of buyers takes a high price as a sign of quality', side: HELPS, why: 'Such buyers go on buying at the higher price.', mistake: 'Took a helpful condition for an obstacle.' },
+  { text: 'The seller has power over the price of its product', side: HELPS, why: 'Without that power a seller cannot charge different prices at all.', mistake: 'Took a helpful condition for an obstacle.' },
+  { text: 'Buyers in the cheap market freely resell to those in the dear market', side: STOPS, why: 'Resale brings the two prices together.', mistake: 'Did not see that resale defeats the price difference.', trap: true },
+  { text: 'Price elasticity of demand is the same in every market', side: STOPS, why: 'There is then nothing to gain from charging different prices.', mistake: 'Thought separate markets are enough.', trap: true },
+  { text: 'The seller is a price taker in a perfectly competitive market', side: STOPS, why: 'A price taker has no say over the price, so it cannot discriminate.', mistake: 'Forgot that some monopoly power is needed.' },
+  { text: 'All buyers deal with the seller side by side in one market', side: STOPS, why: 'Buyers who see one another pay less will ask for the lower price.', mistake: 'Forgot that the markets have to be kept apart.' },
 ];
 
 export const conditionTemplate = pickTemplate({
   name: 'discrimination-condition',
-  version: 2,
+  version: 3,
   conceptId: 'c6',
   difficulty: 'medium',
-  asks: { [HELPS]: 'Which of these is a condition for it to work?', [STOPS]: 'Which of these would stop it from working?' },
+  asks: { [HELPS]: 'Which of these makes it possible?', [STOPS]: 'Which of these would stand in its way?' },
   leads: [(rng) => `${firm(rng)} wants to charge different prices to different buyers of the same service.`, () => 'A sole supplier is thinking of price discrimination.'],
   items: CONDITION_ITEMS,
-  hints: ['Four things are needed: power over price, separate sub-markets, different elasticities and no resale.'],
-});
-
-// ---------------------------------------------------------------- c8 complex: statements
-
-export const EFFECT_STATEMENTS: Statement[] = [
-  { text: 'A monopoly price is above marginal cost.', truth: true, reason: 'The monopolist equates marginal cost with marginal revenue, which is below price.', mistake: 'Thought monopoly price equals marginal cost.', why: 'That is the competitive result.' },
-  { text: 'Compared with competitive firms, a monopolist usually charges a higher price and produces less.', truth: true, reason: 'It holds output down, since selling more would lower the price of all its units.', mistake: 'Thought a large seller must sell more.', why: 'The monopolist’s output is restricted to keep its price up.' },
-  { text: 'Monopoly transfers income from consumers to the monopolist.', truth: true, reason: 'Consumers pay more than under competition, so a part of their surplus becomes the monopolist’s profit.', mistake: 'Thought the higher price has no effect on the division of income.', why: 'The higher price moves income to the seller.' },
-  { text: 'Where competition is limited or absent, a firm is likely to suffer from X-inefficiency.', truth: true, reason: 'X-inefficiency is the loss of management efficiency in markets with little or no competition.', mistake: 'Thought a monopoly must be well run.', why: 'Without rivals, there is less pressure to keep costs down.' },
-  { text: 'Price discrimination can keep an essential service running that would otherwise not pay.', truth: true, reason: 'The extra revenue can let a firm stay in business that would otherwise make a loss, as with railways.', mistake: 'Thought price discrimination has no good side.', why: 'It can also help poorer buyers and spread demand to off-peak times.' },
-  { text: 'A monopolist can fix both its price and the quantity it will sell, whatever the demand.', truth: false, reason: 'Demand limits it: having set the price, it sells only what buyers will take at that price, and to sell more it must lower the price.', mistake: 'Thought a price maker is free of the demand curve.', why: 'Output and price are tied together by the demand curve.' },
-  { text: 'A monopolist has a strong incentive to introduce every efficient innovation.', truth: false, reason: 'Very often a monopolist lacks the incentive, since no rival is pressing it to improve quality or cut cost.', mistake: 'Thought profit alone drives innovation.', why: 'The pressure of competition is missing.' },
-  { text: 'Monopoly improves consumer sovereignty, as buyers deal with just one trusted seller.', truth: false, reason: 'Monopoly restricts consumer sovereignty and the chance to choose what buyers want.', mistake: 'Took the lack of choice for an advantage.', why: 'With no substitute, buyers cannot turn elsewhere.' },
-  { text: 'Price discrimination leaves consumer surplus unchanged.', truth: false, reason: 'Price discrimination reduces consumer surplus, as buyers pay more for what they buy.', mistake: 'Thought only the seller is affected.', why: 'The seller’s gain comes in part from buyers’ surplus.' },
-  { text: 'Monopoly brings no loss of allocative or productive efficiency.', truth: false, reason: 'Monopoly reduces aggregate welfare through loss of both productive and allocative efficiency.', mistake: 'Thought a monopoly’s profit is a pure gain to society.', why: 'Units that buyers value above their cost go unproduced.' },
-];
-
-export const effectStatementsTemplate = statementTemplate({
-  name: 'effects-of-monopoly',
-  conceptId: 'c8',
-  difficulty: 'complex',
-  leads: [() => 'A committee is reviewing the economic effects of monopoly.', (rng) => `A consumer forum is studying how ${firm(rng)} behaves as the only supplier.`],
-  statements: EFFECT_STATEMENTS,
-  hints: ['Compare with what competition would bring, in price, output, choice and efficiency.'],
-  keyTexts: ['A monopolist can fix both its price and the quantity it will sell, whatever the demand.', 'Compared with competitive firms, a monopolist usually charges a higher price and produces less.'],
+  hints: ['Ask whether the fact keeps the two groups of buyers apart, or brings them together.'],
 });
 
 // ---------------------------------------------------------------- c8 complex: true or false
