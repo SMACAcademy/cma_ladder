@@ -10,7 +10,7 @@ Order of work, not promised dates. A box is ticked when the work is on `main` an
 - [x] Foundation topics that carry over from CA Ladder, fitted to the CMA syllabus
 - [x] Foundation mock: 50 questions of 2 marks, no negative marking
 - [x] Answer Desk pilot: one Paper 8 module (process costing), examined
-- [ ] First public release
+- [x] First public release (23 December 2026)
 
 ## Phase 2: Foundation complete
 - [x] Paper 2: cost accounting; consignment; joint venture; doubtful debts
