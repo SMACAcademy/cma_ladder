@@ -154,7 +154,7 @@ const lesson: LessonBlock[] = [
       '• good borrowers are few, or cannot offer acceptable security;',
       '• the central bank acts to restrain credit.',
       '',
-      '**Kinds of bank in India.** Public sector banks have the Government as majority owner; private sector banks have private owners; foreign banks are set up abroad. Regional rural banks are owned jointly by the Central Government, a State Government and a sponsor bank. Cooperative banks belong to their members. Payments banks may take small deposits and move money, but not lend. A **scheduled** bank is one listed in the Second Schedule to the Reserve Bank of India Act, 1934.',
+      '**Kinds of bank in India.** Public sector banks have the Government as majority owner; private sector banks have private owners; foreign banks are set up abroad. Regional rural banks are owned jointly by the Central Government, a State Government and a sponsor bank. Cooperative banks belong to their members. Small finance banks take deposits and lend mainly to small borrowers. Payments banks may take small deposits and move money, but not lend. A **scheduled** bank is one listed in the Second Schedule to the Reserve Bank of India Act, 1934.',
     ].join('\n'),
   },
 ];

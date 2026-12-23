@@ -1,7 +1,8 @@
 /**
  * E26 word templates: what the central bank is and does, the lender of last resort, and the money market:
  * its features, instruments, participants and how it differs from the capital market. How the
- * instruments of credit control work is left to E18.
+ * instruments of credit control work is left to E18. The lengths of call (overnight), notice (2 to 14 days) and term
+ * money (over 14 days, up to one year) are definitions in the RBI's Call, Notice and Term Money Markets Directions, 2026.
  */
 import { builders, type Label, type PickItem, type Scene, type SortItem, type StatementBank } from './E24.builders';
 
@@ -24,14 +25,14 @@ export const RBI_FACTS: StatementBank = {
     ['It was given the name Reserve Bank of India only when it was nationalised', 'Dated the name from the change of owner.', 'It carried that name from 1935; in 1949 only the ownership changed.'],
     ['Its main aim is to earn the highest profit for its owners', 'Gave it the aim of a commercial bank.', 'Its aims are stable prices, a stable currency and a sound banking system.'],
     ['It gives home loans to families at low rates', 'Gave it the work of a commercial bank.', 'It does not lend to the general public.'],
-    ['Any bank may issue currency notes with its approval', 'Shared out the monopoly of note issue.', 'Only the central bank issues currency notes.'],
+    ['Any bank may issue currency notes with its approval', 'Shared out the monopoly of note issue.', 'No commercial bank may issue currency notes, with or without approval.'],
   ],
 };
 
 export const rbiTemplate = statements('rbi-facts', 'c1', 'easy', 'the Reserve Bank of India', 'Think of who owns it, whom it serves and what it aims at.', RBI_FACTS);
 
 export const CENTRAL_ITEMS: SortItem[] = [
-  { text: 'Issues currency notes of ₹ 10 and above', in: true, because: 'Notes are issued only by the central bank.' },
+  { text: 'Issues currency notes of ₹ 10 and above', in: true, because: 'No commercial bank may issue notes.' },
   { text: 'Holds the accounts of the Central Government', in: true, because: 'Being the Government’s banker is work of the central bank.' },
   { text: 'Keeps the cash reserves of banks', in: true, because: 'Banks keep their reserves with the central bank.' },
   { text: 'Holds the nation’s reserves of gold and foreign currency', in: true, because: 'The central bank is the custodian of these reserves.' },
@@ -166,11 +167,11 @@ export const LAST_SCENES: PickItem[] = [
   },
   {
     ask: 'Depositors of three sound banks hear that the central bank stands ready to lend these banks all the cash they need. The queues outside the branches grow shorter. Why?',
-    correct: 'People rush for cash when they fear that others will empty the bank first',
+    correct: 'They no longer fear that others will empty the bank first',
     wrong: [
-      ['The central bank has paid the depositors directly', 'Imagined a payment to the public.', 'It lends to banks; it has only said that it will.'],
-      ['The banks have raised the interest they pay', 'Brought in a fact that is not given.', 'Only the promise of cash has changed.'],
-      ['The law now forbids depositors to withdraw', 'Took confidence for force.', 'They are free to withdraw; they no longer feel the need.'],
+      ['They have been paid directly by the central bank', 'Imagined a payment to the public.', 'It lends to banks; it has only said that it will.'],
+      ['They have been promised a higher rate of interest', 'Brought in a fact that is not given.', 'Only the promise of cash has changed.'],
+      ['They are now forbidden by law to withdraw money', 'Took confidence for force.', 'They are free to withdraw; they no longer feel the need.'],
     ],
     hint: 'What was each person in the queue afraid of?',
     because: 'Once cash is sure to be available, being late in the queue no longer costs anything, so the fear that made the rush goes away.',
@@ -260,7 +261,7 @@ export const featureTwoTemplate = twoStatements('features-two', 'c5', 'medium', 
 
 type Paper = 'call' | 'tbill' | 'cp' | 'cd' | 'bill';
 const PAPER: Record<Paper, Label> = {
-  call: { name: 'Call money', why: 'Call money is lent by one bank to another overnight, without security.' },
+  call: { name: 'Call money', why: 'Call money is an overnight loan without security, usually from one bank to another.' },
   tbill: { name: 'Treasury bill', why: 'A treasury bill is a short-term borrowing of the Government of India, sold at a discount.' },
   cp: { name: 'Commercial paper', why: 'Commercial paper is an unsecured short-term promise to pay, issued by a company of good standing.' },
   cd: { name: 'Certificate of deposit', why: 'A certificate of deposit is issued by a bank against a deposit for a fixed short period, and can be sold.' },
@@ -299,7 +300,7 @@ export const LENGTH_SCENES: Scene<Length>[] = [
   t('call', 'term', 'A bank borrows from another for one day to make up its reserves.', 'A one-day loan between banks is call money.'),
   t('notice', 'call', 'Bank M lends ₹ 80 crore to Bank N for 10 days.', '10 days lies between 2 and 14 days.'),
   t('notice', 'term', 'A bank lends its spare funds to another for 14 days.', '14 days is the upper end of notice money.'),
-  t('notice', 'call', 'A cooperative bank borrows from a large bank for 3 days over a festival.', '3 days lies between 2 and 14 days.'),
+  t('notice', 'call', 'A cooperative bank borrows from a large bank for 3 working days.', '3 days lies between 2 and 14 days.'),
   t('term', 'notice', 'Bank M lends ₹ 80 crore to Bank N for 45 days.', '45 days is more than 14 days and less than a year.'),
   t('term', 'capital', 'A bank borrows from another bank for nine months.', 'Nine months is more than 14 days and within a year.'),
   t('term', 'notice', 'A bank places funds with another for 90 days, and they cannot be called back earlier.', '90 days is more than 14 days and less than a year.'),
@@ -311,6 +312,7 @@ export const lengthTemplate = classify('length', 'c6', 'medium', {
   labels: LENGTH,
   scenes: LENGTH_SCENES,
   hint: 'Count the days: one day, up to 14, up to a year, or longer.',
+  conventions: ['The names are those used by the RBI in its Directions of 30 November 2026. All the loans are without security.'],
 });
 
 // ---------------------------------------------------------------- c7: participants and structure
@@ -398,7 +400,7 @@ export const CHOICE: PickItem[] = [
     ask: 'A trust wants to keep ₹ 2 crore for about three months with the least possible risk of default. Which paper suits it best?',
     correct: 'Treasury bills',
     wrong: [
-      ['Commercial paper of a company', 'Chose a paper that carries a company’s risk.', 'It is unsecured, and even a good company can fail; the Government of India will not default on rupee debt.'],
+      ['Commercial paper of a company', 'Chose a paper that carries a company’s risk.', 'It is unsecured, and even a good company can fail; the Government of India is the safest borrower of rupees.'],
       ['Equity shares of a large bank', 'Chose an instrument whose price can fall sharply.', 'Shares have no fixed value after three months.'],
       ['Twenty-year Government bonds', 'Matched the issuer but not the period.', 'The Government is safe, but the price of a long bond can fall before the trust sells it.'],
     ],

@@ -156,7 +156,7 @@ export const bufferTemplate = figure(
         err(single, 'Took the greatest gap of a single week.', 'Gaps and surpluses add up from week to week, so the running total matters.', true),
         err(sum(change.filter((c) => c > 0)), 'Added all the weekly gaps and ignored the weeks with a surplus.', 'Goods left over in one week can be used in the next.'),
         err(Math.max(...demand) - Math.min(...demand), 'Took the difference between the highest and the lowest orders.', 'Stock has to cover orders above output, not the whole range of orders.'),
-        err(Math.abs(running[3] as number), 'Looked only at the end of the four weeks.', 'Stock could run out before the end, even if the total is covered later.'),
+        err(running[3] as number, 'Looked only at the end of the four weeks.', 'Stock could run out before the end, even if the total is covered later.'),
         err(Math.max(...demand), 'Stocked a full week of the highest orders.', 'Each week’s output covers most of its orders.'),
       ],
       format: COUNT,

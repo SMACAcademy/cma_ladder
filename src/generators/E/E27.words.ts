@@ -88,7 +88,7 @@ const n = (is: Near, near: Near, text: string, because: string): Scene<Near> => 
 export const NEAR_SCENES: Scene<Near>[] = [
   n('supplier', 'middle', 'The only mill that spins a special yarn tells a towel maker that yarn will come two weeks late.', 'The mill provides the towel maker with material.'),
   n('supplier', 'rival', 'The dairies that sell milk to an ice-cream maker ask it for a higher price.', 'The dairies provide its main input.'),
-  n('supplier', 'customer', 'A firm that sells engine parts to a tractor maker offers it 60 days’ credit.', 'It provides the tractor maker with parts.'),
+  n('supplier', 'customer', 'A tractor maker is offered 60 days’ credit by the workshop from which it buys engine parts.', 'The workshop provides the tractor maker with parts.'),
   n('customer', 'middle', 'Families who drink a tea brand say that they find the new blend too strong.', 'They buy the tea to drink it.'),
   n('customer', 'supplier', 'A hospital that uses a firm’s bed sheets wants them in a thicker cloth.', 'The hospital buys the sheets for its own use.'),
   n('customer', 'rival', 'Farmers who use a pump brand ask for a model that runs on solar power.', 'They buy and use the pumps.'),
@@ -106,10 +106,10 @@ export const nearTemplate = classify('micro-part', 'c2', 'easy', {
 
 type Ring = 'microRight' | 'macroRight' | 'microWrong' | 'macroWrong';
 const RING: Record<Ring, Label> = {
-  microRight: { name: 'Micro, as it comes from those the firm deals with', why: 'The micro environment is the firm’s own circle: suppliers, customers, rivals and intermediaries.' },
+  microRight: { name: 'Micro, as it comes from the firm’s own circle', why: 'The micro environment is the firm’s own circle: suppliers, customers, rivals and intermediaries.' },
   macroRight: { name: 'Macro, as it touches firms in general', why: 'The macro environment is made of wide forces that reach firms in general.' },
   microWrong: { name: 'Micro, as it touches firms in general', why: 'What touches firms in general is macro.' },
-  macroWrong: { name: 'Macro, as it comes from those the firm deals with', why: 'What comes from the firm’s own circle is micro.' },
+  macroWrong: { name: 'Macro, as it comes from the firm’s own circle', why: 'What comes from the firm’s own circle is micro.' },
 };
 const mi = (text: string, because: string): Scene<Ring> => ({ text, is: 'microRight', near: 'macroRight', because });
 const ma = (text: string, because: string): Scene<Ring> => ({ text, is: 'macroRight', near: 'microRight', because });
@@ -394,12 +394,12 @@ const l = (is: Limit, near: Limit, text: string, because: string, not: Limit[] =
 export const LIMIT_SCENES: Scene<Limit>[] = [
   l('old', 'opinion', 'A firm plans from a careful analysis made five years ago. Since then the government, two laws and the main technology have changed.', 'The facts have moved on since it was made.', ['action']),
   l('old', 'rank', 'An analysis made in January describes the import rules well. The rules are rewritten in March, and nobody revises the analysis.', 'A change after the date of the analysis is not in it.', ['action']),
-  l('overlap', 'opinion', 'A tax on smoke from factories could be entered under political, legal, economic or environmental factors, and the team argues for an hour about the heading.', 'One event fits under several headings.', ['action']),
+  l('overlap', 'opinion', 'A tax on smoke from factories is a matter of policy, of law, of cost and of clean air, so it could be entered under four of the headings.', 'One event fits under several headings.', ['action']),
   l('overlap', 'rank', 'The same new rule on work from home appears in a report three times, under three different letters.', 'One event has been counted under several headings.'),
   l('rank', 'action', 'A report lists 85 changes, one after another. The directors cannot tell which three need their attention.', 'The tool gives a list but no order of importance.'),
   l('rank', 'overlap', 'A small change in postal rates and a ban on the firm’s main product stand side by side in the table with nothing to tell them apart.', 'The table does not show which one matters more.', ['opinion', 'action']),
   l('micro', 'inside', 'A shop’s analysis finds all six factors favourable. Yet sales fall, because a new shop across the road charges less.', 'A direct rival is part of the micro environment, which the tool does not cover.', ['old']),
-  l('micro', 'old', 'A firm studies all six factors with care but is caught out when its only supplier of glass closes down.', 'A supplier is part of the micro environment, which the tool does not cover.'),
+  l('micro', 'inside', 'A firm studies all six factors with care, but nobody notices that its only supplier of glass is close to ruin.', 'A supplier is part of the micro environment, which the tool does not cover.', ['old', 'action']),
   l('opinion', 'rank', 'Two managers are given the same facts about a coming election. One calls it a grave threat, the other a chance to grow.', 'The reading depends on the person who makes it.', ['overlap']),
   l('opinion', 'old', 'The analyst dislikes new technology and marks every item under T as a danger, though the facts do not support this.', 'The view of one person has coloured the result.', ['rank']),
   l('inside', 'micro', 'All six factors are favourable, but the firm still loses money because its own machines break down.', 'The fault lies in the firm, which the tool does not examine.'),

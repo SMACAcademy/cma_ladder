@@ -251,7 +251,7 @@ export const changeTemplate = figure(
     if (!whole(fall)) return null;
     return numericMcq(rng, {
       prompt: rich(`Banks hold cash reserves of ${rs(D)} and have lent as much as the reserve ratio of ${pc(low)} allows. The ratio is raised to ${pc(high)} and reserves stay at ${rs(D)}. By how much must total deposits fall?`),
-      conventions: ['Total deposits = reserves ÷ reserve ratio, both before and after the change.', EXAMPLE],
+      conventions: ['Total deposits = reserves ÷ reserve ratio, both before and after the change.', 'The ratios are examples, not the current ones.'],
       hints: ['Work out total deposits at each ratio.'],
       working: [
         { title: `At ${pc(low)}`, text: `${rs(D)} ÷ ${roundTo(low, 3)} = ${rs(D / low)}` },
@@ -380,7 +380,7 @@ export const missingTemplate = figure(
       conventions: ['Total assets = total of capital, reserves, deposits and borrowings. There are no other items.'],
       hints: ['The first four items are sources of funds; the last three are uses.'],
       working: [
-        { title: 'Total of the liabilities side', text: `${capital} + ${reserves} + ${deposits} + ${borrowed} = ${cr(total)}` },
+        { title: 'Total of the liabilities side', text: `${capital} + ${reserves} + ${rs(deposits).slice(2)} + ${borrowed} = ${cr(total)}` },
         { title: 'Other assets', text: `${cash} + ${securities} + ${fixed} = ${cr(cash + securities + fixed)}` },
         { title: 'Loans and advances', text: `${cr(total)} − ${cr(cash + securities + fixed)} = ${cr(answer)}` },
       ],

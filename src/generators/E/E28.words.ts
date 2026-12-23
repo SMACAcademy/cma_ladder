@@ -83,7 +83,7 @@ export const VU: Scene<Term>[] = [
   s('V', 'U', 'After each storm, orders for generators leap from 100 a week to 900 and then drop back to 150.', 'Orders swing fast and far.'),
   s('V', 'A', 'Shipping rates for containers go up by a third, down by a third and up by a third again, all within one week.', 'Rates swing fast and far.'),
   s('V', 'U', 'Copper leaps and plunges by large amounts from one day to the next, so that no price list lasts a week.', 'Its price swings fast and far.'),
-  s('U', 'A', 'A rival has bought land nearby, and nobody can say whether it will open a shop there.', 'The open question is what will happen.'),
+  s('U', 'A', 'A rival’s board will vote next month on opening a shop nearby, and nobody can say which way the vote will go.', 'The open question is what will happen.'),
   s('U', 'V', 'A maker of coats has to cut cloth in June and cannot tell whether the winter will be cold or mild.', 'The outcome is not known when the firm must decide.'),
   s('U', 'C', 'A court will decide in May whether a firm may keep its mine. No one can tell which way it will go.', 'One question is open: the outcome.'),
   s('U', 'A', 'A contractor cannot say which of two parties will win, and only one of them would build the road.', 'The outcome is not known.', ['F']),

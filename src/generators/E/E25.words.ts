@@ -210,12 +210,12 @@ export const KIND_SCENES: Scene<Kind>[] = [
   k('private', 'foreign', 'Indian promoters and private investors own this bank, which was set up as a company in Mumbai and lends all over India.', 'It was set up in India and private investors own it.'),
   k('foreign', 'private', 'This bank’s head office is in Singapore, where it was set up. It has four branches in Indian cities.', 'It was set up under the law of another country.'),
   k('foreign', 'public', 'This bank was formed under British law and serves mainly exporters and multinational firms through branches in India.', 'A bank formed abroad that works in India is a foreign bank.'),
-  k('rural', 'coop', 'This bank lends to small farmers and artisans in a few districts. The Central Government, the State Government and a sponsor bank own it together.', 'Joint ownership by these three marks a regional rural bank.', ['public']),
-  k('rural', 'coop', 'A large bank sponsored this one, and the Central and State Governments hold the other shares. It works only in a group of villages and small towns.', 'It has a sponsor bank and a limited rural area.', ['public']),
+  k('rural', 'coop', 'This bank lends mainly to small farmers and artisans in the villages of one State. The Central Government, the State Government and a sponsor bank own it together.', 'Joint ownership by these three marks a regional rural bank.', ['public']),
+  k('rural', 'coop', 'A large bank sponsored this one, and the Central and State Governments hold the other shares. It works mainly in the rural areas of one State.', 'It has a sponsor bank and was set up to serve rural areas.', ['public']),
   k('coop', 'rural', 'Weavers of a town are the members and owners of this bank. Each member has one vote, whatever the shareholding.', 'Members own it and each has one vote.'),
   k('coop', 'private', 'This bank belongs to its member borrowers and depositors, who elect its board on the rule of one member, one vote.', 'It is run on the cooperative principle.'),
   k('payments', 'coop', 'This bank accepts small deposits and lets people send money and pay bills by phone. It is not allowed to give loans.', 'A bank that may take deposits but not lend is a payments bank.', ['private', 'public']),
-  k('payments', 'coop', 'A telecom group runs this bank mainly for money transfers and bill payments. It issues debit cards but may not issue credit cards or lend.', 'It moves money and takes small deposits, but cannot lend.', ['private']),
+  k('payments', 'coop', 'A telecom group runs this bank mainly for money transfers and bill payments. It issues debit cards but may not issue credit cards or lend.', 'It moves money and takes small deposits, but cannot lend.', ['private', 'public']),
 ];
 
 export const kindTemplate = classify('bank-kind', 'c5', 'medium', {
@@ -278,6 +278,7 @@ export const sideTemplate = classify('side', 'c6', 'easy', {
   labels: SIDE,
   scenes: SIDE_SCENES,
   hint: 'Look at it from the bank’s side: does the bank owe it or own it?',
+  conventions: ['The liabilities side includes what the bank owes to its own shareholders.'],
 });
 
 export const SIDE_SORT: SortItem[] = SIDE_ITEMS.map((i) => ({ text: i.text, in: !i.asset, because: i.because }));

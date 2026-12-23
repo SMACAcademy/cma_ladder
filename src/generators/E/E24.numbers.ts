@@ -146,7 +146,7 @@ export const trendTemplate = figure(
         err(y5 + step, 'Added the increase for one year only.', `${FIRST + 4 + ahead} is ${ahead} years after ${FIRST + 4}.`),
         err(y5 + ahead * (y5 - y4), 'Repeated the increase of the last year alone.', 'The question uses the average increase over the whole period.'),
         err(average(ys) + ahead * step, 'Started from average sales.', 'The increases are added to the sales of the last year.'),
-        err(y5 + (y5 - y1), 'Added the whole five-year increase once.', 'The increase has to be brought to a yearly figure first.'),
+        err(y5 + (y5 - y1), 'Added the whole increase of the period once.', 'The increase has to be brought to a yearly figure first.'),
       ],
       format: COUNT,
     });
@@ -316,7 +316,6 @@ export const fitForecastTemplate = figure(
       errors: [
         err(a + (3 * sumXY) / 5, 'Divided ΣXY by the number of years to get b.', 'b = ΣXY ÷ ΣX², and ΣX² is 10.', true),
         err(a + b, 'Took X = 1 for the year after the data.', `X is counted from the middle year, so ${FIRST + 5} has X = 3.`),
-        err(a + 6 * b, 'Took X = 6, numbering the years from 1.', `With X = 0 at ${FIRST + 2}, ${FIRST + 5} has X = 3.`),
         err(y5 + b, `Added the yearly rise to the actual sales of ${FIRST + 4}.`, 'The forecast is read from the line, not from the last actual figure.'),
         err(a, 'Gave the average of the five years.', 'The trend from the middle year to the forecast year must be added.'),
       ],
@@ -358,7 +357,6 @@ export const surveyTemplate = figure(
       errors: [
         err(all, 'Counted every household as a buyer.', `Only ${share}% of the sample said they would buy.`, true),
         err(all - answer, 'Used the share that will not buy.', 'The demand comes from those who said they would buy.'),
-        err((all * sample) / say, 'Turned the share upside down.', 'Multiply by buyers ÷ sample, not sample ÷ buyers.'),
         err(all - say, 'Took the number of buyers in the sample away from the town’s households.', 'The sample gives a share, and the share is applied to the town.'),
         err(all / 2, 'Assumed that half the households will buy.', 'The sample gives the share to use.'),
       ],
