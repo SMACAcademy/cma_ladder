@@ -433,6 +433,7 @@ export const convertProfitTemplate = figureTemplate({
   id: 'C05.profit-on-cost-to-sales',
   conceptId: 'c5',
   difficulty: 'medium',
+  version: 2,
   format: PERCENT,
   build(rng) {
     const p = pickProduct(rng);
