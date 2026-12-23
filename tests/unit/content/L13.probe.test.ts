@@ -326,7 +326,7 @@ describe('L13 probe: delivery (c6, c7)', () => {
       ['time', /no time for sending them was fixed/, /^Within a reasonable time$/, /^Whenever .+ chooses/],
       ['hour', /tendered the goods at eleven at night/, /^No; a tender of delivery must be made at a reasonable hour$/, /^Yes; the tender was made on the agreed day$/],
       ['apply', /has not asked for delivery\. Is .+ in breach/, /^No; apart from an express contract, the seller is not bound to deliver until the buyer applies/, /^Yes; the seller must deliver as soon as the goods are ready$/],
-      ['concurrent', /agreed nothing about the time of payment\. .+ will pay only a week after delivery/, /^No; unless otherwise agreed, delivery and payment are concurrent conditions/, /^Yes; the seller must deliver first/],
+      ['concurrent', /agreed nothing about the time of payment\. .+ will pay only a week after delivery/, /^No; .+ need not deliver unless .+ is ready and willing to pay at that time$/, /^Yes; the seller must deliver first/],
     ], (q, name) => {
       // Where the right answer is a "No", no wrong option is a "No".
       if (['hour', 'apply', 'concurrent'].includes(name)) for (const w of wrongTexts(q)) expect(w.startsWith('No')).toBe(false);

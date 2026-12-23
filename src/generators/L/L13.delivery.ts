@@ -188,11 +188,11 @@ export const RULE_CASES: readonly RuleCase[] = [
   {
     id: 'concurrent',
     text: '%S% and %B% agreed nothing about the time of payment. %B% demands delivery but will pay only a week after delivery. Must %S% deliver?',
-    correct: 'No; unless otherwise agreed, delivery and payment are concurrent conditions, so %S% need not deliver unless %B% is ready and willing to pay',
+    correct: 'No; %S% need not deliver unless %B% is ready and willing to pay at that time',
     errors: [
-      err('Yes; the seller must deliver first and may then sue for the price', 'Made the seller give credit.', 'Under Section 32, unless otherwise agreed, delivery and payment of the price must take place together.', true),
+      err('Yes; the seller must deliver first, and may then sue for the price if it is not paid', 'Made the seller give credit.', 'Under Section 32, unless otherwise agreed, delivery and payment of the price must take place together.', true),
       err('Yes; the law allows the buyer a week of credit', 'Invented a period of credit.', 'No credit is allowed unless the parties agree to it.'),
-      err('Yes, if %B% gives written notice of the demand', 'Thought a written demand obliges the seller to deliver without payment.', 'However the demand is made, the seller may insist on payment against delivery.'),
+      err('Yes, if %B% gives written notice of the demand and promises to pay within that week', 'Thought a written demand obliges the seller to deliver without payment.', 'However the demand is made, the seller may insist on payment against delivery.'),
     ],
   },
 ];
@@ -200,7 +200,7 @@ export const RULE_CASES: readonly RuleCase[] = [
 const fillErrors = (errors: CommonError<string>[], slots: Slots) => errors.map((e) => ({ ...e, value: fill(e.value, slots) }));
 
 export const mcqDeliveryRuleTemplate: Template<McqQuestion> = {
-  ...meta('L13.mcq-delivery-rule', 'c6', 'mcq', 'medium', 1, 2),
+  ...meta('L13.mcq-delivery-rule', 'c6', 'mcq', 'medium', 1, 3),
   generate(rng): Body<McqQuestion> | null {
     const c = rng.pick(RULE_CASES);
     const { A = '', B = '' } = firmSlots(rng);

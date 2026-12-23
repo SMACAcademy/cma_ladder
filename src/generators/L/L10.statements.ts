@@ -109,9 +109,7 @@ export const tfUndisclosedTemplate = bankTf({
   version: 3,
 });
 
-// ---------------------------------------------------------------- c9: termination
-
-export const TF_BANKS = [BASICS_BANK, CREATION_BANK, PRINCIPAL_BANK, UNDISCLOSED_BANK,];
+export const TF_BANKS = [BASICS_BANK, CREATION_BANK, PRINCIPAL_BANK, UNDISCLOSED_BANK];
 
 export const statementTemplates: Template[] = [
   tfBasicsTemplate,

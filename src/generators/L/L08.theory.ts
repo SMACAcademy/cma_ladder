@@ -308,13 +308,13 @@ export const DIFFERENCE_BANK: McqScenario[] = [
   ),
   difference(
     'the rights of the promisor after paying',
-    'A surety who pays steps into the creditor’s shoes against the principal debtor; an indemnifier who pays cannot sue third parties in the indemnifier’s own name without an assignment',
+    'Only a surety steps into the creditor’s shoes by paying; an indemnifier needs an assignment to sue a third party',
     [
-      err('An indemnifier who pays steps into the indemnity holder’s shoes against third parties; a surety who pays has no claim against anyone', 'Reversed the two contracts.', 'Section 140 gives the paying surety the creditor’s rights; an indemnifier has no such statutory right.', true),
+      err('Only an indemnifier steps into the shoes of the person paid; a surety who pays has no claim against anyone', 'Reversed the two contracts.', 'Section 140 gives the paying surety the creditor’s rights; an indemnifier has no such statutory right.', true),
       err('Neither can claim against anyone after paying', 'Overlooked the surety’s rights under Sections 140 and 145.', 'A surety who pays may proceed against the principal debtor.'),
-      err('Both automatically take over every right of the person they paid', 'Gave the indemnifier the surety’s right of subrogation.', 'An indemnifier can sue a third party in the indemnifier’s own name only if the rights are assigned.'),
+      err('Both may sue third parties in their own names after paying, and neither needs an assignment of any right', 'Gave the indemnifier the surety’s right of subrogation.', 'An indemnifier can sue a third party in the indemnifier’s own name only if the rights are assigned.'),
     ],
-    'Under Section 140 the paying surety is invested with the creditor’s rights against the principal debtor; an indemnifier has no privity with a third person and can sue only on an assignment.',
+    'Under Section 140 the paying surety is invested with the creditor’s rights against the principal debtor; an indemnifier has no contract with the third person and can sue in the indemnifier’s own name only on an assignment.',
   ),
   difference(
     'the form of the contract',
@@ -344,6 +344,7 @@ export const mcqDifferencesTemplate: Template = scenarioMcqTemplate({
   difficulty: 'medium',
   bank: DIFFERENCE_BANK,
   question: 'Which statement is correct?',
+  version: 2,
   hints: ['Picture the people involved in each contract.', 'Whose liability comes first in a guarantee?'],
 });
 

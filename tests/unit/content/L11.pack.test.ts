@@ -20,7 +20,7 @@ const ANSWERS: [string, string | boolean][] = [
   ['hw:L11:03', 'Twenty sarees that the weaver'],
   ['hw:L11:04', 'Damages for breach'],
   ['hw:L11:05', 'Tenzin Dorjee is still'],
-  ['hw:L11:09', '₹ 9,40,000'],
+  ['hw:L11:09', '₹ 38,000'],
   ['hw:L11:10', 'No, as the contract depended'],
   ['hw:L11:11', 'No, as the tyres'],
 ];

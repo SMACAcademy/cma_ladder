@@ -1,8 +1,6 @@
 /**
- * L10 amounts: the three multiple-choice templates that turn on a figure. What the agent must pay over
- * after the retainer (Sections 217, 218 and 220), the benefit of a secret dealing (Section 216) and
- * how much of an excess of authority binds the principal (Sections 227 and 228). Verify recomputes each
- * answer from the printed question.
+ * L10 amounts: how much of an excess of authority binds the principal (Sections 227 and 228). Verify
+ * recomputes the answer from the printed question.
  */
 import type { McqQuestion } from '@/content/types';
 import type { Template } from '../api';

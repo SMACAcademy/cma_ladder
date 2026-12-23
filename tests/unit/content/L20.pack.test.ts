@@ -25,6 +25,7 @@ const ANSWERS: [string, string | boolean][] = [
   ['hw:L20:14', 'No, as a forged'],
   ['hw:L20:15', 'Yes, as a payment before'],
   ['hw:L20:16', '2 March 2026'],
+  ['hw:L20:17', 'A dividend warrant'],
 ];
 
 /** Every string of the pack outside its questions. */

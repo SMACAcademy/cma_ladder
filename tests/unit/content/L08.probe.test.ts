@@ -138,7 +138,7 @@ const MCQ_RULES: Record<string, Record<string, Rule>> = {
     parties: { phrases: ['number of parties'], starts: 'An indemnity has two parties; a guarantee has three' },
     nature: { phrases: ['nature of the promisor'], starts: 'The indemnifier’s liability is primary; the surety’s liability is secondary' },
     contracts: { phrases: ['number of contracts'], starts: 'An indemnity is one contract; a guarantee involves three' },
-    rights: { phrases: ['rights of the promisor after paying'], starts: 'A surety who pays steps into the creditor’s shoes' },
+    rights: { phrases: ['rights of the promisor after paying'], starts: 'Only a surety steps into the creditor’s shoes by paying' },
     form: { phrases: ['form of the contract'], starts: 'Both may be made orally or in writing' },
     purpose: { phrases: ['purpose of the contract'], starts: 'An indemnity protects against loss; a guarantee secures' },
   },

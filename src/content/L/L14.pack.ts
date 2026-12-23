@@ -157,7 +157,7 @@ const lesson: LessonBlock[] = [
       '• **Stoppage in transit (Sections 50 to 52).** Where the buyer is insolvent, the seller may resume possession while the goods are in transit, by taking them or by notice to the carrier.',
       '• **Resale and sub-sales (Sections 53 and 54).** A lien or stoppage does not rescind the sale. If the goods are perishable, or after notice, the seller may resell and claim the loss. A sub-sale by the buyer does not defeat these rights unless the seller assents, or a document of title passes to a person who takes it in good faith for consideration.',
       '• **Against the buyer (Sections 55, 56, 60 and 61).** A suit for the price, damages for non-acceptance, damages on repudiation before the delivery date, and interest.',
-      '• **Auctions (Section 64).** The hammer completes the sale; a bid may be retracted before it falls. The seller may bid only under an express reservation, and pretended bidding makes the sale voidable. A knock-out is an agreement of bidders to keep the price down; damping is an act that puts others off bidding.',
+      '• **Auctions (Section 64).** The hammer completes the sale; a bid may be retracted before it falls. The seller may bid only under an express reservation, and pretended bidding makes the sale voidable. People who bid for the seller only to push up the price are called puffers. A knock-out is an agreement of bidders to keep the price down; damping is an act that puts others off bidding.',
     ].join('\n'),
   },
   {
@@ -347,7 +347,7 @@ const cards: Card[] = [
     id: 'L14-k15',
     conceptId: 'c6',
     front: 'Auction: when may the seller bid?',
-    back: 'Only where a right to bid is expressly reserved, and then the seller or any one person for the seller (Section 64(3)). Otherwise the seller may not bid or employ anyone to bid, and the buyer may treat the sale as fraudulent (Section 64(4)).',
+    back: 'Only where a right to bid is expressly reserved, and then the seller or any one person for the seller (Section 64(3)). Otherwise the seller may not bid or employ anyone to bid, and the buyer may treat the sale as fraudulent (Section 64(4)). A person employed to bid only to push up the price is called a puffer.',
     example: `A bid of ${r(90000)} by the friend of the seller, with no right notified, lets the buyer treat the sale as fraudulent.`,
     usualMistake: 'Letting more than one person bid for the seller.',
   },
@@ -609,7 +609,7 @@ const glossary = [
   { term: 'Suit for the price', definition: 'A claim for the agreed price itself, open where the property has passed or the price is payable on a day certain.' },
   { term: 'Damages for non-acceptance', definition: 'Compensation claimed by the seller when the buyer wrongly refuses to accept and pay for the goods.' },
   { term: 'Reserved or upset price', definition: 'A minimum price, notified for an auction, below which the seller need not sell.' },
-  { term: 'Pretended bidding', definition: 'Bids made for the seller, with no intention of buying, simply to push up the price.' },
+  { term: 'Pretended bidding (puffing)', definition: 'Bids made for the seller, with no intention of buying, simply to push up the price. The person who makes them is a puffer.' },
   { term: 'Knock-out', definition: 'An agreement among bidders not to bid against each other, so as to keep the price down.' },
   { term: 'Damping', definition: 'An unlawful act that puts other people off bidding at an auction.' },
 ];

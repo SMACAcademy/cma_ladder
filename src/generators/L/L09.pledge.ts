@@ -1,7 +1,6 @@
 /**
- * L09 pledge templates: true/false banks on the essentials of pledge, pledge by non-owners and the
- * rights of the pawnee and pawnor; multiple choice on whether a pledge is valid and on what passes
- * after the pawnee's sale.
+ * L09 pledge templates: true/false banks on the essentials of pledge and on the rights of the pawnee
+ * and pawnor; multiple choice on what passes after the pawnee's sale.
  */
 import type { CommonError, McqQuestion } from '@/content/types';
 import { rich, table } from '@/content/rich';
@@ -46,7 +45,7 @@ export const PAWNEE: TfEntry[] = [
   tf('pawnee-duties', true, 'A pawnee must take care of the goods pledged, must not use them without authority and must return them when the debt is repaid.', 'A pawnee is a bailee, so the duties of a bailee apply, including Sections 151, 154 and 160.', 'Thought a lender owes no duties for the goods.', 'A pledge is a bailment, and the pawnee has a bailee’s duties.'),
   tf('no-notice', false, 'A pawnee may sell the goods on default without giving the pawnor any notice.', 'Section 176 asks for reasonable notice to the pawnor before a sale.', 'Left out the notice.', 'Reasonable notice is part of the right.'),
   tf('surplus', false, 'If the sale of the pledged goods brings in more than the amount due, the pawnee keeps the surplus.', 'Section 176 requires the pawnee to pay over the surplus to the pawnor.', 'Treated the goods as the pawnee’s own.', 'The goods are only security.'),
-  tf('other-debt', false, 'In the absence of a contract, a moneylender who is not a banker may retain goods held in pledge for an earlier debt of the pawnor for which they were not pledged.', 'Section 174 bars retention for any debt or promise other than that for which the goods were pledged, unless there is a contract to that effect; only a banker has a general lien under Section 171.', 'Treated the pawnee as having a general lien.', 'Section 174 limits retention to the debt secured.'),
+  tf('other-debt', false, 'In the absence of a contract, a moneylender may retain goods held in pledge for an earlier debt of the pawnor for which they were not pledged.', 'Section 174 bars retention for any debt or promise other than that for which the goods were pledged, unless there is a contract to that effect.', 'Let the pawnee hold the goods for every debt.', 'Section 174 limits retention to the debt secured.'),
   tf('retain-extra', false, 'A pawnee may retain the goods until extraordinary expenses are paid.', 'Section 173 allows retention only for the debt, interest and necessary expenses; extraordinary expenses are a claim under Section 175.', 'Treated extraordinary expenses like necessary ones.', 'Section 175 gives a right to receive them, not to retain for them.'),
   tf('default-ends', false, 'A pawnor who misses the agreed date for repayment loses the right to get the goods back.', 'Section 177 lets the defaulting pawnor redeem at any subsequent time before the actual sale.', 'Thought default ends the right to redeem.', 'The right lasts until the actual sale.'),
 ];
@@ -57,7 +56,7 @@ export const tfPawneeTemplate = bankTf({
   difficulty: 'medium',
   entries: PAWNEE,
   key: keyOf(PAWNEE, ['retainer', 'extraordinary', 'sue-retain', 'sale-notice', 'shortfall', 'redeem', 'pawnee-duties']),
-  version: 3,
+  version: 4,
   hints: ['Sections 173 to 175 deal with retention and expenses.', 'Sections 176 and 177 deal with default, sale and redemption.'],
 });
 

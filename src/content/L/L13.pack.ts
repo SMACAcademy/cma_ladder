@@ -161,8 +161,9 @@ const lesson: LessonBlock[] = [
       '• **Unascertained goods (Sections 18, 23 and 25).** Nothing passes until the goods are ascertained. The property passes on an unconditional appropriation of goods of the description, in a deliverable state, by one party with the assent of the other; handing them to a carrier for the buyer, without reserving the right of disposal, is such an appropriation.',
       '• **Approval or sale or return (Section 24).** The property passes on approval, on an act adopting the transaction, or when the buyer keeps the goods beyond the time for return without rejecting them.',
       '• **Risk (Section 26).** Unless otherwise agreed, risk follows the property, whether or not the goods have been delivered; a party whose fault delays delivery bears a loss that the delay caused.',
-      '• **Title (Sections 27 to 30).** A buyer gets no better title than the seller had, except in a few cases that protect a buyer in good faith. A resale by an unpaid seller under Section 54(3) is one more, met later with the rights of an unpaid seller.',
+      '• **Title (Sections 27 to 30).** A buyer gets no better title than the seller had, except in a few cases that protect a buyer in good faith. A resale by an unpaid seller under Section 54(3) is one more, met later with the rights of an unpaid seller. A finder of lost goods may also sell them if the owner cannot be found, or refuses to pay the lawful charges, and the goods may perish or those charges reach two-thirds of their value.',
       '• **Delivery (Sections 31 to 44).** Delivery may be actual, symbolic or by acknowledgement. The Act settles place, time, cost and wrong quantities, and what counts as acceptance.',
+      '• **Goods sent by sea.** Under a CIF contract the price covers cost, insurance and freight. The seller ships and insures the goods and then delivers the documents, and the buyer pays against them, so it is often called a sale of documents. Under an FOB (free on board) contract the seller puts the goods on board at its own cost, and the risk then passes to the buyer. Under an ex-ship contract the seller must deliver from the ship at the port of arrival and bears the risk until then.',
     ].join('\n'),
   },
   {
@@ -356,9 +357,17 @@ const cards: Card[] = [
     id: 'L13-k17',
     conceptId: 'c5',
     front: 'Sales under a power given by law',
-    back: 'Some people may sell goods that they do not own because the law lets them: a finder of lost goods in certain cases (Section 169 of the Indian Contract Act, 1872), a pawnee after notice, and an officer who sells under the order of a court, such as an official receiver.',
+    back: 'Some people may sell goods that they do not own because the law lets them: a finder of lost goods, a pawnee after notice, and an officer who sells under the order of a court, such as an official receiver. A finder may sell goods commonly sold if the owner cannot be found, or refuses to pay the lawful charges, and either the goods may perish or lose most of their value, or the charges reach two-thirds of their value (Section 169 of the Indian Contract Act, 1872).',
     example: 'A finder whose lawful charges come to two-thirds of the value of a ring sells it: the buyer gets a good title.',
     usualMistake: 'Thinking that only an owner can ever pass a good title.',
+  },
+  {
+    id: 'L13-k18',
+    conceptId: 'c6',
+    front: 'CIF, FOB and ex-ship contracts',
+    back: 'CIF (cost, insurance, freight): the seller ships and insures the goods and tenders the documents, and the buyer pays against them; it is often called a sale of documents. FOB (free on board): the seller puts the goods on board at its own cost, and the risk then passes. Ex-ship: the seller delivers from the ship at the port of arrival and bears the risk until then.',
+    example: 'Rice sold CIF is lost at sea after shipment. The buyer must still pay against proper documents, and claims on the insurance.',
+    usualMistake: 'Thinking that a CIF buyer pays only when the goods arrive.',
   },
 ];
 
@@ -532,6 +541,12 @@ const handwritten: Question[] = [
     ['No, as Dev had possession with the consent of Komal', 'Stopped at possession.', 'The voidable title had ended before the sale.'],
     ['Yes, as goods got by fraud can never be passed on', 'Reached the result by a wrong rule.', 'Before the cancellation Dev could have passed a good title.'],
   ], '0312', 'What had happened to the contract by the time of the sale?', 'Section 29 protects the buyer only if the voidable contract has not been rescinded when the goods are sold.'),
+  ask(13, 'c6', 'medium', 'Malwa Supply Corporation sells rice to Tenzin on CIF terms. It ships and insures the rice and tenders the proper documents. By then the ship has sunk with the rice. Must Tenzin pay?', [
+    ['Yes, as payment is due against the documents'],
+    ['No, as the rice never reached the port of arrival', 'Took a CIF contract for an ex-ship contract.', 'Only an ex-ship seller must deliver at the port of arrival.'],
+    ['No, as a seller who insures the goods keeps the risk', 'Tied the risk to the person who buys the insurance.', 'The insurance is taken for the buyer, who gets the policy with the documents.'],
+    ['Yes, as a buyer bears every loss at sea', 'Reached the result by a wrong rule.', 'Under an ex-ship contract the seller bears the loss at sea.'],
+  ], '1203', 'In a CIF contract, what does the seller deliver?', 'A CIF seller performs by shipping the goods and tendering the documents. The buyer pays against them and may claim on the insurance.'),
 ];
 
 // ---------------------------------------------------------------- ladder
@@ -543,7 +558,7 @@ const ladder = [
   cardsLevel(T, 2, 'Cards: ownership and delivery'),
   questionLevel(T, 3, 'recognition', 'Spot the rule', 8, 0.8, { kinds: ['tf', 'mcq'], difficulty: ['easy'], handwrittenIds: hw(1, 3) }),
   questionLevel(T, 4, 'practice', 'When does ownership pass?', 8, 0.7, { kinds: ['mcq', 'tf'], difficulty: ['easy', 'medium'], conceptIds: ['c1', 'c2', 'c3'], handwrittenIds: hw(4) }),
-  questionLevel(T, 5, 'guided', 'Delivery and wrong quantities', 8, 0.7, { kinds: ['mcq', 'tf'], difficulty: ['easy', 'medium'], conceptIds: ['c6', 'c7'], handwrittenIds: hw(9) }, { hintsOpen: true }),
+  questionLevel(T, 5, 'guided', 'Delivery and wrong quantities', 8, 0.7, { kinds: ['mcq', 'tf'], difficulty: ['easy', 'medium'], conceptIds: ['c6', 'c7'], handwrittenIds: hw(9, 13) }, { hintsOpen: true }),
   questionLevel(T, 6, 'medium', 'Title from a non-owner', 6, 0.7, { templateIds: ['L13.mcq-title-exception', 'L13.tf-title', 'L13.mcq-good-title'], handwrittenIds: hw(2) }),
   questionLevel(T, 7, 'medium', 'Appropriation, approval and risk', 8, 0.7, { kinds: ['mcq', 'tf'], difficulty: ['medium'], conceptIds: ['c1', 'c2', 'c3', 'c4'], handwrittenIds: hw(5) }),
   questionLevel(T, 8, 'complex', 'Harder cases', 8, 0.7, { kinds: ['mcq'], difficulty: ['complex'], handwrittenIds: hw(10, 11, 12) }),

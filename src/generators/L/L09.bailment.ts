@@ -35,8 +35,6 @@ export const tfEssentialsTemplate = bankTf({
   hints: ['Section 148 defines bailment: delivery, purpose, contract for return or disposal.', 'Ask what passes: possession or ownership?'],
 });
 
-// ---------------------------------------------------------------- c6: lien
-
 export const bailmentTemplates: Template[] = [
   tfEssentialsTemplate,
 ];

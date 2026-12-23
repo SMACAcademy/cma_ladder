@@ -24,6 +24,7 @@ const ANSWERS: [string, string | boolean][] = [
   ['hw:L13:10', 'No, as the pledge'],
   ['hw:L13:11', 'Malwa Supply Corporation, as it was'],
   ['hw:L13:12', 'Yes, as the contract was'],
+  ['hw:L13:13', 'Yes, as payment is due'],
 ];
 
 /** Every string of the pack outside its questions. */

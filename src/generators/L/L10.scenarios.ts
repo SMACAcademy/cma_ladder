@@ -389,8 +389,6 @@ export const mcqUnnamedTemplate = bankMcq({
   version: 3,
 });
 
-// ---------------------------------------------------------------- c9: effect of ending the agency
-
 export const scenarioTemplates: Template[] = [
   mcqAgencyTypeTemplate,
   mcqStatusTemplate,

@@ -16,7 +16,7 @@ const concepts: Concept[] = [
   { id: 'c2', title: 'Duties of the bailor', oneLiner: 'Disclose known faults, answer for every fault in goods let for hire, and answer for having no right to bail the goods.', links: ['c1', 'c3'] },
   { id: 'c3', title: 'Duties of the bailee', oneLiner: 'Take the care of a person of ordinary prudence, keep to the agreed use, keep the goods separate, and return them on time.', links: ['c1', 'c2'] },
   { id: 'c7', title: 'Pledge: meaning and essentials', oneLiner: 'A bailment of goods as security for a debt or promise, which needs delivery and leaves ownership with the pawnor.', links: ['c1', 'c8', 'c9'] },
-  { id: 'c8', title: 'Pledge by a mercantile agent', oneLiner: 'As a rule only the owner can pledge goods, but a mercantile agent in possession with the owner’s consent can bind the owner under Section 178.', links: ['c7', 'c9'] },
+  { id: 'c8', title: 'Pledge by non-owners', oneLiner: 'As a rule only the owner can pledge goods, but a mercantile agent in possession with the owner’s consent can bind the owner under Section 178, and Sections 178A and 179 add two more exceptions.', links: ['c7', 'c9'] },
   { id: 'c9', title: 'Rights and duties of the pawnee and pawnor', oneLiner: 'The pawnee keeps the goods for debt, interest and necessary expenses, and on default may sue or sell on reasonable notice; the pawnor may redeem until actual sale.', links: ['c3', 'c7', 'c8'] },
 ];
 
@@ -125,7 +125,7 @@ const lesson: LessonBlock[] = [
     type: 'steps',
     title: 'Is the pledge good, and what can the pawnee do?',
     steps: [
-      { title: '1. Was the pledge made by the owner?', md: 'As a rule only the owner, or someone the owner has authorised, can pledge goods. The exception to know is Section 178. A mercantile agent who has the goods, or documents of title to them, with the owner’s consent binds the owner by a pledge in the ordinary course of business, if the pawnee acts in good faith and does not know that the agent lacks authority.' },
+      { title: '1. Was the pledge made by the owner?', md: 'As a rule only the owner, or someone the owner has authorised, can pledge goods. The main exception is Section 178. A mercantile agent who has the goods, or documents of title to them, with the owner’s consent binds the owner by a pledge in the ordinary course of business, if the pawnee acts in good faith and does not know that the agent lacks authority. A person who got the goods under a voidable contract, not yet rescinded, can also pledge them to such a pawnee (Section 178A), and a person with a limited interest in the goods can pledge them up to that interest (Section 179).' },
       { title: '2. Were the goods delivered?', md: 'A pledge is a bailment of goods that exist, so a promise without delivery is no pledge. The delivery may be constructive, such as handing over the keys of a godown (Section 149).' },
       { title: '3. What does the pledge secure?', md: 'The debt, interest and necessary expenses (Section 173). It does not secure another debt unless this is agreed, though such an agreement is presumed for money lent later (Section 174). Extraordinary expenses can be claimed, but the goods cannot be kept for them (Section 175).' },
       { title: '4. What if the pawnor defaults?', md: 'The pawnee may sue and keep the goods as collateral security, or sell on reasonable notice. A shortfall stays payable by the pawnor and a surplus goes back to the pawnor (Section 176). The pawnor may redeem until the actual sale (Section 177).' },
@@ -174,6 +174,7 @@ const cards: Card[] = [
   card(18, 'c7', 'Pledge (Section 172)', 'The bailment of goods as security for the payment of a debt or the performance of a promise. The bailor is the pawnor and the bailee the pawnee.', 'Gold bangles handed to a bank for a loan.', 'Thinking a signed paper without delivery is a pledge.'),
   card(19, 'c7', 'Bailment and pledge compared', 'Every pledge is a bailment, but not the reverse. A pledge is only for security, and lets the pawnee sell on default after notice. A bailee who holds goods for repair or storage holds them for that purpose.', 'A watch left for repair is bailed; a watch left for a loan is pledged.', 'Using the two words as if they meant the same.'),
   card(20, 'c8', 'Mercantile agent (Section 178)', 'A mercantile agent who has goods or documents of title with the owner’s consent, and pledges them in the ordinary course of business, binds the owner if the pawnee acts in good faith without notice.', 'An agent holding silk for sale pledges it to an unsuspecting bank: valid.', 'Forgetting the conditions of good faith and no notice.'),
+  card(21, 'c8', 'Other pledges by non-owners (Sections 178A and 179)', 'A person who got goods under a voidable contract that is not yet rescinded can pledge them to a pawnee in good faith without notice. A person with a limited interest can pledge up to that interest. A co-owner in sole possession with the others’ consent, and a seller or buyer left in possession, can also bind the owner when the pawnee is honest and has no notice.', 'A pawnee who lent ₹ 1,00,000 on bangles pledges them again for ₹ 1,60,000: good only up to ₹ 1,00,000.', 'Treating a thief like a person whose contract is voidable; or forgetting that the contract may already have been rescinded.'),
   card(22, 'c9', 'What a pledge secures (Sections 173 to 175)', 'The debt, interest and necessary expenses. Another debt is not secured unless agreed, though agreement is presumed for later advances. Extraordinary expenses can be claimed but give no right to keep the goods.', 'A loan made before the pledge is not secured; one made after it is presumed to be.', 'Keeping the goods for every debt the pawnor owes.'),
   card(23, 'c9', 'Default by the pawnor (Sections 176 and 177)', 'The pawnee may sue and retain the goods, or sell on reasonable notice. A shortfall stays payable; a surplus goes to the pawnor. The pawnor may redeem until the actual sale, paying the expenses of the default.', 'Due ₹ 2,15,000, sold for ₹ 1,90,000: the pawnor still owes ₹ 25,000.', 'Thinking the sale ends the debt, or that the pawnee keeps a surplus.'),
   card(24, 'c1', 'Bailment with or without reward', 'A bailment may benefit the bailor alone, the bailee alone, or both. It may be express or implied, and needs no payment. One without reward is called gratuitous.', 'A parcel minded free by a neighbour; a ladder borrowed free; a radio left for paid repair.', 'Thinking a bailment always needs payment.'),
@@ -264,8 +265,8 @@ const handwritten: Question[] = [
     prompt: { text: 'Bela Roy held a van on hire from Tushar Lele and, pretending to own it, pledged it to Deccan Finance, which acted in good faith. Bela is not a mercantile agent. Is the pledge valid against Tushar?' },
     conventions: [ACT],
     hints: ['Is Bela a person who falls within Section 178?'],
-    working: [{ title: 'Apply the provision', text: 'A hirer may use the van but is not its owner, and Section 178 protects only a pledge by a mercantile agent.' }],
-    explanation: 'Not valid: Bela is neither the owner nor a mercantile agent.',
+    working: [{ title: 'Apply the provision', text: 'A hirer may use the van but is not its owner, and Section 178 covers a pledge by a mercantile agent.' }],
+    explanation: 'Not valid: Bela is neither the owner nor a mercantile agent, and got the van under a genuine hire, so no other exception lets Bela pledge the ownership.',
     options: [
       { id: 'a', text: 'Valid: the pawnee acted in good faith' },
       { id: 'b', text: 'Not valid: a hirer is not a mercantile agent, so the owner is not bound' },
@@ -274,8 +275,8 @@ const handwritten: Question[] = [
     ],
     answer: 'b',
     errors: [
-      { value: 'a', mistake: 'Thought good faith alone cures the title.', why: 'Good faith helps only when the pledge is made by a mercantile agent.', key: true },
-      { value: 'c', mistake: 'Applied Section 178 to someone who is not a mercantile agent.', why: 'Possession with consent helps only a mercantile agent.' },
+      { value: 'a', mistake: 'Thought good faith alone cures the title.', why: 'Good faith helps only within the exceptions, and Bela is within none of them.', key: true },
+      { value: 'c', mistake: 'Applied Section 178 to someone who is not a mercantile agent.', why: 'Section 178 needs a mercantile agent, not just any person in possession with consent.' },
       { value: 'd', mistake: 'Got the meaning of goods wrong.', why: 'A van is movable, so its owner can pledge it.' },
     ],
   },
@@ -353,7 +354,7 @@ export const pack = definePack({
     unitTitle: 'Indian Contract Act, 1872',
     title: 'Bailment and pledge',
     summary:
-      'What makes a bailment; the main duties of bailor and bailee, and who bears a loss; what makes a pledge; when a mercantile agent’s pledge binds the owner; and the rights and duties of the pawnee and the pawnor.',
+      'What makes a bailment; the main duties of bailor and bailee, and who bears a loss; what makes a pledge; when a pledge by a mercantile agent or another non-owner binds the owner; and the rights and duties of the pawnee and the pawnor.',
     theory: true,
   },
   concepts,

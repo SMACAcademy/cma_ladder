@@ -36,9 +36,9 @@ export const DEALS: Scene[] = [
   deal('hp', '{p} takes a scooter from {co} Motors, pays hire each month, may return it at any time, and may become its owner on paying the last instalment.', 'Hire purchase', 'There is a hiring with an option to buy.', ['Sale', 'Thought ownership had already passed.'], ['Bailment', 'Missed the option to buy.'], ['Barter', 'Looked for an exchange that is not there.']),
   deal('clean', '{p} leaves a coat with {q} to be cleaned by Monday.', 'Bailment', 'The coat is delivered for a purpose and will come back.', ['Sale', 'Thought ownership passes.'], ['Pledge', 'Took cleaning for security.'], ['Hire purchase', 'Saw an option to buy that is not there.']),
   deal('swap', '{p} gives {q} a goat and gets a plough in return.', 'Barter', 'Goods are given for goods and no money is paid.', ['Sale', 'Overlooked the need for a money price.'], ['Bailment', 'Thought the goat will come back.'], ['Pledge', 'Took the plough for a loan.']),
-  deal('loan', '{p} borrows {amt} from {q} and leaves a camera with {q} until the loan is repaid.', 'Pledge', 'The camera is security for the loan.', ['Sale', 'Took the loan for a price.'], ['Hire purchase', 'Saw an option to buy that is not there.'], ['Barter', 'Took the loan for goods given in exchange.']),
+  deal('loan', '{p} borrows {amt} from {q} and leaves gold ornaments with {q} until the loan is repaid.', 'Pledge', 'The ornaments are security for the loan.', ['Sale', 'Took the loan for a price.'], ['Hire purchase', 'Saw an option to buy that is not there.'], ['Barter', 'Took the loan for goods given in exchange.']),
   deal('fridge', '{p} has a refrigerator from {co} Stores. {p} pays a monthly hire, and it will be {p}’s own only after the twentieth payment, if {p} goes on.', 'Hire purchase', 'Until the last payment {p} is a hirer and may stop.', ['Sale', 'Thought ownership had already passed.'], ['Pledge', 'Took the monthly hire for a loan repayment.'], ['Bailment', 'Missed the option to buy.']),
-  deal('counter', '{p} pays {amt} at the counter of {co} Stores and walks out with a mixer.', 'Sale', 'Ownership passes for a price.', ['Bailment', 'Looked only at the change of possession.'], ['Hire purchase', 'Saw a hiring that is not there.'], ['Barter', 'Took money for goods.']),
+  deal('counter', '{p} pays {amt} at the counter of {co} Stores and walks out with a laptop.', 'Sale', 'Ownership passes for a price.', ['Bailment', 'Looked only at the change of possession.'], ['Hire purchase', 'Saw a hiring that is not there.'], ['Barter', 'Took money for goods.']),
   deal('parking', '{p} hands luggage to a cloakroom and will collect it in the evening.', 'Bailment', 'The luggage is delivered for safe keeping and will come back.', ['Pledge', 'Took safe keeping for security.'], ['Sale', 'Thought ownership passes.'], ['Barter', 'Looked for an exchange that is not there.']),
 ];
 
@@ -75,6 +75,9 @@ export const TWO_FORMS: Stmt[] = [
   F('turn', 'An agreement to sell becomes a sale only when a fresh contract is signed.', 'It becomes a sale when the time comes or the condition is met.', 'Asked for a fresh contract.'),
   T('kind', 'A contract of sale covers both a sale and an agreement to sell.', 'Section 4 uses the term for both.', 'Left the agreement to sell outside.'),
   F('kind', 'An agreement to sell is not a contract of sale.', 'It is one of the two forms of a contract of sale.', 'Left the agreement to sell outside.'),
+  T('rem', 'After a sale the buyer’s right in the goods is good against everyone.', 'The buyer is now the owner.', 'Limited an owner to a claim against the seller.'),
+  F('rem', 'Under an agreement to sell the buyer already has a right in the goods against everyone.', 'Until ownership passes the buyer has a claim against the seller only.', 'Gave the buyer an owner’s right too early.'),
+  T('executed', 'A sale is an executed contract, and an agreement to sell is an executory one.', 'In an agreement to sell the transfer of ownership is still to come.', 'Mixed up executed and executory.'),
   T('suit', 'After a sale an unpaid seller can sue for the price.', 'The goods belong to the buyer, so the price is due.', 'Limited the seller to damages after a sale.'),
   F('suit', 'When a buyer breaks an agreement to sell, the seller’s usual claim is for the full price.', 'The usual claim is for damages, as the seller still owns the goods.', 'Allowed the price before ownership passes.'),
 ];
@@ -174,7 +177,7 @@ const priceAmount = custom(
 export const sceneTemplates = [
   // Easy
   { ...scenes('mcq-contract-of-sale', 'c1', 'easy', 'Is this a contract of sale of goods?', IS_SALE_CASES, ['Look for goods, a transfer of ownership and a price in money.']), version: 3 },
-  scenes('mcq-name-the-deal', 'c5', 'easy', 'What is this transaction?', DEALS, ['Does ownership pass, and if so when and for what?']),
+  { ...scenes('mcq-name-the-deal', 'c5', 'easy', 'What is this transaction?', DEALS, ['Does ownership pass, and if so when and for what?']), version: 2 },
   priceAmount,
   // Medium
   { ...scenes('mcq-hire', 'c5', 'medium', 'Choose the right answer.', HIRE_CASES, ['A hirer is not the owner before the last instalment; a buyer may be.']), version: 2 },
@@ -182,7 +185,7 @@ export const sceneTemplates = [
   scenes('mcq-document-of-title', 'c8', 'medium', 'Choose the right answer.', PAPERS, ['Can the holder of the paper get or pass on the goods with it?']),
   asMcq(numValuationTemplate, { id: 'L11.mcq-valuation-amount', difficulty: 'medium', version: 1 }),
   // Complex
-  judge3('mcq-sale-three', 'c2', 'complex', 'a sale and an agreement to sell', TWO_FORMS, ['Everything turns on when ownership passes.', ONE_BY_ONE]),
+  { ...judge3('mcq-sale-three', 'c2', 'complex', 'a sale and an agreement to sell', TWO_FORMS, ['Everything turns on when ownership passes.', ONE_BY_ONE]), version: 2 },
   judge3('mcq-goods-three', 'c3', 'complex', 'goods and their kinds', GOODS_FACTS, ['Section 2(7) and Section 6 hold these rules.', ONE_BY_ONE]),
   judge3('mcq-price-three', 'c6', 'complex', 'the price', PRICE_FACTS, ['Sections 9 and 10 hold these rules.', ONE_BY_ONE]),
   judge3('mcq-perish-three', 'c7', 'complex', 'goods that perish', PERISH_FACTS, ['Specific goods? Before or after the contract? Anyone at fault?', ONE_BY_ONE]),

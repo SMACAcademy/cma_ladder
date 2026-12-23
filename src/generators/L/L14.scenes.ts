@@ -238,6 +238,7 @@ export const AUCTION_FACTS: Stmt[] = [
   T('retract', 'A bid may be withdrawn before the hammer falls.', 'Until then it is only an offer.', 'Took a bid for a final promise.'),
   T('reserve', 'A sale may be notified as subject to a reserved price.', 'Section 64(5) allows it.', 'Thought every highest bid must be accepted.'),
   T('auctioneer', 'The auctioneer gives a warranty that there is authority to sell.', 'It is one of the promises implied from an auctioneer.', 'Thought an auctioneer promises nothing.'),
+  T('puffer', 'A person who bids for the seller only to push up the price is called a puffer.', 'Such bids are pretended bids.', 'Mixed up a puffer with a genuine bidder.'),
   F('seller-bids', 'A seller may bid at any auction without telling the buyers.', 'The right to bid must be expressly reserved.', 'Forgot the notice.'),
   F('two', 'Where the right to bid is reserved, any number of people may bid for the seller.', 'The seller or any one person may bid.', 'Forgot the limit to one.'),
   F('void', 'A sale with pretended bidding is void from the start.', 'It is voidable at the option of the buyer (Section 64(6)).', 'Took a voidable sale for a void one.'),
@@ -262,5 +263,5 @@ export const sceneTemplates = [
   judge3('mcq-unpaid-three', 'c1', 'complex', 'the unpaid seller', UNPAID_FACTS, ['Sections 45 and 46 hold these rules.', ONE_BY_ONE]),
   judge3('mcq-lien-three', 'c2', 'complex', 'lien and stoppage in transit', LIEN_FACTS, ['Compare the two rights point by point.', ONE_BY_ONE]),
   judge3('mcq-remedy-three', 'c5', 'complex', 'resale and claims against the buyer', REMEDY_FACTS, ['Sections 54 to 61 hold these rules.', ONE_BY_ONE]),
-  judge3('mcq-auction-three', 'c6', 'complex', 'auction sales', AUCTION_FACTS, ['Section 64 holds these rules.', ONE_BY_ONE]),
+  { ...judge3('mcq-auction-three', 'c6', 'complex', 'auction sales', AUCTION_FACTS, ['Section 64 holds most of these rules.', ONE_BY_ONE]), version: 2 },
 ];
