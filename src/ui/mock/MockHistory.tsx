@@ -244,7 +244,7 @@ function Trend({ past }: { past: PastPaper[] }) {
         </text>
       </svg>
       <figcaption id={captionId} className="text-sm text-muted">
-        Net mark as a share of each paper, oldest on the left. The dashed line is the pass line ({PASS_PERCENT}%).
+        Marks as a share of each paper, oldest on the left. The dashed line is the pass line ({PASS_PERCENT}%).
       </figcaption>
     </figure>
   );

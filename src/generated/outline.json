@@ -1,5 +1,5 @@
 {
-  "generatedAt": "content-76d5d8d05f4b",
+  "generatedAt": "content-fe003f6a5d2e",
   "courses": [
     {
       "id": "P01",
@@ -953,7 +953,7 @@
               ],
               "counts": {
                 "concepts": 7,
-                "cards": 17,
+                "cards": 19,
                 "handwritten": 8,
                 "templates": 21
               }
@@ -961,7 +961,7 @@
             {
               "id": "L09",
               "title": "Bailment and pledge",
-              "summary": "What makes a bailment; the main duties of bailor and bailee, and who bears a loss; what makes a pledge; when a mercantile agent’s pledge binds the owner; and the rights and duties of the pawnee and the pawnor.",
+              "summary": "What makes a bailment; the main duties of bailor and bailee, and who bears a loss; what makes a pledge; when a pledge by a mercantile agent or another non-owner binds the owner; and the rights and duties of the pawnee and the pawnor.",
               "order": 8,
               "levels": [
                 {
@@ -1034,7 +1034,7 @@
                 },
                 {
                   "id": "c8",
-                  "title": "Pledge by a mercantile agent"
+                  "title": "Pledge by non-owners"
                 },
                 {
                   "id": "c9",
@@ -1043,7 +1043,7 @@
               ],
               "counts": {
                 "concepts": 6,
-                "cards": 16,
+                "cards": 17,
                 "handwritten": 8,
                 "templates": 18
               }
@@ -1133,7 +1133,7 @@
               ],
               "counts": {
                 "concepts": 6,
-                "cards": 19,
+                "cards": 21,
                 "handwritten": 8,
                 "templates": 19
               }
@@ -1515,8 +1515,8 @@
               ],
               "counts": {
                 "concepts": 7,
-                "cards": 17,
-                "handwritten": 9,
+                "cards": 18,
+                "handwritten": 10,
                 "templates": 24
               }
             },
@@ -1709,8 +1709,8 @@
               ],
               "counts": {
                 "concepts": 8,
-                "cards": 34,
-                "handwritten": 10,
+                "cards": 35,
+                "handwritten": 11,
                 "templates": 23
               }
             },
@@ -2807,7 +2807,7 @@
                 },
                 {
                   "id": "c9",
-                  "title": "Suspense Account and adjusted trial balance"
+                  "title": "The Suspense Account"
                 }
               ],
               "counts": {
@@ -3282,7 +3282,7 @@
                 },
                 {
                   "id": "c5",
-                  "title": "Provision for discount on debtors"
+                  "title": "Provisions for discount"
                 },
                 {
                   "id": "c6",
@@ -3295,9 +3295,9 @@
               ],
               "counts": {
                 "concepts": 7,
-                "cards": 15,
+                "cards": 16,
                 "handwritten": 5,
-                "templates": 30
+                "templates": 32
               }
             }
           ]
@@ -3691,9 +3691,9 @@
               ],
               "counts": {
                 "concepts": 9,
-                "cards": 18,
+                "cards": 19,
                 "handwritten": 15,
-                "templates": 43
+                "templates": 47
               }
             },
             {
@@ -4073,7 +4073,7 @@
               ],
               "counts": {
                 "concepts": 7,
-                "cards": 17,
+                "cards": 19,
                 "handwritten": 5,
                 "templates": 26
               }

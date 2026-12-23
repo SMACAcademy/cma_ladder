@@ -52,7 +52,7 @@ export function LearnerDangerZone({ learner }: { learner: Learner }) {
         open={confirmReset}
         onClose={() => setConfirmReset(false)}
         title={`Reset ${learner.nickname}’s progress?`}
-        description="XP, stars, streak, level results and card reviews in every paper are removed. The learner stays. This cannot be undone."
+        description="XP, stars, days studied, level results and card reviews in every paper are removed. The learner stays. This cannot be undone."
       >
         <div className="flex flex-col gap-2 sm:flex-row-reverse">
           <Button variant="danger" disabled={busy} onClick={() => void reset()}>

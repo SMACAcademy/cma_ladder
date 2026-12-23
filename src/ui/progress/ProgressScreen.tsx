@@ -69,7 +69,7 @@ function ProgressPage({ learner, progressByCourse }: { learner: Learner; progres
       </div>
       <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6">
         <Card title="Last 12 weeks">
-          <ActivityCalendar xpByDay={stats.xpByDay} frozen={progress.streakState.usedFreezeDays} today={today} goal={learner.dailyGoalXp} />
+          <ActivityCalendar xpByDay={stats.xpByDay} today={today} goal={learner.dailyGoalXp} />
         </Card>
         <RecentActivity activity={stats.activity} limit={ACTIVITY_PAGE} more />
       </div>
@@ -181,7 +181,7 @@ function PaperCard({ courseId, progress, paperStats }: { courseId: CourseId; pro
       <p className="text-sm text-muted">
         {standing.startedIds.length} of {standing.total} topics started
       </p>
-      <p className="text-sm text-muted">{levels.length > 0 ? `${passed} of ${levels.length} levels passed` : 'Topics coming soon'}</p>
+      <p className="text-sm text-muted">{levels.length > 0 ? `${passed} of ${levels.length} levels passed` : 'Not written yet'}</p>
     </article>
   );
 }
@@ -223,7 +223,7 @@ function Units({
   const outlined = courseById(paper);
   const comingSoon = units.length === 0 || !outlined || topicsOf(outlined).length === 0;
   return (
-    <Card title="By unit">
+    <Card title="By module">
       <div className="mt-3 flex flex-col gap-1">
         <label htmlFor={`${id}-paper`} className="font-semibold">
           Paper
@@ -244,10 +244,10 @@ function Units({
           ))}
         </select>
       </div>
-      {/* A paper with no topics written yet says so; its syllabus units (if any) still follow, at 0%. */}
-      {comingSoon ? <p className="mt-4 text-muted">Topics for this paper are coming soon.</p> : null}
+      {/* A paper with no topics written yet says so; its syllabus modules (if any) still follow, at 0%. */}
+      {comingSoon ? <p className="mt-4 text-muted">This paper is not written yet.</p> : null}
       {units.length > 0 ? (
-        <ul aria-label={`Units of ${courseTitle(paper)}`} className="mt-4 flex flex-col gap-3">
+        <ul aria-label={`Modules of ${courseTitle(paper)}`} className="mt-4 flex flex-col gap-3">
           {units.map((unit) => (
             <li key={unit.id} className="flex flex-col gap-1">
               <span className="flex items-baseline justify-between gap-3">

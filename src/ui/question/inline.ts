@@ -3,9 +3,14 @@ export interface Run {
   bold: boolean;
 }
 
+/** A spaced hyphen between two figures is a minus sign: "₹ 500 - ₹ 200" is shown as "₹ 500 − ₹ 200". */
+export function minusSigns(line: string): string {
+  return line.replace(/(?<=[\d)%]) - (?=[₹\d(])/g, ' − ');
+}
+
 /** Splits one line on `**bold**` markers. An unpaired `**` stays as typed. Nothing else is markup. */
 export function boldRuns(line: string): Run[] {
-  const parts = line.split('**');
+  const parts = minusSigns(line).split('**');
   if (parts.length % 2 === 0) {
     // An odd number of markers: the last one has no partner.
     const last = parts.pop() ?? '';

@@ -3,7 +3,7 @@ import type { CommonError, EntryLine } from '@/content/types';
 import { commission, consignmentResult, invoicePrice, loadingIn, unitCostInGodown, unitCostInTransit, type LoadingBasis } from '@/engine/accounting/consignment';
 import type { Template } from '../api';
 import type { Rng } from '../rng';
-import { line, rupees as Rs } from '../shared/accountsBody';
+import { PRACTICE, line, rupees as Rs } from '../shared/accountsBody';
 import { asMcq } from '../shared/mcqTwin';
 import { count, err } from '../shared/objective';
 import { crRow, drRow, inText, pickCast, rowOf, topicKit, total, type Posed } from './A25.shared';
@@ -642,7 +642,7 @@ const formatConsignee = format('format-consignee-account', 'c7', 'medium', 5, (r
   return {
     text: `Prepare the account of ${A}, the consignee, in the books of ${F}. ${A} sent the balance due by cheque.`,
     rows: [[SALES, Rs(sales)], [PAID, Rs(paid)], [COMMISSION, ofSales(k)], ['Advance already sent', Rs(advance)]],
-    conventions: ['All sales were for cash.', 'The consignor bears the expenses.', 'Amounts are in whole rupees.'],
+    conventions: ['All sales were for cash.', 'The consignor bears the expenses.', 'Amounts are in whole rupees.', PRACTICE],
     hints: ['The consignee owes the sale money, so the sales are on the debit side.', 'The balance makes the two sides agree.'],
     working: [['Commission', `${Rs(sales)} × ${k}% = ${Rs(c)}`], ['Balance', `${Rs(sales)} − ${Rs(advance)} − ${Rs(paid)} − ${Rs(c)} = ${Rs(due)}`]],
     explanation: `${A} is debited with the sales and credited with what was sent, spent and earned. The balance of ${Rs(due)} closes the account.`,
@@ -680,7 +680,7 @@ const formatConsignment = format('format-consignment-account', 'c7', 'complex', 
   return {
     text: `${opening(x)} Prepare the Consignment Account in the books of ${x.F}.`,
     rows: [[SENT, qty(x.units, x.g)], [COST, Rs(x.unitCost)], [FREIGHT, Rs(x.freight)], [INWARD, Rs(inward)], ['Sold', `${qty(sold, x.g)} at ${Rs(price)} each`], [COMMISSION, ofSales(k)]],
-    conventions: ['Goods were sent at cost.', STOCK_RULE, NRV, 'Amounts are in whole rupees.'],
+    conventions: ['Goods were sent at cost.', STOCK_RULE, NRV, 'Amounts are in whole rupees.', PRACTICE],
     hints: ['Costs go on the debit side; sales and unsold stock on the credit side.', 'Unsold stock bears a share of the freight and of the unloading.'],
     working: [
       ['Commission', `${Rs(sales)} × ${k}% = ${Rs(c)}`],

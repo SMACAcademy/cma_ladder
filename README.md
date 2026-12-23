@@ -29,7 +29,7 @@ We say what is not written yet, so you can plan around it. For those papers, use
 | Level | Paper | Title | Lessons and practice | Question patterns |
 |---|---|---|---|---|
 | Foundation | 1 | Fundamentals of Business Laws and Business Communication | **Complete**: 25 topics | 552 |
-| Foundation | 2 | Fundamentals of Financial and Cost Accounting | **Complete**: 20 topics | 628 |
+| Foundation | 2 | Fundamentals of Financial and Cost Accounting | **Complete**: 20 topics | 634 |
 | Foundation | 3 | Fundamentals of Business Mathematics and Statistics | **Complete**: 20 topics | 591 |
 | Foundation | 4 | Fundamentals of Business Economics and Management | **Complete**: 24 topics | 553 |
 | Intermediate | 5 | Business Laws and Ethics | Not written yet |  |

@@ -101,12 +101,6 @@ const PATHS = {
   ),
   moon: <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />,
   chevron: <path d="M6 9l6 6 6-6" />,
-  snowflake: (
-    <>
-      <path d="M12 2.5v19M3.8 7.25l16.4 9.5M3.8 16.75l16.4-9.5" />
-      <path d="M9.5 4.5L12 7l2.5-2.5M9.5 19.5L12 17l2.5 2.5" />
-    </>
-  ),
   keypad: (
     <>
       <rect x="4" y="2.5" width="16" height="19" rx="2.5" />

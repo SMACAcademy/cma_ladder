@@ -33,11 +33,11 @@ export function TimeReport({ courseId, result }: { courseId: CourseId; result: M
       {overall === null ? null : (
         <p className="font-medium">
           {slow.length === 0
-            ? `All chapters within the ${pace}-second pace.`
-            : `${slow.length === 1 ? 'Slowest chapter' : 'Slowest chapters'}: ${list(slow.map((r) => `${r.title} (${r.seconds} s a question)`))}.`}
+            ? `All modules within the ${pace}-second pace.`
+            : `${slow.length === 1 ? 'Slowest module' : 'Slowest modules'}: ${list(slow.map((r) => `${r.title} (${r.seconds} s a question)`))}.`}
         </p>
       )}
-      <ul className="flex flex-col divide-y divide-divider" aria-label="Seconds a question by chapter">
+      <ul className="flex flex-col divide-y divide-divider" aria-label="Seconds a question by module">
         {rows.map((r) => (
           <li key={r.chapterId} className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 py-2">
             <span className="min-w-0">
