@@ -7,8 +7,11 @@ import { readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-/** The build fails when the app shell (everything the worker saves at install) is larger than this. */
-export const PRECACHE_BUDGET_BYTES = 3_000_000;
+/**
+ * The build fails when the app shell (everything the worker saves at install) is larger than this. The shell holds
+ * the syllabus pages of all 22 papers, written or not; 4 MB of it is about 1.3 MB to download, compressed.
+ */
+export const PRECACHE_BUDGET_BYTES = 4_200_000;
 /** The build fails when the chunks and pages of any one topic are larger than this. */
 export const TOPIC_BUDGET_BYTES = 1_000_000;
 /** The build fails when /outline.2.json and /offline-packs.2.json together cost more than this per topic. */
@@ -40,8 +43,11 @@ const HOST_CONTROL_FILES = new Set(['_headers', '_redirects']);
  * would fail the worker's install; offline navigations fall back to /offline/index.html instead.
  */
 const NOT_FOUND_PAGES = new Set(['404.html', '404/index.html']);
-/** For other sites and search engines only, or opened when online: never saved, and left out of the version. */
-const LINKED_ONLY = /^(share\/|sitemap\.xml$|third-party-notices\.txt$)/;
+/**
+ * For other sites and search engines only, or opened when online: never saved, and left out of the version. The
+ * changes for the current term (updates/) are among them, because an old copy of those would mislead.
+ */
+const LINKED_ONLY = /^(share\/|updates\/|sitemap\.xml$|third-party-notices\.txt$)/;
 const CHUNK_DIR = '_next/static/chunks/';
 const CHUNK_URL_DIR = `/${CHUNK_DIR}`;
 /** Every file under a topic's own folder (its page, the page's payload files, later its sheet) is that topic's page file. */

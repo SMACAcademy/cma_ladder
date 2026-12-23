@@ -126,8 +126,10 @@ describe('buildServiceWorker', () => {
   it('keeps the link-preview picture out of the precache and the version', async () => {
     const before = await buildServiceWorker(outDir);
     await put('share/cma-ladder.png', Buffer.alloc(200_000));
+    await put('updates/index.html', Buffer.alloc(200_000));
     const after = await buildServiceWorker(outDir);
     expect(after.files.some((f) => f.startsWith('/share/'))).toBe(false);
+    expect(after.files.some((f) => f.startsWith('/updates/'))).toBe(false);
     expect(after.totalBytes).toBe(before.totalBytes);
     expect(after.version).toBe(before.version);
   });
