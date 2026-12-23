@@ -1,0 +1,152 @@
+import type { PaperId } from './courseMap';
+
+/**
+ * Which topics teach each module of a paper, in teaching order, written or not. A topic id is a subject letter and
+ * two digits, and is permanent: learners' progress and every question's seed hang on it. If the syllabus moves a
+ * topic to another paper or module, only this map changes. Subjects: A accounting, B business communication,
+ * C costing, E economics, L law, M management, Q mathematics and statistics.
+ *
+ * A module with no entry has no plan yet and shows as "Not written yet".
+ */
+export type PlannedTopic = readonly [id: string, title: string];
+
+export const PLACEMENT: Partial<Record<PaperId, Record<number, readonly PlannedTopic[]>>> = {
+  P01: {
+    1: [
+      ['L01', 'Sources of law and the legal system'],
+      ['L21', 'How law is made: Acts, rules and regulations'],
+      ['L22', 'Courts, tribunals and settling disputes'],
+    ],
+    2: [
+      ['L02', 'Nature of contracts: offer and acceptance'],
+      ['L03', 'Consideration'],
+      ['L04', 'Capacity, free consent, legality and void agreements'],
+      ['L05', 'Performance and discharge of contract'],
+      ['L06', 'Breach and remedies'],
+      ['L07', 'Contingent and quasi contracts'],
+      ['L08', 'Indemnity and guarantee'],
+      ['L09', 'Bailment and pledge'],
+      ['L10', 'Agency'],
+      ['L23', 'E-contracts and electronic signatures'],
+    ],
+    3: [
+      ['L11', 'Sale of goods: formation of the contract'],
+      ['L12', 'Conditions and warranties'],
+      ['L13', 'Transfer of ownership and delivery'],
+      ['L14', 'Unpaid seller and auction sale'],
+    ],
+    4: [
+      ['L20', 'Negotiable instruments: notes, bills and cheques'],
+      ['L24', 'Crossing of cheques'],
+      ['L25', 'Dishonour of cheques: Section 138'],
+    ],
+    5: [
+      ['B01', 'Communication: features and process'],
+      ['B02', 'Types of communication and barriers'],
+      ['B03', 'Writing and drafting for business'],
+      ['B04', 'Internet, social media and intercultural communication'],
+      ['B05', 'Legal aspects, graphics and references'],
+    ],
+  },
+  P02: {
+    1: [
+      ['A25', 'Four frameworks of accounting and forms of organisation'],
+      ['A01', 'Meaning and scope of accounting; concepts, principles and conventions'],
+      ['A02', 'Capital and revenue'],
+      ['A03', 'Accounting cycle and journal entries'],
+      ['A04', 'Ledger and trial balance'],
+      ['A05', 'Subsidiary books and cash book including petty cash'],
+      ['A07', 'Bank reconciliation statement'],
+      ['A06', 'Rectification of errors'],
+      ['A09', 'Depreciation: straight line and diminishing balance'],
+      ['A26', 'Bad debts and provision for doubtful debts'],
+    ],
+    2: [
+      ['A27', 'Consignment'],
+      ['A28', 'Joint venture'],
+      ['A10', 'Bills of exchange'],
+    ],
+    3: [
+      ['A11', 'Final accounts of a sole proprietor'],
+      ['A13', 'Financial statements of not-for-profit organisations'],
+    ],
+    4: [
+      ['C01', 'Cost accounting: meaning, purpose and use in decisions'],
+      ['C02', 'Cost, cost centre, cost unit and cost driver'],
+      ['C03', 'Classification of costs'],
+      ['C04', 'Cost sheet: building up the cost'],
+      ['C05', 'Cost sheet: stocks, profit and quotations'],
+    ],
+  },
+  P03: {
+    1: [
+      ['Q01', 'Ratio, proportion and variation'],
+      ['Q05', 'Simple and compound interest; effective rate'],
+      ['Q06', 'Annuities, present and future value'],
+      ['Q10', 'Arithmetic and geometric progressions'],
+      ['Q27', 'Time and distance'],
+    ],
+    2: [
+      ['Q11', 'Sets and Venn diagrams'],
+      ['Q02', 'Indices and logarithms'],
+      ['Q08', 'Permutations'],
+      ['Q09', 'Combinations'],
+      ['Q03', 'Quadratic equations'],
+    ],
+    3: [['Q13', 'Differentiation, revenue and cost functions, optimisation']],
+    4: [['Q19', 'Tables, diagrams and frequency distributions']],
+    5: [
+      ['Q20', 'Measures of central tendency'],
+      ['Q21', 'Measures of dispersion'],
+      ['Q28', 'Skewness'],
+    ],
+    6: [
+      ['Q24', 'Correlation'],
+      ['Q25', 'Regression'],
+    ],
+    7: [['Q22', 'Probability']],
+    8: [
+      ['Q26', 'Index numbers'],
+      ['Q29', 'Time series and moving averages'],
+    ],
+  },
+  P04: {
+    1: [
+      ['E01', 'Nature and scope of economics'],
+      ['E02', 'Basic problems, wealth and production'],
+      ['E03', 'Demand and its elasticity'],
+      ['E24', 'Demand forecasting'],
+      ['E04', 'Utility and consumer behaviour'],
+      ['E05', 'Supply and equilibrium'],
+      ['E06', 'Theory of production'],
+      ['E07', 'Theory of cost'],
+    ],
+    2: [
+      ['E08', 'Forms of market and revenue'],
+      ['E09', 'Perfect competition'],
+      ['E10', 'Monopoly and price discrimination'],
+      ['E11', 'Monopolistic competition, oligopoly and duopoly'],
+    ],
+    3: [
+      ['E17', 'Money: types, features and functions'],
+      ['E25', 'Commercial banks and credit creation'],
+      ['E26', 'The central bank and the money market'],
+      ['E18', 'Credit control'],
+    ],
+    4: [
+      ['E27', 'PESTEL analysis'],
+      ['E28', 'VUCAFU: volatile, uncertain, complex and changing conditions'],
+    ],
+    5: [
+      ['M01', 'Introduction to management; stewardship and agency theory'],
+      ['M02', 'Planning and decision-making'],
+      ['M03', 'Organising: structure, authority and delegation'],
+      ['M04', 'Staffing and leading; leadership and motivation'],
+      ['M05', 'Communication, coordination and collaboration'],
+      ['M06', 'Monitoring and control'],
+    ],
+  },
+  P08: {
+    5: [['C10', 'Process costing: losses, gains and equivalent units']],
+  },
+};
