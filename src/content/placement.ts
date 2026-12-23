@@ -181,4 +181,46 @@ export const PLACEMENT: Partial<Record<PaperId, Record<number, readonly PlannedT
       ['C28', 'Functional budgets and the cash budget'],
     ],
   },
+  P12: {
+    1: [['C29', 'Management accounting and the management accountant']],
+    2: [
+      ['C30', 'Activity based costing: pools, drivers and product cost'],
+      ['C31', 'Activity based costing in decisions'],
+    ],
+    3: [
+      ['C32', 'Break-even with several products, stepped costs and charts'],
+      ['C33', 'Differential cost; marginal and absorption costing in depth'],
+    ],
+    4: [
+      ['C34', 'Pricing decisions and special orders'],
+      ['C35', 'Make or buy, and subcontracting'],
+      ['C36', 'Limiting factors and the best product mix'],
+      ['C37', 'Replace, expand, shut down: choosing between plans'],
+    ],
+    5: [
+      ['C38', 'Transfer prices: methods and goal congruence'],
+      ['C39', 'Setting a transfer price, at home and abroad'],
+    ],
+    6: [
+      ['C40', 'Variable overhead variances'],
+      ['C41', 'Fixed overhead variances'],
+      ['C42', 'Sales variances: value and margin'],
+      ['C43', 'Reconciling profit, working back and reading variances'],
+    ],
+    7: [
+      ['C44', 'Forecasts, budgets and the budget process'],
+      ['C45', 'Flexible, functional and master budgets'],
+    ],
+    8: [
+      ['C46', 'Divisions: DuPont analysis, ROI and residual income'],
+      ['C47', 'Economic value added and the balanced scorecard'],
+      ['C48', 'The learning curve'],
+    ],
+    9: [['C49', 'Responsibility centres and reports']],
+    10: [
+      ['C50', 'Decisions under certainty and uncertainty'],
+      ['C51', 'Decisions under risk: expected values'],
+      ['C52', 'Decision trees'],
+    ],
+  },
 };

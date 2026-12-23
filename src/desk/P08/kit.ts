@@ -2,7 +2,7 @@
  * Pieces shared by the written questions of Paper 8: the cast, money as it is written in an account,
  * ledger accounts as tables, and readers that let `verify` work from the printed question.
  */
-import type { RichText, Table } from '@/content/types';
+import type { CourseId, RichText, Table } from '@/content/types';
 import { formatRupees, isWhole } from '@/engine/math/money';
 import type { Rng } from '@/generators/rng';
 import type { Checkpoint, DeskSheet, DeskUnit, GuideStep } from '../types';
@@ -17,12 +17,12 @@ const MONTHS = ['April 2026', 'May 2026', 'June 2026', 'July 2026', 'August 2026
 export const pickFirm = (rng: Rng): string => rng.pick(FIRMS);
 export const pickMonth = (rng: Rng): string => rng.pick(MONTHS);
 
-/** The fixed facts of a 7-mark written unit of Paper 8, for one topic: `const unitOf = unitsFor('C19')`. */
+/** The fixed facts of a 7-mark written unit of one topic: `const unitOf = unitsFor('C19')`. Another paper has a kit of its own. */
 export const unitsFor =
-  (topicId: string) =>
+  (topicId: string, paperId: CourseId = 'P08') =>
   (n: number, title: string, asks: string, rest: Pick<DeskUnit, 'build' | 'verify'>): DeskUnit => ({
     id: `${topicId}.d${n}`,
-    paperId: 'P08',
+    paperId,
     topicId,
     title,
     asks,
