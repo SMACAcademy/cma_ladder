@@ -1,8 +1,9 @@
 /**
  * B05 banks: legal aspects, graphics and references. Law taught: criminal defamation under the Bharatiya
  * Nyaya Sanhita, 2023; the Copyright Act, 1957; and the scheme (roles, consent) of the Digital Personal
- * Data Protection Act, 2023, which is being brought into force in stages. No term, limit or punishment is
- * stated, because those can change.
+ * Data Protection Act, 2023. Its parts take effect in stages under the notification of 13 November 2025
+ * (the Board at once, the main duties eighteen months later), so no question says what is already in
+ * force. No term, limit or punishment is stated, because those can change.
  */
 import type { Category, Claim, Examples, Facts, Item, Scene } from './B01.kit';
 
@@ -48,7 +49,7 @@ export const DEFAMATION_ITEMS: Item[] = [
     w: [
       ['No, because defamation needs written words', 'Limited it to words.', 'Signs and visible representations are covered too.'],
       ['No, because a cartoon is only a joke', 'Took humour for a defence.', 'A joke that makes a false charge can still harm.'],
-      ['Yes, but only if it is in colour', 'Added a condition.', 'The colour of the picture has no bearing.'],
+      ['Yes, but only if a caption is printed', 'Added a condition.', 'A visible representation is enough without a caption.'],
     ],
     e: 'The law covers spoken words, written words, signs and visible representations.',
     h: 'What does a reader conclude from the cartoon?',

@@ -209,7 +209,7 @@ export const ETIQUETTE_ITEMS: Item[] = [
     h: 'Does anyone need this message?',
   },
   {
-    q: '{p} joins a call with a client and must put the client on hold. What does good telephone manners require?',
+    q: '{p} is on the phone with a client and must put the client on hold. What do good telephone manners require?',
     a: 'Asking first and keeping the wait short',
     w: [
       ['Pressing hold without a word to the client', 'Left the client guessing.', 'The client may think that the line is dead.'],
@@ -297,7 +297,7 @@ export const MANNERS: Facts = {
     ['Interrupting a speaker shows interest', 'Took interruption for interest.', 'It is rude; one should wait for a turn.'],
     ['A client may be phoned at any hour', 'Overlooked the client’s time.', 'Calls at odd hours are a disturbance.'],
     ['Etiquette matters with clients but not with colleagues', 'Limited it to outsiders.', 'Colleagues deserve the same courtesy.'],
-    ['A person should call oneself “Mr” or “Ms” in an introduction', 'Used a title for oneself.', 'One gives one’s full name; titles are for others.'],
+    ['One should call oneself “Mr” or “Ms” in an introduction', 'Used a title for oneself.', 'One gives one’s full name; titles are for others.'],
   ],
 };
 

@@ -6,7 +6,7 @@ import type { Category, Claim, Examples, Facts, Item, Scene, Sequence } from './
 export const ELEMENTS: Category[] = [
   { id: 'sender', label: 'Sender', means: 'The sender is the one who has the idea and starts the message.', near: 'encoding', low: 'the sender' },
   { id: 'encoding', label: 'Encoding', means: 'Encoding is turning an idea into words, pictures or signs.', near: 'decoding' },
-  { id: 'message', label: 'Message', means: 'The message is the content that is sent.', near: 'channel', low: 'the message' },
+  { id: 'message', label: 'Message', means: 'The message is the content that is sent.', near: 'channel', low: 'the message', clash: ['feedback'] },
   { id: 'channel', label: 'Channel', means: 'The channel is the route or medium that carries the message.', near: 'message', low: 'the channel' },
   { id: 'receiver', label: 'Receiver', means: 'The receiver is the one the message is meant for.', near: 'sender', low: 'the receiver' },
   { id: 'decoding', label: 'Decoding', means: 'Decoding is the receiver working out the meaning of what arrived.', near: 'encoding' },
@@ -15,7 +15,7 @@ export const ELEMENTS: Category[] = [
 ];
 
 export const ELEMENT_SCENES: Scene[] = [
-  ['{p}, a stores manager, thinks about a stock shortage and picks simple words and a small sketch to express it.', 'encoding', 'An idea is being put into words and a picture.', { not: ['message'] }],
+  ['{p}, a stores manager, thinks about a stock shortage and picks simple words and a small sketch to express it. Think of the act of choosing them.', 'encoding', 'An idea is being put into words and a picture.', { not: ['message'] }],
   ['{p} opens an email from head office, reads it twice and works out that the deadline has moved.', 'decoding', 'The reader is working out the meaning.', { not: ['receiver'] }],
   ['At {f}, a notice about new shift timings goes out by the office messaging app. Think of the app itself.', 'channel', 'The app is the medium that carries the notice.'],
   ['{p} replies, “Understood, I will send the figures by Friday.” Think of what this reply is to the manager who asked.', 'feedback', 'It is the response that tells the manager the request was understood.', { not: ['message'] }],
@@ -37,7 +37,7 @@ export const ELEMENT_EX: Examples = {
   receiver: ['Customers for whom an offer is meant', 'The clerk to whom a memo is addressed'],
   decoding: ['Working out what a chart means', 'Making sense of the words heard'],
   feedback: ['A nod that shows the point is clear', 'A reply that confirms the order'],
-  noise: ['A poor line that cuts out words', 'Loud machines near a meeting room'],
+  noise: ['Crackling that drowns words on a call', 'Loud machines near a meeting room'],
 };
 
 // ---------------------------------------------------------------- c3: process

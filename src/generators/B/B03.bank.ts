@@ -575,7 +575,7 @@ export const PROPOSAL_ITEMS: Item[] = [
   },
   {
     q: '{p} is writing to a hostile audience about shifting a bus stop. Which approach fits such readers?',
-    a: 'Admit their concern first, then give the facts',
+    a: 'Acknowledge their concern first, then give the facts',
     w: [
       ['Tell them that they are wrong in the first line', 'Attacked closed minds head-on.', 'It makes them more hostile.'],
       ['Assume that they agree and give only the date', 'Treated them as a friendly audience.', 'They disagree, and that has to be dealt with.'],

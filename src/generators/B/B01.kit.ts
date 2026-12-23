@@ -166,7 +166,7 @@ export function reverseTemplate(h: Head, p: { ask: (label: string) => string; sl
         prompt: rich(p.ask(low(c))),
         conventions: [],
         hints: [p.hint],
-        working: reasoning(`${/[.”]$/.test(correct) ? correct : `${correct}.`} ${c.means}`),
+        working: reasoning(`${/\.”?$/.test(correct) ? correct : `${correct}.`} ${c.means}`),
         explanation: c.means,
         correct,
         errors,

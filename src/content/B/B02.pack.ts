@@ -51,7 +51,7 @@ const lesson: LessonBlock[] = [
     type: 'text',
     md: [
       '**With words or without**',
-      'Verbal communication uses words. Spoken words are oral communication; written words are written communication. Speech is quick and the reply comes at once, but an ordinary talk leaves no record. Writing is slower, but it can be kept, checked and shown as evidence.',
+      'Verbal communication uses words. Spoken words are oral communication; written words are written communication. Some texts use “verbal” in a narrow sense, for spoken words only, and list written communication beside it. In either sense writing is never non-verbal, and here “verbal” covers both. Speech is quick and the reply comes at once, but an ordinary talk leaves no record. Writing is slower, but it can be kept, checked and shown as evidence.',
       '',
       'Non-verbal communication uses no words. Its codes have names worth learning, because the exam asks for them:',
       '- Kinesics: body movement, posture and expression',
@@ -121,7 +121,7 @@ const lesson: LessonBlock[] = [
 ];
 
 const cards = [
-  card(1, 'c1', 'Verbal, oral and written: what is the difference?', 'Verbal means in words. Oral is the spoken part of it and written is the other part. Non-verbal uses no words.', 'An email is verbal and written; a phone call is verbal and oral; a nod is non-verbal.', 'Calling an email non-verbal because nobody speaks.'),
+  card(1, 'c1', 'Verbal, oral and written: what is the difference?', 'Verbal means in words. Oral is the spoken part of it and written is the other part. Non-verbal uses no words. Some texts say “verbal” and mean spoken only, so see whether “written” is listed separately.', 'An email is verbal and written; a phone call is verbal and oral; a nod is non-verbal.', 'Calling an email non-verbal because nobody speaks.'),
   card(2, 'c1', 'When is writing the better medium?', 'When you need a record, exact figures, the same words for many readers, or time for the reader to think.', 'A price list for 300 dealers.', 'Choosing writing in an emergency, where speed matters most.'),
   card(3, 'c1', 'When is speech the better medium?', 'When you need a quick answer, want to clear doubts on the spot or must act at once.', 'Shouting a warning when a crate slips.', 'Relying on a phone call for terms that may be disputed later.'),
   card(4, 'c2', 'Kinesics and haptics', 'Kinesics is body language: gesture, posture, expression. Haptics is touch.', 'A nod is kinesics; a pat on the back is haptics.', 'Calling a pat on the back kinesics. Touch has its own name.'),

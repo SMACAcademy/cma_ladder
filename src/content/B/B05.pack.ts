@@ -1,7 +1,9 @@
 /**
  * B05 Legal aspects, graphics and references: the topic pack. Law taught: criminal defamation under the
  * Bharatiya Nyaya Sanhita, 2023; the Copyright Act, 1957; the scheme only of the Digital Personal Data
- * Protection Act, 2023, which is being brought into force in stages. No term, limit or punishment is stated.
+ * Protection Act, 2023, whose parts take effect in stages (G.S.R. 843(E), 13 November 2025: the Board at
+ * once, the main duties and the end of section 43A of the IT Act eighteen months later). No date, term,
+ * limit or punishment is stated.
  * Convention: a reference list holds cited works only; a bibliography may hold uncited ones too.
  */
 import { cardsLevel, definePack, lessonLevel, questionLevel } from '../pack';
@@ -65,7 +67,7 @@ const lesson: LessonBlock[] = [
       '**Secrets and personal data**',
       'A trade secret is guarded by a non-disclosure agreement, signed before anything is revealed, and by telling only those who need to know.',
       '',
-      'Personal data is another matter: it is about a person. The Digital Personal Data Protection Act, 2023 names the parties. The Data Principal is the person the data is about. The Data Fiduciary decides why and how it is used. A Data Processor works on the fiduciary’s behalf. The Data Protection Board inquires into breaches. Consent has to be free, specific, informed, unconditional and unambiguous, given by a clear act after a notice of the purpose, and it can be withdrawn. The Act also allows some uses without consent. It is being brought into force in stages, so check the current position before relying on a particular duty.',
+      'Personal data is another matter: it is about a person. The Digital Personal Data Protection Act, 2023 names the parties. The Data Principal is the person the data is about. The Data Fiduciary decides why and how it is used. A Data Processor works on the fiduciary’s behalf. The Data Protection Board inquires into breaches. Consent has to be free, specific, informed, unconditional and unambiguous, given by a clear act after a notice of the purpose, and it can be withdrawn. The Act also allows some uses without consent. The government fixed its start in stages: the Board came first, and the main duties of firms, such as notice and consent, come last. Until those duties begin, section 43A of the Information Technology Act, 2000 applies: a company that is careless with sensitive personal data must compensate a person who loses by it. When they begin, the 2023 Act removes that section.',
       '',
       '**Other papers with legal weight**',
       'A disclaimer warns but does not cancel legal duties. A financial report must not dress up the accounts. A contract can be made by email. Minutes and emails can be evidence. An advertisement must be able to prove what it claims. When in doubt, have the text checked before it goes out.',
@@ -182,7 +184,7 @@ const handwritten = [
   }),
   hand({
     n: 4, concept: 'c5', difficulty: 'medium', at: 'd',
-    text: 'A report of Tapti Plastics shows sales of ₹ 98 lakh and ₹ 100 lakh as two bars. The scale starts at ₹ 97 lakh, so the second bar is three times as tall as the first. What is the fault?',
+    text: 'A report of Tapti Plastics shows sales of ₹ 98 lakh last year and ₹ 100 lakh this year as two bars. The scale starts at ₹ 97 lakh, so the second bar is three times as tall as the first. What is the fault?',
     answer: 'The cut scale makes a small rise look large',
     wrong: [
       ['Bars cannot be used to compare two years', 'Blamed the type of chart.', 'Bars can compare two amounts well if the scale is honest.'],

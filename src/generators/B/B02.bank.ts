@@ -43,7 +43,7 @@ export const MEDIA_ITEMS: Item[] = [
     w: [
       ['A pat on the shoulder', 'Took touch for words.', 'Touch is non-verbal: no word is used.'],
       ['A raised thumb', 'Took a gesture for words.', 'A gesture is non-verbal.'],
-      ['A siren on a passing ambulance van', 'Took any sound for words.', 'A siren is an audio sign and uses no words.'],
+      ['The siren of a passing ambulance', 'Took any sound for words.', 'A siren is an audio sign and uses no words.'],
     ],
     e: 'The list uses words, so it is verbal, although nobody speaks.',
     h: 'Look for words, not for sound.',
@@ -71,7 +71,7 @@ export const MEDIA_ITEMS: Item[] = [
     h: 'Do the words and the body agree?',
   },
   {
-    q: 'A warning siren tells workers at {f} to leave the building. What kind of non-verbal sign is it?',
+    q: 'A warning siren tells workers at {f} to leave the building. What kind of sign is it?',
     a: 'An audio sign',
     w: [
       ['A visual sign', 'Mixed up the ear and the eye.', 'A siren is heard, not seen.'],
@@ -333,7 +333,7 @@ export const FLOW_ITEMS: Item[] = [
     h: 'They did not have to go up and down the chain.',
   },
   {
-    q: 'Which pair of messages at {f} are both upward?',
+    q: 'In which pair do both messages at {f} flow upward?',
     a: 'A sales report to the manager and a grievance to the supervisor',
     w: [
       ['A job order to a worker and a policy circular to staff', 'Picked the downward pair.', 'Both go from a senior to subordinates.'],
@@ -506,7 +506,7 @@ export const REMEDY_ITEMS: Item[] = [
     a: 'Draft it after cooling down',
     w: [
       ['Write at once while the anger is fresh', 'Let emotion choose the words.', 'Words written in anger are often regretted.'],
-      ['Ask a rival of the supplier to write it for you', 'Gave the task to an outsider.', 'An outsider has no part in the matter.'],
+      ['Ask a rival of the supplier to write the reply', 'Gave the task to an outsider.', 'An outsider has no part in the matter.'],
       ['Send only an angry face symbol', 'Replaced the message with a mood.', 'It tells the supplier nothing about what is wanted.'],
     ],
     e: 'Emotion is a psychological barrier. A pause keeps it out of the message.',
