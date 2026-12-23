@@ -25,7 +25,7 @@ const share = (m: Marks) => m.earned / m.outOf;
 export const chapterOf = (courseId: CourseId, chapterId: string): BlueprintChapter | undefined =>
   blueprintOf(courseId).find((c) => c.id === chapterId);
 
-/** The sections of the paper in order, each with its modules in this mock; null for a paper of one section. */
+/** The sections of the paper in order, each with its modules in this mock; null when the paper has fewer than two. */
 export function partMarks(courseId: CourseId, result: MockResult): { part: string; marks: Marks | null; chapters: (Marks & { chapterId: string })[] }[] | null {
   const parts = [...new Set(blueprintOf(courseId).map((c) => c.part))];
   if (parts.length < 2) return null;
