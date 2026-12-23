@@ -16,13 +16,15 @@ import { routes } from '@/ui/routes';
 import { usePageTitle } from '@/ui/shell/TopBar';
 import { LoadingState } from '@/ui/store/StoreGate';
 import { useLearner, useStore } from '@/ui/store/StoreProvider';
-import { newSeed, useDeskUnits } from './useDeskUnits';
+import { DeskNotLoaded } from './DeskNotLoaded';
+import { newSeed, useDeskUnit } from './useDeskUnits';
 
 export function DeskRun({ unitId, seed }: { unitId: string; seed: number }) {
-  const load = useDeskUnits();
+  const load = useDeskUnit(unitId);
   const learner = useLearner();
   if (load.status === 'loading') return <LoadingState label="Getting the question ready…" />;
-  const unit = load.status === 'ready' ? load.papers.flatMap((p) => p.units).find((u) => u.id === unitId) : undefined;
+  if (load.status === 'error') return <DeskNotLoaded />;
+  const { unit } = load;
   if (!unit || !learner) {
     return (
       <EmptyState title={learner ? 'This question could not be opened' : 'Choose a learner first'}>

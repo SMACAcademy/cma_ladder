@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { Table } from '@/content/types';
 import { deskSheet } from '@/desk/desk';
-import { units } from '@/desk/P08';
+import { deskUnits } from '@/desk';
 import type { DeskSheet, DeskUnit } from '@/desk/types';
 import { deskSuite } from './desk.suite';
 
+const units = await deskUnits('P08');
 const SEEDS = Array.from({ length: 300 }, (_, i) => i + 1);
 const unit = (n: number): DeskUnit => units.find((u) => u.id === `C10.d${n}`)!;
 const tablesOf = (s: DeskSheet): Table[] => s.answer.flatMap((p) => p.tables ?? []);

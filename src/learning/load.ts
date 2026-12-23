@@ -45,11 +45,21 @@ function withTimeout<T>(promise: Promise<T>, ms: number, timeoutError: () => Err
 }
 
 /**
+ * A topic's code, or a TopicLoadError when it fails or takes longer than `CONFIG.topicLoadTimeoutMs` (the offline or
+ * online limit, chosen by `isOnline` when the load starts), so a screen never waits forever.
+ */
+export function topicCode<T>(topicId: string, code: Promise<T>, isOnline: OnlineReader = deviceOnline): Promise<T> {
+  const limit = isOnline() ? CONFIG.topicLoadTimeoutMs.online : CONFIG.topicLoadTimeoutMs.offline;
+  const failed = code.catch((error: unknown) => {
+    throw new TopicLoadError(`Topic '${topicId}' could not be loaded`, { cause: error, topicId });
+  });
+  return withTimeout(failed, limit, () => new TopicLoadError(`Topic '${topicId}' did not load within ${limit} ms`, { topicId }));
+}
+
+/**
  * Loads a topic's pack and generator templates through the generated catalogue.
  * One in-flight (or settled) promise is kept per topic id; a failed load is forgotten so it can be retried.
- * A load that takes longer than `CONFIG.topicLoadTimeoutMs` (the offline or online limit, chosen
- * by `isOnline` when the load starts) fails, so a screen never waits forever. A known topic that
- * does not load rejects with a TopicLoadError.
+ * A known topic that does not load in time (see `topicCode`) rejects with a TopicLoadError.
  */
 export function loadTopic(topicId: string, isOnline: OnlineReader = deviceOnline): Promise<LoadedTopic> {
   const existing = loading.get(topicId);
@@ -59,11 +69,7 @@ export function loadTopic(topicId: string, isOnline: OnlineReader = deviceOnline
   }
   const entry = catalogue[topicId];
   if (!entry) return Promise.reject(new Error(`Unknown topic '${topicId}'`));
-  const limit = isOnline() ? CONFIG.topicLoadTimeoutMs.online : CONFIG.topicLoadTimeoutMs.offline;
-  const code = Promise.all([entry.pack(), entry.templates()]).catch((error: unknown) => {
-    throw new TopicLoadError(`Topic '${topicId}' could not be loaded`, { cause: error, topicId });
-  });
-  const promise = withTimeout(code, limit, () => new TopicLoadError(`Topic '${topicId}' did not load within ${limit} ms`, { topicId })).then(
+  const promise = topicCode(topicId, Promise.all([entry.pack(), entry.templates()]), isOnline).then(
     ([p, t]): LoadedTopic => ({ pack: p.pack, templates: t.templates }),
   );
   loading.set(topicId, promise);

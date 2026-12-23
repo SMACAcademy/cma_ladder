@@ -7,12 +7,12 @@ import { deskRecords, type DeskRecord } from '@/desk/desk';
 import type { DeskUnit } from '@/desk/types';
 import { Button } from '@/ui/components/Button';
 import { Card } from '@/ui/components/Card';
-import { EmptyState } from '@/ui/components/EmptyState';
 import { courseTitle, topicById } from '@/ui/outline';
 import { routes } from '@/ui/routes';
 import { usePageTitle } from '@/ui/shell/TopBar';
 import { LoadingState } from '@/ui/store/StoreGate';
 import { useSnapshot } from '@/ui/store/StoreProvider';
+import { DeskNotLoaded } from './DeskNotLoaded';
 import { newSeed, useDeskUnits } from './useDeskUnits';
 
 const day = (at: number) => new Date(at).toLocaleDateString('en-IN', { day: 'numeric', month: 'long' });
@@ -35,7 +35,7 @@ export function DeskHub() {
   const records = useMemo(() => (learner ? deskRecords(events, learner.id) : new Map<string, DeskRecord>()), [learner, events]);
 
   if (load.status === 'loading') return <LoadingState label="Getting the questions ready…" />;
-  if (load.status === 'error') return <EmptyState title="The written questions could not be opened">Check your connection, then open this page again.</EmptyState>;
+  if (load.status === 'error') return <DeskNotLoaded />;
 
   return (
     <div className="flex flex-col gap-6">

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { checkFigures, deskSheet } from '@/desk/desk';
-import { units } from '@/desk/P08';
+import { units } from '@/desk/P08/C10';
 import type { DeskSheet, DeskUnit } from '@/desk/types';
 
 /** Examiner's probes of the written units: worked again from the printed question, with slips followed through. */

@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CONFIG } from '@/learning/config';
+import { deskUnit } from '@/desk';
 import { loadTopic, TopicLoadError } from '@/learning/load';
 
 // Topics whose code never arrives, as when it is not saved on the device and the request hangs,
@@ -8,7 +9,8 @@ vi.mock('@/generated/catalogue', () => {
   const never = () => new Promise<never>(() => {});
   const broken = () => Promise.reject(new Error('chunk failed'));
   return {
-    catalogue: { A09: { pack: never, templates: never }, Q05: { pack: never, templates: never }, A10: { pack: broken, templates: broken } },
+    catalogue: { A09: { pack: never, templates: never }, Q05: { pack: never, templates: never }, A10: { pack: broken, templates: broken }, C07: { pack: never, templates: never, desk: never } },
+    deskTopics: { P08: ['C07'] },
     allTopicIds: ['A09', 'A10', 'Q05'],
   };
 });
@@ -56,6 +58,15 @@ describe('loadTopic: a topic that never arrives', () => {
   it('gives up within 10 seconds offline and allows slow connections more time', () => {
     expect(CONFIG.topicLoadTimeoutMs.offline).toBeLessThanOrEqual(10_000);
     expect(CONFIG.topicLoadTimeoutMs.online).toBeGreaterThan(CONFIG.topicLoadTimeoutMs.offline);
+  });
+});
+
+describe('the written questions of a topic that never arrives', () => {
+  it('fail after the limit too, so the desk does not wait forever', async () => {
+    vi.useFakeTimers();
+    const load = deskUnit('C07.d1');
+    expect(await settledAfter(load, CONFIG.topicLoadTimeoutMs.online)).toBe(true);
+    await expect(load).rejects.toBeInstanceOf(TopicLoadError);
   });
 });
 

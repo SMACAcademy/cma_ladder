@@ -97,13 +97,51 @@ describe('generateCatalogue', () => {
     expect(read('topics/A99.ts')).toContain(`export const topicModule = '${TOPIC_MARKER_PREFIX}A99';`);
   });
 
+  describe('written units for the Answer Desk', () => {
+    const DESK = join('src', 'desk', 'P02');
+    const unit = (over = '') => `{ id: 'A99.d1', topicId: 'A99', paperId: 'P02', build: () => null, verify: () => true, ${over} }`;
+    const writeDesk = (file: string, source: string) => {
+      mkdirSync(join(root, DESK), { recursive: true });
+      writeFileSync(join(root, DESK, file), source);
+    };
+
+    it('loads them through a module of their own, marked as the topic’s, so no lesson carries them', async () => {
+      writeDesk('A99.ts', `export const units = [${unit()}];`);
+      writeDesk('A99.kit.ts', 'export const helper = 1;');
+      await generateCatalogue(root, out);
+      const text = read('catalogue.ts');
+      expect(text).toContain("desk: () => import('./topics/A99.desk'),");
+      expect(text).toContain("export const deskTopics: Partial<Record<CourseId, string[]>> = { P02: ['A99'] };");
+      const desk = read('topics/A99.desk.ts');
+      expect(desk).toContain(`export const topicModule = '${TOPIC_MARKER_PREFIX}A99';`);
+      expect(desk).toMatch(/export \{ units \} from '[^']*desk\/P02\/A99';/);
+      expect(read('topics/A99.ts')).not.toContain('desk');
+
+      rmSync(join(root, DESK), { recursive: true });
+      await generateCatalogue(root, out);
+      expect(existsSync(join(out, 'topics', 'A99.desk.ts'))).toBe(false);
+      expect(read('catalogue.ts')).not.toContain('desk:');
+      expect(read('catalogue.ts')).toContain('deskTopics: Partial<Record<CourseId, string[]>> = {};');
+    });
+
+    it.each([
+      ['a unit of another topic', 'A99.ts', `[${unit("topicId: 'A98'")}]`, /src\/desk\/P02\/A99\.ts: units\[0\].*A98/],
+      ['a unit of another paper', 'A99.ts', `[${unit("paperId: 'P03'")}]`, /src\/desk\/P02\/A99\.ts: units\[0\].*P03/],
+      ['a file with no units', 'A99.ts', '[]', /src\/desk\/P02\/A99\.ts: must export 'units'/],
+      ['a file whose topic does not exist', 'A97.ts', `[${unit()}]`, /src\/desk\/P02\/A97\.ts: no topic 'A97' in P02/],
+    ])('fails on %s', async (_what, file, units, message) => {
+      writeDesk(file, `export const units = ${units};`);
+      await expect(generateCatalogue(root, out)).rejects.toThrow(message);
+    });
+  });
+
   it('uses relative POSIX import paths from the output directory', async () => {
     const generated = join(root, 'src', 'generated');
     await generateCatalogue(root, generated);
     const text = readFileSync(join(generated, 'topics', 'A99.ts'), 'utf8');
     expect(text).toContain("from '../../content/A/A99.pack';");
     expect(text).toContain("from '../../generators/A/A99';");
-    expect(readFileSync(join(generated, 'catalogue.ts'), 'utf8')).toContain("import type { TopicPack } from '../content/types';");
+    expect(readFileSync(join(generated, 'catalogue.ts'), 'utf8')).toContain("import type { CourseId, TopicPack } from '../content/types';");
   });
 
   it('removes topic modules of topics that no longer exist, and leaves other files alone', async () => {

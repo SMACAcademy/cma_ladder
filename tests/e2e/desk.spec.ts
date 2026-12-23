@@ -1,12 +1,14 @@
 import { expect, test } from '@playwright/test';
 import { deskSheet } from '../../src/desk/desk';
-import { units } from '../../src/desk/P08';
+import { deskUnits } from '../../src/desk';
 import { expectNoHorizontalScroll, readStore, seedLearner, type Fixture } from './helpers';
 
 const intermediate = { courseId: 'P08' } as unknown as Fixture;
+/** Every written question, loaded as the app loads them. */
+const allUnits = deskUnits('P08');
 
 test('a written answer: clock, first slip named, answer, own marks saved', async ({ page }) => {
-  const unit = units.find((u) => u.id === 'C10.d2');
+  const unit = (await allUnits).find((u) => u.id === 'C10.d2');
   if (!unit) throw new Error('C10.d2 is missing');
   const sheet = deskSheet(unit, 7);
   await seedLearner(page, intermediate);
@@ -61,7 +63,7 @@ test('a theory question goes straight from pens down to the answer', async ({ pa
 test('the desk lists every question; an unknown one says so', async ({ page }) => {
   await seedLearner(page, intermediate);
   await page.goto('/desk/');
-  await expect(page.getByRole('button', { name: /^Start/ })).toHaveCount(units.length);
+  await expect(page.getByRole('button', { name: /^Start/ })).toHaveCount((await allUnits).length);
   await expectNoHorizontalScroll(page);
   await page.goto('/desk/run/?unit=nope&seed=1');
   await expect(page.getByRole('heading', { name: 'This question could not be opened' })).toBeVisible();

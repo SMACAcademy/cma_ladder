@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { courseTitle, greeting, isStatic, passed, seedLearner, startsWith, topicOf, topicSummary } from './helpers';
+import { courseTitle, greeting, isStatic, passed, seedLearner, startsWith, topicOf, topicSummary, type Fixture } from './helpers';
 
 // The worker is registered by production builds only, so these run against the static export.
 test.skip(!isStatic, 'The service worker is not registered by `next dev`; run with BASE=static.');
@@ -104,6 +104,33 @@ test('download a paper then play its topic offline', async ({ page, context }) =
   await expect(settings.getByText(DOWNLOADED)).toBeVisible();
   await expect(settings.getByRole('button', { name: `Download ${courseTitle('P03')} for offline use` })).toBeVisible();
 
+  await context.setOffline(false);
+});
+
+test('written questions work offline once their paper is downloaded, and say so before that', async ({ page, context }) => {
+  await seedLearner(page, { courseId: 'P08' } as unknown as Fixture);
+  await visitUntilControlled(page);
+
+  await context.setOffline(true);
+  for (const path of ['/desk/run/?unit=C07.d1&seed=1', '/desk/']) {
+    await page.goto(path);
+    await expect(page.getByRole('heading', { name: 'The written questions could not be opened' })).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText('To use them offline, download the paper from its page first.')).toBeVisible();
+  }
+  await context.setOffline(false);
+
+  await page.goto('/paper/p08/');
+  const card = page.getByRole('region', { name: 'Offline use', exact: true });
+  await card.getByRole('button', { name: /^Download .* for offline use$/ }).click();
+  await expect(card.getByRole('status')).toHaveText(/^Downloaded\./);
+
+  await context.setOffline(true);
+  await page.goto('/desk/run/?unit=C07.d1&seed=1');
+  await page.getByRole('button', { name: 'Open the question' }).click();
+  await expect(page.getByRole('heading', { name: 'The question' })).toBeVisible();
+  await page.goto('/desk/');
+  await expect(page.getByRole('button', { name: /^Start/ }).first()).toBeVisible();
+  await expectControlled(page);
   await context.setOffline(false);
 });
 
