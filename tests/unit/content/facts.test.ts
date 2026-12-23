@@ -17,6 +17,12 @@ describe('fact', () => {
     expect(fact('smallCompanyTurnoverMaxCrore', '2022-09-15')).toBe(40);
   });
 
+  it('gives the time limits of the cost audit report', () => {
+    expect(factEntry('costAuditReportMaxDays', '2026-12-23')).toEqual({ from: '2014-06-30', value: 180 });
+    expect(factEntry('costAuditFilingMaxDays', '2026-12-23')).toEqual({ from: '2014-06-30', value: 30 });
+    expect(() => fact('costAuditReportMaxDays', '2014-06-29')).toThrow(/before/);
+  });
+
   it('gives the Monetary Policy Committee and inflation-target figures with their dates', () => {
     expect(factEntry('mpcMembers', '2026-10-24')).toEqual({ from: '2016-06-27', value: 6 });
     expect(factEntry('mpcGovernmentAppointees', '2026-10-24')).toEqual({ from: '2016-06-27', value: 3 });

@@ -89,6 +89,16 @@ describe('C14 Cost Accounting Standards 13 to 24: templates', () => {
   });
   levelSuite(templates, pack);
 
+  it('two ways of leaving a cost out are never both true of one item', () => {
+    const options = (id: string) => Array.from({ length: 60 }, (_, i) => build<McqQuestion>(templates, id, i + 1)).flatMap((q) => q.options.map((o) => o.text));
+    // Damages are also kept out of a cost statement, interest on a new plant is also left out of the charge,
+    // and rework is also left out of quality control cost. So each label names its reason.
+    expect(options('C14.pollution-cost-now-or-later')).not.toContain('Not included in any cost');
+    expect(options('C14.pollution-cost-now-or-later')).toContain('Left out, as a fine or as damages paid');
+    expect(options('C14.treat-the-interest')).not.toContain('Left out of interest and financing charges');
+    expect(options('C14.kind-of-quality-cost')).not.toContain('Left out of quality control cost altogether');
+  });
+
   it('the three kinds of user of a service all come up', () => {
     const texts = Array.from({ length: 40 }, (_, i) => build<McqQuestion>(templates, 'C14.service-given-beyond-the-unit', i + 1).prompt.text).join(' ');
     for (const who of ['another unit', 'separate company', 'outside party']) expect(texts).toContain(who);

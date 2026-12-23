@@ -137,6 +137,16 @@ export const FACTS = {
       { from: '2019-10-24', value: 63 },
     ],
   },
+  costAuditReportMaxDays: {
+    label: 'Companies (Cost Records and Audit) Rules, 2014, Rule 6: the cost auditor gives the report to the Board within this time from the close of the financial year',
+    unit: 'days',
+    entries: [{ from: '2014-06-30', value: 180 }],
+  },
+  costAuditFilingMaxDays: {
+    label: 'Companies (Cost Records and Audit) Rules, 2014, Rule 6: the company files the cost audit report with the Central Government within this time from receiving it',
+    unit: 'days',
+    entries: [{ from: '2014-06-30', value: 30 }],
+  },
   drrAdequacyPct: {
     label: 'Companies (Share Capital and Debentures) Rules, 2014, rule 18(7)(b): Debenture Redemption Reserve for an unlisted company other than an AIFI, banking company, NBFC or housing finance company, as a share of the value of debentures outstanding (rule as substituted on 16 August 2019)',
     unit: '%',

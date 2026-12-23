@@ -5,7 +5,7 @@
 import type { Template } from '../api';
 import type { OptionFormat } from '../shared/objective';
 import { twoMarks } from './C10.shared';
-import { COUNT, RUPEES, count, err, figureTemplate, money, pickFirm, rupees, table, v } from './C13.shared';
+import { RUPEES, count, err, figureTemplate, money, pickFirm, rupees, table, v } from './C13.shared';
 
 const grab = (s: string, re: RegExp): number => Number((re.exec(s)?.[1] ?? 'NaN').replace(/,/g, ''));
 
@@ -634,7 +634,7 @@ const manufacturing = figureTemplate({
       hints: ['Which resources went into the goods, whoever paid for them? Which costs come after manufacture?'],
       working: [
         { title: 'Resources used', text: `${rupees(x.material)} + ${rupees(x.pay)} + ${rupees(x.free)} = ${rupees(x.material + x.pay + x.free)}` },
-        { title: 'Change in work in process', text: `+ ${rupees(x.open)} - ${rupees(x.close)}` },
+        { title: 'Change in work in process', text: `${rupees(x.material + x.pay + x.free)} + ${rupees(x.open)} - ${rupees(x.close)} = ${rupees(answer + x.drums)}` },
         { title: 'Less containers', text: `${rupees(answer + x.drums)} - ${rupees(x.drums)} = ${rupees(answer)}` },
       ],
       explanation: `The manufacturing cost is ${rupees(answer)}. The free packing material is included. A royalty on sales and interest are left out.`,

@@ -110,7 +110,8 @@ const terms = matchTemplate({
     ['Sunk cost', 'Money spent last year on a design that has been dropped'],
     ['Opportunity cost', 'Rent given up by using a hall instead of letting it'],
     ['Imputed cost', 'Interest charged in the cost books on the owners’ own capital'],
-    ['Out-of-pocket cost', 'Cash that must be paid to a carrier for this order'],
+    // The case of an avoidable cost is paid in cash too, so this one is a payment that cannot be avoided.
+    ['Out-of-pocket cost', 'Cash to be paid next month for a safety test the law demands'],
     ['Avoidable cost', 'Hire of a van that ends if a route is closed'],
     ['Conversion cost', 'Wages, direct expenses and factory overheads of turning cloth into shirts'],
     ['Prime cost', 'Cloth, stitching wages and a royalty on each shirt'],

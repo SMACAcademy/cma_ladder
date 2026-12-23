@@ -4,11 +4,14 @@
  * of production and transport, and the rules that run through all of them. All wording is our own.
  */
 import { formatRupees as r } from '@/engine/math/money';
+import { fact } from '../facts';
 import { cardsLevel, definePack, lessonLevel, questionLevel } from '../pack';
 import type { Concept, LessonBlock, Question } from '../types';
 import { cardMaker, handWritten, hwIds, lessonChecks, type WrittenQuestion } from './costing.helpers';
 
 const T = 'C13';
+const REPORT_DAYS = fact('costAuditReportMaxDays', '2026-12-23');
+const FILING_DAYS = fact('costAuditFilingMaxDays', '2026-12-23');
 
 const concepts: Concept[] = [
   { id: 'c1', title: 'Why standards, and how each is built', oneLiner: 'They make cost statements uniform: scope, terms, measurement, assignment, presentation, disclosure.', links: ['c8'] },
@@ -72,7 +75,7 @@ const lesson: LessonBlock[] = [
       '**Why there are standards**',
       'Two accountants can find two costs for the same product and both can be careful. One adds interest, the other does not. One spreads fixed overheads over a bad year’s output, the other over a normal year’s. **Cost Accounting Standards** settle such points, so that costs can be compared between units, firms and years, trusted by managers and regulators, and checked by an auditor.',
       '',
-      '**How they came about.** Cost accounting in India became a regulated profession in 1959. Company law later asked some classes of companies to keep cost records and have them audited. Different firms kept these records in different ways, so a Cost Accounting Standards Board was set up to write common rules. Today **section 148 of the Companies Act, 2013** and the Companies (Cost Records and Audit) Rules, 2014 say who must keep such records and who needs a cost audit, and the records have to follow the standards.',
+      `**How they came about.** Cost accounting in India became a regulated profession in 1959. Company law later asked some classes of companies to keep cost records and have them audited. Different firms kept these records in different ways, so a Cost Accounting Standards Board was set up to write common rules. Today **section 148 of the Companies Act, 2013** and the Companies (Cost Records and Audit) Rules, 2014 say who must keep such records and who needs a cost audit, and the records have to follow the standards. The Board of the company appoints a cost accountant as cost auditor. The auditor gives the report to the Board within ${REPORT_DAYS} days of the close of the year. The company files it with the Central Government, with its remarks if any, within ${FILING_DAYS} days of receiving it.`,
       '',
       '**What the board does.** It issues the standards and guidance on them, explains doubtful points, helps members to prepare uniform cost statements, and persuades firms and the government to use them. It considers Indian law and practice, and looks at standards abroad. If a later law conflicts with a standard, the law prevails.',
       '',
@@ -104,12 +107,12 @@ const lesson: LessonBlock[] = [
     type: 'steps',
     title: 'The standards one after the other',
     steps: [
-      { title: 'Capacity: CAS 2', md: '**Installed** capacity comes from the specification or an expert’s study. A bottleneck limits it. **Practical** capacity is what is left after holidays, planned servicing, set-up time and loss of efficiency through age. A lack of orders is not deducted. **Normal** capacity is the average of three to five ordinary years. **Idle** capacity is installed less actual. If output is above installed capacity, the difference is **excess utilisation**.' },
+      { title: 'Capacity: CAS 2', md: '**Installed** capacity comes from the specification or an expert’s study. A bottleneck limits it. **Practical** capacity is what is left after holidays, planned servicing, set-up time and loss of efficiency through age. A lack of orders is not deducted. **Normal** capacity is the average of three to five ordinary years. **Idle** capacity is installed less actual, and it has two parts. From installed down to normal is **normal idle capacity**, whose cost is already in the rate. From normal down to actual is **abnormal idle capacity**, whose cost is not charged to the units. If output is above installed capacity, the difference is **excess utilisation**.' },
       { title: 'Material and packing: CAS 6 and 9', md: 'Value receipts at the price with duties, freight and insurance, less trade discount, refundable taxes, subsidies and recoveries. An import takes the exchange rate of the **transaction date**. The good quantity bears a **normal** loss. Issues follow one method, such as FIFO or weighted average, consistently. Primary packing is a part of the cost of production; secondary packing is a distribution overhead; reusable packing is charged by the number of uses.' },
       { title: 'Employees and direct expenses: CAS 7 and 10', md: 'Employee cost is gross pay and the full cost of all benefits, less what employees pay for them. It includes bonus and the pay of executive directors. Fees of **non-executive** directors are administrative overheads. Pay for past years under a court order is left out. Voluntary retirement cost is spread. Overtime premium and idle time go to the job if it caused them, otherwise to overheads. Direct expenses, such as a royalty on output or hire for one job, go straight to the cost object. If they are too small to matter, they may join the overheads.' },
-      { title: 'Overheads: CAS 3 and 11', md: 'Sharing rests on **cause and effect** or on **benefits received**. A facility kept ready is shared on the benefit expected. Under- and over-absorption appear in the reconciliation statement. Administration of the works is a production overhead. For the head office, shared services go by use, shared infrastructure by readiness to serve, and general management by a rational basis such as turnover.' },
+      { title: 'Overheads: CAS 3 and 11', md: 'Sharing rests on **cause and effect** or on **benefits received**. A facility kept ready is shared on the benefit expected. Under CAS 3 the rate for fixed overheads always rests on **normal** capacity, so a busy year absorbs more than was spent. Under- and over-absorption appear in the reconciliation statement. Administration of the works is a production overhead. For the head office, shared services go by use, shared infrastructure by readiness to serve, and general management by a rational basis such as turnover.' },
       { title: 'Utilities and repairs: CAS 8 and 12', md: 'A utility for own use bears material, pay, direct expenses and factory overheads, with distribution. A transfer to another company also bears administrative overheads, and a sale to outsiders bears marketing overheads too. A stand-by plant’s upkeep is included. Repairs take in all the resources used, whoever does the work. Preventive, planned and breakdown repairs are separate activities.' },
-      { title: 'Supply and transport: CAS 4 and 5', md: 'CAS 4 was written for goods used within the firm. Its present form finds the cost needed for the value of a supply under the Goods and Services Tax. Many books and questions still use its old name, “captive consumption”; the method of finding the cost is much the same. CAS 5 finds **equalised freight**: a weighted average. Inward freight goes to material and outward freight to the cost of sales.' },
+      { title: 'Supply and transport: CAS 4 and 5', md: 'CAS 4 was written for goods used within the firm. Its present form finds the cost needed for the value of a supply under the Goods and Services Tax. Many books and questions still use its old name, “captive consumption”; the method of finding the cost is much the same. The tax rules may then add a percentage to this cost to fix the value. Fixed overheads are divided by normal capacity or actual use, **whichever is higher**, so a supply never bears more than was spent. In a slack year this gives the same rate as CAS 3; in a busy year the rate is lower. What a slack year leaves unabsorbed is an abnormal cost. CAS 5 finds **equalised freight**: a weighted average. Inward freight goes to material and outward freight to the cost of sales.' },
     ],
   },
   { type: 'check', question: lessonQs[0] as Question },
@@ -172,6 +175,7 @@ const cards = [
   card('c1', 'Law and standards', 'Section 148 of the Companies Act, 2013 allows the government to call for cost records and cost audit. If a law conflicts with a standard, the law prevails.', 'The rules of 2014 name the classes of companies.', 'Thinking that every company needs a cost audit.'),
   card('c2', 'Installed, practical, normal', 'Installed: the most the plant can make. Practical: less unavoidable internal stoppages. Normal: the average of ordinary years.', '50,000, 42,000 and 36,000 units.', 'Deducting a lack of orders to find practical capacity.'),
   card('c2', 'Actual capacity utilisation', 'Output of the period as a percentage of installed capacity.', '30,000 of 50,000 units: 60%.', 'Using normal capacity as the base.'),
+  card('c2', 'Normal and abnormal idle capacity', 'Normal idle = installed − normal: its cost is in the rate. Abnormal idle = normal − actual: its cost is kept out of the units.', '50,000 installed, 36,000 normal, 30,000 made: 14,000 normal, 6,000 abnormal.', 'Counting all 20,000 idle units as abnormal.'),
   card('c3', 'Value of material received', 'Price with duties not refunded, freight and insurance, less trade discount, tax credits, subsidies and recoveries.', '₹ 2,04,000 − ₹ 24,000 credit + ₹ 6,000 freight.', 'Adding interest or demurrage.'),
   card('c3', 'Import and exchange rate', 'Use the rate on the date of the transaction. A later change up to the payment is not a cost of the material.', '$ 1,000 bought at ₹ 90, paid at ₹ 92: ₹ 90,000.', 'Using the amount finally paid.'),
   card('c3', 'Primary and secondary packing', 'Primary packing is a part of the cost of production. Secondary packing is a distribution overhead.', 'Wrapper of a toffee; carton of 40 packets.', 'Placing both under distribution.'),
@@ -183,6 +187,7 @@ const cards = [
   card('c6', 'Cost of a utility', 'Own use: material, pay, direct expenses and factory overheads, with distribution. To another company: also administrative overheads. Sold: also marketing overheads.', 'Steam lines to the shops are a part of the cost of steam.', 'Adding head office cost to power for own use.'),
   card('c6', 'Major overhaul', 'It restores an asset for more than a year, so its cost is spread on a rational basis.', '₹ 2,00,000 once in 4 years: ₹ 50,000 a year.', 'Charging it to the year of the work.'),
   card('c7', 'CAS 4: free inputs', 'Include material supplied free by the customer, and a share of the cost of free tools and moulds.', 'Mould of ₹ 1,00,000 for 20,000 units: ₹ 5 a unit.', 'Leaving them out because nobody paid.'),
+  card('c7', 'Fixed overheads: CAS 3 and CAS 4', 'CAS 3: always on normal capacity. CAS 4: on normal capacity or actual use, whichever is higher.', '₹ 6,00,000, normal 20,000 hours, actual 24,000: ₹ 30 under CAS 3, ₹ 25 under CAS 4.', 'Taking the lower of the two for CAS 4.'),
   card('c7', 'Equalised freight', 'Total cost of transport ÷ total quantity or tonne-kilometres, without detention, demurrage and abnormal repairs.', '200 t at ₹ 400 and 300 t at ₹ 600: ₹ 520.', 'Taking the simple average of ₹ 500.'),
   card('c8', 'Five things kept out of cost', 'Material abnormal cost; fines, penalties and damages; finance cost; imputed cost; pay for past periods.', 'A flood, a fine, interest, assumed rent, arrears under a court order.', 'Leaving them out without a disclosure.'),
   card('c8', 'Subsidy or grant', 'Deduct it from the cost to which it relates.', 'Grant for apprentices’ wages: less employee cost.', 'Showing it as other income.'),
@@ -292,6 +297,8 @@ const glossary = [
   { term: 'Installed capacity', definition: 'The most a plant can make, by its specification or an expert’s study.' },
   { term: 'Practical capacity', definition: 'Installed capacity less unavoidable stoppages that arise inside the plant.' },
   { term: 'Normal capacity', definition: 'The output achieved or achievable on average over several ordinary periods.' },
+  { term: 'Normal idle capacity', definition: 'Installed capacity less normal capacity.' },
+  { term: 'Abnormal idle capacity', definition: 'Normal capacity less actual utilisation, when the actual is lower.' },
   { term: 'Bottleneck', definition: 'The stage of a line that holds back all the others because it can handle less.' },
   { term: 'Equalised freight', definition: 'The average freight for a unit, weighted by quantity and distance.' },
   { term: 'Primary packing', definition: 'Packing that is essential to hold and preserve a product for its user.' },

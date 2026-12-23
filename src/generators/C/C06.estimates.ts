@@ -22,7 +22,8 @@ const twoBases = figureTemplate({
     const oh = of(k, wages);
     const works = (oh * 100) / w;
     const material = works - wages - oh;
-    if (!whole(oh, works, material) || material < 0.3 * works) return null;
+    // The parts of 100 are printed in the working, so they must come out exactly at two decimals.
+    if (!whole(oh, works, material, (w * 10_000) / k) || material < 0.3 * works) return null;
     return {
       text: `In the factory of ${pickFirm(rng)}, factory overheads are ${k}% of direct wages and also ${w}% of works cost. Direct material costs ${rupees(material)}. What is the works cost?`,
       conventions: ['There are no direct expenses and no work in progress.'],

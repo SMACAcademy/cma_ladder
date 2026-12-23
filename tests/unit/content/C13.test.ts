@@ -3,7 +3,7 @@ import { pack } from '@/content/C/C13.pack';
 import type { McqQuestion } from '@/content/types';
 import { CAS } from '@/generators/C/C13.shared';
 import { templates } from '@/generators/C/C13';
-import { cap, n, rs, templateSuite } from './C01.suite';
+import { build, cap, n, rs, templateSuite } from './C01.suite';
 import { levelSuite } from './C11.suite';
 
 const rows = (q: McqQuestion) => q.prompt.tables?.[0]?.rows ?? [];
@@ -67,6 +67,21 @@ describe('C13 Cost Accounting Standards 1 to 12: templates', () => {
     },
   });
   levelSuite(templates, pack);
+
+  it('fixed overheads under CAS 4 rest on the higher of normal capacity and actual use, on both sides of normal', () => {
+    const sides = Array.from({ length: 40 }, (_, i) => {
+      const q = build<McqQuestion>(templates, 'C13.overhead-in-a-unit', i + 1);
+      const [, normal = NaN, actual = NaN] = col(q);
+      expect(q.working[0]?.text).toContain(`: ${Math.max(normal, actual).toLocaleString('en-IN')} units`);
+      return actual > normal;
+    });
+    expect(new Set(sides).size).toBe(2);
+  });
+
+  it('the lesson keeps CAS 3 and CAS 4 apart, and splits idle capacity in two', () => {
+    const lesson = JSON.stringify(pack.lesson);
+    for (const words of ['normal idle capacity', 'abnormal idle capacity', 'always rests on **normal** capacity', 'whichever is higher']) expect(lesson).toContain(words);
+  });
 
   it('the standards are numbered 1 to 24, each with its own title', () => {
     expect(Object.keys(CAS).map(Number)).toEqual(Array.from({ length: 24 }, (_, i) => i + 1));

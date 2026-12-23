@@ -4,12 +4,23 @@ import { units } from '@/desk/P08/C14';
 import { deskSuite } from './desk.suite';
 
 describe('the written questions of C14', () => {
-  it('are numbered in order', () => expect(units.map((u) => u.id)).toEqual(['C14.d1', 'C14.d2']));
-  deskSuite(units, { theory: ['C14.d2'], noAccounts: ['C14.d1'] });
+  it('are numbered in order', () => expect(units.map((u) => u.id)).toEqual(['C14.d1', 'C14.d2', 'C14.d3']));
+  deskSuite(units, { theory: ['C14.d2', 'C14.d3'], noAccounts: ['C14.d1'] });
 
   it('the theory question draws on every doubtful point and every note', () => {
     const prompts = Array.from({ length: 60 }, (_, i) => deskSheet(units[1]!, i + 1).prompt.text).join(' ');
     for (const word of ['bury the ash', 'under debate', 'under warranty', 'revalued', 'still being built', 'no link', 'brand name', 'faulty goods', 'Old machines', 'CAS 19', 'advance stripping', 'an outsider']) expect(prompts).toContain(word);
+  });
+
+  it('the short notes draw on five standards and on every longer point', () => {
+    const prompts = Array.from({ length: 60 }, (_, i) => deskSheet(units[2]!, i + 1).prompt.text).join(' ');
+    for (const word of ['CAS 15:', 'CAS 16:', 'CAS 17:', 'CAS 19:', 'CAS 21:', 'How does CAS 24', 'How does CAS 18', 'How does CAS 14']) expect(prompts).toContain(word);
+  });
+
+  it('the statement says that works cost holds the administration of the factory', () => {
+    const s = deskSheet(units[0]!, 11);
+    expect(s.conventions.join(' ')).toMatch(/includes the administration of the factory/);
+    expect(s.prompt.tables?.[0]?.rows.map((r) => r[0])).toContain('Administrative overheads (general management)');
   });
 
   it('the statement, worked by hand from its printed figures', () => {

@@ -112,4 +112,19 @@ describe('C06 cost terms, classification and the full cost sheet: templates', ()
       expect(n(m.options.find((o) => o.id === key?.value)?.text) - n(answerOf(m))).toBe(at(m, 'Material A: GST charged, credit available'));
     }
   });
+
+  it('the parts printed for one overhead on two bases lead exactly to the works cost', () => {
+    for (let seed = 1; seed <= 200; seed++) {
+      const q = build<McqQuestion>(templates, 'C06.one-overhead-on-two-bases', seed);
+      const [material = NaN, parts = NaN] = (q.working[2]?.text ?? '').split('=')[0]!.replace(/[₹,]/g, '').split(/ ÷ | × /).map(Number);
+      expect((material / parts) * 100).toBeCloseTo(n(answerOf(q)), 4);
+    }
+  });
+
+  it('the case of an out-of-pocket cost is not one that could be avoided', () => {
+    for (let seed = 1; seed <= 200; seed++) {
+      const q = build<McqQuestion>(templates, 'C06.match-cost-terms', seed);
+      for (const r of rows(q)) if (/^Cash/.test(r[3] ?? '')) expect(r[3]).toMatch(/law demands/);
+    }
+  });
 });

@@ -4,8 +4,8 @@ import { units } from '@/desk/P08/C13';
 import { deskSuite } from './desk.suite';
 
 describe('the written questions of C13', () => {
-  it('are numbered in order', () => expect(units.map((u) => u.id)).toEqual(['C13.d1', 'C13.d2']));
-  deskSuite(units, { theory: ['C13.d2'], noAccounts: ['C13.d1'] });
+  it('are numbered in order', () => expect(units.map((u) => u.id)).toEqual(['C13.d1', 'C13.d2', 'C13.d3']));
+  deskSuite(units, { theory: ['C13.d2', 'C13.d3'], noAccounts: ['C13.d1'] });
 
   it('the statement, worked by hand from its printed figures', () => {
     const s = deskSheet(units[0]!, 11);
@@ -19,5 +19,10 @@ describe('the written questions of C13', () => {
   it('the theory question draws on every doubtful item and every note', () => {
     const prompts = Array.from({ length: 60 }, (_, i) => deskSheet(units[1]!, i + 1).prompt.text).join(' ');
     for (const word of ['voluntary retirement', '2021-22', 'dollar', 'government towards', 'wooden cases', 'furnace', 'generator', 'directors', 'installed, practical', 'has to disclose', 'three reasons']) expect(prompts).toContain(word);
+  });
+
+  it('the short notes draw on the five standards on elements of cost and on every longer point', () => {
+    const prompts = Array.from({ length: 60 }, (_, i) => deskSheet(units[2]!, i + 1).prompt.text).join(' ');
+    for (const word of ['CAS 3:', 'CAS 6:', 'CAS 7:', 'CAS 10:', 'CAS 11:', 'CAS 1 classifies', 'Standards Board', 'legal provisions']) expect(prompts).toContain(word);
   });
 });

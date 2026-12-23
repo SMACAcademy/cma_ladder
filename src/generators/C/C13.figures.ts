@@ -470,7 +470,7 @@ const freight = figureTemplate({
       tables: [table(['Depot', 'Tonnes', 'Freight per tonne'], where.map((w, i) => [w, count(t[i] as number), rupees(f[i] as number)]))],
       hints: ['A depot that takes more goods must count for more.'],
       working: [
-        { title: 'Total freight', text: `${t.map((x, i) => `${count(x)} × ${f[i]}`).join(' + ')} = ${rupees(cost)}` },
+        { title: 'Total freight', text: `${t.map((x, i) => `${count(x)} × ${rupees(f[i] as number)}`).join(' + ')} = ${rupees(cost)}` },
         { title: 'Average', text: `${rupees(cost)} ÷ ${count(tons)} = ${rupees(answer)} per tonne` },
       ],
       explanation: `The equalised cost is ${rupees(answer)} per tonne. Detention charges are not a part of the cost of transport.`,

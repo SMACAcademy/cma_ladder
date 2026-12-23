@@ -4,7 +4,7 @@ import type { Checkpoint, DeskSheet } from '../types';
 import { agrees, clean, figure, inr, num, pickFirm, step, unitsFor } from './kit';
 
 const L = {
-  works: 'Material, pay and other works cost', plant: 'Cost of the plant', residual: 'Residual value of the plant', fee: 'Fee for technical know-how, paid once', water: 'Treating waste water', fine: 'Fine for a leak', admin: 'Administrative overheads',
+  works: 'Material, pay and other works cost', plant: 'Cost of the plant', residual: 'Residual value of the plant', fee: 'Fee for technical know-how, paid once', water: 'Treating waste water', fine: 'Fine for a leak', admin: 'Administrative overheads (general management)',
   campaign: 'Campaign for the new product', freight: 'Freight outward', interest: 'Interest on bank loans', relief: 'Interest subsidy received', sales: 'Sales, net of discounts and tax', dividend: 'Dividend received',
 } as const;
 
@@ -48,7 +48,7 @@ function build(rng: Rng): DeskSheet | null {
       text: `${firm} made and sold ${num(units)} units of a new product in the year ended 31 March 2026. The plant has a life of ${life} years. It was bought when the year began, and it stood idle for ${idle} months because of a strike. The know-how is expected to serve ${num(expected)} units. The campaign will help sales for ${years} years, this being the first.\n\n(a) From the amounts below, prepare a statement of the cost of production, the cost of sales and the profit as per cost accounts, as the Cost Accounting Standards ask. (5 marks)\n(b) State which three items or parts of items you left out, and why. (2 marks)`,
       tables: [{ head: ['Item', '₹'], rows: (Object.keys(L) as (keyof typeof L)[]).map((x) => [L[x], num(all[x])]) }],
     },
-    conventions: ['The straight-line method of depreciation is used.', 'The know-how serves each unit equally.', 'The works cost already follows the standards. It contains no depreciation.'],
+    conventions: ['The straight-line method of depreciation is used.', 'The know-how serves each unit equally.', 'The works cost already follows the standards. It includes the administration of the factory, but no depreciation.'],
     checkpoints,
     answer: [
       {
