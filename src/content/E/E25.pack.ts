@@ -2,7 +2,7 @@
  * E25 Commercial banks and credit creation: the topic pack. Conventions: total deposits = first cash deposit ÷ the
  * share held as reserves, when every loan is deposited again and the public holds no extra cash; credit
  * created leaves out the first deposit. Reserve ratios are examples only, never today's rates. The wider money
- * multiplier with a currency leak belongs to E18.
+ * multiplier with a currency leak is beyond the paper.
  */
 import { cardsLevel, definePack, lessonLevel, questionLevel } from '../pack';
 import type { Card, Concept, Difficulty, LessonBlock, McqQuestion, OptionId } from '../types';
