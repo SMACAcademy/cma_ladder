@@ -181,7 +181,7 @@ const lesson: LessonBlock[] = [
       'Stock inside a process is often valued at **prime cost**: goods received, material and wages, before that process adds its overheads. The question will say so. Finished stock is valued at the price charged by the last process, so it can hold the profit of every process before it.',
       '',
       '**What this topic leaves out**',
-      'Every process here makes one product. When one process yields joint products or a by-product, the cost up to the point where they separate has to be shared out. That is a subject of its own and is not covered in this topic.',
+      'Every process here makes one product. When one process yields joint products or a by-product, the cost up to the point where they separate has to be shared out. That is a subject of its own, taught in the next topic, Joint products and by-products.',
     ].join('\n'),
   },
 ];
