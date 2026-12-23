@@ -87,7 +87,7 @@ function build(rng: Rng): DeskSheet {
     ],
     watch: [
       'Name the cause before the treatment. The cause decides.',
-      over ? 'The question is about the premium only. The normal wage of the overtime hours is charged to the job in every case.' : 'Tell normal idle time from abnormal idle time first, and only then split the normal part.',
+      over ? 'The question is about the premium only. The normal wage of the overtime hours is charged to the work done, as at any other hour.' : 'Tell normal idle time from abnormal idle time first, and only then split the normal part.',
       'In part (b) give an example for each point. A bare heading earns little.',
     ],
   };

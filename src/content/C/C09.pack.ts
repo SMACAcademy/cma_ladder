@@ -75,6 +75,8 @@ const lesson: LessonBlock[] = [
       '**Direct or indirect?** The pay of a welder can be traced to the boiler and is direct. The foreman, the cleaner and the time office serve all jobs, so their pay is an overhead.',
       '',
       '**By the hour or by the piece?** A **time wage** pays for presence. It suits fine or uneven work, but slow work costs the firm more per piece. A **piece wage** pays for output. The labour cost of a piece then stays the same, but quality and material need watching. Many firms guarantee a time wage below it.',
+      '',
+      'There are other forms of the time wage. A **high wage plan** pays well above the usual rate, expects a high output and allows no regular overtime. A **graduated time rate** moves with the merit of the worker or with the cost of living.',
     ].join('\n'),
   },
   {
@@ -84,9 +86,9 @@ const lesson: LessonBlock[] = [
       head: ['Task', 'Records', 'What to watch'],
       rows: [
         ['Time keeping: arrival and departure', 'Attendance register, tokens, clock cards, fingerprint reader', 'Nobody may clock in for a friend. Piece workers are recorded too'],
-        ['Time booking: hours on each job', 'Daily or weekly time sheet, job ticket, labour cost card', 'Hours booked are compared with hours paid. The gap is idle time'],
+        ['Time booking: hours on each job', 'Daily or weekly time sheet, job ticket, labour cost card. A time and job card joins attendance and job times', 'Hours booked are compared with hours paid. The gap is idle time'],
         ['Setting the standard: how long a job should take', 'Method study, time study, work sampling', 'An allowance for rest is added'],
-        ['Grading jobs and people', 'Job evaluation ranks the job, merit rating ranks the worker', 'Do not mix the two: one sets the wage of a post, the other rewards a person'],
+        ['Grading jobs and people', 'Job evaluation ranks the job: by simple ranking, by grades or by points for skill, effort, duty and conditions. Merit rating ranks the worker', 'Do not mix the two: one sets the wage of a post, the other rewards a person'],
         ['Payroll: from gross to net wages', 'Payroll sheet, wage slip, overtime slips', 'Invented workers. Let different people keep time, prepare the payroll and pay out'],
       ],
     },
@@ -121,7 +123,7 @@ const lesson: LessonBlock[] = [
   {
     type: 'table',
     table: {
-      caption: 'Schemes that pay by efficiency',
+      caption: 'Schemes that reward output, savings or profit',
       head: ['Scheme', 'Below the standard', 'From the standard on', 'Mark to know it by'],
       rows: [
         ['Taylor', '80% of the piece rate', '120% of the piece rate', 'Two rates, no guaranteed wage'],
@@ -130,8 +132,27 @@ const lesson: LessonBlock[] = [
         ['Emerson', 'Time wage. From 66⅔% a small bonus that climbs step by step', '20% of the time wage, plus 1% for each 1% above', 'Rewards beginners early'],
         ['Bedaux', 'Time wage', 'Time wage plus 75% of the value of the points saved', 'One point is one standard minute'],
         ['Group bonus', 'Each member’s time wage', 'The bonus of the group, shared by wages or hours', 'Teams whose work cannot be told apart'],
+        ['Priestman', 'Time wage', 'A bonus for all, in line with the extra output', 'Output of the whole factory'],
+        ['Scanlon', 'No set standard', 'A constant share of the value added', 'Sales value less what was bought in'],
+        ['Towne', 'Time wage', 'Half of the saving on standard labour cost, shared by wages', 'Foremen share in it too'],
+        ['Profit sharing, co-partnership', 'No set standard', 'A part of the profit, or dividends on shares held', 'The success of the whole firm'],
       ],
     },
+  },
+  {
+    type: 'why',
+    md: [
+      '**Why do some kinds of pay have a rule of their own?**',
+      'Because they are not simply wages for hours. Look at what each one is paid for.',
+      '',
+      '- Extra pay for **night shifts and holidays** goes by its cause, like the overtime premium below.',
+      '- The **employer’s contributions, leave pay and travel assistance** follow the wages: direct for direct workers, overhead for the others.',
+      '- An **attendance bonus** is an overhead of the department. **Hiring and training** are overheads.',
+      '- The **yearly bonus** is part of employee cost under the cost standard, whether law or profit sets it. Some writers keep the part that depends on profit out of cost.',
+      '- **Compensation for early retirement or lay-off** is spread over the periods that gain, as an indirect cost.',
+      '- **Fees of directors who do not run the firm** are an administrative overhead. **Dues of past years** are kept out of this year’s cost.',
+      '- A **variance on standard wages** is part of employee cost if its cause is normal. Otherwise it is an abnormal cost.',
+    ].join('\n'),
   },
   {
     type: 'table',
@@ -158,8 +179,9 @@ const lesson: LessonBlock[] = [
     type: 'steps',
     title: 'Measuring time lost and people lost',
     steps: [
-      { title: 'Three labour ratios', md: 'Of 1,000 hours available, 900 were worked and 100 were idle. The output stands for 990 standard hours. **Efficiency** = 990 ÷ 900 = 110%. **Capacity** = 900 ÷ 1,000 = 90%. **Volume** = 990 ÷ 1,000 = 99%, which is 110% × 90%.' },
-      { title: 'Three turnover rates', md: 'A firm had 780 workers when the year began and 820 when it ended, so 800 on average. 40 left and 80 joined, 24 of them in vacant places. **Separation:** 40 ÷ 800 = 5%. **Replacement:** 24 ÷ 800 = 3%. **Flux:** half of (40 + 80) ÷ 800 = 7.5%. Some books take the flux rate without halving, so state your formula.' },
+      { title: 'Three labour ratios', md: 'Of 1,000 hours available, 900 were worked and 100 were idle. The output stands for 990 standard hours. **Efficiency** = 990 ÷ 900 = 110%. **Capacity** = 900 ÷ 1,000 = 90%. **Volume** = 990 ÷ 1,000 = 99%, which is 110% × 90%. The **idle time ratio** is 100 ÷ 1,000 = 10%.' },
+      { title: 'Why time is lost', md: 'Causes in **production**: breakdown, power failure, waiting for work, tools or material. Causes in **administration**: poor planning, unclear orders, too many workers. **Economic** causes: weak demand, strikes, a season that ends.' },
+      { title: 'Four turnover rates', md: 'A firm had 780 workers when the year began and 820 when it ended, so 800 on average. 40 left and 80 joined, 24 of them in vacant places. **Separation:** 40 ÷ 800 = 5%. **Replacement:** 24 ÷ 800 = 3%. **Additions:** 80 ÷ 800 = 10%. **Flux:** half of (40 + 80) ÷ 800 = 7.5%. Some books take the flux rate without halving, or add replacements in place of all who joined. So state your formula.' },
       { title: 'Why people leave', md: 'Some causes can be avoided, such as low pay, poor conditions and unfair treatment. Others can hardly be, such as retirement, illness or a family that moves away.' },
       { title: 'What it costs', md: '**Preventive costs** keep people: welfare, medical care, good conditions. They are shared by departments on the number of workers. **Replacement costs** follow a departure: hiring, training, spoiled work, lost output. They go to the department that caused them, or to all as an overhead.' },
       { title: 'Profit forgone', md: 'Find the output lost while posts stood empty and take its **contribution**, not its sales. Then add what was spent on settlement, hiring and training.' },
@@ -176,6 +198,7 @@ const cards = [
   card('c1', 'What makes up employee cost?', 'Pay and allowances, bonus, paid leave, the employer’s contributions and benefits at cost, less recoveries and subsidies.', 'Housing costs ₹ 9,000 and ₹ 2,000 is recovered: ₹ 7,000.', 'Adding the employees’ own contributions to gross pay.'),
   card('c1', 'Direct or indirect employee cost?', 'Direct if it can be traced to a product or job with reasonable effort. Otherwise it is an overhead.', 'Tailor of a uniform: direct. Foreman: indirect.', 'Treating all factory wages as direct.'),
   card('c1', 'What stays out of employee cost?', 'Advances, penalties, abnormal costs, and wages made up for unpaid work.', 'A late fee on provident fund is a penalty.', 'Leaving the bonus out as a share of profit.'),
+  card('c1', 'Night shift and holiday allowance', 'Treated like the overtime premium: customer’s wish to the job, general pressure to overheads, a department’s fault to that department.', 'Night shift run for heavy orders: overheads.', 'Charging the job that happened to be done at night.'),
   card('c2', 'Time keeping and time booking', 'Time keeping records presence. Time booking records the hours on each job.', 'Clock card: 8 hours. Job tickets: 7 hours. Idle: 1 hour.', 'Thinking that piece workers need no attendance record.'),
   card('c2', 'How to keep invented workers off the payroll', 'Different people keep time, prepare the payroll and pay out. Names are checked against the staff records.', 'The cashier pays each worker in person, with a witness.', 'Letting the foreman do all three.'),
   card('c2', 'Job evaluation or merit rating?', 'Job evaluation ranks the job. Merit rating ranks the person who does it.', 'Welder above packer: evaluation. A careful welder gets more: merit.', 'Using them as two names for one thing.'),
@@ -189,11 +212,12 @@ const cards = [
   card('c5', 'Gantt task and bonus plan', 'Below the standard the time wage. From the standard on a high piece rate on the whole output.', 'Reach the task: time wage + 20%.', 'Paying a slow worker by the piece.'),
   card('c5', 'Emerson above the standard', 'Bonus of 20% of the time wage, plus 1% for each 1% above 100% efficiency.', '110% efficient: 30% bonus.', 'Multiplying 120% by 110%.'),
   card('c5', 'Bedaux points', 'A point is one standard minute. The worker gets the time wage + 75% of the value of the points saved.', '560 points in 480 minutes: 80 saved, 60 paid.', 'Paying for all the points saved.'),
+  card('c5', 'Priestman, Scanlon and Towne', 'Priestman: output above the factory’s standard. Scanlon: a constant share of value added. Towne: half of the saving on standard labour cost.', 'Labour ₹ 40,000 below standard: Towne shares ₹ 20,000.', 'Sharing out the whole saving under Towne.'),
   card('c6', 'What is overtime premium?', 'Only the extra pay beyond the normal wage of the extra hours.', 'Paid double at ₹ 100: the premium is ₹ 100, not ₹ 200.', 'Moving the whole pay of the hour to overheads.'),
   card('c6', 'Who bears the overtime premium?', 'Customer’s wish: the job. General pressure: overheads. A department’s fault: that department. Abnormal cause: written off.', 'Rush order for a hotel: the hotel’s job.', 'Charging the job that happened to be done last.'),
   card('c7', 'Normal and abnormal idle time', 'Normal: in the hourly rate or in overheads. Abnormal: Costing Profit and Loss Account.', 'Tea break: in the rate. Flood: written off.', 'Adding wages of a strike to prime cost.'),
   card('c7', 'Efficiency, capacity and volume', 'Standard hours ÷ hours worked. Hours worked ÷ hours available. Standard hours ÷ hours available.', '110% × 90% = 99%.', 'Measuring efficiency on hours that include idle time.'),
-  card('c8', 'Three ways to measure labour turnover', 'Separation: left. Replacement: replaced. Flux: half of left and joined. Each ÷ average number of workers.', '40, 24 and 60 on 800: 5%, 3% and 7.5%.', 'Counting people hired for new posts as replacements.'),
+  card('c8', 'Four ways to measure labour turnover', 'Separation: left. Replacement: replaced. Additions: joined. Flux: half of left and joined. Each ÷ average number of workers.', '40, 24, 80 and 60 on 800: 5%, 3%, 10% and 7.5%.', 'Counting people hired for new posts as replacements.'),
   card('c8', 'Preventive or replacement cost?', 'Preventive: spent so that people stay. Replacement: caused by people who left.', 'Crèche: preventive. Training a successor: replacement.', 'Cutting preventive costs and wondering why the others rise.'),
   card('c8', 'Profit forgone through labour turnover', 'Contribution of the lost output + costs of settlement, hiring and training.', 'Lost sales ₹ 5,00,000 at 20% + ₹ 60,000 = ₹ 1,60,000.', 'Taking the lost sales as lost profit.'),
 ];
@@ -295,7 +319,7 @@ const ladder = [
   lessonLevel(T, 1, 'Lesson: what an hour of work costs'),
   cardsLevel(T, 2, 'Cards: wages, schemes and turnover'),
   questionLevel(T, 3, 'recognition', 'Know the terms', 10, 0.8, {
-    templateIds: ['C09.place-of-an-employee-cost', 'C09.true-time-records', 'C09.which-incentive-scheme', 'C09.normal-or-abnormal-idle-time', 'C09.cost-of-turnover', 'C09.tf-time-and-piece'],
+    templateIds: ['C09.place-of-an-employee-cost', 'C09.true-time-records', 'C09.which-incentive-scheme', 'C09.which-plan-for-many', 'C09.normal-or-abnormal-idle-time', 'C09.cost-of-turnover', 'C09.tf-time-and-piece'],
   }),
   questionLevel(T, 4, 'practice', 'First figures', 10, 0.7, {
     templateIds: ['C09.time-not-booked', 'C09.piece-rate-with-guarantee', 'C09.halsey-earnings', 'C09.taylor-earnings', 'C09.week-with-overtime', 'C09.turnover-rate'],
@@ -305,7 +329,7 @@ const ladder = [
     handwrittenIds: hwIds(T, 1),
   }, { hintsOpen: true }),
   questionLevel(T, 6, 'medium', 'Records, wages and schemes', 10, 0.7, {
-    templateIds: ['C09.true-employee-cost', 'C09.match-time-records', 'C09.true-premium-plans', 'C09.merrick-earnings', 'C09.emerson-earnings'],
+    templateIds: ['C09.true-employee-cost', 'C09.match-time-records', 'C09.true-premium-plans', 'C09.merrick-earnings', 'C09.emerson-earnings', 'C09.share-of-a-labour-saving'],
     handwrittenIds: hwIds(T, 2, 3),
   }),
   questionLevel(T, 7, 'medium', 'Overtime, idle time and turnover', 10, 0.7, {
@@ -345,7 +369,7 @@ export const pack = definePack({
     unitTitle: 'Cost ascertainment: elements of cost',
     title: 'Employee cost: time, wages, incentives and turnover',
     summary:
-      'What belongs to employee cost; time keeping, time booking and payroll; time and piece wages; the Halsey and Rowan plans, task schemes such as Taylor, Merrick, Gantt, Emerson and Bedaux, and group bonus; overtime and idle time, normal and abnormal; labour ratios; measuring labour turnover, its costs and the profit forgone.',
+      'What belongs to employee cost; time keeping, time booking and payroll; time and piece wages; the Halsey and Rowan plans, task schemes such as Taylor, Merrick, Gantt, Emerson and Bedaux, and plans for groups and for the whole workforce; overtime and idle time, normal and abnormal; labour ratios; measuring labour turnover, its costs and the profit forgone.',
   },
   concepts,
   lesson,

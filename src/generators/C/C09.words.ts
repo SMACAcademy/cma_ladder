@@ -17,7 +17,7 @@ const place = classifyTemplate({
     direct: { label: 'Direct employee cost', means: 'Direct employee cost can be traced to a product or job without much trouble.' },
     works: { label: 'Production overheads', means: 'Pay for work that helps production as a whole is a production overhead.' },
     other: { label: 'Overheads outside production', means: 'Pay for office, selling and delivery work is an overhead outside production.' },
-    out: { label: 'Kept out of employee cost', means: 'Penalties, abnormal costs and amounts that come back are no employee cost.' },
+    out: { label: 'Kept out of employee cost', means: 'Penalties, abnormal costs, dues of past years and amounts that come back are no employee cost of the year.' },
   },
   ask: 'Where does this belong?',
   hints: ['Can it be traced to a product? If not, whom does the work serve?'],
@@ -33,6 +33,9 @@ const place = classifyTemplate({
     item('Salary of the clerk who writes up the ledgers in the head office.', 'other', 'works', 'This is office work, not production.'),
     item('Pay of the drivers who take finished goods to the shops.', 'other', 'works', 'Delivery comes after production.'),
     item('Commission of the sales staff in the northern region.', 'other', 'direct', 'It belongs to selling, not to making.'),
+    item('Extra pay for a night shift that runs because orders are heavy in general.', 'works', 'direct', 'Which job is done at night is chance, so all output shares the extra pay.'),
+    item('Pay of the clerk who hires and trains workers for all the workshops.', 'works', 'other', 'Hiring and training serve the workshops as a whole.'),
+    item('Wages of an earlier year, paid now because a court settled a dispute.', 'out', 'direct', 'It pays for work of a past year.'),
     item('Penalty for paying the provident fund contribution late.', 'out', 'works', 'A penalty pays for a fault and not for work.'),
     item('A festival advance that the workers will repay in five months.', 'out', 'other', 'It comes back, so it is no cost.'),
     item('Wages paid while a flood kept the factory shut for nine days.', 'out', 'works', 'This cost is abnormal and is written off.'),
@@ -48,6 +51,8 @@ const COST_FACTS: Fact[] = [
   fact('The employees’ own share of the provident fund is part of gross pay.', 'The employees’ own share of the provident fund is added to gross pay.', 'It is held back from the pay, so adding it would count it twice.'),
   fact('High wages can go together with a low labour cost per unit.', 'High wages always lead to a high labour cost per unit.', 'If output rises more than the wage, each unit costs less.'),
   fact('Bonus and ex gratia payments are part of employee cost.', 'Bonus and ex gratia payments are kept out of employee cost.', 'They are paid for the work of the year, whatever they are based on.'),
+  fact('Fees of directors who take no part in running the firm are an administrative overhead.', 'Fees of directors who take no part in running the firm are employee cost.', 'They are not employees. The pay of executive directors is employee cost.'),
+  fact('With standard wages, a variance from normal causes is part of employee cost.', 'With standard wages, every variance is kept out of employee cost.', 'Only a variance from abnormal causes is kept apart.'),
   fact('No cost is made up for work that nobody is paid for.', 'A fair wage is added for work that nobody is paid for.', 'Employee cost under the cost standard leaves out imputed costs.'),
 ];
 const trueCost = factTemplate({
@@ -157,6 +162,33 @@ const whichScheme = classifyTemplate({
   ],
 });
 
+const groupPlan = classifyTemplate({
+  id: 'C09.which-plan-for-many',
+  conceptId: 'c5',
+  difficulty: 'easy',
+  cats: {
+    priestman: { label: 'Priestman’s production bonus', means: 'Priestman pays all workers a bonus when the output of the factory passes the standard.' },
+    scanlon: { label: 'Scanlon plan', means: 'Scanlon pays the workers a constant share of the value that they add.' },
+    towne: { label: 'Towne plan', means: 'Towne shares half of what is saved on the standard labour cost.' },
+    profit: { label: 'Profit sharing', means: 'Profit sharing gives workers an agreed part of the profit.' },
+    partner: { label: 'Co-partnership', means: 'Under co-partnership the workers own shares of the firm.' },
+  },
+  ask: 'Which plan is this?',
+  hints: ['On what does the reward rest: output, added value, labour cost, profit or ownership?'],
+  items: [
+    item('The factory made 8% more than its standard output, so every worker gets 8% on top of the wage.', 'priestman', 'towne', 'The bonus follows the output of the whole factory.'),
+    item('A standard output for the month is agreed with the workers. A bonus is due only if the whole factory beats it.', 'priestman', 'profit', 'Output against a standard for the factory decides.'),
+    item('Workers get a constant share of the sales value less the material bought in.', 'scanlon', 'profit', 'Sales value less what was bought in is the added value.'),
+    item('The ratio of wages to added value is fixed. If the workers add more value, their pay rises with it.', 'scanlon', 'priestman', 'A constant share of added value is the mark of this plan.'),
+    item('Labour cost ₹ 40,000 less than its standard. Workers and foremen share ₹ 20,000 in line with their wages.', 'towne', 'scanlon', 'Half of the saving in labour cost is shared.'),
+    item('Foremen and workers are rewarded only for lowering the labour cost of a piece below its standard.', 'towne', 'priestman', 'The plan looks at labour cost alone.'),
+    item('At the year end the workers receive an agreed percentage of what the firm has earned.', 'profit', 'partner', 'The reward rests on the profit of the year.'),
+    item('In a good year the staff get a larger yearly bonus, because it is a part of the surplus.', 'profit', 'towne', 'The surplus of the firm decides, not the output of one team.'),
+    item('The firm lends its workers money to buy its shares, and they receive dividends.', 'partner', 'profit', 'The workers become owners.'),
+    item('Workers hold part of the capital and vote at the yearly meeting.', 'partner', 'scanlon', 'Holding capital goes further than a bonus.'),
+  ],
+});
+
 // ---------------------------------------------------------------- c6
 
 const premium = classifyTemplate({
@@ -222,6 +254,7 @@ const LOST_FACTS: Fact[] = [
   fact('An inflated hourly rate lets jobs bear normal idle time.', 'An inflated hourly rate lets jobs bear the cost of a strike.', 'The rate is worked out on the hours that are normally spent on work.'),
   fact('Efficiency is measured on hours worked, without idle hours.', 'Efficiency is measured on hours paid, with idle hours.', 'A worker who waits for power is not slow at work.'),
   fact('A cause should be written on every idle time card.', 'Only the hours need be written on an idle time card.', 'The cause decides both the treatment and who has to act.'),
+  fact('Extra pay for work on a holiday is treated like an overtime premium.', 'Extra pay for work on a holiday is always written off as a loss.', 'Its cause decides: the wish of a customer, general pressure, a fault or an abnormal event.'),
   fact('Regular overtime may be a sign that too few people are employed.', 'Regular overtime is a sign that too many people are employed.', 'It may be cheaper to hire than to pay the premium every week.'),
   fact('If a customer asks for speed, that job bears the premium.', 'If a customer asks for speed, all jobs share the premium.', 'The cost follows its cause.'),
   fact('Long overtime can lower the output of the normal hours.', 'Long overtime raises the output of the normal hours.', 'Tired workers slow down, and some keep work back for the better-paid hours.'),
@@ -283,7 +316,7 @@ const threeTurnover = statementsTemplate({
 });
 
 export const wordTemplates: Template[] = [
-  ...[place, trueCost, trueTime, matchRecords, threeWages, truePlans, whichScheme, premium, idle, threeLost, trueOvertime, turnoverCost, threeTurnover].map((t) => twoMarks(t)),
+  ...[place, trueCost, trueTime, matchRecords, threeWages, truePlans, whichScheme, groupPlan, premium, idle, threeLost, trueOvertime, turnoverCost, threeTurnover].map((t) => twoMarks(t)),
   tfWages,
   tfTurnover,
 ];

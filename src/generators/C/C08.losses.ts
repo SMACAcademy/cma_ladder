@@ -143,7 +143,7 @@ const obsolete = figureTemplate({
     const answer = qty * (rate - sale) + cost;
     if (sale % 1 !== 0 || cost === 0) return null;
     return {
-      text: `A change of design leaves ${f} with ${count(qty)} ${i.many} of ${i.name} that it can no longer use. The stores ledger shows them at ${rupees(rate)} a ${i.one}. A dealer takes them at ${rupees(sale)} a ${i.one}, and the firm pays ${rupees(cost)} to have them carried there. What loss is written off?`,
+      text: `A change of design leaves ${f} with ${count(qty)} ${i.many} of ${i.name} that it can no longer use. The stores ledger shows this stock at ${rupees(rate)} a ${i.one}. A dealer takes all of it at ${rupees(sale)} a ${i.one}, and the firm pays ${rupees(cost)} for carriage to the dealer. What loss is written off?`,
       hints: ['What does the firm really get, after its own costs?'],
       working: [
         { title: 'Value in the ledger', text: `${count(qty)} × ${rupees(rate)} = ${rupees(qty * rate)}` },
@@ -153,7 +153,7 @@ const obsolete = figureTemplate({
       explanation: `The goods brought in ${rupees(qty * sale - cost)} after carriage, against ${rupees(qty * rate)} in the ledger. The loss of ${rupees(answer)} goes to the Costing Profit and Loss Account.`,
       answer,
       errors: [
-        err(qty * (rate - sale), 'Left out the cost of carrying them away.', 'It lowers what the firm really gets, so the loss is larger.', true),
+        err(qty * (rate - sale), 'Left out the cost of carriage.', 'It lowers what the firm really gets, so the loss is larger.', true),
         err(qty * (rate - sale) - cost, 'Took the carrying cost off the loss.', 'It is one more cost, so it adds to the loss.'),
         err(qty * rate, 'Wrote off the whole value.', 'What the dealer pays lowers the loss.'),
         err(qty * rate + cost, 'Left out the sale money.', 'What the dealer pays lowers the loss.'),
@@ -166,7 +166,7 @@ const obsolete = figureTemplate({
 
 // ---------------------------------------------------------------- c7
 
-const MAKES = ['steel trays', 'tin lids', 'metal clips', 'leather belts', 'brass knobs', 'door plates', 'tool handles', 'machine covers'] as const;
+const MAKES = ['steel trays', 'tin lids', 'metal clips', 'wall hooks', 'brass knobs', 'door plates', 'tool handles', 'machine covers'] as const;
 
 const scrapCredit = figureTemplate({
   id: 'C08.material-cost-after-scrap', conceptId: 'c7', difficulty: 'easy', format: RUPEES,

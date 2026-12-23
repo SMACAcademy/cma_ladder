@@ -55,6 +55,11 @@ describe('C08 issue prices, stock checks and losses: templates', () => {
         const [day = NaN, , freight = NaN] = rs(q);
         return freight + day * cap(q, /\$ ([\d,]+)/);
       },
+      'C08.moving-average-price': (q) => {
+        const [first = NaN, ...rest] = rows(q).map((r) => n(r[1]));
+        // Take the month that drops out off the sum of all four.
+        return (rest.reduce((a, b) => a + b, first) - first) / 3;
+      },
       'C08.fifo-issue-value': (q) => units(q, 'fifo').last,
       'C08.fifo-closing-stock': (q) => units(q, 'fifo').stock,
       'C08.fifo-issue-after-a-return': (q) => {

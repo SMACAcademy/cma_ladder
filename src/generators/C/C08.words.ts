@@ -46,7 +46,9 @@ const COST_FACTS: Fact[] = [
   fact('Imported goods are costed at the rate on the day of purchase.', 'Imported goods are costed at the rate on the day of payment.', 'A later change in the rate has to do with the time of payment, not with the goods.'),
   fact('A container without which the goods cannot be kept is primary packing.', 'A container without which the goods cannot be kept is secondary packing.', 'A bottle for medicine is primary packing and part of the cost of producing the goods.'),
   fact('Packing used only to carry goods to buyers is a distribution cost.', 'Packing used only to carry goods to buyers is a direct material.', 'A wooden crate for the journey is needed for delivery and not for the product.'),
-  fact('Parts made in the firm’s own shop are priced at their cost of production.', 'Parts made in the firm’s own shop are priced as if bought outside.', 'Cost records keep to cost. No profit is added to goods the firm makes for itself.'),
+  fact('Parts made in the firm’s own shop are priced at their cost of production.', 'Parts made in the firm’s own shop are priced as if bought outside.', 'Material, wages, direct expenses and production overheads count. No profit, interest or selling cost is added.'),
+  fact('Large spares that serve for years are treated as plant and depreciated.', 'Large spares that serve for years are charged in full when they are bought.', 'They meet the test of plant and equipment. Other spares are stock and become a cost when they are used.'),
+  fact('What an outside firm charges to process the buyer’s material is part of material cost.', 'What an outside firm charges to process the buyer’s material is a selling cost.', 'The material is ready for use only after this work.'),
   fact('A subsidy received on a material lowers its cost.', 'A subsidy received on a material leaves its cost as it was.', 'The firm bears only what is left after the subsidy.'),
 ];
 const trueCost = factTemplate({
@@ -79,7 +81,7 @@ const AVERAGE_FACTS: Fact[] = [
   fact('An average rate may be a price at which nothing was ever bought.', 'An average rate is always a price that was really paid.', 'It lies between the prices paid.'),
   fact('Simple average pricing can leave a stock value that makes no sense.', 'Simple average pricing always clears the exact cost of the goods.', 'It takes no notice of quantities, so issues may take out too much or too little value.'),
   fact('A shortage found in store leaves the average rate unchanged.', 'A shortage found in store lowers the average rate.', 'The missing goods are taken off at the average rate, like an issue.'),
-  fact('The average has to be worked out again after each receipt.', 'The average is worked out once and kept for the year.', 'Each receipt may change the value of the stock per unit.'),
+  fact('In a running stores ledger, a new weighted average is worked out after each receipt.', 'In a running stores ledger, the first weighted average is kept for the year.', 'Each receipt may change the value of the stock per unit.'),
 ];
 const tfAverage = tfTemplate({ id: 'C08.tf-weighted-average', conceptId: 'c3', difficulty: 'easy', facts: AVERAGE_FACTS, hints: ['Average rate = value in stock ÷ quantity in stock. What changes it?'] });
 const threeAverage = statementsTemplate({
@@ -181,6 +183,7 @@ const METHOD_FACTS: Fact[] = [
   fact('Last in, first out is not allowed for stock in the financial statements.', 'Last in, first out is allowed for stock in the financial statements.', 'The accounting standards on inventories leave it out, though the cost standard still names it for cost records.'),
   fact('The method chosen for issue prices is followed from period to period.', 'The method for issue prices may be changed freely from month to month.', 'Costs of two periods can be compared only if they are worked out in one way.'),
   fact('With a standard price, the gap between plan and bill is shown apart.', 'With a standard price, no gap between plan and bill can arise.', 'The price paid seldom equals the plan. The gap shows how buying went.'),
+  fact('Under the cost standard, the price variance on material kept at standard price is part of material cost.', 'Under the cost standard, the price variance on material kept at standard price is left out of material cost.', 'It is the gap between the plan and what the goods really cost. Only an abnormal part is kept out.'),
   fact('The specific price method suits costly goods bought for one job.', 'The specific price method suits cheap goods used by every job.', 'The goods must be few enough to be told apart.'),
   fact('An inflated price spreads a normal loss in store over the goods issued.', 'An inflated price adds a profit to the goods issued.', 'The addition only brings back the cost of what was normally lost.'),
   fact('Replacement price charges jobs with today’s market price.', 'Replacement price charges jobs with the oldest price in stock.', 'It shows what it would cost to buy the goods again on the day of issue.'),

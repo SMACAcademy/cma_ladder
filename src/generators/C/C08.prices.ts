@@ -1,7 +1,7 @@
 /** C08 figure templates on what bought material costs and how issues are priced. */
 import { layersValue, storesLedger, type Movement } from '@/engine/costing/storesLedger';
 import type { Template } from '../api';
-import { MONTHS, RUPEES, amounts, count, err, figureTemplate, grab, percents, pickFirm, rupees, type FigureParts } from './costing.shared';
+import { MONTHS, RUPEES, amounts, count, err, figureTemplate, grab, percents, pickFirm, readNumber, rupees, type FigureParts } from './costing.shared';
 import { table } from '@/content/rich';
 import { twoMarks } from './C10.shared';
 import { num, pickItem } from './C07.shared';
@@ -59,7 +59,7 @@ const landed = figureTemplate({
 /** A purchase that loses some weight on the way: cost of a kilogram that is a whole number of rupees. */
 function transit(rng: Parameters<typeof pickFirm>[0]) {
   const qty = rng.step(2000, 9000, 1000);
-  const pct = rng.pick([2, 4, 5, 8, 10]);
+  const pct = rng.pick([2, 3, 4, 5]);
   const normal = (qty * pct) / 100;
   const rate = rng.int(40, 160);
   const recovered = normal * rng.pick([5, 8, 10]);
@@ -498,10 +498,44 @@ const simpleAverage = figureTemplate({
   check: (q) => amounts(q).reduce((a, b) => a + b, 0) / 3,
 });
 
+/** A moving average of monthly averages: the three months before the month of issue. */
+const moving = figureTemplate({
+  id: 'C08.moving-average-price', conceptId: 'c4', difficulty: 'medium', format: RATE,
+  build(rng): FigureParts | null {
+    const [f, i] = [pickFirm(rng), pickItem(rng)];
+    const months = rng.pick([['January', 'February', 'March', 'April', 'May'], ['April', 'May', 'June', 'July', 'August'], ['July', 'August', 'September', 'October', 'November']] as const);
+    const start = rng.int(40, 120);
+    const rates = [start];
+    for (let k = 1; k < 4; k++) rates.push((rates[k - 1] as number) + rng.pick([-6, -4, 3, 5, 7, 9, 11]));
+    const mean = (xs: readonly number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
+    const last = rates.slice(1);
+    const answer = mean(last);
+    if (answer % 1 !== 0 || new Set(rates).size < 4) return null;
+    return {
+      text: `${f} prices issues of ${i.name} by a moving simple average of three months. The table shows the simple average of the prices paid in each month. At what price per ${i.one} are the issues of ${months[4]} charged?`,
+      tables: [table(['Month', `Average price a ${i.one}`], rates.map((x, k) => [months[k] as string, rupees(x)]))],
+      conventions: ['The issues of a month take the average of the three months just before it.'],
+      hints: ['Which three months come just before the month of issue?'],
+      working: [{ title: 'Average of three months', text: `(${last.map((x) => rupees(x)).join(' + ')}) ÷ 3 = ${paise(answer)}` }],
+      explanation: `The averages of ${months[1]}, ${months[2]} and ${months[3]} count. ${months[0]} has dropped out, so the price is ${paise(answer)}.`,
+      answer,
+      errors: [
+        err(mean(rates), 'Took the average of all four months.', 'The average covers three months. Each new month pushes out the oldest one.', true),
+        err(mean(rates.slice(0, 3)), 'Took the first three months.', `That was the price for the issues of ${months[3]}. The average moves on by one month.`),
+        err(rates[3] as number, 'Used the average of the latest month alone.', 'Three months are taken together, so that one odd month counts for less.'),
+        err(mean(rates.slice(2)), 'Averaged the last two months only.', 'The question sets a period of three months.'),
+      ],
+    };
+  },
+  check: (q) => (q.prompt.tables?.[0]?.rows ?? []).slice(1).reduce((s, r) => s + readNumber(r[1]), 0) / 3,
+});
+
+const DRYING = ['wet clay', 'fresh latex', 'timber chips', 'tobacco leaf', 'fresh chillies'] as const;
+
 const inflated = figureTemplate({
   id: 'C08.inflated-price', conceptId: 'c4', difficulty: 'medium', format: RATE,
   build(rng) {
-    const [f, m] = [pickFirm(rng), rng.pick(BULK)];
+    const [f, m] = [pickFirm(rng), rng.pick(DRYING)];
     const pct = rng.pick([10, 12, 15, 16, 20]);
     const rate = rng.step(50, 200, 25);
     const price = (rate * (100 - pct)) / 100;
@@ -528,5 +562,5 @@ const inflated = figureTemplate({
 });
 
 export const priceTemplates: Template[] = [
-  landed, transitRate, transitAbnormal, imported, fifoIssue, fifoClosing, fifoReturn, averageRate, averageIssue, compare, lifoIssue, simpleAverage, inflated,
+  landed, transitRate, transitAbnormal, imported, fifoIssue, fifoClosing, fifoReturn, averageRate, averageIssue, compare, lifoIssue, simpleAverage, moving, inflated,
 ].map((t) => twoMarks(t));

@@ -40,6 +40,7 @@ describe('C09 time, wages, incentives and turnover: templates', () => {
       'C09.cost-of-an-effective-hour': (q) => (r0(q) * (1 + p0(q) / 100) + (rs(q)[1] ?? NaN)) / (cap(q, /for (\d+) days/) * 8 - cap(q, /idle time is (\d+)/)),
       'C09.labour-ratios': (q) => {
         const hours = cap(q, /(\d+) workers/) * cap(q, /for (\d+) days/) * 8;
+        if (q.prompt.text.includes('capacity')) return 100 - (cap(q, /time ([\d,]+) hours were idle/) / hours) * 100;
         const base = q.prompt.text.includes('volume ratio') ? hours : hours - cap(q, /time ([\d,]+) hours were idle/);
         return (cap(q, /made ([\d,]+)/) * cap(q, /which (\d+) minutes/)) / 0.6 / base;
       },
@@ -48,7 +49,7 @@ describe('C09 time, wages, incentives and turnover: templates', () => {
         const [open, left, joined] = [cap(q, /had ([\d,]+)/), cap(q, /([\d,]+) left/), cap(q, /([\d,]+) joined/)];
         // The printed closing number follows from the movements.
         expect(cap(q, /and ([\d,]+) at the end/)).toBe(open - left + joined);
-        const count = t.includes('flux') ? (left + joined) / 2 : t.includes('separation') ? left : cap(q, /([\d,]+) filled vacant/);
+        const count = t.includes('flux') ? (left + joined) / 2 : t.includes('separation') ? left : t.includes('additions') ? joined : cap(q, /([\d,]+) filled vacant/);
         return (count / (open + (joined - left) / 2)) * 100;
       },
       'C09.joined-for-new-posts': (q) => cap(q, /In all, ([\d,]+)/) - ((pc(q)[1] ?? NaN) / 100) * cap(q, /had ([\d,]+)/),
@@ -103,6 +104,11 @@ describe('C09 time, wages, incentives and turnover: templates', () => {
         const saved = cap(q, /made (\d+)/) * cap(q, /counts (\d+)/) - 480;
         return 8 * r0(q) + (saved / 60) * 0.75 * r0(q);
       },
+      'C09.share-of-a-labour-saving': (q) => {
+        const [std = NaN, paid = NaN, own = NaN] = rs(q);
+        // The saving for each rupee of wages, half of it to the worker.
+        return own * ((std * cap(q, /June ([\d,]+)/)) / paid - 1) * 0.5;
+      },
       'C09.share-of-a-group-job': (q) => {
         const rows = q.prompt.tables?.[0]?.rows ?? [];
         const total = rows.reduce((s, r) => s + n(r[1]) * n(r[2]), 0);
@@ -140,6 +146,12 @@ describe('C09 time, wages, incentives and turnover: templates', () => {
     }
   });
 
+  it('all four turnover rates and all three labour ratios are asked', () => {
+    const asked = (id: string, re: RegExp) => new Set(Array.from({ length: 100 }, (_, i) => re.exec(build<McqQuestion>(templates, id, i + 1).prompt.text)?.[1])).size;
+    expect(asked('C09.turnover-rate', /by the (\w+) method/)).toBe(4);
+    expect(asked('C09.labour-ratios', /the (\w+) [\w ]*ratio\?/)).toBe(3);
+  });
+
   it('comparing the two plans gives all three results', () => {
     const seen = new Set(Array.from({ length: 200 }, (_, i) => answerOf(build<McqQuestion>(templates, 'C09.halsey-or-rowan', i + 1)).split(' ')[0]));
     expect([...seen].sort()).toEqual(['Both', 'Halsey', 'Rowan']);
@@ -151,6 +163,10 @@ describe('C09 time, wages, incentives and turnover: templates', () => {
         [/80%|two rates per piece/, 'Taylor’s differential piece rate'], [/110%|Three piece rates/, 'Merrick’s multiple piece rate'],
         [/high piece rate|just reaches the task/, 'Gantt task and bonus plan'], [/two thirds|Beginners/, 'Emerson’s efficiency plan'],
         [/points|75%/, 'Bedaux points plan'], [/shared|all workers/, 'Group bonus plan'],
+      ],
+      'C09.which-plan-for-many': [
+        [/output/, 'Priestman’s production bonus'], [/sales value|added value/, 'Scanlon plan'], [/[Ll]abour cost/, 'Towne plan'],
+        [/earned|surplus/, 'Profit sharing'], [/dividends|capital/, 'Co-partnership'],
       ],
       'C09.treatment-of-overtime-premium': [
         [/hotel|hospital|client/, 'Charge it to the job'], [/summer|six hours|Demand/, 'Treat it as production overheads'],

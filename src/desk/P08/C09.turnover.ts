@@ -89,10 +89,11 @@ function build(rng: Rng): DeskSheet | null {
           {
             head: ['Particulars', '₹'],
             rows: [
-              [`Contribution lost: ${pv}% of ${inr(lost * perHour)}`, num(margin)],
               ['Settlement', num(settle)],
               ['Hiring', num(hire)],
               ['Training', num(teach)],
+              ['**Costs caused by the departures**', `**${num(spent)}**`],
+              [`Contribution lost: ${pv}% of ${inr(lost * perHour)}`, num(margin)],
               ['**Profit forgone**', `**${num(margin + spent)}**`],
             ],
           },

@@ -77,7 +77,7 @@ const lesson: LessonBlock[] = [
       '**One office and one store, or many?**',
       '**Central buying** joins small needs into large orders, so it wins discounts and keeps one set of rules. **Buying by each department** is quicker for special local needs but may pay more and do the same work twice. In the same way, a central store is easier to guard, while stores in each department save carrying about. Many firms keep a central store with **sub-stores** on the **imprest system**: each has a fixed stock and, at the end of each period, draws just what brings it back to that figure.',
       '',
-      '**Codes.** Every item gets a code, so that nobody has to write “mild steel sheet, 2 mm”. A code may use letters, digits, digits with decimals for sub-groups, blocks of numbers for whole classes, or letters and digits together. The last kind is the most used.',
+      '**Codes.** Every item gets a code, so that nobody has to write “mild steel sheet, 2 mm”. A code may be **alphabetical** (letters only: GIP for galvanised iron pipe), **numerical** (410 for copper wire, 411 for thin copper wire), **decimal** (5.20 for aluminium sheet, 5.21 for thin sheet), a **block** code (1 to 499 for raw material, 500 to 799 for spares) or a **combination** of letters and digits (SS01 for a stainless steel bar). The last kind is the most used.',
     ].join('\n'),
   },
   {
@@ -92,7 +92,7 @@ const lesson: LessonBlock[] = [
         ['Goods received note', 'Receiving section, for stores, inspection and accounts', 'Shows what came and what was accepted; the bill is checked against it'],
         ['Material requisition', 'Foreman, to the storekeeper', 'Allows an issue and shows which job to charge'],
         ['Material transfer note', 'One job or department, to another', 'Moves the charge when goods pass straight across'],
-        ['Material return note', 'Store, to the supplier', 'Takes goods already entered off the stock record'],
+        ['Material return note', 'Store, to the supplier', 'Takes goods already entered off the stock record. Many firms also use the name when a job sends unused material back to the store'],
       ],
     },
   },
@@ -108,11 +108,11 @@ const lesson: LessonBlock[] = [
     type: 'steps',
     title: `Stock levels, for bearings used at ${USAGE.min} to ${USAGE.max} a day (normally ${USAGE.normal}) and delivered in ${LEAD.min} to ${LEAD.max} days (normally ${LEAD.normal})`,
     steps: [
-      { title: 'Reorder level', md: `Maximum usage × maximum lead time. Place the order when stock falls to this figure: ${USAGE.max} × ${LEAD.max} = **${n(LEVELS.reorder)}**. Lead time is the wait between ordering and getting the goods.` },
+      { title: 'Reorder level', md: `Maximum usage × maximum lead time. Place the order when stock falls to this figure: ${USAGE.max} × ${LEAD.max} = **${n(LEVELS.reorder)}**. Lead time is the wait between ordering and getting the goods. If the minimum level is known, minimum level + normal usage × normal lead time gives the same figure.` },
       { title: 'Minimum level', md: `Reorder level − (normal usage × normal lead time): ${n(LEVELS.reorder)} − ${USAGE.normal} × ${LEAD.normal} = **${n(LEVELS.minimum)}**. It is what is left on an ordinary day of delivery: the cushion.` },
       { title: 'Maximum level', md: `Reorder level + reorder quantity − (minimum usage × minimum lead time). With lots of ${n(LOT)}: ${n(LEVELS.reorder)} + ${n(LOT)} − ${USAGE.min} × ${LEAD.min} = **${n(LEVELS.maximum)}**. Stock is highest when little was used and the goods came early.` },
       { title: 'Average level', md: `(Minimum level + maximum level) ÷ 2 = (${n(LEVELS.minimum)} + ${n(LEVELS.maximum)}) ÷ 2 = **${n(LEVELS.average)}**. Some use minimum level + half the reorder quantity instead, which gives a different figure. Follow the question; if it is silent, state the one you use.` },
-      { title: 'Danger level', md: `Normal usage × lead time for an emergency purchase. If a rush order takes 2 days: ${USAGE.normal} × 2 = **${n(USAGE.normal * 2)}**. Ordinary issues stop here, and goods are bought in a hurry.` },
+      { title: 'Danger level', md: `Normal usage × lead time for an emergency purchase. If a rush order takes 2 days: ${USAGE.normal} × 2 = **${n(USAGE.normal * 2)}**. Take the longest such time if a range is given. Ordinary issues stop here, and goods are bought in a hurry. It usually lies below the minimum level.` },
     ],
   },
   { type: 'check', question: lessonQs[0] as Question },
@@ -185,6 +185,7 @@ const cards = [
   card('c2', 'Bin card and stores ledger', 'Bin card: kept in the store, quantities only. Stores ledger: kept by the cost office, quantities and values.', 'The two are compared from time to time, and any difference is looked into.', 'Saying that the storekeeper keeps the stores ledger.'),
   card('c2', 'Perpetual inventory and continuous stocktaking', 'Perpetual inventory is a record written up after every receipt and issue. Continuous stocktaking is the counting of a few items each day to test that record.', 'Record: 240 kg. Count: 236 kg. The 4 kg are looked into at once.', 'Treating the record itself as proof that the goods are there.'),
   card('c2', 'Imprest system for a sub-store', 'A fixed stock is set for each item. At the end of each period the sub-store draws just enough to return to it.', 'Fixed stock 900, left 550: draw 350.', 'Drawing the same quantity each time.'),
+  card('c2', 'Five kinds of code for stores', 'Alphabetical (letters), numerical (whole numbers), decimal (sub-groups after the point), block (a range of numbers for each class) and combination (letters and digits).', 'SS01 for a stainless steel bar is a combination code.', 'Calling 5.21 a block code. A block code keeps a whole range for one class.'),
   card('c3', 'Reorder level', 'Maximum usage × maximum lead time.', '60 a day × 8 days = 480.', 'Using normal figures, which do not cover a bad week.'),
   card('c3', 'Minimum stock level', 'Reorder level − (normal usage × normal lead time).', '480 − 40 × 6 = 240.', 'Using the maximum lead time again.'),
   card('c3', 'Maximum stock level', 'Reorder level + reorder quantity − (minimum usage × minimum lead time).', '480 + 600 − 20 × 4 = 1,000.', 'Taking off normal usage. Stock is highest when usage is lowest.'),
@@ -296,7 +297,7 @@ const ladder = [
   lessonLevel(T, 1, 'Lesson: neither too much nor too little'),
   cardsLevel(T, 2, 'Cards: papers, levels and lots'),
   questionLevel(T, 3, 'recognition', 'Know the papers and terms', 10, 0.8, {
-    templateIds: ['C07.which-document', 'C07.true-buying', 'C07.which-analysis', 'C07.true-jit-and-turnover', 'C07.tf-order-size'],
+    templateIds: ['C07.which-document', 'C07.true-buying', 'C07.which-code', 'C07.which-analysis', 'C07.true-jit-and-turnover', 'C07.tf-order-size'],
     handwrittenIds: hwIds(T, 1),
   }),
   questionLevel(T, 4, 'practice', 'First figures', 10, 0.7, {

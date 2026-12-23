@@ -109,6 +109,8 @@ const LEVEL_FACTS: Fact[] = [
   fact('At the danger level, ordinary issues stop and a rush purchase is made.', 'At the danger level, the first ordinary order is placed.', 'The ordinary order went out long before, at the reorder level.'),
   fact('A larger order quantity raises the maximum level.', 'A larger order quantity raises the reorder level.', 'The reorder level depends on usage and waiting time alone.'),
   fact('A longer maximum lead time raises the reorder level.', 'A longer maximum lead time lowers the reorder level.', 'Stock has to last longer before the goods come.'),
+  fact('Minimum level plus normal use in a normal wait gives the reorder level.', 'Minimum level plus the order quantity gives the reorder level.', 'Stock falls from the reorder level to the minimum level while a normal delivery is on its way.'),
+  fact('The danger level is usually set below the minimum level.', 'The danger level is usually set above the reorder level.', 'Stock reaches it only when the cushion itself is being used up.'),
   fact('The maximum level uses minimum usage and the shortest lead time.', 'The maximum level uses maximum usage and the longest lead time.', 'Stock is highest when little was used and the goods came early.'),
 ];
 const trueLevels = factTemplate({
@@ -151,7 +153,7 @@ const whichAnalysis = classifyTemplate({
   items: [
     item('Items are ranked by yearly use multiplied by price.', 'abc', 'hml', 'Value used in the year is the basis of ABC analysis.'),
     item('A manager finds that 8% of the items make up 72% of the money spent and watches those closely.', 'abc', 'hml', 'A few items carry most of the value, which is what ABC analysis brings out.'),
-    item('Low-value items are bought in bulk with few checks, and high-value ones are ordered often in small lots.', 'abc', 'fsn', 'The effort of control follows the value used.'),
+    item('The few items that take most of the year’s spending are ordered often in small lots, and the rest in bulk with few checks.', 'abc', 'fsn', 'The effort of control follows the value used.'),
     item('A cheap fuse is always kept in stock, because the whole line stops without it.', 'ved', 'abc', 'What counts is the harm done when it is missing, not its value.'),
     item('Spare parts are graded by how long the plant could run without each of them.', 'ved', 'fsn', 'The grades are vital, essential and desirable.'),
     item('A hospital grades its drugs by the danger to patients if one of them runs out.', 'ved', 'abc', 'Items are ranked by how much they are needed.'),
@@ -198,8 +200,35 @@ const trueJit = factTemplate({
 });
 const tfJit = tfTemplate({ id: 'C07.tf-control', conceptId: 'c6', difficulty: 'medium', facts: [...CONTROL_FACTS, ...JIT_FACTS.slice(0, 4)], hints: ['Where is the money, and where is the risk?'] });
 
+const whichCode = classifyTemplate({
+  id: 'C07.which-code',
+  conceptId: 'c2',
+  difficulty: 'easy',
+  cats: {
+    letters: { label: 'Alphabetical code', means: 'An alphabetical code uses letters only.' },
+    digits: { label: 'Numerical code', means: 'A numerical code uses whole numbers only, with a main number for the kind and nearby numbers for its forms.' },
+    decimal: { label: 'Decimal code', means: 'A decimal code shows the group before the point and the sub-groups after it.' },
+    block: { label: 'Block code', means: 'A block code keeps a whole range of numbers for each class of goods.' },
+    mixed: { label: 'Combination code', means: 'A combination code joins letters and digits in one code.' },
+  },
+  ask: 'Which kind of code is this?',
+  hints: ['Look for letters, digits, a decimal point or a range of numbers kept for one class.'],
+  items: [
+    item('Galvanised iron pipe is coded GIP, and copper rod CR.', 'letters', 'mixed', 'Letters stand for the material and its form, and no digit is used.'),
+    item('Brass sheet is coded BS and brass wire BW.', 'letters', 'mixed', 'The code is made of letters alone.'),
+    item('Copper is 400, copper wire is 410 and thin copper wire is 411.', 'digits', 'decimal', 'Whole numbers name the material and, step by step, its forms.'),
+    item('Timber is 700. Teak is 720 and a teak plank is 723.', 'digits', 'decimal', 'Each further digit narrows the item down, with no letters and no decimal point.'),
+    item('Aluminium is coded 5. Aluminium sheet is 5.20 and thin aluminium sheet is 5.21.', 'decimal', 'digits', 'The figures after the point name the sub-groups.'),
+    item('Paint is 8, and the shades and sizes of paint are 8.10, 8.11, 8.12 and so on.', 'decimal', 'digits', 'The group stands before the point and its divisions after it.'),
+    item('Numbers 1 to 499 are kept for raw material, 500 to 799 for spares and 800 to 999 for packing.', 'block', 'digits', 'A whole range of numbers belongs to each class.'),
+    item('Any code from 3000 to 3999 is a consumable tool, and any code from 4000 to 4999 is a fuel.', 'block', 'digits', 'The range in which a number falls tells the class.'),
+    item('Stainless steel is SS, and its bars, tubes and plates are SS01, SS02 and SS03.', 'mixed', 'letters', 'Letters give the material and digits its form. This is the kind most used.'),
+    item('Cotton yarn of count 40 is coded CY40 and of count 60 CY60.', 'mixed', 'letters', 'The letters name the material and the digits its size.'),
+  ],
+});
+
 export const wordTemplates: Template[] = [
-  ...[whichPaper, matchPaper, trueBuying, trueStores, threeStores, trueLevels, threeOrders, whichAnalysis, trueControl, trueJit].map((t) => twoMarks(t)),
+  ...[whichPaper, matchPaper, trueBuying, whichCode, trueStores, threeStores, trueLevels, threeOrders, whichAnalysis, trueControl, trueJit].map((t) => twoMarks(t)),
   tfOrders,
   tfJit,
 ];

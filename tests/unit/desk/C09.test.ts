@@ -32,6 +32,13 @@ describe('the shape of the questions', () => {
     }
   });
 
+  it('the statement of profit forgone shows the sum of the costs of the departures', () => {
+    for (const s of sheets(4)) {
+      const rows = Object.fromEntries((s.answer.at(-1)?.tables?.[0]?.rows ?? []).map((r) => [r[0], Number((r[1] ?? '').replace(/[*,]/g, ''))]));
+      expect(rows['**Costs caused by the departures**']).toBe((rows.Settlement ?? 0) + (rows.Hiring ?? 0) + (rows.Training ?? 0));
+    }
+  });
+
   it('the theory question asks about both matters, with each of three second parts', () => {
     const texts = sheets(5).map((s) => s.prompt.text);
     expect(new Set(texts.map((t) => t.includes('causes of overtime'))).size).toBe(2);

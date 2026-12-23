@@ -436,6 +436,44 @@ const groupShare = figureTemplate({
   },
 });
 
+/** The Towne plan: half of the saving on the standard labour cost, shared in proportion to wages. */
+const savingShared = figureTemplate({
+  id: 'C09.share-of-a-labour-saving', conceptId: 'c5', difficulty: 'medium', format: RUPEES,
+  build(rng) {
+    const [f, p, w] = [pickFirm(rng), pickPiece(rng), pickWorker(rng)];
+    // The bonus is a whole percentage of the wages, so that every share is a whole amount.
+    const pct = rng.int(3, 9);
+    const actual = rng.step(90_000, 300_000, 10_000);
+    const plan = (actual * (100 + 2 * pct)) / 100;
+    const std = rng.pick([20, 25, 30, 40, 45, 50, 60].filter((x) => (plan / x) % 10 === 0));
+    const units = plan / std;
+    const own = rng.step(9000, 20_000, 1000);
+    const saving = plan - actual;
+    const answer = (own * pct) / 100;
+    return {
+      text: `Under the bonus plan of ${f}, half of any saving on the standard labour cost goes to the workers, in proportion to their wages. The standard labour cost of ${p} is ${rupees(std)} a piece. In June ${count(units)} pieces were made for wages of ${rupees(actual)}. ${w} earned ${rupees(own)} of these wages. What bonus does ${w} receive?`,
+      hints: ['What should the labour for this output have cost?', 'Which part of the saving do the workers get, and what is one worker’s share in it?'],
+      working: [
+        { title: 'Standard labour cost', text: `${count(units)} × ${rupees(std)} = ${rupees(plan)}` },
+        { title: 'Saving', text: `${rupees(plan)} − ${rupees(actual)} = ${rupees(saving)}; half of it is ${rupees(saving / 2)}` },
+        { title: `Share of ${w}`, text: `${rupees(own)} ÷ ${rupees(actual)} × ${rupees(saving / 2)} = ${rupees(answer)}` },
+      ],
+      explanation: `The workers share ${rupees(saving / 2)}, half of the saving. ${w} gets ${rupees(answer)} of it. A plan of this kind is known as the Towne plan.`,
+      answer,
+      errors: [
+        err(2 * answer, 'Shared out the whole saving.', 'The firm keeps the other half.', true),
+        err(((saving / 2) * own) / plan, 'Set the wages against the standard labour cost.', 'The bonus is shared among the wages really paid.'),
+        err(answer / 2, 'Took half of the saving twice.', 'The half is taken once, before the sharing.'),
+        err((saving * own) / plan, 'Shared the whole saving on the standard labour cost.', 'Half is shared, and in proportion to the wages really paid.'),
+      ],
+    };
+  },
+  check(q) {
+    const [std = NaN, paid = NaN, own = NaN] = amounts(q);
+    return (own * (std * grab(q, /June ([\d,]+)/) - paid)) / (2 * paid);
+  },
+});
+
 export const schemeTemplates: Template[] = [
-  halseyPay, rowanPay, whichPays, allowedTime, wageRate, taylorPay, merrickPay, ganttBill, emersonPay, bedauxPay, groupShare,
+  halseyPay, rowanPay, whichPays, allowedTime, wageRate, taylorPay, merrickPay, ganttBill, emersonPay, bedauxPay, groupShare, savingShared,
 ].map((t) => twoMarks(t));

@@ -5,6 +5,7 @@ import { COUNT, PERCENT, RUPEES, amounts, count, err, figureTemplate, grab, mone
 import { twoMarks } from './C10.shared';
 import { RATE, pickJob, pickPiece, pickWorker } from './C09.shared';
 
+const ROUNDED = 'Rates are given to two decimal places.';
 const paise = RATE.text;
 
 // ---------------------------------------------------------------- c1
@@ -142,6 +143,7 @@ const afterRaise = figureTemplate({
     const more = raise + rng.pick([-5, 5, 10, 15, 20]);
     const answer = (wage * (100 + raise)) / (units * (100 + more));
     return {
+      conventions: [ROUNDED],
       text: `Workers at ${f} earn ${rupees(wage)} an hour and make ${units} ${p} an hour. The firm raises the hourly wage by ${raise}%. Output an hour goes up by ${more}%. What is the labour cost of one piece now?`,
       hints: ['Work out the new wage and the new output for one hour.'],
       working: [
@@ -286,6 +288,7 @@ const effectiveHour = figureTemplate({
     const total = pay * (1 + pct / 100) + bonus;
     const answer = total / (paid - idle);
     return {
+      conventions: [ROUNDED],
       text: `${w} earns ${rupees(pay)} a month for ${days} days of 8 hours. The firm adds contributions of ${pct}% of this pay and sets aside ${rupees(bonus)} a month for the yearly bonus. Normal idle time is ${idle} hours a month. What hourly rate should be charged to jobs, so that they bear the normal idle time?`,
       hints: ['What does the month cost the firm in all?', 'For how many hours can jobs be charged?'],
       working: [
@@ -322,27 +325,29 @@ const ratios = figureTemplate({
     const minutes = rng.pick([12, 15, 20, 30]);
     const output = Math.round(((worked * (0.85 + 0.3 * rng.next())) / minutes) * 6) * 10;
     const standard = (output * minutes) / 60;
-    const kind = rng.pick(['efficiency', 'volume'] as const);
+    const kind = rng.pick(['efficiency', 'volume', 'capacity'] as const);
     const [efficiency, capacity, volume] = [(100 * standard) / worked, (100 * worked) / available, (100 * standard) / available];
     if (standard % 1 !== 0 || Math.abs(efficiency - 100) < 2) return null;
-    const answer = kind === 'efficiency' ? efficiency : volume;
-    const name = kind === 'efficiency' ? 'labour efficiency ratio' : 'production volume ratio';
-    const other = kind === 'efficiency' ? volume : efficiency;
+    const answer = { efficiency, volume, capacity }[kind];
+    const name = { efficiency: 'labour efficiency ratio', volume: 'production volume ratio', capacity: 'capacity utilisation ratio' }[kind];
+    const [above, below] = { efficiency: [standard, worked], volume: [standard, available], capacity: [worked, available] }[kind] as [number, number];
+    const asEfficiency = err(efficiency, 'Compared the output with the hours worked.', 'That is the efficiency ratio. It says how fast the work went.', true);
+    const asVolume = err(volume, 'Compared the output with the hours available.', 'That is the volume ratio. It mixes the pace of work with the time lost.', true);
+    const asCapacity = err(capacity, 'Gave the share of the time that was worked.', 'That is the capacity ratio. It says nothing about the output.');
     return {
       text: `${workers} workers at ${f} were present for ${days} days of 8 hours. Of this time ${count(idle)} hours were idle. They made ${count(output)} ${p}, for which ${minutes} minutes a piece is the standard. What is the ${name}?`,
-      conventions: [kind === 'efficiency' ? 'Efficiency compares standard hours with the hours really worked.' : 'Production volume compares standard hours with all the hours available.'],
-      hints: ['Turn the output into standard hours.', 'With which hours are they compared?'],
+      conventions: [{ efficiency: 'Efficiency compares standard hours with the hours really worked.', volume: 'Production volume compares standard hours with all the hours available.', capacity: 'Capacity utilisation compares the hours really worked with all the hours available.' }[kind], ROUNDED],
+      hints: kind === 'capacity' ? ['How many hours were available?', 'Does the output matter for this ratio?'] : ['Turn the output into standard hours.', 'With which hours are they compared?'],
       working: [
         { title: 'Standard hours of the output', text: `${count(output)} × ${minutes} ÷ 60 = ${count(standard)} hours` },
         { title: 'Hours available and worked', text: `${workers} × ${days} × 8 = ${count(available)}; less ${count(idle)} idle = ${count(worked)} hours` },
-        { title: 'Ratio', text: `${count(standard)} ÷ ${count(kind === 'efficiency' ? worked : available)} × 100 = ${PERCENT.text(answer)}` },
+        { title: 'Ratio', text: `${count(above)} ÷ ${count(below)} × 100 = ${PERCENT.text(answer)}` },
       ],
       explanation: `Volume ratio = efficiency ratio × capacity ratio: ${PERCENT.text(efficiency)} × ${PERCENT.text(capacity)} = ${PERCENT.text(volume)}. The answer here is ${PERCENT.text(answer)}.`,
       answer,
       errors: [
-        err(other, kind === 'efficiency' ? 'Compared with the hours available.' : 'Compared with the hours worked.', kind === 'efficiency' ? 'Idle time is no fault of the pace of work, so it is left out when efficiency is measured.' : 'That is the efficiency ratio. The volume ratio takes in the idle time too.', true),
-        err(capacity, 'Gave the share of the time that was worked.', 'That is the capacity ratio. It says nothing about the output.'),
-        err(10_000 / answer, 'Turned the ratio upside down.', 'Standard hours come first: a higher output gives a higher ratio.'),
+        ...(kind === 'efficiency' ? [asVolume, asCapacity] : kind === 'volume' ? [asEfficiency, asCapacity] : [asEfficiency, err(volume, asVolume.mistake, asVolume.why), err(100 - capacity, 'Gave the share of the time that was idle.', 'That is the idle time ratio. The two add up to 100%.')]),
+        err(10_000 / answer, 'Turned the ratio upside down.', kind === 'capacity' ? 'The hours worked are a part of the hours available, so the ratio stays below 100%.' : 'Standard hours come first: a higher output gives a higher ratio.'),
         err((100 * (standard + idle)) / available, 'Added the idle hours to the standard hours.', 'Idle hours yield no output.'),
       ],
     };
@@ -350,7 +355,9 @@ const ratios = figureTemplate({
   check(q) {
     const available = grab(q, /^(\d+) workers/) * grab(q, /for (\d+) days/) * 8;
     const standard = (grab(q, /made ([\d,]+)/) * grab(q, /which (\d+) minutes/)) / 60;
-    return (100 * standard) / (/efficiency/.test(q.prompt.text) ? available - grab(q, /time ([\d,]+) hours/) : available);
+    const worked = available - grab(q, /time ([\d,]+) hours/);
+    if (/capacity/.test(q.prompt.text)) return (100 * worked) / available;
+    return (100 * standard) / (/efficiency/.test(q.prompt.text) ? worked : available);
   },
 });
 
@@ -370,16 +377,17 @@ const turnoverRate = figureTemplate({
     const [kind, name, formula] = rng.pick([
       ['separation', 'separation', 'Workers who left ÷ average number of workers × 100'],
       ['replacement', 'replacement', 'Workers replaced ÷ average number of workers × 100'],
+      ['additions', 'additions', 'Workers who joined ÷ average number of workers × 100'],
       ['flux', 'flux', 'Half of (workers who joined + workers who left) ÷ average number of workers × 100'],
     ] as const);
     const answer = t[kind];
-    const n = { separation: left, replacement: replaced, flux: (joined + left) / 2 }[kind];
+    const n = { separation: left, replacement: replaced, additions: joined, flux: (joined + left) / 2 }[kind];
     if ((opening + m.closing) % 2 !== 0) return null;
-    const names = { separation: 'separations', replacement: 'replacements', flux: 'both movements' } as const;
-    const rest = (['separation', 'replacement', 'flux'] as const).filter((k) => k !== kind);
+    const names = { separation: 'separations', replacement: 'replacements', additions: 'all who joined', flux: 'both movements' } as const;
+    const rest = (['separation', 'replacement', 'additions', 'flux'] as const).filter((k) => k !== kind);
     return {
       text: `${f} had ${count(opening)} workers at the start of the year and ${count(m.closing)} at the end. During the year ${count(left)} left and ${count(joined)} joined. Of those who joined, ${count(replaced)} filled vacant places and the others filled new posts. What is the labour turnover rate by the ${name} method?`,
-      conventions: kind === 'flux' ? ['The flux method takes half of all movements, that is, of workers who joined and workers who left.'] : [],
+      conventions: [...(kind === 'flux' ? ['The flux method takes half of all movements, that is, of workers who joined and workers who left.'] : []), ROUNDED],
       hints: ['Find the average number of workers first.', 'Which movement does this method count?'],
       working: [
         { title: 'Average number', text: `(${count(opening)} + ${count(m.closing)}) ÷ 2 = ${count(t.average)}` },
@@ -390,7 +398,6 @@ const turnoverRate = figureTemplate({
       answer,
       errors: [
         ...rest.map((k, i) => err(t[k], `Used the ${k} method.`, `That method counts ${names[k]}. This one counts ${names[kind]}.`, i === 0 ? true : undefined)),
-        err(t.additions, 'Counted all who joined.', 'New posts are not turnover. The method asked for counts other movements.'),
         err((100 * n) / opening, 'Divided by the number at the start.', 'The rate is taken on the average number of workers.'),
       ],
     };
@@ -399,7 +406,7 @@ const turnoverRate = figureTemplate({
     const average = (grab(q, /had ([\d,]+)/) + grab(q, /and ([\d,]+) at the end/)) / 2;
     const [left, joined, replaced] = [grab(q, /year ([\d,]+) left/), grab(q, /and ([\d,]+) joined/), grab(q, /joined, ([\d,]+) filled/)];
     const t = q.prompt.text;
-    return (100 * (/separation method/.test(t) ? left : /replacement method/.test(t) ? replaced : (left + joined) / 2)) / average;
+    return (100 * (/separation method/.test(t) ? left : /replacement method/.test(t) ? replaced : /additions method/.test(t) ? joined : (left + joined) / 2)) / average;
   },
 });
 

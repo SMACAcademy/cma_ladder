@@ -161,13 +161,35 @@ describe('C07 material, stock levels and order size: templates', () => {
     }
   });
 
+  it('where two changes cancel, each wrong option is what one of them alone would do, or that without the root', () => {
+    let seen = 0;
+    for (let seed = 1; seed <= 200; seed++) {
+      const q = build<McqQuestion>(templates, 'C07.what-moves-the-eoq', seed);
+      if (answerOf(q) !== 'It stays as it was') continue;
+      seen += 1;
+      expect(q.prompt.text).toMatch(/four times as large|one quarter/);
+      expect(q.options.map((o) => o.text)).toEqual(expect.arrayContaining(['It becomes twice as large', 'It falls to one half']));
+    }
+    expect(seen).toBeGreaterThan(10);
+  });
+
+  it('the kind of code follows from what is printed', () => {
+    for (let seed = 1; seed <= 200; seed++) {
+      const q = build<McqQuestion>(templates, 'C07.which-code', seed);
+      const text = q.prompt.text.split('\n')[0] ?? '';
+      const mixed = /[A-Z]{2}\d/.test(text);
+      const kind = mixed ? 'Combination' : / to \d/.test(text) ? 'Block' : /\d\.\d/.test(text) ? 'Decimal' : /\d/.test(text) ? 'Numerical' : 'Alphabetical';
+      expect(answerOf(q), text).toBe(`${kind} code`);
+    }
+  });
+
   it('keyed documents and analyses follow simple rules', () => {
     const papers: [RegExp, string][] = [
       [/lists each part|one list/, 'Bill of material'], [/reorder level|special alloy/, 'Purchase requisition'], [/buyer writes|commits itself/, 'Purchase order'],
       [/unloaded|really arrived/, 'Goods received note'], [/foreman asks|charged to a job/, 'Material requisition'], [/another job nearby|next workshop/, 'Material transfer note'], [/faulty pieces|wrong grade/, 'Material return note'],
     ];
     const analyses: [RegExp, string][] = [
-      [/multiplied by price|money spent|Low-value/, 'ABC analysis'], [/fuse|could run without|danger to patients/, 'VED analysis'],
+      [/multiplied by price|money spent|year’s spending/, 'ABC analysis'], [/fuse|could run without|danger to patients/, 'VED analysis'],
       [/no issue|every day|fast, slow/, 'FSN analysis'], [/₹ 5,000|unit price|one piece/, 'HML analysis'],
     ];
     for (let seed = 1; seed <= 200; seed++) {

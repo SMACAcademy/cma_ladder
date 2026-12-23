@@ -74,7 +74,7 @@ const costAtEoq = figureTemplate({
     if (!c) return null;
     const r = plan(c.demand, c.lot, c.perOrder, c.price, c.rate);
     return {
-      text: `${f} needs ${count(c.demand)} ${i.many} of ${i.name} a year and buys them in economic lots of ${count(c.lot)}. An order costs ${rupees(c.perOrder)}, a ${i.one} costs ${rupees(c.price)}, and carrying cost is ${c.rate}% of the value of stock a year. What do ordering and carrying cost together in a year?`,
+      text: `${f} needs ${count(c.demand)} ${i.many} of ${i.name} a year, bought in economic lots of ${count(c.lot)}. An order costs ${rupees(c.perOrder)}, a ${i.one} costs ${rupees(c.price)}, and carrying cost is ${c.rate}% of the value of stock a year. What do ordering and carrying cost together in a year?`,
       conventions: [EVEN_USE, 'The price paid for the material itself is left out.'],
       hints: ['How many orders are placed?', 'How much stock is held on an average day?'],
       working: [
@@ -171,7 +171,7 @@ const gap = figureTemplate({
 const rateBack = figureTemplate({
   id: 'C07.carrying-rate-behind-eoq', conceptId: 'c4', difficulty: 'complex', format: PERCENT,
   build(rng) {
-    const [f, i, c] = [pickFirm(rng), pickItem(rng), orderCase(rng, (x) => x.price <= 80)];
+    const [f, i, c] = [pickFirm(rng), pickItem(rng), orderCase(rng, (x) => x.price !== 100)];
     if (!c) return null;
     return {
       text: `${f} buys ${i.name} at ${rupees(c.price)} a ${i.one} in economic lots of ${count(c.lot)} ${i.many}. Yearly use is ${count(c.demand)} ${i.many}, and an order costs ${rupees(c.perOrder)}. What carrying cost, as a yearly percentage of the price, lies behind this lot size?`,
@@ -188,7 +188,7 @@ const rateBack = figureTemplate({
         err(c.rate / 2, 'Spread the carrying cost over a whole lot.', 'On average only half a lot is held, so each unit carries twice as much.', true),
         err(c.rate * 2, 'Halved the average stock again.', 'Half a lot is the average stock.'),
         err(c.carry, 'Gave the carrying cost in rupees as a percentage.', 'The rupees have to be compared with the price.'),
-        err(c.rate * 1.5, 'Added half as much again for the stock in hand when an order arrives.', 'A new lot arrives as the last one runs out.'),
+        err(c.rate / c.orders, 'Set the cost of one order against the stock carried all year.', 'The orders of the whole year are compared with the stock carried for the whole year.'),
       ],
     };
   },
@@ -198,7 +198,7 @@ const rateBack = figureTemplate({
   },
 });
 
-/** What happens to the order size when its causes change; every change has a clean square root. */
+/** What happens to the order size when its causes change; every change has a clean square root, and where two cancel, so has each alone. */
 const CHANGES: { say: string; root: number }[] = [
   { say: 'yearly demand becomes four times as large', root: 2 },
   { say: 'the cost of placing an order becomes four times as large', root: 2 },
@@ -206,12 +206,12 @@ const CHANGES: { say: string; root: number }[] = [
   { say: 'yearly demand falls to one quarter', root: 0.5 },
   { say: 'the yearly cost of carrying a unit becomes four times as large', root: 0.5 },
   { say: 'a cheaper warehouse cuts the cost of carrying a unit to one quarter', root: 2 },
-  { say: 'yearly demand doubles, and the cost of carrying a unit doubles as well', root: 1 },
+  { say: 'yearly demand and the cost of carrying a unit both become four times as large', root: 1 },
   { say: 'the cost of an order doubles, and the cost of carrying a unit falls to half', root: 2 },
-  { say: 'yearly demand doubles, and the cost of an order falls to half', root: 1 },
+  { say: 'yearly demand becomes four times as large, and the cost of an order falls to one quarter', root: 1 },
   { say: 'yearly demand falls to half, and the cost of carrying a unit doubles', root: 0.5 },
   { say: 'yearly demand and the cost of an order both double', root: 2 },
-  { say: 'the cost of an order and the cost of carrying a unit both rise by half', root: 1 },
+  { say: 'the cost of an order and the cost of carrying a unit both fall to one quarter', root: 1 },
 ];
 const OUTCOMES = new Map([[2, 'It becomes twice as large'], [0.5, 'It falls to one half'], [1, 'It stays as it was'], [4, 'It becomes four times as large'], [0.25, 'It falls to one quarter']]);
 const outcome = (k: number) => OUTCOMES.get(k) as string;
