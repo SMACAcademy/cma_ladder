@@ -1,0 +1,194 @@
+/** C47.d1 and C47.d2: economic value added from first figures, and two divisions before and after research is treated as an investment. */
+import { costOfEquity, debtAfterTax, eva, wacc } from '@/engine/costing/divisions';
+import type { Rng } from '@/generators/rng';
+import type { DeskSheet } from '../types';
+import { grab, percentCheck, rupeeCheck, statement } from '../P08/C22.kit';
+import { agrees, clean, figure, inr, num, pickFirm, step, unitsFor } from './kit';
+
+const unitOf = unitsFor('C47');
+const txt = (x: number) => String(Math.round(x * 100) / 100);
+
+// ---------------------------------------------------------------- d1
+
+/** Rates that need no rounding: cost of equity, loan after tax and their average are all whole. */
+const RATES = [[10, 30], [8, 25], [12, 25], [10, 20], [15, 20]].flatMap(([interest, tax]) => [6, 7, 8].flatMap((rf) => [12, 13, 14, 15, 16].flatMap((rm) => [0.8, 1.2, 1.25, 1.5].flatMap((beta) => [50, 60, 75, 80].map((w) => {
+  const ke = costOfEquity(rf, beta, rm);
+  const kd = debtAfterTax(interest as number, tax as number);
+  return { interest: interest as number, tax: tax as number, rf, rm, beta, w, ke, kd, k: wacc([{ amount: w, cost: ke }, { amount: 100 - w, cost: kd }]) };
+}))))).filter((x) => [x.ke, x.kd, x.k].every((v) => Math.abs(v - Math.round(v)) < 1e-9) && x.ke > x.interest && x.ke <= 20)
+  .map((x) => ({ ...x, ke: Math.round(x.ke), kd: Math.round(x.kd), k: Math.round(x.k) }));
+
+function buildEva(rng: Rng): DeskSheet | null {
+  const p = rng.pick(RATES);
+  const capital = rng.step(60_00_000, 2_40_00_000, 20_00_000);
+  const equity = (capital * p.w) / 100;
+  const debt = capital - equity;
+  const charge = (capital * p.k) / 100;
+  const pbit = rng.step(12_00_000, 72_00_000, 1_00_000);
+  const nopat = (pbit * (100 - p.tax)) / 100;
+  const value = eva(nopat, capital, p.k);
+  const interest = (debt * p.interest) / 100;
+  const net = ((pbit - interest) * (100 - p.tax)) / 100;
+  if (!clean(equity, debt, charge, nopat, interest, net) || value < 1_00_000 || value > nopat * 0.5) return null;
+  const firm = pickFirm(rng);
+  return {
+    prompt: {
+      text: `The figures of ${firm} for the year ended 31 March 2026 are given below. The rate on government bonds is ${p.rf}%, the expected return of the share market ${p.rm}%, and the beta of the shares of the company ${p.beta}. The rate of income tax is ${p.tax}%.\n\n(a) Find the cost of equity, the cost of the loan after tax and the weighted average cost of capital.\n(b) Find the economic value added (EVA) of the year.\n(c) Find the net profit. The directors say that the whole net profit is new wealth for the shareholders. Do you agree?`,
+      tables: [{ head: ['Particulars', 'Amount'], rows: [['Profit before interest and tax', inr(pbit)], ['Shareholders’ funds', inr(equity)], [`${p.interest}% loan`, inr(debt)]] }],
+    },
+    conventions: ['Find the cost of equity by the capital asset pricing model.', 'Weigh the two sources by the amounts given. They did not change during the year.', 'Interest is allowed as an expense for income tax.'],
+    checkpoints: [
+      percentCheck('ke', 'Cost of equity', p.ke, 'Beta applies to the market return less the rate on bonds.'),
+      percentCheck('k', 'Weighted average cost of capital', p.k, 'Weigh the cost of equity and the after-tax cost of the loan by their amounts.'),
+      rupeeCheck('nopat', 'Operating profit after tax', nopat, 'Take the tax off the profit before interest.', undefined, 0),
+      rupeeCheck('eva', 'Economic value added', value, 'Charge the average cost on all the capital.', (own) => (own.nopat ?? 0) - (capital * (own.k ?? 0)) / 100),
+      rupeeCheck('net', 'Net profit', net, 'Now interest comes off, and then tax.', (own) => (own.nopat ?? 0) - (debt * p.kd) / 100),
+    ],
+    answer: [
+      {
+        text: [
+          '**(a) Cost of capital**',
+          `- Cost of equity: ${p.rf}% + ${p.beta} × (${p.rm}% − ${p.rf}%) = ${p.rf}% + ${txt(p.beta * (p.rm - p.rf))}% = **${p.ke}%**`,
+          `- Cost of the loan after tax: ${p.interest}% × (1 − ${p.tax}%) = **${p.kd}%**`,
+          `- Weights: equity ${p.w}%, loan ${100 - p.w}%`,
+          `- Weighted average cost of capital: ${p.ke}% × ${p.w}% + ${p.kd}% × ${100 - p.w}% = **${p.k}%**`,
+        ].join('\n'),
+      },
+      {
+        text: '**(b) Economic value added**',
+        tables: [statement('Economic value added for the year ended 31 March 2026 (₹)', ['Amount'], [
+          ['Profit before interest and tax', pbit],
+          [`Less: income tax at ${p.tax}%`, pbit - nopat],
+          ['Operating profit after tax', nopat],
+          [`Less: capital charge, ${p.k}% of ${num(capital)}`, charge],
+          ['**Economic value added**', value],
+        ])],
+      },
+      {
+        text: [
+          '**(c) Net profit and value**',
+          `Interest: ${p.interest}% of ${inr(debt)} = ${inr(interest)}. Net profit: (${inr(pbit)} − ${inr(interest)}) × ${100 - p.tax}% = **${inr(net)}**.`,
+          `The directors are not right. The net profit has paid the lenders but not the shareholders. At the same risk these could have earned ${p.ke}% of ${inr(equity)} = ${inr((equity * p.ke) / 100)} elsewhere. Only the rest, ${inr(net)} − ${inr((equity * p.ke) / 100)} = ${inr(value)}, is new wealth. This is the EVA found in (b).`,
+        ].join('\n'),
+      },
+    ],
+    guide: [
+      step(1, `Cost of equity: ${p.ke}%`),
+      step(1, `Cost of the loan after tax: ${p.kd}%`),
+      step(1, `Weighted average cost of capital: ${p.k}%`),
+      step(1, `Operating profit after tax: ${inr(nopat)}`),
+      step(1, `Capital charge of ${inr(charge)} and EVA of ${inr(value)}`),
+      step(1, `Net profit: ${inr(net)}`),
+      step(1, 'Disagrees, because the net profit does not cover what the shareholders could earn elsewhere'),
+    ],
+    watch: [
+      `The market return of ${p.rm}% is not the premium. Take the rate on bonds off first.`,
+      'EVA starts from the profit **before** interest. If you take interest off as well, the lenders are paid twice.',
+      'Use part (c) to check part (b): net profit less the cost of the shareholders’ funds must give the same EVA.',
+    ],
+  };
+}
+
+function verifyEva(s: DeskSheet): boolean {
+  const [rf, rm, beta, tax] = [grab(s, /bonds is (\d+)%/), grab(s, /market (\d+)%/), grab(s, /company ([\d.]+)\. The rate/), grab(s, /tax is (\d+)%/)];
+  const loan = s.prompt.tables?.[0]?.rows[2]?.[0] ?? '';
+  const [pbit, e, d] = [figure(s, 'Profit before interest and tax'), figure(s, 'Shareholders’ funds'), figure(s, loan)];
+  const ke = rf * (1 - beta) + rm * beta;
+  const net = (pbit - (d * parseInt(loan, 10)) / 100) * (1 - tax / 100);
+  const value = net - (e * ke) / 100;
+  const nopat = pbit * (1 - tax / 100);
+  return agrees(s, { ke, k: (100 * (nopat - value)) / (e + d), nopat, eva: value, net });
+}
+
+export const evaUnit = unitOf(1, 'EVA from the cost of equity to the net profit', 'Cost of capital, economic value added and a comment on the net profit', { build: buildEva, verify: verifyEva });
+
+// ---------------------------------------------------------------- d2
+
+const PAIRS = [['Vaccines', 'Syringes'], ['Seeds', 'Sprayers'], ['Software', 'Printers'], ['Batteries', 'Torches'], ['Dyes', 'Buckets']] as const;
+
+function buildResearch(rng: Rng): DeskSheet | null {
+  const [a, b] = rng.pick(PAIRS);
+  const [k, years] = [rng.pick([10, 12, 15]), rng.pick([4, 5])];
+  const research = rng.step(8_00_000, 24_00_000, 2_00_000);
+  const part = research / years;
+  const ca = rng.step(40_00_000, 90_00_000, 5_00_000);
+  const cb = rng.step(40_00_000, 90_00_000, 5_00_000);
+  const [before1, before2] = [rng.step(1_00_000, 4_00_000, 50_000), rng.step(3_00_000, 8_00_000, 50_000)];
+  const [na, nb] = [before1 + (ca * k) / 100, before2 + (cb * k) / 100];
+  const after1 = eva(na + research - part, ca + research, k);
+  if (!clean(part, na, nb, after1, (research * k) / 100) || before2 < before1 + 1_00_000 || after1 < before2 + 50_000 || ca === cb) return null;
+  const firm = pickFirm(rng);
+  return {
+    prompt: {
+      text: `${firm} has two divisions. The head of the division with the higher economic value added (EVA) receives a bonus. The cost of capital of both divisions is ${k}%. At the start of the year the ${a} division spent ${inr(research)} on research, and all of it was charged against this year’s profit. The ${b} division does no research. The figures are given below.\n\n(a) Find the EVA of each division from these figures. Who gets the bonus?\n(b) The research will bring sales for ${years} years. Find the EVA of the ${a} division again if the research is treated as an investment and written off evenly over ${years} years.\n(c) Which way of working should the company use for its bonus, and why? Name one difficulty.`,
+      tables: [{ head: ['Particulars', a, b], rows: [['Operating profit after tax', inr(na), inr(nb)], ['Capital employed at the start of the year', inr(ca), inr(cb)]] }],
+    },
+    conventions: ['The profits are after the charge for research. Ignore any effect of the change on income tax.', 'Charge for the capital at the start of the year. In (b), add the research to it in full.'],
+    checkpoints: [
+      rupeeCheck('eva1', `EVA of ${a} as reported`, before1, `Take ${k}% of the capital from the profit.`),
+      rupeeCheck('eva2', `EVA of ${b}`, before2, `Take ${k}% of the capital from the profit.`),
+      rupeeCheck('profit', `Adjusted profit of ${a}`, na + research - part, `Add the research back, and take off one part in ${years}.`, undefined, 0),
+      rupeeCheck('charge', `Adjusted capital charge of ${a}`, ((ca + research) * k) / 100, 'The research now belongs to the capital.', undefined, 0),
+      rupeeCheck('adj', `Adjusted EVA of ${a}`, after1, 'Adjusted profit less adjusted charge.', (own) => (own.profit ?? 0) - (own.charge ?? 0)),
+      rupeeCheck('gain', `Rise in the EVA of ${a} through the adjustment`, after1 - before1, 'Compare the two figures of the same division.', (own) => (own.adj ?? 0) - (own.eva1 ?? 0)),
+    ],
+    answer: [
+      {
+        text: '**(a) As reported**',
+        tables: [statement('EVA with research charged at once (₹)', [a, b], [
+          ['Operating profit after tax', na, nb],
+          [`Less: capital charge at ${k}%`, (ca * k) / 100, (cb * k) / 100],
+          ['**Economic value added**', before1, before2],
+        ])],
+      },
+      { text: `The head of ${b} gets the bonus, with ${inr(before2)} against ${inr(before1)}.` },
+      {
+        text: `**(b) Research treated as an investment**\nCharge of this year: ${inr(research)} ÷ ${years} = ${inr(part)}.`,
+        tables: [statement(`Adjusted EVA of ${a} (₹)`, ['Amount'], [
+          ['Operating profit after tax as reported', na],
+          ['Add: research charged', research],
+          ['Less: part written off this year', part],
+          ['Adjusted operating profit after tax', na + research - part],
+          [`Less: capital charge, ${k}% of ${num(ca + research)}`, ((ca + research) * k) / 100],
+          ['**Adjusted economic value added**', after1],
+        ])],
+      },
+      { text: `The EVA of ${a} rises by ${inr(after1 - before1)} to ${inr(after1)}. It is now higher than the ${inr(before2)} of ${b}.` },
+      {
+        text: [
+          '**(c) Recommendation**',
+          `The company should use the adjusted figure. The research serves ${years} years, so one year should not bear all of it. With the reported figure a head could win the bonus simply by stopping research, and the company would pay for that later. The adjustment also adds the research to the capital, so it still has to earn its cost.`,
+          `One difficulty: nobody knows whether the research will really bring sales for ${years} years. If it fails, the rest must be written off at once. More adjustments would also make the figure harder to explain.`,
+        ].join('\n'),
+      },
+    ],
+    guide: [
+      step(1, `EVA as reported: ${inr(before1)} for ${a} and ${inr(before2)} for ${b}`),
+      step(0.5, `Bonus goes to the head of ${b}`),
+      step(1, `Part written off, ${inr(part)}, and adjusted profit of ${inr(na + research - part)}`),
+      step(1, `Capital with the research, and a charge of ${inr(((ca + research) * k) / 100)}`),
+      step(1, `Adjusted EVA of ${inr(after1)}`),
+      step(0.5, `Says that ${a} now leads`),
+      step(1, 'Recommends the adjusted figure, with a reason that looks beyond this year'),
+      step(1, 'A real difficulty, such as the unknown life of the research'),
+    ],
+    watch: [
+      'Two things change in (b): the profit **and** the capital. Many answers forget the second.',
+      `The profit goes up by the research less one part in ${years}, not by the whole amount.`,
+      'In (c), give a reason and a difficulty. A bare “use the adjusted figure” earns little.',
+    ],
+  };
+}
+
+function verifyResearch(s: DeskSheet): boolean {
+  const k = grab(s, /divisions is (\d+)%/) / 100;
+  const r = grab(s, /spent ₹ ([\d,]+) on research/);
+  const y = grab(s, /evenly over (\d) years/);
+  const [p1, p2] = [1, 2].map((c) => figure(s, 'Operating profit after tax', c)) as [number, number];
+  const [c1, c2] = [1, 2].map((c) => figure(s, 'Capital employed at the start of the year', c)) as [number, number];
+  const gain = r - r / y - r * k;
+  const eva1 = p1 - k * c1;
+  return eva1 < p2 - k * c2 && eva1 + gain > p2 - k * c2 && agrees(s, { eva1, eva2: p2 - k * c2, profit: p1 + r - r / y, charge: k * (c1 + r), adj: eva1 + gain, gain });
+}
+
+export const researchUnit = unitOf(2, 'Two divisions: research as an investment', 'EVA as reported and adjusted, and a fair basis for a bonus', { build: buildResearch, verify: verifyResearch });
