@@ -169,13 +169,13 @@ describe('practiceTarget', () => {
   });
 
   it('mistake review loads only the topics of the open mistakes and serves their exact questions', async () => {
-    const progress = wrongOn(['hw:A09:02', 'hw:A13:01', 'hw:A09:999', 'hw:A09:04']);
+    const progress = wrongOn(['hw:A09:02', 'hw:A13:01', 'hw:A09:999', 'hw:A09:06']);
     const loaded = await practiceTarget('mistakes', 'P02')?.load(progress);
     // A13 is not on the device: left out. hw:A09:999 no longer exists: skipped.
     expect(new Set(loaded?.templates.map((t) => t.topicId))).toEqual(new Set(['A09']));
     const plan = loaded?.planner(progress, 'L1:practice:mistakes:P02:0');
     expect(plan?.levelId).toBe('practice:mistakes:P02');
-    expect(plan?.questions.map((q) => q.id)).toEqual(['hw:A09:02', 'hw:A09:04']);
+    expect(plan?.questions.map((q) => q.id)).toEqual(['hw:A09:02', 'hw:A09:06']);
   });
 
   it('mistake review is not available with nothing to review, and fails as not on the device when no topic loads', async () => {
