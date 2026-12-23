@@ -339,8 +339,8 @@ const fundItems: ((o: Org, rng: Rng) => TfItem)[] = [
     const x = rupees(amount(rng, 2000, 20000));
     return {
       statement: ok
-        ? `${f.spentHead} of ${x}, met by ${o.name} out of its ${f.name}, are deducted from the ${f.name}.`
-        : `${f.spentHead} of ${x}, met by ${o.name} out of its ${f.name}, are debited to the Income and Expenditure Account.`,
+        ? `The ${x} that ${o.name} spends on ${lower(f.spentHead).replace(/ (?:awarded|paid)$/, '')}, out of its ${f.name}, is deducted from the ${f.name}.`
+        : `The ${x} that ${o.name} spends on ${lower(f.spentHead).replace(/ (?:awarded|paid)$/, '')}, out of its ${f.name}, is debited to the Income and Expenditure Account.`,
       answer: ok,
       reason: 'Spending on the purpose of a special fund is deducted from the fund; only an excess over the fund balance would be charged to the Income and Expenditure Account.',
       mistake: ok ? 'Charged the fund’s spending to income.' : 'Accepted charging the fund’s spending to income.',
@@ -367,8 +367,8 @@ const fundItems: ((o: Org, rng: Rng) => TfItem)[] = [
 function judgeFund(t: string): boolean | undefined {
   if (/investments of the .+ is added to the/.test(t)) return true;
   if (/investments of the .+ is credited to its Income/.test(t)) return false;
-  if (/out of its .+, are deducted from the/.test(t)) return true;
-  if (/out of its .+, are debited to the Income/.test(t)) return false;
+  if (/out of its .+, is deducted from the/.test(t)) return true;
+  if (/out of its .+, is debited to the Income/.test(t)) return false;
   if (/is shown on the liabilities side and its investments on the assets side/.test(t)) return true;
   if (/are set off against each other/.test(t)) return false;
   return undefined;
@@ -376,6 +376,7 @@ function judgeFund(t: string): boolean | undefined {
 
 export const tfFundsTemplate = tfTemplate({
   id: 'A13.tf-special-funds',
+  version: 2,
   conceptId: 'c6',
   difficulty: 'medium',
   items: fundItems,
@@ -611,6 +612,16 @@ const P_CAP = 'Liabilities side, added to the capital fund';
 const P_NONE = 'Not shown in the Balance Sheet';
 const PLACES = [P_CL, P_CA, P_FUND, P_INV, P_CAP, P_NONE];
 
+/** What each wrong place says about the item. */
+const PLACE_SLIPS: Record<string, string> = {
+  [P_CL]: 'Took it for an amount the organisation has to pay.',
+  [P_CA]: 'Took it for something the organisation will use or collect within the year.',
+  [P_FUND]: 'Took it for a fund kept for a stated purpose.',
+  [P_INV]: 'Took it for an investment.',
+  [P_CAP]: 'Took it for a part of the capital fund.',
+  [P_NONE]: 'Left it out of the Balance Sheet.',
+};
+
 interface PlaceItem {
   phrase: (o: Org, x: string) => string;
   right: string;
@@ -632,13 +643,13 @@ const PLACE_ITEMS: PlaceItem[] = [
 ];
 
 export const mcqBalanceSheetTemplate: Template<McqQuestion> = {
-  ...meta('A13.mcq-balance-sheet-placement', 'c7', 'mcq', 'easy', 1, 2),
+  ...meta('A13.mcq-balance-sheet-placement', 'c7', 'mcq', 'easy', 1, 3),
   generate(rng) {
     const o = pickOrg(rng);
     const item = rng.pick(PLACE_ITEMS);
     const x = rupees(amount(rng, ...(item.range ?? [2000, 100000, 1000])));
     const errors: CommonError<string>[] = PLACES.filter((p) => p !== item.right).map((p) =>
-      p === item.key ? err(p, item.keyMistake, item.why, true) : err(p, `Placed it as: ${p.charAt(0).toLowerCase()}${p.slice(1)}.`, item.why),
+      p === item.key ? err(p, item.keyMistake, item.why, true) : err(p, PLACE_SLIPS[p] ?? '', item.why),
     );
     return mcqBody(rng, {
       prompt: rich(`${item.phrase(o, x)}: where is this shown in the Balance Sheet of ${o.name} on 31 March?`),

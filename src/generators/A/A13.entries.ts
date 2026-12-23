@@ -16,6 +16,7 @@ import {
   FY_END,
   LIFE_RULE,
   LEGACY_RULE,
+  PRACTICE,
   WHOLE,
   entryBody,
   entryOk,
@@ -304,7 +305,7 @@ function readSub(rows: string[][] | undefined): SubFigures {
 }
 
 export const formatSubscriptionsAccountTemplate: Template<FormatQuestion> = {
-  ...meta('A13.format-subscriptions-account', 'c2', 'format', 'medium', 4),
+  ...meta('A13.format-subscriptions-account', 'c2', 'format', 'medium', 4, 2),
   generate(rng) {
     const o = pickOrg(rng);
     const y = pickYear(rng);
@@ -320,7 +321,7 @@ export const formatSubscriptionsAccountTemplate: Template<FormatQuestion> = {
         ]),
         [subTable(y, f)],
       ),
-      conventions: [FY_END, WHOLE, 'Subscriptions outstanding on 31 March include any arrears of earlier years still unpaid.', 'The opening balances and the cash received are filled in.'],
+      conventions: [FY_END, WHOLE, 'Subscriptions outstanding on 31 March include any arrears of earlier years still unpaid.', 'The opening balances and the cash received are filled in.', PRACTICE],
       hints: ['Outstanding subscriptions are a debit balance (an asset); subscriptions in advance a credit balance (a liability).', 'The closing balances are carried down on the side opposite to where they will be brought down.', 'The transfer to the Income and Expenditure Account balances the account.'],
       working: [{ title: 'Transfer to income', text: `${rupees(f.adv1)} + ${rupees(f.recv)} + ${rupees(f.out2)} - ${rupees(f.out1)} - ${rupees(f.adv2)} = ${rupees(inc)}` }],
       explanation: `The credit side (opening advance, cash, closing outstanding) exceeds the opening outstanding and the closing advance by ${rupees(inc)}, the subscription income of the year.`,

@@ -259,6 +259,7 @@ const lesson: LessonBlock[] = [
         ['Interest on drawings', 'Credited to the Profit and Loss Account', 'Added to drawings (less capital)'],
         ['Goods withdrawn by the proprietor', 'Deducted from purchases, at cost', 'Added to drawings (less capital)'],
         ['Free samples', 'Deducted from purchases, at cost', 'Added to advertisement'],
+        ['Goods sent on approval, not yet accepted, but recorded as sold', 'Deducted from sales at the selling price; the goods join the closing stock at cost', 'Deducted from sundry debtors at the selling price; the goods are part of the stock'],
         ['Goods lost by fire, partly insured', 'Credit side of the Trading Account, at cost', 'Claim is a current asset; the rest is a loss in the Profit and Loss Account'],
       ],
     },
@@ -343,6 +344,7 @@ const cards: Card[] = [
   card(19, 'c5', 'Debtors in the Balance Sheet', 'Sundry debtors − further bad debts − new provision for doubtful debts, as a current asset.', `${r(180000)} − ${r(4000)} − 5% of ${r(176000)} = ${r(167200)}.`, 'Working out the provision before taking off the further bad debts.'),
   card(17, 'c9', 'What does the Manufacturing Account find?', 'The cost of goods manufactured: opening work-in-progress + raw materials consumed + factory wages + factory overheads − closing work-in-progress.', `${r(10000)} + ${r(300000)} + ${r(150000)} + ${r(50000)} − ${r(15000)} = ${r(495000)}.`, 'Including office salaries or selling expenses, which belong to the Profit and Loss Account.'),
   card(18, 'c9', 'Raw materials consumed', 'Opening stock of raw materials + purchases and carriage inwards on them − closing stock of raw materials.', `${r(20000)} + ${r(310000)} − ${r(30000)} = ${r(300000)}.`, 'Bringing the closing stock of raw materials into the Trading Account; only finished goods belong there.'),
+  card(20, 'c2', 'Commission of a manager on net profit', 'Before charging the commission: profit × rate ÷ 100. After charging it: profit × rate ÷ (100 + rate). It is an expense, and a liability until it is paid.', `Profit before commission ${r(110000)}, rate 10%: ${r(11000)} on the profit before charging it; ${r(10000)} on the profit after charging it.`, 'Taking 10% of the profit before commission when the rate is on the profit left after it.'),
   card(11, 'c6', 'Goods withdrawn by the proprietor', 'Drawings A/c Dr, Purchases A/c Cr, at cost (not selling price).', `Goods costing ${r(6000)} (selling price ${r(8000)}) taken: Drawings Dr ${r(6000)}, Purchases Cr ${r(6000)}.`, 'Crediting Sales at the selling price; nothing was sold.'),
   card(12, 'c6', 'Interest on capital and interest on drawings', 'Interest on capital: P&L Dr, Capital Cr. Interest on drawings: Drawings Dr, P&L (income) Cr.', `Capital ${r(200000)} at 6%: interest ${r(12000)} debited to P&L and added to capital.`, 'Treating interest on capital as an income of the business.'),
   card(13, 'c7', 'Goods lost by fire, partly insured', 'Credit the Trading Account with the cost; the claim is an asset; the part not covered is debited to the P&L.', `Cost ${r(40000)}, claim ${r(30000)}: Trading Cr ${r(40000)}; claim ${r(30000)} asset; loss ${r(10000)} in P&L.`, 'Charging the whole cost as the loss and ignoring the claim.'),
@@ -609,6 +611,7 @@ const handwritten: Question[] = [
     conventions: [
       FY_END,
       'In the Trading Account, show purchases in one row after deducting purchases returns and goods withdrawn, and sales in one row after deducting sales returns.',
+      'Longer than an exam question: this is practice in setting out a whole account or statement. The exam itself is multiple choice.',
     ],
     hints: ['Adjust wages and purchases first.', 'Gross profit balances the account.'],
     working: [

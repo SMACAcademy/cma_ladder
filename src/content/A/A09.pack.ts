@@ -226,7 +226,7 @@ const lesson: LessonBlock[] = [
       '• **Straight-line method (SLM)**: yearly depreciation = (cost − residual value) ÷ useful life. The charge is the same every year.',
       '• **Written-down value method (WDV)**: yearly depreciation = book value at the start of the year × rate. The charge falls every year.',
       '',
-      'The same idea handles every other case. An asset used for part of a year is charged for the months in use. When an asset is sold, its book value on the date of sale is compared with the sale price to find a profit or loss. When a natural resource such as a quarry is used up, the fall in value is called **depletion**; when a patent or a software licence is written off, it is **amortisation**; when something newer makes an asset out of date, it is **obsolescence**. Land is usually not depreciated because its life is not limited. Bought intangible assets such as software are written off in the same way, and this is called **amortisation**. Depreciation can be credited to the asset account itself or to a provision for depreciation account.',
+      'The same idea handles every other case. An asset used for part of a year is charged for the months in use. When an asset is sold, its book value on the date of sale is compared with the sale price to find a profit or loss. When a natural resource such as a quarry is used up, the fall in value is called **depletion**; when a patent or a software licence is written off, it is **amortisation**; when something newer makes an asset out of date, it is **obsolescence**. Land is usually not depreciated because its life is not limited. Depreciation can be credited to the asset account itself or to a provision for depreciation account.',
     ].join('\n'),
   },
   {

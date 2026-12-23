@@ -16,7 +16,7 @@ const percentIn = (texts: string[]) => Number(/at (\d+)%/.exec(texts.join(' '))?
 const INTERNAL: [text: string, why: string][] = [
   ['Wear from being used every day', 'Regular use wears the asset out from within.'],
   ['Parts weakened by careless handling', 'Poor handling damages the asset itself.'],
-  ['Rust because it stood idle and uncovered', 'The condition of the asset itself has become worse.'],
+  ['Poor condition after months of lying idle', 'The condition of the asset itself has become worse.'],
   ['Strain from running for long hours', 'Heavier use wears the asset out sooner.'],
 ];
 const EXTERNAL: [text: string, why: string][] = [

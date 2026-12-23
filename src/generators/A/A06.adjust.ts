@@ -125,6 +125,22 @@ export const mcqAdjustingEntryTemplate: Template<McqQuestion> = {
     const right = entry(a.dr, a.cr, f.amount);
     const timed = f.next > 0;
     const spent = f.total - f.amount;
+    /** The commonest slip, written either way round. */
+    const slip = (reverse: boolean) => {
+      const [dr, cr, amount] = timed && spent !== f.amount ? [a.dr, a.cr, spent] : f.kind === 'outstanding' ? [a.near, a.dr, f.amount] : [a.dr, a.near, f.amount];
+      return reverse ? entry(cr, dr, amount) : entry(dr, cr, amount);
+    };
+    const [mistake, why] = timed && spent !== f.amount
+      ? ['Moved the part that belongs to this year.', `Only the ${months(f.next)} after 31 March are carried forward.`] as const
+      : ['Mixed up amounts still due with amounts paid or received early.', a.why] as const;
+    const key = err(slip(false), mistake, why, true);
+    const keyReversed = err(slip(true), timed && spent !== f.amount ? 'Made two slips: moved the part that belongs to this year, then exchanged the debit and the credit.' : mistake, why);
+    const reversal = err(entry(a.cr, a.dr, f.amount), 'Reversed the entry.', a.why);
+    const third = timed
+      ? err(entry(a.dr, a.cr, f.total), 'Carried forward the whole amount.', `Only the ${months(f.next)} after 31 March belong to the next year.`)
+      : err(f.kind === 'outstanding' ? entry(a.dr, 'Cash A/c', f.amount) : entry('Cash A/c', a.cr, f.amount), 'Recorded cash that has not moved.', 'Nothing had been paid or received by the year end.');
+    // An entry and its reversal stand together in every question, but the right entry is not always one of the two.
+    const errors = rng.pick([[key, reversal, third], [key, keyReversed, third], [key, keyReversed, reversal]]);
     return mcqBody(rng, {
       prompt: rich(`${f.text}. Which adjustment entry does ${pickFirm(rng).firm} pass on ${yearEnd(y)}?`),
       conventions: [FY_END],
@@ -135,13 +151,7 @@ export const mcqAdjustingEntryTemplate: Template<McqQuestion> = {
       ],
       explanation: `${a.why} The entry is ${right}.`,
       correct: right,
-      errors: [
-        timed && spent !== f.amount
-          ? err(entry(a.dr, a.cr, spent), 'Moved the part that belongs to this year.', `Only the ${months(f.next)} after 31 March are carried forward.`, true)
-          : err(entry(f.kind === 'outstanding' ? a.near : a.dr, f.kind === 'outstanding' ? a.dr : a.near, f.amount), 'Mixed up amounts still due with amounts paid or received early.', a.why, true),
-        err(entry(a.cr, a.dr, f.amount), 'Reversed the entry.', a.why),
-        timed ? err(entry(a.dr, a.cr, f.total), 'Carried forward the whole amount.', `Only the ${months(f.next)} after 31 March belong to the next year.`) : err(f.kind === 'outstanding' ? entry(a.dr, 'Cash A/c', f.amount) : entry('Cash A/c', a.cr, f.amount), 'Recorded cash that has not moved.', 'Nothing had been paid or received by the year end.'),
-      ],
+      errors,
     });
   }),
   verify(q) {

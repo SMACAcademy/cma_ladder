@@ -64,13 +64,19 @@ export function nextYearSlips(e: BuiltError, answer: EntryLine[]): CommonError<E
   ];
 }
 
+const DOUBLED = ['Corrected by twice the amount.', 'Twice the amount is needed only when a posting stands on the wrong side of the account.'] as const;
+const DOUBLED_AGAIN = ['Doubled the correction once more.', 'A posting on the wrong side is out by twice its amount, and that is the whole of the correction.'] as const;
+
 /** An entry with fewer than three slips also gets the usual misuse of the Suspense Account for its kind of error. */
 function withThreeSlips(e: BuiltError): BuiltError {
   const [a, b] = e.rectify;
   if (e.slips.length >= 3 || e.rectify.length !== 2 || a === undefined || b === undefined) return e;
+  /** The right entry is already twice the amount posted when one of the slips is half of it. */
+  const wrongSide = e.slips.some((s) => s.value.every((l) => l.amount * 2 === a.amount));
+  const doubled = wrongSide ? DOUBLED_AGAIN : DOUBLED;
   const extra =
     suspenseIn(e.rectify) !== 0
-      ? err([{ ...a, amount: 2 * a.amount }, { ...b, amount: 2 * b.amount }], 'Corrected by twice the amount.', 'Twice the amount is needed only when a posting stands on the wrong side of the account.')
+      ? err([{ ...a, amount: 2 * a.amount }, { ...b, amount: 2 * b.amount }], doubled[0], doubled[1])
       : err([line(AC.suspense, 'dr', b.amount), { ...b, side: 'cr' as const }], 'Put only one account right, through the Suspense Account.', 'Equal debits and credits were posted, so nothing is held in the Suspense Account; both accounts need correcting.');
   return { ...e, slips: [...e.slips, extra] };
 }

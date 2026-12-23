@@ -504,7 +504,7 @@ describe('A09 probe: true/false verdicts from the statement alone, every stateme
         [/not depreciated because its useful life is unlimited, and this does not depend/, true],
         [/should depreciate its freehold land because land prices/, false],
         [/warehouse .* is depreciated over its useful life, even though the land itself is not/, true],
-        [/holds as a stone quarry is depreciated as the stone is extracted/, true],
+        [/holds as a stone quarry is written off as the stone is extracted/, true],
       ],
       (q, seed) => {
         if (/stone quarry/.test(q.prompt.text)) expect(q.prompt.text, `seed ${seed}`).toMatch(/(Stone Crushers|Granite Works|Building Stones) holds as a stone quarry/);

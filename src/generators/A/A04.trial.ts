@@ -100,11 +100,11 @@ export const mcqTbSideTemplate: Template<McqQuestion> = {
 const MISPLACED: Head[] = ['Drawings', 'Sales Returns', 'Purchases Returns', 'Discount Received', 'Bank Overdraft'];
 
 export const mcqMisplacedTemplate: Template<McqQuestion> = {
-  ...meta('A04.mcq-misplaced', 'c7', 'mcq', 'medium', 1),
+  ...meta('A04.mcq-misplaced', 'c7', 'mcq', 'medium', 1, 2),
   generate(rng) {
     const y = pickYearEnd(rng);
     const head = rng.pick(MISPLACED);
-    const lines = complete(rng, draw(rng, ['Purchases', 'Sundry Debtors', 'Cash in Hand', 'Machinery', 'Furniture', 'Rent', 'Sundry Creditors', head]));
+    const lines = complete(rng, draw(rng, ['Purchases', 'Sundry Debtors', 'Cash in Hand', 'Machinery', 'Carriage Inwards', 'Commission Received', 'Sundry Creditors', head]));
     if (lines === null) return null;
     const printed = lines.map((b) => (b.name === head ? { ...b, side: flip(b.side) } : b));
     const moved = printed.find((b) => b.name === head);

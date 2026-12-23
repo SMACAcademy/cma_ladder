@@ -86,9 +86,9 @@ export const tfDeferredRevenueTemplate: Template<TfQuestion> = tfTemplate({
 // ---------------------------------------------------------------- mcq: asset or expense (c3)
 
 const ASSET_OK = [
-  { text: 'Price paid for a patent on a packaging process', why: 'A bought patent is an asset the business controls and will use for years.' },
-  { text: 'Price paid for a licence to billing software for five years', why: 'The licence is an asset the business controls for the whole five years.' },
-  { text: 'Cost of adding a cold room to the present warehouse', why: 'The cold room is an addition to a building the business owns.' },
+  { text: 'Price paid to an inventor for a patent on a packaging process', why: 'A bought patent is an asset the business controls and will use for years.' },
+  { text: 'Price paid for a licence to use billing software for five years', why: 'The licence is an asset the business controls for the whole five years.' },
+  { text: 'Cost of adding a cold room at the back of the present warehouse', why: 'The cold room is an addition to a building the business owns.' },
 ] as const;
 
 const EXPENSE: Wrong[] = [
@@ -99,7 +99,7 @@ const EXPENSE: Wrong[] = [
 ];
 
 export const mcqAssetOrExpenseTemplate: Template<McqQuestion> = {
-  ...meta('A02.mcq-asset-or-expense', 'c3', 'medium', 'mcq', 3),
+  ...meta('A02.mcq-asset-or-expense', 'c3', 'medium', 'mcq', 1, 3),
   generate(rng): McqBody {
     const name = firm(rng);
     const right = rng.pick(ASSET_OK);
@@ -132,7 +132,8 @@ export const mcqDeferredAmountTemplate: Template<McqQuestion> = {
     const years = rng.int(4, 6);
     const part = rng.step(20000, 90000, 5000);
     const cost = part * years;
-    const y = rng.int(2009, 2014);
+    // Before AS 26, which charges such spending at once, came into force on 1 April 2003.
+    const y = rng.int(1996, 1999);
     const askBalance = rng.bool();
     const gone = askBalance ? rng.int(2, years - 2) : 1;
     const answer = cost - part * gone;
@@ -150,7 +151,7 @@ export const mcqDeferredAmountTemplate: Template<McqQuestion> = {
           : { title: 'Difference in the first year', text: `${rupees(cost)} − ${rupees(part)} = ${rupees(answer)}` },
       ],
       explanation: askBalance
-        ? `${gone} yearly parts of ${rupees(part)} had been charged by then, so ${rupees(answer)} was still carried forward.`
+        ? `By then ${gone} yearly parts of ${rupees(part)} had been charged, so ${rupees(answer)} was still carried forward.`
         : `Only ${rupees(part)} was charged in the first year. Charging the whole ${rupees(cost)} would have cut the profit by a further ${rupees(answer)}.`,
       answer,
       errors: askBalance

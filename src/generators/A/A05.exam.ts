@@ -64,12 +64,12 @@ export const mcqBankBookTemplate = pickOne({
       wrong: [
         ['The credit side, as a receipt', 'Used the bank’s side.', 'The bank credits the firm in its own books; the firm debits its Bank Book.'],
         ['The credit side, as a payment', 'Took money in for money out.', 'A cheque from a customer brings money in.'],
-        ['Both sides, as a contra entry', 'Treated every cheque as contra.', 'Only a movement between the firm’s own cash and bank is contra.'],
+        ['Both sides, as a contra', 'Treated every cheque as contra.', 'Only a movement between the firm’s own cash and bank is contra.'],
       ],
     },
     {
       stem: 'A firm has accounts with two banks. How may it keep its Bank Books?',
-      correct: 'A separate Bank Book for each account',
+      correct: 'A separate Bank Book for each bank account',
       why: 'Each bank account has its own balance, so a separate Bank Book makes it easy to compare with that bank’s statement.',
       wrong: [
         ['One Bank Book, with the two balances added', 'Mixed two accounts.', 'The total could not be compared with either bank’s statement.'],

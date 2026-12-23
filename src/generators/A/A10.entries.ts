@@ -362,6 +362,7 @@ export const entryDishonourDiscountedTemplate = entryTemplate({
         err([L(acc(y), 'dr', a + n), L(BR, 'cr', a), L(BANK, 'cr', n)], 'Credited Bills Receivable with the amount of the bill.', 'Bills Receivable was credited when the bill was discounted, so the bank, which takes the money back, is credited.', true),
         err([L(acc(y), 'dr', a), L(BANK, 'cr', a)], 'Left out the noting charges.', `The bank also debited ${x} with ${rupees(n)} of noting charges, recoverable from ${y}.`),
         err([L(acc(y), 'dr', a), L(NOTING, 'dr', n), L(BANK, 'cr', a + n)], 'Treated the noting charges as the drawer’s own expense.', 'The acceptor bears the noting charges, so they are debited to the acceptor.'),
+        err([L(BR, 'dr', a + n), L(BANK, 'cr', a + n)], 'Brought the bill back into Bills Receivable.', `A dishonoured bill is no longer a claim to be collected on a due date; ${x} now claims the money from ${y} directly.`),
       ],
     });
   },
@@ -454,6 +455,8 @@ export const entryDishonourDraweeTemplate = entryTemplate({
         err([L(BP, 'dr', a), L(acc(x), 'cr', a)], 'Left out the noting charges.', `${y} must bear the ${rupees(n)} of noting charges and owes it to ${x}.`, true),
         err([L(acc(x), 'dr', a + n), L(BP, 'cr', a), L(NOTING, 'cr', n)], 'Reversed the entry.', 'The bill payable is cancelled (debit) and the drawer becomes a creditor again (credit).'),
         err([L(BP, 'dr', a + n), L(acc(x), 'cr', a + n)], 'Debited the noting charges to Bills Payable.', 'Bills Payable holds only the amount of the bill; noting charges are a separate expense.'),
+        err([L(BR, 'dr', a), L(NOTING, 'dr', n), L(acc(x), 'cr', a + n)], 'Debited Bills Receivable.', `To ${y}, who accepted the bill, it is a bill payable.`),
+        err([L(BP, 'dr', a), L(NOTING, 'dr', n), L(acc(x), 'cr', a), L(BANK, 'cr', n)], 'Credited the bank with the noting charges.', `The holder paid them; ${y} has paid nothing yet and owes them to ${x}.`),
       ],
     });
   },

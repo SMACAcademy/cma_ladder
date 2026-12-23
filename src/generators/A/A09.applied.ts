@@ -552,6 +552,7 @@ export const entryDisposalProvisionTemplate: Template<EntryQuestion> = {
     const atSale = disposal(asset, method, k, ms, 0, true);
     const book = atSale.bookValueAtSale;
     const bookStart = book + atSale.depreciationToSale;
+    const fullYear = ((method === 'slm' ? cost : bookStart) * rate) / 100;
     const provision = cost - book;
     const proceeds = proceedsFor(rng, book, cost, 0.7, 1.25);
     if (proceeds === null) return null;
@@ -584,6 +585,7 @@ export const entryDisposalProvisionTemplate: Template<EntryQuestion> = {
       errors: [
         err(directSale(account, proceeds, cost), 'Did not transfer the accumulated depreciation.', `Under the provision method the depreciation to date sits in the ${PROV}. It is debited to close it against the asset sold; leaving it out ${result > 0 ? 'turns the profit into a loss' : 'overstates the loss'}.`, true),
         err(provisionSale(account, cost, cost - bookStart, proceeds), 'Left out the depreciation for the year of sale.', `The ${s.asset.the} was used for ${months(ms)} of the year of sale, and that charge was credited to the provision before the sale.`),
+        ...(ms < 12 && fullYear < bookStart ? [err(provisionSale(account, cost, cost - bookStart + fullYear, proceeds), 'Charged depreciation for the whole of the year of sale.', `The ${s.asset.the} was used for only ${months(ms)} of that year.`)] : []),
         err(directSale(account, proceeds, book), `Credited the ${account} with the book value.`, `Under the provision method the asset account carries the original cost, so it is credited with cost and the ${PROV} is debited.`),
       ],
     });

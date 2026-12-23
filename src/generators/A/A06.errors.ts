@@ -313,6 +313,7 @@ export const SCENARIOS: Scenario[] = [
         slips: [
           err([line(personal(x), 'dr', a), line(AC.sales, 'cr', a)], 'Recorded the sale but did not cancel the wrong purchase.', `Purchases A/c was debited and ${x} credited by mistake; both must be reversed as well, so ${x} is debited with twice the amount.`, true),
           err([line(personal(x), 'dr', a), line(AC.purchases, 'cr', a)], 'Cancelled the wrong entry but did not record the sale.', 'The sale itself must still be credited to Sales A/c and debited to the customer.'),
+          err([line(personal(x), 'dr', 2 * a), line(AC.purchases, 'cr', a), line(AC.suspense, 'cr', a)], 'Cancelled the wrong purchase and put the sale in Suspense A/c.', 'Equal debits and credits were posted, so Suspense A/c is not touched; the sale is credited to Sales A/c.'),
           err(reversed(rect), REVERSED, `${x} was credited instead of debited, so the account is debited; Purchases A/c and Sales A/c are both credited.`),
         ],
       };
@@ -336,6 +337,7 @@ export const SCENARIOS: Scenario[] = [
         slips: [
           err([line(AC.purchases, 'dr', a), line(personal(y), 'cr', a)], 'Recorded the purchase but did not cancel the wrong sale.', `Sales A/c was credited and ${y} debited by mistake; both must be reversed as well, so ${y} is credited with twice the amount.`, true),
           err([line(AC.sales, 'dr', a), line(personal(y), 'cr', a)], 'Cancelled the wrong sale but did not record the purchase.', 'The purchase itself must still be debited to Purchases A/c and credited to the supplier.'),
+          err([line(AC.sales, 'dr', a), line(AC.suspense, 'dr', a), line(personal(y), 'cr', 2 * a)], 'Cancelled the wrong sale and put the purchase in Suspense A/c.', 'Equal debits and credits were posted, so Suspense A/c is not touched; the purchase is debited to Purchases A/c.'),
           err(reversed(rect), REVERSED, `${y} was debited instead of credited, so the account is credited; Purchases A/c and Sales A/c are both debited.`),
         ],
       };
@@ -719,6 +721,7 @@ export const SCENARIOS: Scenario[] = [
         slips: [
           err([line(AC.repairs, 'dr', a), line(AC.machinery, 'cr', a)], 'Took out the right amount but ignored the wrong figure posted.', `Machinery A/c holds ${rupees(b)}, so the whole ${rupees(b)} must come out of it; the difference goes to Suspense A/c.`, true),
           err([line(AC.repairs, 'dr', b), line(AC.machinery, 'cr', b)], 'Moved the wrong figure to Repairs A/c.', `Repairs A/c must show what was actually spent, ${rupees(a)}.`),
+          err(rect.map((l) => (l.account === AC.suspense ? { ...l, account: AC.cash } : l)), 'Put the difference in Cash A/c.', 'Cash A/c was credited with the right amount; the difference is in Suspense A/c.'),
           err(reversed(rect), REVERSED, 'Repairs A/c is debited with what was spent and Machinery A/c credited with what was posted to it.'),
         ],
       };
@@ -743,6 +746,7 @@ export const SCENARIOS: Scenario[] = [
         slips: [
           err([line(AC.suspense, 'dr', a), line(personal(x), 'cr', a)], `Credited ${x} but left the wrong debit in the account of ${z}.`, `The account of ${z} was debited by mistake and must be credited too.`, true),
           err([line(AC.suspense, 'dr', a), line(personal(z), 'cr', a)], `Cancelled the wrong debit but did not credit ${x}.`, `${x} paid the cash, so that account must be credited.`),
+          err(rect.map((l) => (l.account === AC.suspense ? { ...l, account: AC.cash } : l)), 'Debited Cash A/c in place of Suspense A/c.', 'The cash was recorded when it came in; the difference is in Suspense A/c.'),
           err(reversed(rect), REVERSED, 'Both personal accounts need a credit: one to cancel the wrong debit, one to record the receipt.'),
         ],
       };
@@ -767,6 +771,7 @@ export const SCENARIOS: Scenario[] = [
         slips: [
           err([line(personal(x), 'dr', a), line(AC.suspense, 'cr', a)], `Debited ${x} but left the wrong credit in the account of ${z}.`, `The account of ${z} was credited by mistake and must be debited too.`, true),
           err([line(personal(z), 'dr', a), line(AC.suspense, 'cr', a)], `Cancelled the wrong credit but did not debit ${x}.`, `${x} bought the goods, so that account must be debited.`),
+          err(rect.map((l) => (l.account === AC.suspense ? { ...l, account: AC.sales } : l)), 'Credited Sales A/c in place of Suspense A/c.', 'Sales A/c was credited from the sales book; the difference is in Suspense A/c.'),
           err(reversed(rect), REVERSED, 'Both personal accounts need a debit: one to record the sale, one to cancel the wrong credit.'),
         ],
       };
@@ -790,6 +795,7 @@ export const SCENARIOS: Scenario[] = [
         slips: [
           err([line(AC.discountAllowed, 'dr', a), line(AC.suspense, 'cr', a)], 'Recorded the discount allowed but left the wrong credit in Discount Received A/c.', 'Discount Received A/c was credited by mistake and must be debited too.', true),
           err([line(AC.discountReceived, 'dr', a), line(AC.suspense, 'cr', a)], 'Cancelled the wrong credit but did not record the discount allowed.', 'Discount allowed is a loss to be debited to Discount Allowed A/c.'),
+          err(rect.map((l) => (l.account === AC.suspense ? { ...l, account: personal(x) } : l)), `Credited ${x} again.`, `The account of ${x} was posted correctly; the difference is in Suspense A/c.`),
           err(reversed(rect), REVERSED, 'Discount Allowed A/c needs a debit and Discount Received A/c a debit to cancel the wrong credit.'),
         ],
       };
@@ -836,6 +842,7 @@ export const SCENARIOS: Scenario[] = [
         slips: [
           err([line(AC.suspense, 'dr', a), line(AC.purchasesReturns, 'cr', a)], 'Recorded the return but left the wrong debit in Sales Returns A/c.', 'Sales Returns A/c was debited by mistake and must be credited too.', true),
           err([line(AC.suspense, 'dr', a), line(AC.salesReturns, 'cr', a)], 'Cancelled the wrong debit but did not record the purchases return.', 'Goods returned to a supplier are credited to Purchases Returns A/c.'),
+          err(rect.map((l) => (l.account === AC.suspense ? { ...l, account: personal(y) } : l)), `Debited ${y} again.`, `The account of ${y} was posted correctly; the difference is in Suspense A/c.`),
           err(reversed(rect), REVERSED, 'Both returns accounts need a credit: one to cancel the wrong debit, one to record the return.'),
         ],
       };

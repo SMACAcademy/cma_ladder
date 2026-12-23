@@ -30,6 +30,7 @@ import {
 import { booksFrom, rebuild, type Rebuilt } from './A13.check';
 import {
   FY_END,
+  PRACTICE,
   T_FORM,
   WHOLE_ANSWER,
   err,
@@ -75,7 +76,7 @@ function a13Format(rng: Rng, p: Parameters<typeof formatBody>[1]): FormatBody | 
 function ieBody(rng: Rng, m: CaseModel, x: Figures, prompt: FormatBody['prompt'], conventions: string[]): FormatBody | null {
   return a13Format(rng, {
     prompt,
-    conventions,
+    conventions: [...conventions, PRACTICE],
     hints: [
       'Only revenue items of this year go in: leave out capital receipts and payments, and the cash balances.',
       'Adjust subscriptions, salaries and the consumable for the balances at the start and the end.',
@@ -94,7 +95,7 @@ function ieBody(rng: Rng, m: CaseModel, x: Figures, prompt: FormatBody['prompt']
 function bsBody(rng: Rng, m: CaseModel, x: Figures, prompt: FormatBody['prompt'], conventions: string[]): FormatBody | null {
   return a13Format(rng, {
     prompt,
-    conventions,
+    conventions: [...conventions, PRACTICE],
     hints: [
       'Capital fund: opening capital fund plus capital receipts plus the surplus (or less the deficit).',
       'Every balance on 31 March is here: outstanding and advance subscriptions, creditors, stock, prepaid items.',
@@ -139,7 +140,7 @@ const surplusSentence = (m: CaseModel, x: Figures) =>
   `The Income and Expenditure Account for the year shows ${x.surplus > 0 ? 'a surplus' : 'a deficit'} of ${rupees(Math.abs(x.surplus))}.`;
 
 export const formatBsTemplate: Template<FormatQuestion> = {
-  ...meta('A13.format-balance-sheet', 'c7', 'format', 'complex', 5),
+  ...meta('A13.format-balance-sheet', 'c7', 'format', 'complex', 5, 2),
   generate(rng) {
     const m = caseFor(rng, { capitalReceipts: rng.bool(0.7) });
     if (m === null) return null;

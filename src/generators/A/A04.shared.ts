@@ -362,7 +362,7 @@ export interface McqItem {
 /** A multiple-choice template drawing one item per seed; verify finds the item by its printed stem. */
 export function mcqPool(p: { id: string; conceptId: string; difficulty: Difficulty; items: McqItem[]; hints: string[]; version?: number }): Template<McqQuestion> {
   return {
-    ...meta(p.id, p.conceptId, 'mcq', p.difficulty, p.version ?? 1),
+    ...meta(p.id, p.conceptId, 'mcq', p.difficulty, 1, p.version ?? 1),
     generate(rng) {
       const item = rng.pick(p.items);
       return mcqBody(rng, {

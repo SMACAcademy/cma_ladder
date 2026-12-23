@@ -181,7 +181,7 @@ export const overdraftCashBookTemplate: Template<NumericQuestion> = {
       conventions: [startConvention(c), NOT_ADJUSTED, 'Give the overdraft as a positive amount in whole rupees.'],
       hints: ['Treat the overdraft as a minus balance and start from the pass book.', 'Whatever made the pass book higher than the cash book is deducted, so it deepens the overdraft.', 'Errors in either book are adjusted too.'],
       working: [...itemWorking(c, c.items), { title: 'Cash book', text: `-${rupees(S)} ${s <= 0 ? '+' : '-'} ${rupees(Math.abs(s))} = -${rupees(od)}, an overdraft of ${rupees(od)}` }],
-      explanation: `Starting from the pass book overdraft of ${rupees(S)}, every item works against the pass book's side, giving a cash book overdraft of ${rupees(od)}.`,
+      explanation: `Starting from the pass book overdraft of ${rupees(S)}, whatever made the pass book higher is deducted and whatever made it lower is added back. The cash book shows an overdraft of ${rupees(od)}.`,
       answer: od,
       errors: [
         err(S - s, 'Worked the overdraft as if it were a favourable balance.', 'An overdraft is a minus figure; an item deducted from a favourable balance increases an overdraft.', true),

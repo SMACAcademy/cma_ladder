@@ -149,7 +149,7 @@ const lesson: LessonBlock[] = [
     md: [
       '**Why “goods dealt in” decides so much**',
       'A chair is goods for a furniture dealer and an asset for a crockery store. The Purchases Book and Sales Book are about the firm’s own trade, so always ask what the firm deals in before choosing a book.',
-      'The Journal proper does not disappear. It takes the **opening entry** that starts a new year’s books, closing, adjusting, transfer and rectifying entries, and events such as a bill dishonoured, a customer’s debt written off or goods lost by fire.',
+      'The Journal proper does not disappear. It takes the **opening entry** that starts a new year’s books, closing, adjusting, transfer and rectifying entries, and events such as a bill dishonoured, a customer’s debt written off or goods lost by fire. A **transfer entry** moves an amount from one account to another: at the year end, for example, the drawings are moved to the Capital Account (Capital A/c Dr, Drawings A/c Cr).',
     ].join('\n'),
   },
   {

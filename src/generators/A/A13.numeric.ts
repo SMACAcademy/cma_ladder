@@ -259,7 +259,7 @@ export const consumablesTemplate: Template<NumericQuestion> = {
       conventions: [FY_END, WHOLE_ANSWER, 'All purchases were paid for in cash.'],
       hints: ['Only what was used up is an expense of the year.', 'Opening stock plus purchases, less closing stock.'],
       working: [{ title: `${c} consumed`, text: `${rupees(s1)} + ${rupees(p)} - ${rupees(s2)} = ${rupees(answer)}` }],
-      explanation: `The ${lower(c)} available was ${rupees(s1 + p)}; ${rupees(s2)} is still in hand (an asset), so ${rupees(answer)} was consumed.`,
+      explanation: `Opening stock and purchases together come to ${rupees(s1 + p)}; ${rupees(s2)} is still in hand (an asset), so ${rupees(answer)} was consumed.`,
       answer,
       errors: [
         err(p, 'Charged the purchases of the year.', 'Part of the purchases is still in stock, and the opening stock was used too.', true),

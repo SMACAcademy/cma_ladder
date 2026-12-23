@@ -207,10 +207,10 @@ const landItems = [
   // A quarry belongs to a business that works one, whatever the scenario's own business is.
   (_s: AssetScenario, rng: Rng) =>
     item(
-      `Unlike its freehold office plot, the land that ${rng.pick(QUARRY_OWNERS)} holds as a stone quarry is depreciated as the stone is extracted, because the quarry has a limited useful life.`,
+      `Unlike its freehold office plot, the land that ${rng.pick(QUARRY_OWNERS)} holds as a stone quarry is written off as the stone is extracted, because the quarry has a limited life.`,
       true,
-      'Land usually has an unlimited useful life, but land such as a quarry is used up as material is extracted, so its cost is written off over that limited life.',
-      'Thought no land can ever be depreciated.',
+      'Land usually has an unlimited useful life, but land such as a quarry is used up as material is extracted, so its cost is written off over that limited life. This is called depletion.',
+      'Thought the cost of land can never be written off.',
       'The rule that land is not depreciated rests on its unlimited life; a quarry’s life is limited.',
     ),
 ];
@@ -228,7 +228,7 @@ const judgeLand = byRules([
   [/because its useful life is unlimited, and this does not depend/, true],
   [/should depreciate its freehold land because land prices/, false],
   [/is depreciated over its useful life, even though the land itself is not/, true],
-  [/as a stone quarry is depreciated as the stone is extracted/, true],
+  [/as a stone quarry is written off as the stone is extracted/, true],
 ]);
 
 export const tfLandNotDepreciatedTemplate = tfTemplate({
@@ -654,7 +654,7 @@ const effect = (dir: 'overstated' | 'understated', profit: number | null, asset:
 const flip = (dir: 'overstated' | 'understated') => (dir === 'overstated' ? 'understated' : 'overstated');
 
 export const mcqEffectOnProfitTemplate: Template<McqQuestion> = {
-  ...mcqMeta('A09.mcq-effect-on-profit', 'c7', 'medium', 2),
+  ...mcqMeta('A09.mcq-effect-on-profit', 'c7', 'medium', 3),
   generate(rng): McqBody | null {
     const s = assetScenario(rng);
     const kind = rng.pick(['omitted', 'twice', 'on-cost'] as const);
@@ -821,7 +821,7 @@ const SLM_SITUATIONS = [
 const WDV_SIGNS = /more repairs|most productive|repair bills climb/;
 
 export const mcqMethodSuitsAssetTemplate: Template<McqQuestion> = {
-  ...mcqMeta('A09.mcq-method-suits-asset', 'c2', 'medium'),
+  ...mcqMeta('A09.mcq-method-suits-asset', 'c2', 'medium', 2),
   generate(rng): McqBody {
     const s = assetScenario(rng);
     const wdv = rng.bool();
@@ -833,7 +833,7 @@ export const mcqMethodSuitsAssetTemplate: Template<McqQuestion> = {
       ? [
           err(`Straight-line method, because ${WDV_REASON}`, 'Mixed up the two methods.', 'Under the straight-line method the charge is the same every year; the falling charge belongs to the written-down value method.', true),
           err('Straight-line method, because it is the simplest to calculate', 'Chose the method for convenience.', 'AS 10 requires the method to reflect the pattern in which the asset’s benefits are used up.'),
-          err('Written-down value method, because it writes the asset off to nil by the end of its life', 'Thought the written-down value method reaches nil.', 'A fixed rate on a falling balance never brings the book value down to nil.'),
+          err('Written-down value method, because it brings the book value of the asset down to nil by the last day of its useful life', 'Thought the written-down value method reaches nil.', 'A fixed rate on a falling balance never brings the book value down to nil.'),
           err('Straight-line method, because it gives the highest charge in the first year', 'Gave the straight-line method a feature of the written-down value method.', 'Under the straight-line method every year’s charge is the same.'),
         ]
       : [

@@ -341,7 +341,7 @@ function simpleSpec(rng: Rng, c: Cast): Spec {
 }
 
 export const mcqWhichAccountsTemplate: Template<McqQuestion> = {
-  ...meta('A03.mcq-which-accounts', 'c4', 'mcq', 'easy', 1),
+  ...meta('A03.mcq-which-accounts', 'c4', 'mcq', 'easy', 1, 2),
   generate(rng) {
     const c = pickCast(rng);
     const s = simpleSpec(rng, c);

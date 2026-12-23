@@ -32,6 +32,7 @@ import {
   firstOf,
   monthIndexIn,
   monthsLeft,
+  monthsText,
   near,
   numericBody,
   pickMcq,
@@ -80,7 +81,7 @@ function pickTemplate(
   version = 1,
 ): Template<McqQuestion> {
   return {
-    ...meta(id, conceptId, difficulty, 'mcq', version),
+    ...meta(id, conceptId, difficulty, 'mcq', 1, version),
     generate(rng): McqBody {
       const { correct, wrong, asked } = plan(rng);
       const right = rng.pick(correct);
@@ -272,7 +273,7 @@ const slmRate = (r: number) => `Depreciation on machinery is charged at ${r}% a 
 const NONE_CHARGED = 'No depreciation has yet been charged on the amount wrongly debited.';
 
 export const numCapexChargedTemplate: Template<NumericQuestion> = {
-  ...meta('A02.num-capex-charged-to-revenue', 'c11', 'medium', 'numeric', 2),
+  ...meta('A02.num-capex-charged-to-revenue', 'c11', 'medium', 'numeric', 2, 2),
   generate(rng): NumericBody | null {
     const name = firm(rng);
     const y = rng.int(2022, 2025);
@@ -300,7 +301,7 @@ export const numCapexChargedTemplate: Template<NumericQuestion> = {
       answer,
       errors: [
         err(cost, 'Forgot the depreciation that should still be charged.', 'Once the machine is capitalised, depreciation for the months in use is an expense, so the understatement is cost less that depreciation.', true),
-        err(cost - full, 'Charged a full year’s depreciation.', `The machine was in use for ${m} months only, so depreciation is for ${m} months.`),
+        err(cost - full, 'Charged a full year’s depreciation.', `The machine was in use for only ${monthsText(m)}, so depreciation is for ${m === 1 ? 'one month' : 'those months'}.`),
         err(dep, 'Gave the depreciation instead of the effect on profit.', 'The question asks how far profit is understated: the expense charged less the depreciation that should have been charged.'),
         err(cost + dep, 'Added the depreciation instead of deducting it.', 'Depreciation is still an expense, so it reduces the amount by which profit is understated.'),
       ],
@@ -322,7 +323,7 @@ export const numCapexChargedTemplate: Template<NumericQuestion> = {
 const effect = (n: number) => (n >= 0 ? `Profit is understated by ${rupees(n)}` : `Profit is overstated by ${rupees(-n)}`);
 
 export const mcqNetProfitEffectTemplate: Template<McqQuestion> = {
-  ...meta('A02.mcq-net-profit-effect', 'c11', 'complex', 'mcq', 1),
+  ...meta('A02.mcq-net-profit-effect', 'c11', 'complex', 'mcq', 1, 2),
   generate(rng): McqBody | null {
     const name = firm(rng);
     const y = rng.int(2022, 2025);
@@ -339,7 +340,7 @@ export const mcqNetProfitEffectTemplate: Template<McqQuestion> = {
     const errors: Wrong[] = [
       { text: effect(cost - repairs), mistake: 'Forgot the depreciation on the machine.', why: 'Once the machine is capitalised, depreciation for its months in use is still an expense.', key: true },
       { text: effect(cost - dep + repairs), mistake: 'Added the repairs instead of deducting them.', why: 'Capitalised repairs are missing from the expenses, which overstates profit and so reduces the understatement.' },
-      { text: effect(cost - full - repairs), mistake: 'Charged a full year’s depreciation.', why: `The machine was in use for ${m} months only.` },
+      { text: effect(cost - full - repairs), mistake: 'Charged a full year’s depreciation.', why: `The machine was in use for only ${monthsText(m)}.` },
       { text: effect(-net), mistake: 'Got the direction of the net error the wrong way round.', why: 'Charging the machine to profit lowers profit by more than capitalising the repairs raises it, so profit is understated overall.' },
     ];
     const { options, answer, errors: optionErrors } = pickMcq(rng, correct, errors);
@@ -419,7 +420,7 @@ const JOB_CAPITAL = /extra storey|attachment|refrigerated body/i;
 const JOB_REVENUE = /repainting|leaking|pest control|worn-out belts|annual servicing|oil and cleaning|worn-out tyres|engine tuning|insurance premium/i;
 
 export const numRepairImprovementTemplate: Template<NumericQuestion> = {
-  ...meta('A02.num-repair-or-improvement', 'c9', 'medium', 'numeric', 3),
+  ...meta('A02.num-repair-or-improvement', 'c9', 'medium', 'numeric', 2, 2),
   generate: withRetries((rng: Rng): NumericBody | null => {
     const name = firm(rng);
     const y = rng.int(2022, 2025);
@@ -489,7 +490,7 @@ export const numRepairImprovementTemplate: Template<NumericQuestion> = {
 // ---------------------------------------------------------------- numeric: total revenue receipts (c2)
 
 export const numRevenueReceiptsTemplate: Template<NumericQuestion> = {
-  ...meta('A02.num-revenue-receipts', 'c2', 'easy', 'numeric', 3),
+  ...meta('A02.num-revenue-receipts', 'c2', 'easy', 'numeric', 2, 2),
   generate: withRetries((rng: Rng): NumericBody | null => {
     const name = firm(rng);
     const y = rng.int(2022, 2025);

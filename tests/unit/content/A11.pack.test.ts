@@ -133,7 +133,7 @@ describe('A11 topic pack', () => {
       expect(c.links.length).toBeGreaterThan(0);
       expect(c.links).not.toContain(c.id);
     }
-    expect(pack.cards).toHaveLength(18);
+    expect(pack.cards).toHaveLength(19);
     for (const [id] of CONCEPT_TITLES) expect(pack.cards.filter((c) => c.conceptId === id).length).toBeGreaterThanOrEqual(2);
     expect(new Set(pack.glossary.map((g) => g.term)).size).toBe(pack.glossary.length);
     expect(pack.glossary.length).toBeGreaterThanOrEqual(10);
@@ -167,7 +167,7 @@ describe('A11 topic pack', () => {
   });
 
   it('cards each carry a worked example with figures and a usual mistake', () => {
-    expect(new Set(pack.cards.map((c) => c.id)).size).toBe(18);
+    expect(new Set(pack.cards.map((c) => c.id)).size).toBe(19);
     for (const c of pack.cards) {
       expect(c.example).toMatch(/₹ \d/);
       expect(c.usualMistake.length).toBeGreaterThan(20);

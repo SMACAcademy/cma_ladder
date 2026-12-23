@@ -21,7 +21,7 @@ const expenseAccount: Record<string, string> = {
   'advertisement charges': AC.advertisement,
   'repair charges': AC.repairs,
 };
-const payOf = (how: string | undefined) => (how === 'cheque' ? AC.bank : AC.cash);
+const payOf = (how: string | undefined) => (how === 'by cheque' ? AC.bank : AC.cash);
 
 type Reader = (m: RegExpExecArray) => EntryLine[] | null;
 
@@ -33,8 +33,8 @@ const RULES: [RegExp, Reader][] = [
   [new RegExp(`^Bought goods for resale on credit from ${N} for ${R}\\.$`), (m) => pair(AC.purchases, partyAccount(m[1] ?? ''), num(m[2]))],
   [new RegExp(`^Sold goods for ${R} and received a cheque\\.$`), (m) => pair(AC.bank, AC.sales, num(m[1]))],
   [new RegExp(`^Sold goods on credit to ${N} for ${R}\\.$`), (m) => pair(partyAccount(m[1] ?? ''), AC.sales, num(m[2]))],
-  [new RegExp(`^Paid (rent|salaries|wages|advertisement charges|repair charges) of ${R} by (cheque|cash)\\.$`), (m) => pair(expenseAccount[m[1] ?? ''] ?? '', payOf(m[3]), num(m[2]))],
-  [new RegExp(`^Received (interest|commission) of ${R} by (cheque|cash)\\.$`), (m) => pair(payOf(m[3]), m[1] === 'interest' ? AC.interestReceived : AC.commissionReceived, num(m[2]))],
+  [new RegExp(`^Paid (rent|salaries|wages|advertisement charges|repair charges) of ${R} (by cheque|in cash)\\.$`), (m) => pair(expenseAccount[m[1] ?? ''] ?? '', payOf(m[3]), num(m[2]))],
+  [new RegExp(`^Received (interest|commission) of ${R} (by cheque|in cash)\\.$`), (m) => pair(payOf(m[3]), m[1] === 'interest' ? AC.interestReceived : AC.commissionReceived, num(m[2]))],
   [new RegExp(`^Received ${R} by cheque from ${N}, a credit customer\\.$`), (m) => pair(AC.bank, partyAccount(m[2] ?? ''), num(m[1]))],
   [new RegExp(`^Paid ${R} by cheque to ${N}, a supplier\\.$`), (m) => pair(partyAccount(m[2] ?? ''), AC.bank, num(m[1]))],
   [new RegExp(`^Bought furniture for office use for ${R} by cheque\\.$`), (m) => pair(AC.furniture, AC.bank, num(m[1]))],

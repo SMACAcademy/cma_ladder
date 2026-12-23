@@ -15,9 +15,9 @@ import { NOT_ADJUSTED, WHOLE, err, meta, pickCustomer, pickFirm, pickSupplier, p
 
 const TRUE_POINTS: [text: string, why: string][] = [
   ['It explains why two balances of one date differ', 'It lists each item that makes the cash book balance and the pass book balance of one day unequal.'],
-  ['It is drawn up by the firm, not by the bank', 'The firm holds both the cash book and a copy of the bank’s record, so the firm compares them.'],
-  ['It is a statement, not a ledger account', 'Nothing is posted from it; it only sets out the items that separate the two balances.'],
-  ['It can bring to light cash book errors', 'Ticking one book against the other shows entries that are missing or wrong.'],
+  ['It is drawn up by the firm, and not by the bank', 'The firm holds both the cash book and a copy of the bank’s record, so the firm compares them.'],
+  ['It is a statement and not an account in the ledger', 'Nothing is posted from it; it only sets out the items that separate the two balances.'],
+  ['It can bring to light mistakes in the cash book', 'Ticking one book against the other shows entries that are missing or wrong.'],
   ['It may be drawn up at the end of any month', 'It is prepared whenever the firm wants to check the bank balance, not only at the year end.'],
 ];
 const FALSE_POINTS: [text: string, mistake: string, why: string][] = [

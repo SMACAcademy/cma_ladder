@@ -67,6 +67,8 @@ export const firstOf = (y: number, i: number) => `1 ${MONTHS[i]} ${i < 9 ? y : y
 export const yearEnd = (y: number) => `31 March ${y + 1}`;
 /** Months from the first of month `i` to 31 March, both ends included. */
 export const monthsLeft = (i: number) => 12 - i;
+/** '1 month', '7 months'. */
+export const monthsText = (m: number) => `${m} month${m === 1 ? '' : 's'}`;
 /** Month index (0 = April) named in a string; -1 if none. */
 export const monthIndexIn = (s: string) => MONTHS.findIndex((m) => new RegExp(`\\b1 ${m}\\b`).test(s));
 

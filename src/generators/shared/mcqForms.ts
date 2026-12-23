@@ -1,6 +1,7 @@
 import type { CommonError, Difficulty, EntryLine, EntryQuestion, McqQuestion, OptionId, TfQuestion } from '@/content/types';
 import { formatRupees } from '@/engine/math/money';
 import { buildQuestion, type Template } from '../api';
+import type { Rng } from '../rng';
 import { mcqTwins } from './mcqTwin';
 import { answerText, err, textMcq } from './objective';
 
@@ -43,31 +44,79 @@ const swapped = (lines: EntryLine[]): EntryLine[] => lines.map((l) => ({ ...l, s
 
 const names = (lines: EntryLine[], side: 'dr' | 'cr') => lines.filter((l) => l.side === side).map((l) => l.account).join(' and ');
 
-/** Every wrong entry the source lists, with the reversed entry added when there are fewer than three. */
-function entryMistakes(q: EntryQuestion): CommonError<string>[] {
-  const errors = q.errors.map((e) => ({ ...e, value: entryText(e.value) }));
-  const reversed = entryText(swapped(q.answer));
-  if (errors.length < 3 && !errors.some((e) => e.value === reversed)) {
-    errors.push(err(reversed, 'Reversed the debit and the credit.', `The debit goes to ${names(q.answer, 'dr')} and the credit to ${names(q.answer, 'cr')}.`));
+type EntryMistake = CommonError<EntryLine[]>;
+
+const keyOf = (lines: EntryLine[]) => lines.map((l) => `${l.side} ${l.account} ${l.amount}`).sort().join('; ');
+
+const plain = ({ value, mistake, why }: EntryMistake): EntryMistake => ({ value, mistake, why });
+
+/** The same wrong entry with its two sides exchanged: two slips in one. */
+const alsoReversed = ({ value, mistake, why }: EntryMistake): EntryMistake =>
+  err(swapped(value), `Made two slips: ${mistake.charAt(0).toLowerCase()}${mistake.slice(1).replace(/\.$/, '')}, then exchanged the debit and the credit.`, why);
+
+/**
+ * Three wrong entries for the options. An entry shown together with its own reversal must not give the answer away, so
+ * the reversed pair is drawn evenly from three patterns: the right entry and its reversal; a wrong entry and its
+ * reversal; both pairs. Where the source lists enough other mistakes, a fourth pattern has no reversed pair at all. The
+ * right entry is never the only one with its number of lines when the mistakes allow it. The commonest mistake is kept
+ * unless it is the reversal itself, which then gives way to a reversed wrong entry in a part of the seeds.
+ */
+function wrongEntries(rng: Rng, q: EntryQuestion, more: EntryMistake[]): EntryMistake[] | null {
+  const rightKey = keyOf(q.answer);
+  const reversedKey = keyOf(swapped(q.answer));
+  const listed: EntryMistake[] = [];
+  for (const e of [...q.errors, ...more]) {
+    if (keyOf(e.value) !== rightKey && !listed.some((x) => keyOf(x.value) === keyOf(e.value))) listed.push(e);
   }
-  return errors;
+  const reversal = listed.find((e) => keyOf(e.value) === reversedKey)
+    ?? err(swapped(q.answer), 'Reversed the debit and the credit.', `The debit goes to ${names(q.answer, 'dr')} and the credit to ${names(q.answer, 'cr')}.`);
+  const others = listed.filter((e) => e !== reversal);
+  const known = new Set([rightKey, reversedKey, ...others.map((e) => keyOf(e.value))]);
+  const key = others.find((e) => e.key === true);
+  const twos = others.flatMap((e, i) => others.slice(i + 1).map((f) => [e, f]));
+  const threes = others.flatMap((e, i) => others.slice(i + 1).flatMap((f, j) => others.slice(i + j + 2).map((g) => [e, f, g])));
+
+  const patterns: EntryMistake[][][] = [
+    twos.map((two) => [reversal, ...two]),
+    others.flatMap((e) => others.filter((f) => f !== e).map((f) => [e, alsoReversed(e), f])),
+    others.map((e) => [reversal, e, alsoReversed(e)]),
+    threes,
+  ].map((sets) =>
+    sets.filter((set) => {
+      const made = set.filter((e) => e !== reversal && !listed.includes(e));
+      return (key === undefined || set.includes(key)) && made.every((e) => !known.has(keyOf(e.value)));
+    }),
+  );
+  const sameLength = (set: EntryMistake[]) => set.some((e) => e.value.length === q.answer.length);
+  const usable = patterns.map((sets) => sets.filter(sameLength)).filter((sets) => sets.length > 0);
+  const left = usable.length > 0 ? usable : patterns.filter((sets) => sets.length > 0);
+  if (left.length === 0) return null;
+  const set = rng.pick(rng.pick(left));
+  const lead = set.find((e) => e.key === true) ?? set.find((e) => e !== reversal && listed.includes(e)) ?? set[0];
+  return set.map((e) => (e === lead ? { ...plain(e), key: true as const } : plain(e)));
 }
 
-/** Turns the closing 'Pass the journal entry in the books of X.' into a question; any other prompt gets one added. */
+/** Instructions to write an entry, each with the question that takes its place. The first that fits is used. */
+const ASKED: [RegExp, string][] = [
+  [/Pass the journal entry the firm makes to record it\./, 'Which journal entry does the firm make to record it?'],
+  [/Pass the journal entry to rectify (it|the error below)\./, 'Which journal entry rectifies $1?'],
+  [/(?:Pass|Record) (?:one|the) (journal entry|closing entry|entry) that ([^.\n]*)\.$/, 'Which $1 $2?'],
+  [/Pass the ((?:journal |adjusting |closing )?entry)((?: [^.\n]*)?)\.$/, 'Which is the right $1$2?'],
+  [/Show the debits and credits that posting this book makes in the ledger, as one entry\.$/, 'Which entry shows what posting this book does in the ledger?'],
+  [/Show the ([^.\n]*) as one entry\.$/, 'Which entry shows the $1?'],
+  [/(?:Pass|Journalise|Record)[^.\n]*? (?:in the books of|journal entry of) ([^\n]+)\.$/, 'Which journal entry is right in the books of $1?'],
+  [/Record the journal entry\.$/, 'Which is the right journal entry?'],
+  [/\bJournalise the ([^.\n]*)\.$/, 'Which journal entry records the $1?'],
+  [/\bjournalise the ([^.\n]*)\.$/, 'which journal entry records the $1?'],
+];
+
+/** Turns the closing instruction to write an entry into a question; any other prompt gets a question added. */
 function askWhich(text: string): string {
-  const toRecord = 'Pass the journal entry the firm makes to record it.';
-  if (text.includes(toRecord)) return text.replace(toRecord, 'Which journal entry does the firm make to record it?');
-  const rectify = /Pass the journal entry to rectify (it|the error below)\./;
-  if (rectify.test(text)) return text.replace(rectify, 'Which journal entry rectifies $1?');
-  const one = /Pass one journal entry that ([^.\n]*)\.$/;
-  if (one.test(text)) return text.replace(one, 'Which journal entry $1?');
-  const pass = /Pass the ((?:journal |adjusting |closing )?entry)((?: [^.\n]*)?)\.$/;
-  if (pass.test(text)) return text.replace(pass, 'Which is the right $1$2?');
-  const books = /(?:Pass|Journalise|Record)[^.\n]*? (?:in the books of|journal entry of) ([^\n]+)\.$/;
-  return books.test(text) ? text.replace(books, 'Which journal entry is right in the books of $1?') : `${text}\n\nWhich entry is right?`;
+  const fits = ASKED.find(([re]) => re.test(text));
+  return fits ? text.replace(fits[0], fits[1]) : `${text}\n\nWhich entry is right?`;
 }
 
-/** Which of four entries is right: the answer of an entry template and three of its listed mistakes. */
+/** Which of four entries is right: the answer of an entry template and three wrong entries made from its listed mistakes. */
 export function entryMcq(source: Template<EntryQuestion>, change: Change & { maxLines?: number; more?: (q: EntryQuestion) => CommonError<EntryLine[]>[] } = {}): Template<McqQuestion> {
   const maxLines = change.maxLines ?? 4;
   const promptOf = (q: EntryQuestion) => ({ ...q.prompt, text: askWhich(q.prompt.text) });
@@ -76,7 +125,8 @@ export function entryMcq(source: Template<EntryQuestion>, change: Change & { max
     generate(rng, ctx) {
       const q = buildQuestion(source, ctx.seed * 100 + ctx.attempt).question as EntryQuestion;
       if (q.answer.length > maxLines) return null;
-      const extra = (change.more?.(q) ?? []).map((e) => ({ ...e, value: entryText(e.value) }));
+      const wrong = wrongEntries(rng, q, change.more?.(q) ?? []);
+      if (wrong === null) return null;
       return textMcq(rng, {
         prompt: promptOf(q),
         conventions: q.conventions.filter((c) => !/accounts offered/.test(c)),
@@ -84,7 +134,7 @@ export function entryMcq(source: Template<EntryQuestion>, change: Change & { max
         working: q.working,
         explanation: q.explanation,
         correct: entryText(q.answer),
-        errors: [...entryMistakes(q), ...extra],
+        errors: wrong.map((e) => ({ ...e, value: entryText(e.value) })),
       });
     },
     verify(q) {

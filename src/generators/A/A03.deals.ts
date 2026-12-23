@@ -153,13 +153,13 @@ export const payExpense = (head: ExpenseName, a: number, cheque: boolean) => {
   const other = cheque ? AC.cash : AC.bank;
   const answer = pair(account, pay, a);
   return spec({
-    text: `Paid ${head} of ${rupees(a)} by ${cheque ? 'cheque' : 'cash'}.`,
+    text: `Paid ${head} of ${rupees(a)} ${cheque ? 'by cheque' : 'in cash'}.`,
     why: `An expense is debited, so ${account} is debited. The money leaves, so ${pay} is credited.`,
     answer,
     narration: `Being ${head} paid.`,
     errors: [
       flipKey(answer),
-      err(pair(account, other, a), `Credited ${other}.`, `The payment was made by ${cheque ? 'cheque' : 'cash'}, so ${pay} is credited.`),
+      err(pair(account, other, a), `Credited ${other}.`, `The payment was made ${cheque ? 'by cheque' : 'in cash'}, so ${pay} is credited.`),
       err(pair(AC.drawings, pay, a), 'Debited Drawings A/c.', 'This is a cost of running the business, not money taken by the owner.'),
     ],
   });
@@ -171,13 +171,13 @@ export const receiveIncome = (kind: 'interest' | 'commission', a: number, cheque
   const other = cheque ? AC.cash : AC.bank;
   const answer = pair(pay, account, a);
   return spec({
-    text: `Received ${kind} of ${rupees(a)} by ${cheque ? 'cheque' : 'cash'}.`,
+    text: `Received ${kind} of ${rupees(a)} ${cheque ? 'by cheque' : 'in cash'}.`,
     why: `Money comes in, so ${pay} is debited. It is income that need not be repaid, so ${account} is credited.`,
     answer,
     narration: `Being ${kind} received.`,
     errors: [
       flipKey(answer),
-      err(pair(other, account, a), `Debited ${other}.`, `The money came by ${cheque ? 'cheque' : 'cash'}, so ${pay} is debited.`),
+      err(pair(other, account, a), `Debited ${other}.`, `The money came ${cheque ? 'by cheque' : 'in cash'}, so ${pay} is debited.`),
       err(pair(pay, AC.capital, a), 'Credited Capital A/c.', 'The owner brought in nothing. Income has its own account.'),
     ],
   });
@@ -324,6 +324,8 @@ export const salariesPartPaid = (total: number, paid: number) => {
     errors: [
       err(pair(AC.salaries, AC.bank, paid), 'Recorded only the amount paid.', `The staff earned ${rupees(total)} this month, so that is the expense; the unpaid part is a liability.`, true),
       err(pair(AC.salaries, AC.bank, total), 'Credited the bank with the whole amount.', `Only ${rupees(paid)} left the bank.`),
+      err([line(AC.salaries, 'dr', total), line(AC.bank, 'cr', left), line(AC.outstandingSalary, 'cr', paid)], 'Exchanged the part paid and the part unpaid.', `${rupees(paid)} left the bank; the ${rupees(left)} not yet paid is the liability.`),
+      err([line(AC.salaries, 'dr', total), line(AC.cash, 'cr', paid), line(AC.outstandingSalary, 'cr', left)], 'Credited Cash A/c.', 'The payment was by cheque, so Bank A/c is credited.'),
     ],
   });
 };

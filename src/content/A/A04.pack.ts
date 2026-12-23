@@ -2,7 +2,7 @@
  * A04 Ledger and trial balance: the topic pack (concepts, lesson, cards, hand-written questions, ladder
  * and glossary). The ledger and posting, balancing an account, carrying balances forward and closing
  * nominal accounts, what a trial balance is and how it is prepared, its limits, and the Suspense Account
- * that gives an adjusted trial balance. Correcting the errors themselves belongs to the rectification
+ * that makes the totals agree. Correcting the errors themselves belongs to the rectification
  * topic.
  */
 import { formatRupees as r } from '@/engine/math/money';
@@ -27,7 +27,7 @@ const concepts: Concept[] = [
   { id: 'c6', title: 'Methods of preparing a trial balance', oneLiner: 'The total method copies side totals, the balance method copies balances, and the total and balance method shows both.', links: ['c5', 'c7'] },
   { id: 'c7', title: 'Which column each balance takes', oneLiner: 'Assets, expenses, losses and drawings are debits; liabilities, income, gains and capital are credits.', links: ['c5', 'c6', 'c8'] },
   { id: 'c8', title: 'What a trial balance does not prove', oneLiner: 'Agreement shows only that debits equal credits; an error that keeps them equal stays hidden.', links: ['c7', 'c9'] },
-  { id: 'c9', title: 'Suspense Account and adjusted trial balance', oneLiner: 'If a difference cannot be traced in time, a temporary Suspense Account in the short column makes the totals agree.', links: ['c8'] },
+  { id: 'c9', title: 'The Suspense Account', oneLiner: 'If a difference cannot be traced in time, a temporary Suspense Account in the short column makes the totals agree.', links: ['c8'] },
 ];
 
 // ---------------------------------------------------------------- the worked example
@@ -150,7 +150,7 @@ const lesson: LessonBlock[] = [
   },
   {
     type: 'text',
-    md: `**Limits.** A trial balance can agree although a transaction was never entered in the journal, a wrong amount was written in both journal columns, a wrong account was named, an entry was not posted at all, or an entry was posted twice to both accounts. Errors that cancel each other, and errors of principle, also stay hidden. The totals do differ when only one side is posted, when a side is posted wrongly, when a total is cast wrongly, or when a balance is left out or put in the wrong column.\n\n**Suspense Account.** First check that every balance is in, including cash and bank. If the totals still differ and the error cannot be located in time, the difference goes to a temporary **Suspense Account**, in the column that is short, so that the financial statements can be prepared on time. This is an adjusted trial balance. If the debit column is short by ${r(1800)}, Suspense A/c goes in the debit column at ${r(1800)}. The errors have still to be found and corrected.`,
+    md: `**Limits.** A trial balance can agree although a transaction was never entered in the journal, a wrong amount was written in both journal columns, a wrong account was named, an entry was not posted at all, or an entry was posted twice to both accounts. Errors that cancel each other, and errors of principle, also stay hidden. The totals do differ when only one side is posted, when a side is posted wrongly, when a total is cast wrongly, or when a balance is left out or put in the wrong column.\n\n**Suspense Account.** First check that every balance is in, including cash and bank. If the totals still differ and the error cannot be located in time, the difference goes to a temporary **Suspense Account**, in the column that is short, so that the financial statements can be prepared on time. If the debit column is short by ${r(1800)}, Suspense A/c goes in the debit column at ${r(1800)}. The errors have still to be found and corrected.`,
   },
   { type: 'check', question: lessonChecks[0] as Question },
   { type: 'check', question: lessonChecks[1] as Question },
@@ -186,7 +186,7 @@ const cards: Card[] = [
   card(16, 'c7', 'Accounts that catch people out', 'Debit: Sales Returns, Discount Allowed, Opening Stock. Credit: Purchases Returns, Discount Received, Bank Overdraft, provisions. Closing stock is not listed until it is entered in the books.', `Bank Overdraft ${r(21000)} is a credit balance, because the firm owes that amount to the bank.`, 'Treating an overdraft as an asset, or listing closing stock with opening stock.'),
   card(17, 'c8', 'Errors that leave the totals equal', 'A transaction not journalised, a wrong amount in both journal columns, a wrong account named, an entry not posted at all, an entry posted twice to both accounts, and compensating errors.', `Repairs of ${r(4000)} debited to Machinery A/c: still ${r(4000)} on the debit side, so the totals agree.`, 'Thinking an agreed trial balance is conclusive proof.'),
   card(18, 'c8', 'Errors that make the totals differ', 'One side posted and the other not, a side posted wrongly, a wrong amount on one side, a casting error, a balance left out or put in the wrong column.', `A credit of ${r(7000)} posted to the debit side: the debit total is higher by ${r(14000)}.`, 'Counting a wrong-side error once rather than twice.'),
-  card(19, 'c9', 'Suspense Account', 'A temporary account that takes an untraced difference, in the short column, so that the financial statements can be prepared on time. The trial balance so tallied is an adjusted trial balance.', `Dr ${r(480000)}, Cr ${r(481500)}: Suspense A/c ${r(1500)} in the debit column.`, 'Putting it in the bigger column, or thinking it corrects the errors.'),
+  card(19, 'c9', 'Suspense Account', 'A temporary account that takes an untraced difference, in the short column, so that the financial statements can be prepared on time. It is closed once the errors are found.', `Dr ${r(480000)}, Cr ${r(481500)}: Suspense A/c ${r(1500)} in the debit column.`, 'Putting it in the bigger column, or thinking it corrects the errors.'),
 ];
 
 // ---------------------------------------------------------------- hand-written questions
@@ -523,7 +523,6 @@ const glossary = [
   { term: 'Compensating errors', definition: 'Errors that cancel each other in the totals, so that the trial balance still agrees.' },
   { term: 'Error of principle', definition: 'An error of treatment, such as debiting an asset bought to an expense account, which leaves the totals equal.' },
   { term: 'Suspense Account', definition: 'A temporary account that holds an untraced difference in the trial balance.' },
-  { term: 'Adjusted trial balance', definition: 'A trial balance whose totals have been made to agree by transferring the difference to a Suspense Account.' },
 ];
 
 // ---------------------------------------------------------------- ladder

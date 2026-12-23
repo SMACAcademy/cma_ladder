@@ -30,6 +30,7 @@ import { bsFrom, ledgerFrom, plFrom, tradingFrom, type Ledger } from './A11.chec
 import {
   DR_CR,
   LIAB_ASSET,
+  PRACTICE,
   T_FORM,
   err,
   formatBody,
@@ -124,7 +125,7 @@ type FormatBody = Body<FormatQuestion>;
 function tradingBody(rng: Rng, m: CaseModel, s: Statements, prompt: FormatBody['prompt'], conventions: string[]): FormatBody | null {
   return formatBody(rng, {
     prompt,
-    conventions,
+    conventions: [...conventions, PRACTICE],
     hints: [
       'Only goods and the direct costs of buying them go to the Trading Account.',
       'Take goods withdrawn, samples and returns off purchases before entering the figure.',
@@ -143,7 +144,7 @@ function tradingBody(rng: Rng, m: CaseModel, s: Statements, prompt: FormatBody['
 function plBody(rng: Rng, m: CaseModel, s: Statements, prompt: FormatBody['prompt'], conventions: string[]): FormatBody | null {
   return formatBody(rng, {
     prompt,
-    conventions,
+    conventions: [...conventions, PRACTICE],
     hints: [
       'Adjust each expense and income for what is outstanding, prepaid, accrued or received in advance.',
       'Work out the new provision on the debtors left after the further bad debts.',
@@ -162,7 +163,7 @@ function plBody(rng: Rng, m: CaseModel, s: Statements, prompt: FormatBody['promp
 function bsBody(rng: Rng, m: CaseModel, s: Statements, prompt: FormatBody['prompt'], conventions: string[]): FormatBody | null {
   return formatBody(rng, {
     prompt,
-    conventions,
+    conventions: [...conventions, PRACTICE],
     hints: [
       'Every adjustment has a second effect: look for it here.',
       'Capital: opening capital plus net profit and interest on capital, less drawings, goods withdrawn and interest on drawings.',
@@ -198,7 +199,7 @@ function tradingPrompt(rng: Rng, m: CaseModel): FormatBody['prompt'] {
 }
 
 export const formatTradingTemplate: Template<FormatQuestion> = {
-  ...meta('A11.format-trading', 'c1', 'format', 'medium', 4, 3),
+  ...meta('A11.format-trading', 'c1', 'format', 'medium', 4, 4),
   generate(rng) {
     const m = caseFor(rng, TRADING_POOL, 2, 3);
     if (m === null) return null;
@@ -224,7 +225,7 @@ function plKeep(m: CaseModel) {
 }
 
 export const formatPlTemplate: Template<FormatQuestion> = {
-  ...meta('A11.format-profit-and-loss', 'c2', 'format', 'medium', 5, 2),
+  ...meta('A11.format-profit-and-loss', 'c2', 'format', 'medium', 5, 3),
   generate(rng) {
     const m = caseFor(rng, PL_POOL, 2, 3);
     if (m === null) return null;
@@ -250,7 +251,7 @@ const BS_POOL: AdjKey[] = ['outstanding', 'prepaid', 'prepaidMonths', 'accrued',
 const BS_TB = new Set(['Capital', 'Drawings', 'Buildings', 'Machinery', 'Furniture and Fittings', 'Motor Van', 'Sundry Debtors', 'Provision for Doubtful Debts', 'Sundry Creditors', 'Bills Payable', 'Bank Loan', 'Interest on Loan', 'Cash in Hand', 'Cash at Bank']);
 
 export const formatBalanceSheetTemplate: Template<FormatQuestion> = {
-  ...meta('A11.format-balance-sheet', 'c3', 'format', 'complex', 6, 2),
+  ...meta('A11.format-balance-sheet', 'c3', 'format', 'complex', 6, 3),
   generate(rng) {
     const m = caseFor(rng, BS_POOL, 3, 4);
     if (m === null) return null;

@@ -23,7 +23,7 @@ interface Spending {
 const SPENDING: Spending[] = [
   {
     kind: 'wages',
-    capital: ['Wages for building a new store room', 'The store room is a new asset, so the wages are part of its cost.'],
+    capital: ['Wages of masons building a new store room', 'The store room is a new asset, so the wages are part of its cost.'],
     revenue: [
       ['Wages of the workers who run the machines', 'They earn this year’s sales.'],
       ['Wages of the staff at the sales counter', 'They are a cost of selling this year.'],
@@ -41,7 +41,7 @@ const SPENDING: Spending[] = [
   },
   {
     kind: 'carriage',
-    capital: ['Carriage on a new cooling unit', 'The unit cannot be used until it arrives, so its carriage is part of its cost.'],
+    capital: ['Carriage on a new cooling unit for the shop', 'The unit cannot be used until it arrives, so its carriage is part of its cost.'],
     revenue: [
       ['Carriage on goods bought for resale', 'It is a cost of this year’s trading.'],
       ['Carriage on goods sent to customers', 'It is a selling expense of the year.'],
@@ -50,7 +50,7 @@ const SPENDING: Spending[] = [
   },
   {
     kind: 'legal fees',
-    capital: ['Legal fees for buying an office plot', 'They are paid to acquire the plot.'],
+    capital: ['Legal fees for the deed when buying an office plot', 'They are paid to acquire the plot.'],
     revenue: [
       ['Legal fees for recovering dues from a customer', 'Collecting debts is part of everyday trade.'],
       ['Legal fees for a dispute over last month’s rent', 'The dispute is about a running cost.'],
@@ -68,7 +68,7 @@ const SPENDING: Spending[] = [
   },
   {
     kind: 'insurance',
-    capital: ['Insurance of a new generator in transit', 'It is a cost of bringing the generator in.'],
+    capital: ['Insurance of a new generator on its way to the shop', 'It is a cost of bringing the generator in.'],
     revenue: [
       ['Insurance of the stock against fire for the year', 'The cover is used up in the year.'],
       ['Insurance of the delivery van for the year', 'It protects the van for one year only.'],
@@ -86,7 +86,7 @@ const SPENDING: Spending[] = [
   },
   {
     kind: 'painting',
-    capital: ['Painting of a newly built warehouse', 'It completes a new asset.'],
+    capital: ['Painting of a newly built warehouse before use', 'It completes a new asset.'],
     revenue: [
       ['Painting of the shop front, done every year', 'It is routine upkeep.'],
       ['Painting of a wall stained by rain water', 'It puts the wall back as it was.'],
@@ -95,7 +95,7 @@ const SPENDING: Spending[] = [
   },
 ];
 
-const MAKES_ASSET = /building a new store room|used van before its first|new cooling unit|buying an office plot|own shop counters|new generator in transit|until the plant is ready|newly built/;
+const MAKES_ASSET = /building a new store room|used van before its first|new cooling unit|buying an office plot|own shop counters|new generator on its way|until the plant is ready|newly built/;
 
 export const mcqSameSpendingTemplate: Template<McqQuestion> = {
   ...meta('A02.mcq-same-spending-two-classes', 'c9', 'easy', 'mcq', 1),

@@ -32,6 +32,20 @@ describe('entryMcq', () => {
     }
   });
 
+  it('does not give the right entry away by the pair of entries that reverse each other', () => {
+    const sides = (text: string) => text.split('; ').sort().join('; ');
+    const other = (text: string) => sides(text.replace(/\b(Dr|Cr) /g, (m) => (m === 'Dr ' ? 'Cr ' : 'Dr ')));
+    let chance = 0;
+    for (let seed = 1; seed <= 300; seed++) {
+      const q = buildQuestion(twin, seed).question as McqQuestion;
+      const paired = q.options.filter((o) => q.options.some((x) => sides(x.text) === other(o.text)));
+      if (paired.length === 2 && paired.some((o) => o.id === q.answer)) chance += 1 / 2;
+      if (paired.length === 4) chance += 1 / 4;
+      expect(q.errors.filter((e) => e.key === true)).toHaveLength(1);
+    }
+    expect(chance / 300).toBeLessThan(0.35);
+  });
+
   it('passes the harness', () => {
     expect(runHarness([twin], { seeds: 100, maxRejectRate: 0.25, denylist: [] }).issues).toEqual([]);
   });
