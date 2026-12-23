@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { levelOfPaper, paperNumber } from '@/content/exams';
-import { modulesOf, type Module } from '@/content/syllabus';
+import { isPartPlanned, modulesOf, type Module } from '@/content/syllabus';
 import type { CourseId } from '@/content/types';
 import { UPDATED_PAPERS, updateAnchor } from '@/content/updatedPapers';
 import { DESK_PAPERS } from '@/desk';
@@ -62,6 +62,7 @@ export function CatalogueScreen({ courseId }: { courseId: CourseId }) {
   const shown = filterTopics(topics, query, status);
   const ready = topics.filter((t) => t.available).length;
   const modules = modulesOf(courseId);
+  const partly = isPartPlanned(courseId);
   const groups = byModule(courseId, shown, query.trim() !== '' || status !== 'all');
   const clear = () => {
     setQuery('');
@@ -75,8 +76,13 @@ export function CatalogueScreen({ courseId }: { courseId: CourseId }) {
         <h1 className="text-2xl font-bold">{courseTitle(courseId)}</h1>
         <p className="mt-1 text-sm text-muted">
           {modules.length} modules
-          {topics.length > 0 ? ` · ${ready} of ${topics.length} topics ready to learn` : ' · not written yet'}
+          {topics.length === 0 ? ' · not written yet' : partly ? ` · ${ready} ${ready === 1 ? 'topic' : 'topics'} written so far` : ` · ${ready} of ${topics.length} topics ready to learn`}
         </p>
+        {partly ? (
+          <p className="mt-1 text-sm">
+            This is a first taste of the paper: {modules.filter((m) => m.topics.length > 0).length} of its {modules.length} modules {modules.filter((m) => m.topics.length > 0).length === 1 ? 'has' : 'have'} something to study. The rest of the list is the official syllabus with the weight of each module.
+          </p>
+        ) : null}
         {ready === 0 ? (
           <p className="mt-1 text-sm">
             This paper is not ready here yet. The list below is its full official syllabus with the weight of each module, so you can plan your study from it.
@@ -99,7 +105,7 @@ export function CatalogueScreen({ courseId }: { courseId: CourseId }) {
         <>
           <CatalogueFilters query={query} onQuery={setQuery} status={status} onStatus={setStatus} />
           <p role="status" className="text-sm text-muted">
-            Showing {shown.length} of {topics.length} topics
+            Showing {shown.length} of {topics.length} {topics.length === 1 ? 'topic' : 'topics'}
           </p>
         </>
       ) : null}

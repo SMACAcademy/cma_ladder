@@ -52,6 +52,12 @@ export const MODULES: readonly Module[] = PAPERS.flatMap(modulesIn);
 
 const byPaper = new Map(PAPERS.map((p) => [p.id, MODULES.filter((m) => m.paperId === p.id)]));
 
+/** True for a paper with topics in some modules and none in others: its topics are a first taste, not the whole paper. */
+export function isPartPlanned(paperId: PaperId): boolean {
+  const modules = modulesOf(paperId);
+  return modules.some((m) => m.topics.length > 0) && modules.some((m) => m.topics.length === 0);
+}
+
 export function modulesOf(paperId: PaperId): readonly Module[] {
   return byPaper.get(paperId) ?? [];
 }
@@ -59,6 +65,7 @@ export function modulesOf(paperId: PaperId): readonly Module[] {
 /** "30% of the paper", with who shares it. */
 function weightText(m: Module): string {
   const base = `${m.blockWeight}% of the paper`;
+  if (isPartPlanned(m.paperId)) return `part of a module worth ${base}`;
   if (m.sharedBy > 1) return `${base}, shared by ${m.sharedBy} modules`;
   return m.topics.length > 1 ? `${base}, shared by ${m.topics.length} topics` : base;
 }

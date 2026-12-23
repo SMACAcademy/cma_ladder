@@ -41,6 +41,7 @@ describe('where topics are placed', () => {
   it('says how each topic’s weight is shared', () => {
     expect(syllabusOf('P01').find((t) => t.id === 'L02')?.weight).toBe('30% of the paper, shared by 10 topics');
     expect(syllabusOf('P03').find((t) => t.id === 'Q22')?.weight).toMatch(/^\d+% of the paper$/);
+    expect(syllabusOf('P08').find((t) => t.id === 'C10')?.weight).toBe('part of a module worth 30% of the paper');
   });
 
   it('agrees with every written pack', async () => {
