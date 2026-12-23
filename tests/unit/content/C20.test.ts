@@ -17,6 +17,14 @@ describe('C20 joint products and by-products: templates', () => {
         const rows = q.prompt.tables![0]!.rows.map((r) => n(r[1]) * n(r[2]));
         return (rs(q)[0]! / sum(rows)) * rows[1]!;
       },
+      'C20.fixed-joint-cost-by-contribution': (q) => {
+        const [variable, fixed] = rs(q) as [number, number];
+        const [out, price] = [row(q, 0), row(q, 1)];
+        // Each product keeps the same share of its contribution as profit: cost borne = sales − that profit.
+        const sales = out.map((x, i) => x * price[i]!);
+        const kept = (sum(sales) - variable - fixed) / (sum(sales) - variable);
+        return sales[0]! - (sales[0]! - (variable * out[0]!) / sum(out)) * kept;
+      },
       'C20.joint-cost-by-sales-value': (q) => {
         const [joint, a, b] = rs(q) as [number, number, number];
         const [qa, qb] = output(q) as [number, number];
@@ -59,6 +67,11 @@ describe('C20 joint products and by-products: templates', () => {
       'C20.main-product-after-reverse-cost': (q) => {
         const [s, c, p] = [row(q, 0), row(q, 1), row(q, 2)];
         return rs(q)[0]! - s.reduce((t, x, i) => t + (x * (100 - p[i]!)) / 100 - c[i]!, 0);
+      },
+      'C20.joint-cost-from-overall-profit': (q) => {
+        const sales = sum(row(q, 0));
+        const profit = (sales * pc(q)[0]!) / (100 + pc(q)[0]!);
+        return sales - profit - sum(row(q, 1));
       },
       'C20.gain-from-further-processing': (q) => {
         const kg = cap(q, /its ([\d,]+)/);

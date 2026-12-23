@@ -246,15 +246,15 @@ const written: WrittenQuestion[] = [
   {
     conceptId: 'c3',
     difficulty: 'complex',
-    text: 'A job costs ₹ 48,000 in all. The customer always asks for a discount of 10% on the quoted price, and the firm allows it. The firm still wants a profit of 20% of the money it receives. What price should it quote?',
+    text: 'A job costs ₹ 43,200 in all. The customer always asks for a discount of 10% on the quoted price, and the firm allows it. The firm still wants a profit of 20% of the money it receives. What price should it quote?',
     hints: ['Find first what the firm must receive.', 'What share of the quoted price is that?'],
-    working: 'To receive: ₹ 48,000 ÷ 80% = ₹ 60,000. Quoted price: ₹ 60,000 ÷ 90% = ₹ 66,667 to the nearest rupee.',
-    explanation: '₹ 66,667. After the discount the firm receives ₹ 60,000, and 20% of that is the profit of ₹ 12,000.',
+    working: 'To receive: ₹ 43,200 ÷ 80% = ₹ 54,000. Quoted price: ₹ 54,000 ÷ 90% = ₹ 60,000.',
+    explanation: '₹ 60,000. After the discount the firm receives ₹ 54,000, and 20% of that is the profit of ₹ 10,800.',
     choices: [
-      ['₹ 66,000', 'Added 10% to the price needed.', 'A discount of 10% on ₹ 66,000 leaves only ₹ 59,400.', 'key'],
-      ['₹ 60,000', 'Stopped before the discount.', 'The customer will take 10% off this price.'],
-      ['₹ 64,000', 'Took the profit on cost.', '₹ 57,600 ÷ 90% gives a profit of 20% of cost, not of the money received.'],
-      '₹ 66,667',
+      ['₹ 59,400', 'Added 10% to the price needed.', 'A discount of 10% on ₹ 59,400 leaves only ₹ 53,460.', 'key'],
+      ['₹ 54,000', 'Stopped before the discount.', 'The customer will take 10% off this price.'],
+      ['₹ 57,600', 'Took the profit on cost.', '₹ 51,840 ÷ 90% gives a profit of 20% of cost, not of the money received.'],
+      '₹ 60,000',
     ],
   },
   {

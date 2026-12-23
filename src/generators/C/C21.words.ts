@@ -137,7 +137,7 @@ const otherUnit = classifyTemplate({
 const UNIT_FACTS: Fact[] = [
   fact('A composite unit joins two measures, such as weight and distance.', 'A composite unit joins material cost and labour cost.', 'It is a measure of service, not a sum of costs.'),
   fact('Absolute tonne-km weigh each stage by its own load.', 'Absolute tonne-km use the average load for the whole trip.', 'The average load is used for commercial tonne-km.'),
-  fact('Commercial tonne-km use total distance × average load.', 'Commercial tonne-km add up the load × distance of each stage.', 'That sum gives absolute tonne-km.'),
+  fact('Commercial tonne-km use total distance × average load.', 'Commercial tonne-km add up the load × distance of each stage.', 'Load × distance added up stage by stage gives absolute tonne-km instead.'),
   fact('Absolute and commercial tonne-km agree if the load never changes.', 'Absolute and commercial tonne-km can never agree.', 'With one load on all stages, its average is that load.'),
   fact('An empty return trip adds cost but no tonne-km.', 'An empty return trip adds tonne-km but no cost.', 'Fuel and time are used, though no goods are carried.'),
   fact('A round trip covers the route twice.', 'A round trip covers the route once.', 'The vehicle goes and comes back.'),

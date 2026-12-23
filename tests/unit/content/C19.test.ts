@@ -96,6 +96,13 @@ describe('C19 contract costing: templates', () => {
         const held = at(q, 'Notional profit') - at(q, 'Profit taken to the Costing Profit and Loss Account');
         return at(q, 'Work certified') + at(q, 'Cost of work not yet certified') - held - at(q, 'Cash received from the contractee');
       },
+      'C19.profit-in-final-year': (q) => {
+        // Profit of the whole contract, less what was taken last year. Notional profit last year = held back + taken.
+        const [held, taken] = [at(q, 'Profit held back last year'), at(q, 'Profit taken last year')];
+        const firstYear = at(q, 'Brought forward: work certified') + at(q, 'Brought forward: cost of work not certified') - held - taken;
+        const whole = at(q, 'Contract price') - firstYear - at(q, 'Materials, wages and other costs of this year') - at(q, 'Depreciation of plant this year');
+        return whole - taken;
+      },
       'C19.standard-profit-by-stage': (q) => {
         const total = at(q, 'Cost to date') + at(q, 'Estimated further cost');
         // Revenue by stage less cost to date.

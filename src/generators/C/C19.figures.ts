@@ -774,6 +774,56 @@ const wipAsset = figureTemplate({
   },
 });
 
+const finalYear = figureTemplate({
+  id: 'C19.profit-in-final-year',
+  conceptId: 'c7',
+  difficulty: 'complex',
+  format: RUPEES,
+  build(rng) {
+    const [f, w] = [pickBuilder(rng), pickWork(rng)];
+    const c = midway(rng);
+    const uncertified = 1000 * Math.round((c.certified * (0.02 + 0.04 * rng.next())) / 1000);
+    const answer = 3000 * Math.round((c.reserve + (c.price - c.certified) * (0.06 + 0.1 * rng.next())) / 3000);
+    const opening = c.certified + uncertified - c.reserve;
+    const costs = c.price - opening - answer;
+    const plant = 1000 * rng.int(18, 60);
+    if (costs < 4 * plant) return null;
+    return {
+      text: `${f} finished ${w} in January 2026, in the second year of the contract. The figures are below. How much profit does the contract bring to the Costing Profit and Loss Account in the year ended ${YEAR_END}?`,
+      tables: [money([
+        ['Contract price', c.price],
+        ['Brought forward: work certified', c.certified],
+        ['Brought forward: cost of work not certified', uncertified],
+        ['Profit held back last year', c.reserve],
+        ['Profit taken last year', c.taken],
+        ['Materials, wages and other costs of this year', costs - plant],
+        ['Depreciation of plant this year', plant],
+      ])],
+      conventions: ['The whole work has been certified, and the contractee owes the full contract price.'],
+      hints: ['At what net amount was the contract brought forward?', 'Is there any reason to hold profit back now?'],
+      working: [
+        { title: 'Work in progress brought forward', text: `${rupees(c.certified)} + ${rupees(uncertified)} − ${rupees(c.reserve)} = ${rupees(opening)}` },
+        { title: 'Costs of this year', text: `${rupees(costs - plant)} + ${rupees(plant)} = ${rupees(costs)}` },
+        { title: 'Profit of this year', text: `${rupees(c.price)} − ${rupees(opening)} − ${rupees(costs)} = ${rupees(answer)}` },
+      ],
+      explanation: `The profit held back last year comes in now that the work is finished: ${rupees(answer)} in all, on top of the ${rupees(c.taken)} taken last year.`,
+      answer,
+      errors: [
+        err(answer - c.reserve, 'Left out the profit held back last year.', 'It lowers the work in progress brought forward, so it is part of this year’s profit.', true),
+        err(answer - 2 * c.reserve, 'Debited the profit held back.', 'It was a deduction from work in progress, so it comes in on the credit side.'),
+        err((answer * 2) / 3, 'Took two-thirds of the profit.', 'The fractions are for contracts under way. This one is finished.'),
+        err(answer + uncertified, 'Left out the uncertified work brought forward.', 'Its cost was spent last year and has not been charged against any price yet.'),
+        err(answer + c.taken, 'Gave the profit of the whole contract.', `${rupees(c.taken)} of it was taken last year.`),
+        err(answer + plant, 'Left out the depreciation of plant.', 'The use of the plant is a cost of finishing the work.'),
+      ],
+    };
+  },
+  check: (q) => {
+    const lastYear = val(q, 'Brought forward: work certified') + val(q, 'Brought forward: cost of work not certified') - val(q, 'Profit held back last year');
+    return val(q, 'Contract price') - (lastYear + val(q, 'Materials, wages and other costs of this year') + val(q, 'Depreciation of plant this year'));
+  },
+});
+
 // ---------------------------------------------------------------- c8: what the accounting standard requires
 
 const ONLY_STANDARD = 'Follow the accounting standard on construction contracts, not the costing convention.';
@@ -871,5 +921,5 @@ const expectedLoss = figureTemplate({
 
 export const figureTemplates: Template[] = [
   costToDate, machineCharge, plantCredit, plantNet, certifiedFromCash, retention, uncertifiedCost, escalated, costPlus,
-  notional, whichShare, profitShare, profitFromRecords, estimatedTotal, profitByWork, profitByCostAndCash, reserveHeld, wipAsset, standardProfit, expectedLoss,
+  notional, whichShare, profitShare, profitFromRecords, estimatedTotal, profitByWork, profitByCostAndCash, reserveHeld, wipAsset, finalYear, standardProfit, expectedLoss,
 ].map((t) => twoMarks(t));

@@ -107,6 +107,13 @@ describe('C21 operating costing: templates', () => {
     expect(yes).toBeLessThan(70);
   });
 
+  it('the reason after a statement on commercial tonne-km does not contradict it', () => {
+    // The reason is shown after the true statement, so it must not call the stage-by-stage sum commercial.
+    const reasons = Array.from({ length: 300 }, (_, i) => JSON.stringify(build<McqQuestion>(templates, 'C21.three-statements-units', i + 1))).filter((s) => s.includes('Commercial tonne-km add up') || s.includes('Commercial tonne-km use total'));
+    expect(reasons.length).toBeGreaterThan(10);
+    for (const s of reasons) expect(s).toMatch(/stage by stage gives absolute tonne-km/);
+  });
+
   it('questions on tonne-km and on takings state their basis', () => {
     for (let seed = 1; seed <= 50; seed++) {
       expect(build<McqQuestion>(templates, 'C21.absolute-tonne-km', seed).conventions.join(' ')).toMatch(/own load/);

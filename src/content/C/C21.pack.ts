@@ -96,7 +96,9 @@ const lesson: LessonBlock[] = [
       '',
       'Services differ from goods in ways that matter for cost. They have no physical form. They are given and used at the same time. They cannot be kept: an empty seat is lost when the bus leaves, so there is no closing stock. No two occasions are quite alike. And the customer owns nothing afterwards, but has had the use of something.',
       '',
-      'Like process costing, it finds an **average**: total cost ÷ units of service supplied.',
+      'Like process costing, it finds an **average**: total cost ÷ units of service supplied. So the units supplied bear the cost of seats and rooms left empty. For a service department inside a firm, the cost accounting standards add a limit: the rate is based on normal capacity, or on actual use if that is higher, and any cost left over is treated as abnormal and kept out.',
+      '',
+      'The costs of a vehicle fall into three groups. **Standing charges** stay the same however far it runs, such as garage rent. **Running charges** go up with each kilometre, such as diesel. **Maintenance charges** keep it fit for the road, such as repairs. A **semi-variable** cost has a fixed and a variable part, like a driver paid by the month and also by the kilometre. Split it, and put each part in its own group.',
     ].join('\n'),
   },
   {

@@ -91,6 +91,58 @@ const byPoints = figureTemplate({
   },
 });
 
+/** Two joint products sold at split-off, with the variable and the fixed part of the joint cost given apart. */
+const byContribution = figureTemplate({
+  id: 'C20.fixed-joint-cost-by-contribution',
+  conceptId: 'c2',
+  difficulty: 'complex',
+  format: RUPEES,
+  build(rng) {
+    const [f, p] = [pickPlant(rng), pickProcess(rng)];
+    const q = [100 * rng.int(12, 60), 100 * rng.int(12, 60)] as const;
+    const each = rng.int(12, 30);
+    const price = [each + rng.int(8, 45), each + rng.int(8, 45)] as const;
+    const variable = each * sum(q);
+    const sales = [q[0] * price[0], q[1] * price[1]] as const;
+    const earns = [sales[0] - each * q[0], sales[1] - each * q[1]] as const;
+    const pct = 5 * rng.int(6, 16);
+    const fixed = (sum(earns) * pct) / 100;
+    const answer = each * q[0] + (earns[0] * pct) / 100;
+    if (q[0] === q[1] || Math.abs(price[0] - price[1]) < 6 || !whole(fixed, answer)) return null;
+    const u = units(p.unit, 2);
+    return {
+      text: `${f} gets two joint products from ${p.work} and sells both at split-off. The variable joint cost of the month was ${rupees(variable)} and the fixed joint cost ${rupees(fixed)}. How much joint cost, variable and fixed together, does ${p.joint[0]} bear?`,
+      tables: [table(['Particulars', p.joint[0], p.joint[1]], [[`Output, ${u}`, count(q[0]), count(q[1])], [`Price at split-off, a ${p.unit}`, rupees(price[0]), rupees(price[1])]])],
+      conventions: ['Variable joint cost is shared on quantity. Fixed joint cost is shared on contribution, which is sales value less the share of variable joint cost.'],
+      hints: ['Share the variable joint cost first.', 'What does each product then contribute towards the fixed cost?'],
+      working: [
+        { title: 'Variable joint cost', text: `${rupees(variable)} ÷ ${count(sum(q))} = ${rupees(each)} for each ${p.unit}: ${rupees(each * q[0])} and ${rupees(each * q[1])}` },
+        { title: 'Contribution', text: `${rupees(sales[0])} − ${rupees(each * q[0])} = ${rupees(earns[0])}; ${rupees(sales[1])} − ${rupees(each * q[1])} = ${rupees(earns[1])}` },
+        { title: 'Fixed joint cost', text: `${rupees(fixed)} × ${rupees(earns[0])} ÷ ${rupees(sum(earns))} = ${rupees(answer - each * q[0])}` },
+        { title: 'Together', text: `${rupees(each * q[0])} + ${rupees(answer - each * q[0])} = ${rupees(answer)}` },
+      ],
+      explanation: `${p.joint[0]} bears ${rupees(each * q[0])} by quantity and ${rupees(answer - each * q[0])} by contribution, ${rupees(answer)} in all.`,
+      answer,
+      errors: [
+        err(((variable + fixed) * q[0]) / sum(q), 'Shared the fixed cost on quantity as well.', 'The fixed part follows contribution, not weight or volume.', true),
+        err(((variable + fixed) * sales[0]) / sum(sales), 'Shared the whole joint cost on sales value.', 'Neither part of the joint cost is shared on sales value here.'),
+        err(each * q[0] + (fixed * sales[0]) / sum(sales), 'Shared the fixed cost on sales value.', 'Contribution is sales value less the share of variable cost.'),
+        err(each * q[0], 'Gave the variable part alone.', 'The product bears a share of the fixed joint cost too.'),
+        err(variable + fixed - answer, `Gave the share of ${p.joint[1]}.`, `The question asks about ${p.joint[0]}.`),
+        err(each * q[0] + fixed / 2, 'Shared the fixed cost equally.', 'The products do not contribute equal amounts.'),
+      ],
+    };
+  },
+  check: (q) => {
+    const [variable = NaN, fixed = NaN] = amounts(q);
+    const rows = q.prompt.tables?.[0]?.rows ?? [];
+    const read = (r: number, c: number) => Number((rows[r]?.[c] ?? '').replace(/[₹,\s]/g, ''));
+    const rate = variable / (read(0, 1) + read(0, 2));
+    const [a, b] = [read(0, 1) * (read(1, 1) - rate), read(0, 2) * (read(1, 2) - rate)];
+    return rate * read(0, 1) + (fixed * a) / (a + b);
+  },
+});
+
 // ---------------------------------------------------------------- c3: sales value at split-off
 
 /** Two products whose joint cost is an exact percentage of their sales value at split-off. */
@@ -711,7 +763,52 @@ const bestPlan = figureTemplate({
   check: (q) => sum([1, 2, 3].map((c) => Math.max(val(q, 'Sales value at split-off', c), val(q, 'Sales value after processing', c) - val(q, 'Cost of further processing', c)))) - (amounts(q)[0] ?? NaN),
 });
 
+const jointFromProfit = figureTemplate({
+  id: 'C20.joint-cost-from-overall-profit',
+  conceptId: 'c7',
+  difficulty: 'medium',
+  format: RUPEES,
+  build(rng) {
+    const [f, p] = [pickPlant(rng), pickProcess(rng)];
+    const rate = rng.pick([20, 25] as const);
+    const part = rate === 20 ? 6 : 5;
+    const sales = [1000 * rng.int(90, 260), 1000 * rng.int(60, 200)];
+    sales.push(1000 * (part * Math.round((sum(sales) / 1000 + rng.int(40, 120)) / part)) - sum(sales));
+    const later = [500 * rng.int(16, 60), 500 * rng.int(10, 40)] as const;
+    const total = sum(sales);
+    const cost = (total * 100) / (100 + rate);
+    const answer = cost - sum(later);
+    if (!whole(answer, ...sales) || new Set(sales).size < 3 || later[0] === later[1]) return null;
+    return {
+      text: `${f} gets three joint products from ${p.work}. Each year it sells the whole output and earns a profit of ${rate}% on its total cost. The figures of the year are below. ${p.joint[2]} is sold at split-off. What was the joint cost?`,
+      tables: [table(['Particulars', ...p.joint], [['Final sales value', ...sales.map(rupees)], ['Cost after split-off', rupees(later[0]), rupees(later[1]), 'Nil']])],
+      hints: ['If total cost is 100, what are total sales?', 'Total cost holds more than the joint cost.'],
+      working: [
+        { title: 'Total sales', text: `${sales.map(rupees).join(' + ')} = ${rupees(total)}` },
+        { title: 'Total cost', text: `${rupees(total)} × 100 ÷ ${100 + rate} = ${rupees(cost)}` },
+        { title: 'Joint cost', text: `${rupees(cost)} − ${rupees(later[0])} − ${rupees(later[1])} = ${rupees(answer)}` },
+      ],
+      explanation: `The profit is ${rate}% of cost, so total cost is ${rupees(cost)}. Take off the costs after split-off, and ${rupees(answer)} is left as joint cost.`,
+      answer,
+      errors: [
+        err((total * (100 - rate)) / 100 - sum(later), `Took the profit as ${rate}% of sales.`, 'The profit is given on cost, so sales are more than 100.', true),
+        err(cost, 'Stopped at the total cost.', 'Costs after split-off are part of it and do not belong to the joint process.'),
+        err(total - sum(later), 'Left the profit in.', 'This is the net realisable value of the three products. Take the profit off as well.'),
+        err(cost + sum(later), 'Added the costs after split-off.', 'They are already inside the total cost, so they come off.'),
+        err(cost - later[0], `Left out the later cost of ${p.joint[1]}.`, 'The later costs of both products come off.'),
+        err(answer - (total - cost), 'Took the profit off twice.', 'Total cost is already free of profit.'),
+        err(cost - 2 * sum(later), 'Took the later costs off twice.', 'They are spent once.'),
+      ],
+    };
+  },
+  check: (q) => {
+    const rate = percents(q)[0] ?? NaN;
+    const [sales, later] = [1, 2, 3].reduce(([s, l], c) => [(s as number) + val(q, 'Final sales value', c), (l as number) + (c < 3 ? val(q, 'Cost after split-off', c) : 0)], [0, 0]) as [number, number];
+    return sales / (1 + rate / 100) - later;
+  },
+});
+
 export const figureTemplates: Template[] = [
-  byWeight, byPoints, bySales, closingStock, nrvOne, nrvShare, unitCost, marginRate, marginShare,
-  netJoint, afterByProduct, reverse, reverseMain, furtherOne, leastPrice, bestPlan,
+  byWeight, byPoints, byContribution, bySales, closingStock, nrvOne, nrvShare, unitCost, marginRate, marginShare,
+  netJoint, afterByProduct, reverse, reverseMain, jointFromProfit, furtherOne, leastPrice, bestPlan,
 ].map((t) => twoMarks(t));

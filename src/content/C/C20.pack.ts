@@ -102,6 +102,7 @@ const lesson: LessonBlock[] = [
         ['Sales value at split-off', 'Output × price at split-off', 'There is a market price at split-off', 'Not every product can be sold there'],
         ['Net realisable value', 'Final sales − all later costs', 'Products need more work before sale', 'Rests on estimates of later costs'],
         ['Constant gross margin', 'Sales − equal margin − later cost', 'The question asks for equal margins', 'Hides which product really earns more'],
+        ['Variable cost by quantity, fixed cost by contribution', 'Output, then sales − share of variable cost', 'Joint cost is split into variable and fixed', 'A product that contributes nothing bears no fixed cost'],
         ['Technical estimate', 'What experts judge fair', 'A product is used inside and has no price', 'Hard to check from outside'],
       ],
     },
@@ -133,7 +134,7 @@ const lesson: LessonBlock[] = [
     md: [
       '**Why share the joint cost at all?**',
       `If both products are processed and sold, the mill earns ${r(PROFIT)} on every one of the four bases. Sharing adds no profit. It is needed to put a value on **stock**, to set some regulated prices and to report the cost of each product. It is a poor guide to anything else. A loss on cake may only be a sign of the basis chosen.`,
-      'The cost accounting standard on joint costs, **CAS 19**, names physical units, net realisable value at split-off and technical estimates. By-products are valued at net realisable value or by technical estimate. The basis used has to be disclosed. Exam problems also ask for points, sales value or an equal margin, so follow the question.',
+      'The cost accounting standard on joint costs, **CAS 19**, names physical units, net realisable value at split-off and technical estimates. By-products are valued at net realisable value or by technical estimate, and that value is adjusted against the joint cost. The basis used has to be disclosed. Exam problems also ask for points, sales value, contribution or an equal margin, so follow the question.',
     ].join('\n'),
   },
   {
@@ -169,6 +170,8 @@ const lesson: LessonBlock[] = [
       '',
       'Read the profit percentage with care: 25% of **sales** and 25% of **cost** are not the same. On sales of ₹ 10,000 they are ₹ 2,500 and ₹ 2,000.',
       '',
+      'The same road works for the whole firm if the joint cost is not given. Say total sales are ₹ 5,00,000, profit is 25% on cost and costs after split-off are ₹ 60,000. Total cost is ₹ 5,00,000 ÷ 125% = ₹ 4,00,000, so the joint cost was ₹ 3,40,000.',
+      '',
       'If a by-product is used inside the works, for instance husk burnt as fuel, value it at the price of the fuel it saves.',
     ].join('\n'),
   },
@@ -184,6 +187,7 @@ const cards = [
   card('c1', 'Joint product and co-product', 'Joint products must come out together. Co-products are made by the same firm but can be made separately.', 'Oil and cake against tables and chairs.', 'Using the two words for the same thing.'),
   card('c2', 'Joint cost by physical quantity', 'Joint cost × output of the product ÷ total output. Each unit bears the same cost.', `${r(JOINT)} over 10,000 kg: ₹ 24 a kg.`, 'Adding kilograms to litres.'),
   card('c2', 'Joint cost by points', 'Share on output × points for a unit.', '2,000 kg at 3 points and 1,000 kg at 4 points: 6 : 4.', 'Sharing on the points alone.'),
+  card('c2', 'Joint cost split into variable and fixed', 'Share the variable part on quantity. Share the fixed part on contribution: sales value less the share of variable cost.', 'Contributions of ₹ 30,000 and ₹ 10,000: fixed cost 3 : 1.', 'Sharing the fixed part on sales value.'),
   card('c3', 'Joint cost by sales value at split-off', 'Joint cost × (output × split-off price) ÷ total of these values.', `${n(SPLIT[0])} : ${n(SPLIT[1])} gives ${r(BY_SALES[0])} and ${r(BY_SALES[1])}.`, 'Sharing on price for a unit and forgetting quantity.'),
   card('c4', 'Net realisable value of a joint product', 'Final sales value − further processing cost − selling cost.', `${r(FINAL[0]!.sales)} − ${r(OIL.after)} = ${r(NRV[0])}.`, 'Leaving out selling cost.'),
   card('c4', 'Total cost of a joint product after processing', 'Its share of joint cost + its own cost after split-off.', `Oil: ${r(BY_NRV[0])} + ${r(OIL.after)} = ${r(BY_NRV[0] + OIL.after)}.`, 'Stopping at the share of joint cost.'),
@@ -193,6 +197,7 @@ const cards = [
   card('c6', 'Usual treatment of a by-product', 'Take its net realisable value off the joint cost.', `${r(MILL.spent)} − ${r(HUSK)} = ${r(JOINT)}.`, 'Taking off its full selling price.'),
   card('c6', 'Other treatments of a by-product', 'Show it as other income, add it to the sales of the main product, or give it a cost by the reverse cost method.', 'Husk money credited to the Costing Profit and Loss Account.', 'Mixing two treatments, so that it is counted twice.'),
   card('c7', 'Reverse cost method for by-products', 'Sales − usual profit − selling expenses − cost after split-off = joint cost borne.', `₹ 9,000 − ₹ 900 − ₹ 1,000 = ${r(HUSK_REVERSE)}.`, 'Leaving the profit in.'),
+  card('c7', 'Joint cost when it is not given', 'Total sales − total profit − all costs after split-off, selling costs included.', 'Sales ₹ 5,00,000, profit 25% on cost, later costs ₹ 60,000: ₹ 4,00,000 − ₹ 60,000 = ₹ 3,40,000.', 'Taking a profit on cost as a percentage of sales.'),
   card('c8', 'Rule for processing further', 'Process if final sales − sales at split-off is more than the extra cost of processing.', `Oil: ${r(64_000)} against ${r(OIL.after)}.`, 'Bringing in the share of joint cost.'),
   card('c8', 'Least price for a product processed further', 'Price at split-off + extra cost of processing for a unit.', 'Split-off ₹ 20, extra cost ₹ 8: at least ₹ 28.', 'Adding the extra cost to the joint cost of a unit.'),
 ];
@@ -291,7 +296,7 @@ const ladder = [
     handwrittenIds: hwIds(T, 4),
   }),
   questionLevel(T, 7, 'medium', 'Values, margins and choices', 10, 0.7, {
-    templateIds: ['C20.net-realisable-value', 'C20.true-sharing-joint-cost', 'C20.gain-from-further-processing', 'C20.least-price-after-processing', 'C20.joint-cost-by-net-realisable-value'],
+    templateIds: ['C20.net-realisable-value', 'C20.joint-cost-from-overall-profit', 'C20.true-sharing-joint-cost', 'C20.gain-from-further-processing', 'C20.least-price-after-processing', 'C20.joint-cost-by-net-realisable-value'],
     handwrittenIds: hwIds(T, 5),
   }),
   questionLevel(T, 8, 'complex', 'Harder questions', 10, 0.7, { kinds: ['mcq'], difficulty: ['complex'], handwrittenIds: hwIds(T, 2, 3) }),

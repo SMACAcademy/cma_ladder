@@ -11,7 +11,7 @@ const cells = (s: DeskSheet) => (s.prompt.tables ?? []).flatMap((t) => t.rows).m
 deskSuite(units, { theory: ['C19.d5'], noAccounts: ['C19.d3'] });
 
 it('numbers its units in order', () => {
-  expect(units.map((u) => u.id)).toEqual([1, 2, 3, 4, 5].map((n) => `C19.d${n}`));
+  expect(units.map((u) => u.id)).toEqual([1, 2, 3, 4, 5, 6].map((n) => `C19.d${n}`));
 });
 
 /** One question of each kind worked by hand; the first lines repeat the printed figures. */
@@ -60,8 +60,22 @@ describe('contracts worked by hand', () => {
     expect(values(s)).toEqual({ oldM: 350000, oldW: 250000, up: 29000, cost: 1068000, notional: 210000, taken: 52500 });
   });
 
+  it('a contract finished in its second year', () => {
+    const s = deskSheet(unit(6), 12);
+    expect(cells(s)).toEqual([
+      '₹ 48,00,000', '₹ 31,35,000', '₹ 33,60,000', '₹ 1,14,000', '₹ 30,24,000', '₹ 24,000', '₹ 2,16,000',
+      '₹ 5,63,800', '₹ 4,14,000', '₹ 1,04,000', '₹ 69,000', '₹ 15,000',
+    ]);
+    for (const x of ['31 December 2025', 'to 90% of the contract price']) expect(s.prompt.text).toContain(x);
+    expect(s.conventions[1]).toContain('10% a year');
+    // 34,74,000 − 31,35,000 = 3,39,000; two-thirds 2,26,000, 90% of it 2,03,400; held back 1,35,600. Plant 2,16,000 less nine months 16,200.
+    // Debits before profit 48,64,800; credits 1,35,600 + 15,000 + 1,99,800 + 48,00,000 = 51,50,400: profit 2,85,600.
+    // Paid in all 43,20,000, of which 30,24,000 last year.
+    expect(values(s)).toEqual({ notional: 339000, reserve: 135600, back: 199800, final: 285600, total: 489000, bank: 1296000 });
+  });
+
   it('both fractions of the convention come up, and the profit taken never equals the profit held back', () => {
-    for (const k of [1, 2, 4]) {
+    for (const k of [1, 2, 4, 6]) {
       const seen = new Set<string>();
       for (let seed = 1; seed <= 100; seed++) {
         const s = deskSheet(unit(k), seed);

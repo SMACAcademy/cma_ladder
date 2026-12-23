@@ -136,6 +136,7 @@ const BY_FACTS: Fact[] = [
   fact('Crediting the by-product lowers the cost of the main product.', 'Crediting the by-product raises the cost of the main product.', 'Part of the process cost is won back.'),
   fact('The reverse cost method leaves the by-product its usual profit.', 'The reverse cost method leaves the by-product no profit.', 'Profit is deducted from sales before the share of joint cost is found.'),
   fact('The reverse cost method starts from the sales of the by-product.', 'The reverse cost method starts from the joint cost.', 'It works backwards to the split-off point.'),
+  fact('Under the cost accounting standard, the value of a by-product is adjusted against the joint cost.', 'Under the cost accounting standard, a by-product bears the same joint cost a unit as the main product.', 'That value is its net realisable value or, where it cannot be sold as it comes out, a technical estimate.'),
   fact('A by-product used as fuel in the works can be valued at the price of the fuel it saves.', 'A by-product used as fuel in the works has no value.', 'The firm would have had to buy fuel otherwise.'),
 ];
 

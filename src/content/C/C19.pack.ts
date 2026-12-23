@@ -18,7 +18,7 @@ const concepts: Concept[] = [
   { id: 'c4', title: 'Price terms', oneLiner: 'A price may be fixed, may move with input prices under an escalation clause, or may be cost plus a profit.', links: ['c1', 'c3'] },
   { id: 'c5', title: 'Notional profit and the share taken', oneLiner: 'By the costing convention, nothing, one-third or two-thirds is taken as the work goes on, cut for cash not received.', links: ['c3', 'c6'] },
   { id: 'c6', title: 'Contracts near completion', oneLiner: 'When the cost still to come can be estimated, profit on the whole contract is shared out by work or by cost.', links: ['c5', 'c8'] },
-  { id: 'c7', title: 'Work in progress in the balance sheet', oneLiner: 'Work certified and uncertified, less the profit held back and the cash received.', links: ['c5', 'c2'] },
+  { id: 'c7', title: 'Work in progress in the balance sheet', oneLiner: 'Work certified and uncertified, less the profit held back and the cash received; next year it is brought down and the rest of the profit follows.', links: ['c5', 'c2'] },
   { id: 'c8', title: 'What the accounting standard requires', oneLiner: 'Published accounts take profit by stage of completion, make no cut for cash, and show an expected loss at once.', links: ['c5', 'c6'] },
 ];
 
@@ -41,6 +41,11 @@ export const LATE = { price: 4_000_000, costToDate: 3_285_000, costToCome: 365_0
 export const WAYS = estimatedProfit(LATE);
 /** What the standard would show at the end of the first year, with total cost estimated at the same figure. */
 export const BY_STAGE = (WAYS.total * COST) / WAYS.totalCost;
+
+/** The same contract finished in its second year, at the cost that was estimated. */
+export const OPENING = YEAR.certified + YEAR.uncertified - SHARE.reserve;
+export const SECOND_COST = WAYS.totalCost - COST;
+export const SECOND_PROFIT = YEAR.price - OPENING - SECOND_COST;
 
 /** Cement cost ₹ 6,00,000 after a rise of 20%; the clause passes on 50% of the rise beyond 5%. */
 export const CLAUSE = { spent: 600_000, rise: 20, free: 5, share: 50 } as const;
@@ -164,6 +169,13 @@ const lesson: LessonBlock[] = [
   {
     type: 'text',
     md: [
+      '**The second year, and the end of the contract**',
+      `Next year the Contract Account opens with last year’s work in progress. Work certified and uncertified come down on the **debit** side, and the profit held back on the **credit** side. For Nira Bridges that is a net ${r(OPENING)}. Materials and plant left at the site are debited too, and then the costs of the new year.`,
+      '',
+      `When the work is finished, the **Contractee’s Account** is debited and the Contract Account credited with the full contract price. All the profit that is left is taken, because nothing can go wrong any more. If the second year adds costs of ${r(SECOND_COST)} in all, its profit is ${r(YEAR.price)} − ${r(OPENING)} − ${r(SECOND_COST)} = **${r(SECOND_PROFIT)}**. With the ${r(SHARE.taken)} of the first year, that makes ${r(SECOND_PROFIT + SHARE.taken)}, the profit of the whole contract.`,
+      '',
+      'Cash from the contractee is credited to the **Contractee’s Account**, never to the Contract Account. Until the end it is shown as a deduction from work in progress. After the end, the balance of the Contractee’s Account is what is still owed, often the retention money.',
+      '',
       '**What the price depends on**',
       '- **Fixed price.** The price stays, whatever the work costs. The contractor carries the risk.',
       `- **Escalation clause.** The price moves if input prices move beyond a limit. Say cement cost ${r(CLAUSE.spent)} after a rise of ${CLAUSE.rise}%, and the clause passes on ${CLAUSE.share}% of the rise beyond ${CLAUSE.free}%. At the old price the cement was ${r(500_000)}. The rise beyond ${CLAUSE.free}% is ${CLAUSE.rise - CLAUSE.free}% of that, ${r(75_000)}, and half of it, **${r(RISE)}**, is added to the contract price.`,
@@ -205,6 +217,8 @@ const cards = [
   card('c6', 'Estimated profit on a contract', 'Contract price − (cost to date + further cost, with any allowance for contingencies). Used when the end is near.', `${r(LATE.price)} − ${r(WAYS.totalCost)} = ${r(WAYS.total)}.`, 'Using it for a contract that has only begun.'),
   card('c6', 'Four ways to share out estimated profit', '× work certified ÷ price, or × cost to date ÷ total cost; each may then be × cash received ÷ work certified.', `Profit ${r(WAYS.total)}, 85% certified: ${r(WAYS.byWork)}.`, 'Comparing cost to date with the contract price.'),
   card('c7', 'A contract in the balance sheet', 'Work certified + work uncertified − profit held back − cash received.', `${n(YEAR.certified)} + ${n(YEAR.uncertified)} − ${n(SHARE.reserve)} − ${n(CASH)} = ${n(WIP)}.`, 'Taking off the profit taken in place of the profit held back.'),
+  card('c7', 'A contract brought into its second year', 'Debit work certified and uncertified; credit the profit held back. Add the new costs. If the work ends, credit the full price and take all the profit left.', `${n(YEAR.price)} − ${n(OPENING)} − ${n(SECOND_COST)} = ${n(SECOND_PROFIT)}.`, 'Forgetting the profit held back last year.'),
+  card('c7', 'Contractee’s Account', 'Credited with cash as it comes in; debited with the full contract price when the work is finished. The balance is what the contractee still owes.', `Price ${r(YEAR.price)}, paid 95%: ${r(YEAR.price * 0.05)} still due.`, 'Crediting the cash to the Contract Account.'),
   card('c8', 'AS 7 against the costing convention', 'AS 7 takes profit by stage of completion if the outcome can be estimated reliably. No fixed fractions, no cut for cash. An expected loss is shown in full.', '60% complete, expected profit ₹ 3,50,000: ₹ 2,10,000.', 'Using the one-third rule in published accounts.'),
   card('c8', 'Which standard covers construction contracts?', 'AS 7 for entities that follow Accounting Standards; Ind AS 115 for companies that follow Ind AS.', 'A small building firm uses AS 7.', 'Quoting Ind AS 11, which Ind AS 115 has replaced.'),
 ];
@@ -329,6 +343,7 @@ const glossary = [
   { term: 'Contract costing', definition: 'Job costing for large work done at a site for one customer, with an account for each contract.' },
   { term: 'Contractee', definition: 'The customer who orders the work and pays the contractor.' },
   { term: 'Contract Account', definition: 'The account in which the costs, the value of work and the profit of one contract are brought together.' },
+  { term: 'Contractee’s Account', definition: 'The personal account of the customer: credited with cash received, debited with the contract price when the work is finished.' },
   { term: 'Sub-contract', definition: 'Part of the work passed on to another firm, whose bill is a direct expense of the contract.' },
   { term: 'Work certified', definition: 'Work approved by an architect or surveyor, valued at contract price.' },
   { term: 'Work uncertified', definition: 'Work done but not yet approved, valued at cost.' },
@@ -350,7 +365,7 @@ export const pack = definePack({
     unitTitle: 'Methods of costing',
     title: 'Contract costing',
     summary:
-      'The Contract Account and what enters it; plant at the site by both methods; work certified, work uncertified and retention money; fixed prices, escalation clauses and cost-plus terms; notional and estimated profit and the share taken on a contract that is not finished; work in progress in the balance sheet; and how the accounting standard differs from the costing convention.',
+      'The Contract Account and what enters it; plant at the site by both methods; work certified, work uncertified and retention money; fixed prices, escalation clauses and cost-plus terms; notional and estimated profit and the share taken on a contract that is not finished; work in progress in the balance sheet; finishing a contract in a later year; and how the accounting standard differs from the costing convention.',
   },
   concepts,
   lesson,

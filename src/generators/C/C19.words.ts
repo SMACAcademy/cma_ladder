@@ -85,6 +85,8 @@ const CERTIFIED_FACTS: Fact[] = [
   fact('Retention money covers the contractee against defects.', 'Retention money is the contractor’s charge for late payment.', 'It is released when the work has proved sound.'),
   fact('Cash received may be less than the work certified.', 'Cash received always equals the work certified.', 'Part of each certificate is held back until later.'),
   fact('Cost of work certified is cost to date less cost of uncertified work.', 'Cost of work certified is the amount on the certificate.', 'The certificate carries contract price, which includes profit.'),
+  fact('Cash from the contractee is credited to the Contractee’s Account.', 'Cash from the contractee is credited to the Contract Account.', 'Money received settles what the contractee owes. It is neither a cost nor a value of work.'),
+  fact('A finished contract is credited with the full contract price.', 'A finished contract is credited with the cash received so far.', 'The whole price is then due from the contractee, whether paid or not.'),
   fact('Money held back is still owed to the contractor.', 'Money held back is a loss to the contractor.', 'It is paid after the agreed time if no defect appears.'),
 ];
 
@@ -144,6 +146,7 @@ const PROFIT_FACTS: Fact[] = [
   fact('By the convention, no profit is taken if less than one-fourth is certified.', 'By the convention, one-third of profit is taken however little is certified.', 'It is too early to judge how the contract will end.'),
   fact('The convention cuts the profit taken for cash not received.', 'The convention cuts the profit taken for work not certified.', 'The share is multiplied by cash received ÷ work certified.'),
   fact('Near completion, estimated profit on the whole contract is used.', 'Near completion, the whole notional profit is taken.', 'The cost still to come can now be estimated well.'),
+  fact('By the convention, all the profit left is taken in the year the work ends.', 'By the convention, two-thirds of the profit left is taken in the year the work ends.', 'The work is finished, so nothing need be held back against risk.'),
   fact('Profit not taken is held back in work in progress.', 'Profit not taken is paid to the contractee.', 'It is a reserve against what may still go wrong.'),
 ];
 
@@ -155,6 +158,7 @@ const ASSET_FACTS: Fact[] = [
   fact('Work not certified appears in the balance sheet at cost.', 'Work not certified is left out of the balance sheet.', 'The money has been spent on work that will be billed later.'),
   fact('Wages owed for the site are a liability.', 'Wages owed for the site are taken off work in progress.', 'They are part of the cost of the work and are owed to the workers.'),
   fact('Work in progress holds the profit already taken.', 'Work in progress holds none of the profit already taken.', 'Cost of the work plus profit taken, less cash, is the amount of the asset.'),
+  fact('Profit held back last year is credited to the contract this year.', 'Profit held back last year is debited to the contract this year.', 'It lowers the work in progress brought down, so it comes through as profit if the work ends well.'),
   fact('An advance larger than the work done is shown as a liability.', 'An advance larger than the work done is shown as profit.', 'The contractor still owes work for that money.'),
 ];
 
@@ -184,7 +188,7 @@ const threeProfit = statementsTemplate({
   id: 'C19.three-statements-profit',
   conceptId: 'c8',
   difficulty: 'complex',
-  about: 'profit on contracts that are not finished',
+  about: 'profit on unfinished contracts, under the costing convention and under the accounting standard (AS 7)',
   facts: [...PROFIT_FACTS, ...STANDARD_FACTS],
   hints: ['See first whether a statement speaks of the costing convention or of the standard.'],
 });
