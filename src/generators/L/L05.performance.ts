@@ -5,6 +5,7 @@
 import type { CommonError, NumericQuestion } from '@/content/types';
 import { rich } from '@/content/rich';
 import type { Template } from '../api';
+import { asMcq } from '../shared/mcqTwin';
 import { FIRMS, ICA, PEOPLE, WHOLE_ANSWER, bankMcq, bankTf, err, meta, near, numericBody, pickVars, rupees, rupeesIn, type Body, type McqScenario, type TfEntry } from './L05.shared';
 
 // ---------------------------------------------------------------- c1: who must perform
@@ -58,7 +59,7 @@ const WHO_SCENARIOS: McqScenario[] = [
     text: '{p}, a dealer, promised to deliver 30 sewing machines to {q} on a fixed date, against payment of {s}. {p} died before that date, and the contract shows no contrary intention.',
     answer: WHO.reps,
     wrong: [ended('Under Section 37 promises bind the representatives of a promisor who dies before performance, unless a contrary intention appears.', true), mustBeSelf('Delivering machines was not a personal promise, and {p} can no longer perform it anyway.'), chosenByPromisee],
-    rule: 'Under Section 37, promises bind the representatives of a promisor who dies before performance, unless a contrary intention appears from the contract.',
+    rule: 'Under Section 37, promises bind the representatives of a promisor who dies before performance, unless the contract shows otherwise.',
   },
   {
     id: 'death-loan',
@@ -91,7 +92,7 @@ export const mcqWhoPerformsTemplate = bankMcq({
   conceptId: 'c1',
   difficulty: 'easy',
   ask: 'Who must perform the promise?',
-  version: 2,
+  version: 3,
   scenarios: WHO_SCENARIOS,
   key: WHO_KEY,
   hints: ['Ask first: did the parties mean this promisor to do it personally?', 'If the promisor has died, ask whether the promise depended on personal skill.'],
@@ -102,7 +103,7 @@ const WHO_TF: TfEntry[] = [
     id: 'third-person',
     text: '{q} accepted full repayment of a loan from {r}, a friend of the borrower {p}. {q} cannot afterwards enforce the promise against {p}.',
     answer: true,
-    reason: 'Under Section 41, when a promisee accepts performance of the promise from a third person, the promisee cannot afterwards enforce it against the promisor.',
+    reason: 'Under Section 41, a promisee who accepts performance from a third person cannot afterwards enforce it against the promisor.',
     mistake: 'Thought only the promisor’s own performance counts.',
     why: 'Once the promisee accepts performance from a third person, the promise cannot be enforced again against the promisor.',
   },
@@ -110,7 +111,7 @@ const WHO_TF: TfEntry[] = [
     id: 'any-one',
     text: '{p}, {q} and {r} jointly promised to pay {f} {s}. Unless they have expressly agreed otherwise, {f} may compel {q} alone to pay the whole {s}.',
     answer: true,
-    reason: 'Under Section 43, in the absence of express agreement to the contrary, the promisee may compel any one or more of the joint promisors to perform the whole promise.',
+    reason: 'Under Section 43, unless there is an express agreement otherwise, the promisee may compel any one or more of the joint promisors to perform the whole promise.',
     mistake: 'Limited each joint promisor to a share.',
     why: 'The shares matter only among the joint promisors; the promisee may look to any one of them for the whole.',
   },
@@ -118,7 +119,7 @@ const WHO_TF: TfEntry[] = [
     id: 'release',
     text: '{p}, {q} and {r} jointly promised to pay {f} {s}, and {f} released {p}. {q} and {r} remain bound to {f}.',
     answer: true,
-    reason: 'Under Section 44, the release of one joint promisor by the promisee does not discharge the other joint promisors.',
+    reason: 'Under Section 44, releasing one joint promisor leaves the others bound.',
     mistake: 'Thought the release of one joint promisor frees them all.',
     why: 'Section 44 keeps the others bound after the release of one.',
   },
@@ -158,7 +159,7 @@ const WHO_TF: TfEntry[] = [
     id: 'death-ends',
     text: '{p} promised to deliver 200 steel chairs to {q} at an agreed price. If {p} dies before delivery, the promise is at an end in every case, whatever the contract shows.',
     answer: false,
-    reason: 'Under Section 37, promises bind the representatives of a promisor who dies before performance, unless a contrary intention appears from the contract.',
+    reason: 'Under Section 37, promises bind the representatives of a promisor who dies before performance, unless the contract shows otherwise.',
     mistake: 'Thought death ends every contract.',
     why: 'Only a promise showing a contrary intention, such as one resting on personal skill, ends with the promisor.',
   },
@@ -177,6 +178,7 @@ export const WHO_TF_KEY: Record<string, boolean> = {
 
 export const tfWhoPerformsTemplate = bankTf({
   id: 'L05.tf-who-performs',
+  version: 2,
   conceptId: 'c1',
   difficulty: 'easy',
   entries: WHO_TF,
@@ -198,7 +200,7 @@ export function readRecovered(text: string): number | undefined {
 }
 
 export const numJointContributionTemplate: Template<NumericQuestion> = {
-  ...meta('L05.num-joint-contribution', 'c1', 'numeric', 'medium', 3, 2),
+  ...meta('L05.num-joint-contribution', 'c1', 'numeric', 'medium', 3, 3),
   generate(rng): Body<NumericQuestion> | null {
     const [a = '', b = '', c = ''] = rng.shuffle(PEOPLE);
     const firm = rng.pick(FIRMS);
@@ -219,6 +221,7 @@ export const numJointContributionTemplate: Template<NumericQuestion> = {
         ? [
             err(total / 2, 'Split the whole sum between two promisors.', `All three are able to pay, so ${b} bears one-third, not one-half.`, true),
             err(total, 'Claimed the whole sum from one co-promisor.', 'Section 43 gives contribution, not a full refund from one person.'),
+            err(share * 2, 'Claimed the shares of both co-promisors from one.', `${c} is able to pay too, so ${b} bears one share only.`),
           ]
         : [
             err(share, 'Stopped at the equal share and forgot the default.', `Under Section 43 the loss from the default of ${c} falls on the remaining promisors in equal shares, so ${b} bears more than one-third.`, true),
@@ -256,17 +259,19 @@ export const numJointContributionTemplate: Template<NumericQuestion> = {
 // ---------------------------------------------------------------- c2: time and place
 
 export const PLACE = {
-  reasonable: 'Within a reasonable time, which is a question of fact in each case',
-  hours: 'At any time during the usual hours of business on that day, at the place where the promise ought to be performed',
-  apply: 'The promisee must apply at the proper place and within the usual hours of business',
-  appoint: 'The promisor must ask the promisee to appoint a reasonable place, and perform there',
-  manner: 'The debt is discharged, because performance may be in any manner the promisee prescribes',
-  now: 'At once, on the day of the contract',
+  reasonable: 'Within a reasonable time, judged on the facts',
+  hours: 'During the usual hours of business on that day',
+  apply: '{g} must apply for it during business hours',
+  appoint: '{f} must ask {g} to name a reasonable place',
+  manner: 'The debt is discharged: {q} chose that manner of payment',
+  receipt: 'The debt stands until {q} draws the money out of the bank',
+  shift: 'The debt now falls due on a new date to be fixed by the bank',
+  now: 'At once, on the very day on which the contract is made',
   anyHour: 'At any hour of that day, even after business has closed',
-  seek: 'The promisor must go looking for the promisee, wherever the promisee may be',
-  pick: 'Any place the promisor picks, by simply sending notice of it',
-  cash: 'The debt stands, because a debt can be paid only in cash into the creditor’s hand',
-  later: 'Within a reasonable time after that day',
+  seek: '{f} must go looking for {g}, wherever {g} may be on that day',
+  pick: 'Any place will do, so long as {f} sends {g} notice of it',
+  cash: 'The debt stands: a debt can be paid only in cash into the hand of {q}',
+  later: 'Within a reasonable time after the day fixed or agreed',
 } as const;
 
 const TIME_SCENARIOS: McqScenario[] = [
@@ -290,7 +295,7 @@ const TIME_SCENARIOS: McqScenario[] = [
       err(PLACE.later, 'Gave extra time past the fixed day.', 'A day is fixed, so a reasonable time after it does not apply.'),
       err(PLACE.apply, 'Required an application the contract does not need.', 'Delivery here does not depend on any application by the promisee.'),
     ],
-    rule: 'Under Section 47, a promise for a certain day without application may be performed at any time during the usual hours of business on that day, at the proper place.',
+    rule: 'Under Section 47, a promise for a certain day without application may be performed at the proper place at any time in the usual business hours of that day.',
   },
   {
     id: 's48',
@@ -301,7 +306,7 @@ const TIME_SCENARIOS: McqScenario[] = [
       err(PLACE.anyHour, 'Allowed the application at any hour.', 'Section 48 requires the application within the usual hours of business.'),
       err(PLACE.reasonable, 'Used the rule for a contract with no fixed day.', 'A day is fixed here, so Section 46 is not the rule.'),
     ],
-    rule: 'Under Section 48, when performance on a certain day depends on application by the promisee, the promisee must apply at the proper place and within the usual hours of business.',
+    rule: 'Under Section 48, when performance on a certain day depends on application by the promisee, the promisee must apply at the proper place, in the usual business hours.',
   },
   {
     id: 's49',
@@ -312,7 +317,7 @@ const TIME_SCENARIOS: McqScenario[] = [
       err(PLACE.seek, 'Sent the promisor to find the promisee.', 'The Act’s step is to ask for a place to be appointed, then to perform there.'),
       err(PLACE.apply, 'Required an application the contract does not need.', 'It is the promisor who must apply here, for a place to be appointed.'),
     ],
-    rule: 'Under Section 49, where no application is needed and no place is fixed, the promisor must apply to the promisee to appoint a reasonable place, and perform there.',
+    rule: 'Under Section 49, where no application is needed and no place is fixed, the promisor must ask the promisee to name a reasonable place, and perform there.',
   },
   {
     id: 's50',
@@ -320,10 +325,10 @@ const TIME_SCENARIOS: McqScenario[] = [
     answer: PLACE.manner,
     wrong: [
       err(PLACE.cash, 'Insisted on cash.', 'Section 50 lets the promisee prescribe or sanction the manner of performance.', true),
-      err(PLACE.pick, 'Answered on the place of performance.', 'The promisee has already prescribed how to pay, so nothing is left to choose.'),
-      err(PLACE.later, 'Treated the payment as late.', 'The money was paid on the due date in the manner asked for.'),
+      err(PLACE.receipt, 'Added a condition to the payment.', '{q} has already said how to pay, and {p} did just that.'),
+      err(PLACE.shift, 'Thought a change in the manner of payment sets a new date.', 'The money was paid on the due date in the manner asked for.'),
     ],
-    rule: 'Under Section 50, a promise may be performed in any manner, or at any time, which the promisee prescribes or sanctions.',
+    rule: 'Under Section 50, a promise may be performed at the time and in the manner that the promisee asks for or allows.',
   },
 ];
 
@@ -331,6 +336,7 @@ export const TIME_KEY: Record<string, string> = { s46: PLACE.reasonable, s47: PL
 
 export const mcqTimePlaceTemplate = bankMcq({
   id: 'L05.mcq-time-place',
+  version: 2,
   conceptId: 'c2',
   difficulty: 'easy',
   ask: 'What is the rule here?',
@@ -422,7 +428,7 @@ const TIME_TF: TfEntry[] = [
     id: 'prescribes',
     text: '{q} is owed {s} by {p} and may direct {p} to pay it to a named bank account of {q} instead of in cash.',
     answer: true,
-    reason: 'Under Section 50, a promise may be performed in any manner, or at any time, which the promisee prescribes or sanctions.',
+    reason: 'Under Section 50, a promise may be performed at the time and in the manner that the promisee asks for or allows.',
     mistake: 'Held the promisee strictly to the original manner of performance.',
     why: 'The promisee, for whose benefit the promise stands, may prescribe or sanction another manner.',
   },
@@ -462,7 +468,7 @@ const TIME_TF: TfEntry[] = [
     id: 'no-place',
     text: 'Where {f} must deliver goods to {g} on a certain day, with no place fixed and no application needed, {f} may simply choose a place and tell {g} about it afterwards.',
     answer: false,
-    reason: 'Under Section 49, the promisor must apply to the promisee to appoint a reasonable place for performance, and perform there.',
+    reason: 'Under Section 49, the promisor must ask the promisee to name a reasonable place, and perform there.',
     mistake: 'Let the promisor choose the place alone.',
     why: 'The choice is for the promisee, on the application of the promisor.',
   },
@@ -489,6 +495,7 @@ export const TIME_TF_KEY: Record<string, boolean> = {
 
 export const tfTimeTemplate = bankTf({
   id: 'L05.tf-time-of-performance',
+  version: 2,
   conceptId: 'c2',
   difficulty: 'medium',
   entries: TIME_TF,
@@ -499,7 +506,7 @@ export const tfTimeTemplate = bankTf({
 export const performanceTemplates: Template[] = [
   mcqWhoPerformsTemplate,
   tfWhoPerformsTemplate,
-  numJointContributionTemplate,
+  asMcq(numJointContributionTemplate),
   mcqTimePlaceTemplate,
   mcqTimeEssenceTemplate,
   tfTimeTemplate,

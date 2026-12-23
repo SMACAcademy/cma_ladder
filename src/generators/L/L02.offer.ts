@@ -2,23 +2,17 @@
  * L02 templates on offer and invitation to offer (c4) and the kinds of offer (c5). A scene is
  * classified again by `verify` from marker phrases in the printed text.
  */
-import type { CommonError, McqQuestion, SetQuestion } from '@/content/types';
+import type { CommonError } from '@/content/types';
 import type { Template } from '../api';
 import type { Rng } from '../rng';
 import {
-  ACT,
   byRules,
   caseMcqTemplate,
   err,
-  mcqItem,
-  mcqOk,
-  pickCast,
   poss,
   rupees,
-  setMeta,
   tf,
   tfTemplate,
-  type Body,
   type Cast,
   type McqCase,
 } from './L02.shared';
@@ -162,49 +156,6 @@ export const mcqOfferOrInvitationTemplate = caseMcqTemplate({
   hints: ['An offer shows a willingness to be bound on definite terms as soon as the other person accepts.', 'Displays, catalogues, calls for tenders and calls for bids only invite offers.'],
   judge: judgeScene,
 });
-
-// ---------------------------------------------------------------- set: four scenes (c4)
-
-const SET_ID = 'L02.set-offer-or-not';
-const SET_VERSION = 1;
-
-export const setOfferOrNotTemplate: Template<SetQuestion> = {
-  ...setMeta(SET_ID, 'c4', 'medium', 4, SET_VERSION),
-  kind: 'set',
-  generate(rng, ctx): Body<SetQuestion> {
-    const picks = rng.shuffle(SCENES).slice(0, 4);
-    const scenes = picks.map((s) => s(pickCast(rng), rng));
-    const items = scenes.map((s, i) => {
-      const { correct, errors } = sceneAnswer(s);
-      return mcqItem(
-        rng,
-        { setId: SET_ID, version: SET_VERSION, seed: ctx.seed, n: i + 1, conceptId: 'c4', difficulty: 'medium', marks: 1 },
-        `(${String.fromCharCode(97 + i)}) ${sceneQuestion(s)}`,
-        correct,
-        errors,
-        `${correct}. ${s.why}`,
-      );
-    });
-    return {
-      prompt: { text: 'Each part describes a statement or an act. Say what it is in law: an offer, an invitation to offer, or something else.' },
-      conventions: [ACT],
-      hints: [
-        'Ask whether the person shows a willingness to be bound as soon as the other side says yes.',
-        'Displays, catalogues, calls for tenders and calls for bids only invite offers; the tender or bid itself is the offer.',
-      ],
-      working: scenes.map((s, i) => ({ title: `Part (${String.fromCharCode(97 + i)})`, text: s.why })),
-      explanation: 'An offer states definite terms and seeks assent; an invitation only asks others to make offers, and a statement of the lowest price only gives information.',
-      items,
-    };
-  },
-  verify(q) {
-    return (
-      q.items.length === 4 &&
-      q.items.every((item) => item.kind === 'mcq' && mcqOk(item as McqQuestion, judgeScene(item.prompt.text))) &&
-      q.items.reduce((sum, item) => sum + item.marks, 0) === q.marks
-    );
-  },
-};
 
 // ---------------------------------------------------------------- tf: offer and invitation (c4)
 
@@ -434,7 +385,6 @@ export const tfKindsOfOfferTemplate = tfTemplate({
 
 export const offerTemplates: Template[] = [
   mcqOfferOrInvitationTemplate,
-  setOfferOrNotTemplate,
   tfOfferInvitationTemplate,
   mcqKindOfOfferTemplate,
   tfKindsOfOfferTemplate,

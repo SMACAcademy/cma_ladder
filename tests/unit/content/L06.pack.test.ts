@@ -29,10 +29,9 @@ const LADDER: [string, string, number, number][] = [
   ['L06.L04', 'practice', 6, 0.7],
   ['L06.L05', 'guided', 6, 0.7],
   ['L06.L06', 'medium', 6, 0.7],
-  ['L06.L07', 'complex', 4, 0.7],
+  ['L06.L07', 'complex', 6, 0.7],
   ['L06.L08', 'mixed', 10, 0.7],
   ['L06.L09', 'challenge', 10, 0.6],
-  ['L06.L10', 'long', 2, 0.6],
 ];
 
 const HW_MARKS: Record<QuestionKind, [number, number]> = {
@@ -139,11 +138,10 @@ describe('L06 topic pack', () => {
     expect(pack.glossary.length).toBeGreaterThanOrEqual(10);
   });
 
-  it('the theory topic has at least 15 templates and every concept is exercised by two kinds', () => {
+  it('the theory topic has at least 15 templates and every concept is exercised by two of them', () => {
     expect(templates.length).toBeGreaterThanOrEqual(15);
     for (const [id] of CONCEPT_TITLES) {
-      const kinds = new Set(templates.filter((t) => t.conceptId === id).map((t) => t.kind));
-      expect(kinds.size, id).toBeGreaterThanOrEqual(2);
+      expect(templates.filter((t) => t.conceptId === id).length, id).toBeGreaterThanOrEqual(2);
     }
   });
 
@@ -177,33 +175,24 @@ describe('L06 topic pack', () => {
     }
   });
 
-  it('has 8 hand-written questions of the planned kinds', () => {
-    expect(pack.handwritten.map((q) => q.id)).toEqual(Array.from({ length: 8 }, (_, i) => `hw:L06:${String(i + 1).padStart(2, '0')}`));
+  it('has nine hand-written questions of the planned kinds', () => {
+    expect(pack.handwritten.map((q) => q.id)).toEqual(['01', '02', '03', '04', '05', '09', '10', '11', '12'].map((n) => `hw:L06:${n}`));
     const kinds = pack.handwritten.map((q) => q.kind);
     const count = (k: QuestionKind) => kinds.filter((x) => x === k).length;
-    expect([count('tf'), count('mcq'), count('numeric'), count('long')]).toEqual([2, 3, 2, 1]);
+    expect([count('tf'), count('mcq')]).toEqual([2, 7]);
   });
 
   it('hand-written figures are right', () => {
-    const q6 = pack.handwritten[5];
-    const q7 = pack.handwritten[6];
-    const q4 = pack.handwritten[3];
-    if (q6?.kind !== 'numeric' || q7?.kind !== 'numeric' || q4?.kind !== 'mcq') throw new Error('kinds');
-    expect(q6.answer).toBe((4380 - 4100) * 250);
-    expect(q7.answer).toBe(600000 + (54500 - 52000) * 80);
-    expect(q4.options.find((o) => o.id === q4.answer)?.text).toBe('₹ 1,30,000');
+    const right = (q: Question | undefined) => (q?.kind === 'mcq' ? q.options.find((o) => o.id === q.answer)?.text : undefined);
+    const byId = (id: string) => pack.handwritten.find((q) => q.id === id);
+    const rupees = (n: number) => `₹ ${n.toLocaleString('en-IN')}`;
+    expect(right(byId('hw:L06:04'))).toBe(rupees(Math.min(130000, 200000)));
+    expect(right(byId('hw:L06:09'))).toBe(rupees((4380 - 4100) * 250));
+    expect(right(byId('hw:L06:10'))).toBe(rupees(600000 + (54500 - 52000) * 80));
+    expect(right(checks[0])).toBe(rupees(EXAMPLE.ordinary));
   });
 
-  it('the hand-written long answer follows the house pattern at 2/2/1/1/1', () => {
-    const q = pack.handwritten[7];
-    if (q?.kind !== 'long') throw new Error('no long');
-    const heads = q.steps.map((s) => /^(Provision|Facts applied|Conclusion|Variation conclusion|Variation):/.exec(s.text)?.[1]);
-    expect(heads).toEqual(['Provision', 'Facts applied', 'Conclusion', 'Variation', 'Variation conclusion']);
-    expect(q.steps.map((s) => s.marks)).toEqual([2, 2, 1, 1, 1]);
-    expect(q.steps.reduce((a, s) => a + s.marks, 0)).toBe(q.marks);
-  });
-
-  it('ladder has the ten levels with the agreed kinds, counts and pass marks', () => {
+  it('ladder has the nine levels with the agreed kinds, counts and pass marks', () => {
     expect(pack.ladder.map((l) => [l.id, l.kind, l.count, l.passMark])).toEqual(LADDER);
     expect(pack.ladder.find((l) => l.kind === 'guided')?.hintsOpen).toBe(true);
   });

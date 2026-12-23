@@ -4,7 +4,7 @@
  * true/false, set and long questions. Every builder takes an independent `judge` that decides the
  * answer from the printed prompt alone, so `verify` never trusts what `generate` chose.
  */
-import type { CommonError, LongQuestion, McqQuestion, Question, TfQuestion } from '@/content/types';
+import type { CommonError, McqQuestion, Question, TfQuestion } from '@/content/types';
 import { formatRupees } from '@/engine/math/money';
 import type { Template } from '../api';
 import { mcqFromErrors } from '../errors';
@@ -253,122 +253,5 @@ export function tfTemplate(p: {
     verify(q) {
       return p.judge(q.prompt.text, q) === q.answer && q.errors.length === 1 && q.errors.every((e) => e.value !== q.answer);
     },
-  };
-}
-
-// ---------------------------------------------------------------- long answers
-
-export interface LongBody {
-  prompt: string;
-  tables?: LongQuestion['prompt']['tables'];
-  steps: { text: string; marks: number }[];
-  hints: string[];
-  working: string;
-  explanation: string;
-  conventions?: string[];
-}
-
-/**
- * A long answer marked by steps. `check` is the independent rule list: one pattern per step, in order,
- * built from the printed prompt (so a step that states the wrong verdict fails).
- */
-export function longTemplate(p: {
-  id: string;
-  conceptId: string;
-  difficulty: Question['difficulty'];
-  marks: number;
-  build: (c: Cast, rng: Rng) => LongBody | null;
-  check: (prompt: string, q: LongQuestion) => RegExp[] | undefined;
-  version?: number;
-}): Template<LongQuestion> {
-  return {
-    ...meta(p.id, p.conceptId, 'long', p.difficulty, p.marks, p.version),
-    kind: 'long',
-    generate(rng): Body<LongQuestion> | null {
-      const b = p.build(pickCast(rng), rng);
-      if (b === null) return null;
-      return {
-        prompt: b.tables ? { text: b.prompt, tables: b.tables } : { text: b.prompt },
-        conventions: [ACT, ...(b.conventions ?? [])],
-        hints: b.hints,
-        working: [{ title: 'Plan the answer', text: b.working }],
-        explanation: b.explanation,
-        steps: b.steps,
-      };
-    },
-    verify(q) {
-      const checks = p.check(q.prompt.text, q);
-      return (
-        checks !== undefined &&
-        q.steps.length === checks.length &&
-        q.steps.every((s, i) => s.marks > 0 && (checks[i]?.test(s.text) ?? false)) &&
-        q.steps.reduce((sum, s) => sum + s.marks, 0) === q.marks
-      );
-    },
-  };
-}
-
-/** Law-style step labels used by every case answer. */
-export const PROVISION = 'Provision:';
-export const FACTS = 'Facts applied:';
-export const CONCLUSION = 'Conclusion:';
-export const VARIATION = 'Variation:';
-
-// ---------------------------------------------------------------- set items
-
-export function setMeta(id: string, conceptId: string, difficulty: Question['difficulty'], marks: number, version = 1) {
-  return meta(id, conceptId, 'set', difficulty, marks, version);
-}
-
-/** A multiple-choice item inside a set, with the item id `gen:<set>:<version>:<seed>#n`. */
-export function mcqItem(
-  rng: Rng,
-  s: { setId: string; version: number; seed: number; n: number; conceptId: string; difficulty: Question['difficulty']; marks: number },
-  text: string,
-  correct: string,
-  errors: CommonError<string>[],
-  explanation: string,
-): McqQuestion {
-  const { options, answer, errors: optionErrors } = mcqFromErrors(rng, correct, errors);
-  return {
-    id: `gen:${s.setId}:${s.version}:${s.seed}#${s.n}`,
-    templateId: s.setId,
-    topicId: TOPIC,
-    conceptId: s.conceptId,
-    kind: 'mcq',
-    difficulty: s.difficulty,
-    marks: s.marks,
-    prompt: { text },
-    conventions: [],
-    hints: [],
-    working: [],
-    explanation,
-    options,
-    answer,
-    errors: optionErrors,
-  };
-}
-
-/** A true/false item inside a set. */
-export function tfItem(
-  s: { setId: string; version: number; seed: number; n: number; conceptId: string; difficulty: Question['difficulty'] },
-  item: TfItem,
-): TfQuestion {
-  return {
-    id: `gen:${s.setId}:${s.version}:${s.seed}#${s.n}`,
-    templateId: s.setId,
-    topicId: TOPIC,
-    conceptId: s.conceptId,
-    kind: 'tf',
-    difficulty: s.difficulty,
-    marks: 2,
-    prompt: { text: `${TF_ASK}\n\n${item.statement}` },
-    conventions: [],
-    hints: [],
-    working: [],
-    explanation: `${item.answer ? 'True' : 'False'}. ${item.reason}`,
-    answer: item.answer,
-    reason: item.reason,
-    errors: [err(!item.answer, item.mistake, item.why, true)],
   };
 }

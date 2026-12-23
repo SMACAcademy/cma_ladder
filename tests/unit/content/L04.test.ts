@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { LongQuestion, McqQuestion, NumericQuestion, Question, SetQuestion, TfQuestion } from '@/content/types';
+import type { McqQuestion, Question, TfQuestion } from '@/content/types';
 import { buildQuestion, type Template } from '@/generators/api';
 import { runHarness, visibleStrings } from '@/generators/harness';
 import { makeRng } from '@/generators/rng';
@@ -17,31 +17,31 @@ const IDS: [string, Question['kind'], Question['difficulty'], string][] = [
   ['L04.mcq-minor-position', 'mcq', 'easy', 'c1'],
   ['L04.tf-minor', 'tf', 'easy', 'c1'],
   ['L04.mcq-necessaries-amount', 'mcq', 'medium', 'c1'],
-  ['L04.set-necessaries-case', 'set', 'complex', 'c1'],
-  ['L04.long-minor-agreement', 'long', 'complex', 'c1'],
   ['L04.mcq-sound-mind', 'mcq', 'easy', 'c2'],
   ['L04.mcq-disqualified', 'mcq', 'medium', 'c2'],
   ['L04.tf-capacity', 'tf', 'medium', 'c2'],
   ['L04.mcq-coercion-or-undue-influence', 'mcq', 'easy', 'c3'],
   ['L04.mcq-presumed-domination', 'mcq', 'medium', 'c3'],
   ['L04.tf-coercion-undue-influence', 'tf', 'easy', 'c3'],
-  ['L04.long-coercion-undue-influence', 'long', 'medium', 'c3'],
   ['L04.mcq-fraud-or-misrepresentation', 'mcq', 'medium', 'c4'],
   ['L04.tf-fraud-misrepresentation', 'tf', 'medium', 'c4'],
   ['L04.mcq-consent-remedy', 'mcq', 'complex', 'c4'],
-  ['L04.long-fraud-misrepresentation', 'long', 'complex', 'c4'],
   ['L04.mcq-mistake-effect', 'mcq', 'medium', 'c5'],
   ['L04.tf-mistake', 'tf', 'medium', 'c5'],
   ['L04.mcq-void-or-voidable', 'mcq', 'medium', 'c8'],
   ['L04.tf-void-or-voidable', 'tf', 'easy', 'c8'],
-  ['L04.set-consent-case', 'set', 'complex', 'c8'],
   ['L04.mcq-unlawful-object', 'mcq', 'medium', 'c6'],
   ['L04.tf-lawful-object', 'tf', 'easy', 'c6'],
   ['L04.mcq-expressly-void', 'mcq', 'easy', 'c7'],
   ['L04.mcq-void-agreement-exceptions', 'mcq', 'complex', 'c7'],
   ['L04.tf-void-agreements', 'tf', 'medium', 'c7'],
-  ['L04.set-sale-clauses-case', 'set', 'complex', 'c7'],
-  ['L04.long-void-agreements', 'long', 'complex', 'c7'],
+  ['L04.mcq-minor-right', 'mcq', 'easy', 'c1'],
+  ['L04.mcq-object-right', 'mcq', 'easy', 'c6'],
+  ['L04.mcq-mistake-wrong', 'mcq', 'medium', 'c5'],
+  ['L04.mcq-capacity-three', 'mcq', 'complex', 'c2'],
+  ['L04.mcq-void-three', 'mcq', 'complex', 'c7'],
+  ['L04.mcq-minor-claims', 'mcq', 'complex', 'c1'],
+  ['L04.mcq-consent-cases', 'mcq', 'complex', 'c4'],
 ];
 
 function byId(id: string): Template {
@@ -59,16 +59,10 @@ const answerText = (q: McqQuestion) => q.options.find((o) => o.id === q.answer)?
 /** The same question with its answer changed in a way that still looks well formed. */
 function tampered(q: Question): Question {
   switch (q.kind) {
-    case 'numeric':
-      return { ...q, answer: q.answer + 1000 };
     case 'tf':
       return { ...q, answer: !q.answer, errors: [] };
     case 'mcq':
       return { ...q, answer: q.options.find((o) => o.id !== q.answer)?.id ?? q.answer };
-    case 'set':
-      return { ...q, items: q.items.map((item, i) => (i === 0 ? (tampered(item) as typeof item) : item)) };
-    case 'long':
-      return { ...q, steps: [...q.steps].reverse() };
     default:
       return q;
   }
@@ -86,7 +80,7 @@ describe('L04 capacity, free consent, legality and void agreements generators', 
   });
 
   it('uses only the kinds of a law topic, at every difficulty', () => {
-    expect(new Set(templates.map((t) => t.kind))).toEqual(new Set(['mcq', 'tf', 'set', 'long']));
+    expect(new Set(templates.map((t) => t.kind))).toEqual(new Set(['mcq', 'tf']));
     for (const d of ['easy', 'medium', 'complex'] as const) expect(templates.filter((t) => t.difficulty === d).length, d).toBeGreaterThanOrEqual(6);
   });
 
@@ -148,39 +142,6 @@ describe('L04 capacity, free consent, legality and void agreements generators', 
         expect(key, t.id).toBeDefined();
         expect(mark(q, { kind: 'mcq', option: key?.value ?? 'a' }).feedback?.mistake, t.id).toBe(key?.mistake);
         expect(mark(q, { kind: 'mcq', option: q.answer }).correct, t.id).toBe(true);
-      }
-    }
-  });
-
-  it('set and long answers can be marked correct with their own answers', () => {
-    for (const t of templates.filter((x) => x.kind === 'set')) {
-      const q = buildQuestion(t, 5).question as SetQuestion;
-      for (const item of q.items) {
-        const r =
-          item.kind === 'mcq'
-            ? mark(item, { kind: 'mcq', option: item.answer })
-            : item.kind === 'tf'
-              ? mark(item, { kind: 'tf', value: item.answer })
-              : item.kind === 'numeric'
-                ? mark(item, { kind: 'numeric', text: String(item.answer) })
-                : null;
-        expect(r?.correct, `${t.id} ${item.id}`).toBe(true);
-      }
-    }
-    for (const t of templates.filter((x) => x.kind === 'long')) {
-      const q = buildQuestion(t, 5).question as LongQuestion;
-      expect(mark(q, { kind: 'long', tickedSteps: q.steps.map((_, i) => i) }).score, t.id).toBe(q.marks);
-    }
-  });
-
-  it('long answers follow provision, facts applied, conclusion, variation and its conclusion in 2, 2, 1, 1 and 1 marks', () => {
-    for (const t of templates.filter((x) => x.kind === 'long')) {
-      for (let seed = 1; seed <= 20; seed++) {
-        const q = buildQuestion(t, seed).question as LongQuestion;
-        expect(q.marks).toBe(7);
-        expect(q.steps.map((s) => s.text.split(':')[0])).toEqual(['Provision', 'Provision', 'Facts applied', 'Facts applied', 'Conclusion', 'Variation', 'Variation conclusion']);
-        expect(q.prompt.text).toMatch(/What would be your answer if[ ,]/);
-        expect(q.explanation).toMatch(/ On the changed facts: /);
       }
     }
   });
@@ -298,46 +259,6 @@ describe('L04 hand-checked rulings', () => {
       const rupees = Number(answerText(q).replace(/[^\d]/g, ''));
       expect(rupees).toBe(f?.reasonableNec);
       expect(f?.chargedNec).toBeGreaterThan(f?.reasonableNec ?? 0);
-    }
-  });
-
-  it('the necessaries case caps the recovery at the property of the minor, and both branches occur', () => {
-    let capped = 0;
-    for (let seed = 1; seed <= 100; seed++) {
-      const q = build<SetQuestion>('L04.set-necessaries-case', seed);
-      expect(q.marks).toBe(7);
-      const f = readNecessaries(q);
-      const savings = Number((/a balance of ₹ ([\d,]+)\./.exec(q.prompt.text)?.[1] ?? '').replace(/,/g, ''));
-      const num = q.items[2] as NumericQuestion;
-      expect(num.answer).toBe(Math.min(savings, f?.reasonableNec ?? NaN));
-      if (savings < (f?.reasonableNec ?? 0)) {
-        capped++;
-        expect(num.errors.find((e) => e.key === true)?.value).toBe(f?.reasonableNec);
-      } else {
-        expect(num.errors.find((e) => e.key === true)?.value).toBe(f?.chargedNec);
-      }
-      expect((q.items[0] as TfQuestion).answer).toBe(false);
-    }
-    expect(capped).toBeGreaterThan(5);
-    expect(capped).toBeLessThan(95);
-  });
-
-  it('the three-agreement case uses three different factors and asks a factor and a status for each', () => {
-    for (let seed = 1; seed <= 40; seed++) {
-      const q = build<SetQuestion>('L04.set-consent-case', seed);
-      const factors = [0, 2, 4].map((i) => answerText(q.items[i] as McqQuestion));
-      expect(new Set(factors).size).toBe(3);
-      expect(q.items.map((i) => i.kind)).toEqual(['mcq', 'mcq', 'mcq', 'mcq', 'mcq', 'mcq']);
-    }
-  });
-
-  it('the sale clauses case keeps a valid clause and a void restraint, and never voids the whole sale', () => {
-    for (let seed = 1; seed <= 40; seed++) {
-      const q = build<SetQuestion>('L04.set-sale-clauses-case', seed);
-      const answers = q.items.slice(0, 4).map((i) => answerText(i as McqQuestion));
-      expect(answers).toContain('Valid');
-      expect(answers.some((a) => a === 'Void: restraint of trade' || a === 'Void: restraint of legal proceedings')).toBe(true);
-      expect((q.items[4] as TfQuestion).answer).toBe(false);
     }
   });
 

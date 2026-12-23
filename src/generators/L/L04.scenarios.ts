@@ -33,7 +33,7 @@ export const FACTOR_LABEL: Record<Factor, string> = {
 /** Why a factor does not fit when it is chosen wrongly. */
 const FACTOR_WHY_NOT: Record<Factor, string> = {
   coercion: 'Coercion needs a threat to commit an act forbidden by the criminal law, or the unlawful detaining of property; nothing of that kind happened here.',
-  undue: 'Undue influence needs one party in a position to dominate the will of the other who uses that position to gain an unfair advantage; no such position was used here.',
+  undue: 'Undue influence needs a dominant party who uses that position to gain an unfair advantage; no such position was used here.',
   fraud: 'Fraud needs an intention to deceive, such as a statement known to be false, active concealment or a promise made with no intention of keeping it; there is none here.',
   misrep: 'Misrepresentation needs a false statement of fact made by someone who believes it to be true; that is not what happened here.',
   mistake: 'A mistake of fact needs both parties to be wrong about a fact essential to the agreement; that is not the case here.',
@@ -58,7 +58,7 @@ export const SCENARIOS: Scenario[] = [
     facts: '{B} threatens to set fire to the godown of {A} unless {A} agrees to sell a shop to {B} for {X}. {A} signs the agreement.',
     factor: 'coercion',
     status: 'voidable',
-    ground: 'The consent of {A} was caused by a threat to commit a crime, which is coercion under Section 15, so the agreement is voidable at the option of {A} under Section 19.',
+    ground: 'The consent of {A} was caused by a threat to commit a crime, which is coercion under Section 15, so {A} may avoid the agreement under Section 19.',
     factorSlip: { factor: 'undue', mistake: 'Called a threat undue influence.', why: 'There is no relation of dominance between {A} and {B}; the consent came from a threat to commit a crime, which is coercion.' },
   },
   {
@@ -66,7 +66,7 @@ export const SCENARIOS: Scenario[] = [
     facts: '{A} has paid the agreed storage charges, but {B}, the warehouse keeper, refuses to release the goods of {A} unless {A} agrees to pay a further {Y}. {A} agrees in order to get the goods back.',
     factor: 'coercion',
     status: 'voidable',
-    ground: 'Unlawfully detaining property of {A} to obtain an agreement is coercion under Section 15, so the agreement is voidable at the option of {A} under Section 19.',
+    ground: 'Unlawfully detaining property of {A} to obtain an agreement is coercion under Section 15, so {A} may avoid the agreement under Section 19.',
     factorSlip: { factor: 'undue', mistake: 'Called the holding back of goods undue influence.', why: 'Unlawfully detaining, or threatening to detain, property to make a person agree is coercion under Section 15.' },
   },
   {
@@ -74,7 +74,7 @@ export const SCENARIOS: Scenario[] = [
     facts: '{C} threatens to beat up the brother of {A} unless {A} agrees to sell a car to {B} for {X}. {B} knows nothing of the threat. {A} signs the agreement.',
     factor: 'coercion',
     status: 'voidable',
-    ground: 'Coercion may be used by any person, even one who is not a party, against any person, so the agreement is voidable at the option of {A} under Section 19.',
+    ground: 'Coercion may be used by any person, even one who is not a party, against any person, so {A} may avoid the agreement under Section 19.',
     factorSlip: { factor: 'none', mistake: 'Held the consent free because the other party made no threat.', why: 'Coercion may be used by any person, even one who is not a party to the agreement, and the threat may be against any person.' },
   },
   // Undue influence
@@ -83,7 +83,7 @@ export const SCENARIOS: Scenario[] = [
     facts: '{B}, a spiritual guide to whom {A} is deeply devoted, persuades {A} to sell a house to {B} for {X}, about a third of its market value, as an act that will bring {A} spiritual merit.',
     factor: 'undue',
     status: 'voidable',
-    ground: 'A spiritual guide is in a position to dominate the will of a devoted follower and used it for an unfair bargain, which is undue influence under Section 16, so the agreement is voidable at the option of {A} under Section 19A.',
+    ground: 'A spiritual guide can dominate the will of a devoted follower and used that power for an unfair bargain, which is undue influence under Section 16, so {A} may avoid the agreement under Section 19A.',
     factorSlip: { factor: 'coercion', mistake: 'Called spiritual pressure coercion.', why: 'No crime was threatened; {B} used a position of dominance over {A} to gain an unfair advantage, which is undue influence.' },
   },
   {
@@ -91,7 +91,7 @@ export const SCENARIOS: Scenario[] = [
     facts: '{B}, a doctor treating {A} for a serious illness, persuades {A} during the treatment to sell a plot of land to {B} for {X}, well below its market value.',
     factor: 'undue',
     status: 'voidable',
-    ground: 'A doctor stands in a relation of trust with a patient under treatment and used it for an unfair bargain, which is undue influence under Section 16, so the agreement is voidable at the option of {A} under Section 19A.',
+    ground: 'A doctor stands in a relation of trust with a patient under treatment and used it for an unfair bargain, which is undue influence under Section 16, so {A} may avoid the agreement under Section 19A.',
     factorSlip: { factor: 'coercion', mistake: 'Called a doctor’s persuasion coercion.', why: 'No crime was threatened and no property was detained; {B} used the trust of a patient, which is undue influence.' },
   },
   {
@@ -99,7 +99,7 @@ export const SCENARIOS: Scenario[] = [
     facts: '{A}, aged 84 and weak after a long illness, depends on {B}, a relative, for daily care. {B} gets {A} to sign an agreement selling a farm to {B} for {X}, about half its value.',
     factor: 'undue',
     status: 'voidable',
-    ground: 'The mental capacity of {A} was affected by age and illness, so {B} was in a position to dominate the will of {A} and used it for an unfair bargain, which is undue influence under Section 16; the agreement is voidable at the option of {A} under Section 19A.',
+    ground: 'The mental capacity of {A} was affected by age and illness, so {B} could dominate the will of {A} and used that power for an unfair bargain, which is undue influence under Section 16; {A} may avoid the agreement under Section 19A.',
     factorSlip: { factor: 'coercion', mistake: 'Called the pressure on a dependent person coercion.', why: 'No crime was threatened; {B} used the dependence of {A}, a position of dominance, which is undue influence.' },
   },
   // Fraud
@@ -108,7 +108,7 @@ export const SCENARIOS: Scenario[] = [
     facts: '{B} sells a used car to {A} for {X}, stating that the car has never been in an accident, though {B} knows it was badly damaged in one last year.',
     factor: 'fraud',
     status: 'voidable',
-    ground: '{B} stated as a fact something {B} knew to be false, to induce {A} to buy, which is fraud under Section 17, so the contract is voidable at the option of {A} under Section 19.',
+    ground: '{B} stated as a fact something {B} knew to be false, to induce {A} to buy, which is fraud under Section 17, so {A} may avoid the contract under Section 19.',
     factorSlip: { factor: 'misrep', mistake: 'Called a knowingly false statement misrepresentation.', why: '{B} knew the statement was false, so it was made to deceive: that is fraud, not misrepresentation.' },
   },
   {
@@ -116,7 +116,7 @@ export const SCENARIOS: Scenario[] = [
     facts: '{B} paints over deep cracks in the walls of a house to hide them from buyers, and then sells the house to {A} for {X}.',
     factor: 'fraud',
     status: 'voidable',
-    ground: 'Active concealment of a fact by one who knows it is fraud under Section 17, so the contract is voidable at the option of {A} under Section 19.',
+    ground: 'Active concealment of a fact by one who knows it is fraud under Section 17, so {A} may avoid the contract under Section 19.',
     factorSlip: { factor: 'none', mistake: 'Treated hiding the cracks as mere silence.', why: 'Actively concealing a fact is fraud under Section 17, even though nothing was said.' },
   },
   {
@@ -124,7 +124,7 @@ export const SCENARIOS: Scenario[] = [
     facts: '{B} buys goods worth {X} from {A} on credit, intending from the start never to pay for them.',
     factor: 'fraud',
     status: 'voidable',
-    ground: 'A promise made without any intention of performing it is fraud under Section 17, so the contract is voidable at the option of {A} under Section 19.',
+    ground: 'A promise made with no intention of keeping it is fraud under Section 17, so {A} may avoid the contract under Section 19.',
     factorSlip: { factor: 'misrep', mistake: 'Called a dishonest promise misrepresentation.', why: 'A promise made with no intention of keeping it is fraud under Section 17, because it is meant to deceive.' },
   },
   {
@@ -132,7 +132,7 @@ export const SCENARIOS: Scenario[] = [
     facts: '{A} tells {B}: "Unless you tell me otherwise, I shall take it that the gearbox of the tractor is sound." {B}, knowing the gearbox is faulty, says nothing, and {A} buys the tractor for {X}.',
     factor: 'fraud',
     status: 'voidable',
-    ground: 'Silence that is, in the circumstances, equivalent to speech is fraud under the Explanation to Section 17, so the contract is voidable at the option of {A} under Section 19.',
+    ground: 'Silence that is, in the circumstances, equivalent to speech is fraud under the Explanation to Section 17, so {A} may avoid the contract under Section 19.',
     factorSlip: { factor: 'none', mistake: 'Treated the silence as mere silence.', why: '{A} made it clear that silence would be read as an assurance, so the silence of {B} was equivalent to speech, which is fraud.' },
   },
   // Misrepresentation
@@ -141,7 +141,7 @@ export const SCENARIOS: Scenario[] = [
     facts: '{B} tells {A} that a packing machine turns out 500 packets an hour, honestly relying on an old brochure. It actually turns out 350. {A} buys the machine for {X}.',
     factor: 'misrep',
     status: 'voidable',
-    ground: '{B} made a false statement of fact while believing it to be true, which is misrepresentation under Section 18, so the contract is voidable at the option of {A} under Section 19.',
+    ground: '{B} made a false statement of fact while believing it to be true, which is misrepresentation under Section 18, so {A} may avoid the contract under Section 19.',
     factorSlip: { factor: 'fraud', mistake: 'Called an honest false statement fraud.', why: '{B} believed the statement and had no intention to deceive, so it is misrepresentation, not fraud.' },
   },
   {
@@ -149,7 +149,7 @@ export const SCENARIOS: Scenario[] = [
     facts: '{B}, selling land to {A} for {X}, states that the land is free of any charge, honestly believing so without checking the records. In fact a bank holds a mortgage on it.',
     factor: 'misrep',
     status: 'voidable',
-    ground: 'A positive assertion, not warranted by the information of the person making it, of something untrue though believed true is misrepresentation under Section 18, so the contract is voidable at the option of {A} under Section 19.',
+    ground: 'Stating something untrue as a fact, honestly but without the information to support it, is misrepresentation under Section 18, so {A} may avoid the contract under Section 19.',
     factorSlip: { factor: 'fraud', mistake: 'Called a careless but honest statement fraud.', why: '{B} believed the statement, so there was no intention to deceive; an honest but unwarranted assertion is misrepresentation.' },
   },
   // Consent free
@@ -191,7 +191,7 @@ export const SCENARIOS: Scenario[] = [
     facts: '{A} buys a ring from {B} for {Y}, believing it to be solid gold. {B} never said it was gold and did not know of the belief of {A}; the ring is gold-plated.',
     factor: null,
     status: 'valid',
-    ground: 'Only {A} was mistaken, and a contract is not voidable merely because one party was under a mistake as to a matter of fact (Section 22), so the contract is valid.',
+    ground: 'Only {A} was mistaken, and a contract is not voidable merely because one party was mistaken about a fact (Section 22), so the contract is valid.',
   },
   {
     key: 'mi-law',
@@ -205,14 +205,14 @@ export const SCENARIOS: Scenario[] = [
     facts: '{A} buys a painting from {B} for {X}, both believing that is roughly its worth. An expert later values it at about a quarter of that.',
     factor: null,
     status: 'valid',
-    ground: 'An erroneous opinion about the value of the subject matter is not a mistake as to a matter of fact (Explanation to Section 20), so the contract is valid.',
+    ground: 'A wrong opinion about the value of the subject matter is not a mistake of fact (Explanation to Section 20), so the contract is valid.',
   },
   {
     key: 'mi-foreign',
     facts: '{A} agrees to sell machines to {B} for {X}, for delivery in Singapore. Both wrongly believe that a law of Singapore lets such machines in without an import licence, a point essential to the deal.',
     factor: null,
     status: 'void',
-    ground: 'A mistake as to a law not in force in India has the same effect as a mistake of fact (Section 21), and both parties were mistaken about a point essential to the agreement, so it is void under Section 20.',
+    ground: 'A mistake about a foreign law is treated as a mistake of fact (Section 21), and both parties were mistaken about a point essential to the agreement, so it is void under Section 20.',
   },
   // Capacity and legality (status questions only)
   {

@@ -32,13 +32,13 @@ const concepts: Concept[] = [
   {
     id: 'c3',
     title: 'Types of contract',
-    oneLiner: 'By validity (valid, void, voidable, illegal, unenforceable), by formation (express, implied, quasi) and by performance (executed, executory).',
+    oneLiner: 'By validity (valid, void, voidable, illegal, unenforceable), by formation (express, implied, quasi), by performance (executed, executory) and by duties left (unilateral, bilateral, multilateral).',
     links: ['c2', 'c1'],
   },
   {
     id: 'c4',
     title: 'Offer and invitation to offer',
-    oneLiner: 'An offer shows a willingness to be bound on definite terms; displays, catalogues, calls for tenders or bids and quotations of price only invite offers.',
+    oneLiner: 'An offer shows a willingness to be bound on definite terms; displays, catalogues, calls for tenders or bids and quotations of price only invite offers. Special terms need fair notice.',
     links: ['c5', 'c7'],
   },
   {
@@ -173,12 +173,12 @@ const lesson: LessonBlock[] = [
   },
   {
     type: 'steps',
-    title: 'Answering a case question',
+    title: 'Working out a case question',
     steps: [
-      { title: 'Provision', md: 'State the rule and its section: for example Section 7 for an absolute acceptance, or Sections 4 and 5 for timing.' },
-      { title: 'Facts applied', md: 'Take the facts one by one and show how the rule decides each: which letter was an offer, which an acceptance, and on which date each was complete.' },
-      { title: 'Conclusion', md: 'Say plainly whether there is a contract and who is bound.' },
-      { title: 'The changed facts', md: 'Exam questions often add "What would be your answer if...". Apply the rule again to the changed facts and give a second conclusion.' },
+      { title: 'Name each step', md: 'Mark every message as an invitation, an offer, a counter-offer, an acceptance or a revocation.' },
+      { title: 'Date each step', md: 'Write when it was sent and when it arrived. Sections 4 and 5 decide which of the two dates counts.' },
+      { title: 'Settle the verdict first', md: 'Decide whether there is a contract before you read the options. Two options with the wrong verdict then fall away.' },
+      { title: 'Then check the reason', md: 'Two options may share the right verdict. Take the one whose reason is the rule that decides these facts, and leave the one that states a rule the Act does not have.' },
     ],
   },
   {
@@ -199,7 +199,7 @@ const cards: Card[] = [
     id: 'L02.card.01',
     conceptId: 'c1',
     front: 'Agreement and contract',
-    back: 'Section 2(e): every promise and every set of promises forming the consideration for each other is an agreement. Section 2(h): an agreement enforceable by law is a contract.',
+    back: 'Section 2(e): a promise, or a set of promises given in return for each other, is an agreement. Section 2(h): it is a contract only if the law will enforce it.',
     example: 'A sale of a van for an agreed price is a contract; a promise to meet for a film is only an agreement.',
     usualMistake: 'Saying that every agreement is a contract.',
   },
@@ -223,7 +223,7 @@ const cards: Card[] = [
     id: 'L02.card.04',
     conceptId: 'c2',
     front: 'Certainty and possibility',
-    back: 'An agreement whose meaning is not certain or capable of being made certain is void (Section 29); so is an agreement to do an act impossible in itself (Section 56).',
+    back: 'An agreement is void when its meaning is not clear and nothing can make it clear (Section 29); so is an agreement to do an act impossible in itself (Section 56).',
     example: 'A promise to sell "some cardamom at a fair price" is void for uncertainty.',
     usualMistake: 'Treating an impossible act as an unlawful one.',
   },
@@ -339,6 +339,30 @@ const cards: Card[] = [
     example: 'A proposer who asked for registered post but keeps quiet for three weeks after a hand-delivered acceptance is bound.',
     usualMistake: 'Saying that an acceptance in another manner is always void.',
   },
+  {
+    id: 'L02.card.19',
+    conceptId: 'c3',
+    front: 'Unilateral, bilateral and multilateral contracts',
+    back: 'Unilateral: only one side still has a duty when the contract is made. Bilateral: each of two sides still has one. Multilateral: more than two parties take on duties.',
+    example: 'A fare paid in advance leaves only the bus operator with something to do: unilateral.',
+    usualMistake: 'Counting the parties instead of the duties that are left.',
+  },
+  {
+    id: 'L02.card.20',
+    conceptId: 'c3',
+    front: 'Formal and simple contracts',
+    back: 'English law knows two formal contracts, the sealed deed and the contract of record, which bind because of their form. Every other contract is simple and needs consideration.',
+    example: 'A duty to pay under a court’s judgment is a contract of record.',
+    usualMistake: 'Calling any signed paper a formal contract.',
+  },
+  {
+    id: 'L02.card.21',
+    conceptId: 'c4',
+    front: 'Conditions printed on a ticket or receipt',
+    back: 'They bind if the customer was given fair notice of them, before or when the contract was made. Whether the customer read them does not matter.',
+    example: 'A ticket that says “Conditions on the back” on its front gives fair notice; a circular sent two days later does not.',
+    usualMistake: 'Thinking that a condition binds only a person who has read it.',
+  },
 ];
 
 // ---------------------------------------------------------------- hand-written questions
@@ -366,7 +390,7 @@ const handwritten: Question[] = [
     explanation: 'False. There is an agreement, but no intention to create legal relations, so it is not a contract.',
     answer: false,
     reason: 'A domestic arrangement between relatives is presumed not to be meant as legally binding, so it is an agreement but not a contract.',
-    errors: [{ value: true, mistake: 'Treated every agreement as a contract.', why: 'Only an agreement enforceable by law is a contract (Section 2(h)).', key: true }],
+    errors: [{ value: true, mistake: 'Treated every agreement as a contract.', why: 'Section 2(h) keeps the word contract for agreements that the law will enforce.', key: true }],
   },
   {
     ...base(2, 'c4', 'mcq', 'easy', 1),
@@ -395,7 +419,7 @@ const handwritten: Question[] = [
     prompt: { text: `Imran agrees to sell a shop to Tenzin for ${r(3500000)} only because Tenzin threatens to harm Imran’s family. How is the contract classified on the basis of validity?` },
     conventions: [ACT],
     hints: ['Whose consent was not free, and who therefore gets a choice?'],
-    working: [{ title: 'Apply the rule', text: 'Consent caused by a threat is not free; Section 2(i) makes such a contract enforceable at the option of the party whose consent was so caused.' }],
+    working: [{ title: 'Apply the rule', text: 'Consent caused by a threat is not free; Section 2(i) then leaves the choice to the one who was threatened: enforce the contract or set it aside.' }],
     explanation: 'The contract is voidable at Imran’s option.',
     options: [
       { id: 'a', text: 'Void agreement' },
@@ -405,7 +429,7 @@ const handwritten: Question[] = [
     ],
     answer: 'c',
     errors: [
-      { value: 'a', mistake: 'Thought a lack of free consent makes the agreement void.', why: 'It is enforceable at the option of the party whose consent was not free, so it is voidable.', key: true },
+      { value: 'a', mistake: 'Thought a lack of free consent makes the agreement void.', why: 'The party whose consent was not free may still choose to enforce it, so it is voidable.', key: true },
       { value: 'b', mistake: 'Thought the threat makes the sale illegal.', why: 'The object, a sale of a shop, is lawful; the threat affects consent.' },
       { value: 'd', mistake: 'Ignored the threat.', why: 'Consent obtained by a threat is not free consent.' },
     ],
@@ -483,7 +507,7 @@ const handwritten: Question[] = [
     prompt: { text: 'Zoya agrees to sell Kabir "a good quantity of tea at a reasonable price", with nothing else agreed and no way of fixing either. What is the position?' },
     conventions: [ACT],
     hints: ['Can anyone tell how much tea, or at what price?'],
-    working: [{ title: 'Apply the rule', text: 'Section 29: an agreement whose meaning is not certain, or capable of being made certain, is void.' }],
+    working: [{ title: 'Apply the rule', text: 'Section 29: an agreement is void when its meaning is not clear and nothing can make it clear.' }],
     explanation: 'The agreement is void for uncertainty.',
     options: [
       { id: 'a', text: 'Void, because its meaning is uncertain (Section 29)' },
@@ -499,22 +523,24 @@ const handwritten: Question[] = [
     ],
   },
   {
-    ...base(8, 'c4', 'long', 'complex', 7),
-    kind: 'long',
-    prompt: {
-      text: `Konark Furniture displays a teak dining set in its showroom with a price tag of ${r(48000)}, though the correct price is ${r(84000)}. Nandini asks to buy the set at ${r(48000)}, but the cashier refuses. Nandini claims that a contract was made at the tagged price. Decide, with reasons. What would be your answer if the cashier had taken Nandini’s ${r(48000)} and issued a bill for the set?`,
-    },
-    conventions: [ACT],
-    hints: ['Who made the offer: the shop by its display, or Nandini at the counter?', 'For the variation, ask whether the shop accepted that offer.'],
-    working: [{ title: 'Plan the answer', text: 'Provision (offer and invitation, acceptance), facts applied, conclusion; then the variation and its conclusion.' }],
-    explanation: 'The display was an invitation to offer; Nandini made the offer, which the cashier refused, so there is no contract. Had the cashier taken the money and billed the set, the offer would have been accepted and a contract made at the tagged price.',
-    // The variation stops at formation; whether the shop could escape for its own mistake is a later topic.
-    steps: [
-      { text: 'Provision: Under Section 2(a) an offer shows a willingness to be bound on definite terms; goods displayed with a price are only an invitation to offer. The customer makes the offer, and a contract arises only when the seller accepts it (Section 2(b)).', marks: 2 },
-      { text: `Facts applied: the price tag of ${r(48000)} invited offers. Nandini offered to buy at that price, and the cashier, for the shop, refused the offer.`, marks: 2 },
-      { text: 'Conclusion: There is no contract; Konark Furniture need not sell the set at the tagged price.', marks: 1 },
-      { text: 'Variation: Taking the money and issuing a bill shows, by conduct, that the shop accepted Nandini’s offer.', marks: 1 },
-      { text: `Variation conclusion: A contract would be made for the set at ${r(48000)}.`, marks: 1 },
+    ...base(9, 'c4', 'mcq', 'complex', 1),
+    kind: 'mcq',
+    prompt: { text: `Konark Furniture displays a dining set with a price tag of ${r(48000)}. The right price is ${r(84000)}. Nandini offers ${r(48000)} at the counter. The cashier takes the money and gives a bill. An hour later the shop says that it is not bound, because a price tag is not an offer. What is the position on offer and acceptance?` },
+    conventions: [ACT, 'Leave aside any plea of mistake.'],
+    hints: ['The shop is right about the tag. Who made the offer, then, and what did the cashier do with it?'],
+    working: [{ title: 'Apply the rule', text: 'The tag invited offers. Nandini made the offer at the counter, and the cashier accepted it by taking the money and giving a bill.' }],
+    explanation: 'There is a contract at the tagged price. The display was only an invitation, but Nandini’s offer was accepted at the counter.',
+    options: [
+      { id: 'a', text: 'No contract: a price tag is only an invitation to offer.' },
+      { id: 'b', text: 'Contract: the price tag was an offer, which Nandini accepted.' },
+      { id: 'c', text: 'Contract: Nandini made the offer, and the cashier accepted it.' },
+      { id: 'd', text: 'No contract: the shop may withdraw until the set is delivered.' },
+    ],
+    answer: 'c',
+    errors: [
+      { value: 'a', mistake: 'Stopped at the price tag and missed what happened at the counter.', why: 'The tag is an invitation, but an offer and an acceptance followed it.', key: true },
+      { value: 'b', mistake: 'Took the price tag for an offer.', why: 'The verdict is right, but the tag only invites offers; the offer came from the customer.' },
+      { value: 'd', mistake: 'Thought an acceptance can be taken back until delivery.', why: 'The acceptance was complete at the counter; delivery is performance.' },
     ],
   },
 ];
@@ -532,13 +558,13 @@ const ladder = [
     handwrittenIds: hw(1, 2, 3),
   }),
   questionLevel(T, 4, 'practice', 'Kinds of offer and of contract', 8, 0.7, {
-    kinds: ['mcq', 'tf', 'set'],
+    kinds: ['mcq', 'tf'],
     difficulty: ['easy', 'medium'],
     conceptIds: ['c3', 'c4', 'c5'],
     handwrittenIds: hw(4),
   }),
   questionLevel(T, 5, 'guided', 'When communication is complete', 6, 0.7, {
-    kinds: ['mcq', 'tf', 'set'],
+    kinds: ['mcq', 'tf'],
     difficulty: ['easy', 'medium'],
     conceptIds: ['c6'],
     handwrittenIds: hw(5),
@@ -552,20 +578,21 @@ const ladder = [
     handwrittenIds: hw(7),
   }),
   questionLevel(T, 8, 'complex', 'Revocation on a timeline', 6, 0.7, {
-    kinds: ['mcq', 'tf', 'set'],
+    kinds: ['mcq', 'tf'],
     difficulty: ['complex'],
+    conceptIds: ['c6'],
   }),
   questionLevel(T, 9, 'mixed', 'Mixed review', 10, 0.7, {
-    kinds: ['tf', 'mcq', 'set', 'long'],
+    kinds: ['tf', 'mcq'],
     difficulty: ['easy', 'medium', 'complex'],
-    handwrittenIds: hw(8),
   }),
   questionLevel(T, 10, 'challenge', 'Challenge', 10, 0.6, {
     kinds: ['tf', 'mcq'],
     difficulty: ['medium', 'complex'],
   }),
-  questionLevel(T, 11, 'long', 'Case answers', 2, 0.6, {
-    templateIds: ['L02.long-case-revocation', 'L02.long-case-acceptance', 'L02.set-case-acceptance', 'L02.long-essentials', 'L02.long-agreement-vs-contract'],
+  questionLevel(T, 11, 'challenge', 'Case questions', 10, 0.6, {
+    templateIds: ['L02.mcq-printed-condition', 'L02.mcq-offer-cases', 'L02.mcq-acceptance-cases', 'L02.mcq-revocation-of-offer', 'L02.mcq-revocation-of-acceptance'],
+    handwrittenIds: hw(9),
   }),
 ];
 
@@ -573,18 +600,21 @@ const ladder = [
 
 const glossary = [
   { term: 'Proposal (offer)', definition: 'Signifying to another a willingness to do or not to do something, with a view to obtaining that person’s assent (Section 2(a)).' },
-  { term: 'Acceptance', definition: 'The assent of the person to whom a proposal is made; a proposal, when accepted, becomes a promise (Section 2(b)).' },
+  { term: 'Acceptance', definition: 'The assent of the person to whom a proposal is made; it turns the proposal into a promise (Section 2(b)).' },
   { term: 'Promisor and promisee', definition: 'The person making the proposal is the promisor and the person accepting it the promisee (Section 2(c)).' },
-  { term: 'Agreement', definition: 'Every promise and every set of promises forming the consideration for each other (Section 2(e)).' },
+  { term: 'Agreement', definition: 'A promise, or a set of promises given in return for each other (Section 2(e)).' },
   { term: 'Contract', definition: 'An agreement enforceable by law (Section 2(h)).' },
   { term: 'Void agreement', definition: 'An agreement not enforceable by law (Section 2(g)).' },
-  { term: 'Voidable contract', definition: 'An agreement enforceable by law at the option of one or more of the parties, but not at the option of the other or others (Section 2(i)).' },
+  { term: 'Voidable contract', definition: 'A contract that one side may enforce or set aside as it chooses, while the other side has no such choice (Section 2(i)).' },
   { term: 'Invitation to offer', definition: 'A statement or display that invites others to make offers, such as a price tag, a catalogue or a call for tenders or bids.' },
   { term: 'General offer', definition: 'An offer made to the public at large, accepted by anyone who performs its conditions knowing of it.' },
   { term: 'Cross offers', definition: 'Identical offers made by two persons to each other, each in ignorance of the other’s offer; they make no contract until one is accepted.' },
   { term: 'Counter-offer', definition: 'A reply that changes the terms of an offer; it rejects the original offer and is itself a new offer.' },
   { term: 'Standing offer', definition: 'An offer that stays open for a period, such as a tender to supply goods as and when ordered; each order is a separate acceptance.' },
   { term: 'Revocation', definition: 'The withdrawal of a proposal or an acceptance before it becomes binding on the person withdrawing it (Section 5).' },
+  { term: 'Unilateral contract', definition: 'A contract in which only one side still has a duty when it is made, as when a reward has been earned.' },
+  { term: 'Formal contract', definition: 'In English law, a contract that binds because of its form, such as a sealed deed or a court’s record; all others are simple contracts.' },
+  { term: 'Special terms', definition: 'Conditions printed on a ticket, receipt or notice, which bind only if fair notice of them is given in time.' },
   { term: 'Quasi-contract', definition: 'An obligation imposed by law, without any agreement, on a person who receives a benefit not meant as a gift.' },
 ];
 

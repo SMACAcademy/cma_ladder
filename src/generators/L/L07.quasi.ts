@@ -6,7 +6,7 @@
 import type { CommonError, McqQuestion } from '@/content/types';
 import type { Template } from '../api';
 import type { Rng } from '../rng';
-import { ACT, WHOLE, bankMcq, bankTf, caseTemplate, err, eventSet, fill, mcqBody, mcqOk, meta, pickVars, readBack, rupees, rupeesIn, type Body, type LawCase, type McqScenario, type SetEvent, type TfEntry } from './L07.shared';
+import { ACT, WHOLE, bankMcq, bankTf, err, fill, mcqBody, mcqOk, meta, pickVars, readBack, rupees, rupeesIn, type Body, type McqScenario, type TfEntry } from './L07.shared';
 
 // ---------------------------------------------------------------- c4: true/false on the nature
 
@@ -112,7 +112,7 @@ export const mcqClassifyTemplate = bankMcq({
 // ---------------------------------------------------------------- c5: true/false
 
 export const BENEFIT: TfEntry[] = [
-  { id: 's69-basic', text: 'A person interested in the payment of money that another is bound by law to pay, and who pays it, is entitled to be reimbursed by the other.', answer: true, reason: 'Section 69 gives exactly this right of reimbursement.', mistake: 'Treated the payer as a volunteer.', why: 'The payer’s interest in the payment is what gives the right.' },
+  { id: 's69-basic', text: 'If one person must pay a sum by law, and another who has an interest in the matter pays it, the payer can recover it.', answer: true, reason: 'Section 69 gives exactly this right of reimbursement.', mistake: 'Treated the payer as a volunteer.', why: 'The payer’s interest in the payment is what gives the right.' },
   { id: 's69-own-duty', text: 'A person claiming under Section 69 need not personally owe the money that was paid.', answer: true, reason: 'Section 69 needs an interest in the payment; the legal duty to pay lies on the other person.', mistake: 'Thought the payer must also be liable.', why: 'The section speaks of money another is bound by law to pay.' },
   { id: 's70-three', text: 'Section 70 requires a lawful act, no intention to act gratuitously, and enjoyment of the benefit by the other person.', answer: true, reason: 'All three conditions appear in Section 70, and all must be met.', mistake: 'Dropped one of the conditions.', why: 'Each is needed before compensation is due.' },
   { id: 's70-gift', text: 'A person who saves a neighbour’s property meaning to do so as a free kindness cannot claim compensation.', answer: true, reason: 'Section 70 applies only where the person did not intend to act gratuitously.', mistake: 'Thought any benefit must be paid for.', why: 'An act meant to be free gives no claim.' },
@@ -125,6 +125,7 @@ export const BENEFIT: TfEntry[] = [
 
 export const tfBenefitTemplate = bankTf({
   id: 'L07.tf-benefit',
+  version: 2,
   conceptId: 'c5',
   difficulty: 'medium',
   entries: BENEFIT,
@@ -208,7 +209,7 @@ export const mcqBenefitTemplate = bankMcq({
 // ---------------------------------------------------------------- c6: true/false
 
 export const FINDER: TfEntry[] = [
-  { id: 'bailee', text: 'A person who finds goods belonging to another and takes them into custody has the same responsibility as a bailee.', answer: true, reason: 'Section 71 subjects the finder to the same responsibility as a bailee.', mistake: 'Thought a finder owes nothing.', why: 'Taking custody brings the duty.' },
+  { id: 'bailee', text: 'A finder who takes lost goods into custody must look after them as a bailee would.', answer: true, reason: 'Section 71 subjects the finder to the same responsibility as a bailee.', mistake: 'Thought a finder owes nothing.', why: 'Taking custody brings the duty.' },
   { id: 'no-suit', text: 'A finder cannot sue the owner for trouble and expense voluntarily incurred in keeping the goods and tracing the owner.', answer: true, reason: 'Section 168 says the finder has no right to sue the owner for such compensation.', mistake: 'Gave the finder a suit for expenses.', why: 'The trouble was taken voluntarily.' },
   { id: 'retain', text: 'A finder may keep the goods against the owner until compensated for expenses voluntarily incurred.', answer: true, reason: 'Section 168 lets the finder retain the goods against the owner until the compensation is received.', mistake: 'Thought no suit means no remedy.', why: 'Keeping the goods is a separate right from suing.' },
   { id: 'reward', text: 'A finder may sue for a specific reward the owner has offered for the return of lost goods.', answer: true, reason: 'Section 168 allows a suit for the reward and retention of the goods until it is received.', mistake: 'Applied the rule for expenses to a reward.', why: 'A reward is a promised sum, not a voluntary expense.' },
@@ -227,7 +228,7 @@ export const tfFinderTemplate = bankTf({
   entries: FINDER,
   key: { bailee: true, 'no-suit': true, retain: true, reward: true, 'better-right': true, appropriate: false, owner: false, 'sell-any': false, 'no-care': false, 'sue-expense': false },
   hints: ['Section 71 sets the finder’s responsibility.', 'Sections 168 and 169 set the finder’s rights.'],
-  version: 2,
+  version: 3,
 });
 
 // ---------------------------------------------------------------- c6: finder's rights
@@ -317,35 +318,10 @@ export const mcqFinderTemplate = bankMcq({
   version: 2,
 });
 
-export const FINDER_LONG: LawCase[] = [
-  {
-    text: '{a} found {b}’s gold bracelet at a bus stand and spent {y} on newspaper notices to find the owner. {b} came forward and demanded the bracelet, refusing to pay anything. {a} refuses to hand it over and threatens to sue {b} for the {y}. {b} had offered no reward.',
-    ask: 'Advise {a}. What would be your answer if {b} had advertised a reward of {y} for the return of the bracelet?',
-    provision: 'Under Section 71, a finder who takes goods into custody has the responsibility of a bailee. Under Section 168, the finder has no right to sue the owner for trouble and expense voluntarily incurred, but may retain the goods until compensated; where the owner has offered a specific reward, the finder may sue for it and retain the goods until it is received.',
-    applied: 'The {y} was spent voluntarily to find the owner, and no reward was offered, so {a} has no right of suit but holds the bracelet with a right to retain it.',
-    conclusion: '{a} cannot sue {b} for the {y}, but may keep the bracelet until {b} pays it.',
-    variation: 'A reward of {y} is a specific reward offered by the owner, which Section 168 treats differently from voluntary expense.',
-    variationConclusion: '{a} could sue {b} for the reward and keep the bracelet until it is received.',
-    hints: ['Section 168 separates voluntary expense from a specific reward.', 'A right to retain is not a right to sue.'],
-  },
-  {
-    text: '{a} found an unlabelled crate of ripe mangoes fallen on the highway. {a} made reasonable inquiries but could not find the owner, and the fruit would have rotted within days. Mangoes are commonly bought and sold. {a} sold the crate for {y} and kept the money safely. {b}, the owner, turns up later and says {a} had no right to sell.',
-    ask: 'Was the sale lawful? What would be your answer if the crate had held brass vessels worth {x}, with no danger to their value and {a}’s charges being only {y}?',
-    provision: 'Under Section 169, where a thing commonly the subject of sale is lost and the owner cannot with reasonable diligence be found, or refuses on demand to pay the finder’s lawful charges, the finder may sell it (1) when it is in danger of perishing or of losing the greater part of its value, or (2) when the finder’s lawful charges amount to two-thirds of its value.',
-    applied: 'Mangoes are commonly on sale, the owner could not be found after reasonable inquiries, and the fruit was in danger of perishing.',
-    conclusion: 'The sale was lawful, and {a} must account to {b} for the {y} received, less any lawful charges.',
-    variation: 'The vessels were in no danger, and charges of {y} on goods worth {x} do not reach two-thirds of the value, so neither condition of Section 169 is met.',
-    variationConclusion: 'The sale would not be lawful, and {a} would be liable to {b}.',
-    hints: ['Test the thing, the owner and the danger in turn.', 'Section 169 has two alternative conditions.'],
-  },
-];
-
-export const longFinderTemplate = caseTemplate({ id: 'L07.long-finder-case', conceptId: 'c6', difficulty: 'complex', cases: FINDER_LONG });
-
 // ---------------------------------------------------------------- c7: true/false
 
 export const MISTAKE: TfEntry[] = [
-  { id: 'basic', text: 'A person to whom money has been paid by mistake must repay it.', answer: true, reason: 'Section 72 requires a person to whom money has been paid, or anything delivered, by mistake or under coercion to repay or return it.', mistake: 'Let the receiver keep the windfall.', why: 'Section 72 orders repayment.' },
+  { id: 'basic', text: 'A person to whom money has been paid by mistake must repay it.', answer: true, reason: 'Under Section 72 whatever is received by mistake or under coercion must be given back.', mistake: 'Let the receiver keep the windfall.', why: 'Section 72 orders repayment.' },
   { id: 'coercion', text: 'Money paid under coercion can be recovered even though the payer knew it was not due.', answer: true, reason: 'Section 72 covers payment under coercion as well as by mistake, so the payer’s knowledge does not defeat the claim.', mistake: 'Treated a knowing payment as voluntary.', why: 'A payment forced from a person is not voluntary.' },
   { id: 'law', text: 'Money paid under a mistake of law can be recovered under Section 72.', answer: true, reason: 'The word “mistake” in Section 72 has been held to cover a mistake of law as well as a mistake of fact.', mistake: 'Limited the section to mistakes of fact.', why: 'The section does not draw that line.' },
   { id: 'thing', text: 'Section 72 applies to goods delivered by mistake as well as to money.', answer: true, reason: 'Section 72 speaks of money paid or anything delivered, and requires it to be repaid or returned.', mistake: 'Limited the section to money.', why: 'The words are “anything delivered”.' },
@@ -363,7 +339,7 @@ export const tfMistakeTemplate = bankTf({
   entries: MISTAKE,
   key: { basic: true, coercion: true, law: true, thing: true, 'coercion-wide': true, 'fact-only': false, gift: false, 'all-excess': false, agreement: false },
   hints: ['Section 72 needs a mistake or coercion.', 'Ask what exactly was not due.'],
-  version: 2,
+  version: 3,
 });
 
 // ---------------------------------------------------------------- c7: how much can be recovered?
@@ -457,29 +433,6 @@ export const mcqMistakeAmountTemplate: Template<McqQuestion> = {
   },
 };
 
-// ---------------------------------------------------------------- c7: case set
-
-export const CLAIMS: SetEvent[] = [
-  { id: 'double', text: '{a} paid {b} a repair bill of {y} in cash and, having forgotten, paid it again by cheque the next week. {a} claims back the {y}.', answer: true, reason: 'The second payment was made by mistake, so Section 72 requires it to be repaid.', mistake: 'Treated the second payment as voluntary.', why: 'It was made by mistake.' },
-  { id: 'excess', text: 'A warehouse keeper refused to release {a}’s goods unless {a} paid {y} above the lawful charge. {a} paid and claims back the {y}.', answer: true, reason: 'The excess was paid under coercion, so Section 72 requires it to be repaid.', mistake: 'Treated a forced payment as voluntary.', why: 'The goods were held back to force the payment.' },
-  { id: 'law', text: '{a} paid {y} to a local body, both sides wrongly reading a rule as making the sum payable. {a} claims back the {y}.', answer: true, reason: 'Section 72 has been held to cover a mistake of law as well as of fact, so the sum is repayable.', mistake: 'Limited the section to mistakes of fact.', why: 'A mistake of law is covered as well.' },
-  { id: 'extra-goods', text: '{co} Mills delivered 120 bales to {a} when 100 were ordered, and {a} still holds the extra 20 unused. {co} Mills asks for them back.', answer: true, reason: 'Section 72 requires anything delivered by mistake to be returned.', mistake: 'Limited the section to money.', why: 'The section covers anything delivered.' },
-  { id: 'lawful', text: '{a} paid {b} the full {y} of rent that was due, later regretted it and claims it back.', answer: false, reason: 'The rent was due, so there was neither mistake nor coercion and Section 72 does not apply.', mistake: 'Treated regret as a mistake.', why: 'A regretted payment of a real debt is not a mistake.' },
-  { id: 'gift', text: 'Knowing the fee was only {y}, {a} paid {b} double as a thank-you, and after a quarrel claims back the extra {y}.', answer: false, reason: 'A knowing gift involves neither mistake nor coercion, so Section 72 does not apply.', mistake: 'Treated every overpayment as a mistake.', why: 'The extra was paid on purpose.' },
-  { id: 'free-choice', text: '{a} chose to pay a premium of {y} above the listed price to get an early delivery slot from {b}, as {a} was free to wait. {a} now claims back the {y}.', answer: false, reason: 'The premium was paid by free choice, so there was neither mistake nor coercion under Section 72.', mistake: 'Treated a hard bargain as coercion.', why: 'Nothing was held back, and the payer was free to wait.' },
-];
-
-export const setClaimsTemplate = eventSet({
-  id: 'L07.set-mistake-claims',
-  conceptId: 'c7',
-  intro: 'Each of the claims below is separate from the others.',
-  claim: (l) => `The claim in (${l}) will succeed under Section 72.`,
-  events: CLAIMS,
-  key: { double: true, excess: true, law: true, 'extra-goods': true, lawful: false, gift: false, 'free-choice': false },
-  hints: ['Was the payment or delivery made by mistake?', 'If not, was it forced? A regret or a gift is neither.'],
-  summary: 'Section 72 needs a mistake (of fact or of law) or coercion; a payment freely made of a sum truly due, or a knowing gift, stays with the receiver.',
-});
-
 export const quasiTemplates: Template[] = [
   tfNatureTemplate,
   mcqClassifyTemplate,
@@ -487,8 +440,6 @@ export const quasiTemplates: Template[] = [
   mcqBenefitTemplate,
   tfFinderTemplate,
   mcqFinderTemplate,
-  longFinderTemplate,
   tfMistakeTemplate,
   mcqMistakeAmountTemplate,
-  setClaimsTemplate,
 ];

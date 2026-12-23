@@ -4,8 +4,9 @@
  * (concept c3: ordinary, special, exemplary, nominal). Numeric answers are recomputed from the
  * printed prices and quantities; verdicts from the printed wording.
  */
-import type { CommonError, LongQuestion, McqQuestion, NumericQuestion, SetQuestion, TfQuestion } from '@/content/types';
+import type { CommonError, McqQuestion, NumericQuestion } from '@/content/types';
 import { rich, table } from '@/content/rich';
+import { mcqTwins } from '../shared/mcqTwin';
 import type { Template } from '../api';
 import type { Rng } from '../rng';
 import {
@@ -14,7 +15,6 @@ import {
   ICA,
   NO_ADVANCE,
   PEOPLE,
-  TF_ASK,
   WHOLE_ANSWER,
   addMonths,
   dayText,
@@ -23,7 +23,6 @@ import {
   fill,
   fills,
   firmSlots,
-  judgeStatement,
   mcqBody,
   mcqOk,
   meta,
@@ -35,9 +34,6 @@ import {
   readRupees,
   rupees,
   rupeesIn,
-  stepMarks,
-  sumOf,
-  tfBody,
   tfTemplate,
   type Body,
   type Goods,
@@ -112,6 +108,8 @@ export const numOrdinaryDamagesTemplate: Template<NumericQuestion> = {
         err((later - s.price) * s.qty, 'Used the market price on the date of the suit.', 'Damages are measured on the date of breach, the date fixed for delivery, not when the suit is filed.', true),
         err(market * s.qty, 'Claimed the whole cost of the substitute goods.', 'The buyer would have paid the contract price anyway; only the extra over that price is a loss.'),
         err(s.price * s.qty, 'Claimed the contract price.', 'The buyer paid nothing and saved the contract price; the loss is only the rise in price.'),
+        err((later - market) * s.qty, 'Compared the two market prices and left out the contract price.', 'The buyer’s loss is the market price on the date of breach less the price agreed.'),
+        err(((later + market) / 2 - s.price) * s.qty, 'Took the average of the market prices on two dates.', 'Only the price on the date of breach counts.'),
       ],
     });
   },
@@ -157,6 +155,7 @@ export const numSpecialDamagesTemplate: Template<NumericQuestion> = {
         ? [
             err(ordinary, 'Left out the special loss.', 'The seller knew of the resale when the contract was made, so the loss on it was in both parties’ minds and is recoverable.', true),
             err(ordinary + k + r, 'Added the remote loss as well.', 'Section 73 gives no compensation for remote and indirect loss.'),
+            err(ordinary + r, 'Allowed the remote loss in place of the special loss.', 'The special loss was known when contracting; the other is remote.'),
             err(market * s.qty + k, 'Took the whole cost of the substitute goods.', 'Only the extra over the contract price is a loss.'),
           ]
         : [
@@ -297,9 +296,9 @@ export const DAMAGES_PAIRS: readonly TfPair[] = [
     slipWhy: 'Section 73 expressly excludes remote and indirect loss.',
   },
   {
-    truth: 'In estimating the loss of %B% from the breach by %A%, the means that existed of remedying the inconvenience caused by the non-performance must be taken into account.',
+    truth: 'In estimating the loss of %B% from the breach by %A%, the court looks at what %B% could have done to keep the loss down.',
     lie: 'After the breach by %A%, %B% may wait as long as %B% likes before buying substitute goods and still recover the full extra price paid.',
-    rule: 'The Explanation to Section 73 takes into account the means that existed of remedying the inconvenience, so a loss the injured party could reasonably have avoided is not recoverable.',
+    rule: 'The Explanation to Section 73 looks at the means open to the injured party for making good the loss, so a loss the injured party could reasonably have avoided is not recoverable.',
     slip: 'Ignored the duty to keep the loss down.',
     slipWhy: 'A rise in price that the buyer could have avoided by buying promptly is not compensated.',
   },
@@ -321,6 +320,7 @@ export const DAMAGES_PAIRS: readonly TfPair[] = [
 
 export const tfDamagesRulesTemplate = tfTemplate({
   id: 'L06.tf-damages-rules',
+  version: 3,
   conceptId: 'c2',
   difficulty: 'medium',
   pairs: DAMAGES_PAIRS,
@@ -455,217 +455,10 @@ export const tfKindsOfDamagesTemplate = tfTemplate({
   hints: ['Name the four kinds of damages and when each is given.'],
 });
 
-// ---------------------------------------------------------------- c2: set on a supply dispute
-
-export const RESALE = {
-  known: 'Yes, because the seller knew of the resale when the contract was made',
-  unknown: 'No, because the seller did not know of the resale when the contract was made',
-  before: 'Yes, because the seller was told of the resale before the date of breach',
-  always: 'Yes, because every loss caused by a breach is recoverable',
-  never: 'No, because a loss on a resale is never recoverable',
-  remote: 'No, because compensation paid to a third person is a remote loss',
-} as const;
-
-const SET_SUPPLY_VERSION = 2;
-
-export const MITIGATION_PAIR: TfPair = {
-  truth: 'Had %B% waited a month after the due date to buy, though the goods were freely available on the due date, %B% could recover only the rise in price up to the due date.',
-  lie: 'Had %B% waited a month after the due date to buy, though the goods were freely available on the due date, %B% could recover the full rise in price up to the day of buying.',
-  rule: 'The Explanation to Section 73 takes into account the means of remedying the loss, so a rise in price the buyer could have avoided by buying on the due date is not recoverable.',
-  slip: 'Ignored the duty to keep the loss down.',
-  slipWhy: 'The buyer could have bought on the due date; the extra rise from waiting is the buyer’s own loss.',
-};
-
-export const setSupplyDisputeTemplate: Template<SetQuestion> = {
-  ...meta('L06.set-supply-dispute', 'c2', 'set', 'complex', 7, SET_SUPPLY_VERSION),
-  generate(rng, ctx): Body<SetQuestion> | null {
-    const s = drawSale(rng);
-    const { made, due } = pickDates(rng);
-    const market = rise(rng, s);
-    const k = rng.step(20000, 150000, 5000);
-    const know = rng.pick<Knowledge>(['told', 'later', 'never']);
-    const ordinary = (market - s.price) * s.qty;
-    const total = ordinary + (know === 'told' ? k : 0);
-    const id = (n: number) => `gen:L06.set-supply-dispute:${SET_SUPPLY_VERSION}:${ctx.seed}#${n}`;
-    const base = { templateId: 'L06.set-supply-dispute', topicId: 'L06', conceptId: 'c2', difficulty: 'complex' as const, conventions: [], hints: [], working: [] };
-
-    const n1 = numericBody({
-      prompt: rich('(a) What are the ordinary damages for non-delivery?'),
-      conventions: [WHOLE_ANSWER],
-      hints: [],
-      working: [],
-      explanation: `(${rupees(market)} - ${rupees(s.price)}) × ${qtyText(s.qty)} = ${rupees(ordinary)}.`,
-      answer: ordinary,
-      errors: [
-        err(market * s.qty, 'Claimed the whole cost of the substitute goods.', 'Only the extra over the contract price is a loss.', true),
-        err(s.price * s.qty, 'Claimed the contract price.', 'The buyer paid nothing and saved the contract price.'),
-      ],
-    });
-    const mcq = mcqBody(rng, {
-      prompt: rich(`(b) Can ${s.B} recover from ${s.S} the compensation paid to ${s.C}?`),
-      conventions: [],
-      hints: [],
-      working: [],
-      explanation: know === 'told' ? 'The seller knew of the resale when contracting, so the loss was within the parties’ contemplation.' : 'A special loss is recoverable only if the seller knew of the special circumstances when the contract was made.',
-      correct: know === 'told' ? RESALE.known : RESALE.unknown,
-      errors:
-        know === 'told'
-          ? [
-              err(RESALE.never, 'Treated a resale loss as never recoverable.', 'A special loss is recoverable when both parties knew of the special circumstances when contracting.', true),
-              err(RESALE.unknown, 'Misread the facts on knowledge.', 'The facts say the seller was told when the contract was made.'),
-              err(RESALE.remote, 'Treated a known resale loss as remote.', 'A loss the parties knew, when contracting, to be likely to result is within Section 73, not remote.'),
-            ]
-          : [
-              know === 'later'
-                ? err(RESALE.before, 'Took knowledge gained after contracting as enough.', 'The test is what both parties knew when the contract was made.', true)
-                : err(RESALE.always, 'Thought every loss caused by a breach is recoverable.', 'A special loss needs knowledge of the special circumstances when contracting.', true),
-              err(know === 'later' ? RESALE.always : RESALE.before, 'Allowed an unknown special loss.', 'A special loss needs knowledge of the special circumstances when contracting.'),
-              err(RESALE.known, 'Misread the facts on knowledge.', 'The seller was not told of the resale when the contract was made.'),
-            ],
-    });
-    const n3 = numericBody({
-      prompt: rich(`(c) What is the total that ${s.B} can recover from ${s.S}?`),
-      conventions: [WHOLE_ANSWER],
-      hints: [],
-      working: [],
-      explanation: `${rupees(ordinary)}${know === 'told' ? ` + ${rupees(k)}` : ''} = ${rupees(total)}.`,
-      answer: total,
-      errors:
-        know === 'told'
-          ? [
-              err(ordinary, 'Left out the known special loss.', 'The seller knew of the resale when contracting.', true),
-              err(market * s.qty + k, 'Took the whole cost of the substitute goods.', 'Only the extra over the contract price is a loss.'),
-            ]
-          : [
-              err(ordinary + k, 'Added a special loss the seller did not know of when contracting.', 'Knowledge when contracting is required.', true),
-              err(market * s.qty, 'Took the whole cost of the substitute goods.', 'Only the extra over the contract price is a loss.'),
-            ],
-    });
-    if (n1 === null || mcq === null || n3 === null) return null;
-    const truth = rng.bool();
-    const tf = tfBody(MITIGATION_PAIR, { B: s.B }, truth, ['Recall the Explanation to Section 73.']);
-    const items: SetQuestion['items'] = [
-      { ...base, ...n1, id: id(1), kind: 'numeric', marks: 2 } as NumericQuestion,
-      { ...base, ...mcq, id: id(2), kind: 'mcq', marks: 1 } as McqQuestion,
-      { ...base, ...n3, id: id(3), kind: 'numeric', marks: 2 } as NumericQuestion,
-      { ...base, ...tf, prompt: rich(`(d) ${tf.prompt.text}`), id: id(4), kind: 'tf', marks: 2, conventions: [], hints: [], working: [] } as TfQuestion,
-    ];
-    return {
-      prompt: rich(
-        `On ${dayText(made)}, ${s.S} agreed to sell ${qtyText(s.qty)} ${s.g.units} of ${s.g.name} to ${s.B} at ${rupees(s.price)} per ${s.g.unit}, delivery on ${dayText(due)}. ${s.B} had agreed to resell the goods to ${s.C} at a higher price; ${knowledgeText(know, s)}. ${s.S} failed to deliver. On ${dayText(due)} the market price was ${rupees(market)} per ${s.g.unit}, and ${s.B} bought the goods in the market that day. Because the goods reached ${s.C} late, ${s.B} had to pay ${s.C} compensation of ${rupees(k)}. Answer each part.`,
-      ),
-      conventions: [ICA, NO_ADVANCE],
-      hints: ['Ordinary damages: the rise in price on the date of breach.', 'A special loss counts only if the seller knew of it when contracting.'],
-      working: [
-        { title: 'Ordinary damages', text: `(${rupees(market)} - ${rupees(s.price)}) × ${qtyText(s.qty)} = ${rupees(ordinary)}` },
-        { title: 'Special loss', text: know === 'told' ? `Known when contracting: add ${rupees(k)}, total ${rupees(total)}.` : `Not known when contracting: left out, total ${rupees(total)}.` },
-      ],
-      explanation: 'Section 73 compensates the loss that arises naturally and the loss from special circumstances known to both parties when contracting, and takes into account the means of remedying the loss.',
-      items,
-    };
-  },
-  verify(q) {
-    const t = q.prompt.text;
-    const [price, market, k] = rupeesIn(t);
-    const qty = readQty(t);
-    if (price === undefined || market === undefined || k === undefined) return false;
-    const told = toldAtContract(t);
-    const [a, b, c, d] = q.items;
-    if (q.items.length !== 4 || a?.kind !== 'numeric' || b?.kind !== 'mcq' || c?.kind !== 'numeric' || d?.kind !== 'tf') return false;
-    const ordinary = qty * market - qty * price;
-    const statement = d.prompt.text.replace(/^\(d\) /, '').slice(TF_ASK.length + 2);
-    return (
-      Math.abs(a.answer - ordinary) < 1e-6 &&
-      Math.abs(c.answer - (ordinary + (told ? k : 0))) < 1e-6 &&
-      mcqOk(b, told ? RESALE.known : RESALE.unknown) &&
-      judgeStatement([MITIGATION_PAIR], statement) === d.answer &&
-      sumOf(q.items.map((i) => i.marks)) === q.marks
-    );
-  },
-};
-
-// ---------------------------------------------------------------- c2: long case on damages
-
-export const longDamagesCaseTemplate: Template<LongQuestion> = {
-  ...meta('L06.long-damages-case', 'c2', 'long', 'complex', 7, 3),
-  generate(rng): Body<LongQuestion> {
-    const s = drawSale(rng);
-    const { made, due } = pickDates(rng);
-    const market = rise(rng, s);
-    const k = rng.step(20000, 150000, 5000);
-    const r = rng.step(10000, 80000, 5000);
-    const told = rng.bool();
-    const remote = rng.pick(REMOTE);
-    const ordinary = (market - s.price) * s.qty;
-    const total = ordinary + (told ? k : 0);
-    const other = told ? ordinary : ordinary + k;
-    const know: Knowledge = told ? 'told' : rng.pick(['later', 'never'] as const);
-    const partB = told
-      ? `(b) What would your answer be if ${s.B} had told ${s.S} about the resale only after the contract was made?`
-      : `(b) What would your answer be if ${s.B} had told ${s.S} about the resale when the contract was made?`;
-    const variation = told
-      ? `Variation: if ${s.S} had learned of the resale only after the contract was made, the loss of ${rupees(k)} would not have been within the parties’ knowledge when contracting, so it would not be recoverable.`
-      : `Variation: if ${s.S} had been told of the resale when the contract was made, the loss of ${rupees(k)} would have been within the parties’ knowledge when contracting, so it would be recoverable.`;
-    const special = told
-      ? `the compensation of ${rupees(k)} paid to ${s.C} is a special loss, and ${s.S} was told of the resale when the contract was made, so it is recoverable`
-      : `the compensation of ${rupees(k)} paid to ${s.C} is a special loss, and ${s.S} did not know of the resale when the contract was made, so it is not recoverable`;
-    return {
-      prompt: rich(
-        `On ${dayText(made)}, ${s.S} agreed to sell ${qtyText(s.qty)} ${s.g.units} of ${s.g.name} to ${s.B} at ${rupees(s.price)} per ${s.g.unit}, delivery on ${dayText(due)}. ${s.B} had agreed to resell the goods to ${s.C} at a higher price; ${knowledgeText(know, s)}. ${s.S} failed to deliver. On ${dayText(due)} the market price was ${rupees(market)} per ${s.g.unit}, and ${s.B} bought the goods in the market that day. ${s.B} had to pay ${s.C} compensation of ${rupees(k)} for late delivery, and also claims ${rupees(r)} for ${remote}.
-
-(a) Advise ${s.B} on the compensation that can be recovered from ${s.S}.
-${partB}`,
-      ),
-      conventions: [ICA, NO_ADVANCE],
-      hints: ['Start from Section 73: which losses are compensated and which are not?', 'Take each item of loss in turn and test it against the section.'],
-      working: [{ title: 'Plan the answer', text: 'Provision (Section 73 and its Explanation) → each item of loss tested against it → the amount for (a); then the changed facts of (b) and the amount for (b).' }],
-      explanation: `${s.B} recovers ${rupees(total)}: the rise in price${told ? ' and the resale loss the seller knew of when contracting' : '; the resale loss is out because the seller did not know of the resale when contracting'}; the remote claim is never recoverable. On the changed facts: ${s.B} would recover ${rupees(other)}.`,
-      steps: [
-        {
-          text: 'Provision: under Section 73, the party who suffers by a breach of contract is entitled to compensation for any loss which naturally arose in the usual course of things from the breach, or which the parties knew, when they made the contract, to be likely to result from the breach. No compensation is given for any remote and indirect loss, and in estimating the loss the means which existed of remedying the inconvenience caused by the non-performance must be taken into account.',
-          marks: 2,
-        },
-        {
-          text: `Facts applied: the rise in price on the due date is the natural loss: (${rupees(market)} - ${rupees(s.price)}) × ${qtyText(s.qty)} = ${rupees(ordinary)}, and ${s.B} bought at once, so nothing more could have been avoided; ${special}; the claim of ${rupees(r)} is remote and indirect, so it is not recoverable.`,
-          marks: 2,
-        },
-        { text: `Conclusion: ${s.B} can recover ${rupees(total)} from ${s.S}.`, marks: 1 },
-        { text: variation, marks: 1 },
-        { text: `Variation conclusion: ${s.B} would recover ${rupees(other)} from ${s.S}.`, marks: 1 },
-      ],
-    };
-  },
-  verify(q) {
-    const t = q.prompt.text;
-    const [price, market, k] = rupeesIn(t);
-    const qty = readQty(t);
-    if (price === undefined || market === undefined || k === undefined) return false;
-    const ordinary = qty * market - qty * price;
-    const told = toldAtContract(t.slice(0, t.indexOf('(a)')));
-    const [a, b, c, d, e] = q.steps.map((x) => x.text);
-    return (
-      q.steps.length === 5 &&
-      /^Provision: under Section 73/.test(a ?? '') &&
-      /^Facts applied: /.test(b ?? '') &&
-      /^Conclusion: /.test(c ?? '') &&
-      rupeesIn(c ?? '')[0] === ordinary + (told ? k : 0) &&
-      /^Variation: /.test(d ?? '') &&
-      /^Variation conclusion: /.test(e ?? '') &&
-      rupeesIn(e ?? '')[0] === (told ? ordinary : ordinary + k) &&
-      q.steps.map((x) => x.marks).join('/') === '2/2/1/1/1' &&
-      stepMarks(q) === q.marks
-    );
-  },
-};
-
 export const damagesTemplates: Template[] = [
-  numOrdinaryDamagesTemplate,
-  numSpecialDamagesTemplate,
-  numMitigationTemplate,
+  ...mcqTwins([numOrdinaryDamagesTemplate, numSpecialDamagesTemplate, numMitigationTemplate] as Template[]),
   mcqRecoverableLossTemplate,
   tfDamagesRulesTemplate,
   mcqKindOfDamagesTemplate,
   tfKindsOfDamagesTemplate,
-  setSupplyDisputeTemplate,
-  longDamagesCaseTemplate,
 ] as Template[];

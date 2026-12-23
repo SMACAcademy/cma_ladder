@@ -3,7 +3,7 @@
  * Section 39 on a refusal before the due date, and the risk of keeping the contract alive. Verdicts are
  * rebuilt from the printed dates and the words that describe the event.
  */
-import type { CommonError, LongQuestion, McqQuestion } from '@/content/types';
+import type { CommonError, McqQuestion } from '@/content/types';
 import { rich } from '@/content/rich';
 import type { Template } from '../api';
 import {
@@ -20,7 +20,6 @@ import {
   pickNames,
   qtyText,
   FIRMS,
-  stepMarks,
   tfTemplate,
   type Body,
   type TfPair,
@@ -108,7 +107,7 @@ export const ANTICIPATORY_PAIRS: readonly TfPair[] = [
   {
     truth: 'When %A% refuses, before the due date, to perform its promise to %B% wholly, %B% may put an end to the contract at once.',
     lie: 'When %A% refuses, before the due date, to perform its promise to %B% wholly, %B% must wait until the due date before treating the contract as ended.',
-    rule: 'Under Section 39, when a party refuses to perform its promise in its entirety, the promisee may put an end to the contract at once and claim compensation, without waiting for the due date.',
+    rule: 'Under Section 39, a complete refusal to perform lets the promisee end the contract at once and claim compensation, without waiting for the due date.',
     slip: 'Thought a breach can only happen on the due date.',
     slipWhy: 'A refusal before the due date is an anticipatory breach, and Section 39 lets the promisee end the contract at once.',
   },
@@ -137,6 +136,7 @@ export const ANTICIPATORY_PAIRS: readonly TfPair[] = [
 
 export const tfAnticipatoryTemplate = tfTemplate({
   id: 'L06.tf-anticipatory-breach',
+  version: 3,
   conceptId: 'c1',
   difficulty: 'easy',
   pairs: ANTICIPATORY_PAIRS,
@@ -242,78 +242,8 @@ export const mcqAnticipatoryElectionTemplate: Template<McqQuestion> = {
   },
 };
 
-// ---------------------------------------------------------------- c1: long case on anticipatory breach
-
-export const longAnticipatoryCaseTemplate: Template<LongQuestion> = {
-  ...meta('L06.long-anticipatory-breach-case', 'c1', 'long', 'complex', 7, 3),
-  generate(rng): Body<LongQuestion> {
-    const { A = '', B = '' } = firmSlots(rng);
-    const g = rng.pick(GOODS);
-    const qty = rng.step(g.qty[0], g.qty[1], g.qty[2]);
-    const { made, mid, mid2, due } = pickDates(rng);
-    const variant = rng.pick(['ban', 'fail'] as const);
-    const partB =
-      variant === 'ban'
-        ? `(b) What would your answer be if ${B} had not accepted the letter, had kept the contract alive, and on ${dayText(mid2)} a government order had prohibited all sales of ${g.name} in the State until after ${dayText(due)}?`
-        : `(b) What would your answer be if ${B} had not accepted the letter, had kept pressing for delivery, and ${A} had then failed to deliver on ${dayText(due)}?`;
-    const variation =
-      variant === 'ban'
-        ? `Variation: ${B} kept the contract alive, so it continued for both parties; the order of ${dayText(mid2)} made delivery unlawful before ${dayText(due)}.`
-        : `Variation: ${B} kept the contract alive, so it continued for both parties; ${A} then failed to perform on ${dayText(due)}, the date fixed for delivery.`;
-    const variationConclusion =
-      variant === 'ban'
-        ? `Variation conclusion: The contract became void under Section 56 when delivery became unlawful, both parties were discharged, and ${B} cannot claim compensation.`
-        : `Variation conclusion: There is an actual breach on ${dayText(due)}, and ${B} may claim compensation for the loss measured with reference to that date.`;
-    return {
-      prompt: rich(
-        `On ${dayText(made)}, ${A} agreed to supply ${qtyText(qty)} ${g.units} of ${g.name} to ${B}, delivery on ${dayText(due)}. On ${dayText(mid)}, ${A} wrote to ${B} that ${A} would not supply the goods at all.
-
-(a) Advise ${B}: may ${B} treat the contract as ended at once and claim compensation, or must ${B} wait until ${dayText(due)}?
-${partB}`,
-      ),
-      conventions: [ICA],
-      hints: ['Start from Section 39: what may the promisee do when the other party refuses to perform wholly?', 'For part (b), ask whether the contract was still alive when the later event happened.'],
-      working: [{ title: 'Plan the answer', text: 'Provision (Section 39, anticipatory breach and the choice it gives) → facts applied → conclusion for (a); then the changed facts of (b) and their conclusion.' }],
-      explanation: `A refusal before the due date is an anticipatory breach, so ${B} may treat the contract as ended at once and claim compensation without waiting until ${dayText(due)}. On the changed facts: ${variationConclusion.replace(/^Variation conclusion: /, '')}`,
-      steps: [
-        {
-          text: 'Provision: under Section 39, when a party to a contract has refused to perform, or disabled itself from performing, its promise in its entirety, the promisee may put an end to the contract, unless the promisee has signified, by words or conduct, acquiescence in its continuance. Such a refusal before the time fixed for performance is an anticipatory breach: the promisee may treat the contract as ended at once and claim compensation (Sections 73 and 75), or keep it alive until the due date, in which case it stays alive for both parties.',
-          marks: 2,
-        },
-        {
-          text: `Facts applied: the letter of ${A} dated ${dayText(mid)} refused performance wholly before the due date of ${dayText(due)}, so it is an anticipatory breach by express refusal, and ${B} has not acquiesced in the contract going on.`,
-          marks: 2,
-        },
-        { text: `Conclusion: ${B} may treat the contract as ended at once and claim compensation from ${A}, without waiting until ${dayText(due)}.`, marks: 1 },
-        { text: variation, marks: 1 },
-        { text: variationConclusion, marks: 1 },
-      ],
-    };
-  },
-  verify(q) {
-    const t = q.prompt.text;
-    const [made, due, refusal] = datesIn(t);
-    if (made === undefined || due === undefined || refusal === undefined || !(made < refusal && refusal < due)) return false;
-    const ban = /government order had prohibited/.test(t);
-    const banDate = ban ? datesIn(t.slice(t.indexOf('(b)')))[0] : undefined;
-    if (ban && (banDate === undefined || banDate >= due)) return false;
-    const expectB = ban ? /^Variation conclusion: The contract became void under Section 56/ : /^Variation conclusion: There is an actual breach on /;
-    return (
-      q.steps.length === 5 &&
-      /^Provision: under Section 39/.test(q.steps[0]?.text ?? '') &&
-      /^Facts applied: /.test(q.steps[1]?.text ?? '') &&
-      /^Conclusion: .+ may treat the contract as ended at once/.test(q.steps[2]?.text ?? '') &&
-      /^Variation: /.test(q.steps[3]?.text ?? '') &&
-      expectB.test(q.steps[4]?.text ?? '') &&
-      q.steps.map((s) => s.marks).join('/') === '2/2/1/1/1' &&
-      stepMarks(q) === q.marks
-    );
-  },
-};
-
 export const breachTemplates: Template[] = [
   mcqTypeOfBreachTemplate,
   tfAnticipatoryTemplate,
   mcqAnticipatoryElectionTemplate,
-  longAnticipatoryCaseTemplate,
 ] as Template[];

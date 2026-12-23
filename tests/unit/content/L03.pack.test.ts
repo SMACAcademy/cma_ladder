@@ -25,7 +25,6 @@ const LADDER: [string, string, number, number][] = [
   ['L03.L08', 'complex', 6, 0.7],
   ['L03.L09', 'mixed', 10, 0.7],
   ['L03.L10', 'challenge', 10, 0.6],
-  ['L03.L11', 'long', 2, 0.6],
 ];
 
 function stubTemplate(q: Question): Template {
@@ -105,7 +104,7 @@ describe('L03 topic pack', () => {
     for (const id of CONCEPT_IDS) expect(templates.filter((t) => t.conceptId === id).length, id).toBeGreaterThanOrEqual(1);
   });
 
-  it('ladder has the eleven levels with the agreed kinds, counts and pass marks', () => {
+  it('ladder has the ten levels with the agreed kinds, counts and pass marks', () => {
     expect(pack.ladder.map((l) => [l.id, l.kind, l.count, l.passMark])).toEqual(LADDER);
     expect(pack.ladder.find((l) => l.kind === 'guided')?.hintsOpen).toBe(true);
   });
@@ -139,24 +138,13 @@ describe('L03 topic pack', () => {
   });
 
   it('hand-written questions pass the text and marks rules and state the Act', () => {
-    expect(pack.handwritten.map((q) => q.id)).toEqual(Array.from({ length: 8 }, (_, i) => `hw:L03:${String(i + 1).padStart(2, '0')}`));
+    expect(pack.handwritten.map((q) => q.id)).toEqual(['01', '04', '05', '06', '07', '09', '10'].map((n) => `hw:L03:${n}`));
     const count = (k: QuestionKind) => pack.handwritten.filter((q) => q.kind === k).length;
-    expect([count('tf'), count('mcq'), count('long')]).toEqual([4, 3, 1]);
+    expect([count('tf'), count('mcq')]).toEqual([2, 5]);
     for (const q of pack.handwritten) {
       expect(issuesOf(q), q.id).toEqual([]);
       expect(q.conventions, q.id).toContain(ACT);
       if ('errors' in q) expect(q.errors.filter((e) => e.key === true), q.id).toHaveLength(1);
-      if (q.kind === 'long') {
-        expect(q.marks).toBe(7);
-        expect(q.steps.map((s) => [s.text.split(':')[0], s.marks])).toEqual([
-          ['Provision', 2],
-          ['Facts applied', 2],
-          ['Conclusion', 1],
-          ['Variation', 1],
-          ['Variation conclusion', 1],
-        ]);
-        expect(q.explanation).toContain(' On the changed facts: ');
-      }
     }
   });
 

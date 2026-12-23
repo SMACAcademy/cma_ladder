@@ -33,13 +33,12 @@ const LADDER: [string, string, number, number][] = [
   ['L02.L08', 'complex', 6, 0.7],
   ['L02.L09', 'mixed', 10, 0.7],
   ['L02.L10', 'challenge', 10, 0.6],
-  ['L02.L11', 'long', 2, 0.6],
+  ['L02.L11', 'challenge', 10, 0.6],
 ];
 
 const HW_MARKS: Partial<Record<QuestionKind, [number, number]>> = {
   tf: [2, 2],
   mcq: [1, 1],
-  long: [7, 7],
 };
 
 /** A stand-in template so `checkQuestion` can run its shape and text rules on a hand-written question. */
@@ -162,11 +161,11 @@ describe('L02 topic pack', () => {
     expect(tl.d3 + 1).toBeLessThan(tl.d4);
   });
 
-  it('has 8 hand-written questions of the planned kinds', () => {
-    expect(pack.handwritten.map((q) => q.id)).toEqual(Array.from({ length: 8 }, (_, i) => `hw:L02:${String(i + 1).padStart(2, '0')}`));
+  it('has 8 hand-written questions, mostly multiple choice', () => {
+    expect(pack.handwritten.map((q) => q.id)).toEqual([1, 2, 3, 4, 5, 6, 7, 9].map((n) => `hw:L02:0${n}`));
     const kinds = pack.handwritten.map((q) => q.kind);
     const count = (k: QuestionKind) => kinds.filter((x) => x === k).length;
-    expect([count('tf'), count('mcq'), count('long')]).toEqual([2, 5, 1]);
+    expect([count('tf'), count('mcq')]).toEqual([2, 6]);
   });
 
   it('ladder has the eleven levels with the agreed kinds, counts and pass marks', () => {
@@ -223,10 +222,6 @@ describe('L02 topic pack', () => {
         expect(q.errors.filter((e) => e.key === true), q.id).toHaveLength(1);
       }
       if (q.kind === 'tf') expect(q.prompt.text).toMatch(/true or false, and give a reason/);
-      if (q.kind === 'long') {
-        expect(q.steps.map((s) => s.text.split(':')[0])).toEqual(['Provision', 'Facts applied', 'Conclusion', 'Variation', 'Variation conclusion']);
-        expect(q.prompt.text).toMatch(/What would be your answer if/);
-      }
     }
   });
 

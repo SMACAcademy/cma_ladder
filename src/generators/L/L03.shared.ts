@@ -7,7 +7,7 @@
  * question back, finds the one entry it fits and checks the shown answer against that key rather than
  * against what `generate` drew.
  */
-import type { CommonError, Difficulty, LongQuestion, McqQuestion, QuestionKind, TfQuestion } from '@/content/types';
+import type { CommonError, Difficulty, McqQuestion, QuestionKind, TfQuestion } from '@/content/types';
 import { formatRupees } from '@/engine/math/money';
 import type { Template } from '../api';
 import { mcqFromErrors } from '../errors';
@@ -27,7 +27,7 @@ export function meta<K extends QuestionKind>(id: string, conceptId: string, kind
 /** Every L03 question carries this convention. */
 export const ACT = 'Answer under the Indian Contract Act, 1872.';
 /** For questions on who may sue, so that no unstated exception can change the answer. */
-export const FACTS_COMPLETE = 'The facts mention every trust, family settlement, marriage contract, assignment, agency, acknowledgement or covenant on land that exists.';
+export const FACTS_COMPLETE = 'The facts mention every trust, family settlement, marriage contract, assignment, agency or acknowledgement that exists.';
 
 // ---------------------------------------------------------------- names and amounts
 
@@ -259,74 +259,6 @@ export function bankTf(p: { id: string; conceptId: string; difficulty: Difficult
       const hit = findOne(p.entries, (e) => e.text, q.prompt.text.slice(head.length));
       const verdict = hit === null ? undefined : p.key[hit.item.id];
       return verdict === q.answer && q.errors.length === 1 && q.errors.every((e) => e.value !== q.answer && e.key === true);
-    },
-  };
-}
-
-// ---------------------------------------------------------------- law cases
-
-/** Step labels of a law-case model answer, with their marks out of 7. */
-export const CASE_STEPS = [
-  ['Provision', 2],
-  ['Facts applied', 2],
-  ['Conclusion', 1],
-  ['Variation', 1],
-  ['Variation conclusion', 1],
-] as const;
-
-export interface LawCase {
-  id: string;
-  /** The facts, with tokens. */
-  facts: string;
-  /** The question, ending in the variation limb "What would be your answer if ...?". */
-  ask: string;
-  provision: string;
-  applied: string;
-  conclusion: string;
-  variation: string;
-  variationConclusion: string;
-  hints: string[];
-}
-
-const caseAsk = (c: LawCase) => `${c.ask} ${ACT}`;
-
-/**
- * A 7-mark law case: provision, facts applied, conclusion, then the variation and its conclusion
- * (2/2/1/1/1). `verdicts` holds, apart from the bank, a pattern each of the two conclusions must fit.
- */
-export function lawCaseTemplate(p: { id: string; conceptId: string; difficulty: Difficulty; cases: LawCase[]; verdicts: Record<string, [RegExp, RegExp]>; version?: number }): Template<LongQuestion> {
-  const pattern = (c: LawCase) => `${c.facts}\n\n${caseAsk(c)}`;
-  return {
-    ...meta(p.id, p.conceptId, 'long', p.difficulty, 7, p.version ?? 1),
-    generate(rng): Body<LongQuestion> {
-      const c = rng.pick(p.cases);
-      const v = pickVars(rng);
-      const texts = [c.provision, c.applied, c.conclusion, c.variation, c.variationConclusion].map((t) => fill(t, v));
-      return {
-        prompt: { text: fill(pattern(c), v) },
-        conventions: [ACT],
-        hints: c.hints,
-        working: [{ title: 'Plan the answer', text: 'State the provision with its section, apply it to each fact, conclude, then repeat for the changed facts.' }],
-        explanation: `${texts[2] ?? ''} On the changed facts: ${texts[4] ?? ''}`,
-        steps: CASE_STEPS.map(([label, marks], i) => ({ text: `${label}: ${texts[i] ?? ''}`, marks })),
-      };
-    },
-    verify(q) {
-      const hit = findOneMultiline(p.cases, pattern, q.prompt.text);
-      const verdict = hit === null ? undefined : p.verdicts[hit.item.id];
-      if (hit === null || verdict === undefined) return false;
-      const c = hit.item;
-      return (
-        q.steps.length === CASE_STEPS.length &&
-        q.steps.every((s, k) => s.text.startsWith(`${CASE_STEPS[k]?.[0]}: `) && s.marks === CASE_STEPS[k]?.[1]) &&
-        q.steps[0]?.text === `Provision: ${fill(c.provision, hit.vars)}` &&
-        /Section \d+/.test(q.steps[0].text) &&
-        verdict[0].test(q.steps[2]?.text ?? '') &&
-        verdict[1].test(q.steps[4]?.text ?? '') &&
-        q.steps.reduce((sum, s) => sum + s.marks, 0) === q.marks &&
-        q.explanation.includes(' On the changed facts: ') &&
-        q.conventions[0] === ACT
-      );
     },
   };
 }

@@ -4,7 +4,8 @@
  * catalogue (it matches the generator-file pattern).
  */
 import type { Template } from '../api';
+import { caseTemplates } from './L07.cases';
 import { contingentTemplates } from './L07.contingent';
 import { quasiTemplates } from './L07.quasi';
 
-export const templates: Template[] = [...contingentTemplates, ...quasiTemplates];
+export const templates: Template[] = [...contingentTemplates, ...quasiTemplates, ...caseTemplates];

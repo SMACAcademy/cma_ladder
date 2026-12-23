@@ -6,12 +6,11 @@
  * verdict is kept in a separate key table, so `verify` reads the printed text back, finds the one
  * entry it matches and checks the shown answer against that key rather than against the generator.
  */
-import type { CommonError, Difficulty, LongQuestion, QuestionKind, SetQuestion, TfQuestion } from '@/content/types';
-import { rich } from '@/content/rich';
+import type { CommonError, Difficulty, QuestionKind, TfQuestion } from '@/content/types';
 import { formatRupees } from '@/engine/math/money';
 import type { Template } from '../api';
 import type { Rng } from '../rng';
-import { err, TF_ASK, type Body, bankBuilders, fill } from './law.shared';
+import { err, TF_ASK, type Body, bankBuilders } from './law.shared';
 
 export const TOPIC = 'L07';
 
@@ -154,153 +153,6 @@ export function bankTf(p: { id: string; conceptId: string; difficulty: Difficult
       const hits = p.entries.filter((e) => e.text === q.prompt.text.slice(head.length));
       const hit = hits[0];
       return hits.length === 1 && hit !== undefined && p.key[hit.id] === q.answer && q.reason === hit.reason && q.errors.length === 1 && q.errors.every((e) => e.value !== q.answer && e.key === true);
-    },
-  };
-}
-
-// ---------------------------------------------------------------- case sets
-
-/** One event of a case set: the claim made about it is true or false. */
-export interface SetEvent {
-  id: string;
-  /** The event, with tokens. */
-  text: string;
-  answer: boolean;
-  reason: string;
-  mistake: string;
-  why: string;
-}
-
-const LETTERS = ['a', 'b', 'c'] as const;
-
-/**
- * A 6-mark case set: three events, each judged true or false for 2 marks against one claim. The
- * seed is rejected unless both verdicts appear. Verify reads each line back and takes the verdict
- * from `key`.
- */
-export function eventSet(p: {
-  id: string;
-  conceptId: string;
-  intro: string;
-  claim: (letter: string) => string;
-  events: SetEvent[];
-  key: Record<string, boolean>;
-  hints: string[];
-  summary: string;
-  version?: number;
-}): Template<SetQuestion> {
-  const version = p.version ?? 1;
-  return {
-    ...meta(p.id, p.conceptId, 'set', 'complex', 6, version),
-    generate(rng, ctx): Body<SetQuestion> | null {
-      const picked = rng.shuffle(p.events).slice(0, 3);
-      if (picked.every((e) => e.answer) || picked.every((e) => !e.answer)) return null;
-      const v = pickVars(rng);
-      const items: TfQuestion[] = picked.map((e, n) => ({
-        id: `gen:${p.id}:${version}:${ctx.seed}#${n + 1}`,
-        templateId: p.id,
-        topicId: TOPIC,
-        conceptId: p.conceptId,
-        kind: 'tf',
-        difficulty: 'complex',
-        marks: 2,
-        prompt: { text: `${TF_ASK}\n\n${p.claim(LETTERS[n] ?? 'a')}` },
-        conventions: [ACT],
-        hints: [],
-        working: [],
-        explanation: `${e.answer ? 'True' : 'False'}. ${e.reason}`,
-        answer: e.answer,
-        reason: e.reason,
-        errors: [err(!e.answer, e.mistake, e.why, true)],
-      }));
-      const list = picked.map((e, n) => `(${LETTERS[n]}) ${fill(e.text, v)}`).join('\n');
-      return {
-        prompt: rich(`${p.intro}\n\n${list}`),
-        conventions: [ACT],
-        hints: p.hints,
-        working: picked.map((e, n) => ({ title: `Event (${LETTERS[n]})`, text: `${e.answer ? 'True' : 'False'}. ${e.reason}` })),
-        explanation: p.summary,
-        items,
-      };
-    },
-    verify(q) {
-      const [, list] = q.prompt.text.split('\n\n');
-      const lines = (list ?? '').split('\n');
-      if (lines.length !== 3 || q.items.length !== 3) return false;
-      return (
-        lines.every((line, n) => {
-          const text = line.replace(/^\([abc]\) /, '');
-          const hits = p.events.filter((e) => readBack(e.text, text) !== null);
-          const item = q.items[n];
-          return hits.length === 1 && hits[0] !== undefined && item?.kind === 'tf' && item.answer === p.key[hits[0].id] && item.prompt.text.endsWith(p.claim(LETTERS[n] ?? 'a'));
-        }) && q.items.reduce((s, i) => s + i.marks, 0) === q.marks
-      );
-    },
-  };
-}
-
-// ---------------------------------------------------------------- case answers
-
-/** Step labels of a 6-mark case answer, with their marks. */
-export const CASE_STEPS = [
-  ['Provision', 2],
-  ['Facts applied', 1],
-  ['Conclusion', 1],
-  ['Variation', 1],
-  ['Variation conclusion', 1],
-] as const;
-
-export interface LawCase {
-  text: string;
-  /** The question set on the facts, ending in the variation limb. */
-  ask: string;
-  provision: string;
-  applied: string;
-  conclusion: string;
-  variation: string;
-  variationConclusion: string;
-  hints: string[];
-}
-
-/**
- * A 6-mark law case in the five house steps, marked 2/1/1/1/1. Verify reads the facts and the
- * question back and checks every step against the case drawn.
- */
-export function caseTemplate(p: { id: string; conceptId: string; difficulty: Difficulty; cases: LawCase[]; version?: number }): Template<LongQuestion> {
-  const stepTexts = (c: LawCase, v: Record<string, string>) => [c.provision, c.applied, c.conclusion, c.variation, c.variationConclusion].map((t) => fill(t, v));
-  return {
-    ...meta(p.id, p.conceptId, 'long', p.difficulty, 6, p.version ?? 1),
-    generate(rng): Body<LongQuestion> {
-      const c = rng.pick(p.cases);
-      const v = pickVars(rng);
-      const texts = stepTexts(c, v);
-      return {
-        prompt: { text: `${fill(c.text, v)}\n\n${fill(c.ask, v)}` },
-        conventions: [ACT],
-        hints: c.hints,
-        working: [{ title: 'Plan the answer', text: 'State the provision with its section, apply it to the facts, conclude, then repeat for the changed facts.' }],
-        explanation: `${fill(c.conclusion, v)} On the changed facts: ${fill(c.variationConclusion, v)}`,
-        steps: CASE_STEPS.map(([label, marks], i) => ({ text: `${label}: ${texts[i] ?? ''}`, marks })),
-      };
-    },
-    verify(q) {
-      const [facts, ask] = q.prompt.text.split('\n\n');
-      const hits = p.cases.flatMap((c) => {
-        const v = readBack(c.text, facts ?? '');
-        const w = readBack(c.ask, ask ?? '');
-        return v === null || w === null ? [] : [{ c, v: { ...w, ...v } }];
-      });
-      const hit = hits[0];
-      if (hits.length !== 1 || hit === undefined) return false;
-      const texts = stepTexts(hit.c, hit.v);
-      return (
-        q.steps.length === CASE_STEPS.length &&
-        q.steps.every((s, k) => s.text === `${CASE_STEPS[k]?.[0]}: ${texts[k]}` && s.marks === CASE_STEPS[k]?.[1]) &&
-        /Section \d+/.test(q.steps[0]?.text ?? '') &&
-        q.steps.reduce((sum, s) => sum + s.marks, 0) === q.marks &&
-        q.explanation.includes(' On the changed facts: ') &&
-        q.conventions.includes(ACT)
-      );
     },
   };
 }

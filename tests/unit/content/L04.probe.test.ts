@@ -2,19 +2,18 @@
  * Examiner probe for L04. Every answer is decided again from the printed question alone by a rule
  * table written here: the facts are recognised by their own wording, the party who may complain is
  * read out of the text, and the verdict, factor, status or amount follows from the provision that
- * applies. Seeds 1000 to 1300 of every template are probed (more for the sets), and each test records
+ * applies. Seeds 1000 to 1300 of every template are probed, and each test records
  * which case of the bank (and which branch) every seed drew, failing if a case never appears.
  */
 import { describe, expect, it } from 'vitest';
-import type { LongQuestion, McqQuestion, NumericQuestion, Question, SetQuestion, TfQuestion } from '@/content/types';
+import type { McqQuestion, Question, TfQuestion } from '@/content/types';
 import { buildQuestion } from '@/generators/api';
 import { templates } from '@/generators/L/L04';
+import { caseTemplates } from '@/generators/L/L04.cases';
 
 const SEEDS = Array.from({ length: 301 }, (_, i) => 1000 + i);
-const MANY = Array.from({ length: 900 }, (_, i) => 5000 + i);
 
 const ACT = 'The Indian Contract Act, 1872 applies as currently in force.';
-const LONG_ACT = 'Answer under the Indian Contract Act, 1872.';
 const MINOR = 'A minor is a person who has not completed 18 years of age.';
 
 const probed = new Set<string>();
@@ -187,40 +186,6 @@ function probeFactor(id: string, wanted: number) {
   expect(seen.size, id).toBe(wanted);
 }
 
-// ---------------------------------------------------------------- long answers
-
-interface LongRule {
-  re: RegExp;
-  conclusion: RegExp;
-  variation: RegExp;
-}
-
-function probeLong(id: string, rules: LongRule[]) {
-  const seen = new Set<RegExp>();
-  for (const seed of SEEDS) {
-    const q = build<LongQuestion>(id, seed);
-    const r = one(rules, q.prompt.text);
-    seen.add(r.re);
-    expect(q.marks).toBe(7);
-    expect(q.conventions).toContain(LONG_ACT);
-    expect(q.prompt.text).toMatch(/What would be your answer if[ ,]/);
-    expect(q.steps.map((s) => [s.text.split(':')[0], s.marks])).toEqual([
-      ['Provision', 1],
-      ['Provision', 1],
-      ['Facts applied', 1],
-      ['Facts applied', 1],
-      ['Conclusion', 1],
-      ['Variation', 1],
-      ['Variation conclusion', 1],
-    ]);
-    expect(q.steps[0]?.text).toMatch(/Section \d/);
-    expect(q.steps[4]?.text, q.prompt.text).toMatch(r.conclusion);
-    expect(q.steps[6]?.text, q.prompt.text).toMatch(r.variation);
-    expect(q.explanation).toContain(' On the changed facts: ');
-  }
-  expect(seen.size, id).toBe(rules.length);
-}
-
 // ---------------------------------------------------------------- necessaries
 
 const NECESSARY = /^(Textbooks prescribed|Medicines prescribed|Two sets of ordinary winter clothing|Hostel mess charges|Spectacles prescribed)/;
@@ -260,11 +225,11 @@ describe('L04 probe: capacity (c1, c2)', () => {
     probeMcq(
       'L04.mcq-minor-position',
       [
-        { re: rx(`^${N}, aged 16, borrowed .* On turning 18, .* confirming the debt`), answer: /cannot recover: the loan agreement was void from the start, and a minor’s agreement cannot be ratified/, key: /ratified the agreement on attaining majority/ },
-        { re: rx(`^${N}, aged 17, obtained a loan .* by falsely stating in writing an age of 19`), answer: /cannot enforce the loan: the false statement of age does not make/, key: /cannot plead minority after lying about age/ },
-        { re: rx(`^${N}, aged 16, lent ₹ [\\d,]+ to ${N}, an adult`), answer: (m) => `${m[1]}, acting through a guardian, can recover: a minor may be a promisee and can enforce a promise made in the minor’s favour.`, key: /an agreement with a minor is void for every party/ },
-        { re: rx(`^${N}, aged 17, is studying .* provided .* with food and lodging`), answer: /can recover a reasonable price for the food and lodging out of the property of .* not personally liable/, key: /can sue .* personally for the bill/ },
-        { re: rx(`^${N}, aged 17, agreed to sell a plot`), answer: /^The court will not order performance: the agreement is void because .* is a minor\.$/, key: /because the price is fair/ },
+        { re: rx(`^${N}, aged 16, borrowed .* On turning 18, .* confirming the debt`), answer: /cannot recover: the agreement was void, and what is void cannot be ratified/, key: /ratified the agreement after coming of age/ },
+        { re: rx(`^${N}, aged 17, obtained a loan .* by falsely stating in writing an age of 19`), answer: /cannot enforce the loan: a minor who lies about age may still plead minority/, key: /may not plead minority/ },
+        { re: rx(`^${N}, aged 16, lent ₹ [\\d,]+ to ${N}, an adult`), answer: (m) => `${m[1]} can recover through a guardian: a minor may take the benefit of a promise.`, key: /an agreement with a minor is void for every party/ },
+        { re: rx(`^${N}, aged 17, is studying .* provided .* with food and lodging`), answer: /can recover a reasonable price, but only out of the property of/, key: /can recover the agreed price from .* personally/ },
+        { re: rx(`^${N}, aged 17, agreed to sell a plot`), answer: /^It will refuse: the agreement is void because .* is a minor\.$/, key: /price is found to be fair/ },
       ],
       [ACT, MINOR],
     );
@@ -309,54 +274,15 @@ describe('L04 probe: capacity (c1, c2)', () => {
     expect(labels.size).toBe(9);
   });
 
-  it('set-necessaries-case: recovery capped at the property, both branches, every slip a named figure', () => {
-    const branches = new Set<string>();
-    for (const seed of MANY) {
-      const q = build<SetQuestion>('L04.set-necessaries-case', seed);
-      expect(q.marks).toBe(7);
-      const rows = readTable(q);
-      const f = figures(rows);
-      const savings = rupees(/a balance of (₹ [\d,]+)\./.exec(q.prompt.text)?.[1] ?? '');
-      const [tf, lux, num, np] = q.items as [TfQuestion, McqQuestion, NumericQuestion, McqQuestion];
-      expect(tf.answer).toBe(false);
-      mcqForm(lux);
-      expect(LUXURY.test(answerText(lux))).toBe(true);
-      expect(rows.find((r) => !r.nec)?.label).toBe(answerText(lux));
-      const capped = savings < f.nec;
-      branches.add(capped ? 'capped' : 'covered');
-      expect(num.answer).toBe(Math.min(savings, f.nec));
-      expect(num.tolerance).toBe(0);
-      const key = num.errors.find((e) => e.key === true)?.value;
-      expect(key).toBe(capped ? f.nec : f.necCharged);
-      const slips = capped ? [f.nec, f.necCharged, f.all] : [f.necCharged, Math.min(savings, f.all), Math.min(savings, f.allCharged)];
-      for (const e of num.errors) {
-        expect(slips).toContain(e.value);
-        expect(e.value).not.toBe(num.answer);
-      }
-      mcqForm(np);
-      expect(answerText(np)).toMatch(/^Nothing, because the claim lies only against the property of /);
-      expect(keyText(np)).toMatch(/personally$/);
-    }
-    expect([...branches].sort()).toEqual(['capped', 'covered']);
-  });
-
-  it('long-minor-agreement: conclusion and variation conclusion for each case', () => {
-    probeLong('L04.long-minor-agreement', [
-      { re: /by stating in writing an age of 19/, conclusion: /^Conclusion: .* cannot recover the loan of ₹ [\d,]+ from /, variation: /could order .* to restore the ₹ [\d,]+ still held in the account/ },
-      { re: /at the age of 16 and signed a promissory note/, conclusion: /^Conclusion: The suit of .* on the note fails/, variation: /would succeed and could recover/ },
-      { re: /an orphan living alone/, conclusion: /can recover the reasonable value of ₹ [\d,]+ out of the property of .* but cannot obtain a personal decree/, variation: /could recover nothing from/ },
-    ]);
-  });
-
   it('mcq-sound-mind: the state of mind at the time of contracting decides', () => {
     probeMcq(
       'L04.mcq-sound-mind',
       [
-        { re: /has lucid intervals\. During one such interval/, answer: /^Yes: a person who is usually of unsound mind may contract while of sound mind\.$/, key: /^No: a patient of a mental hospital can never/ },
-        { re: /a sane businessperson, signs .* while so drunk/, answer: /^No: .* so the agreement is void\.$/, key: /is usually of sound mind, so the agreement binds/ },
-        { re: /while delirious from it, signs/, answer: /^No: while delirious .* void\.$/, key: /^Yes: a fever does not make/ },
-        { re: /is slow at arithmetic but fully understands/, answer: /^Yes: .* can understand the contract and form a rational judgement/, key: /below-average intelligence is of unsound mind/ },
-        { re: /mental disability since birth and has never been able to understand/, answer: /^No: .* void\.$/, key: /voidable at the option of/ },
+        { re: /has lucid intervals\. During one such interval/, answer: /^Yes: .* is of sound mind at the time\.$/, key: /^No: a patient of a mental hospital can never/ },
+        { re: /a sane businessperson, signs .* while so drunk/, answer: /^No: .* so it is void\.$/, key: /is usually of sound mind, and so it binds/ },
+        { re: /while delirious from it, signs/, answer: /^No: .* could not judge its effect while delirious\.$/, key: /^Yes: a fever does not make/ },
+        { re: /is slow at arithmetic but fully understands/, answer: /^Yes: .* understands it and can judge its effect/, key: /slow at arithmetic is of unsound mind/ },
+        { re: /mental disability since birth and has never been able to understand/, answer: /^No: .* void\.$/, key: /may avoid the agreement at any later time/ },
       ],
       [ACT],
     );
@@ -366,11 +292,11 @@ describe('L04 probe: capacity (c1, c2)', () => {
     probeMcq(
       'L04.mcq-disqualified',
       [
-        { re: /a national of a country at war with India .* without any permission/, answer: /^The agreement is void: during a war, an alien enemy cannot contract/, key: /any foreigner may freely contract/ },
-        { re: /the ambassador of a foreign country/, answer: /could make the contract, but .* cannot sue .* without the consent of the Central Government/, key: /an ambassador has no capacity to contract/ },
-        { re: /is serving a sentence of imprisonment/, answer: /cannot enter into this contract while undergoing the sentence; the incapacity ends when the sentence ends/, key: /imprisonment does not affect the capacity/ },
-        { re: /has been declared insolvent/, answer: /cannot make this contract: an insolvent cannot deal with property that has vested/, key: /keeps full control of the property/ },
-        { re: /a company whose memorandum allows it only to run hotels/, answer: /^The agreement is void, because it is beyond the objects/, key: /shareholders later approve it/ },
+        { re: /a national of a country at war with India .* without any permission/, answer: /^Void: an alien enemy needs the permission of the Government/, key: /any foreigner may contract freely/ },
+        { re: /the ambassador of a foreign country/, answer: /may sue .* only with the consent of the Central Government/, key: /made by an ambassador is always void/ },
+        { re: /is serving a sentence of imprisonment/, answer: /cannot make this contract until the sentence has ended/, key: /imprisonment does not affect capacity/ },
+        { re: /has been declared insolvent/, answer: /cannot sell it: the machine is now with the official receiver/, key: /keeps full control of the property/ },
+        { re: /a company whose memorandum allows it only to run hotels/, answer: /^Void: it is beyond the objects/, key: /all the shareholders approve it/ },
       ],
       [ACT],
     );
@@ -380,8 +306,8 @@ describe('L04 probe: capacity (c1, c2)', () => {
     probeTf(
       'L04.tf-capacity',
       [
-        { re: /usually of unsound mind, but occasionally of sound mind, may make a contract when of sound mind/, verdict: true },
-        { re: /usually of sound mind, but occasionally of unsound mind, may not make a contract when of unsound mind/, verdict: true },
+        { re: /usually of unsound mind can make a contract during a spell of sound mind/, verdict: true },
+        { re: /usually of sound mind cannot make a contract during a spell of unsound mind/, verdict: true },
         { re: /^A supplier of necessaries to .*, a person of unsound mind, can be reimbursed/, verdict: true },
         { re: /^A convict cannot enter into a contract while undergoing a sentence/, verdict: true },
         { re: /made by a person of unsound mind is voidable/, verdict: false },
@@ -400,21 +326,21 @@ describe('L04 probe: free consent (c3, c4, c5, c8)', () => {
   });
 
   it('mcq-presumed-domination: domination is presumed only for authority or trust, and spouses are always the key slip', () => {
-    const PRESUMED = /is the (spiritual guide|doctor treating|lawyer acting|trustee of a trust|guardian) /;
-    const NOT = /is (the spouse|the landlord|a creditor|the shopkeeper) /;
+    const PRESUMED = /is (the spiritual guide|the doctor treating|the lawyer|a trustee|the guardian) /;
+    const NOT = /(has been the spouse|is the landlord|is a creditor|is the shopkeeper) /;
     const rights = new Set<string>();
     for (const seed of SEEDS) {
       const q = build<McqQuestion>('L04.mcq-presumed-domination', seed);
       mcqForm(q);
-      const names = /^In which of these cases is (.+?) presumed by law to be in a position to dominate the will of (.+?)\?$/.exec(q.prompt.text);
+      const names = /^In which of these cases does the law presume that (.+?) can dominate the will of (.+?)\?$/.exec(q.prompt.text);
       expect(names).not.toBeNull();
       const presumed = q.options.filter((o) => PRESUMED.test(o.text));
       expect(presumed).toHaveLength(1);
       expect(q.options.filter((o) => NOT.test(o.text))).toHaveLength(3);
       expect(presumed[0]?.id).toBe(q.answer);
       rights.add(PRESUMED.exec(answerText(q))?.[1] ?? '');
-      for (const o of q.options) expect(o.text.startsWith(`${names?.[1]} is `) && o.text.includes(` ${names?.[2]}`), o.text).toBe(true);
-      expect(keyText(q)).toMatch(/is the spouse of/);
+      for (const o of q.options) expect(o.text.startsWith(`${names?.[1]} `) && o.text.includes(` ${names?.[2]}`), o.text).toBe(true);
+      expect(keyText(q)).toMatch(/the spouse of/);
     }
     expect(rights.size).toBe(5);
   });
@@ -423,7 +349,7 @@ describe('L04 probe: free consent (c3, c4, c5, c8)', () => {
     probeTf(
       'L04.tf-coercion-undue-influence',
       [
-        { re: /^Coercion may be used by a person who is not a party/, verdict: true },
+        { re: /^An outsider to the contract may use coercion/, verdict: true },
         { re: /refuses to return goods belonging to .* unless .* signs a new agreement/, verdict: true },
         { re: /court may set it aside absolutely or on terms it thinks just/, verdict: true },
         { re: /appears unconscionable, .* must prove that undue influence was not used/, verdict: true },
@@ -434,13 +360,6 @@ describe('L04 probe: free consent (c3, c4, c5, c8)', () => {
       ],
       [ACT],
     );
-  });
-
-  it('long-coercion-undue-influence: conclusion and variation conclusion for each case', () => {
-    probeLong('L04.long-coercion-undue-influence', [
-      { re: /threatened to set fire to the godown/, conclusion: /^Conclusion: .* is not bound: the agreement is voidable at the option of/, variation: /would still be voidable at the option of/ },
-      { re: /aged 84 and weak after a long illness/, conclusion: /the sale is voidable at the option of .* set it aside/, variation: /would be valid and binding/ },
-    ]);
   });
 
   it('mcq-fraud-or-misrepresentation: knowledge, honest belief, silence and opinion', () => {
@@ -468,21 +387,13 @@ describe('L04 probe: free consent (c3, c4, c5, c8)', () => {
     probeMcq(
       'L04.mcq-consent-remedy',
       [
-        { re: /stating that the car has never been in an accident, though .* knows/, answer: /^Rescind the contract and claim damages, or affirm it/, key: /^Rescind the contract, but claim no damages\.$/ },
-        { re: /packing machine .* honestly relying/, answer: /^Rescind the contract, or affirm it .* but not claim damages for fraud\.$/, key: /claim damages for fraud\.$/ },
-        { re: /honestly says that its carpet area .* which .* read before signing, gives the carpet area/, answer: /cannot avoid the contract, because .* ordinary diligence/, key: /^Rescind the contract for misrepresentation\.$/ },
-        { re: /aged 84 and weak/, answer: /^Ask the court to set the agreement aside/, key: /void from the start/ },
+        { re: /stating that the car has never been in an accident, though .* knows/, answer: /^Rescind the contract, and claim damages for the fraud/, key: /^Rescind the contract, but without any claim for damages\.$/ },
+        { re: /packing machine .* honestly relying/, answer: /^Rescind the contract, but without any claim for fraud\.$/, key: /claim damages for fraud as well\.$/ },
+        { re: /honestly says that its carpet area .* which .* read before signing, gives the carpet area/, answer: /^None: .* could have found the truth with ordinary care/, key: /^Rescind the contract, as .* misrepresentation\.$/ },
+        { re: /aged 84 and weak/, answer: /^Have the agreement set aside/, key: /void from the very start/ },
       ],
       [ACT],
     );
-  });
-
-  it('long-fraud-misrepresentation: conclusion and variation conclusion for each case', () => {
-    probeLong('L04.long-fraud-misrepresentation', [
-      { re: /knew that the car had been badly damaged/, conclusion: /voidable at the option of .* rescind it and claim damages/, variation: /could not claim damages for fraud/ },
-      { re: /knew that its gearbox was weak but said nothing/, conclusion: /is not right: there was no fraud/, variation: /would be right: .* also claim damages/ },
-      { re: /honestly relying on an old brochure/, conclusion: /may rescind .* but cannot claim damages for fraud/, variation: /rescind the contract and also claim damages for fraud/ },
-    ]);
   });
 
   it('mcq-mistake-effect: shared, one-sided, legal, foreign-law and value mistakes', () => {
@@ -493,9 +404,9 @@ describe('L04 probe: free consent (c3, c4, c5, c8)', () => {
     probeTf(
       'L04.tf-mistake',
       [
-        { re: /^Where both parties .* essential to the agreement, the agreement is void\.$/, verdict: true },
+        { re: /^An agreement is void where both parties are wrong about an essential fact\.$/, verdict: true },
         { re: /^A contract is not voidable merely because .* alone/, verdict: true },
-        { re: /law not in force in India has the same effect as a mistake of fact/, verdict: true },
+        { re: /law of a foreign country is treated like a mistake of fact/, verdict: true },
         { re: /^An erroneous opinion of both parties about the value .* is not a mistake/, verdict: true },
         { re: /^A contract is voidable at the option of .* where .* alone was mistaken/, verdict: false },
         { re: /makes the agreement voidable\.$/, verdict: false },
@@ -526,42 +437,11 @@ describe('L04 probe: free consent (c3, c4, c5, c8)', () => {
       [ACT, MINOR],
     );
   });
-
-  it('set-consent-case: three different factors, each status with the right party, and no name shared across agreements', () => {
-    const seen = new Set<RegExp>();
-    for (const seed of MANY) {
-      const q = build<SetQuestion>('L04.set-consent-case', seed);
-      expect(q.marks).toBe(6);
-      const blocks = q.prompt.text.split('\n\n').slice(1);
-      expect(blocks).toHaveLength(3);
-      const factors: string[] = [];
-      const namesBy: Set<string>[] = [];
-      blocks.forEach((block, i) => {
-        const part = ['(a)', '(b)', '(c)'][i] ?? '';
-        expect(block.startsWith(`${part} `)).toBe(true);
-        const facts = block.slice(part.length + 1);
-        const s = one(SITUATIONS, facts);
-        seen.add(s.re);
-        const f = q.items[2 * i] as McqQuestion;
-        const st = q.items[2 * i + 1] as McqQuestion;
-        mcqForm(f);
-        mcqForm(st);
-        expect(answerText(f), facts).toBe(s.factor);
-        expect(keyText(f), facts).toBe(s.slip);
-        expect(answerText(st), facts).toBe(expectedStatus(s, facts));
-        factors.push(s.factor ?? '');
-        namesBy.push(new Set(facts.match(/[A-Z][a-z]+ [A-Z][a-z]+/g) ?? []));
-      });
-      expect(new Set(factors).size).toBe(3);
-      for (let i = 0; i < 3; i++) for (let j = i + 1; j < 3; j++) for (const n of namesBy[i] ?? []) expect(namesBy[j]?.has(n), `${n} in two agreements`).toBe(false);
-    }
-    expect(seen.size).toBe(SITUATIONS.filter((s) => s.factor !== undefined).length);
-  });
 });
 
 describe('L04 probe: legality and void agreements (c6, c7)', () => {
   it('mcq-unlawful-object: exactly one option has an unlawful object or consideration', () => {
-    const UNLAWFUL = [/for arranging a marriage for/, /using the influence of .* with officials/, /never to plead the law of limitation/, /selling fake gold coins as genuine/, /illegal gambling den/, /work for .* without pay for five years/];
+    const UNLAWFUL = [/arranging the marriage of/, /using influence with officials/, /never to plead limitation/, /selling fake gold coins as genuine/, /illegal gambling den/, /work for .* unpaid for five years/];
     const seen = new Set<RegExp>();
     for (const seed of SEEDS) {
       const q = build<McqQuestion>('L04.mcq-unlawful-object', seed);
@@ -612,15 +492,15 @@ describe('L04 probe: legality and void agreements (c6, c7)', () => {
     probeMcq(
       'L04.mcq-void-agreement-exceptions',
       [
-        { re: /sells the goodwill of a sweet shop .* within the city limits .* for three years/, answer: /^Valid: the seller of goodwill/, key: /^Void: every agreement in restraint of trade/ },
-        { re: /will be referred to arbitration/, answer: /^Valid: an agreement to refer disputes to arbitration/, key: /^Void: it restrains the parties from going to court/ },
-        { re: /the guardian of .*, aged 15, .* not married before turning 18/, answer: /^Valid: Section 26 does not make void a restraint on the marriage of a minor/, key: /^Void: every agreement in restraint of marriage/ },
-        { re: /riding club contribute towards a prize of ₹ [\d,]+ to be awarded to the winner of a horse race/, answer: /^Valid: a contribution towards a prize of ₹ 500 or more/, key: /^Void: it is a wager on a horse race/ },
-        { re: /not to work for any competitor .* while in the service of/, answer: /^Valid: an agreement not to serve others during the term of employment/, key: /^Void under Section 27/ },
-        { re: /after leaving the service of .* will not work for any other firm/, answer: /^Void: a restraint on working after the service ends/, key: /signed it freely/ },
-        { re: /crossword competition .* decided by skill/, answer: /^Valid: a competition whose prize depends on skill is not a wager/, key: /^Void: every prize competition is a wager/ },
-        { re: /insures a factory owned by/, answer: /^Valid: a contract of insurance is not a wager/, key: /^Void: it is a wager on whether a fire happens/ },
-        { re: /must be filed in court within one month .* the claim is lost/, answer: /^Void: a clause that ends a right to sue after a set period/, key: /any time limit they like/ },
+        { re: /sells the goodwill of a sweet shop .* within the city limits .* for three years/, answer: /^Valid: a seller of goodwill may agree to a reasonable local limit/, key: /^Void: every agreement that restrains a trade/ },
+        { re: /will be referred to arbitration/, answer: /^Valid: a clause that refers disputes to arbitration/, key: /^Void: it keeps the parties from going to court/ },
+        { re: /the guardian of .*, aged 15, .* not married before turning 18/, answer: /^Valid: the restraint is on the marriage of a minor/, key: /^Void: every agreement that restrains marriage/ },
+        { re: /riding club contribute towards a prize of ₹ [\d,]+ to be awarded to the winner of a horse race/, answer: /^Valid: a prize of ₹ 500 or more/, key: /^Void: money staked .* is a wager/ },
+        { re: /not to work for any competitor .* while in the service of/, answer: /^Valid: an employee may promise full service while employed/, key: /^Void: it keeps .* from a lawful trade/ },
+        { re: /after leaving the service of .* will not work for any other firm/, answer: /^Void: it restrains .* after the service has ended/, key: /signed it freely/ },
+        { re: /crossword competition .* decided by skill/, answer: /^Valid: the prize depends on skill/, key: /^Void: every competition with a prize in money/ },
+        { re: /insures a factory owned by/, answer: /^Valid: .* has an insurable interest/, key: /^Void: it is a wager on whether a fire/ },
+        { re: /must be filed in court within one month .* the claim is lost/, answer: /^Void: it ends the right to sue after a set period/, key: /any time limit they like/ },
       ],
       [ACT],
     );
@@ -633,7 +513,7 @@ describe('L04 probe: legality and void agreements (c6, c7)', () => {
         { re: /seller of goodwill agrees not to carry on a similar business within specified local limits is valid/, verdict: true },
         { re: /refer disputes that may arise in future to arbitration is not void/, verdict: true },
         { re: /restraint of the marriage of a minor is not void/, verdict: true },
-        { re: /not certain, or capable of being made certain, is void/, verdict: true },
+        { re: /^An agreement is void if its meaning is unclear/, verdict: true },
         { re: /not to take up a similar job anywhere in India after leaving .* is valid/, verdict: false },
         { re: /wagering agreement .* is voidable at the option of the loser/, verdict: false },
         { re: /ends all rights to sue one month after a dispute arises is valid/, verdict: false },
@@ -642,55 +522,11 @@ describe('L04 probe: legality and void agreements (c6, c7)', () => {
       [ACT],
     );
   });
-
-  it('set-sale-clauses-case: each clause judged on its own, the tf names a void restraint, and the sale stands', () => {
-    const CLAUSE: { re: RegExp; head: string }[] = [
-      { re: /will not run a printing business within the municipal limits of .* for three years/, head: 'Valid' },
-      { re: /will not run a business of any kind anywhere in India for the rest of the life/, head: 'Void: restraint of trade' },
-      { re: /will be referred to arbitration/, head: 'Valid' },
-      { re: /may sue on this agreement after one month from the date of sale/, head: 'Void: restraint of legal proceedings' },
-      { re: /a further bonus of "a fair amount"/, head: 'Void: uncertainty' },
-      { re: /employees of the press will continue in service/, head: 'Valid' },
-    ];
-    const seen = new Set<RegExp>();
-    for (const seed of MANY) {
-      const q = build<SetQuestion>('L04.set-sale-clauses-case', seed);
-      expect(q.marks).toBe(6);
-      expect(q.prompt.text).toMatch(/with its goodwill, to .* will carry on the printing business/);
-      const rows = q.prompt.tables?.[0]?.rows ?? [];
-      expect(rows).toHaveLength(4);
-      const heads = rows.map((r, i) => {
-        const c = one(CLAUSE, r[1] ?? '');
-        seen.add(c.re);
-        const item = q.items[i] as McqQuestion;
-        mcqForm(item);
-        expect(item.prompt.text).toBe(`Is clause ${i + 1} valid or void?`);
-        expect(answerText(item), r[1]).toBe(c.head);
-        // A void clause's key slip is calling it valid; a valid clause's is calling it void.
-        expect(keyText(item) === 'Valid', r[1]).toBe(c.head !== 'Valid');
-        for (const e of item.errors) expect(e.mistake).not.toMatch(/^Chose /);
-        return c.head;
-      });
-      const tf = q.items[4] as TfQuestion;
-      expect(tf.answer).toBe(false);
-      const n = Number(/Because clause (\d) is void/.exec(tf.prompt.text)?.[1]);
-      expect(['Void: restraint of trade', 'Void: restraint of legal proceedings']).toContain(heads[n - 1]);
-      expect(heads).toContain('Valid');
-    }
-    expect(seen.size).toBe(CLAUSE.length);
-  });
-
-  it('long-void-agreements: conclusion and variation conclusion for each case', () => {
-    probeLong('L04.long-void-agreements', [
-      { re: /sold the goodwill of a sweet shop/, conclusion: /is valid under the exception, so .* can enforce it/, variation: /would be void, and .* could not stop/ },
-      { re: /worked as a sales manager for .*, who runs a trading firm/, conclusion: /void under Section 27, so .* cannot stop/, variation: /would be valid, and .* could stop .* during the employment/ },
-      { re: /if India won its next cricket match/, conclusion: /a wager and void under Section 30, so .* cannot recover/, variation: /would not be void, so the contribution .* could be recovered/ },
-    ]);
-  });
 });
 
 describe('L04 probe: coverage', () => {
-  it('probed every template of the topic', () => {
-    expect([...probed].sort()).toEqual(templates.map((t) => t.id).sort());
+  it('probed every template of the topic but the case banks, which lawCases.test.ts checks', () => {
+    const banks = new Set(caseTemplates.map((t) => t.id));
+    expect([...probed].sort()).toEqual(templates.map((t) => t.id).filter((id) => !banks.has(id)).sort());
   });
 });

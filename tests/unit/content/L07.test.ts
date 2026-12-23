@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import type { LongQuestion, McqQuestion, Question, SetQuestion, TfQuestion } from '@/content/types';
+import type { McqQuestion, Question, TfQuestion } from '@/content/types';
 import { buildQuestion, type Template } from '@/generators/api';
 import { runHarness, visibleStrings } from '@/generators/harness';
 import { templates } from '@/generators/L/L07';
-import { CONT, ENFORCEMENT, ESSENTIALS, EVENTS, NOW, POSITION, VOID, VOID0, WAGER, WAGERS, WAIT } from '@/generators/L/L07.contingent';
-import { BENEFIT, CLAIMS, FINDER, MISTAKE, NATURE, recoverable } from '@/generators/L/L07.quasi';
+import { CONT, ENFORCEMENT, ESSENTIALS, NOW, POSITION, VOID, VOID0, WAGER, WAGERS, WAIT } from '@/generators/L/L07.contingent';
+import { BENEFIT, FINDER, MISTAKE, NATURE, recoverable } from '@/generators/L/L07.quasi';
 import { ACT, fill, optionText, readBack, rupeesIn } from '@/generators/L/L07.shared';
 import { mark } from '@/play/marking';
 import { loadDenylist } from '../../../scripts/audit-originality';
@@ -17,20 +17,23 @@ const IDS: [string, Question['kind'], Question['difficulty'], string][] = [
   ['L07.mcq-is-contingent', 'mcq', 'medium', 'c1'],
   ['L07.tf-enforcement', 'tf', 'medium', 'c2'],
   ['L07.mcq-enforce-when', 'mcq', 'medium', 'c2'],
-  ['L07.set-enforcement', 'set', 'complex', 'c2'],
-  ['L07.long-enforcement-case', 'long', 'complex', 'c2'],
   ['L07.mcq-wager-or-contingent', 'mcq', 'easy', 'c3'],
-  ['L07.long-distinguish', 'long', 'medium', 'c3'],
   ['L07.tf-quasi-nature', 'tf', 'easy', 'c4'],
   ['L07.mcq-classify-quasi', 'mcq', 'medium', 'c4'],
   ['L07.tf-benefit', 'tf', 'medium', 'c5'],
   ['L07.mcq-benefit-claim', 'mcq', 'complex', 'c5'],
   ['L07.tf-finder', 'tf', 'easy', 'c6'],
   ['L07.mcq-finder-rights', 'mcq', 'medium', 'c6'],
-  ['L07.long-finder-case', 'long', 'complex', 'c6'],
   ['L07.tf-mistake', 'tf', 'easy', 'c7'],
   ['L07.mcq-mistake-amount', 'mcq', 'medium', 'c7'],
-  ['L07.set-mistake-claims', 'set', 'complex', 'c7'],
+  ['L07.mcq-contingent-right', 'mcq', 'easy', 'c1'],
+  ['L07.mcq-quasi-wrong', 'mcq', 'easy', 'c4'],
+  ['L07.mcq-finder-right', 'mcq', 'easy', 'c6'],
+  ['L07.mcq-repay-wrong', 'mcq', 'easy', 'c7'],
+  ['L07.mcq-wager-three', 'mcq', 'complex', 'c3'],
+  ['L07.mcq-claims-three', 'mcq', 'complex', 'c5'],
+  ['L07.mcq-event-cases', 'mcq', 'complex', 'c2'],
+  ['L07.mcq-quasi-cases', 'mcq', 'complex', 'c4'],
 ];
 
 function byId(id: string): Template {
@@ -50,10 +53,6 @@ function tampered(q: Question): Question {
       return { ...q, answer: !q.answer, errors: [] };
     case 'mcq':
       return { ...q, answer: q.options.find((o) => o.id !== q.answer)?.id ?? q.answer };
-    case 'set':
-      return { ...q, items: q.items.map((item, i) => (i === 0 ? (tampered(item) as typeof item) : item)) };
-    case 'long':
-      return { ...q, steps: [...q.steps].reverse() };
     default:
       return q;
   }
@@ -91,7 +90,10 @@ describe('L07 contingent and quasi contract generators', () => {
   it('scenarios vary across seeds', () => {
     for (const t of templates) {
       const prompts = new Set<string>();
-      for (let seed = 1; seed <= 40; seed++) prompts.add(buildQuestion(t, seed).question.prompt.text);
+      for (let seed = 1; seed <= 40; seed++) {
+        const q = buildQuestion(t, seed).question;
+        prompts.add(q.prompt.text + ('options' in q ? q.options.map((o) => o.text).sort().join('|') : ''));
+      }
       expect(prompts.size, t.id).toBeGreaterThanOrEqual(t.kind === 'tf' ? 6 : 8);
     }
   });
@@ -101,7 +103,6 @@ describe('L07 contingent and quasi contract generators', () => {
       for (let seed = 1; seed <= 30; seed++) {
         const q = buildQuestion(t, seed).question;
         expect(q.conventions, t.id).toContain(ACT);
-        if (q.kind === 'set') for (const item of q.items) expect(item.conventions, t.id).toContain(ACT);
         for (const s of visibleStrings(q)) {
           expect(s, t.id).not.toMatch(/\bs\.\s?\d|\bsec\.\s?\d|\bv\.\s|\bvs\.?\s|\bAIR\b|\bSCC\b|study material|the book\b|textbook|\bauthors?\b/i);
           expect(s, t.id).not.toMatch(/\b(he|she|him|his|her|hers)\b/i);
@@ -193,50 +194,6 @@ describe('L07 contingent and quasi contract generators', () => {
       expect(amountOption(q)).toBe(twice ? paid : paid - lawful);
       expect(q.options.map((o) => o.text)).toContain(twice ? 'Nil' : `₹ ${paid.toLocaleString('en-IN')}`);
     }
-  });
-
-  it('the case sets mix verdicts and each verdict follows its event', () => {
-    for (const [id, bank] of [['L07.set-enforcement', EVENTS], ['L07.set-mistake-claims', CLAIMS]] as const) {
-      for (let seed = 1; seed <= 40; seed++) {
-        const q = build<SetQuestion>(id, seed);
-        const verdicts = q.items.map((i) => (i as TfQuestion).answer);
-        expect(verdicts).toContain(true);
-        expect(verdicts).toContain(false);
-        expect(q.marks).toBe(6);
-        const lines = (q.prompt.text.split('\n\n')[1] ?? '').split('\n');
-        lines.forEach((line, n) => {
-          const event = bank.find((e) => readBack(e.text, line.slice(4)) !== null);
-          expect(event, line).toBeDefined();
-          expect(verdicts[n]).toBe(event?.answer);
-        });
-      }
-    }
-  });
-
-  it('case answers follow the five house steps, marked 2/1/1/1/1 of 6', () => {
-    for (const id of ['L07.long-enforcement-case', 'L07.long-finder-case']) {
-      for (let seed = 1; seed <= 20; seed++) {
-        const q = build<LongQuestion>(id, seed);
-        expect(q.marks).toBe(6);
-        expect(q.steps.map((s) => [s.text.split(':')[0], s.marks])).toEqual([
-          ['Provision', 2],
-          ['Facts applied', 1],
-          ['Conclusion', 1],
-          ['Variation', 1],
-          ['Variation conclusion', 1],
-        ]);
-        expect(q.steps[0]?.text).toMatch(/Section \d+/);
-        expect(q.prompt.text).toMatch(/What would be your answer/);
-        expect(q.explanation).toContain(' On the changed facts: ');
-        expect(mark(q, { kind: 'long', tickedSteps: [0, 1, 2, 3, 4] }).score).toBe(6);
-      }
-    }
-  });
-
-  it('the distinction answer gives seven one-mark points', () => {
-    const q = build<LongQuestion>('L07.long-distinguish', 1);
-    expect(q.marks).toBe(7);
-    expect(q.steps).toHaveLength(7);
   });
 
   it('readBack recovers the tokens of a filled text', () => {

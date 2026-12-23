@@ -6,7 +6,7 @@
  * which variation) every seed drew, failing if a case the template can produce never appears.
  */
 import { describe, expect, it } from 'vitest';
-import type { LongQuestion, McqQuestion, Question, SetQuestion, TfQuestion } from '@/content/types';
+import type { McqQuestion, Question, TfQuestion } from '@/content/types';
 import { buildQuestion } from '@/generators/api';
 import { visibleStrings } from '@/generators/harness';
 import { templates } from '@/generators/L/L02';
@@ -192,7 +192,7 @@ describe('L02 examiner probe: agreement, essentials and types (c1 to c3)', () =>
       [/accepts\. The proposal, once accepted, has become a promise\.$/, 's.2(b)', true],
       [/members of a family are always contracts/, 'family always', false],
       [/agrees to supply .* the law presumes that the parties intend to create legal relations\.$/, 'business presumption', true],
-      [/is an agreement only when it is put in writing\.$/, 's.2(e) writing', false],
+      [/are an agreement only when they are put in writing\.$/, 's.2(e) writing', false],
     ]);
   });
 
@@ -217,7 +217,7 @@ describe('L02 examiner probe: agreement, essentials and types (c1 to c3)', () =>
       [/^Every contract must be in writing and signed by both parties, or it is void\.$/, 'writing always', false],
       [/"some cardamom" without fixing .* void for uncertainty\.$/, 's.29', true],
       [/reciting a spell\. Because both agreed freely, this is a valid contract\.$/, 's.56', false],
-      [/^Under Section 10, an agreement is a contract if it is made by the free consent/, 's.10', true],
+      [/^Under Section 10, an agreement is a contract if consent is free, both parties are competent/, 's.10', true],
       [/neither of them ever meant it to have legal consequences\. It is still a contract\.$/, 'no intention', false],
     ]);
   });
@@ -272,48 +272,6 @@ describe('L02 examiner probe: agreement, essentials and types (c1 to c3)', () =>
       [/fixed for next month\. Until then the contract is an executed contract\.$/, 'executed', false],
     ]);
   });
-
-  it('long-agreement-vs-contract: definitions, s.10, a contract and a social promise between the printed parties, conclusion', () => {
-    const seen = new Set<string>();
-    for (const seed of SEEDS) {
-      const q = build<LongQuestion>('L02.long-agreement-vs-contract', seed);
-      conventionsStated(q);
-      const m =
-        /between (\S+) and (\S+) as an example/.exec(q.prompt.text) ??
-        /^(\S+) says that because (\S+) agreed/.exec(q.prompt.text) ??
-        /Illustrate with (\S+) and (\S+)\.$/.exec(q.prompt.text);
-      expect(m, q.prompt.text).not.toBeNull();
-      seen.add(/^"/.test(q.prompt.text) ? 'quote' : /^Distinguish/.test(q.prompt.text) ? 'distinguish' : 'claim');
-      const names = [m?.[1], m?.[2]];
-      expect(q.marks).toBe(4);
-      expect(q.steps.map((s) => s.marks)).toEqual([1, 1, 1, 1]);
-      expect(q.steps[0]?.text).toMatch(/Section 2\(e\).*Section 2\(h\) defines a contract as an agreement enforceable by law/);
-      expect(q.steps[1]?.text).toMatch(/Section 10 .*free consent.*competent.*lawful consideration.*lawful object.*not expressly declared void.*intend legal relations/);
-      for (const n of names) expect(q.steps[2]?.text).toContain(n ?? '?');
-      expect(q.steps[2]?.text).toMatch(/is a contract; .* dinner .* not a contract\.$/);
-      expect(q.steps[3]?.text).toMatch(/^Conclusion: every contract is an agreement/);
-    }
-    expect([...seen].sort()).toEqual(['claim', 'distinguish', 'quote']);
-  });
-
-  it('long-essentials: the six marking points, closed on the parties named in the prompt', () => {
-    const seen = new Set<string>();
-    for (const seed of SEEDS) {
-      const q = build<LongQuestion>('L02.long-essentials', seed);
-      conventionsStated(q);
-      expect(q.marks).toBe(6);
-      expect(q.steps.map((s) => s.marks)).toEqual([1, 1, 1, 1, 1, 1]);
-      const firm = /under which (.+?) supplies .+ to (\S+)\.$/.exec(q.prompt.text);
-      const people = /^(\S+) wants to sell .+ to (\S+) for ₹/.exec(q.prompt.text);
-      const pair = firm ?? people;
-      expect(pair, q.prompt.text).not.toBeNull();
-      seen.add(firm ? 'firm' : 'people');
-      expect(q.steps[5]?.text).toContain(`between ${pair?.[1]} and ${pair?.[2]} meets all these essentials`);
-      expect(q.steps[4]?.text).toMatch(/Section 29.*Section 56/);
-      expect(q.steps[2]?.text).toMatch(/coercion, undue influence, fraud, misrepresentation or mistake/);
-    }
-    expect([...seen].sort()).toEqual(['firm', 'people']);
-  });
 });
 
 // ---------------------------------------------------------------- c4 and c5
@@ -339,30 +297,6 @@ describe('L02 examiner probe: offers, invitations and kinds of offer (c4, c5)', 
     probeCaseMcq('L02.mcq-offer-or-invitation', SCENE_ROWS, (q, label) => {
       if (label === 'lowest price') expect(optionTexts(q)).not.toContain(INVITATION);
     });
-  });
-
-  it('set-offer-or-not: four different scenes per set, each part classified again, all nine scenes appear', () => {
-    const seen = new Set<string>();
-    for (const seed of SEEDS) {
-      const q = build<SetQuestion>('L02.set-offer-or-not', seed);
-      conventionsStated(q);
-      expect(q.items).toHaveLength(4);
-      expect(q.marks).toBe(4);
-      const labels = q.items.map((item, i) => {
-        expect(item.kind).toBe('mcq');
-        const m = item as McqQuestion;
-        expect(m.prompt.text.startsWith(`(${'abcd'[i]}) `)).toBe(true);
-        mcqForm(m);
-        expect(m.marks).toBe(1);
-        const d = decide(SCENE_ROWS, m.prompt.text);
-        expect(answerText(m)).toBe(d.answer);
-        expect(keyText(m)).toBe(d.key);
-        return d.label;
-      });
-      expect(new Set(labels).size).toBe(4);
-      labels.forEach((l) => seen.add(l));
-    }
-    expect(seen.size).toBe(SCENE_ROWS.length);
   });
 
   it('tf-offer-invitation: displays, tenders, catalogues, quotations, vague statements and auctions', () => {
@@ -430,27 +364,6 @@ describe('L02 examiner probe: communication and revocation (c6)', () => {
       if (/offer complete/.test(q.prompt.text)) expect(dayNo(keyText(q))).toBe(t.offerPosted);
     }
     expect([...seen].sort()).toEqual(['acceptor', 'offer', 'proposer']);
-  });
-
-  it('set-postal-timeline: five parts, revocation of the offer until posting and of the acceptance until arrival (s.5)', () => {
-    for (const seed of SEEDS) {
-      const q = build<SetQuestion>('L02.set-postal-timeline', seed);
-      conventionsStated(q);
-      const t = timeline(q);
-      expect(q.items).toHaveLength(5);
-      expect(q.marks).toBe(5);
-      const [a, b, c, d, e] = q.items as McqQuestion[];
-      for (const item of q.items) mcqForm(item as McqQuestion);
-      expect(dayNo(answerText(a as McqQuestion))).toBe(t.offerReached);
-      expect(dayNo(answerText(b as McqQuestion))).toBe(t.accPosted);
-      expect(dayNo(answerText(c as McqQuestion))).toBe(t.accReached);
-      expect(d?.prompt.text).toMatch(new RegExp(`could ${t.proposer} revoke the offer\\?$`));
-      expect(answerText(d as McqQuestion)).toMatch(/posted the acceptance on/);
-      expect(dayNo(answerText(d as McqQuestion))).toBe(t.accPosted);
-      expect(e?.prompt.text).toMatch(new RegExp(`could ${t.offeree} revoke the acceptance\\?$`));
-      expect(answerText(e as McqQuestion)).toMatch(/the acceptance reached .+ on/);
-      expect(dayNo(answerText(e as McqQuestion))).toBe(t.accReached);
-    }
   });
 
   it('mcq-revocation-of-offer: a contract exactly when the acceptance was posted before the revocation reached the offeree', () => {
@@ -542,27 +455,6 @@ describe('L02 examiner probe: communication and revocation (c6)', () => {
     expect([...seen].sort()).toEqual(['acceptance revoked by phone', 'against acceptor', 'against proposer', 'offer complete', 'offer revoked after posting', 'offer revoked by phone']);
     expect(verdicts.size).toBe(2);
   });
-
-  it('long-case-revocation: both limbs follow the printed dates, all four combinations, marked 2/2/1/1/1', () => {
-    const seen = new Set<string>();
-    for (const seed of SEEDS) {
-      const q = build<LongQuestion>('L02.long-case-revocation', seed);
-      conventionsStated(q);
-      const t = timeline(q);
-      const call = dayNo(/telephoned \S+ on (\d{1,2} \w+ \d{4}) to revoke/.exec(q.prompt.text)?.[1] ?? '');
-      const contract = (t.accPosted ?? 0) < (t.revReached ?? 0);
-      const revoked = call < (t.accReached ?? 0);
-      expect(call).toBeGreaterThan(t.accPosted ?? Infinity);
-      seen.add(`${contract ? 'contract' : 'none'} / ${revoked ? 'revoked' : 'late'}`);
-      expect(q.marks).toBe(7);
-      expect(q.steps.map((s) => s.marks)).toEqual([2, 2, 1, 1, 1]);
-      expect(q.steps.map((s) => s.text.split(':')[0])).toEqual(['Provision', 'Facts applied', 'Conclusion', 'Variation', 'Variation conclusion']);
-      expect(q.steps[0]?.text).toMatch(/Section 4.*Section 5/);
-      expect(q.steps[2]?.text.startsWith(contract ? 'Conclusion: There is a binding contract' : 'Conclusion: There is no contract')).toBe(true);
-      expect(q.steps[4]?.text).toBe(revoked ? 'Variation conclusion: The acceptance is revoked and there is no contract.' : 'Variation conclusion: The revocation came too late; the contract stands.');
-    }
-    expect([...seen].sort()).toEqual(['contract / late', 'contract / revoked', 'none / late', 'none / revoked']);
-  });
 });
 
 // ---------------------------------------------------------------- c7: rules of acceptance
@@ -617,79 +509,6 @@ describe('L02 examiner probe: rules of acceptance (c7)', () => {
       ],
       (q) => expect(statement(q)).not.toMatch(/s’s /),
     );
-  });
-
-  /** The set's facts, classified by this probe; the answers to (a) and (b) by the rules of acceptance. */
-  const SET_FACTS: [RegExp, string, RegExp, RegExp][] = [
-    [/replies offering ₹ [\d,]+\. .+ refuses\. .+ then writes, "I now accept your original price/, 'counter', /^It was a counter-offer that rejected/, /^No: the original offer had ended/],
-    [/"If I hear nothing from you by .+, I will treat the deal as done\." .+ does not reply/, 'silence', /^No: silence is not acceptance/, /^No: there is no contract/],
-    [/who has not heard of the reward, tells the police/, 'reward', /^A general offer, made to the public at large\.$/, /^No: .+ gave the information without knowing of the offer/],
-    [/not knowing of .+ letter, posts a letter offering to buy the same goods/, 'cross', /^Cross offers\.$/, /^No: neither letter accepts the other/],
-  ];
-
-  /** The variation statements and their verdicts, decided here. */
-  const VARIATIONS: TfRow[] = [
-    [/first reply had been "I accept your offer", posted on the day the offer arrived, a contract would have been made when that letter was posted\.$/, 'counter true', true],
-    [/had not refused the counter-offer, .+ later letter accepting ₹ [\d,]+ would by itself have made a contract\.$/, 'counter false', false],
-    [/had replied before .+, "I accept your offer", a contract would have been made\.$/, 'silence true', true],
-    [/in bold letters "Your silence will be taken as acceptance", .+ silence would have bound/, 'silence false', false],
-    [/had read the announcement before telling the police, .+ could claim the reward without first notifying/, 'reward true', true],
-    [/had read the announcement before telling the police, .+ would still need to send .+ a formal letter of acceptance/, 'reward false', false],
-    [/had received .+ letter first and then replied "I accept", a contract would have been made\.$/, 'cross true', true],
-    [/If both letters had been delivered on the same day, a contract would have been made at once\.$/, 'cross false', false],
-  ];
-
-  it('set-case-acceptance: (a) and (b) follow the facts, (c) is judged on the changed facts; every case and both verdicts appear', () => {
-    const seen = new Set<string>();
-    for (const seed of SEEDS) {
-      const q = build<SetQuestion>('L02.set-case-acceptance', seed);
-      conventionsStated(q);
-      const hits = SET_FACTS.filter(([re]) => re.test(q.prompt.text));
-      expect(hits, q.prompt.text).toHaveLength(1);
-      const [, label, ra, rb] = hits[0]!;
-      expect(q.marks).toBe(6);
-      expect(q.items.map((i) => i.marks)).toEqual([2, 2, 2]);
-      const [a, b, c] = q.items as [McqQuestion, McqQuestion, TfQuestion];
-      mcqForm(a);
-      mcqForm(b);
-      expect(answerText(a)).toMatch(ra);
-      expect(answerText(b)).toMatch(rb);
-      for (const o of b.options) if (o.id !== b.answer) expect(o.text.startsWith('No')).toBe(false);
-      const st = statement(c);
-      const v = VARIATIONS.filter(([re]) => re.test(st));
-      expect(v, st).toHaveLength(1);
-      const [, vlabel, verdict] = v[0]!;
-      expect(vlabel.startsWith(label)).toBe(true);
-      expect(c.answer).toBe(verdict);
-      seen.add(vlabel);
-    }
-    expect([...seen].sort()).toEqual(VARIATIONS.map((r) => r[1]).sort());
-  });
-
-  it('long-case-acceptance: conclusion and variation conclusion per case, in house order, explanation labels the changed facts', () => {
-    const seen = new Set<string>();
-    const rules: [RegExp, string, RegExp, RegExp][] = [
-      [/I now accept your original price/, 'counter', /^Conclusion: There is no contract; \S+ is not bound to sell/, /^Variation conclusion: A contract would have been made at ₹/],
-      [/I will treat the deal as done/, 'silence', /^Conclusion: There is no contract; \S+ need not take delivery or pay\.$/, /^Variation conclusion: A contract would have been made, and \S+ would be bound/],
-      [/who has not heard of the reward/, 'reward', /^Conclusion: There is no contract, and \S+ cannot claim the reward\.$/, /^Variation conclusion: \S+ could then claim the reward\.$/],
-      [/asks that any acceptance be sent by registered post/, 'manner', /^Conclusion: \S+ has accepted the acceptance, so there is a contract/, /^Variation conclusion: The hand-delivered note would not be an acceptance, and there would be no contract unless .+ accepted by registered post while the offer was still open\.$/],
-    ];
-    for (const seed of SEEDS) {
-      const q = build<LongQuestion>('L02.long-case-acceptance', seed);
-      conventionsStated(q);
-      const hits = rules.filter(([re]) => re.test(q.prompt.text));
-      expect(hits).toHaveLength(1);
-      const [, label, conc, vconc] = hits[0]!;
-      seen.add(label);
-      expect(q.marks).toBe(7);
-      expect(q.steps.map((s) => s.marks)).toEqual([2, 2, 1, 1, 1]);
-      expect(q.steps.map((s) => s.text.split(':')[0])).toEqual(['Provision', 'Facts applied', 'Conclusion', 'Variation', 'Variation conclusion']);
-      expect(q.steps[0]?.text).toMatch(/Section \d/);
-      expect(q.steps[2]?.text).toMatch(conc);
-      expect(q.steps[4]?.text).toMatch(vconc);
-      expect(q.explanation).toMatch(/ On the changed facts: /);
-    }
-    expect([...seen].sort()).toEqual(['counter', 'manner', 'reward', 'silence']);
   });
 });
 

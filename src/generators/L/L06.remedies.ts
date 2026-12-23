@@ -2,22 +2,21 @@
  * L06 remedies templates: a sum named for breach under Section 74 (concept c4), quantum meruit (c5),
  * specific performance and injunction (c6), and rescission with compensation under Section 75 (c7).
  */
-import type { CommonError, LongQuestion, McqQuestion, NumericQuestion, SetQuestion, TfQuestion } from '@/content/types';
+import type { CommonError, McqQuestion, NumericQuestion } from '@/content/types';
 import { rich } from '@/content/rich';
+import { asMcq } from '../shared/mcqTwin';
 import type { Template } from '../api';
 import type { Rng } from '../rng';
 import { drawSale, readQty } from './L06.damages';
 import {
   FIRMS,
   ICA,
-  TF_ASK,
   WHOLE_ANSWER,
   dayText,
   err,
   fill,
   fills,
   firmSlots,
-  judgeStatement,
   mcqBody,
   mcqOk,
   meta,
@@ -28,9 +27,6 @@ import {
   qtyText,
   rupees,
   rupeesIn,
-  stepMarks,
-  sumOf,
-  tfBody,
   tfTemplate,
   type Body,
   type Slots,
@@ -80,10 +76,12 @@ export const numStipulatedSumTemplate: Template<NumericQuestion> = {
         ? [
             err(named, 'Awarded the whole sum named in the contract.', 'Section 74 allows reasonable compensation not exceeding the sum named; the named sum is a ceiling, not an automatic award.', true),
             err(named + loss, 'Added the named sum to the loss.', 'The named sum is the limit of the compensation, not an extra penalty on top of it.'),
+            err((named + loss) / 2, 'Split the difference between the loss and the named sum.', 'Section 74 has no rule of averages; compensation is reasonable compensation up to the sum named.'),
           ]
         : [
             err(loss, 'Awarded the whole loss beyond the sum named.', 'Section 74 caps the compensation at the sum named in the contract.', true),
             err(named + loss, 'Added the named sum to the loss.', 'The named sum is the limit of the compensation, not an extra penalty on top of it.'),
+            err((named + loss) / 2, 'Split the difference between the loss and the named sum.', 'Section 74 has no rule of averages; compensation is reasonable compensation up to the sum named.'),
           ];
     return numericBody({
       prompt: rich(`${f.text} How much can ${f.B} recover from ${f.A}?`),
@@ -151,7 +149,7 @@ const S74_CASES: readonly S74Case[] = [
     text: '%B% lent money to %A% at 12% a year. The loan agreement says that from the date of any default, interest will be charged at 36% a year. %A% defaulted on a repayment. What is the position of %B% under Section 74?',
     correct: S74_INTEREST.penalty,
     errors: [
-      err(S74_INTEREST.full, 'Enforced the higher rate as agreed.', 'The Explanation to Section 74 says a stipulation for increased interest from the date of default may be a penalty.', true),
+      err(S74_INTEREST.full, 'Enforced the higher rate as agreed.', 'The Explanation to Section 74 allows a rate that rises on default to be treated as a penalty.', true),
       err(S74_INTEREST.none, 'Thought the clause wipes out all interest.', 'Interest at the agreed rate stays payable; only the increase may be cut down to reasonable compensation.'),
       err(S74_INTEREST.backdated, 'Applied the higher rate from the start of the loan.', 'Even as written, the clause raises the rate only from the date of default.'),
     ],
@@ -159,7 +157,7 @@ const S74_CASES: readonly S74Case[] = [
 ];
 
 export const mcqSection74Template: Template<McqQuestion> = {
-  ...meta('L06.mcq-section-74', 'c4', 'mcq', 'medium', 1),
+  ...meta('L06.mcq-section-74', 'c4', 'mcq', 'medium', 1, 3),
   generate(rng): Body<McqQuestion> | null {
     const c = rng.pick(S74_CASES);
     const slots: Slots = { ...firmSlots(rng), S: rupees(rng.step(100000, 900000, 50000)) };
@@ -173,7 +171,7 @@ export const mcqSection74Template: Template<McqQuestion> = {
           ? 'In India a sum named for breach, called liquidated damages or a penalty, only sets the ceiling; the court awards reasonable compensation up to it.'
           : c.id === 'bond'
             ? 'A person who gives a bond for the performance of a public duty is liable on breach for the whole sum named.'
-            : 'A stipulation for increased interest from the date of default may be a stipulation by way of penalty, so the court may allow only reasonable compensation.',
+            : 'A rate of interest that rises on default can be a penalty, so the court may allow only reasonable compensation.',
       correct: c.correct,
       errors: c.errors,
     });
@@ -193,9 +191,9 @@ export const S74_PAIRS: readonly TfPair[] = [
     slipWhy: 'Section 74 does not turn on the label; in both cases reasonable compensation up to the named sum is allowed.',
   },
   {
-    truth: 'A term in the loan from %B% to %A% that raises the rate of interest from the date of default may be a stipulation by way of penalty.',
-    lie: 'A term in the loan from %B% to %A% that raises the rate of interest from the date of default is always enforced at the higher rate.',
-    rule: 'The Explanation to Section 74 says that a stipulation for increased interest from the date of default may be a stipulation by way of penalty.',
+    truth: 'A term in the loan from %B% to %A% that raises the rate of interest after a default can be treated as a penalty.',
+    lie: 'A term in the loan from %B% to %A% that raises the rate of interest after a default is always enforced at the higher rate.',
+    rule: 'The Explanation to Section 74 allows a rate that rises on default to be treated as a penalty.',
     slip: 'Enforced an increased rate of interest automatically.',
     slipWhy: 'The increase may be a penalty, and the court then allows only reasonable compensation.',
   },
@@ -222,75 +220,8 @@ export const tfSection74Template = tfTemplate({
   pairs: S74_PAIRS,
   slots: firmSlots,
   hints: ['Recall Section 74, its Explanation on increased interest and its Exception for public-duty bonds.'],
-  version: 3,
+  version: 4,
 });
-
-// ---------------------------------------------------------------- c4: set on a penalty clause
-
-const SET_PENALTY_VERSION = 3;
-
-export const setPenaltyClauseTemplate: Template<SetQuestion> = {
-  ...meta('L06.set-penalty-clause', 'c4', 'set', 'complex', 5, SET_PENALTY_VERSION),
-  generate(rng, ctx): Body<SetQuestion> | null {
-    const p = drawPenalty(rng);
-    if (p === null) return null;
-    const { named, loss } = p;
-    const f = penaltyFacts(rng, named, loss);
-    const answer = Math.min(named, loss);
-    const id = (n: number) => `gen:L06.set-penalty-clause:${SET_PENALTY_VERSION}:${ctx.seed}#${n}`;
-    const base = { templateId: 'L06.set-penalty-clause', topicId: 'L06', conceptId: 'c4', difficulty: 'complex' as const, conventions: [], hints: [], working: [] };
-    const ordinary = S74_CASES[0];
-    if (ordinary === undefined) return null;
-    const mcq = mcqBody(rng, {
-      prompt: rich(`(a) What does the clause entitle ${f.B} to?`),
-      conventions: [],
-      hints: [],
-      working: [],
-      explanation: 'Section 74 gives reasonable compensation not exceeding the sum named.',
-      correct: S74.capped,
-      errors: ordinary.errors,
-    });
-    const num = numericBody({
-      prompt: rich(`(b) How much can ${f.B} recover from ${f.A}?`),
-      conventions: [WHOLE_ANSWER],
-      hints: [],
-      working: [],
-      explanation: `The lower of ${rupees(loss)} and ${rupees(named)}: ${rupees(answer)}.`,
-      answer,
-      errors:
-        loss < named
-          ? [err(named, 'Awarded the whole sum named.', 'The named sum is a ceiling, not an automatic award.', true), err(named + loss, 'Added the named sum to the loss.', 'The named sum is the limit, not an extra.')]
-          : [err(loss, 'Awarded the loss beyond the sum named.', 'The compensation cannot exceed the sum named.', true), err(named + loss, 'Added the named sum to the loss.', 'The named sum is the limit, not an extra.')],
-    });
-    if (mcq === null || num === null) return null;
-    const pair = rng.pick(S74_PAIRS.slice(1, 3));
-    const tf = tfBody(pair, { A: f.A, B: f.B }, rng.bool(), ['Recall the Explanation and the Exception to Section 74.']);
-    return {
-      prompt: rich(`${f.text} Answer each part.`),
-      conventions: [ICA, S74_CONVENTION],
-      hints: ['Section 74 allows reasonable compensation, never more than the sum named.', 'Part (c) turns on the Explanation or the Exception to Section 74.'],
-      working: [{ title: 'Reasonable compensation, capped', text: `Lower of ${rupees(loss)} and ${rupees(named)} = ${rupees(answer)}` }],
-      explanation: 'Section 74 sets the named sum as the ceiling of reasonable compensation, with special rules for increased interest and public-duty bonds.',
-      items: [
-        { ...base, ...mcq, id: id(1), kind: 'mcq', marks: 1 } as McqQuestion,
-        { ...base, ...num, id: id(2), kind: 'numeric', marks: 2 } as NumericQuestion,
-        { ...base, ...tf, prompt: rich(`(c) ${tf.prompt.text}`), id: id(3), kind: 'tf', marks: 2, conventions: [], hints: [], working: [] } as TfQuestion,
-      ],
-    };
-  },
-  verify(q) {
-    const [named, loss] = rupeesIn(q.prompt.text);
-    const [a, b, c] = q.items;
-    if (named === undefined || loss === undefined || q.items.length !== 3 || a?.kind !== 'mcq' || b?.kind !== 'numeric' || c?.kind !== 'tf') return false;
-    const statement = c.prompt.text.replace(/^\(c\) /, '').slice(TF_ASK.length + 2);
-    return (
-      mcqOk(a, S74.capped) &&
-      Math.abs(b.answer - (named < loss ? named : loss)) < 1e-6 &&
-      judgeStatement(S74_PAIRS, statement) === c.answer &&
-      sumOf(q.items.map((i) => i.marks)) === q.marks
-    );
-  },
-};
 
 // ---------------------------------------------------------------- c5: quantum meruit
 
@@ -367,6 +298,8 @@ export const numQuantumMeruitTemplate: Template<NumericQuestion> = {
       errors: [
         err(lump, 'Claimed the whole lump sum.', 'Quantum meruit pays for what has been earned, not for work that was never done.', true),
         err(lump - answer, 'Valued the part left undone.', 'The claim is for the work actually completed.'),
+        err(lump / 2, 'Split the lump sum equally between the parties.', 'The claim follows the share of the work done, not an equal division.'),
+        err(lump + answer, 'Added the value of the work done to the lump sum.', 'The claim takes the place of the price; it is not an extra.'),
       ],
     });
   },
@@ -443,7 +376,7 @@ export const REMEDY_CASES: readonly RemedyCase[] = [
     text: '%A% agreed to sell a particular plot of land to %B% and received part of the price, but now refuses to sign the sale deed. %B% wants the land itself.',
     remedy: 'sp',
     key: 'dam',
-    why: { sp: '', inj: 'An injunction restrains an act; here the buyer needs a positive act, the sale deed.', dam: 'Each plot of land is unique, so money is not a true substitute; the court may order the sale deed to be signed.', qm: QM_WHY },
+    why: { sp: '', inj: 'An injunction restrains an act; here the buyer needs a positive act, the sale deed.', dam: 'The buyer wants the land and not money, and the court may order the sale deed to be signed.', qm: QM_WHY },
   },
   {
     text: '%A% agreed to sell %B% a rare eighteenth-century painting, the only one of its kind, and now refuses to hand it over. %B% wants the painting itself.',
@@ -472,7 +405,7 @@ export const REMEDY_CASES: readonly RemedyCase[] = [
 ];
 
 export const mcqEquitableRemedyTemplate: Template<McqQuestion> = {
-  ...meta('L06.mcq-equitable-remedy', 'c6', 'mcq', 'medium', 1),
+  ...meta('L06.mcq-equitable-remedy', 'c6', 'mcq', 'medium', 1, 3),
   generate(rng): Body<McqQuestion> | null {
     const c = rng.pick(REMEDY_CASES);
     const slots = peopleSlots(rng);
@@ -486,7 +419,7 @@ export const mcqEquitableRemedyTemplate: Template<McqQuestion> = {
       working: [{ title: 'The remedy', text: `${REMEDY[c.remedy]}.` }],
       explanation:
         c.remedy === 'sp'
-          ? 'The subject matter is unique, so the court may order the party in breach to perform the promise.'
+          ? 'The thing sold cannot be replaced and no exception in the Specific Relief Act applies, so the court may order the promise to be performed.'
           : c.remedy === 'inj'
             ? 'The promise is a negative one, so the court can restrain its breach by an injunction.'
             : 'Performance depends on personal skill, so the court will not order it; the remedy is compensation in money.',
@@ -510,8 +443,8 @@ export const EQUITABLE_PAIRS: readonly TfPair[] = [
     slipWhy: 'Contracts that depend on personal skill are an established exception.',
   },
   {
-    truth: 'An injunction is an order of the court restraining %A% from doing an act that %A% promised %B% not to do.',
-    lie: 'An injunction is an order of the court directing %A% to pay %B% the loss caused by the breach.',
+    truth: 'A court may use an injunction to stop %A% from doing an act that %A% promised %B% not to do.',
+    lie: 'A court may use an injunction to make %A% pay %B% for the loss caused by the breach.',
     rule: 'An injunction restrains a party from doing an act, typically one it promised not to do; money for the loss is damages, a different remedy.',
     slip: 'Confused an injunction with damages.',
     slipWhy: 'An injunction stops an act; it does not award money.',
@@ -519,9 +452,9 @@ export const EQUITABLE_PAIRS: readonly TfPair[] = [
   {
     truth: 'Where %A% refuses to complete the sale of a particular plot of land to %B%, the court may order %A% to execute the sale deed.',
     lie: 'Where %A% refuses to complete the sale of a particular plot of land to %B%, the only remedy of %B% is damages, as a court never orders a party to perform a contract.',
-    rule: 'Specific performance is a court order to carry out the promise itself, and is typically granted for contracts to transfer land or unique articles.',
+    rule: 'Specific performance is a court order to carry out the promise itself. The Specific Relief Act, 1963 gives it for a contract such as a sale of land, unless one of its exceptions applies.',
     slip: 'Thought damages are the only remedy for breach.',
-    slipWhy: 'For land and unique articles the court may order performance itself.',
+    slipWhy: 'The court may order performance itself, and a sale of land is the usual case.',
   },
   {
     truth: 'A court will not order specific performance of the promise of %A% to manage the hotel of %B% for five years, because that would need continuous supervision by the court.',
@@ -534,6 +467,7 @@ export const EQUITABLE_PAIRS: readonly TfPair[] = [
 
 export const tfEquitableRemediesTemplate = tfTemplate({
   id: 'L06.tf-equitable-remedies',
+  version: 3,
   conceptId: 'c6',
   difficulty: 'medium',
   pairs: EQUITABLE_PAIRS,
@@ -569,6 +503,7 @@ export const numRescissionTemplate: Template<NumericQuestion> = {
       answer,
       errors: [
         err(advance, 'Thought rescinding gives up the claim to compensation.', 'Section 75 says a person who rightly rescinds a contract is entitled to compensation for damage sustained through its non-fulfilment.', true),
+        err(Math.abs(diff - advance), 'Set the advance off against the loss.', 'The seller holds the advance, so it is added to what the buyer recovers.'),
         err(diff, 'Left out the advance.', 'Money paid for goods that were never delivered must be returned once the contract is rescinded.'),
         err(advance + market * s.qty, 'Took the whole cost of the substitute goods.', 'The buyer would have paid the contract price anyway; only the extra is a loss.'),
       ],
@@ -587,7 +522,7 @@ export const RESCISSION_PAIRS: readonly TfPair[] = [
   {
     truth: 'When %B% rightly rescinds the contract because of the breach by %A%, %B% is entitled to compensation for the damage sustained through its non-fulfilment.',
     lie: 'When %B% rightly rescinds the contract because of the breach by %A%, %B% gives up all claim to compensation for the damage.',
-    rule: 'Under Section 75, a person who rightly rescinds a contract is entitled to compensation for any damage sustained through the non-fulfilment of the contract.',
+    rule: 'Under Section 75, the party who rightly rescinds may also claim compensation for the damage caused by the failure to perform.',
     slip: 'Thought rescission and compensation cannot go together.',
     slipWhy: 'Section 75 expressly gives compensation to the party who rightly rescinds.',
   },
@@ -609,6 +544,7 @@ export const RESCISSION_PAIRS: readonly TfPair[] = [
 
 export const tfRescissionTemplate = tfTemplate({
   id: 'L06.tf-rescission',
+  version: 3,
   conceptId: 'c7',
   difficulty: 'medium',
   pairs: RESCISSION_PAIRS,
@@ -616,52 +552,16 @@ export const tfRescissionTemplate = tfTemplate({
   hints: ['Recall what Section 75 gives a party who rightly rescinds.'],
 });
 
-// ---------------------------------------------------------------- c7: short note on remedies
-
-const NOTE_PROMPTS = [
-  (s: Slots) => `${s.A} has broken a contract with ${s.B}. Briefly explain the remedies the law offers ${s.B}.`,
-  () => 'Explain the remedies available to the aggrieved party when a contract is broken.',
-  (s: Slots) => `${s.B} asks what can be done now that ${s.A} has broken their contract. Write a short note on the remedies for breach of contract.`,
-];
-
-const NOTE_STEPS: [RegExp, string][] = [
-  [/^Rescission:/, 'Rescission: the aggrieved party may treat the contract as ended and is freed from its own obligations; under Section 75, a party who rightly rescinds is entitled to compensation for the damage sustained through non-fulfilment.'],
-  [/^Damages under Section 73:/, 'Damages under Section 73: compensation for loss arising naturally in the usual course of things, or known to both parties when contracting to be likely to result; nothing for remote or indirect loss, and the means of remedying the loss are taken into account.'],
-  [/^Sum named under Section 74:/, 'Sum named under Section 74: where the contract names a sum payable on breach, reasonable compensation not exceeding that sum, whether it is called liquidated damages or a penalty.'],
-  [/^Quantum meruit:/, 'Quantum meruit: a reasonable sum for work done, open to the party not in default, for example where the other party prevents completion or the agreement is found void.'],
-  [/^Specific performance and injunction:/, 'Specific performance and injunction: the court may order the party in breach to perform the promise itself (as for land or a unique article), or restrain it from breaking a negative promise.'],
-];
-
-export const longRemediesNoteTemplate: Template<LongQuestion> = {
-  ...meta('L06.long-remedies-note', 'c7', 'long', 'medium', 5),
-  generate(rng): Body<LongQuestion> {
-    const slots = firmSlots(rng);
-    return {
-      prompt: rich(rng.pick(NOTE_PROMPTS)(slots)),
-      conventions: [ICA],
-      hints: ['Five remedies: rescission, damages, a sum named, quantum meruit, and the court orders of specific performance and injunction.'],
-      working: [{ title: 'Plan the answer', text: 'One short paragraph per remedy, each with its section where the Contract Act gives one.' }],
-      explanation: 'The remedy depends on the facts: money for loss, release from the contract, payment for work done, or a court order to perform or to refrain.',
-      steps: NOTE_STEPS.map(([, text]) => ({ text, marks: 1 })),
-    };
-  },
-  verify(q) {
-    return q.steps.length === NOTE_STEPS.length && q.steps.every((s, i) => s.marks === 1 && (NOTE_STEPS[i]?.[0].test(s.text) ?? false)) && stepMarks(q) === q.marks;
-  },
-};
-
 export const remediesTemplates: Template[] = [
-  numStipulatedSumTemplate,
+  asMcq(numStipulatedSumTemplate),
   mcqSection74Template,
   tfSection74Template,
-  setPenaltyClauseTemplate,
   mcqQuantumMeruitTemplate,
-  numQuantumMeruitTemplate,
+  asMcq(numQuantumMeruitTemplate),
   tfQuantumMeruitTemplate,
   mcqEquitableRemedyTemplate,
   tfEquitableRemediesTemplate,
-  numRescissionTemplate,
+  asMcq(numRescissionTemplate),
   tfRescissionTemplate,
-  longRemediesNoteTemplate,
 ] as Template[];
 

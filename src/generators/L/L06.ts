@@ -5,7 +5,8 @@
  */
 import type { Template } from '../api';
 import { breachTemplates } from './L06.breach';
+import { caseTemplates } from './L06.cases';
 import { damagesTemplates } from './L06.damages';
 import { remediesTemplates } from './L06.remedies';
 
-export const templates: Template[] = [...breachTemplates, ...damagesTemplates, ...remediesTemplates];
+export const templates: Template[] = [...breachTemplates, ...damagesTemplates, ...remediesTemplates, ...caseTemplates];

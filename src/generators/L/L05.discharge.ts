@@ -2,10 +2,8 @@
  * L05 discharge (c5: the modes of discharge and Section 56), discharge by agreement (c6: Sections 62
  * and 63) and tender (c7: Section 38).
  */
-import type { LongQuestion } from '@/content/types';
-import { rich } from '@/content/rich';
 import type { Template } from '../api';
-import { FIRMS, ICA, bankMcq, bankTf, dayText, datesIn, err, housePattern, meta, pickDates, pickVars, rupees, rupeesIn, type Body, type McqScenario, type TfEntry } from './L05.shared';
+import { bankMcq, bankTf, err, pickVars, rupees, type McqScenario, type TfEntry } from './L05.shared';
 
 // ---------------------------------------------------------------- c5: modes of discharge
 
@@ -61,7 +59,7 @@ const MODE_SCENARIOS: McqScenario[] = [
     text: '{p} owed {q} {s}. On the insolvency of {p}, the court passed an order discharging {p} from the debts.',
     answer: MODE.law,
     wrong: [wrongMode('agreement', '{q} never agreed to anything; the court’s order did this.', true), wrongMode('performance', 'The debt was not paid.'), wrongMode('impossible', 'Paying money did not become impossible; a court order released the debtor.')],
-    rule: 'A contract may be discharged by operation of law, as when an order of the insolvency court discharges the debtor.',
+    rule: 'The law itself may end a contract, as when an order of the insolvency court discharges the debtor.',
   },
   {
     id: 'merger',
@@ -79,7 +77,7 @@ export const mcqDischargeModeTemplate = bankMcq({
   conceptId: 'c5',
   difficulty: 'easy',
   ask: 'How has the contract been discharged?',
-  version: 2,
+  version: 3,
   scenarios: MODE_SCENARIOS,
   key: MODE_KEY,
   hints: ['Ask what ended the obligations: the parties’ own acts, their agreement, an outside event, time, or the law itself.'],
@@ -166,24 +164,24 @@ export const tfImpossibilityTemplate = bankTf({
 // ---------------------------------------------------------------- c5: what is restored afterwards (Sections 64 to 66)
 
 export const RESTORE = {
-  refund: '{q} must repay {s} to {p}, because the agreement is discovered to be void',
-  keep: '{q} may keep the {s}, because a void agreement creates no obligation',
-  deliver: '{q} must arrange another tractor of the same make for {p}',
-  advance: '{f} must return the advance to {g}, because the contract has become void',
-  keepAdvance: '{f} may keep the advance, because neither party was at fault',
+  refund: '{q} must repay the {s} to {p}',
+  keep: '{q} may keep the {s}, as a void agreement binds no one',
+  deliver: '{q} must find another tractor of that make for {p}',
+  advance: '{f} must return the whole advance to {g}',
+  keepAdvance: '{f} may keep the advance, as neither side was at fault',
   damages: '{f} must pay {g} damages for not exporting the onions',
   half: '{f} and {g} must share the advance equally',
-  returnVan: '{q} must return the van to {p}, because a party who rescinds must restore any benefit received',
-  keepVan: '{q} may keep the van, because {p} was the party at fault',
-  stillBound: '{q} must still pay the rest of the price',
-  voidAll: 'The contract was void from the start, so nothing need be restored',
-  deposit: '{p} may keep the deposit, because it was security for performance and not a benefit under the contract',
-  repayDeposit: '{p} must repay the deposit, because a party who rescinds must restore every sum received',
-  compel: '{p} can only sue for the price and must first repay the deposit',
-  noRescission: 'The contract still stands, because a rescission must be communicated to {p}',
-  rescinded: 'The contract ended the moment {q} decided to rescind it',
-  writtenOnly: 'The contract still stands, because a rescission is valid only by a registered deed',
-  courtOnly: 'The contract still stands, because only a court can rescind a contract',
+  returnVan: '{q} must return the van and need pay no more',
+  keepVan: '{q} may keep the van, as {p} was the party at fault',
+  stillBound: '{q} must return the van and still pay the rest of the price',
+  voidAll: 'Everything stays where it is, as there was never a contract',
+  deposit: '{p} may keep the deposit, which was only a security',
+  repayDeposit: '{p} must repay the deposit, like any other benefit received',
+  compel: '{p} must repay the deposit before suing for the price',
+  noRescission: 'The contract still stands, as {p} was not told of the decision',
+  rescinded: 'The contract ended at the moment when {q} decided to rescind it',
+  writtenOnly: 'The contract still stands, as only a registered deed can rescind it',
+  courtOnly: 'The contract still stands, as only a court can rescind a contract',
 } as const;
 
 const RESTORE_SCENARIOS: McqScenario[] = [
@@ -207,7 +205,7 @@ const RESTORE_SCENARIOS: McqScenario[] = [
       err(RESTORE.damages, 'Treated the failure as a breach.', 'The contract became void under Section 56, so no damages are due for not performing it.'),
       err(RESTORE.half, 'Invented a sharing of the loss.', 'Section 65 requires the whole advantage to be restored.'),
     ],
-    rule: 'Under Section 65, when a contract becomes void, any person who has received an advantage under it must restore it, or compensate the person from whom it was received.',
+    rule: 'Under Section 65, an advantage received under a contract that becomes void must be given back or made good.',
   },
   {
     id: 'rescind',
@@ -254,6 +252,7 @@ export const RESTORE_KEY: Record<string, string> = {
 
 export const mcqRestitutionTemplate = bankMcq({
   id: 'L05.mcq-restitution',
+  version: 2,
   conceptId: 'c5',
   difficulty: 'medium',
   ask: 'What is the legal position?',
@@ -334,72 +333,6 @@ export const mcqAgreedDischargeTemplate = bankMcq({
   hints: ['Is there a new contract in place of the old? Is a term changed? Is the contract simply ended? Or does the promisee give something up?'],
 });
 
-// ---------------------------------------------------------------- c6: the seven-mark case
-
-const DEBTS = ['supply of raw material', 'printing of catalogues', 'repair of machinery', 'supply of packing cases'] as const;
-
-export const longNovationCaseTemplate: Template<LongQuestion> = {
-  ...meta('L05.long-novation-case', 'c6', 'long', 'complex', 7),
-  generate(rng): Body<LongQuestion> {
-    const [A = '', B = '', C = ''] = rng.shuffle(FIRMS);
-    const { made, due } = pickDates(rng);
-    const debt = rng.step(300000, 1500000, 50000);
-    const less = debt - rng.step(50000, 200000, 25000);
-    const reason = rng.pick(DEBTS);
-    const variant = rng.pick(['no-assent', 'remission'] as const);
-    const partB =
-      variant === 'no-assent'
-        ? `(b) What would your answer be if only ${A} and ${C} had made that arrangement, and ${B} had never assented to it?`
-        : `(b) What would your answer be if ${C} had played no part, and on ${dayText(due)} ${B} had accepted ${rupees(less)} from ${A} in full satisfaction of the whole debt, and later sued ${A} for the rest?`;
-    const variation =
-      variant === 'no-assent'
-        ? `Variation: a novation needs the assent of all the parties, and ${B}, the creditor, never agreed to take ${C} in place of ${A}.`
-        : `Variation: under Section 63 a promisee may remit performance in part or accept any satisfaction it thinks fit, and ${B} accepted ${rupees(less)} in full satisfaction.`;
-    const variationConclusion =
-      variant === 'no-assent'
-        ? `Variation conclusion: there is no novation, the original contract stands, and ${B} may recover the debt from ${A}.`
-        : `Variation conclusion: the whole debt is discharged, and ${B} cannot recover the rest from ${A}.`;
-    return {
-      prompt: rich(
-        `On ${dayText(made)}, ${A} owed ${B} ${rupees(debt)} for ${reason}. On ${dayText(due)}, ${A}, ${B} and ${C} agreed that ${B} would accept ${C} as debtor for ${rupees(debt)} in place of ${A}, and that ${A} would be released. ${C} has not paid, and ${B} now sues ${A}.
-
-(a) Advise ${A}: is ${A} liable to ${B}?
-${partB}`,
-      ),
-      conventions: [ICA],
-      hints: ['Start from Section 62: what happens to the old contract when a new one takes its place?', 'For part (b), ask who agreed to what.'],
-      working: [{ title: 'Plan the answer', text: 'Provision (Sections 62 and 63) → facts applied → conclusion for (a); then the changed facts of (b) and their conclusion.' }],
-      explanation: `The three parties substituted a new contract, so the old one need not be performed, and ${A} is not liable. On the changed facts: ${variationConclusion.replace(/^Variation conclusion: /, '')}`,
-      steps: [
-        {
-          text: 'Provision: under Section 62, if the parties to a contract agree to substitute a new contract for it, or to rescind or alter it, the original contract need not be performed. A substitution of this kind is a novation; it may bring in a new party, and it needs the assent of all the parties. Under Section 63 a promisee may remit performance, wholly or in part, or accept any satisfaction it thinks fit.',
-          marks: 2,
-        },
-        { text: `Facts applied: ${A}, ${B} and ${C} all agreed that ${C} would become the debtor in place of ${A}, so a new contract replaced the old one. ${B} now holds a promise from ${C}.`, marks: 2 },
-        { text: `Conclusion: ${A} is discharged and not liable to ${B}. ${B} must look to ${C} for the ${rupees(debt)}.`, marks: 1 },
-        { text: variation, marks: 1 },
-        { text: variationConclusion, marks: 1 },
-      ],
-    };
-  },
-  verify(q) {
-    const t = q.prompt.text;
-    const [made, due] = datesIn(t);
-    const amounts = rupeesIn(t);
-    const noAssent = /had never assented/.test(t);
-    const remission = /in full satisfaction of the whole debt/.test(t);
-    if (made === undefined || due === undefined || !(made < due) || noAssent === remission) return false;
-    if (remission && !((amounts[2] ?? Infinity) < (amounts[0] ?? 0))) return false;
-    const last = q.steps[4]?.text ?? '';
-    return (
-      housePattern(q) &&
-      /^Provision: under Section 62/.test(q.steps[0]?.text ?? '') &&
-      /is discharged and not liable/.test(q.steps[2]?.text ?? '') &&
-      (noAssent ? /there is no novation/.test(last) : /the whole debt is discharged/.test(last))
-    );
-  },
-};
-
 // ---------------------------------------------------------------- c7: valid tender
 
 export const TENDER = {
@@ -457,15 +390,15 @@ const TENDER_SCENARIOS: McqScenario[] = [
     id: 'part',
     text: '{p} promised to deliver 100 cartons of soap to the warehouse of {q} on a certain day. On that day, during business hours, {p} brought 70 cartons there, promising the other 30 next week.',
     answer: TENDER.whole,
-    wrong: [FAULTY('Section 38 requires that the promisor be able and willing, there and then, to do the whole of what was promised.'), notThis('conditional'), notThis('place')],
-    rule: 'Under Section 38, the promisor must be able and willing, there and then, to do the whole of what was promised.',
+    wrong: [FAULTY('Section 38 requires that the promisor be able and willing to do the whole of the promise there and then.'), notThis('conditional'), notThis('place')],
+    rule: 'Under Section 38, the promisor must be able and willing to do the whole of the promise there and then.',
   },
   {
     id: 'sealed',
     text: '{p} promised to deliver 100 cartons of soap of an agreed quality to the warehouse of {q} on a certain day. On that day, during business hours, {p} brought all 100 there, but refused to let {q} open a single carton before taking delivery.',
     answer: TENDER.inspect,
     wrong: [FAULTY('Section 38 requires a reasonable opportunity for the promisee to see that the thing offered is the thing promised.'), notThis('time'), notThis('whole')],
-    rule: 'Under Section 38, where goods are offered, the promisee must have a reasonable opportunity of seeing that they are the goods promised.',
+    rule: 'Under Section 38, where goods are offered, the promisee must be given a fair chance to see that they are the goods promised.',
   },
 ];
 
@@ -484,7 +417,7 @@ export const mcqValidTenderTemplate = bankMcq({
   conceptId: 'c7',
   difficulty: 'medium',
   ask: 'Is this a valid tender under Section 38?',
-  version: 2,
+  version: 3,
   scenarios: TENDER_SCENARIOS,
   key: TENDER_KEY,
   hints: ['Run through the tests in Section 38: unconditional, proper time and place, the whole of it, and a chance to inspect.'],
@@ -495,7 +428,7 @@ const TENDER_TF: TfEntry[] = [
     id: 'not-liable',
     text: '{p} made a valid offer of performance to {q}, and {q} refused it. {p} is not responsible for non-performance.',
     answer: true,
-    reason: 'Under Section 38, where a valid offer of performance is not accepted, the promisor is not responsible for non-performance and does not lose its rights under the contract.',
+    reason: 'Under Section 38, where a valid offer of performance is refused, the promisor is not answerable for non-performance and does not lose its rights under the contract.',
     mistake: 'Thought the promisor stays bound to try again.',
     why: 'A valid tender that is refused protects the promisor.',
   },
@@ -519,7 +452,7 @@ const TENDER_TF: TfEntry[] = [
     id: 'whole-needed',
     text: 'A promisor who owes {s} and offers only part of it has not made a valid tender.',
     answer: true,
-    reason: 'Under Section 38, the promisor must be able and willing, there and then, to do the whole of what was promised.',
+    reason: 'Under Section 38, the promisor must be able and willing to do the whole of the promise there and then.',
     mistake: 'Accepted a part as a valid tender.',
     why: 'Part is not the whole of what is owed.',
   },
@@ -543,7 +476,7 @@ const TENDER_TF: TfEntry[] = [
     id: 'no-inspect',
     text: 'When goods are offered, the promisee has no right to see that they are the goods promised before taking them.',
     answer: false,
-    reason: 'Under Section 38, the promisee must have a reasonable opportunity of seeing that the thing offered is the thing promised.',
+    reason: 'Under Section 38, the promisee must be given a fair chance to check that the goods are those promised.',
     mistake: 'Denied the chance to inspect.',
     why: 'Without that chance the tender is not valid.',
   },
@@ -570,6 +503,7 @@ export const TENDER_TF_KEY: Record<string, boolean> = {
 
 export const tfTenderTemplate = bankTf({
   id: 'L05.tf-tender',
+  version: 2,
   conceptId: 'c7',
   difficulty: 'easy',
   entries: TENDER_TF,
@@ -577,79 +511,11 @@ export const tfTenderTemplate = bankTf({
   hints: ['Section 38 sets the conditions of a valid tender and its effect when refused.'],
 });
 
-// ---------------------------------------------------------------- c7: the seven-mark case
-
-const LOADS = [
-  { goods: 'bags of rice', unit: 'bags' },
-  { goods: 'drums of paint', unit: 'drums' },
-  { goods: 'rolls of cable', unit: 'rolls' },
-  { goods: 'crates of glassware', unit: 'crates' },
-] as const;
-
-export const longTenderCaseTemplate: Template<LongQuestion> = {
-  ...meta('L05.long-tender-case', 'c7', 'long', 'complex', 7),
-  generate(rng): Body<LongQuestion> {
-    const [A = '', B = ''] = rng.shuffle(FIRMS);
-    const { made, due } = pickDates(rng);
-    const load = rng.pick(LOADS);
-    const qty = rng.step(200, 900, 50);
-    const part = qty - rng.step(50, 150, 50);
-    const variant = rng.pick(['part', 'condition'] as const);
-    const partB =
-      variant === 'part'
-        ? `(b) What would your answer be if ${A} had brought only ${part} ${load.unit} on ${dayText(due)}, promising the rest within a week?`
-        : `(b) What would your answer be if ${A} had said on ${dayText(due)} that the goods would be unloaded only if ${B} paid a higher price?`;
-    const variation =
-      variant === 'part'
-        ? `Variation: ${A} was not able and willing, there and then, to do the whole of what was promised, so the offer failed Section 38.`
-        : `Variation: the offer carried a condition the contract does not have, so it was not unconditional and failed Section 38.`;
-    const variationConclusion = `Variation conclusion: there is no valid tender, so ${B} was entitled to refuse, and ${A} remains responsible for non-performance.`;
-    return {
-      prompt: rich(
-        `On ${dayText(made)}, ${A} agreed to deliver ${qty} ${load.goods} to the warehouse of ${B} on ${dayText(due)}. On that date, during business hours, ${A} brought all ${qty} ${load.unit} to the warehouse and gave ${B} every chance to check them. ${B} refused them without any reason, and now blames ${A} for non-delivery.
-
-(a) Advise ${A}: is ${A} responsible for non-performance, and what is its position under the contract?
-${partB}`,
-      ),
-      conventions: [ICA],
-      hints: ['Start from Section 38: the effect of an offer that is not accepted, and the conditions it must meet.', 'For part (b), test the changed offer against each condition.'],
-      working: [{ title: 'Plan the answer', text: 'Provision (Section 38 and its conditions) → facts applied → conclusion for (a); then the changed facts of (b) and their conclusion.' }],
-      explanation: `The offer of ${A} met every condition of Section 38, so it is a valid tender: ${A} is not responsible for non-performance and keeps its rights. On the changed facts: ${variationConclusion.replace(/^Variation conclusion: /, '')}`,
-      steps: [
-        {
-          text: 'Provision: under Section 38, where a promisor has made an offer of performance and it has not been accepted, the promisor is not responsible for non-performance and does not lose its rights under the contract. The offer must be unconditional; it must be made at a proper time and place, in circumstances that give a reasonable opportunity of finding that the promisor is able and willing there and then to do the whole of what was promised; and, for goods, the promisee must have a reasonable opportunity of seeing that they are the goods promised.',
-          marks: 2,
-        },
-        { text: `Facts applied: ${A} offered all ${qty} ${load.unit} unconditionally, at the agreed warehouse, on the agreed date and during business hours, and ${B} had every chance to check them. Each condition of Section 38 is met.`, marks: 2 },
-        { text: `Conclusion: this is a valid tender. ${A} is not responsible for non-performance and keeps its rights under the contract against ${B}.`, marks: 1 },
-        { text: variation, marks: 1 },
-        { text: variationConclusion, marks: 1 },
-      ],
-    };
-  },
-  verify(q) {
-    const t = q.prompt.text;
-    const [made, due] = datesIn(t);
-    const part = /brought only \d+ /.test(t);
-    const condition = /unloaded only if/.test(t);
-    if (made === undefined || due === undefined || !(made < due) || part === condition) return false;
-    return (
-      housePattern(q) &&
-      /^Provision: under Section 38/.test(q.steps[0]?.text ?? '') &&
-      /this is a valid tender/.test(q.steps[2]?.text ?? '') &&
-      (part ? /the whole of what was promised/ : /not unconditional/).test(q.steps[3]?.text ?? '') &&
-      /there is no valid tender/.test(q.steps[4]?.text ?? '')
-    );
-  },
-};
-
 export const dischargeTemplates: Template[] = [
   mcqDischargeModeTemplate,
   tfImpossibilityTemplate,
   mcqRestitutionTemplate,
   mcqAgreedDischargeTemplate,
-  longNovationCaseTemplate,
   mcqValidTenderTemplate,
   tfTenderTemplate,
-  longTenderCaseTemplate,
 ];

@@ -4,7 +4,8 @@
  */
 import type { Template } from '../api';
 import { capacityTemplates } from './L04.capacity';
+import { caseTemplates } from './L04.cases';
 import { consentTemplates } from './L04.consent';
 import { legalityTemplates } from './L04.legality';
 
-export const templates: Template[] = [...capacityTemplates, ...consentTemplates, ...legalityTemplates];
+export const templates: Template[] = [...capacityTemplates, ...consentTemplates, ...legalityTemplates, ...caseTemplates];

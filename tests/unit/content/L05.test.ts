@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { LongQuestion, McqQuestion, NumericQuestion, Question, SetQuestion, TfQuestion } from '@/content/types';
+import type { McqQuestion, Question, TfQuestion } from '@/content/types';
 import { buildQuestion, type Template } from '@/generators/api';
 import { runHarness, visibleStrings } from '@/generators/harness';
 import { templates } from '@/generators/L/L05';
@@ -15,28 +15,29 @@ const DENYLIST = loadDenylist();
 const IDS: [string, Question['kind'], Question['difficulty'], string][] = [
   ['L05.mcq-who-performs', 'mcq', 'easy', 'c1'],
   ['L05.tf-who-performs', 'tf', 'easy', 'c1'],
-  ['L05.num-joint-contribution', 'numeric', 'medium', 'c1'],
+  ['L05.num-joint-contribution-mcq', 'mcq', 'medium', 'c1'],
   ['L05.mcq-time-place', 'mcq', 'easy', 'c2'],
   ['L05.mcq-time-essence', 'mcq', 'medium', 'c2'],
   ['L05.tf-time-of-performance', 'tf', 'medium', 'c2'],
   ['L05.mcq-reciprocal-order', 'mcq', 'easy', 'c3'],
   ['L05.mcq-reciprocal-default', 'mcq', 'medium', 'c3'],
   ['L05.tf-reciprocal', 'tf', 'medium', 'c3'],
-  ['L05.long-reciprocal-case', 'long', 'complex', 'c3'],
-  ['L05.num-appropriation-debtor', 'numeric', 'easy', 'c4'],
-  ['L05.num-appropriation-order', 'numeric', 'medium', 'c4'],
-  ['L05.num-appropriation-equal', 'numeric', 'complex', 'c4'],
+  ['L05.num-appropriation-debtor-mcq', 'mcq', 'easy', 'c4'],
+  ['L05.num-appropriation-order-mcq', 'mcq', 'medium', 'c4'],
+  ['L05.num-appropriation-equal-mcq', 'mcq', 'complex', 'c4'],
   ['L05.mcq-appropriation-rule', 'mcq', 'medium', 'c4'],
   ['L05.tf-appropriation', 'tf', 'medium', 'c4'],
-  ['L05.set-appropriation-case', 'set', 'complex', 'c4'],
   ['L05.mcq-discharge-mode', 'mcq', 'easy', 'c5'],
   ['L05.tf-impossibility', 'tf', 'medium', 'c5'],
   ['L05.mcq-restitution', 'mcq', 'medium', 'c5'],
   ['L05.mcq-agreed-discharge', 'mcq', 'medium', 'c6'],
-  ['L05.long-novation-case', 'long', 'complex', 'c6'],
   ['L05.mcq-valid-tender', 'mcq', 'medium', 'c7'],
   ['L05.tf-tender', 'tf', 'easy', 'c7'],
-  ['L05.long-tender-case', 'long', 'complex', 'c7'],
+  ['L05.mcq-tender-right', 'mcq', 'easy', 'c7'],
+  ['L05.mcq-performers-three', 'mcq', 'complex', 'c1'],
+  ['L05.mcq-reciprocal-three', 'mcq', 'complex', 'c3'],
+  ['L05.mcq-impossibility-cases', 'mcq', 'complex', 'c5'],
+  ['L05.mcq-still-bound', 'mcq', 'complex', 'c6'],
 ];
 
 function byId(id: string): Template {
@@ -52,22 +53,19 @@ function build<Q extends Question>(id: string, seed: number): Q {
 /** The same question with its answer changed in a way that still looks well formed. */
 function tampered(q: Question): Question {
   switch (q.kind) {
-    case 'numeric':
-      return { ...q, answer: q.answer + 1000 };
     case 'tf':
       return { ...q, answer: !q.answer, errors: [] };
     case 'mcq':
       return { ...q, answer: q.options.find((o) => o.id !== q.answer)?.id ?? q.answer };
-    case 'set':
-      return { ...q, items: q.items.map((item, i) => (i === 0 ? (tampered(item) as typeof item) : item)) };
-    case 'long':
-      return { ...q, steps: [...q.steps].reverse() };
     default:
       return q;
   }
 }
 
 const optionOf = (q: McqQuestion) => q.options.find((o) => o.id === q.answer)?.text;
+/** The sum in the right option, and in the option of the key mistake. */
+const sumOf = (q: McqQuestion) => rupeesIn(optionOf(q) ?? '')[0];
+const keyOf = (q: McqQuestion) => rupeesIn(q.options.find((o) => o.id === q.errors.find((e) => e.key === true)?.value)?.text ?? '')[0];
 
 describe('L05 performance of contract generators', () => {
   it('has every planned template with its kind, difficulty, concept and topic', () => {
@@ -79,8 +77,9 @@ describe('L05 performance of contract generators', () => {
     expect(new Set(templates.map((t) => t.id)).size).toBe(templates.length);
   });
 
-  it('uses the kinds a Paper 2 theory topic needs, at every difficulty', () => {
-    for (const kind of ['mcq', 'tf', 'numeric', 'set', 'long'] as const) expect(templates.some((t) => t.kind === kind), kind).toBe(true);
+  it('uses multiple-choice and true/false questions only, at every difficulty', () => {
+    for (const kind of ['mcq', 'tf'] as const) expect(templates.some((t) => t.kind === kind), kind).toBe(true);
+    expect(new Set(templates.map((t) => t.kind))).toEqual(new Set(['mcq', 'tf']));
     for (const d of ['easy', 'medium', 'complex'] as const) expect(templates.filter((t) => t.difficulty === d).length, d).toBeGreaterThanOrEqual(5);
   });
 
@@ -104,24 +103,9 @@ describe('L05 performance of contract generators', () => {
       const prompts = new Set<string>();
       for (let seed = 1; seed <= 40; seed++) {
         const q = buildQuestion(t, seed).question;
-        prompts.add(q.prompt.text + JSON.stringify(q.prompt.tables ?? []));
+        prompts.add(q.prompt.text + JSON.stringify(q.prompt.tables ?? []) + JSON.stringify('options' in q ? q.options.map((o) => o.text).sort() : []));
       }
       expect(prompts.size, t.id).toBeGreaterThanOrEqual(6);
-    }
-  });
-
-  it('every numeric template marks its key mistake and gives its feedback', () => {
-    for (const t of templates.filter((x) => x.kind === 'numeric')) {
-      for (const seed of [3, 7, 11]) {
-        const q = buildQuestion(t, seed).question as NumericQuestion;
-        const key = q.errors.find((e) => e.key === true);
-        expect(key, t.id).toBeDefined();
-        expect(q.errors.length, t.id).toBeGreaterThanOrEqual(2);
-        const r = mark(q, { kind: 'numeric', text: String(key?.value) });
-        expect(r.correct, t.id).toBe(false);
-        expect(r.feedback?.mistake, t.id).toBe(key?.mistake);
-        expect(mark(q, { kind: 'numeric', text: String(q.answer) }).correct, t.id).toBe(true);
-      }
     }
   });
 
@@ -151,36 +135,6 @@ describe('L05 performance of contract generators', () => {
     }
   });
 
-  it('set items are markable with their own answers and add up to the set marks', () => {
-    for (let seed = 1; seed <= 20; seed++) {
-      const q = build<SetQuestion>('L05.set-appropriation-case', seed);
-      expect(q.items.reduce((s, i) => s + i.marks, 0)).toBe(q.marks);
-      for (const item of q.items) {
-        const r =
-          item.kind === 'mcq'
-            ? mark(item, { kind: 'mcq', option: item.answer })
-            : item.kind === 'numeric'
-              ? mark(item, { kind: 'numeric', text: String(item.answer) })
-              : item.kind === 'tf'
-                ? mark(item, { kind: 'tf', value: item.answer })
-                : null;
-        expect(r?.correct, item.id).toBe(true);
-      }
-    }
-  });
-
-  it('long cases follow the house pattern: provision 2, facts applied 2, conclusion 1, variation 1, variation conclusion 1', () => {
-    for (const id of ['L05.long-reciprocal-case', 'L05.long-novation-case', 'L05.long-tender-case']) {
-      for (const seed of [1, 2, 3, 4, 5, 6]) {
-        const q = build<LongQuestion>(id, seed);
-        const heads = q.steps.map((s) => /^(Provision|Facts applied|Conclusion|Variation conclusion|Variation):/.exec(s.text)?.[1]);
-        expect(heads, id).toEqual(['Provision', 'Facts applied', 'Conclusion', 'Variation', 'Variation conclusion']);
-        expect(q.steps.map((s) => s.marks), id).toEqual([2, 2, 1, 1, 1]);
-        expect(q.prompt.text, id).toMatch(/\(b\) What would your answer be if/);
-      }
-    }
-  });
-
   it('no learner-facing text names a case, a source or an unfilled token', () => {
     for (const t of templates) {
       for (let seed = 1; seed <= 10; seed++) {
@@ -206,37 +160,37 @@ describe('L05 hand-worked checks', () => {
     expect(400000 + (400000 - 100000) / 2).toBe(550000);
     const seen = new Set<number>();
     for (let seed = 1; seed <= 60; seed++) {
-      const q = build<NumericQuestion>('L05.num-joint-contribution', seed);
+      const q = build<McqQuestion>('L05.num-joint-contribution-mcq', seed);
       const [total = 0] = rupeesIn(q.prompt.text);
       const f = readRecovered(q.prompt.text) ?? -1;
       seen.add(f);
-      expect(q.answer).toBe((total - (f * total) / 3) / 2);
+      expect(sumOf(q)).toBe((total - (f * total) / 3) / 2);
     }
     expect(seen).toEqual(new Set([0, 0.25, 0.5, 0.75, 1]));
   });
 
   it('a named bill takes the whole payment, whatever the dates', () => {
     for (let seed = 1; seed <= 30; seed++) {
-      const q = build<NumericQuestion>('L05.num-appropriation-debtor', seed);
+      const q = build<McqQuestion>('L05.num-appropriation-debtor-mcq', seed);
       const bills = readBills(q.prompt.tables?.[0]);
       const no = /is for (Bill \d+)\./.exec(q.prompt.text)?.[1];
       const [paid = 0] = rupeesIn(q.prompt.text);
       expect(no).not.toBe(bills[0]?.no);
-      expect(q.answer).toBe((bills.find((b) => b.no === no)?.amount ?? 0) - paid);
+      expect(sumOf(q)).toBe((bills.find((b) => b.no === no)?.amount ?? 0) - paid);
     }
   });
 
   it('order of time starts at the oldest bill, and a time-barred bill still counts', () => {
     let barred = 0;
     for (let seed = 1; seed <= 40; seed++) {
-      const q = build<NumericQuestion>('L05.num-appropriation-order', seed);
+      const q = build<McqQuestion>('L05.num-appropriation-order-mcq', seed);
       const [a, b] = readBills(q.prompt.tables?.[0]);
       const [paid = 0] = rupeesIn(q.prompt.text);
-      expect(q.answer).toBe((a?.amount ?? 0) + (b?.amount ?? 0) - paid);
+      expect(sumOf(q)).toBe((a?.amount ?? 0) + (b?.amount ?? 0) - paid);
       if (/is barred by the law of limitation/.test(q.prompt.text)) {
         barred++;
         expect(datesIn(q.prompt.tables?.[0]?.rows.flat().join(' ') ?? '').some((d) => d < 20230000)).toBe(true);
-        expect(q.errors.find((e) => e.key === true)?.value).toBe((b?.amount ?? 0) - paid);
+        expect(keyOf(q)).toBe((b?.amount ?? 0) - paid);
       }
     }
     expect(barred).toBeGreaterThan(5);
@@ -246,25 +200,13 @@ describe('L05 hand-worked checks', () => {
     // A hand-worked case: ₹ 1,20,000, ₹ 1,80,000 and ₹ 3,00,000; ₹ 1,50,000 paid; the middle bill takes ₹ 45,000.
     expect((150000 * 180000) / 600000).toBe(45000);
     for (let seed = 1; seed <= 30; seed++) {
-      const q = build<NumericQuestion>('L05.num-appropriation-equal', seed);
+      const q = build<McqQuestion>('L05.num-appropriation-equal-mcq', seed);
       const bills = readBills(q.prompt.tables?.[0]);
       const no = /goes towards (Bill \d+)\?/.exec(q.prompt.text)?.[1];
       const [paid = 0] = rupeesIn(q.prompt.text);
       const total = bills.reduce((s, b) => s + b.amount, 0);
-      expect(q.answer).toBe((paid * (bills.find((b) => b.no === no)?.amount ?? 0)) / total);
-      expect(q.errors.find((e) => e.key === true)?.value).toBe(paid / 3);
-    }
-  });
-
-  it('the appropriation case works from the barred bill to the due bill and never reaches the future one', () => {
-    for (let seed = 1; seed <= 30; seed++) {
-      const q = build<SetQuestion>('L05.set-appropriation-case', seed);
-      const rows = q.prompt.tables?.[0]?.rows ?? [];
-      const amount = (s: string) => rupeesIn(rows.find((r) => r[3] === s)?.[2] ?? '')[0] ?? 0;
-      const [paid = 0] = rupeesIn(q.prompt.text);
-      const b = q.items[1] as NumericQuestion;
-      expect(b.answer).toBe(amount('Barred by limitation') + amount('Due') - paid);
-      expect(optionOf(q.items[0] as McqQuestion)).toMatch(/not yet due/);
+      expect(sumOf(q)).toBe((paid * (bills.find((b) => b.no === no)?.amount ?? 0)) / total);
+      expect(keyOf(q)).toBe(paid / 3);
     }
   });
 

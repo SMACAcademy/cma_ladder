@@ -1,26 +1,24 @@
 /**
  * L05 appropriation of payments (c4, Sections 59 to 61): the debtor's choice, the creditor's choice,
- * order of time, debts of equal standing, and a case set.
+ * order of time, and debts of equal standing.
  *
  * Debts are printed as a table of bills. Bill numbers and row order are scrambled, so a learner must
  * read the dates; `verify` reads the same table back and works the answer from it.
  */
-import type { CommonError, McqQuestion, NumericQuestion, SetQuestion, Table, TfQuestion } from '@/content/types';
+import type { CommonError, NumericQuestion, Table } from '@/content/types';
 import { rich, table } from '@/content/rich';
 import type { Template } from '../api';
 import type { Rng } from '../rng';
+import { mcqTwins } from '../shared/mcqTwin';
 import {
   FIRMS,
   ICA,
-  TF_ASK,
   WHOLE_ANSWER,
   bankMcq,
   bankTf,
   datesIn,
   dayText,
   err,
-  mcqBody,
-  mcqOk,
   meta,
   near,
   numericBody,
@@ -76,7 +74,7 @@ export const numApproDebtorTemplate: Template<NumericQuestion> = {
     const amounts = [rng.step(60000, 240000, 10000), rng.step(60000, 240000, 10000), rng.step(60000, 240000, 10000)] as [number, number, number];
     const bills = drawBills(rng, amounts);
     const named = rng.pick(bills.slice(1));
-    const paid = rng.step(30000, named.amount - 10000, 10000);
+    const paid = rng.step(30000, named.amount - 10000, 30000);
     const total = sumOf(bills.map((b) => b.amount));
     const answer = named.amount - paid;
     return numericBody({
@@ -93,6 +91,7 @@ export const numApproDebtorTemplate: Template<NumericQuestion> = {
         err(named.amount, 'Let the creditor apply the payment to the oldest bill.', 'Under Section 59, the creditor must follow the debtor’s intimation.', true),
         err(total - paid, 'Gave the balance of all the bills.', 'The question asks about the named bill alone.'),
         err(paid, 'Gave the payment instead of the balance.', 'The payment reduces the bill; what remains is the difference.'),
+        err(named.amount - paid / 3, 'Divided the payment equally among the three bills.', 'The debtor named one bill, so the whole payment goes there.'),
       ],
     });
   },
@@ -144,6 +143,7 @@ export const numApproOrderTemplate: Template<NumericQuestion> = {
           : err(latestFirst, 'Applied the payment to the latest bill first.', 'Section 61 starts with the oldest debt.', true),
         err(total - paid, 'Gave the balance of all the bills.', 'The question asks about one bill.'),
         err(second, 'Left this bill untouched.', 'The payment is more than the oldest bill, so the surplus reaches this one.'),
+        err(paid - first, 'Gave what reaches this bill, not what remains of it.', 'The question asks for the part still unpaid.'),
       ],
     });
   },
@@ -435,115 +435,4 @@ export const tfApproTemplate = bankTf({
   hints: ['Sections 59, 60 and 61 work in that order: debtor, creditor, then the rule of law.'],
 });
 
-// ---------------------------------------------------------------- c4: case set
-
-const SET_ID = 'L05.set-appropriation-case';
-const SET_VERSION = 1;
-
-export const APPRO_SET = {
-  no: 'No, because that bill is not yet due and payable',
-  yes: 'Yes, because a creditor may apply a payment to any debt',
-  barred: 'No, because that bill is barred by limitation',
-  wait: 'Yes, but only after the debtor agrees',
-} as const;
-
-const told = (d: string, c: string, no: string) => `Had ${d} told ${c} when paying that the money was for ${no}, ${c} would have had to apply it to that bill.`;
-const free = (d: string, c: string, no: string) => `Had ${d} told ${c} when paying that the money was for ${no}, ${c} could still have applied it to the oldest bill.`;
-
-export const setApproCaseTemplate: Template<SetQuestion> = {
-  ...meta(SET_ID, 'c4', 'set', 'complex', 5, SET_VERSION),
-  generate(rng, ctx): Body<SetQuestion> | null {
-    const { debtor: d, creditor: c } = pair(rng);
-    const first = rng.step(50000, 150000, 10000);
-    const second = first + rng.step(60000, 200000, 10000);
-    const third = rng.step(60000, 200000, 10000);
-    const [n1 = '', n2 = '', n3 = ''] = rng.shuffle(BILL_NOS);
-    const paid = first + rng.step(10000, second - first - 10000, 10000);
-    const rows = rng.shuffle([
-      [n1, '12 May 2022', rupees(first), 'Barred by limitation'],
-      [n2, '20 June 2026', rupees(second), 'Due'],
-      [n3, '15 January 2027', rupees(third), 'Falls due on its date'],
-    ]);
-    const answer = first + second - paid;
-    const id = (n: number) => `gen:${SET_ID}:${SET_VERSION}:${ctx.seed}#${n}`;
-    const base = { templateId: SET_ID, topicId: 'L05', conceptId: 'c4', difficulty: 'complex' as const, conventions: [], hints: [], working: [] };
-    const mcq = mcqBody(rng, {
-      prompt: rich(`(a) May ${c} apply any of the money to ${n3}?`),
-      conventions: [],
-      hints: [],
-      working: [],
-      explanation: 'Section 60 allows a creditor to reach only a lawful debt actually due and payable.',
-      correct: APPRO_SET.no,
-      errors: [
-        err(APPRO_SET.yes, 'Let the creditor reach a debt not yet due.', 'Section 60 is limited to a lawful debt actually due and payable.', true),
-        err(APPRO_SET.barred, 'Mixed up the bills.', 'The bill asked about is the future one, and limitation is not its problem.'),
-        err(APPRO_SET.wait, 'Added a condition the Act does not have.', 'The bill is simply not within Section 60 until it is due.'),
-      ],
-    });
-    const num = numericBody({
-      prompt: rich(`(b) ${c} applies the money first to ${n1} and the rest to ${n2}. How much of ${n2} remains unpaid?`),
-      conventions: [WHOLE_ANSWER],
-      hints: [],
-      working: [],
-      explanation: `${rupees(paid)} clears ${rupees(first)} of ${n1}, and the rest reduces ${n2} to ${rupees(answer)}.`,
-      answer,
-      errors: [
-        err(second - paid, 'Skipped the time-barred bill.', 'Section 60 lets the creditor apply the money to the barred bill first, and the facts say it did.', true),
-        err(first + second + third - paid, 'Gave the balance of all the bills.', 'The question asks about one bill.'),
-      ],
-    });
-    if (mcq === null || num === null) return null;
-    const truth = rng.bool();
-    const statement = truth ? told(d, c, n2) : free(d, c, n2);
-    const reason = 'Under Section 59, a payment made with express intimation of the debt to be discharged must, if accepted, be applied to that debt.';
-    const tf: Omit<TfQuestion, 'id'> = {
-      ...base,
-      kind: 'tf',
-      marks: 2,
-      prompt: rich(`(c) ${TF_ASK}\n\n${statement}`),
-      explanation: `${truth ? 'True' : 'False'}. ${reason}`,
-      answer: truth,
-      reason,
-      errors: [truth ? err(false, 'Rejected a correct statement of the law.', reason, true) : err(true, 'Gave the creditor the choice despite the debtor’s direction.', reason, true)],
-    };
-    return {
-      prompt: rich(
-        `${d} owes ${c} the three bills below. On ${PAYDAY}, ${d} pays ${rupees(paid)} without saying which bill it is for, and nothing else shows which bill is meant. Answer each part.`,
-        [table(['Bill', 'Date', 'Amount', 'Status'], rows)],
-      ),
-      conventions: [ICA, 'All three bills are lawful debts.'],
-      hints: ['The debtor is silent, so Section 60 gives the creditor a choice, within limits.', 'Part (c) goes back to the first rule: what if the debtor had spoken?'],
-      working: [{ title: 'Part (b)', text: `${rupees(paid)} - ${rupees(first)} = ${rupees(paid - first)}; ${rupees(second)} - ${rupees(paid - first)} = ${rupees(answer)}` }],
-      explanation: 'Silence by the debtor gives the creditor a choice among lawful debts due and payable, time-barred ones included; a direction by the debtor would have bound the creditor.',
-      items: [
-        { ...base, ...mcq, id: id(1), kind: 'mcq', marks: 1 } as McqQuestion,
-        { ...base, ...num, id: id(2), kind: 'numeric', marks: 2 } as NumericQuestion,
-        { ...tf, id: id(3) } as TfQuestion,
-      ],
-    };
-  },
-  verify(q) {
-    const rows = q.prompt.tables?.[0]?.rows ?? [];
-    const byStatus = (s: string) => rows.find((r) => r[3] === s);
-    const barred = byStatus('Barred by limitation');
-    const due = byStatus('Due');
-    const future = byStatus('Falls due on its date');
-    const [paid] = rupeesIn(q.prompt.text);
-    const [a, b, c] = q.items;
-    if (barred === undefined || due === undefined || future === undefined || paid === undefined) return false;
-    if (a?.kind !== 'mcq' || b?.kind !== 'numeric' || c?.kind !== 'tf') return false;
-    const first = rupeesIn(barred[2] ?? '')[0] ?? 0;
-    const second = rupeesIn(due[2] ?? '')[0] ?? 0;
-    const statement = c.prompt.text.split('\n\n')[1] ?? '';
-    const verdict = /would have had to apply it/.test(statement) ? true : /could still have applied it/.test(statement) ? false : undefined;
-    return (
-      mcqOk(a, APPRO_SET.no) &&
-      a.prompt.text.includes(future[0] ?? '?') &&
-      near(b.answer, first + second - paid) &&
-      verdict === c.answer &&
-      sumOf(q.items.map((i) => i.marks)) === q.marks
-    );
-  },
-};
-
-export const appropriationTemplates: Template[] = [numApproDebtorTemplate, numApproOrderTemplate, numApproEqualTemplate, mcqApproRuleTemplate, tfApproTemplate, setApproCaseTemplate];
+export const appropriationTemplates: Template[] = [...mcqTwins([numApproDebtorTemplate, numApproOrderTemplate, numApproEqualTemplate]), mcqApproRuleTemplate, tfApproTemplate];

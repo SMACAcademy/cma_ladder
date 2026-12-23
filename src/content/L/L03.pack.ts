@@ -49,13 +49,13 @@ const concepts: Concept[] = [
   {
     id: 'c6',
     title: 'Exceptions to privity',
-    oneLiner: 'Trusts, written family settlements, marriage contracts, assignment, acknowledgement or estoppel, covenants running with land and agency connect an outsider to a contract.',
+    oneLiner: 'Trusts, written family settlements, marriage contracts, assignment, acknowledgement or estoppel, and agency connect an outsider to a contract.',
     links: ['c5'],
   },
   {
     id: 'c7',
     title: 'Exceptions to "no consideration, no contract"',
-    oneLiner: 'Section 25(1), (2) and (3), completed gifts, agency, bailment and charitable subscriptions on which the promisee has acted.',
+    oneLiner: 'Section 25(1), (2) and (3), completed gifts, agency, guarantee, remission, and charitable subscriptions on which the promisee has acted.',
     links: ['c3', 'c4'],
   },
 ];
@@ -170,9 +170,9 @@ const lesson: LessonBlock[] = [
     type: 'steps',
     title: 'Two tests to keep apart',
     steps: [
-      { title: 'Is the promise supported?', md: 'Look for consideration under Section 2(d). If there is none, look for an exception: Section 25(1), (2) or (3), a completed gift, agency, bailment or a charitable subscription acted on.' },
-      { title: 'Who may sue on it?', md: 'Only a party. A **stranger to the consideration** may be a party. A **stranger to the contract** is not, unless one of seven exceptions connects that person to it: a trust, a family settlement reduced to writing, a marriage contract, an assignment (of a contract involving no personal skill), an acknowledgement or estoppel, a covenant running with the land, or an agency.' },
-      { title: 'Write the answer', md: 'Provision with its section, the facts applied, the conclusion. If the question adds "What would be your answer if...", apply the rule again to the changed facts and conclude again.' },
+      { title: 'Is the promise supported?', md: 'Look for consideration under Section 2(d). If there is none, look for an exception: Section 25(1), (2) or (3), a completed gift, agency, guarantee, remission or a charitable subscription acted on.' },
+      { title: 'Who may sue on it?', md: 'Only a party. A **stranger to the consideration** may be a party. A **stranger to the contract** is not, unless one of six exceptions connects that person to it: a trust, a family settlement reduced to writing, a marriage contract, an assignment (of a contract involving no personal skill), an acknowledgement or estoppel, or an agency.' },
+      { title: 'Choose the reason, not only the verdict', md: 'Options often share a verdict. “No: nothing was given in return” and “No: only an act can be consideration” both say no, but only the first states the rule. Read each reason against the section.' },
     ],
   },
   {
@@ -182,11 +182,12 @@ const lesson: LessonBlock[] = [
       head: ['Exception', 'Conditions', 'Source'],
       rows: [
         ['Natural love and affection', 'In writing; registered; near relation; made out of natural love and affection', 'Section 25(1)'],
-        ['Past voluntary act', 'A promise to compensate, wholly or in part, a person who has already voluntarily done something for the promisor, or something the promisor was legally compellable to do. The promisor must have existed when the act was done, and must mean to compensate', 'Section 25(2)'],
+        ['Past voluntary act', 'A promise to pay a person back, wholly or in part, for a voluntary act already done for the promisor, or for doing what the law could compel the promisor to do. The promisor must have existed when the act was done, and must mean to compensate', 'Section 25(2)'],
         ['Time-barred debt', 'In writing; signed by the person to be charged or an authorised agent; to pay wholly or in part', 'Section 25(3)'],
         ['Completed gift', 'A gift actually made, as between donor and donee', 'Explanation 1 to Section 25'],
         ['Agency', 'No consideration is needed to create an agency', 'Section 185'],
-        ['Bailment', 'Goods delivered for a purpose may be kept without any charge', 'Section 148'],
+        ['Guarantee', 'A benefit to the borrower is enough; the guarantor need receive nothing', 'Section 127'],
+        ['Remission', 'A promisee may give up a part of what is due, or all of it', 'Section 63'],
         ['Charitable subscription', 'The promisee, relying on the promise, has taken on a liability', 'Decided cases'],
       ],
     },
@@ -214,9 +215,9 @@ const card = (n: number, conceptId: string, front: string, back: string, example
 });
 
 const cards: Card[] = [
-  card(1, 'c1', 'Definition of consideration (Section 2(d))', 'When, at the desire of the promisor, the promisee or any other person has done or abstained, does or abstains, or promises to do or abstain from something, that act, abstinence or promise is consideration.', 'Delivering bricks at a buyer’s request is consideration for the promise to pay.', 'Thinking consideration means only money.'),
+  card(1, 'c1', 'Definition of consideration (Section 2(d))', 'An act, an abstinence or a promise, at the desire of the promisor, by the promisee or anyone else. It may be past (has done), present (does) or future (promises to do).', 'Delivering bricks at a buyer’s request is consideration for the promise to pay.', 'Thinking consideration means only money.'),
   card(2, 'c1', 'The three forms of consideration', 'An act (doing something), an abstinence (holding back from something one is free to do) and a promise.', 'Giving up a genuine claim at the debtor’s request is an abstinence.', 'Thinking that doing nothing can never be consideration.'),
-  card(3, 'c1', 'Reciprocal promises (Section 2(f))', 'Promises that form the consideration, or part of the consideration, for each other are reciprocal promises.', 'A promise to deliver a sofa next month and a promise to pay for it then.', 'Thinking a contract needs an act before it exists.'),
+  card(3, 'c1', 'Reciprocal promises (Section 2(f))', 'Two promises are reciprocal when each is given, wholly or in part, in return for the other.', 'A promise to deliver a sofa next month and a promise to pay for it then.', 'Thinking a contract needs an act before it exists.'),
   card(4, 'c2', 'At the desire of the promisor', 'The act, abstinence or promise must be at the desire of the promisor. A benefit that the promisor did not ask for is not consideration under Section 2(d).', 'A market built at a municipal officer’s request is no consideration for a trader’s later promise.', 'Looking for a benefit instead of the promisor’s desire.'),
   card(5, 'c2', 'From the promisee or any other person', 'Under Section 2(d) consideration may be given by the promisee or by someone else. English law requires it to move from the promisee.', 'A parent pays the seller, and the seller’s promise is made to the child.', 'Applying the English rule to an Indian problem.'),
   card(6, 'c2', 'Real, not illusory', 'Consideration must be real: a promise that is physically or legally impossible, or too uncertain to be understood, gives the promisor nothing.', 'A promise to double savings by a spell is no consideration.', 'Treating any form of words as a promise of value.'),
@@ -230,15 +231,16 @@ const cards: Card[] = [
   card(14, 'c5', 'Stranger to consideration', 'A person who gave no consideration but to whom the promise was made is a party and can sue, because Section 2(d) lets anyone give consideration.', 'A clerk promised a pension by a shop buyer, in return for a low price from the seller, can sue the buyer.', 'Mixing up a stranger to the consideration with a stranger to the contract.'),
   card(15, 'c6', 'Exceptions to privity: trust and family settlements', 'A beneficiary can enforce a trust. Where the terms of a family settlement are reduced to writing, a member of the family for whom it provides can enforce it.', 'A widowed parent provided for in a written family settlement can claim the allowance.', 'Applying the rule of privity without looking for an exception.'),
   card(16, 'c6', 'Exceptions to privity: acknowledgement and assignment', 'A promisor who acknowledges an obligation to a third person by words or conduct, in effect as that person’s agent, cannot deny it. An assignee of a contract can enforce it, unless the contract involves personal skill.', 'A person who writes "I hold this sum for you" can be sued by the addressee.', 'Treating every promise to pay a third person as an acknowledgement.'),
-  card(17, 'c6', 'Exceptions to privity: agency and covenants on land', 'A principal can enforce a contract made by an agent within authority and in the name of the principal. A later buyer of land with notice of a covenant affecting it is bound by that covenant, and the successor of the seller may enforce it.', 'A buyer who knew of a promise not to build on a lawn is bound by it.', 'Thinking a covenant ends when the land is sold.'),
+  card(17, 'c6', 'Exceptions to privity: agency', 'A principal can enforce a contract made by an agent within authority and in the name of the principal.', 'An agent signs an order “for” a principal; the principal may sue the seller.', 'Treating a buyer who later makes a gift of the goods as an agent.'),
   card(18, 'c7', 'Natural love and affection (Section 25(1))', 'A promise without consideration binds if it is in writing, registered, between near relations and made out of natural love and affection. All four are needed.', 'A registered promise by a parent to a child binds; an unregistered one does not.', 'Stopping at writing, or at the relationship.'),
-  card(19, 'c7', 'Past voluntary act (Section 25(2))', 'A promise to compensate, wholly or in part, a person who has already voluntarily done something for the promisor, or something the promisor was legally compellable to do, binds. The promisor must have existed when the act was done and must intend to compensate.', 'A promise to reward a person who returned a lost wallet binds.', 'Applying it to an act done for someone other than the promisor, or for a company not yet formed.'),
+  card(19, 'c7', 'Past voluntary act (Section 25(2))', 'A promise to pay a person back, wholly or in part, for a voluntary act already done for the promisor, or for doing what the law could compel the promisor to do, binds. The promisor must have existed when the act was done and must intend to compensate.', 'A promise to reward a person who returned a lost wallet binds.', 'Applying it to an act done for someone other than the promisor, or for a company not yet formed.'),
   card(20, 'c7', 'Time-barred debt (Section 25(3))', 'A promise in writing, signed by the person to be charged or an authorised agent, to pay wholly or in part a debt barred by the law of limitation binds.', 'A signed note to pay part of an old debt binds for that part.', 'Accepting an oral promise, or thinking the whole debt revives.'),
-  card(21, 'c7', 'Completed gifts, agency and bailment', 'A gift actually made stands (Explanation 1 to Section 25). No consideration is needed to create an agency (Section 185) or a bailment (Section 148).', 'A donor cannot take back a chain handed over as a gift.', 'Mixing up a gift actually made with a promise of a gift.'),
+  card(21, 'c7', 'Completed gifts and agency', 'A gift actually made stands (Explanation 1 to Section 25). No consideration is needed to create an agency (Section 185).', 'A donor cannot take back a chain handed over as a gift.', 'Mixing up a gift actually made with a promise of a gift.'),
   card(22, 'c7', 'Charitable subscriptions', 'A promise to contribute to a charity binds once the promisee, relying on it, has taken on a liability to carry out the purpose.', 'A secretary signs with builders, relying on the promised donations.', 'Thinking every promise to a charity binds at once.'),
   card(23, 'c1', 'The double aspect of consideration', 'Consideration is quid pro quo, something in return. It may be seen as some benefit to the promisor or some detriment to the promisee.', 'A seller gains the price, and the buyer gives it up.', 'Looking at one side only, or at a benefit the promisor never asked for.'),
   card(24, 'c2', 'Lawful consideration (Section 10)', 'Consideration must not be unlawful, immoral or opposed to public policy. Having something in return is not enough; it must be lawful.', 'A promise to carry goods past a customs post without paying duty is no good consideration.', 'Thinking any real consideration will do.'),
   card(25, 'c6', 'Exceptions to privity: marriage contracts', 'A person for whom a marriage contract or arrangement makes provision can sue on that provision, though not a party to it.', 'A spouse provided for by a promise to the spouse’s parent can sue on it.', 'Thinking only the parties to a marriage arrangement can enforce it.'),
+  card(26, 'c7', 'Guarantee and remission', 'Guarantee (Section 127): what is done for the borrower is consideration enough, though the guarantor receives nothing. Remission (Section 63): a promisee may give up a part of what is due without any return.', 'A lender who takes half of a debt in full settlement cannot claim the rest.', 'Asking what the guarantor, or the creditor, got in return.'),
 ];
 
 // ---------------------------------------------------------------- hand-written questions
@@ -267,30 +269,6 @@ const handwritten: Question[] = [
     answer: true,
     reason: 'Section 2(d) names a promise as consideration, and promises that support each other are reciprocal promises under Section 2(f).',
     errors: [{ value: false, mistake: 'Thought something must be done before there is consideration.', why: 'A return promise is enough.', key: true }],
-  },
-  {
-    ...base(2, 'c1', 'tf', 'easy', 2),
-    kind: 'tf',
-    prompt: { text: `${TF_ASK}\n\nThe word "consideration" in the Indian Contract Act means the money paid under a contract.` },
-    conventions: [ACT],
-    hints: ['What three things does Section 2(d) name?'],
-    working: [{ title: 'Check the statement', text: 'Section 2(d) speaks of an act, an abstinence or a promise, not only of money.' }],
-    explanation: 'False. Consideration may be an act, an abstinence or a promise.',
-    answer: false,
-    reason: 'Section 2(d) defines consideration as an act, abstinence or promise at the desire of the promisor, which need not be money.',
-    errors: [{ value: true, mistake: 'Thought only money counts.', why: 'Goods, services and giving up a right can all be consideration.', key: true }],
-  },
-  {
-    ...base(3, 'c3', 'tf', 'easy', 2),
-    kind: 'tf',
-    prompt: { text: `${TF_ASK}\n\nDeepika Sood freely sells a used scooter worth ${r(55000)} to Anuj Vora for ${r(5000)}. The sale is void because the price is too low.` },
-    conventions: [ACT],
-    hints: ['Was the consent free? Does the law weigh the price?'],
-    working: [{ title: 'Check the statement', text: 'Explanation 2 to Section 25: a freely agreed contract is not void merely because the consideration is inadequate.' }],
-    explanation: 'False. The sale is valid.',
-    answer: false,
-    reason: 'Under Explanation 2 to Section 25 an agreement to which consent is freely given is not void merely because the consideration is inadequate.',
-    errors: [{ value: true, mistake: 'Thought the price must match the value.', why: 'The law requires consideration, not equal value.', key: true }],
   },
   {
     ...base(4, 'c4', 'mcq', 'easy', 1),
@@ -349,7 +327,7 @@ const handwritten: Question[] = [
   {
     ...base(7, 'c6', 'mcq', 'medium', 1),
     kind: 'mcq',
-    prompt: { text: 'Which of these is NOT an exception to the rule that a stranger to a contract cannot sue on it?' },
+    prompt: { text: 'Privity of contract keeps an outsider from suing. Which of these is NOT an exception to it?' },
     conventions: [ACT],
     hints: ['Each exception gives the outsider some link to the contract beyond a wish to benefit.'],
     working: [{ title: 'Apply the rule', text: 'Trusts, assignment and acknowledgement are recognised exceptions. A mere intention to benefit someone is not.' }],
@@ -368,21 +346,48 @@ const handwritten: Question[] = [
     ],
   },
   {
-    ...base(8, 'c7', 'long', 'complex', 7),
-    kind: 'long',
-    prompt: {
-      text: `Prakriti Saikia’s cattle strayed onto a highway while Prakriti was away. Bipin Doshi, a passer-by, without being asked by anyone, drove them home and fed them for two days. On returning, Prakriti promised orally to pay Bipin ${r(6000)}, but later refused. Can Bipin enforce the promise? What would be your answer if Bipin had driven the cattle home at Prakriti’s request made by telephone, with nothing said about payment, and Prakriti had promised the ${r(6000)} afterwards? Answer under the Indian Contract Act, 1872.`,
-    },
+    ...base(9, 'c7', 'mcq', 'complex', 1),
+    kind: 'mcq',
+    prompt: { text: `Prakriti’s cattle strayed onto a highway while Prakriti was away. Bipin, a passer-by whom no one had asked, drove them home and fed them. On returning, Prakriti promised by word of mouth to pay Bipin ${r(6000)}, and later refused. Can Bipin enforce the promise?` },
     conventions: [ACT],
-    hints: ['Was the act at the desire of the promisor? If not, which exception may help?', 'In the variation, the desire of the promisor is present.'],
-    working: [{ title: 'Plan the answer', text: 'State the provision with its section, apply it to each fact, conclude, then repeat for the changed facts.' }],
-    explanation: 'Bipin can enforce the promise under Section 25(2). On the changed facts: Bipin can enforce the promise, as the act is past consideration under Section 2(d).',
-    steps: [
-      { text: 'Provision: Under Section 2(d), an act is consideration only if done at the desire of the promisor. Under Section 25(2), a promise to compensate, wholly or in part, a person who has already voluntarily done something for the promisor is not void for want of consideration; it need not be in writing.', marks: 2 },
-      { text: 'Facts applied: Nobody asked Bipin to act, so Section 2(d) is not met. But Bipin voluntarily did something for Prakriti, the promisor, and Prakriti then promised to compensate Bipin.', marks: 2 },
-      { text: 'Conclusion: Bipin can enforce the promise under Section 25(2), though it was oral.', marks: 1 },
-      { text: 'Variation: An act done at the promisor’s request before the promise is past consideration, which Section 2(d) covers by the words "has done".', marks: 1 },
-      { text: 'Variation conclusion: Bipin can enforce the promise, as the act is past consideration under Section 2(d).', marks: 1 },
+    hints: ['Was the act at the desire of the promisor? If not, which exception may help?'],
+    working: [
+      { title: 'Section 2(d)', text: 'Nobody asked Bipin to act, so there is no consideration.' },
+      { title: 'Section 25(2)', text: 'Bipin chose to do something for Prakriti, and Prakriti then promised to pay for it. That promise binds, and it need not be in writing.' },
+    ],
+    explanation: 'Yes, under Section 25(2). Had Prakriti asked for the help by telephone, the act would have been past consideration under Section 2(d) instead.',
+    options: [
+      { id: 'a', text: 'Yes: the help was given at the desire of Prakriti' },
+      { id: 'b', text: 'Yes: Section 25(2) covers a promise to pay for a voluntary act' },
+      { id: 'c', text: 'No: there is no consideration, so the promise is void' },
+      { id: 'd', text: 'No: Section 25(2) needs a promise in writing' },
+    ],
+    answer: 'b',
+    errors: [
+      { value: 'c', mistake: 'Stopped at Section 2(d).', why: 'There is no consideration, but Section 25(2) is an exception made for this case.', key: true },
+      { value: 'a', mistake: 'Read a desire into the facts.', why: 'Prakriti was away and had asked for nothing.' },
+      { value: 'd', mistake: 'Took the condition of another exception.', why: 'Writing is needed under Section 25(1) and (3), not under Section 25(2).' },
+    ],
+  },
+  {
+    ...base(10, 'c5', 'mcq', 'medium', 1),
+    kind: 'mcq',
+    prompt: { text: `At the desire of Harsh, and in return for a shop that Harsh sells cheaply, Tara promises Sagar by a signed letter to pay Sagar ${r(4000)} a month. In a separate deal, Harsh pays Tara to paint Meher’s house. Tara does neither. Who can sue Tara on the promise that concerns them?` },
+    conventions: [ACT],
+    hints: ['To whom was each promise made?'],
+    working: [{ title: 'Apply the rule', text: 'The letter makes Sagar a party, though Harsh gave the consideration. The promise to paint was made to Harsh, so Meher is a stranger to that contract.' }],
+    explanation: 'Sagar only. Sagar is a stranger to the consideration; Meher is a stranger to the contract.',
+    options: [
+      { id: 'a', text: 'Both Sagar and Meher' },
+      { id: 'b', text: 'Meher, but not Sagar' },
+      { id: 'c', text: 'Sagar, but not Meher' },
+      { id: 'd', text: 'Neither Sagar nor Meher' },
+    ],
+    answer: 'c',
+    errors: [
+      { value: 'a', mistake: 'Thought a benefit gives a right to sue.', why: 'Meher would gain from the painting but was promised nothing.', key: true },
+      { value: 'd', mistake: 'Thought only the person who gives consideration can sue.', why: 'Section 2(d) lets Harsh give the consideration for the promise to Sagar.' },
+      { value: 'b', mistake: 'Turned the two strangers round.', why: 'The promise was made to Sagar, while Meher was only to receive a benefit.' },
     ],
   },
 ];
@@ -397,7 +402,7 @@ const ladder = [
   questionLevel(T, 3, 'recognition', 'Forms and times of consideration', 10, 0.8, {
     kinds: ['tf', 'mcq'],
     difficulty: ['easy'],
-    handwrittenIds: hw(1, 2, 3, 4),
+    handwrittenIds: hw(1, 4),
   }),
   questionLevel(T, 4, 'practice', 'Good consideration and adequacy', 8, 0.7, {
     kinds: ['mcq', 'tf'],
@@ -412,26 +417,24 @@ const ladder = [
     handwrittenIds: hw(6, 7),
   }, { hintsOpen: true }),
   questionLevel(T, 6, 'medium', 'Exceptions to the rule', 6, 0.7, {
-    templateIds: ['L03.mcq-which-exception', 'L03.tf-exceptions', 'L03.mcq-privity-exception'],
+    templateIds: ['L03.mcq-which-exception', 'L03.tf-exceptions', 'L03.mcq-privity-exception', 'L03.mcq-exceptions-wrong'],
   }),
   questionLevel(T, 7, 'medium', 'Past acts and low prices', 6, 0.7, {
     templateIds: ['L03.mcq-past-present-future', 'L03.tf-past-present-future', 'L03.mcq-adequacy'],
   }),
   questionLevel(T, 8, 'complex', 'Does the exception really apply?', 6, 0.7, {
-    kinds: ['mcq', 'set'],
+    kinds: ['mcq'],
     difficulty: ['complex'],
   }),
   questionLevel(T, 9, 'mixed', 'Mixed review', 10, 0.7, {
-    kinds: ['tf', 'mcq', 'set', 'long'],
+    kinds: ['tf', 'mcq'],
     difficulty: ['easy', 'medium', 'complex'],
-    handwrittenIds: hw(8),
+    handwrittenIds: hw(10),
   }),
   questionLevel(T, 10, 'challenge', 'Challenge', 10, 0.6, {
     kinds: ['tf', 'mcq'],
     difficulty: ['medium', 'complex'],
-  }),
-  questionLevel(T, 11, 'long', 'Case answers', 2, 0.6, {
-    templateIds: ['L03.long-adequacy-case', 'L03.long-privity-case', 'L03.long-exception-case'],
+    handwrittenIds: hw(9),
   }),
 ];
 
@@ -440,7 +443,7 @@ const ladder = [
 const glossary = [
   { term: 'Consideration', definition: 'An act, abstinence or promise, done or made at the desire of the promisor by the promisee or any other person (Section 2(d)).' },
   { term: 'Abstinence', definition: 'Holding back from doing something one is free to do, such as not bringing a suit.' },
-  { term: 'Reciprocal promises', definition: 'Promises that form the consideration, or part of the consideration, for each other (Section 2(f)).' },
+  { term: 'Reciprocal promises', definition: 'Promises given, wholly or in part, in return for each other (Section 2(f)).' },
   { term: 'Past consideration', definition: 'Consideration given before the promise, at the desire of the promisor.' },
   { term: 'Present (executed) consideration', definition: 'Consideration that moves at the same moment as the promise.' },
   { term: 'Future (executory) consideration', definition: 'Consideration that is still to be given when the promise is made.' },
@@ -451,7 +454,7 @@ const glossary = [
   { term: 'Stranger to consideration', definition: 'A party to a promise who gave no consideration personally; such a person can sue in India.' },
   { term: 'Assignment', definition: 'The transfer of a contractual right to another person, who can then enforce it; a contract involving personal skill cannot be enforced this way.' },
   { term: 'Quid pro quo', definition: 'Something in return: the idea behind consideration.' },
-  { term: 'Covenant running with the land', definition: 'A promise about land that binds a later buyer who knew of it and may be enforced by the successor of the seller.' },
+  { term: 'Remission', definition: 'Giving up a part of what is due, or all of it, which needs no consideration (Section 63).' },
   { term: 'Time-barred debt', definition: 'A debt whose recovery by suit is barred by the law of limitation.' },
   { term: 'Completed gift', definition: 'A gift actually made, which stays valid between donor and donee without consideration (Explanation 1 to Section 25).' },
 ];

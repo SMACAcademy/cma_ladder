@@ -33,7 +33,6 @@ const LADDER: [string, string, number, number][] = [
   ['L07.L08', 'complex', 6, 0.7],
   ['L07.L09', 'mixed', 10, 0.7],
   ['L07.L10', 'challenge', 10, 0.6],
-  ['L07.L11', 'long', 3, 0.6],
 ];
 
 function stubTemplate(q: Question): Template {
@@ -117,11 +116,11 @@ describe('L07 topic pack', () => {
     expect(pack.glossary.length).toBeGreaterThanOrEqual(10);
   });
 
-  it('has at least 15 templates, every concept exercised by more than one kind and at more than one difficulty', () => {
+  it('has at least 15 templates, every concept exercised by two of them and at more than one difficulty', () => {
     expect(templates.length).toBeGreaterThanOrEqual(15);
     for (const [id] of CONCEPT_TITLES) {
       const own = templates.filter((t) => t.conceptId === id);
-      expect(new Set(own.map((t) => t.kind)).size, id).toBeGreaterThanOrEqual(2);
+      expect(own.length, id).toBeGreaterThanOrEqual(2);
       expect(new Set(own.map((t) => t.difficulty)).size, id).toBeGreaterThanOrEqual(2);
     }
   });
@@ -137,7 +136,7 @@ describe('L07 topic pack', () => {
     expect(hw4.options.find((o) => o.id === hw4.answer)?.text).toBe('₹ 28,000 from Sunita’s property');
   });
 
-  it('ladder has the eleven levels with the agreed kinds, counts and pass marks', () => {
+  it('ladder has the ten levels with the agreed kinds, counts and pass marks', () => {
     expect(pack.ladder.map((l) => [l.id, l.kind, l.count, l.passMark])).toEqual(LADDER);
     expect(pack.ladder.find((l) => l.kind === 'guided')?.hintsOpen).toBe(true);
   });
@@ -178,14 +177,13 @@ describe('L07 topic pack', () => {
   });
 
   it('hand-written questions pass the text and marks rules and state the Act', () => {
-    expect(pack.handwritten.map((q) => q.id)).toEqual(Array.from({ length: 9 }, (_, i) => `hw:L07:${String(i + 1).padStart(2, '0')}`));
+    expect(pack.handwritten.map((q) => q.id)).toEqual(['01', '02', '03', '04', '05', '06', '07', '10', '11', '12'].map((n) => `hw:L07:${n}`));
     const count = (k: QuestionKind) => pack.handwritten.filter((q) => q.kind === k).length;
-    expect([count('tf'), count('mcq'), count('long')]).toEqual([3, 4, 2]);
+    expect([count('tf'), count('mcq')]).toEqual([3, 7]);
     for (const q of pack.handwritten) {
       expect(issuesOf(q), q.id).toEqual([]);
       expect(q.conventions, q.id).toContain(ACT);
       if ('errors' in q) expect(q.errors.filter((e) => e.key === true), q.id).toHaveLength(1);
-      if (q.kind === 'long') expect(q.steps[0]?.text.startsWith('Provision: ')).toBe(true);
     }
   });
 

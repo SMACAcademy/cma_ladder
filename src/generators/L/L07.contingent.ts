@@ -2,14 +2,13 @@
  * L07 contingent contracts (Sections 31 to 36, with Section 30 for wagers): what makes a contract
  * contingent (c1), when it can be enforced (c2) and how it differs from a wager (c3).
  */
-import type { LongQuestion } from '@/content/types';
 import type { Template } from '../api';
-import { ACT, bankMcq, bankTf, caseTemplate, err, eventSet, fill, meta, pickVars, readBack, type Body, type LawCase, type McqScenario, type SetEvent, type TfEntry } from './L07.shared';
+import { bankMcq, bankTf, err, type McqScenario, type TfEntry } from './L07.shared';
 
 // ---------------------------------------------------------------- c1: true/false on the essentials
 
 export const ESSENTIALS: TfEntry[] = [
-  { id: 'definition', text: 'A contingent contract is a contract to do or not to do something if some event, collateral to the contract, does or does not happen.', answer: true, reason: 'Section 31 gives this meaning to a contingent contract.', mistake: 'Thought a contingent contract is something other than this.', why: 'This is what Section 31 says.' },
+  { id: 'definition', text: 'In a contingent contract, performance depends on whether an uncertain event outside the contract happens.', answer: true, reason: 'Section 31 gives this meaning to a contingent contract.', mistake: 'Thought a contingent contract is something other than this.', why: 'This is what Section 31 says.' },
   { id: 'insurance', text: 'A contract of insurance against fire is a contingent contract.', answer: true, reason: 'The insurer’s promise to pay depends on an uncertain event collateral to the contract, the fire, so it falls within Section 31.', mistake: 'Took a premium paid in advance to make the contract unconditional.', why: 'The premium is paid either way, but the insurer pays only if the fire happens.' },
   { id: 'certain-date', text: 'A promise to pay a fixed sum on a stated calendar date is not a contingent contract.', answer: true, reason: 'The date is bound to arrive, so performance does not depend on an uncertain event and Section 31 does not apply.', mistake: 'Treated any future date as a contingency.', why: 'Section 31 needs an event that may or may not happen.' },
   { id: 'collateral', text: 'A buyer’s promise to pay for goods when the seller delivers them is not a contingent contract.', answer: true, reason: 'Delivery is the seller’s own promise under the contract, not an event collateral to it, so Section 31 is not met.', mistake: 'Treated the other party’s performance as a collateral event.', why: 'A collateral event stands apart from the promises the parties exchange.' },
@@ -33,7 +32,7 @@ export const tfEssentialsTemplate = bankTf({
   difficulty: 'easy',
   entries: ESSENTIALS,
   key: ESSENTIALS_KEY,
-  version: 2,
+  version: 3,
   hints: ['Is performance tied to an uncertain event?', 'Does that event stand apart from the promises exchanged?'],
 });
 
@@ -46,12 +45,12 @@ const noFuture = (key?: true) => err('No: a contract cannot depend on a future e
 const noExpectation = (key?: true) => err('No: it is a mere expectation until the event happens', 'Treated the contract as not yet made.', 'The contract binds from the start; only enforcement waits.', key);
 const noOutside = (key?: true) => err('No: the event is outside the control of both parties', 'Treated an outside event as fatal.', 'An event outside the parties’ control is the usual collateral event.', key);
 
-const YES_C = 'Yes: performance depends on an uncertain event collateral to the contract';
-const NO_DELIVERY = 'No: delivery is the seller’s own promise, not a collateral event';
-const NO_WILL = 'No: the event lies at the mere will of the promisor';
-const NO_DATE = 'No: the date is certain to arrive, so nothing is uncertain';
-const NO_OWN = 'No: the event is the promised performance itself, not a collateral event';
-const NO_ROUTINE = 'No: the event is almost a certainty, so nothing is truly uncertain';
+const YES_C = 'Yes: it depends on an uncertain outside event';
+const NO_DELIVERY = 'No: delivery is the seller’s own promise';
+const NO_WILL = 'No: it rests on the promisor’s mere wish';
+const NO_DATE = 'No: the date is certain to arrive';
+const NO_OWN = 'No: the work is the very thing paid for';
+const NO_ROUTINE = 'No: the event is almost a certainty';
 
 export const IS_CONTINGENT: McqScenario[] = [
   {
@@ -80,7 +79,7 @@ export const IS_CONTINGENT: McqScenario[] = [
     text: '{a} agrees to sell a machine to {b}, and {b} agrees to pay {x} when {a} delivers the machine.',
     answer: NO_DELIVERY,
     wrong: [err(YES_MONEY, 'Treated a later payment as contingent.', 'Payment after delivery is an ordinary exchange of promises.', true), err(YES_LATER, 'Treated a future act as a contingency.', 'The act is promised, so it is not collateral.'), err(YES_WRITTEN, 'Looked at the form of the promise.', 'Form does not make a contract contingent, and these facts do not even mention writing.')],
-    rule: 'Delivery is part of what the parties promised each other, not an event collateral to the contract, so this is a conditional contract and Section 31 is not met.',
+    rule: 'Delivery is part of what the parties promised each other, not an event collateral to the contract, so this is an ordinary exchange of promises and Section 31 is not met.',
   },
   {
     id: 'will',
@@ -120,7 +119,7 @@ export const mcqIsContingentTemplate = bankMcq({
   scenarios: IS_CONTINGENT,
   key: { plan: YES_C, crop: YES_C, licence: YES_C, delivery: NO_DELIVERY, will: NO_WILL, date: NO_DATE, 'own-act': NO_OWN, routine: NO_ROUTINE },
   hints: ['Ask whether the event is uncertain.', 'Ask whether the event stands apart from the promises exchanged and from the promisor’s mere wish.'],
-  version: 2,
+  version: 3,
 });
 
 // ---------------------------------------------------------------- c2: true/false on the rules
@@ -137,7 +136,7 @@ export const ENFORCEMENT: TfEntry[] = [
   { id: 's36-known', text: 'An agreement contingent on an impossible event is void only if the parties knew it was impossible.', answer: false, reason: 'Section 36 makes it void whether the impossibility is known to the parties or not.', mistake: 'Added a condition of knowledge.', why: 'Section 36 expressly leaves knowledge out of account.' },
   { id: 's35-before', text: 'A contract contingent on an event not happening within a fixed time can never be enforced before that time expires.', answer: false, reason: 'Section 35 allows enforcement before the fixed time expires if it becomes certain that the event will not happen.', mistake: 'Missed the second limb of the rule.', why: 'Certainty that the event will not happen is enough.' },
   { id: 's36-later', text: 'An agreement is void from the start under Section 36 if the event becomes impossible after the agreement is made.', answer: false, reason: 'Section 36 deals with an event already impossible; an event that becomes impossible later makes the contract void at that point under Section 32.', mistake: 'Treated later impossibility as impossibility from the start.', why: 'The contract was good until the event became impossible.' },
-  { id: 's34-death', text: 'Where a contract depends on how a living person will act at an unspecified time, the event becomes impossible only on that person’s death.', answer: false, reason: 'Under Section 34 the event is deemed impossible as soon as the person does anything that makes it impossible to act so within any definite time, or otherwise than under further contingencies.', mistake: 'Waited for death alone.', why: 'Section 34 looks at the person’s conduct, and a later turn of events is ignored.' },
+  { id: 's34-death', text: 'Where a contract depends on what a living person will do, and no time is fixed, the event becomes impossible only on that person’s death.', answer: false, reason: 'Under Section 34 the event is deemed impossible as soon as the person’s own act rules it out, even if a later turn of events could bring it back.', mistake: 'Waited for death alone.', why: 'Section 34 looks at the person’s conduct, and a later turn of events is ignored.' },
 ];
 
 const ENFORCEMENT_KEY: Record<string, boolean> = { 's32-wait': true, 's32-void': true, s33: true, s36: true, 's35-void': true, 's33-void': true, 's35-early-void': true, 's33-now': false, 's36-known': false, 's35-before': false, 's36-later': false, 's34-death': false };
@@ -264,57 +263,6 @@ export const mcqPositionTemplate = bankMcq({
   version: 2,
 });
 
-// ---------------------------------------------------------------- c2: case set
-
-export const EVENTS: SetEvent[] = [
-  { id: 'happened', text: '{a} agreed to buy {b}’s van for {x} if {b} is posted abroad. {b} has now been posted abroad.', answer: true, reason: 'Under Section 32 the contract can be enforced once the event has happened.', mistake: 'Thought more must happen.', why: 'The event has happened.' },
-  { id: 'pending', text: '{a} agreed to pay {b} {x} if the High Court allows {a}’s appeal. The appeal has been heard and judgment is reserved.', answer: false, reason: 'Under Section 32 the contract cannot be enforced unless and until the event has happened.', mistake: 'Claimed before the event.', why: 'The appeal has not yet been allowed.' },
-  { id: 'none-possible', text: '{a} agreed to pay {b} {x} if the Lakeview cinema is not reopened. The cinema has been pulled down and the land sold for a road.', answer: true, reason: 'Under Section 33 the contract can be enforced when the happening of the event becomes impossible.', mistake: 'Called it void under Section 32.', why: 'This contract depends on the event not happening.' },
-  { id: 'none-early', text: '{a} agreed to pay {b} {x} if the Lakeview cinema is not reopened. It has been closed for repairs for six months.', answer: false, reason: 'Under Section 33 the contract can be enforced only when reopening becomes impossible, and not before.', mistake: 'Took “not yet” for “never”.', why: 'The cinema can still reopen.' },
-  { id: 'time-gone', text: '{a} agreed to pay {b} {x} if the export order arrives by 30 June. It is now July and the order has not arrived.', answer: false, reason: 'Under Section 35 the contract became void when the time expired without the event.', mistake: 'Allowed the event after the time fixed.', why: 'The time is part of the contingency.' },
-  { id: 'certain-early', text: '{a} agreed to pay {b} {x} if no permit is granted to the {co} Quarry before 31 December. In August the State abolished such permits for good.', answer: true, reason: 'Under Section 35 the contract may be enforced before the time expires if it becomes certain that the event will not happen.', mistake: 'Waited for the date.', why: 'It is already certain that no permit will be granted.' },
-  { id: 'further-contingency', text: '{a} agreed to pay {b} {x} if {c} sells the {co} brand to {b}. No date was fixed. {c} has sold the brand outright to {d}, who may some day sell it on.', answer: false, reason: 'Under Section 34 the event is deemed impossible once it could happen only under further contingencies, so under Section 32 the contract is void.', mistake: 'Relied on the chance of a later sale.', why: 'Section 34 ignores further contingencies.' },
-  { id: 'already-dead', text: '{a} agreed to pay {b} {x} if {c} attests the deed. Unknown to both, {c} had died before they agreed.', answer: false, reason: 'Under Section 36 an agreement contingent on an impossible event is void, known or not.', mistake: 'Relied on the parties not knowing.', why: 'Section 36 makes knowledge irrelevant.' },
-];
-
-export const setEnforcementTemplate = eventSet({
-  id: 'L07.set-enforcement',
-  conceptId: 'c2',
-  intro: 'Each of the agreements below is separate from the others, and nothing else has happened.',
-  claim: (l) => `Agreement (${l}) can be enforced today by the person to whom the promise was made.`,
-  events: EVENTS,
-  key: { happened: true, pending: false, 'none-possible': true, 'none-early': false, 'time-gone': false, 'certain-early': true, 'further-contingency': false, 'already-dead': false },
-  hints: ['Sort each agreement: event happening, event not happening, or a fixed time?', 'Then ask where it stands today.'],
-  summary: 'Sections 32 to 36 decide each agreement: look at whether it depends on the event happening or not happening, whether a time is fixed, and whether the event has become impossible.',
-});
-
-// ---------------------------------------------------------------- c2: law case
-
-export const ENFORCE_CASES: LawCase[] = [
-  {
-    text: '{a}, a builder, agreed to pay {b}, a land agent, {x} if the town planning authority approved {a}’s layout plan by 31 December. The authority had not approved the plan by that date. It approved the plan the following February, and {b} now claims the {x}.',
-    ask: 'Can {b} enforce the agreement? What would be your answer if no date had been fixed for the approval?',
-    provision: 'Under Section 35, a contingent contract to do something if a specified uncertain event happens within a fixed time becomes void if the event has not happened when the time expires. Under Section 32, a contract contingent on an uncertain future event can be enforced once that event has happened.',
-    applied: 'The promise depended on approval by 31 December. That date passed without approval, and the approval in February came after the time fixed.',
-    conclusion: 'The contract became void when 31 December passed, so {b} cannot enforce it.',
-    variation: 'With no date fixed, the contract depends simply on the event happening, so Section 32 applies and the approval in February satisfies it.',
-    variationConclusion: '{b} could enforce the agreement and recover the {x}.',
-    hints: ['Is a time fixed for the event?', 'Section 35 and Section 32 answer the two limbs.'],
-  },
-  {
-    text: '{a} promised to lend {b} {x} if {c} sold the Nashik orchard to {b}. No date was fixed. {c} has now sold the orchard to {d} by a registered deed. {b} says that {d} may resell the orchard one day, and asks {a} to treat the promise as still alive.',
-    ask: 'Is the promise still alive? What would be your answer if {c} had only said that a sale to {d} was being considered?',
-    provision: 'Under Section 34, where the event is the way a person will act at an unspecified time, the event is deemed impossible when that person does anything that makes it impossible to act so within any definite time, or otherwise than under further contingencies. Under Section 32, a contract becomes void if the event becomes impossible.',
-    applied: 'The event was the future conduct of {c}, a living person, with no time fixed. Having sold to {d}, {c} could now sell to {b} only if {d} first resold, which is a further contingency.',
-    conclusion: 'The event is deemed impossible and the contract is void, so the promise is not alive.',
-    variation: 'A sale that is only being considered does nothing to make the event impossible, so under Section 32 the contract stands but cannot yet be enforced.',
-    variationConclusion: 'The promise would still be alive, and {b} could enforce it once {c} sold the orchard to {b}.',
-    hints: ['Whose conduct is the event, and is a time fixed?', 'Does a chance of resale keep the event possible?'],
-  },
-];
-
-export const longEnforcementTemplate = caseTemplate({ id: 'L07.long-enforcement-case', conceptId: 'c2', difficulty: 'complex', cases: ENFORCE_CASES });
-
 // ---------------------------------------------------------------- c3: wager or contingent contract?
 
 export const WAGER = 'A wagering agreement, void under Section 30';
@@ -380,54 +328,10 @@ export const mcqWagerTemplate = bankMcq({
   hints: ['Does each side stand to win or lose on the event?', 'Has either side any real interest in the event besides the stake?'],
 });
 
-// ---------------------------------------------------------------- c3: distinguish
-
-export const DISTINCTIONS = [
-  'Meaning: a contingent contract is a contract to do or not to do something if a collateral event does or does not happen (Section 31); a wager is a promise to give money or money’s worth on an uncertain event on which each side simply wins or loses.',
-  'Reciprocal promises: a contingent contract need not have them; in a wager each party promises to pay if the event goes against that party.',
-  'Uncertain event: in a contingent contract the event is collateral to a real bargain; in a wager the uncertain event is the core of the agreement.',
-  'Nature: a contingent contract need not be a wager; a wager is always contingent in nature.',
-  'Interest: the parties to a contingent contract have a real interest in the subject matter; the parties to a wager have none beyond the stake.',
-  'Winning and losing: a contingent contract is not based on mutual winning and losing; in a wager one side must win and the other must lose.',
-  'Effect: a contingent contract is valid and can be enforced once its condition is met; a wagering agreement is void (Section 30) and no suit lies to recover what is won.',
-] as const;
-
-const DISTINGUISH_PROMPTS = [
-  '{a} says that insuring a warehouse is no different from betting on a cricket match, since each depends on chance. Distinguish a contingent contract from a wagering agreement on seven points.',
-  '{a} runs a study group on the Contract Act. Set out for the group seven differences between a contingent contract and a wagering agreement.',
-  '{a} believes that a contingent contract and a wager are both void because each depends on an uncertain event. Explain to {a}, on seven points, how they differ.',
-] as const;
-
-export const longDistinguishTemplate: Template<LongQuestion> = {
-  ...meta('L07.long-distinguish', 'c3', 'long', 'medium', 7, 2),
-  generate(rng): Body<LongQuestion> {
-    return {
-      prompt: { text: fill(rng.pick(DISTINGUISH_PROMPTS), pickVars(rng)) },
-      conventions: [ACT],
-      hints: ['Think of meaning, reciprocal promises, the uncertain event, nature, interest, winning and losing, and effect.'],
-      working: [{ title: 'Plan the answer', text: 'One mark for each point, stating the position in both.' }],
-      explanation: 'A contingent contract is a valid contract whose enforcement waits on a collateral event; a wager is a void agreement on which each side simply wins or loses.',
-      steps: DISTINCTIONS.map((text) => ({ text, marks: 1 })),
-    };
-  },
-  verify(q) {
-    return (
-      q.steps.length === DISTINCTIONS.length &&
-      q.steps.every((s, i) => s.text === DISTINCTIONS[i] && s.marks === 1) &&
-      q.steps.reduce((sum, s) => sum + s.marks, 0) === q.marks &&
-      DISTINGUISH_PROMPTS.some((pattern) => readBack(pattern, q.prompt.text) !== null) &&
-      q.conventions.includes(ACT)
-    );
-  },
-};
-
 export const contingentTemplates: Template[] = [
   tfEssentialsTemplate,
   mcqIsContingentTemplate,
   tfEnforcementTemplate,
   mcqPositionTemplate,
-  setEnforcementTemplate,
-  longEnforcementTemplate,
   mcqWagerTemplate,
-  longDistinguishTemplate,
 ];

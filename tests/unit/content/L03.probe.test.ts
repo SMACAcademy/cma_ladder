@@ -2,11 +2,11 @@
  * Examiner probe for L03. Every verdict is re-derived from the printed question alone by a rule table
  * written here from the Act and the current chapter, independent of the generators' banks and keys, for
  * seeds 1000 to 1400 of every template. Each table also fails if one of its branches never appears, so
- * every scenario, statement, situation and case is forced.
+ * every scenario and statement is forced.
  */
 import { describe, expect, it } from 'vitest';
 import { pack } from '@/content/L/L03.pack';
-import type { LongQuestion, McqQuestion, Question, SetQuestion, TfQuestion } from '@/content/types';
+import type { McqQuestion, Question, TfQuestion } from '@/content/types';
 import { buildQuestion } from '@/generators/api';
 import { visibleStrings } from '@/generators/harness';
 import { templates } from '@/generators/L/L03';
@@ -93,7 +93,6 @@ const MCQ: Record<string, Record<string, RegExp>> = {
     'is holding that sum': /^Acknowledgement/,
     'written deed': /^Assignment/,
     'naming': /agent$/,
-    'adjoining plots': /^Covenant/,
   },
   'L03.mcq-which-exception': {
     'signs a registered document': /Section 25\(1\)/,
@@ -102,7 +101,8 @@ const MCQ: Record<string, Record<string, RegExp>> = {
     'towards it': /Section 25\(3\)/,
     'gold chain': /Explanation 1/,
     'collect rents': /Section 185/,
-    bicycle: /Section 148/,
+    'guarantees the loan': /Section 127/,
+    'in full settlement': /Section 63/,
     'charitable school': /^Charitable/,
   },
   'L03.mcq-exception-met': {
@@ -167,30 +167,10 @@ const TF: Record<string, Record<string, boolean>> = {
     'pay part of': true,
     'take back a gift': false,
     'create an agency': true,
-    'is paid nothing': false,
+    'guarantee fails': false,
+    'smaller sum in full': true,
     'to a charity': false,
   },
-};
-
-const SET: Record<string, boolean> = {
-  'on that trust': true,
-  'written family settlement': true,
-  'marriage contract': true,
-  'adjoining plots': true,
-  'confirming that': true,
-  'right to the price': true,
-  'authorised agent': true,
-  'word of mouth': false,
-  'personal skill': false,
-  'birthday gift': false,
-  'lay the floors': false,
-  'give a job': false,
-  resold: false,
-};
-
-const LONG: Record<string, Record<string, [RegExp, RegExp]>> = {
-  'L03.long-privity-case': { 'a caterer': [/fails/, /would succeed/], 'long-serving clerk': [/succeeds/, /could not sue/] },
-  'L03.long-exception-case': { 'never registered': [/cannot enforce/, /could enforce/], borrowed: [/fails/, /would succeed .* not for the whole/], 'covered the roof': [/can enforce/, /could not enforce/] },
 };
 
 describe('L03 examiner probe, seeds 1000 to 1400', () => {
@@ -229,59 +209,9 @@ describe('L03 examiner probe, seeds 1000 to 1400', () => {
     });
   }
 
-  it('L03.set-outsider-enforce: every situation is served with the right verdict', () => {
-    const seen = new Set<string>();
-    for (const seed of SEEDS) {
-      const q = build<SetQuestion>('L03.set-outsider-enforce', seed);
-      formOk(q, q.templateId);
-      const lines = (q.prompt.text.split('\n\n')[1] ?? '').split('\n');
-      expect(lines).toHaveLength(3);
-      lines.forEach((line, n) => {
-        const key = hit(line, SET);
-        seen.add(key);
-        expect((q.items[n] as TfQuestion).answer, line).toBe(SET[key]);
-      });
-      expect(q.items.every((i) => i.id.startsWith(`gen:L03.set-outsider-enforce:2:${seed}#`))).toBe(true);
-    }
-    expect([...seen].sort()).toEqual(Object.keys(SET).sort());
-  });
-
-  for (const [id, table] of Object.entries(LONG)) {
-    it(`${id}: both limbs conclude as the Act requires, 2/2/1/1/1 of 7`, () => {
-      const seen = new Set<string>();
-      for (const seed of SEEDS) {
-        const q = build<LongQuestion>(id, seed);
-        formOk(q, id);
-        const key = hit(q.prompt.text, table);
-        seen.add(key);
-        const [first, second] = table[key] as [RegExp, RegExp];
-        expect(q.steps[2]?.text).toMatch(first);
-        expect(q.steps[4]?.text).toMatch(second);
-        expect(q.steps.map((s) => s.marks)).toEqual([2, 2, 1, 1, 1]);
-        expect(q.prompt.text.endsWith(ACT)).toBe(true);
-      }
-      expect([...seen].sort()).toEqual(Object.keys(table).sort());
-    });
-  }
-
-  it('L03.long-adequacy-case: both cases, and both limbs of Explanation 2 in the model', () => {
-    const seen = new Set<string>();
-    for (const seed of SEEDS) {
-      const q = build<LongQuestion>('L03.long-adequacy-case', seed);
-      formOk(q, q.templateId);
-      const free = /after being told its value/.test(q.prompt.text);
-      seen.add(String(free));
-      expect(q.steps[3]?.text).toMatch(free ? /no defence/ : /only if it finds/);
-      expect(q.steps[1]?.text).toMatch(/take the inadequacy into account/);
-      expect(q.steps.map((s) => s.marks)).toEqual([1, 1, 1, 1]);
-      expect(q.prompt.text.endsWith(ACT)).toBe(true);
-    }
-    expect(seen.size).toBe(2);
-  });
-
   it('every point of the chapter is reached by the pack', () => {
     const text = JSON.stringify(pack);
-    for (const point of ['double aspect', 'quid pro quo', 'executory', 'personal skill', 'reduced to writing', 'marriage contract', 'successor of the seller', 'in the name of the principal', 'existed when the act was done', 'Section 148', 'opposed to public policy', 'more than that is good consideration']) {
+    for (const point of ['double aspect', 'quid pro quo', 'executory', 'personal skill', 'reduced to writing', 'marriage contract', 'in the name of the principal', 'existed when the act was done', 'Section 127', 'Section 63', 'opposed to public policy', 'more than that is good consideration']) {
       expect(text, point).toContain(point);
     }
   });

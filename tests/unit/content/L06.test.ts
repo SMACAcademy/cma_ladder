@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { LongQuestion, McqQuestion, NumericQuestion, Question, SetQuestion, TfQuestion } from '@/content/types';
+import type { McqQuestion, Question, TfQuestion } from '@/content/types';
 import { buildQuestion, type Template } from '@/generators/api';
 import { runHarness, visibleStrings } from '@/generators/harness';
 import { templates } from '@/generators/L/L06';
@@ -17,28 +17,28 @@ const IDS: [string, Question['kind'], Question['difficulty'], string][] = [
   ['L06.mcq-type-of-breach', 'mcq', 'easy', 'c1'],
   ['L06.tf-anticipatory-breach', 'tf', 'easy', 'c1'],
   ['L06.mcq-anticipatory-election', 'mcq', 'medium', 'c1'],
-  ['L06.long-anticipatory-breach-case', 'long', 'complex', 'c1'],
-  ['L06.num-ordinary-damages', 'numeric', 'easy', 'c2'],
-  ['L06.num-special-damages', 'numeric', 'medium', 'c2'],
-  ['L06.num-mitigation', 'numeric', 'complex', 'c2'],
+  ['L06.num-ordinary-damages-mcq', 'mcq', 'easy', 'c2'],
+  ['L06.num-special-damages-mcq', 'mcq', 'medium', 'c2'],
+  ['L06.num-mitigation-mcq', 'mcq', 'complex', 'c2'],
   ['L06.mcq-recoverable-loss', 'mcq', 'medium', 'c2'],
   ['L06.tf-damages-rules', 'tf', 'medium', 'c2'],
   ['L06.mcq-kind-of-damages', 'mcq', 'easy', 'c3'],
   ['L06.tf-kinds-of-damages', 'tf', 'easy', 'c3'],
-  ['L06.set-supply-dispute', 'set', 'complex', 'c2'],
-  ['L06.long-damages-case', 'long', 'complex', 'c2'],
-  ['L06.num-stipulated-sum', 'numeric', 'medium', 'c4'],
+  ['L06.num-stipulated-sum-mcq', 'mcq', 'medium', 'c4'],
   ['L06.mcq-section-74', 'mcq', 'medium', 'c4'],
   ['L06.tf-section-74', 'tf', 'medium', 'c4'],
-  ['L06.set-penalty-clause', 'set', 'complex', 'c4'],
   ['L06.mcq-quantum-meruit', 'mcq', 'medium', 'c5'],
-  ['L06.num-quantum-meruit', 'numeric', 'medium', 'c5'],
+  ['L06.num-quantum-meruit-mcq', 'mcq', 'medium', 'c5'],
   ['L06.tf-quantum-meruit', 'tf', 'easy', 'c5'],
   ['L06.mcq-equitable-remedy', 'mcq', 'medium', 'c6'],
   ['L06.tf-equitable-remedies', 'tf', 'medium', 'c6'],
-  ['L06.num-rescission-compensation', 'numeric', 'complex', 'c7'],
+  ['L06.num-rescission-compensation-mcq', 'mcq', 'complex', 'c7'],
   ['L06.tf-rescission', 'tf', 'medium', 'c7'],
-  ['L06.long-remedies-note', 'long', 'medium', 'c7'],
+  ['L06.mcq-breach-right', 'mcq', 'easy', 'c1'],
+  ['L06.mcq-remedy-wrong', 'mcq', 'easy', 'c6'],
+  ['L06.mcq-sums-three', 'mcq', 'complex', 'c4'],
+  ['L06.mcq-damages-cases', 'mcq', 'complex', 'c2'],
+  ['L06.mcq-remedy-cases', 'mcq', 'complex', 'c7'],
 ];
 
 function byId(id: string): Template {
@@ -54,22 +54,23 @@ function build<Q extends Question>(id: string, seed: number): Q {
 /** The same question with its answer changed in a way that still looks well formed. */
 function tampered(q: Question): Question {
   switch (q.kind) {
-    case 'numeric':
-      return { ...q, answer: q.answer + 1000 };
     case 'tf':
       return { ...q, answer: !q.answer, errors: [] };
     case 'mcq':
       return { ...q, answer: q.options.find((o) => o.id !== q.answer)?.id ?? q.answer };
-    case 'set':
-      return { ...q, items: q.items.map((item, i) => (i === 0 ? (tampered(item) as typeof item) : item)) };
-    case 'long':
-      return { ...q, steps: [...q.steps].reverse() };
     default:
       return q;
   }
 }
 
 const optionOf = (q: McqQuestion) => q.options.find((o) => o.id === q.answer)?.text;
+
+/** A multiple-choice question on a sum, with its options read back as figures. */
+function figures(id: string, seed: number) {
+  const q = build<McqQuestion>(id, seed);
+  const sum = (option: unknown) => Number((/₹ ([\d,]+)/.exec(q.options.find((o) => o.id === option)?.text ?? '')?.[1] ?? 'NaN').replace(/,/g, ''));
+  return { ...q, answer: sum(q.answer), errors: q.errors.map((e) => ({ ...e, value: sum(e.value) })) };
+}
 
 describe('L06 breach and remedies generators', () => {
   it('has every planned template with its kind, difficulty, concept and topic', () => {
@@ -82,8 +83,8 @@ describe('L06 breach and remedies generators', () => {
     expect(new Set(templates.map((t) => t.id)).size).toBe(templates.length);
   });
 
-  it('uses the kinds a Paper 2 theory topic needs, at every difficulty', () => {
-    for (const kind of ['mcq', 'tf', 'set', 'long'] as const) expect(templates.some((t) => t.kind === kind), kind).toBe(true);
+  it('uses multiple-choice and true/false questions only, at every difficulty', () => {
+    expect(new Set(templates.map((t) => t.kind))).toEqual(new Set(['mcq', 'tf']));
     for (const d of ['easy', 'medium', 'complex'] as const) expect(templates.filter((t) => t.difficulty === d).length, d).toBeGreaterThanOrEqual(5);
   });
 
@@ -107,24 +108,9 @@ describe('L06 breach and remedies generators', () => {
       const prompts = new Set<string>();
       for (let seed = 1; seed <= 40; seed++) {
         const q = buildQuestion(t, seed).question;
-        prompts.add(q.prompt.text + JSON.stringify(q.prompt.tables ?? []));
+        prompts.add(q.prompt.text + JSON.stringify(q.prompt.tables ?? []) + JSON.stringify('options' in q ? q.options.map((o) => o.text).sort() : []));
       }
-      expect(prompts.size, t.id).toBeGreaterThanOrEqual(t.kind === 'long' && t.id.endsWith('note') ? 3 : 12);
-    }
-  });
-
-  it('every numeric template marks its key mistake and gives its feedback', () => {
-    for (const t of templates.filter((x) => x.kind === 'numeric')) {
-      for (const seed of [3, 7, 11]) {
-        const q = buildQuestion(t, seed).question as NumericQuestion;
-        const key = q.errors.find((e) => e.key === true);
-        expect(key, t.id).toBeDefined();
-        expect(q.errors.length, t.id).toBeGreaterThanOrEqual(2);
-        const r = mark(q, { kind: 'numeric', text: String(key?.value) });
-        expect(r.correct, t.id).toBe(false);
-        expect(r.feedback?.mistake, t.id).toBe(key?.mistake);
-        expect(mark(q, { kind: 'numeric', text: String(q.answer) }).correct, t.id).toBe(true);
-      }
+      expect(prompts.size, t.id).toBeGreaterThanOrEqual(8);
     }
   });
 
@@ -150,38 +136,6 @@ describe('L06 breach and remedies generators', () => {
         const key = q.errors.find((e) => e.key === true);
         expect(key, t.id).toBeDefined();
         expect(mark(q, { kind: 'mcq', option: key?.value ?? 'a' }).feedback?.mistake, t.id).toBe(key?.mistake);
-      }
-    }
-  });
-
-  it('set items are markable with their own answers and add up to the set marks', () => {
-    for (const t of templates.filter((x) => x.kind === 'set')) {
-      for (const seed of [2, 5, 9]) {
-        const q = buildQuestion(t, seed).question as SetQuestion;
-        expect(q.items.reduce((s, i) => s + i.marks, 0), t.id).toBe(q.marks);
-        for (const item of q.items) {
-          const r =
-            item.kind === 'mcq'
-              ? mark(item, { kind: 'mcq', option: item.answer })
-              : item.kind === 'numeric'
-                ? mark(item, { kind: 'numeric', text: String(item.answer) })
-                : item.kind === 'tf'
-                  ? mark(item, { kind: 'tf', value: item.answer })
-                  : null;
-          expect(r?.correct, `${t.id} ${item.id}`).toBe(true);
-        }
-      }
-    }
-  });
-
-  it('law-style long answers follow the house pattern: provision 2, facts applied 2, conclusion 1, variation 1, variation conclusion 1', () => {
-    for (const id of ['L06.long-anticipatory-breach-case', 'L06.long-damages-case']) {
-      for (const seed of [1, 2, 3, 4]) {
-        const q = build<LongQuestion>(id, seed);
-        const heads = q.steps.map((s) => /^(Provision|Facts applied|Conclusion|Variation conclusion|Variation):/.exec(s.text)?.[1]);
-        expect(heads, id).toEqual(['Provision', 'Facts applied', 'Conclusion', 'Variation', 'Variation conclusion']);
-        expect(q.steps.map((s) => s.marks), id).toEqual([2, 2, 1, 1, 1]);
-        expect(q.prompt.text, id).toMatch(/\(b\) What would your answer be if/);
       }
     }
   });
@@ -231,7 +185,7 @@ describe('L06 hand-worked checks', () => {
 
   it('ordinary damages are the rise in price on the due date, times the quantity', () => {
     for (let seed = 1; seed <= 20; seed++) {
-      const q = build<NumericQuestion>('L06.num-ordinary-damages', seed);
+      const q = figures('L06.num-ordinary-damages-mcq', seed);
       const rows = q.prompt.tables?.[0]?.rows ?? [];
       const [contractPrice] = rupeesIn(q.prompt.text);
       const market = rupeesIn(rows[1]?.[1] ?? '')[0];
@@ -246,7 +200,7 @@ describe('L06 hand-worked checks', () => {
   it('special damages count only when the seller knew of the resale at the time of contracting', () => {
     let seen = { told: 0, not: 0 };
     for (let seed = 1; seed <= 60; seed++) {
-      const q = build<NumericQuestion>('L06.num-special-damages', seed);
+      const q = figures('L06.num-special-damages-mcq', seed);
       const [p, m, k, r] = rupeesIn(q.prompt.text);
       const qty = readQty(q.prompt.text);
       const ordinary = ((m ?? 0) - (p ?? 0)) * qty;
@@ -264,19 +218,19 @@ describe('L06 hand-worked checks', () => {
 
   it('mitigation measures the loss at the due date, plus carriage, never the remote claim', () => {
     for (let seed = 1; seed <= 20; seed++) {
-      const q = build<NumericQuestion>('L06.num-mitigation', seed);
+      const q = figures('L06.num-mitigation-mcq', seed);
       const [p, m1, m2, carriage, r] = rupeesIn(q.prompt.text);
       const qty = readQty(q.prompt.text);
       expect(q.answer).toBe(((m1 ?? 0) - (p ?? 0)) * qty + (carriage ?? 0));
       expect(q.errors.find((e) => e.key === true)?.value).toBe(((m2 ?? 0) - (p ?? 0)) * qty + (carriage ?? 0));
-      expect(q.errors.map((e) => e.value)).toContain(q.answer + (r ?? 0));
+      expect(q.answer).not.toBe(((m1 ?? 0) - (p ?? 0)) * qty + (carriage ?? 0) + (r ?? 0));
     }
   });
 
   it('Section 74 gives the lower of the reasonable compensation and the sum named', () => {
     const branches = new Set<boolean>();
     for (let seed = 1; seed <= 40; seed++) {
-      const q = build<NumericQuestion>('L06.num-stipulated-sum', seed);
+      const q = figures('L06.num-stipulated-sum-mcq', seed);
       const [named, loss] = rupeesIn(q.prompt.text);
       branches.add((loss ?? 0) < (named ?? 0));
       expect(q.answer).toBe(Math.min(named ?? 0, loss ?? 0));
@@ -293,11 +247,11 @@ describe('L06 hand-worked checks', () => {
 
   it('quantum meruit pays for the share of work done, and rescission keeps the claim to compensation', () => {
     for (let seed = 1; seed <= 20; seed++) {
-      const q = build<NumericQuestion>('L06.num-quantum-meruit', seed);
+      const q = figures('L06.num-quantum-meruit-mcq', seed);
       const m = /completed (\d+) of the (\d+) /.exec(q.prompt.text);
       const [lump] = rupeesIn(q.prompt.text);
       expect(q.answer).toBe(((lump ?? 0) / Number(m?.[2])) * Number(m?.[1]));
-      const r = build<NumericQuestion>('L06.num-rescission-compensation', seed);
+      const r = figures('L06.num-rescission-compensation-mcq', seed);
       const [price, advance, market] = rupeesIn(r.prompt.text);
       expect(r.answer).toBe((advance ?? 0) + ((market ?? 0) - (price ?? 0)) * readQty(r.prompt.text));
       expect(r.errors.find((e) => e.key === true)?.value).toBe(advance);

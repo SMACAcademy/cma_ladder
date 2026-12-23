@@ -2,9 +2,9 @@
  * L03 what consideration is: its forms (c1), the essentials of good consideration (c2), adequacy (c3)
  * and past, present and future consideration (c4).
  */
-import type { LongQuestion, McqQuestion, TfQuestion } from '@/content/types';
+import type { McqQuestion, TfQuestion } from '@/content/types';
 import type { Template } from '../api';
-import { ACT, bankMcq, bankTf, err, fill, findOne, meta, pickVars, type Body, type McqScenario, type TfEntry } from './L03.shared';
+import { bankMcq, bankTf, err, type McqScenario, type TfEntry } from './L03.shared';
 
 // ---------------------------------------------------------------- c1: the form consideration takes
 
@@ -231,7 +231,7 @@ export const mcqGoodConsiderationTemplate: Template<McqQuestion> = bankMcq({
   version: 2,
 });
 
-const ESSENTIAL_STATEMENTS: TfEntry[] = [
+export const ESSENTIAL_STATEMENTS: TfEntry[] = [
   { id: 'desire', text: 'An act done at the desire of a third person can be consideration for a promise, so long as it benefits the promisor.', answer: false, reason: 'Section 2(d) requires the act, abstinence or promise to be at the desire of the promisor; a benefit does not replace that desire.', mistake: 'Looked for a benefit instead of the promisor’s desire.', why: 'The test in Section 2(d) is whose desire it was.' },
   { id: 'any-person', text: 'Under the Indian Contract Act, consideration may move from the promisee or from any other person.', answer: true, reason: 'Section 2(d) says “the promisee or any other person”, so consideration need not come from the promisee personally.', mistake: 'Applied the English rule that consideration must move from the promisee.', why: 'Section 2(d) is wider than the English rule.' },
   { id: 'abstinence', text: 'Holding back from doing something can be consideration.', answer: true, reason: 'Section 2(d) includes abstaining from doing something, such as not bringing a suit one could bring, at the desire of the promisor.', mistake: 'Thought only a positive act counts.', why: 'Section 2(d) names abstinence with acts and promises.' },
@@ -244,7 +244,7 @@ const ESSENTIAL_STATEMENTS: TfEntry[] = [
   { id: 'extra-fee', text: 'A client’s promise to pay an advocate more than the agreed fee, for the same work, is supported by consideration.', answer: false, reason: 'The advocate is already legally bound to do that work for the agreed fee, so nothing new is given for the further promise.', mistake: 'Treated work already owed as something new.', why: 'A person who only does what is already owed gives nothing fresh.' },
   { id: 'double-aspect', text: 'Consideration means something in return: some benefit to the promisor or some detriment to the promisee.', answer: true, reason: 'This is the double aspect of consideration, often called quid pro quo, and Section 2(d) adds that it must be at the desire of the promisor.', mistake: 'Thought consideration has only one side.', why: 'It may be seen as a benefit to one party or a detriment to the other.' },
   { id: 'nothing-return', text: 'A promise is supported by consideration even if nothing at all is given in return for it.', answer: false, reason: 'Consideration is quid pro quo, something in return, so a promise with nothing in return has no consideration.', mistake: 'Took a bare promise for a bargain.', why: 'The law enforces a bargain, not a bare promise.' },
-  { id: 'reciprocal', text: 'Promises that form the consideration for each other are called reciprocal promises.', answer: true, reason: 'Section 2(f) gives this name to promises that form the consideration, or part of the consideration, for each other.', mistake: 'Thought a promise cannot be consideration for another promise.', why: 'Section 2(d) includes a promise as consideration.' },
+  { id: 'reciprocal', text: 'Two promises given in return for each other are called reciprocal promises.', answer: true, reason: 'Section 2(f) gives this name to promises that are, in whole or in part, the price of each other.', mistake: 'Thought a promise cannot be consideration for another promise.', why: 'Section 2(d) includes a promise as consideration.' },
   { id: 'after-promise', text: 'Consideration must always be given at the same moment as the promise.', answer: false, reason: 'Section 2(d) covers what the promisee has done, does or promises to do, so consideration may be past, present or future.', mistake: 'Thought the two must happen together.', why: 'The words of Section 2(d) cover all three times.' },
   { id: 'both-sides', text: 'A promise to make a gift of money is supported by consideration, because the promisee will be pleased to receive it.', answer: false, reason: 'A wish to receive a gift is no act, abstinence or promise at the desire of the promisor, so Section 2(d) is not met.', mistake: 'Treated a feeling as consideration.', why: 'Moral or personal satisfaction is not an act, abstinence or promise.' },
 ];
@@ -258,7 +258,7 @@ export const tfEssentialsTemplate: Template<TfQuestion> = bankTf({
   entries: ESSENTIAL_STATEMENTS,
   key: ESSENTIAL_VERDICTS,
   hints: ['Go through Section 2(d) word by word: at whose desire, from whom, in what form, and when.', 'Consideration must be real and lawful, and more than an existing legal duty.'],
-  version: 2,
+  version: 3,
 });
 
 // ---------------------------------------------------------------- c3: adequacy
@@ -342,71 +342,6 @@ export const mcqAdequacyTemplate: Template<McqQuestion> = bankMcq({
   hints: ['Is there some consideration, however small, or none at all?', 'Explanation 2 to Section 25 deals with inadequacy, and with what a court may do with it.'],
 });
 
-// ---------------------------------------------------------------- c3: 4-mark case on adequacy
-
-interface ShortCase {
-  id: string;
-  facts: string;
-  applied: string;
-  conclusion: string;
-}
-
-const ADEQUACY_PROVISION = 'Under Explanation 2 to Section 25, an agreement to which the consent of the promisor is freely given is not void merely because the consideration is inadequate.';
-const ADEQUACY_PROVISION_2 = 'The court may, however, take the inadequacy into account in deciding whether the consent of the promisor was freely given.';
-
-export const ADEQUACY_CASES: ShortCase[] = [
-  {
-    id: 'shop-free',
-    facts: '{p} owned a shop worth {x}. Wishing to move abroad quickly, {p} agreed in writing to sell it to {q} for {y}, after being told its value by a valuer. Before the sale deed was signed {p} changed the plan and refused to go on, saying that the price was too low for the agreement to bind {p}. Decide.',
-    applied: '{p} knew the value and agreed freely. {y} is real consideration, though far below the value of {x}, and nothing suggests that the consent of {p} was not free.',
-    conclusion: 'The low price is no defence: the agreement binds {p}.',
-  },
-  {
-    id: 'machine-pressed',
-    facts: '{p}, an elderly owner of a machine worth {x}, sold it to {q}, a business adviser, for {y}. {p} says that {q} hurried the signing and that {p} did not understand the value of the machine, and asks the court to set the sale aside. Is the low price enough by itself to set the sale aside? Decide.',
-    applied: 'The gap between {x} and {y} does not by itself void the sale, but because {p} denies free consent, the court may treat the low price as evidence on that question, along with the other facts.',
-    conclusion: 'The low price is not enough by itself; the court may weigh it and will set the sale aside only if it finds that the consent of {p} was not free.',
-  },
-];
-
-const ADEQUACY_VERDICT: Record<string, RegExp> = { 'shop-free': /binds \S+/, 'machine-pressed': /only if it finds/ };
-
-const shortText = (c: ShortCase) => `${c.facts} ${ACT}`;
-
-export const longAdequacyTemplate: Template<LongQuestion> = {
-  ...meta('L03.long-adequacy-case', 'c3', 'long', 'medium', 4),
-  generate(rng): Body<LongQuestion> {
-    const c = rng.pick(ADEQUACY_CASES);
-    const v = pickVars(rng);
-    return {
-      prompt: { text: fill(shortText(c), v) },
-      conventions: [ACT],
-      hints: ['Is there some consideration here, however small?', 'What may a court do with a low price, and when?'],
-      working: [{ title: 'Plan the answer', text: 'State Explanation 2 to Section 25 in both its parts, apply it to the facts and conclude.' }],
-      explanation: fill(c.conclusion, v),
-      steps: [
-        { text: `Provision: ${ADEQUACY_PROVISION}`, marks: 1 },
-        { text: `Provision: ${ADEQUACY_PROVISION_2}`, marks: 1 },
-        { text: `Facts applied: ${fill(c.applied, v)}`, marks: 1 },
-        { text: `Conclusion: ${fill(c.conclusion, v)}`, marks: 1 },
-      ],
-    };
-  },
-  verify(q) {
-    const hit = findOne(ADEQUACY_CASES, shortText, q.prompt.text);
-    const verdict = hit === null ? undefined : ADEQUACY_VERDICT[hit.item.id];
-    return (
-      hit !== null &&
-      verdict !== undefined &&
-      verdict.test(q.steps[3]?.text ?? '') &&
-      q.steps.length === 4 &&
-      q.steps.every((s) => s.marks === 1) &&
-      q.steps[0]?.text === `Provision: ${ADEQUACY_PROVISION}` &&
-      q.conventions[0] === ACT
-    );
-  },
-};
-
 // ---------------------------------------------------------------- c4: past, present and future
 
 const PAST = 'Past consideration';
@@ -487,7 +422,7 @@ export const mcqTimeTemplate: Template<McqQuestion> = bankMcq({
   hints: ['Find the consideration first: it is what the promisor gets, not the promise itself.', 'Was it given before the promise, at the same moment, or is it still to come?'],
 });
 
-const TIME_STATEMENTS: TfEntry[] = [
+export const TIME_STATEMENTS: TfEntry[] = [
   { id: 'past-good', text: 'Under the Indian Contract Act, an act done before the promise, at the desire of the promisor, is good consideration.', answer: true, reason: 'Section 2(d) covers what the promisee “has done” at the desire of the promisor, so past consideration is good in India.', mistake: 'Applied the English rule that past consideration is no consideration.', why: 'The words “has done” in Section 2(d) cover past acts.' },
   { id: 'past-bad', text: 'Past consideration can never support a promise under the Indian Contract Act.', answer: false, reason: 'Section 2(d) covers what the promisee “has done” at the desire of the promisor, so past consideration is good in India.', mistake: 'Applied the English rule that past consideration is no consideration.', why: 'The words “has done” in Section 2(d) cover past acts.' },
   { id: 'past-unasked', text: 'A past act done without the desire of the promisor is consideration within Section 2(d).', answer: false, reason: 'Section 2(d) needs the desire of the promisor at every point of time; an unasked past act can help only through Section 25(2).', mistake: 'Treated every past act as past consideration.', why: 'The desire of the promisor is needed whether the act is past, present or future.' },
@@ -516,7 +451,6 @@ export const basicsTemplates: Template[] = [
   mcqGoodConsiderationTemplate,
   tfEssentialsTemplate,
   mcqAdequacyTemplate,
-  longAdequacyTemplate,
   mcqTimeTemplate,
   tfTimeTemplate,
 ] as Template[];

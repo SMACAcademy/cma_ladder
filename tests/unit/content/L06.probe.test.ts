@@ -6,7 +6,7 @@
  * the template can produce never appears.
  */
 import { describe, expect, it } from 'vitest';
-import type { LongQuestion, McqQuestion, NumericQuestion, Question, SetQuestion, TfQuestion } from '@/content/types';
+import type { McqQuestion, Question, TfQuestion } from '@/content/types';
 import { buildQuestion } from '@/generators/api';
 import { templates } from '@/generators/L/L06';
 
@@ -23,6 +23,12 @@ function build<Q extends Question>(id: string, seed: number): Q {
   return buildQuestion(t, seed).question as Q;
 }
 
+/** A multiple-choice question on a sum, with its options read back as figures. */
+function figures(id: string, seed: number) {
+  const q = build<McqQuestion>(id, seed);
+  const sum = (option: unknown) => Number((/₹ ([\d,]+)/.exec(q.options.find((o) => o.id === option)?.text ?? '')?.[1] ?? 'NaN').replace(/,/g, ''));
+  return { ...q, answer: sum(q.answer), errors: q.errors.map((e) => ({ ...e, value: sum(e.value) })) };
+}
 const toNum = (s: string | undefined) => Number((s ?? '').replace(/,/g, ''));
 
 /** The rupee amount printed right after `before` (a regex source ending just before '₹ '). */
@@ -68,7 +74,7 @@ function mcqShape(q: McqQuestion, id: string) {
 }
 
 /** Every numeric wrong answer is the exact figure its named mistake produces. */
-function numErrors(q: Pick<NumericQuestion, 'errors' | 'answer'>, slips: Record<string, number>, id: string) {
+function numErrors(q: ReturnType<typeof figures>, slips: Record<string, number>, id: string) {
   expect(q.errors.some((e) => e.key === true), id).toBe(true);
   for (const e of q.errors) {
     const want = slips[e.mistake];
@@ -104,7 +110,7 @@ const ANTICIPATORY: Rule[] = [
 const DAMAGES: Rule[] = [
   ['no-remote', /is not given for remote and indirect loss/, true],
   ['every-loss', /covers every loss .+ however remote or indirect/, false],
-  ['means-of-remedying', /the means that existed of remedying .+ must be taken into account/, true],
+  ['means-of-remedying', /the court looks at what .+ could have done to keep the loss down\.$/, true],
   ['wait-at-will', /may wait as long as .+ likes before buying/, false],
   ['knew-at-contract', /only if both .+ knew, when they made the contract, of the special circumstances/, true],
   ['knew-before-due', /learns of the special circumstances at any time before the due date/, false],
@@ -126,8 +132,8 @@ const KINDS: Rule[] = [
 const S74_RULES: Rule[] = [
   ['label-irrelevant', /calls the sum named liquidated damages or a penalty, the compensation under Section 74 cannot exceed that sum\.$/, true],
   ['label-decides', /calls the sum named liquidated damages it is always awarded in full/, false],
-  ['interest-may-be-penalty', /raises the rate of interest from the date of default may be a stipulation by way of penalty\.$/, true],
-  ['interest-always', /raises the rate of interest from the date of default is always enforced/, false],
+  ['interest-may-be-penalty', /raises the rate of interest after a default can be treated as a penalty\.$/, true],
+  ['interest-always', /raises the rate of interest after a default is always enforced/, false],
   ['bond-whole', /^As required by law, .+ bond for the performance of a public duty in which the public are interested; on breach, .+ is liable to pay the whole sum named in the bond\.$/, true],
   ['bond-reasonable', /^As required by law, .+ bond for the performance of a public duty .+ liable only for reasonable compensation/, false],
   ['cap-binds', /^Even if the breach .+ loss larger than the sum named .+ cannot recover more than that sum\.$/, true],
@@ -148,8 +154,8 @@ const QM_RULES: Rule[] = [
 const EQUITABLE: Rule[] = [
   ['artist-no-sp', /^A court will not order .+, an artist, to specifically perform/, true],
   ['artist-sp', /^A court will order .+, an artist, to specifically perform .+ every contract can be specifically enforced/, false],
-  ['injunction-restrains', /^An injunction is an order of the court restraining .+ from doing an act/, true],
-  ['injunction-money', /^An injunction is an order of the court directing .+ to pay/, false],
+  ['injunction-restrains', /^A court may use an injunction to stop .+ from doing an act/, true],
+  ['injunction-money', /^A court may use an injunction to make .+ pay/, false],
   ['land-sp', /particular plot of land .+ the court may order .+ to execute the sale deed\.$/, true],
   ['land-damages-only', /particular plot of land .+ the only remedy of .+ is damages/, false],
   ['hotel-no-sp', /^A court will not order specific performance .+ manage the hotel .+ continuous supervision/, true],
@@ -163,11 +169,6 @@ const RESCISSION: Rule[] = [
   ['still-bound', /rightly rescinds the contract .+ must still perform the promises/, false],
   ['many-remedies', /the remedies open to .+ include rescission, damages, a sum named in the contract, quantum meruit, specific performance and injunction\.$/, true],
   ['damages-only', /the only remedy open to .+ is a suit for damages\.$/, false],
-];
-
-const MITIGATION: Rule[] = [
-  ['up-to-due-date', /waited a month after the due date .+ could recover only the rise in price up to the due date\.$/, true],
-  ['up-to-buying', /waited a month after the due date .+ could recover the full rise in price up to the day of buying\.$/, false],
 ];
 
 function probeTf(id: string, table: Rule[]) {
@@ -237,30 +238,6 @@ describe('L06 probe: breach (c1)', () => {
     }
     expect([...seen].sort()).toEqual(['accepted', 'ban', 'broken']);
   });
-
-  it('long-anticipatory-breach-case: 2/2/1/1/1, (a) end at once, (b) void or actual breach by the facts', () => {
-    const seen = new Set<string>();
-    for (const seed of SEEDS) {
-      const q = build<LongQuestion>('L06.long-anticipatory-breach-case', seed);
-      const t = q.prompt.text;
-      const [made = 0, due = 0, refusal = 0] = dates(t);
-      expect(made < refusal && refusal < due, `seed ${seed}`).toBe(true);
-      const partB = t.slice(t.indexOf('(b)'));
-      const ban = /government order had prohibited all sales/.test(partB);
-      if (ban) expect(dateOf(partB) < due, `seed ${seed}`).toBe(true);
-      else expect(partB).toMatch(/had then failed to deliver on/);
-      expect(q.steps.map((s) => s.marks)).toEqual([2, 2, 1, 1, 1]);
-      const [p, f, c, v, vc] = q.steps.map((s) => s.text);
-      expect(p).toMatch(/^Provision: under Section 39.+acquiescence.+anticipatory breach/);
-      expect(f).toMatch(/^Facts applied: .+ refused performance wholly before the due date/);
-      expect(c).toMatch(/^Conclusion: .+ may treat the contract as ended at once and claim compensation/);
-      expect(v).toMatch(/^Variation: .+ kept the contract alive/);
-      expect(vc).toMatch(ban ? /^Variation conclusion: The contract became void under Section 56 .+ cannot claim compensation\.$/ : /^Variation conclusion: There is an actual breach on .+ may claim compensation/);
-      if (!ban) expect(dateOf(vc ?? '')).toBe(due);
-      seen.add(ban ? 'ban' : 'fail');
-    }
-    expect([...seen].sort()).toEqual(['ban', 'fail']);
-  });
 });
 
 // ---------------------------------------------------------------- c2 and c3 damages
@@ -268,7 +245,7 @@ describe('L06 probe: breach (c1)', () => {
 describe('L06 probe: damages (c2, c3)', () => {
   it('num-ordinary-damages: market on the due date less contract price, times quantity; every slip exact', () => {
     for (const seed of SEEDS) {
-      const q = build<NumericQuestion>('L06.num-ordinary-damages', seed);
+      const q = figures('L06.num-ordinary-damages-mcq', seed);
       const t = q.prompt.text;
       const qty = quantity(t);
       const price = amountAfter(t, 'at ');
@@ -282,6 +259,8 @@ describe('L06 probe: damages (c2, c3)', () => {
         'Used the market price on the date of the suit.': (priceOn(suit) - price) * qty,
         'Claimed the whole cost of the substitute goods.': market * qty,
         'Claimed the contract price.': price * qty,
+        'Compared the two market prices and left out the contract price.': (priceOn(suit) - market) * qty,
+        'Took the average of the market prices on two dates.': ((priceOn(suit) + market) / 2 - price) * qty,
       }, `ordinary ${seed}`);
     }
   });
@@ -289,7 +268,7 @@ describe('L06 probe: damages (c2, c3)', () => {
   it('num-special-damages: special loss only when known at contracting; remote never; all three knowledge branches', () => {
     const seen = new Set<string>();
     for (const seed of SEEDS) {
-      const q = build<NumericQuestion>('L06.num-special-damages', seed);
+      const q = figures('L06.num-special-damages-mcq', seed);
       const t = q.prompt.text;
       const qty = quantity(t);
       const price = amountAfter(t, 'at ');
@@ -307,6 +286,7 @@ describe('L06 probe: damages (c2, c3)', () => {
         'Allowed a special loss the seller did not know of when contracting.': ordinary + k,
         'Added the special and the remote loss.': ordinary + k + r,
         'Added the remote loss.': ordinary + r,
+        'Allowed the remote loss in place of the special loss.': ordinary + r,
       }, `special ${seed}`);
       seen.add(branch);
     }
@@ -316,7 +296,7 @@ describe('L06 probe: damages (c2, c3)', () => {
   it('num-mitigation: price on the due date plus carriage; the avoidable rise and the remote item are out', () => {
     const remotes = new Set<string>();
     for (const seed of SEEDS) {
-      const q = build<NumericQuestion>('L06.num-mitigation', seed);
+      const q = figures('L06.num-mitigation-mcq', seed);
       const t = q.prompt.text;
       const qty = quantity(t);
       const price = amountAfter(t, 'at ');
@@ -378,73 +358,6 @@ describe('L06 probe: damages (c2, c3)', () => {
   });
 
   it('tf-kinds-of-damages: every statement and both verdicts', () => probeTf('L06.tf-kinds-of-damages', KINDS));
-
-  it('set-supply-dispute: every part recomputed; knowledge branches and both mitigation verdicts', () => {
-    const seen = new Set<string>();
-    for (const seed of SEEDS) {
-      const q = build<SetQuestion>('L06.set-supply-dispute', seed);
-      const t = q.prompt.text;
-      const qty = quantity(t);
-      const price = amountAfter(t, 'at ');
-      const market = amountAfter(t, 'the market price was ');
-      const k = amountAfter(t, 'compensation of ');
-      const told = /about this resale when the contract was made/.test(t);
-      const branch = told ? 'told' : /only after the contract was made/.test(t) ? 'later' : /was never told/.test(t) ? 'never' : '';
-      expect(branch).not.toBe('');
-      const ordinary = (market - price) * qty;
-      const [a, b, c, d] = q.items as [NumericQuestion, McqQuestion, NumericQuestion, TfQuestion];
-      expect(q.items.map((i) => i.kind)).toEqual(['numeric', 'mcq', 'numeric', 'tf']);
-      expect(q.items.reduce((s, i) => s + i.marks, 0)).toBe(q.marks);
-      expect(a.answer).toBe(ordinary);
-      numErrors(a, { 'Claimed the whole cost of the substitute goods.': market * qty, 'Claimed the contract price.': price * qty }, `supply a ${seed}`);
-      expect(answerText(b)).toMatch(told ? /^Yes, because the seller knew of the resale when the contract was made$/ : /^No, because the seller did not know of the resale when the contract was made$/);
-      mcqShape(b, `supply b ${seed}`);
-      for (const o of b.options) if (o.id !== b.answer) expect(o.text.slice(0, 3), `supply b ${seed}: ${o.text}`).not.toBe(answerText(b).slice(0, 3));
-      expect(c.answer).toBe(ordinary + (told ? k : 0));
-      numErrors(c, {
-        'Left out the known special loss.': ordinary,
-        'Took the whole cost of the substitute goods.': market * qty + (told ? k : 0),
-        'Added a special loss the seller did not know of when contracting.': ordinary + k,
-      }, `supply c ${seed}`);
-      const name = judge(MITIGATION, statementOf(d.prompt.text), `supply d ${seed}`);
-      expect(d.answer).toBe(verdictOf(MITIGATION, name));
-      seen.add(`${branch}:${name}`);
-    }
-    expect(seen.size).toBe(6);
-  });
-
-  it('long-damages-case: 2/2/1/1/1 and both amounts recomputed for every knowledge branch', () => {
-    const seen = new Set<string>();
-    for (const seed of SEEDS) {
-      const q = build<LongQuestion>('L06.long-damages-case', seed);
-      const t = q.prompt.text;
-      const facts = t.slice(0, t.indexOf('(a)'));
-      const qty = quantity(t);
-      const price = amountAfter(t, 'at ');
-      const market = amountAfter(t, 'the market price was ');
-      const k = amountAfter(t, 'compensation of ');
-      const r = amountAfter(t, 'also claims ');
-      const branch = /only after the contract was made/.test(facts) ? 'later' : /was never told/.test(facts) ? 'never' : /about this resale when the contract was made/.test(facts) ? 'told' : '';
-      expect(branch).not.toBe('');
-      const told = branch === 'told';
-      // Part (b) flips the knowledge: told becomes told only after; otherwise becomes told when contracting.
-      expect(t.slice(t.indexOf('(b)'))).toMatch(told ? /about the resale only after the contract was made\?$/ : /about the resale when the contract was made\?$/);
-      const ordinary = (market - price) * qty;
-      expect(q.steps.map((s) => s.marks)).toEqual([2, 2, 1, 1, 1]);
-      const [p, f, c, v, vc] = q.steps.map((s) => s.text);
-      expect(p).toMatch(/^Provision: under Section 73,.+ remote and indirect loss.+ means which existed of remedying/);
-      expect(f).toMatch(/^Facts applied: /);
-      expect(f).toContain(`₹ ${ordinary.toLocaleString('en-IN')}`);
-      expect(f).toMatch(told ? /was told of the resale when the contract was made, so it is recoverable/ : /did not know of the resale when the contract was made, so it is not recoverable/);
-      expect(f).toMatch(new RegExp(`claim of ₹ ${r.toLocaleString('en-IN')} is remote and indirect`));
-      expect(c).toMatch(/^Conclusion: /);
-      expect(toNum(/₹ ([\d,]+)/.exec(c ?? '')?.[1])).toBe(ordinary + (told ? k : 0));
-      expect(v).toMatch(told ? /^Variation: .+ only after .+, so it would not be recoverable\.$/ : /^Variation: .+ been told of the resale when the contract was made,.+, so it would be recoverable\.$/);
-      expect(toNum(/₹ ([\d,]+)/.exec(vc ?? '')?.[1])).toBe(told ? ordinary : ordinary + k);
-      seen.add(branch);
-    }
-    expect([...seen].sort()).toEqual(['later', 'never', 'told']);
-  });
 });
 
 // ---------------------------------------------------------------- c4 Section 74
@@ -453,7 +366,7 @@ describe('L06 probe: Section 74 (c4)', () => {
   it('num-stipulated-sum: the lower of the accepted loss and the sum named, on both sides of the cap', () => {
     const seen = new Set<string>();
     for (const seed of SEEDS) {
-      const q = build<NumericQuestion>('L06.num-stipulated-sum', seed);
+      const q = figures('L06.num-stipulated-sum-mcq', seed);
       const t = q.prompt.text;
       const named = amountAfter(t, 'shall pay .+? ');
       const loss = amountAfter(t, 'actual loss of ');
@@ -464,6 +377,7 @@ describe('L06 probe: Section 74 (c4)', () => {
         'Awarded the whole sum named in the contract.': named,
         'Awarded the whole loss beyond the sum named.': loss,
         'Added the named sum to the loss.': named + loss,
+        'Split the difference between the loss and the named sum.': (named + loss) / 2,
       }, `stipulated ${seed}`);
       expect(q.errors.find((e) => e.key)?.value).toBe(Math.max(named, loss));
       seen.add(loss < named ? 'below' : 'above');
@@ -490,29 +404,6 @@ describe('L06 probe: Section 74 (c4)', () => {
   });
 
   it('tf-section-74: every statement and both verdicts', () => probeTf('L06.tf-section-74', S74_RULES));
-
-  it('set-penalty-clause: capped amount on both sides; part (c) over the bond and interest statements', () => {
-    const seen = new Set<string>();
-    const cRules = S74_RULES.filter(([n]) => /^(bond|interest)/.test(n));
-    for (const seed of SEEDS) {
-      const q = build<SetQuestion>('L06.set-penalty-clause', seed);
-      const t = q.prompt.text;
-      const named = amountAfter(t, 'shall pay .+? ');
-      const loss = amountAfter(t, 'actual loss of ');
-      const [a, b, c] = q.items as [McqQuestion, NumericQuestion, TfQuestion];
-      expect(q.items.map((i) => i.kind)).toEqual(['mcq', 'numeric', 'tf']);
-      expect(q.items.reduce((s, i) => s + i.marks, 0)).toBe(q.marks);
-      expect(q.items.every((i) => i.id.startsWith(`gen:L06.set-penalty-clause:3:${seed}#`))).toBe(true);
-      expect(answerText(a)).toBe('Reasonable compensation, not exceeding the sum named');
-      mcqShape(a, `penalty a ${seed}`);
-      expect(b.answer).toBe(Math.min(named, loss));
-      numErrors(b, { 'Awarded the whole sum named.': named, 'Awarded the loss beyond the sum named.': loss, 'Added the named sum to the loss.': named + loss }, `penalty b ${seed}`);
-      const name = judge(cRules, statementOf(c.prompt.text), `penalty c ${seed}`);
-      expect(c.answer).toBe(verdictOf(cRules, name));
-      seen.add(`${loss < named ? 'below' : 'above'}:${name}`);
-    }
-    expect(seen.size).toBe(8);
-  });
 });
 
 // ---------------------------------------------------------------- c5 to c7 other remedies
@@ -543,7 +434,7 @@ describe('L06 probe: quantum meruit, court orders, rescission (c5 to c7)', () =>
   it('num-quantum-meruit: the completed share of the lump sum, for every kind of work', () => {
     const tasks = new Set<string>();
     for (const seed of SEEDS) {
-      const q = build<NumericQuestion>('L06.num-quantum-meruit', seed);
+      const q = figures('L06.num-quantum-meruit-mcq', seed);
       const t = q.prompt.text;
       const lump = amountAfter(t, 'lump sum of ');
       const m = /completed (\d+) of the (\d+) (\w+),/.exec(t);
@@ -553,7 +444,7 @@ describe('L06 probe: quantum meruit, court orders, rescission (c5 to c7)', () =>
       expect(t).toMatch(/wrongfully refused to let .+ go on with the work/);
       expect(q.answer * n).toBe(lump * done);
       expect(Number.isInteger(q.answer)).toBe(true);
-      numErrors(q, { 'Claimed the whole lump sum.': lump, 'Valued the part left undone.': lump - q.answer }, `qm num ${seed}`);
+      numErrors(q, { 'Claimed the whole lump sum.': lump, 'Valued the part left undone.': lump - q.answer, 'Split the lump sum equally between the parties.': lump / 2, 'Added the value of the work done to the lump sum.': lump + q.answer }, `qm num ${seed}`);
       tasks.add(m?.[3] ?? '');
     }
     expect([...tasks].sort()).toEqual(['classrooms', 'cottages', 'flats', 'kilometres']);
@@ -586,7 +477,7 @@ describe('L06 probe: quantum meruit, court orders, rescission (c5 to c7)', () =>
 
   it('num-rescission-compensation: advance back plus the rise in price; every slip exact', () => {
     for (const seed of SEEDS) {
-      const q = build<NumericQuestion>('L06.num-rescission-compensation', seed);
+      const q = figures('L06.num-rescission-compensation-mcq', seed);
       const t = q.prompt.text;
       const qty = quantity(t);
       const price = amountAfter(t, 'at ');
@@ -598,6 +489,7 @@ describe('L06 probe: quantum meruit, court orders, rescission (c5 to c7)', () =>
       numErrors(q, {
         'Thought rescinding gives up the claim to compensation.': advance,
         'Left out the advance.': (market - price) * qty,
+        'Set the advance off against the loss.': Math.abs((market - price) * qty - advance),
         'Took the whole cost of the substitute goods.': advance + market * qty,
       }, `rescission ${seed}`);
       expect(q.errors.find((e) => e.key)?.mistake).toMatch(/rescinding gives up the claim/);
@@ -605,27 +497,6 @@ describe('L06 probe: quantum meruit, court orders, rescission (c5 to c7)', () =>
   });
 
   it('tf-rescission: every statement and both verdicts', () => probeTf('L06.tf-rescission', RESCISSION));
-
-  it('long-remedies-note: five one-mark remedies, every prompt form', () => {
-    const prompts = new Set<string>();
-    for (const seed of SEEDS) {
-      const q = build<LongQuestion>('L06.long-remedies-note', seed);
-      expect(q.steps.map((s) => s.marks)).toEqual([1, 1, 1, 1, 1]);
-      const heads = q.steps.map((s) => s.text.split(':')[0]);
-      expect(heads).toEqual(['Rescission', 'Damages under Section 73', 'Sum named under Section 74', 'Quantum meruit', 'Specific performance and injunction']);
-      expect(q.steps[0]?.text).toMatch(/Section 75/);
-      expect(q.steps.map((s) => s.text).join(' ')).not.toMatch(/damages are (?:not )?(?:an )?(?:in)?adequate/i);
-      const forms: [string, RegExp][] = [
-        ['general', /^Explain the remedies available to the aggrieved party when a contract is broken\.$/],
-        ['advise', /^.+ has broken a contract with .+\. Briefly explain the remedies the law offers .+\.$/],
-        ['note', /^.+ asks what can be done now that .+ has broken their contract\. Write a short note on the remedies for breach of contract\.$/],
-      ];
-      const hit = forms.filter(([, re]) => re.test(q.prompt.text));
-      expect(hit.length, q.prompt.text).toBe(1);
-      prompts.add(hit[0]?.[0] ?? '');
-    }
-    expect([...prompts].sort()).toEqual(['advise', 'general', 'note']);
-  });
 });
 
 describe('L06 probe: coverage', () => {
@@ -634,7 +505,6 @@ describe('L06 probe: coverage', () => {
       for (const seed of SEEDS.slice(0, 20)) {
         const q = build<Question>(t.id, seed);
         expect(q.conventions[0], t.id).toBe('Answer under the Indian Contract Act, 1872.');
-        if (q.kind === 'long') expect(q.explanation, t.id).toMatch(/On the changed facts: |^The remedy depends/);
       }
     }
   });

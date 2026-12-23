@@ -6,10 +6,11 @@
  * not recognise throws, so a new branch cannot slip past unexamined.
  */
 import { describe, expect, it } from 'vitest';
-import type { LongQuestion, McqQuestion, Question, SetQuestion, TfQuestion } from '@/content/types';
+import type { McqQuestion, Question, TfQuestion } from '@/content/types';
 import { buildQuestion } from '@/generators/api';
 import { visibleStrings } from '@/generators/harness';
 import { templates } from '@/generators/L/L07';
+import { caseTemplates } from '@/generators/L/L07.cases';
 
 const SEEDS = Array.from({ length: 401 }, (_, i) => 1000 + i);
 const ACT = 'Answer under the Indian Contract Act, 1872.';
@@ -52,7 +53,7 @@ function formOk(q: Question, id: string) {
 
 const TF: Record<string, [string, boolean][]> = {
   'L07.tf-essentials': [
-    ['A contingent contract is a contract to do or not to do something', true],
+    ['whether an uncertain event outside the contract happens', true],
     ['A contract of insurance against fire', true],
     ['on a stated calendar date', true],
     ['when the seller delivers them', true],
@@ -97,7 +98,7 @@ const TF: Record<string, [string, boolean][]> = {
     ['any goods supplied', false],
   ],
   'L07.tf-benefit': [
-    ['is entitled to be reimbursed by the other', true],
+    ['the payer can recover it', true],
     ['need not personally owe', true],
     ['requires a lawful act', true],
     ['as a free kindness', true],
@@ -108,7 +109,7 @@ const TF: Record<string, [string, boolean][]> = {
     ['does something unlawful', false],
   ],
   'L07.tf-finder': [
-    ['same responsibility as a bailee', true],
+    ['as a bailee would', true],
     ['cannot sue the owner', true],
     ['until compensated', true],
     ['may sue for a specific reward', true],
@@ -149,16 +150,16 @@ describe('L07 probe: true/false', () => {
 
 // ---------------------------------------------------------------- multiple choice
 
-const OK_C = /^Yes: performance depends/;
+const OK_C = /^Yes: it depends on an uncertain/;
 const MCQ: Record<string, [string, RegExp][]> = {
   'L07.mcq-is-contingent': [
     ['approves the layout plan', OK_C],
     ['if hail destroys', OK_C],
     ['if the State issues', OK_C],
     ['delivers the machine', /^No: delivery/],
-    ['if I feel inclined', /^No: the event lies at the mere will/],
+    ['if I feel inclined', /^No: it rests on the promisor’s mere wish/],
     ['repay it on 31 March', /^No: the date/],
-    ['paints', /^No: the event is the promised performance/],
+    ['paints', /^No: the work is the very thing paid for/],
     ['as a matter of course', /^No: the event is almost a certainty/],
   ],
   'L07.mcq-enforce-when': [
@@ -258,98 +259,9 @@ describe('L07 probe: multiple choice', () => {
   });
 });
 
-// ---------------------------------------------------------------- sets
-
-const SETS: Record<string, [string, boolean][]> = {
-  'L07.set-enforcement': [
-    ['has now been posted abroad', true],
-    ['judgment is reserved', false],
-    ['pulled down', true],
-    ['closed for repairs', false],
-    ['It is now July', false],
-    ['abolished such permits', true],
-    ['who may some day sell it on', false],
-    ['had died before they agreed', false],
-  ],
-  'L07.set-mistake-claims': [
-    ['having forgotten', true],
-    ['above the lawful charge', true],
-    ['wrongly reading a rule', true],
-    ['120 bales', true],
-    ['later regretted it', false],
-    ['as a thank-you', false],
-    ['was free to wait', false],
-  ],
-};
-
-describe('L07 probe: case sets', () => {
-  for (const [id, table] of Object.entries(SETS)) {
-    it(`${id} judges every event as the rules do`, () => {
-      const seen = new Set<string>();
-      for (const seed of SEEDS) {
-        const q = build<SetQuestion>(id, seed);
-        formOk(q, id);
-        const lines = (q.prompt.text.split('\n\n')[1] ?? '').split('\n');
-        expect(lines).toHaveLength(3);
-        expect(q.items.reduce((s, i) => s + i.marks, 0)).toBe(q.marks);
-        lines.forEach((line, n) => expect((q.items[n] as TfQuestion).answer, line).toBe(lookup(line, table, seen)));
-      }
-      allSeen(seen, table, id);
-    });
-  }
-});
-
-// ---------------------------------------------------------------- long answers
-
-const CASES: Record<string, [string, RegExp[]][]> = {
-  'L07.long-enforcement-case': [
-    ['town planning authority', [/Section 35/, /cannot enforce/, /could enforce/]],
-    ['Nashik orchard', [/Section 34/, /not alive/, /still be alive/]],
-  ],
-  'L07.long-finder-case': [
-    ['gold bracelet', [/Section 168/, /cannot sue/, /could sue/]],
-    ['crate of ripe mangoes', [/Section 169/, /sale was lawful/, /would not be lawful/]],
-  ],
-};
-
-describe('L07 probe: long answers', () => {
-  for (const [id, table] of Object.entries(CASES)) {
-    it(`${id} reaches the right result on both limbs, marked 2/1/1/1/1`, () => {
-      const seen = new Set<string>();
-      for (const seed of SEEDS) {
-        const q = build<LongQuestion>(id, seed);
-        formOk(q, id);
-        const [provision, conclusion, variation] = lookup(q.prompt.text, table, seen);
-        expect(q.steps.map((s) => s.marks)).toEqual([2, 1, 1, 1, 1]);
-        expect(q.steps[0]?.text).toMatch(provision as RegExp);
-        expect(q.steps[2]?.text).toMatch(conclusion as RegExp);
-        expect(q.steps[4]?.text).toMatch(variation as RegExp);
-        if (q.prompt.text.includes('brass vessels')) {
-          const [sale = 0, worth = 0] = amounts(q.prompt.text);
-          expect(3 * sale, 'charges must fall short of two-thirds').toBeLessThan(2 * worth);
-        }
-      }
-      allSeen(seen, table, id);
-    });
-  }
-
-  it('L07.long-distinguish gives seven points, one mark each, on every printed form', () => {
-    const seen = new Set<string>();
-    for (const seed of SEEDS) {
-      const q = build<LongQuestion>('L07.long-distinguish', seed);
-      formOk(q, 'L07.long-distinguish');
-      expect(q.prompt.text).toMatch(/seven/);
-      expect(q.steps.map((s) => s.text.split(':')[0])).toEqual(['Meaning', 'Reciprocal promises', 'Uncertain event', 'Nature', 'Interest', 'Winning and losing', 'Effect']);
-      expect(q.steps.every((s) => s.marks === 1)).toBe(true);
-      expect(q.marks).toBe(7);
-      seen.add(q.prompt.text.replace(/^[^ ]+ [^ ]+ /, ''));
-    }
-    expect(seen.size).toBeGreaterThanOrEqual(3);
-  });
-});
-
 describe('L07 probe: coverage', () => {
-  it('every template was probed', () => {
-    expect(templates.map((t) => t.id).filter((id) => !probed.has(id))).toEqual([]);
+  it('every template was probed, here or in lawCases.test.ts', () => {
+    const cases = new Set(caseTemplates.map((t) => t.id));
+    expect(templates.map((t) => t.id).filter((id) => !probed.has(id) && !cases.has(id))).toEqual([]);
   });
 });

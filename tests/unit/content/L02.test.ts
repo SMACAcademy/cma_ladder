@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import type { LongQuestion, McqQuestion, Question, SetQuestion, TfQuestion } from '@/content/types';
+import type { McqQuestion, Question, TfQuestion } from '@/content/types';
 import { buildQuestion, type Template } from '@/generators/api';
 import { runHarness, visibleStrings } from '@/generators/harness';
 import { templates } from '@/generators/L/L02';
-import { readParties, readTimeline } from '@/generators/L/L02.communication';
 import { readDate } from '@/generators/L/L02.shared';
 import { mark } from '@/play/marking';
 import { loadDenylist } from '../../../scripts/audit-originality';
@@ -12,31 +11,31 @@ import { loadDenylist } from '../../../scripts/audit-originality';
 const DENYLIST = loadDenylist();
 
 const IDS: [string, Question['kind'], Question['difficulty'], string][] = [
+  ['L02.mcq-duties-left', 'mcq', 'easy', 'c3'],
+  ['L02.mcq-printed-condition', 'mcq', 'complex', 'c4'],
+  ['L02.mcq-offer-cases', 'mcq', 'complex', 'c5'],
+  ['L02.mcq-acceptance-cases', 'mcq', 'complex', 'c7'],
+  ['L02.tf-essentials-pair', 'mcq', 'medium', 'c2'],
+  ['L02.tf-contract-types-pair', 'mcq', 'complex', 'c3'],
+  ['L02.tf-acceptance-pair', 'mcq', 'complex', 'c7'],
   ['L02.mcq-agreement-or-contract', 'mcq', 'easy', 'c1'],
   ['L02.tf-agreement-contract', 'tf', 'easy', 'c1'],
-  ['L02.long-agreement-vs-contract', 'long', 'medium', 'c1'],
   ['L02.mcq-essential-missing', 'mcq', 'medium', 'c2'],
   ['L02.tf-essentials', 'tf', 'easy', 'c2'],
-  ['L02.long-essentials', 'long', 'medium', 'c2'],
   ['L02.mcq-validity-type', 'mcq', 'medium', 'c3'],
   ['L02.mcq-contract-type', 'mcq', 'easy', 'c3'],
   ['L02.tf-contract-types', 'tf', 'medium', 'c3'],
   ['L02.mcq-offer-or-invitation', 'mcq', 'easy', 'c4'],
-  ['L02.set-offer-or-not', 'set', 'medium', 'c4'],
   ['L02.tf-offer-invitation', 'tf', 'easy', 'c4'],
   ['L02.mcq-kind-of-offer', 'mcq', 'medium', 'c5'],
   ['L02.tf-kinds-of-offer', 'tf', 'medium', 'c5'],
   ['L02.mcq-communication-complete', 'mcq', 'easy', 'c6'],
-  ['L02.set-postal-timeline', 'set', 'medium', 'c6'],
   ['L02.mcq-revocation-of-offer', 'mcq', 'complex', 'c6'],
   ['L02.mcq-revocation-of-acceptance', 'mcq', 'complex', 'c6'],
   ['L02.mcq-revocation-mode', 'mcq', 'medium', 'c6'],
   ['L02.tf-communication', 'tf', 'complex', 'c6'],
-  ['L02.long-case-revocation', 'long', 'complex', 'c6'],
   ['L02.mcq-acceptance-valid', 'mcq', 'medium', 'c7'],
   ['L02.tf-acceptance', 'tf', 'medium', 'c7'],
-  ['L02.set-case-acceptance', 'set', 'complex', 'c7'],
-  ['L02.long-case-acceptance', 'long', 'complex', 'c7'],
 ];
 
 function byId(id: string): Template {
@@ -58,10 +57,6 @@ function tampered(q: Question): Question {
       return { ...q, answer: !q.answer, errors: [] };
     case 'mcq':
       return { ...q, answer: q.options.find((o) => o.id !== q.answer)?.id ?? q.answer };
-    case 'set':
-      return { ...q, items: q.items.map((item, i) => (i === 0 ? (tampered(item) as typeof item) : item)) };
-    case 'long':
-      return { ...q, steps: [...q.steps].reverse() };
     default:
       return q;
   }
@@ -103,8 +98,7 @@ describe('L02 offer and acceptance generators', () => {
       const prompts = new Set<string>();
       for (let seed = 1; seed <= 40; seed++) {
         const q = buildQuestion(t, seed).question;
-        // A set varies in its parts, so its parts count towards its text.
-        prompts.add([q.prompt.text, ...(q.kind === 'set' ? q.items.map((i) => i.prompt.text) : [])].join('\n'));
+        prompts.add(q.prompt.text);
       }
       expect(prompts.size, t.id).toBeGreaterThanOrEqual(12);
     }
@@ -135,18 +129,6 @@ describe('L02 offer and acceptance generators', () => {
         expect(r.correct, t.id).toBe(false);
         expect(r.feedback?.mistake, t.id).toBe(key[0]?.mistake);
         expect(mark(q, { kind: 'mcq', option: q.answer }).correct, t.id).toBe(true);
-      }
-    }
-  });
-
-  it('long answers follow provision, then facts, then conclusion, with marks adding up', () => {
-    for (const id of ['L02.long-case-revocation', 'L02.long-case-acceptance']) {
-      for (let seed = 1; seed <= 30; seed++) {
-        const q = build<LongQuestion>(id, seed);
-        expect(q.marks).toBe(7);
-        expect(q.steps.map((s) => s.text.split(':')[0])).toEqual(['Provision', 'Facts applied', 'Conclusion', 'Variation', 'Variation conclusion']);
-        expect(q.steps.reduce((s, x) => s + x.marks, 0)).toBe(7);
-        expect(q.prompt.text, id).toMatch(/What would be your answer if/);
       }
     }
   });
@@ -186,45 +168,6 @@ describe('L02 offer and acceptance generators', () => {
       expect(answerOf(q).startsWith(call < arrived ? 'There is no contract' : 'There is a contract'), `seed ${seed}`).toBe(true);
       expect(call).toBeGreaterThan(dateFor(q, /posts a letter of acceptance/));
     }
-  });
-
-  it('the postal timeline set agrees with the completion rules on every part', () => {
-    for (let seed = 1; seed <= 20; seed++) {
-      const q = build<SetQuestion>('L02.set-postal-timeline', seed);
-      const tl = readTimeline(q.prompt.tables?.[0]);
-      const who = readParties(q.prompt.tables?.[0]);
-      expect(tl).not.toBeNull();
-      expect(who).not.toBeNull();
-      const [a, b, c, d, e] = q.items as McqQuestion[];
-      expect(readDate(answerOf(a as McqQuestion))).toBe(tl?.d2);
-      expect(readDate(answerOf(b as McqQuestion))).toBe(tl?.d3);
-      expect(readDate(answerOf(c as McqQuestion))).toBe(tl?.d4);
-      expect(answerOf(d as McqQuestion)).toMatch(new RegExp(`^Until ${who?.a} posted the acceptance`));
-      expect(answerOf(e as McqQuestion)).toMatch(new RegExp(`^Until the acceptance reached ${who?.p}`));
-      expect(q.marks).toBe(5);
-    }
-  });
-
-  it('the case answer on revocation, seeds 1 to 30: verdicts follow the printed dates', () => {
-    for (let seed = 1; seed <= 30; seed++) {
-      const q = build<LongQuestion>('L02.long-case-revocation', seed);
-      const contract = dateFor(q, /posts a letter of acceptance/) < dateFor(q, /letter of revocation reaches/);
-      const call = readDate(/telephoned \S+ on (\d{1,2} \S+ \d{4})/.exec(q.prompt.text)?.[1]);
-      const revoked = call < dateFor(q, /letter of acceptance reaches/);
-      expect(q.steps[2]?.text.startsWith(contract ? 'Conclusion: There is a binding contract' : 'Conclusion: There is no contract'), `seed ${seed}`).toBe(true);
-      expect(q.steps[4]?.text.includes(revoked ? 'no contract' : 'contract stands'), `seed ${seed}`).toBe(true);
-    }
-  });
-
-  it('the case set gives three parts worth six marks, with a true and a false variation over the seeds', () => {
-    const verdicts = new Set<boolean>();
-    for (let seed = 1; seed <= 40; seed++) {
-      const q = build<SetQuestion>('L02.set-case-acceptance', seed);
-      expect(q.items.map((i) => i.kind)).toEqual(['mcq', 'mcq', 'tf']);
-      expect(q.marks).toBe(6);
-      verdicts.add((q.items[2] as TfQuestion).answer);
-    }
-    expect([...verdicts].sort()).toEqual([false, true]);
   });
 
   it('every concept is exercised by templates of at least two kinds', () => {

@@ -33,7 +33,6 @@ const LADDER: [string, string, number, number][] = [
   ['L04.L08', 'complex', 6, 0.7],
   ['L04.L09', 'mixed', 10, 0.7],
   ['L04.L10', 'challenge', 10, 0.6],
-  ['L04.L11', 'long', 2, 0.6],
 ];
 
 const HW_MARKS: Record<QuestionKind, [number, number]> = {
@@ -184,17 +183,14 @@ describe('L04 topic pack', () => {
     }
   });
 
-  it('has 10 hand-written questions of law kinds', () => {
-    expect(pack.handwritten.map((q) => q.id)).toEqual(Array.from({ length: 10 }, (_, i) => `hw:L04:${String(i + 1).padStart(2, '0')}`));
+  it('has nine hand-written questions of law kinds', () => {
+    expect(pack.handwritten.map((q) => q.id)).toEqual(['02', '03', '05', '06', '07', '08', '10', '11', '12'].map((n) => `hw:L04:${n}`));
     const kinds = pack.handwritten.map((q) => q.kind);
     const count = (k: QuestionKind) => kinds.filter((x) => x === k).length;
-    expect([count('tf'), count('mcq'), count('long')]).toEqual([4, 5, 1]);
-    const long = pack.handwritten.find((q) => q.kind === 'long');
-    if (long?.kind !== 'long') throw new Error('no long');
-    expect(long.steps.map((s) => s.text.split(':')[0])).toEqual(['Provision', 'Provision', 'Facts applied', 'Facts applied', 'Conclusion', 'Variation', 'Variation conclusion']);
+    expect([count('tf'), count('mcq')]).toEqual([2, 7]);
   });
 
-  it('ladder has the eleven levels with the agreed kinds, counts and pass marks', () => {
+  it('ladder has the ten levels with the agreed kinds, counts and pass marks', () => {
     expect(pack.ladder.map((l) => [l.id, l.kind, l.count, l.passMark])).toEqual(LADDER);
     expect(pack.ladder.find((l) => l.kind === 'guided')?.hintsOpen).toBe(true);
   });

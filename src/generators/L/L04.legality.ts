@@ -3,17 +3,14 @@
  * (c7): restraint of marriage, trade and legal proceedings, uncertainty and wagers, with the
  * exceptions to each.
  */
-import type { McqQuestion, SetQuestion, TfQuestion } from '@/content/types';
-import { rich, table } from '@/content/rich';
+import type { McqQuestion } from '@/content/types';
 import type { Template } from '../api';
 import {
   ACT,
-  TF_ASK,
   caseMcqTemplate,
   err,
   fill,
   findOne,
-  longTemplate,
   mcqBody,
   mcqOk,
   meta,
@@ -37,12 +34,12 @@ interface Agreement {
 }
 
 const AGREEMENTS: Agreement[] = [
-  { text: '{A} agrees to pay {B} {Y} for arranging a marriage for {A}.', unlawful: true, mistake: '', why: 'An agreement to pay for procuring a marriage is opposed to public policy, so its object is unlawful under Section 23.' },
-  { text: '{A} agrees to pay {B} {X} for using the influence of {B} with officials to get {A} a government post.', unlawful: true, mistake: '', why: 'Trading in public offices is opposed to public policy, so the object is unlawful under Section 23.' },
-  { text: '{A} borrows {X} from {B} and agrees never to plead the law of limitation as a defence, however late {B} sues.', unlawful: true, mistake: '', why: 'The object would defeat the provisions of the law of limitation, so it is unlawful under Section 23.' },
+  { text: '{A} agrees to pay {B} {Y} for finding a bride or groom and arranging the marriage of {A}.', unlawful: true, mistake: '', why: 'An agreement to pay for procuring a marriage is opposed to public policy, so its object is unlawful under Section 23.' },
+  { text: '{A} agrees to pay {B} {X} for using influence with officials to get {A} a public post.', unlawful: true, mistake: '', why: 'Trading in public offices is opposed to public policy, so the object is unlawful under Section 23.' },
+  { text: '{A} borrows {X} from {B} and agrees never to plead limitation, however late {B} sues.', unlawful: true, mistake: '', why: 'The object would defeat the provisions of the law of limitation, so it is unlawful under Section 23.' },
   { text: '{A}, {B} and {C} agree to share the money they will get by selling fake gold coins as genuine.', unlawful: true, mistake: '', why: 'The object is fraudulent, so it is unlawful under Section 23.' },
-  { text: '{B} lets a house to {A} at {Y} a month, knowing that {A} will use it to run an illegal gambling den.', unlawful: true, mistake: '', why: 'The landlord knows the house is let for a purpose forbidden by law, so the object is unlawful under Section 23.' },
-  { text: '{A} borrows {Y} from {B} and agrees that, if any instalment is missed, {A} will work for {B} without pay for five years.', unlawful: true, mistake: '', why: 'The consideration involves injury to the person of {A}, so it is unlawful under Section 23.' },
+  { text: '{B} lets a house to {A} at {Y} a month, knowing it will be an illegal gambling den.', unlawful: true, mistake: '', why: 'The landlord knows the house is let for a purpose forbidden by law, so the object is unlawful under Section 23.' },
+  { text: '{A} borrows {Y} and agrees to work for {B} unpaid for five years if an instalment is missed.', unlawful: true, mistake: '', why: 'The consideration involves injury to the person of {A}, so it is unlawful under Section 23.' },
   {
     text: '{A}, knowing its true worth and acting freely, sells a house to {B} for {X}, well below its market value.',
     unlawful: false,
@@ -50,7 +47,7 @@ const AGREEMENTS: Agreement[] = [
     why: 'A low price does not make the consideration unlawful when consent is freely given.',
   },
   {
-    text: '{A} pays {B}, a property broker, {Y} as commission for finding a buyer for a shop.',
+    text: '{A} agrees to pay {B}, a property broker, {Y} as commission for finding a buyer for a shop.',
     unlawful: false,
     mistake: 'Confused a property broker’s commission with marriage brokerage.',
     why: 'Brokerage for selling property is a lawful fee; only payment for procuring a marriage is against public policy.',
@@ -62,13 +59,13 @@ const AGREEMENTS: Agreement[] = [
     why: 'Every accused person may engage a lawyer; the fee is lawful consideration for a lawful service.',
   },
   {
-    text: '{A} lends {X} to {B} at interest of 12% a year, repayable in two years.',
+    text: '{A} lends {X} to {B} at interest of 12% a year, to be repaid in two years with a pledge of gold.',
     unlawful: false,
     mistake: 'Thought charging interest on a loan is unlawful.',
     why: 'Lending money at an agreed rate of interest is a lawful transaction.',
   },
   {
-    text: '{A}, a farmer, agrees to sell the next season’s wheat crop to {B} for {X}.',
+    text: '{A}, a farmer, agrees to sell the whole of the next season’s wheat crop to {B} for {X}.',
     unlawful: false,
     mistake: 'Thought selling a future crop is unlawful.',
     why: 'An agreement to sell goods yet to be produced has a lawful object.',
@@ -84,7 +81,7 @@ const AGREEMENTS: Agreement[] = [
 const UNLAWFUL_ASK = 'Which of these agreements is void because its object or consideration is unlawful?';
 
 export const mcqUnlawfulTemplate: Template<McqQuestion> = {
-  ...meta('L04.mcq-unlawful-object', 'c6', 'mcq', 'medium', 1),
+  ...meta('L04.mcq-unlawful-object', 'c6', 'mcq', 'medium', 1, 2),
   generate(rng): Body<McqQuestion> | null {
     const v = pickVars(rng);
     const right = rng.pick(AGREEMENTS.filter((a) => a.unlawful));
@@ -110,9 +107,10 @@ export const mcqUnlawfulTemplate: Template<McqQuestion> = {
 
 export const tfLawfulObjectTemplate = tfTemplate({
   id: 'L04.tf-lawful-object',
+  version: 2,
   conceptId: 'c6',
   difficulty: 'easy',
-  hints: ['Section 23 lists when an object or consideration is unlawful.', 'Section 24: if any part of a single consideration for one or more objects is unlawful, the agreement is void.'],
+  hints: ['Section 23 lists when an object or consideration is unlawful.', 'Section 24: if any part of a single consideration is unlawful, the agreement is void.'],
   items: [
     {
       statement: 'An agreement whose object is opposed to public policy is void.',
@@ -129,9 +127,9 @@ export const tfLawfulObjectTemplate = tfTemplate({
       why: 'A landlord who knows of the unlawful purpose is a party to an agreement with an unlawful object.',
     },
     {
-      statement: 'Where any part of a single consideration for one or more objects is unlawful, the whole agreement is void.',
+      statement: 'Where any part of a single consideration is unlawful, the whole agreement is void.',
       answer: true,
-      reason: 'Section 24 makes the agreement void if any part of a single consideration for one or more objects is unlawful.',
+      reason: 'Section 24 makes the agreement void if any part of a single consideration is unlawful.',
       mistake: 'Thought the lawful part can be enforced.',
       why: 'Section 24 voids the whole agreement where the consideration cannot be split.',
     },
@@ -152,7 +150,7 @@ export const tfLawfulObjectTemplate = tfTemplate({
     {
       statement: 'Where part of a single consideration is unlawful, the agreement is enforced for the lawful part.',
       answer: false,
-      reason: 'Under Section 24, if any part of a single consideration for one or more objects is unlawful, the whole agreement is void.',
+      reason: 'Under Section 24, if any part of a single consideration is unlawful, the whole agreement is void.',
       mistake: 'Thought the lawful part can be saved.',
       why: 'A single consideration cannot be split into lawful and unlawful parts.',
     },
@@ -199,7 +197,7 @@ const HEAD_WHY_NOT: Record<Head, string> = {
   marriage: 'Section 26 voids an agreement restraining the marriage of an adult; no marriage is restrained here.',
   trade: 'Section 27 voids an agreement restraining a lawful profession, trade or business; no one is kept from working here.',
   legal: 'Section 28 voids an agreement restricting the enforcement of rights in the courts; no such right is restricted here.',
-  uncertain: 'Section 29 voids an agreement whose meaning is not certain or capable of being made certain; that is not the defect here.',
+  uncertain: 'Section 29 voids an agreement whose meaning is neither clear nor able to be made clear; that is not the defect here.',
   wager: 'Section 30 voids a bet on an uncertain event in which the parties have no interest except winning or losing; there is no such bet here.',
   valid: '',
 };
@@ -212,7 +210,7 @@ function headCase(facts: string, head: Exclude<Head, 'valid'>, validWhy: string,
 }
 
 const HEAD_CASES: McqCase[] = [
-  headCase('{A} promises to pay {B}, an adult, {X} if {B} never marries.', 'marriage', 'An agreement restraining the marriage of an adult is void under Section 26, however freely made.', 'Section 26 makes void every agreement in restraint of the marriage of any person other than a minor; {B} is an adult.'),
+  headCase('{A} promises to pay {B}, an adult, {X} if {B} never marries.', 'marriage', 'An agreement restraining the marriage of an adult is void under Section 26, however freely made.', 'Section 26 makes void every agreement in restraint of the marriage of an adult; {B} is an adult.'),
   headCase(
     '{B}, a tailor in {T}, agrees with {A}, a rival tailor, to close the shop of {B} and never work as a tailor again, in return for {X}.',
     'trade',
@@ -235,7 +233,7 @@ const HEAD_CASES: McqCase[] = [
     '{A}, who sells several kinds of edible oil, agrees to sell {B} 100 tins of oil for {X}, without saying which oil.',
     'uncertain',
     'The kind of oil cannot be made certain from the agreement or from the trade of {A}, so the agreement is void under Section 29.',
-    'Section 29 makes void an agreement whose meaning is not certain or capable of being made certain; {A} deals in several oils and none is named.',
+    'Section 29 makes void an agreement whose meaning is neither clear nor able to be made clear; {A} deals in several oils and none is named.',
   ),
   headCase(
     '{A} and {B} agree that {A} will pay {B} {Y} if India wins its next cricket match against Australia, and {B} will pay {A} the same amount if India loses.',
@@ -253,6 +251,7 @@ const HEAD_CASES: McqCase[] = [
 
 export const mcqExpresslyVoidTemplate = caseMcqTemplate({
   id: 'L04.mcq-expressly-void',
+  version: 2,
   conceptId: 'c7',
   difficulty: 'easy',
   ask: 'Under which rule, if any, is this agreement void?',
@@ -265,91 +264,91 @@ export const mcqExpresslyVoidTemplate = caseMcqTemplate({
 const EXCEPTION_CASES: McqCase[] = [
   {
     facts: '{A} sells the goodwill of a sweet shop in {T} to {B} for {X} and agrees not to open a sweet shop within the city limits of {T} for three years. {B} carries on the sweet shop.',
-    correct: 'Valid: the seller of goodwill may agree not to carry on a similar business within reasonable local limits.',
+    correct: 'Valid: a seller of goodwill may agree to a reasonable local limit.',
     wrongs: [
-      wrong('Void: every agreement in restraint of trade is void.', 'Missed the goodwill exception.', 'Section 27 lets the seller of goodwill agree not to carry on a similar business within specified local limits, if reasonable, while the buyer carries on a like business.', true),
-      wrong('Void, because three years is too long for any restraint.', 'Thought any time limit makes the restraint unreasonable.', 'Three years within one city, to protect the goodwill sold, is reasonable.'),
-      wrong('Voidable at the option of {A}.', 'Treated a restraint as a defect of consent.', '{A} agreed freely; the restraint is saved by the goodwill exception.'),
+      wrong('Void: every agreement that restrains a trade is void.', 'Missed the goodwill exception.', 'Section 27 lets the seller of goodwill agree not to carry on a similar business within specified local limits, if reasonable, while the buyer carries on a like business.', true),
+      wrong('Void: three years is longer than the law allows for any restraint.', 'Thought any time limit makes the restraint unreasonable.', 'Three years within one city, to protect the goodwill sold, is reasonable.'),
+      wrong('Voidable: {A} may avoid it on opening a new sweet shop.', 'Treated a restraint as a defect of consent.', '{A} agreed freely; the restraint is saved by the goodwill exception.'),
     ],
     explain: 'The exception to Section 27 allows the seller of goodwill to agree not to carry on a similar business within specified local limits, so long as the buyer carries on a like business there, if the limits are reasonable.',
   },
   {
     facts: '{A} and {B} agree in their supply contract that any dispute arising under it will be referred to arbitration.',
-    correct: 'Valid: an agreement to refer disputes to arbitration is an exception to Section 28.',
+    correct: 'Valid: a clause that refers disputes to arbitration is allowed.',
     wrongs: [
-      wrong('Void: it restrains the parties from going to court.', 'Missed the arbitration exception.', 'Section 28 expressly saves an agreement to refer disputes that may arise in future to arbitration.', true),
-      wrong('Valid only for disputes that have already arisen.', 'Thought future disputes cannot be referred.', 'The exception covers disputes that may arise in future as well as existing ones.'),
-      wrong('Voidable at the option of either party.', 'Treated the clause as optional.', 'An arbitration agreement binds both parties; it is neither void nor voidable.'),
+      wrong('Void: it keeps the parties from going to court first.', 'Missed the arbitration exception.', 'Section 28 expressly saves an agreement to refer disputes that may arise in future to arbitration.', true),
+      wrong('Void: only disputes that have already arisen can be referred.', 'Thought future disputes cannot be referred.', 'The exception covers disputes that may arise in future as well as existing ones.'),
+      wrong('Voidable: either party may leave the clause and go to court.', 'Treated the clause as optional.', 'An arbitration agreement binds both parties; it is neither void nor voidable.'),
     ],
     explain: 'Section 28 makes void a restraint of legal proceedings, but its exceptions save an agreement to refer future or existing disputes to arbitration.',
   },
   {
     facts: '{A} agrees with {C}, the guardian of {B}, aged 15, to pay {Y} a year for the schooling of {B}, on condition that {B} is not married before turning 18.',
-    correct: 'Valid: Section 26 does not make void a restraint on the marriage of a minor.',
+    correct: 'Valid: the restraint is on the marriage of a minor.',
     wrongs: [
-      wrong('Void: every agreement in restraint of marriage is void.', 'Missed the exception for minors.', 'Section 26 voids restraints on the marriage of any person other than a minor; {B} is 15.', true),
-      wrong('Void, because {B} is a minor and cannot contract.', 'Treated the minor as a party.', 'The agreement is between {A} and {C}, who are both adults; {B} only benefits.'),
-      wrong('Voidable at the option of {B} on turning 18.', 'Treated the condition as a defect of consent.', 'There is no defect of consent; the agreement is valid.'),
+      wrong('Void: every agreement that restrains marriage is void.', 'Missed the exception for minors.', 'Section 26 voids restraints on the marriage of an adult; {B} is 15.', true),
+      wrong('Void: {B} is a minor and cannot make a contract.', 'Treated the minor as a party.', 'The agreement is between {A} and {C}, who are both adults; {B} only benefits.'),
+      wrong('Voidable: {B} may avoid the condition on turning 18.', 'Treated the condition as a defect of consent.', 'There is no defect of consent; the agreement is valid.'),
     ],
-    explain: 'Section 26 makes void every agreement in restraint of the marriage of any person other than a minor; a restraint on the marriage of a minor is not void.',
+    explain: 'Section 26 makes void every agreement in restraint of the marriage of an adult; a restraint on the marriage of a minor is not void.',
   },
   {
     facts: '{A} and the other members of a riding club contribute towards a prize of {X} to be awarded to the winner of a horse race.',
-    correct: 'Valid: a contribution towards a prize of ₹ 500 or more for the winner of a horse race is not unlawful under Section 30.',
+    correct: 'Valid: a prize of ₹ 500 or more for the winner of a horse race is allowed.',
     wrongs: [
-      wrong('Void: it is a wager on a horse race.', 'Missed the horse-race prize exception.', 'Section 30 saves a subscription towards a plate, prize or sum of ₹ 500 or more to be awarded to the winner of a horse race.', true),
-      wrong('Void, because the winner depends on chance.', 'Treated chance as decisive.', 'Whatever the element of chance, Section 30 expressly saves such prize subscriptions.'),
-      wrong('Voidable at the option of a member whose horse loses.', 'Treated the members as betting against each other.', 'The members contribute to a prize; they do not bet against each other.'),
+      wrong('Void: money staked by several people on a horse race is a wager.', 'Missed the horse-race prize exception.', 'Section 30 saves a subscription towards a plate, prize or sum of ₹ 500 or more to be awarded to the winner of a horse race.', true),
+      wrong('Void: the winner depends on chance, and chance makes any prize a wager.', 'Treated chance as decisive.', 'Whatever the element of chance, Section 30 expressly saves such prize subscriptions.'),
+      wrong('Voidable: a member whose horse loses may ask for the contribution back.', 'Treated the members as betting against each other.', 'The members contribute to a prize; they do not bet against each other.'),
     ],
     explain: 'The exception to Section 30 provides that a subscription towards a prize of ₹ 500 or more to be awarded to the winner of a horse race is not unlawful.',
   },
   {
     facts: '{B}, employed full time by {A}, agrees not to work for any competitor of {A} while in the service of {A}.',
-    correct: 'Valid: an agreement not to serve others during the term of employment is not a restraint of trade.',
+    correct: 'Valid: an employee may promise full service while employed.',
     wrongs: [
-      wrong('Void under Section 27 as a restraint of trade.', 'Treated a restraint during service as a restraint of trade.', 'An agreement to give one’s whole service to the employer during the employment does not restrain a trade.', true),
-      wrong('Valid, and it binds {B} for five years after leaving as well.', 'Carried the restraint beyond the service.', 'A restraint that operates after the service ends is void under Section 27.'),
-      wrong('Voidable at the option of {B}.', 'Treated the restraint as a defect of consent.', '{B} agreed freely, and the restraint is lawful.'),
+      wrong('Void: it keeps {B} from a lawful trade or profession.', 'Treated a restraint during service as a restraint of trade.', 'An agreement to give one’s whole service to the employer during the employment does not restrain a trade.', true),
+      wrong('Valid: and it goes on to bind {B} after leaving the service too.', 'Carried the restraint beyond the service.', 'A restraint that operates after the service ends is void under Section 27.'),
+      wrong('Voidable: {B} may avoid it when a better post comes up.', 'Treated the restraint as a defect of consent.', '{B} agreed freely, and the restraint is lawful.'),
     ],
     explain: 'A promise by an employee not to work for others during the employment is not a restraint of trade under Section 27; only restraints after the service ends are void.',
   },
   {
     facts: '{B} agrees with {A}, an employer, that after leaving the service of {A}, {B} will not work for any other firm in the same line anywhere in India for five years.',
-    correct: 'Void: a restraint on working after the service ends is void under Section 27.',
+    correct: 'Void: it restrains {B} after the service has ended.',
     wrongs: [
-      wrong('Valid, because {B} signed it freely.', 'Thought free consent saves a restraint of trade.', 'Section 27 voids such a restraint however freely agreed; only the sale of goodwill is excepted.', true),
-      wrong('Valid, because it lasts only five years.', 'Thought a time limit saves the restraint.', 'Outside the goodwill exception, even a limited restraint on a trade is void.'),
-      wrong('Voidable at the option of {A}.', 'Treated a void restraint as voidable.', 'A restraint of trade is void, not voidable.'),
+      wrong('Valid: {B} signed it freely and knew what it meant.', 'Thought free consent saves a restraint of trade.', 'Section 27 voids such a restraint however freely agreed; only the sale of goodwill is excepted.', true),
+      wrong('Valid: five years is a reasonable limit of time.', 'Thought a time limit saves the restraint.', 'Outside the goodwill exception, even a limited restraint on a trade is void.'),
+      wrong('Voidable: {A} may waive it or enforce it as {A} likes.', 'Treated a void restraint as voidable.', 'A restraint of trade is void, not voidable.'),
     ],
     explain: 'Section 27 makes void every agreement restraining a lawful profession or trade, and a restraint operating after the employment ends falls within no exception.',
   },
   {
     facts: '{A} enters a crossword competition run by a magazine, which offers a prize of {Y} to the entrant who solves the puzzle correctly; the winner is decided by skill.',
-    correct: 'Valid: a competition whose prize depends on skill is not a wager.',
+    correct: 'Valid: the prize depends on skill, so there is no wager.',
     wrongs: [
-      wrong('Void: every prize competition is a wager.', 'Treated a contest of skill as a wager.', 'A wager turns on an uncertain event; a prize earned by skill in solving a puzzle is not a wager.', true),
-      wrong('Void for uncertainty, because the winner is not known in advance.', 'Confused an unknown winner with uncertain terms.', 'The terms of the competition are certain; only the winner is unknown.'),
-      wrong('Voidable at the option of the magazine.', 'Gave the organiser a right to avoid the contract.', 'The competition is a valid contract, and no consent was defective.'),
+      wrong('Void: every competition with a prize in money is a wager.', 'Treated a contest of skill as a wager.', 'A wager turns on an uncertain event; a prize earned by skill in solving a puzzle is not a wager.', true),
+      wrong('Void: it is uncertain, as no one knows who will win.', 'Confused an unknown winner with uncertain terms.', 'The terms of the competition are certain; only the winner is unknown.'),
+      wrong('Voidable: the magazine may withdraw the prize if it wishes.', 'Gave the organiser a right to avoid the contract.', 'The competition is a valid contract, and no consent was defective.'),
     ],
     explain: 'A wager is a promise to pay on an uncertain event in which the parties have no other interest; where the prize depends on skill, the competition is not a wager.',
   },
   {
     facts: '{A} insures a factory owned by {A} against fire with an insurance company, paying a premium of {Y} a year.',
-    correct: 'Valid: a contract of insurance is not a wager, because {A} has an insurable interest in the factory.',
+    correct: 'Valid: {A} has an insurable interest in the factory.',
     wrongs: [
-      wrong('Void: it is a wager on whether a fire happens.', 'Treated insurance as a wager.', 'The insured has a real interest in the property and is protected against loss, so the contract is not a wager.', true),
-      wrong('Void for uncertainty, since no one knows whether a fire will happen.', 'Confused an uncertain event with uncertain terms.', 'An uncertain event does not make the terms of the contract uncertain.'),
-      wrong('Voidable at the option of the insurer if no fire happens.', 'Gave the insurer a right to avoid the contract.', 'The insurer earns the premium by bearing the risk; the contract is valid.'),
+      wrong('Void: it is a wager on whether a fire will break out.', 'Treated insurance as a wager.', 'The insured has a real interest in the property and is protected against loss, so the contract is not a wager.', true),
+      wrong('Void: it is uncertain, as no one knows if a fire will come.', 'Confused an uncertain event with uncertain terms.', 'An uncertain event does not make the terms of the contract uncertain.'),
+      wrong('Voidable: the insurer may avoid it if there is no fire.', 'Gave the insurer a right to avoid the contract.', 'The insurer earns the premium by bearing the risk; the contract is valid.'),
     ],
     explain: 'A contract of insurance is not a wager, because the insured has an insurable interest in the subject matter and the contract protects against a real loss.',
   },
   {
     facts: 'A contract between {A} and {B} for the supply of cement says that any claim must be filed in court within one month of a dispute arising, failing which the claim is lost.',
-    correct: 'Void: a clause that ends a right to sue after a set period is void under Section 28.',
+    correct: 'Void: it ends the right to sue after a set period.',
     wrongs: [
-      wrong('Valid: the parties may agree any time limit they like.', 'Thought parties can cut short the time to sue.', 'Section 28 makes void an agreement that limits the time to enforce rights in the courts or ends rights after a set period.', true),
-      wrong('Valid, because it is an arbitration clause.', 'Confused a time bar with arbitration.', 'Nothing is referred to arbitration; the clause only cuts off claims.'),
-      wrong('Voidable at the option of {B}.', 'Treated a void clause as voidable.', 'Section 28 makes the clause void, not voidable.'),
+      wrong('Valid: the parties may agree on any time limit they like.', 'Thought parties can cut short the time to sue.', 'Section 28 makes void an agreement that limits the time to enforce rights in the courts or ends rights after a set period.', true),
+      wrong('Valid: it works as a clause for arbitration does.', 'Confused a time bar with arbitration.', 'Nothing is referred to arbitration; the clause only cuts off claims.'),
+      wrong('Voidable: {B} may ignore the clause if a claim arises.', 'Treated a void clause as voidable.', 'Section 28 makes the clause void, not voidable.'),
     ],
     explain: 'Section 28 makes void an agreement that limits the time within which a party may enforce rights in the courts, or ends those rights on the expiry of a set period.',
   },
@@ -357,6 +356,7 @@ const EXCEPTION_CASES: McqCase[] = [
 
 export const mcqExceptionsTemplate = caseMcqTemplate({
   id: 'L04.mcq-void-agreement-exceptions',
+  version: 2,
   conceptId: 'c7',
   difficulty: 'complex',
   ask: 'Is this agreement valid?',
@@ -366,6 +366,7 @@ export const mcqExceptionsTemplate = caseMcqTemplate({
 
 export const tfVoidAgreementsTemplate = tfTemplate({
   id: 'L04.tf-void-agreements',
+  version: 2,
   conceptId: 'c7',
   difficulty: 'medium',
   hints: ['Sections 26 to 30 each have their own exceptions.', 'A restraint of trade is void except for the seller of goodwill within reasonable local limits.'],
@@ -387,12 +388,12 @@ export const tfVoidAgreementsTemplate = tfTemplate({
     {
       statement: 'An agreement in restraint of the marriage of a minor is not void under Section 26.',
       answer: true,
-      reason: 'Section 26 makes void restraints on the marriage of any person other than a minor.',
+      reason: 'Section 26 makes void restraints on the marriage of an adult.',
       mistake: 'Thought every restraint of marriage is void.',
       why: 'Section 26 leaves out minors.',
     },
     {
-      statement: 'An agreement whose meaning is not certain, or capable of being made certain, is void.',
+      statement: 'An agreement is void if its meaning is unclear and nothing in it can make it clear.',
       answer: true,
       reason: 'This is Section 29.',
       mistake: 'Thought the court will fill in the missing terms.',
@@ -429,182 +430,10 @@ export const tfVoidAgreementsTemplate = tfTemplate({
   ],
 });
 
-// ---------------------------------------------------------------- c7: a case with clauses
-
-type ClauseHead = 'valid' | 'trade' | 'legal' | 'uncertain';
-
-const CLAUSE_LABEL: Record<ClauseHead, string> = {
-  valid: 'Valid',
-  trade: 'Void: restraint of trade',
-  legal: 'Void: restraint of legal proceedings',
-  uncertain: 'Void: uncertainty',
-};
-
-/** The slip of calling a clause void under the wrong head (never the key slip, which each clause names). */
-const CLAUSE_MISTAKE: Record<ClauseHead, string> = {
-  valid: 'Held a void clause valid.',
-  trade: 'Called it a restraint of trade.',
-  legal: 'Called it a restraint of legal proceedings.',
-  uncertain: 'Called it uncertain.',
-};
-
-const CLAUSE_WHY_NOT: Record<ClauseHead, string> = {
-  valid: 'The clause falls within a rule that makes it void, and no exception saves it.',
-  trade: 'Nothing in the clause stops anyone from carrying on a lawful profession, trade or business.',
-  legal: 'Nothing in the clause limits anyone’s right to enforce rights in the courts.',
-  uncertain: 'The meaning of the clause is certain.',
-};
-
-interface Clause {
-  text: string;
-  head: ClauseHead;
-  key: ClauseHead;
-  mistake: string;
-  why: string;
-}
-
-const CLAUSES: Clause[] = [
-  { text: '{A} will not run a printing business within the municipal limits of {T} for three years.', head: 'valid', key: 'trade', mistake: 'Missed the goodwill exception.', why: 'The seller of goodwill may agree not to carry on a similar business within reasonable local limits while the buyer carries it on.' },
-  { text: '{A} will not run a business of any kind anywhere in India for the rest of the life of {A}.', head: 'trade', key: 'valid', mistake: 'Stretched the goodwill exception too far.', why: 'The exception covers a similar business within reasonable local limits only, not every business everywhere for life.' },
-  { text: 'Any dispute under this agreement will be referred to arbitration in {T}.', head: 'valid', key: 'legal', mistake: 'Missed the arbitration exception.', why: 'Section 28 expressly saves an agreement to refer disputes to arbitration.' },
-  { text: 'Neither party may sue on this agreement after one month from the date of sale, and all rights then end.', head: 'legal', key: 'valid', mistake: 'Thought parties can cut short the time to sue.', why: 'Section 28 makes void a clause that ends rights, or limits the time to enforce them, after a set period.' },
-  { text: '{B} will pay {A} a further bonus of "a fair amount" if {B} feels the business does well.', head: 'uncertain', key: 'valid', mistake: 'Thought the court will fix a fair amount.', why: 'Neither the amount nor the test is certain or capable of being made certain, so Section 29 makes the clause void.' },
-  { text: 'The three employees of the press will continue in service with {B} on their present terms.', head: 'valid', key: 'trade', mistake: 'Treated a transfer of staff as a restraint of trade.', why: 'The employees are not stopped from working anywhere; their service simply continues with the buyer.' },
-];
-
-const CLAUSE_SET_ID = 'L04.set-sale-clauses-case';
-const CLAUSE_SET_VERSION = 2;
-const CLAUSE_FACTS = '{A} sells a running printing press in {T}, with its goodwill, to {B} for {X}. {B} will carry on the printing business. The sale agreement contains the clauses below.';
-const clauseAsk = (n: number) => `Is clause ${n} valid or void?`;
-const clauseTf = (n: number) => `${TF_ASK} Because clause ${n} is void, the whole sale agreement is void.`;
-
-export const setClausesTemplate: Template<SetQuestion> = {
-  ...meta(CLAUSE_SET_ID, 'c7', 'set', 'complex', 6, CLAUSE_SET_VERSION),
-  generate(rng, ctx): Body<SetQuestion> | null {
-    const chosen = rng.shuffle(CLAUSES).slice(0, 4);
-    if (!chosen.some((c) => c.head === 'valid')) return null;
-    const restraintAt = chosen.findIndex((c) => c.head === 'trade' || c.head === 'legal');
-    if (restraintAt === -1) return null;
-    const v = pickVars(rng);
-    const id = (n: number) => `gen:${CLAUSE_SET_ID}:${CLAUSE_SET_VERSION}:${ctx.seed}#${n}`;
-    const base = { templateId: CLAUSE_SET_ID, topicId: 'L04', conceptId: 'c7', difficulty: 'complex' as const, hints: [], working: [], conventions: [] };
-    const items: SetQuestion['items'] = [];
-    for (let i = 0; i < 4; i++) {
-      const c = chosen[i] as Clause;
-      const body = mcqBody(rng, {
-        prompt: { text: clauseAsk(i + 1) },
-        conventions: [],
-        hints: [],
-        working: [],
-        explanation: fill(c.why, v),
-        correct: CLAUSE_LABEL[c.head],
-        errors: (Object.keys(CLAUSE_LABEL) as ClauseHead[])
-          .filter((h) => h !== c.head)
-          .map((h) => (h === c.key ? err(CLAUSE_LABEL[h], c.mistake, fill(c.why, v), true) : err(CLAUSE_LABEL[h], CLAUSE_MISTAKE[h], CLAUSE_WHY_NOT[h]))),
-      });
-      if (body === null) return null;
-      items.push({ ...base, id: id(i + 1), kind: 'mcq', marks: 1, ...body } as McqQuestion);
-    }
-    const tf: TfQuestion = {
-      ...base,
-      id: id(5),
-      kind: 'tf',
-      marks: 2,
-      prompt: { text: clauseTf(restraintAt + 1) },
-      explanation: 'False. Sections 27 and 28 make such a clause void only to that extent; the sale and the other clauses stand.',
-      answer: false,
-      reason: 'Sections 27 and 28 make a restraint void only to that extent, so the rest of the sale agreement stands.',
-      errors: [err(true, 'Let one void clause bring down the whole agreement.', 'A restraint of trade or of legal proceedings is void only to the extent of the restraint.', true)],
-    };
-    items.push(tf);
-    return {
-      prompt: rich(fill(CLAUSE_FACTS, v), [table(['Clause', 'Terms'], chosen.map((c, i) => [String(i + 1), fill(c.text, v)]))]),
-      conventions: [ACT],
-      hints: ['Check each clause against Sections 27, 28 and 29, then against their exceptions.', 'The seller of goodwill may accept a reasonable local restraint; arbitration clauses are saved.'],
-      working: chosen.map((c, i) => ({ title: `Clause ${i + 1}`, text: `${CLAUSE_LABEL[c.head]}. ${fill(c.why, v)}` })),
-      explanation: 'Each clause is tested on its own: a reasonable local restraint on the seller of goodwill and an arbitration clause are valid, while wider restraints, time bars on suing and uncertain terms are void to that extent.',
-      items,
-    };
-  },
-  verify(q) {
-    const t = q.prompt.tables?.[0];
-    if (t === undefined || t.rows.length !== 4 || q.items.length !== 5) return false;
-    let restraint = -1;
-    for (let i = 0; i < 4; i++) {
-      const hit = findOne(CLAUSES, (c) => c.text, t.rows[i]?.[1] ?? '');
-      const item = q.items[i];
-      if (hit === null || item?.kind !== 'mcq' || item.prompt.text !== clauseAsk(i + 1) || !mcqOk(item, CLAUSE_LABEL[hit.item.head])) return false;
-      if (restraint === -1 && (hit.item.head === 'trade' || hit.item.head === 'legal')) restraint = i;
-    }
-    const tf = q.items[4];
-    return tf?.kind === 'tf' && tf.answer === false && tf.prompt.text === clauseTf(restraint + 1) && q.items.reduce((a, x) => a + x.marks, 0) === q.marks;
-  },
-};
-
-export const longRestraintTemplate = longTemplate({
-  id: 'L04.long-void-agreements',
-  version: 2,
-  conceptId: 'c7',
-  difficulty: 'complex',
-  hints: ['Quote the section that makes the kind of agreement void.', 'Then check the exception to that section against the facts.'],
-  cases: [
-    {
-      facts: '{A} sold the goodwill of a sweet shop in {T} to {B} for {X}, agreeing not to open a sweet shop within the city limits of {T} for three years. {B} runs the shop. Within a year {A} opens a sweet shop two streets away, and {B} wants to stop {A}.',
-      ask: 'Can {B} enforce the promise of {A}? Answer with reference to the Indian Contract Act, 1872.',
-      vary: 'What would be your answer if {A} had agreed never to open a sweet shop anywhere in India?',
-      provision: [
-        'Under Section 27, every agreement by which anyone is restrained from exercising a lawful profession, trade or business is void to that extent.',
-        'By the exception to Section 27, the seller of goodwill may agree with the buyer to refrain from carrying on a similar business within specified local limits, so long as the buyer carries on a like business there, if the limits are reasonable.',
-      ],
-      application: [
-        '{A} sold the goodwill of the sweet shop to {B}, and {B} carries on the same business in {T}.',
-        'The restraint covers only sweet shops, only the city limits of {T}, and only three years, which is reasonable to protect the goodwill sold.',
-      ],
-      conclusion: 'The promise of {A} is valid under the exception, so {B} can enforce it and stop {A} from running the new shop.',
-      variation: 'A restraint covering the whole of India for all time goes beyond reasonable local limits, so the exception to Section 27 does not save it.',
-      variationConclusion: 'The promise would be void, and {B} could not stop {A} from opening the new shop.',
-    },
-    {
-      facts: '{B} worked as a sales manager for {A}, who runs a trading firm in {T}, and agreed that after leaving the job {B} would not work for any other firm in the same line anywhere in India for five years. {B} has resigned and joined a competitor. {A} wants to stop {B}.',
-      ask: 'Advise {A}, with reference to the Indian Contract Act, 1872.',
-      vary: 'What would be your answer if the agreement had only barred {B} from working for any competitor while employed by {A}, and {B} had taken up part-time work with the competitor while still employed?',
-      provision: [
-        'Under Section 27, every agreement by which anyone is restrained from exercising a lawful profession, trade or business is void to that extent.',
-        'The only statutory exception is for the seller of goodwill; a restraint on an employee during the employment is valid, but one that operates after the employment ends is void.',
-      ],
-      application: [
-        '{B} has left the service of {A}, so the restraint now operates after the employment has ended.',
-        'No goodwill was sold by {B}, and the restraint covers the whole of India for five years.',
-      ],
-      conclusion: 'The restraint is void under Section 27, so {A} cannot stop {B} from working for the competitor.',
-      variation: 'An agreement not to serve anyone else during the employment is not a restraint of trade under Section 27; it only secures the whole service of {B} to {A}.',
-      variationConclusion: 'The agreement would be valid, and {A} could stop {B} from working for the competitor during the employment.',
-    },
-    {
-      facts: '{A} and {B} agreed that {A} would pay {B} {Y} if India won its next cricket match against Australia, and {B} would pay {A} the same amount if India lost. India won, {A} refuses to pay, and {B} sues for {Y}.',
-      ask: 'Will {B} succeed? Answer with reference to the Indian Contract Act, 1872.',
-      vary: 'What would be your answer if, instead of betting, {A} and {B} had agreed with the other members of their riding club to contribute {Y} each towards a prize for the winner of a horse race, and {A} had not paid?',
-      provision: [
-        'Under Section 30, agreements by way of wager are void, and no suit can be brought to recover anything said to be won on a wager.',
-        'A wager is a promise to pay money on the happening or not of an uncertain future event, in which neither party has any interest except winning or losing the bet.',
-      ],
-      application: [
-        'The result of the match was uncertain when {A} and {B} agreed, and each would win or lose depending on it.',
-        'Neither has any interest in the match except the bet, and the case does not fall within the horse-race prize exception.',
-      ],
-      conclusion: 'The agreement is a wager and void under Section 30, so {B} cannot recover {Y} from {A}.',
-      variation: 'The exception to Section 30 provides that a subscription or contribution towards a plate, prize or sum of ₹ 500 or more to be awarded to the winner of a horse race is not unlawful, so such an agreement is not void as a wager.',
-      variationConclusion: 'The agreement to contribute would not be void, so the contribution of {Y} promised by {A} could be recovered.',
-    },
-  ],
-});
-
 export const legalityTemplates: Template[] = [
   mcqUnlawfulTemplate,
   tfLawfulObjectTemplate,
   mcqExpresslyVoidTemplate,
   mcqExceptionsTemplate,
   tfVoidAgreementsTemplate,
-  setClausesTemplate,
-  longRestraintTemplate,
 ] as Template[];

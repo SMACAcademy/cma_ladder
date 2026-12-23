@@ -5,12 +5,9 @@
  */
 import type { Template } from '../api';
 import {
-  CONCLUSION,
-  PROVISION,
   byRules,
   caseMcqTemplate,
   err,
-  longTemplate,
   rupees,
   tf,
   tfTemplate,
@@ -116,7 +113,7 @@ const agreementItems = [
     tf(
       'All contracts are agreements, but not all agreements are contracts: an agreement becomes a contract only when it is enforceable by law.',
       true,
-      'Section 2(h) defines a contract as an agreement enforceable by law, so every contract is an agreement, but an agreement the law will not enforce stays a mere agreement.',
+      'Section 2(h) defines a contract as an agreement enforceable by law. So every contract is an agreement, but an agreement that the law will not enforce stays only an agreement.',
       'Treated agreements and contracts as the same thing.',
       'A contract is a particular kind of agreement: one that the law will enforce.',
     ),
@@ -154,9 +151,9 @@ const agreementItems = [
     ),
   () =>
     tf(
-      'Under Section 2(e), a promise or a set of promises forming the consideration for each other is an agreement only when it is put in writing.',
+      'Under Section 2(e), two promises given in return for each other are an agreement only when they are put in writing.',
       false,
-      'Section 2(e) defines an agreement as every promise and every set of promises forming the consideration for each other; writing is not part of the definition.',
+      'Section 2(e) counts every promise, and every set of promises given in return for each other, as an agreement; writing is not part of the definition.',
       'Added a writing requirement to the definition of an agreement.',
       'Oral promises can form an agreement; writing is needed only where a particular law demands it.',
     ),
@@ -168,11 +165,12 @@ const judgeAgreementTf = byRules<boolean>([
   [/has become a promise/, true],
   [/members of a family are always contracts/, false],
   [/the law presumes that the parties intend to create legal relations/, true],
-  [/only when it is put in writing/, false],
+  [/only when they are put in writing/, false],
 ]);
 
 export const tfAgreementContractTemplate = tfTemplate({
   id: 'L02.tf-agreement-contract',
+  version: 2,
   conceptId: 'c1',
   difficulty: 'easy',
   items: agreementItems,
@@ -234,7 +232,7 @@ const essentialCases = [
       err(CONSENT, PRESENT, 'Both parties agreed freely.'),
       err(OBJECT, PRESENT, 'Selling cardamom is lawful.'),
     ],
-    working: 'Section 29: an agreement whose meaning is not certain, or capable of being made certain, is void. Neither the quantity nor the price can be found.',
+    working: 'Section 29: an agreement is void when its meaning is not clear and nothing can make it clear. Neither the quantity nor the price can be found.',
     explanation: 'Neither the quantity nor the price can be worked out, so the agreement is void for uncertainty.',
   }),
   (c: Cast): McqCase => ({
@@ -272,6 +270,7 @@ const judgeEssential = byRules<RegExp>([
 
 export const mcqEssentialMissingTemplate = caseMcqTemplate({
   id: 'L02.mcq-essential-missing',
+  version: 2,
   conceptId: 'c2',
   difficulty: 'medium',
   cases: essentialCases,
@@ -302,7 +301,7 @@ const essentialItems = [
     tf(
       `${c.p} agrees to sell ${c.a} "some cardamom" without fixing the quantity, the price or any way of fixing them. The agreement is void for uncertainty.`,
       true,
-      'Under Section 29 an agreement whose meaning is not certain, or capable of being made certain, is void.',
+      'Under Section 29 an agreement is void when its meaning is not clear and nothing can make it clear.',
       'Thought a court would fill in the missing terms.',
       'Where there is no way of making the terms certain, there is nothing to enforce.',
     ),
@@ -316,7 +315,7 @@ const essentialItems = [
     ),
   () =>
     tf(
-      'Under Section 10, an agreement is a contract if it is made by the free consent of parties competent to contract, for a lawful consideration and with a lawful object, and is not expressly declared void.',
+      'Under Section 10, an agreement is a contract if consent is free, both parties are competent, the consideration and the object are lawful, and the Act does not declare it void.',
       true,
       'This is the content of Section 10, which lists the conditions that turn an agreement into a contract.',
       'Missed one of the Section 10 conditions.',
@@ -343,6 +342,7 @@ const judgeEssentialTf = byRules<boolean>([
 
 export const tfEssentialsTemplate = tfTemplate({
   id: 'L02.tf-essentials',
+  version: 2,
   conceptId: 'c2',
   difficulty: 'easy',
   items: essentialItems,
@@ -380,14 +380,14 @@ const validityCases = [
       err(VOIDABLE, 'Thought one party could choose to enforce it.', 'A voidable contract can be enforced by the aggrieved party; an impossible act cannot be enforced by anyone.'),
       err(ILLEGAL, 'Thought every void agreement is illegal.', 'Nothing here is forbidden by law; the act is simply impossible.'),
     ],
-    working: 'Section 2(g): an agreement not enforceable by law is void. Under Section 56 an agreement to do an impossible act is void from the start.',
+    working: 'Section 2(g): an agreement is void when the law will not enforce it. Under Section 56 an agreement to do an impossible act is void from the start.',
     explanation: 'An agreement to do an act impossible in itself is void from the beginning.',
   }),
   (c: Cast): McqCase => ({
     text: `${c.a} agreed to sell ${c.goods.a} to ${c.p} for ${rupees(c.price)} only because ${c.p} threatened to harm ${c.a}’s family. ${ASK_VALIDITY}`,
     correct: VOIDABLE,
     errors: [
-      err(VOID_AGREEMENT, 'Thought a lack of free consent makes the agreement void.', `Consent caused by a threat makes the contract voidable at the option of the party whose consent was so caused, here ${c.a}.`, true),
+      err(VOID_AGREEMENT, 'Thought a lack of free consent makes the agreement void.', `Consent caused by a threat makes the contract voidable. Only the party who was threatened, here ${c.a}, has the choice.`, true),
       err(ILLEGAL, 'Thought the threat makes the agreement illegal.', 'The object, a sale, is lawful; the threat only affects the consent.'),
       err(VALID, 'Ignored the threat.', 'Consent obtained by a threat is not free consent.'),
     ],
@@ -402,7 +402,7 @@ const validityCases = [
       err(ILLEGAL, 'Thought the parties made an illegal agreement.', 'The export was lawful when they agreed; only the later ban changed that.'),
       err(VOIDABLE, 'Thought one party could choose to enforce it.', 'Once performance is unlawful, neither party can enforce it.'),
     ],
-    working: 'Section 2(j): a contract which ceases to be enforceable by law becomes void when it ceases to be enforceable. The ban made performance unlawful after the contract was made.',
+    working: 'Section 2(j): a contract becomes void from the time the law will no longer enforce it. The ban made performance unlawful after the contract was made.',
     explanation: 'The contract was valid when made and became void when the export ban made performance unlawful.',
   }),
   (c: Cast): McqCase => ({
@@ -433,7 +433,7 @@ export const mcqValidityTypeTemplate = caseMcqTemplate({
   cases: validityCases,
   hints: ['Ask whether the defect existed from the start or arose later.', 'Ask whether one party can choose to enforce it, or nobody can.'],
   judge: judgeValidity,
-  version: 2,
+  version: 3,
 });
 
 // ---------------------------------------------------------------- mcq: type of contract by formation or performance (c3)
@@ -596,94 +596,6 @@ export const tfContractTypesTemplate = tfTemplate({
   judge: judgeTypeTf,
 });
 
-// ---------------------------------------------------------------- long: all contracts are agreements (c1)
-
-export const longAgreementVsContractTemplate = longTemplate({
-  id: 'L02.long-agreement-vs-contract',
-  conceptId: 'c1',
-  difficulty: 'medium',
-  marks: 4,
-  build: (c, rng) => {
-    const ask = rng.pick([
-      `"All contracts are agreements, but all agreements are not contracts." Explain the statement, using a dealing between ${c.p} and ${c.a} as an example.`,
-      `${c.a} says that because ${c.p} agreed to something, ${c.p} must be bound by a contract. Explain why all contracts are agreements but all agreements are not contracts.`,
-      `Distinguish between an agreement and a contract, and explain why every agreement is not a contract. Illustrate with ${c.p} and ${c.a}.`,
-    ]);
-    return {
-      prompt: ask,
-      hints: ['Start from the definitions in Section 2(e) and Section 2(h).', 'Contrast a business sale with a social promise.'],
-      working: 'Two definitions, the conditions in Section 10 with intention, one example of each kind, and the conclusion.',
-      explanation: 'An agreement becomes a contract only when it is enforceable by law, so every contract is an agreement but an agreement without the essentials, such as a social promise, is not a contract.',
-      steps: [
-        {
-          text: `${PROVISION} Section 2(e) defines an agreement as every promise and every set of promises forming the consideration for each other; Section 2(h) defines a contract as an agreement enforceable by law.`,
-          marks: 1,
-        },
-        {
-          text: `${PROVISION} under Section 10 an agreement is a contract when it is made by the free consent of parties competent to contract, for a lawful consideration and with a lawful object, and is not expressly declared void; the parties must also intend legal relations.`,
-          marks: 1,
-        },
-        {
-          text: `Application: if ${c.p} agrees to sell ${c.goods.a} to ${c.a} for ${rupees(c.price)} and ${c.a} accepts, all the essentials are present and the agreement is a contract; if ${c.p} invites ${c.a} to dinner and ${c.a} agrees, there is an agreement but no intention to create legal relations, so it is not a contract.`,
-          marks: 1,
-        },
-        {
-          text: `${CONCLUSION} every contract is an agreement, but only an agreement that the law will enforce is a contract; so all contracts are agreements, but all agreements are not contracts.`,
-          marks: 1,
-        },
-      ],
-    };
-  },
-  check: (prompt) => {
-    const names = /between (\S+) and (\S+) as an example|(\S+) says that because (\S+) agreed|Illustrate with (\S+) and (\S+)\./.exec(prompt);
-    if (!names) return undefined;
-    return [
-      /^Provision: Section 2\(e\) defines an agreement .*Section 2\(h\) defines a contract as an agreement enforceable by law\.$/,
-      /^Provision: under Section 10 .*free consent.*competent.*lawful consideration.*lawful object.*intend legal relations\.$/,
-      /^Application: .* all the essentials are present and the agreement is a contract; .* invites .* to dinner .* not a contract\.$/,
-      /^Conclusion: every contract is an agreement, but only an agreement that the law will enforce is a contract/,
-    ];
-  },
-});
-
-// ---------------------------------------------------------------- long: essentials of a valid contract (c2)
-
-export const longEssentialsTemplate = longTemplate({
-  id: 'L02.long-essentials',
-  conceptId: 'c2',
-  difficulty: 'medium',
-  marks: 6,
-  build: (c, rng) => {
-    const ask = rng.pick([
-      `${c.p} wants to sell ${c.goods.a} to ${c.a} for ${rupees(c.price)}. Explain the essentials that their agreement must satisfy to be a valid contract.`,
-      `Explain the essential elements of a valid contract, with reference to an agreement under which ${c.firm} supplies ${c.goods.a} to ${c.a}.`,
-    ]);
-    const deal = ask.includes(c.firm) ? `${c.firm} and ${c.a}` : `${c.p} and ${c.a}`;
-    return {
-      prompt: ask,
-      hints: ['Start with offer, acceptance and intention.', 'Then the conditions in Section 10, and the rules on certainty and possibility.'],
-      working: 'Six points: agreement, intention, capacity and consent, consideration and object, not void (certain and possible), formalities and conclusion.',
-      explanation: 'A valid contract needs an agreement made with intention to create legal relations, by competent parties with free consent, for lawful consideration and object, not void, certain and possible, and in any form the law requires.',
-      steps: [
-        { text: 'Offer and acceptance: there must be a lawful offer by one party and its lawful acceptance by the other, giving an agreement (Sections 2(a), 2(b) and 2(e)).', marks: 1 },
-        { text: 'Intention to create legal relations: the parties must mean the agreement to have legal consequences; social and domestic arrangements usually lack this.', marks: 1 },
-        { text: 'Capacity and free consent: the parties must be competent to contract, and their consent must not be caused by coercion, undue influence, fraud, misrepresentation or mistake (Section 10).', marks: 1 },
-        { text: 'Lawful consideration and lawful object: each side must give something the law recognises, and the purpose of the agreement must not be forbidden by law (Section 10).', marks: 1 },
-        { text: 'Not void, certain and possible: the agreement must not be one the Act expressly declares void, its meaning must be certain (Section 29), and the act must be possible to perform (Section 56).', marks: 1 },
-        { text: `Formalities and conclusion: where a law requires writing, registration or stamping, it must be complied with; if the agreement between ${deal} meets all these essentials, it is a valid contract.`, marks: 1 },
-      ],
-    };
-  },
-  check: () => [
-    /^Offer and acceptance: .*Sections 2\(a\), 2\(b\) and 2\(e\)/,
-    /^Intention to create legal relations: /,
-    /^Capacity and free consent: .*Section 10/,
-    /^Lawful consideration and lawful object: /,
-    /^Not void, certain and possible: .*Section 29.*Section 56/,
-    /^Formalities and conclusion: .* it is a valid contract\.$/,
-  ],
-});
-
 export const basicsTemplates: Template[] = [
   mcqAgreementOrContractTemplate,
   tfAgreementContractTemplate,
@@ -692,6 +604,4 @@ export const basicsTemplates: Template[] = [
   mcqValidityTypeTemplate,
   mcqContractTypeTemplate,
   tfContractTypesTemplate,
-  longAgreementVsContractTemplate,
-  longEssentialsTemplate,
 ] as Template[];

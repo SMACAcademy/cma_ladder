@@ -5,7 +5,8 @@
  */
 import type { Template } from '../api';
 import { basicsTemplates } from './L03.basics';
+import { caseTemplates } from './L03.cases';
 import { exceptionTemplates } from './L03.exceptions';
 import { privityTemplates } from './L03.privity';
 
-export const templates: Template[] = [...basicsTemplates, ...privityTemplates, ...exceptionTemplates];
+export const templates: Template[] = [...basicsTemplates, ...privityTemplates, ...exceptionTemplates, ...caseTemplates];

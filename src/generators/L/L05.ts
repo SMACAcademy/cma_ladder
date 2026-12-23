@@ -5,8 +5,9 @@
  */
 import type { Template } from '../api';
 import { appropriationTemplates } from './L05.appropriation';
+import { caseTemplates } from './L05.cases';
 import { dischargeTemplates } from './L05.discharge';
 import { performanceTemplates } from './L05.performance';
 import { reciprocalTemplates } from './L05.reciprocal';
 
-export const templates: Template[] = [...performanceTemplates, ...reciprocalTemplates, ...appropriationTemplates, ...dischargeTemplates];
+export const templates: Template[] = [...performanceTemplates, ...reciprocalTemplates, ...appropriationTemplates, ...dischargeTemplates, ...caseTemplates];
