@@ -85,6 +85,7 @@ const settings = z.object({
   storageWarningSeen: z.boolean(),
   // Added after the first backups were made, so older files may lack it.
   installHintDismissed: z.boolean().default(false),
+  starAskDone: z.boolean().default(false),
 });
 
 /** A timestamp a Date can represent. */

@@ -4,9 +4,11 @@ import { useMemo, useState } from 'react';
 import { levelOfPaper, paperNumber } from '@/content/exams';
 import { modulesOf, type Module } from '@/content/syllabus';
 import type { CourseId } from '@/content/types';
-import { Button } from '@/ui/components/Button';
+import { DESK_PAPERS } from '@/desk';
+import { Button, ButtonLink } from '@/ui/components/Button';
 import { EmptyState } from '@/ui/components/EmptyState';
 import { courseTitle } from '@/ui/outline';
+import { routes } from '@/ui/routes';
 import { DownloadPaper } from '@/ui/pwa/DownloadPaper';
 import { LoadingState } from '@/ui/store/StoreGate';
 import { useProgressIn } from '@/ui/store/StoreProvider';
@@ -77,6 +79,11 @@ export function CatalogueScreen({ courseId }: { courseId: CourseId }) {
           <p className="mt-1 text-sm">
             This paper is not ready here yet. The list below is its full official syllabus with the weight of each module, so you can plan your study from it.
           </p>
+        ) : null}
+        {DESK_PAPERS.includes(courseId) ? (
+          <ButtonLink href={routes.desk} variant="secondary" className="mt-3">
+            Written questions at the Answer Desk
+          </ButtonLink>
         ) : null}
       </header>
       {topics.length > 0 ? (

@@ -12,6 +12,7 @@ export const DEFAULT_SETTINGS: DeviceSettings = {
   activeLearnerId: null,
   storageWarningSeen: false,
   installHintDismissed: false,
+  starAskDone: false,
 };
 
 /** Key of the single settings row. */

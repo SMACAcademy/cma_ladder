@@ -36,6 +36,7 @@ import { PapersOverview } from './PapersOverview';
 import { meanMastery, paperStanding } from './paperStanding';
 import { QuickActions } from './QuickActions';
 import { RecentActivity } from './RecentActivity';
+import { StarAsk } from './StarAsk';
 import { StatTiles } from './StatTiles';
 import { WeekChart } from './WeekChart';
 
@@ -148,6 +149,7 @@ function Home({ learner, progressByCourse }: { learner: Learner; progressByCours
     [learner, progressByCourse],
   );
   const links = practiceLinks({ learner, progress, focusTopic: null, daily, now });
+  const levelsPassed = Object.values(progressByCourse).reduce((sum, p) => sum + Object.values(p.levels).filter((l) => l.passed).length, 0);
   // Quick sheets open the first started topic's sheet, or the paper's topics before any is started.
   const firstStarted = startedTopicIds(learner.courseId, progress)[0];
   const sheets: PracticeLink = firstStarted
@@ -166,6 +168,7 @@ function Home({ learner, progressByCourse }: { learner: Learner; progressByCours
         {begun ? <TodayCard progress={progress} goal={learner.dailyGoalXp} links={links} /> : <HowItWorks />}
       </div>
       <PapersOverview learner={learner} progressByCourse={progressByCourse} unlockAll={unlockAll} aside={<ExamCountdown learner={learner} />} />
+      <StarAsk levelsPassed={levelsPassed} />
       {/* Readiness, the ways to practise and the charts have nothing to say until something is answered. */}
       {begun ? (
         <>

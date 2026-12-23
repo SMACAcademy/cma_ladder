@@ -64,8 +64,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   // The landing page stands alone: no navigation, and nothing it shows waits on the store or the outline.
   const pathname = usePathname();
   const bare = samePath(pathname, routes.welcome);
-  // The journey is plain reading: it shows (and is in the static page) before the store and the outline are read.
-  const open = samePath(pathname, routes.journey);
+  // Plain reading: these show (and are in the static page) before the store and the outline are read.
+  const open = samePath(pathname, routes.journey) || samePath(pathname, routes.whichCma);
   if (bare) return <>{children}</>;
   return (
     <ShortcutsHost>

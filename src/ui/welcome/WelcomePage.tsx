@@ -185,6 +185,9 @@ export function WelcomePage({ stats }: { stats: LandingStats }) {
           <a href={DISCUSSIONS_URL} className={s.footLink}>
             Ask a doubt
           </a>
+          <a href={withBase(routes.whichCma)} className={s.footLink}>
+            Indian CMA or US CMA?
+          </a>
           <a href={DISCLAIMER_URL} className={s.footLink}>
             Disclaimer
           </a>

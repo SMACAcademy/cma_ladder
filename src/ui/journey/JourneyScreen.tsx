@@ -1,5 +1,7 @@
 import { JOURNEY, JOURNEY_CHECKED, OFFICIAL } from '@/content/journey';
+import Link from 'next/link';
 import { Card } from '@/ui/components/Card';
+import { routes } from '@/ui/routes';
 import { JourneyTitle } from './JourneyTitle';
 import { PassCalculator } from './PassCalculator';
 import { TermDates } from './TermDates';
@@ -23,6 +25,12 @@ export function JourneyScreen() {
           Every step of the Indian CMA course, from joining to membership, with the dates and rules that decide each one.
           Rules checked on {JOURNEY_CHECKED}. The institute can change them, so confirm any date or fee on its own site
           before you act.
+        </p>
+        <p>
+          Not sure this is the right CMA?{' '}
+          <Link href={routes.whichCma} className="font-medium text-accent underline underline-offset-4">
+            Indian CMA or US CMA?
+          </Link>
         </p>
       </header>
 

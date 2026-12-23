@@ -40,7 +40,7 @@ export function paletteItems(input: {
     keywords === undefined ? { id: `page:${id}`, label, group: 'Pages', href } : { id: `page:${id}`, label, group: 'Pages', href, keywords };
 
   if (!practice) {
-    return [page('home', 'Home', routes.home), page('journey', 'CMA journey', routes.journey, 'dates register pass marks exemption calculator'), page('settings', 'Settings', routes.settings), page('learners', 'Learners', routes.learners, 'switch learner')];
+    return [page('home', 'Home', routes.home), page('journey', 'CMA journey', routes.journey, 'dates register pass marks exemption calculator'), page('which', 'Indian CMA or US CMA?', routes.whichCma, 'icmai ima difference'), page('settings', 'Settings', routes.settings), page('learners', 'Learners', routes.learners, 'switch learner')];
   }
 
   const items: PaletteItem[] = [
@@ -50,6 +50,7 @@ export function paletteItems(input: {
     page('mistakes', 'Mistakes', routes.mistakes, 'review wrong answers'),
     page('progress', 'Progress', routes.progress, 'stats activity'),
     page('journey', 'CMA journey', routes.journey, 'dates register exam form pass marks exemption calculator'),
+    page('which', 'Indian CMA or US CMA?', routes.whichCma, 'icmai ima difference'),
     page('settings', 'Settings', routes.settings, 'theme backup exam'),
     page('learners', 'Learners', routes.learners, 'switch learner'),
   ];

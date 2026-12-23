@@ -9,6 +9,8 @@ export const routes = {
   welcome: '/welcome/',
   /** From registration to membership: the gates of the course, its dates and pass rules. Works without a learner. */
   journey: '/journey/',
+  /** The Indian CMA and the US CMA told apart. Works without a learner. */
+  whichCma: '/which-cma/',
   settings: '/settings/',
   offline: '/offline/',
   cards: '/cards/',

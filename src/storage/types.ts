@@ -173,6 +173,8 @@ export interface DeviceSettings {
   storageWarningSeen: boolean;
   /** The learner closed the install hint; it is not offered again on this device. */
   installHintDismissed: boolean;
+  /** The learner answered the one request for a star; it is not shown again on this device. */
+  starAskDone: boolean;
 }
 
 export interface StoreDump {
