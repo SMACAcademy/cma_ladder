@@ -9,7 +9,7 @@ Order of work, not promised dates. A box is ticked when the work is on `main` an
 - [ ] Start, Journey (deadlines, gates, pass calculator) and module pages
 - [ ] Foundation topics that carry over from CA Ladder, fitted to the CMA syllabus
 - [ ] Foundation mock: 50 questions of 2 marks, no negative marking
-- [ ] Answer Desk pilot: one Paper 8 module (process costing)
+- [x] Answer Desk pilot: one Paper 8 module (process costing), examined
 - [ ] First public release
 
 ## Phase 2: Foundation complete
@@ -21,6 +21,7 @@ Order of work, not promised dates. A box is ticked when the work is on `main` an
 
 ## Phase 3: Intermediate, the stable numerical papers
 - [ ] Paper 8 Cost Accounting, then 12 Management Accounting, 6 Financial Accounting, 11 Financial Management and Data Analytics
+  - Paper 8 still needs joint products and by-products (syllabus 5.4); the process costing topic says they are left out
 
 ## Phase 4: Intermediate complete
 - [ ] Papers 10 and 9
