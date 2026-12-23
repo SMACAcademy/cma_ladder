@@ -1,9 +1,11 @@
 'use client';
 
+import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { levelOfPaper, paperNumber } from '@/content/exams';
 import { modulesOf, type Module } from '@/content/syllabus';
 import type { CourseId } from '@/content/types';
+import { UPDATED_PAPERS, updateAnchor } from '@/content/updatedPapers';
 import { DESK_PAPERS } from '@/desk';
 import { Button, ButtonLink } from '@/ui/components/Button';
 import { EmptyState } from '@/ui/components/EmptyState';
@@ -78,6 +80,13 @@ export function CatalogueScreen({ courseId }: { courseId: CourseId }) {
         {ready === 0 ? (
           <p className="mt-1 text-sm">
             This paper is not ready here yet. The list below is its full official syllabus with the weight of each module, so you can plan your study from it.
+          </p>
+        ) : null}
+        {UPDATED_PAPERS.includes(courseId) ? (
+          <p className="mt-1">
+            <Link href={`${routes.updates}#${updateAnchor(courseId)}`} className="inline-flex min-h-11 items-center font-medium text-accent underline underline-offset-4">
+              What changed in this paper for December 2026
+            </Link>
           </p>
         ) : null}
         {DESK_PAPERS.includes(courseId) ? (

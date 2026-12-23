@@ -11,6 +11,8 @@ export const routes = {
   journey: '/journey/',
   /** The Indian CMA and the US CMA told apart. Works without a learner. */
   whichCma: '/which-cma/',
+  /** What changed in each paper for the current term; `#p13` opens a paper. Works without a learner. */
+  updates: '/updates/',
   settings: '/settings/',
   offline: '/offline/',
   cards: '/cards/',

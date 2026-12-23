@@ -66,6 +66,11 @@ export function JourneyScreen() {
 
       <Card title="Check with the institute">
         <p className="mt-1 text-muted">These pages open on the institute’s own site. We are not connected with it.</p>
+        <p className="mt-2">
+          <Link href={routes.updates} className="font-medium text-accent underline underline-offset-4">
+            What changed in each paper for December 2026
+          </Link>
+        </p>
         <ul className="mt-2 flex flex-col">
           {OFFICIAL_LINKS.map((link) => (
             <li key={link.href}>

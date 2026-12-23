@@ -65,7 +65,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const bare = samePath(pathname, routes.welcome);
   // Plain reading: these show (and are in the static page) before the store and the outline are read.
-  const open = samePath(pathname, routes.journey) || samePath(pathname, routes.whichCma);
+  const open = samePath(pathname, routes.journey) || samePath(pathname, routes.whichCma) || samePath(pathname, routes.updates);
   if (bare) return <>{children}</>;
   return (
     <ShortcutsHost>

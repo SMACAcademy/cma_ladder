@@ -17,7 +17,7 @@ const labels = (list: PaletteItem[]) => list.map((i) => i.label);
 
 describe('paletteItems', () => {
   it('lists the pages, the ways of practising, every paper and every topic with a pack', () => {
-    expect(labels(items.filter((i) => i.group === 'Pages'))).toEqual(['Home', 'Practice', 'Cards', 'Mistakes', 'Progress', 'CMA journey', 'Indian CMA or US CMA?', 'Settings', 'Learners']);
+    expect(labels(items.filter((i) => i.group === 'Pages'))).toEqual(['Home', 'Practice', 'Cards', 'Mistakes', 'Progress', 'CMA journey', 'Indian CMA or US CMA?', 'What changed this term', 'Settings', 'Learners']);
     expect(labels(items.filter((i) => i.group === 'Practice'))).toEqual([
       'Topic practice',
       'Fresh questions',
@@ -73,7 +73,7 @@ describe('paletteItems', () => {
   });
 
   it('without a learner, offers only the pages that need none', () => {
-    expect(labels(paletteItems({ courses, practice: null }))).toEqual(['Home', 'CMA journey', 'Indian CMA or US CMA?', 'Settings', 'Learners']);
+    expect(labels(paletteItems({ courses, practice: null }))).toEqual(['Home', 'CMA journey', 'Indian CMA or US CMA?', 'What changed this term', 'Settings', 'Learners']);
   });
 });
 
