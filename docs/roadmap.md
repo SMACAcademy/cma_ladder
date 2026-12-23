@@ -3,8 +3,8 @@
 Order of work, not promised dates. A box is ticked when the work is on `main` and its tests pass.
 
 ## Phase 1: the ladder stands up
-- [ ] Fork the engine, with its own storage, caches and address
-- [ ] Licences, notices, privacy, corrections, contribution guide, issue forms
+- [x] Fork the engine, with its own storage, caches and address
+- [x] Licences, notices, privacy, corrections, contribution guide, issue forms
 - [x] Course map: three levels, 22 papers, 231 modules, each with an honest status
 - [x] Start, Journey (deadlines, gates, pass calculator) and module pages
 - [x] Foundation topics that carry over from CA Ladder, fitted to the CMA syllabus
