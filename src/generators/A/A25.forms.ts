@@ -1,8 +1,12 @@
 /** A25 templates on the forms of organisation and what each means for the accounts (c6 and c7). */
+import { fact } from '@/content/facts';
 import type { Template } from '../api';
 import { no, topicKit, type Category, type Item, type Point, type Scene } from './A25.shared';
 
 const { points, pairs, classify, matched, scenes } = topicKit('A25');
+
+/** Interest a year on a partner’s loan when the deed is silent. */
+const LOAN = `${fact('partnerLoanInterestPct', '2026-12-23')}%`;
 
 type Form = 'sole' | 'firm' | 'llp' | 'co';
 const FORMS: Record<Form, Category> = {
@@ -19,7 +23,7 @@ const formScenes: Item<Form>[] = [
   { text: 'The net profit of {F} is added to a single Capital Account, and money {A} takes for home use goes to a Drawings Account.', cat: 'sole', near: 'firm', because: 'A single capital account with drawings belongs to a business with one owner.' },
   { text: '{A} started {F} without registering under any business Act, and no Act fixes a form for its accounts.', cat: 'sole', near: 'firm', because: 'Only a sole proprietorship has no Act of its own.' },
   { text: '{A}, {B} and {C} share the profits of {F} as their deed says, and each is liable without limit for its debts.', cat: 'firm', near: 'llp', because: 'A deed between several owners with unlimited liability points to an ordinary partnership firm.' },
-  { text: 'After the Profit and Loss Account, {F} prepares a Profit and Loss Appropriation Account showing salary to {A} and shares of profit.', cat: 'firm', near: 'sole', because: 'The appropriation account divides the profit of an ordinary partnership among its partners.' },
+  { text: 'After the Profit and Loss Account, {F} prepares a Profit and Loss Appropriation Account showing salary to {A} and shares of profit. {A} is liable without limit for its debts.', cat: 'firm', near: 'llp', because: 'The account divides profit among partners, and liability without limit makes this an ordinary partnership firm.' },
   { text: '{A} and {B} keep a separate Capital Account for each of them. Their business is not a legal person apart from them.', cat: 'firm', near: 'llp', because: 'Several capital accounts, and no separate legal person, mean an ordinary partnership firm.' },
   { text: '{A} and {B} are partners, but the business is a legal person of its own and their liability is limited.', cat: 'llp', near: 'firm', because: 'Partners with limited liability in a separate legal person make a limited liability partnership.' },
   { text: 'Two partners file a Statement of Account and Solvency for their business every year.', cat: 'llp', near: 'co', because: 'This statement is asked of limited liability partnerships by the Act of 2008.' },
@@ -57,9 +61,9 @@ const deedScenes: Scene[] = [
   },
   {
     text: '{A} lends ₹ 2,00,000 to {F}, a partnership firm in which {A} is a partner. The deed does not mention interest on such loans. What interest is allowed?',
-    correct: '6% a year on the loan',
-    wrong: [no('No interest, because the deed does not mention it', 'Used the rule for capital on a loan.', 'Interest on capital needs an agreement, but the Act itself allows 6% a year on a partner’s loan.', true), no('Interest at the rate the banks charge', 'Used a market rate.', 'The Act fixes the rate for this case; it does not follow the banks.'), no('A share of profit instead of interest', 'Mixed up a loan with capital.', 'A loan earns interest and carries no share of profit.')],
-    because: 'The Indian Partnership Act, 1932 allows 6% a year on a partner’s advance beyond capital when nothing else is agreed.',
+    correct: `${LOAN} a year on the loan`,
+    wrong: [no('No interest, because the deed does not mention it', 'Used the rule for capital on a loan.', `Interest on capital needs an agreement, but the Act itself allows ${LOAN} a year on a partner’s loan.`, true), no('Interest at the rate the banks charge', 'Used a market rate.', 'The Act fixes the rate for this case; it does not follow the banks.'), no('A share of profit instead of interest', 'Mixed up a loan with capital.', 'A loan earns interest and carries no share of profit.')],
+    because: `The Indian Partnership Act, 1932 allows ${LOAN} a year on a partner’s advance beyond capital when nothing else is agreed.`,
   },
   {
     text: '{A} works full time in {F}, a partnership firm, and {B} does not. The deed is silent on pay for partners. Can {A} claim a salary?',
@@ -70,13 +74,13 @@ const deedScenes: Scene[] = [
   {
     text: 'The deed of {F}, a partnership firm, says nothing about interest on capital. {A} has the larger capital and asks for interest at 8%. What is the position?',
     correct: 'No interest on capital is allowed',
-    wrong: [no('6% a year is allowed on capital', 'Used the rule for a partner’s loan.', 'The 6% is for a loan by a partner; capital earns interest only if this is agreed.', true), no('8% a year is allowed on capital', 'Let one partner fix the rate.', 'A request by one partner is not an agreement.'), no('Interest is allowed on the extra capital only', 'Paid for the difference in capital.', 'The Act makes no such exception.')],
+    wrong: [no(`${LOAN} a year is allowed on capital`, 'Used the rule for a partner’s loan.', `The ${LOAN} is for a loan by a partner; capital earns interest only if this is agreed.`, true), no('8% a year is allowed on capital', 'Let one partner fix the rate.', 'A request by one partner is not an agreement.'), no('Interest is allowed on the extra capital only', 'Paid for the difference in capital.', 'The Act makes no such exception.')],
     because: 'Interest on capital is allowed only when the partners have agreed to it.',
   },
   {
-    text: 'The deed of {F} fixes interest on a partner’s loan at 9% a year. {B} says the Act allows only 6%. Which rate applies?',
+    text: `The deed of {F} fixes interest on a partner’s loan at 9% a year. {B} says the Act allows only ${LOAN}. Which rate applies?`,
     correct: '9%, because the deed decides',
-    wrong: [no('6%, because the Act overrides the deed', 'Put the default rule above the agreement.', 'The rate in the Act is for cases where the partners have agreed nothing.', true), no('The average of the two rates', 'Split the difference.', 'The Act and the deed are not averaged; the agreement is followed.'), no('No interest, because the two disagree', 'Cancelled both rules.', 'There is a valid agreement, so it is followed.')],
+    wrong: [no(`${LOAN}, because the Act overrides the deed`, 'Put the default rule above the agreement.', 'The rate in the Act is for cases where the partners have agreed nothing.', true), no('The average of the two rates', 'Split the difference.', 'The Act and the deed are not averaged; the agreement is followed.'), no('No interest, because the two disagree', 'Cancelled both rules.', 'There is a valid agreement, so it is followed.')],
     because: 'The rules in the Act fill gaps. Where the deed speaks, the deed is followed.',
   },
   {
@@ -106,7 +110,7 @@ export const silentDeed = scenes({
 const changeScenes: Scene[] = [
   {
     text: '{A}, a sole trader, takes {B} as a partner in {F}. Which change follows in the accounts?',
-    correct: 'Separate capital accounts, and an account to appropriate profit',
+    correct: 'A capital account for each, and an appropriation account',
     wrong: [no('One joint capital account, and salary to both as an expense', 'Merged the partners’ claims.', 'Each partner has a claim of a different size, and partners’ pay is an appropriation.', true), no('A Share Capital Account, and dividend to both', 'Turned a firm into a company.', 'A firm has no shares and pays no dividend.'), no('No change, because the shop and goods are the same', 'Looked at the trade and not at the owners.', 'The trade is the same, but the owners’ claims must now be kept apart.')],
     because: 'With more than one owner, each claim needs its own capital account and the profit must be divided.',
   },
@@ -124,7 +128,7 @@ const changeScenes: Scene[] = [
   },
   {
     text: '{F} is a company owned almost wholly by {A}. {A} takes ₹ 50,000 from its bank account for a family holiday. How does this differ from the same act by a sole trader?',
-    correct: '{A} owes the money to the company; it is not drawings',
+    correct: '{A} owes the money to the company',
     wrong: [no('It is drawings in both cases', 'Ignored the separate legal person.', 'A company is a person apart from its shareholders, so its money is not {A}’s to draw.', true), no('It is a business expense in both cases', 'Charged a private cost to the business.', 'A family holiday is private in both forms.'), no('It is a dividend, with no decision needed', 'Took any payment to an owner for dividend.', 'A dividend must be declared as company law requires.')],
     because: 'A company’s money belongs to the company, so an amount taken privately is due back from {A}.',
   },
@@ -142,14 +146,14 @@ const changeScenes: Scene[] = [
   },
   {
     text: 'Net profit is ₹ 4,00,000 in each of three businesses. Which entry shows that the business is a partnership firm?',
-    correct: 'Profit moved to an appropriation account and then to two partners',
+    correct: 'Profit moved to an appropriation account',
     wrong: [no('Profit moved straight to one Capital Account', 'Picked the entry of a sole trader.', 'One capital account means one owner.', true), no('Profit kept in reserves, with part paid as dividend', 'Picked the entry of a company.', 'Dividend is paid by a company.'), no('Profit moved to a Drawings Account', 'Mixed up profit and drawings.', 'Drawings are taken by an owner; profit is never put there.')],
     because: 'Dividing profit among partners is the work of the Profit and Loss Appropriation Account.',
   },
   {
     text: '{A} runs {F} alone and wants limited liability without a partner. Which form would give this, and what would it mean for the accounts?',
     correct: 'A one person company, with accounts under the Companies Act',
-    wrong: [no('An LLP with {A} as the only partner', 'Forgot that an LLP needs two partners.', 'A partnership of any kind needs at least two people.', true), no('A sole proprietorship with a larger capital', 'Thought more capital limits liability.', 'A sole trader is liable without limit, whatever the capital.'), no('A partnership firm with a family member', 'Chose a form with unlimited liability.', 'Partners of an ordinary firm are liable without limit, and {A} wants no partner.')],
+    wrong: [no('An LLP of {A} alone, with accounts under the LLP Act', 'Forgot that an LLP needs two partners.', 'A partnership of any kind needs at least two people.', true), no('A sole proprietorship, with accounts audited every year', 'Thought an audit limits liability.', 'A sole trader is liable without limit, whether the accounts are audited or not.'), no('A partnership firm with a relative, with accounts under a deed', 'Chose a form with unlimited liability.', 'Partners of an ordinary firm are liable without limit, and {A} wants no partner.')],
     because: 'The Companies Act, 2013 lets one person form a company, which is a separate legal person with limited liability.',
   },
 ];
@@ -162,7 +166,7 @@ export const changeOfForm = scenes({
 
 const claimItems: Item<Form>[] = [
   { text: 'One Capital Account, less drawings', cat: 'sole', near: 'firm', because: 'One owner has one capital account.' },
-  { text: 'No appropriation account and no dividend', cat: 'sole', near: 'co', because: 'A sole trader’s profit goes whole to the owner’s capital, so nothing is appropriated or declared.' },
+  { text: 'Whole profit added to one owner’s capital', cat: 'sole', near: 'co', because: 'A sole trader’s profit goes whole to the owner’s capital, so nothing is appropriated or declared.' },
   { text: 'Unlimited liability of a single owner', cat: 'sole', near: 'firm', because: 'A sole trader bears every debt alone.' },
   { text: 'Partners’ capitals and unlimited liability', cat: 'firm', near: 'llp', because: 'In an ordinary firm the partners are liable without limit.' },
   { text: 'Appropriation of profit by a deed under the Act of 1932', cat: 'firm', near: 'llp', because: 'The Act of 1932 governs ordinary firms, whose deed fixes the division of profit.' },
@@ -170,7 +174,7 @@ const claimItems: Item<Form>[] = [
   { text: 'Yearly Statement of Account and Solvency', cat: 'llp', near: 'co', because: 'The LLP Act, 2008 asks for this statement.' },
   { text: 'Share capital, reserves and dividend', cat: 'co', near: 'llp', because: 'Shares and dividends are found in companies.' },
   { text: 'Balance sheet in the form of Schedule III', cat: 'co', near: 'llp', because: 'Schedule III belongs to the Companies Act, 2013.' },
-  { text: 'Statement of Profit and Loss with a Cash Flow Statement', cat: 'co', near: 'firm', because: 'These are among the financial statements named by the Companies Act, 2013.' },
+  { text: 'Financial statements defined by the Companies Act, 2013', cat: 'co', near: 'firm', because: 'The Companies Act, 2013 says which statements make up the accounts of a company.' },
 ];
 
 export const formMatch = matched({
@@ -179,20 +183,20 @@ export const formMatch = matched({
 });
 
 const partItems: Item<Form>[] = [
-  { text: 'The list has a Trading Account, a Profit and Loss Account and a Balance Sheet, and one person’s capital.', cat: 'sole', near: 'firm', because: 'These are the final accounts of a trader with a single owner.' },
-  { text: 'The list has no statement that divides profit, because all of it belongs to {A}.', cat: 'sole', near: 'co', because: 'With one owner there is nothing to divide.' },
-  { text: 'The list has a Profit and Loss Appropriation Account, and the partners’ liability is unlimited.', cat: 'firm', near: 'llp', because: 'An appropriation account with unlimited liability means an ordinary firm.' },
-  { text: 'The list ends with a Balance Sheet showing the capital of {A} and of {B}, under a deed governed by the Act of 1932.', cat: 'firm', near: 'llp', because: 'The Act of 1932 governs ordinary partnership firms.' },
-  { text: 'The list has a Balance Sheet showing the contribution of partners whose liability is limited.', cat: 'llp', near: 'firm', because: 'Partners with limited liability are found only in an LLP.' },
-  { text: 'The list has a Statement of Account and Solvency to be filed with the Registrar.', cat: 'llp', near: 'co', because: 'This filing is a duty of LLPs under the Act of 2008.' },
-  { text: 'The list has a Statement of Profit and Loss, a Balance Sheet and a Cash Flow Statement.', cat: 'co', near: 'llp', because: 'The Companies Act, 2013 names these among the financial statements of a company.' },
-  { text: 'The list has a Statement of Changes in Equity showing reserves and share capital.', cat: 'co', near: 'firm', because: 'Equity made of share capital and reserves is found in a company.' },
-  { text: 'The list has notes on the number of shares held by the largest owners.', cat: 'co', near: 'llp', because: 'Only a company has shares.' },
+  { text: 'The yearly accounts are a Trading Account, a Profit and Loss Account and a Balance Sheet with one person’s capital.', cat: 'sole', near: 'firm', because: 'These are the final accounts of a trader with a single owner.' },
+  { text: 'No yearly statement divides the profit, because all of it is added to the capital of {A}.', cat: 'sole', near: 'co', because: 'With one owner there is nothing to divide.' },
+  { text: 'The yearly accounts include a Profit and Loss Appropriation Account, and the partners’ liability is unlimited.', cat: 'firm', near: 'llp', because: 'An appropriation account with unlimited liability means an ordinary firm.' },
+  { text: 'The yearly accounts end with a Balance Sheet showing the capital of {A} and of {B}, whose deed comes under the Act of 1932.', cat: 'firm', near: 'llp', because: 'The Act of 1932 governs ordinary partnership firms.' },
+  { text: 'The yearly accounts include a Balance Sheet showing the contribution of partners whose liability is limited.', cat: 'llp', near: 'firm', because: 'Partners with limited liability are found only in an LLP.' },
+  { text: 'The yearly accounts come with a Statement of Account and Solvency to be filed with the Registrar.', cat: 'llp', near: 'co', because: 'This filing is a duty of LLPs under the Act of 2008.' },
+  { text: 'The yearly accounts include a Statement of Profit and Loss in the form given by Schedule III.', cat: 'co', near: 'llp', because: 'Schedule III to the Companies Act, 2013 gives the forms for companies.' },
+  { text: 'The yearly accounts include a Statement of Changes in Equity showing reserves and share capital.', cat: 'co', near: 'firm', because: 'Equity made of share capital and reserves is found in a company.' },
+  { text: 'The yearly accounts have a note on the number of shares held by the largest owners.', cat: 'co', near: 'llp', because: 'Only a company has shares.' },
 ];
 
 export const statementsByForm = classify({
   name: 'statements-by-form', concept: 'c7', difficulty: 'easy', hint: 'Which form uses words such as shares, contribution or appropriation?',
-  ask: 'This describes the yearly accounts of a business. Which form of organisation is it?', cats: FORMS, items: partItems,
+  ask: 'Which form of organisation has such accounts?', cats: FORMS, items: partItems,
 });
 
 const bodyPoints: Point[] = [

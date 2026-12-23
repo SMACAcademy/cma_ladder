@@ -161,6 +161,7 @@ const bankBalance = calc('joint-bank-balance', 'c3', 'easy', (rng): Posed => {
       err(answer - y, `Left out the money paid in by ${B}.`, 'Both co-venturers put money into the joint account.', true),
       err(answer + expenses, 'Left out the expenses.', 'They were paid from this account.'),
       err(answer - expenses, 'Deducted the expenses twice.', 'They were paid once.'),
+      err(answer + goods, 'Left out the goods bought.', 'They were paid for from this account.'),
       err(sales, 'Took the sales for the balance.', 'The account also has the money put in, less what was spent.'),
       err(answer - x, `Left out the money paid in by ${A}.`, 'Both co-venturers put money into the joint account.'),
     ],
@@ -355,7 +356,7 @@ const ownBalance = calc('own-account-balance', 'c6', 'complex', (rng): Posed => 
   const sold = rng.step(15000, 45000, 5000);
   const answer = goods + ea + mine - sold;
   return {
-    text: `${v.A} records only own dealings, in an account called “Joint Venture with ${v.B}”. What balance does it show as due from ${v.B} at the end?`,
+    text: `${v.A} records only ${v.A}’s own dealings, in an account called “Joint Venture with ${v.B}”. What balance does it show as due from ${v.B} at the end?`,
     rows: [[`Goods bought by ${v.A}`, Rs(goods)], [`Expenses paid by ${v.A}`, Rs(ea)], [`Sales made by ${v.A}`, Rs(sold)], ['Profit shown by the Memorandum Joint Venture Account', Rs(profit)], v.ratio],
     conventions: ['The profit is that of the whole venture.', 'The co-venturers have sent each other nothing so far.'],
     hints: [`Debit what ${v.A} spent and earned; credit what ${v.A} received.`],
@@ -453,12 +454,12 @@ const entryProfit = entry('entry-profit-divided', 'c5', 'medium', 3, (rng) => {
   const profit = goodProfit(rng, v);
   const [mine = 0, theirs = 0] = divide(profit, [v.a, v.b]);
   return {
-    text: `${v.A} records every dealing of a joint venture with ${v.B} in own books. Pass the entry in the books of **${v.A}** that divides the profit.`,
+    text: `${v.A} keeps books that record every dealing of a joint venture with ${v.B}. Pass the entry in the books of **${v.A}** that divides the profit.`,
     rows: [['Profit of the venture', Rs(profit)], v.ratio],
     conventions: ['Amounts are in whole rupees.'],
     hints: [`The share of ${v.A} is a gain; the share of ${v.B} is owed.`],
     working: [[`Share of ${v.A}`, part(profit, v.a, v)], [`Share of ${v.B}`, part(profit, v.b, v)]],
-    explanation: `${JV} is debited to close it. ${v.A} takes ${Rs(mine)} to own profit and credits ${v.B} with ${Rs(theirs)}.`,
+    explanation: `${JV} is debited to close it. ${v.A} takes ${Rs(mine)} to the Profit and Loss Account and credits ${v.B} with ${Rs(theirs)}.`,
     answer: shareEntry(v.B, mine, theirs),
     narration: 'Being the profit of the joint venture divided.',
     distractors: [BANK, `${v.A} A/c`],

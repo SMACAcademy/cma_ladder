@@ -101,7 +101,7 @@ const BOOKS: Record<Book, Category> = {
   bank: { label: 'Joint Bank Account', is: 'the account for the venture’s money' },
   venture: { label: 'Joint Venture Account', is: 'the account for the venture’s costs, income and profit' },
   person: { label: 'Co-venturer’s Account', is: 'the account for what one co-venturer put in and is owed' },
-  memo: { label: 'Memorandum Joint Venture Account', is: 'a working made outside the books when each records only own dealings' },
+  memo: { label: 'Memorandum Joint Venture Account', is: 'a working made outside the books when each records only their own dealings' },
 };
 const books: Item<Book>[] = [
   { text: 'It is a real account. It shows how much money the venture has in hand.', cat: 'bank', near: 'venture', because: 'Money put in and sales are debited here, and payments are credited.' },
@@ -111,7 +111,7 @@ const books: Item<Book>[] = [
   { text: 'It is a personal account. A share of the profit is credited to it.', cat: 'person', near: 'venture', because: 'The venture owes the share to the co-venturer, whose account is credited.' },
   { text: 'In the separate set of books it is debited when goods of the venture are taken for private use.', cat: 'person', near: 'venture', because: 'The person who receives something from the venture is debited.' },
   { text: 'It is not a part of the double entry. It is prepared only to find the profit.', cat: 'memo', near: 'venture', because: 'It gathers the dealings of all the co-venturers outside the ledger.' },
-  { text: 'It is needed when each co-venturer records only own dealings.', cat: 'memo', near: 'venture', because: 'Nobody’s ledger has the full picture, so the dealings are put together in a working.' },
+  { text: 'It is needed when each co-venturer records only their own dealings.', cat: 'memo', near: 'venture', because: 'Nobody’s ledger has the full picture, so the dealings are put together in a working.' },
 ];
 const whichBook = classify({ name: 'which-account', concept: 'c3', difficulty: 'easy', hint: 'Is it about money, a person, or the profit?', ask: 'Which account is described?', cats: BOOKS, items: books });
 
@@ -130,7 +130,7 @@ const separateEvents: Item<Sep>[] = [
   { text: 'Goods for the venture are bought and paid for from the joint account.', cat: 'buy', near: 'own', because: 'The cost is debited to the venture, and the money leaves the joint account.' },
   { text: 'Advertising for the venture is paid from the joint account.', cat: 'buy', near: 'own', because: 'It is a cost of the venture paid out of its own money.' },
   { text: '{A} supplies goods to the venture from own stock.', cat: 'own', near: 'buy', because: 'The venture receives goods and owes their value to {A}. No money moves.' },
-  { text: '{B} pays carriage for the venture out of own pocket.', cat: 'own', near: 'buy', because: 'The joint account did not pay, so {B} is credited.' },
+  { text: '{B} pays carriage for the venture out of private money.', cat: 'own', near: 'buy', because: 'The joint account did not pay, so {B} is credited.' },
   { text: 'The venture allows {B} a commission for selling, not yet paid.', cat: 'own', near: 'close', because: 'It is a cost of the venture and is owed to {B}.' },
   { text: '{A} is given a share of the profit of the venture.', cat: 'own', near: 'take', because: 'The profit leaves the venture’s account and is owed to {A}.' },
   { text: 'Goods of the venture are sold and the money is put into the joint account.', cat: 'sale', near: 'put', because: 'The money is income of the venture, not a contribution of a co-venturer.' },
@@ -179,7 +179,7 @@ const ownEvents: Item<Own>[] = [
   { text: '{A} is allowed a commission for selling the goods of the venture.', cat: 'fee', near: 'other', because: 'It is a cost of the venture and an income of {A}.' },
   { text: '{A} sends {B} money to buy goods for the venture. {B} has not bought any yet.', cat: 'send', near: 'pay', because: 'Nothing has been spent for the venture so far. {B} holds money of {A} and is debited.' },
 ];
-const ownEntry = classify({ name: 'own-books-entry', concept: 'c5', difficulty: 'medium', hint: 'Whose money or goods were used?', ask: 'Which entry is passed in the books of the first co-venturer?', cats: OWN, items: ownEvents.map((i) => ({ ...i, text: `{A} and {B} are the first and the second co-venturer, and each records every dealing. ${i.text}` })) });
+const ownEntry = classify({ name: 'own-books-entry', concept: 'c5', difficulty: 'medium', hint: 'Whose money or goods were used?', ask: 'Which entry is passed in these books?', cats: OWN, items: ownEvents.map((i) => ({ ...i, text: `These are the books of {A}, who records every dealing of a joint venture with {B}. ${i.text}` })) });
 
 // ---------------------------------------------------------------- c6: own dealings only
 
@@ -191,33 +191,33 @@ const PLACES: Record<Place, Category> = {
   none: { label: 'In neither of the two accounts', is: 'something outside the venture' },
 };
 const placeItems: Item<Place>[] = [
-  { text: '{A} pays for goods bought for the venture.', cat: 'dr', near: 'cr', because: 'It is an own dealing of {A} and a sum to be recovered, so it is debited.' },
+  { text: '{A} pays for goods bought for the venture.', cat: 'dr', near: 'cr', because: 'It is a dealing of {A} and a sum to be recovered, so it is debited.' },
   { text: '{A} pays packing charges for the venture.', cat: 'dr', near: 'memo', because: '{A} spent the money, so it is entered in this account as a debit.' },
-  { text: '{A} enters own share of the profit.', cat: 'dr', near: 'cr', because: 'The share is due to {A} from the venture. It is debited here and credited to the Profit and Loss Account.' },
+  { text: '{A} enters the share of the profit that belongs to {A}.', cat: 'dr', near: 'cr', because: 'The share is due to {A} from the venture. It is debited here and credited to the Profit and Loss Account.' },
   { text: '{A} sells goods of the venture for cash.', cat: 'cr', near: 'dr', because: '{A} has received money of the venture, which lowers what is due.' },
   { text: '{A} receives an advance from {B} for the venture.', cat: 'cr', near: 'dr', because: 'The money came from {B}, so the account with {B} is credited.' },
   { text: '{A} takes home goods of the venture at an agreed value.', cat: 'cr', near: 'memo', because: '{A} received goods of the venture, so the account is credited with their value.' },
   { text: '{B} pays carriage for the venture.', cat: 'memo', near: 'dr', because: 'It is a dealing of {B}. {A} uses it only to find the profit.' },
-  { text: '{B} sells goods of the venture to a hotel.', cat: 'memo', near: 'cr', because: 'It is a dealing of {B}, so {A} does not enter it in own ledger.' },
+  { text: '{B} sells goods of the venture to a hotel.', cat: 'memo', near: 'cr', because: 'It is a dealing of {B}, so {A} does not enter it in the ledger.' },
   { text: '{A} pays the yearly rent of the shop where {A} runs a separate business.', cat: 'none', near: 'dr', because: 'The rent belongs to the other business of {A} and not to the venture.' },
   { text: '{B} buys a scooter for private use with own money.', cat: 'none', near: 'memo', because: 'It has nothing to do with the venture.' },
 ];
 const placeOf = classify({
   name: 'own-or-memorandum', concept: 'c6', difficulty: 'medium', hint: 'Is it a dealing of the one who keeps the account?', ask: 'Where does this appear?', cats: PLACES,
-  items: placeItems.map((i) => ({ ...i, text: `{A} records only own dealings, in the account “Joint Venture with {B}”. A Memorandum Joint Venture Account is prepared too.\n${i.text}` })),
+  items: placeItems.map((i) => ({ ...i, text: `{A} records only {A}’s own dealings, in the account “Joint Venture with {B}”. A Memorandum Joint Venture Account is prepared too.\n${i.text}` })),
 });
 
 const methodPoints: Point[] = [
   { right: 'The Memorandum Account has the dealings of all the co-venturers.', wrong: 'The Memorandum Account has the dealings of one co-venturer only.', slip: 'Mixed up the two accounts of this method.', why: 'The profit cannot be found unless all costs and sales are brought together.' },
   { right: 'The Memorandum Account is outside the double entry.', wrong: 'The Memorandum Account is a ledger account with its own double entry.', slip: 'Took a working for a ledger account.', why: 'It is prepared only to find the profit; nothing is posted from it to other accounts.' },
   { right: 'The balance of the account with the other co-venturer is the amount to be settled.', wrong: 'The balance of the account with the other co-venturer is the profit of the venture.', slip: 'Read a personal account as a profit account.', why: 'It shows what one owes the other. The profit is found in the Memorandum Account.' },
-  { right: 'Each co-venturer enters only own share of the profit.', wrong: 'Each co-venturer enters the whole profit of the venture.', slip: 'Took in the share of the other as well.', why: 'The rest of the profit goes into the books of the others.' },
+  { right: 'Each co-venturer enters only their own share of the profit.', wrong: 'Each co-venturer enters the whole profit of the venture.', slip: 'Took in the share of the other as well.', why: 'The rest of the profit goes into the books of the others.' },
   { right: 'The balances in the two co-venturers’ books are equal and opposite.', wrong: 'The balances in the two co-venturers’ books are equal and on the same side.', slip: 'Forgot that one owes what the other is owed.', why: 'What is due to one is payable by the other.' },
-  { right: 'It needs no Joint Bank Account.', wrong: 'It cannot be used without a Joint Bank Account.', slip: 'Mixed it up with the separate set of books.', why: 'Each uses own bank account and settles at the end.' },
+  { right: 'It needs no Joint Bank Account.', wrong: 'It cannot be used without a Joint Bank Account.', slip: 'Mixed it up with the separate set of books.', why: 'Each pays and receives through a separate bank account and settles at the end.' },
   { right: 'It gives the same profit as a separate set of books would.', wrong: 'It gives a smaller profit than a separate set of books would.', slip: 'Thought the way of recording changes the profit.', why: 'The costs and income of the venture are the same however they are recorded.' },
   { right: 'The co-venturers tell each other of their dealings so that the profit can be found.', wrong: 'The co-venturers can find the profit without knowing each other’s dealings.', slip: 'Tried to find the profit from half the facts.', why: 'Each ledger has only one side of the story, so the lists are exchanged.' },
 ];
-const method = points({ name: 'memorandum-points', concept: 'c6', difficulty: 'medium', hint: 'One account finds the profit; the other shows who owes whom.', about: 'the method in which each co-venturer records only own dealings', bank: methodPoints, find: 'wrong' });
+const method = points({ name: 'memorandum-points', concept: 'c6', difficulty: 'medium', hint: 'One account finds the profit; the other shows who owes whom.', about: 'the method in which each co-venturer records only their own dealings', bank: methodPoints, find: 'wrong' });
 
 // ---------------------------------------------------------------- c5 and c7
 

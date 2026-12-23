@@ -179,12 +179,12 @@ const IN: Record<In, Category> = {
 const inEvents: Item<In>[] = [
   { text: '{A} receives goods on consignment from {F}.', cat: 'none', near: 'cash', because: 'The goods belong to {F} and {A} owes nothing yet, so only a note is kept.' },
   { text: '{A} sends unsold goods back to {F}.', cat: 'none', near: 'pay', because: 'The goods were never recorded as an asset of {A}, so returning them needs no entry.' },
-  { text: '{A} sells goods of {F} and banks the money.', cat: 'cash', near: 'credit', because: 'The money belongs to {F}, who is credited.' },
+  { text: '{A} sells goods of {F} and banks the money.', cat: 'cash', near: 'credit', because: 'The money belongs to {F}, whose account is credited.' },
   { text: '{A} sells goods of {F} to a shop that will pay next month.', cat: 'credit', near: 'cash', because: 'The shop owes the price to {A}, and {A} owes it to {F}.' },
-  { text: '{A} pays carriage on the goods of {F} by cheque.', cat: 'pay', near: 'earn', because: 'The expense is met for {F}, who is debited with it.' },
-  { text: '{A} sends an advance to {F} by bank transfer.', cat: 'pay', near: 'cash', because: 'Money goes out to {F}, who is debited.' },
+  { text: '{A} pays carriage on the goods of {F} by cheque.', cat: 'pay', near: 'earn', because: 'The expense is met for {F}, whose account is debited with it.' },
+  { text: '{A} sends an advance to {F} by bank transfer.', cat: 'pay', near: 'cash', because: 'Money goes out to {F}, whose account is debited.' },
   { text: '{A} records the commission due on sales made for {F}.', cat: 'earn', near: 'pay', because: 'Commission is income of {A}, taken out of what is owed to {F}.' },
-  { text: '{A} earns no del credere commission. A customer who bought goods of {F} on credit cannot pay.', cat: 'bad', near: 'badOwn', because: 'Without a del credere commission the loss belongs to {F}, who is debited.' },
+  { text: '{A} earns no del credere commission. A customer who bought goods of {F} on credit cannot pay.', cat: 'bad', near: 'badOwn', because: 'Without a del credere commission the loss belongs to {F}, whose account is debited.' },
   { text: '{A} earns a del credere commission. A customer who bought goods of {F} on credit cannot pay.', cat: 'badOwn', near: 'bad', because: 'The del credere commission makes {A} bear the loss, so {F} is not debited.' },
 ];
 const consigneeEntry = classify({ name: 'consignee-entry', concept: 'c6', difficulty: 'medium', hint: 'Whose goods, and whose money, is it?', ask: 'Which entry is passed in the books of the consignee?', cats: IN, items: inEvents });
@@ -209,7 +209,7 @@ const sideItems: Item<Side>[] = [
   { text: 'Item: Salaries of the head office staff of {F}', cat: 'pl', near: 'dr', because: 'They are paid for the whole business of {F}, not for this consignment.' },
   { text: 'Item: Interest that {F} pays on its bank loan', cat: 'pl', near: 'dr', because: 'It is a cost of running {F} as a whole.' },
   { text: 'Item: A bad debt that {A} bears because of a del credere commission', cat: 'agent', near: 'dr', because: '{A} has taken over this risk, so {F} loses nothing.' },
-  { text: 'Item: Rent of the shop from which {A} runs all of a retail business, not charged to {F}', cat: 'agent', near: 'dr', because: 'It is an expense of the business of {A} and is not charged to {F}.' },
+  { text: 'Item: Rent of the shop where {A} carries on a separate business', cat: 'agent', near: 'dr', because: 'The rent belongs to the other business of {A} and is no cost of the consignment.' },
 ];
 const whichSide = classify({ name: 'which-side', concept: 'c7', difficulty: 'easy', hint: 'Is it a cost of this consignment, or something it brings in?', ask: 'Where is this item recorded?', cats: SIDES, items: sideItems, conventions: ['Goods were sent at cost.'] });
 

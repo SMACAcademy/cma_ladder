@@ -81,6 +81,13 @@ describe('fact', () => {
   });
 });
 
+describe('Partnership Act facts', () => {
+  it('gives the interest on a partner’s loan when nothing is agreed, from the day the Act came into force', () => {
+    expect(factEntry('partnerLoanInterestPct', '2026-12-23')).toEqual({ from: '1932-10-01', value: 6 });
+    expect(() => fact('partnerLoanInterestPct', '1932-09-30')).toThrow(/before/);
+  });
+});
+
 describe('Negotiable Instruments Act facts', () => {
   it('gives the cheque validity set by the RBI with its date', () => {
     expect(factEntry('chequeValidityMonths', '2026-10-30')).toEqual({ from: '2012-04-01', value: 3 });

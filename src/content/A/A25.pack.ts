@@ -2,12 +2,20 @@
  * A25 Four frameworks of accounting and forms of organisation: the topic pack. The conceptual, legal, institutional and
  * regulatory frameworks behind Indian accounts, and what each form of organisation means for the accounts.
  */
+import { formatRupees as r } from '@/engine/math/money';
 import { packKit } from '@/generators/A/A25.packkit';
+import { fact } from '../facts';
 import { cardsLevel, definePack, lessonLevel, questionLevel } from '../pack';
 import type { Card, Concept, LessonBlock, Question } from '../types';
 
 const T = 'A25';
 const { card, mcq } = packKit(T);
+
+/** Interest a year on a partner’s loan when the deed is silent, as a percentage. */
+const LOAN_PCT = Number(fact('partnerLoanInterestPct', '2026-12-23'));
+/** The hand-written question on a silent deed: a loan of ₹ 1,00,000 and a profit of ₹ 86,000 before its interest. */
+const INTEREST = 1000 * LOAN_PCT;
+const SHARE = (86000 - INTEREST) / 2;
 
 const concepts: Concept[] = [
   { id: 'c1', title: 'The four frameworks together', oneLiner: 'Accounts rest on basic ideas, on Acts, on the standards of institutes and on the directions of regulators, all at the same time.', links: ['c2', 'c3', 'c4', 'c5'] },
@@ -77,7 +85,7 @@ const lesson: LessonBlock[] = [
         ['Sole proprietorship', 'None of its own', 'One Capital Account less drawings', 'The owner, whole', 'Trading, Profit and Loss, Balance Sheet'],
         ['Partnership firm', 'Indian Partnership Act, 1932', 'A Capital Account for each partner', 'Partners, through an appropriation account', 'The same, with a Profit and Loss Appropriation Account'],
         ['LLP', 'LLP Act, 2008', 'Partners’ contribution', 'Partners, as their agreement says', 'Accounts, with a Statement of Account and Solvency'],
-        ['Company', 'Companies Act, 2013', 'Share capital and reserves', 'Shareholders, when a dividend is declared', 'Statement of Profit and Loss, Balance Sheet, and in most cases a Cash Flow Statement'],
+        ['Company', 'Companies Act, 2013', 'Share capital and reserves', 'Shareholders, when a dividend is declared', 'Statement of Profit and Loss, Balance Sheet, and a Cash Flow Statement unless exempt'],
       ],
     },
   },
@@ -110,7 +118,7 @@ const lesson: LessonBlock[] = [
       { title: 'Do not go by the title', md: 'The Banking Regulation Act is law. A circular of the RBI is regulation.' },
       { title: 'Count the owners', md: 'One owner without shares is a sole trader. Several owners are partners or shareholders.' },
       { title: 'Ask about liability', md: 'Partners with limited liability form an LLP; partners with unlimited liability form an ordinary firm.' },
-      { title: 'If a deed is silent, use the Act', md: 'Profit is shared equally, a partner’s loan earns 6% a year, and there is no salary and no interest on capital.' },
+      { title: 'If a deed is silent, use the Act', md: `Profit is shared equally, a partner’s loan earns ${LOAN_PCT}% a year, and there is no salary and no interest on capital.` },
     ],
   },
   {
@@ -147,7 +155,7 @@ const cards: Card[] = [
   card(12, 'c5', 'Match RBI, SEBI, IRDAI and PFRDA with their fields.', 'RBI: banks and the money market. SEBI: securities market. IRDAI: insurance. PFRDA: pension funds.', 'A listed insurer answers to IRDAI and to SEBI.', 'Sending an insurer to SEBI for its insurance returns.'),
   card(13, 'c6', 'What marks the accounts of a sole proprietorship?', 'One Capital Account, a Drawings Account and no appropriation of profit. No Act of its own fixes the form of the accounts.', 'Net profit ₹ 3,00,000 goes straight to the owner’s capital.', 'Recording the owner’s withdrawals as salary.'),
   card(14, 'c6', 'What marks the accounts of a partnership firm?', 'A Capital Account for each partner and a Profit and Loss Appropriation Account that divides the profit.', 'An agreed salary to a partner appears in the appropriation account.', 'Charging a partner’s salary as an expense in the Profit and Loss Account.'),
-  card(15, 'c6', 'A partnership deed is silent. What does the Act of 1932 give?', 'Equal shares of profit, 6% a year on a partner’s loan, no salary and no interest on capital.', 'A loan of ₹ 2,00,000 by a partner earns ₹ 12,000 a year.', 'Allowing 6% on capital. The 6% is for a loan.'),
+  card(15, 'c6', 'A partnership deed is silent. What does the Act of 1932 give?', `Equal shares of profit, ${LOAN_PCT}% a year on a partner’s loan, no salary and no interest on capital.`, `A loan of ₹ 2,00,000 by a partner earns ${r(2000 * LOAN_PCT)} a year.`, `Allowing ${LOAN_PCT}% on capital. The ${LOAN_PCT}% is for a loan.`),
   card(16, 'c7', 'How does an LLP differ from an ordinary firm?', 'It is a legal person apart from its partners, their liability is limited and it follows the LLP Act, 2008.', 'An LLP prepares a Statement of Account and Solvency each year.', 'Treating an LLP as a firm under the Act of 1932.'),
   card(17, 'c7', 'How is the owners’ stake shown in a company?', 'As share capital and reserves. Profit reaches shareholders as dividend when it is declared.', 'A company has no Drawings Account for its shareholders.', 'Treating dividend as an expense in finding the profit.'),
 ];
@@ -184,13 +192,13 @@ const handwritten: Question[] = [
     prompt: 'Pooja and Deepak are partners in an ordinary firm. The deed is silent on every money matter. Pooja has lent the firm ₹ 1,00,000 for the whole year. The profit before any interest on this loan is ₹ 86,000. What is the total amount Pooja gets for the year?',
     conventions: ['The Indian Partnership Act, 1932 applies.', 'Interest on a partner’s loan is charged before profit is divided.'],
     hints: ['Find the interest on the loan first.', 'Then share what is left.'],
-    working: [['Interest on loan', '₹ 1,00,000 × 6% = ₹ 6,000'], ['Share of profit', '(₹ 86,000 − ₹ 6,000) ÷ 2 = ₹ 40,000'], ['Total', '₹ 6,000 + ₹ 40,000 = ₹ 46,000']],
-    explanation: 'The Act allows 6% a year on the loan. The remaining ₹ 80,000 is shared equally, so Pooja gets ₹ 6,000 + ₹ 40,000.',
-    right: '₹ 46,000', at: 1,
+    working: [['Interest on loan', `₹ 1,00,000 × ${LOAN_PCT}% = ${r(INTEREST)}`], ['Share of profit', `(₹ 86,000 − ${r(INTEREST)}) ÷ 2 = ${r(SHARE)}`], ['Total', `${r(INTEREST)} + ${r(SHARE)} = ${r(INTEREST + SHARE)}`]],
+    explanation: `The Act allows ${LOAN_PCT}% a year on the loan. The remaining ${r(2 * SHARE)} is shared equally, so Pooja gets ${r(INTEREST)} + ${r(SHARE)}.`,
+    right: r(INTEREST + SHARE), at: 1,
     wrong: [
-      ['₹ 43,000', 'Allowed no interest on the loan.', 'The deed is silent, but the Act itself allows 6% a year on a partner’s loan.'],
-      ['₹ 49,000', 'Shared the profit before taking off the interest.', 'Interest on the loan is charged first; only ₹ 80,000 is left to share.'],
-      ['₹ 40,000', 'Left out the interest Pooja receives.', 'Pooja gets the interest as a lender and the share as a partner.'],
+      ['₹ 43,000', 'Allowed no interest on the loan.', `The deed is silent, but the Act itself allows ${LOAN_PCT}% a year on a partner’s loan.`],
+      [r(INTEREST + 43000), 'Shared the profit before taking off the interest.', `Interest on the loan is charged first; only ${r(2 * SHARE)} is left to share.`],
+      [r(SHARE), 'Left out the interest Pooja receives.', 'Pooja gets the interest as a lender and the share as a partner.'],
     ],
   }),
   mcq('hw', 4, {

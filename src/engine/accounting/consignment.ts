@@ -3,16 +3,11 @@
 /** How a loading is stated: as a percentage of cost or of the invoice price. */
 export type LoadingBasis = 'cost' | 'invoice';
 
-/** Loading as a fraction of cost: 25% on cost is 1/4, and so is 20% on the invoice price. */
-const ofCost = (pct: number, basis: LoadingBasis) => (basis === 'cost' ? pct / 100 : pct / (100 - pct));
+/** The invoice price is worked with one division at the end, so that whole rupees stay whole. */
+export const invoicePrice = (cost: number, pct: number, basis: LoadingBasis): number => (basis === 'cost' ? (cost * (100 + pct)) / 100 : (cost * 100) / (100 - pct));
 
-export const invoicePrice = (cost: number, pct: number, basis: LoadingBasis): number => cost * (1 + ofCost(pct, basis));
-
-/** The loading contained in goods shown at `invoice`. */
-export function loadingIn(invoice: number, pct: number, basis: LoadingBasis): number {
-  const f = ofCost(pct, basis);
-  return (invoice * f) / (1 + f);
-}
+/** The loading contained in goods shown at `invoice`: 25% on cost is 25/125 of it, 20% on the invoice price is 20/100. */
+export const loadingIn = (invoice: number, pct: number, basis: LoadingBasis): number => (invoice * pct) / (basis === 'cost' ? 100 + pct : 100);
 
 export interface CommissionTerms {
   sales: number;

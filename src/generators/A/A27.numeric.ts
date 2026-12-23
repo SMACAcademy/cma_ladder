@@ -29,7 +29,6 @@ const PAID = 'Expenses paid by the consignee';
 const COMMISSION = 'Commission';
 const IP_SOLD = 'Invoice price of the goods sold';
 
-const ON_SALES = 'Commission is a percentage of total sales.';
 const BOTH_ON_SALES = 'Ordinary and del credere commission are both worked on total sales, cash and credit.';
 const ON_EXCESS = 'Overriding commission is on the amount by which sales are above the invoice price of the goods sold.';
 const STOCK_RULE = 'Unsold stock is valued at cost, with a due share of the expenses of bringing the goods to the consignee’s godown.';
@@ -466,6 +465,7 @@ const amountDue = calc('amount-due', 'c7', 'easy', (rng): Posed => {
       err(answer + 2 * paid, 'Added the expenses.', 'The consignee paid them for the consignor and takes them back.'),
       err(answer + paid, 'Forgot the expenses.', 'The consignee takes them back from the sale money.'),
       err(answer - advance, 'Deducted the advance twice.', 'It was sent once.'),
+      err(answer - paid, 'Deducted the expenses twice.', 'They are taken back once.'),
     ],
   };
 });

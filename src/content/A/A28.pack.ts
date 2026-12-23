@@ -17,7 +17,7 @@ const concepts: Concept[] = [
   { id: 'c3', title: 'A separate set of books', oneLiner: 'Three kinds of account: Joint Bank, Joint Venture and one for each co-venturer.', links: ['c4', 'c7'] },
   { id: 'c4', title: 'Profit and its division', oneLiner: 'Sales and goods taken over, less every cost, divided in the agreed ratio.', links: ['c3', 'c6'] },
   { id: 'c5', title: 'Every dealing in one’s own books', oneLiner: 'Each co-venturer keeps a full Joint Venture Account and an account for the other.', links: ['c6', 'c7'] },
-  { id: 'c6', title: 'Own dealings and the Memorandum Account', oneLiner: 'Each records only own dealings; the profit is found in a working outside the books.', links: ['c5', 'c7'] },
+  { id: 'c6', title: 'Own dealings and the Memorandum Account', oneLiner: 'Each records only their own dealings; the profit is found in a working outside the books.', links: ['c5', 'c7'] },
   { id: 'c7', title: 'Settling between co-venturers', oneLiner: 'Money and goods put in, plus what was earned, less what was received.', links: ['c3', 'c6'] },
 ];
 
@@ -81,9 +81,9 @@ const lesson: LessonBlock[] = [
       '**Three ways to keep the books**',
       '**1. A separate set of books.** The venture gets its own books and a bank account. **Joint Bank Account** holds its money. **Joint Venture Account** collects costs on the debit side and income on the credit side. Each **co-venturer’s account** shows what that person put in, earned and took out.',
       '',
-      '**2. No separate books, each records every dealing.** Each co-venturer keeps a Joint Venture Account and an account for the other person in own books. If Arjun pays an expense, Leela debits Joint Venture and credits Arjun.',
+      '**2. No separate books, each records every dealing.** Each co-venturer keeps a Joint Venture Account and an account for the other person. If Arjun pays an expense, Leela debits Joint Venture and credits Arjun.',
       '',
-      '**3. No separate books, each records only own dealings.** Leela keeps one account, “Joint Venture with Arjun”, and enters only what Leela paid and received. To find the profit, the dealings of both are put together in a **Memorandum Joint Venture Account**, which is a working outside the double entry.',
+      '**3. No separate books, each records only their own dealings.** Leela keeps one account, “Joint Venture with Arjun”, and enters only what Leela paid and received. To find the profit, the dealings of both are put together in a **Memorandum Joint Venture Account**, which is a working outside the double entry.',
     ].join('\n'),
   },
   {
@@ -96,7 +96,7 @@ const lesson: LessonBlock[] = [
   },
   {
     type: 'example',
-    title: 'Worked example: each records only own dealings',
+    title: 'Worked example: each records only their own dealings',
     md: [
       `Leela buys lamps for ${r(LEELA.goods)} and pays ${r(LEELA.expenses)} for packing. Arjun pays ${r(ARJUN.expenses)} for the stall and sells lamps for ${r(ARJUN.sales)}. Leela keeps the few left at an agreed value of ${r(LEELA.keeps)}. They share 3 : 2.`,
       '',
@@ -164,8 +164,8 @@ const cards: Card[] = [
   card(9, 'c4', 'How is a commission to a co-venturer treated?', 'As a cost of the venture, taken off before the profit is divided.', `Profit before it ${r(20000)}, commission ${r(5000)}: ${r(15000)} is divided.`, 'Dividing the profit first and then paying the commission.'),
   card(10, 'c4', 'The price is paid partly in shares. At what value do the shares count?', 'At what they bring when sold or taken over.', `Shares of ${r(50000)} taken over at ${r(42000)}: income ${r(42000)}, and a loss of ${r(8000)} is borne by the venture.`, 'Counting them at face value.'),
   card(11, 'c5', 'Each records every dealing. The other co-venturer pays an expense. Entry?', 'Debit Joint Venture; credit the co-venturer who paid.', `Harish pays freight of ${r(3000)}: in Pooja’s books Harish is credited.`, 'Crediting one’s own bank account.'),
-  card(12, 'c5', 'How is the profit divided in one’s own books?', 'Debit Joint Venture with the whole; credit Profit and Loss with one’s own share and the other person with the rest.', `Profit ${r(20000)} shared equally: ${r(10000)} to own profit, ${r(10000)} to the other person.`, 'Taking the whole profit to one’s own Profit and Loss Account.'),
-  card(13, 'c6', 'What is a Memorandum Joint Venture Account?', 'A working that brings the dealings of all co-venturers together to find the profit. It is not part of the double entry.', 'It is needed when each person records only own dealings.', 'Posting its figures to the ledger a second time.'),
+  card(12, 'c5', 'How is the profit divided in one’s own books?', 'Debit Joint Venture with the whole; credit Profit and Loss with one’s own share and the other person with the rest.', `Profit ${r(20000)} shared equally: ${r(10000)} to one’s own profit, ${r(10000)} to the other person.`, 'Taking the whole profit to one’s own Profit and Loss Account.'),
+  card(13, 'c6', 'What is a Memorandum Joint Venture Account?', 'A working that brings the dealings of all co-venturers together to find the profit. It is not part of the double entry.', 'It is needed when each person records only their own dealings.', 'Posting its figures to the ledger a second time.'),
   card(14, 'c6', 'What goes into “Joint Venture with X Account”?', 'Only one’s own payments, receipts and share of the profit.', 'Sales made by X are left out, though they count in the memorandum account.', 'Entering the expenses paid by X.'),
   card(15, 'c7', 'What is due to a co-venturer?', 'Money, goods and expenses put in + commission + share of profit − money and goods received.', `${r(40000)} + ${r(8000)} − ${r(3000)} = ${r(45000)}.`, 'Forgetting to take off goods taken over.'),
   card(16, 'c7', 'One buys and the other sells. What does the seller send?', 'Sales − own expenses − own commission − own share of profit.', `${r(70000)} − ${r(2000)} − ${r(6000)} = ${r(62000)}.`, 'Sending only what the buyer had spent.'),
@@ -202,7 +202,7 @@ const handwritten: Question[] = [
   }),
   mcq('hw', 3, {
     concept: 'c6', difficulty: 'medium',
-    prompt: 'In a venture where each records only own dealings, the books of Joseph show the account “Joint Venture with Kavya” with a debit balance after the profit is entered. What does this balance mean?',
+    prompt: 'In a venture where each records only their own dealings, the books of Joseph show the account “Joint Venture with Kavya” with a debit balance after the profit is entered. What does this balance mean?',
     hints: ['Is it a personal account or a profit account?'],
     working: [['Reasoning', 'Joseph has paid and earned more than Joseph has received, so the other side owes the difference.']],
     explanation: 'The debits are what Joseph spent and earned; the credits are what Joseph received. A debit balance is due from Kavya.',
@@ -266,7 +266,7 @@ const glossary = [
   { term: 'Joint Bank Account', definition: 'The bank account of a venture that has its own set of books.' },
   { term: 'Joint Venture Account', definition: 'A nominal account with the costs and income of the venture. Its balance is the profit or loss.' },
   { term: 'Co-venturer’s account', definition: 'A personal account that shows what a co-venturer put in, earned and received.' },
-  { term: 'Memorandum Joint Venture Account', definition: 'A working outside the double entry that finds the profit when each person records only own dealings.' },
+  { term: 'Memorandum Joint Venture Account', definition: 'A working outside the double entry that finds the profit when each person records only their own dealings.' },
   { term: 'Taken over', definition: 'Kept by a co-venturer at an agreed value instead of being sold.' },
   { term: 'Agreed value', definition: 'The amount the co-venturers accept as the worth of goods or shares.' },
   { term: 'Own stock', definition: 'Goods from the separate business of a co-venturer.' },

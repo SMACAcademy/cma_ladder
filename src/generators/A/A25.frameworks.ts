@@ -27,7 +27,7 @@ const sources: Item<Frame>[] = [
   { text: '{F} values its closing stock at the lower of cost and net realisable value, following the accounting standard on inventories.', cat: 'ins', near: 'leg', because: 'Accounting standards are developed by a professional institute: the institutional framework.' },
   { text: '{A} classifies factory overheads for {F} by following a Cost Accounting Standard.', cat: 'ins', near: 'reg', because: 'Cost Accounting Standards are developed by the Institute of Cost Accountants of India, so they belong to the institutional framework.' },
   { text: 'A listed company publishes its results every quarter in the form SEBI has laid down for listed entities.', cat: 'reg', near: 'leg', because: 'SEBI regulates the securities market, and what it asks of listed entities is the regulatory framework.' },
-  { text: 'A bank treats a loan as non-performing by applying the norms the Reserve Bank of India has set for banks.', cat: 'reg', near: 'ins', because: 'The Reserve Bank regulates banks, so its norms are the regulatory framework.' },
+  { text: 'A bank treats a loan as non-performing by applying the norms the Reserve Bank of India has set for banks.', cat: 'reg', near: 'leg', because: 'The Reserve Bank regulates banks, so its norms are the regulatory framework.' },
   { text: 'An insurer changes the way it reports its business after a new direction from IRDAI.', cat: 'reg', near: 'leg', because: 'IRDAI regulates the insurance sector; its directions form part of the regulatory framework.' },
 ];
 
@@ -74,14 +74,14 @@ export const frameworkMatch = matched({
 // ---------------------------------------------------------------- c2: conceptual
 
 const conceptualPoints: Point[] = [
-  { right: 'It states what financial statements are meant to achieve.', wrong: 'It states the penalties for not keeping accounts.', slip: 'Took a matter of law for a concept.', why: 'Objectives are its starting point; penalties are laid down by Acts.' },
-  { right: 'It helps those who write accounting standards.', wrong: 'It is drawn up after, and out of, the accounting standards.', slip: 'Put the standards before the ideas behind them.', why: 'Standard-setters build on its ideas, so that standards agree with one another.' },
+  { right: 'It states what financial statements are meant to achieve.', wrong: 'It states the penalties for not keeping proper accounts.', slip: 'Took a matter of law for a concept.', why: 'Objectives are its starting point. Matters such as penalties are laid down by Acts.' },
+  { right: 'It helps those who write accounting standards.', wrong: 'It is a short summary of the accounting standards in force.', slip: 'Took the ideas behind the standards for a digest of them.', why: 'Standard-setters build on its ideas, so that standards agree with one another.' },
   { right: 'It guides a preparer when no standard covers an item.', wrong: 'It is of no help when no standard covers an item.', slip: 'Thought guidance ends where the standards end.', why: 'Where no standard applies, a policy is chosen that fits the definitions and qualities it sets out.' },
-  { right: 'It describes the qualities that make information useful.', wrong: 'It describes the duties of the auditor of a company.', slip: 'Brought in audit law.', why: 'Relevance, reliability and comparability are among the qualities it describes; an auditor’s duties are a matter of law and auditing standards.' },
+  { right: 'It describes the qualities that make information useful.', wrong: 'It describes the duties of the auditor of a company.', slip: 'Brought in audit law.', why: 'Relevance, reliability and comparability are among the qualities it describes. Matters such as an auditor’s duties belong to law and auditing standards.' },
   { right: 'It is not itself an accounting standard.', wrong: 'It is the first of the accounting standards.', slip: 'Took the framework for a standard.', why: 'It lies behind the standards and does not set the treatment of any particular item.' },
   { right: 'It explains when an item should be recognised.', wrong: 'It lists the books that each trader must keep.', slip: 'Expected a list of books from a set of ideas.', why: 'It deals with recognition and measurement as ideas; which books must be kept is a matter for law and practice.' },
   { right: 'It helps when a standard allows a choice of policy.', wrong: 'It removes every choice of policy from the standards.', slip: 'Thought ideas leave no room for judgement.', why: 'Where a standard leaves a choice, its ideas help a preparer choose sensibly and consistently.' },
-  { right: 'It defines elements such as assets, liabilities and income.', wrong: 'It fixes the rates at which income is taxed.', slip: 'Brought in tax law.', why: 'The elements of financial statements are defined in it; tax rates come from tax law.' },
+  { right: 'It defines elements such as assets, liabilities and income.', wrong: 'It fixes the rates at which each kind of income is taxed.', slip: 'Brought in tax law.', why: 'The elements of financial statements are defined in it. Matters such as tax rates come from tax law.' },
 ];
 
 export const conceptualRole = points({
@@ -93,13 +93,13 @@ const conceptualScenes: Scene[] = [
   {
     text: '{A} is choosing how {F} should account for a deal that no accounting standard deals with. What should guide the choice?',
     correct: 'The definitions and qualities in the conceptual framework',
-    wrong: [no('The treatment that gives the highest profit', 'Let the result decide the policy.', 'A policy must give relevant and reliable information, whatever it does to profit.', true), no('The treatment a rival firm happens to use', 'Copied another business without a reason.', 'A rival’s habit is not a principle; the choice must rest on the basic ideas.'), no('No treatment: the deal is left out of the accounts', 'Left out a real transaction.', 'The lack of a standard does not make a transaction disappear.')],
+    wrong: [no('The treatment that gives the highest profit for the year', 'Let the result decide the policy.', 'A policy must give relevant and reliable information, whatever it does to profit.', true), no('The treatment a rival firm happens to use', 'Copied another business without a reason.', 'A rival’s habit is not a principle; the choice must rest on the basic ideas.'), no('No treatment: the deal is left out of the accounts', 'Left out a real transaction.', 'The lack of a standard does not make a transaction disappear.')],
     because: 'When no standard applies, the preparer turns to the ideas in the conceptual framework and picks a policy that agrees with them.',
   },
   {
     text: 'Two standards are being written by different teams. What keeps them from using the word “asset” in two senses?',
     correct: 'A common definition in the conceptual framework',
-    wrong: [no('The format of the balance sheet in an Act', 'Looked for a definition in a layout.', 'A format says where an item goes, not what it is.', true), no('The directions of a sector’s regulator', 'Looked to a regulator for a general idea.', 'A regulator speaks to its own sector; the meaning of an asset is general.'), no('The policy notes of a large company', 'Looked to one company’s accounts.', 'One company’s notes explain its own policies only.')],
+    wrong: [no('The format of the balance sheet laid down in an Act', 'Looked for a definition in a layout.', 'A format says where an item goes, not what it is.', true), no('The directions given by a sector’s regulator', 'Looked to a regulator for a general idea.', 'A regulator speaks to its own sector; the meaning of an asset is general.'), no('The policy notes published by a large company', 'Looked to one company’s accounts.', 'One company’s notes explain its own policies only.')],
     because: 'The conceptual framework defines the elements once, and every standard builds on that definition.',
   },
   {
@@ -116,7 +116,7 @@ const conceptualScenes: Scene[] = [
   },
   {
     text: 'A standard lets {F} choose between two ways of finding the cost of stock. How does the conceptual framework help?',
-    correct: 'It points to the way that gives more useful information',
+    correct: 'It points to the more useful way',
     wrong: [no('It forbids the use of either way', 'Thought ideas can cancel a standard.', 'The framework does not override a standard that allows both.', true), no('It requires a new choice every year', 'Forgot consistency.', 'A policy once chosen is followed consistently unless there is good reason to change.'), no('It requires the way that lowers tax', 'Let tax decide the policy.', 'Its aim is useful information, not a smaller tax bill.')],
     because: 'Where a standard leaves a choice, the qualities of useful information help the preparer decide.',
   },
@@ -129,13 +129,13 @@ const conceptualScenes: Scene[] = [
   {
     text: '{A} is told that the accounts of {F} are prepared for users who cannot demand special reports. What is the name for such accounts in the conceptual framework?',
     correct: 'General-purpose financial statements',
-    wrong: [no('Statutory cost statements', 'Took cost records for financial statements.', 'Cost statements serve management or a specific law, not outside users in general.', true), no('Management accounts', 'Took internal reports for outside ones.', 'Managers can ask for any report they need, so their reports are made to order.'), no('Tax computations', 'Took a tax working for a report to users.', 'A tax computation is made for the tax authority, which can ask for what it needs.')],
+    wrong: [no('Statutory statements of cost', 'Took cost records for financial statements.', 'Cost statements serve management or a specific law, not outside users in general.', true), no('Management accounts for the directors', 'Took internal reports for outside ones.', 'Managers can ask for any report they need, so their reports are made to order.'), no('Computations of taxable income', 'Took a tax working for a report to users.', 'A tax computation is made for the tax authority, which can ask for what it needs.')],
     because: 'Statements for users who must rely on what is published are called general-purpose financial statements.',
   },
   {
     text: 'Last year {F} treated repairs as an expense; this year it wants to treat the same repairs as an asset, only to show more profit. Which idea does this offend most?',
     correct: 'Information should be neutral and comparable',
-    wrong: [no('Statements should be in rupees', 'Picked a rule that is not broken.', 'The currency is not in question.', true), no('Accounts should cover twelve months', 'Picked the period instead of the policy.', 'The length of the period is the same in both years.'), no('Every entry should have two sides', 'Picked double entry.', 'Both treatments have a debit and a credit.')],
+    wrong: [no('Statements should be drawn up in rupees', 'Picked a rule that is not broken.', 'The currency is not in question.', true), no('Accounts should cover a period of twelve months', 'Picked the period instead of the policy.', 'The length of the period is the same in both years.'), no('Every entry should have two equal sides', 'Picked double entry.', 'Both treatments have a debit and a credit.')],
     because: 'Changing a treatment to push up profit makes the information biased, and the two years can no longer be compared.',
   },
 ];
@@ -168,7 +168,7 @@ const statuteItems: Item<Statute>[] = [
   { text: 'A private limited company selling furniture wants the prescribed layout for its balance sheet.', cat: 'co', near: 'ins', because: 'Schedule III to the Companies Act, 2013 gives the layout for companies in general.' },
   { text: 'A public company making cement issues shares at a premium and needs the rule on how the premium may be used.', cat: 'co', near: 'llp', because: 'The use of a securities premium is dealt with by the Companies Act, 2013.' },
   { text: 'A manufacturing company spends on social projects and wants the law that requires it to spend and report on them.', cat: 'co', near: 'bank', because: 'Corporate social responsibility is a requirement of the Companies Act, 2013.' },
-  { text: 'A company that takes deposits from the public to lend them wants the special forms for its balance sheet.', cat: 'bank', near: 'co', because: 'A company whose business is banking uses the forms in the Banking Regulation Act, 1949.' },
+  { text: 'A company licensed to carry on banking wants the special forms for its balance sheet.', cat: 'bank', near: 'co', because: 'A company whose business is banking uses the forms in the Banking Regulation Act, 1949.' },
   { text: 'A company selling life cover wants the Act that is special to its line of business.', cat: 'ins', near: 'bank', because: 'Insurers have their own statute, the Insurance Act, 1938.' },
 ];
 
@@ -205,11 +205,11 @@ const BODIES: Record<Body, Category> = {
 const bodyItems: Item<Body>[] = [
   { text: '{A} needs a standard on how a business should show depreciation in its financial statements.', cat: 'ca', near: 'cma', because: 'Standards on financial statements are developed by the Institute of Chartered Accountants of India.' },
   { text: '{A} needs a standard on valuing the closing stock shown in the balance sheet of {F}.', cat: 'ca', near: 'cma', because: 'The standard on inventories is an accounting standard, developed by the Institute of Chartered Accountants of India.' },
-  { text: '{A} wants a standard on when {F} may recognise revenue in its Profit and Loss Account.', cat: 'ca', near: 'sebi', because: 'Revenue recognition is covered by an accounting standard, developed by the Institute of Chartered Accountants of India.' },
-  { text: '{A} wants a standard on disclosing the accounting policies {F} has followed.', cat: 'ca', near: 'sebi', because: 'Disclosure of accounting policies is covered by an accounting standard, developed by the Institute of Chartered Accountants of India.' },
+  { text: '{A} wants a standard on when {F} may recognise revenue in its Profit and Loss Account.', cat: 'ca', near: 'cma', because: 'Revenue recognition is covered by an accounting standard, developed by the Institute of Chartered Accountants of India.' },
+  { text: '{A} wants a standard on disclosing the accounting policies {F} has followed.', cat: 'ca', near: 'cma', because: 'Disclosure of accounting policies is covered by an accounting standard, developed by the Institute of Chartered Accountants of India.' },
   { text: '{A} is preparing a cost statement and needs a standard on material cost.', cat: 'cma', near: 'ca', because: 'Standards for cost statements are developed by the Institute of Cost Accountants of India.' },
   { text: '{A} needs a standard on sharing out overheads in a cost statement of {F}.', cat: 'cma', near: 'ca', because: 'Overheads in a cost statement are covered by a Cost Accounting Standard of the Institute of Cost Accountants of India.' },
-  { text: '{A} wants a standard on working out the capacity of a factory for costing.', cat: 'cma', near: 'rbi', because: 'Capacity for costing is covered by a Cost Accounting Standard of the Institute of Cost Accountants of India.' },
+  { text: '{A} wants a standard on working out the capacity of a factory for costing.', cat: 'cma', near: 'ca', because: 'Capacity for costing is covered by a Cost Accounting Standard of the Institute of Cost Accountants of India.' },
   { text: '{A} wants a standard on employee cost for the cost records of {F}.', cat: 'cma', near: 'ca', because: 'Employee cost in cost records is covered by a Cost Accounting Standard of the Institute of Cost Accountants of India.' },
 ];
 
@@ -225,7 +225,7 @@ const institutionalPoints: Point[] = [
   { right: 'Its standards draw on the ideas of the conceptual framework.', wrong: 'Its standards are written without any link to basic concepts.', slip: 'Cut the standards off from the ideas behind them.', why: 'The conceptual framework is the base on which standards are developed.' },
   { right: 'It is the work of professional institutes, not of a market regulator.', wrong: 'It is the work of a market regulator, not of professional institutes.', slip: 'Mixed up institutes and regulators.', why: 'Institutes develop standards; a market regulator such as SEBI belongs to the regulatory framework.' },
   { right: 'A standard becomes law for companies when the government notifies it.', wrong: 'A standard can never have the backing of law for companies.', slip: 'Thought standards and law never meet.', why: 'Standards for companies are notified by the Central Government as rules under the Companies Act, so the two frameworks meet.' },
-  { right: 'A standard deals with recognition, measurement and disclosure of items.', wrong: 'A standard deals with the rate of tax to be paid on each item.', slip: 'Mixed up accounting standards and tax law.', why: 'Tax rates come from tax law; a standard says how an item is recognised, measured and disclosed.' },
+  { right: 'A standard deals with recognition, measurement and disclosure of items.', wrong: 'A standard deals with the rate of tax to be paid on each item.', slip: 'Mixed up accounting standards and tax law.', why: 'A standard says how an item is recognised, measured and disclosed. Matters such as tax rates come from tax law.' },
   { right: 'Its standards cut down the number of ways an item may be treated.', wrong: 'Its standards add to the number of ways an item may be treated.', slip: 'Reversed the effect of standards.', why: 'Standards narrow the choice of treatments and so reduce confusion.' },
 ];
 

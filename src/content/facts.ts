@@ -91,6 +91,11 @@ export const FACTS = {
     unit: '₹ lakh',
     entries: [{ from: '2022-04-01', value: 40 }],
   },
+  partnerLoanInterestPct: {
+    label: 'Indian Partnership Act, 1932, Section 13(d): interest a year on a payment or advance a partner makes beyond the agreed capital, when the partners have agreed nothing else',
+    unit: '%',
+    entries: [{ from: '1932-10-01', value: 6 }],
+  },
   chequeValidityMonths: {
     label: 'Cheque: period of validity from its date set by the RBI for cheques dated on or after 1 April 2012 (Section 138 of the Negotiable Instruments Act, 1881 takes six months or the period of validity, whichever is earlier)',
     unit: 'months',

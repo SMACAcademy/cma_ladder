@@ -63,6 +63,7 @@ const insolvent = calc('insolvent-customer', 'c2', 'easy', (rng): Posed => {
       err(share(owed, 100 - paise), 'Left out the goods returned.', 'The return cut the debt before the insolvency, so it is not a loss from a bad debt.'),
       err(due, 'Wrote off the whole balance.', 'Part of the balance was received.'),
       err(owed - paid, 'Took the goods returned as part of the bad debt.', 'Goods that came back are a sales return and not a bad debt.'),
+      err(share(due - back, 100 - paise), 'Took off the goods returned twice.', 'They reduce the balance once.'),
     ],
   };
 });
@@ -89,17 +90,20 @@ const firstProvision = calc('first-provision', 'c3', 'easy', (rng): Posed => {
 });
 
 const provisionRate = calc('provision-rate', 'c3', 'medium', (rng): Posed => {
-  const b = { ...debtors(rng), ratePct: rng.pick([3.25, 3.75, 4.25, 4.75, 5.25, 5.75, 6.25, 6.75, 7.25]) };
+  // Any two-decimal rate, so that the right option is no rounder than the others. Remaining debtors are in ten thousands.
+  const hundredths = rng.step(312, 788, 1);
+  const b = debtors(rng);
+  const x = { remaining: b.remaining, provision: (b.remaining / 10000) * hundredths };
+  const rate = `${(hundredths / 100).toFixed(2)}%`;
   const { F } = pickCast(rng);
-  const x = debtorsAtYearEnd(b);
   return {
     text: `${F} fixes the amount of its provision for doubtful debts by looking at each customer. What percentage of the remaining debtors is this provision?`,
     rows: [[DEBTORS, Rs(b.debtors)], [FURTHER, Rs(b.furtherBad)], ['Provision for doubtful debts needed', Rs(x.provision)]],
     conventions: [BEFORE],
     hints: ['Find the debtors that remain after the bad debts.'],
-    working: [steps.remaining(b.debtors, b.furtherBad), ['Rate', `${Rs(x.provision)} ÷ ${Rs(x.remaining)} × 100 = ${b.ratePct}%`]],
-    explanation: `${Rs(x.provision)} on the ${Rs(x.remaining)} that remains is ${b.ratePct}%.`,
-    answer: b.ratePct,
+    working: [steps.remaining(b.debtors, b.furtherBad), ['Rate', `${Rs(x.provision)} ÷ ${Rs(x.remaining)} × 100 = ${rate}`]],
+    explanation: `${Rs(x.provision)} on the ${Rs(x.remaining)} that remains is ${rate}.`,
+    answer: hundredths / 100,
     errors: [
       err((100 * x.provision) / b.debtors, 'Divided by the debtors before the bad debts.', 'The debts written off are no longer part of the debtors.', true),
       err((100 * x.provision) / (b.debtors + b.furtherBad), 'Added the bad debts to the debtors.', 'Writing off a debt makes debtors smaller.'),
@@ -256,7 +260,7 @@ const secondYear = calc('second-year-charge', 'c4', 'complex', (rng): Posed | nu
     answer: bad2 + rise,
     errors: [
       err(bad2 + closing - opening, 'Used the provision at the start of the first year.', 'By the second year the balance brought forward is the one made at the end of the first.', true),
-      err(bad2 + closing, 'Charged the whole closing provision.', 'Most of it was charged in the first year.'),
+      err(bad2 + closing, 'Charged the whole closing provision.', 'The provision brought forward from the first year covers part of it.'),
       err(bad1 + bad2 + rise, 'Included the bad debts of the first year.', 'Those were charged in the first year.'),
       err(bad1 + rise, 'Used the bad debts of the first year.', 'The charge is for the second year.'),
       err(bad2 - rise, 'Treated the rise in the provision as a gain.', 'A higher provision is a further charge.'),
@@ -508,7 +512,7 @@ const BY_PL = 'By Profit and Loss A/c';
 const TO_CD = 'To Balance c/d';
 const BY_BD = 'By Balance b/d';
 const TITLE = 'Provision for Doubtful Debts Account';
-const formErrors = (key: string, why: string): CommonError<string>[] => [{ value: key, mistake: why, why: 'The closing balance is fixed first; the figure from the Profit and Loss Account is what makes the two sides agree.', key: true }];
+const formErrors = (key: string, mistake: string, why: string): CommonError<string>[] => [{ value: key, mistake, why, key: true }];
 
 const formatDirect = format('format-provision-account', 'c4', 'medium', 4, (rng) => {
   const { F } = pickCast(rng);
@@ -528,7 +532,7 @@ const formatDirect = format('format-provision-account', 'c4', 'medium', 4, (rng)
     title: TITLE,
     answer: [...(up ? [] : [drRow(TO_PL, gap)]), drRow(TO_CD, provision), crRow(BY_BD, opening), ...(up ? [crRow(BY_PL, gap)] : []), total(Math.max(opening, provision))],
     distractors: [TO_BAD, TO_PL, BY_PL, 'By Sundry Debtors A/c'],
-    errors: formErrors(up ? BY_PL : TO_PL, 'Entered the full provision and not the difference.'),
+    errors: formErrors(up ? BY_PL : TO_PL, 'Entered the full provision and not the difference.', 'The closing balance is fixed first; the figure from the Profit and Loss Account is what makes the two sides agree.'),
   };
 }, (q) => {
   const opening = rowOf(q, OPENING);
@@ -555,7 +559,7 @@ const formatThrough = format('format-provision-with-bad-debts', 'c4', 'complex',
     title: TITLE,
     answer: [drRow(TO_BAD, bad), drRow(TO_CD, x.provision), crRow(BY_BD, opening), crRow(BY_PL, x.charge), total(bad + x.provision)],
     distractors: [TO_PL, 'By Bad Debts A/c', 'To Sundry Debtors A/c'],
-    errors: formErrors(TO_BAD, 'Left out one part of the bad debts.'),
+    errors: formErrors(TO_BAD, 'Left out one part of the bad debts.', 'The bad debts in the trial balance and the further bad debts are both met from the provision.'),
   };
 }, (q) => {
   const bad = rowOf(q, BAD) + rowOf(q, FURTHER);

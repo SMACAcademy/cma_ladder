@@ -104,7 +104,7 @@ const discountPoints: Point[] = [
   { right: 'It is a charge in the Profit and Loss Account when first made.', wrong: 'It is a gain in the Profit and Loss Account when first made.', slip: 'Took a discount to customers for a gain.', why: 'The discount will be the seller’s loss, so profit is charged.' },
   { right: 'It is for cash discount, given for paying in time.', wrong: 'It is for trade discount, given on the list price.', slip: 'Mixed up the two kinds of discount.', why: 'Trade discount is taken off before the sale is recorded, so nothing is left to provide for.' },
   { right: 'Further bad debts are taken off debtors before it is worked.', wrong: 'Further bad debts are left in debtors when it is worked.', slip: 'Expected a discount on a dead debt.', why: 'A debt written off will bring neither payment nor discount.' },
-  { right: 'It is smaller than the same rate applied to total debtors.', wrong: 'It is equal to the same rate applied to total debtors.', slip: 'Used total debtors as the base.', why: 'Bad and doubtful debts come off first, so the base is smaller.' },
+  { right: 'It is smaller than the same rate on total debtors when some debts are doubtful.', wrong: 'It is equal to the same rate on total debtors when some debts are doubtful.', slip: 'Used total debtors as the base.', why: 'Bad and doubtful debts come off first, so the base is smaller.' },
   { right: 'Its opening balance is set against the amount needed this year.', wrong: 'Its opening balance is ignored when this year’s need is found.', slip: 'Charged the whole provision again.', why: 'As with doubtful debts, only the change is taken to profit.' },
 ];
 const discount = points({ name: 'discount-provision-points', concept: 'c5', difficulty: 'medium', hint: 'Who earns a cash discount: a customer who pays, or one who does not?', about: 'a provision for discount on debtors', bank: discountPoints, find: 'right' });
@@ -168,7 +168,7 @@ const effectOnAccounts = classify({
 });
 
 const finalPoints: Point[] = [
-  { right: 'Bad debts in the trial balance go to the Profit and Loss Account alone.', wrong: 'Bad debts in the trial balance are also deducted from debtors.', slip: 'Deducted them from debtors a second time.', why: 'Debtors in the trial balance are already net of them.' },
+  { right: 'Bad debts in the trial balance are not deducted from debtors again.', wrong: 'Bad debts in the trial balance are deducted from debtors again.', slip: 'Deducted them from debtors a second time.', why: 'Debtors in the trial balance are already net of them.' },
   { right: 'Further bad debts are shown in both the Profit and Loss Account and the Balance Sheet.', wrong: 'Further bad debts are shown in the Profit and Loss Account alone.', slip: 'Forgot to reduce the debtors.', why: 'An adjustment after the trial balance needs both its effects: a loss and lower debtors.' },
   { right: 'The provision deducted from debtors is the closing one.', wrong: 'The provision deducted from debtors is the opening one.', slip: 'Used the old provision.', why: 'By the year end the balance has been brought to the new level.' },
   { right: 'The provision for doubtful debts is deducted before the provision for discount.', wrong: 'The provision for discount is deducted before the provision for doubtful debts.', slip: 'Reversed the order of the provisions.', why: 'Discount is expected only from debtors who will pay, so doubtful debts come off first.' },

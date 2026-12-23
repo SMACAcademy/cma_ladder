@@ -7,6 +7,11 @@ describe('consignment', () => {
     expect(invoicePrice(80000, 20, 'invoice')).toBe(100000);
     expect(loadingIn(100000, 25, 'cost')).toBeCloseTo(20000, 9);
     expect(loadingIn(100000, 20, 'invoice')).toBeCloseTo(20000, 9);
+    // Whole rupees come out whole: a learner who enters 13,000 must not be compared with 12,999.999…
+    for (let rupees = 50000; rupees <= 280000; rupees += 1000) {
+      for (const pct of [20, 25, 40, 50]) expect(loadingIn(invoicePrice(rupees, pct, 'cost'), pct, 'cost')).toBe((rupees * pct) / 100);
+      for (const pct of [10, 20, 25]) expect(loadingIn(rupees, pct, 'invoice')).toBe((rupees * pct) / 100);
+    }
   });
 
   it('adds ordinary, del credere and overriding commission', () => {
