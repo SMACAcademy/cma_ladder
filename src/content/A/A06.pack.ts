@@ -195,7 +195,7 @@ const lesson: LessonBlock[] = [
     type: 'text',
     md: [
       '**From the story to the rules**',
-      '• **Types of errors.** *Omission*: a transaction left out wholly or partly. *Commission*: a wrong amount, a wrong account of the right class, the wrong side, or a wrong total. *Principle*: an item put in the wrong class of account, such as capital expenditure as revenue or a private payment as a business expense. *Compensating*: two or more errors that cancel each other.',
+      '• **Types of errors.** **Omission**: a transaction left out wholly or partly. **Commission**: a wrong amount, a wrong account of the right class, the wrong side, or a wrong total. **Principle**: an item put in the wrong class of account, such as capital expenditure as revenue or a private payment as a business expense. **Compensating**: two or more errors that cancel each other.',
       '• **One-sided or two-sided.** A one-sided error affects a single account (a casting error, a posting missed or posted wrongly in one account). A two-sided error affects two or more accounts.',
       '• **Rectify by comparing.** Write what should have been posted and what was posted; the rectifying entry makes up the difference in each account. If the debits and credits of that entry do not balance, the gap goes to **Suspense A/c**.',
       '• **Stages.** Before the trial balance, a one-sided error is corrected in the account with a note, without a journal entry. After the trial balance, one-sided errors go through Suspense A/c. After the final accounts (in the next year), nominal accounts are replaced by the **Profit and Loss Adjustment Account**, whose balance goes to capital.',

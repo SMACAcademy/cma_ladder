@@ -106,7 +106,7 @@ const lesson: LessonBlock[] = [
       '**One question settles every sign**',
       'Do not learn a list of what to add. Ask: **because of this item, is the starting profit lower or higher than the other one?** Lower: add. Higher: deduct.',
       '',
-      'Take stocks. The financial books take cost or net realisable value, whichever is less. A firm’s own cost books often keep them at cost, and that cost holds overheads at a rate. (Cost statements under CAS 25 also take the smaller figure.) If closing stock is higher in the financial books, their profit is higher. If *opening* stock is higher there, their profit is lower, because opening stock is a cost of the year.',
+      'Take stocks. The financial books take cost or net realisable value, whichever is less. A firm’s own cost books often keep them at cost, and that cost holds overheads at a rate. (Cost statements under CAS 25 also take the smaller figure.) If closing stock is higher in the financial books, their profit is higher. If **opening** stock is higher there, their profit is lower, because opening stock is a cost of the year.',
       '',
       '**Only the difference counts.** If depreciation is ₹ 20,000 in one set of books and ₹ 17,000 in the other, the line in the statement is ₹ 3,000.',
       '',
@@ -141,7 +141,7 @@ const lesson: LessonBlock[] = [
       '',
       `Both sides add up to ${n(START)} + ${n(sum(ADD))} = **${r(START + sum(ADD))}**.`,
       '',
-      '**With a loss** the start is below zero, and it stands on the debit side. Nothing else changes: a costing loss of ₹ 10,000 with ₹ 14,000 to add and ₹ 1,000 to deduct is a financial *profit* of ₹ 3,000.',
+      '**With a loss** the start is below zero, and it stands on the debit side. Nothing else changes: a costing loss of ₹ 10,000 with ₹ 14,000 to add and ₹ 1,000 to deduct is a financial **profit** of ₹ 3,000.',
     ].join('\n'),
     table: {
       caption: 'Memorandum Reconciliation Account (₹)',

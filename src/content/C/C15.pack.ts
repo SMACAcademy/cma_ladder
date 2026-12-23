@@ -116,7 +116,7 @@ const lesson: LessonBlock[] = [
     type: 'text',
     md: [
       '**The account that stands for the outside world**',
-      'Double entry needs two sides. When wages are paid, Wages Control is debited, but there is no cash account to credit. So one account takes the place of everything that is not in the cost books: the **General Ledger Adjustment Account**. Exam papers also call it the *Cost Ledger Control Account*.',
+      'Double entry needs two sides. When wages are paid, Wages Control is debited, but there is no cash account to credit. So one account takes the place of everything that is not in the cost books: the **General Ledger Adjustment Account**. Exam papers also call it the **Cost Ledger Control Account**.',
       '',
       'Value that comes **in** from outside is credited to it: purchases, wages, expenses, depreciation, and at the end the costing profit. Value that goes **out** is debited: sales, and material returned to suppliers. A move inside the factory, such as an issue to a job, does not touch it.',
     ].join('\n'),

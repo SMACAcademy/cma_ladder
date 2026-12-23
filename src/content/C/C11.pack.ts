@@ -115,7 +115,7 @@ const lesson: LessonBlock[] = [
       '**On what principle is a common cost shared?**',
       'CAS 3 names two principles: **cause and effect**, and **benefits received**. A department is charged for what it caused or for the service it got.',
       '',
-      'An exam answer on the principles of apportionment may also need three older ideas. *Ability to pay*: the departments whose products earn the most bear the most. *Survey*: a study of actual use over a period fixes the shares, where no ready basis fits. *Efficiency*: the shares follow production targets, so a department that beats its target has a lower cost per unit. Ability to pay is simple to state but hard to defend, because it makes a department pay for doing well.',
+      'An exam answer on the principles of apportionment may also need three older ideas. **Ability to pay**: the departments whose products earn the most bear the most. **Survey**: a study of actual use over a period fixes the shares, where no ready basis fits. **Efficiency**: the shares follow production targets, so a department that beats its target has a lower cost per unit. Ability to pay is simple to state but hard to defend, because it makes a department pay for doing well.',
     ].join('\n'),
   },
   {

@@ -90,7 +90,7 @@ const lesson: LessonBlock[] = [
       '',
       'Its figures are never perfectly exact. The price of issues, shared overheads, joint costs and the split of mixed costs all rest on a chosen method.',
       '',
-      '**Systems.** *Historical* costing finds costs after they are incurred. *Absorption* costing lets units bear fixed and variable production costs. *Marginal* or *direct* costing charges units with variable costs only. *Standard* costing sets costs in advance and studies the gaps. *Uniform* costing is one set of rules used by many firms, so that they can compare.',
+      '**Systems.** **Historical** costing finds costs after they are incurred. **Absorption** costing lets units bear fixed and variable production costs. **Marginal** or **direct** costing charges units with variable costs only. **Standard** costing sets costs in advance and studies the gaps. **Uniform** costing is one set of rules used by many firms, so that they can compare.',
     ].join('\n'),
   },
   {
