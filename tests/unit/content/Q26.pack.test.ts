@@ -97,7 +97,7 @@ describe('Q26 topic pack', () => {
       expect(c.links.length).toBeGreaterThan(0);
       expect(c.links).not.toContain(c.id);
     }
-    expect(pack.cards).toHaveLength(15);
+    expect(pack.cards).toHaveLength(16);
     for (const id of CONCEPT_IDS) expect(pack.cards.some((c) => c.conceptId === id), id).toBe(true);
     expect(new Set(pack.glossary.map((g) => g.term)).size).toBe(pack.glossary.length);
     expect(pack.glossary.length).toBeGreaterThanOrEqual(8);
@@ -152,7 +152,7 @@ describe('Q26 topic pack', () => {
   });
 
   it('cards each carry a worked example and a usual mistake', () => {
-    expect(new Set(pack.cards.map((c) => c.id)).size).toBe(15);
+    expect(new Set(pack.cards.map((c) => c.id)).size).toBe(16);
     for (const c of pack.cards) {
       expect(c.example, c.id).toMatch(/\d/);
       expect(c.usualMistake.length, c.id).toBeGreaterThan(20);

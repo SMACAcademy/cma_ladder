@@ -295,7 +295,7 @@ export const originScaleMeanTemplate: Template<McqQuestion> = {
 // ---------------------------------------------------------------- c2: assumed mean and step deviations
 
 export const amStepDeviationTemplate: Template<McqQuestion> = {
-  ...mcqMeta('am-step-deviation', 'c2', 'medium'),
+  ...mcqMeta('am-step-deviation', 'c2', 'medium', 2),
   generate: withRetries((rng): McqBody | null => {
     const made = groupedWithCleanMean(rng, [40, 50, 60, 80, 100], 6, 7);
     if (made === null) return null;
@@ -316,9 +316,9 @@ export const amStepDeviationTemplate: Template<McqQuestion> = {
       conventions: [CLASS_LIMITS, MID_VALUES, DP2],
       hints: [`u runs …, −1, 0, 1, … with 0 at the class whose mid-value is ${fig(A)}.`, 'Mean = A + (Σfu ÷ N) × c.'],
       working: [
-        { title: 'Step deviations', text: `u = ${u.join(', ')}` },
-        { title: 'Σfu', text: `${u.map((x, i) => `(${x} × ${g.freqs[i]})`).join(' + ')} = ${sfu}` },
-        { title: 'Mean', text: `${fig(A)} + (${sfu} ÷ ${N}) × ${c} = ${fig(m)}` },
+        { title: 'Step deviations', text: `u = ${u.map((x) => fig(x)).join(', ')}` },
+        { title: 'Σfu', text: `${u.map((x, i) => `(${fig(x)} × ${g.freqs[i]})`).join(' + ')} = ${fig(sfu)}` },
+        { title: 'Mean', text: `${fig(A)} + (${fig(sfu)} ÷ ${N}) × ${c} = ${fig(m)}` },
       ],
       explanation: `The step deviations shrink the arithmetic; multiplying Σfu ÷ N by the class width ${c} turns it back into the units of the data: mean = ${fig(m)}.`,
       answer: m,
@@ -424,7 +424,7 @@ const groupTable = (ctx: GroupContext, rows: [string, string, string][]) =>
   table(['Group', `Number of ${ctx.members}`, ctx.head], rows.map((r) => [...r]));
 
 export const combinedMeanTwoTemplate: Template<McqQuestion> = {
-  ...mcqMeta('combined-mean-two', 'c3', 'easy', 2),
+  ...mcqMeta('combined-mean-two', 'c3', 'easy', 3),
   generate: withRetries((rng): McqBody | null => {
     const ctx = rng.pick(GROUP_CONTEXTS);
     const [n1, n2] = twoSizes(rng, [25, 50, 75, 100, 40, 80]);
@@ -452,7 +452,7 @@ export const combinedMeanTwoTemplate: Template<McqQuestion> = {
       answer: combined,
       errors: [
         err((x1 + x2) / 2, 'Took the simple average of the two means.', 'The groups are of different sizes, so each mean is weighted by its group size.', true),
-        err((n2 * x1 + n1 * x2) / (n1 + n2), 'Weighted each mean by the other group’s size.', `${g1} has ${n1} members and ${g2} has ${n2}.`),
+        err((n2 * x1 + n1 * x2) / (n1 + n2), 'Weighted each mean by the other group’s size.', `${g1} has ${n1} members and ${ctx.groups[1]} has ${n2}.`),
         err(x1 + x2, 'Added the two means.', 'Means cannot be added; add the group totals and divide by the combined size.'),
       ],
       format: ctx.format,

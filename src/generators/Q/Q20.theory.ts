@@ -160,9 +160,9 @@ interface Pair {
 
 const PAIRS: Pair[] = [
   {
-    truth: 'The sum of the deviations of the observations from their arithmetic mean is zero.',
+    truth: 'The deviations of the observations from their arithmetic mean always add up to zero.',
     truthWhy: 'The mean is the balance point: deviations above it exactly cancel those below it.',
-    slip: 'The sum of the deviations of the observations from their median is zero.',
+    slip: 'The deviations of the observations from their median always add up to zero.',
     slipMistake: 'Gave the median a property that belongs to the mean.',
     slipWhy: 'Deviations cancel exactly only about the arithmetic mean.',
   },
@@ -249,7 +249,7 @@ const ALL_TRUE = new Set(PAIRS.map((p) => p.truth));
 const ALL_FALSE = new Set(PAIRS.map((p) => p.slip));
 
 export const propertyTrueTemplate: Template<McqQuestion> = {
-  ...mcqMeta('property-true', 'c8', 'medium', 2),
+  ...mcqMeta('property-true', 'c8', 'medium', 3),
   generate: withRetries((rng): McqBody | null => {
     const [main, x, y] = rng.shuffle(PAIRS) as [Pair, Pair, Pair];
     return textMcq(rng, {
@@ -269,7 +269,7 @@ export const propertyTrueTemplate: Template<McqQuestion> = {
 };
 
 export const propertyFalseTemplate: Template<McqQuestion> = {
-  ...mcqMeta('property-false', 'c8', 'medium', 2),
+  ...mcqMeta('property-false', 'c8', 'medium', 3),
   generate: withRetries((rng): McqBody | null => {
     const [main, x, y] = rng.shuffle(PAIRS) as [Pair, Pair, Pair];
     return textMcq(rng, {

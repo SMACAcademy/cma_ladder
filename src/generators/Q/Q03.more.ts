@@ -298,7 +298,7 @@ export const lotPriceTemplate: Template<McqQuestion> = {
 // ---------------------------------------------------------------- c11: a fourth power
 
 export const fourthPowerTemplate: Template<McqQuestion> = {
-  ...mcqMeta('fourth-power', 'c11', 'medium'),
+  ...mcqMeta('fourth-power', 'c11', 'medium', 2),
   generate: withRetries((rng): McqBody | null => {
     const p = rng.int(1, 6);
     const q = rng.int(p + 1, 8);
@@ -321,7 +321,7 @@ export const fourthPowerTemplate: Template<McqQuestion> = {
         correct: positive(p, q),
         errors: [
           err(positive(m, n), 'Stopped at the values of x².', `${m} and ${n} are values of u = x², so take their square roots.`, true),
-          err(positive(m * m, n * n), 'Squared the values of u instead of taking square roots.', `x² = ${n} gives x = ${q}.`),
+          err(`${q} only`, 'Kept one value of x² and dropped the other.', `x² = ${m} is just as good: it gives x = ${p}.`),
           err(positive(p, n), 'Took the square root of one value only.', `Both ${m} and ${n} are values of x².`),
           err(positive(2 * p, 2 * q), 'Doubled the square roots.', `${q} × ${q} = ${n}, so the root is ${q}.`),
         ],

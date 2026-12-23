@@ -120,6 +120,12 @@ const KINDS = {
   infinite: 'Infinite set',
 } as const;
 type KindOfSet = keyof typeof KINDS;
+const A_KIND: Record<KindOfSet, string> = {
+  empty: 'the empty set',
+  single: 'a singleton set',
+  finite: 'a finite set with more than one element',
+  infinite: 'an infinite set',
+};
 
 /** Each set, its kind, why, and the kind it is most often taken for. */
 export const KIND_BANK: [string, KindOfSet, string, KindOfSet][] = [
@@ -142,7 +148,7 @@ export const KIND_BANK: [string, KindOfSet, string, KindOfSet][] = [
 ];
 
 export const kindOfSetTemplate: Template<McqQuestion> = {
-  ...mcqMeta('kind-of-set', 'c9', 'easy'),
+  ...mcqMeta('kind-of-set', 'c9', 'easy', 2),
   generate: withRetries((rng): McqBody | null => {
     const who = person(rng);
     const [set, kind, why, confused] = rng.pick(KIND_BANK);
@@ -158,10 +164,10 @@ export const kindOfSetTemplate: Template<McqQuestion> = {
       conventions: set.includes('{x') ? [BAR] : [],
       hints: ['Try to list the elements and see whether the list has none, one, several, or no end.'],
       working: [{ title: 'Elements', text: why }],
-      explanation: `${why} So the kind is: ${KINDS[kind].toLowerCase()}.`,
+      explanation: `${why} So it is ${A_KIND[kind]}.`,
       correct: KINDS[kind],
       errors: others.map((k) =>
-        err(KINDS[k], k === confused ? `Took it for: ${KINDS[k].toLowerCase()}.` : `Picked “${KINDS[k]}” without listing the elements.`, why, k === confused ? true : undefined),
+        err(KINDS[k], k === confused ? `Took it for ${A_KIND[k]}.` : `Picked “${KINDS[k]}” without listing the elements.`, why, k === confused ? true : undefined),
       ),
     });
   }),

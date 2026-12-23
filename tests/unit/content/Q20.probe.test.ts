@@ -701,8 +701,8 @@ describe('Q20 probe: geometric and harmonic means', () => {
 
 /** The examiner's own reading of every statement the property templates can print: true or false. */
 const STATEMENTS: [RegExp, boolean][] = [
-  [/^The sum of the deviations of the observations from their arithmetic mean is zero\.$/, true],
-  [/^The sum of the deviations of the observations from their median is zero\.$/, false],
+  [/^The deviations of the observations from their arithmetic mean always add up to zero\.$/, true],
+  [/^The deviations of the observations from their median always add up to zero\.$/, false],
   [/^The sum of the squares of the deviations is least when the deviations are taken from the arithmetic mean\.$/, true],
   [/^The sum of the squares of the deviations is least when the deviations are taken from the median\.$/, false],
   [/^The sum of the absolute deviations is least when the deviations are taken from the median\.$/, true],

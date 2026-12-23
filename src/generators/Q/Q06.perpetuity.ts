@@ -55,7 +55,7 @@ function freqIn(q: McqQuestion): Freq | null {
 // ---------------------------------------------------------------- c7: present value of a perpetuity
 
 export const perpetuityTemplate: Template<McqQuestion> = {
-  ...mcqMeta('perpetuity-pv', 'c7', 'easy'),
+  ...mcqMeta('perpetuity-pv', 'c7', 'easy', 2),
   generate: withRetries((rng): McqBody | null => {
     const who = person(rng);
     const m = rng.pick<Freq>([1, 1, 2, 4]);
@@ -68,7 +68,7 @@ export const perpetuityTemplate: Template<McqQuestion> = {
     const every = EVERY[m];
     const text = rng.pick([
       `A trust wants to award ${rupees(a)} at the end of every ${every} for ever. How much must it invest now at the rate below?`,
-      `${who} wants to endow a prize of ${rupees(a)} to be paid every ${every}, without end, the first one ${every === 'year' ? 'a year' : `one ${every}`} from now. What sum is needed today?`,
+      `${who} wants to endow a prize of ${rupees(a)} to be paid every ${every}, without end, the first one a ${every} from now. What sum is needed today?`,
       `${rng.pick(FIRMS)} will receive ${rupees(a)} every ${every} for ever under a ground-rent agreement. What is the agreement worth today?`,
     ]);
     const i = ip / 100;
@@ -78,18 +78,19 @@ export const perpetuityTemplate: Template<McqQuestion> = {
         m === 1 ? YEARLY : compoundedWithPayments(m),
         `The first payment is made one ${every} from now, and the payments go on for ever.`,
       ],
-      hints: ['Present value of a perpetuity = payment ÷ rate per period (as a decimal).', m === 1 ? 'The interest on the sum invested pays each award, so the sum itself never runs down.' : `The rate per ${every} is ${r}% ÷ ${m} = ${ip}%.`],
+      hints: ['Present value of a perpetuity = payment ÷ rate per period (as a decimal).', m === 1 ? 'The interest on the sum invested makes each payment, so the sum itself never runs down.' : `The rate per ${every} is ${r}% ÷ ${m} = ${ip}%.`],
       working: [
         { title: 'Rate per period', text: m === 1 ? `i = ${dec(i)}` : `${r}% ÷ ${m} = ${ip}% a ${every}, i = ${dec(i)}` },
         { title: 'Present value', text: `${rupees(a)} ÷ ${dec(i)} = ${rupees(pv)}` },
       ],
-      explanation: `At ${ip}% a ${every}, ${rupees(pv)} earns exactly ${rupees(a)} each ${every}, which pays every award for ever.`,
+      explanation: `At ${ip}% a ${every}, ${rupees(pv)} earns exactly ${rupees(a)} each ${every}, which makes every payment for ever.`,
       answer: pv,
       errors:
         m === 1
           ? [
               err(pv + a, 'Counted a payment today as well.', 'The first payment is a year from now, so the value is payment ÷ i with nothing added.', true),
               err(pv - a, 'Took the first payment off.', 'Payment ÷ i already values every payment from the end of the first year.'),
+              err(a * r, `Multiplied the payment by ${r} instead of dividing it by ${dec(i)}.`, `The sum invested must earn the payment, so the sum × ${dec(i)} = the payment.`),
               err(pv / (1 + i), 'Discounted the perpetuity value one more year.', 'Payment ÷ i is already the value today when the first payment is a year away.'),
             ]
           : [

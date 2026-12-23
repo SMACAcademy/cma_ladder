@@ -144,15 +144,15 @@ export const scatterFromDataTemplate: Template<McqQuestion> = {
 };
 
 const CURVED = {
-  right: 'r = 0: there is no linear correlation, though y depends exactly on x',
-  key: 'r = 0: x and y are not related in any way',
-  one: 'r = +1: y is fixed exactly by x',
+  right: 'r = 0: no linear correlation, though x fixes y exactly',
+  key: 'r = 0: the values of x and y are not related in any way',
+  one: 'r = +1: perfect correlation, as x fixes y exactly',
   half: 'r is positive: y rises as x rises beyond the middle value',
   halfNeg: 'r is negative: y falls as x rises beyond the middle value',
 };
 
 export const zeroCurvedTemplate: Template<McqQuestion> = {
-  ...mcqMeta('zero-r-curved', 'c1', 'complex'),
+  ...mcqMeta('zero-r-curved', 'c1', 'complex', 2),
   generate(rng): McqBody | null {
     const mid = rng.int(4, 12);
     const h = rng.pick([1, 2]);

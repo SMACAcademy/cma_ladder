@@ -163,7 +163,7 @@ const lesson: LessonBlock[] = [
       '• **Zero and negative**: a⁰ = 1 for a not 0; a⁻ⁿ = 1/aⁿ.',
       '• **Fractional**: a^(1/q) is the q-th root of a, and a^(p/q) is that root raised to p.',
       '• **Roots under one sign**: √a × √b = √(ab), because both are powers of ½. But √a + √b is not √(a + b): √9 + √16 = 7, while √25 = 5.',
-      '• **Exponential equations**: if aˣ = aʸ then x = y (a positive, not 1). If xᵃ = yᵃ then x = y (x and y positive, not 1). Bring both sides to one base, then equate the indices.',
+      '• **Exponential equations**: if aˣ = aʸ then x = y (a positive, not 1). If xᵃ = yᵃ then x = y (x and y positive, a not 0). Bring both sides to one base, then equate the indices.',
     ].join('\n'),
   },
   { type: 'check', question: lessonChecks[0] as Question },

@@ -244,7 +244,7 @@ const DECIMAL_WEIGHT: Variable = {
 const span = (a: number, b: number) => `${plain(roundTo(a, 2))} to ${plain(roundTo(b, 2))}`;
 
 export const classBoundariesTemplate: Template<McqQuestion> = {
-  ...mcqMeta('class-boundaries', 'c5', 'medium'),
+  ...mcqMeta('class-boundaries', 'c5', 'medium', 2),
   generate: withRetries((rng): McqBody | null => {
     const c = cast(rng);
     const decimal = rng.bool(0.35);
@@ -278,13 +278,14 @@ export const classBoundariesTemplate: Template<McqQuestion> = {
           err(span(k.lo - 0.5, k.hi + 0.5), 'Adjusted by half of 1 instead of half the gap of 0.1.', 'The data are recorded to one decimal place, so the gap between classes is 0.1 and each limit moves by 0.05.', true),
           err(span(k.lo, k.hi), 'Took the class limits as the boundaries.', 'Inclusive classes leave a gap between them; the boundaries close it.'),
           err(span(k.lo, k.hi + gap), 'Kept the lower limit and took the next class’s lower limit as the upper boundary.', 'Both ends move by half the gap.'),
+          err(span(k.lo + half, k.hi - half), 'Moved the limits inwards.', 'The lower limit goes down and the upper limit goes up, so that neighbouring classes meet.'),
           err(span(k.lo - gap, k.hi + gap), 'Moved each limit by the whole gap.', 'Each limit moves by half the gap, so neighbouring classes meet exactly.'),
         ]
       : [
           err(span(k.lo, k.hi), 'Took the class limits as the boundaries.', 'Inclusive classes leave a gap of 1 between them; the boundaries close it.', true),
           err(span(k.lo - 1, k.hi + 1), 'Moved each limit by the whole gap of 1.', 'Each limit moves by half the gap, 0.5, so neighbouring classes meet exactly.'),
           err(span(k.lo, k.hi + 1), 'Kept the lower limit and took the next class’s lower limit as the upper boundary.', 'Both ends move by half the gap.'),
-          err(span(k.lo - 0.5, k.hi), 'Adjusted only the lower limit.', 'The upper limit also moves up by half the gap.'),
+          err(span(k.lo + 0.5, k.hi - 0.5), 'Moved the limits inwards.', 'The lower limit goes down and the upper limit goes up, so that neighbouring classes meet.'),
         ];
     return textMcq(rng, {
       prompt: rich(`The table shows ${v.what(sum(fs), c)}, in inclusive classes. What are the class boundaries of the class ${name}?`, [freqTable(v, ks, fs, dp)]),
@@ -312,7 +313,7 @@ export const classBoundariesTemplate: Template<McqQuestion> = {
 // ---------------------------------------------------------------- c5: cumulative frequency at a boundary
 
 export const cumulativeFrequencyTemplate: Template<McqQuestion> = {
-  ...mcqMeta('cumulative-frequency', 'c5', 'medium'),
+  ...mcqMeta('cumulative-frequency', 'c5', 'medium', 2),
   generate: withRetries((rng): McqBody | null => {
     const v = rng.pick(VARIABLES);
     const c = cast(rng);
@@ -348,7 +349,7 @@ export const cumulativeFrequencyTemplate: Template<McqQuestion> = {
       ),
       conventions: [exclusive(ks)],
       hints: [below ? `Add the frequencies of every class that ends at or before ${plain(x)}.` : `Add the frequencies of every class that starts at or after ${plain(x)}.`],
-      working: [{ title: below ? 'Less-than cumulative frequency' : 'More-than cumulative frequency', text: `${counted.map((kk) => classText(kk)).join(', ')}:${counted.map((kk) => count(fs[ks.indexOf(kk)] as number)).join(' + ')} = ${count(answer)}` }],
+      working: [{ title: below ? 'Less-than cumulative frequency' : 'More-than cumulative frequency', text: `${counted.map((kk) => classText(kk)).join(', ')}: ${counted.map((kk) => count(fs[ks.indexOf(kk)] as number)).join(' + ')} = ${count(answer)}` }],
       explanation: `${count(answer)} ${v.units} have ${v.noun} ${below ? `below ${plain(x)}` : `of ${plain(x)} or more`}: this is the ${below ? 'less-than' : 'more-than'} cumulative frequency at ${plain(x)}.`,
       answer,
       errors,

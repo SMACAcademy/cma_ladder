@@ -715,6 +715,7 @@ describe('Q06 probe: perpetuities', () => {
               [/payment today/, ans + a],
               [/first payment off/, ans - a],
               [/one more year/, ans / (1 + ip / 100)],
+              [/Multiplied the payment by \d+ instead of dividing/, a * r],
             ]
           : [
               [/yearly rate/, a / (r / 100)],

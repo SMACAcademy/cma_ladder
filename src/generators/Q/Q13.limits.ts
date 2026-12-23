@@ -4,6 +4,7 @@
  * by another route: values close to the point, very large values, or signs of the slope on a grid.
  */
 import type { McqQuestion } from '@/content/types';
+import { formatRupees as rs } from '@/engine/math/money';
 import { rich } from '@/content/rich';
 import type { Template } from '../api';
 import { person } from './Q05.shared';
@@ -231,14 +232,14 @@ export const continuityConstantTemplate: Template<McqQuestion> = {
 // ---------------------------------------------------------------- c8: marginal revenue from demand
 
 export const marginalRevenueTemplate: Template<McqQuestion> = {
-  ...mcqMeta('marginal-revenue-from-demand', 'c8', 'easy'),
+  ...mcqMeta('marginal-revenue-from-demand', 'c8', 'easy', 2),
   generate: withRetries((rng): McqBody | null => {
     const b = rng.int(2, 6);
     const x0 = rng.step(5, 40, 5);
     const a = rng.step(120, 600, 10);
     const answer = a - 2 * b * x0;
     if (answer <= 10) return null;
-    return valueMcq(rng, {
+    return textMcq(rng, {
       prompt: rich(`A product sells x units when its price is p = ${a} − ${b}x. Find the marginal revenue at x = ${x0}.`),
       conventions: ['All amounts are in rupees. Marginal revenue is dR/dx, where R(x) = px.'],
       hints: ['Write revenue as a function of x first, then differentiate.'],
@@ -248,12 +249,12 @@ export const marginalRevenueTemplate: Template<McqQuestion> = {
         step('Substitute', `${a} − ${2 * b * x0} = ${answer}`),
       ],
       explanation: `R(x) = ${a}x − ${b}x², so dR/dx = ${a} − ${2 * b}x, which is ${answer} at x = ${x0}.`,
-      answer: whole(answer),
+      correct: rs(answer),
       errors: [
-        err(whole(a - b * x0), 'Gave the price, which is the average revenue.', 'R(x) = px must be differentiated; the price falls on every unit, so marginal revenue is below the price.', true),
-        err(whole(a * x0 - b * x0 * x0), 'Gave the total revenue.', 'Marginal revenue is the rate of change of the total, dR/dx.'),
-        err(whole(-b), 'Differentiated the price instead of the revenue.', 'dp/dx is the slope of the demand line. Marginal revenue is dR/dx with R = px.'),
-        err(whole(a - 2 * b), 'Left x out after differentiating.', `dR/dx = ${a} − ${2 * b}x, and x = ${x0} must be put in.`),
+        err(rs(a - b * x0), 'Gave the price, which is the average revenue.', 'R(x) = px must be differentiated; the price falls on every unit, so marginal revenue is below the price.', true),
+        err(rs(a * x0 - b * x0 * x0), 'Gave the total revenue.', 'Marginal revenue is the rate of change of the total, dR/dx.'),
+        err(`−${rs(b)}`, 'Differentiated the price instead of the revenue.', 'dp/dx is the slope of the demand line. Marginal revenue is dR/dx with R = px.'),
+        err(rs(a - 2 * b), 'Left x out after differentiating.', `dR/dx = ${a} − ${2 * b}x, and x = ${x0} must be put in.`),
       ],
     });
   }),

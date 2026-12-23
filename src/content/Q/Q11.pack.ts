@@ -187,7 +187,7 @@ const lesson: LessonBlock[] = [
       '**From the story to the rules**',
       '• **Writing a set**: as a list, {2, 4, 6}, or by a rule, {x : x is even and 0 < x < 7}. The order of a list does not matter and an element counts once however often it is written.',
       '• **Kinds of sets**: the empty set ∅ has no element, a singleton has one; a finite set can be counted to the end, an infinite set cannot. **Equal** sets have the same elements; **equivalent** sets have only the same number of elements.',
-      '• **Set operations**: A ∪ B (in A or B or both), A ∩ B (in both), A − B (in A, not in B), A′ (in U, not in A). De Morgan: (A ∪ B)′ = A′ ∩ B′ and (A ∩ B)′ = A′ ∪ B′.',
+      '• **Set operations**: A ∪ B (in A or B or both), A ∩ B (in both), A − B (in A, not in B), A Δ B (in exactly one of the two), A′ (in U, not in A). De Morgan: (A ∪ B)′ = A′ ∩ B′ and (A ∩ B)′ = A′ ∪ B′.',
       '• **Two groups**: n(A ∪ B) = n(A) + n(B) − n(A ∩ B). Neither = total − n(A ∪ B).',
       '• **Three groups**: n(A ∪ B ∪ C) = n(A) + n(B) + n(C) − n(A ∩ B) − n(B ∩ C) − n(C ∩ A) + n(A ∩ B ∩ C).',
       '• **Subsets**: a set of n elements has 2^n subsets (each element is in or out); every one except the set itself is proper, the empty set included, so 2^n − 1 are proper. The power set P(A) is the set of all subsets, so n(P(A)) = 2^n.',

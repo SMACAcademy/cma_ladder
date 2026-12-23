@@ -358,7 +358,7 @@ export const givenValuesTemplate: Template<McqQuestion> = {
 };
 
 export const toWholeTemplate: Template<McqQuestion> = {
-  ...mcqMeta('simplify-log-expression', 'c5', 'complex', 2),
+  ...mcqMeta('simplify-log-expression', 'c5', 'complex', 3),
   generate: withRetries((rng): McqBody | null => {
     const [s, t, k] = [rng.int(2, 15), rng.int(2, 9), rng.pick([1, 2])];
     const w = (s * t * t) / 10 ** k;
@@ -382,6 +382,9 @@ export const toWholeTemplate: Template<McqQuestion> = {
         err(String(10 ** k), `Gave the number ${10 ** k} instead of its logarithm.`, `The expression equals log ${10 ** k}, which is ${k}.`, true),
         err(logText(forgot), 'Left the multipliers 2 and ½ off the logs.', 'n log m is log mⁿ, so the multipliers become indices first.'),
         err(`log ${s * t * t * w}`, `Multiplied by ${w} instead of dividing.`, `The minus sign means dividing by ${w}.`),
+        k === 1
+          ? err('0', 'Took log 10 as 0.', 'log 1 is 0; log 10 is 1, because 10 is 10¹.')
+          : err('1', 'Took log 100 as 1.', 'log 10 is 1; log 100 is 2, because 100 is 10².'),
         // 2 log t read as log 2t gives log (s × 2t ÷ w) = log (2 × 10ᵏ ÷ t), below k whenever t > 2.
         ...(t === 2
           ? []

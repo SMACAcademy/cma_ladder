@@ -366,13 +366,15 @@ export const fisherFromIndicesTemplate: Template<McqQuestion> = {
 function crossedTemplate(name: string, method: 'fisher' | 'bowley'): Template<McqQuestion> {
   const label = method === 'fisher' ? 'Fisher’s ideal price index' : 'Bowley’s price index';
   return {
-    ...mcqMeta(name, 'c4', 'medium'),
+    ...mcqMeta(name, 'c4', 'medium', method === 'bowley' ? 2 : 1),
     generate: withRetries((rng): McqBody | null => {
       const rows = basket(rng, 3, { qtyLo: 0.5, qtyHi: 1.8 });
       const [y0, y1] = yearPair(rng);
       const a = aggregates(rows);
       const answer = roundSafe(a[method], 2);
       if (answer === null) return null;
+      // The mean of the two printed indices must round to the printed answer: redraw when their hundredths add to an odd number.
+      if (method === 'bowley' && (Math.round(a.laspeyres * 100) + Math.round(a.paasche * 100)) % 2 !== 0) return null;
       const text = rng.pick([
         `${person(rng)} prices a household basket in ${rng.pick(TOWNS)} in ${y0} and ${y1}. Find ${label} for ${y1} with ${y0} as the base year.`,
         `From the basket below, work out ${label} for ${y1} on base ${y0} = 100.`,

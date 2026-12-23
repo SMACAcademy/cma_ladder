@@ -119,7 +119,7 @@ describe('Q24 examiner probe, seeds 1000 to 1300', () => {
     const shapes = new Set<boolean>();
     for (const [, q] of all('zero-r-curved')) {
       expect(Math.abs(moments(col(q, 0), col(q, 1)).r)).toBeLessThan(1e-9);
-      expect(answerText(q)).toMatch(/^r = 0: there is no linear correlation/);
+      expect(answerText(q)).toMatch(/^r = 0: no linear correlation/);
       expect(keyText(q)).toMatch(/not related in any way/);
       const ys = col(q, 1);
       shapes.add((ys[0] as number) > (ys[2] as number));
