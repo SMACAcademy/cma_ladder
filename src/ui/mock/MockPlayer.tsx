@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject, type ReactNode } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject, type ReactNode } from 'react';
 import type { OptionId, Question } from '@/content/types';
 import { CONFIG } from '@/learning/config';
 import { mockClock } from '@/learning/mockClock';
@@ -28,6 +28,9 @@ import { QuestionPalette } from './QuestionPalette';
 import { stintMadeAt } from './stint';
 import { SubmitSheet } from './SubmitSheet';
 import { useMockQuestions, type MockQuestions } from './useMockQuestions';
+
+/** The written questions of an Intermediate or Final paper: loaded only by a paper that has them. */
+const WrittenQuestions = lazy(() => import('./WrittenQuestions'));
 
 /** One question's answer as the player holds it; stored (debounced) as a `mock_answer`. */
 interface LocalAnswer {
@@ -282,6 +285,9 @@ function PaperRun({
   const [seen, setSeen] = useState<ReadonlySet<string>>(() => new Set([...Object.keys(mock.answers), ...ids.slice(0, 1)]));
   const [index, setIndex] = useState(0);
   const indexRef = useRef(0);
+  /** True while the written questions are on screen; the time then goes to none of the multiple-choice ones. */
+  const [writing, setWriting] = useState(false);
+  const writingRef = useRef(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [paletteFocus, setPaletteFocus] = useState(0);
   const [filter, setFilter] = useState<PaletteFilter>('all');
@@ -388,7 +394,7 @@ function PaperRun({
 
   const beginStint = useCallback(
     (id: string) => {
-      stint.current = document.visibilityState === 'hidden' ? null : { id, since: monotonic(), begunAt: readNow() };
+      stint.current = document.visibilityState === 'hidden' || writingRef.current ? null : { id, since: monotonic(), begunAt: readNow() };
     },
     [readNow],
   );
@@ -432,6 +438,19 @@ function PaperRun({
     [total, ids, endStint, save, beginStint],
   );
 
+  /** Moves between the multiple-choice questions and the written ones. */
+  const showWritten = (next: boolean) => {
+    if (next === writingRef.current) return;
+    if (next) {
+      endStint();
+      saveAll();
+    }
+    writingRef.current = next;
+    setWriting(next);
+    setLate(false);
+    if (!next) beginStint(ids[indexRef.current] as string);
+  };
+
   // Time on a question counts while the page is shown; hiding or leaving the page stores everything at once.
   useEffect(() => {
     beginStint(ids[indexRef.current] as string);
@@ -466,8 +485,8 @@ function PaperRun({
 
   // Focus follows the question.
   useEffect(() => {
-    heading.current?.focus();
-  }, [index]);
+    if (!writing) heading.current?.focus();
+  }, [index, writing]);
 
   const timeUp = remaining <= 0;
   const id = ids[index] as string;
@@ -537,6 +556,7 @@ function PaperRun({
       if (e.defaultPrevented || e.repeat || e.isComposing || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
       if (typingInto(e.target) || document.querySelector('dialog[open]')) return;
       const key = e.key.toLowerCase();
+      if (writing && key !== 's') return;
       const option = OPTION_KEYS[key];
       if (option !== undefined) {
         const picked = question?.kind === 'mcq' ? question.options[option] : undefined;
@@ -589,9 +609,11 @@ function PaperRun({
             <span className="sr-only sm:not-sr-only"> answered</span>
           </span>
           <div className="flex shrink-0 gap-2">
-            <Button variant="secondary" className="px-3 lg:hidden" onClick={() => setPaletteOpen(true)}>
-              Questions
-            </Button>
+            {writing ? null : (
+              <Button variant="secondary" className="px-3 lg:hidden" onClick={() => setPaletteOpen(true)}>
+                Questions
+              </Button>
+            )}
             <Button className="px-3" onClick={() => setSubmitOpen(true)}>
               Submit
             </Button>
@@ -608,59 +630,77 @@ function PaperRun({
         {submitOpen ? null : failedAlert}
         {status}
 
-        <section aria-labelledby="mock-question" className="fl-card flex flex-col gap-4 p-4">
-          {question ? (
-            <QuestionFrame question={question} heading={`Question ${index + 1} of ${total}`} headingRef={heading} headingId="mock-question">
-              {question.kind === 'mcq' ? (
-                <McqInput
-                  key={id}
-                  question={question}
-                  draft={{ kind: 'mcq', option: scored(id) ? answer.option : null }}
-                  onChange={(d) => {
-                    if (d.option) choose(d.option);
-                  }}
-                  arrows="focus"
-                  markCorrect={false}
-                />
-              ) : null}
-            </QuestionFrame>
-          ) : (
-            <div className="flex flex-col gap-3">
-              <h2 ref={heading} id="mock-question" tabIndex={-1} className="text-lg font-semibold focus:outline-none">
-                Question {index + 1} of {total}
-              </h2>
-              <p className="text-muted">
-                {questions.changed.has(id) ? 'This question has changed since the paper was set.' : 'This question is no longer available.'} It is not
-                scored.
-              </p>
-            </div>
-          )}
-          {late ? (
-            <p role="alert" className="rounded-xl border-l-4 border-danger px-3 py-2 text-sm font-semibold">
-              Time is up. That answer was not saved.
-            </p>
-          ) : null}
-          <div className="flex flex-wrap gap-2">
-            <Button variant="secondary" aria-pressed={answer.marked} disabled={!open} onClick={toggleMark}>
-              Mark for review
+        {started.written ? (
+          <div role="group" aria-label="Parts of the paper" className="grid grid-cols-2 gap-2">
+            <Button variant={writing ? 'secondary' : 'primary'} aria-pressed={!writing} onClick={() => showWritten(false)}>
+              Question 1: choices
             </Button>
-            <Button variant="ghost" disabled={!open || answer.option === null} onClick={clear}>
-              Clear answer
+            <Button variant={writing ? 'primary' : 'secondary'} aria-pressed={writing} onClick={() => showWritten(true)}>
+              Written questions
             </Button>
           </div>
-        </section>
+        ) : null}
+        {writing && started.written ? (
+          <Suspense fallback={<LoadingState label="Getting the written questions ready…" />}>
+            <WrittenQuestions written={started.written} />
+          </Suspense>
+        ) : (
+          <>
+            <section aria-labelledby="mock-question" className="fl-card flex flex-col gap-4 p-4">
+              {question ? (
+                <QuestionFrame question={question} heading={started.written ? `Question 1 (${index + 1} of ${total})` : `Question ${index + 1} of ${total}`} headingRef={heading} headingId="mock-question">
+                  {question.kind === 'mcq' ? (
+                    <McqInput
+                      key={id}
+                      question={question}
+                      draft={{ kind: 'mcq', option: scored(id) ? answer.option : null }}
+                      onChange={(d) => {
+                        if (d.option) choose(d.option);
+                      }}
+                      arrows="focus"
+                      markCorrect={false}
+                    />
+                  ) : null}
+                </QuestionFrame>
+              ) : (
+                <div className="flex flex-col gap-3">
+                  <h2 ref={heading} id="mock-question" tabIndex={-1} className="text-lg font-semibold focus:outline-none">
+                    Question {index + 1} of {total}
+                  </h2>
+                  <p className="text-muted">
+                    {questions.changed.has(id) ? 'This question has changed since the paper was set.' : 'This question is no longer available.'} It is not
+                    scored.
+                  </p>
+                </div>
+              )}
+              {late ? (
+                <p role="alert" className="rounded-xl border-l-4 border-danger px-3 py-2 text-sm font-semibold">
+                  Time is up. That answer was not saved.
+                </p>
+              ) : null}
+              <div className="flex flex-wrap gap-2">
+                <Button variant="secondary" aria-pressed={answer.marked} disabled={!open} onClick={toggleMark}>
+                  Mark for review
+                </Button>
+                <Button variant="ghost" disabled={!open || answer.option === null} onClick={clear}>
+                  Clear answer
+                </Button>
+              </div>
+            </section>
 
-        <div className="flex items-center justify-between gap-2">
-          <Button variant="secondary" disabled={index === 0} onClick={() => go(index - 1)}>
-            Previous
-          </Button>
-          <Button variant="secondary" disabled={index === total - 1} onClick={() => go(index + 1)}>
-            Next
-          </Button>
-        </div>
+            <div className="flex items-center justify-between gap-2">
+              <Button variant="secondary" disabled={index === 0} onClick={() => go(index - 1)}>
+                Previous
+              </Button>
+              <Button variant="secondary" disabled={index === total - 1} onClick={() => go(index + 1)}>
+                Next
+              </Button>
+            </div>
+          </>
+        )}
       </div>
 
-      {wide ? (
+      {writing ? null : wide ? (
         <aside aria-label="Question palette" className="fl-card flex w-80 shrink-0 flex-col gap-3 p-4 lg:sticky lg:top-[calc(var(--topbar-h)+1.5rem)]">
           <h2 className="font-semibold">Question palette</h2>
           {palette}
@@ -682,6 +722,7 @@ function PaperRun({
         notScored={notScored}
         submitting={handIn === 'submitting'}
         failed={handIn === 'failed'}
+        written={started.written !== undefined}
       />
     </div>
   );

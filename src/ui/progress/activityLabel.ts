@@ -34,15 +34,15 @@ function scopeTitle(scope: string): string | null {
 
 /**
  * How a finished run is named in recent activity, and its result: stars for a ladder level, "N of M"
- * for a practice set, and "N of M (X marks)" for a mock paper.
+ * for a practice set, "N of M (X marks)" for a mock paper, and "X of 100 marks" for one with written answers.
  */
 export function activityLabel(item: ActivityItem): { title: string; result: string } {
   if (item.mock) {
-    const { kind, topicId, isFull, earned } = item.mock;
+    const { kind, topicId, isFull, earned, outOf } = item.mock;
     // Named as the hub and the result name it; a topic test names its topic, any other paper its paper.
     const title = mockKindTitle({ kind, ...(topicId !== undefined ? { topicId } : {}), isFull, questionIds: { length: item.max } });
     const paper = kind === 'topic' ? null : (courseById(item.courseId)?.title ?? null);
-    return { title: paper ? `${title} · ${paper}` : title, result: `${item.score} of ${item.max} (${markText(earned)} marks)` };
+    return { title: paper ? `${title} · ${paper}` : title, result: outOf === undefined ? `${item.score} of ${item.max} (${markText(earned)} marks)` : `${markText(earned)} of ${outOf} marks` };
   }
   if (isPracticeLevel(item.levelId)) {
     const parsed = parsePracticeLevelId(item.levelId);

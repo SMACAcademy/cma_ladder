@@ -1,4 +1,4 @@
-import { isObjectivePaper } from '@/content/blueprint';
+import { mockPapers } from '@/content/blueprint';
 import { paperNumber } from '@/content/exams';
 import type { OutlineCourse } from '@/ui/outline';
 import type { PracticeLink, PracticeLinkId } from '@/ui/practice/practiceLinks';
@@ -66,9 +66,9 @@ export function paletteItems(input: {
   for (const course of courses) {
     items.push({ id: `paper:${course.id}`, label: `Paper ${paperNumber(course.id)} · ${course.title}`, group: 'Papers', href: routes.course(course.id), keywords: course.title });
   }
-  // The objective papers have mock papers; the written ones have none yet.
+  // A paper with written answers has a mock once all of it is written.
   for (const course of courses) {
-    if (!isObjectivePaper(course.id)) continue;
+    if (!mockPapers().includes(course.id)) continue;
     items.push({ id: `mock:${course.id}`, label: `Paper ${paperNumber(course.id)} mock`, group: 'Papers', href: routes.mockPaper(course.id), keywords: `mock exam ${course.title}` });
   }
   for (const course of courses) {

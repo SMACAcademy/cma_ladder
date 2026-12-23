@@ -104,7 +104,7 @@ offered for resuming. Mission and challenge pay a bonus once per paper per day w
 So every concept needs templates, ideally at more than one difficulty; a concept with neither
 templates nor hand-written questions cannot be practised from the concept map.
 
-**Mock papers draw only `mcq` templates.** A mock of a Foundation paper is planned from the live topics' `mcq`
+**The written half of an Intermediate mock comes from the Answer Desk units; the rest of every mock draws only `mcq` templates.** A mock of a Foundation paper is planned from the live topics' `mcq`
 templates, module by module as the syllabus weighs them ([blueprint.ts](../src/content/blueprint.ts)), with a mix of
 30% easy, 50% medium and 20% complex. A `tf`, `numeric` or hand-written question is never served in a mock. So a
 Foundation topic needs **at least 5 `mcq` templates at each difficulty, and at least 70% of its templates `mcq`**.

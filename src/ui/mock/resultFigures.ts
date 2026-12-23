@@ -1,8 +1,15 @@
 import type { CourseId } from '@/content/types';
-import { blueprintOf, OBJECTIVE_PAPER, type BlueprintChapter } from '@/content/blueprint';
+import { blueprintOf, OBJECTIVE_PAPER, WRITTEN_PAPER, type BlueprintChapter } from '@/content/blueprint';
 import { roundTo } from '@/engine/math/money';
 import { CONFIG } from '@/learning/config';
 import { marksFor, type MockQuestionResult, type MockResult, type MockTally } from '@/learning/mockState';
+
+/**
+ * The exam's time for one multiple-choice question, in ms: 72 s where the paper has nothing else, and its marks' share
+ * of the three hours in a paper with written answers.
+ */
+export const paceMs = (started: { written?: unknown }): number =>
+  started.written ? (WRITTEN_PAPER.minutes * 60_000 * WRITTEN_PAPER.marksEach) / 100 : CONFIG.mock.msPerQuestion;
 
 /** A group's tally with its question count and the marks they carry. */
 export type Marks = MockTally & { questions: number; outOf: number };
@@ -64,11 +71,10 @@ function visitedSeconds(rows: readonly MockQuestionResult[]): number | null {
 /**
  * Seconds a question in each chapter, in paper order: the average over its visited questions only
  * (see `visitedSeconds`), null when none was reached. A chapter is flagged slow when its average is
- * above the exam's pace (`CONFIG.mock.msPerQuestion`), and only the `CONFIG.mock.slowChapters`
+ * above the exam's pace (`paceMs`), and only the `CONFIG.mock.slowChapters`
  * slowest such chapters are; ties go to the earlier in the paper.
  */
-export function chapterTimes(result: MockResult): { chapterId: string; questions: number; seconds: number | null; slow: boolean }[] {
-  const pace = CONFIG.mock.msPerQuestion / 1000;
+export function chapterTimes(result: MockResult, pace: number = CONFIG.mock.msPerQuestion / 1000): { chapterId: string; questions: number; seconds: number | null; slow: boolean }[] {
   const rows = chapterMarks(result).map(({ chapterId, questions }) => ({
     chapterId,
     questions,

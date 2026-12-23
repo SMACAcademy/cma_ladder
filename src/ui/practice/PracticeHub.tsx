@@ -192,7 +192,7 @@ function Hub({ learner, progress }: { learner: Learner; progress: Progress }) {
           ) : null}
           <Tile
             title="Mock papers" hue="challenge" icon="paper"
-            description="Exam-style Foundation papers: the real clock, 2 marks a question, and a result that tells you what to practise."
+            description="Exam-style papers: the real clock, the exam’s marks, and a result that tells you what to practise."
             status="Full, half, sprint or topic"
             href={routes.mocks}
           />

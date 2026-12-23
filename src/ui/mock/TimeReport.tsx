@@ -1,5 +1,4 @@
 import type { CourseId } from '@/content/types';
-import { CONFIG } from '@/learning/config';
 import type { MockResult } from '@/learning/mockState';
 import { withBase } from '@/ui/basePath';
 import { routes } from '@/ui/routes';
@@ -13,9 +12,8 @@ const list = (items: string[]) => (items.length < 2 ? (items[0] ?? '') : `${item
  * to judge). A mathematics result also points to Calculator practice, a standalone page opened with a full
  * page load (see `routes.numpad`).
  */
-export function TimeReport({ courseId, result }: { courseId: CourseId; result: MockResult }) {
-  const pace = CONFIG.mock.msPerQuestion / 1000;
-  const rows = chapterTimes(result).map((r) => ({ ...r, title: chapterOf(courseId, r.chapterId)?.title ?? 'Other questions' }));
+export function TimeReport({ courseId, result, pace }: { courseId: CourseId; result: MockResult; /** Seconds a question. */ pace: number }) {
+  const rows = chapterTimes(result, pace).map((r) => ({ ...r, title: chapterOf(courseId, r.chapterId)?.title ?? 'Other questions' }));
   // Named slowest first; ties in paper order. Only chapters over the pace are ever flagged.
   const slow = rows.filter((r) => r.slow).sort((a, b) => (b.seconds ?? 0) - (a.seconds ?? 0));
   const overall = paperSeconds(result.perQuestion);

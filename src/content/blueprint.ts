@@ -2,7 +2,7 @@ import { PAPERS } from './courseMap';
 import { modulesOf } from './syllabus';
 import type { CourseId } from './types';
 
-/** One module of an objective paper: how many of the paper's questions it sets, and its topics. */
+/** One module of a paper: how many of the paper's multiple-choice questions it sets, and its topics. */
 export interface BlueprintChapter {
   /** The module's id, e.g. "P02-M1". */
   id: string;
@@ -16,10 +16,26 @@ export interface BlueprintChapter {
 /** A Foundation paper: 50 multiple-choice questions of 2 marks in one hour, with no negative marking. */
 export const OBJECTIVE_PAPER = { questions: 50, marksEach: 2, minutes: 60 } as const;
 
+/**
+ * An Intermediate or Final paper, in three hours: 15 multiple-choice questions of 2 marks, then five written answers
+ * out of seven questions of 14 marks each.
+ */
+export const WRITTEN_PAPER = { mcqs: 15, marksEach: 2, questions: 7, answer: 5, marks: 14, minutes: 180 } as const;
+
+/**
+ * The Intermediate and Final papers a whole mock can be set for: every planned topic written, each with questions at
+ * the Answer Desk. A test holds this list to the catalogue.
+ */
+export const WRITTEN_MOCKS: readonly CourseId[] = ['P08'];
+
 /** The papers that are wholly multiple choice, so that a mock of one can be set and marked here. */
 export const OBJECTIVE_PAPERS: readonly CourseId[] = PAPERS.filter((p) => p.level === 'foundation').map((p) => p.id);
 
 export const isObjectivePaper = (courseId: CourseId): boolean => OBJECTIVE_PAPERS.includes(courseId);
+
+/** The papers with mocks: a learner's written papers first when they are at Intermediate or Final (`written`), else only the objective ones. */
+export const mockPapers = (written = true): readonly CourseId[] => (written ? ALL_MOCKS : OBJECTIVE_PAPERS);
+const ALL_MOCKS: readonly CourseId[] = [...WRITTEN_MOCKS, ...OBJECTIVE_PAPERS];
 
 /** Below this, two shares of a remainder count as equal (so float noise never decides a tie). */
 const EPSILON = 1e-9;
@@ -48,9 +64,10 @@ export function largestRemainder(values: readonly number[], total: number): numb
 }
 
 const BLUEPRINT = new Map<CourseId, readonly BlueprintChapter[]>(
-  OBJECTIVE_PAPERS.map((id) => {
+  PAPERS.map(({ id }) => {
     const modules = modulesOf(id);
-    const counts = largestRemainder(modules.map((m) => m.blockWeight / m.sharedBy), OBJECTIVE_PAPER.questions);
+    const total = isObjectivePaper(id) ? OBJECTIVE_PAPER.questions : WRITTEN_PAPER.mcqs;
+    const counts = largestRemainder(modules.map((m) => m.blockWeight / m.sharedBy), total);
     return [
       id,
       modules.map((m, i) => ({ id: m.id, title: m.title, part: m.sectionId, questions: counts[i] as number, topicIds: m.topics.map((t) => t.id) })),
@@ -59,8 +76,8 @@ const BLUEPRINT = new Map<CourseId, readonly BlueprintChapter[]>(
 );
 
 /**
- * The question count of each module of an objective paper, in paper order: the paper's 50 questions shared by the
- * syllabus weights (largest remainder, so 2.5 questions become 2 or 3). Empty for a paper that is not wholly objective.
+ * The multiple-choice question count of each module of a paper, in paper order: the 50 questions of a Foundation
+ * paper, or the 15 of another, shared by the syllabus weights (largest remainder, so 2.5 questions become 2 or 3).
  */
 export function blueprintOf(courseId: CourseId): readonly BlueprintChapter[] {
   return BLUEPRINT.get(courseId) ?? [];

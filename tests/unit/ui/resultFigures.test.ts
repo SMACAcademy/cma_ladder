@@ -43,13 +43,13 @@ describe('result figures', () => {
     R('Q22', 'P03-M7', null, 80),
   ]);
 
-  it('groups a paper by section, with a section with no questions shown empty, and a written paper not at all', () => {
+  it('groups a paper by section, with a section with no questions shown empty, and a paper of one section not at all', () => {
     const parts = partMarks('P03', result);
     expect(parts?.map((p) => p.part)).toEqual(['A', 'B']);
     expect(parts?.[0]?.marks).toEqual({ right: 2, wrong: 1, skipped: 0, earned: 4, questions: 3, outOf: 6 });
     expect(parts?.[1]?.chapters.map((c) => c.chapterId)).toEqual(['P03-M4', 'P03-M5', 'P03-M7']);
     expect(partMarks('P03', resultOf([R('Q05', 'P03-M1', true)]))?.[1]).toEqual({ part: 'B', marks: null, chapters: [] });
-    expect(partMarks('P05', result)).toBeNull();
+    expect(partMarks('P08', result)).toBeNull();
   });
 
   it('picks the weakest chapters that lost marks, each with its weakest topic', () => {

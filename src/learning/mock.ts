@@ -3,7 +3,7 @@ import { examWeight } from '@/content/examWeight';
 import type { CourseId, Difficulty } from '@/content/types';
 import type { Template } from '@/generators/api';
 import { makeRng, type Rng } from '@/generators/rng';
-import type { MockStartedPayload } from '@/storage/types';
+import type { MockStartedPayload, WrittenQuestion } from '@/storage/types';
 import { CONFIG } from './config';
 import { drawGenerated } from './ladder';
 import type { LoadedTopic } from './load';
@@ -30,6 +30,8 @@ export interface MockPlan {
   coverage: { chaptersLive: number; chaptersTotal: number };
   /** A full paper with every chapter live: the 50 questions of the exam. */
   isFull: boolean;
+  /** The written questions of a paper that has them (see `planWrittenMock`). */
+  written?: WrittenQuestion[];
 }
 
 export interface MockInput {

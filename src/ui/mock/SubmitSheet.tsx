@@ -15,6 +15,7 @@ export function SubmitSheet({
   notScored,
   submitting,
   failed,
+  written = false,
 }: {
   open: boolean;
   onClose: () => void;
@@ -29,6 +30,8 @@ export function SubmitSheet({
   submitting: boolean;
   /** True when the last hand-in failed. */
   failed: boolean;
+  /** True for a paper that also has written answers, which are on the learner's own paper. */
+  written?: boolean;
 }) {
   const warning = submitWarning(unanswered, marked);
   return (
@@ -46,6 +49,7 @@ export function SubmitSheet({
           </li>
         ))}
       </ul>
+      {written ? <p className="text-sm">These are the multiple-choice questions. Keep your written answers beside you: you mark them on the next page.</p> : null}
       {notScored > 0 ? <p className="text-sm text-muted">{notScored} not scored (changed since the paper was set).</p> : null}
       {failed ? (
         <p role="alert" className="rounded-xl border-2 border-danger px-3 py-2 text-sm">
@@ -55,7 +59,7 @@ export function SubmitSheet({
       {warning ? (
         <p className="rounded-xl border-l-4 border-warning-fg bg-warning-bg px-3 py-2 text-sm text-warning-fg">{warning}</p>
       ) : (
-        <p className="text-sm text-muted">Every question is answered. No answer can be changed once the paper is submitted.</p>
+        <p className="text-sm text-muted">Every {written ? 'multiple-choice question' : 'question'} is answered. No answer can be changed once the paper is submitted.</p>
       )}
       <div className="flex flex-col gap-2 sm:flex-row-reverse">
         <Button onClick={onSubmit} disabled={submitting}>

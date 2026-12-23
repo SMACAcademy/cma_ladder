@@ -6,7 +6,7 @@ import { ButtonLink } from '@/ui/components/Button';
 import { topicById } from '@/ui/outline';
 import { routes } from '@/ui/routes';
 import { MarkedScript } from './MarkedScript';
-import { chapterMarks, chapterOf, markText, partMarks, weakestChapters, type Marks } from './resultFigures';
+import { chapterMarks, chapterOf, markText, paceMs, partMarks, weakestChapters, type Marks } from './resultFigures';
 import { TimeReport } from './TimeReport';
 
 const parts = (m: Marks) => `${m.right} right, ${m.wrong} wrong, ${m.skipped} skipped`;
@@ -30,13 +30,14 @@ function ChapterList({ courseId, chapters }: { courseId: CourseId; chapters: (Ma
 }
 
 /** The marks of each chapter, under its section where the paper has more than one. */
-function MarksByChapter({ courseId, result }: { courseId: CourseId; result: MockResult }) {
+function MarksByChapter({ courseId, result, choiceOnly }: { courseId: CourseId; result: MockResult; /** True when the paper also has written answers, which are not counted here. */ choiceOnly: boolean }) {
   const byPart = partMarks(courseId, result);
   return (
     <section id="marks" aria-labelledby="marks-title" className="fl-card flex scroll-mt-4 flex-col gap-3 p-4">
       <h2 id="marks-title" className="text-lg font-semibold">
         {byPart ? 'Marks by section and module' : 'Marks by module'}
       </h2>
+      {choiceOnly ? <p className="text-sm text-muted">Of the multiple-choice questions.</p> : null}
       {byPart ? (
         byPart.map(({ part, marks, chapters }) => (
           <div key={part} className="flex flex-col gap-1">
@@ -131,9 +132,9 @@ export default function ResultDetails({
           ))}
         </ul>
       </nav>
-      <MarksByChapter courseId={courseId} result={result} />
+      <MarksByChapter courseId={courseId} result={result} choiceOnly={mock.started.written !== undefined} />
       <WhatToPractise courseId={courseId} result={result} />
-      <TimeReport courseId={courseId} result={result} />
+      <TimeReport courseId={courseId} result={result} pace={paceMs(mock.started) / 1000} />
       <MarkedScript questionIds={questionIds} result={result} byId={byId} changed={changed} />
     </>
   );

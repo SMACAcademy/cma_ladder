@@ -16,7 +16,7 @@ Not affiliated with or endorsed by ICMAI. Not for the US CMA. [Disclaimer](DISCL
 2. **Learn.** Each topic is a short ladder: a lesson, revision cards, then questions that get harder.
 3. **Practise.** Questions are generated with new figures every time, so you cannot learn the answers by heart. A wrong
    answer tells you which mistake leads to it, and comes back for review.
-4. **Mock.** Foundation papers in the real pattern: 50 questions, 2 marks each, one hour a paper, no negative marking.
+4. **Mock.** Foundation papers in the real pattern: 50 questions, 2 marks each, one hour a paper, no negative marking. Intermediate papers that are ready: 15 multiple-choice questions, then five of seven written questions, in three hours; you mark your written answers with a step guide.
 5. **Revise.** Cards return when you are about to forget them. Every topic has a one-page sheet to print.
 
 It works on a phone, and offline once a paper is downloaded.

@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { lazy, Suspense, useEffect, useId, useState } from 'react';
-import { OBJECTIVE_PAPERS } from '@/content/blueprint';
+import { mockPapers } from '@/content/blueprint';
+import { hasWrittenPapers } from '@/content/exams';
 import { papersOf, paperNumber } from '@/content/exams';
 import type { CourseId } from '@/content/types';
 import { conceptKey } from '@/learning/conceptKey';
@@ -73,13 +74,13 @@ function ProgressPage({ learner, progressByCourse }: { learner: Learner; progres
         </Card>
         <RecentActivity activity={stats.activity} limit={ACTIVITY_PAGE} more />
       </div>
-      <MockPapers />
+      <MockPapers written={hasWrittenPapers(learner)} />
     </div>
   );
 }
 
 /** The handed-in mock papers with their trends, and the way to the mock hub. */
-function MockPapers() {
+function MockPapers({ written }: { written: boolean }) {
   const id = useId();
   return (
     <section aria-labelledby={id} className="flex flex-col gap-2">
@@ -92,7 +93,7 @@ function MockPapers() {
         </Link>
       </div>
       <Suspense fallback={<LoadingState label="Getting your papers ready…" />}>
-        <MockHistory courseIds={OBJECTIVE_PAPERS} />
+        <MockHistory courseIds={mockPapers(written)} />
       </Suspense>
     </section>
   );

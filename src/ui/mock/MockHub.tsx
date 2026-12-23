@@ -3,10 +3,11 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { lazy, Suspense, useEffect, useId, useState, type ReactNode } from 'react';
-import { isObjectivePaper, OBJECTIVE_PAPERS } from '@/content/blueprint';
+import { mockPapers, WRITTEN_MOCKS, WRITTEN_PAPER } from '@/content/blueprint';
 import { hasWrittenPapers, paperNumber } from '@/content/exams';
 import type { CourseId } from '@/content/types';
 import { CONFIG } from '@/learning/config';
+import type { LoadedTopic } from '@/learning/load';
 import { paperCoverage, type MockKind } from '@/learning/mock';
 import { mockClock } from '@/learning/mockClock';
 import { openMock, remainingMs, type MockState } from '@/learning/mockState';
@@ -26,14 +27,15 @@ const MockHistory = lazy(() => import('./MockHistory'));
 /** What every rehearsal states before it starts. */
 const RULES = '2 marks a question, nothing taken off for a wrong answer; the clock cannot be paused.';
 
-/** Each objective paper alone, as the history takes it: the same array every render. */
-const ONLY = new Map(OBJECTIVE_PAPERS.map((id) => [id, [id] as const]));
+const WRITTEN_RULES = '2 marks a choice and 14 a written question, 100 in all; nothing taken off for a wrong answer; the clock cannot be paused.';
+
+/** Each paper alone, as the history takes it: the same array every render. */
+const ONLY = new Map(mockPapers().map((id) => [id, [id] as const]));
 
 /** The paper the hub opens on: the one in the link, else the learner's own when it has mocks, else the first that has. */
 function firstPaper(paper: string | null, learner: Learner): CourseId {
-  const asked = OBJECTIVE_PAPERS.find((c) => c === paper);
-  if (asked) return asked;
-  return isObjectivePaper(learner.courseId) ? learner.courseId : (OBJECTIVE_PAPERS[0] as CourseId);
+  const papers = mockPapers(hasWrittenPapers(learner));
+  return papers.find((c) => c === paper) ?? papers.find((c) => c === learner.courseId) ?? (papers[0] as CourseId);
 }
 
 /** The time now, by the mock clock, again every few seconds, for the time left on an open paper. */
@@ -66,12 +68,12 @@ function Hub({ learner, initial }: { learner: Learner; initial: CourseId }) {
     <div className="mx-auto flex w-full min-w-0 max-w-[960px] flex-col gap-5">
       <header>
         <h1 className="text-2xl font-bold">Mock papers</h1>
-        <p className="mt-1 text-muted">Exam-style Foundation papers: the real clock, the exam’s marks, and a result that tells you what to practise.</p>
+        <p className="mt-1 text-muted">Exam-style papers: the real clock, the exam’s marks, and a result that tells you what to practise.</p>
         {hasWrittenPapers(learner) ? (
           <p className="mt-1">
-            Intermediate and Final papers are mostly written answers.{' '}
+            To practise one written answer at a time, go to the{' '}
             <Link href={routes.desk} className="font-medium text-accent underline underline-offset-4">
-              Practise those at the Answer Desk
+              Answer Desk
             </Link>
             .
           </p>
@@ -83,7 +85,7 @@ function Hub({ learner, initial }: { learner: Learner; initial: CourseId }) {
           Paper
         </h2>
         <div role="radiogroup" aria-labelledby={`${id}-paper`} className="flex flex-wrap gap-2">
-          {OBJECTIVE_PAPERS.map((c) => (
+          {mockPapers(hasWrittenPapers(learner)).map((c) => (
             <PaperChip key={c} name={`${id}-papers`} checked={paper === c} onSelect={() => setPaper(c)}>
               Paper {paperNumber(c)} · {courseTitle(c)}
             </PaperChip>
@@ -91,7 +93,7 @@ function Hub({ learner, initial }: { learner: Learner; initial: CourseId }) {
         </div>
       </section>
 
-      <ObjectivePaper key={paper} learner={learner} courseId={paper} />
+      <PaperMocks key={paper} learner={learner} courseId={paper} />
     </div>
   );
 }
@@ -108,15 +110,17 @@ function PaperChip({ name, checked, onSelect, children }: { name: string; checke
   );
 }
 
-/** One of the four rehearsals as the hub offers it. */
+/** One of the rehearsals as the hub offers it. */
 interface Rehearsal {
   kind: MockKind;
   title: string;
   questions: number;
   description: string;
+  /** True for a whole paper with written answers, which has its own size and time. */
+  written?: boolean;
 }
 
-function ObjectivePaper({ learner, courseId }: { learner: Learner; courseId: CourseId }) {
+function PaperMocks({ learner, courseId }: { learner: Learner; courseId: CourseId }) {
   const { events } = useSnapshot();
   const historyId = useId();
   const outlined = courseById(courseId);
@@ -128,7 +132,19 @@ function ObjectivePaper({ learner, courseId }: { learner: Learner; courseId: Cou
   const open = openMock(events, courseId);
 
   const { mock } = CONFIG;
-  const rehearsals: Rehearsal[] = [
+  const short: Rehearsal[] = [
+    { kind: 'sprint', title: 'MCQ sprint', questions: mock.sprintCount, description: 'A short run across the modules ready, weighted as the exam weights them.' },
+    { kind: 'topic', title: 'Topic test', questions: mock.topicCount, description: 'Questions from one topic you choose.' },
+  ];
+  const whole: Rehearsal[] = WRITTEN_MOCKS.includes(courseId) ? [
+    {
+      kind: 'full',
+      title: 'Full paper',
+      questions: WRITTEN_PAPER.mcqs,
+      description: 'Every module by its weight. You write on paper, then mark your written answers with our step guide.',
+      written: true,
+    },
+  ] : [
     {
       kind: 'full',
       title: coverage.chaptersLive === coverage.chaptersTotal ? 'Full paper' : `Practice paper (${coverage.fullCount} questions)`,
@@ -139,9 +155,8 @@ function ObjectivePaper({ learner, courseId }: { learner: Learner; courseId: Cou
           : 'Every module ready so far, with as many questions as the exam gives each.',
     },
     { kind: 'half', title: 'Half paper', questions: coverage.halfCount, description: 'Half the questions of each module ready, in half the time.' },
-    { kind: 'sprint', title: 'MCQ sprint', questions: mock.sprintCount, description: 'A short run across the modules ready, weighted as the exam weights them.' },
-    { kind: 'topic', title: 'Topic test', questions: mock.topicCount, description: 'Questions from one topic you choose.' },
   ];
+  const rehearsals = [...whole, ...short];
 
   return (
     <>
@@ -186,7 +201,7 @@ function RehearsalCard({
   open: MockState | null;
 }) {
   const id = useId();
-  const { kind, title, questions, description } = rehearsal;
+  const { kind, title, questions, description, written = false } = rehearsal;
   const [topicId, setTopicId] = useState(topics[0]?.id ?? '');
   const start = useStartMock(learner, courseId);
 
@@ -203,7 +218,7 @@ function RehearsalCard({
             The paper could not be set. Check your connection, then try again.
           </p>
         ) : null}
-        <Button aria-busy={start.busy} disabled={start.busy} onClick={() => void start.run(kind, kind === 'topic' ? topicId : undefined, topics)}>
+        <Button aria-busy={start.busy} disabled={start.busy} onClick={() => void start.run(kind, kind === 'topic' ? topicId : undefined, topics, written)}>
           Start<span className="sr-only"> {title.toLowerCase()}</span>
         </Button>
         {/* The live region stays in place for screen readers, but takes no room under Start until it speaks. */}
@@ -220,10 +235,12 @@ function RehearsalCard({
         {title}
       </h2>
       <p className="font-semibold">
-        {questions} questions · {paperTimeText(questions * CONFIG.mock.msPerQuestion)}
+        {written
+          ? `${questions} multiple-choice questions, then ${WRITTEN_PAPER.answer} of ${WRITTEN_PAPER.questions} written questions · ${paperTimeText(WRITTEN_PAPER.minutes * 60_000)}`
+          : `${questions} questions · ${paperTimeText(questions * CONFIG.mock.msPerQuestion)}`}
       </p>
       <p className="text-sm text-muted">{description}</p>
-      <p className="text-sm">{RULES}</p>
+      <p className="text-sm">{written ? WRITTEN_RULES : RULES}</p>
       {kind === 'topic' && !open ? (
         <div className="flex flex-col gap-1">
           <label htmlFor={`${id}-topic`} className="text-sm font-semibold">
@@ -256,6 +273,12 @@ function ResumeLink({ mock }: { mock: MockState }) {
   return <ButtonLink href={routes.mockRun(mock.started.mockId)}>Resume: {Math.ceil(left / 60_000)} min left</ButtonLink>;
 }
 
+/** A whole paper with written answers; the code that sets one, and the questions, load only here. */
+async function setWrittenPaper(courseId: CourseId, liveTopics: LoadedTopic[], seed: string) {
+  const [{ deskUnits }, { planWrittenMock }] = await Promise.all([import('@/desk'), import('@/learning/writtenMock')]);
+  return planWrittenMock({ courseId, liveTopics, units: await deskUnits(courseId), seed });
+}
+
 /**
  * Sets a mock of `kind` on the paper from its live topics (only `topicId` for a topic test) and opens
  * it. The planning and mock code load only when a paper is started.
@@ -267,7 +290,7 @@ function useStartMock(learner: Learner, courseId: CourseId) {
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
 
-  const run = async (kind: MockKind, topicId: string | undefined, topics: readonly OutlineTopic[]) => {
+  const run = async (kind: MockKind, topicId: string | undefined, topics: readonly OutlineTopic[], written: boolean) => {
     setBusy(true);
     setFailed(false);
     try {
@@ -278,7 +301,10 @@ function useStartMock(learner: Learner, courseId: CourseId) {
       ]);
       const ids = kind === 'topic' && topicId ? [topicId] : topics.map((t) => t.id);
       const liveTopics = await Promise.all(ids.map((tid) => loadTopic(tid)));
-      const plan = planMock({ kind, courseId, ...(kind === 'topic' && topicId ? { topicId } : {}), liveTopics, seed: crypto.randomUUID() });
+      const seed = crypto.randomUUID();
+      const plan = written
+        ? await setWrittenPaper(courseId, liveTopics, seed)
+        : planMock({ kind, courseId, ...(kind === 'topic' && topicId ? { topicId } : {}), liveTopics, seed });
       const mockId = await startMock(store, learner, plan);
       await refresh();
       router.push(routes.mockRun(mockId));

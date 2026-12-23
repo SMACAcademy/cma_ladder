@@ -1006,7 +1006,7 @@ test('the Practice screen has a Mock papers tile that opens the hub', async ({ p
   await page.goto('/practice/');
   const tile = page.getByRole('region', { name: 'Ways to practise' }).getByRole('link', { name: 'Mock papers', exact: true });
   await expect(tile).toHaveAccessibleDescription(
-    /^Exam-style Foundation papers: the real clock, 2 marks a question, and a result that tells you what to practise\./,
+    /^Exam-style papers: the real clock, the exam’s marks, and a result that tells you what to practise\./,
   );
   await tile.click();
   await expect(page).toHaveURL(/\/mock\/$/);

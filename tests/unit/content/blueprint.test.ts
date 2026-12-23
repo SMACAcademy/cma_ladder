@@ -7,7 +7,6 @@ describe('the objective papers', () => {
     expect(OBJECTIVE_PAPERS).toEqual(['P01', 'P02', 'P03', 'P04']);
     expect(isObjectivePaper('P04')).toBe(true);
     expect(isObjectivePaper('P05')).toBe(false);
-    expect(blueprintOf('P05')).toEqual([]);
   });
 
   it('set 50 questions of 2 marks each, so 100 marks, in an hour', () => {

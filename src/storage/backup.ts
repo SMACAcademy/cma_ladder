@@ -184,6 +184,7 @@ const storedEvent = z.discriminatedUnion('type', [
       startedAt: timestamp.finite(),
       deadline: timestamp.finite(),
       isFull: z.boolean(),
+      written: z.array(z.object({ parts: z.array(z.object({ unitId: z.string(), version: z.number().int(), seed: z.number().int() })) })).optional(),
     }),
   ),
   event(
@@ -197,6 +198,15 @@ const storedEvent = z.discriminatedUnion('type', [
     }),
   ),
   event('mock_submitted', z.object({ mockId: z.string(), reason: z.enum(['submit', 'time']), at: timestamp })),
+  event(
+    'mock_written',
+    z.object({
+      mockId: z.string(),
+      question: z.number().int().nonnegative(),
+      ticked: z.array(z.array(z.number().int().nonnegative())),
+      earned: z.number().nonnegative().finite(),
+    }),
+  ),
   event(
     'desk_marked',
     z.object({

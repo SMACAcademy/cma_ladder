@@ -2,9 +2,9 @@
 
 import { lazy, Suspense, useEffect, useMemo, useRef } from 'react';
 import { roundTo } from '@/engine/math/money';
-import { OBJECTIVE_PAPER } from '@/content/blueprint';
+import { OBJECTIVE_PAPER, WRITTEN_PAPER } from '@/content/blueprint';
 import { CONFIG } from '@/learning/config';
-import { mockResult, mockStates, type MockState } from '@/learning/mockState';
+import { mockResult, mockStates, paperMarks, type MockState } from '@/learning/mockState';
 import { Button, ButtonLink } from '@/ui/components/Button';
 import { EmptyState } from '@/ui/components/EmptyState';
 import { paperLine } from '@/ui/outline';
@@ -20,6 +20,9 @@ import { useMockQuestions } from './useMockQuestions';
 
 /** The marks by chapter, time report and marked script: loaded apart, after the headline. */
 const ResultDetails = lazy(() => import('./ResultDetails'));
+
+/** The written answers of a paper that has them, to be marked by the learner: loaded only then. */
+const WrittenMarking = lazy(() => import('./WrittenMarking'));
 
 /**
  * The pass line of a full paper (40 of 100), or of a practice paper (the same share of its marks),
@@ -93,19 +96,27 @@ function Result({ mock }: { mock: MockState }) {
     );
   } else {
     const result = mockResult(mock, [...questions.byId.values()]);
-    const outOf = result.perQuestion.length * OBJECTIVE_PAPER.marksEach;
+    const { earned, outOf, sectionA, sectionB, answersMarked } = paperMarks(mock, result);
+    const written = mock.writtenMarks !== undefined;
     body = (
       <>
         <section aria-label="Your mark" className="fl-card flex flex-col gap-2 p-4">
           <p className="text-sm font-semibold text-muted">{submitted.reason === 'time' ? 'Time up: the paper was handed in when the clock reached 0.' : 'Submitted.'}</p>
           <p className="text-2xl font-bold">
-            {mark(result.earned)} of {outOf} marks
+            {mark(earned)} of {outOf} marks{written && answersMarked < WRITTEN_PAPER.answer ? ' so far' : ''}
           </p>
           <p>
+            {written ? `Multiple choice: ${mark(sectionA)} of ${result.perQuestion.length * OBJECTIVE_PAPER.marksEach} marks. ` : ''}
             {result.right} right at {OBJECTIVE_PAPER.marksEach} marks each, {result.wrong} wrong, {result.skipped} left blank.
           </p>
           {result.skipped > 0 ? <p className="text-sm text-muted">A wrong answer costs nothing in this exam, so answer every question, even if you have to guess.</p> : null}
-          <PassLine mock={mock} earned={result.earned} outOf={outOf} />
+          {written ? (
+            <p>
+              Written answers: {mark(sectionB)} of {WRITTEN_PAPER.answer * WRITTEN_PAPER.marks} marks, {answersMarked} of {WRITTEN_PAPER.answer} marked.
+              {answersMarked < WRITTEN_PAPER.answer ? ' Mark the ones you wrote below; one you did not answer scores 0.' : ''}
+            </p>
+          ) : null}
+          {written && answersMarked === 0 ? null : <PassLine mock={mock} earned={earned} outOf={outOf} />}
           {result.unavailable.length > 0 ? (
             <p className="text-sm text-muted">
               {result.unavailable.length} {result.unavailable.length === 1 ? 'question has' : 'questions have'} changed since the paper was set and{' '}
@@ -113,6 +124,11 @@ function Result({ mock }: { mock: MockState }) {
             </p>
           ) : null}
         </section>
+        {written ? (
+          <Suspense fallback={<LoadingState label="Getting the answers ready…" />}>
+            <WrittenMarking mock={mock} />
+          </Suspense>
+        ) : null}
         <Suspense fallback={<LoadingState label="Getting the detail ready…" />}>
           <ResultDetails mock={mock} result={result} byId={questions.byId} changed={questions.changed} />
         </Suspense>

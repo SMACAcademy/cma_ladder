@@ -173,6 +173,9 @@ describe('exportBackup and validateBackup', () => {
       { ...common, type: 'mock_answer', at: 2500, payload: { mockId: 'm1', questionId: 'gen:Q06.a:1:5', option: null, marked: false, msSpent: 1400 } },
       { ...common, type: 'mock_submitted', at: 3000, payload: { mockId: 'm1', reason: 'submit', at: 3000 } },
       { ...common, type: 'mock_submitted', at: 4000, payload: { mockId: 'm2', reason: 'time', at: 1500 } },
+      { ...common, courseId: 'P08', type: 'mock_started', at: 5000, payload: { mockId: 'm3', kind: 'full', courseId: 'P08', seed: 'w', questionIds: [], startedAt: 5000, deadline: 9000, isFull: true, written: [{ parts: [{ unitId: 'C10.d1', version: 1, seed: 7 }, { unitId: 'C11.d1', version: 1, seed: 8 }] }] } },
+      { ...common, courseId: 'P08', type: 'mock_submitted', at: 6000, payload: { mockId: 'm3', reason: 'submit', at: 6000 } },
+      { ...common, courseId: 'P08', type: 'mock_written', at: 7000, payload: { mockId: 'm3', question: 0, ticked: [[0, 2], []], earned: 2.5 } },
     ]);
     const file = await exportBackup(store);
     const result = validateBackup(JSON.parse(JSON.stringify(file)));
@@ -187,11 +190,16 @@ describe('exportBackup and validateBackup', () => {
       'mock_answer',
       'mock_submitted',
       'mock_submitted',
+      'mock_started',
+      'mock_submitted',
+      'mock_written',
     ]);
 
     const target = await memory();
     await importBackup(target, result.file, 'replace');
+    expect(mockStates((await target.dump()).events)[0]?.writtenMarks).toEqual({ 0: { earned: 2.5, ticked: [[0, 2], []] } });
     expect(mockStates((await target.dump()).events).map((m) => [m.started.mockId, m.submitted?.reason])).toEqual([
+      ['m3', 'submit'],
       ['m2', 'time'],
       ['m1', 'submit'],
     ]);

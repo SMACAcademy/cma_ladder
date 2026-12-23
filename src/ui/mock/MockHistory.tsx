@@ -3,12 +3,12 @@
 import type { CourseId } from '@/content/types';
 import Link from 'next/link';
 import { useCallback, useEffect, useId, useMemo, useState } from 'react';
-import { OBJECTIVE_PAPER } from '@/content/blueprint';
+import { WRITTEN_PAPER } from '@/content/blueprint';
 import { paperNumber } from '@/content/exams';
 import { topicOfAttempt } from '@/learning/conceptKey';
 import { CONFIG } from '@/learning/config';
 import { loadTopic, TopicLoadError, type LoadedTopic } from '@/learning/load';
-import { mockResult, mockStates, rebuildMockQuestions, remainingMs, type MockState } from '@/learning/mockState';
+import { mockResult, mockStates, paperMarks, rebuildMockQuestions, remainingMs, type MockState } from '@/learning/mockState';
 import { Button } from '@/ui/components/Button';
 import { EmptyState } from '@/ui/components/EmptyState';
 import { paperLine } from '@/ui/outline';
@@ -25,13 +25,15 @@ const PASS_PERCENT = Math.round(CONFIG.mock.passShare * 100);
 interface PastPaper {
   mock: MockState;
   earned: number;
-  /** The questions scored (those that could still be rebuilt). */
+  /** The marks of the questions scored (those that could still be rebuilt) and of the written answers asked for. */
   outOf: number;
   /** The marks over `outOf` as a whole percentage; null when nothing could be scored. */
   percent: number | null;
   /** Right over answered as a whole percentage; null when nothing was answered. */
   accuracy: number | null;
   usedMs: number;
+  /** Written answers marked so far; null for a paper with none. */
+  answersMarked: number | null;
 }
 
 type Loaded = { status: 'loading' } | { status: 'error' } | { status: 'ready'; topics: LoadedTopic[] };
@@ -78,14 +80,18 @@ function useTopicsOf(mocks: readonly MockState[]): { loaded: Loaded; retry: () =
 function figuresOf(mock: MockState, topics: readonly LoadedTopic[]): PastPaper {
   const { questions } = rebuildMockQuestions(topics, mock.started.questionIds);
   const result = mockResult(mock, questions);
-  const outOf = result.perQuestion.length * OBJECTIVE_PAPER.marksEach;
+  const marks = paperMarks(mock, result);
+  const { earned, outOf } = marks;
+  // Until a written answer is marked, a paper that has them has no total to show.
+  const unmarked = mock.writtenMarks !== undefined && marks.answersMarked === 0;
   const answered = result.right + result.wrong;
   const { startedAt, deadline } = mock.started;
   return {
     mock,
-    earned: result.earned,
+    earned,
     outOf,
-    percent: outOf > 0 ? Math.round((result.earned / outOf) * 100) : null,
+    percent: outOf > 0 && !unmarked ? Math.round((earned / outOf) * 100) : null,
+    answersMarked: mock.writtenMarks ? marks.answersMarked : null,
     accuracy: answered > 0 ? Math.round((result.right / answered) * 100) : null,
     usedMs: deadline - startedAt - remainingMs(mock, mock.submitted?.at ?? deadline),
   };
@@ -147,7 +153,7 @@ function PaperHistory({ courseId, past, titled }: { courseId: CourseId; past: Pa
 }
 
 function PastPaperItem({ paper }: { paper: PastPaper }) {
-  const { mock, earned, outOf, percent, accuracy, usedMs } = paper;
+  const { mock, earned, outOf, percent, accuracy, usedMs, answersMarked } = paper;
   const title = mockKindTitle(mock.started);
   const date = dateText(mock.started.startedAt);
   return (
@@ -162,7 +168,8 @@ function PastPaperItem({ paper }: { paper: PastPaper }) {
       </p>
       <p className="text-sm">
         {markText(earned)} of {outOf} marks
-        {percent === null ? '' : ` (${percent}%)`} · {accuracy === null ? 'No answers' : `Accuracy ${accuracy}%`} · Time used {paperTimeText(usedMs)}
+        {percent === null ? '' : ` (${percent}%)`} · {answersMarked === null ? '' : `${answersMarked} of ${WRITTEN_PAPER.answer} written answers marked · `}
+        {accuracy === null ? 'No answers' : `Accuracy ${accuracy}%`} · Time used {paperTimeText(usedMs)}
       </p>
     </li>
   );

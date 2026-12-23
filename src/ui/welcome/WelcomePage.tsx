@@ -57,7 +57,7 @@ export function WelcomePage({ stats }: { stats: LandingStats }) {
             </h1>
             <p className={s.lede}>
               A clear path from registration to membership, with short lessons, fresh questions on every attempt and
-              Foundation mocks in the exam pattern. Foundation and Intermediate Paper 8, Cost Accounting, are ready; the
+              mocks in the exam pattern. Foundation and Intermediate Paper 8, Cost Accounting, are ready; the
               other papers are being written. Free, no sign-in, and it works offline.
             </p>
             <div className={s.ctas}>
@@ -147,7 +147,7 @@ export function WelcomePage({ stats }: { stats: LandingStats }) {
           <ol className={s.steps}>
             <Step n="01" title="Learn" text="A short lesson with a worked example, then a quick check that it stuck." />
             <Step n="02" title="Practise" text="Climb the levels. Every question is generated afresh, so you cannot learn the answers by heart." />
-            <Step n="03" title="Rehearse" text="Full and half mocks for every Foundation paper, on the real clock." />
+            <Step n="03" title="Rehearse" text="Mocks in the exam pattern, on the real clock: choices for Foundation, choices and written answers for Intermediate." />
             <Step n="04" title="Review" text="Mistakes come back until they stick, and a quick sheet sums up each topic for the last days." />
           </ol>
         </section>

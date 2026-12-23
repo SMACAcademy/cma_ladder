@@ -39,7 +39,19 @@ export type EventType =
   | 'mock_started'
   | 'mock_answer'
   | 'mock_submitted'
+  | 'mock_written'
   | 'desk_marked';
+
+/** One half of a written question in a mock: an Answer Desk unit with its figures fixed. */
+export interface WrittenPart {
+  unitId: string;
+  version: number;
+  seed: number;
+}
+
+export interface WrittenQuestion {
+  parts: WrittenPart[];
+}
 
 /** A mock paper set: its questions and its deadline (`startedAt` plus the paper's time). */
 export interface MockStartedPayload {
@@ -55,6 +67,8 @@ export interface MockStartedPayload {
   deadline: number;
   /** A full paper with every chapter live. */
   isFull: boolean;
+  /** Section B of a paper with written answers; absent for a paper that is wholly multiple choice. */
+  written?: WrittenQuestion[];
 }
 
 /** A change to one answer of a mock; the latest per question counts. */
@@ -73,6 +87,17 @@ export interface MockSubmittedPayload {
   mockId: string;
   reason: 'submit' | 'time';
   at: number;
+}
+
+/** One written answer of a handed-in mock, marked by the learner; the latest marking of a question counts. */
+export interface MockWrittenPayload {
+  mockId: string;
+  /** Position in the paper's `written`. */
+  question: number;
+  /** The guide steps ticked, for each part. */
+  ticked: number[][];
+  /** The marks they add up to, for the whole question. */
+  earned: number;
 }
 
 /** A written answer marked by the learner at the Answer Desk. */
@@ -138,6 +163,7 @@ export interface EventPayload {
   mock_started: MockStartedPayload;
   mock_answer: MockAnswerPayload;
   mock_submitted: MockSubmittedPayload;
+  mock_written: MockWrittenPayload;
   desk_marked: DeskMarkedPayload;
 }
 

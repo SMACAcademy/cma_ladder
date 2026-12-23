@@ -22,7 +22,7 @@ Order of work, not promised dates. A box is ticked when the work is on `main` an
 ## Phase 3: Intermediate, the stable numerical papers
 - [x] Paper 8 Cost Accounting: 23 topics, each with written questions for the Answer Desk
 - [ ] Paper 12 Management Accounting, then 6 Financial Accounting, 11 Financial Management and Data Analytics
-- [ ] Mock for an Intermediate paper: 15 multiple-choice questions and written answers
+- [x] Mock for an Intermediate paper: 15 multiple-choice questions, then five of seven written questions, in three hours
 
 ## Phase 4: Intermediate complete
 - [ ] Papers 10 and 9

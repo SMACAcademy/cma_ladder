@@ -1,4 +1,4 @@
-import { blueprintOf, OBJECTIVE_PAPER } from '@/content/blueprint';
+import { blueprintOf, OBJECTIVE_PAPER, WRITTEN_PAPER } from '@/content/blueprint';
 import type { CourseId, Question } from '@/content/types';
 import type { MockStartedPayload, StoredEvent } from '@/storage/types';
 import { topicOfAttempt } from './conceptKey';
@@ -21,6 +21,11 @@ export interface MockState {
   answers: Record<string, MockAnswer>;
   /** The first hand-in; null while the paper is open. */
   submitted: { reason: 'submit' | 'time'; at: number } | null;
+  /**
+   * The written answers marked, by their place in `started.written`; only on a paper that has them. Marked after the
+   * hand-in, five at most (the exam marks no more), the latest marking of each counting.
+   */
+  writtenMarks?: Record<number, { earned: number; ticked: number[][] }>;
 }
 
 /** Right, wrong and skipped answers of a group of questions, and the marks they earned. */
@@ -67,7 +72,7 @@ export function mockStates(events: readonly StoredEvent[]): MockState[] {
   for (const e of events) {
     if (e.type === 'mock_started') {
       const started = (e as StoredEvent<'mock_started'>).payload;
-      if (!byId.has(started.mockId)) byId.set(started.mockId, { started, answers: {}, submitted: null });
+      if (!byId.has(started.mockId)) byId.set(started.mockId, { started, answers: {}, submitted: null, ...(started.written ? { writtenMarks: {} } : {}) });
     } else if (e.type === 'mock_answer') {
       const a = (e as StoredEvent<'mock_answer'>).payload;
       const state = byId.get(a.mockId);
@@ -77,10 +82,39 @@ export function mockStates(events: readonly StoredEvent[]): MockState[] {
       const s = (e as StoredEvent<'mock_submitted'>).payload;
       const state = byId.get(s.mockId);
       if (state && !state.submitted) state.submitted = { reason: s.reason, at: s.at };
+    } else if (e.type === 'mock_written') {
+      const { mockId, question, ticked, earned } = (e as StoredEvent<'mock_written'>).payload;
+      const state = byId.get(mockId);
+      const marks = state?.submitted ? state.writtenMarks : undefined;
+      if (!marks || !state?.started.written?.[question] || earned > WRITTEN_PAPER.marks) continue;
+      if (question in marks || Object.keys(marks).length < WRITTEN_PAPER.answer) marks[question] = { earned, ticked };
     }
   }
   // Newest first; the sort is stable, so mocks started at the same moment are the later-logged first.
   return [...byId.values()].reverse().sort((x, y) => y.started.startedAt - x.started.startedAt);
+}
+
+/** The marks of a whole paper: its multiple-choice questions, and the written answers marked so far. */
+export interface PaperMarks {
+  earned: number;
+  outOf: number;
+  sectionA: number;
+  sectionB: number;
+  /** Written answers marked, of the five the exam asks. */
+  answersMarked: number;
+}
+
+export function paperMarks(state: MockState, result: MockResult): PaperMarks {
+  const marks = Object.values(state.writtenMarks ?? {});
+  const sectionB = marks.reduce((sum, m) => sum + m.earned, 0);
+  const written = state.writtenMarks ? WRITTEN_PAPER.answer * WRITTEN_PAPER.marks : 0;
+  return {
+    earned: result.earned + sectionB,
+    outOf: result.perQuestion.length * OBJECTIVE_PAPER.marksEach + written,
+    sectionA: result.earned,
+    sectionB,
+    answersMarked: marks.length,
+  };
 }
 
 /** The paper's mock still open (started and not handed in), or null. There is at most one per paper. */

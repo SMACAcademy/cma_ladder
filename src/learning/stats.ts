@@ -1,11 +1,11 @@
-import { OBJECTIVE_PAPER } from '@/content/blueprint';
+import { OBJECTIVE_PAPER, WRITTEN_PAPER } from '@/content/blueprint';
 import { COURSES } from '@/content/pack';
 import type { CourseId } from '@/content/types';
 import type { StoredEvent } from '@/storage/types';
 import { CONFIG } from './config';
 import type { MockKind } from './mock';
 import { countedEvents } from './mockLog';
-import { marksFor } from './mockState';
+import { marksFor, mockStates } from './mockState';
 import { isMockLevel, isPracticeLevel, mockLevelId } from './practiceId';
 import { dayKey } from './progress';
 
@@ -30,7 +30,7 @@ export interface ActivityItem {
   stars: 0 | 1 | 2 | 3;
   passed: boolean;
   /** Only on a mock paper: what it was and the marks it earned. */
-  mock?: { kind: MockKind; topicId?: string; isFull: boolean; earned: number };
+  mock?: { kind: MockKind; topicId?: string; isFull: boolean; earned: number; /** Only on a paper with written answers, whose marks are not its questions' alone. */ outOf?: number };
 }
 
 /** Read-only figures for the learner's progress page, derived from the event log. */
@@ -111,12 +111,20 @@ export function deriveStats(events: readonly StoredEvent[], learnerId: string, t
   for (const [sessionId, item] of practice) {
     if (!resultSessions.has(sessionId)) activity.push(item);
   }
+  // Marks of written answers, for the papers that have them.
+  const writtenMarks = new Map<string, number>();
+  if ([...mocks.values()].some((m) => m.payload.written)) {
+    for (const m of mockStates(events.filter((e) => e.learnerId === learnerId))) {
+      if (m.writtenMarks) writtenMarks.set(m.started.mockId, Object.values(m.writtenMarks).reduce((n, w) => n + w.earned, 0));
+    }
+  }
   for (const [mockId, started] of mocks) {
     const at = mockSubmittedAt.get(mockId);
     if (at === undefined) continue;
     const { kind, topicId, questionIds, isFull } = started.payload;
     const { right } = mockMarks.get(mockId) ?? { right: 0 };
-    const earned = marksFor(right);
+    const earned = marksFor(right) + (writtenMarks.get(mockId) ?? 0);
+    const outOf = questionIds.length * OBJECTIVE_PAPER.marksEach + (writtenMarks.has(mockId) ? WRITTEN_PAPER.answer * WRITTEN_PAPER.marks : 0);
     activity.push({
       at,
       courseId: started.courseId,
@@ -127,8 +135,8 @@ export function deriveStats(events: readonly StoredEvent[], learnerId: string, t
       // Only a full or practice paper has a pass line (as on its result). Its out-of here is all its
       // questions, as for readiness: a question changed since the paper was set is not known without
       // loading topic code (see the M3 rulings' known gap).
-      passed: kind === 'full' && earned >= CONFIG.mock.passShare * questionIds.length * OBJECTIVE_PAPER.marksEach,
-      mock: { kind, ...(topicId !== undefined ? { topicId } : {}), isFull, earned },
+      passed: kind === 'full' && earned >= CONFIG.mock.passShare * outOf,
+      mock: { kind, ...(topicId !== undefined ? { topicId } : {}), isFull, earned, ...(writtenMarks.has(mockId) ? { outOf } : {}) },
     });
   }
   // Newest first; the sort is stable, so items at the same moment keep a fixed order (later-added first).

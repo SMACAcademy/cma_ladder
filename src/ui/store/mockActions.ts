@@ -8,8 +8,11 @@ import { mockStates, rebuildMockQuestions, type MockState } from '@/learning/moc
 import { mockLevelId } from '@/learning/practiceId';
 import { mark } from '@/play/marking';
 import { createSession, eventsForAttempt, type SessionAttempt } from '@/play/session';
-import type { Learner, MockAnswerPayload, Store, StoredEvent } from '@/storage';
+import type { Learner, MockAnswerPayload, MockWrittenPayload, Store, StoredEvent } from '@/storage';
 import { appendWithBonus } from '@/ui/play/batchWriter';
+
+/** For a written answer of two parts: twice what one part earns at the Answer Desk. */
+const WRITTEN_XP = 40;
 
 /** What the mock actions use from outside; tests give their own. */
 export interface MockDeps {
@@ -154,6 +157,7 @@ export function startMock(store: Store, learner: Learner, plan: MockPlan, deps: 
         startedAt,
         deadline: startedAt + plan.durationMs,
         isFull: plan.isFull,
+        ...(plan.written ? { written: plan.written } : {}),
       },
     };
     await store.appendEvents([started]);
@@ -193,6 +197,24 @@ export function answerMock(
       msSpent: change.msSpent,
     };
     await store.appendEvents([{ learnerId: learner.id, courseId: mock.started.courseId, type: 'mock_answer', at: late ? deadline : now, payload }]);
+  });
+}
+
+/**
+ * Stores the learner's marks for one written answer of a handed-in mock (see `mockStates` for which count), with
+ * xp for the first marking of each. Nothing is written for a paper still open or one without written questions.
+ */
+export function markWritten(store: Store, learner: Learner, payload: MockWrittenPayload, deps: MockDeps = {}): Promise<void> {
+  const { clock = mockClock, tz } = deps;
+  return exclusive(store, learner.id, async () => {
+    const { events, now } = await readLog(store, learner, clock);
+    const mock = mockStates(events).find((m) => m.started.mockId === payload.mockId);
+    if (!mock?.submitted || !mock.writtenMarks) return;
+    const { courseId } = mock.started;
+    const common = { learnerId: learner.id, courseId, at: now };
+    const written: StoredEvent[] = [{ ...common, type: 'mock_written', payload }];
+    if (!(payload.question in mock.writtenMarks)) written.push({ ...common, type: 'xp', payload: { amount: WRITTEN_XP, reason: 'answer' } });
+    await appendWithBonus(store, { ...learner, courseId }, written, now, tz);
   });
 }
 
