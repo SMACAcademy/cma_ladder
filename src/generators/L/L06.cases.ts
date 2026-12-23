@@ -59,7 +59,7 @@ const ORDERS: Stmt[] = [
   T('skill', 'A singer cannot be ordered to sing, as the contract rests on personal skill.', 'The remedy for such a promise is damages.', 'Thought every promise can be specifically enforced.'),
   T('meruit', 'Quantum meruit means as much as is earned.', 'It is a claim for a reasonable sum for work done.', 'Doubted the meaning of quantum meruit.'),
   T('free', 'A party who rightly rescinds is freed from the duties under the contract.', 'Rescission puts an end to the contract.', 'Kept the innocent party bound.'),
-  T('substitute', 'After a breach the work may be given to someone else, at the cost of the party in breach.', 'This is substituted performance, under Section 20 of the Specific Relief Act, 1963. It needs at least 30 days’ written notice first.', 'Thought a court order is always needed first.'),
+  T('substitute', 'After due notice, unfinished work may be given to others at the cost of the party in breach.', 'This is substituted performance, under Section 20 of the Specific Relief Act, 1963. It needs at least 30 days’ written notice first.', 'Thought a court order is always needed first.'),
   F('substitute', 'A party who has had the work done by someone else can still claim specific performance.', 'Section 20 of the Specific Relief Act, 1963 rules this out, though compensation can still be claimed.', 'Added a second performance of the same promise.'),
   F('negative', 'An injunction orders a party to pay for the loss caused by a breach.', 'Payment for a loss is damages; an injunction restrains an act.', 'Confused an injunction with damages.'),
   F('skill', 'Every contract can be enforced by an order of specific performance.', 'Contracts that rest on personal skill, among others, cannot.', 'Thought every promise can be specifically enforced.'),
@@ -84,7 +84,7 @@ export const L06_STATEMENTS = { BREACHES, ORDERS, SUMS };
 
 export const caseTemplates: Template[] = [
   v(which('mcq-breach-right', 'c1', 'easy', 'a breach of contract', BREACHES, true, ['Ask when the breach came: before the due date, or on it or later?']), 2),
-  v(which('mcq-remedy-wrong', 'c6', 'easy', 'the remedies for a breach', ORDERS, false, ['Match each remedy with what it does: stop an act, order an act, pay for work done, or end the contract.']), 3),
+  v(which('mcq-remedy-wrong', 'c6', 'easy', 'the remedies for a breach', ORDERS, false, ['Match each remedy with what it does: stop an act, order an act, pay for work done, or end the contract.']), 4),
   judge3('mcq-sums-three', 'c4', 'complex', 'damages and sums named in a contract', SUMS, ['Judge each statement on its own before you look at the options.']),
   scenes('mcq-damages-cases', 'c2', 'complex', 'Does the claim succeed?', CLAIM_SCENES, ['Is the loss natural, or special and known when contracting? Could it have been avoided?']),
   v(scenes('mcq-remedy-cases', 'c7', 'complex', 'Does the claim succeed?', REMEDY_SCENES, ['Name the remedy asked for, then the condition that it needs.'], ['The Specific Relief Act, 1963 governs orders to perform and orders not to act.']), 3),

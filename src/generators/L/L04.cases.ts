@@ -123,7 +123,7 @@ const VOID: Stmt[] = [
 
 export const L04_STATEMENTS = { MINORS, OBJECTS, MISTAKES, CAPACITY, VOID };
 
-const NOT_WESTERN = 'Leave out the special law on wagers in Maharashtra and Gujarat.';
+const NO_STATE_LAW = 'Leave out any special State law on wagers.';
 const ONE_BY_ONE = 'Judge each statement on its own before you look at the options.';
 
 export const caseTemplates: Template[] = [
@@ -134,5 +134,5 @@ export const caseTemplates: Template[] = [
   v(judge3('mcq-void-three', 'c7', 'complex', 'agreements that the Act may declare void', VOID, [ONE_BY_ONE]), 2),
   scenes('mcq-minor-claims', 'c1', 'complex', 'Will the claim succeed?', MINOR_SCENES, ['Ask what the claim is against: the minor, the minor’s property, or someone else.'], [MINOR_AGE]),
   v(scenes('mcq-consent-cases', 'c4', 'complex', 'Can the contract be avoided on the ground of consent?', CONSENT_SCENES, ['Name the factor first. Then ask whether it caused the consent, and whether an exception applies.']), 3),
-  scenes('mcq-void-cases', 'c7', 'complex', 'Does the claim succeed?', VOID_SCENES, ['Is the agreement a bet or only connected with one? Does a restraint last beyond the agreement, and does the Partnership Act apply?'], [NOT_WESTERN]),
+  v(scenes('mcq-void-cases', 'c7', 'complex', 'Does the claim succeed?', VOID_SCENES, ['Is the agreement a bet or only connected with one? Does a restraint last beyond the agreement, and does the Partnership Act apply?'], [NO_STATE_LAW]), 2),
 ];

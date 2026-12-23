@@ -139,6 +139,7 @@ export const RECIPROCAL = {
   allValid: 'Both promises are valid, and {p} can enforce each of them',
   saleOnly: 'The sale is void, but {q} must still pay the further sum',
   lawfulBranch: '{p} can claim the wheat; the promise of the watches is void',
+  buyerPicks: '{p} may claim either of the two, whichever {p} prefers',
   eitherBranch: '{f} may choose, and can perform by handing over the watches',
 } as const;
 
@@ -194,7 +195,7 @@ const DEFAULT_SCENARIOS: McqScenario[] = [
     wrong: [
       err(RECIPROCAL.allVoid, 'Let the unlawful choice spoil the lawful one.', 'Under Section 58 the lawful branch of an alternative promise can be enforced on its own.', true),
       err(RECIPROCAL.eitherBranch, 'Treated the unlawful choice as open.', 'Goods that are smuggled cannot be a lawful way to perform a promise.'),
-      err(RECIPROCAL.deadVoid, 'Thought an unlawful choice wipes out every claim.', 'The promise of wheat is lawful, so {p} has a claim on it.'),
+      err(RECIPROCAL.buyerPicks, 'Gave the buyer a choice that takes in the unlawful promise.', 'Only the wheat can be claimed; the promise of the watches is void.'),
     ],
     rule: 'Under Section 58, where a promise can be performed in one of two ways, one lawful and the other unlawful, only the lawful one can be enforced.',
   },
@@ -213,7 +214,7 @@ export const mcqReciprocalDefaultTemplate = bankMcq({
   conceptId: 'c3',
   difficulty: 'medium',
   ask: 'What is the legal position?',
-  version: 4,
+  version: 5,
   scenarios: DEFAULT_SCENARIOS,
   key: DEFAULT_KEY,
   hints: ['Ask who failed first, and whether that failure stopped the other side.', 'If something illegal is promised, ask whether it can be cut away from the rest.'],

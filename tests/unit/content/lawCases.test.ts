@@ -51,7 +51,8 @@ const TOPICS: Record<string, { templates: Template[]; scenes: Record<string, Sce
     statements: L04_STATEMENTS,
     keys: {
       MINOR_SCENES: { agent: YES, camera: YES, watch: NO, joint: YES, insolvent: NO, parent: YES, plot: NO, firm: NO, nothing: NO },
-      CONSENT_SCENES: { suit: NO, tight: NO, ward: YES, expert: NO, horse: YES, affirm: NO, books: YES, clear: NO, lease: YES },
+      CONSENT_SCENES: { suit: NO, tight: NO, ward: YES, expert: NO, horse: YES, affirm: NO, books: YES, clear: NO, lease: YES, resold: NO },
+      VOID_SCENES: { lottery: NO, bet: NO, loan: YES, retire: YES, wide: NO, 'while-partner': YES, exclusive: YES, afterwards: NO, stifle: NO, settle: YES },
     },
   },
   L05: {
@@ -69,7 +70,7 @@ const TOPICS: Record<string, { templates: Template[]; scenes: Record<string, Sce
     statements: L06_STATEMENTS,
     keys: {
       CLAIM_SCENES: { rise: YES, secret: NO, told: YES, waited: NO, remote: NO, fell: NO, hire: YES, punish: NO, cheque: YES },
-      REMEDY_SCENES: { land: YES, paint: NO, rival: YES, both: YES, stopped: YES, walked: NO, clause: NO, bond: YES, early: YES },
+      REMEDY_SCENES: { land: YES, paint: NO, rival: YES, both: YES, stopped: YES, walked: NO, clause: NO, bond: YES, early: YES, mortgage: NO },
     },
   },
   L07: {
