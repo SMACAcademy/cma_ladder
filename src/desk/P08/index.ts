@@ -1,4 +1,5 @@
 import type { DeskUnit } from '../types';
+import { units as c06 } from './C06';
 import { units as c07 } from './C07';
 import { units as c08 } from './C08';
 import { units as c09 } from './C09';
@@ -9,6 +10,8 @@ import { theoryUnit } from './C10.theory';
 import { twoProcessesUnit } from './C10.twoProcesses';
 import { units as c11 } from './C11';
 import { units as c12 } from './C12';
+import { units as c13 } from './C13';
+import { units as c14 } from './C14';
 import { units as c15 } from './C15';
 import { units as c16 } from './C16';
 import { units as c17 } from './C17';
@@ -27,4 +30,4 @@ import { units as c28 } from './C28';
 const c10: readonly DeskUnit[] = [abnormalLossUnit, abnormalGainUnit, twoProcessesUnit, noOpeningUnit, fifoUnit, averageUnit, interProcessUnit, theoryUnit];
 
 /** Paper 8, Cost Accounting: the written units of each topic, in syllabus order. */
-export const units: readonly DeskUnit[] = [...c07, ...c08, ...c09, ...c11, ...c12, ...c15, ...c16, ...c17, ...c18, ...c19, ...c10, ...c20, ...c21, ...c22, ...c23, ...c24, ...c25, ...c26, ...c27, ...c28];
+export const units: readonly DeskUnit[] = [...c06, ...c07, ...c08, ...c09, ...c11, ...c12, ...c13, ...c14, ...c15, ...c16, ...c17, ...c18, ...c19, ...c10, ...c20, ...c21, ...c22, ...c23, ...c24, ...c25, ...c26, ...c27, ...c28];
