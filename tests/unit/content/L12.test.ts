@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import type { LongQuestion, McqQuestion, Question, SetQuestion, TfQuestion } from '@/content/types';
+import type { McqQuestion, Question, TfQuestion } from '@/content/types';
 import { buildQuestion, type Template } from '@/generators/api';
 import { runHarness, visibleStrings } from '@/generators/harness';
 import { templates } from '@/generators/L/L12';
+import { sceneTemplates } from '@/generators/L/L12.scenes';
 import { caveatApplies } from '@/generators/L/L12.caveat';
 import { mark } from '@/play/marking';
 import { loadDenylist } from '../../../scripts/audit-originality';
@@ -14,28 +15,27 @@ const IDS: [string, Question['kind'], Question['difficulty'], string][] = [
   ['L12.mcq-condition-or-warranty', 'mcq', 'easy', 'c1'],
   ['L12.tf-condition-warranty', 'tf', 'easy', 'c1'],
   ['L12.mcq-remedy-for-breach', 'mcq', 'medium', 'c1'],
-  ['L12.mcq-time-stipulation', 'mcq', 'medium', 'c1'],
-  ['L12.mcq-condition-as-warranty', 'mcq', 'medium', 'c2'],
   ['L12.tf-condition-as-warranty', 'tf', 'medium', 'c2'],
-  ['L12.set-case-remedy', 'set', 'complex', 'c2'],
-  ['L12.long-case-remedy', 'long', 'complex', 'c2'],
-  ['L12.mcq-title', 'mcq', 'easy', 'c3'],
-  ['L12.mcq-description', 'mcq', 'easy', 'c3'],
   ['L12.tf-title-description', 'tf', 'medium', 'c3'],
-  ['L12.mcq-sample', 'mcq', 'medium', 'c4'],
   ['L12.tf-sample', 'tf', 'medium', 'c4'],
-  ['L12.mcq-fitness-for-purpose', 'mcq', 'medium', 'c5'],
-  ['L12.mcq-merchantable-quality', 'mcq', 'complex', 'c5'],
   ['L12.tf-quality-fitness', 'tf', 'complex', 'c5'],
-  ['L12.long-implied-conditions', 'long', 'medium', 'c5'],
-  ['L12.mcq-implied-warranty', 'mcq', 'easy', 'c6'],
   ['L12.tf-implied-warranties', 'tf', 'easy', 'c6'],
   ['L12.mcq-caveat-emptor-exception', 'mcq', 'medium', 'c7'],
   ['L12.mcq-caveat-emptor-applies', 'mcq', 'complex', 'c7'],
   ['L12.tf-caveat-emptor', 'tf', 'medium', 'c7'],
-  ['L12.set-case-caveat-emptor', 'set', 'complex', 'c7'],
-  ['L12.long-case-caveat-emptor', 'long', 'complex', 'c7'],
-  ['L12.long-caveat-emptor-exceptions', 'long', 'medium', 'c7'],
+  ['L12.mcq-title', 'mcq', 'easy', 'c3'],
+  ['L12.mcq-description', 'mcq', 'easy', 'c3'],
+  ['L12.mcq-implied-warranty', 'mcq', 'easy', 'c6'],
+  ['L12.mcq-name-the-term', 'mcq', 'easy', 'c5'],
+  ['L12.mcq-time-stipulation', 'mcq', 'medium', 'c1'],
+  ['L12.mcq-condition-as-warranty', 'mcq', 'medium', 'c2'],
+  ['L12.mcq-sample', 'mcq', 'medium', 'c4'],
+  ['L12.mcq-fitness-for-purpose', 'mcq', 'medium', 'c5'],
+  ['L12.mcq-usage-and-exclusion', 'mcq', 'medium', 'c6'],
+  ['L12.mcq-merchantable-quality', 'mcq', 'complex', 'c5'],
+  ['L12.mcq-breach-three', 'mcq', 'complex', 'c2'],
+  ['L12.mcq-sample-three', 'mcq', 'complex', 'c4'],
+  ['L12.mcq-caveat-three', 'mcq', 'complex', 'c7'],
 ];
 
 function byId(id: string): Template {
@@ -75,7 +75,7 @@ function mcqsOf(q: Question): McqQuestion[] {
 
 describe('L12 conditions and warranties generators', () => {
   it('has every planned template with its kind, difficulty, concept and topic', () => {
-    expect(templates.length).toBeGreaterThanOrEqual(20);
+    expect(templates.length).toBeGreaterThanOrEqual(18);
     expect(templates.map((t) => t.id).sort()).toEqual(IDS.map((x) => x[0]).sort());
     for (const [id, kind, difficulty, concept] of IDS) {
       const t = byId(id);
@@ -149,7 +149,7 @@ describe('L12 conditions and warranties generators', () => {
   });
 
   it('no wrong option reaches the right verdict: a Yes or No answer has only opposite-verdict wrong options', () => {
-    for (const t of templates.filter((x) => x.kind === 'mcq' || x.kind === 'set')) {
+    for (const t of templates.filter((x) => !sceneTemplates.some((s) => s.id === x.id) && x.kind === 'mcq')) {
       for (let seed = 1; seed <= 60; seed++) {
         for (const q of mcqsOf(buildQuestion(t, seed).question)) {
           const verdict = /^(Yes|No)\b/.exec(answerOf(q))?.[1];
@@ -160,56 +160,12 @@ describe('L12 conditions and warranties generators', () => {
     }
   });
 
-  it('long case answers follow provision, facts, conclusion, variation and its conclusion, marked 2/2/1/1/1', () => {
-    for (const id of ['L12.long-case-remedy', 'L12.long-case-caveat-emptor']) {
-      for (let seed = 1; seed <= 30; seed++) {
-        const q = build<LongQuestion>(id, seed);
-        expect(q.marks).toBe(7);
-        expect(q.steps.map((s) => s.text.split(':')[0])).toEqual(['Provision', 'Facts applied', 'Conclusion', 'Variation', 'Variation conclusion']);
-        expect(q.steps.map((s) => s.marks)).toEqual([2, 2, 1, 1, 1]);
-        expect(q.prompt.text, id).toMatch(/What would be your answer if/);
-        expect(q.explanation, id).toMatch(/ On the changed facts: /);
-        expect(q.conventions).toEqual(['Answer under the Sale of Goods Act, 1930.']);
-      }
-    }
-  });
-
-  it('the caveat emptor case answer, seeds 1 to 40: the verdict follows the printed facts', () => {
-    for (let seed = 1; seed <= 40; seed++) {
-      const q = build<LongQuestion>('L12.long-case-caveat-emptor', seed);
-      const examined = /saw while examining it/.test(q.prompt.text);
-      expect(q.steps[2]?.text.includes(examined ? 'succeeds:' : 'fails:'), `seed ${seed}`).toBe(true);
-      expect(q.steps[4]?.text.includes(examined ? 'would then fail' : /private owner/.test(q.prompt.text) ? 'Caveat emptor would then apply' : 'would then succeed'), `seed ${seed}`).toBe(true);
-    }
-  });
-
-  it('the remedy case answer, seeds 1 to 40: rejection only where the buyer neither accepted nor elected', () => {
-    for (let seed = 1; seed <= 40; seed++) {
-      const q = build<LongQuestion>('L12.long-case-remedy', seed);
-      const rejects = /calls it a "warranty"/.test(q.prompt.text);
-      expect(q.steps[2]?.text.includes(rejects ? 'may reject' : 'may claim damages'), `seed ${seed}`).toBe(true);
-    }
-  });
-
   it('the caveat emptor situations: exactly one option shows the rule applying, and it is the answer', () => {
     for (let seed = 1; seed <= 40; seed++) {
       const q = build<McqQuestion>('L12.mcq-caveat-emptor-applies', seed);
       const applying = q.options.filter((o) => caveatApplies(o.text) === true);
       expect(applying.map((o) => o.id), `seed ${seed}`).toEqual([q.answer]);
       expect(q.options.every((o) => caveatApplies(o.text) !== undefined)).toBe(true);
-    }
-  });
-
-  it('the case sets give three parts worth six marks, with a true and a false variation over the seeds', () => {
-    for (const id of ['L12.set-case-remedy', 'L12.set-case-caveat-emptor']) {
-      const verdicts = new Set<boolean>();
-      for (let seed = 1; seed <= 40; seed++) {
-        const q = build<SetQuestion>(id, seed);
-        expect(q.items.map((i) => i.kind)).toEqual(['mcq', 'mcq', 'tf']);
-        expect(q.marks).toBe(6);
-        verdicts.add((q.items[2] as TfQuestion).answer);
-      }
-      expect([...verdicts].sort(), id).toEqual([false, true]);
     }
   });
 

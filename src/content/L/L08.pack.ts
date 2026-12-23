@@ -1,7 +1,7 @@
 /**
  * L08 Indemnity and guarantee (Indian Contract Act, 1872, Sections 124 to 147): teaching pack.
  */
-import type { Card, Concept, LessonBlock, Question } from '../types';
+import type { Card, Concept, LessonBlock, McqQuestion, OptionId, Question } from '../types';
 import { cardsLevel, definePack, lessonLevel, questionLevel } from '../pack';
 
 const T = 'L08';
@@ -160,7 +160,7 @@ const card = (n: number, conceptId: string, front: string, back: string, example
 });
 
 const cards: Card[] = [
-  card(1, 'c1', 'Contract of indemnity (Section 124)', 'A contract by which one party promises to save the other from loss caused by the conduct of the promisor or of any other person.', 'A bank repays a lost deposit receipt after the customer promises to make good any loss if the original turns up.', 'Calling it a guarantee because the loss may be caused by a third person.'),
+  card(1, 'c1', 'Contract of indemnity (Section 124)', 'One party promises to protect the other against loss, whether the loss comes from the promisor’s own conduct or from someone else’s.', 'A bank repays a lost deposit receipt after the customer promises to make good any loss if the original turns up.', 'Calling it a guarantee because the loss may be caused by a third person.'),
   card(2, 'c1', 'Contract of guarantee (Section 126)', 'A contract to perform the promise, or discharge the liability, of a third person in case of that person’s default. It may be oral or written.', 'An aunt tells a bank, “If my nephew does not repay the loan, I will.”', 'Thinking a guarantee must be in writing.'),
   card(3, 'c1', 'Parties and contracts', 'Indemnity: two parties, one contract. Guarantee: surety, principal debtor and creditor, with three contracts, one of them the debtor’s implied promise to the surety.', 'Ritu (surety), Kunal (principal debtor), Konkan Urban Bank (creditor).', 'Counting only the two people who signed the guarantee.'),
   card(4, 'c1', 'Primary or secondary liability?', 'The indemnifier’s liability is primary; the surety’s is secondary, arising only on the principal debtor’s default.', 'Kunal is liable to repay the loan; the bank may claim from Ritu as soon as Kunal defaults, without first suing Kunal.', 'Saying the indemnifier answers for someone else’s liability.'),
@@ -190,19 +190,27 @@ const base = (n: number, conceptId: string, difficulty: Question['difficulty'], 
   marks,
 });
 
-const handwritten: Question[] = [
-  {
-    ...base(1, 'c1', 'easy', 2),
-    kind: 'tf',
-    prompt: { text: `${TF_ASK}\n\nNeeraj Batra told Aravali Finance Ltd. over the telephone that Neeraj would repay Simran Kohli’s loan if Simran did not. Since the promise was not written down, Neeraj cannot be held liable as a surety.` },
+type Opt = [text: string, mistake?: string, why?: string];
+
+/** A four-option question; `opts[0]` is right, `opts[1]` is the key mistake and `order` says which stands at a, b, c, d. */
+function ask(n: number, conceptId: string, difficulty: McqQuestion['difficulty'], text: string, opts: Opt[], order: string, hint: string, working: string): McqQuestion {
+  const ids: OptionId[] = ['a', 'b', 'c', 'd'];
+  const at = [...order].map(Number);
+  return {
+    ...base(n, conceptId, difficulty, 1),
+    kind: 'mcq',
+    prompt: { text },
     conventions: [ACT],
-    hints: ['What does Section 126 say about the form of a guarantee?'],
-    working: [{ title: 'Check the statement', text: 'Section 126: a guarantee may be either oral or written.' }],
-    explanation: 'False. An oral guarantee is valid; writing only makes it easier to prove.',
-    answer: false,
-    reason: 'Section 126 provides that a guarantee may be either oral or written, so Neeraj is bound as a surety.',
-    errors: [{ value: true, mistake: 'Assumed a guarantee must be written.', why: 'The Act allows an oral guarantee.', key: true }],
-  },
+    hints: [hint],
+    working: [{ title: 'Apply the rule', text: working }],
+    explanation: `${opts[0]?.[0]}. ${working}`,
+    options: at.map((k, i) => ({ id: ids[i] as OptionId, text: opts[k]?.[0] ?? '' })),
+    answer: ids[at.indexOf(0)] as OptionId,
+    errors: opts.slice(1).map((o, i) => ({ value: ids[at.indexOf(i + 1)] as OptionId, mistake: o[1] ?? '', why: o[2] ?? '', ...(i === 0 ? { key: true as const } : {}) })),
+  };
+}
+
+const handwritten: Question[] = [
   {
     ...base(2, 'c1', 'easy', 1),
     kind: 'mcq',
@@ -213,14 +221,14 @@ const handwritten: Question[] = [
     explanation: 'A contract of indemnity: Lata promises to save Harish from loss caused by the conduct of another person, and no third person’s debt is secured.',
     options: [
       { id: 'a', text: 'A contract of guarantee, because the loss would be caused by a third person' },
-      { id: 'b', text: 'A contract of indemnity' },
-      { id: 'c', text: 'A contract of guarantee, because the promise is to pay money' },
+      { id: 'b', text: 'A contract of indemnity, because Harish is promised protection from a loss' },
+      { id: 'c', text: 'A contract of indemnity, because the loss is certain to happen' },
       { id: 'd', text: 'A contract of guarantee, because the promisor pays only if a future event happens' },
     ],
     answer: 'b',
     errors: [
       { value: 'a', mistake: 'Took loss caused by someone else as a guarantee.', why: 'Section 124 covers loss caused by any other person; no debt of a third person is secured.', key: true },
-      { value: 'c', mistake: 'Treated every promise to pay money as a guarantee.', why: 'Paying to make good a loss is an indemnity.' },
+      { value: 'c', mistake: 'Gave a wrong reason for the right name.', why: 'The loss is only possible. What makes it an indemnity is the promise to save Harish from it.' },
       { value: 'd', mistake: 'Took the contingent nature of the promise as a guarantee.', why: 'An indemnity is also contingent on a loss.' },
     ],
   },
@@ -258,18 +266,6 @@ const handwritten: Question[] = [
     ],
   },
   {
-    ...base(5, 'c4', 'medium', 2),
-    kind: 'tf',
-    prompt: { text: `${TF_ASK}\n\nSanjay Mishra gave Coromandel Paper Mills a continuing guarantee for paper supplied to Anjali Rao and later revoked it by notice. Sanjay is now free of liability even for paper supplied before the notice.` },
-    conventions: [ACT],
-    hints: ['Section 130 revokes a continuing guarantee as to future transactions.'],
-    working: [{ title: 'Check the statement', text: 'The notice acts only on supplies made after it.' }],
-    explanation: 'False. Sanjay remains liable for paper supplied before the notice.',
-    answer: false,
-    reason: 'Under Section 130 a continuing guarantee is revoked by notice only as to future transactions, so liability for earlier supplies remains.',
-    errors: [{ value: true, mistake: 'Treated revocation as cancelling past liability.', why: 'Revocation acts only on later transactions.', key: true }],
-  },
-  {
     ...base(6, 'c5', 'medium', 1),
     kind: 'mcq',
     prompt: { text: 'Indus Credit Society lent money to Gopal Shetty on the guarantee of Nandini Arora. Gopal defaulted, but for three years the society did not sue Gopal and made no agreement with anyone about the delay. Is Nandini discharged?' },
@@ -281,13 +277,13 @@ const handwritten: Question[] = [
       { id: 'a', text: 'Discharged: the creditor delayed suing the principal debtor' },
       { id: 'b', text: 'Not discharged: mere forbearance to sue does not discharge the surety' },
       { id: 'c', text: 'Discharged: the surety did not consent to the delay' },
-      { id: 'd', text: 'Discharged: any delay by the creditor prejudices the surety' },
+      { id: 'd', text: 'Not discharged: a surety can never be discharged before the debt is paid' },
     ],
     answer: 'b',
     errors: [
       { value: 'a', mistake: 'Treated forbearance as giving time.', why: 'Section 137 says mere forbearance does not discharge the surety.', key: true },
       { value: 'c', mistake: 'Thought any step without consent discharges the surety.', why: 'Waiting is not a step the surety must consent to.' },
-      { value: 'd', mistake: 'Treated every delay as a discharge.', why: 'The surety could pay and sue the debtor at any time.' },
+      { value: 'd', mistake: 'Went too far.', why: 'A release, a change of terms or a contract to give time would discharge the surety.' },
     ],
   },
   {
@@ -323,42 +319,18 @@ const handwritten: Question[] = [
     reason: 'Under Section 141 the surety is entitled to every security the creditor held when the guarantee was given, whether or not the surety knew of it.',
     errors: [{ value: true, mistake: 'Added a condition of knowledge.', why: 'Section 141 expressly ignores the surety’s knowledge.', key: true }],
   },
-  {
-    ...base(9, 'c5', 'complex', 7),
-    kind: 'long',
-    prompt: {
-      text: 'Ganga Finance Ltd. lent ₹ 10,00,000 to Prakash Jain, guaranteed by Suresh Bose and Farida Ali as co-sureties. When Prakash got into difficulty, Ganga Finance agreed with Prakash to accept ₹ 6,00,000 in full settlement and released Prakash from the rest. It now sues Suresh for the remaining ₹ 4,00,000.\n\nIs Suresh liable? What would be your answer if, instead, Ganga Finance had released Farida from the guarantee and Prakash had then defaulted on the whole loan?',
-    },
-    conventions: [ACT],
-    hints: ['Section 134 deals with the release of the principal debtor.', 'Section 138 deals with the release of a co-surety.'],
-    working: [{ title: 'Plan the answer', text: 'State the provision, apply it, conclude; then repeat for the changed facts.' }],
-    explanation: 'Suresh is discharged, because the creditor released the principal debtor. On the changed facts: Suresh remains liable, because the release of a co-surety does not discharge the others.',
-    steps: [
-      { text: 'Provision: Under Section 134, the surety is discharged by any contract between the creditor and the principal debtor by which the principal debtor is released. Under Section 138, the release of one co-surety by the creditor does not discharge the others.', marks: 2 },
-      { text: 'Facts applied: Ganga Finance (the creditor) contracted with Prakash (the principal debtor) to accept ₹ 6,00,000 in full settlement, releasing Prakash from the remaining ₹ 4,00,000.', marks: 2 },
-      { text: 'Conclusion: Suresh is discharged and is not liable for the ₹ 4,00,000.', marks: 1 },
-      { text: 'Variation: Releasing Farida, a co-surety, is not a release of the principal debtor, and Section 138 keeps the other co-surety bound.', marks: 1 },
-      { text: 'Variation conclusion: Suresh remains liable on Prakash’s default, and Farida stays responsible to Suresh for contribution.', marks: 1 },
-    ],
-  },
-  {
-    ...base(10, 'c3', 'complex', 7),
-    kind: 'long',
-    prompt: {
-      text: 'Sahyadri Co-operative Bank discovered that its clerk, Ramesh Pawar, had taken ₹ 40,000 from the cash. It kept Ramesh in service and asked Deepika Sharma to guarantee Ramesh’s honest conduct in future, without telling Deepika about the shortfall. Ramesh later took a further ₹ 1,00,000, and the bank sues Deepika.\n\nIs Deepika liable? What would be your answer if the bank had told Deepika about the earlier shortfall before Deepika signed?',
-    },
-    conventions: [ACT],
-    hints: ['Section 143 deals with guarantees obtained by concealment.'],
-    working: [{ title: 'Plan the answer', text: 'State the provision, apply it, conclude; then repeat for the changed facts.' }],
-    explanation: 'Deepika is not liable, because the guarantee was obtained by concealing a material circumstance. On the changed facts: Deepika is liable, because nothing material was concealed.',
-    steps: [
-      { text: 'Provision: Under Section 143, any guarantee which the creditor has obtained by means of keeping silence as to a material circumstance is invalid.', marks: 2 },
-      { text: 'Facts applied: The earlier taking of cash was a material circumstance for a guarantee of the clerk’s honesty, and the bank kept silent about it when obtaining the guarantee.', marks: 2 },
-      { text: 'Conclusion: The guarantee is invalid and Deepika is not liable for the ₹ 1,00,000.', marks: 1 },
-      { text: 'Variation: If the bank disclosed the earlier shortfall, there was no concealment and Deepika signed knowing the risk.', marks: 1 },
-      { text: 'Variation conclusion: The guarantee would be valid and Deepika liable for the ₹ 1,00,000.', marks: 1 },
-    ],
-  },
+  ask(11, 'c5', 'complex', 'Ganga Finance lent ₹ 10,00,000 to Prakash, with Suresh and Farida as co-sureties. The lender later agreed with Prakash to accept ₹ 6,00,000 in full settlement. It now claims ₹ 4,00,000 from Suresh. Is Suresh liable?', [
+    ['No, as the principal debtor was released'],
+    ['Yes, for ₹ 4,00,000', 'Kept the surety bound without the debtor.', 'Prakash owes nothing more, so a surety for Prakash owes nothing more either.'],
+    ['Yes, for ₹ 2,00,000', 'Shared the balance between the two co-sureties.', 'There is no balance to share: the release discharges both sureties.'],
+    ['No, as Farida must be sued first', 'Reached the result by a rule that does not exist.', 'A creditor may claim from any co-surety; here the release of the debtor is what matters.'],
+  ], '1203', 'With whom did the lender settle: the debtor or a co-surety?', 'Section 134: a contract by which the creditor releases the principal debtor discharges the surety.'),
+  ask(12, 'c3', 'complex', 'A bank finds that its clerk Ramesh took ₹ 40,000. It keeps Ramesh in service and asks Deepika to guarantee the clerk’s honesty, without a word about the ₹ 40,000. Ramesh later takes ₹ 1,00,000 more. How much can the bank recover from Deepika?', [
+    ['Nothing'],
+    ['₹ 1,00,000', 'Treated the silence of the bank as harmless.', 'The bank hid a fact that mattered to anyone guaranteeing the clerk’s honesty.'],
+    ['₹ 1,40,000', 'Added the earlier loss as well.', 'The guarantee is invalid, and in any case it was about the future.'],
+    ['₹ 40,000', 'Made the surety answer for the past loss only.', 'The earlier loss came before the guarantee.'],
+  ], '2130', 'What did the bank know and not say?', 'Section 143: a guarantee obtained by keeping silent about a material circumstance is invalid, so Deepika owes nothing.'),
 ];
 
 // ---------------------------------------------------------------- ladder
@@ -368,49 +340,25 @@ const hw = (...ns: number[]) => ns.map((n) => `hw:${T}:${String(n).padStart(2, '
 const ladder = [
   lessonLevel(T, 1, 'Lesson: indemnity and guarantee'),
   cardsLevel(T, 2, 'Cards: sureties, creditors and indemnities'),
-  questionLevel(T, 3, 'recognition', 'Indemnity or guarantee?', 10, 0.8, {
-    kinds: ['tf', 'mcq'],
-    difficulty: ['easy'],
-    handwrittenIds: hw(1, 2),
-  }),
-  questionLevel(T, 4, 'practice', 'Indemnity holder and surety', 8, 0.7, {
-    kinds: ['tf', 'mcq'],
-    difficulty: ['easy', 'medium'],
-    conceptIds: ['c1', 'c2', 'c3'],
-    handwrittenIds: hw(3, 4),
-  }),
+  questionLevel(T, 3, 'recognition', 'Indemnity or guarantee?', 10, 0.8, { kinds: ['tf', 'mcq'], difficulty: ['easy'], conceptIds: ['c1'], handwrittenIds: hw(2) }),
+  questionLevel(T, 4, 'practice', 'First practice', 8, 0.7, { kinds: ['tf', 'mcq'], difficulty: ['easy'] }),
   questionLevel(T, 5, 'guided', 'How much is payable?', 6, 0.7, {
-    templateIds: ['L08.mcq-indemnity-recovery', 'L08.mcq-surety-liability-amount', 'L08.num-surety-liability', 'L08.mcq-surety-recovery', 'L08.mcq-co-surety-share'],
+    templateIds: ['L08.mcq-indemnity-recovery', 'L08.mcq-surety-liability-amount', 'L08.mcq-surety-recovery', 'L08.mcq-co-surety-share'],
+    handwrittenIds: hw(4),
   }, { hintsOpen: true }),
-  questionLevel(T, 6, 'medium', 'Continuing guarantees and discharge', 8, 0.7, {
+  questionLevel(T, 6, 'medium', 'When is the surety bound, and when free?', 8, 0.7, {
+    templateIds: ['L08.mcq-guarantee-binding', 'L08.mcq-surety-discharged', 'L08.tf-continuing', 'L08.tf-discharge'],
+    handwrittenIds: hw(6),
+  }),
+  questionLevel(T, 7, 'medium', 'Rights of the indemnity holder and the surety', 8, 0.7, {
     kinds: ['tf', 'mcq'],
-    difficulty: ['easy', 'medium'],
-    conceptIds: ['c4', 'c5'],
-    handwrittenIds: hw(5, 6),
+    difficulty: ['medium'],
+    conceptIds: ['c1', 'c2', 'c6', 'c7'],
+    handwrittenIds: hw(3, 8),
   }),
-  questionLevel(T, 7, 'medium', 'Rights of the surety and co-sureties', 6, 0.7, {
-    kinds: ['tf', 'mcq'],
-    difficulty: ['easy', 'medium'],
-    conceptIds: ['c6', 'c7'],
-    handwrittenIds: hw(8),
-  }),
-  questionLevel(T, 8, 'complex', 'Harder problems', 6, 0.7, {
-    kinds: ['mcq', 'set'],
-    difficulty: ['complex'],
-    handwrittenIds: hw(7),
-  }),
-  questionLevel(T, 9, 'mixed', 'Mixed review', 10, 0.7, {
-    kinds: ['tf', 'mcq', 'set'],
-    difficulty: ['easy', 'medium', 'complex'],
-  }),
-  questionLevel(T, 10, 'challenge', 'Challenge', 10, 0.6, {
-    kinds: ['tf', 'mcq', 'set'],
-    difficulty: ['medium', 'complex'],
-  }),
-  questionLevel(T, 11, 'long', 'Exam-length cases', 3, 0.6, {
-    templateIds: ['L08.long-discharge-case', 'L08.long-indemnity-case', 'L08.long-continuing-case', 'L08.long-surety-rights-case', 'L08.long-distinguish'],
-    handwrittenIds: hw(9, 10),
-  }),
+  questionLevel(T, 8, 'complex', 'Harder questions', 8, 0.7, { kinds: ['mcq'], difficulty: ['complex'], handwrittenIds: hw(7, 11, 12) }),
+  questionLevel(T, 9, 'mixed', 'Mixed review', 12, 0.7, { kinds: ['tf', 'mcq'], difficulty: ['easy', 'medium', 'complex'] }),
+  questionLevel(T, 10, 'challenge', 'Challenge: exam pace', 12, 0.6, { kinds: ['mcq'], difficulty: ['medium', 'complex'] }, { timerSeconds: 72 }),
 ];
 
 // ---------------------------------------------------------------- glossary

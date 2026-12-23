@@ -5,7 +5,7 @@
  * that decides the answer from the printed prompt alone, so `verify` never trusts what `generate`
  * chose.
  */
-import type { CommonError, LongQuestion, McqQuestion, Question, TfQuestion } from '@/content/types';
+import type { CommonError, McqQuestion, Question, TfQuestion } from '@/content/types';
 import { formatRupees } from '@/engine/math/money';
 import type { Template } from '../api';
 import { mcqFromErrors } from '../errors';
@@ -19,9 +19,6 @@ export { err, TF_ASK };
 // ---------------------------------------------------------------- conventions and fixed wording
 
 export const ACT = 'Answer under the Sale of Goods Act, 1930.';
-/** Stated where the answer depends on the contract being silent about the point. */
-export const SILENT = 'The contract says nothing on the point beyond what the facts state.';
-
 // ---------------------------------------------------------------- the cast of a scenario
 
 const PEOPLE = [
@@ -270,130 +267,5 @@ export function tfTemplate(p: {
     verify(q) {
       return p.judge(q.prompt.text) === q.answer && q.errors.length === 1 && q.errors.every((e) => e.value !== q.answer);
     },
-  };
-}
-
-// ---------------------------------------------------------------- long answers
-
-export interface LongBody {
-  prompt: string;
-  steps: { text: string; marks: number }[];
-  hints: string[];
-  working: string;
-  explanation: string;
-}
-
-/**
- * A long answer marked by steps. `check` is the independent rule list: one pattern per step, in order,
- * built from the printed prompt (so a step that states the wrong verdict fails).
- */
-export function longTemplate(p: {
-  id: string;
-  conceptId: string;
-  difficulty: Question['difficulty'];
-  marks: number;
-  build: (c: Cast, rng: Rng) => LongBody;
-  check: (prompt: string) => RegExp[] | undefined;
-  version?: number;
-}): Template<LongQuestion> {
-  return {
-    ...meta(p.id, p.conceptId, 'long', p.difficulty, p.marks, p.version),
-    kind: 'long',
-    generate(rng): Body<LongQuestion> {
-      const b = p.build(pickCast(rng), rng);
-      return {
-        prompt: { text: b.prompt },
-        conventions: [ACT],
-        hints: b.hints,
-        working: [{ title: 'Plan the answer', text: b.working }],
-        explanation: b.explanation,
-        steps: b.steps,
-      };
-    },
-    verify(q) {
-      const checks = p.check(q.prompt.text);
-      return (
-        checks !== undefined &&
-        q.steps.length === checks.length &&
-        q.steps.every((s, i) => s.marks > 0 && (checks[i]?.test(s.text) ?? false)) &&
-        q.steps.reduce((sum, s) => sum + s.marks, 0) === q.marks
-      );
-    },
-  };
-}
-
-/** Law-style step labels used by every case answer. */
-export const PROVISION = 'Provision:';
-export const FACTS = 'Facts applied:';
-export const CONCLUSION = 'Conclusion:';
-export const VARIATION = 'Variation:';
-export const VARIATION_CONCLUSION = 'Variation conclusion:';
-
-/** The five steps of a 7-mark case answer: provision 2, facts 2, conclusion 1, variation 1, variation conclusion 1. */
-export function caseSteps(a: { provision: string; facts: string; conclusion: string; variation: string; variationConclusion: string }) {
-  return [
-    { text: `${PROVISION} ${a.provision}`, marks: 2 },
-    { text: `${FACTS} ${a.facts}`, marks: 2 },
-    { text: `${CONCLUSION} ${a.conclusion}`, marks: 1 },
-    { text: `${VARIATION} ${a.variation}`, marks: 1 },
-    { text: `${VARIATION_CONCLUSION} ${a.variationConclusion}`, marks: 1 },
-  ];
-}
-
-// ---------------------------------------------------------------- set items
-
-export function setMeta(id: string, conceptId: string, difficulty: Question['difficulty'], marks: number, version = 1) {
-  return meta(id, conceptId, 'set', difficulty, marks, version);
-}
-
-export interface ItemSpec {
-  setId: string;
-  version: number;
-  seed: number;
-  n: number;
-  conceptId: string;
-  difficulty: Question['difficulty'];
-}
-
-/** A multiple-choice item inside a set, with the item id `gen:<set>:<version>:<seed>#n`. */
-export function mcqItem(rng: Rng, s: ItemSpec, marks: number, text: string, correct: string, errors: CommonError<string>[], explanation: string): McqQuestion {
-  const { options, answer, errors: optionErrors } = mcqFromErrors(rng, correct, errors);
-  return {
-    id: `gen:${s.setId}:${s.version}:${s.seed}#${s.n}`,
-    templateId: s.setId,
-    topicId: TOPIC,
-    conceptId: s.conceptId,
-    kind: 'mcq',
-    difficulty: s.difficulty,
-    marks,
-    prompt: { text },
-    conventions: [],
-    hints: [],
-    working: [],
-    explanation,
-    options,
-    answer,
-    errors: optionErrors,
-  };
-}
-
-/** A true/false item inside a set (2 marks). */
-export function tfItem(s: ItemSpec, item: TfItem): TfQuestion {
-  return {
-    id: `gen:${s.setId}:${s.version}:${s.seed}#${s.n}`,
-    templateId: s.setId,
-    topicId: TOPIC,
-    conceptId: s.conceptId,
-    kind: 'tf',
-    difficulty: s.difficulty,
-    marks: 2,
-    prompt: { text: `${TF_ASK}\n\n${item.statement}` },
-    conventions: [],
-    hints: [],
-    working: [],
-    explanation: `${item.answer ? 'True' : 'False'}. ${item.reason}`,
-    answer: item.answer,
-    reason: item.reason,
-    errors: [err(!item.answer, item.mistake, item.why, true)],
   };
 }

@@ -6,10 +6,10 @@
  * verdict is kept in a separate key table, so `verify` reads the printed text back, finds the one entry
  * it matches and checks the shown answer against that key rather than against the generator.
  */
-import type { CommonError, Difficulty, LongQuestion, NumericQuestion, QuestionKind, TfQuestion } from '@/content/types';
+import type { CommonError, Difficulty, NumericQuestion, QuestionKind } from '@/content/types';
 import { formatRupees, roundTo } from '@/engine/math/money';
 import type { Rng } from '../rng';
-import { err, TF_ASK, type Body, sumOf, bankBuilders, fill, readBack, type TfEntry } from './law.shared';
+import { err, TF_ASK, type Body, sumOf, bankBuilders } from './law.shared';
 
 export const TOPIC = 'L11';
 
@@ -95,31 +95,6 @@ export function pickVars(rng: Rng): Record<string, string> {
   return { s, b, p, q, art: art.item, amt: rupees(rng.step(art.low, art.high, art.step)), g: g.name, units: g.units, n: qtyText(rng.step(g.qty[0], g.qty[1], g.qty[2])) };
 }
 
-// ---------------------------------------------------------------- dates
-
-export const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'] as const;
-
-/** `n` strictly increasing dates in 2026, written '12 May 2026', a few days apart. */
-export function pickDates(rng: Rng, n: number): string[] {
-  const start = Date.UTC(2026, rng.int(0, 8), rng.int(1, 28));
-  const out: string[] = [];
-  let at = start;
-  for (let i = 0; i < n; i++) {
-    const t = new Date(at);
-    out.push(`${t.getUTCDate()} ${MONTHS[t.getUTCMonth()]} ${t.getUTCFullYear()}`);
-    at += rng.int(3, 12) * 86400000;
-  }
-  return out;
-}
-
-/** Every date written as '12 May 2026' in a text, as sortable numbers, in order. */
-export function datesIn(s: string): number[] {
-  const names = MONTHS.join('|');
-  return [...s.matchAll(new RegExp(`(\\d{1,2}) (${names}) (\\d{4})`, 'g'))].map(
-    (m) => Number(m[3]) * 10000 + (MONTHS.indexOf(m[2] as (typeof MONTHS)[number]) + 1) * 100 + Number(m[1]),
-  );
-}
-
 // ---------------------------------------------------------------- multiple choice
 
 /** A scenario of a bank-driven multiple-choice template. Wrong options are named slips. */
@@ -137,29 +112,6 @@ export interface McqScenario {
 
 /** Bank-driven templates from law.shared's `bankBuilders`, with this topic's frame and names. */
 export const { bankMcq, bankTf } = bankBuilders({ topic: TOPIC, frame: SGA, pickVars });
-
-// ---------------------------------------------------------------- true/false
-
-/** The verdict of a printed statement under a bank and its key, or undefined when it matches no one entry. */
-export function judge(entries: readonly TfEntry[], key: Record<string, boolean>, statement: string): boolean | undefined {
-  const hits = entries.filter((e) => readBack(e.text, statement) !== null);
-  return hits.length === 1 && hits[0] !== undefined ? key[hits[0].id] : undefined;
-}
-
-/** The body of one true/false question from a bank entry. */
-export function tfBody(e: TfEntry, v: Record<string, string>, hints: string[], conventions: string[]): Body<TfQuestion> {
-  const reason = fill(e.reason, v);
-  return {
-    prompt: { text: `${TF_ASK}\n\n${fill(e.text, v)}` },
-    conventions,
-    hints,
-    working: [{ title: 'The rule', text: reason }],
-    explanation: `${e.answer ? 'True' : 'False'}. ${reason}`,
-    answer: e.answer,
-    reason,
-    errors: [err(!e.answer, fill(e.mistake, v), fill(e.why, v), true)],
-  };
-}
 
 // ---------------------------------------------------------------- numeric
 
@@ -179,18 +131,4 @@ export function numericBody(p: Omit<Body<NumericQuestion>, 'unit' | 'tolerance' 
   const errors = tidyErrors(p.answer, p.errors);
   if (errors === null || p.answer <= 0) return null;
   return { ...p, unit: 'rupees', tolerance: 0, display: rupees(p.answer), errors };
-}
-
-// ---------------------------------------------------------------- long answers
-
-export const stepMarks = (q: LongQuestion) => sumOf(q.steps.map((s) => s.marks));
-
-/** The house pattern for a seven-mark law case: the step heads in order and their marks. */
-export function housePattern(q: LongQuestion): boolean {
-  const heads = q.steps.map((s) => /^(Provision|Facts applied|Conclusion|Variation conclusion|Variation):/.exec(s.text)?.[1]);
-  return (
-    heads.join('/') === 'Provision/Facts applied/Conclusion/Variation/Variation conclusion' &&
-    q.steps.map((s) => s.marks).join('/') === '2/2/1/1/1' &&
-    stepMarks(q) === q.marks
-  );
 }

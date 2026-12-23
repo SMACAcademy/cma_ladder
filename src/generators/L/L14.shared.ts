@@ -7,8 +7,8 @@
  * of a multiple-choice scenario lives only in a key table apart from the bank, so `verify` reads the
  * printed facts back, finds the one scenario they match and checks the shown answer against the key.
  */
-import type { CommonError, Difficulty, LongQuestion, McqQuestion, NumericQuestion, QuestionKind, TfQuestion } from '@/content/types';
-import { formatRupees, roundTo } from '@/engine/math/money';
+import type { CommonError, Difficulty, McqQuestion, QuestionKind, TfQuestion } from '@/content/types';
+import { formatRupees } from '@/engine/math/money';
 import type { Template } from '../api';
 import { mcqFromErrors } from '../errors';
 import type { Rng } from '../rng';
@@ -23,20 +23,9 @@ export function meta<K extends QuestionKind>(id: string, conceptId: string, kind
 }
 
 export const rupees = (n: number) => formatRupees(n);
-/** A whole quantity with Indian digit grouping: 6000 becomes '6,000'. */
-export const qtyText = (n: number) => formatRupees(n).slice(2);
-export const near = (a: number, b: number) => Math.abs(a - b) < 1e-6;
-
-/** Every rupee amount in a text, in order. */
-export function rupeesIn(s: string): number[] {
-  return [...s.matchAll(/₹ ([\d,]+)/g)].map((m) => Number((m[1] ?? '').replace(/,/g, '')));
-}
-
 // ---------------------------------------------------------------- conventions
 
 export const ACT = 'Answer under the Sale of Goods Act, 1930.';
-export const WHOLE = 'Give the answer in whole rupees.';
-
 // ---------------------------------------------------------------- the cast
 
 /** Trading concerns: referred to by name only, never by a pronoun. */
@@ -288,38 +277,4 @@ export function bankTf(p: {
       return hits.length === 1 && hits[0]?.answer === q.answer && q.errors.length === 1 && q.errors.every((e) => e.value !== q.answer && e.key === true);
     },
   };
-}
-
-// ---------------------------------------------------------------- numeric
-
-/** Drop errors equal to the answer or not positive, keep the first of equal values; null when the key mistake is lost. */
-export function tidyErrors(answer: number, errors: CommonError<number>[], min = 2): CommonError<number>[] | null {
-  const out: CommonError<number>[] = [];
-  for (const e of errors) {
-    const value = roundTo(e.value, 0);
-    if (!Number.isFinite(value) || near(value, answer) || value <= 0 || out.some((x) => near(x.value, value))) continue;
-    out.push({ ...e, value });
-  }
-  return out.some((e) => e.key === true) && out.length >= min ? out : null;
-}
-
-/** A numeric body in whole rupees with zero tolerance; null when the errors cannot be tidied. */
-export function numericBody(p: Omit<Body<NumericQuestion>, 'unit' | 'tolerance' | 'display' | 'errors'> & { errors: CommonError<number>[] }): Body<NumericQuestion> | null {
-  const errors = tidyErrors(p.answer, p.errors);
-  if (errors === null || p.answer <= 0) return null;
-  return { prompt: p.prompt, conventions: p.conventions, hints: p.hints, working: p.working, explanation: p.explanation, unit: 'rupees', answer: p.answer, tolerance: 0, display: rupees(p.answer), errors };
-}
-
-// ---------------------------------------------------------------- long answers
-
-export const stepMarks = (q: LongQuestion) => sumOf(q.steps.map((s) => s.marks));
-
-/** The house pattern for a seven-mark law case: the step heads in order and their marks. */
-export function housePattern(q: LongQuestion): boolean {
-  const heads = q.steps.map((s) => /^(Provision|Facts applied|Conclusion|Variation conclusion|Variation):/.exec(s.text)?.[1]);
-  return (
-    heads.join('/') === 'Provision/Facts applied/Conclusion/Variation/Variation conclusion' &&
-    q.steps.map((s) => s.marks).join('/') === '2/2/1/1/1' &&
-    stepMarks(q) === q.marks
-  );
 }

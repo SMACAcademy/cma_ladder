@@ -6,13 +6,12 @@
  */
 import { formatRupees as r } from '@/engine/math/money';
 import { cardsLevel, definePack, lessonLevel, questionLevel } from '../pack';
-import type { Card, Concept, LessonBlock, Question } from '../types';
+import type { Card, Concept, LessonBlock, McqQuestion, OptionId, Question } from '../types';
 
 const T = 'L13';
 
 const TF_ASK = 'State whether the statement is true or false, and give a reason.';
 const SGA = 'Answer under the Sale of Goods Act, 1930.';
-const WHOLE_RUPEES = 'Give the answer in whole rupees.';
 
 // ---------------------------------------------------------------- concepts
 
@@ -44,7 +43,7 @@ const concepts: Concept[] = [
   {
     id: 'c5',
     title: 'Title by a non-owner',
-    oneLiner: 'No one can give a better title than the seller has, except where the owner is estopped, or the seller is a mercantile agent, a joint owner, a holder under a voidable contract, or a seller or buyer in possession.',
+    oneLiner: 'No one can give a better title than the seller has, except where the owner is estopped, or the seller is a mercantile agent, a joint owner, a holder under a voidable contract, or a seller or buyer in possession, or where the law gives a power to sell.',
     links: ['c3'],
   },
   {
@@ -85,23 +84,25 @@ const lessonChecks: Question[] = [
     templateId: 'lesson',
     topicId: T,
     conceptId: 'c7',
-    kind: 'numeric',
+    kind: 'mcq',
     difficulty: 'easy',
-    marks: 2,
-    prompt: {
-      text: `In the worked example, Sahyadri Bakers ordered ${X.bagsOrdered} bags of flour at ${r(X.rate)} a bag and received ${X.bagsSent}. On the day they arrived the market price was ${r(X.market)} a bag. If Sahyadri Bakers keeps all ${X.bagsSent} bags, how much must it pay?`,
-    },
-    conventions: [SGA, 'The contract says nothing about delivery of a wrong quantity.', WHOLE_RUPEES],
-    hints: ['A buyer who keeps a larger quantity pays for all of it at the contract rate.'],
-    working: [{ title: 'Goods kept × contract rate', text: `${X.bagsSent} × ${r(X.rate)} = ${r(X.keepAll)}` }],
-    explanation: `Under Section 37(2) the whole quantity kept is paid for at the contract rate, whatever the market price: ${r(X.keepAll)}.`,
-    unit: 'rupees',
-    answer: X.keepAll,
-    tolerance: 0,
-    display: r(X.keepAll),
+    marks: 1,
+    prompt: { text: `In the worked example, Sahyadri Bakers ordered ${X.bagsOrdered} bags of flour at ${r(X.rate)} a bag and received ${X.bagsSent}. The market price on that day was ${r(X.market)} a bag. If it keeps all ${X.bagsSent} bags, how much must it pay?` },
+    conventions: [SGA],
+    hints: ['A buyer who keeps a larger quantity pays for all of it at one rate. Which one?'],
+    working: [{ title: 'Apply the rule', text: `${X.bagsSent} × ${r(X.rate)} = ${r(X.keepAll)}. Section 37(2) applies the contract rate to the whole quantity kept.` }],
+    explanation: `${X.bagsSent} × ${r(X.rate)} = ${r(X.keepAll)}. Section 37(2) applies the contract rate to the whole quantity kept.`,
+    options: [
+      { id: 'a', text: `${r(X.excessAtMarket)}` },
+      { id: 'b', text: `${r(X.keepAll)}` },
+      { id: 'c', text: `${r(X.keepContract)}` },
+      { id: 'd', text: `${r(120000)}` },
+    ],
+    answer: 'b',
     errors: [
-      { value: X.keepContract, mistake: 'Paid only for the contract quantity.', why: 'A buyer who keeps the excess must pay for it too.', key: true },
-      { value: X.excessAtMarket, mistake: 'Priced the excess at the market rate.', why: 'Section 37(2) says the whole is paid for at the contract rate.' },
+      { value: 'c', mistake: 'Paid only for the quantity ordered.', why: 'A buyer who keeps the excess pays for it too.', key: true },
+      { value: 'a', mistake: 'Priced the excess at the market rate.', why: 'The whole is paid for at the contract rate.' },
+      { value: 'd', mistake: 'Priced all the bags at the market rate.', why: 'The contract rate applies to every bag kept.' },
     ],
   },
   {
@@ -109,19 +110,26 @@ const lessonChecks: Question[] = [
     templateId: 'lesson',
     topicId: T,
     conceptId: 'c4',
-    kind: 'tf',
+    kind: 'mcq',
     difficulty: 'easy',
-    marks: 2,
-    prompt: {
-      text: `${TF_ASK}\n\nThe oven was still in the showroom of Deccan Kitchen Equipment when the fire came, so the loss falls on the seller.`,
-    },
-    conventions: [SGA, 'The contract says nothing about risk.'],
-    hints: ['When did the property in the oven pass, and does risk follow possession or property?'],
-    working: [{ title: 'Check the statement', text: 'The oven was specific and ready, sold unconditionally, so the property passed when the contract was made; risk passed with it.' }],
-    explanation: 'False. The property, and with it the risk, passed to Sahyadri Bakers when the contract was made, though the oven had not been collected.',
-    answer: false,
-    reason: 'Under Sections 20 and 26 the property in specific goods in a deliverable state passes when the unconditional contract is made, and the risk passes with it whether delivery has been made or not.',
-    errors: [{ value: true, mistake: 'Tied the risk to possession.', why: 'The risk follows the property, not the place where the goods happen to be.', key: true }],
+    marks: 1,
+    prompt: { text: 'The oven was still in the showroom of Deccan Kitchen Equipment when the fire came. Who bears the loss, and why?' },
+    conventions: [SGA],
+    hints: ['When did ownership pass, and does risk follow possession or ownership?'],
+    working: [{ title: 'Apply the rule', text: 'The oven was specific, ready and sold without conditions, so ownership passed with the contract (Section 20), and the risk with it (Section 26).' }],
+    explanation: 'The oven was specific, ready and sold without conditions, so ownership passed with the contract (Section 20), and the risk with it (Section 26).',
+    options: [
+      { id: 'a', text: 'Deccan Kitchen Equipment, as the oven was in its showroom' },
+      { id: 'b', text: 'Deccan Kitchen Equipment, as the oven was not paid for' },
+      { id: 'c', text: 'Sahyadri Bakers, as it already owned the oven' },
+      { id: 'd', text: 'Both equally, as no one was at fault' },
+    ],
+    answer: 'c',
+    errors: [
+      { value: 'a', mistake: 'Tied the risk to possession.', why: 'Risk follows ownership.', key: true },
+      { value: 'b', mistake: 'Tied the risk to payment.', why: 'Ownership passed when the contract was made.' },
+      { value: 'd', mistake: 'Split an accidental loss.', why: 'The Act puts it on the owner.' },
+    ],
   },
 ];
 
@@ -344,9 +352,42 @@ const cards: Card[] = [
     example: `A buyer who delays collection by 3 weeks pays custody of ${r(5000)} a week plus any loss caused.`,
     usualMistake: 'Thinking a buyer who rejects goods must carry them back.',
   },
+  {
+    id: 'L13-k17',
+    conceptId: 'c5',
+    front: 'Sales under a power given by law',
+    back: 'Some people may sell goods that they do not own because the law lets them: a finder of lost goods in certain cases (Section 169 of the Indian Contract Act, 1872), a pawnee after notice, and an officer who sells under the order of a court, such as an official receiver.',
+    example: 'A finder whose lawful charges come to two-thirds of the value of a ring sells it: the buyer gets a good title.',
+    usualMistake: 'Thinking that only an owner can ever pass a good title.',
+  },
 ];
 
 // ---------------------------------------------------------------- hand-written questions
+
+type Opt = [text: string, mistake?: string, why?: string];
+
+/** A four-option question; `opts[0]` is right, `opts[1]` is the key mistake and `order` says which stands at a, b, c, d. */
+function ask(n: number, conceptId: string, difficulty: McqQuestion['difficulty'], text: string, opts: Opt[], order: string, hint: string, working: string): McqQuestion {
+  const ids: OptionId[] = ['a', 'b', 'c', 'd'];
+  const at = [...order].map(Number);
+  return {
+    id: `hw:${T}:${String(n).padStart(2, '0')}`,
+    templateId: 'hw',
+    topicId: T,
+    conceptId,
+    kind: 'mcq',
+    difficulty,
+    marks: 1,
+    prompt: { text },
+    conventions: [SGA],
+    hints: [hint],
+    working: [{ title: 'Apply the rule', text: working }],
+    explanation: `${opts[0]?.[0]}. ${working}`,
+    options: at.map((k, i) => ({ id: ids[i] as OptionId, text: opts[k]?.[0] ?? '' })),
+    answer: ids[at.indexOf(0)] as OptionId,
+    errors: opts.slice(1).map((o, i) => ({ value: ids[at.indexOf(i + 1)] as OptionId, mistake: o[1] ?? '', why: o[2] ?? '', ...(i === 0 ? { key: true as const } : {}) })),
+  };
+}
 
 const handwritten: Question[] = [
   {
@@ -363,7 +404,7 @@ const handwritten: Question[] = [
     working: [{ title: 'Check the statement', text: 'Section 20 passes the property when the contract is made; postponing payment makes no difference.' }],
     explanation: 'False. The property passes when the contract is made, even if the time of payment or delivery is postponed.',
     answer: false,
-    reason: 'Under Section 20, in an unconditional contract for specific goods in a deliverable state, the property passes when the contract is made, and it is immaterial that payment or delivery is postponed.',
+    reason: 'Under Section 20, in an unconditional contract for specific goods in a deliverable state, the property passes when the contract is made, and a later date for payment or delivery makes no difference.',
     errors: [{ value: true, mistake: 'Thought ownership passes only on payment.', why: 'Payment is not the test for specific goods in a deliverable state.', key: true }],
   },
   {
@@ -382,7 +423,7 @@ const handwritten: Question[] = [
     working: [{ title: 'Check the statement', text: 'The voidable contract had not been rescinded when Prakash Hegde sold, and the buyer acted in good faith without notice.' }],
     explanation: 'True. A seller holding goods under a voidable contract that has not been rescinded passes a good title to a buyer in good faith without notice.',
     answer: true,
-    reason: 'Under Section 29, where the seller obtained possession under a voidable contract not rescinded at the time of the sale, the buyer gets a good title if the buyer acts in good faith and without notice of the seller’s defect of title.',
+    reason: 'Under Section 29, where the seller obtained possession under a voidable contract that had not been rescinded when the goods were sold, the buyer gets a good title if the buyer acts in good faith and does not know of the defect in the seller’s title.',
     errors: [{ value: false, mistake: 'Thought fraud means no title can pass.', why: 'Until the owner rescinds, the fraudster has a voidable title that can pass to an innocent buyer.', key: true }],
   },
   {
@@ -467,81 +508,30 @@ const handwritten: Question[] = [
       { value: 'd', mistake: 'Split an accidental loss.', why: 'The Act places the whole risk on the owner; it does not divide it.' },
     ],
   },
-  {
-    id: 'hw:L13:06',
-    templateId: 'hw',
-    topicId: T,
-    conceptId: 'c7',
-    kind: 'numeric',
-    difficulty: 'easy',
-    marks: 2,
-    prompt: {
-      text: `Narmada Enterprises agreed to sell 800 bags of cement to Patil and Sons at ${r(380)} a bag, but delivered only 720 bags. On the day of delivery the market price was ${r(400)} a bag. Patil and Sons decided to accept the 720 bags. How much must Patil and Sons pay?`,
-    },
-    conventions: [SGA, 'The contract says nothing about delivery of a wrong quantity.', WHOLE_RUPEES],
-    hints: ['A buyer who accepts a short delivery pays for it at the contract rate.'],
-    working: [{ title: 'Goods kept × contract rate', text: `720 × ${r(380)} = ${r(273600)}` }],
-    explanation: `Under Section 37(1) the buyer pays for the bags accepted at the contract rate: ${r(273600)}.`,
-    unit: 'rupees',
-    answer: 273600,
-    tolerance: 0,
-    display: r(273600),
-    errors: [
-      { value: 304000, mistake: 'Paid the full contract price for goods not delivered.', why: 'Only the 720 bags delivered and accepted are paid for.', key: true },
-      { value: 288000, mistake: 'Used the market price.', why: 'Goods accepted under the contract are paid for at the contract rate.' },
-    ],
-  },
-  {
-    id: 'hw:L13:07',
-    templateId: 'hw',
-    topicId: T,
-    conceptId: 'c7',
-    kind: 'numeric',
-    difficulty: 'complex',
-    marks: 3,
-    prompt: {
-      text: `Sundaram Agencies told Vasant Trading Company that the cotton yarn Vasant Trading Company had bought was ready, and asked Vasant Trading Company to take delivery within the 7 days allowed by the contract. Vasant Trading Company took delivery only 3 weeks after those 7 days had run out, without any excuse. During that delay Sundaram Agencies spent ${r(6500)} a week on storage and watch, a reasonable charge, and paid ${r(14000)} for extra handling caused by the delay. The price has been paid. How much can Sundaram Agencies recover for the delay?`,
-    },
-    conventions: [SGA, 'The extra handling cost is a loss caused by the delay.', WHOLE_RUPEES],
-    hints: ['Section 44: the loss caused, plus a reasonable charge for care and custody.', 'Count only the weeks after the time allowed.'],
-    working: [
-      { title: 'Care and custody', text: `3 × ${r(6500)} = ${r(19500)}` },
-      { title: 'Add the loss', text: `${r(19500)} + ${r(14000)} = ${r(33500)}` },
-    ],
-    explanation: `Section 44 makes the buyer liable for the loss caused by its neglect and a reasonable charge for custody: ${r(33500)}.`,
-    unit: 'rupees',
-    answer: 33500,
-    tolerance: 0,
-    display: r(33500),
-    errors: [
-      { value: 19500, mistake: 'Claimed only the charge for care and custody.', why: 'The loss caused by the neglect is recoverable too.', key: true },
-      { value: 14000, mistake: 'Claimed only the loss.', why: 'A reasonable charge for care and custody is also recoverable.' },
-      { value: 40000, mistake: 'Counted the 7 days allowed as part of the delay.', why: 'The buyer was not in default until the time allowed had run out.' },
-    ],
-  },
-  {
-    id: 'hw:L13:08',
-    templateId: 'hw',
-    topicId: T,
-    conceptId: 'c3',
-    kind: 'long',
-    difficulty: 'complex',
-    marks: 7,
-    prompt: {
-      text: `On 2 May 2026, Vasant Trading Company delivered a gold necklace priced at ${r(360000)} to Esther Fernandes on sale or return, to be returned within 15 days if not wanted. On 9 May 2026, Esther Fernandes pledged the necklace with Mohan Pillai, a pawnbroker, for a loan of ${r(200000)}.\n\n(a) Vasant Trading Company claims the necklace from Mohan Pillai. Advise Vasant Trading Company.\n(b) What would your answer be if Esther Fernandes had not pledged the necklace but, on 9 May 2026, had told Vasant Trading Company in writing that it was not wanted, and before it was collected the necklace had been stolen from the home of Esther Fernandes without any fault of Esther Fernandes?`,
-    },
-    conventions: [SGA],
-    hints: ['Section 24 decides when the property in goods on sale or return passes.', 'In (b), whose property, and so whose risk, was the necklace when it was stolen?'],
-    working: [{ title: 'Plan the answer', text: 'Provision (Section 24) → facts applied → conclusion for (a); then the changed facts of (b) and their conclusion.' }],
-    explanation: 'Pledging the necklace was an act adopting the transaction, so it became the property of Esther Fernandes and the pledge is good; Vasant Trading Company can only claim the price. On the changed facts: the necklace was rejected in time, so it remained the property, and at the risk, of Vasant Trading Company, which bears the loss of the theft.',
-    steps: [
-      { text: 'Provision: under Section 24, when goods are delivered on approval or on sale or return, the property passes to the buyer (a) when the buyer signifies approval or acceptance to the seller or does any other act adopting the transaction, or (b) if the buyer keeps the goods without giving notice of rejection, on the expiry of the time fixed for their return, or of a reasonable time where none is fixed.', marks: 2 },
-      { text: 'Facts applied: by pledging the necklace on 9 May 2026, within the 15 days, Esther Fernandes did an act adopting the transaction, so the property passed to Esther Fernandes at that moment, and Mohan Pillai took the pledge from the owner.', marks: 2 },
-      { text: `Conclusion: Vasant Trading Company cannot recover the necklace from Mohan Pillai; its remedy is to claim the price of ${r(360000)} from Esther Fernandes.`, marks: 1 },
-      { text: 'Variation: the written rejection on 9 May 2026, within the 15 days, meant that the property never passed under Section 24, so the necklace still belonged to Vasant Trading Company, and was at its risk under Section 26, when it was stolen; Esther Fernandes held it as a bailee and was not at fault.', marks: 1 },
-      { text: 'Variation conclusion: Vasant Trading Company bears the loss and cannot claim the price or compensation from Esther Fernandes.', marks: 1 },
-    ],
-  },
+  ask(9, 'c7', 'easy', 'A shop orders 100 bags of salt at ₹ 380 a bag. The seller sends 72 bags, and the shop keeps them. The market price is now ₹ 400 a bag. How much must the shop pay?', [
+    ['₹ 27,360'],
+    ['₹ 38,000', 'Paid the full contract price.', 'Only the 72 bags kept are paid for.'],
+    ['₹ 28,800', 'Used the market price.', 'Goods kept are paid for at the contract rate.'],
+    ['Nothing until all 100 bags come', 'Put off a payment that is due.', 'The shop has accepted the 72 bags.'],
+  ], '2103', 'How many bags, and at which rate?', '72 × ₹ 380 = ₹ 27,360 (Section 37(1)).'),
+  ask(10, 'c3', 'complex', 'Esther has a necklace from Vasant Trading Company on sale or return for 15 days. On day 7 Esther pledges it with Mohan, who lends on it honestly. Can Vasant Trading Company take the necklace from Mohan?', [
+    ['No, as the pledge made Esther the owner'],
+    ['Yes, as the 15 days had not run out', 'Waited for the time to end.', 'An act adopting the transaction passes ownership at once.'],
+    ['Yes, as Esther had never approved in words', 'Looked only for words.', 'Pledging the goods is an act that adopts the transaction.'],
+    ['No, as a pawnbroker always gets a good title', 'Reached the result by a wrong rule.', 'A pawnbroker who takes stolen goods does not.'],
+  ], '3012', 'What does pledging the goods show?', 'Section 24: the pledge adopts the transaction, so ownership passed to Esther. Vasant Trading Company can claim the price from Esther.'),
+  ask(11, 'c2', 'complex', 'Malwa Supply Corporation ships sugar that Komal ordered, and takes the bill of lading to its own order until Komal pays. The ship sinks before payment, and the contract does not mention risk. Who bears the loss?', [
+    ['Malwa Supply Corporation, as it was still the owner'],
+    ['Komal, as goods with a carrier belong to the buyer', 'Stopped at the carrier rule.', 'The seller had kept the right of disposal.'],
+    ['Komal, as the goods were sent for Komal', 'Tied the risk to the purpose.', 'Risk follows ownership.'],
+    ['Malwa Supply Corporation, as a seller bears all loss before arrival', 'Reached the result by a wrong rule.', 'Without the reserved right the loss would be the buyer’s.'],
+  ], '1230', 'What does a bill of lading to the seller’s own order show?', 'Section 25: the seller kept the right of disposal, so ownership waited for payment. Section 26: the risk stayed with the owner.'),
+  ask(12, 'c5', 'complex', 'Dev gets a watch from Komal by fraud. Komal finds out and cancels the contract at once. A day later Dev sells the watch to Nasreen, who is honest. Can Komal take it from Nasreen?', [
+    ['Yes, as the contract was cancelled before the sale'],
+    ['No, as Nasreen bought in good faith', 'Took good faith as enough by itself.', 'Section 29 also needs a contract that has not been rescinded.'],
+    ['No, as Dev had possession with the consent of Komal', 'Stopped at possession.', 'The voidable title had ended before the sale.'],
+    ['Yes, as goods got by fraud can never be passed on', 'Reached the result by a wrong rule.', 'Before the cancellation Dev could have passed a good title.'],
+  ], '0312', 'What had happened to the contract by the time of the sale?', 'Section 29 protects the buyer only if the voidable contract has not been rescinded when the goods are sold.'),
 ];
 
 // ---------------------------------------------------------------- ladder
@@ -551,51 +541,14 @@ const hw = (...ns: number[]) => ns.map((n) => `hw:${T}:${String(n).padStart(2, '
 const ladder = [
   lessonLevel(T, 1, 'Lesson: who owns the goods, and when'),
   cardsLevel(T, 2, 'Cards: ownership and delivery'),
-  questionLevel(T, 3, 'recognition', 'Spot the rule', 8, 0.8, {
-    kinds: ['tf', 'mcq'],
-    difficulty: ['easy'],
-    handwrittenIds: hw(1, 3),
-  }),
-  questionLevel(T, 4, 'practice', 'Property and risk', 6, 0.7, {
-    kinds: ['mcq', 'tf'],
-    difficulty: ['easy', 'medium'],
-    conceptIds: ['c1', 'c2', 'c3', 'c4'],
-    handwrittenIds: hw(4, 5),
-  }),
-  questionLevel(T, 5, 'guided', 'Delivery and wrong quantities', 6, 0.7, {
-    kinds: ['mcq', 'tf', 'numeric'],
-    difficulty: ['easy', 'medium'],
-    conceptIds: ['c6', 'c7'],
-    handwrittenIds: hw(6),
-  }, { hintsOpen: true }),
-  questionLevel(T, 6, 'medium', 'Title, approval and appropriation', 6, 0.7, {
-    templateIds: [
-      'L13.mcq-title-exception',
-      'L13.tf-title',
-      'L13.mcq-approval',
-      'L13.tf-approval',
-      'L13.mcq-appropriation',
-      'L13.tf-appropriation',
-    ],
-    handwrittenIds: hw(2),
-  }),
-  questionLevel(T, 7, 'complex', 'Harder cases', 4, 0.7, {
-    kinds: ['mcq', 'numeric', 'set'],
-    difficulty: ['complex'],
-    handwrittenIds: hw(7),
-  }),
-  questionLevel(T, 8, 'mixed', 'Mixed review', 10, 0.7, {
-    kinds: ['tf', 'mcq', 'numeric', 'set', 'long'],
-    difficulty: ['easy', 'medium', 'complex'],
-  }),
-  questionLevel(T, 9, 'challenge', 'Challenge', 10, 0.6, {
-    kinds: ['tf', 'mcq', 'numeric'],
-    difficulty: ['medium', 'complex'],
-  }),
-  questionLevel(T, 10, 'long', 'Exam-length cases', 2, 0.6, {
-    templateIds: ['L13.long-appropriation-case', 'L13.long-risk-case', 'L13.long-title-note', 'L13.set-title-dispute', 'L13.set-excess-delivery'],
-    handwrittenIds: hw(8),
-  }),
+  questionLevel(T, 3, 'recognition', 'Spot the rule', 8, 0.8, { kinds: ['tf', 'mcq'], difficulty: ['easy'], handwrittenIds: hw(1, 3) }),
+  questionLevel(T, 4, 'practice', 'When does ownership pass?', 8, 0.7, { kinds: ['mcq', 'tf'], difficulty: ['easy', 'medium'], conceptIds: ['c1', 'c2', 'c3'], handwrittenIds: hw(4) }),
+  questionLevel(T, 5, 'guided', 'Delivery and wrong quantities', 8, 0.7, { kinds: ['mcq', 'tf'], difficulty: ['easy', 'medium'], conceptIds: ['c6', 'c7'], handwrittenIds: hw(9) }, { hintsOpen: true }),
+  questionLevel(T, 6, 'medium', 'Title from a non-owner', 6, 0.7, { templateIds: ['L13.mcq-title-exception', 'L13.tf-title', 'L13.mcq-good-title'], handwrittenIds: hw(2) }),
+  questionLevel(T, 7, 'medium', 'Appropriation, approval and risk', 8, 0.7, { kinds: ['mcq', 'tf'], difficulty: ['medium'], conceptIds: ['c1', 'c2', 'c3', 'c4'], handwrittenIds: hw(5) }),
+  questionLevel(T, 8, 'complex', 'Harder cases', 8, 0.7, { kinds: ['mcq'], difficulty: ['complex'], handwrittenIds: hw(10, 11, 12) }),
+  questionLevel(T, 9, 'mixed', 'Mixed review', 12, 0.7, { kinds: ['tf', 'mcq'], difficulty: ['easy', 'medium', 'complex'] }),
+  questionLevel(T, 10, 'challenge', 'Challenge: exam pace', 12, 0.6, { kinds: ['mcq'], difficulty: ['medium', 'complex'] }, { timerSeconds: 72 }),
 ];
 
 // ---------------------------------------------------------------- glossary
@@ -611,7 +564,7 @@ const glossary = [
   { term: 'Risk', definition: 'Who bears accidental loss of or damage to the goods; under Section 26 it normally follows the property.' },
   { term: 'Mercantile agent', definition: 'An agent whose business is to sell goods, or to buy goods, or to raise money on the security of goods, for others.' },
   { term: 'Document of title', definition: 'A document, such as a bill of lading or railway receipt, used as proof of the right to possess and dispose of the goods it covers.' },
-  { term: 'Delivery', definition: 'The voluntary transfer of possession from one person to another.' },
+  { term: 'Delivery', definition: 'The voluntary handing over of possession by one person to another.' },
   { term: 'Symbolic delivery', definition: 'Delivery by handing over the means of control of the goods, such as keys or a document of title.' },
   { term: 'Delivery by acknowledgement', definition: 'Delivery where the person holding the goods acknowledges that it now holds them on behalf of the buyer; also called constructive delivery.' },
   { term: 'Acceptance', definition: 'The buyer’s taking of the goods as performance of the contract: by saying so, by an act inconsistent with the seller’s ownership, or by keeping them beyond a reasonable time without rejecting them.' },

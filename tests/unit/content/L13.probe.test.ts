@@ -6,7 +6,7 @@
  * the template can produce never appears.
  */
 import { describe, expect, it } from 'vitest';
-import type { LongQuestion, McqQuestion, NumericQuestion, Question, SetQuestion, TfQuestion } from '@/content/types';
+import type { McqQuestion, Question, TfQuestion } from '@/content/types';
 import { buildQuestion } from '@/generators/api';
 import { templates } from '@/generators/L/L13';
 
@@ -25,8 +25,6 @@ function build<Q extends Question>(id: string, seed: number): Q {
 }
 
 const toNum = (s: string | undefined) => Number((s ?? '').replace(/,/g, ''));
-const rupee = (n: number) => `₹ ${n.toLocaleString('en-IN')}`;
-
 /** Every printed date as a sortable number, in order. */
 function dates(text: string): number[] {
   return [...text.matchAll(/(\d{1,2}) (January|February|March|April|May|June|July|August|September|October|November|December) (\d{4})/g)].map(
@@ -66,17 +64,6 @@ function mcqShape(q: McqQuestion, id: string) {
   }
 }
 
-/** Every numeric wrong answer is the exact figure its named mistake produces. */
-function numErrors(q: Pick<NumericQuestion, 'errors' | 'answer'>, slips: Record<string, number>, id: string) {
-  expect(q.errors.some((e) => e.key === true), id).toBe(true);
-  for (const e of q.errors) {
-    const want = slips[e.mistake];
-    expect(want, `${id}: unexpected mistake "${e.mistake}"`).toBeDefined();
-    expect(e.value, `${id}: ${e.mistake}`).toBe(want);
-    expect(e.value, id).not.toBe(q.answer);
-  }
-}
-
 // ---------------------------------------------------------------- true/false rule tables
 
 type Rule = [string, RegExp, boolean];
@@ -110,7 +97,7 @@ const PROPERTY: Rule[] = [
   ['s18-false', /without separating them, the property in one hundred bags passes .+ as soon as the contract is made\.$/, false],
   ['s20-true', /in a deliverable state by an unconditional contract, the property passes when the contract is made, even though payment/, true],
   ['s20-false', /in a deliverable state by an unconditional contract, the property passes only when .+ pays the price/, false],
-  ['s21-true', /must repair to put it into a deliverable state, the property does not pass until the repair is done and .+ has notice/, true],
+  ['s21-true', /must repair to put it into a deliverable state, the property passes only when the repair is done and .+ has notice/, true],
   ['s21-false', /must repair .+ the property passes when the contract is made, before the repair is done\.$/, false],
   ['s22-true', /must weigh to find the price, the property does not pass until the weighing is done and .+ has notice/, true],
   ['s22-false', /must weigh to find the price, the property passes as soon as .+ weighs the heap, even if .+ has not been told\.$/, false],
@@ -119,7 +106,7 @@ const PROPERTY: Rule[] = [
 ];
 
 const APPROPRIATION: Rule[] = [
-  ['assent-either', /may be express or implied, and may be given either before or after/, true],
+  ['assent-either', /may be express or implied, and may come either before or after/, true],
   ['assent-express', /must be express, and must be given after/, false],
   ['carrier-true', /does not reserve the right of disposal, .+ is taken to have unconditionally appropriated/, true],
   ['carrier-false', /does not reserve the right of disposal, the goods are not appropriated to the contract until they reach/, false],
@@ -169,7 +156,7 @@ const TITLE: Rule[] = [
 const DELIVERY: Rule[] = [
   ['s33-true', /may be made by doing anything that the parties agree/, true],
   ['s33-false', /can be made only by physically handing the goods themselves/, false],
-  ['s34-true', /part of the goods, in progress of the delivery of the whole, has the same effect as a delivery of the whole, unless/, true],
+  ['s34-true', /part of the goods, on the way to delivering the whole, has the same effect as a delivery of the whole, unless/, true],
   ['s34-false', /part of the goods never counts as a delivery of the remainder/, false],
   ['s39-true', /hands them to a carrier for transmission to .+, that is prima facie a delivery of the goods to/, true],
   ['s39-false', /hands them to a carrier for transmission to .+, the goods are not delivered to .+ until the carrier hands them over/, false],
@@ -177,7 +164,7 @@ const DELIVERY: Rule[] = [
   ['s40-false', /at its own risk at a distant place, .+ bears every kind of deterioration in transit/, false],
   ['s36-3-true', /there is no delivery to .+ until the warehouse keeper acknowledges/, true],
   ['s36-3-false', /there is delivery to .+ as soon as .+ tells .+ that the goods may be collected/, false],
-  ['s32-true', /delivery of the goods and payment of the price are concurrent conditions\.$/, true],
+  ['s32-true', /delivery and payment of the price must take place together\.$/, true],
   ['s32-false', /must deliver the goods first and wait for .+ to pay the price afterwards/, false],
 ];
 
@@ -220,15 +207,6 @@ function probeMcqCases(id: string, cases: Case[], extra?: (q: McqQuestion, name:
 // ---------------------------------------------------------------- c1 to c3: passing of property
 
 describe('L13 probe: passing of property (c1 to c3)', () => {
-  it('mcq-property-rule: Sections 20 to 24 by the facts, every scenario', () =>
-    probeMcqCases('L13.mcq-property-rule', [
-      ['s20', /standing ready for use .+ by an unconditional contract/, /^When the contract is made/, /^When the buyer pays/],
-      ['s21', /promised to repaint it and fit new tyres before handing it over/, /^When the seller has done what remains to be done and the buyer has notice of it$/, /^When the contract is made/],
-      ['s22', /must weigh the heap to find the price/, /^When the seller has done what remains to be done and the buyer has notice of it$/, /^When the contract is made/],
-      ['s23', /fifty quintals of wheat of a stated grade, to be taken from any stock/, /unconditionally appropriated to the contract .+ with the assent of the other$/, /^When the contract is made/],
-      ['s24', /delivered a diamond necklace to .+ on approval/, /^When the buyer approves or adopts the transaction, or keeps the goods beyond the time for return/, /^When the goods are delivered/],
-    ]));
-
   it('mcq-property-date: the notice date passes the property (Sections 21 and 22), both branches', () => {
     const seen = new Set<string>();
     for (const seed of SEEDS) {
@@ -284,51 +262,6 @@ describe('L13 probe: passing of property (c1 to c3)', () => {
 
   it('tf-appropriation: every statement and both verdicts', () => probeTf('L13.tf-appropriation', APPROPRIATION));
 
-  it('long-appropriation-case: 2/2/1/1/1, (a) seller bears the loss, (b) buyer pays qty × price', () => {
-    const seen = new Set<string>();
-    for (const seed of SEEDS) {
-      const q = build<LongQuestion>('L13.long-appropriation-case', seed);
-      const t = q.prompt.text;
-      const m = /^On [^,]+, (.+?) agreed to buy ([\d,]+) (\w+) of .+? from (.+?) at ₹ ([\d,]+) per \w+, to be taken from the stock of ([\d,]+) /.exec(t);
-      expect(m, t).not.toBeNull();
-      const [, B = '', qtyS, , S = '', priceS, stockS] = m ?? [];
-      const qty = toNum(qtyS);
-      expect(toNum(stockS) > qty, t).toBe(true);
-      const at = t.indexOf('(b)');
-      const base = dates(t.slice(0, at));
-      expect(base.length).toBe(3);
-      expect(rising(base)).toBe(true);
-      const [made = 0, marked = 0, fire = 0] = base;
-      expect(made < marked).toBe(true);
-      expect(t.slice(0, at)).toMatch(/did not tell .+, and remained free to use them for other customers/);
-      const partB = t.slice(at);
-      let variant: string;
-      let passedOn: number;
-      if (/had replied on .+ accepting them/.test(partB)) {
-        variant = 'assent';
-        passedOn = dates(partB)[1] ?? NaN;
-      } else if (/handed .+ to a carrier, consigned to .+, without reserving the right of disposal/.test(partB)) {
-        variant = 'carrier';
-        passedOn = dates(partB)[0] ?? NaN;
-      } else throw new Error(`unclassified (b): ${partB}`);
-      // In (b) the property, and so the risk, passed before the fire.
-      expect(passedOn < fire, `seed ${seed}`).toBe(true);
-      expect(passedOn >= marked, `seed ${seed}`).toBe(true);
-      expect(q.steps.map((s) => s.marks)).toEqual([2, 2, 1, 1, 1]);
-      const [p, f, c, v, vc] = q.steps.map((s) => s.text);
-      expect(p).toMatch(/^Provision: under Section 18.+Section 23\(1\).+Section 26/);
-      expect(f).toMatch(/^Facts applied: .+unascertained.+not an unconditional appropriation/);
-      expect(c).toBe(`Conclusion: ${S} bears the loss and cannot recover the price from ${B}.`);
-      expect(v).toMatch(variant === 'carrier' ? /^Variation: under Section 23\(2\)/ : /^Variation: .+ under Sections 23\(1\) and 26/);
-      expect(dateOf(v ?? '')).toBe(passedOn);
-      expect(vc).toBe(`Variation conclusion: ${B} bears the loss and must pay ${S} the price of ${rupee(qty * toNum(priceS))}.`);
-      expect(q.explanation).toContain(`On the changed facts: ${B} bears the loss`);
-      expect(q.conventions[0]).toBe(SGA);
-      seen.add(variant);
-    }
-    expect([...seen].sort()).toEqual(['assent', 'carrier']);
-  });
-
   it('mcq-approval: Section 24 by the facts, every scenario', () =>
     probeMcqCases('L13.mcq-approval', [
       ['pledge', /on sale or return, .+ pledged the .+ with .+ as security for a loan/, /^When the buyer did an act adopting the transaction$/, /^It has not passed/],
@@ -345,94 +278,7 @@ describe('L13 probe: passing of property (c1 to c3)', () => {
 // ---------------------------------------------------------------- c4: risk
 
 describe('L13 probe: risk (c4)', () => {
-  it('mcq-risk: the owner bears the loss unless a party at fault delayed delivery; all five fact patterns', () => {
-    const seen = new Set<string>();
-    for (const seed of SEEDS) {
-      const q = build<McqQuestion>('L13.mcq-risk', seed);
-      const t = q.prompt.text;
-      const B = /^On \d+ \w+ \d{4}, (.+?) agreed to buy /.exec(t)?.[1] ?? '';
-      const S = (/agreed to buy from (.+?) (?:a particular|the whole heap)/.exec(t) ?? / from (.+?) (?:at|for) ₹/.exec(t))?.[1] ?? '';
-      expect(B && S, t).toBeTruthy();
-      const [made = 0, mid = 0, last = 0] = [...new Set(dates(t))];
-      let kind: string;
-      let bearer: string;
-      if (/lying ready for delivery .+ by an unconditional contract\. Payment and collection were to take place on/.test(t)) {
-        // Section 20: property and risk passed at the contract; the fire came before collection.
-        kind = 'passed';
-        bearer = B;
-        // Printed order: contract, collection day, fire; the fire came before collection.
-        expect(made < last && last < mid, `seed ${seed}`).toBe(true);
-      } else if (/paid the full price in advance; the goods were to come out of a stock .+ before any .+ had been set aside/.test(t)) {
-        // Section 18: unascertained, nothing passed whatever was paid.
-        kind = 'bulk';
-        bearer = S;
-        expect(made < last && last < mid, `seed ${seed}: flood before collection`).toBe(true);
-      } else if (/agreed to .+ before delivery\. On .+, before the work was done, the .+ was destroyed/.test(t)) {
-        // Section 21: not yet in a deliverable state, nothing passed.
-        kind = 'repair';
-        bearer = S;
-        expect(made < mid && mid < last, `seed ${seed}: fire before the delivery day`).toBe(true);
-      } else if (/by an unconditional contract, with delivery to be made by .+ on .+\. .+ failed, without excuse, to deliver on/.test(t) && /would have been safe had it been delivered/.test(t)) {
-        // Proviso to Section 26: the seller's delay caused the loss, though the property had passed.
-        kind = 'sellerDelay';
-        bearer = S;
-        expect(mid < last, `seed ${seed}`).toBe(true);
-      } else if (/to be weighed in the presence of .+\. .+ failed, without excuse, to attend/.test(t) && /had .+ attended on/.test(t)) {
-        // Proviso to Section 26: the buyer's failure delayed delivery, though the property had not passed.
-        kind = 'buyerDelay';
-        bearer = B;
-        expect(mid < last, `seed ${seed}`).toBe(true);
-      } else throw new Error(`unclassified: ${t}`);
-      expect(answerText(q).startsWith(`${bearer} bears the loss`), `seed ${seed} (${kind})`).toBe(true);
-      for (const w of wrongTexts(q)) expect(w.startsWith(`${bearer} bears the loss`), `seed ${seed}: ${w}`).toBe(false);
-      const key = { passed: /still in the possession of/, bulk: /had already paid the price$/, repair: /particular goods already identified$/, sellerDelay: /had passed to .+ when the contract was made$/, buyerDelay: /had not been weighed/ }[kind];
-      expect(keyText(q), `seed ${seed}`).toMatch(key as RegExp);
-      expect(q.conventions).toEqual([SGA, 'The contract says nothing about risk.']);
-      mcqShape(q, `risk ${seed}`);
-      seen.add(kind);
-    }
-    expect([...seen].sort()).toEqual(['bulk', 'buyerDelay', 'passed', 'repair', 'sellerDelay']);
-  });
-
   it('tf-risk: every statement and both verdicts', () => probeTf('L13.tf-risk', RISK));
-
-  it('long-risk-case: 2/2/1/1/1, (a) buyer pays under Sections 20 and 26, (b) seller bears the loss in both variants', () => {
-    const seen = new Set<string>();
-    for (const seed of SEEDS) {
-      const q = build<LongQuestion>('L13.long-risk-case', seed);
-      const t = q.prompt.text;
-      const m = /^On [^,]+, (.+?) agreed to buy from (.+?) a particular (.+?) lying ready for delivery .+, for ₹ ([\d,]+), by an unconditional contract\./.exec(t);
-      expect(m, t).not.toBeNull();
-      const [, B = '', S = '', , priceS] = m ?? [];
-      const price = toNum(priceS);
-      const at = t.indexOf('(b)');
-      const [made = 0, payDay = 0, fire = 0] = dates(t.slice(0, at));
-      expect(made < fire && fire < payDay, `seed ${seed}`).toBe(true);
-      expect(t).toContain(`(a) ${S} demands the price of ${rupee(price)} from ${B}.`);
-      const partB = t.slice(at);
-      const variant = /required .+ to deliver the .+ at the premises of .+ on .+, .+ had failed without excuse to do so, and the .+ would have been safe/.test(partB)
-        ? 'delay'
-        : /required .+ to .+ before .+ collected it, and the fire had come before that work was done/.test(partB)
-          ? 'repair'
-          : '';
-      expect(variant, partB).not.toBe('');
-      if (variant === 'delay') {
-        const due = dateOf(partB);
-        expect(made < due && due < fire, `seed ${seed}`).toBe(true);
-      }
-      expect(q.steps.map((s) => s.marks)).toEqual([2, 2, 1, 1, 1]);
-      const [p, f, c, v, vc] = q.steps.map((s) => s.text);
-      expect(p).toMatch(/^Provision: under Section 20.+Section 26/);
-      expect(f).toMatch(/^Facts applied: .+ the property passed to .+ on that date/);
-      expect(c).toBe(`Conclusion: ${B} bears the loss and must pay ${S} the price of ${rupee(price)}.`);
-      expect(v).toMatch(variant === 'delay' ? /^Variation: under the proviso to Section 26/ : /^Variation: .+ under Section 21 .+ still with /);
-      expect(vc).toMatch(new RegExp(`^Variation conclusion: ${S} bears the loss.* cannot recover the price from ${B}\\.$`));
-      expect(q.explanation).toContain(`On the changed facts: ${S} bears the loss`);
-      expect(q.conventions).toEqual([SGA, 'The contract says nothing about risk.']);
-      seen.add(variant);
-    }
-    expect([...seen].sort()).toEqual(['delay', 'repair']);
-  });
 });
 
 // ---------------------------------------------------------------- c5: title
@@ -453,57 +299,13 @@ describe('L13 probe: title by a non-owner (c5)', () => {
     ], (q) => expect(q.conventions).toEqual([SGA, 'The buyer acted in good faith throughout.'])));
 
   it('tf-title: every statement and both verdicts', () => probeTf('L13.tf-title', TITLE));
-
-  it('set-title-dispute: (a) the mercantile agent proviso, (b) its conditions, (c) a thief passes nothing', () => {
-    const seen = new Set<string>();
-    for (const seed of SEEDS) {
-      const q = build<SetQuestion>('L13.set-title-dispute', seed);
-      const t = q.prompt.text;
-      const m = /^(.+?) left a car with (.+?), a dealer in used cars, to sell for not less than ₹ ([\d,]+)\. .+? sold it for ₹ ([\d,]+) to (.+?), who bought it in good faith in the ordinary course of the business of .+?, with no notice of the limit/.exec(t);
-      expect(m, t).not.toBeNull();
-      const [, O = '', X = '', floorS, soldS, C = ''] = m ?? [];
-      expect(toNum(soldS) < toNum(floorS), `seed ${seed}`).toBe(true);
-      expect(new Set([O, X, C]).size).toBe(3);
-      expect(q.items.map((i) => [i.kind, i.marks])).toEqual([['mcq', 1], ['tf', 2], ['mcq', 1]]);
-      expect(q.marks).toBe(4);
-      const [a, b, c] = q.items as [McqQuestion, TfQuestion, McqQuestion];
-      expect(answerText(a)).toMatch(MA);
-      expect(keyText(a)).toMatch(GENERAL);
-      mcqShape(a, `title-dispute (a) ${seed}`);
-      const name = checkTf(b, TITLE, `title-dispute (b) ${seed}`);
-      expect(name, `seed ${seed}`).toMatch(/^(notice|consent)-/);
-      expect(c.prompt.text).toBe(`(c) What would the position be if ${X} had stolen the car from the garage of ${O} instead of receiving it for sale?`);
-      expect(answerText(c)).toBe(`${C} gets no title, and ${O} can recover the car from ${C}`);
-      for (const w of wrongTexts(c)) expect(w).not.toMatch(/gets no title/);
-      expect(keyText(c)).toMatch(/gets a good title, because .+ bought in good faith from a dealer$/);
-      mcqShape(c, `title-dispute (c) ${seed}`);
-      seen.add(name);
-    }
-    expect([...seen].sort()).toEqual(['consent-false', 'consent-true', 'notice-false', 'notice-true']);
-  });
-
-  it('long-title-note: five one-mark heads, every prompt form, the unpaid seller noted', () => {
-    const forms = new Set<string>();
-    for (const seed of SEEDS) {
-      const q = build<LongQuestion>('L13.long-title-note', seed);
-      expect(q.steps.map((s) => s.marks)).toEqual([1, 1, 1, 1, 1]);
-      expect(q.marks).toBe(5);
-      expect(q.steps.map((s) => s.text.split(':')[0])).toEqual(['The rule', 'Mercantile agent', 'Joint owner', 'Voidable contract', 'Seller or buyer in possession']);
-      const cites = ['Section 27', 'proviso to Section 27', 'Section 28', 'Section 29', 'Section 30(1)'];
-      q.steps.forEach((s, i) => expect(s.text).toContain(cites[i]));
-      expect(q.steps[4]?.text).toContain('Section 30(2)');
-      expect(q.explanation).toContain('Section 54(3)');
-      forms.add(q.prompt.text);
-    }
-    expect(forms.size).toBe(3);
-  });
 });
 
 // ---------------------------------------------------------------- c6 and c7: delivery
 
 const QTY_SHORT = /^Reject the goods, or accept them and pay for them at the contract rate$/;
 const QTY_EXCESS = /^Accept the goods included in the contract and reject the rest, reject the whole, or accept the whole and pay for it at the contract rate$/;
-const QTY_MIXED = /^Accept the goods that are in accordance with the contract and reject the rest, or reject the whole$/;
+const QTY_MIXED = /^Accept the goods that match the contract and reject the rest, or reject the whole$/;
 const QTY_BOUND = /^Accept the goods delivered and claim compensation/;
 
 describe('L13 probe: delivery (c6, c7)', () => {
@@ -560,89 +362,7 @@ describe('L13 probe: delivery (c6, c7)', () => {
     expect([...seen].sort()).toEqual(['excess', 'mixed', 'short']);
   });
 
-  it('num-wrong-quantity: whatever is kept is paid at the contract rate; every choice and every slip exact', () => {
-    const seen = new Set<string>();
-    for (const seed of SEEDS) {
-      const q = build<NumericQuestion>('L13.num-wrong-quantity', seed);
-      const t = q.prompt.text;
-      const sold = num(t, /agreed to sell ([\d,]+) /);
-      const delivered = num(t, / delivered ([\d,]+) /);
-      const price = num(t, / at ₹ ([\d,]+) per /);
-      const market = num(t, /market price was ₹ ([\d,]+) per /);
-      expect(market > price).toBe(true);
-      let choice: string;
-      if (/decided to keep the contract quantity and reject the rest\./.test(t)) choice = 'keepContract';
-      else if (/decided to accept all the goods delivered\./.test(t)) choice = 'acceptAll';
-      else if (/decided to accept the goods delivered\./.test(t)) choice = 'acceptShort';
-      else throw new Error(`unclassified: ${t}`);
-      if (choice === 'acceptShort') expect(delivered < sold).toBe(true);
-      else expect(delivered > sold).toBe(true);
-      const kept = choice === 'keepContract' ? sold : delivered;
-      expect(q.answer, `seed ${seed}`).toBe(kept * price);
-      expect(q.tolerance).toBe(0);
-      const slips: Record<string, Record<string, number>> = {
-        acceptAll: {
-          'Paid only for the contract quantity.': sold * price,
-          'Priced the excess at the market rate.': sold * price + (delivered - sold) * market,
-          'Priced all the goods at the market rate.': delivered * market,
-        },
-        keepContract: { 'Paid for the rejected excess.': delivered * price, 'Used the market price.': sold * market },
-        acceptShort: { 'Paid the full contract price for goods not delivered.': sold * price, 'Used the market price.': delivered * market },
-      };
-      numErrors(q, slips[choice] ?? {}, `num-wrong-quantity ${seed}`);
-      expect(q.conventions).toContain('Give the answer in whole rupees.');
-      seen.add(choice);
-    }
-    expect([...seen].sort()).toEqual(['acceptAll', 'acceptShort', 'keepContract']);
-  });
-
-  it('num-buyer-neglect: Section 44 loss plus custody for the weeks after the time allowed; every slip exact', () => {
-    for (const seed of SEEDS) {
-      const q = build<NumericQuestion>('L13.num-buyer-neglect', seed);
-      const t = q.prompt.text;
-      expect(t).toMatch(/take delivery within the 7 days allowed by the contract/);
-      const weeks = num(t, /took delivery only (\d+) weeks after those 7 days had run out, without any excuse/);
-      const charge = num(t, /spent ₹ ([\d,]+) a week on storage and watch, a reasonable charge/);
-      const loss = num(t, /paid ₹ ([\d,]+) for extra handling caused by the delay/);
-      expect(q.conventions).toContain('The extra handling cost is a loss caused by the delay.');
-      expect(q.answer, `seed ${seed}`).toBe(weeks * charge + loss);
-      numErrors(q, {
-        'Claimed only the charge for care and custody.': weeks * charge,
-        'Claimed only the loss.': loss,
-        'Counted the 7 days allowed as part of the delay.': (weeks + 1) * charge + loss,
-      }, `buyer-neglect ${seed}`);
-      expect(q.errors.find((e) => e.key)?.mistake).toBe('Claimed only the charge for care and custody.');
-    }
-  });
-
   it('tf-instalments-acceptance: every statement and both verdicts', () => probeTf('L13.tf-instalments-acceptance', ACCEPTANCE));
-
-  it('set-excess-delivery: (a) Section 37(2), (b) all kept at the contract rate, (c) Section 39(1)', () => {
-    const seen = new Set<string>();
-    for (const seed of SEEDS) {
-      const q = build<SetQuestion>('L13.set-excess-delivery', seed);
-      const t = q.prompt.text;
-      const bought = num(t, /agreed to buy ([\d,]+) /);
-      const sent = num(t, / handed ([\d,]+) .+ to the railway/);
-      const price = num(t, / at ₹ ([\d,]+) per /);
-      const market = num(t, /market price was ₹ ([\d,]+) per /);
-      expect(sent > bought).toBe(true);
-      expect(rising(dates(t))).toBe(true);
-      expect(q.items.map((i) => [i.kind, i.marks])).toEqual([['mcq', 1], ['numeric', 2], ['tf', 2]]);
-      expect(q.marks).toBe(5);
-      const [a, b, c] = q.items as [McqQuestion, NumericQuestion, TfQuestion];
-      expect(answerText(a)).toMatch(QTY_EXCESS);
-      expect(keyText(a)).toMatch(QTY_SHORT);
-      mcqShape(a, `excess (a) ${seed}`);
-      expect(b.prompt.text).toMatch(/decides to keep all the goods/);
-      expect(b.answer, `seed ${seed}`).toBe(sent * price);
-      numErrors(b, { 'Paid only for the contract quantity.': bought * price, 'Priced the excess at the market rate.': bought * price + (sent - bought) * market }, `excess (b) ${seed}`);
-      const name = checkTf(c, DELIVERY, `excess (c) ${seed}`);
-      expect(name).toMatch(/^s39-/);
-      seen.add(name);
-    }
-    expect([...seen].sort()).toEqual(['s39-false', 's39-true']);
-  });
 });
 
 describe('L13 probe: coverage', () => {

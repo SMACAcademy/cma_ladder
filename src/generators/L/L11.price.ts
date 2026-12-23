@@ -2,26 +2,11 @@
  * L11 price (c6): the money consideration (Section 2(10)), its ascertainment (Section 9) and a price
  * to be fixed by a third party's valuation (Section 10).
  */
-import type { LongQuestion, NumericQuestion } from '@/content/types';
+import type { NumericQuestion } from '@/content/types';
 import { rich } from '@/content/rich';
 import type { Template } from '../api';
 import {
-  BULK,
-  FIRMS,
-  PEOPLE,
-  SGA,
-  WHOLE_ANSWER,
-  bankMcq,
-  err,
-  housePattern,
-  meta,
-  numericBody,
-  pickNames,
-  qtyText,
-  rupees,
-  rupeesIn,
-  type Body,
-  type McqScenario,
+  BULK, FIRMS, PEOPLE, SGA, WHOLE_ANSWER, bankMcq, err, meta, numericBody, pickNames, qtyText, rupees, rupeesIn, type Body, type McqScenario
 } from './L11.shared';
 
 export const ROUTE = {
@@ -126,73 +111,6 @@ export const mcqPriceRouteTemplate = bankMcq({
 
 // ---------------------------------------------------------------- c6: working out the price
 
-export const numPriceTemplate: Template<NumericQuestion> = {
-  ...meta('L11.num-price', 'c6', 'numeric', 'easy', 2),
-  generate(rng): Body<NumericQuestion> | null {
-    const [S = '', B = ''] = pickNames(rng, FIRMS, 2);
-    const g = rng.pick(BULK);
-    const qty = rng.step(g.qty[0], g.qty[1], g.qty[2]);
-    const list = rng.step(g.low, g.high, 100);
-    if (rng.bool()) {
-      const off = rng.pick([50, 100, 150, 200]);
-      const early = list + rng.pick([-300, -200, 200, 300]);
-      const answer = qty * (list - off);
-      return numericBody({
-        prompt: rich(
-          `${S} agreed to supply ${qtyText(qty)} ${g.units} of ${g.name} to ${B} at the rate published by the local market committee on the day of delivery, less ${rupees(off)} per ${g.unit}. On the day of the contract the rate was ${rupees(early)} per ${g.unit}; on the day of delivery it was ${rupees(list)} per ${g.unit}. How much must ${B} pay?`,
-        ),
-        conventions: [SGA, WHOLE_ANSWER],
-        hints: ['Section 9(1): the contract fixes the manner, so follow it exactly.', 'Which day’s rate does the contract name?'],
-        working: [
-          { title: 'Rate under the contract', text: `${rupees(list)} − ${rupees(off)} = ${rupees(list - off)}` },
-          { title: 'Quantity × rate', text: `${qtyText(qty)} × ${rupees(list - off)} = ${rupees(answer)}` },
-        ],
-        explanation: `The price is fixed in the manner the contract agreed: ${rupees(answer)}.`,
-        answer,
-        errors: [
-          err(qty * (early - off), 'Used the rate on the day of the contract.', 'The contract names the rate on the day of delivery.', true),
-          err(qty * list, 'Left out the agreed deduction.', 'The contract takes a fixed sum off the rate.'),
-          err(qty * (list + off), 'Added the deduction.', 'The contract says less, so the sum comes off the rate.'),
-        ],
-      });
-    }
-    const pct = rng.pick([2, 4, 5, 10]);
-    const rate = (list * (100 - pct)) / 100;
-    const answer = qty * rate;
-    return numericBody({
-      prompt: rich(
-        `For three years, ${S} has billed ${B} for ${g.name} at its list price less ${pct}%, and ${B} has always paid on those terms. ${B} now orders ${qtyText(qty)} ${g.units}, and the order says nothing about price. The list price is ${rupees(list)} per ${g.unit}. How much must ${B} pay?`,
-      ),
-      conventions: [SGA, WHOLE_ANSWER],
-      hints: ['Section 9(1): the price may be determined by the course of dealing.'],
-      working: [
-        { title: 'Rate by the course of dealing', text: `${rupees(list)} less ${pct}% = ${rupees(rate)}` },
-        { title: 'Quantity × rate', text: `${qtyText(qty)} × ${rupees(rate)} = ${rupees(answer)}` },
-      ],
-      explanation: `The course of dealing fixes the rate at list price less ${pct}%: ${rupees(answer)}.`,
-      answer,
-      errors: [
-        err(qty * list, 'Ignored the course of dealing.', 'The settled practice between the two gives the discount, though the order is silent.', true),
-        err((qty * list * pct) / 100, 'Worked out the discount and stopped.', 'The discount comes off the list price; it is not the price.'),
-        err((qty * list * (100 + pct)) / 100, 'Added the discount.', 'A discount comes off the list price.'),
-      ],
-    });
-  },
-  verify(q) {
-    const t = q.prompt.text;
-    const qty = Number(/ ([\d,]+) (?:quintals|bales)/.exec(t)?.[1]?.replace(/,/g, ''));
-    const money = rupeesIn(t);
-    if (!qty) return false;
-    if (/less ₹/.test(t)) {
-      const [off, , late] = money;
-      return off !== undefined && late !== undefined && q.answer === qty * (late - off);
-    }
-    const pct = Number(/less (\d+)%/.exec(t)?.[1]);
-    const [list] = money;
-    return list !== undefined && pct > 0 && Math.abs(q.answer - (qty * list * (100 - pct)) / 100) < 1e-6;
-  },
-};
-
 export const numValuationTemplate: Template<NumericQuestion> = {
   ...meta('L11.num-valuation', 'c6', 'numeric', 'medium', 2),
   generate(rng): Body<NumericQuestion> | null {
@@ -230,69 +148,4 @@ export const numValuationTemplate: Template<NumericQuestion> = {
 
 // ---------------------------------------------------------------- c6: long case
 
-export const longPriceCaseTemplate: Template<LongQuestion> = {
-  ...meta('L11.long-price-case', 'c6', 'long', 'complex', 7),
-  generate(rng): Body<LongQuestion> | null {
-    const [S = '', B = ''] = pickNames(rng, FIRMS, 2);
-    const [V = ''] = pickNames(rng, PEOPLE, 1);
-    const g = rng.pick(BULK);
-    const qty = rng.step(g.qty[0], g.qty[1], g.qty[2]);
-    const part = Math.round(qty / 2);
-    const fair = rng.step(g.low, g.high, 100);
-    const pay = part * fair;
-    const variant = rng.pick(['fault', 'silent'] as const);
-    const partB =
-      variant === 'fault'
-        ? `${V} could not make the valuation because ${B} would not allow ${V} to inspect the goods`
-        : `the contract had said nothing at all about the price, and the two firms had never dealt before`;
-    const variation =
-      variant === 'fault'
-        ? `Variation: under Section 10(2), where the third party is prevented from making the valuation by the fault of the seller or buyer, the party not at fault may sue the party at fault for damages; ${B} prevented the valuation.`
-        : `Variation: there is then no valuer, so Section 10 is out of the case; under Section 9(2), where the price is not determined by the contract, an agreed manner or the course of dealing, the buyer pays a reasonable price.`;
-    const variationConclusion =
-      variant === 'fault'
-        ? `Variation conclusion: ${S} may sue ${B} for damages, besides the reasonable price for the goods delivered and appropriated.`
-        : `Variation conclusion: the contract stands, and ${B} must pay a reasonable price for the goods sold, which is a question of fact.`;
-    return {
-      prompt: rich(
-        `${S} agreed to sell ${qtyText(qty)} ${g.units} of ${g.name} to ${B} at a price to be fixed by ${V}, a valuer. ${S} delivered ${qtyText(part)} ${g.units}, and ${B} used them in its business. ${V} then fell ill and could not make the valuation. A reasonable price on the facts is found to be ${rupees(fair)} per ${g.unit}.
-
-(a) ${S} demands that ${B} take the rest of the goods and pay for all ${qtyText(qty)} ${g.units}. Advise ${B}.
-(b) What would your answer be if ${partB}?`,
-      ),
-      conventions: [SGA, 'Nothing has been paid so far.'],
-      hints: ['Section 10(1) and its proviso decide part (a).', 'In part (b), ask whether the failure of the price is anyone’s fault, or whether a valuer was agreed at all.'],
-      working: [{ title: 'Plan the answer', text: 'Provision (Section 10(1) and its proviso) → facts applied → conclusion for (a); then the changed facts of (b) and their conclusion.' }],
-      explanation: `The agreement is avoided as to the goods not delivered, and ${B} pays a reasonable price for the goods delivered and appropriated. On the changed facts: ${variationConclusion.replace(/^Variation conclusion: /, '')}`,
-      steps: [
-        {
-          text: 'Provision: under Section 10(1), where there is an agreement to sell goods on the terms that the price is to be fixed by the valuation of a third party, and that party cannot or does not make the valuation, the agreement is avoided; but if the goods or any part of them have been delivered to and appropriated by the buyer, the buyer must pay a reasonable price for them.',
-          marks: 2,
-        },
-        {
-          text: `Facts applied: ${V} could not value the goods, and neither party was to blame, so the agreement is avoided. ${B} has received ${qtyText(part)} ${g.units} and used them, so those goods have been delivered and appropriated: ${qtyText(part)} × ${rupees(fair)} = ${rupees(pay)}.`,
-          marks: 2,
-        },
-        { text: `Conclusion: ${B} need not take the rest of the goods, and must pay a reasonable price of ${rupees(pay)} for the goods delivered and appropriated.`, marks: 1 },
-        { text: variation, marks: 1 },
-        { text: variationConclusion, marks: 1 },
-      ],
-    };
-  },
-  verify(q) {
-    const t = q.prompt.text;
-    const part = Number(/ delivered ([\d,]+) /.exec(t)?.[1]?.replace(/,/g, ''));
-    const [fair] = rupeesIn(t);
-    if (!part || fair === undefined) return false;
-    const fault = /would not allow/.test(t);
-    return (
-      housePattern(q) &&
-      /^Provision: under Section 10\(1\)/.test(q.steps[0]?.text ?? '') &&
-      (q.steps[2]?.text ?? '').includes(`a reasonable price of ${rupees(part * fair)} for the goods delivered`) &&
-      (fault ? /^Variation: under Section 10\(2\)/ : /under Section 9\(2\)/).test(q.steps[3]?.text ?? '') &&
-      (fault ? / may sue .+ for damages/ : /must pay a reasonable price/).test(q.steps[4]?.text ?? '')
-    );
-  },
-};
-
-export const priceTemplates: Template[] = [mcqPriceRouteTemplate, numPriceTemplate, numValuationTemplate, longPriceCaseTemplate] as Template[];
+export const priceTemplates: Template[] = [mcqPriceRouteTemplate,] as Template[];

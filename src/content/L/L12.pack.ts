@@ -6,7 +6,7 @@
  */
 import { formatRupees as r } from '@/engine/math/money';
 import { cardsLevel, definePack, lessonLevel, questionLevel } from '../pack';
-import type { Card, Concept, LessonBlock, Question } from '../types';
+import type { Card, Concept, LessonBlock, McqQuestion, OptionId, Question } from '../types';
 
 const T = 'L12';
 const ACT = 'Answer under the Sale of Goods Act, 1930.';
@@ -48,7 +48,7 @@ const concepts: Concept[] = [
   {
     id: 'c6',
     title: 'Implied warranties',
-    oneLiner: 'The buyer is to enjoy quiet possession, the goods are to be free from undisclosed charges, and usage of trade may annex a warranty as to quality.',
+    oneLiner: 'The buyer is to enjoy quiet possession, the goods are to be free from undisclosed charges, usage of trade may add a term as to quality, and the parties may leave implied terms out.',
     links: ['c3', 'c1'],
   },
   {
@@ -93,17 +93,26 @@ const lessonChecks: Question[] = [
     templateId: 'lesson',
     topicId: T,
     conceptId: 'c2',
-    kind: 'tf',
+    kind: 'mcq',
     difficulty: 'easy',
-    marks: 2,
-    prompt: { text: `${TF_ASK}\n\nHad Kaveri Cold Chain used the cold-room unit for five months before finding the fault, it could still have rejected the unit.` },
+    marks: 1,
+    prompt: { text: 'Suppose Kaveri Cold Chain had used the cold-room unit for five months before finding the fault. The contract is not severable. What could it still do?' },
     conventions: [ACT],
     hints: ['What does keeping and using the goods amount to?'],
-    working: [{ title: 'Check the statement', text: 'Using the unit for five months is acceptance; the contract was not severable.' }],
-    explanation: 'False. After acceptance under a contract that is not severable, the breach of condition can be treated only as a breach of warranty (Section 13(2)).',
-    answer: false,
-    reason: 'Under Section 13(2), once the buyer has accepted the goods under a contract that is not severable, the breach of a condition can be treated only as a breach of warranty, so only damages would remain.',
-    errors: [{ value: true, mistake: 'Thought the right to reject survives acceptance.', why: 'Acceptance under a contract that is not severable limits the buyer to damages.', key: true }],
+    working: [{ title: 'Apply the rule', text: 'Section 13(2): after acceptance under a contract that is not severable, the breach of a condition can be treated only as a breach of warranty.' }],
+    explanation: 'Section 13(2): after acceptance under a contract that is not severable, the breach of a condition can be treated only as a breach of warranty.',
+    options: [
+      { id: 'a', text: 'Reject the unit and recover the price' },
+      { id: 'b', text: 'Claim damages, but not reject the unit' },
+      { id: 'c', text: 'Nothing, as acceptance ends every claim' },
+      { id: 'd', text: 'Reject the unit, but pay for five months of use' },
+    ],
+    answer: 'b',
+    errors: [
+      { value: 'a', mistake: 'Thought that the right to reject survives acceptance.', why: 'Five months of use is acceptance.', key: true },
+      { value: 'd', mistake: 'Mixed two remedies.', why: 'After acceptance there is no right to reject.' },
+      { value: 'c', mistake: 'Took too much away.', why: 'The breach can still be treated as a breach of warranty.' },
+    ],
   },
 ];
 
@@ -131,7 +140,7 @@ const lesson: LessonBlock[] = [
     type: 'text',
     md: [
       '**From the story to the rules**',
-      '• **Condition and warranty (Section 12).** A condition is a stipulation essential to the main purpose of the contract; its breach gives a right to treat the contract as repudiated. A warranty is collateral to the main purpose; its breach gives a claim for damages but not a right to reject. Which it is depends on the construction of the contract, and a term may be a condition though called a warranty.',
+      '• **Condition and warranty (Section 12).** A condition is a term essential to the main purpose of the contract; its breach gives a right to treat the contract as repudiated. A warranty is collateral to the main purpose; its breach gives a claim for damages but not a right to reject. Which it is depends on the construction of the contract, and a term may be a condition though called a warranty.',
       '• **Time (Section 11).** Unless the contract shows otherwise, time of payment is not of the essence. Whether any other time, such as a delivery date, is of the essence depends on the terms.',
       '• **Condition treated as warranty (Section 13).** The buyer may waive a condition, or elect to treat its breach as a breach of warranty. Where the contract is not severable and the buyer has accepted the goods, the breach of a condition can be treated only as a breach of warranty, unless the contract says otherwise.',
       '• **Caveat emptor (Section 16).** Let the buyer beware: apart from the exceptions, nothing is implied about quality or fitness. The exceptions are the implied conditions in the table below, usage of trade, and fraud or active concealment by the seller.',
@@ -144,7 +153,7 @@ const lesson: LessonBlock[] = [
       head: ['Term', 'Section', 'Condition or warranty', 'Limit to watch'],
       rows: [
         ['Seller has a right to sell (in an agreement to sell, will have it when the property is to pass)', 'Section 14(a)', 'Condition', 'Applies to every seller'],
-        ['Buyer shall have and enjoy quiet possession', 'Section 14(b)', 'Warranty', 'Damages only'],
+        ['Buyer is to enjoy quiet possession', 'Section 14(b)', 'Warranty', 'Damages only'],
         ['Goods free from charges in favour of a third party', 'Section 14(c)', 'Warranty', 'Only charges not declared or known to the buyer'],
         ['Goods correspond with the description (and with both, if by sample and description)', 'Section 15', 'Condition', 'Applies whether or not the seller is a dealer'],
         ['Reasonably fit for a purpose made known', 'Section 16(1)', 'Condition', 'Buyer relies on a seller who supplies such goods; none for an article bought by trade name'],
@@ -158,7 +167,7 @@ const lesson: LessonBlock[] = [
     type: 'steps',
     title: 'Worked case: answering for Kaveri Cold Chain',
     steps: [
-      { title: 'Provision', md: 'Section 12(2): a condition is a stipulation essential to the main purpose; its breach allows the buyer to treat the contract as repudiated. Section 12(3): a warranty is collateral; its breach gives damages only. Section 13 limits the buyer to damages only after waiver, election or acceptance.' },
+      { title: 'Provision', md: 'Section 12(2): a condition is a term essential to the main purpose; its breach allows the buyer to treat the contract as repudiated. Section 12(3): a warranty is collateral; its breach gives damages only. Section 13 limits the buyer to damages only after waiver, election or acceptance.' },
       { title: 'Facts applied', md: 'Holding 2 °C with 3,000 kg is the whole purpose of the purchase, so it is a condition. Kaveri refused the unit on the day of the test: no waiver, no election, no acceptance. The free clock is collateral, so it is a warranty.' },
       { title: 'Conclusion', md: 'Kaveri may reject the unit and treat the contract as repudiated. For the missing clock alone, Kaveri could claim only damages. The plea of caveat emptor fails, because the express condition was broken.' },
       { title: 'Variation', md: 'Had Kaveri used the unit for five months before complaining, it would have accepted the goods under a contract that is not severable. Section 13(2) would then limit Kaveri to damages.' },
@@ -187,9 +196,9 @@ const card = (n: number, conceptId: string, front: string, back: string, example
 });
 
 const cards: Card[] = [
-  card(1, 'c1', 'Condition (Section 12(2))', 'A stipulation essential to the main purpose of the contract; its breach gives the buyer a right to treat the contract as repudiated.', `A tractor bought for ${r(780000)} must have a 50 horsepower engine to pull the buyer’s harvester: a condition.`, 'Calling every written term a condition.'),
-  card(2, 'c1', 'Warranty (Section 12(3))', 'A stipulation collateral to the main purpose; its breach gives a claim for damages but not a right to reject the goods.', `A free dust cover promised with a ${r(45000)} sewing machine: a warranty.`, 'Rejecting the goods for the breach of a side promise.'),
-  card(3, 'c1', 'Does the label decide? (Section 12(4))', 'No. It depends on the construction of the contract; a stipulation may be a condition though called a warranty.', `A "warranty" that a ${r(160000)} generator carries 40 kilowatts, the only load it is bought for, is a condition.`, 'Going by the word the parties used.'),
+  card(1, 'c1', 'Condition (Section 12(2))', 'A term essential to the main purpose of the contract; its breach gives the buyer a right to treat the contract as repudiated.', `A tractor bought for ${r(780000)} must have a 50 horsepower engine to pull the buyer’s harvester: a condition.`, 'Calling every written term a condition.'),
+  card(2, 'c1', 'Warranty (Section 12(3))', 'A term collateral to the main purpose; its breach gives a claim for damages but not a right to reject the goods.', `A free dust cover promised with a ${r(45000)} sewing machine: a warranty.`, 'Rejecting the goods for the breach of a side promise.'),
+  card(3, 'c1', 'Does the label decide? (Section 12(4))', 'No. It depends on the construction of the contract; a term may be a condition though called a warranty.', `A "warranty" that a ${r(160000)} generator carries 40 kilowatts, the only load it is bought for, is a condition.`, 'Going by the word the parties used.'),
   card(4, 'c1', 'Time of payment (Section 11)', 'Not of the essence unless a different intention appears from the contract; any other time, such as delivery, depends on the terms.', `Payment of ${r(90000)} made a week late under a contract silent on the point: the seller cannot repudiate.`, 'Treating every time limit as essential, or none.'),
   card(5, 'c2', 'Waiver and election (Section 13(1))', 'The buyer may waive a condition, or elect to treat its breach as a breach of warranty and keep the goods.', `Buyer keeps an under-powered pump and asks for ${r(5000)} compensation: the election is made, and rejection is gone.`, 'Thinking the buyer can later change course and reject.'),
   card(6, 'c2', 'Acceptance of goods (Section 13(2))', 'Where the contract is not severable and the buyer has accepted the goods, the breach of a condition can be treated only as a breach of warranty, unless the contract says otherwise.', `An oven bought for ${r(120000)} and used for four months before the fault is found: damages only.`, 'Thinking delivery alone, rather than acceptance, ends the right to reject.'),
@@ -204,6 +213,8 @@ const cards: Card[] = [
   card(15, 'c6', 'Usage of trade (Section 16(3)) and express terms (Section 16(4))', 'Usage of trade may annex a condition or warranty as to quality or fitness; an express term does not negative an implied one unless inconsistent with it.', `An express promise that a ${r(60000)} compressor has a one-year service plan does not remove its merchantable quality.`, 'Thinking any express term replaces the implied ones.'),
   card(16, 'c7', 'Caveat emptor (Section 16)', 'Let the buyer beware: apart from the exceptions, there is no implied condition or warranty as to quality or fitness for any particular purpose.', `A buyer picks a ${r(15000)} heater on the buyer’s own judgment for a use never mentioned: the risk is the buyer’s.`, 'Reading the rule as "the seller is never responsible".'),
   card(17, 'c7', 'Exceptions to caveat emptor', 'Fitness for a purpose made known, merchantable quality, description, sample, usage of trade, and fraud or active concealment by the seller.', `A private seller paints over a crack in a ${r(70000)} machine: caveat emptor gives no protection.`, 'Forgetting that a private seller who conceals a defect is liable too.'),
+  card(18, 'c6', 'Dangerous goods: the duty to warn', 'A seller who knows that goods are dangerous must warn a buyer who does not know it. If not, the seller pays for the harm done.', 'A tin of powder that burns the skin when it is opened, sold without a word of warning.', 'Thinking that good quality is a full answer.'),
+  card(19, 'c6', 'Leaving out implied terms (Section 62)', 'An implied term may be removed or varied by express agreement, by the course of dealing between the parties, or by a usage that binds both.', '“Sold as it stands, with no promise as to quality” leaves out the implied terms on quality.', 'Thinking that the implied terms are compulsory.'),
 ];
 
 // ---------------------------------------------------------------- hand-written questions
@@ -218,6 +229,26 @@ const base = (n: number, conceptId: string, kind: Question['kind'], difficulty: 
   marks,
 });
 
+type Opt = [text: string, mistake?: string, why?: string];
+
+/** A four-option question; `opts[0]` is right, `opts[1]` is the key mistake and `order` says which stands at a, b, c, d. */
+function ask(n: number, conceptId: string, difficulty: McqQuestion['difficulty'], text: string, opts: Opt[], order: string, hint: string, working: string): McqQuestion {
+  const ids: OptionId[] = ['a', 'b', 'c', 'd'];
+  const at = [...order].map(Number);
+  return {
+    ...base(n, conceptId, 'mcq', difficulty, 1),
+    kind: 'mcq',
+    prompt: { text },
+    conventions: [ACT],
+    hints: [hint],
+    working: [{ title: 'Apply the rule', text: working }],
+    explanation: `${opts[0]?.[0]}. ${working}`,
+    options: at.map((k, i) => ({ id: ids[i] as OptionId, text: opts[k]?.[0] ?? '' })),
+    answer: ids[at.indexOf(0)] as OptionId,
+    errors: opts.slice(1).map((o, i) => ({ value: ids[at.indexOf(i + 1)] as OptionId, mistake: o[1] ?? '', why: o[2] ?? '', ...(i === 0 ? { key: true as const } : {}) })),
+  };
+}
+
 const handwritten: Question[] = [
   {
     ...base(1, 'c1', 'tf', 'easy', 2),
@@ -225,10 +256,10 @@ const handwritten: Question[] = [
     prompt: { text: `${TF_ASK}\n\nA term that the contract between Sunita Rao and Malabar Stores calls a "warranty" can never be treated as a condition.` },
     conventions: [ACT],
     hints: ['What does Section 12(4) say about labels?'],
-    working: [{ title: 'Check the statement', text: 'Section 12(4): a stipulation may be a condition though called a warranty in the contract.' }],
+    working: [{ title: 'Check the statement', text: 'Section 12(4): a term may be a condition though called a warranty in the contract.' }],
     explanation: 'False. The construction of the contract, not the label, decides whether a term is a condition or a warranty.',
     answer: false,
-    reason: 'Under Section 12(4), whether a stipulation is a condition or a warranty depends on the construction of the contract, and a stipulation may be a condition though called a warranty.',
+    reason: 'Under Section 12(4), whether a term is a condition or a warranty turns on the construction of the contract, and a term may be a condition though called a warranty.',
     errors: [{ value: true, mistake: 'Went by the label the parties used.', why: 'The substance of the term decides.', key: true }],
   },
   {
@@ -241,7 +272,7 @@ const handwritten: Question[] = [
     explanation: 'The buyer’s right to have and enjoy quiet possession is an implied warranty.',
     options: [
       { id: 'a', text: 'That the seller has a right to sell the goods.' },
-      { id: 'b', text: 'That the buyer shall have and enjoy quiet possession of the goods.' },
+      { id: 'b', text: 'That the buyer is to enjoy quiet possession of the goods.' },
       { id: 'c', text: 'That the goods correspond with their description.' },
       { id: 'd', text: 'That goods bought by description from a dealer are of merchantable quality.' },
     ],
@@ -291,11 +322,11 @@ const handwritten: Question[] = [
     prompt: { text: `Rekha Pillai buys 40 bags of cumin seed from Sahyadri Agencies for ${r(320000)} on the basis of a sample. On delivery, Sahyadri Agencies insists that Rekha sign for the sealed bags and pay before opening any of them. Which implied condition is Sahyadri Agencies denying Rekha?` },
     conventions: [ACT],
     hints: ['Section 17 implies three conditions in a sale by sample.'],
-    working: [{ title: 'Apply the rule', text: 'Section 17(2)(b): the buyer shall have a reasonable opportunity of comparing the bulk with the sample.' }],
+    working: [{ title: 'Apply the rule', text: 'Section 17(2)(b): the buyer shall have a reasonable opportunity to compare the bulk with the sample.' }],
     explanation: 'Refusing Rekha any chance to compare the bulk with the sample denies the second condition implied in a sale by sample.',
     options: [
       { id: 'a', text: 'That the bulk shall correspond with the sample in quality.' },
-      { id: 'b', text: 'That the buyer shall have a reasonable opportunity of comparing the bulk with the sample.' },
+      { id: 'b', text: 'That the buyer shall have a reasonable opportunity to compare the bulk with the sample.' },
       { id: 'c', text: 'That the seller has a right to sell the goods.' },
       { id: 'd', text: 'None: a buyer by sample must take the goods as delivered.' },
     ],
@@ -339,24 +370,24 @@ const handwritten: Question[] = [
       { value: 'd', mistake: 'Looked only for fitness for purpose.', why: 'The exception here is concealment, not a purpose made known.' },
     ],
   },
-  {
-    ...base(8, 'c5', 'long', 'complex', 7),
-    kind: 'long',
-    prompt: {
-      text: `Farida Shaikh buys 20 kg of cashew nuts, described in the price list as "W240 grade, fresh", from Aravalli Agencies, a dry-fruit dealer, for ${r(19000)}. The nuts were packed in sealed tins, and Farida did not open any before buying. Mould inside the tins makes the family members who eat the nuts ill. Aravalli Agencies says it could not have known, as the tins were sealed.\n\nAdvise Farida. What would be your answer if Farida had opened the tins in the shop, and the mould had been plainly visible?`,
-    },
-    conventions: [ACT],
-    hints: ['Name the implied condition that covers food bought by description from a dealer, with its section and proviso.', 'Apply it, conclude, then do the same for the changed facts.'],
-    working: [{ title: 'Plan the answer', text: 'Provision, facts applied and conclusion for the main question; then the variation applied and its conclusion.' }],
-    explanation: 'Aravalli Agencies has broken the implied condition of merchantable quality and wholesomeness, and is liable though it did not know. On the changed facts: the examination proviso would apply and Farida would bear the loss.',
-    steps: [
-      { text: 'Provision: Under Section 16(2), where goods are bought by description from a seller who deals in goods of that description, there is an implied condition that the goods are of merchantable quality, which for eatables includes being wholesome; but if the buyer has examined the goods, there is no implied condition as regards defects that the examination ought to have revealed.', marks: 2 },
-      { text: 'Facts applied: Farida bought the nuts by description from a dealer in dry fruit, without examining them. Mouldy nuts that make people ill are neither merchantable nor wholesome, and the seller’s lack of knowledge does not matter.', marks: 2 },
-      { text: 'Conclusion: Aravalli Agencies has broken the implied condition, and Farida may recover the price and damages for the illness caused.', marks: 1 },
-      { text: 'Variation: If Farida had opened the tins and the mould had been plainly visible, the examination ought to have revealed the defect, so the proviso to Section 16(2) would apply.', marks: 1 },
-      { text: 'Variation conclusion: There would be no implied condition as to the mould; caveat emptor would apply and Farida would bear the loss.', marks: 1 },
-    ],
-  },
+  ask(9, 'c5', 'complex', 'Farida buys sealed tins of cashew nuts by description from Aravalli Agencies, a dealer in dry fruit. Mould inside makes the family ill. The dealer could not have known. Is it liable?', [
+    ['Yes, as food bought by description from a dealer must be fit to eat'],
+    ['No, as the dealer could not have known of the mould', 'Asked for knowledge.', 'The implied condition does not depend on what the seller knew.'],
+    ['No, as Farida could have opened a tin in the shop', 'Took a chance to examine for an examination.', 'Only an examination actually made can take the condition away.'],
+    ['Yes, as the dealer must have been careless', 'Reached the result by a wrong rule.', 'No carelessness is shown, and none is needed.'],
+  ], '1203', 'What must food bought from a dealer be?', 'Section 16(2): goods bought by description from a dealer must be merchantable, which for food includes being fit to eat.'),
+  ask(10, 'c6', 'medium', 'Hemant sells Zoya a car and does not mention that a finance company has a charge of ₹ 60,000 on it. Zoya pays the company to keep the car. What can Zoya claim from Hemant?', [
+    ['Damages, for breach of an implied warranty'],
+    ['The whole price, for breach of the condition as to title', 'Took a charge for a lack of title.', 'Hemant owned the car and had a right to sell it.'],
+    ['Nothing, as Zoya should have asked about charges', 'Applied caveat emptor to a charge.', 'The seller must disclose it.'],
+    ['The whole price, for breach of an implied warranty', 'Gave a warranty the remedy for a condition.', 'The breach of a warranty gives damages only.'],
+  ], '2013', 'Is a charge the same as a lack of title?', 'Section 14(c): the goods are to be free from any charge that was not declared to the buyer. It is a warranty, so the remedy is damages.'),
+  ask(11, 'c1', 'complex', 'A contract for a machine calls three terms “warranties”: it must print 5,000 sheets an hour, the only reason for the purchase; it comes with a free cover; and the seller will send a manual. Which of them can be a condition?', [
+    ['The term on 5,000 sheets an hour'],
+    ['None, as the contract calls all three warranties', 'Went by the label.', 'Section 12(4): the construction of the contract decides.'],
+    ['All three, as all are in the contract', 'Treated every written term as essential.', 'The cover and the manual are side terms.'],
+    ['The terms on the cover and the manual', 'Turned the test round.', 'These are collateral to the main purpose.'],
+  ], '3102', 'Which term is the reason for the purchase?', 'A term essential to the main purpose is a condition, though the contract calls it a warranty (Section 12(4)).'),
 ];
 
 // ---------------------------------------------------------------- ladder
@@ -366,59 +397,26 @@ const hw = (...ns: number[]) => ns.map((n) => `hw:${T}:${String(n).padStart(2, '
 const ladder = [
   lessonLevel(T, 1, 'Lesson: conditions, warranties and caveat emptor'),
   cardsLevel(T, 2, 'Cards: the terms and their sections'),
-  questionLevel(T, 3, 'recognition', 'Condition, warranty or implied term?', 10, 0.8, {
-    kinds: ['tf', 'mcq'],
-    difficulty: ['easy'],
-    handwrittenIds: hw(1, 2),
-  }),
-  questionLevel(T, 4, 'practice', 'Remedies and time', 8, 0.7, {
-    kinds: ['mcq', 'tf'],
-    difficulty: ['easy', 'medium'],
-    conceptIds: ['c1', 'c2'],
-    handwrittenIds: hw(4),
-  }),
-  questionLevel(T, 5, 'guided', 'Title, description and sample', 6, 0.7, {
-    kinds: ['mcq', 'tf'],
-    difficulty: ['easy', 'medium'],
-    conceptIds: ['c3', 'c4'],
-    handwrittenIds: hw(3, 5),
-  }, { hintsOpen: true }),
-  questionLevel(T, 6, 'medium', 'Fitness and merchantable quality', 6, 0.7, {
-    templateIds: ['L12.mcq-fitness-for-purpose', 'L12.mcq-merchantable-quality', 'L12.tf-quality-fitness', 'L12.mcq-implied-warranty', 'L12.tf-implied-warranties'],
-    handwrittenIds: hw(6),
-  }),
-  questionLevel(T, 7, 'medium', 'Let the buyer beware', 6, 0.7, {
-    templateIds: ['L12.mcq-caveat-emptor-exception', 'L12.tf-caveat-emptor', 'L12.mcq-caveat-emptor-applies'],
-    handwrittenIds: hw(7),
-  }),
-  questionLevel(T, 8, 'complex', 'Harder cases', 6, 0.7, {
-    kinds: ['mcq', 'tf', 'set'],
-    difficulty: ['complex'],
-  }),
-  questionLevel(T, 9, 'mixed', 'Mixed review', 10, 0.7, {
-    kinds: ['tf', 'mcq', 'set', 'long'],
-    difficulty: ['easy', 'medium', 'complex'],
-  }),
-  questionLevel(T, 10, 'challenge', 'Challenge', 10, 0.6, {
-    kinds: ['tf', 'mcq'],
-    difficulty: ['medium', 'complex'],
-  }),
-  questionLevel(T, 11, 'long', 'Case answers', 2, 0.6, {
-    templateIds: ['L12.long-case-remedy', 'L12.long-case-caveat-emptor', 'L12.set-case-remedy', 'L12.set-case-caveat-emptor', 'L12.long-implied-conditions', 'L12.long-caveat-emptor-exceptions'],
-    handwrittenIds: hw(8),
-  }),
+  questionLevel(T, 3, 'recognition', 'Condition, warranty or implied term?', 10, 0.8, { kinds: ['tf', 'mcq'], difficulty: ['easy'], handwrittenIds: hw(1, 2) }),
+  questionLevel(T, 4, 'practice', 'Remedies and time', 8, 0.7, { kinds: ['mcq', 'tf'], difficulty: ['easy', 'medium'], conceptIds: ['c1', 'c2'], handwrittenIds: hw(4) }),
+  questionLevel(T, 5, 'guided', 'Title, description and sample', 6, 0.7, { kinds: ['mcq', 'tf'], difficulty: ['easy', 'medium'], conceptIds: ['c3', 'c4'], handwrittenIds: hw(3, 5) }, { hintsOpen: true }),
+  questionLevel(T, 6, 'medium', 'Fitness, quality and warranties', 8, 0.7, { kinds: ['mcq', 'tf'], difficulty: ['easy', 'medium'], conceptIds: ['c5', 'c6'], handwrittenIds: hw(6, 10) }),
+  questionLevel(T, 7, 'medium', 'Let the buyer beware', 6, 0.7, { templateIds: ['L12.mcq-caveat-emptor-exception', 'L12.tf-caveat-emptor', 'L12.mcq-caveat-emptor-applies'], handwrittenIds: hw(7) }),
+  questionLevel(T, 8, 'complex', 'Harder cases', 8, 0.7, { kinds: ['mcq', 'tf'], difficulty: ['complex'], handwrittenIds: hw(9, 11) }),
+  questionLevel(T, 9, 'mixed', 'Mixed review', 12, 0.7, { kinds: ['tf', 'mcq'], difficulty: ['easy', 'medium', 'complex'] }),
+  questionLevel(T, 10, 'challenge', 'Challenge: exam pace', 12, 0.6, { kinds: ['mcq'], difficulty: ['medium', 'complex'] }, { timerSeconds: 72 }),
 ];
 
 // ---------------------------------------------------------------- glossary
 
 const glossary = [
   { term: 'Stipulation', definition: 'A term of a contract of sale; it is either a condition or a warranty.' },
-  { term: 'Condition', definition: 'A stipulation essential to the main purpose of the contract, whose breach gives a right to treat the contract as repudiated (Section 12(2)).' },
-  { term: 'Warranty', definition: 'A stipulation collateral to the main purpose of the contract, whose breach gives a claim for damages but not a right to reject the goods (Section 12(3)).' },
+  { term: 'Condition', definition: 'A term essential to the main purpose of the contract, whose breach gives a right to treat the contract as repudiated (Section 12(2)).' },
+  { term: 'Warranty', definition: 'A term collateral to the main purpose of the contract, whose breach gives a claim for damages but not a right to reject the goods (Section 12(3)).' },
   { term: 'Repudiation', definition: 'Treating the contract as at an end: the buyer rejects the goods and need not pay, or recovers the price paid.' },
   { term: 'Waiver', definition: 'The buyer giving up a condition that the seller was to fulfil (Section 13(1)).' },
   { term: 'Severable contract', definition: 'A contract whose goods are delivered and paid for in separate parts, each treated on its own; acceptance of one part does not bind the buyer as to the others.' },
-  { term: 'Implied term', definition: 'A condition or warranty that the Act reads into a contract of sale unless the circumstances show a different intention.' },
+  { term: 'Implied term', definition: 'A condition or warranty that the Act reads into a contract of sale unless the parties show another intention.' },
   { term: 'Sale by description', definition: 'A sale in which the buyer relies on a description of the goods, such as a variety, grade, model or catalogue entry.' },
   { term: 'Sale by sample', definition: 'A sale in which a term of the contract, express or implied, makes the sample the standard for the bulk (Section 17).' },
   { term: 'Merchantable quality', definition: 'Fit to be sold under the description used, and fit for the ordinary use of such goods, without hidden defects.' },
@@ -436,7 +434,7 @@ export const pack = definePack({
     unitTitle: 'Sale of Goods Act, 1930',
     title: 'Conditions and warranties',
     summary:
-      'Conditions and warranties and the remedy for breaking each, stipulations as to time, when a condition is treated as a warranty, the implied conditions as to title, description, sample, fitness and merchantable quality, the implied warranties, and caveat emptor with its exceptions.',
+      'Conditions and warranties and the remedy for breaking each, stipulations as to time, when a condition is treated as a warranty, the implied conditions as to title, description, sample, fitness and merchantable quality, the implied warranties, how implied terms are left out, and caveat emptor with its exceptions.',
     theory: true,
   },
   concepts,

@@ -6,15 +6,14 @@
  * branch of a set or long answer) every seed drew, failing if a case never appears.
  */
 import { describe, expect, it } from 'vitest';
-import type { LongQuestion, McqQuestion, Question, SetQuestion, TfQuestion } from '@/content/types';
+import type { McqQuestion, Question, TfQuestion } from '@/content/types';
 import { buildQuestion } from '@/generators/api';
 import { visibleStrings } from '@/generators/harness';
 import { templates } from '@/generators/L/L12';
+import { sceneTemplates } from '@/generators/L/L12.scenes';
 
 const SEEDS = Array.from({ length: 301 }, (_, i) => 1000 + i);
 const ACT = 'Answer under the Sale of Goods Act, 1930.';
-const SILENT = 'The contract says nothing on the point beyond what the facts state.';
-
 const probed = new Set<string>();
 
 function build<Q extends Question>(id: string, seed: number): Q {
@@ -144,75 +143,15 @@ describe('L12 probe: conditions and warranties (Sections 11 and 12)', () => {
       },
     ]);
   });
-
-  it('mcq-time-stipulation: time of payment is not of the essence unless the contract says so; delivery time made essential is a condition', () => {
-    const days = new Set<number>();
-    probeMcq(
-      'L12.mcq-time-stipulation',
-      [
-        // Section 11 presumption, with nothing in the contract to displace it.
-        { re: /The contract states that the price is payable on 1 March and that the goods will be delivered on payment\. By (\d+) March/, answer: /^No: unless a different intention appears/, key: /^Yes: every time limit/ },
-        // The contract expressly makes time of payment essential.
-        { re: /"The price is payable on 1 March, the goods will be delivered on payment, and time of payment is of the essence of this contract\." By (\d+) March/, answer: /^Yes: the contract shows an intention that time of payment is of the essence/, key: /^No: time of payment is never of the essence/ },
-        // A stipulation as to time other than payment, made essential by the contract.
-        { re: /"Delivery by 25 September; time of delivery is of the essence\." .+ delivers (\d+) days late and \w+ refuses to take the goods/, answer: /^Yes: the contract makes time of delivery of the essence/, key: /^No: stipulations as to time are never of the essence/ },
-      ],
-      [ACT, SILENT],
-      (q, m) => {
-        // Any wrong option that names the length of the delay names it correctly from the printed dates.
-        const late = /By \d+ March/.test(m[0]) ? Number(m[1]) - 1 : Number(m[1]);
-        days.add(late);
-        for (const o of q.options) {
-          const d = /a delay of (?:only )?(\d+) days/.exec(o.text);
-          if (d) expect(Number(d[1]), o.text).toBe(late);
-        }
-      },
-    );
-    expect(days.size).toBeGreaterThanOrEqual(3);
-  });
 });
 
 // ---------------------------------------------------------------- c2: condition treated as warranty
-
-/** Section 13: has the buyer rejected at once, accepted the goods, or elected for damages? */
-type C2 = 'rejected' | 'accepted' | 'elected' | 'collateral';
-const C2_FACTS: { re: RegExp; k: C2 }[] = [
-  { re: /On delivery, \w+ tests the .+, finds that it .+, and returns it to .+ the same day\./, k: 'rejected' },
-  { re: /keeps the .+ and uses it in the business for (two|three|four|five|six) months without complaint, and only then complains/, k: 'accepted' },
-  { re: /writes to .+: "I will keep the .+; please pay me compensation for the shortfall\." A week later \w+ changes course/, k: 'elected' },
-  { re: /will supply a free .+ never supplies the free /, k: 'collateral' },
-];
-
-function c2Of(text: string): C2 {
-  const k = one(C2_FACTS, text).k;
-  // The single lot and full payment make the contract not severable; every Section 13 scenario says so.
-  if (k !== 'collateral') expect(text).toMatch(/The goods are delivered in one lot and paid for in full\./);
-  return k;
-}
 
 function probeTfCase(name: string, rules: TfRule[]) {
   it(`${name}: every statement re-judged`, () => probeTf(`L12.${name}`, rules));
 }
 
 describe('L12 probe: when a condition is treated as a warranty (Section 13)', () => {
-  it('mcq-condition-as-warranty: rejection survives only without waiver, election or acceptance', () => {
-    const seen = new Set<C2>();
-    for (const seed of SEEDS) {
-      const q = build<McqQuestion>('L12.mcq-condition-as-warranty', seed);
-      mcqForm(q);
-      const k = c2Of(q.prompt.text);
-      seen.add(k);
-      const rejectable = k === 'rejected';
-      expect(answerText(q), q.prompt.text).toMatch(rejectable ? /^Yes: / : /^No: /);
-      if (k === 'rejected') expect(keyText(q)).toMatch(/^No: once goods are delivered/);
-      if (k === 'accepted') expect(answerText(q)).toMatch(/not severable .* accepted the goods/);
-      if (k === 'elected') expect(answerText(q)).toMatch(/elected to treat the breach of condition as a breach of warranty/);
-      if (k !== 'rejected') expect(keyText(q)).toMatch(/^Yes: a breach of condition always allows/);
-      expect(q.conventions).toEqual([ACT]);
-    }
-    expect([...seen].sort()).toEqual(['accepted', 'elected', 'rejected']);
-  });
-
   probeTfCase('tf-condition-as-warranty', [
     { re: /breaks a condition it was to fulfil, \w+ may waive the condition or elect to treat the breach as a breach of warranty\.$/, verdict: true },
     { re: /accepted the whole of the goods .+ not severable.+ can treat a breach of condition by .+ only as a breach of warranty\.$/, verdict: true },
@@ -221,115 +160,11 @@ describe('L12 probe: when a condition is treated as a warranty (Section 13)', ()
     { re: /elects to treat a breach of condition .+ as a breach of warranty, \w+ loses every remedy\.$/, verdict: false },
     { re: /cannot waive a condition that .+ was to fulfil/, verdict: false },
   ]);
-
-  it('set-case-remedy: classify, give the remedy, and judge the changed facts', () => {
-    const branches = new Set<string>();
-    for (const seed of SEEDS) {
-      const q = build<SetQuestion>('L12.set-case-remedy', seed);
-      const facts = q.prompt.text.split('\n\n')[1] ?? '';
-      const k = c2Of(facts);
-      expect(k).not.toBe('elected');
-      expect(q.items.map((i) => i.kind)).toEqual(['mcq', 'mcq', 'tf']);
-      expect(q.items.map((i) => i.marks)).toEqual([2, 2, 2]);
-      expect(q.marks).toBe(6);
-      const [a, b, c] = q.items as [McqQuestion, McqQuestion, TfQuestion];
-      mcqForm(a);
-      mcqForm(b);
-      // (a) the free extra is collateral; the stated use is essential.
-      expect(answerText(a)).toMatch(k === 'collateral' ? /^A warranty: it is collateral/ : /^A condition: it is essential/);
-      // (b) only an unaccepted breach of condition allows rejection.
-      expect(answerText(b)).toMatch(k === 'rejected' ? /^Reject the .+ and treat the contract as repudiated\.$/ : /^Claim damages only, keeping the goods\.$/);
-      expect(keyText(b)).toMatch(k === 'rejected' ? /^Claim damages only/ : /^Reject the /);
-      // (c) the changed facts, re-judged.
-      const s = statement(c);
-      const v = one(
-        [
-          { re: /^\(c\) If \w+ had kept the .+ and used it for \w+ months before complaining of the shortfall, \w+ would be left with a claim for damages only\.$/, verdict: true, k: 'rejected' },
-          { re: /^\(c\) If \w+ had kept the .+ and used it for \w+ months before complaining of the shortfall, \w+ could still reject it\.$/, verdict: false, k: 'rejected' },
-          { re: /^\(c\) If \w+ had tested the .+ on delivery and returned it the same day, \w+ could have rejected it\.$/, verdict: true, k: 'accepted' },
-          { re: /^\(c\) Even if \w+ had tested the .+ on delivery and returned it the same day, \w+ would be limited to damages\.$/, verdict: false, k: 'accepted' },
-          { re: /^\(c\) If the contract had shown that the .+ was essential to the main purpose of the purchase, the stipulation would have been a condition\.$/, verdict: true, k: 'collateral' },
-          { re: /^\(c\) If .+ had supplied the .+ a month late instead of never, \w+ could have rejected the .+\.$/, verdict: false, k: 'collateral' },
-        ],
-        s,
-      );
-      expect(v.k, s).toBe(k);
-      expect(c.answer, s).toBe(v.verdict);
-      expect(c.errors[0]?.value).toBe(!v.verdict);
-      branches.add(`${k}:${v.verdict}`);
-    }
-    expect(branches.size).toBe(6);
-  });
-
-  it('long-case-remedy: provision, facts, conclusion and the changed facts follow Sections 12 and 13', () => {
-    const branches = new Set<string>();
-    for (const seed of SEEDS) {
-      const q = build<LongQuestion>('L12.long-case-remedy', seed);
-      const [facts, ask] = q.prompt.text.split('\n\n') as [string, string];
-      longForm(q);
-      const labelled = /The contract calls it a "warranty" that the .+ the only use for which \w+ is buying it\. On delivery, \w+ tests it, finds that it .+, and refuses to take it\./.test(facts);
-      const k = labelled ? 'labelled' : c2Of(facts);
-      branches.add(k);
-      const [prov, , concl, , vconcl] = q.steps.map((s) => s.text) as string[];
-      if (k === 'labelled') {
-        expect(prov).toMatch(/Section 12\(2\).*Section 12\(3\).*Section 12\(4\)/);
-        expect(concl).toMatch(/^Conclusion: \w+ may reject the .+ and treat the contract as repudiated/);
-        expect(ask).toMatch(/if the only term broken had been the promise of .+ to supply a free /);
-        expect(vconcl).toMatch(/^Variation conclusion: \w+ could then claim damages only, and could not reject/);
-      } else if (k === 'accepted') {
-        expect(prov).toMatch(/Section 13\(2\)/);
-        expect(concl).toMatch(/^Conclusion: \w+ cannot reject the .+ but may claim damages/);
-        expect(ask).toMatch(/if \w+ had tested it on delivery and returned it the same day\?$/);
-        expect(vconcl).toMatch(/^Variation conclusion: \w+ could then reject/);
-      } else {
-        expect(k).toBe('elected');
-        expect(prov).toMatch(/Section 13\(1\)/);
-        expect(concl).toMatch(/^Conclusion: \w+ cannot now return the .+ but may claim damages/);
-        expect(ask).toMatch(/if \w+ had simply refused the goods on delivery, without writing that letter\?$/);
-        expect(vconcl).toMatch(/^Variation conclusion: \w+ could then reject/);
-      }
-    }
-    expect([...branches].sort()).toEqual(['accepted', 'elected', 'labelled']);
-  });
 });
-
-function longForm(q: LongQuestion) {
-  expect(q.marks).toBe(7);
-  expect(q.steps.map((s) => s.text.split(':')[0])).toEqual(['Provision', 'Facts applied', 'Conclusion', 'Variation', 'Variation conclusion']);
-  expect(q.steps.map((s) => s.marks)).toEqual([2, 2, 1, 1, 1]);
-  expect(q.conventions).toEqual([ACT]);
-  expect(q.prompt.text).toMatch(/What would be your answer if/);
-  const vc = q.steps[4]?.text.replace(/^Variation conclusion: /, '') ?? '';
-  expect(q.explanation).toContain(` On the changed facts: ${vc}`);
-}
 
 // ---------------------------------------------------------------- c3 to c6: implied terms
 
 describe('L12 probe: implied conditions and warranties (Sections 14 to 17)', () => {
-  it('mcq-title: stolen goods return the full price; an agreement to sell needs title only when property passes; lent goods break the condition', () => {
-    probeMcq(
-      'L12.mcq-title',
-      [
-        { re: rx(`^${W} sells .+ to ${W} .+\\. \\2 uses it for (\\w+) months\\. Then the police take it from \\2 and return it to ${W}, its true owner, from whom it had been stolen before \\1 sold it\\.`), answer: /^The full price: /, key: (m) => rx(`^The price less a charge for the ${m[3]} months’ use\\.$`) },
-        { re: /agrees on 1 June to sell .+ to be delivered on 1 July\. .+ does not own the goods when the agreement is made, but buys them from a grower on 20 June and delivers them on 1 July\./, answer: /^No: in an agreement to sell, the seller need only have the right to sell when the property is to pass\.$/, key: /^Yes: the seller must own the goods on the day the agreement is made\.$/ },
-        { re: /Neither knows that the .+ belongs to \w+, who had only lent it to \w+\. A week later \w+ lawfully takes it back\./, answer: /^The implied condition that the seller has a right to sell the goods\.$/, key: /undisclosed charge/ },
-      ],
-      [ACT],
-      (q) => {
-        // Open point 8: quiet possession, arguably broken too in the lent-goods case, is never offered.
-        for (const o of q.options) expect(o.text).not.toMatch(/quiet possession/);
-      },
-    );
-  });
-
-  it('mcq-description: wrong variety, sample plus description, and a private seller all break Section 15', () => {
-    probeMcq('L12.mcq-description', [
-      { re: /orders .+ of (.+) from .+\. .+ delivers (.+) of equally good quality and of the same market price\./, answer: /^The implied condition that the goods shall correspond with the description\.$/, key: /merchantable quality/ },
-      { re: /described as "(.+)" from .+ after seeing a sample\. The bulk delivered matches the sample exactly, but both the sample and the bulk turn out to be (.+)\./, answer: /^The implied condition of correspondence with description, which a match with the sample does not satisfy\.$/, key: /^None: the bulk corresponds with the sample/ },
-      { re: /a schoolteacher who does not deal in vehicles, advertises .+ as a "2023 model, diesel" .+ saw only photographs\. On delivery \w+ finds that it is a 2019 petrol model and refuses to take it\./, answer: /^Yes: the car does not correspond with its description/, key: /applies only when the seller deals in goods/ },
-    ]);
-  });
-
   probeTfCase('tf-title-description', [
     { re: /agrees to sell goods to \w+ next month\. The implied condition as to title requires only that .+ will have the right to sell when the property is to pass\.$/, verdict: true },
     { re: /by sample as well as by description\. It is not enough that the bulk corresponds with the sample/, verdict: true },
@@ -339,81 +174,14 @@ describe('L12 probe: implied conditions and warranties (Sections 14 to 17)', () 
     { re: /sold stolen goods to .+ Because the right to sell is only an implied warranty/, verdict: false },
   ]);
 
-  it('mcq-sample: lower grade, no chance to compare, and a latent defect map to Section 17(2)(a), (b) and (c)', () => {
-    probeMcq('L12.mcq-sample', [
-      { re: /on the basis of a sample\. The bulk delivered is of the right variety but of a clearly lower grade than the sample\./, answer: /^The condition that the bulk shall correspond with the sample in quality\.$/, key: /^None: the buyer saw the sample/ },
-      { re: /on the basis of a sample\. .+ delivers the goods sealed and insists that \w+ sign for them and pay before opening any of them\./, answer: /^The condition that the buyer shall have a reasonable opportunity of comparing the bulk with the sample\.$/, key: /^The condition that the bulk shall correspond/ },
-      { re: /on the basis of a sample\. The bulk looks exactly like the sample, but a hidden fungus, which only a laboratory test could detect, .+ found in the sample too\./, answer: /^The condition that the goods are free from any defect making them unmerchantable that a reasonable examination of the sample would not reveal\.$/, key: /^None: the bulk corresponds with the sample/ },
-    ]);
-  });
-
   probeTfCase('tf-sample', [
     { re: /by sample\. There is an implied condition that the bulk shall correspond with the sample in quality\.$/, verdict: true },
-    { re: /by sample\. \w+ is entitled to a reasonable opportunity of comparing/, verdict: true },
+    { re: /by sample\. \w+ is entitled to a reasonable opportunity to compare/, verdict: true },
     { re: /by sample\. .+ is liable for a hidden defect .+ would not have revealed\.$/, verdict: true },
     { re: /by sample\. .+ is liable even for a defect that a reasonable examination of the sample would have revealed\.$/, verdict: false },
     { re: /by sample\. Once the bulk corresponds with the sample, \w+ has no claim even if a hidden defect/, verdict: false },
     { re: /by sample\. .+ may require \w+ to accept the goods without any chance of comparing/, verdict: false },
   ]);
-
-  it('mcq-fitness-for-purpose: Section 16(1) needs purpose, reliance and a seller in that trade, and not a trade-name purchase', () => {
-    const seen = new Set<string>();
-    for (const seed of SEEDS) {
-      const q = build<McqQuestion>('L12.mcq-fitness-for-purpose', seed);
-      mcqForm(q);
-      const t = q.prompt.text;
-      expect(t).toMatch(/It works well for ordinary use but /);
-      const purposeKnown = /needs an? .+ to |is wanted to |mentioning that it is wanted to /.test(t);
-      const reliance = /asks the firm to choose a suitable one/.test(t);
-      const inTrade = /, a dealer in /.test(t) && !/never dealt in/.test(t);
-      const tradeName = /asks for "the [A-Z][a-z]+ [XZM]-\d+" .+ by its trade name/.test(t);
-      expect(purposeKnown, t).toBe(true);
-      const fit = purposeKnown && reliance && inTrade && !tradeName;
-      const why = tradeName ? 'trade name' : !inTrade ? 'not in trade' : 'implied';
-      seen.add(why);
-      expect(answerText(q), t).toMatch(fit ? /^Yes: \w+ made the purpose known and relied/ : /^No: /);
-      if (why === 'trade name') {
-        expect(answerText(q)).toMatch(/specified article under its trade name/);
-        expect(keyText(q)).toMatch(/told the seller the purpose/);
-      }
-      if (why === 'not in trade') {
-        expect(answerText(q)).toMatch(/not of a description that it is in the course of \w+’s business to supply/);
-        expect(keyText(q)).toMatch(/made the purpose known, which is enough/);
-      }
-      if (why === 'implied') expect(keyText(q)).toMatch(/let the buyer beware/);
-    }
-    expect([...seen].sort()).toEqual(['implied', 'not in trade', 'trade name']);
-  });
-
-  it('mcq-merchantable-quality: Section 16(2) needs a dealer and fails only for defects the examination ought to show', () => {
-    const seen = new Set<string>();
-    for (const seed of SEEDS) {
-      const q = build<McqQuestion>('L12.mcq-merchantable-quality', seed);
-      mcqForm(q);
-      const t = q.prompt.text;
-      const dealer = /, an? (dealer in .+?|wholesale dealer|grocery dealer),/.test(t) && !/who does not deal in such goods/.test(t);
-      const examined = /inspects|examin/i.test(t.replace(/no reasonable examination could have found it/, ''));
-      const visible = /plainly visible in every bag opened/.test(t);
-      const eatable = /ready-to-eat/.test(t);
-      const breach = dealer && !(examined && visible);
-      const k = !dealer ? 'non-dealer' : examined && visible ? 'examined' : examined ? 'hidden after inspection' : eatable ? 'eatable' : 'catalogue';
-      seen.add(k);
-      expect(answerText(q), t).toMatch(breach ? /^Yes: / : /^No: /);
-      const keys: Record<string, RegExp> = {
-        'non-dealer': /^Yes: every seller impliedly promises/,
-        examined: /^Yes: goods bought from a dealer must always/,
-        'hidden after inspection': /^No: a buyer who examines the goods loses the condition/,
-        eatable: /^No: the packets were sealed/,
-        catalogue: /^No: \w+ named no particular purpose/,
-      };
-      expect(keyText(q), t).toMatch(keys[k] as RegExp);
-      if (eatable) expect(answerText(q)).toMatch(/wholesome/);
-      // Regression for the timing slip: no defect is said to appear "a month later ... within" days.
-      expect(t).not.toMatch(/A month later, its .+ within/);
-      expect(t).not.toMatch(/normal use.+normal use/);
-    }
-    expect(seen.size).toBe(5);
-  });
 
   probeTfCase('tf-quality-fitness', [
     { re: /examined the goods before buying them from .+, a dealer\. There is no implied condition of merchantable quality as regards defects that the examination ought to have revealed\.$/, verdict: true },
@@ -422,45 +190,12 @@ describe('L12 probe: implied conditions and warranties (Sections 14 to 17)', () 
     { re: /express warranty about the goods\. That express warranty does not take away a condition implied by the Act unless it is inconsistent/, verdict: true },
     { re: /express warranty about the goods\. That express warranty always takes away every condition/, verdict: false },
     { re: /deals in the goods but does not make them\. If \w+ makes a particular purpose known and relies/, verdict: true },
-    { re: /who does not deal in such goods, sells goods to \w+ by description\. There is an implied condition that the goods are of merchantable quality\.$/, verdict: false },
+    { re: /who does not deal in such goods, sells goods to \w+ by description\. The goods must therefore be of merchantable quality\.$/, verdict: false },
     { re: /never makes known to .+ the purpose for which the goods are wanted\. There is still an implied condition/, verdict: false },
   ]);
 
-  it('long-implied-conditions: five one-mark points, each with its section and its limit', () => {
-    const prompts = new Set<string>();
-    for (const seed of SEEDS) {
-      const q = build<LongQuestion>('L12.long-implied-conditions', seed);
-      prompts.add(q.prompt.text.replace(/[A-Z][a-z]+( [A-Z][a-z]+)?/g, 'X').slice(0, 40));
-      expect(q.marks).toBe(5);
-      expect(q.steps.map((s) => s.marks)).toEqual([1, 1, 1, 1, 1]);
-      const [t, d, s, f, m] = q.steps.map((x) => x.text) as string[];
-      expect(t).toMatch(/^Title \(Section 14\(a\)\): .*agreement to sell.*property is to pass/);
-      expect(d).toMatch(/^Description \(Section 15\): .*sample as well as by description/);
-      expect(s).toMatch(/^Sample \(Section 17\): .*bulk.*comparing.*unmerchantable/);
-      expect(f).toMatch(/^Fitness for purpose \(Section 16\(1\)\): .*in the course of business.*trade name/);
-      expect(m).toMatch(/^Merchantable quality and wholesomeness \(Section 16\(2\)\): .*deals in such goods.*wholesome.*examination/);
-      expect(q.conventions).toEqual([ACT]);
-    }
-    expect(prompts.size).toBeGreaterThanOrEqual(2);
-  });
-
-  it('mcq-implied-warranty: an undisclosed hypothecation breaks Section 14(c), and only quiet possession or freedom from charges is a warranty', () => {
-    probeMcq(
-      'L12.mcq-implied-warranty',
-      [
-        { re: rx(`^${W} sells a used delivery van to ${W} .+\\. \\1 had hypothecated the van to ${W}, a lender, and did not tell \\2\\. \\3 demands .+ from \\2 before releasing the van, and \\2 pays\\.`), answer: /^Damages, for breach of the implied warranty that the goods are free from any undisclosed charge/, key: /^Rejection of the van, for breach of the implied condition as to title\.$/ },
-        { re: /is about to buy .+\. Which of these terms does the Act imply as a warranty, not as a condition\?$/, answer: /^That the buyer shall have and enjoy quiet possession|^That the goods are free from any charge in favour of a third party/, key: /^That the seller has a right to sell the goods\.$/ },
-      ],
-      [ACT],
-      (q) => {
-        // Exactly one of the two Section 14 warranties is on offer, so there is one right answer.
-        expect(q.options.filter((o) => /quiet possession|free from any (undisclosed )?charge/.test(o.text))).toHaveLength(1);
-      },
-    );
-  });
-
   probeTfCase('tf-implied-warranties', [
-    { re: /there is an implied warranty that \w+ shall have and enjoy quiet possession of the goods\.$/, verdict: true },
+    { re: /there is an implied warranty that \w+ is to enjoy quiet possession of the goods\.$/, verdict: true },
     { re: /the right of \w+ to quiet possession of the goods is an implied condition, so any disturbance/, verdict: false },
     { re: /there is an implied warranty that the goods are free from any charge in favour of a third party not declared or known/, verdict: true },
     { re: /who knew when contracting that the goods were pledged to a bank\. .+ is liable under the implied warranty/, verdict: false },
@@ -544,98 +279,13 @@ describe('L12 probe: caveat emptor and its exceptions', () => {
     { re: /the rule of caveat emptor means that .+ is never responsible for their quality\.$/, verdict: false },
     { re: /makes a particular purpose known to .+, a dealer in such goods, and relies on the firm’s skill and judgment\. The rule of caveat emptor still applies/, verdict: false },
   ]);
-
-  /** The three case facts shared by the set and the long answer. */
-  type CK = 'purpose' | 'latent' | 'examined';
-  const CASE_FACTS: { re: RegExp; k: CK }[] = [
-    { re: /visits .+, a dealer in .+, explains that an? .+ is needed to .+, and asks the firm to recommend a suitable one\. .+ It works well for ordinary use but /, k: 'purpose' },
-    { re: /orders an? .+ from .+, a dealer in .+, by its catalogue description, without examining it or naming any purpose\. In normal use, its /, k: 'latent' },
-    { re: /examines an? .+ in the showroom of .+, a dealer in .+, and buys it by its catalogue description .+ A deep dent in its outer casing, which \w+ saw while examining it/, k: 'examined' },
-  ];
-
-  it('set-case-caveat-emptor: the plea, the deciding provision and the changed facts', () => {
-    const branches = new Set<string>();
-    for (const seed of SEEDS) {
-      const q = build<SetQuestion>('L12.set-case-caveat-emptor', seed);
-      const facts = q.prompt.text.split('\n\n')[1] ?? '';
-      expect(facts).not.toMatch(/normal use.+normal use/);
-      const k = one(CASE_FACTS, facts).k;
-      const [a, b, c] = q.items as [McqQuestion, McqQuestion, TfQuestion];
-      expect(q.items.map((i) => i.kind)).toEqual(['mcq', 'mcq', 'tf']);
-      expect(q.marks).toBe(6);
-      mcqForm(a);
-      mcqForm(b);
-      // (a) the plea succeeds only where the buyer's own examination revealed the defect.
-      expect(answerText(a)).toMatch(k === 'examined' ? /^Yes: / : /^No: /);
-      // (b) the deciding provision.
-      const prov = { purpose: /fitness for a particular purpose made known to the seller \(Section 16\(1\)\)/, latent: /^The implied condition of merchantable quality .+\(Section 16\(2\)\)/, examined: /^The proviso that there is no implied condition as to defects the buyer’s examination ought to have revealed/ }[k];
-      expect(answerText(b)).toMatch(prov);
-      // (c) the changed facts, re-judged.
-      const s = statement(c);
-      const v = one(
-        [
-          { re: /^\(c\) If \w+ had asked for "the .+" .+ by its trade name .+, no condition of fitness for the purpose would be implied\.$/, verdict: true, k: 'purpose' },
-          { re: /^\(c\) Even if \w+ had asked for "the .+" .+ by its trade name .+, .+ would answer for its fitness/, verdict: false, k: 'purpose' },
-          { re: /^\(c\) If \w+ had bought the .+ from a private owner who does not deal in such goods, no condition of merchantable quality would be implied\.$/, verdict: true, k: 'latent' },
-          { re: /^\(c\) Even if \w+ had bought the .+ from a private owner who does not deal in such goods, a condition of merchantable quality would be implied\.$/, verdict: false, k: 'latent' },
-          { re: /^\(c\) If the defect had been hidden inside the casing, where no reasonable examination could find it, \w+ could rely on the condition/, verdict: true, k: 'examined' },
-          { re: /^\(c\) Even if the defect had been hidden inside the casing, .+ would leave \w+ without the condition/, verdict: false, k: 'examined' },
-        ],
-        s,
-      );
-      expect(v.k, s).toBe(k);
-      expect(c.answer, s).toBe(v.verdict);
-      branches.add(`${k}:${v.verdict}`);
-    }
-    expect(branches.size).toBe(6);
-  });
-
-  it('long-case-caveat-emptor: the plea fails under an exception and succeeds under a proviso or without a dealer', () => {
-    const seen = new Set<CK>();
-    for (const seed of SEEDS) {
-      const q = build<LongQuestion>('L12.long-case-caveat-emptor', seed);
-      longForm(q);
-      const [facts, ask] = q.prompt.text.split('\n\n') as [string, string];
-      expect(facts).not.toMatch(/normal use.+normal use/);
-      const k = one(CASE_FACTS, facts).k;
-      seen.add(k);
-      const [prov, , concl, , vconcl] = q.steps.map((s) => s.text) as string[];
-      expect(prov).toMatch(/^Provision: Under Section 16, the general rule is caveat emptor/);
-      // Main facts: purpose + reliance on a dealer, or a hidden defect from a dealer, defeat the plea; a seen defect does not.
-      expect(concl).toMatch(k === 'examined' ? /The plea of .+ succeeds/ : /The plea of .+ fails/);
-      expect(prov).toMatch(k === 'purpose' ? /Section 16\(1\)/ : /Section 16\(2\)/);
-      // Changed facts, read from the question asked.
-      if (/by its trade name instead of asking for a recommendation\?$/.test(ask)) expect(vconcl).toMatch(/would then succeed/);
-      else if (/from a private owner who does not deal in such goods\?$/.test(ask)) expect(vconcl).toMatch(/Caveat emptor would then apply/);
-      else {
-        expect(ask).toMatch(/hidden inside the casing, where no reasonable examination could find it\?$/);
-        expect(vconcl).toMatch(/would then fail/);
-      }
-    }
-    expect(seen.size).toBe(3);
-  });
-
-  it('long-caveat-emptor-exceptions: the rule and five exceptions, with fraud not cited to Section 16(3)', () => {
-    for (const seed of SEEDS) {
-      const q = build<LongQuestion>('L12.long-caveat-emptor-exceptions', seed);
-      expect(q.marks).toBe(5);
-      expect(q.steps.map((s) => s.marks)).toEqual([1, 1, 1, 1, 1]);
-      const [r, f, m, ds, uf] = q.steps.map((x) => x.text) as string[];
-      expect(r).toMatch(/^The rule \(Section 16\): caveat emptor/);
-      expect(f).toMatch(/^Fitness for purpose \(Section 16\(1\)\): .*trade name/);
-      expect(m).toMatch(/^Merchantable quality \(Section 16\(2\)\): .*wholesomeness.*examination/);
-      expect(ds).toMatch(/^Description and sample \(Sections 15 and 17\): /);
-      expect(uf).toMatch(/^Usage of trade \(Section 16\(3\)\) and fraud: .*usage of trade.*fraud/);
-      expect(uf).not.toMatch(/fraud \(Section/);
-    }
-  });
 });
 
 // ---------------------------------------------------------------- the whole topic
 
 describe('L12 probe: coverage and house rules', () => {
   it('every template is probed', () => {
-    expect([...probed].sort()).toEqual(templates.map((t) => t.id).sort());
+    expect([...probed].sort()).toEqual(templates.filter((t) => !sceneTemplates.some((s) => s.id === t.id)).map((t) => t.id).sort());
   });
 
   it('learner text cites "Section N(x)" only, names no case or source, and uses no gendered pronoun', () => {
@@ -645,7 +295,7 @@ describe('L12 probe: coverage and house rules', () => {
           expect(s, t.id).not.toMatch(/\b(he|she|him|her|his|hers|himself|herself)\b/i);
           expect(s, t.id).not.toMatch(/\bs\. ?\d|\bSec\. ?\d|\bss\. ?\d| v\. | vs\.? |study material|the book\b/i);
           for (const m of s.matchAll(/Section (\d+)(\([a-z0-9]+\))*/g)) expect(Number(m[1]), s).toBeGreaterThanOrEqual(11);
-          expect(s, t.id).not.toMatch(/Section (1[89]|[2-9]\d)\b/);
+          expect(s, t.id).not.toMatch(/Section (1[89]|[2-5]\d|6[013-9]|[7-9]\d)\b/);
         }
       }
     }

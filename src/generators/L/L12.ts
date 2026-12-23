@@ -7,5 +7,6 @@ import type { Template } from '../api';
 import { caveatTemplates } from './L12.caveat';
 import { impliedTemplates } from './L12.implied';
 import { termsTemplates } from './L12.terms';
+import { sceneTemplates } from './L12.scenes';
 
-export const templates: Template[] = [...termsTemplates, ...impliedTemplates, ...caveatTemplates];
+export const templates: Template[] = [...termsTemplates, ...impliedTemplates, ...caveatTemplates, ...sceneTemplates];

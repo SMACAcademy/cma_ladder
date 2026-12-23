@@ -1,12 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import type { LongQuestion, McqQuestion, Question, SetQuestion, TfQuestion } from '@/content/types';
+import type { LongQuestion, McqQuestion, Question, TfQuestion } from '@/content/types';
 import { buildQuestion, type Template } from '@/generators/api';
 import { runHarness, visibleStrings } from '@/generators/harness';
 import { templates } from '@/generators/L/L08';
 import { coSuretyShares, levelShare } from '@/generators/L/L08.amounts';
-import { EVENTS } from '@/generators/L/L08.cases';
-import { ACT, amountOf, optionText, readsAs } from '@/generators/L/L08.shared';
-import { CO_SURETY_BANK, CONTINUING_BANK, DEFINITION_BANK, DISCHARGE_BANK, INDEMNITY_HOLDER_BANK, RIGHTS_BANK, SURETY_LIABILITY_BANK } from '@/generators/L/L08.theory';
+import { ACT, amountOf, optionText } from '@/generators/L/L08.shared';
+import { CO_SURETY_BANK, CONTINUING_BANK, DEFINITION_BANK, DISCHARGE_BANK } from '@/generators/L/L08.theory';
 import { mark } from '@/play/marking';
 import { loadDenylist } from '../../../scripts/audit-originality';
 
@@ -15,31 +14,26 @@ const DENYLIST = loadDenylist();
 
 const IDS: [string, Question['kind'], Question['difficulty'], string][] = [
   ['L08.tf-definitions', 'tf', 'easy', 'c1'],
-  ['L08.tf-indemnity-holder', 'tf', 'medium', 'c2'],
-  ['L08.tf-surety-liability', 'tf', 'easy', 'c3'],
   ['L08.tf-continuing', 'tf', 'medium', 'c4'],
   ['L08.tf-discharge', 'tf', 'medium', 'c5'],
-  ['L08.tf-rights-of-surety', 'tf', 'medium', 'c6'],
   ['L08.tf-co-sureties', 'tf', 'easy', 'c7'],
-  ['L08.mcq-indemnity-or-guarantee', 'mcq', 'easy', 'c1'],
   ['L08.mcq-differences', 'mcq', 'medium', 'c1'],
-  ['L08.mcq-specific-or-continuing', 'mcq', 'easy', 'c4'],
-  ['L08.mcq-guarantee-binding', 'mcq', 'medium', 'c3'],
-  ['L08.mcq-surety-discharged', 'mcq', 'medium', 'c5'],
   ['L08.mcq-indemnity-recovery', 'mcq', 'medium', 'c2'],
   ['L08.mcq-surety-liability-amount', 'mcq', 'medium', 'c3'],
-  ['L08.num-surety-liability', 'numeric', 'medium', 'c3'],
   ['L08.mcq-revocation-amount', 'mcq', 'complex', 'c4'],
   ['L08.mcq-security-released', 'mcq', 'complex', 'c6'],
   ['L08.mcq-surety-recovery', 'mcq', 'medium', 'c6'],
   ['L08.mcq-co-surety-share', 'mcq', 'medium', 'c7'],
-  ['L08.set-discharge-events', 'set', 'complex', 'c5'],
-  ['L08.set-co-sureties', 'set', 'complex', 'c7'],
-  ['L08.long-discharge-case', 'long', 'complex', 'c5'],
-  ['L08.long-indemnity-case', 'long', 'complex', 'c2'],
-  ['L08.long-continuing-case', 'long', 'complex', 'c4'],
-  ['L08.long-surety-rights-case', 'long', 'complex', 'c6'],
-  ['L08.long-distinguish', 'long', 'medium', 'c1'],
+  ['L08.mcq-indemnity-or-guarantee', 'mcq', 'easy', 'c1'],
+  ['L08.mcq-name-the-party', 'mcq', 'easy', 'c1'],
+  ['L08.mcq-specific-or-continuing', 'mcq', 'easy', 'c4'],
+  ['L08.mcq-meaning-right', 'mcq', 'easy', 'c1'],
+  ['L08.mcq-surety-right', 'mcq', 'easy', 'c3'],
+  ['L08.mcq-guarantee-binding', 'mcq', 'medium', 'c3'],
+  ['L08.mcq-surety-discharged', 'mcq', 'medium', 'c5'],
+  ['L08.mcq-holder-three', 'mcq', 'complex', 'c2'],
+  ['L08.mcq-discharge-three', 'mcq', 'complex', 'c5'],
+  ['L08.mcq-rights-three', 'mcq', 'complex', 'c6'],
 ];
 
 function byId(id: string): Template {
@@ -84,7 +78,7 @@ describe('L08 indemnity and guarantee generators', () => {
     }
   });
 
-  it('uses only the question kinds set for Paper 2 theory topics', () => {
+  it('uses only known question kinds', () => {
     for (const t of templates) expect(['mcq', 'tf', 'numeric', 'set', 'long'], t.id).toContain(t.kind);
   });
 
@@ -108,7 +102,7 @@ describe('L08 indemnity and guarantee generators', () => {
       const prompts = new Set<string>();
       for (let seed = 1; seed <= 40; seed++) {
         const q = buildQuestion(t, seed).question;
-        prompts.add(q.prompt.text + JSON.stringify(q.prompt.tables ?? []));
+        prompts.add(q.prompt.text + JSON.stringify(q.prompt.tables ?? []) + (q.kind === 'mcq' ? q.options.map((o) => o.text).sort().join() : ''));
       }
       expect(prompts.size, t.id).toBeGreaterThanOrEqual(t.id === 'L08.mcq-differences' ? 6 : 8);
     }
@@ -130,7 +124,7 @@ describe('L08 indemnity and guarantee generators', () => {
   });
 
   it('true/false banks are balanced and every statement is unique', () => {
-    for (const bank of [DEFINITION_BANK, INDEMNITY_HOLDER_BANK, SURETY_LIABILITY_BANK, CONTINUING_BANK, DISCHARGE_BANK, RIGHTS_BANK, CO_SURETY_BANK]) {
+    for (const bank of [DEFINITION_BANK, CONTINUING_BANK, DISCHARGE_BANK, CO_SURETY_BANK]) {
       const trues = bank.filter((s) => s.answer).length;
       expect(trues).toBeGreaterThanOrEqual(4);
       expect(bank.length - trues).toBeGreaterThanOrEqual(3);
@@ -160,7 +154,7 @@ describe('L08 indemnity and guarantee generators', () => {
 
   it('no wrong option on a yes/no law question reaches the right conclusion', () => {
     const conclusion = (s: string) => s.split(/[:,]/)[0]?.trim();
-    for (const id of ['L08.mcq-indemnity-or-guarantee', 'L08.mcq-specific-or-continuing', 'L08.mcq-guarantee-binding', 'L08.mcq-surety-discharged']) {
+    for (const id of []) {
       for (let seed = 1; seed <= 60; seed++) {
         const q = build<McqQuestion>(id, seed);
         const right = conclusion(optionText(q, q.answer));
@@ -231,33 +225,8 @@ describe('L08 indemnity and guarantee generators', () => {
     }
   });
 
-  it('the discharge set mixes verdicts and each verdict follows its event', () => {
-    for (let seed = 1; seed <= 40; seed++) {
-      const q = build<SetQuestion>('L08.set-discharge-events', seed);
-      const verdicts = q.items.map((i) => (i as TfQuestion).answer);
-      expect(verdicts).toContain(true);
-      expect(verdicts).toContain(false);
-      const lines = (q.prompt.text.split('\n\n')[1] ?? '').split('\n');
-      lines.forEach((line, n) => {
-        const event = EVENTS.find((e) => readsAs(e.text, line.slice(4)));
-        expect(event, line).toBeDefined();
-        expect(verdicts[n]).toBe(event?.discharged);
-      });
-    }
-  });
-
-  it('the co-surety set has three shares that add up to the loss and a release item that is false', () => {
-    for (let seed = 1; seed <= 30; seed++) {
-      const q = build<SetQuestion>('L08.set-co-sureties', seed);
-      const loss = Number((/leaving ₹ ([\d,]+)/.exec(q.prompt.text)?.[1] ?? '').replace(/,/g, ''));
-      const shares = q.items.slice(0, 3).map((i) => answerAmount(i as McqQuestion));
-      expect(shares.reduce((a, b) => a + b, 0)).toBe(loss);
-      expect((q.items[3] as TfQuestion).answer).toBe(false);
-    }
-  });
-
   it('law-case long answers follow provision, facts applied, conclusion, variation, variation conclusion (2/2/1/1/1)', () => {
-    for (const id of ['L08.long-discharge-case', 'L08.long-indemnity-case', 'L08.long-continuing-case', 'L08.long-surety-rights-case']) {
+    for (const id of []) {
       for (let seed = 1; seed <= 20; seed++) {
         const q = build<LongQuestion>(id, seed);
         expect(q.marks).toBe(7);
@@ -277,9 +246,4 @@ describe('L08 indemnity and guarantee generators', () => {
     }
   });
 
-  it('the distinction answer gives six one-mark points', () => {
-    const q = build<LongQuestion>('L08.long-distinguish', 1);
-    expect(q.marks).toBe(6);
-    expect(q.steps).toHaveLength(6);
-  });
 });

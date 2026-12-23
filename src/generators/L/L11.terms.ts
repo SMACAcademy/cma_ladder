@@ -4,7 +4,7 @@
  * (Section 2(3)), quality (Section 2(12)) and the date the Act came into force.
  */
 import type { Template } from '../api';
-import { bankMcq, bankTf, err, type McqScenario, type TfEntry } from './L11.shared';
+import { bankMcq, err, type McqScenario } from './L11.shared';
 
 export const DELIVERY = {
   actual: 'Actual delivery: the goods themselves are handed over',
@@ -79,109 +79,4 @@ export const mcqDeliveryTemplate = bankMcq({
   hints: ['Ask what was handed over: the goods, something that stands for them, or only an acknowledgement by the person holding them.'],
 });
 
-export const TERMS_TF: TfEntry[] = [
-  {
-    id: 'delivery-t',
-    text: 'Delivery under the Act means the voluntary transfer of possession from one person to another.',
-    answer: true,
-    reason: 'That is the definition in Section 2(2).',
-    mistake: 'Took delivery to mean a transfer of ownership.',
-    why: 'Delivery concerns possession; ownership is a separate question.',
-  },
-  {
-    id: 'receipt-t',
-    text: 'A railway receipt held by {b} is a document of title to goods.',
-    answer: true,
-    reason: 'Section 2(4) names a railway receipt among the documents of title to goods.',
-    mistake: 'Took a railway receipt for a mere acknowledgement.',
-    why: 'It lets its holder transfer or receive the goods it covers.',
-  },
-  {
-    id: 'share-f',
-    text: 'A share certificate held by {p} is a document of title to goods.',
-    answer: false,
-    reason: 'A share certificate only shows title: it does not let the holder transfer the shares by endorsement and delivery of the certificate.',
-    mistake: 'Confused a document showing title with a document of title.',
-    why: 'A document of title must let its holder transfer or receive the goods.',
-  },
-  {
-    id: 'mate-f',
-    text: 'A mate’s receipt held by {b} is a document of title to goods, just as a bill of lading is.',
-    answer: false,
-    reason: 'A mate’s receipt is only an acknowledgement that goods have been received; it is not a document of title.',
-    mistake: 'Treated every shipping document as a document of title.',
-    why: 'A document of title shows an unconditional undertaking to deliver the goods to its holder.',
-  },
-  {
-    id: 'property-f',
-    text: 'Property in goods, under the Act, means possession of the goods.',
-    answer: false,
-    reason: 'Under Section 2(11) property means the general property in goods, that is, ownership, and not merely a special property.',
-    mistake: 'Read property as possession.',
-    why: 'A person can hold goods without owning them.',
-  },
-  {
-    id: 'pledge-t',
-    text: 'When {p} pledges goods with {q}, {p} keeps the general property in them, and {q} has only a special property.',
-    answer: true,
-    reason: 'A pledge passes a special property to the pledgee; the general property stays with the pledger.',
-    mistake: 'Thought a pledge passes ownership.',
-    why: 'The pledgee holds the goods only as security for the debt.',
-  },
-  {
-    id: 'agent-t',
-    text: 'A mercantile agent is an agent who, in the customary course of business, has authority to sell goods, consign them for sale, buy goods, or raise money on their security.',
-    answer: true,
-    reason: 'That is the definition in Section 2(9).',
-    mistake: 'Limited a mercantile agent to selling.',
-    why: 'The definition also covers buying, consigning and raising money on goods.',
-  },
-  {
-    id: 'insolvent-f',
-    text: '{p} is insolvent under the Act only after committing an act of insolvency.',
-    answer: false,
-    reason: 'Under Section 2(8) a person is insolvent who has ceased to pay debts in the ordinary course of business, or cannot pay them as they become due, whether or not an act of insolvency has been committed.',
-    mistake: 'Required an act of insolvency.',
-    why: 'The definition says in terms that no such act is needed.',
-  },
-  {
-    id: 'deliverable-t',
-    text: 'Goods are in a deliverable state when they are in such a condition that the buyer would, under the contract, be bound to take delivery of them.',
-    answer: true,
-    reason: 'That is the definition in Section 2(3).',
-    mistake: 'Took a deliverable state to mean goods already delivered.',
-    why: 'The test is whether the buyer would be bound to take them.',
-  },
-  {
-    id: 'force-f',
-    text: 'The Sale of Goods Act, 1930 came into force on 1 January 1930.',
-    answer: false,
-    reason: 'The Act came into force on 1 July 1930.',
-    mistake: 'Assumed the Act began with the calendar year.',
-    why: 'The date of the Act is 1 July 1930.',
-  },
-];
-
-export const TERMS_TF_KEY: Record<string, boolean> = {
-  'delivery-t': true,
-  'receipt-t': true,
-  'share-f': false,
-  'mate-f': false,
-  'property-f': false,
-  'pledge-t': true,
-  'agent-t': true,
-  'insolvent-f': false,
-  'deliverable-t': true,
-  'force-f': false,
-};
-
-export const tfTermsTemplate = bankTf({
-  id: 'L11.tf-terms',
-  conceptId: 'c8',
-  difficulty: 'easy',
-  entries: TERMS_TF,
-  key: TERMS_TF_KEY,
-  hints: ['Recall the words of the definition in Section 2.'],
-});
-
-export const termsTemplates: Template[] = [mcqDeliveryTemplate, tfTermsTemplate] as Template[];
+export const termsTemplates: Template[] = [mcqDeliveryTemplate,] as Template[];

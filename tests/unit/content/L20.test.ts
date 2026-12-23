@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import type { LongQuestion, McqQuestion, NumericQuestion, Question, SetQuestion, TfQuestion } from '@/content/types';
+import type { LongQuestion, McqQuestion, Question, SetQuestion, TfQuestion } from '@/content/types';
 import { buildQuestion, type Template } from '@/generators/api';
 import { runHarness, visibleStrings } from '@/generators/harness';
 import { templates } from '@/generators/L/L20';
-import { deadlines, deadlinesB } from '@/generators/L/L20.dishonour';
 import { payableOn } from '@/generators/L/L20.maturity';
-import { ACT, COMPLAINT_MONTHS, DEPOSIT_PCT, ENDORSER_RATE, FINE_TIMES, INTERIM_PCT, NOTICE_DAYS, PAY_DAYS, VALIDITY_MONTHS, addDays, addMonths, fmt, parseDay, plusDaysB, plusMonthsB, readBack, weekday, weekdayB } from '@/generators/L/L20.shared';
+import { ACT, addDays, addMonths, fmt, parseDay, plusDaysB, plusMonthsB, readBack, weekday, weekdayB } from '@/generators/L/L20.shared';
 import { mark } from '@/play/marking';
 import { loadDenylist } from '../../../scripts/audit-originality';
 
@@ -16,30 +15,26 @@ const IDS: [string, Question['kind'], Question['difficulty'], string][] = [
   ['L20.mcq-feature', 'mcq', 'easy', 'c1'],
   ['L20.tf-nature', 'tf', 'easy', 'c1'],
   ['L20.mcq-identify-instrument', 'mcq', 'easy', 'c2'],
-  ['L20.mcq-valid-note', 'mcq', 'medium', 'c2'],
-  ['L20.set-match-instrument', 'set', 'medium', 'c2'],
   ['L20.mcq-classify-instrument', 'mcq', 'medium', 'c3'],
-  ['L20.mcq-inland-foreign', 'mcq', 'medium', 'c3'],
   ['L20.tf-classification', 'tf', 'medium', 'c3'],
-  ['L20.set-match-endorsement', 'set', 'medium', 'c4'],
   ['L20.tf-negotiation', 'tf', 'easy', 'c4'],
-  ['L20.mcq-delivery', 'mcq', 'medium', 'c4'],
-  ['L20.mcq-holder-in-due-course', 'mcq', 'medium', 'c5'],
-  ['L20.long-holder-in-due-course', 'long', 'complex', 'c5'],
   ['L20.mcq-maturity-months', 'mcq', 'easy', 'c6'],
   ['L20.mcq-maturity-term', 'mcq', 'medium', 'c6'],
   ['L20.mcq-maturity-holiday', 'mcq', 'complex', 'c6'],
-  ['L20.tf-presentment', 'tf', 'medium', 'c6'],
-  ['L20.mcq-presentment', 'mcq', 'medium', 'c6'],
-  ['L20.mcq-s138-timeline', 'mcq', 'medium', 'c7'],
-  ['L20.mcq-s138-applies', 'mcq', 'medium', 'c7'],
-  ['L20.num-s138-sums', 'numeric', 'medium', 'c7'],
-  ['L20.tf-s138', 'tf', 'medium', 'c7'],
-  ['L20.set-cheque-case', 'set', 'complex', 'c7'],
-  ['L20.long-s138', 'long', 'complex', 'c7'],
-  ['L20.mcq-notice-of-dishonour', 'mcq', 'medium', 'c8'],
-  ['L20.num-compensation', 'numeric', 'medium', 'c8'],
-  ['L20.mcq-compensation-rules', 'mcq', 'medium', 'c8'],
+  ['L20.mcq-name-the-party', 'mcq', 'easy', 'c9'],
+  ['L20.mcq-endorsement-type', 'mcq', 'easy', 'c4'],
+  ['L20.mcq-kind-of-bill', 'mcq', 'easy', 'c3'],
+  ['L20.mcq-compare-instruments', 'mcq', 'medium', 'c2'],
+  ['L20.mcq-valid-note', 'mcq', 'medium', 'c2'],
+  ['L20.mcq-inland-foreign', 'mcq', 'medium', 'c3'],
+  ['L20.mcq-delivery', 'mcq', 'medium', 'c4'],
+  ['L20.mcq-holder-in-due-course', 'mcq', 'medium', 'c5'],
+  ['L20.mcq-capacity', 'mcq', 'medium', 'c9'],
+  ['L20.mcq-due-course', 'mcq', 'medium', 'c10'],
+  ['L20.mcq-instruments-three', 'mcq', 'complex', 'c2'],
+  ['L20.mcq-holder-three', 'mcq', 'complex', 'c5'],
+  ['L20.mcq-parties-three', 'mcq', 'complex', 'c9'],
+  ['L20.mcq-payment-three', 'mcq', 'complex', 'c10'],
 ];
 
 function byId(id: string): Template {
@@ -71,7 +66,6 @@ function tampered(q: Question): Question {
 }
 
 const optionOf = (q: McqQuestion) => q.options.find((o) => o.id === q.answer)?.text;
-const n = (s: string | undefined) => Number((s ?? '').replace(/[^\d]/g, ''));
 
 describe('L20 Negotiable Instruments Act, 1881 generators', () => {
   it('has every planned template with its kind, difficulty, concept and topic', () => {
@@ -112,7 +106,7 @@ describe('L20 Negotiable Instruments Act, 1881 generators', () => {
       const prompts = new Set<string>();
       for (let seed = 1; seed <= 40; seed++) {
         const q = buildQuestion(t, seed).question;
-        prompts.add(q.prompt.text + JSON.stringify(q.prompt.tables ?? []) + (q.kind === 'set' ? q.items.map((i) => i.prompt.text).join() : ''));
+        prompts.add(q.prompt.text + JSON.stringify(q.prompt.tables ?? []) + (q.kind === 'mcq' ? q.options.map((o) => o.text).sort().join() : '') + (q.kind === 'set' ? q.items.map((i) => i.prompt.text).join() : ''));
       }
       expect(prompts.size, t.id).toBeGreaterThanOrEqual(10);
     }
@@ -140,17 +134,6 @@ describe('L20 Negotiable Instruments Act, 1881 generators', () => {
         expect(key, t.id).toBeDefined();
         expect(mark(q, { kind: 'mcq', option: key?.value ?? 'a' }).feedback?.mistake, t.id).toBe(key?.mistake);
         expect(mark(q, { kind: 'mcq', option: q.answer }).correct, t.id).toBe(true);
-      }
-    }
-  });
-
-  it('no yes/no option reaches the right conclusion for a wrong reason', () => {
-    for (const id of ['L20.mcq-valid-note', 'L20.mcq-holder-in-due-course']) {
-      for (let seed = 1; seed <= 60; seed++) {
-        const q = build<McqQuestion>(id, seed);
-        const verdict = (s: string) => s.split(',')[0];
-        const right = verdict(optionOf(q) ?? '');
-        for (const o of q.options) if (o.id !== q.answer) expect(verdict(o.text), o.text).not.toBe(right);
       }
     }
   });
@@ -204,18 +187,6 @@ describe('L20 hand-computed checks', () => {
     }
   });
 
-  it('works the Section 138 timeline by hand', () => {
-    const t = { cheque: { y: 2026, m: 1, d: 10 }, info: { y: 2026, m: 3, d: 2 }, received: { y: 2026, m: 3, d: 20 } };
-    const d = deadlines(t);
-    expect(deadlinesB(t)).toEqual(d);
-    expect([VALIDITY_MONTHS, NOTICE_DAYS, PAY_DAYS, COMPLAINT_MONTHS]).toEqual([3, 30, 15, 1]);
-    expect(fmt(d.lastPresent)).toBe('10 April 2026');
-    expect(fmt(d.lastNotice)).toBe('1 April 2026');
-    expect(fmt(d.lastPay)).toBe('4 April 2026');
-    expect(fmt(d.earliest)).toBe('5 April 2026');
-    expect(fmt(d.lastComplaint)).toBe('5 May 2026');
-  });
-
   it('moves a due date back over Sundays and printed holidays', () => {
     // 2 August 2026 is a Sunday.
     expect(fmt(payableOn({ y: 2026, m: 8, d: 2 }, undefined))).toBe('1 August 2026');
@@ -243,49 +214,6 @@ describe('L20 hand-computed checks', () => {
       if (paid === undefined) throw new Error('no date');
       expect(weekday(paid)).not.toBe(0);
     }
-  });
-
-  it('Section 138 sums use the current multiples', () => {
-    expect([FINE_TIMES, INTERIM_PCT, DEPOSIT_PCT, ENDORSER_RATE]).toEqual([2, 20, 20, 18]);
-    for (let seed = 1; seed <= 60; seed++) {
-      const q = build<NumericQuestion>('L20.num-s138-sums', seed);
-      const money = [...q.prompt.text.matchAll(/₹ [\d,]+/g)].map((m) => n(m[0]));
-      if (/highest fine/.test(q.prompt.text)) expect(q.answer).toBe((money[0] ?? 0) * 2);
-      else if (/interim/.test(q.prompt.text)) expect(q.answer).toBe((money[0] ?? 0) / 5);
-      else expect(q.answer).toBe((money[1] ?? 0) / 5);
-      expect(q.errors.every((e) => e.value !== q.answer), q.prompt.text).toBe(true);
-    }
-  });
-
-  it('compensation is the amount paid, simple interest and expenses, in whole rupees', () => {
-    for (let seed = 1; seed <= 60; seed++) {
-      const q = build<NumericQuestion>('L20.num-compensation', seed);
-      const rows = q.prompt.tables?.[0]?.rows ?? [];
-      const paid = n(rows[0]?.[1]) + n(rows[1]?.[1]);
-      expect(q.answer).toBe(paid + (paid * 18 * Number(rows[3]?.[1])) / 1200 + n(rows[2]?.[1]));
-      expect(Number.isInteger(q.answer)).toBe(true);
-    }
-  });
-
-  it('the case set judges the complaint and the officer from the facts', () => {
-    const seen = new Set<string>();
-    for (let seed = 1; seed <= 120; seed++) {
-      const q = build<SetQuestion>('L20.set-cheque-case', seed);
-      const [, , , e, f] = q.items;
-      if (e?.kind !== 'tf' || f?.kind !== 'tf') throw new Error('kinds');
-      seen.add(`${e.answer}${f.answer}${/LLP/.test(q.prompt.text)}`);
-      expect(f.answer).toBe(/proceeded against along with/.test(f.prompt.text));
-    }
-    expect(seen.size).toBe(8);
-  });
-
-  it('the long answer on Section 138 reaches each outcome', () => {
-    const seen = new Set<string>();
-    for (let seed = 1; seed <= 120; seed++) {
-      const q = build<LongQuestion>('L20.long-s138', seed);
-      seen.add(`${q.steps[2]?.text} ${q.steps[4]?.text}`);
-    }
-    expect(seen.size).toBe(2);
   });
 
   it('reads a filled bank text back to its tokens', () => {

@@ -7,7 +7,7 @@
  * separate key table, so `verify` reads the text back, finds the one entry it matches and checks the
  * shown answer against that key rather than against the generator.
  */
-import type { CommonError, Difficulty, LongQuestion, McqQuestion, QuestionKind, TfQuestion } from '@/content/types';
+import type { CommonError, Difficulty, McqQuestion, QuestionKind, TfQuestion } from '@/content/types';
 import { formatRupees } from '@/engine/math/money';
 import type { Template } from '../api';
 import { mcqFromErrors } from '../errors';
@@ -27,8 +27,6 @@ export function meta<K extends QuestionKind>(id: string, conceptId: string, kind
 /** Every L10 question carries this convention. */
 export const ACT = 'Answer under the Indian Contract Act, 1872.';
 export const WHOLE = 'Amounts are in whole rupees.';
-export const NO_TAX = 'Ignore taxes, stamp duty and interest.';
-
 // ---------------------------------------------------------------- names
 
 export const PEOPLE = [
@@ -250,66 +248,3 @@ export function bankTf(p: { id: string; conceptId: string; difficulty: Difficult
 /** Shorthand for bank entries. */
 export const yes = (id: string, text: string, reason: string, mistake: string, why: string): TfEntry => ({ id, text, answer: true, reason, mistake, why });
 export const no = (id: string, text: string, reason: string, mistake: string, why: string): TfEntry => ({ id, text, answer: false, reason, mistake, why });
-
-// ---------------------------------------------------------------- law-case long answers
-
-/** Step labels of a law-case model answer, with their marks out of 7. */
-export const CASE_STEPS = [
-  ['Provision', 2],
-  ['Facts applied', 2],
-  ['Conclusion', 1],
-  ['Variation', 1],
-  ['Variation conclusion', 1],
-] as const;
-
-export interface LawCase {
-  id: string;
-  facts: string;
-  /** The question set on the facts, ending in the variation limb. */
-  ask: string;
-  provision: string;
-  applied: string;
-  conclusion: string;
-  variation: string;
-  variationConclusion: string;
-  hints: string[];
-}
-
-/**
- * A 7-mark law case in the house pattern (2/2/1/1/1). `sections` lists, apart from the bank, what the
- * provision step of each case must cite; verify reads the facts back and checks the answer against it.
- */
-export function lawCaseTemplate(p: { id: string; conceptId: string; cases: LawCase[]; sections: Record<string, string[]>; version?: number }): Template<LongQuestion> {
-  return {
-    ...meta(p.id, p.conceptId, 'long', 'complex', 7, p.version ?? 1),
-    generate(rng): Body<LongQuestion> {
-      const c = rng.pick(p.cases);
-      const v = pickVars(rng);
-      const texts = [c.provision, c.applied, c.conclusion, c.variation, c.variationConclusion].map((x) => fill(x, v));
-      return {
-        prompt: { text: `${fill(c.facts, v)}\n\n${fill(c.ask, v)}` },
-        conventions: [ACT],
-        hints: c.hints.map((h) => fill(h, v)),
-        working: [{ title: 'Plan the answer', text: 'State the provision with its section, apply it to each fact, conclude, then repeat for the changed facts.' }],
-        explanation: `${texts[2] ?? ''} On the changed facts: ${texts[4] ?? ''}`,
-        steps: CASE_STEPS.map(([label, marks], i) => ({ text: `${label}: ${texts[i] ?? ''}`, marks })),
-      };
-    },
-    verify(q) {
-      const [facts] = q.prompt.text.split('\n\n');
-      const hits = p.cases.filter((c) => readBack(c.facts, facts ?? '') !== null);
-      const c = hits[0];
-      const cited = c === undefined ? undefined : p.sections[c.id];
-      return (
-        hits.length === 1 &&
-        cited !== undefined &&
-        cited.every((section) => new RegExp(`${section}\\b`).test(q.steps[0]?.text ?? '')) &&
-        q.steps.length === CASE_STEPS.length &&
-        q.steps.every((s, k) => s.text.startsWith(`${CASE_STEPS[k]?.[0]}: `) && s.marks === CASE_STEPS[k]?.[1]) &&
-        sumOf(q.steps.map((s) => s.marks)) === q.marks &&
-        q.explanation.includes(' On the changed facts: ') &&
-        q.conventions.includes(ACT)
-      );
-    },
-  };
-}

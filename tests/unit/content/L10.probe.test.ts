@@ -6,13 +6,12 @@
  * statement, scenario, event and variant is forced.
  */
 import { describe, expect, it } from 'vitest';
-import type { LongQuestion, McqQuestion, Question, SetQuestion, TfQuestion } from '@/content/types';
+import type { McqQuestion, Question, TfQuestion } from '@/content/types';
 import { buildQuestion } from '@/generators/api';
 import { templates } from '@/generators/L/L10';
 
 const SEEDS = Array.from({ length: 401 }, (_, i) => 1000 + i);
 const TF_ASK = 'State whether the statement is true or false, and give a reason.';
-const ACT = 'Answer under the Indian Contract Act, 1872.';
 
 function build<Q extends Question>(id: string, seed: number): Q {
   const t = templates.find((x) => x.id === id);
@@ -29,7 +28,7 @@ type Row = [string, boolean];
 
 const TF: Record<string, Row[]> = {
   'L10.tf-basics': [
-    ['employed to do any act', true],
+    ['is employed to act for another', true],
     ['No consideration is necessary', true],
     ['Only a person who has reached the age', true],
     ['A minor may act as an agent', true],
@@ -41,8 +40,8 @@ const TF: Record<string, Row[]> = {
     ['called the third person', false],
   ],
   'L10.tf-creation': [
-    ['is express when', true],
-    ['is implied when', true],
+    ['may be given in spoken as well as', true],
+    ['is worked out from the circumstances', true],
     ['led the third person to believe', true],
     ['In an emergency an agent may do', true],
     ['may arise after the act is done', true],
@@ -53,62 +52,6 @@ const TF: Record<string, Row[]> = {
     ['can always escape a contract', false],
     ['can never be inferred', false],
     ['could easily have been reached', false],
-  ],
-  'L10.tf-ratification': [
-    ['may be expressed, or implied in the conduct', true],
-    ['the same effects follow', true],
-    ['materially defective cannot', true],
-    ['ratifies the whole', true],
-    ['would have injured a third person', true],
-    ['within a reasonable time', true],
-    ['Only an express ratification', false],
-    ['favourable part', false],
-    ['did not know the material facts', false],
-    ['on the doer’s own account', false],
-    ['to end a right', false],
-    ['forged signature', false],
-  ],
-  'L10.tf-delegation': [
-    ['undertook to do personally', true],
-    ['A sub-agent is a person employed by', true],
-    ['the principal is bound to third persons', true],
-    ['only in cases of fraud or wilful wrong', true],
-    ['and not a sub-agent', true],
-    ['discretion of a person of ordinary prudence', true],
-    ['A substituted agent can sue', true],
-    ['without anyone’s leave', false],
-    ['directly to the principal for ordinary negligence', false],
-    ['appointed without authority binds', false],
-    ['works under the control', false],
-    ['always liable to the principal', false],
-    ['A sub-agent can sue', false],
-  ],
-  'L10.tf-duties': [
-    ['according to the principal’s directions or', true],
-    ['must make good any loss', true],
-    ['skill generally possessed', true],
-    ['render proper accounts to the principal on demand', true],
-    ['cases of difficulty', true],
-    ['need not give the principal any accounts', false],
-    ['if the price is fair', false],
-    ['keep any benefit', false],
-    ['disobeys directions and makes a profit', false],
-    ['every rupee', false],
-    ['however remote', false],
-    ['confidential information', false],
-  ],
-  'L10.tf-rights': [
-    ['may retain out of sums received', true],
-    ['not due until the act is completed', true],
-    ['retain the principal’s goods, papers', true],
-    ['all lawful acts', true],
-    ['good faith', true],
-    ['neglect or want of skill', true],
-    ['loses the lien', true],
-    ['even for the part', false],
-    ['a criminal act', false],
-    ['never came into the agent’s hands', false],
-    ['before starting it', false],
   ],
   'L10.tf-principal': [
     ['same legal consequences as if the principal had made them', true],
@@ -123,7 +66,7 @@ const TF: Record<string, Row[]> = {
     ['until passed on', false],
   ],
   'L10.tf-undisclosed': [
-    ['does not disclose the name of the principal.', true],
+    ['keeps back the principal', true],
     ['merchant resident abroad', true],
     ['cannot be sued', true],
     ['may hold the agent, or the principal, or both', true],
@@ -136,32 +79,10 @@ const TF: Record<string, Row[]> = {
     ['may still hold the agent liable', false],
     ['exceeds authority and misleads', false],
   ],
-  'L10.tf-termination': [
-    ['revokes the authority, or the agent renounces', true],
-    ['death or unsoundness of mind of either', true],
-    ['when the principal is adjudicated', true],
-    ['without an express contract', true],
-    ['the authority of a sub-agent', true],
-    ['takes effect for the agent when', true],
-    ['fixed term', true],
-    ['Revocation and renunciation may be expressed', true],
-    ['when the agent is adjudicated', false],
-    ['partly exercised', false],
-    ['agreed for a fixed period', false],
-    ['walk away', false],
-    ['abandon the goods', false],
-    ['coupled with an interest ends', false],
-  ],
 };
 
 /** Each row: a phrase only those facts have, and the words the right option must open with. */
 const SCENARIOS: Record<string, [string, string][]> = {
-  'L10.mcq-capacity': [
-    ['aged 16', 'Not bound'],
-    ['aged 17', 'Bound'],
-    ['without any fee', 'Bound'],
-    ['manager of a provision store', 'Bound'],
-  ],
   'L10.mcq-agency-type': [
     ['signed a letter', 'Express agency'],
     ['At a family meal', 'Express agency'],
@@ -171,55 +92,17 @@ const SCENARIOS: Record<string, [string, string][]> = {
     ['are partners in a firm', 'Agency by operation of law'],
     ['adopting the purchase', 'Agency by ratification'],
   ],
-  'L10.mcq-emergency-estoppel': [
-    ['A flood reached', 'Bound'],
-    ['who knew of the fixed price', 'Not bound'],
-    ['private instruction not to go below', 'Bound'],
-    ['paid the bills without comment', 'Bound'],
-    ['had been told by', 'Not bound'],
-  ],
-  'L10.mcq-ratification': [
-    ['paid', 'Valid'],
-    ['payable over ten years', 'Not valid'],
-    ['spare parts', 'Whole transaction ratified'],
-    ['sixty days', 'Not valid against the third person'],
-    ['forged the signature', 'Not valid'],
-    ['own use', 'Not valid'],
-  ],
   'L10.mcq-sub-or-substituted': [
     ['distant port', 'A sub-agent properly appointed'],
     ['property broker', 'A substituted agent'],
     ['art dealer', 'A sub-agent appointed without authority'],
     ['collect debts', 'A sub-agent properly appointed'],
   ],
-  'L10.mcq-agent-duty': [
-    ['only for cash', 'To follow the principal’s directions'],
-    ['leaking roof', 'To use skill and diligence'],
-    ['statement of the sales', 'To render proper accounts'],
-    ['collapsed', 'To communicate in a difficulty'],
-    ['personally owned', 'Not to deal on the agent’s own account'],
-    ['year’s rent', 'To pay over sums received'],
-  ],
-  'L10.mcq-agent-right': [
-    ['took out the agreed commission', 'Right of retainer'],
-    ['shipping papers', 'Lien'],
-    ['commodity market', 'Indemnity for lawful acts'],
-    ['tractor', 'Indemnity for acts done in good faith'],
-    ['ladder', 'Compensation for injury'],
-  ],
   'L10.mcq-principal-bound': [
     ['up to 500 bags', 'Wholly bound'],
     ['each at its own stated price', 'Bound only for the part within authority'],
     ['one lump sum', 'Not bound at all'],
     ['which was untrue', 'Not bound at all'],
-  ],
-  'L10.mcq-termination-effect': [
-    ['To secure repayment', 'Not effective'],
-    ['used car', 'Effective: the authority had not yet been exercised'],
-    ['personally sold the tractor', 'Effective: the conduct'],
-    ['1,000 bags of wheat', 'Effective only for the rest'],
-    ['for three years', 'Effective, but the principal must compensate'],
-    ['without warning', 'Effective, but the principal must make good'],
   ],
 };
 
@@ -311,44 +194,6 @@ describe('L10 examiner probe', () => {
     expect(seen.size).toBe(5);
   });
 
-  it('L10.mcq-pay-over: receipts less commission on proper sales, expenses and advance', () => {
-    let breach = 0;
-    let plain = 0;
-    for (const seed of SEEDS) {
-      const q = build<McqQuestion>('L10.mcq-pay-over', seed);
-      const rows = q.prompt.tables?.[0]?.rows ?? [];
-      const at = (start: string) => money(rows.find((r) => r[0]?.startsWith(start))?.[1]);
-      const rate = Number(/is (\d)% of sales/.exec(q.prompt.text)?.[1]);
-      const good = at('Sold within');
-      const bad = at('Sold in breach');
-      const want = good + bad - (good * rate) / 100 - at('Expenses') - at('Advance');
-      expect(money(answerText(q))).toBe(want);
-      expect(Number.isInteger(want)).toBe(true);
-      const key = q.errors.find((e) => e.key === true);
-      expect(money(q.options.find((o) => o.id === key?.value)?.text)).toBe(want + at('Advance'));
-      if (bad > 0) {
-        breach++;
-        const slip = q.errors.find((e) => e.mistake.includes('in breach'));
-        expect(money(q.options.find((o) => o.id === slip?.value)?.text)).toBe(want - (bad * rate) / 100);
-      } else plain++;
-    }
-    expect(breach).toBeGreaterThan(50);
-    expect(plain).toBeGreaterThan(50);
-  });
-
-  it('L10.mcq-secret-profit: the gain, or nil with consent', () => {
-    const seen = new Set<string>();
-    for (const seed of SEEDS) {
-      const q = build<McqQuestion>('L10.mcq-secret-profit', seed);
-      const [cost, price] = [...q.prompt.text.matchAll(/₹ ([\d,]+)/g)].map((m) => money(m[1]));
-      const told = q.prompt.text.includes('obtaining');
-      seen.add(String(told));
-      expect(answerText(q)).toBe(told ? 'Nil' : answerText(q));
-      if (!told) expect(money(answerText(q))).toBe((price ?? 0) - (cost ?? 0));
-    }
-    expect(seen.size).toBe(2);
-  });
-
   it('L10.mcq-excess-amount: the separable part, or nil on a lump sum over two different goods', () => {
     const seen = new Set<string>();
     for (const seed of SEEDS) {
@@ -365,116 +210,6 @@ describe('L10 examiner probe', () => {
       }
     }
     expect(seen.size).toBe(2);
-  });
-
-  it('L10.set-principal-liability: each event is judged on its own', () => {
-    const rules: [string, boolean][] = [
-      ['at the price', true],
-      ['a falsehood about its quality', true],
-      ['took a deposit', false],
-      ['which was untrue', true],
-      ['for one lump sum', false],
-      ['adopting the sale', true],
-      ['forged letter', false],
-    ];
-    const seen = new Set<string>();
-    for (const seed of SEEDS) {
-      const q = build<SetQuestion>('L10.set-principal-liability', seed);
-      const lines = (q.prompt.text.split('\n\n')[1] ?? '').split('\n');
-      expect(q.items.map((i) => i.id)).toEqual([1, 2, 3].map((n) => `${q.id}#${n}`));
-      lines.forEach((line, n) => {
-        const rule = rules.find(([p]) => line.includes(p));
-        expect(rule, line).toBeDefined();
-        seen.add(rule?.[0] ?? '');
-        expect((q.items[n] as TfQuestion).answer, line).toBe(rule?.[1]);
-      });
-    }
-    expect(seen.size).toBe(rules.length);
-  });
-
-  it('L10.set-termination-events: Section 201 and Section 202', () => {
-    const rules: [string, boolean][] = [
-      ['the principal, died', true],
-      ['of unsound mind', true],
-      ['the principal, was adjudicated', true],
-      ['whole of the business', true],
-      ['the agent, was adjudicated', false],
-      ['revoking the authority', false],
-      ['in hospital', false],
-    ];
-    const seen = new Set<string>();
-    for (const seed of SEEDS) {
-      const q = build<SetQuestion>('L10.set-termination-events', seed);
-      const lines = (q.prompt.text.split('\n\n')[1] ?? '').split('\n');
-      lines.forEach((line, n) => {
-        const rule = rules.find(([p]) => line.includes(p));
-        expect(rule, line).toBeDefined();
-        seen.add(rule?.[0] ?? '');
-        expect((q.items[n] as TfQuestion).answer, line).toBe(rule?.[1]);
-      });
-    }
-    expect(seen.size).toBe(rules.length);
-  });
-
-  const CASES: Record<string, [string, RegExp, RegExp][]> = {
-    'L10.long-ratification-case': [
-      ['cracked frame', /is not valid, so .+ is not bound/, /would be bound to take the press/],
-      ['service plan', /has ratified the whole transaction/, /would owe .+ nothing/],
-    ],
-    'L10.long-subagent-case': [
-      ['cargo of pepper', /cannot sue .+ directly, but can recover the loss from/, /from either/],
-      ['diamond', /is not bound to/, /would be bound to/],
-    ],
-    'L10.long-duties-case': [
-      ['copper wire', /has both remedies/, /could neither repudiate on this ground nor claim the benefit/],
-      ['consignment of tea', /must make good the loss/, /would owe .+ no compensation and would have to account/],
-    ],
-    'L10.long-rights-case': [
-      ['consignment of cloth', /need not comply/, /commission only on the sales properly made/],
-      ['generator', /can recover the damages/, /could not recover/],
-    ],
-    'L10.long-principal-case': [
-      ['steel chairs', /bound for the chairs and not for the tables/, /not be bound to recognise the transaction/],
-      ['often told traders', /is liable to/, /would not be liable to/],
-      ['false mileage', /can avoid the contract/, /would not be affected/],
-    ],
-    'L10.long-undisclosed-case': [
-      ['client whose name', /may sue .+, or .+, or both of them/, /could sue only/],
-      ['cotton yarn', /may require delivery .+ may set off/, /could refuse to fulfil/],
-    ],
-    'L10.long-termination-case': [
-      ['sole selling agent', /has ended, but .+ can claim compensation/, /could not claim compensation or damages/],
-      ['buying rice', /is liable to/, /would not be liable to/],
-      ['orchard', /is not effective while the loan remains unpaid/, /would be effective under Section 203/],
-    ],
-  };
-
-  for (const [id, rows] of Object.entries(CASES)) {
-    it(`${id}: both limbs reach the conclusion the Act gives`, () => {
-      const seen = new Set<string>();
-      for (const seed of SEEDS) {
-        const q = build<LongQuestion>(id, seed);
-        const row = rows.find(([phrase]) => q.prompt.text.includes(phrase));
-        expect(row, q.prompt.text).toBeDefined();
-        seen.add(row?.[0] ?? '');
-        expect(q.steps[2]?.text).toMatch(row?.[1] as RegExp);
-        expect(q.steps[4]?.text).toMatch(row?.[2] as RegExp);
-        expect(q.steps.map((s) => s.marks)).toEqual([2, 2, 1, 1, 1]);
-        expect(q.conventions).toContain(ACT);
-      }
-      expect(seen.size).toBe(rows.length);
-    });
-  }
-
-  it('L10.long-modes names the modes the current treatment lists, with operation of law', () => {
-    const q = build<LongQuestion>('L10.long-modes', 1000);
-    const heads = q.steps.map((s) => s.text.split(/[:,]/)[0]);
-    expect(heads).toEqual(['Express agency', 'Implied agency', 'Agency by estoppel', 'Agency by necessity', 'Agency by operation of law', 'Agency by ratification']);
-  });
-
-  it('L10.long-distinguish gives six points, with remuneration among them', () => {
-    const q = build<LongQuestion>('L10.long-distinguish', 1000);
-    expect(q.steps.map((s) => s.text.split(':')[0])).toEqual(['Who appoints', 'Control', 'Relation with the principal', 'Responsibility of the original agent', 'Responsibility to the principal', 'Remuneration']);
   });
 
   it('no wrong option in the agency-type question calls estoppel or necessity by their parent, implied', () => {

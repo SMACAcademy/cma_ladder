@@ -7,14 +7,12 @@
  */
 import { formatRupees as r } from '@/engine/math/money';
 import { cardsLevel, definePack, lessonLevel, questionLevel } from '../pack';
-import type { Card, Concept, LessonBlock, Question } from '../types';
+import type { Card, Concept, LessonBlock, McqQuestion, OptionId, Question } from '../types';
 
 const T = 'L11';
 
 const TF_ASK = 'State whether the statement is true or false, and give a reason.';
 const SGA = 'Answer under the Sale of Goods Act, 1930.';
-const WHOLE_RUPEES = 'Give the answer in whole rupees.';
-const RISK_SILENT = 'The contract says nothing separate about risk, so the risk goes with the ownership.';
 
 // ---------------------------------------------------------------- concepts
 
@@ -22,7 +20,7 @@ const concepts: Concept[] = [
   {
     id: 'c1',
     title: 'The contract of sale',
-    oneLiner: 'A contract by which a seller transfers or agrees to transfer the property in goods to a buyer for a money price, made by offer and acceptance, in any form, with delivery and payment at any time agreed.',
+    oneLiner: 'A contract by which a seller passes, or agrees to pass, the ownership of goods to a buyer for a money price, made by offer and acceptance, in any form, with delivery and payment at any time agreed.',
     links: ['c2', 'c3', 'c6'],
   },
   {
@@ -34,7 +32,7 @@ const concepts: Concept[] = [
   {
     id: 'c3',
     title: 'What counts as goods',
-    oneLiner: 'Every kind of movable property except actionable claims and money, including stock and shares, growing crops, grass and things attached to land that are to be severed.',
+    oneLiner: 'Every kind of movable property except actionable claims and money, including stock, shares, growing crops, and things fixed to land that are to be cut or removed.',
     links: ['c1', 'c4'],
   },
   {
@@ -46,7 +44,7 @@ const concepts: Concept[] = [
   {
     id: 'c5',
     title: 'Sale, hire purchase and bailment',
-    oneLiner: 'A sale passes ownership; a bailment passes possession for a purpose; a hire purchase is a bailment with an option to buy, so the hirer is a bailee until the last instalment.',
+    oneLiner: 'A sale passes ownership; a bailment passes possession for a purpose; a hire purchase is a hiring with an option to buy, so the hirer is not the owner until the last instalment.',
     links: ['c1', 'c2'],
   },
   {
@@ -90,47 +88,56 @@ const X = EXAMPLE;
 
 const lessonChecks: Question[] = [
   {
-    id: 'lesson:L11:01',
+    id: 'lesson:L11:03',
     templateId: 'lesson',
     topicId: T,
     conceptId: 'c6',
-    kind: 'numeric',
+    kind: 'mcq',
     difficulty: 'easy',
-    marks: 2,
-    prompt: {
-      text: `In the worked example, Kaveri Cycles took ${X.boxesDelivered} of the ${X.boxes} boxes of spare parts and fitted them to its cycles before the valuer withdrew. The seller had hoped for ${r(X.asked)} a box; a reasonable price is ${r(X.reasonable)} a box. How much must Kaveri Cycles pay for the parts?`,
-    },
-    conventions: [SGA, WHOLE_RUPEES],
-    hints: ['The agreement is avoided, but goods delivered and appropriated are paid for at a reasonable price.'],
-    working: [{ title: 'Boxes taken × reasonable price', text: `${X.boxesDelivered} × ${r(X.reasonable)} = ${r(X.pay)}` }],
-    explanation: `Under the proviso to Section 10(1), the buyer pays a reasonable price for the goods delivered and appropriated: ${r(X.pay)}.`,
-    unit: 'rupees',
-    answer: X.pay,
-    tolerance: 0,
-    display: r(X.pay),
+    marks: 1,
+    prompt: { text: `In the worked example, Kaveri Cycles took ${X.boxesDelivered} of the ${X.boxes} boxes of spare parts and used them before the valuer withdrew. The seller had hoped for ${r(X.asked)} a box; a reasonable price is ${r(X.reasonable)} a box. How much must Kaveri Cycles pay?` },
+    conventions: [SGA],
+    hints: ['Which boxes were taken and used, and at what price?'],
+    working: [{ title: 'Apply the rule', text: `Section 10(1): the agreement is avoided, but the buyer pays a reasonable price for the goods taken and used: ${X.boxesDelivered} × ${r(X.reasonable)} = ${r(X.pay)}.` }],
+    explanation: `Section 10(1): the agreement is avoided, but the buyer pays a reasonable price for the goods taken and used: ${X.boxesDelivered} × ${r(X.reasonable)} = ${r(X.pay)}.`,
+    options: [
+      { id: 'a', text: `${r(X.wholeLot)}` },
+      { id: 'b', text: `${r(X.pay)}` },
+      { id: 'c', text: 'Nothing' },
+      { id: 'd', text: `${r(X.askedOnPart)}` },
+    ],
+    answer: 'b',
     errors: [
-      { value: X.wholeLot, mistake: 'Charged for all the boxes.', why: 'The boxes not delivered are outside the proviso; the agreement is avoided for them.', key: true },
-      { value: X.askedOnPart, mistake: 'Used the rate the seller hoped for.', why: 'The proviso says a reasonable price.' },
+      { value: 'a', mistake: 'Charged for all the boxes.', why: 'The agreement is avoided for the boxes not delivered.', key: true },
+      { value: 'd', mistake: 'Used the rate the seller hoped for.', why: 'The Act says a reasonable price.' },
+      { value: 'c', mistake: 'Let the buyer keep goods free.', why: 'Goods taken and used must be paid for.' },
     ],
   },
   {
-    id: 'lesson:L11:02',
+    id: 'lesson:L11:04',
     templateId: 'lesson',
     topicId: T,
     conceptId: 'c7',
-    kind: 'tf',
+    kind: 'mcq',
     difficulty: 'easy',
-    marks: 2,
-    prompt: {
-      text: `${TF_ASK}\n\nIn the worked example, Kaveri Cycles must still pay for the van, because it had agreed to buy that van before the lightning struck.`,
-    },
-    conventions: [SGA, RISK_SILENT],
-    hints: ['Had the ownership passed when the lightning struck? Was anyone at fault?'],
-    working: [{ title: 'Check the statement', text: 'The ownership was to pass on Friday, the loss came on Thursday, and nobody was at fault, so Section 8 applies.' }],
-    explanation: 'False. The van was specific, it perished without fault, and the risk had not passed, so the agreement is avoided.',
-    answer: false,
-    reason: 'Under Section 8, an agreement to sell specific goods is avoided if they perish without the fault of the seller or buyer before the risk passes to the buyer.',
-    errors: [{ value: true, mistake: 'Put the risk on the buyer from the date of the agreement.', why: 'The risk goes with the ownership, and the ownership had not passed.', key: true }],
+    marks: 1,
+    prompt: { text: 'In the worked example, lightning destroyed the van on Thursday. It was to become the shop’s on Friday. What happens to the agreement?' },
+    conventions: [SGA],
+    hints: ['Had ownership passed, and was anyone at fault?'],
+    working: [{ title: 'Apply the rule', text: 'Section 8: an agreement to sell specific goods is avoided if they perish without fault before the risk passes to the buyer.' }],
+    explanation: 'Section 8: an agreement to sell specific goods is avoided if they perish without fault before the risk passes to the buyer.',
+    options: [
+      { id: 'a', text: 'It stands, and the dealer must find another van' },
+      { id: 'b', text: 'It stands, and the shop must pay the price' },
+      { id: 'c', text: 'It is avoided, and the shop pays nothing' },
+      { id: 'd', text: 'It is avoided, but the dealer keeps the advance' },
+    ],
+    answer: 'c',
+    errors: [
+      { value: 'b', mistake: 'Put the risk on the buyer from the date of the agreement.', why: 'The risk goes with ownership, which had not passed.', key: true },
+      { value: 'a', mistake: 'Forgot that the van was specific goods.', why: 'No other van will do under this contract.' },
+      { value: 'd', mistake: 'Let the seller keep money for nothing.', why: 'The advance goes back to the shop.' },
+    ],
   },
 ];
 
@@ -159,9 +166,9 @@ const lesson: LessonBlock[] = [
     md: [
       '**From the story to the rules**',
       '• **Scope.** The Act came into force on 1 July 1930 and deals only with movable property; land and houses are outside it. The Indian Contract Act, 1872 goes on applying to a contract of sale, except where it is inconsistent with the Act (Section 3).',
-      '• **Contract of sale (Sections 4 and 5).** A seller transfers or agrees to transfer the property in goods to a different person, the buyer, for a price. It is made by offer and acceptance, in writing, orally, partly each way, or by conduct, and delivery and payment may be at once, by instalments or later. Goods for goods alone are a barter, but a price paid partly in money and partly in goods is a sale. Where no goods are sold, and the substance is skill and labour, the contract is one for work and labour.',
+      '• **Contract of sale (Sections 4 and 5).** A seller passes, or agrees to pass, the ownership of goods to a different person, the buyer, for a price. It is made by offer and acceptance, in writing, orally, partly each way, or by conduct, and delivery and payment may be at once, by instalments or later. Goods for goods alone are a barter, but a price paid partly in money and partly in goods is a sale. Where no goods are sold, and the substance is skill and labour, the contract is one for work and labour.',
       '• **Sale or agreement to sell (Section 4).** If the ownership passes under the contract, it is a sale. If it is to pass at a future time or on a condition, it is an agreement to sell, and it becomes a sale when that time arrives or the condition is met. Unless agreed otherwise, the risk goes with the ownership (Section 26).',
-      '• **Goods (Section 2(7)).** Every kind of movable property except actionable claims and money, and including stock and shares, growing crops, grass and things attached to the land that are to be severed. Goods may be tangible or intangible: goodwill, copyrights, patents, trade marks, gas, steam, water, electricity and a decree of a court all count.',
+      '• **Goods (Section 2(7)).** Every kind of movable property except actionable claims and money, and including stock, shares, growing crops, and things fixed to land that are to be cut or removed. Goods may be tangible or intangible: goodwill, copyrights, patents, trade marks, gas, steam, water, electricity and a decree of a court all count.',
       '• **Kinds of goods (Section 6).** Existing goods may be specific (identified at the contract), ascertained (identified afterwards) or unascertained. Future goods are made or acquired after the contract. Contingent goods depend on an event that may not happen.',
       '• **Hire purchase and bailment.** Neither passes ownership at the start. A hirer has an option to buy and stays a bailee until the last instalment.',
       '• **Price (Sections 2(10), 9 and 10).** A price is money. It is fixed by the contract, in an agreed manner or by the course of dealing; failing those, the buyer pays a reasonable price.',
@@ -230,7 +237,7 @@ const cards: Card[] = [
     id: 'L11-k01',
     conceptId: 'c1',
     front: 'What is a contract of sale of goods?',
-    back: 'A contract by which the seller transfers or agrees to transfer the property in goods to the buyer for a price (Section 4(1)). There must be two different persons, a seller and a buyer. It may be absolute or conditional, and it may be between one part-owner and another.',
+    back: 'A contract by which the seller passes, or agrees to pass, the ownership of goods to the buyer for a price (Section 4(1)). There must be two different persons, a seller and a buyer. It may be absolute or conditional, and it may be between one part-owner and another.',
     example: `Two brothers jointly own a tempo; one buys the other’s share for ${r(150000)}: a contract of sale.`,
     usualMistake: 'Thinking a part-owner cannot buy from another part-owner.',
   },
@@ -270,7 +277,7 @@ const cards: Card[] = [
     id: 'L11-k06',
     conceptId: 'c3',
     front: 'What are goods under Section 2(7)?',
-    back: 'Every kind of movable property other than actionable claims and money. Goods include stock and shares, growing crops, grass, and things attached to or forming part of the land that are agreed to be severed before sale or under the contract of sale. Intangible property counts too: goodwill, copyrights, patents and trade marks, and also gas, steam, water, electricity and a decree of a court.',
+    back: 'Every kind of movable property, leaving out actionable claims and money. Goods include stock, shares, growing crops, and things fixed to land that are to be severed before the sale or as part of it. Intangible property counts too: goodwill, copyrights, patents and trade marks, and also gas, steam, water, electricity and a decree of a court.',
     example: `Standing paddy worth ${r(250000)}, to be harvested by the buyer, is goods.`,
     usualMistake: 'Thinking goods must be things that can be touched.',
   },
@@ -294,7 +301,7 @@ const cards: Card[] = [
     id: 'L11-k09',
     conceptId: 'c4',
     front: 'Future goods and contingent goods',
-    back: 'Future goods are to be manufactured, produced or acquired by the seller after the contract (Section 2(6)). Contingent goods are goods whose acquisition by the seller depends on a contingency that may or may not happen (Section 6(2)).',
+    back: 'Future goods are goods that the seller will make, produce or acquire after the contract (Section 2(6)). Contingent goods are goods whose acquisition by the seller depends on a contingency that may or may not happen (Section 6(2)).',
     example: `Sale at ${r(95000)} of a painting if the dealer can buy it at an auction: contingent goods.`,
     usualMistake: 'Thinking a seller must hold the goods at the contract.',
   },
@@ -350,7 +357,7 @@ const cards: Card[] = [
     id: 'L11-k16',
     conceptId: 'c7',
     front: 'Goods perishing before the contract (Section 7)',
-    back: 'A contract for the sale of specific goods is void if, without the knowledge of the seller, they had at the time of the contract perished or become so damaged as no longer to answer to their description.',
+    back: 'A contract for the sale of specific goods is void if, unknown to the seller, they had already perished or been damaged so badly that they no longer fit their description.',
     example: `A boat sold for ${r(350000)} had sunk the day before, unknown to the seller: the contract is void.`,
     usualMistake: 'Forgetting that the section protects only a seller who did not know.',
   },
@@ -358,7 +365,7 @@ const cards: Card[] = [
     id: 'L11-k17',
     conceptId: 'c7',
     front: 'Goods perishing after an agreement to sell (Section 8)',
-    back: 'An agreement to sell specific goods is avoided if they perish, or become so damaged as no longer to answer to their description, without any fault of the seller or buyer, before the risk passes to the buyer. Any advance goes back under Section 65 of the Indian Contract Act, 1872.',
+    back: 'An agreement to sell specific goods is avoided if they perish, or are damaged so badly that they no longer fit their description, without any fault of the seller or buyer, before the risk passes to the buyer. Any advance goes back under Section 65 of the Indian Contract Act, 1872.',
     example: `A horse agreed to be sold for ${r(200000)} dies of illness before the risk passes: the agreement ends and the advance is returned.`,
     usualMistake: 'Applying the section after the risk has passed, or to goods that are not specific.',
   },
@@ -398,7 +405,7 @@ const cards: Card[] = [
     id: 'L11-k22',
     conceptId: 'c8',
     front: 'Delivery and its forms',
-    back: 'Delivery is the voluntary transfer of possession from one person to another (Section 2(2)). Actual: the goods themselves are handed over. Constructive, or by acknowledgement: the person holding the goods acknowledges holding them for the buyer. Symbolic: something standing for the goods is handed over, such as the keys of a warehouse or a document of title.',
+    back: 'Delivery is the voluntary handing over of possession by one person to another (Section 2(2)). Actual: the goods themselves are handed over. Constructive, or by acknowledgement: the person holding the goods acknowledges holding them for the buyer. Symbolic: something standing for the goods is handed over, such as the keys of a warehouse or a document of title.',
     example: `Handing over a railway receipt for goods of ${r(450000)} in transit is symbolic delivery.`,
     usualMistake: 'Thinking the goods must be physically moved.',
   },
@@ -429,6 +436,31 @@ const cards: Card[] = [
 ];
 
 // ---------------------------------------------------------------- hand-written questions
+
+type Opt = [text: string, mistake?: string, why?: string];
+
+/** A four-option question; `opts[0]` is right, `opts[1]` is the key mistake and `order` says which stands at a, b, c, d. */
+function ask(n: number, conceptId: string, difficulty: McqQuestion['difficulty'], text: string, opts: Opt[], order: string, hint: string, working: string): McqQuestion {
+  const ids: OptionId[] = ['a', 'b', 'c', 'd'];
+  const at = [...order].map(Number);
+  return {
+    id: `hw:${T}:${String(n).padStart(2, '0')}`,
+    templateId: 'hw',
+    topicId: T,
+    conceptId,
+    kind: 'mcq',
+    difficulty,
+    marks: 1,
+    prompt: { text },
+    conventions: [SGA],
+    hints: [hint],
+    working: [{ title: 'Apply the rule', text: working }],
+    explanation: `${opts[0]?.[0]}. ${working}`,
+    options: at.map((k, i) => ({ id: ids[i] as OptionId, text: opts[k]?.[0] ?? '' })),
+    answer: ids[at.indexOf(0)] as OptionId,
+    errors: opts.slice(1).map((o, i) => ({ value: ids[at.indexOf(i + 1)] as OptionId, mistake: o[1] ?? '', why: o[2] ?? '', ...(i === 0 ? { key: true as const } : {}) })),
+  };
+}
 
 const handwritten: Question[] = [
   {
@@ -464,7 +496,7 @@ const handwritten: Question[] = [
     working: [{ title: 'Check the statement', text: 'The harvester was specific, it had been wrecked before the contract, and the seller did not know.' }],
     explanation: 'True. All the conditions of Section 7 are met, so the contract is void.',
     answer: true,
-    reason: 'Under Section 7, a contract for specific goods is void if, without the knowledge of the seller, they had perished or become so damaged as no longer to answer to their description when the contract was made.',
+    reason: 'Under Section 7, a contract for specific goods is void if, without the knowledge of the seller, they had perished or been damaged so badly that they no longer fit their description when the contract was made.',
     errors: [{ value: false, mistake: 'Thought the seller must deliver or pay damages anyway.', why: 'Section 7 protects a seller who did not know of the loss.', key: true }],
   },
   {
@@ -479,7 +511,7 @@ const handwritten: Question[] = [
     conventions: [SGA],
     hints: ['Future goods are made, produced or acquired by the seller after the contract.'],
     working: [{ title: 'The class', text: 'Sarees that the weaver has yet to weave will be produced after the contract.' }],
-    explanation: 'Future goods are goods to be manufactured, produced or acquired by the seller after the contract is made.',
+    explanation: 'Future goods are goods that the seller will make, produce or acquire after the contract is made.',
     options: [
       { id: 'a', text: 'A particular saree on the shop counter, chosen by the buyer' },
       { id: 'b', text: 'Twenty sarees that the weaver will weave next month' },
@@ -549,80 +581,24 @@ const handwritten: Question[] = [
       { value: 'd', mistake: 'Turned the option into a duty.', why: 'A hirer has an option to buy and is not bound to exercise it.' },
     ],
   },
-  {
-    id: 'hw:L11:06',
-    templateId: 'hw',
-    topicId: T,
-    conceptId: 'c6',
-    kind: 'numeric',
-    difficulty: 'easy',
-    marks: 2,
-    prompt: {
-      text: `Kothari Brothers agreed to supply 250 quintals of soyabean to Tapti Traders at the market committee’s rate on the day of delivery, less ${r(100)} per quintal. On the day of delivery that rate was ${r(4800)} per quintal. How much must Tapti Traders pay?`,
-    },
-    conventions: [SGA, WHOLE_RUPEES],
-    hints: ['Section 9(1): follow the manner the contract fixes.'],
-    working: [{ title: 'Quantity × rate', text: `250 × (${r(4800)} − ${r(100)}) = ${r(1175000)}` }],
-    explanation: `The price is fixed in the agreed manner: ${r(1175000)}.`,
-    unit: 'rupees',
-    answer: 1175000,
-    tolerance: 0,
-    display: r(1175000),
-    errors: [
-      { value: 1200000, mistake: 'Left out the agreed deduction.', why: 'The contract takes a fixed sum off the rate.', key: true },
-      { value: 1225000, mistake: 'Added the deduction.', why: 'The contract says less, so the sum comes off the rate.' },
-    ],
-  },
-  {
-    id: 'hw:L11:07',
-    templateId: 'hw',
-    topicId: T,
-    conceptId: 'c6',
-    kind: 'numeric',
-    difficulty: 'complex',
-    marks: 3,
-    prompt: {
-      text: `Saraswati Furnishers agreed to buy 120 cartons of hinges from Nandi Motors at a price to be fixed by a named valuer, and paid ${r(20000)} in advance. Nandi Motors delivered 70 cartons, and Saraswati Furnishers used them. The valuer then died. A reasonable price is found to be ${r(450)} a carton. How much more must Saraswati Furnishers pay?`,
-    },
-    conventions: [SGA, WHOLE_RUPEES, 'Neither party was at fault for the failure of the valuation.'],
-    hints: ['Under the proviso to Section 10(1), which cartons are paid for?', 'Then take off what was paid in advance.'],
-    working: [
-      { title: 'Reasonable price', text: `70 × ${r(450)} = ${r(31500)}` },
-      { title: 'Less the advance', text: `${r(31500)} − ${r(20000)} = ${r(11500)}` },
-    ],
-    explanation: `The agreement is avoided, a reasonable price is due for the 70 cartons delivered and appropriated, and the advance counts towards it: ${r(11500)}.`,
-    unit: 'rupees',
-    answer: 11500,
-    tolerance: 0,
-    display: r(11500),
-    errors: [
-      { value: 34000, mistake: 'Charged for all 120 cartons.', why: 'Only the goods delivered and appropriated are paid for.', key: true },
-      { value: 31500, mistake: 'Forgot the advance.', why: 'The advance has already been paid towards the goods.' },
-    ],
-  },
-  {
-    id: 'hw:L11:08',
-    templateId: 'hw',
-    topicId: T,
-    conceptId: 'c4',
-    kind: 'long',
-    difficulty: 'complex',
-    marks: 7,
-    prompt: {
-      text: `Yusuf Merchant, a dealer in antiques, agreed to sell to Pooja Saxena, for ${r(420000)}, a carved chest that belonged to another collector, if Yusuf Merchant succeeded in buying it from that collector within a month. The collector, acting in good faith, refused to sell, and Yusuf Merchant was not at fault. Pooja Saxena sues for damages.\n\n(a) Advise Yusuf Merchant.\n(b) What would your answer be if Yusuf Merchant had owned no such chest and the contract had said “I hereby sell to you the chest I will make next month”, and Pooja Saxena now claimed to own the chest from the date of the contract?`,
-    },
-    conventions: [SGA],
-    hints: ['What kind of goods depend on an event that may not happen?', 'In (b), can ownership pass today in goods not yet made?'],
-    working: [{ title: 'Plan the answer', text: 'Provision (Section 6(2)) → facts applied → conclusion for (a); then the changed facts of (b) and their conclusion.' }],
-    explanation: 'The chest was contingent goods, so the promise depended on an event that did not happen, and Yusuf Merchant is not liable. On the changed facts: the contract is only an agreement to sell, so Pooja Saxena does not own the chest.',
-    steps: [
-      { text: 'Provision: under Section 6(2), there may be a contract for the sale of goods the acquisition of which by the seller depends upon a contingency which may or may not happen. Such a contract operates as an agreement to sell: no ownership passes when it is made, and the duty of the seller depends on the contingency.', marks: 2 },
-      { text: 'Facts applied: the chest belonged to another collector, and Yusuf Merchant would have it only if that collector agreed to sell, which might or might not happen. The chest was contingent goods. The collector refused, without any fault of Yusuf Merchant, so the event did not happen.', marks: 2 },
-      { text: 'Conclusion: Yusuf Merchant is not liable to Pooja Saxena for damages.', marks: 1 },
-      { text: 'Variation: the chest would be future goods under Section 2(6), and under Section 6(3), where the seller purports to effect a present sale of future goods, the contract operates as an agreement to sell.', marks: 1 },
-      { text: 'Variation conclusion: no ownership passed at the contract, so Pooja Saxena does not own the chest; the rights of Pooja Saxena are those of a party to an agreement to sell.', marks: 1 },
-    ],
-  },
+  ask(9, 'c6', 'medium', 'Kothari Brothers agreed to supply 200 quintals of soyabean at the market committee’s rate on the day of delivery, less ₹ 100 per quintal. The rate was ₹ 4,500 on the day of the contract and ₹ 4,800 on the day of delivery. How much is payable?', [
+    ['₹ 9,40,000'],
+    ['₹ 8,80,000', 'Used the rate on the day of the contract.', 'The contract names the day of delivery.'],
+    ['₹ 9,60,000', 'Left out the agreed deduction.', '₹ 100 per quintal comes off the rate.'],
+    ['₹ 9,80,000', 'Added the deduction.', 'The contract says less, so it comes off.'],
+  ], '1032', 'Which day’s rate does the contract name?', '200 × (₹ 4,800 − ₹ 100) = ₹ 9,40,000. The price is fixed in the manner agreed (Section 9(1)).'),
+  ask(10, 'c4', 'complex', 'Yusuf agrees to sell Pooja a painting that belongs to a collector, “if I succeed in buying it at the auction in May”. Yusuf bids fairly but the painting goes to someone else. Can Pooja claim damages?', [
+    ['No, as the contract depended on an event that did not happen'],
+    ['Yes, as Yusuf made a binding promise to sell', 'Left out the condition.', 'The promise was to sell only if Yusuf got the painting.'],
+    ['Yes, as a seller must own the goods at the contract', 'Invented a rule.', 'Goods that the seller may or may not get can be the subject of a contract.'],
+    ['No, as a contract for goods not yet owned is void', 'Went too far.', 'If Yusuf had got the painting, the contract would have bound both.'],
+  ], '2013', 'On what did the sale depend?', 'Section 6(2): these are contingent goods. The contingency did not happen, and Yusuf was not at fault.'),
+  ask(11, 'c7', 'complex', 'Nandi Motors agrees to sell Tenzin “20 used tyres of a stated size”. Before delivery a fire, which is nobody’s fault, destroys all the tyres in its store. Is Nandi Motors excused?', [
+    ['No, as the tyres were not specific goods'],
+    ['Yes, as the goods perished without fault', 'Applied Section 8 to goods of any kind.', 'Section 8 covers specific goods only.'],
+    ['Yes, as the goods perished before the risk passed', 'Checked one condition and missed another.', 'The goods must also be specific.'],
+    ['No, as a seller always bears the loss by fire', 'Went too far.', 'For specific goods Section 8 would have avoided the agreement.'],
+  ], '3120', 'Would any 20 tyres of that size do?', 'Section 8 protects only an agreement to sell specific goods. Other tyres of that size can still be supplied.'),
 ];
 
 // ---------------------------------------------------------------- ladder
@@ -632,66 +608,38 @@ const hw = (...ns: number[]) => ns.map((n) => `hw:${T}:${String(n).padStart(2, '
 const ladder = [
   lessonLevel(T, 1, 'Lesson: from a contract to a sale'),
   cardsLevel(T, 2, 'Cards: formation of the contract'),
-  questionLevel(T, 3, 'recognition', 'Spot the rule', 8, 0.8, {
-    kinds: ['tf', 'mcq'],
-    difficulty: ['easy'],
-    handwrittenIds: hw(1, 3),
-  }),
-  questionLevel(T, 4, 'practice', 'The contract and the goods', 6, 0.7, {
-    kinds: ['mcq', 'tf'],
-    difficulty: ['easy', 'medium'],
-    conceptIds: ['c1', 'c2', 'c3', 'c4', 'c8'],
-    handwrittenIds: hw(4),
-  }),
-  questionLevel(T, 5, 'guided', 'Hire purchase and the price', 6, 0.7, {
-    kinds: ['mcq', 'numeric'],
-    difficulty: ['easy', 'medium'],
-    conceptIds: ['c5', 'c6'],
-    handwrittenIds: hw(5, 6),
+  questionLevel(T, 3, 'recognition', 'Is it a sale, and are they goods?', 10, 0.8, { kinds: ['tf', 'mcq'], difficulty: ['easy'], conceptIds: ['c1', 'c2', 'c3'], handwrittenIds: hw(1) }),
+  questionLevel(T, 4, 'practice', 'First practice', 8, 0.7, { kinds: ['tf', 'mcq'], difficulty: ['easy'], handwrittenIds: hw(3) }),
+  questionLevel(T, 5, 'guided', 'Apply the rule', 6, 0.7, {
+    templateIds: ['L11.mcq-sale-effects', 'L11.mcq-document-of-title', 'L11.mcq-price-route', 'L11.mcq-goods-kind'],
   }, { hintsOpen: true }),
-  questionLevel(T, 6, 'medium', 'Sale, goods and perishing', 6, 0.7, {
-    templateIds: ['L11.tf-sale-agreement', 'L11.tf-goods', 'L11.tf-goods-kind', 'L11.mcq-hire', 'L11.mcq-price-route', 'L11.tf-perishing'],
-    handwrittenIds: hw(2),
-  }),
-  questionLevel(T, 7, 'complex', 'Harder cases', 4, 0.7, {
-    kinds: ['mcq', 'numeric', 'set'],
-    difficulty: ['complex'],
-    handwrittenIds: hw(7),
-  }),
-  questionLevel(T, 8, 'mixed', 'Mixed review', 10, 0.7, {
-    kinds: ['tf', 'mcq', 'numeric', 'set', 'long'],
-    difficulty: ['easy', 'medium', 'complex'],
-  }),
-  questionLevel(T, 9, 'challenge', 'Challenge', 10, 0.6, {
-    kinds: ['tf', 'mcq', 'numeric'],
-    difficulty: ['medium', 'complex'],
-  }),
-  questionLevel(T, 10, 'long', 'Exam-length cases', 2, 0.6, {
-    templateIds: ['L11.long-sale-note', 'L11.long-price-case', 'L11.long-perishing-case', 'L11.set-hire-default', 'L11.set-perishing'],
-    handwrittenIds: hw(8),
-  }),
+  questionLevel(T, 6, 'medium', 'Sale, goods and hire purchase', 8, 0.7, { kinds: ['tf', 'mcq'], difficulty: ['medium'], conceptIds: ['c2', 'c3', 'c4', 'c5'], handwrittenIds: hw(4, 5) }),
+  questionLevel(T, 7, 'medium', 'Price, papers and perishing', 8, 0.7, { kinds: ['tf', 'mcq'], difficulty: ['medium'], conceptIds: ['c6', 'c7', 'c8'], handwrittenIds: hw(2, 9) }),
+  questionLevel(T, 8, 'complex', 'Harder questions', 8, 0.7, { kinds: ['mcq'], difficulty: ['complex'], handwrittenIds: hw(10, 11) }),
+  questionLevel(T, 9, 'mixed', 'Mixed review', 12, 0.7, { kinds: ['tf', 'mcq'], difficulty: ['easy', 'medium', 'complex'] }),
+  questionLevel(T, 10, 'challenge', 'Challenge: exam pace', 12, 0.6, { kinds: ['mcq'], difficulty: ['medium', 'complex'] }, { timerSeconds: 72 }),
 ];
 
 // ---------------------------------------------------------------- glossary
 
 const glossary = [
-  { term: 'Contract of sale', definition: 'A contract by which the seller transfers or agrees to transfer the property in goods to the buyer for a price; it covers both a sale and an agreement to sell.' },
-  { term: 'Sale', definition: 'A contract of sale under which the property in the goods passes to the buyer.' },
+  { term: 'Contract of sale', definition: 'A contract by which the seller passes, or agrees to pass, the ownership of goods to the buyer for a price; it covers both a sale and an agreement to sell.' },
+  { term: 'Sale', definition: 'A contract of sale under which the buyer becomes the owner of the goods.' },
   { term: 'Agreement to sell', definition: 'A contract of sale under which the property is to pass at a future time or on a condition to be fulfilled.' },
   { term: 'Property in goods', definition: 'Ownership of the goods, as distinct from possession of them.' },
-  { term: 'Goods', definition: 'Every kind of movable property other than actionable claims and money, including stock and shares, growing crops, grass and things attached to land that are agreed to be severed.' },
+  { term: 'Goods', definition: 'Every kind of movable property, leaving out actionable claims and money, including stock, shares, growing crops, and things on land that are to be severed.' },
   { term: 'Actionable claim', definition: 'A right that can be enforced only by a claim, such as a debt owed to the holder.' },
-  { term: 'Specific goods', definition: 'Goods identified and agreed upon at the time a contract of sale is made.' },
+  { term: 'Specific goods', definition: 'Goods picked out and agreed on when the contract is made.' },
   { term: 'Ascertained goods', definition: 'Goods identified after the contract is made, as the goods of that contract.' },
   { term: 'Unascertained goods', definition: 'Goods described only by kind and quantity, not yet picked out.' },
-  { term: 'Future goods', definition: 'Goods to be manufactured, produced or acquired by the seller after the making of the contract.' },
+  { term: 'Future goods', definition: 'Goods that the seller will make, produce or acquire after the contract.' },
   { term: 'Contingent goods', definition: 'Goods whose acquisition by the seller depends on an event that may or may not happen.' },
   { term: 'Price', definition: 'The money consideration for a sale of goods.' },
   { term: 'Barter', definition: 'An exchange of goods for goods, with no money price.' },
   { term: 'Hire purchase', definition: 'A bailment of goods with an option for the hirer to buy them, the ownership passing on the last instalment.' },
   { term: 'Bailment', definition: 'Delivery of goods for a purpose, on the terms that they are to be returned or dealt with as directed when the purpose is met.' },
   { term: 'Risk', definition: 'Who bears accidental loss of or damage to the goods; unless agreed otherwise it goes with the ownership.' },
-  { term: 'Delivery', definition: 'The voluntary transfer of possession from one person to another; it may be actual, constructive or symbolic.' },
+  { term: 'Delivery', definition: 'The voluntary handing over of possession by one person to another; it may be actual, constructive or symbolic.' },
   { term: 'Document of title', definition: 'A document, such as a bill of lading or railway receipt, that lets its possessor transfer or receive the goods it covers.' },
   { term: 'Mercantile agent', definition: 'An agent with authority, in the customary course of business, to sell goods, consign them for sale, buy goods or raise money on their security.' },
   { term: 'Insolvent', definition: 'A person who has ceased to pay debts in the ordinary course of business, or cannot pay them as they fall due.' },

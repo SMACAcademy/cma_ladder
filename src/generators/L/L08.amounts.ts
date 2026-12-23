@@ -4,7 +4,7 @@
  * liability, revocation of a continuing guarantee, loss of a security, the surety's recovery from the
  * principal debtor, and contribution between co-sureties). Verify rereads the printed figures.
  */
-import type { CommonError, McqQuestion, NumericQuestion } from '@/content/types';
+import type { CommonError, McqQuestion } from '@/content/types';
 import { rich, table } from '@/content/rich';
 import { isWhole } from '@/engine/math/money';
 import type { Template } from '../api';
@@ -134,109 +134,6 @@ export const suretyAmountTemplate: Template<McqQuestion> = {
     const owed = interest + (loan - repaid);
     const expected = limitMatch ? Math.min(owed, Number((limitMatch[1] ?? '').replace(/,/g, ''))) : owed;
     return mcqOk(q, amountText(expected));
-  },
-};
-
-// ---------------------------------------------------------------- c3: the surety's liability, typed as an amount
-
-export const SHARES_RETURNED = 'When the guarantee was given, the lender also held shares belonging to the debtor as security for the loan, and later returned them to the debtor without informing the surety.';
-export const NUM_ASK = 'Enter the amount in rupees.';
-const NUM_HEAD = ['Loan given', 'Repaid by the debtor', 'Interest due and unpaid'];
-const SHARES_HEAD = 'Value of the shares returned';
-
-/**
- * Typed answer: what the surety owes on default. Three cases: no limit (Section 128, interest
- * included), a limit below the debt (the limit), or no limit with a security given up without consent
- * (the debt less the value of the security, Section 141).
- */
-export const suretyAmountNumericTemplate: Template<NumericQuestion> = {
-  ...meta('L08.num-surety-liability', 'c3', 'numeric', 'medium', 2),
-  generate(rng): Body<NumericQuestion> | null {
-    const p = pickParties(rng);
-    const loan = rng.step(200000, 900000, 50000);
-    const repaid = rng.step(50000, loan - 100000, 10000);
-    const interest = rng.step(8000, 60000, 2000);
-    const owed = loan - repaid + interest;
-    const variant = rng.pick(['unlimited', 'limited', 'security'] as const);
-    const limit = variant === 'limited' ? rng.step(50000, owed - 10000, 10000) : 0;
-    const security = variant === 'security' ? rng.step(30000, owed - 50000, 10000) : 0;
-    if (variant === 'limited' && (limit >= owed || limit === loan || limit === loan - repaid || loan === owed)) return null;
-    if (variant === 'security' && (security <= 0 || security >= owed)) return null;
-    const answer = variant === 'limited' ? limit : owed - security;
-    const errors: CommonError<number>[] =
-      variant === 'limited'
-        ? [
-            err(owed, 'Ignored the limit in the guarantee.', 'Section 128 applies unless the contract provides otherwise; the agreed limit caps the surety’s liability.', true),
-            err(loan, 'Took the amount originally lent.', 'The surety answers for what is owed on default, within the limit, not for the original loan.'),
-          ]
-        : variant === 'security'
-          ? [
-              err(owed, 'Ignored the security given up.', 'Section 141 discharges the surety to the extent of the value of a security parted with without consent.', true),
-              err(loan - repaid - security, 'Left out the interest the debtor owes.', 'Section 128 makes the surety’s liability co-extensive with the debtor’s, which includes the unpaid interest.'),
-            ]
-          : [
-              err(loan - repaid, 'Left out the interest the debtor owes.', 'Section 128 makes the surety’s liability co-extensive with the debtor’s, which includes the unpaid interest.', true),
-              err(loan + interest, 'Ignored the repayments already made.', 'The surety answers only for what the debtor still owes.'),
-            ];
-    const guarantee = variant === 'limited' ? `${LIMITED} ${rupees(limit)}` : UNLIMITED;
-    const extra = variant === 'security' ? ` ${SHARES_RETURNED}` : '';
-    const head = variant === 'security' ? [...NUM_HEAD, SHARES_HEAD] : NUM_HEAD;
-    const row = [rupees(loan), rupees(repaid), rupees(interest), ...(variant === 'security' ? [rupees(security)] : [])];
-    const working = [{ title: 'Owed by the debtor', text: `${rupees(loan)} - ${rupees(repaid)} + ${rupees(interest)} = ${rupees(owed)}` }];
-    if (variant === 'limited') working.push({ title: 'Apply the limit', text: `The guarantee caps the liability at ${rupees(limit)}, which is less than ${rupees(owed)}.` });
-    if (variant === 'security') working.push({ title: 'Less the security given up', text: `${rupees(owed)} - ${rupees(security)} = ${rupees(answer)}` });
-    return {
-      prompt: rich(
-        `${p.creditor} lent money to ${p.debtor}, and ${p.surety} ${guarantee}.${extra} ${p.debtor} has now defaulted, and ${p.creditor} claims from ${p.surety} without first suing ${p.debtor}.\n\nFor how much is ${p.surety} liable? ${NUM_ASK}`,
-        [table(head, [row])],
-      ),
-      conventions: [
-        ACT,
-        WHOLE,
-        'The interest shown is interest the debtor owes under the loan agreement.',
-        ...(variant === 'security' ? ['The shares were worth the value shown when they were returned.'] : []),
-      ],
-      hints: [
-        'Work out what the debtor owes now, interest included (Section 128).',
-        'Then apply any limit in the guarantee, or take off the value of any security given up without consent (Section 141).',
-      ],
-      working,
-      explanation:
-        variant === 'limited'
-          ? `The debtor owes ${rupees(owed)}, but the contract limits the surety’s liability to ${rupees(limit)}; the creditor may claim it without first suing the debtor.`
-          : variant === 'security'
-            ? `Under Section 128 the surety would answer for the ${rupees(owed)} owed, but under Section 141 the surety is discharged to the extent of the ${rupees(security)} security given up without consent: ${rupees(answer)}.`
-            : `Under Section 128 the surety is liable for all the debtor owes, ${rupees(owed)}, including interest; the creditor may claim it without first suing the debtor.`,
-      unit: 'rupees',
-      answer,
-      tolerance: 0,
-      display: rupees(answer),
-      errors,
-    };
-  },
-  verify(q) {
-    const t = q.prompt.tables?.[0];
-    const cell = (h: string) => {
-      const i = t?.head.indexOf(h) ?? -1;
-      return i < 0 ? undefined : rupeesIn(t?.rows[0]?.[i] ?? '')[0];
-    };
-    const [loan, repaid, interest] = NUM_HEAD.map(cell);
-    if (loan === undefined || repaid === undefined || interest === undefined) return false;
-    const value = cell(SHARES_HEAD);
-    const limitMatch = new RegExp(`${LIMITED} ₹ ([\\d,]+)`).exec(q.prompt.text);
-    const released = q.prompt.text.includes(SHARES_RETURNED);
-    if (released !== (value !== undefined)) return false;
-    if ((limitMatch !== null) === q.prompt.text.includes(UNLIMITED)) return false;
-    // What is still owed, interest included; less any security given up without consent; within any limit.
-    let liability = interest + loan - repaid - (value ?? 0);
-    if (limitMatch) liability = Math.min(liability, Number((limitMatch[1] ?? '').replace(/,/g, '')));
-    return (
-      q.answer === liability &&
-      q.display === rupees(liability) &&
-      q.tolerance === 0 &&
-      q.errors.some((e) => e.key === true) &&
-      q.errors.every((e) => e.value !== q.answer)
-    );
   },
 };
 
@@ -496,7 +393,6 @@ export function levelShare(limits: number[], loss: number, i: number): number {
 export const amountTemplates: Template[] = [
   indemnityRecoveryTemplate,
   suretyAmountTemplate,
-  suretyAmountNumericTemplate,
   revocationAmountTemplate,
   securityAmountTemplate,
   suretyRecoveryTemplate,

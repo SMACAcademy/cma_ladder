@@ -3,30 +3,11 @@
  * better title than the seller has, and the exceptions: estoppel, a mercantile agent, a joint owner,
  * a voidable contract not rescinded, and a seller or a buyer in possession (Sections 27 to 30).
  */
-import type { CommonError, LongQuestion, McqQuestion, SetQuestion, TfQuestion } from '@/content/types';
+import type { CommonError, McqQuestion } from '@/content/types';
 import { rich } from '@/content/rich';
 import type { Template } from '../api';
 import {
-  SGA,
-  TF_ASK,
-  err,
-  fill,
-  fills,
-  judgeStatement,
-  mcqBody,
-  mcqOk,
-  meta,
-  ownerSlots,
-  rupees,
-  rupeesIn,
-  statementOf,
-  stepMarks,
-  sumOf,
-  tfBody,
-  tfTemplate,
-  type Body,
-  type Slots,
-  type TfPair,
+  SGA, err, fill, fills, mcqBody, mcqOk, meta, ownerSlots, tfTemplate, type Body, type TfPair
 } from './L13.shared';
 
 export const TITLE = {
@@ -159,7 +140,7 @@ export const TITLE_PAIRS: readonly TfPair[] = [
   {
     truth: 'The protection for buyers from a mercantile agent applies only where %X% was in possession of the goods of %O% with the consent of %O%.',
     lie: 'The protection for buyers from a mercantile agent applies even where %X% obtained possession of the goods of %O% without the consent of %O%.',
-    rule: 'The proviso to Section 27 applies only to a mercantile agent in possession of the goods, or of the documents of title to them, with the consent of the owner.',
+    rule: 'The proviso to Section 27 applies only to a mercantile agent who holds the goods, or a document of title to them, with the consent of the owner.',
     slip: 'Left out the consent of the owner.',
     slipWhy: 'Without the consent of the owner to the possession, the general rule applies.',
   },
@@ -188,6 +169,7 @@ export const TITLE_PAIRS: readonly TfPair[] = [
 
 export const tfTitleTemplate = tfTemplate({
   id: 'L13.tf-title',
+  version: 2,
   conceptId: 'c5',
   difficulty: 'medium',
   pairs: TITLE_PAIRS,
@@ -195,119 +177,6 @@ export const tfTitleTemplate = tfTemplate({
   hints: ['Each exception has its own conditions: possession with consent, good faith, no notice, or a contract not yet rescinded.'],
 });
 
-// ---------------------------------------------------------------- c5: set on a sale by a dealer
-
-const SET_TITLE_ID = 'L13.set-title-dispute';
-const SET_TITLE_VERSION = 2;
-
-/** The conclusion in part (c), where the dealer is a thief: rebuilt from the names. */
-export const thiefConclusion = (O: string, C: string) => `${C} gets no title, and ${O} can recover the car from ${C}`;
-
-export const setTitleDisputeTemplate: Template<SetQuestion> = {
-  ...meta(SET_TITLE_ID, 'c5', 'set', 'complex', 4, SET_TITLE_VERSION),
-  generate(rng, ctx): Body<SetQuestion> | null {
-    const slots: Slots = ownerSlots(rng);
-    const O = slots.O ?? '';
-    const X = slots.X ?? '';
-    const C = slots.C ?? '';
-    const floor = rng.step(300000, 900000, 10000);
-    const sold = floor - rng.step(20000, 80000, 5000);
-    const id = (n: number) => `gen:${SET_TITLE_ID}:${SET_TITLE_VERSION}:${ctx.seed}#${n}`;
-    const base = { templateId: SET_TITLE_ID, topicId: 'L13', conceptId: 'c5', difficulty: 'complex' as const, conventions: [], hints: [], working: [] };
-    const a = mcqBody(rng, {
-      prompt: rich(`(a) Which provision decides whether ${C} gets a good title?`),
-      conventions: [],
-      hints: [],
-      working: [],
-      explanation: 'The dealer is a mercantile agent in possession with the consent of the owner, selling in the ordinary course of business.',
-      correct: TITLE.ma,
-      errors: MA_ERRORS,
-    });
-    const pair = rng.pick(TITLE_PAIRS.slice(0, 2));
-    const b = tfBody(pair, slots, rng.bool(), ['Recall the conditions in the proviso to Section 27.']);
-    const c = mcqBody(rng, {
-      prompt: rich(`(c) What would the position be if ${X} had stolen the car from the garage of ${O} instead of receiving it for sale?`),
-      conventions: [],
-      hints: [],
-      working: [],
-      explanation: 'A thief has no title and no consent of the owner to possession, so the general rule in Section 27 applies.',
-      correct: thiefConclusion(O, C),
-      errors: [
-        err(`${C} gets a good title, because ${C} bought in good faith from a dealer`, 'Protected a buyer from a thief.', 'The mercantile agent proviso needs possession with the consent of the owner; a thief has none, so the general rule in Section 27 applies.', true),
-        err(`${C} gets a good title, because ${C} paid the full price`, 'Thought paying value cures a defect in title.', 'Value and good faith do not help a buyer from a thief.'),
-        err(`${C} and ${O} share the loss of the car equally`, 'Split the loss between two innocent parties.', 'The law does not divide the loss: the owner keeps the title, and the buyer must look to the thief.'),
-      ],
-    });
-    if (a === null || c === null) return null;
-    return {
-      prompt: rich(
-        `${O} left a car with ${X}, a dealer in used cars, to sell for not less than ${rupees(floor)}. ${X} sold it for ${rupees(sold)} to ${C}, who bought it in good faith in the ordinary course of the business of ${X}, with no notice of the limit set by ${O}. ${X} has disappeared without paying anything to ${O}, and ${O} now claims the car from ${C}. Answer each part.`,
-      ),
-      conventions: [SGA],
-      hints: ['Who is the dealer, and how did the dealer come to hold the car?', 'Part (c) changes how the seller got possession: does any exception still apply?'],
-      working: [{ title: 'The provision', text: `${TITLE.ma}: ${C} gets a good title and ${O} cannot recover the car; the remedy of ${O} is against ${X}.` }],
-      explanation: 'A buyer in good faith from a mercantile agent in possession with the consent of the owner is protected; a buyer from a thief is not.',
-      items: [
-        { ...base, ...a, id: id(1), kind: 'mcq', marks: 1 } as McqQuestion,
-        { ...base, ...b, prompt: rich(`(b) ${b.prompt.text}`), id: id(2), kind: 'tf', marks: 2, conventions: [], hints: [], working: [] } as TfQuestion,
-        { ...base, ...c, id: id(3), kind: 'mcq', marks: 1 } as McqQuestion,
-      ],
-    };
-  },
-  verify(q) {
-    const m = /^(.+?) left a car with (.+?), a dealer in used cars, .+? to (.+?), who bought it in good faith/.exec(q.prompt.text);
-    const [floor, sold] = rupeesIn(q.prompt.text);
-    const [a, b, c] = q.items;
-    if (!m || floor === undefined || sold === undefined || !(sold < floor)) return false;
-    if (q.items.length !== 3 || a?.kind !== 'mcq' || b?.kind !== 'tf' || c?.kind !== 'mcq') return false;
-    const statement = statementOf(b.prompt.text.replace(/^\(b\) /, ''));
-    return (
-      mcqOk(a, TITLE.ma) &&
-      judgeStatement(TITLE_PAIRS, statement) === b.answer &&
-      b.prompt.text.startsWith(`(b) ${TF_ASK}`) &&
-      mcqOk(c, thiefConclusion(m[1] ?? '', m[3] ?? '')) &&
-      sumOf(q.items.map((i) => i.marks)) === q.marks
-    );
-  },
-};
-
 // ---------------------------------------------------------------- c5: short note on the exceptions
 
-const NOTE_PROMPTS = [
-  'Explain the rule that no one can give a better title than the seller has, and its exceptions under the Sale of Goods Act, 1930.',
-  'A buyer in good faith may sometimes get a good title from a seller who is not the owner. Write a short note on these cases.',
-  'Write a short note on the transfer of title by a person who is not the owner of the goods.',
-] as const;
-
-const NOTE_STEPS: [RegExp, string][] = [
-  [/^The rule:/, 'The rule: under Section 27, where goods are sold by a person who is not their owner and who does not sell them with the authority or consent of the owner, the buyer gets no better title than the seller had, unless the owner is by conduct precluded from denying the authority of the seller to sell.'],
-  [/^Mercantile agent:/, 'Mercantile agent: under the proviso to Section 27, a sale by a mercantile agent in possession of the goods or of the documents of title with the consent of the owner, acting in the ordinary course of business, gives a good title to a buyer in good faith without notice of the lack of authority.'],
-  [/^Joint owner:/, 'Joint owner: under Section 28, a sale by one of several joint owners who has sole possession by permission of the co-owners gives a good title to a buyer in good faith without notice of the lack of authority.'],
-  [/^Voidable contract:/, 'Voidable contract: under Section 29, a seller who obtained possession under a contract voidable for coercion, fraud, misrepresentation or undue influence, not rescinded at the time of the sale, gives a good title to a buyer in good faith without notice of the defect.'],
-  [/^Seller or buyer in possession:/, 'Seller or buyer in possession: under Section 30(1), a seller who stays in possession after a sale, and under Section 30(2), a buyer who has obtained possession with the consent of the seller, can pass a good title by delivering the goods to a person who receives them in good faith without notice.'],
-];
-
-export const longTitleNoteTemplate: Template<LongQuestion> = {
-  ...meta('L13.long-title-note', 'c5', 'long', 'medium', 5, 2),
-  generate(rng): Body<LongQuestion> {
-    return {
-      prompt: rich(rng.pick(NOTE_PROMPTS)),
-      conventions: [SGA],
-      hints: ['One paragraph for the rule, then one for each group of exceptions, each with its section.'],
-      working: [{ title: 'Plan the answer', text: 'The rule in Section 27 with estoppel; the mercantile agent; the joint owner; the voidable contract; the seller and the buyer in possession.' }],
-      explanation:
-        'The rule protects the owner; each exception protects a buyer in good faith where the owner trusted someone with the goods or the seller held them under a defeasible title. A resale by an unpaid seller under Section 54(3) is a further exception, taken up with the rights of an unpaid seller.',
-      steps: NOTE_STEPS.map(([, text]) => ({ text, marks: 1 })),
-    };
-  },
-  verify(q) {
-    return (
-      NOTE_PROMPTS.some((p) => p === q.prompt.text) &&
-      q.steps.length === NOTE_STEPS.length &&
-      q.steps.every((s, i) => s.marks === 1 && (NOTE_STEPS[i]?.[0].test(s.text) ?? false)) &&
-      stepMarks(q) === q.marks
-    );
-  },
-};
-
-export const titleTemplates: Template[] = [mcqTitleExceptionTemplate, tfTitleTemplate, setTitleDisputeTemplate, longTitleNoteTemplate] as Template[];
+export const titleTemplates: Template[] = [mcqTitleExceptionTemplate, tfTitleTemplate,] as Template[];

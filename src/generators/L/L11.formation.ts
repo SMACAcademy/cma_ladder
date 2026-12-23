@@ -2,147 +2,10 @@
  * L11 the contract of sale (c1: Sections 4(1), 4(2) and 5) and sale against agreement to sell
  * (c2: Sections 4(3) and 4(4)).
  */
-import type { LongQuestion } from '@/content/types';
-import { rich } from '@/content/rich';
 import type { Template } from '../api';
-import { SGA, bankMcq, bankTf, err, meta, stepMarks, type Body, type McqScenario, type TfEntry } from './L11.shared';
+import { bankMcq, bankTf, err, type McqScenario, type TfEntry } from './L11.shared';
 
 // ---------------------------------------------------------------- c1: is it a contract of sale?
-
-export const IS_SALE = {
-  yes: 'Yes: the property in goods is transferred, or agreed to be transferred, for a price',
-  noPrice: 'No: there is no price, because a price must be a money consideration',
-  noProperty: 'No: only possession passes, and the ownership stays where it was',
-  twoOwners: 'No: a person cannot buy goods that the person already part-owns',
-  work: 'No: it is a contract for work and labour, and no goods are sold',
-} as const;
-
-const X = IS_SALE;
-
-export const CONTRACT_SCENARIOS: McqScenario[] = [
-  {
-    id: 'cash',
-    text: '{s} sold a {art} to {b} for {amt}, payable in cash at once.',
-    answer: X.yes,
-    wrong: [
-      err(X.noProperty, 'Doubted a plain sale.', 'The ownership of the {art} passes to {b}, not just possession.', true),
-      err(X.noPrice, 'Overlooked the money price.', 'The buyer pays {amt} in money, which is a price.'),
-      err(X.twoOwners, 'Applied a bar that does not exist.', 'The two are simply a seller and a buyer, and nothing bars the contract.'),
-    ],
-    rule: 'Section 4(1) needs a seller and a buyer, goods, a transfer or an agreement to transfer the property, and a price; all are present.',
-  },
-  {
-    id: 'credit',
-    text: '{s} sold a {art} to {b} for {amt} and handed it over at once. {b} is to pay after three months.',
-    answer: X.yes,
-    wrong: [
-      err(X.noPrice, 'Thought a price must be paid at once.', 'Section 5(1) lets payment be postponed; a price promised is still a price.', true),
-      err(X.noProperty, 'Tied ownership to payment.', 'Nothing in the contract keeps the ownership with {s} until payment.'),
-      err(X.twoOwners, 'Applied a bar that does not exist.', 'The two are simply a seller and a buyer, and nothing bars the contract.'),
-    ],
-    rule: 'A contract of sale may postpone delivery or payment or both under Section 5(1), so a sale on credit is a contract of sale.',
-  },
-  {
-    id: 'part-owner',
-    text: '{p} and {q} jointly own a {art}. {p} bought the share of {q} for {amt}.',
-    answer: X.yes,
-    wrong: [
-      err(X.twoOwners, 'Thought a part-owner cannot buy.', 'Section 4(1) says in terms that there may be a contract of sale between one part-owner and another.', true),
-      err(X.noProperty, 'Saw no change of ownership.', 'The share of {q} passes to {p}, which is a transfer of property.'),
-      err(X.noPrice, 'Overlooked the money price.', '{p} pays {amt} in money, which is a price.'),
-    ],
-    rule: 'Section 4(1) expressly allows a contract of sale between one part-owner and another.',
-  },
-  {
-    id: 'barter',
-    text: '{p} gave a scooter to {q} and took a motorcycle from {q} in return. No money passed either way.',
-    answer: X.noPrice,
-    wrong: [
-      err(X.yes, 'Treated an exchange as a sale.', 'Goods given for goods alone are a barter; under Section 2(10) a price is a money consideration.', true),
-      err(X.noProperty, 'Thought ownership stays put.', 'Each of them does become the owner of the other vehicle; what is missing is the price.'),
-      err(X.twoOwners, 'Applied a bar that does not exist.', 'Neither of them part-owned the other vehicle.'),
-    ],
-    rule: 'Under Section 2(10) a price is the money consideration for a sale, so an exchange of goods for goods alone is a barter.',
-  },
-  {
-    id: 'gift',
-    text: '{p} gave a {art} to {q} as a gift on a family occasion, and took nothing in return.',
-    answer: X.noPrice,
-    wrong: [
-      err(X.yes, 'Treated any transfer of ownership as a sale.', 'A transfer without a price is a gift; Section 4(1) needs a price.', true),
-      err(X.noProperty, 'Thought ownership stays put.', 'A completed gift does pass the ownership; what is missing is the price.'),
-      err(X.twoOwners, 'Applied a bar that does not exist.', 'Neither of them part-owned the {art}.'),
-    ],
-    rule: 'Section 4(1) needs a transfer for a price; a transfer for nothing is a gift.',
-  },
-  {
-    id: 'pledge',
-    text: '{p} took a loan of {amt} from {q} and handed over a gold necklace as security, to be returned when the loan is repaid.',
-    answer: X.noProperty,
-    wrong: [
-      err(X.yes, 'Treated a pledge as a sale.', 'The necklace is only held as security; {p} stays the owner and gets it back on repayment.', true),
-      err(X.noPrice, 'Took the wrong reason.', 'Money does change hands, as a loan; the real gap is that no ownership passes.'),
-      err(X.twoOwners, 'Applied a bar that does not exist.', 'Neither of them part-owned the necklace.'),
-    ],
-    rule: 'A sale transfers ownership; a pledge transfers possession only, as security for a debt.',
-  },
-  {
-    id: 'hire',
-    text: '{s} let a {art} to {b} for one month at a monthly rent, the {art} to come back at the end of the month.',
-    answer: X.noProperty,
-    wrong: [
-      err(X.yes, 'Treated a hiring as a sale.', 'The rent pays for use of the {art}; {s} stays the owner and gets it back.', true),
-      err(X.noPrice, 'Took the wrong reason.', 'Money is paid, as rent; the real gap is that no ownership passes.'),
-      err(X.twoOwners, 'Applied a bar that does not exist.', 'Neither of them part-owned the {art}.'),
-    ],
-    rule: 'In a bailment for hire only possession passes, for a time, and the goods are to be returned.',
-  },
-  {
-    id: 'part-exchange',
-    text: '{b} agreed to buy a {art} from {s} for {amt}. {b} will hand over an older one at an agreed value and pay the balance in cash.',
-    answer: X.yes,
-    wrong: [
-      err(X.noPrice, 'Treated a part exchange as a barter.', 'Only goods given for goods alone are a barter; here part of the price is paid in cash.', true),
-      err(X.noProperty, 'Thought ownership stays put.', 'The ownership of the {art} passes to {b}.'),
-      err(X.twoOwners, 'Applied a bar that does not exist.', 'Neither of them part-owned the {art}.'),
-    ],
-    rule: 'A price is a money consideration, but the consideration may be partly in money and partly in goods, so a part exchange for a stated price is a contract of sale.',
-  },
-  {
-    id: 'goldsmith',
-    text: '{p} gave gold to {q}, a goldsmith, to make a necklace from it, and agreed to pay a making charge for the work.',
-    answer: X.work,
-    wrong: [
-      err(X.yes, 'Treated work on the customer’s own material as a sale.', 'The charge pays for skill and labour; no goods are sold to {p}.', true),
-      err(X.noPrice, 'Took the wrong reason.', 'Money is paid, but for work; what is missing is a sale of goods.'),
-      err(X.twoOwners, 'Applied a bar that does not exist.', 'Neither of them part-owned the gold.'),
-    ],
-    rule: 'Where no goods are sold, and the substance of the contract is the skill and labour of the person doing the work, it is a contract for work and labour and not a sale of goods.',
-  },
-];
-
-export const CONTRACT_KEY: Record<string, string> = {
-  cash: X.yes,
-  credit: X.yes,
-  'part-owner': X.yes,
-  barter: X.noPrice,
-  gift: X.noPrice,
-  pledge: X.noProperty,
-  hire: X.noProperty,
-  'part-exchange': X.yes,
-  goldsmith: X.work,
-};
-
-export const mcqContractOfSaleTemplate = bankMcq({
-  id: 'L11.mcq-contract-of-sale',
-  conceptId: 'c1',
-  difficulty: 'easy',
-  ask: 'Is this a contract of sale of goods?',
-  scenarios: CONTRACT_SCENARIOS,
-  key: CONTRACT_KEY,
-  hints: ['Look for the three things in Section 4(1): goods, a transfer of the property in them, and a price in money.'],
-  version: 2,
-});
 
 export const CONTRACT_TF: TfEntry[] = [
   {
@@ -157,7 +20,7 @@ export const CONTRACT_TF: TfEntry[] = [
     id: 'conduct-t',
     text: 'A contract of sale between {s} and {b} may be implied from their conduct, without any words.',
     answer: true,
-    reason: 'Section 5(2) says that a contract of sale may be implied from the conduct of the parties.',
+    reason: 'Section 5(2) says that a contract of sale may be shown by conduct alone.',
     mistake: 'Required express words for every sale.',
     why: 'Taking goods from a self-service shelf and paying at the till is a sale made by conduct.',
   },
@@ -181,7 +44,7 @@ export const CONTRACT_TF: TfEntry[] = [
     id: 'conditional-t',
     text: 'A contract of sale between {s} and {b} may be absolute or conditional.',
     answer: true,
-    reason: 'Section 4(2) says that a contract of sale may be absolute or conditional.',
+    reason: 'Section 4(2) says that a contract of sale may be with or without conditions.',
     mistake: 'Thought a condition takes a contract outside the Act.',
     why: 'The Act expressly covers conditional contracts.',
   },
@@ -238,7 +101,7 @@ export const tfContractTemplate = bankTf({
   entries: CONTRACT_TF,
   key: CONTRACT_TF_KEY,
   hints: ['Section 4 says what a contract of sale is; Section 5 says how it is made.'],
-  version: 2,
+  version: 3,
 });
 
 // ---------------------------------------------------------------- c2: sale or agreement to sell
@@ -402,46 +265,8 @@ export const tfSaleAgreementTemplate = bankTf({
 
 // ---------------------------------------------------------------- c2: note on the distinction
 
-const NOTE_PROMPTS = [
-  'Distinguish between a sale and an agreement to sell under the Sale of Goods Act, 1930.',
-  'Explain how a sale differs from an agreement to sell, under the Sale of Goods Act, 1930.',
-  'Write a short note on the points of difference between a sale and an agreement to sell.',
-] as const;
-
-const NOTE_STEPS: [RegExp, string][] = [
-  [/^Meaning:/, 'Meaning: under Section 4(3), a contract under which the property in the goods passes to the buyer is a sale; one under which it is to pass at a future time or on a condition to be fulfilled is an agreement to sell, which becomes a sale under Section 4(4) when the time elapses or the condition is fulfilled.'],
-  [/^Nature:/, 'Nature: a sale is an executed contract that also passes ownership, so the buyer has a right in the goods against everyone (jus in rem); an agreement to sell is executory, and the buyer has only a right against the seller under the contract (jus in personam).'],
-  [/^Risk:/, 'Risk: under Section 26, unless otherwise agreed, the risk goes with the ownership, so under a sale an accidental loss falls on the buyer, even if the goods are with the seller; under an agreement to sell it falls on the seller, even if the goods are with the buyer.'],
-  [/^Remedy on breach:/, 'Remedy on breach: under a sale, if the buyer does not pay, the seller can sue for the price; under an agreement to sell, the seller can claim damages only, unless the price was payable on a stated date.'],
-  [/^Resale and insolvency:/, 'Resale and insolvency: after a sale the seller has no right to resell, and if the seller becomes insolvent the official assignee cannot take the goods and can only recover the price. Under an agreement to sell the seller is still the owner, so a resale passes ownership and leaves the first buyer a claim for damages, and the official assignee of an insolvent seller takes the goods.'],
-];
-
-export const longSaleNoteTemplate: Template<LongQuestion> = {
-  ...meta('L11.long-sale-note', 'c2', 'long', 'medium', 5, 2),
-  generate(rng): Body<LongQuestion> {
-    return {
-      prompt: rich(rng.pick(NOTE_PROMPTS)),
-      conventions: [SGA],
-      hints: ['Start from who owns the goods; each other difference follows from that.'],
-      working: [{ title: 'Plan the answer', text: 'Meaning, then nature of the right, risk, remedy on breach, and resale and insolvency, one mark each.' }],
-      explanation: 'Every difference comes back to one fact: under a sale the buyer already owns the goods, and under an agreement to sell the seller still does.',
-      steps: NOTE_STEPS.map(([, text]) => ({ text, marks: 1 })),
-    };
-  },
-  verify(q) {
-    return (
-      NOTE_PROMPTS.some((p) => p === q.prompt.text) &&
-      q.steps.length === NOTE_STEPS.length &&
-      q.steps.every((s, i) => s.marks === 1 && (NOTE_STEPS[i]?.[0].test(s.text) ?? false)) &&
-      stepMarks(q) === q.marks
-    );
-  },
-};
-
 export const formationTemplates: Template[] = [
-  mcqContractOfSaleTemplate,
   tfContractTemplate,
   mcqSaleOrAgreementTemplate,
   tfSaleAgreementTemplate,
-  longSaleNoteTemplate,
 ] as Template[];

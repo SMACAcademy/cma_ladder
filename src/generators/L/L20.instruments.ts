@@ -3,22 +3,10 @@
  * bill and a cheque (c2), and classification (c3). Mostly bank-driven; verify checks against key tables
  * kept apart from the banks, and the matching set reads each feature back by its own words.
  */
-import type { CommonError, McqQuestion, OptionId, SetQuestion, TfQuestion } from '@/content/types';
+import type { CommonError, TfQuestion } from '@/content/types';
 import type { Template } from '../api';
 import {
-  ACT,
-  INDIAN_CITIES,
-  TOPIC,
-  bankMcq,
-  bankTf,
-  err,
-  meta,
-  mcqOk,
-  optionText,
-  sumOf,
-  type Body,
-  type McqScenario,
-  type TfEntry,
+  bankMcq, bankTf, err, type McqScenario, type TfEntry
 } from './L20.shared';
 
 // ---------------------------------------------------------------- c1: features
@@ -93,7 +81,7 @@ const NATURE_STATEMENTS: TfEntry[] = [
     id: 'three',
     text: 'Section 13 names promissory notes, bills of exchange and cheques as negotiable instruments.',
     answer: true,
-    reason: 'Section 13 defines a negotiable instrument as a promissory note, bill of exchange or cheque payable either to order or to bearer.',
+    reason: 'Section 13 names three: the promissory note, the bill of exchange and the cheque, payable to order or to bearer.',
     mistake: 'Thought the Act names other documents in that definition.',
     why: 'The definition lists exactly these three.',
   },
@@ -117,7 +105,7 @@ const NATURE_STATEMENTS: TfEntry[] = [
     id: 'dated',
     text: 'Until the contrary is proved, a bill drawn by {p} and bearing a date is presumed to have been drawn on that date.',
     answer: true,
-    reason: 'Section 118(b) presumes that an instrument bearing a date was made or drawn on that date.',
+    reason: 'Section 118(b) presumes that the date written on an instrument is the day when it was made or drawn.',
     mistake: 'Thought the date must be proved separately.',
     why: 'The presumption covers the date until it is rebutted.',
   },
@@ -190,7 +178,7 @@ export const tfNatureTemplate: Template<TfQuestion> = bankTf({
   difficulty: 'easy',
   entries: NATURE_STATEMENTS,
   key: NATURE_VERDICTS,
-  version: 2,
+  version: 3,
   hints: ['Negotiable means freely transferable, with the transferee protected.'],
 });
 
@@ -204,9 +192,9 @@ const NOT_NI = 'Not a negotiable instrument';
 type Doc = typeof NOTE | typeof BILL | typeof CHEQUE | typeof NOT_NI;
 
 const DOC_WHY: Record<Doc, string> = {
-  [NOTE]: 'A promissory note is a signed, unconditional promise by the maker to pay a certain sum of money to a certain person or to that person’s order.',
-  [BILL]: 'A bill of exchange is a signed, unconditional order to a certain person to pay a certain sum of money.',
-  [CHEQUE]: 'A cheque is a bill of exchange drawn on a specified banker and payable only on demand.',
+  [NOTE]: 'A promissory note is a signed, unconditional promise of the maker to pay a fixed sum of money to a named person or to that person’s order.',
+  [BILL]: 'A bill of exchange is a signed, unconditional order that tells a named person to pay a fixed sum of money.',
+  [CHEQUE]: 'A cheque is a bill of exchange that is drawn on a named bank and payable only on demand.',
   [NOT_NI]: 'The paper would have to be an unconditional promise or order to pay a certain sum of money to count as an instrument.',
 };
 
@@ -239,7 +227,7 @@ export const mcqIdentifyTemplate = bankMcq({
   conceptId: 'c2',
   difficulty: 'easy',
   ask: 'What is this document?',
-  version: 2,
+  version: 3,
   scenarios: DOC_SCENARIOS,
   key: DOC_KEY,
   hints: ['Is it a promise, an order, or neither?', 'An order on a banker payable on demand is a cheque.'],
@@ -352,111 +340,8 @@ VALID_SCENARIOS.push(
   },
 );
 
-const VALID_KEY: Record<string, string> = {
-  bearer: 'No, because only the Reserve Bank or the Central Government may issue a note payable to bearer',
-  'no-payee': 'No, because with no payee named it would be payable to bearer, which a note cannot be',
-  acknowledge: 'Yes, because the words to be paid on demand add a promise to pay',
-  'other-sums': 'No, because the sum payable is not certain',
-  death: 'Yes, because the death of {r} is certain to happen, though its time is not',
-  marriage: 'No, because the marriage may never take place',
-  interest: 'Yes, because a sum with interest at a stated rate is still a certain sum',
-  unsigned: 'No, because the maker has not signed it',
-  kind: 'No, because it is not a promise to pay money',
-};
-
-export const mcqValidNoteTemplate = bankMcq({
-  id: 'L20.mcq-valid-note',
-  conceptId: 'c2',
-  difficulty: 'medium',
-  ask: 'Is this a valid promissory note?',
-  version: 2,
-  scenarios: VALID_SCENARIOS,
-  key: VALID_KEY,
-  hints: ['Check each essential: writing, signature, unconditional promise, certain sum of money, certain payee.'],
-});
-
 // ---------------------------------------------------------------- c2: match the feature to the instrument
 
-const ALL_THREE = 'All three instruments';
-const MATCH_OPTIONS = ['Promissory note', 'Bill of exchange', 'Cheque', ALL_THREE] as const;
-type MatchOption = (typeof MATCH_OPTIONS)[number];
-
-const MATCH_FEATURES: Record<MatchOption, string[]> = {
-  'Promissory note': ['Contains a promise rather than an order', 'Starts with only two parties, a maker and a payee', 'Its maker is primarily liable from the start, with no acceptance'],
-  'Bill of exchange': ['The drawee becomes liable on it only by signing an acceptance', 'Contains an order that may be addressed to any person', 'The drawer is liable only if the acceptor fails to pay'],
-  Cheque: ['Must be drawn on a specified banker', 'Is drawn on a banker and is never accepted', 'Is a bill of exchange expressed to be payable only on demand'],
-  [ALL_THREE]: ['Must be in writing and signed', 'Must be for a certain sum of money', 'Is negotiable when payable to order or to bearer'],
-};
-
-/** The instrument a feature belongs to, read from its words (independent of the table above). */
-function instrumentOfFeature(text: string): MatchOption | undefined {
-  const rules: [RegExp, MatchOption][] = [
-    [/a promise rather than|only two parties|maker is primarily liable/, 'Promissory note'],
-    [/signing an acceptance|addressed to any person|acceptor fails/, 'Bill of exchange'],
-    [/specified banker|never accepted|only on demand/, 'Cheque'],
-    [/in writing and signed|certain sum of money|to order or to bearer/, ALL_THREE],
-  ];
-  return rules.find(([re]) => re.test(text))?.[1];
-}
-
-const CONFUSED: Record<MatchOption, MatchOption> = { 'Promissory note': 'Bill of exchange', 'Bill of exchange': 'Promissory note', Cheque: 'Bill of exchange', [ALL_THREE]: 'Cheque' };
-
-const MATCH_ID = 'L20.set-match-instrument';
-const MATCH_VERSION = 2;
-const IDS: OptionId[] = ['a', 'b', 'c', 'd'];
-
-export const setMatchInstrumentTemplate: Template<SetQuestion> = {
-  ...meta(MATCH_ID, 'c2', 'set', 'medium', 4, MATCH_VERSION),
-  generate(rng, ctx): Body<SetQuestion> {
-    const order = rng.shuffle(MATCH_OPTIONS);
-    const options = MATCH_OPTIONS.map((m, i) => ({ id: IDS[i] as OptionId, text: m }));
-    const items: McqQuestion[] = order.map((m, n) => {
-      const feature = rng.pick(MATCH_FEATURES[m]);
-      return {
-        id: `gen:${MATCH_ID}:${MATCH_VERSION}:${ctx.seed}#${n + 1}`,
-        templateId: MATCH_ID,
-        topicId: TOPIC,
-        conceptId: 'c2',
-        kind: 'mcq',
-        difficulty: 'medium',
-        marks: 1,
-        prompt: { text: `(${String.fromCharCode(97 + n)}) ${feature}` },
-        conventions: [ACT],
-        hints: [],
-        working: [],
-        explanation: `${m}: ${feature.charAt(0).toLowerCase()}${feature.slice(1)}.`,
-        options,
-        answer: IDS[MATCH_OPTIONS.indexOf(m)] as OptionId,
-        errors: MATCH_OPTIONS.filter((o) => o !== m).map((o) => {
-          const e = { value: IDS[MATCH_OPTIONS.indexOf(o)] as OptionId, mistake: `Matched it to: ${o}.`, why: `This feature belongs to: ${m}.` };
-          return o === CONFUSED[m] ? { ...e, key: true as const } : e;
-        }),
-      };
-    });
-    return {
-      prompt: { text: `Match each feature in parts (a) to (d) with the instrument it describes. Each choice is used once:\n${MATCH_OPTIONS.join('; ')}.` },
-      conventions: [ACT],
-      hints: ['A note is a promise; a bill is an order; a cheque is a bill on a banker payable on demand.', 'Start with the feature you are surest of, and strike out that choice.'],
-      working: order.map((m, n) => ({ title: `Part (${String.fromCharCode(97 + n)})`, text: m })),
-      explanation: 'A note is a promise with two parties; a bill is an order that needs acceptance; a cheque is a bill on a banker, payable on demand; all three are written, signed and for a certain sum of money.',
-      items,
-    };
-  },
-  verify(q) {
-    const answers = q.items.map((item) => (item.kind === 'mcq' ? optionText(item, item.answer) : ''));
-    return (
-      q.conventions[0] === ACT &&
-      q.items.length === 4 &&
-      new Set(answers).size === 4 &&
-      q.items.every((item) => {
-        if (item.kind !== 'mcq') return false;
-        const expected = instrumentOfFeature(item.prompt.text);
-        return expected !== undefined && mcqOk(item, expected);
-      }) &&
-      sumOf(q.items.map((item) => item.marks)) === q.marks
-    );
-  },
-};
 
 // ---------------------------------------------------------------- c3: classify the instrument
 
@@ -550,76 +435,6 @@ export const mcqClassifyTemplate = bankMcq({
   hints: ['To whom is it payable? When? Is its form doubtful, or is it unfinished?'],
 });
 
-// ---------------------------------------------------------------- c3: inland or foreign
-
-const INLAND = 'Inland, because it is drawn in India and is either payable in India or drawn on a person resident in India';
-const FOREIGN = 'Foreign, because it does not meet the test for an inland instrument';
-
-export const PLACE_SCENARIOS: McqScenario[] = [
-  {
-    id: 'all-india',
-    text: 'A bill is drawn in {in1} by {p} on {q}, a resident of {in2}, and is payable in {in2}.',
-    answer: INLAND,
-    wrong: [err('Foreign, because it was drawn in one city and is payable in another', 'Treated a move between Indian cities as foreign.', 'Both cities are in India.', true), err('Foreign, because it names no country', 'Looked for a country on the face.', 'The places decide it; they need not be stated as a country.'), err('Foreign, because the drawer and the drawee live apart', 'Looked at the distance between the parties.', 'Section 11 looks at where it is drawn, payable, and where the drawee resides.')],
-    rule: 'Section 11: drawn in India and payable in India.',
-  },
-  {
-    id: 'payable-abroad',
-    text: 'A bill is drawn in {in1} by {p} on {q}, a resident of {in2}, and is payable in {ab1}.',
-    answer: INLAND,
-    wrong: [err('Foreign, because it is payable outside India', 'Tested only the place of payment.', 'Section 11 is met either by payment in India or by a drawee resident in India.', true), err('Foreign, because the money will leave India', 'Looked at the movement of money.', 'Section 11 does not ask that.'), err('Foreign, because an inland instrument must be both payable in India and drawn on a resident', 'Treated either-or as both.', 'Either limb is enough.')],
-    rule: 'Section 11: drawn in India, and although payable abroad it is drawn on a person resident in India.',
-  },
-  {
-    id: 'resident-abroad',
-    text: 'A bill is drawn in {in1} by {p} on {q}, a resident of {ab1}, and is payable in {in2}.',
-    answer: INLAND,
-    wrong: [err('Foreign, because the drawee lives outside India', 'Tested only the drawee’s residence.', 'Section 11 is met either by payment in India or by a drawee resident in India.', true), err('Foreign, because it must be accepted abroad', 'Looked at the place of acceptance.', 'Section 11 does not test the place of acceptance.'), err('Foreign, because an inland instrument must be both payable in India and drawn on a resident', 'Treated either-or as both.', 'Either limb is enough.')],
-    rule: 'Section 11: drawn in India and payable in India, wherever the drawee lives.',
-  },
-  {
-    id: 'both-abroad',
-    text: 'A bill is drawn in {in1} by {p} on {q}, a resident of {ab1}, and is payable in {ab2}.',
-    answer: FOREIGN,
-    wrong: [err('Inland, because it is drawn in India', 'Stopped at the place of drawing.', 'Being drawn in India is not enough: it must also be payable in India or drawn on a resident of India.', true), err('Inland, because the drawer is in India', 'Looked at the drawer.', 'The drawer’s place alone does not decide it.'), err('Inland, because it is written in India', 'Repeated the place of drawing.', 'The second limb of Section 11 is not met.')],
-    rule: 'Section 12: it is drawn in India, but it is neither payable in India nor drawn on a person resident in India, so it is not inland.',
-  },
-  {
-    id: 'drawn-abroad',
-    text: 'A bill is drawn in {ab1} by {p} on {q}, a resident of {in1}, and is payable in {in2}.',
-    answer: FOREIGN,
-    wrong: [err('Inland, because it is payable in India', 'Skipped the first limb.', 'An inland instrument must first be drawn or made in India.', true), err('Inland, because the drawee is resident in India', 'Skipped the first limb.', 'A resident drawee helps only if the bill is drawn in India.'), err('Inland, because the money stays in India', 'Looked at the movement of money.', 'Section 11 does not ask that.')],
-    rule: 'Section 12: it was not drawn in India, so it cannot be inland, wherever it is payable.',
-  },
-];
-
-const PLACE_KEY: Record<string, string> = { 'all-india': INLAND, 'payable-abroad': INLAND, 'resident-abroad': INLAND, 'both-abroad': FOREIGN, 'drawn-abroad': FOREIGN };
-
-const inlandBank = bankMcq({
-  id: 'L20.mcq-inland-foreign',
-  conceptId: 'c3',
-  difficulty: 'medium',
-  ask: 'Is this bill an inland or a foreign instrument?',
-  scenarios: PLACE_SCENARIOS,
-  key: PLACE_KEY,
-  hints: ['First test: drawn or made in India. Second test: payable in India, or drawn on a person resident in India.'],
-});
-
-/** Sections 11 and 12, applied to the three printed places. */
-export function isInland(drawn: string, resident: string, payable: string): boolean {
-  const india = (c: string) => (INDIAN_CITIES as readonly string[]).includes(c);
-  return india(drawn) && (india(payable) || india(resident));
-}
-
-export const mcqInlandForeignTemplate: Template<McqQuestion> = {
-  ...inlandBank,
-  // The scenarios differ only in their cities, so verify applies the sections to the places printed.
-  verify(q) {
-    const m = /^A bill is drawn in (.+) by .+ on .+, a resident of (.+), and is payable in (.+)\.\n\n/.exec(q.prompt.text);
-    return m !== null && q.conventions[0] === ACT && mcqOk(q, isInland(m[1] ?? '', m[2] ?? '', m[3] ?? '') ? INLAND : FOREIGN);
-  },
-};
-
 // ---------------------------------------------------------------- c3: true or false
 
 const CLASS_STATEMENTS: TfEntry[] = [
@@ -692,7 +507,7 @@ const CLASS_STATEMENTS: TfEntry[] = [
 CLASS_STATEMENTS.push(
   {
     id: 'foreign-law',
-    text: 'Unless the parties agree otherwise, the liability of the maker of a foreign promissory note is regulated by the law of the place where it was made.',
+    text: 'Unless the parties agree otherwise, the liability of the maker of a foreign promissory note follows the law of the place of making.',
     answer: true,
     reason: 'Section 134 applies the law of the place of making to the maker or drawer, and the law of the place of payment to the acceptor and the endorser.',
     mistake: 'Applied Indian law to every foreign instrument.',
@@ -710,7 +525,7 @@ CLASS_STATEMENTS.push(
     id: 'banker',
     text: 'For the Act, a banker includes a post office savings bank.',
     answer: true,
-    reason: 'Section 3 says a banker includes any person acting as a banker and any post office savings bank.',
+    reason: 'Section 3 says a banker includes a person who acts as a banker, and a post office savings bank.',
     mistake: 'Limited banker to a bank company.',
     why: 'Section 3 is wider than that.',
   },
@@ -754,7 +569,7 @@ export const tfClassificationTemplate: Template<TfQuestion> = bankTf({
   difficulty: 'medium',
   entries: CLASS_STATEMENTS,
   key: CLASS_VERDICTS,
-  version: 2,
+  version: 3,
   hints: ['Sections 17 to 21 settle what a doubtful instrument means.'],
 });
 
@@ -762,9 +577,6 @@ export const instrumentTemplates: Template[] = [
   mcqFeatureTemplate,
   tfNatureTemplate,
   mcqIdentifyTemplate,
-  mcqValidNoteTemplate,
-  setMatchInstrumentTemplate,
   mcqClassifyTemplate,
-  mcqInlandForeignTemplate,
   tfClassificationTemplate,
 ];

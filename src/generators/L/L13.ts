@@ -8,5 +8,6 @@ import { deliveryTemplates } from './L13.delivery';
 import { propertyTemplates } from './L13.property';
 import { riskTemplates } from './L13.risk';
 import { titleTemplates } from './L13.title';
+import { sceneTemplates } from './L13.scenes';
 
-export const templates: Template[] = [...propertyTemplates, ...riskTemplates, ...titleTemplates, ...deliveryTemplates];
+export const templates: Template[] = [...propertyTemplates, ...riskTemplates, ...titleTemplates, ...deliveryTemplates, ...sceneTemplates];

@@ -4,9 +4,9 @@
  * catalogue (it matches the generator-file pattern).
  */
 import type { Template } from '../api';
-import { dishonourTemplates } from './L20.dishonour';
 import { instrumentTemplates } from './L20.instruments';
 import { maturityTemplates } from './L20.maturity';
 import { negotiationTemplates } from './L20.negotiation';
+import { sceneTemplates } from './L20.scenes';
 
-export const templates: Template[] = [...instrumentTemplates, ...negotiationTemplates, ...maturityTemplates, ...dishonourTemplates];
+export const templates: Template[] = [...instrumentTemplates, ...negotiationTemplates, ...maturityTemplates, ...sceneTemplates];

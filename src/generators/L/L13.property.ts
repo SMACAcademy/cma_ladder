@@ -4,148 +4,12 @@
  * or sale or return under Section 24 (c3). Verdicts are rebuilt from the printed dates and the words that
  * describe what each party did.
  */
-import type { CommonError, LongQuestion, McqQuestion } from '@/content/types';
+import type { CommonError, McqQuestion } from '@/content/types';
 import { rich } from '@/content/rich';
 import type { Template } from '../api';
 import {
-  ARTICLES,
-  BULK,
-  FIRMS,
-  GOODS,
-  PEOPLE,
-  SGA,
-  datesIn,
-  dayText,
-  err,
-  fill,
-  fills,
-  firmSlots,
-  housePattern,
-  increasing,
-  mcqBody,
-  mcqOk,
-  meta,
-  numberOf,
-  optionText,
-  pickDays,
-  pickNames,
-  qtyText,
-  rupees,
-  rupeesIn,
-  tfTemplate,
-  type Body,
-  type Slots,
-  type TfPair,
+  ARTICLES, BULK, FIRMS, GOODS, PEOPLE, SGA, datesIn, dayText, err, fill, fills, firmSlots, increasing, mcqBody, mcqOk, meta, optionText, pickDays, pickNames, qtyText, rupees, tfTemplate, type Body, type Slots, type TfPair
 } from './L13.shared';
-
-// ---------------------------------------------------------------- c1: which rule passes the property
-
-export const PASS = {
-  contract: 'When the contract is made, even though payment and delivery are postponed',
-  act: 'When the seller has done what remains to be done and the buyer has notice of it',
-  appropriation: 'When goods of that description are unconditionally appropriated to the contract by one party with the assent of the other',
-  approval: 'When the buyer approves or adopts the transaction, or keeps the goods beyond the time for return without rejecting them',
-  payment: 'When the buyer pays the price in full',
-  delivery: 'When the goods are delivered to the buyer',
-} as const;
-
-type PassKey = keyof typeof PASS;
-
-interface PassCase {
-  id: 's20' | 's21' | 's22' | 's23' | 's24';
-  text: string;
-  correct: PassKey;
-  errors: CommonError<string>[];
-}
-
-const PAY_SLIP = (why: string) => err<string>(PASS.payment, 'Thought ownership passes only on payment.', why);
-const DELIVERY_SLIP = (why: string) => err<string>(PASS.delivery, 'Thought ownership passes only on delivery.', why);
-
-export const PASS_CASES: readonly PassCase[] = [
-  {
-    id: 's20',
-    text: '%S% agreed to sell to %B% a particular second-hand printing machine standing ready for use in the workshop of %S%, by an unconditional contract. The price is payable next month and %B% will collect the machine next week.',
-    correct: 'contract',
-    errors: [
-      { ...PAY_SLIP('Under Section 20 the property in specific goods in a deliverable state passes when an unconditional contract is made, even if the time of payment is postponed.'), key: true },
-      DELIVERY_SLIP('Under Section 20 it is immaterial that the time of delivery is postponed.'),
-      err(PASS.act, 'Looked for something the seller still had to do.', 'The machine is already in a deliverable state, so nothing remains to be done before the property passes.'),
-    ],
-  },
-  {
-    id: 's21',
-    text: '%S% agreed to sell to %B% a particular used delivery van, and promised to repaint it and fit new tyres before handing it over.',
-    correct: 'act',
-    errors: [
-      err(PASS.contract, 'Applied the rule for goods already in a deliverable state.', 'The van must first be put into a deliverable state, so under Section 21 the property passes only when that is done and the buyer has notice of it.', true),
-      PAY_SLIP('Payment is not the test; Section 21 looks to the work being done and the buyer being told.'),
-      DELIVERY_SLIP('The property can pass before delivery, once the work is done and the buyer has notice.'),
-    ],
-  },
-  {
-    id: 's22',
-    text: '%S% agreed to sell to %B% the whole heap of copra lying in the yard of %S% at a price per quintal, and %S% must weigh the heap to find the price.',
-    correct: 'act',
-    errors: [
-      err(PASS.contract, 'Ignored the weighing needed to fix the price.', 'Under Section 22, where the seller must weigh specific goods to find the price, the property passes only when that is done and the buyer has notice of it.', true),
-      PAY_SLIP('Payment is not the test; Section 22 looks to the weighing being done and the buyer being told.'),
-      DELIVERY_SLIP('The property can pass before delivery, once the heap is weighed and the buyer has notice.'),
-    ],
-  },
-  {
-    id: 's23',
-    text: '%S% agreed to sell to %B% fifty quintals of wheat of a stated grade, to be taken from any stock that %S% chooses.',
-    correct: 'appropriation',
-    errors: [
-      err(PASS.contract, 'Applied the rule for specific goods to unascertained goods.', 'Under Section 18 no property passes in unascertained goods until they are ascertained; Section 23 then passes it on appropriation with assent.', true),
-      PAY_SLIP('Payment does not identify which wheat is sold; the property passes on appropriation under Section 23.'),
-      DELIVERY_SLIP('Delivery is one way of appropriating, but the property passes on unconditional appropriation with assent, which can come earlier.'),
-    ],
-  },
-  {
-    id: 's24',
-    text: '%S% delivered a diamond necklace to %B% on approval, to be returned within a week if %B% does not want it.',
-    correct: 'approval',
-    errors: [
-      err(PASS.delivery, 'Treated delivery on approval as a sale.', 'Under Section 24 goods on approval stay the property of the seller until the buyer approves, adopts the transaction or keeps them beyond the time for return.', true),
-      PAY_SLIP('Section 24 passes the property on approval or adoption, not on payment.'),
-      err(PASS.contract, 'Took the arrangement to send goods on approval as the moment of sale.', 'Sending goods on approval is not yet a sale; nothing is sold until the buyer approves or is treated as having approved under Section 24.'),
-    ],
-  },
-];
-
-const RULE_ASK = / When does the property in the goods pass to .+\?$/;
-
-export const mcqPropertyRuleTemplate: Template<McqQuestion> = {
-  ...meta('L13.mcq-property-rule', 'c1', 'mcq', 'easy', 1),
-  generate(rng): Body<McqQuestion> | null {
-    const c = rng.pick(PASS_CASES);
-    const [S = '', B = ''] = pickNames(rng, FIRMS, 2);
-    return mcqBody(rng, {
-      prompt: rich(`${fill(c.text, { S, B })} When does the property in the goods pass to ${B}?`),
-      conventions: [SGA],
-      hints: ['First ask: are the goods specific (identified when the contract is made) or unascertained?', 'For specific goods, ask whether anything remains to be done before the goods are ready or the price is known.'],
-      working: [{ title: 'The rule', text: `${PASS[c.correct]}.` }],
-      explanation:
-        c.id === 's20'
-          ? 'Specific goods in a deliverable state under an unconditional contract pass to the buyer when the contract is made (Section 20).'
-          : c.id === 's21'
-            ? 'Specific goods that the seller must put into a deliverable state pass only when that is done and the buyer has notice (Section 21).'
-            : c.id === 's22'
-              ? 'Specific goods that the seller must weigh to find the price pass only when the weighing is done and the buyer has notice (Section 22).'
-              : c.id === 's23'
-                ? 'Unascertained goods pass when goods of the description are unconditionally appropriated to the contract with the assent of the other party (Section 23).'
-                : 'Goods on approval pass when the buyer approves or adopts the transaction, or keeps them beyond the time for return (Section 24).',
-      correct: PASS[c.correct],
-      errors: c.errors,
-    });
-  },
-  verify(q) {
-    const scenario = q.prompt.text.replace(RULE_ASK, '');
-    const c = PASS_CASES.find((x) => fills(x.text, scenario));
-    return c !== undefined && RULE_ASK.test(q.prompt.text) && mcqOk(q, PASS[c.correct]);
-  },
-};
 
 // ---------------------------------------------------------------- c1: on which date did the property pass
 
@@ -202,21 +66,21 @@ export const PROPERTY_PAIRS: readonly TfPair[] = [
   {
     truth: 'Where %A% agrees to sell %B% one hundred bags of sugar out of a larger stock, without separating them, no property in any bag passes to %B% until the goods are ascertained.',
     lie: 'Where %A% agrees to sell %B% one hundred bags of sugar out of a larger stock, without separating them, the property in one hundred bags passes to %B% as soon as the contract is made.',
-    rule: 'Under Section 18, where there is a contract for the sale of unascertained goods, no property in the goods is transferred to the buyer unless and until the goods are ascertained.',
+    rule: 'Under Section 18, no property in unascertained goods can pass to the buyer until the goods are ascertained.',
     slip: 'Treated unascertained goods like specific goods.',
     slipWhy: 'Until the bags are identified, there is nothing to which the property of the buyer can attach.',
   },
   {
     truth: 'Where %A% sells %B% a particular car in a deliverable state by an unconditional contract, the property passes when the contract is made, even though payment is to be made a month later.',
     lie: 'Where %A% sells %B% a particular car in a deliverable state by an unconditional contract, the property passes only when %B% pays the price a month later.',
-    rule: 'Under Section 20, in an unconditional contract for specific goods in a deliverable state, the property passes when the contract is made, and it is immaterial that payment or delivery is postponed.',
+    rule: 'Under Section 20, in an unconditional contract for specific goods in a deliverable state, the property passes when the contract is made, and a later date for payment or delivery makes no difference.',
     slip: 'Thought ownership passes only on payment.',
     slipWhy: 'Section 20 makes the time of payment immaterial for specific goods in a deliverable state.',
   },
   {
-    truth: 'Where %A% sells %B% a particular machine that %A% must repair to put it into a deliverable state, the property does not pass until the repair is done and %B% has notice of it.',
+    truth: 'Where %A% sells %B% a particular machine that %A% must repair to put it into a deliverable state, the property passes only when the repair is done and %B% has notice of it.',
     lie: 'Where %A% sells %B% a particular machine that %A% must repair to put it into a deliverable state, the property passes when the contract is made, before the repair is done.',
-    rule: 'Under Section 21, where the seller is bound to do something to specific goods to put them into a deliverable state, the property does not pass until that thing is done and the buyer has notice of it.',
+    rule: 'Under Section 21, where the seller is bound to do something to specific goods to put them into a deliverable state, the property passes only when that thing is done and the buyer has notice of it.',
     slip: 'Applied Section 20 to goods not yet in a deliverable state.',
     slipWhy: 'Section 20 needs the goods to be in a deliverable state when the contract is made; here they were not.',
   },
@@ -238,6 +102,7 @@ export const PROPERTY_PAIRS: readonly TfPair[] = [
 
 export const tfPropertyRulesTemplate = tfTemplate({
   id: 'L13.tf-property-rules',
+  version: 2,
   conceptId: 'c1',
   difficulty: 'easy',
   pairs: PROPERTY_PAIRS,
@@ -341,9 +206,9 @@ export const mcqAppropriationTemplate: Template<McqQuestion> = {
 
 export const APPROPRIATION_PAIRS: readonly TfPair[] = [
   {
-    truth: 'The assent of %B% to the appropriation by %A% of goods to their contract may be express or implied, and may be given either before or after the appropriation is made.',
+    truth: 'The assent of %B% to the appropriation by %A% of goods to their contract may be express or implied, and may come either before or after the appropriation is made.',
     lie: 'The assent of %B% to the appropriation by %A% of goods to their contract must be express, and must be given after the appropriation is made.',
-    rule: 'Under Section 23(1), the assent of the other party to an appropriation may be express or implied, and may be given either before or after the appropriation is made.',
+    rule: 'Under Section 23(1), the assent of the other party to an appropriation may be express or implied, and may come either before or after the appropriation is made.',
     slip: 'Required express assent given afterwards.',
     slipWhy: 'Section 23(1) accepts implied assent, and assent given in advance.',
   },
@@ -384,84 +249,8 @@ export const tfAppropriationTemplate = tfTemplate({
   pairs: APPROPRIATION_PAIRS,
   slots: firmSlots,
   hints: ['Recall Section 23 on appropriation with assent, and Section 25 on reserving the right of disposal.'],
-  version: 2,
+  version: 3,
 });
-
-// ---------------------------------------------------------------- c2: long case on appropriation
-
-export const longAppropriationCaseTemplate: Template<LongQuestion> = {
-  ...meta('L13.long-appropriation-case', 'c2', 'long', 'complex', 7),
-  generate(rng): Body<LongQuestion> | null {
-    const [S = '', B = ''] = pickNames(rng, FIRMS, 2);
-    const g = rng.pick(GOODS);
-    const qty = rng.step(g.qty[0], g.qty[1], g.qty[2]);
-    const stock = qty * rng.int(3, 6);
-    const price = rng.step(g.low, g.high, g.step);
-    const [a, b, c, d] = pickDays(rng, 4);
-    if (!a || !b || !c || !d) return null;
-    const [d1, d2, d3, d4] = [dayText(a), dayText(b), dayText(c), dayText(d)];
-    const q = `${qtyText(qty)} ${g.units}`;
-    const total = rupees(qty * price);
-    const variant = rng.pick(['assent', 'carrier'] as const);
-    const partB =
-      variant === 'assent'
-        ? `${S} had written to ${B} on ${d2} that the marked ${g.units} were ready for collection, and ${B} had replied on ${d3} accepting them`
-        : `${S}, instead of setting the ${g.units} aside, had on ${d3} handed ${q} to a carrier, consigned to ${B}, without reserving the right of disposal, and those ${g.units} had been destroyed in a fire at the depot of the carrier on ${d4}`;
-    const variation =
-      variant === 'assent'
-        ? `Variation: the letter of ${S} and the reply of ${B} on ${d3} gave the assent of ${B}, so the marked ${g.units} were unconditionally appropriated to the contract on ${d3}; under Sections 23(1) and 26 the property and the risk passed to ${B} before the fire.`
-        : `Variation: under Section 23(2), delivery to a carrier for transmission to the buyer, without reserving the right of disposal, is an unconditional appropriation, so the property and the risk passed to ${B} on ${d3}, before the fire.`;
-    const variationConclusion = `Variation conclusion: ${B} bears the loss and must pay ${S} the price of ${total}.`;
-    return {
-      prompt: rich(
-        `On ${d1}, ${B} agreed to buy ${q} of ${g.name} from ${S} at ${rupees(price)} per ${g.unit}, to be taken from the stock of ${qtyText(stock)} ${g.units} in the godown of ${S}. On ${d2}, ${S} set aside ${q} in a corner of the godown and marked them for ${B}, but did not tell ${B}, and remained free to use them for other customers. On ${d4}, a fire that was nobody's fault destroyed the godown and everything in it.
-
-(a) ${S} demands the price from ${B}. Advise ${B}.
-(b) What would your answer be if ${partB}?`,
-      ),
-      conventions: [SGA],
-      hints: ['Start from Section 18: were the goods ascertained when the fire came?', 'Then Section 23: was there an unconditional appropriation with assent? Risk follows the property under Section 26.'],
-      working: [{ title: 'Plan the answer', text: 'Provision (Sections 18, 23 and 26) → facts applied → conclusion for (a); then the changed facts of (b) and their conclusion.' }],
-      explanation: `Setting the ${g.units} aside without the assent of ${B} was not an appropriation, so the property and the risk stayed with ${S}, who bears the loss and cannot claim the price. On the changed facts: ${variationConclusion.replace(/^Variation conclusion: /, '')}`,
-      steps: [
-        {
-          text: 'Provision: under Section 18, no property passes in unascertained goods unless and until they are ascertained. Under Section 23(1), the property in unascertained goods sold by description passes when goods of that description, in a deliverable state, are unconditionally appropriated to the contract by one party with the assent, express or implied, of the other. Under Section 26, unless otherwise agreed, the risk passes with the property.',
-          marks: 2,
-        },
-        {
-          text: `Facts applied: the contract of ${d1} was for ${q} out of a larger stock, so the goods were unascertained. Marking ${q} on ${d2} without telling ${B}, while ${S} stayed free to use them elsewhere, was not an unconditional appropriation with the assent of ${B}, so the property and the risk were still with ${S} when the fire came on ${d4}.`,
-          marks: 2,
-        },
-        { text: `Conclusion: ${S} bears the loss and cannot recover the price from ${B}.`, marks: 1 },
-        { text: variation, marks: 1 },
-        { text: variationConclusion, marks: 1 },
-      ],
-    };
-  },
-  verify(q) {
-    const t = q.prompt.text;
-    const at = t.indexOf('(b)');
-    if (at < 0) return false;
-    const base = datesIn(t.slice(0, at));
-    const later = datesIn(t.slice(at));
-    const qty = numberOf(/agreed to buy ([\d,]+) /.exec(t)?.[1]);
-    const [price] = rupeesIn(t);
-    if (base.length !== 3 || !increasing(base) || later.length === 0 || price === undefined) return false;
-    const fire = base[2] ?? 0;
-    const assent = /replied on .+ accepting them/.test(t);
-    const carrier = /without reserving the right of disposal/.test(t);
-    if (assent === carrier) return false;
-    // In (b) the goods must have passed before the fire (for the carrier, the fire date is repeated last).
-    const passedOn = assent ? later[1] : later[0];
-    if (passedOn === undefined || !(passedOn < fire && (base[1] ?? 0) <= passedOn)) return false;
-    return (
-      housePattern(q) &&
-      /^Provision: under Section 18/.test(q.steps[0]?.text ?? '') &&
-      /^Conclusion: .+ bears the loss and cannot recover the price/.test(q.steps[2]?.text ?? '') &&
-      (q.steps[4]?.text ?? '').endsWith(`must pay ${/ from (.+?) at ₹/.exec(t)?.[1] ?? '?'} the price of ${rupees(qty * price)}.`)
-    );
-  },
-};
 
 // ---------------------------------------------------------------- c3: goods on approval or sale or return
 
@@ -627,12 +416,10 @@ export const tfApprovalTemplate = tfTemplate({
 });
 
 export const propertyTemplates: Template[] = [
-  mcqPropertyRuleTemplate,
   mcqPropertyDateTemplate,
   tfPropertyRulesTemplate,
   mcqAppropriationTemplate,
   tfAppropriationTemplate,
-  longAppropriationCaseTemplate,
   mcqApprovalTemplate,
   tfApprovalTemplate,
 ] as Template[];

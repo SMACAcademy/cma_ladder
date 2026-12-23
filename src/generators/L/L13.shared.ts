@@ -3,7 +3,7 @@
  * fill-in statement patterns (written with %A%-style slots and read back by a pattern built from the
  * same text), and the bodies of multiple-choice, true/false, numeric and long questions.
  */
-import type { CommonError, Difficulty, LongQuestion, McqQuestion, NumericQuestion, QuestionKind, TfQuestion } from '@/content/types';
+import type { CommonError, Difficulty, McqQuestion, NumericQuestion, QuestionKind, TfQuestion } from '@/content/types';
 import { formatRupees, roundTo } from '@/engine/math/money';
 import type { Template } from '../api';
 import { mcqFromErrors } from '../errors';
@@ -22,8 +22,6 @@ export const rupees = (n: number) => formatRupees(n);
 /** A whole quantity with Indian digit grouping: 6000 becomes '6,000'. */
 export const qtyText = (n: number) => formatRupees(n).slice(2);
 export const near = (a: number, b: number) => Math.abs(a - b) < 1e-6;
-export const sumOf = (xs: Iterable<number>) => [...xs].reduce((a, b) => a + b, 0);
-
 /** Every rupee amount in a text, in order. */
 export function rupeesIn(s: string): number[] {
   return [...s.matchAll(/₹ ([\d,]+)/g)].map((m) => Number((m[1] ?? '').replace(/,/g, '')));
@@ -40,7 +38,6 @@ export function err<V>(value: V, mistake: string, why: string, key?: true): Comm
 
 export const SGA = 'Answer under the Sale of Goods Act, 1930.';
 export const WHOLE_ANSWER = 'Give the answer in whole rupees.';
-export const NO_FAULT = 'Neither party was at fault for the event unless the facts say so.';
 export const TF_ASK = 'State whether the statement is true or false, and give a reason.';
 
 // ---------------------------------------------------------------- parties
@@ -133,8 +130,6 @@ export interface Day {
 }
 
 export const dayText = (x: Day) => `${x.d} ${MONTHS[x.m]} ${x.y}`;
-export const dayNum = (x: Day) => x.y * 10000 + (x.m + 1) * 100 + x.d;
-
 /** The day `n` days after `x`, on the calendar. */
 export function addDays(x: Day, n: number): Day {
   const t = new Date(Date.UTC(x.y, x.m, x.d + n));
@@ -333,18 +328,4 @@ export function numericBody(p: Omit<Body<NumericQuestion>, 'unit' | 'tolerance' 
     display: rupees(p.answer),
     errors,
   };
-}
-
-// ---------------------------------------------------------------- long answers
-
-export const stepMarks = (q: LongQuestion) => sumOf(q.steps.map((s) => s.marks));
-
-/** The house pattern for a seven-mark law case: the step heads in order and their marks. */
-export function housePattern(q: LongQuestion): boolean {
-  const heads = q.steps.map((s) => /^(Provision|Facts applied|Conclusion|Variation conclusion|Variation):/.exec(s.text)?.[1]);
-  return (
-    heads.join('/') === 'Provision/Facts applied/Conclusion/Variation/Variation conclusion' &&
-    q.steps.map((s) => s.marks).join('/') === '2/2/1/1/1' &&
-    stepMarks(q) === q.marks
-  );
 }

@@ -3,40 +3,12 @@
  * delivery of the wrong quantity, instalments, acceptance and the duties of the buyer under
  * Sections 37, 38 and 41 to 44 (concept c7).
  */
-import type { CommonError, McqQuestion, NumericQuestion, SetQuestion, TfQuestion } from '@/content/types';
+import type { CommonError, McqQuestion, NumericQuestion } from '@/content/types';
 import { rich } from '@/content/rich';
 import type { Template } from '../api';
 import type { Rng } from '../rng';
 import {
-  FIRMS,
-  GOODS,
-  SGA,
-  TF_ASK,
-  WHOLE_ANSWER,
-  dayText,
-  err,
-  fill,
-  fills,
-  firmSlots,
-  judgeStatement,
-  mcqBody,
-  mcqOk,
-  meta,
-  numberOf,
-  numericBody,
-  pickDays,
-  pickNames,
-  qtyText,
-  rupees,
-  rupeesIn,
-  statementOf,
-  sumOf,
-  tfBody,
-  tfTemplate,
-  type Body,
-  type Goods,
-  type Slots,
-  type TfPair,
+  FIRMS, GOODS, SGA, WHOLE_ANSWER, dayText, err, fill, fills, firmSlots, mcqBody, mcqOk, meta, numberOf, numericBody, pickDays, pickNames, qtyText, rupees, rupeesIn, tfTemplate, type Body, type Goods, type Slots, type TfPair
 } from './L13.shared';
 
 // ---------------------------------------------------------------- c6: modes of delivery
@@ -178,7 +150,7 @@ export const RULE_CASES: readonly RuleCase[] = [
     text: '%S% sold a stock of dried chillies to %B%. Before the chillies can be delivered they must be cleaned and packed in bags, and the contract says nothing about who pays for this. Who bears the cost of cleaning and packing?',
     correct: '%S%, the seller',
     errors: [
-      err('%B%, the buyer', 'Put the cost on the buyer.', 'Under Section 36(5), unless otherwise agreed, the expenses of and incidental to putting the goods into a deliverable state are borne by the seller.', true),
+      err('%B%, the buyer', 'Put the cost on the buyer.', 'Under Section 36(5), unless otherwise agreed, the seller pays the expenses of putting the goods into a deliverable state.', true),
       err('%S% and %B% equally', 'Split the cost.', 'The Act puts the whole of this cost on the seller, unless otherwise agreed.'),
       err('Whichever of %S% and %B% first asks for delivery', 'Made the cost depend on who asks.', 'Who asks for delivery has nothing to do with who pays to make the goods deliverable.'),
     ],
@@ -218,7 +190,7 @@ export const RULE_CASES: readonly RuleCase[] = [
     text: '%S% and %B% agreed nothing about the time of payment. %B% demands delivery but will pay only a week after delivery. Must %S% deliver?',
     correct: 'No; unless otherwise agreed, delivery and payment are concurrent conditions, so %S% need not deliver unless %B% is ready and willing to pay',
     errors: [
-      err('Yes; the seller must deliver first and may then sue for the price', 'Made the seller give credit.', 'Under Section 32, unless otherwise agreed, delivery of the goods and payment of the price are concurrent conditions.', true),
+      err('Yes; the seller must deliver first and may then sue for the price', 'Made the seller give credit.', 'Under Section 32, unless otherwise agreed, delivery and payment of the price must take place together.', true),
       err('Yes; the law allows the buyer a week of credit', 'Invented a period of credit.', 'No credit is allowed unless the parties agree to it.'),
       err('Yes, if %B% gives written notice of the demand', 'Thought a written demand obliges the seller to deliver without payment.', 'However the demand is made, the seller may insist on payment against delivery.'),
     ],
@@ -228,7 +200,7 @@ export const RULE_CASES: readonly RuleCase[] = [
 const fillErrors = (errors: CommonError<string>[], slots: Slots) => errors.map((e) => ({ ...e, value: fill(e.value, slots) }));
 
 export const mcqDeliveryRuleTemplate: Template<McqQuestion> = {
-  ...meta('L13.mcq-delivery-rule', 'c6', 'mcq', 'medium', 1),
+  ...meta('L13.mcq-delivery-rule', 'c6', 'mcq', 'medium', 1, 2),
   generate(rng): Body<McqQuestion> | null {
     const c = rng.pick(RULE_CASES);
     const { A = '', B = '' } = firmSlots(rng);
@@ -264,16 +236,16 @@ export const mcqDeliveryRuleTemplate: Template<McqQuestion> = {
 
 export const DELIVERY_PAIRS: readonly TfPair[] = [
   {
-    truth: 'Delivery of the goods sold by %A% to %B% may be made by doing anything that the parties agree shall have the effect of putting the goods in the possession of %B%.',
+    truth: 'Delivery of the goods sold by %A% to %B% may be made by doing anything that the parties agree will put the goods in the possession of %B%.',
     lie: 'Delivery of the goods sold by %A% to %B% can be made only by physically handing the goods themselves to %B%.',
-    rule: 'Under Section 33, delivery may be made by doing anything which the parties agree shall be treated as delivery or which has the effect of putting the goods in the possession of the buyer.',
+    rule: 'Under Section 33, delivery may be made by any act that the parties agree to treat as delivery, or that puts the goods in the possession of the buyer.',
     slip: 'Recognised only actual delivery.',
     slipWhy: 'Symbolic delivery and delivery by acknowledgement are also delivery.',
   },
   {
-    truth: 'A delivery by %A% to %B% of part of the goods, in progress of the delivery of the whole, has the same effect as a delivery of the whole, unless the part is delivered with the intention of severing it from the whole.',
+    truth: 'A delivery by %A% to %B% of part of the goods, on the way to delivering the whole, has the same effect as a delivery of the whole, unless the part is delivered with the intention of severing it from the whole.',
     lie: 'A delivery by %A% to %B% of part of the goods never counts as a delivery of the remainder, even when it is made in progress of the delivery of the whole.',
-    rule: 'Under Section 34, a delivery of part in progress of the delivery of the whole has the same effect as a delivery of the whole, but not a delivery of part made with the intention of severing it from the whole.',
+    rule: 'Under Section 34, a delivery of part on the way to delivering the whole has the same effect as a delivery of the whole, but not a delivery of part made with the intention of severing it from the whole.',
     slip: 'Overlooked part delivery in progress of the whole.',
     slipWhy: 'Part delivered as a step in delivering the whole counts as delivery of the whole.',
   },
@@ -294,12 +266,12 @@ export const DELIVERY_PAIRS: readonly TfPair[] = [
   {
     truth: 'Where the goods sold by %A% are held by a warehouse keeper, there is no delivery to %B% until the warehouse keeper acknowledges to %B% that it holds the goods on behalf of %B%.',
     lie: 'Where the goods sold by %A% are held by a warehouse keeper, there is delivery to %B% as soon as %A% tells %B% that the goods may be collected from the warehouse.',
-    rule: 'Under Section 36(3), where the goods are in the possession of a third person, there is no delivery until that person acknowledges to the buyer that it holds the goods on behalf of the buyer.',
+    rule: 'Under Section 36(3), where a third person holds the goods, there is no delivery until that person acknowledges to the buyer that it holds the goods on behalf of the buyer.',
     slip: 'Treated the word of the seller as delivery.',
     slipWhy: 'Only the acknowledgement of the third person to the buyer completes delivery.',
   },
   {
-    truth: 'Unless %A% and %B% agree otherwise, delivery of the goods and payment of the price are concurrent conditions.',
+    truth: 'Unless %A% and %B% agree otherwise, delivery and payment of the price must take place together.',
     lie: 'Unless %A% and %B% agree otherwise, %A% must deliver the goods first and wait for %B% to pay the price afterwards.',
     rule: 'Under Section 32, unless otherwise agreed, delivery and payment are concurrent conditions: the seller must be ready and willing to give possession in exchange for the price, and the buyer to pay the price in exchange for possession.',
     slip: 'Made the seller give credit.',
@@ -309,6 +281,7 @@ export const DELIVERY_PAIRS: readonly TfPair[] = [
 
 export const tfDeliveryRulesTemplate = tfTemplate({
   id: 'L13.tf-delivery-rules',
+  version: 2,
   conceptId: 'c6',
   difficulty: 'medium',
   pairs: DELIVERY_PAIRS,
@@ -321,7 +294,7 @@ export const tfDeliveryRulesTemplate = tfTemplate({
 export const QTY = {
   short: 'Reject the goods, or accept them and pay for them at the contract rate',
   excess: 'Accept the goods included in the contract and reject the rest, reject the whole, or accept the whole and pay for it at the contract rate',
-  mixed: 'Accept the goods that are in accordance with the contract and reject the rest, or reject the whole',
+  mixed: 'Accept the goods that match the contract and reject the rest, or reject the whole',
   bound: 'Accept the goods delivered and claim compensation, with no right to reject them',
 } as const;
 
@@ -339,7 +312,7 @@ const QTY_ERRORS: Record<QtyKind, CommonError<string>[]> = {
     err(QTY.mixed, 'Treated surplus goods of the contract description as goods of a different description.', 'The extra goods match the description; Section 37(2), not Section 37(3), applies.'),
   ],
   mixed: [
-    err(QTY.excess, 'Treated goods of a different description like extra goods of the right kind.', 'Under Section 37(3), where goods of a different description are mixed in, the buyer may accept the goods in accordance with the contract and reject the rest, or reject the whole.', true),
+    err(QTY.excess, 'Treated goods of a different description like extra goods of the right kind.', 'Under Section 37(3), where goods of a different description are mixed in, the buyer may accept the goods that match the contract and reject the rest, or reject the whole.', true),
     err(QTY.bound, 'Thought the buyer must take whatever is delivered.', 'Section 37(3) lets the buyer reject goods outside the contract, or the whole.'),
     err(QTY.short, 'Overlooked the right to keep the goods that match the contract.', 'The buyer may keep the goods of the contract description and reject only the others.'),
   ],
@@ -375,7 +348,7 @@ export function readQtyKind(text: string): QtyKind | undefined {
 }
 
 export const mcqWrongQuantityTemplate: Template<McqQuestion> = {
-  ...meta('L13.mcq-wrong-quantity', 'c7', 'mcq', 'easy', 1),
+  ...meta('L13.mcq-wrong-quantity', 'c7', 'mcq', 'easy', 1, 2),
   generate(rng): Body<McqQuestion> | null {
     const f = drawQtyFacts(rng);
     const kind = rng.pick<QtyKind>(['short', 'excess', 'mixed']);
@@ -405,66 +378,6 @@ export const mcqWrongQuantityTemplate: Template<McqQuestion> = {
   verify(q) {
     const kind = readQtyKind(q.prompt.text);
     return kind !== undefined && / Which statement sets out every choice open to .+\?$/.test(q.prompt.text) && mcqOk(q, QTY[kind]);
-  },
-};
-
-type QtyChoice = 'acceptAll' | 'keepContract' | 'acceptShort';
-
-const CHOICE_TEXT: Record<QtyChoice, string> = {
-  acceptAll: 'accept all the goods delivered',
-  keepContract: 'keep the contract quantity and reject the rest',
-  acceptShort: 'accept the goods delivered',
-};
-
-export const numWrongQuantityTemplate: Template<NumericQuestion> = {
-  ...meta('L13.num-wrong-quantity', 'c7', 'numeric', 'medium', 2),
-  generate(rng): Body<NumericQuestion> | null {
-    const f = drawQtyFacts(rng);
-    const choice = rng.pick<QtyChoice>(['acceptAll', 'keepContract', 'acceptShort']);
-    const delivered = otherQty(rng, f, choice !== 'acceptShort');
-    if (delivered === f.qty) return null;
-    const market = f.price + f.g.step * rng.int(2, 10);
-    const { qty, price } = f;
-    const answer = choice === 'keepContract' ? qty * price : delivered * price;
-    const errors: CommonError<number>[] =
-      choice === 'acceptAll'
-        ? [
-            err(qty * price, 'Paid only for the contract quantity.', 'A buyer who accepts the whole of a larger delivery must pay for all of it at the contract rate (Section 37(2)).', true),
-            err(qty * price + (delivered - qty) * market, 'Priced the excess at the market rate.', 'Section 37(2) says the whole is paid for at the contract rate.'),
-            err(delivered * market, 'Priced all the goods at the market rate.', 'The contract rate, not the market price, applies to goods accepted under the contract.'),
-          ]
-        : choice === 'keepContract'
-          ? [
-              err(delivered * price, 'Paid for the rejected excess.', 'The buyer pays only for the goods it keeps, at the contract rate.', true),
-              err(qty * market, 'Used the market price.', 'A buyer who accepts goods under the contract pays the contract rate.'),
-            ]
-          : [
-              err(qty * price, 'Paid the full contract price for goods not delivered.', 'Under Section 37(1), a buyer who accepts a short delivery pays for the goods delivered at the contract rate.', true),
-              err(delivered * market, 'Used the market price.', 'A buyer who accepts goods under the contract pays the contract rate.'),
-            ];
-    return numericBody({
-      prompt: rich(
-        `${f.S} agreed to sell ${qtyText(qty)} ${f.g.units} of ${f.g.name} to ${f.B} at ${rupees(price)} per ${f.g.unit}. ${f.S} delivered ${qtyText(delivered)} ${f.g.units}. On the day of delivery the market price was ${rupees(market)} per ${f.g.unit}. ${f.B} decided to ${CHOICE_TEXT[choice]}. How much must ${f.B} pay ${f.S}?`,
-      ),
-      conventions: [SGA, 'The contract says nothing about delivery of a wrong quantity.', WHOLE_ANSWER],
-      hints: ['Section 37: whatever the buyer keeps is paid for at the contract rate.'],
-      working: [{ title: 'Goods kept × contract rate', text: `${qtyText(choice === 'keepContract' ? qty : delivered)} × ${rupees(price)} = ${rupees(answer)}` }],
-      explanation: `${f.B} pays for the goods it keeps at the contract rate, whatever the market price: ${rupees(answer)}.`,
-      answer,
-      errors,
-    });
-  },
-  verify(q) {
-    const t = q.prompt.text;
-    const sold = numberOf(/agreed to sell ([\d,]+) /.exec(t)?.[1]);
-    const delivered = numberOf(/ delivered ([\d,]+) /.exec(t)?.[1]);
-    const [price, market] = rupeesIn(t);
-    if (!(sold > 0 && delivered > 0) || price === undefined || market === undefined || sold === delivered) return false;
-    const keep = /keep the contract quantity and reject the rest/.test(t);
-    if (keep && delivered < sold) return false;
-    if (/decided to accept the goods delivered\./.test(t) && delivered > sold) return false;
-    if (/decided to accept all the goods delivered\./.test(t) && delivered < sold) return false;
-    return Math.abs(q.answer - (keep ? sold : delivered) * price) < 1e-6;
   },
 };
 
@@ -520,9 +433,9 @@ export const ACCEPTANCE_PAIRS: readonly TfPair[] = [
     slipWhy: 'Delivery by instalments needs the agreement of the buyer.',
   },
   {
-    truth: 'Where %A% is to deliver goods to %B% in stated instalments, each to be paid for separately, whether one defective instalment lets %B% treat the whole contract as repudiated depends on the terms of the contract and the circumstances of the case.',
+    truth: 'Where %A% is to deliver goods to %B% in stated instalments, each to be paid for separately, whether one defective instalment lets %B% treat the whole contract as repudiated depends on the terms of the contract and on the facts of the case.',
     lie: 'Where %A% is to deliver goods to %B% in stated instalments, each to be paid for separately, one defective instalment always lets %B% treat the whole contract as repudiated.',
-    rule: 'Under Section 38(2), whether a breach in one or more instalments is a repudiation of the whole contract, or a severable breach giving only a claim for compensation, depends on the terms of the contract and the circumstances of the case.',
+    rule: 'Under Section 38(2), whether a breach in one or more instalments is a repudiation of the whole contract, or a severable breach giving only a claim for compensation, depends on the terms of the contract and on the facts of the case.',
     slip: 'Treated every defective instalment as ending the whole contract.',
     slipWhy: 'A breach in one instalment may be only a severable breach, giving a claim for compensation.',
   },
@@ -558,6 +471,7 @@ export const ACCEPTANCE_PAIRS: readonly TfPair[] = [
 
 export const tfAcceptanceTemplate = tfTemplate({
   id: 'L13.tf-instalments-acceptance',
+  version: 2,
   conceptId: 'c7',
   difficulty: 'medium',
   pairs: ACCEPTANCE_PAIRS,
@@ -567,86 +481,10 @@ export const tfAcceptanceTemplate = tfTemplate({
 
 // ---------------------------------------------------------------- c7: set on an excess delivery by rail
 
-const SET_EXCESS_ID = 'L13.set-excess-delivery';
-const SET_EXCESS_VERSION = 1;
-
-export const setExcessDeliveryTemplate: Template<SetQuestion> = {
-  ...meta(SET_EXCESS_ID, 'c7', 'set', 'complex', 5, SET_EXCESS_VERSION),
-  generate(rng, ctx): Body<SetQuestion> | null {
-    const f = drawQtyFacts(rng);
-    const delivered = otherQty(rng, f, true);
-    const market = f.price + f.g.step * rng.int(2, 10);
-    const [a, b, c] = pickDays(rng, 3);
-    if (!a || !b || !c) return null;
-    const answer = delivered * f.price;
-    const id = (n: number) => `gen:${SET_EXCESS_ID}:${SET_EXCESS_VERSION}:${ctx.seed}#${n}`;
-    const base = { templateId: SET_EXCESS_ID, topicId: 'L13', conceptId: 'c7', difficulty: 'complex' as const, conventions: [], hints: [], working: [] };
-    const mcq = mcqBody(rng, {
-      prompt: rich(`(a) Which statement sets out every choice open to ${f.B}?`),
-      conventions: [],
-      hints: [],
-      working: [],
-      explanation: 'A larger quantity than the contract quantity was delivered: Section 37(2).',
-      correct: QTY.excess,
-      errors: QTY_ERRORS.excess,
-    });
-    const num = numericBody({
-      prompt: rich(`(b) ${f.B} decides to keep all the goods. How much must ${f.B} pay ${f.S}?`),
-      conventions: [WHOLE_ANSWER],
-      hints: [],
-      working: [],
-      explanation: `${qtyText(delivered)} × ${rupees(f.price)} = ${rupees(answer)}, at the contract rate.`,
-      answer,
-      errors: [
-        err(f.qty * f.price, 'Paid only for the contract quantity.', 'A buyer who accepts the whole pays for all of it at the contract rate.', true),
-        err(f.qty * f.price + (delivered - f.qty) * market, 'Priced the excess at the market rate.', 'Section 37(2) says the whole is paid for at the contract rate.'),
-      ],
-    });
-    if (mcq === null || num === null) return null;
-    const carrier = DELIVERY_PAIRS[2];
-    if (carrier === undefined) return null;
-    const tf = tfBody(carrier, { A: f.S, B: f.B }, rng.bool(), ['Recall Section 39(1).']);
-    return {
-      prompt: rich(
-        `On ${dayText(a)}, ${f.B} agreed to buy ${qtyText(f.qty)} ${f.g.units} of ${f.g.name} from ${f.S} at ${rupees(f.price)} per ${f.g.unit}, to be sent by rail. On ${dayText(b)}, ${f.S} handed ${qtyText(delivered)} ${f.g.units} of that ${f.g.name} to the railway, consigned to ${f.B}. They reached ${f.B} on ${dayText(c)}, when the market price was ${rupees(market)} per ${f.g.unit}. Answer each part.`,
-      ),
-      conventions: [SGA, 'The contract says nothing about delivery of a wrong quantity.'],
-      hints: ['Compare the quantity sent with the quantity bought: Section 37.', 'Part (c) is about the moment of delivery when goods are sent by a carrier.'],
-      working: [{ title: 'Goods kept × contract rate', text: `${qtyText(delivered)} × ${rupees(f.price)} = ${rupees(answer)}` }],
-      explanation: 'An excess delivery gives the buyer three choices under Section 37(2); whatever is kept is paid for at the contract rate, and handing the goods to the carrier was prima facie delivery to the buyer.',
-      items: [
-        { ...base, ...mcq, id: id(1), kind: 'mcq', marks: 1 } as McqQuestion,
-        { ...base, ...num, id: id(2), kind: 'numeric', marks: 2 } as NumericQuestion,
-        { ...base, ...tf, prompt: rich(`(c) ${tf.prompt.text}`), id: id(3), kind: 'tf', marks: 2, conventions: [], hints: [], working: [] } as TfQuestion,
-      ],
-    };
-  },
-  verify(q) {
-    const t = q.prompt.text;
-    const bought = numberOf(/agreed to buy ([\d,]+) /.exec(t)?.[1]);
-    const sent = numberOf(/ handed ([\d,]+) /.exec(t)?.[1]);
-    const [price] = rupeesIn(t);
-    const [a, b, c] = q.items;
-    if (!(sent > bought && bought > 0) || price === undefined) return false;
-    if (q.items.length !== 3 || a?.kind !== 'mcq' || b?.kind !== 'numeric' || c?.kind !== 'tf') return false;
-    const statement = statementOf(c.prompt.text.replace(/^\(c\) /, ''));
-    return (
-      mcqOk(a, QTY.excess) &&
-      Math.abs(b.answer - sent * price) < 1e-6 &&
-      c.prompt.text.startsWith(`(c) ${TF_ASK}`) &&
-      judgeStatement(DELIVERY_PAIRS, statement) === c.answer &&
-      sumOf(q.items.map((i) => i.marks)) === q.marks
-    );
-  },
-};
-
 export const deliveryTemplates: Template[] = [
   mcqDeliveryModeTemplate,
   mcqDeliveryRuleTemplate,
   tfDeliveryRulesTemplate,
   mcqWrongQuantityTemplate,
-  numWrongQuantityTemplate,
-  numBuyerNeglectTemplate,
   tfAcceptanceTemplate,
-  setExcessDeliveryTemplate,
 ] as Template[];

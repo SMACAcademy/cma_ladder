@@ -2,7 +2,7 @@
  * Shared pieces for the L08 indemnity and guarantee templates: parties, conventions, rupee formatting,
  * multiple-choice and true/false bodies, scenario matching and the law-case long answer.
  */
-import type { CommonError, Difficulty, LongQuestion, McqQuestion, QuestionKind, TfQuestion } from '@/content/types';
+import type { CommonError, Difficulty, McqQuestion, QuestionKind, TfQuestion } from '@/content/types';
 import { formatRupees } from '@/engine/math/money';
 import type { Template } from '../api';
 import { mcqFromErrors } from '../errors';
@@ -22,8 +22,6 @@ export function meta<K extends QuestionKind>(id: string, conceptId: string, kind
 /** Every L08 question carries this convention. */
 export const ACT = 'Answer under the Indian Contract Act, 1872.';
 export const WHOLE = 'Amounts are in whole rupees.';
-export const NO_INTEREST = 'Ignore interest unless the question gives it.';
-
 // ---------------------------------------------------------------- parties
 
 /** People who appear as debtors, sureties, indemnifiers or indemnity holders. */
@@ -87,9 +85,6 @@ export function pickParties(rng: Rng): Parties {
   return { creditor: rng.pick(LENDERS), supplier: rng.pick(SUPPLIERS), debtor, surety, other, fourth };
 }
 
-/** First names, for a second mention inside a long passage. */
-export const first = (name: string) => name.split(' ')[0] ?? name;
-
 // ---------------------------------------------------------------- numbers
 
 export const rupees = (n: number) => formatRupees(n);
@@ -117,15 +112,6 @@ export function mcqBody(
   try {
     const { options, answer, errors } = mcqFromErrors(rng, p.correct, p.errors);
     return { prompt: p.prompt, conventions: p.conventions, hints: p.hints, working: p.working, explanation: p.explanation, options, answer, errors };
-  } catch {
-    return null;
-  }
-}
-
-/** `mcqFromErrors`, or null when the errors cannot supply three distinct wrong options. */
-export function mcqFromErrorsSafe(rng: Rng, correct: string, errors: CommonError<string>[]): Pick<McqQuestion, 'options' | 'answer' | 'errors'> | null {
-  try {
-    return mcqFromErrors(rng, correct, errors);
   } catch {
     return null;
   }
@@ -264,67 +250,6 @@ export function scenarioMcqTemplate(p: {
       const i = scenarioIndex(p.bank, (s) => s.facts, facts);
       const s = p.bank[i];
       return s !== undefined && mcqOk(q, s.correct) && q.conventions.includes(ACT);
-    },
-  };
-}
-
-// ---------------------------------------------------------------- law-case long answers
-
-/** Step labels of a law-case model answer, with their marks out of 7. */
-export const CASE_STEPS = [
-  ['Provision', 2],
-  ['Facts applied', 2],
-  ['Conclusion', 1],
-  ['Variation', 1],
-  ['Variation conclusion', 1],
-] as const;
-
-export interface LawCase {
-  facts: (p: Parties) => string;
-  /** The question set on the facts, ending in the variation limb. */
-  ask: (p: Parties) => string;
-  provision: string;
-  applied: (p: Parties) => string;
-  conclusion: (p: Parties) => string;
-  variation: (p: Parties) => string;
-  variationConclusion: (p: Parties) => string;
-  hints: string[];
-}
-
-/**
- * A 7-mark law case: provision, facts applied, conclusion, then the variation and its conclusion
- * (2/2/1/1/1). Verify checks the step labels, marks and that the facts belong to the case drawn.
- */
-export function lawCaseTemplate(p: { id: string; conceptId: string; difficulty: Difficulty; cases: LawCase[]; version?: number }): Template<LongQuestion> {
-  return {
-    ...meta(p.id, p.conceptId, 'long', p.difficulty, 7, p.version ?? 1),
-    generate(rng): Body<LongQuestion> {
-      const c = rng.pick(p.cases);
-      const parties = pickParties(rng);
-      const texts = [c.provision, c.applied(parties), c.conclusion(parties), c.variation(parties), c.variationConclusion(parties)];
-      return {
-        prompt: { text: `${c.facts(parties)}\n\n${c.ask(parties)}` },
-        conventions: [ACT],
-        hints: c.hints,
-        working: [{ title: 'Plan the answer', text: 'State the provision with its section, apply it to each fact, conclude, then repeat for the changed facts.' }],
-        explanation: `${c.conclusion(parties)} On the changed facts: ${c.variationConclusion(parties)}`,
-        steps: CASE_STEPS.map(([label, marks], i) => ({ text: `${label}: ${texts[i] ?? ''}`, marks })),
-      };
-    },
-    verify(q) {
-      const [facts] = q.prompt.text.split('\n\n');
-      const i = scenarioIndex(p.cases, (c) => c.facts, facts ?? '');
-      const c = p.cases[i];
-      return (
-        c !== undefined &&
-        q.steps.length === CASE_STEPS.length &&
-        q.steps.every((s, k) => s.text.startsWith(`${CASE_STEPS[k]?.[0]}: `) && s.marks === CASE_STEPS[k]?.[1]) &&
-        q.steps[0]?.text === `Provision: ${c.provision}` &&
-        /Section \d+/.test(q.steps[0].text) &&
-        q.steps.reduce((sum, s) => sum + s.marks, 0) === q.marks &&
-        q.explanation.includes(' On the changed facts: ') &&
-        q.conventions.includes(ACT)
-      );
     },
   };
 }

@@ -2,18 +2,16 @@
  * L14 Unpaid seller and auction sale: the topic pack (concepts, lesson, cards, hand-written questions,
  * ladder and glossary). Who is an unpaid seller (Sections 45 and 46), the lien (Sections 47 to 49),
  * stoppage in transit (Sections 50 to 52), resale and sub-sales (Sections 53 and 54), remedies against
- * the buyer (Sections 55, 56, 60 and 61), remedies of the buyer (Sections 57 to 61), auction sales
- * (Section 64) and tax changes (Section 64A).
+ * the buyer (Sections 55, 56, 60 and 61) and auction sales (Section 64).
  */
 import { formatRupees as r } from '@/engine/math/money';
 import { cardsLevel, definePack, lessonLevel, questionLevel } from '../pack';
-import type { Card, Concept, LessonBlock, Question } from '../types';
+import type { Card, Concept, LessonBlock, McqQuestion, OptionId, Question } from '../types';
 
 const T = 'L14';
 
 const TF_ASK = 'State whether the statement is true or false, and give a reason.';
 const SGA = 'Answer under the Sale of Goods Act, 1930.';
-const WHOLE_RUPEES = 'Give the answer in whole rupees.';
 
 // ---------------------------------------------------------------- concepts
 
@@ -21,7 +19,7 @@ const concepts: Concept[] = [
   {
     id: 'c1',
     title: 'Who is an unpaid seller',
-    oneLiner: 'A seller is unpaid while the whole of the price has not been paid or tendered, or when an instrument taken as conditional payment is dishonoured; the rights arise even after the property has passed.',
+    oneLiner: 'A seller is unpaid while the whole price has not been paid or tendered, or when an instrument taken as conditional payment is dishonoured; the rights arise even after the property has passed.',
     links: ['c2', 'c3'],
   },
   {
@@ -46,25 +44,13 @@ const concepts: Concept[] = [
     id: 'c5',
     title: 'Remedies against the buyer',
     oneLiner: 'The seller may sue for the price where the property has passed or the price is payable on a day certain, for damages for non-acceptance, for damages on repudiation before the delivery date, and for interest.',
-    links: ['c4', 'c8'],
+    links: ['c4'],
   },
   {
     id: 'c6',
     title: 'Auction sales',
     oneLiner: 'Each lot is prima facie a separate contract, the sale is complete on the fall of the hammer, a bid may be retracted until then, and the seller may bid only under a right expressly reserved.',
     links: ['c4'],
-  },
-  {
-    id: 'c7',
-    title: 'Tax changes after the contract',
-    oneLiner: 'Unless the contract shows a different intention, a duty of customs or excise or a tax on sale imposed or raised after the contract is added to the price, and one cut or remitted is deducted.',
-    links: ['c5'],
-  },
-  {
-    id: 'c8',
-    title: 'Remedies of the buyer',
-    oneLiner: 'If the seller breaks the contract, the buyer may sue for damages for non-delivery, ask for specific performance of a contract for specific or ascertained goods, claim on a breach of warranty, act on a repudiation before the delivery date, and claim interest.',
-    links: ['c5'],
   },
 ];
 
@@ -93,26 +79,25 @@ const lessonChecks: Question[] = [
     templateId: 'lesson',
     topicId: T,
     conceptId: 'c4',
-    kind: 'numeric',
+    kind: 'mcq',
     difficulty: 'easy',
-    marks: 2,
-    prompt: {
-      text: `In the worked example, Malnad Pepper Traders resold all ${X.bags} bags for ${r(X.resale)} after giving notice, against a contract price of ${r(X.price)}, and spent ${r(X.resaleCost)} on the resale. How much can it claim from Coromandel Foods as damages?`,
-    },
-    conventions: [SGA, 'The goods are not perishable.', 'The resale expenses are a loss caused by the breach. Nothing has been paid towards the price.', WHOLE_RUPEES],
-    hints: ['The loss is the shortfall on the resale plus the cost of making it.'],
-    working: [
-      { title: 'The shortfall', text: `${r(X.price)} − ${r(X.resale)} = ${r(X.shortfall)}` },
-      { title: 'Add the resale expenses', text: `${r(X.shortfall)} + ${r(X.resaleCost)} = ${r(X.damages)}` },
+    marks: 1,
+    prompt: { text: `In the worked example, Malnad Pepper Traders resold all ${X.bags} bags for ${r(X.resale)} after notice, against a contract price of ${r(X.price)}, and spent ${r(X.resaleCost)} on the resale. Nothing had been paid. How much can it claim from Coromandel Foods?` },
+    conventions: [SGA],
+    hints: ['The loss is the fall in price and the cost of the resale.'],
+    working: [{ title: 'Apply the rule', text: `${r(X.price)} − ${r(X.resale)} + ${r(X.resaleCost)} = ${r(X.damages)} (Section 54(2)).` }],
+    explanation: `${r(X.price)} − ${r(X.resale)} + ${r(X.resaleCost)} = ${r(X.damages)} (Section 54(2)).`,
+    options: [
+      { id: 'a', text: `${r(X.shortfall)}` },
+      { id: 'b', text: `${r(X.price)}` },
+      { id: 'c', text: `${r(X.damages)}` },
+      { id: 'd', text: `${r(180000)}` },
     ],
-    explanation: `After notice, Section 54(2) allows damages for the loss caused by the breach: ${r(X.damages)}.`,
-    unit: 'rupees',
-    answer: X.damages,
-    tolerance: 0,
-    display: r(X.damages),
+    answer: 'c',
     errors: [
-      { value: X.shortfall, mistake: 'Left out the resale expenses.', why: 'The expenses are part of the loss caused by the breach.', key: true },
-      { value: X.price, mistake: 'Claimed the whole price as well as keeping the resale proceeds.', why: 'The goods have been resold, so the claim is for the loss.' },
+      { value: 'a', mistake: 'Left out the cost of the resale.', why: 'The cost is part of the loss.', key: true },
+      { value: 'b', mistake: 'Claimed the whole price and kept the money from the resale too.', why: 'The claim is for the loss.' },
+      { value: 'd', mistake: 'Took the cost off the loss.', why: 'The cost adds to the loss.' },
     ],
   },
   {
@@ -120,19 +105,26 @@ const lessonChecks: Question[] = [
     templateId: 'lesson',
     topicId: T,
     conceptId: 'c2',
-    kind: 'tf',
+    kind: 'mcq',
     difficulty: 'easy',
-    marks: 2,
-    prompt: {
-      text: `${TF_ASK}\n\nBy sending ${X.bagsSent} bags to Coromandel Foods, Malnad Pepper Traders lost its lien on the ${X.bagsHeld} bags still in its godown.`,
-    },
-    conventions: [SGA, 'Nothing in the facts shows an agreement to waive the lien.'],
-    hints: ['Look at Section 48 on part delivery.'],
-    working: [{ title: 'Check the statement', text: 'A part delivery ends the lien only on the goods delivered, unless it shows an agreement to waive the lien.' }],
-    explanation: 'False. Malnad Pepper Traders keeps the lien on the bags still in its possession.',
-    answer: false,
-    reason: 'Under Section 48, an unpaid seller who has made part delivery may exercise the lien on the remainder, unless the part delivery shows an agreement to waive the lien.',
-    errors: [{ value: true, mistake: 'Thought part delivery ends the whole lien.', why: 'Part delivery ends the lien only on the goods delivered.', key: true }],
+    marks: 1,
+    prompt: { text: `Malnad Pepper Traders sent ${X.bagsSent} bags to Coromandel Foods and still has ${X.bagsHeld} in its godown. Nothing shows that it gave up its lien. On which bags does it have a lien?` },
+    conventions: [SGA],
+    hints: ['What does a lien need?'],
+    working: [{ title: 'Apply the rule', text: 'Section 48: after part delivery the lien goes on over the remainder.' }],
+    explanation: 'Section 48: after part delivery the lien goes on over the remainder.',
+    options: [
+      { id: 'a', text: `On all ${X.bags} bags` },
+      { id: 'b', text: `On the ${X.bagsHeld} bags in the godown` },
+      { id: 'c', text: 'On none, as part delivery ends the lien' },
+      { id: 'd', text: `On the ${X.bagsSent} bags on the road` },
+    ],
+    answer: 'b',
+    errors: [
+      { value: 'c', mistake: 'Let a part delivery end the whole lien.', why: 'It ends the lien only on the goods delivered.', key: true },
+      { value: 'a', mistake: 'Stretched the lien to goods on the road.', why: 'A lien needs possession.' },
+      { value: 'd', mistake: 'Mixed up lien and stoppage.', why: 'Goods on the road can only be stopped in transit.' },
+    ],
   },
 ];
 
@@ -165,9 +157,7 @@ const lesson: LessonBlock[] = [
       '• **Stoppage in transit (Sections 50 to 52).** Where the buyer is insolvent, the seller may resume possession while the goods are in transit, by taking them or by notice to the carrier.',
       '• **Resale and sub-sales (Sections 53 and 54).** A lien or stoppage does not rescind the sale. If the goods are perishable, or after notice, the seller may resell and claim the loss. A sub-sale by the buyer does not defeat these rights unless the seller assents, or a document of title passes to a person who takes it in good faith for consideration.',
       '• **Against the buyer (Sections 55, 56, 60 and 61).** A suit for the price, damages for non-acceptance, damages on repudiation before the delivery date, and interest.',
-      '• **The remedies of the buyer (Sections 57 to 61).** If it is the seller who defaults: damages for non-delivery, specific performance for specific or ascertained goods, a claim on a breach of warranty, the same choice on a repudiation, and interest on a refund.',
-      '• **Auctions (Section 64).** The hammer completes the sale; a bid may be retracted before it falls. The seller may bid only under an express reservation, and pretended bidding makes the sale voidable.',
-      '• **Tax changes (Section 64A).** Unless the contract shows a different intention, a duty of customs or excise or a tax on sale imposed or raised after the contract is added to the price; one cut or remitted is deducted.',
+      '• **Auctions (Section 64).** The hammer completes the sale; a bid may be retracted before it falls. The seller may bid only under an express reservation, and pretended bidding makes the sale voidable. A knock-out is an agreement of bidders to keep the price down; damping is an act that puts others off bidding.',
     ].join('\n'),
   },
   {
@@ -245,7 +235,7 @@ const cards: Card[] = [
     id: 'L14-k01',
     conceptId: 'c1',
     front: 'Who is an unpaid seller?',
-    back: 'A seller when the whole of the price has not been paid or tendered, or when a bill of exchange or other negotiable instrument received as conditional payment has been dishonoured (Section 45(1)). An agent or other person in the position of a seller is included (Section 45(2)).',
+    back: 'A seller when the whole price has not been paid or tendered, or when a bill or cheque taken as conditional payment has been dishonoured (Section 45(1)). An agent or other person in the position of a seller is included (Section 45(2)).',
     example: `A seller of goods priced at ${r(500000)} who has received ${r(495000)} is still an unpaid seller.`,
     usualMistake: 'Thinking a large part payment takes the seller out of the definition.',
   },
@@ -333,7 +323,7 @@ const cards: Card[] = [
     id: 'L14-k12',
     conceptId: 'c5',
     front: 'When can the seller sue for the price?',
-    back: 'Where the property has passed and the buyer wrongfully neglects or refuses to pay, or where the price is payable on a day certain irrespective of delivery, even if the property has not passed and the goods have not been appropriated (Section 55).',
+    back: 'Where the property has passed and the buyer wrongly fails or refuses to pay, or where the price is payable on a day certain irrespective of delivery, even if the property has not passed and the goods have not been appropriated (Section 55).',
     example: `A price of ${r(200000)} payable on 1 March whatever the delivery date can be sued for after that day.`,
     usualMistake: 'Thinking a suit for the price always needs the property to have passed.',
   },
@@ -365,25 +355,9 @@ const cards: Card[] = [
     id: 'L14-k16',
     conceptId: 'c6',
     front: 'Auction: reserved price and pretended bidding',
-    back: 'A sale may be notified to be subject to a reserved or upset price (Section 64(5)); a knock-down below it by mistake does not bind the seller. If the seller uses pretended bidding to raise the price, the sale is voidable at the option of the buyer (Section 64(6)).',
+    back: 'A sale may be notified to be subject to a reserved or upset price (Section 64(5)); a knock-down below it by mistake does not bind the seller. If the seller pushes the price up by pretended bidding, the sale is voidable at the option of the buyer (Section 64(6)).',
     example: `With a notified reserve of ${r(300000)}, a top bid of ${r(280000)} need not be accepted.`,
     usualMistake: 'Calling a sale with pretended bidding void rather than voidable.',
-  },
-  {
-    id: 'L14-k17',
-    conceptId: 'c7',
-    front: 'How does Section 64A adjust the price?',
-    back: 'Unless a different intention appears from the contract, a tax imposed or increased after the contract may be added to the price by the seller; a tax decreased or remitted may be deducted by the buyer. The adjustment equals the change in the tax.',
-    example: `Tax on a value of ${r(1000000)} moves by ${r(40000)}: a tax-paid price moves by ${r(40000)}.`,
-    usualMistake: 'Working out the change on the tax-paid price and not on the value.',
-  },
-  {
-    id: 'L14-k18',
-    conceptId: 'c7',
-    front: 'When does Section 64A apply?',
-    back: 'To a contract made without stipulation as to tax where none was chargeable, or tax-paid where tax was chargeable, when the change comes after the contract. It covers a duty of customs or excise on goods and a tax on the sale or purchase of goods (Section 64A(2)).',
-    example: `A rise in income tax on a seller does not change a contract price of ${r(600000)}.`,
-    usualMistake: 'Applying the section to every kind of tax.',
   },
   {
     id: 'L14-k19',
@@ -394,32 +368,49 @@ const cards: Card[] = [
     usualMistake: 'Requiring insolvency for a lien, or possession for stoppage.',
   },
   {
-    id: 'L14-k20',
-    conceptId: 'c8',
-    front: 'Damages for non-delivery and specific performance',
-    back: 'Where the seller wrongfully neglects or refuses to deliver, the buyer may sue for damages for non-delivery (Section 57). In a suit on a contract for specific or ascertained goods, the court may, if it thinks fit, direct performance, without giving the seller the option of paying damages instead (Section 58).',
-    example: `A one-of-a-kind sculpture sold for ${r(900000)} may be ordered to be delivered; bags of sugar on sale everywhere will not be.`,
-    usualMistake: 'Thinking specific performance is open for any goods as of right.',
+    id: 'L14-k23',
+    conceptId: 'c6',
+    front: 'Knock-out and damping',
+    back: 'In a knock-out, bidders agree not to bid against each other, so as to keep the price down. Damping is an unlawful act that puts other people off bidding, such as a false remark about the goods; the auctioneer may then withdraw the goods.',
+    example: 'A dealer who tells the crowd, falsely, that a machine is broken is damping the sale.',
+    usualMistake: 'Mixing these up with pretended bidding, which pushes the price up for the seller.',
   },
   {
-    id: 'L14-k21',
-    conceptId: 'c8',
-    front: 'What may the buyer do on a breach of warranty?',
-    back: 'The buyer may not reject the goods for that reason alone, but may set up the breach in diminution or extinction of the price, or sue for damages (Section 59(1)). Setting it up against the price does not bar a suit for further damage (Section 59(2)).',
-    example: `Goods worth ${r(40000)} less than warranted: the buyer may pay ${r(40000)} less and keep them.`,
-    usualMistake: 'Thinking a breach of warranty allows rejection.',
-  },
-  {
-    id: 'L14-k22',
-    conceptId: 'c8',
-    front: 'Repudiation by the seller, and interest for the buyer',
-    back: 'Where the seller repudiates before the delivery date, the buyer may wait for that date or treat the contract as rescinded and sue for damages (Section 60). In a suit for refund of the price on a breach by the seller, the court may award interest from the date of payment, unless the contract says otherwise (Section 61(2)).',
-    example: `An advance of ${r(250000)} refunded by decree may carry interest from the day it was paid.`,
-    usualMistake: 'Thinking interest on a refund runs only from the decree.',
+    id: 'L14-k24',
+    conceptId: 'c6',
+    front: 'What does an auctioneer promise?',
+    back: 'That there is authority to sell, that the auctioneer knows of no defect in the title of the seller, and that the buyer will get possession on payment.',
+    example: 'An auctioneer who sells without any authority from the owner answers to the buyer for it.',
+    usualMistake: 'Thinking that an auctioneer promises nothing because the goods belong to someone else.',
   },
 ];
 
 // ---------------------------------------------------------------- hand-written questions
+
+type Opt = [text: string, mistake?: string, why?: string];
+
+/** A four-option question; `opts[0]` is right, `opts[1]` is the key mistake and `order` says which stands at a, b, c, d. */
+function ask(n: number, conceptId: string, difficulty: McqQuestion['difficulty'], text: string, opts: Opt[], order: string, hint: string, working: string): McqQuestion {
+  const ids: OptionId[] = ['a', 'b', 'c', 'd'];
+  const at = [...order].map(Number);
+  return {
+    id: `hw:${T}:${String(n).padStart(2, '0')}`,
+    templateId: 'hw',
+    topicId: T,
+    conceptId,
+    kind: 'mcq',
+    difficulty,
+    marks: 1,
+    prompt: { text },
+    conventions: [SGA],
+    hints: [hint],
+    working: [{ title: 'Apply the rule', text: working }],
+    explanation: `${opts[0]?.[0]}. ${working}`,
+    options: at.map((k, i) => ({ id: ids[i] as OptionId, text: opts[k]?.[0] ?? '' })),
+    answer: ids[at.indexOf(0)] as OptionId,
+    errors: opts.slice(1).map((o, i) => ({ value: ids[at.indexOf(i + 1)] as OptionId, mistake: o[1] ?? '', why: o[2] ?? '', ...(i === 0 ? { key: true as const } : {}) })),
+  };
+}
 
 const handwritten: Question[] = [
   {
@@ -433,10 +424,10 @@ const handwritten: Question[] = [
     prompt: { text: `${TF_ASK}\n\nLata Naidu sold a sofa set to Hemant Rawat for ${r(45000)} and has received ${r(40000)} of it. Lata Naidu is an unpaid seller.` },
     conventions: [SGA],
     hints: ['Has the whole of the price been paid or tendered?'],
-    working: [{ title: 'Check the statement', text: `A balance of ${r(5000)} remains unpaid, so the whole of the price has not been paid.` }],
+    working: [{ title: 'Check the statement', text: `A balance of ${r(5000)} remains unpaid, so the whole price has not been paid.` }],
     explanation: 'True. A seller is unpaid until the whole of the price has been paid or tendered.',
     answer: true,
-    reason: 'Under Section 45(1), a seller is unpaid when the whole of the price has not been paid or tendered.',
+    reason: 'Under Section 45(1), a seller is unpaid when the whole price has not been paid or tendered.',
     errors: [{ value: false, mistake: 'Thought a large part payment is enough.', why: 'Any balance of the price leaves the seller unpaid.', key: true }],
   },
   {
@@ -541,109 +532,6 @@ const handwritten: Question[] = [
     ],
   },
   {
-    id: 'hw:L14:06',
-    templateId: 'hw',
-    topicId: T,
-    conceptId: 'c7',
-    kind: 'numeric',
-    difficulty: 'easy',
-    marks: 2,
-    prompt: {
-      text: `Ajanta Hardware Stores agreed to sell tools to Pushpak Electricals tax-paid, at a contract price of ${r(1060000)}: a value of ${r(1000000)} and a tax on the sale of goods of 6% on that value, which was chargeable at the time. Before delivery, the tax was raised to 9%. How much must Pushpak Electricals pay?`,
-    },
-    conventions: [SGA, 'The contract shows no different intention, and the new tax is payable on this sale.', 'The tax rates are assumed figures for this question.', WHOLE_RUPEES],
-    hints: ['Find the change in the tax on the value, then add it to the contract price.'],
-    working: [
-      { title: 'The change in the tax', text: `9% of ${r(1000000)} − 6% of ${r(1000000)} = ${r(30000)}` },
-      { title: 'Add it to the contract price', text: `${r(1060000)} + ${r(30000)} = ${r(1090000)}` },
-    ],
-    explanation: `Under Section 64A(1), the seller adds the increase in the tax: ${r(1090000)}.`,
-    unit: 'rupees',
-    answer: 1090000,
-    tolerance: 0,
-    display: r(1090000),
-    errors: [
-      { value: 1091800, mistake: 'Applied the change in the rate to the tax-paid price.', why: 'The tax is charged on the value before tax.', key: true },
-      { value: 1060000, mistake: 'Left the contract price alone.', why: 'Section 64A(1) moves a tax-paid price by the change in the tax.' },
-      { value: 1030000, mistake: 'Moved the price the wrong way.', why: 'A rise in the tax is added to the price.' },
-    ],
-  },
-  {
-    id: 'hw:L14:07',
-    templateId: 'hw',
-    topicId: T,
-    conceptId: 'c4',
-    kind: 'numeric',
-    difficulty: 'complex',
-    marks: 3,
-    prompt: {
-      text: `Chetak Tyre House sold 300 tyres to Indus Textile Corporation for ${r(1200000)} and received an advance of ${r(100000)}. Indus Textile Corporation failed to pay the balance, and Chetak Tyre House held the tyres under a lien. After notice of its intention to resell, and no payment within a reasonable time, it resold the tyres for ${r(950000)}, spending ${r(10000)} on the resale. How much can Chetak Tyre House recover from Indus Textile Corporation?`,
-    },
-    conventions: [SGA, 'The goods are not perishable.', 'The advance counts towards the price, and is kept by the seller against the loss.', 'The resale expenses are a loss caused by the breach.', WHOLE_RUPEES],
-    hints: ['Start from the shortfall, add the expenses, then take off what the seller already holds.'],
-    working: [
-      { title: 'The shortfall', text: `${r(1200000)} − ${r(950000)} = ${r(250000)}` },
-      { title: 'Add the expenses', text: `${r(250000)} + ${r(10000)} = ${r(260000)}` },
-      { title: 'Take off the advance', text: `${r(260000)} − ${r(100000)} = ${r(160000)}` },
-    ],
-    explanation: `After notice, Section 54(2) allows the loss, less the advance already held: ${r(160000)}.`,
-    unit: 'rupees',
-    answer: 160000,
-    tolerance: 0,
-    display: r(160000),
-    errors: [
-      { value: 260000, mistake: 'Ignored the advance.', why: 'The seller already holds that part of the price, so it reduces the loss.', key: true },
-      { value: 150000, mistake: 'Left out the resale expenses.', why: 'The expenses are part of the loss.' },
-      { value: 250000, mistake: 'Ignored both the advance and the expenses.', why: 'Both enter the calculation of the loss.' },
-    ],
-  },
-  {
-    id: 'hw:L14:08',
-    templateId: 'hw',
-    topicId: T,
-    conceptId: 'c3',
-    kind: 'long',
-    difficulty: 'complex',
-    marks: 7,
-    prompt: {
-      text: `On 4 August 2026, Sagar Paper Agencies sold 90 rolls of printing paper to Nandi Fertiliser Agency for ${r(540000)} on 30 days of credit and handed them to Trimurti Transport for carriage to Nandi Fertiliser Agency, reserving no right of disposal. On 7 August 2026, while the rolls were on the road, Nandi Fertiliser Agency became insolvent. On the same day, Sagar Paper Agencies gave Trimurti Transport notice to hold the rolls.\n\n(a) The official in charge of the insolvency says the rolls belong to Nandi Fertiliser Agency and must be delivered. Advise Sagar Paper Agencies.\n(b) What would your answer be if, before the notice, the rolls had reached their destination and Trimurti Transport had told Nandi Fertiliser Agency that it was now holding them on its behalf in its warehouse?`,
-    },
-    conventions: [SGA, 'The price has not been paid or tendered.'],
-    hints: ['Sections 46 and 50: does it matter that the property has passed?', 'Section 51(3) deals with an acknowledgement by the carrier after arrival.'],
-    working: [{ title: 'Plan the answer', text: 'Provision (Sections 46, 50 and 52) → facts applied → conclusion for (a); then the changed facts of (b) and their conclusion.' }],
-    explanation: 'The buyer was insolvent, the seller unpaid and the goods in transit, so the notice was a good stoppage, whoever held the property. On the changed facts: the acknowledgement by the carrier ended the transit, so the notice came too late.',
-    steps: [
-      { text: 'Provision: under Section 46(1), an unpaid seller has its rights against the goods even though the property has passed. Under Section 50, when the buyer becomes insolvent, the unpaid seller who has parted with possession may resume possession while the goods are in the course of transit, and retain them until payment or tender of the price. Under Section 52(1), this may be done by notice to the carrier in possession.', marks: 2 },
-      { text: 'Facts applied: Sagar Paper Agencies was unpaid, the buyer became insolvent on 7 August 2026, the rolls were still with Trimurti Transport, and notice was given to it on that day. The credit that had been allowed does not matter, and neither does the passing of the property.', marks: 2 },
-      { text: 'Conclusion: the stoppage is effective, and Sagar Paper Agencies may retain the rolls until the price is paid or tendered.', marks: 1 },
-      { text: 'Variation: under Section 51(3), if after arrival the carrier acknowledges to the buyer that it holds the goods on behalf of the buyer and continues in possession as bailee for the buyer, the transit is at an end.', marks: 1 },
-      { text: 'Variation conclusion: the transit had ended before the notice, so the stoppage fails and Sagar Paper Agencies is left with a claim for the price.', marks: 1 },
-    ],
-  },
-  {
-    id: 'hw:L14:09',
-    templateId: 'hw',
-    topicId: T,
-    conceptId: 'c8',
-    kind: 'long',
-    difficulty: 'complex',
-    marks: 7,
-    prompt: {
-      text: `Neha Joshi agreed to buy from Deccan Weavers, for ${r(240000)}, a hand-woven tapestry that is the only one of its design, and paid ${r(60000)} in advance. Before the delivery date of 15 September 2026, Deccan Weavers wrote that it would not deliver and would return the advance.\n\n(a) Neha Joshi wants the tapestry itself. Advise Neha Joshi.\n(b) What would your answer be if the goods had been ordinary machine-made carpets, freely on sale in the market?`,
-    },
-    conventions: [SGA],
-    hints: ['Section 60 deals with repudiation before the date of delivery.', 'Section 58: are the goods specific or ascertained, and would money be enough?'],
-    working: [{ title: 'Plan the answer', text: 'Provision (Sections 60, 57 and 58) → facts applied → conclusion for (a); then the changed facts of (b) and their conclusion.' }],
-    explanation: 'The seller repudiated before the delivery date, and the tapestry is specific and one of a kind, so the buyer may ask the court to direct delivery. On the changed facts: the remedy is damages and the refund of the advance.',
-    steps: [
-      { text: 'Provision: under Section 60, where a party repudiates before the date of delivery, the other may treat the contract as subsisting and wait, or treat it as rescinded and sue for damages. Under Section 57, the buyer may sue for damages for non-delivery. Under Section 58, in a suit on a contract to deliver specific or ascertained goods, the court may, if it thinks fit, direct performance without giving the seller the option of paying damages.', marks: 2 },
-      { text: 'Facts applied: Deccan Weavers repudiated before 15 September 2026. The tapestry is specific, it is the only one of its design, and Neha Joshi wants the thing itself, so damages would not be an adequate remedy. An offer to return the advance does not give the seller a way out.', marks: 2 },
-      { text: 'Conclusion: Neha Joshi may keep the contract alive and sue, and the court may direct Deccan Weavers to deliver the tapestry on payment of the balance of the price.', marks: 1 },
-      { text: 'Variation: Section 58 is limited to specific or ascertained goods and is at the discretion of the court. Goods freely on sale can be bought elsewhere, so money is an adequate remedy, and the buyer may recover the advance as money paid for a consideration that has failed (Section 61(1)).', marks: 1 },
-      { text: 'Variation conclusion: Neha Joshi may treat the contract as rescinded, recover the advance with any interest the court awards under Section 61(2), and claim damages for non-delivery, but will not get an order for delivery.', marks: 1 },
-    ],
-  },
-  {
     id: 'hw:L14:10',
     templateId: 'hw',
     topicId: T,
@@ -669,6 +557,24 @@ const handwritten: Question[] = [
       { value: 'd', mistake: 'Swapped the two rights.', why: 'A lien keeps possession, and stoppage takes it back.' },
     ],
   },
+  ask(11, 'c4', 'medium', 'A shop resells unpaid goods after proper notice. The contract price was ₹ 12,00,000, the resale brought ₹ 9,50,000, and the resale cost ₹ 10,000. The shop keeps an advance of ₹ 1,00,000. How much more can it claim?', [
+    ['₹ 1,60,000'],
+    ['₹ 2,60,000', 'Left out the advance.', 'The shop already holds that part of the price.'],
+    ['₹ 1,50,000', 'Left out the cost of the resale.', 'The cost is part of the loss.'],
+    ['₹ 1,40,000', 'Took the cost off the loss.', 'The cost adds to the loss.'],
+  ], '1023', 'Loss first, then what is already held.', '₹ 12,00,000 − ₹ 9,50,000 + ₹ 10,000 = ₹ 2,60,000. Less the advance of ₹ 1,00,000, it is ₹ 1,60,000 (Section 54(2)).'),
+  ask(12, 'c3', 'complex', 'Paper sold on 30 days’ credit is on a lorry when the buyer becomes insolvent. The unpaid seller gives notice to the carrier at once. The buyer already owns the paper. Is the stoppage good?', [
+    ['Yes, as the buyer is insolvent and the paper is in transit'],
+    ['No, as the paper already belongs to the buyer', 'Tied the right to ownership.', 'Section 46(1) gives the right even after ownership has passed.'],
+    ['No, as the 30 days of credit are not over', 'Applied a rule about credit to stoppage.', 'Insolvency opens the right at once.'],
+    ['Yes, as goods can be stopped whenever the price is unpaid', 'Left out insolvency.', 'An unpaid price alone does not allow a stoppage.'],
+  ], '3102', 'Unpaid seller, insolvent buyer, goods in transit?', 'Sections 46 and 50: all three conditions are met, and neither ownership nor the credit stands in the way.'),
+  ask(13, 'c5', 'complex', 'A contract for 200 bags of cement makes the price payable on 5 May, whatever the date of delivery. The buyer does not pay on 5 May. No bags have been set apart. What can the seller claim?', [
+    ['The price, as it was due on a fixed day'],
+    ['Damages only, as ownership has not passed', 'Stopped at the first ground in Section 55.', 'A fixed day for payment is a separate ground.'],
+    ['Nothing, until the bags are delivered', 'Tied payment to delivery.', 'The contract cuts the two apart.'],
+    ['The price, as it can always be claimed on a contract', 'Reached the result by a wrong rule.', 'Without the fixed day the claim would be for damages.'],
+  ], '2301', 'What does the contract say about the day of payment?', 'Section 55(2): a price payable on a day certain, irrespective of delivery, may be sued for though ownership has not passed.'),
 ];
 
 // ---------------------------------------------------------------- ladder
@@ -678,45 +584,14 @@ const hw = (...ns: number[]) => ns.map((n) => `hw:${T}:${String(n).padStart(2, '
 const ladder = [
   lessonLevel(T, 1, 'Lesson: when the buyer does not pay'),
   cardsLevel(T, 2, 'Cards: unpaid seller and auctions'),
-  questionLevel(T, 3, 'recognition', 'Spot the rule', 8, 0.8, {
-    kinds: ['tf', 'mcq'],
-    difficulty: ['easy'],
-    handwrittenIds: hw(1, 3),
-  }),
-  questionLevel(T, 4, 'practice', 'Lien and stoppage', 6, 0.7, {
-    kinds: ['mcq', 'tf'],
-    difficulty: ['easy', 'medium'],
-    conceptIds: ['c1', 'c2', 'c3'],
-    handwrittenIds: hw(2, 10),
-  }),
-  questionLevel(T, 5, 'guided', 'Working out the money', 6, 0.7, {
-    kinds: ['mcq', 'tf', 'numeric'],
-    difficulty: ['easy', 'medium'],
-    conceptIds: ['c2', 'c4', 'c7'],
-    handwrittenIds: hw(6),
-  }, { hintsOpen: true }),
-  questionLevel(T, 6, 'medium', 'Remedies and auctions', 6, 0.7, {
-    templateIds: ['L14.mcq-remedy', 'L14.mcq-buyer-remedy', 'L14.mcq-resale', 'L14.mcq-auction', 'L14.tf-auction', 'L14.mcq-lien-right', 'L14.tf-stoppage'],
-    handwrittenIds: hw(4, 5),
-  }),
-  questionLevel(T, 7, 'complex', 'Harder cases', 4, 0.7, {
-    kinds: ['mcq', 'numeric', 'set'],
-    difficulty: ['complex'],
-    handwrittenIds: hw(7),
-  }),
-  questionLevel(T, 8, 'mixed', 'Mixed review', 10, 0.7, {
-    kinds: ['tf', 'mcq', 'numeric', 'set', 'long'],
-    difficulty: ['easy', 'medium', 'complex'],
-    handwrittenIds: hw(9),
-  }),
-  questionLevel(T, 9, 'challenge', 'Challenge', 10, 0.6, {
-    kinds: ['tf', 'mcq', 'numeric'],
-    difficulty: ['medium', 'complex'],
-  }),
-  questionLevel(T, 10, 'long', 'Exam-length cases', 2, 0.6, {
-    templateIds: ['L14.long-resale-case', 'L14.long-auction-case', 'L14.set-stoppage-case', 'L14.set-rights-case'],
-    handwrittenIds: hw(8),
-  }),
+  questionLevel(T, 3, 'recognition', 'Spot the right', 8, 0.8, { kinds: ['tf', 'mcq'], difficulty: ['easy'], conceptIds: ['c1', 'c2', 'c3'], handwrittenIds: hw(1, 3) }),
+  questionLevel(T, 4, 'practice', 'First practice', 8, 0.7, { kinds: ['tf', 'mcq'], difficulty: ['easy'], handwrittenIds: hw(10) }),
+  questionLevel(T, 5, 'guided', 'Lien and stoppage', 8, 0.7, { templateIds: ['L14.mcq-lien-right', 'L14.mcq-end-of-transit', 'L14.tf-stoppage', 'L14.mcq-tender-amount'], handwrittenIds: hw(2) }, { hintsOpen: true }),
+  questionLevel(T, 6, 'medium', 'Resale and claims against the buyer', 8, 0.7, { templateIds: ['L14.mcq-resale', 'L14.mcq-resale-amount', 'L14.mcq-remedy'], handwrittenIds: hw(5, 11) }),
+  questionLevel(T, 7, 'medium', 'Auctions', 6, 0.7, { templateIds: ['L14.mcq-auction', 'L14.tf-auction', 'L14.mcq-auction-three'], handwrittenIds: hw(4) }),
+  questionLevel(T, 8, 'complex', 'Harder cases', 8, 0.7, { kinds: ['mcq'], difficulty: ['complex'], handwrittenIds: hw(12, 13) }),
+  questionLevel(T, 9, 'mixed', 'Mixed review', 12, 0.7, { kinds: ['tf', 'mcq'], difficulty: ['easy', 'medium', 'complex'] }),
+  questionLevel(T, 10, 'challenge', 'Challenge: exam pace', 12, 0.6, { kinds: ['mcq'], difficulty: ['medium', 'complex'] }, { timerSeconds: 72 }),
 ];
 
 // ---------------------------------------------------------------- glossary
@@ -732,10 +607,11 @@ const glossary = [
   { term: 'Insolvent', definition: 'Having ceased to pay debts in the ordinary course of business, or being unable to pay debts as they become due; the insolvency of the buyer is the condition for stoppage in transit.' },
   { term: 'Sub-sale', definition: 'A resale of the goods by the buyer to another person.' },
   { term: 'Suit for the price', definition: 'A claim for the agreed price itself, open where the property has passed or the price is payable on a day certain.' },
-  { term: 'Damages for non-acceptance', definition: 'Compensation claimed by the seller when the buyer wrongfully neglects or refuses to accept and pay for the goods.' },
+  { term: 'Damages for non-acceptance', definition: 'Compensation claimed by the seller when the buyer wrongly refuses to accept and pay for the goods.' },
   { term: 'Reserved or upset price', definition: 'A minimum price, notified for an auction, below which the seller need not sell.' },
   { term: 'Pretended bidding', definition: 'Bids made for the seller, with no intention of buying, simply to push up the price.' },
-  { term: 'Tax-paid price', definition: 'A contract price that already carries the tax chargeable when the contract is made.' },
+  { term: 'Knock-out', definition: 'An agreement among bidders not to bid against each other, so as to keep the price down.' },
+  { term: 'Damping', definition: 'An unlawful act that puts other people off bidding at an auction.' },
 ];
 
 export const pack = definePack({
@@ -746,7 +622,7 @@ export const pack = definePack({
     unitTitle: 'Sale of Goods Act, 1930',
     title: 'Unpaid seller and auction sale',
     summary:
-      'Who is an unpaid seller; the lien, stoppage in transit and resale; the effect of a sub-sale; the suit for the price, damages for non-acceptance and interest; the remedies of the buyer; the rules of an auction sale; and how a tax change after the contract moves the price.',
+      'Who is an unpaid seller; the lien, stoppage in transit and resale; the effect of a sub-sale; the suit for the price, damages for non-acceptance, repudiation and interest; and the rules of an auction sale.',
     theory: true,
   },
   concepts,

@@ -7,10 +7,10 @@ import { bankMcq, bankTf, err, type McqScenario, type TfEntry } from './L11.shar
 // ---------------------------------------------------------------- c3: goods or not
 
 export const IS_GOODS = {
-  movable: 'Yes: it is movable property, and neither money nor an actionable claim',
-  listed: 'Yes: Section 2(7) expressly includes it',
-  claim: 'No: it is an actionable claim',
-  money: 'No: it is money',
+  movable: 'Yes: it is movable property',
+  listed: 'Yes: Section 2(7) names it as goods',
+  claim: 'No: it is an actionable claim and not goods',
+  money: 'No: it is money, which is not goods',
   land: 'No: it is immovable property',
 } as const;
 
@@ -37,7 +37,7 @@ export const GOODS_SCENARIOS: McqScenario[] = [
       err(G.money, 'Took the wrong class.', 'A crop is not currency.'),
       err(G.claim, 'Took the wrong class.', 'A crop is a physical thing, not a right to sue.'),
     ],
-    rule: 'Section 2(7) says that goods include growing crops, grass and things attached to or forming part of the land that are agreed to be severed before sale or under the contract of sale.',
+    rule: 'Section 2(7) says that goods include growing crops and things fixed to land that are to be severed before the sale or as part of it.',
   },
   {
     id: 'trees',
@@ -48,7 +48,7 @@ export const GOODS_SCENARIOS: McqScenario[] = [
       err(G.money, 'Took the wrong class.', 'Trees are not currency.'),
       err(G.claim, 'Took the wrong class.', 'Trees are physical things, not a right to sue.'),
     ],
-    rule: 'Section 2(7) says that goods include things attached to or forming part of the land which are agreed to be severed before sale or under the contract of sale.',
+    rule: 'Section 2(7) says that goods include things fixed to land that are to be severed before the sale or as part of it.',
   },
   {
     id: 'debt',
@@ -138,7 +138,7 @@ export const mcqGoodsTemplate = bankMcq({
   scenarios: GOODS_SCENARIOS,
   key: GOODS_KEY,
   hints: ['Section 2(7): every kind of movable property, less actionable claims and money, plus the things it names.'],
-  version: 2,
+  version: 3,
 });
 
 export const GOODS_TF: TfEntry[] = [
@@ -146,7 +146,7 @@ export const GOODS_TF: TfEntry[] = [
     id: 'crops-t',
     text: 'Growing crops sold by {p} to {q} are goods under the Act.',
     answer: true,
-    reason: 'Section 2(7) says that goods include growing crops, grass and things attached to the land that are agreed to be severed before sale or under the contract of sale.',
+    reason: 'Section 2(7) says that goods include growing crops, grass and things on land that are to be severed before the sale or as part of it.',
     mistake: 'Treated a crop as part of the land.',
     why: 'The Act names growing crops as goods.',
   },
@@ -154,7 +154,7 @@ export const GOODS_TF: TfEntry[] = [
     id: 'crops-f',
     text: 'Trees that {p} agrees to fell and sell to {q} cannot be goods, because they are attached to the land.',
     answer: false,
-    reason: 'Section 2(7) says that goods include things attached to or forming part of the land which are agreed to be severed before sale or under the contract of sale.',
+    reason: 'Section 2(7) says that goods include things fixed to land that are to be severed before the sale or as part of it.',
     mistake: 'Treated everything attached to land as land.',
     why: 'An agreement to sever brings them inside the definition.',
   },
@@ -226,7 +226,7 @@ export const tfGoodsTemplate = bankTf({
   entries: GOODS_TF,
   key: GOODS_TF_KEY,
   hints: ['Recall the three parts of Section 2(7): what it covers, what it leaves out and what it adds by name.'],
-  version: 2,
+  version: 3,
 });
 
 // ---------------------------------------------------------------- c4: kinds of goods
@@ -251,7 +251,7 @@ export const KIND_SCENARIOS: McqScenario[] = [
       err(K.unascertained, 'Overlooked the identification.', 'The buyer picked out one particular {art}.'),
       err(K.future, 'Thought goods not yet delivered are future goods.', 'The {art} exists and {s} has it; delivery has nothing to do with the class.'),
     ],
-    rule: 'Under Section 2(14), specific goods are goods identified and agreed upon at the time a contract of sale is made.',
+    rule: 'Under Section 2(14), specific goods are goods picked out and agreed on when the contract is made.',
   },
   {
     id: 'bulk',
@@ -284,7 +284,7 @@ export const KIND_SCENARIOS: McqScenario[] = [
       err(K.unascertained, 'Took goods not yet made as existing goods.', 'Unascertained goods exist already; these chairs do not.'),
       err(K.specific, 'Took a clear description for identification.', 'Goods not yet made cannot be identified at the contract.'),
     ],
-    rule: 'Under Section 2(6), future goods are goods to be manufactured or produced or acquired by the seller after the making of the contract of sale.',
+    rule: 'Under Section 2(6), future goods are goods that the seller will make, produce or acquire after the contract.',
   },
   {
     id: 'grown',
@@ -295,7 +295,7 @@ export const KIND_SCENARIOS: McqScenario[] = [
       err(K.contingent, 'Treated ordinary farming as a stated contingency.', 'The contract states no uncertain event; {p} simply is to produce the wheat after the contract.'),
       err(K.specific, 'Took a clear description for identification.', 'A crop not yet sown cannot be identified at the contract.'),
     ],
-    rule: 'Under Section 2(6), future goods are goods to be manufactured or produced or acquired by the seller after the making of the contract of sale.',
+    rule: 'Under Section 2(6), future goods are goods that the seller will make, produce or acquire after the contract.',
   },
   {
     id: 'auction',
@@ -306,7 +306,7 @@ export const KIND_SCENARIOS: McqScenario[] = [
       err(K.specific, 'Looked only at the identified article.', 'The {art} is identified, but {s} neither owns nor holds it, and may never get it.'),
       err(K.unascertained, 'Took the wrong class.', 'The {art} is one identified article, not goods described by kind and quantity.'),
     ],
-    rule: 'Under Section 6(2) there may be a contract for the sale of goods the acquisition of which by the seller depends upon a contingency which may or may not happen.',
+    rule: 'Under Section 6(2) there may be a contract for the sale of goods that the seller will have only if an uncertain event happens.',
   },
 ];
 
@@ -324,6 +324,7 @@ export const mcqGoodsKindTemplate = bankMcq({
   conceptId: 'c4',
   difficulty: 'easy',
   ask: 'Which class do these goods fall in?',
+  version: 2,
   scenarios: KIND_SCENARIOS,
   key: KIND_KEY,
   hints: ['First ask whether the goods exist with the seller. If so, ask when they were identified.', 'If they do not, ask whether the seller’s getting them hangs on an uncertain event.'],
@@ -374,7 +375,7 @@ export const KIND_TF: TfEntry[] = [
     id: 'contingent-t',
     text: '{s} may validly contract to sell goods to {b} though getting those goods depends on an event that may not happen.',
     answer: true,
-    reason: 'Section 6(2) says there may be a contract for the sale of goods the acquisition of which by the seller depends upon a contingency which may or may not happen.',
+    reason: 'Section 6(2) says there may be a contract for the sale of goods that the seller will have only if an uncertain event happens.',
     mistake: 'Thought uncertainty makes the contract void.',
     why: 'The Act expressly allows contracts for contingent goods.',
   },
@@ -405,7 +406,7 @@ export const tfGoodsKindTemplate = bankTf({
   entries: KIND_TF,
   key: KIND_TF_KEY,
   hints: ['Section 6 has three parts: existing or future goods, contingent goods, and a present sale of future goods.'],
-  version: 2,
+  version: 3,
 });
 
 export const goodsTemplates: Template[] = [mcqGoodsTemplate, tfGoodsTemplate, mcqGoodsKindTemplate, tfGoodsKindTemplate] as Template[];
