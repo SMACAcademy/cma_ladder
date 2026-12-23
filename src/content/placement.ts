@@ -147,6 +147,38 @@ export const PLACEMENT: Partial<Record<PaperId, Record<number, readonly PlannedT
     ],
   },
   P08: {
-    5: [['C10', 'Process costing: losses, gains and equivalent units']],
+    1: [['C06', 'Cost terms, classification and the full cost sheet']],
+    2: [
+      ['C07', 'Material: buying, stock levels and order size'],
+      ['C08', 'Material: issue prices, stock checks and losses'],
+      ['C09', 'Employee cost: time, wages, incentives and turnover'],
+      ['C11', 'Direct expenses and sharing overheads'],
+      ['C12', 'Absorbing overheads: rates, and over- or under-absorption'],
+    ],
+    3: [
+      ['C13', 'Cost Accounting Standards 1 to 12'],
+      ['C14', 'Cost Accounting Standards 13 to 24'],
+    ],
+    4: [
+      ['C15', 'Cost ledgers and control accounts'],
+      ['C16', 'Reconciling costing and financial profit'],
+      ['C17', 'Integrated accounts'],
+    ],
+    5: [
+      ['C18', 'Job and batch costing'],
+      ['C19', 'Contract costing'],
+      ['C10', 'Process costing: losses, gains and equivalent units'],
+      ['C20', 'Joint products and by-products'],
+      ['C21', 'Operating costing: transport, hotels and healthcare'],
+    ],
+    6: [
+      ['C22', 'Marginal and absorption costing'],
+      ['C23', 'Cost, volume and profit; margin of safety'],
+      ['C24', 'Marginal costing in decisions'],
+      ['C25', 'Standard costing and material variances'],
+      ['C26', 'Labour variances'],
+      ['C27', 'Budgets, budgetary control and flexible budgets'],
+      ['C28', 'Functional budgets and the cash budget'],
+    ],
   },
 };

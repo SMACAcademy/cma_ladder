@@ -17,18 +17,21 @@ const MONTHS = ['April 2026', 'May 2026', 'June 2026', 'July 2026', 'August 2026
 export const pickFirm = (rng: Rng): string => rng.pick(FIRMS);
 export const pickMonth = (rng: Rng): string => rng.pick(MONTHS);
 
-/** The fixed facts of a 7-mark written unit on process costing. */
-export const unitOf = (n: number, title: string, asks: string, rest: Pick<DeskUnit, 'build' | 'verify'>): DeskUnit => ({
-  id: `C10.d${n}`,
-  paperId: 'P08',
-  topicId: 'C10',
-  title,
-  asks,
-  marks: 7,
-  minutes: 12.5,
-  version: 1,
-  ...rest,
-});
+/** The fixed facts of a 7-mark written unit of Paper 8, for one topic: `const unitOf = unitsFor('C19')`. */
+export const unitsFor =
+  (topicId: string) =>
+  (n: number, title: string, asks: string, rest: Pick<DeskUnit, 'build' | 'verify'>): DeskUnit => ({
+    id: `${topicId}.d${n}`,
+    paperId: 'P08',
+    topicId,
+    title,
+    asks,
+    marks: 7,
+    minutes: 12.5,
+    version: 1,
+    ...rest,
+  });
+export const unitOf = unitsFor('C10');
 
 export const step = (marks: GuideStep['marks'], text: string): GuideStep => ({ text, marks });
 
