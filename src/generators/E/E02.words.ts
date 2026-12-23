@@ -216,7 +216,7 @@ export const INVEST_SCENES: Scene<Invest>[] = [
   inv('none', 'portfolio', 'Two shareholders of a sugar mill swap shares with each other.', 'Nothing new has been added.'),
 ];
 export const investTemplate = classify('kind-of-investment', 'c12', 'easy', {
-  ask: 'How does economics class this?',
+  ask: 'Taking portfolio investment to mean the purchase of **new** shares, how is this classed?',
   labels: INVEST,
   scenes: INVEST_SCENES,
   hint: 'Lasting asset, larger stocks, new shares, or nothing new at all?',

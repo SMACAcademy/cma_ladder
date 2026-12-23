@@ -34,6 +34,7 @@ const PLAN: [string, Difficulty, string][] = [
   ['E03.income-elasticity-and-class', 'medium', 'c7'],
   ['E03.cross-elasticity-and-relation', 'medium', 'c8'],
   ['E03.external-effect-on-demand', 'medium', 'c1'],
+  ['E03.what-makes-demand-elastic', 'medium', 'c4'],
   ['E03.demand-function-shift-or-movement', 'complex', 'c1'],
   ['E03.income-substitution-effects', 'complex', 'c2'],
   ['E03.movement-and-shift-together', 'complex', 'c3'],
@@ -48,6 +49,7 @@ const PLAN: [string, Difficulty, string][] = [
 
 /** Templates whose options are words or labelled figures rather than a single figure. */
 const TEXT_OPTIONS = new Set([
+  'E03.what-makes-demand-elastic',
   'E03.determinant-of-demand',
   'E03.external-effect-on-demand',
   'E03.law-exception-identify',
@@ -105,8 +107,8 @@ function shape(text: string): string {
 }
 
 describe('E03 demand and elasticity generators', () => {
-  it('E03 has 33 templates as planned', () => {
-    expect(templates).toHaveLength(33);
+  it('E03 has 34 templates as planned', () => {
+    expect(templates).toHaveLength(34);
     expect(templates.map((t) => t.id)).toEqual(PLAN.map(([id]) => id));
     for (const [id, difficulty, conceptId] of PLAN) {
       const t = byId(id);

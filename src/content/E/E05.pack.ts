@@ -183,7 +183,7 @@ const lesson: LessonBlock[] = [
   {
     type: 'example',
     title: 'When a curve shifts',
-    md: `Two new units open, so sellers offer 300 kg more at every price: Qs = −200 + 20P. At the old ${r(50)}, sellers offer 800 kg against 500 kg demanded, so the price falls. Solving again, 1,200 = 30P, so P = ${r(40)} and Q = 600 kg. More supply means a lower price and a larger quantity. The shift of 300 kg is shared: quantity rises by 100 kg, and the rest is taken up by the price fall.`,
+    md: `Two new units open, so sellers offer 300 kg more at every price: Qs = −200 + 20P. At the old ${r(50)}, sellers offer 800 kg against 500 kg demanded, so the price falls. Solving again, 1,200 = 30P, so P = ${r(40)} and Q = 600 kg. More supply means a lower price and a larger quantity. The shift of 300 kg is shared: quantity rises by 100 kg, and the rest is taken up by the price fall. If demand shifts as well, look for what both shifts agree on. When both increase, quantity is sure to rise, and price depends on which shift is larger. When demand increases and supply decreases, price is sure to rise, and quantity depends on the sizes.`,
   },
   {
     type: 'why',
@@ -335,6 +335,14 @@ const cards: Card[] = [
     'If both shift the same way, quantity moves that way, and price depends on which shift is larger at the old price. Equal shifts leave the price unchanged.',
     'Buyers want 300 units more and sellers offer 500 more at each price: quantity rises and price falls.',
     'Giving a definite price effect without comparing the two shifts.',
+  ),
+  card(
+    18,
+    'c8',
+    'When the curves shift opposite ways',
+    'Price is certain and quantity is not. More demand with less supply raises the price; less demand with more supply lowers it. Quantity follows the larger shift.',
+    'A festival raises the demand for flowers just as rain spoils part of the crop: the price is sure to rise.',
+    'Saying that quantity must rise because demand has gone up.',
   ),
 ];
 

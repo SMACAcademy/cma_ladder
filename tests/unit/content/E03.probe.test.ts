@@ -97,6 +97,22 @@ describe('E03 probe: recognition and theory', () => {
     expectBranches(seen, ['Giffen', 'Veblen', 'bandwagon', 'Expectation', 'No exception']);
   });
 
+  it('what-makes-demand-elastic: the answer pushes elasticity the way asked, and the rest push it the other way', () => {
+    const raises = /close substitutes are on|large part|luxury|large number of uses|long time|easily be put off|Few of its buyers|used on its own/;
+    const lowers = /No close substitute|tiny part|necessity|only one use|only a day|cannot be put off|Most of its buyers|costly machine/;
+    const seen = new Set<string>();
+    for (const s of SEEDS) {
+      const q = build('E03.what-makes-demand-elastic', s);
+      const more = /more elastic/.test(q.prompt.text);
+      for (const o of q.options) {
+        expect(raises.test(o.text), o.text).toBe(!lowers.test(o.text));
+        expect(raises.test(o.text), `seed ${s}: ${o.text}`).toBe((o.id === q.answer) === more);
+      }
+      seen.add(`${more}:${answer(q)}`);
+    }
+    expect(seen.size).toBe(16);
+  });
+
   it('external-effect-on-demand: others’ buying, the price today or the price later decides the effect', () => {
     const seen = new Set<string>();
     for (const s of SEEDS) {

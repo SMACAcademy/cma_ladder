@@ -74,8 +74,8 @@ export const SOURCES: Category[] = [
     alsoFits: ['Exclusive right granted by the government'],
     scenes: [
       'A drug maker invents a new heart medicine, and the law bars every other firm from making it for a period of years.',
-      'A small engineering firm registers its design for a new water filter, and no rival may legally make the same filter.',
-      'Other firms know how to make a certain lamp, but its inventor alone may do so until the protection of the design runs out.',
+      'A small engineering firm invents a new water filter and registers the invention, so no rival may legally make the same filter.',
+      'Other firms know how to make a certain lamp, but its inventor alone may do so until the protection of the invention runs out.',
     ],
   },
   {
@@ -118,7 +118,7 @@ export const SOURCES: Category[] = [
 
 export const sourceSceneTemplate = categoryTemplate({
   name: 'source-in-a-scene',
-  version: 3,
+  version: 4,
   conceptId: 'c1',
   difficulty: 'medium',
   categories: SOURCES,
@@ -163,7 +163,7 @@ export const DEGREES: Category[] = [
     confused: THIRD,
     scenes: [
       'A consultant settles a separate fee with each client, after sizing up how much that client will pay.',
-      'Each buyer of a rare painting is made to bid, and the seller takes the highest sum that buyer will offer.',
+      'A dealer has many copies of one old coin, bargains with each collector alone and gets the highest sum that collector will pay for a copy.',
       'A surgeon in a small town asks each patient for a different fee for the same operation, according to what that patient can pay.',
     ],
   },
@@ -200,7 +200,7 @@ export const DEGREES: Category[] = [
 
 export const degreeSceneTemplate = categoryTemplate({
   name: 'degree-in-a-scene',
-  version: 2,
+  version: 3,
   conceptId: 'c6',
   difficulty: 'easy',
   categories: DEGREES,

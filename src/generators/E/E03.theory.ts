@@ -830,6 +830,47 @@ export const giffenEffectsTemplate: Template<McqQuestion> = {
   },
 };
 
+// ---------------------------------------------------------------- c4: what makes demand elastic
+
+/** Each row is one determinant of price elasticity: the fact that raises it, then the fact that lowers it. */
+const ELASTICITY_FACTS: [string, string][] = [
+  ['Many close substitutes are on sale', 'No close substitute is on sale'],
+  ['It takes up a large part of a buyer’s income', 'It takes up a tiny part of a buyer’s income'],
+  ['Buyers regard it as a luxury', 'Buyers regard it as a necessity'],
+  ['It can be put to a large number of uses', 'It can be put to only one use'],
+  ['Buyers have a long time to change their habits', 'Buyers have only a day or two to respond'],
+  ['Its purchase can easily be put off', 'Its purchase cannot be put off'],
+  ['Few of its buyers use it out of habit', 'Most of its buyers use it out of habit'],
+  ['It is bought and used on its own', 'It is a cheap part needed to run a costly machine'],
+];
+
+export const elasticityFactTemplate: Template<McqQuestion> = {
+  ...mcqMeta('what-makes-demand-elastic', 'c4', 'medium'),
+  generate: withRetries((rng): McqBody | null => {
+    const more = rng.bool();
+    const pick = rng.int(0, ELASTICITY_FACTS.length - 1);
+    const side = (row: [string, string], raises: boolean) => (raises ? row[0] : row[1]);
+    const correct = side(ELASTICITY_FACTS[pick] as [string, string], more);
+    const opposite = side(ELASTICITY_FACTS[pick] as [string, string], !more);
+    const others = rng.shuffle(ELASTICITY_FACTS.filter((_, i) => i !== pick)).slice(0, 2);
+    const why = more ? 'That fact makes it harder for buyers to respond to the price, so demand is less elastic.' : 'That fact makes it easier for buyers to respond to the price, so demand is more elastic.';
+    return textMcq(rng, {
+      prompt: rich(`${person(rng)} is studying the demand for a good. Other things being equal, which fact makes that demand ${more ? 'more' : 'less'} elastic with respect to price?`),
+      conventions: [],
+      hints: ['Demand is elastic when buyers can easily change the quantity they buy.'],
+      working: [{ title: 'Ease of responding', text: `${correct}: this makes it ${more ? 'easier' : 'harder'} for buyers to change what they buy when the price changes.` }],
+      explanation: `${correct}, so buyers respond ${more ? 'strongly' : 'weakly'} to a change in price, and demand is ${more ? 'more' : 'less'} elastic.`,
+      correct,
+      errors: [err(opposite, 'Picked the opposite fact.', why, true), ...others.map((row) => err(side(row, !more), 'Read the effect the wrong way round.', why))],
+    });
+  }),
+  verify(q) {
+    const more = / more elastic with/.test(q.prompt.text);
+    const raises = (text: string) => ELASTICITY_FACTS.some((row) => row[0] === text);
+    return q.options.every((o) => raises(o.text) === ((o.id === q.answer) === more));
+  },
+};
+
 // ---------------------------------------------------------------- c1: external effects on demand (tastes)
 
 type ExternalEffect = 'bandwagon' | 'expect' | 'veblen';

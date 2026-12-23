@@ -100,7 +100,7 @@ export const TASK_SCENES: Scene<Task>[] = [
   t('decide', 'innovate', 'Rukmini settles that the unit will make 400 lamps a week and sell them at ₹ 90 each.', 'Output and price are main decisions of the business.'),
   t('decide', 'technique', 'Anwar decides that the firm will sell ordinary shoes and not sports shoes.', 'The kind of good to produce is a main decision.'),
   t('technique', 'innovate', 'Lekha compares hand looms and power looms, both long in use, and picks the mix with the lowest cost.', 'The choice is between known methods, so it is a choice of technology.', ['decide']),
-  t('technique', 'decide', 'A mill owner works out how many workers to put with each machine to get most from the wage bill.', 'Combining factors in the right proportion belongs to the choice of technology.', ['decide']),
+  t('technique', 'innovate', 'A mill owner works out how many workers to put with each machine to get most from the wage bill.', 'Combining factors in the right proportion belongs to the choice of technology.', ['decide']),
   t('innovate', 'technique', 'Tenzin is the first in the trade to sell tea in edible cups.', 'A new product brought to the market is an innovation.', ['decide']),
   t('innovate', 'decide', 'Farida brings in a way of dyeing cloth without water that nobody has used before.', 'A new method is an innovation.', ['technique']),
   t('bear', 'initiate', 'After a wet season with few visitors, the owner still pays the staff in full and takes the loss.', 'The others receive what was agreed. The entrepreneur bears the loss.'),

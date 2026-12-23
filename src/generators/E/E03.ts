@@ -34,6 +34,7 @@ import {
 import {
   degreeTemplate,
   determinantTemplate,
+  elasticityFactTemplate,
   exceptionTemplate,
   externalEffectTemplate,
   giffenEffectsTemplate,
@@ -72,6 +73,7 @@ export const templates: Template[] = [
   incomeClassifyTemplate,
   crossClassifyTemplate,
   externalEffectTemplate,
+  elasticityFactTemplate,
   // complex
   functionShiftTemplate,
   giffenEffectsTemplate,

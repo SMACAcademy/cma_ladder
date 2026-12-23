@@ -20,7 +20,7 @@ export const WANT_ITEMS: SortItem[] = [
   { text: 'A clerk with ₹ 500 in the world dreams of owning an airline', in: false, because: 'The dream is far beyond the clerk’s purchasing power.' },
 ];
 export const wantSortTemplate = sort('economic-wants', 'c1', 'easy', {
-  ask: 'Which of these are **wants** in the economic sense?',
+  ask: 'Economics counts a wish as a **want** only if it can be met and the person can pay for it. Which of these are wants in this sense?',
   items: WANT_ITEMS,
   hint: 'Two tests: can the wish be met, and can the person pay for it?',
 });
@@ -37,7 +37,7 @@ export const CHOICE_FACTS: StatementBank = {
     ['Choice is needed only in countries that are poor', 'Tied scarcity to poverty.', 'Scarcity means limited in relation to wants, and that is true everywhere.'],
     ['Efforts lead to wants, and wants lead to production', 'Turned the chain round.', 'The want comes first; it calls out the effort.'],
     ['A resource is scarce only when it is about to run out', 'Took scarce to mean nearly used up.', 'A resource is scarce when there is less of it than people want.'],
-    ['Any wish counts as a want, whether or not it can be paid for', 'Left out purchasing power.', 'An economic want must be attainable and backed by the means to pay.'],
+    ['Scarcity would end if the State printed more money', 'Took money for resources.', 'More notes do not make more land, labour or machines.'],
     ['The economic problem would remain even if every resource were free', 'Forgot that scarcity causes the problem.', 'With free and unlimited resources nobody would have to choose.'],
   ],
 };

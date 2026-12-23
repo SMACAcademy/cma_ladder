@@ -73,10 +73,10 @@ export const LAW_FACTS: StatementBank = {
   falses: [
     ['Total utility starts to fall as soon as marginal utility starts to fall', 'Read a falling addition as a falling total.', 'The total falls only when marginal utility is negative.'],
     ['When total utility is at its highest, marginal utility is also at its highest', 'Expected both to peak together.', 'At the peak of total utility, marginal utility is zero.'],
-    ['The law holds even if each unit is of a different quality', 'Forgot that the units must be alike.', 'The units must be identical, or their utilities cannot be compared.'],
+    ['The law of diminishing marginal utility holds even if each unit is of a different quality', 'Forgot that the units must be alike.', 'The units must be identical, or their utilities cannot be compared.'],
     ['Marginal utility is total utility divided by the number of units', 'Took the average for the marginal.', 'That quotient is average utility; marginal utility is the change in the total.'],
-    ['The law assumes a long gap between one unit and the next', 'Reversed an assumption.', 'Units must follow one another; after a long gap the want returns in full.'],
-    ['The law says that a consumer’s wants in general can all be satisfied', 'Moved from one want to all wants.', 'Only a single want can be satisfied; wants as a whole are unlimited.'],
+    ['The law of diminishing marginal utility assumes a long gap between one unit and the next', 'Reversed an assumption.', 'Units must follow one another; after a long gap the want returns in full.'],
+    ['The law of diminishing marginal utility says that a consumer’s wants in general can all be satisfied', 'Moved from one want to all wants.', 'Only a single want can be satisfied; wants as a whole are unlimited.'],
   ],
 };
 export const lawTwoTemplate = twoStatements('law-two-statements', 'c2', 'complex', 'total and marginal utility', 'Keep the total and the addition to the total apart.', LAW_FACTS);

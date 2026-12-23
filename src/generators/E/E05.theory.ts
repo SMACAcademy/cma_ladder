@@ -592,3 +592,53 @@ function equalOrWhich(up: boolean, d: number, s: number): string {
   if (up) return gapUp ? PRICE_UP_Q_UP : PRICE_DOWN_Q_UP;
   return gapUp ? PRICE_UP_Q_DOWN : PRICE_DOWN_Q_DOWN;
 }
+
+const PRICE_UP = 'The price is higher than before';
+const PRICE_DOWN = 'The price is lower than before';
+const QTY_UP = 'The quantity is larger than before';
+const QTY_DOWN = 'The quantity is smaller than before';
+
+/** What is certain when both curves shift and the sizes of the shifts are unknown. */
+function certain(demandUp: boolean, supplyUp: boolean): string {
+  if (demandUp === supplyUp) return demandUp ? QTY_UP : QTY_DOWN;
+  return demandUp ? PRICE_UP : PRICE_DOWN;
+}
+
+export const unknownShiftsTemplate: Template<McqQuestion> = {
+  ...mcqMeta('two-shifts-of-unknown-size', 'c8', 'complex'),
+  generate: withRetries((rng): McqBody | null => {
+    const good = rng.pick(GOODS);
+    const d = rng.pick(SHOCKS.filter((s) => s.curve === 'demand'));
+    const s = rng.pick(SHOCKS.filter((x) => x.curve === 'supply'));
+    const [first, second] = rng.bool() ? [d, s] : [s, d];
+    const correct = certain(d.up, s.up);
+    const same = d.up === s.up;
+    // The key slip looks at demand alone: it names the other effect that this shift of demand has by itself.
+    const key = same ? (d.up ? PRICE_UP : PRICE_DOWN) : d.up ? QTY_UP : QTY_DOWN;
+    const rest = [PRICE_UP, PRICE_DOWN, QTY_UP, QTY_DOWN].filter((x) => x !== correct && x !== key);
+    const pull = same
+      ? `Both shifts ${d.up ? 'raise' : 'cut'} the quantity. One pushes the price up and the other pushes it down, so the price depends on the sizes.`
+      : `Both shifts push the price ${d.up ? 'up' : 'down'}. One raises the quantity and the other cuts it, so the quantity depends on the sizes.`;
+    return textMcq(rng, {
+      prompt: rich(`${first.text(good.name)}. At the same time, ${lower(second.text(good.name))}. Nobody knows which change is larger. What is certain about the new equilibrium in the market for ${good.name}?`),
+      conventions: [MARKET_FIXED, NORMAL_CURVES],
+      hints: ['Write down what each shift does to price and to quantity.', 'Only an effect on which both shifts agree is certain.'],
+      working: [
+        { title: 'Demand', text: `Demand ${d.up ? 'increases: price up, quantity up' : 'decreases: price down, quantity down'}.` },
+        { title: 'Supply', text: `Supply ${s.up ? 'increases: price down, quantity up' : 'decreases: price up, quantity down'}.` },
+      ],
+      explanation: pull,
+      correct,
+      errors: [
+        err(key, 'Looked at the shift of demand alone.', pull, true),
+        ...rest.map((x) => err(x, (x === PRICE_UP || x === PRICE_DOWN) === (correct === PRICE_UP || correct === PRICE_DOWN) ? 'Got the direction wrong.' : 'Looked at the shift of supply alone.', pull)),
+      ],
+    });
+  }),
+  verify(q) {
+    const t = q.prompt.text.toLowerCase();
+    const found = (curve: Shock['curve']) => SHOCKS.filter((s) => s.curve === curve && GOODS.some((g) => t.includes(s.text(g.name).toLowerCase())));
+    const [d, s] = [found('demand'), found('supply')];
+    return d.length === 1 && s.length === 1 && answerText(q) === certain((d[0] as Shock).up, (s[0] as Shock).up);
+  },
+};

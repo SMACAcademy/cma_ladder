@@ -65,9 +65,61 @@ const MEANING: BankItem[] = [
     working: 'There are many buyers and one seller, in contact with each other.',
     explanation: 'A market can have any number of sellers; with one it is a monopoly.',
   },
+  {
+    marker: 'classified advertisement',
+    stems: ['A used tractor changes hands through a classified advertisement, and the two parties settle the price by telephone. Why is this a market?'],
+    correct: 'Buyer and seller were in contact',
+    wrong: [
+      w('The newspaper office served as the meeting place', 'Looked for a place.', 'No meeting place is needed, and nobody met at the newspaper office.', true),
+      w('The price was settled without any bargaining', 'Took a fixed price as the test.', 'Whether there is bargaining makes no difference to the meaning of a market.'),
+      w('The tractor was of the same kind as all the others', 'Took identical goods as the test.', 'Identical goods mark perfect competition and not every market.'),
+    ],
+    hint: 'What did the advertisement and the telephone do for the two parties?',
+    working: 'They put the buyer and the seller in touch, and the tractor was exchanged at an agreed price.',
+    explanation: 'A market exists wherever buyers and sellers are in contact, whatever the means.',
+  },
+  {
+    marker: 'no buyer has any way of learning',
+    stems: ['A hermit makes baskets in a forest and would like to sell them, but no buyer has any way of learning about them. Is there a market for these baskets?'],
+    correct: 'No, since no buyer can reach the seller',
+    wrong: [
+      w('No, since a forest is not a place for shops', 'Took a market as a place.', 'If buyers could reach the seller by telephone, a forest would be no bar.', true),
+      w('Yes, since there is a seller with goods to sell', 'Counted the seller and forgot the buyers.', 'A market needs both sides, in touch with each other.'),
+      w('Yes, since baskets are sold in many other places', 'Took other sellers’ market for this one.', 'The question is about these baskets, which no buyer knows of.'),
+    ],
+    hint: 'Which half of a market is missing?',
+    working: 'There is a seller, but no contact with buyers, so nothing can change hands.',
+    explanation: 'Goods alone do not make a market. Buyers and sellers must be able to deal with each other.',
+  },
+  {
+    marker: 'the gold market',
+    stems: ['When economists speak of the gold market, what do they mean?'],
+    correct: 'The people who buy and sell gold among themselves',
+    wrong: [
+      w('The street of a city where most gold shops stand', 'Took a market as a place.', 'Gold is also traded by telephone and online, far from any such street.', true),
+      w('The total stock of gold that a country possesses', 'Took the goods for the market.', 'A stock of a good is not a market until people deal in it.'),
+      w('The office that announces the price of gold daily', 'Took a market as a price-fixing authority.', 'The price comes out of dealings between buyers and sellers.'),
+    ],
+    hint: 'Is the word about a street, a good or people?',
+    working: 'The word covers everybody who buys or sells gold in touch with others.',
+    explanation: 'In economics a market is named after the good, and it covers all those who trade in it.',
+  },
+  {
+    marker: 'only goods or services too',
+    stems: ['Does a market deal in only goods or services too?'],
+    correct: 'In both, as long as buyers and sellers are in contact',
+    wrong: [
+      w('In goods only, as a service cannot be put on display', 'Took a market as a place where things are shown.', 'Nothing need be shown. Haircuts, transport and advice are all bought and sold.', true),
+      w('In goods only, as a service has no price of its own', 'Thought that services have no price.', 'A bus ride and a haircut both have a price.'),
+      w('In services only if the State gives a licence for them', 'Brought in a legal rule.', 'Most services are sold without any such licence.'),
+    ],
+    hint: 'Think of a taxi app.',
+    working: 'Riders and drivers are in contact, and a service is sold at a price.',
+    explanation: 'Goods and services both have markets.',
+  },
 ];
 
-export const marketMeaningTemplate = bankTemplate('market-meaning', 'c2', 'easy', MEANING, [], 2);
+export const marketMeaningTemplate = bankTemplate('market-meaning', 'c2', 'easy', MEANING, [], 3);
 
 // ---------------------------------------------------------------- c2: classification of markets
 
@@ -440,9 +492,75 @@ const TRAITS: BankItem[] = [
     'Large, not infinite, elasticity; some control.',
     'Large elasticity with some control over price and slight differentiation mark monopolistic competition.',
   ),
+  structure(
+    'the only patent on a medicine',
+    ['A company holds the only patent on a medicine, and nothing else treats the illness. Which structure fits best?'],
+    MONOPOLY,
+    OLIGOPOLY,
+    'Took a firm with no rival as one of a few.',
+    'A patent on the only treatment leaves the company with no rival at all.',
+    [MONOPOLISTIC, 'Took a new medicine for one brand among many.', PERFECT, 'Ignored the single seller.'],
+    'How many sellers can a patient turn to?',
+    'One seller, no close substitute and a legal barrier mean monopoly.',
+  ),
+  structure(
+    'tailoring shops in a city',
+    ['Dozens of tailoring shops in a city each have a style of their own and some regular customers, and a new shop can open at any time. Which structure fits best?'],
+    MONOPOLISTIC,
+    PERFECT,
+    'Ignored the difference in style.',
+    'Style and regular customers give each shop a product slightly unlike the rest.',
+    [OLIGOPOLY, 'Took many small shops for a few large ones.', MONOPOLY, 'Took each shop’s own style as a separate monopoly.'],
+    'Many shops and free entry: but is the product the same?',
+    'Many sellers, free entry and differentiated products mean monopolistic competition.',
+  ),
+  structure(
+    'nearly all the large passenger aircraft',
+    ['Two firms make nearly all the large passenger aircraft in the world, and each plans its moves with the other in mind. Which structure fits best?'],
+    OLIGOPOLY,
+    MONOPOLY,
+    'Took two sellers as one.',
+    'With two sellers, each must think about how the other will react.',
+    [MONOPOLISTIC, 'Ignored how few the sellers are.', PERFECT, 'Ignored how few the sellers are.'],
+    'What does each firm think about before it acts?',
+    'Very few sellers who depend on one another mean oligopoly. With just two it is also called a duopoly.',
+  ),
+  structure(
+    'nothing at even one rupee more',
+    ['A maize grower can sell the whole crop at the going price but nothing at even one rupee more. Which structure fits best?'],
+    PERFECT,
+    MONOPOLISTIC,
+    'Missed that the grower has no control over price at all.',
+    'With a product that differed a little, some buyers would stay at a higher price.',
+    [OLIGOPOLY, 'Took a price taker for one of a few large sellers.', MONOPOLY, 'Reversed the scale of control over price.'],
+    'How elastic is the demand for this grower’s crop?',
+    'Infinitely elastic demand and no control over price mean perfect competition.',
+  ),
+  structure(
+    'nearly all the steel',
+    ['Four firms make nearly all the steel sold in a country. When one of them cuts its price, the others soon do the same. Which structure fits best?'],
+    OLIGOPOLY,
+    PERFECT,
+    'Took equal prices for a market with many price takers.',
+    'These prices move together because a few large firms watch one another.',
+    [MONOPOLISTIC, 'Ignored how few the sellers are.', MONOPOLY, 'Took four sellers as one.'],
+    'How many firms are there, and do they react to one another?',
+    'A few large sellers who react to one another mean oligopoly.',
+  ),
+  structure(
+    'land the same kind of fish',
+    ['Hundreds of boats land the same kind of fish, every buyer knows the day’s rate, and any boat may join or leave the trade. Which structure fits best?'],
+    PERFECT,
+    MONOPOLISTIC,
+    'Took many sellers alone as the test.',
+    'Many sellers are found in both forms. Here the product is the same too.',
+    [OLIGOPOLY, 'Ignored the hundreds of sellers.', MONOPOLY, 'Ignored the hundreds of sellers.'],
+    'Is one boat’s fish different from another’s?',
+    'Many sellers, an identical product, full knowledge and free entry mean perfect competition.',
+  ),
 ];
 
-export const structureTraitsTemplate = bankTemplate('structure-traits', 'c3', 'medium', TRAITS, [], 2);
+export const structureTraitsTemplate = bankTemplate('structure-traits', 'c3', 'medium', TRAITS, [], 3);
 
 // ---------------------------------------------------------------- c4: revenue terms
 

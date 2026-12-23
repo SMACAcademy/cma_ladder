@@ -3,7 +3,7 @@ import { pack } from '@/content/E/E17.pack';
 import type { McqQuestion } from '@/content/types';
 import { templates } from '@/generators/E/E17';
 import { PARTS } from '@/generators/E/E17.figures';
-import { answerText, checkFigures, num, rowsOf, topicSuite } from './E24.suite';
+import { answerText, builderFor, checkFigures, num, rowsOf, topicSuite } from './E24.suite';
 
 const to = (x: number, dp: number) => Number(x.toFixed(dp));
 const at = (q: McqQuestion, i: number) => num(rowsOf(q)[i]?.[1]);
@@ -54,6 +54,21 @@ describe('E17 money: types, features and functions', () => {
       },
       0.051,
     );
+  });
+
+  it('quality-of-money and money-function: every item is reached and the right answer varies', () => {
+    const build = builderFor(templates);
+    for (const [id, answers, stems] of [['E17.quality-of-money', 7, 12], ['E17.money-function', 4, 12], ['E17.keynes-motive', 4, 12]] as [string, number, number][]) {
+      const seen = new Set<string>();
+      const cases = new Set<string>();
+      for (let seed = 1; seed <= 400; seed++) {
+        const q = build(id, seed);
+        seen.add(answerText(q));
+        cases.add(q.hints[0] ?? '');
+      }
+      expect(seen.size, id).toBe(answers);
+      expect(cases.size, id).toBe(stems);
+    }
   });
 
   it('the hand-written figures and the worked example add up', () => {

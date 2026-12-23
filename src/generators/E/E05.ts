@@ -35,6 +35,7 @@ import {
   offeredNotSoldTemplate,
   shiftEffectTemplate,
   timePeriodTemplate,
+  unknownShiftsTemplate,
   whichShiftsTemplate,
 } from './E05.theory';
 
@@ -69,4 +70,5 @@ export const templates: Template[] = [
   capacityTemplate,
   demandShiftTemplate,
   bothShiftTemplate,
+  unknownShiftsTemplate,
 ] as Template[];

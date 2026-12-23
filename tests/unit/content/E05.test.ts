@@ -38,6 +38,7 @@ const PLAN: [string, Difficulty, string][] = [
   ['E05.limited-capacity-supply-schedule', 'complex', 'c6'],
   ['E05.new-equilibrium-after-demand-shift', 'complex', 'c8'],
   ['E05.both-curves-shift', 'complex', 'c8'],
+  ['E05.two-shifts-of-unknown-size', 'complex', 'c8'],
 ];
 
 /** Templates whose options are words or labelled figures rather than a single figure. */
@@ -56,6 +57,7 @@ const TEXT_OPTIONS = new Set([
   'E05.new-equilibrium-from-schedule',
   'E05.limited-capacity-supply-schedule',
   'E05.both-curves-shift',
+  'E05.two-shifts-of-unknown-size',
 ]);
 
 function byId(id: string): Template {
@@ -87,8 +89,8 @@ function shape(text: string): string {
 }
 
 describe('E05 supply and equilibrium generators', () => {
-  it('E05 has 27 templates as planned', () => {
-    expect(templates).toHaveLength(27);
+  it('E05 has 28 templates as planned', () => {
+    expect(templates).toHaveLength(28);
     expect(templates.map((t) => t.id)).toEqual(PLAN.map(([id]) => id));
     for (const [id, difficulty, conceptId] of PLAN) {
       const t = byId(id);

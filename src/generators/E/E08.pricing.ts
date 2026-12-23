@@ -32,7 +32,7 @@ export const STRATEGY_SCENES: Scene<Strategy>[] = [
   s('discrimination', 'highLow', 'A bus company gives travellers above 60 the same seat for less than others pay.', 'The same service is sold at different prices to different groups.', ['dynamic']),
   s('psychological', 'highLow', 'A shoe shop marks a pair at ₹ 999 and not at ₹ 1,000.', 'The figure is chosen for how it feels to the buyer.'),
   s('psychological', 'penetration', 'A stall prices its juice at ₹ 49, since buyers see that as forty-something and not as fifty.', 'The price works on the mind of the buyer.', ['highLow']),
-  s('dynamic', 'discrimination', 'The fare on a taxi app changes from minute to minute as requests rise and fall.', 'Software keeps moving the price.', ['discrimination']),
+  s('dynamic', 'highLow', 'The fare on a taxi app changes from minute to minute as requests rise and fall.', 'Software keeps moving the price.', ['discrimination']),
   s('dynamic', 'highLow', 'A travel website raises and lowers its room rates many times a day with the number of searches.', 'The price is flexible and moves with demand online.', ['discrimination']),
   s('leadership', 'limit', 'The largest steel maker announces a new price, and the smaller makers charge the same within days.', 'One dominant firm leads and the rest follow.'),
   s('leadership', 'target', 'Four paint firms supply a country. Three of them wait for the biggest to move, and then copy its price.', 'The others follow the price of the leader.'),
@@ -86,7 +86,7 @@ const AIMS: Record<Aim, Label> = {
   stable: { name: 'Price stabilisation', why: 'Price stabilisation means avoiding frequent changes of price, so that plans can be made.' },
   share: { name: 'A larger market share', why: 'A larger market share means a bigger part of the total sales of the industry.' },
   target: { name: 'A target return on capital', why: 'A target return on capital is a set rate that must be above the cost of capital.' },
-  entry: { name: 'Thwarting competition', why: 'Thwarting competition means keeping new firms out.' },
+  entry: { name: 'Keeping competitors out', why: 'Keeping competitors out means setting a price so low that new firms are not tempted to enter.' },
   ethical: { name: 'Ethical pricing', why: 'Ethical pricing means moderate prices that keep a good public image.' },
 };
 const a = (is: Aim, near: Aim, text: string, because: string, not?: readonly Aim[]): Scene<Aim> => ({ text, is, near, because, ...(not ? { not } : {}) });
@@ -95,7 +95,7 @@ export const AIM_SCENES: Scene<Aim>[] = [
   a('sales', 'stable', 'The managers of a publisher are judged by the number of copies sold, and they set prices to push that number up.', 'Volume of sales is what they aim at.', ['share']),
   a('stable', 'ethical', 'A cement firm changes its price only once a year, so that it can plan its stock, investment and finance.', 'Steady prices make forward planning possible.'),
   a('stable', 'target', 'A tyre maker lets small rises in cost pass, because frequent price changes upset its budgets.', 'The firm wants a price that does not keep changing.', ['ethical']),
-  a('share', 'sales', 'A soap firm has 18% of all soap sales in the country, and its board wants 25% for the prestige it brings.', 'The aim is a bigger part of the whole market.', ['sales']),
+  a('share', 'entry', 'A soap firm has 18% of all soap sales in the country, and its board wants 25% for the prestige it brings.', 'The aim is a bigger part of the whole market.', ['sales']),
   a('share', 'entry', 'A phone maker now third in the industry wants a bigger slice of total sales than its two rivals.', 'Its place among rivals is what it wants to raise.', ['sales']),
   a('target', 'sales', 'A firm’s capital costs it 10% a year, and it sets prices to earn 14% on that capital.', 'A chosen rate of return is the aim.'),
   a('target', 'stable', 'The board of a power firm asks for a price that brings a fixed percentage on the money invested.', 'The return on capital decides the price.'),

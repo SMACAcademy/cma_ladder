@@ -269,12 +269,12 @@ describe('E04 probe: consumer surplus', () => {
 describe('E04 probe: word templates', () => {
   it('every stem of every word template is served', () => {
     const counts: Record<string, number> = {
-      'feature-of-wants': 4,
-      'meaning-of-utility': 3,
-      'total-and-marginal-relation': 4,
-      'law-of-diminishing-marginal-utility': 3,
-      'assumption-of-the-law': 5,
-      'equal-marginal-utility-per-rupee': 3,
+      'feature-of-wants': 10,
+      'meaning-of-utility': 10,
+      'total-and-marginal-relation': 10,
+      'law-of-diminishing-marginal-utility': 10,
+      'assumption-of-the-law': 10,
+      'equal-marginal-utility-per-rupee': 10,
     };
     for (const [id, stems] of Object.entries(counts)) {
       const seen = new Set(SEEDS.map((s) => build(id, s).prompt.text));

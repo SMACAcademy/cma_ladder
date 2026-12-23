@@ -120,6 +120,7 @@ const lesson: LessonBlock[] = [
       '**Selective tools**',
       'Sometimes the trouble sits in one corner. Loans may be feeding speculation in land, or weavers may get no loans at all. A cut in all credit would then hurt everyone, and a growing economy needs credit for investment. So the central bank steers credit by **purpose** or by **area**.',
       'Under **moral suasion** it requests banks to act. No law compels them, though few banks like to refuse the guardian of the system. A **directive** is an order: it may forbid a kind of loan or tell banks to lend to a priority sector.',
+      'You may meet three more names. The **statutory liquidity ratio** is the share of deposits that banks must hold in safe, liquid assets. A **repo** is a short loan against securities. **Margin requirements** are selective: they fix how much of a security’s value the borrower must find without a loan.',
       '',
       '**What the tools cannot do**',
       [

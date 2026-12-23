@@ -66,7 +66,79 @@ export const featureTemplate = wordTemplate('feature-of-perfect-competition', 'c
     working: 'Identical goods mean no buyer prefers one seller to another.',
     explanation: 'Because the goods are perfect substitutes, all of them sell at one market price.',
   },
-], [], 2);
+  {
+    stem: 'How many buyers and sellers does a perfectly competitive market have?',
+    correct: 'So many that each one’s share is tiny',
+    wrong: [
+      err('A few sellers, each with a large share', 'Described oligopoly.', 'A seller with a large share could move the price.', true),
+      err('One seller and a large number of buyers', 'Described monopoly.', 'A single seller has no competition at all.'),
+      err('A large number of sellers, but only one buyer', 'Forgot the buyers’ side.', 'A single buyer could force the price down.'),
+    ],
+    hints: ['Could any one of them move the price?'],
+    working: 'Each is so small that its own buying or selling does not move the price.',
+    explanation: 'Buyers and sellers are both numerous and small, so none can influence the price.',
+  },
+  {
+    stem: 'Why does no firm gain by advertising its own product under perfect competition?',
+    correct: 'Buyers know that all sellers offer the same product',
+    wrong: [
+      err('Each seller’s brand is already well known to buyers', 'Took product differentiation for a feature of perfect competition.', 'There are no brands here: the products are identical.', true),
+      err('The few sellers have agreed not to advertise', 'Described an agreement among a few sellers.', 'Perfect competition has too many sellers for that.'),
+      err('A licence is needed before a firm can advertise', 'Brought in a legal barrier.', 'No such barrier is part of the market.'),
+    ],
+    hints: ['What could an advertisement say that is not true of every other seller?'],
+    working: 'The products are identical, so there is nothing special to advertise.',
+    explanation: 'With identical products and full knowledge, spending on advertising wins no buyers.',
+  },
+  {
+    stem: 'What does free entry and exit mean in a perfectly competitive market?',
+    correct: 'Firms can join or leave the industry without any barrier',
+    wrong: [
+      err('Firms can raise or lower their prices as they please', 'Took freedom to enter for freedom to set the price.', 'Each firm must accept the market price.', true),
+      err('Firms can enter only when an existing firm has left', 'Limited the number of firms.', 'The number of firms is not fixed.'),
+      err('Firms can leave when they like but need a licence to enter', 'Left a barrier in place.', 'The freedom covers entry as well as exit.'),
+    ],
+    hints: ['Free to do what?'],
+    working: 'No legal or other barrier stops a firm from coming in or going out.',
+    explanation: 'Free entry and exit is about the number of firms, not about the price they charge.',
+  },
+  {
+    stem: 'Which of these is **not** a feature of perfect competition?',
+    correct: 'Sellers build up brands of their own',
+    wrong: [
+      err('Goods of all sellers are identical', 'Took a true feature for a false one.', 'Identical goods are one of the main features.', true),
+      err('Buyers and sellers know the price', 'Took a true feature for a false one.', 'Perfect knowledge is one of the features.'),
+      err('Firms enter and leave the industry freely', 'Took a true feature for a false one.', 'Free entry and exit is one of the features.'),
+    ],
+    hints: ['Which one would make the products differ?'],
+    working: 'Brands set one seller’s product apart, and here all products are identical.',
+    explanation: 'Brands belong to monopolistic competition, where products differ.',
+  },
+  {
+    stem: 'All sellers in a perfectly competitive market charge one price. Which two features together bring this about?',
+    correct: 'Identical goods and full knowledge of prices',
+    wrong: [
+      err('Identical goods and a few large sellers', 'Got one feature right and took the other from oligopoly.', 'The sellers are many and small.', true),
+      err('Branded goods and heavy advertising', 'Described monopolistic competition.', 'Brands allow sellers to charge different prices.'),
+      err('A licence for each seller and a fixed price', 'Took the price as fixed by an authority.', 'No authority sets the price in this market.'),
+    ],
+    hints: ['Why would nobody pay more to one seller than to another?'],
+    working: 'The goods are the same, and every buyer knows what the others charge.',
+    explanation: 'No buyer will pay more for the same thing once all prices are known.',
+  },
+  {
+    stem: 'In which way does perfect competition differ from monopolistic competition?',
+    correct: 'Products are identical only under perfect competition',
+    wrong: [
+      err('Sellers are many only under perfect competition', 'Took a shared feature for a difference.', 'Both forms have many sellers.', true),
+      err('Firms enter freely only under perfect competition', 'Took a shared feature for a difference.', 'Entry is free in both forms.'),
+      err('Firms aim at profit only under perfect competition', 'Took a shared aim for a difference.', 'Firms are taken to aim at profit in both forms.'),
+    ],
+    hints: ['Think of soap brands and of wheat.'],
+    working: 'Monopolistic competition has many sellers and free entry too, but each product is a little different.',
+    explanation: 'The product is the dividing line: identical in one, differentiated in the other.',
+  },
+], [], 3);
 
 const MARKET_WRONG = [
   err('Branded soaps and shampoos', 'Chose a market of differentiated brands.', 'Brands make products differ, which marks monopolistic competition.', true),
@@ -100,7 +172,79 @@ export const closestMarketTemplate = wordTemplate('closest-real-market', 'c1', '
     working: 'Each share of a company is the same as any other, and no one small trader moves the price.',
     explanation: 'Financial instruments come close to perfect competition: identical units and many traders.',
   },
-]);
+  {
+    stem: 'Hundreds of sellers, one kind of good, and a rate known to everyone: which of these markets is closest to that?',
+    correct: 'Onions in a large wholesale yard',
+    wrong: MARKET_WRONG,
+    hints: ['Look for a good that has no brand.'],
+    working: 'A wholesale yard has many sellers of nearly the same onions, and the day’s rate is known to all.',
+    explanation: 'Wholesale markets for farm goods come close to perfect competition.',
+  },
+  {
+    stem: 'In which of these markets is a seller closest to being a price taker?',
+    correct: 'Raw cotton of one grade sold by many growers',
+    wrong: MARKET_WRONG,
+    hints: ['In which market can one seller do least about the price?'],
+    working: 'Cotton of one grade is alike, and each grower sells a tiny part of the total.',
+    explanation: 'Many sellers and a graded, uniform good leave each grower with no power over the price.',
+  },
+  {
+    stem: 'A learner needs a real example that is near to perfect competition. Which one fits best?',
+    correct: 'Foreign currency traded among many dealers',
+    wrong: MARKET_WRONG,
+    hints: ['One dollar is the same as another. Is that true of the other goods?'],
+    working: 'A dollar is the same whoever sells it, and dealers are many.',
+    explanation: 'Identical units, many dealers and quoted rates bring this market close to perfect competition.',
+  },
+  {
+    stem: 'Which of these markets is furthest from perfect competition?',
+    correct: 'Electricity supplied by a single licensed company',
+    wrong: [
+      err('Branded soaps sold by a large number of firms', 'Took brands to be further away than a single seller.', 'This market still has many sellers and free entry.', true),
+      err('Wheat sold by a large number of farmers', 'Reversed the question.', 'This market is one of the closest.'),
+      err('Fish of one kind sold by hundreds of boats', 'Reversed the question.', 'Many sellers of the same fish come close to perfect competition.'),
+    ],
+    hints: ['Which market has no competition at all?'],
+    working: 'One seller, protected by a licence, has no rivals.',
+    explanation: 'Monopoly stands at the other end from perfect competition.',
+  },
+  {
+    stem: 'Why are farm goods often given as an example close to perfect competition?',
+    correct: 'Many growers sell nearly the same product',
+    wrong: [
+      err('Each grower’s product has a brand of its own', 'Took product differentiation for a feature of perfect competition.', 'Most farm goods are sold without a brand.', true),
+      err('A few large growers supply most of the market', 'Described oligopoly.', 'Farm goods usually come from a very large number of growers.'),
+      err('Growers can set any price they like', 'Took growers for price makers.', 'One grower has to accept the going rate.'),
+    ],
+    hints: ['Think of the number of sellers and of the product.'],
+    working: 'Growers are many, and one grower’s wheat is much like another’s.',
+    explanation: 'Many sellers and a nearly uniform product are two main features of perfect competition.',
+  },
+  {
+    stem: 'Why does the market for toothpaste fall short of perfect competition?',
+    correct: 'Buyers see each brand as different',
+    wrong: [
+      err('Sellers know one another’s prices', 'Took a feature of perfect competition for a failing.', 'Knowledge of prices brings a market closer to perfect competition.', true),
+      err('Toothpaste is bought by a large number of people', 'Took a feature of perfect competition for a failing.', 'Many buyers are one of its conditions.'),
+      err('Toothpaste is an article of daily use', 'Looked at the kind of want.', 'A daily need can be sold in any kind of market.'),
+    ],
+    hints: ['Is one maker’s product the same as another’s in the eyes of a buyer?'],
+    working: 'Brand, flavour and packing set one toothpaste apart from another.',
+    explanation: 'Perfect competition needs identical products, and brands make them differ.',
+  },
+  {
+    stem: 'Even the wheat market is not perfectly competitive in full. Which of these is a likely reason?',
+    correct: 'Not every farmer knows the price in every market',
+    wrong: [
+      err('Wheat is sold by only a few farmers', 'Took a market of many sellers for one of few.', 'Wheat has a very large number of sellers.', true),
+      err('Each farmer’s wheat has a brand of its own', 'Took product differentiation for a feature of this market.', 'Wheat of one grade is much the same from any farmer.'),
+      err('Each farmer can fix the market price of wheat', 'Took a farmer for a price maker.', 'One farmer’s crop is far too small a part of the total.'),
+    ],
+    hints: ['Which feature of perfect competition is hardest to find in real life?'],
+    working: 'Perfect knowledge would need every buyer and seller to know all prices at all times.',
+    explanation: 'Real markets come close to perfect competition but rarely meet every condition.',
+  },
+], [], 2);
 
 // ---------------------------------------------------------------- c2: the price taker
 
@@ -136,7 +280,87 @@ export const firmDemandCurveTemplate = wordTemplate('firm-demand-curve', 'c2', '
     working: 'Perfectly elastic demand is drawn as a horizontal line.',
     explanation: 'Infinite elasticity at the market price gives a horizontal line.',
   },
-], [], 3);
+  {
+    stem: 'How elastic is the demand for the output of one firm under perfect competition?',
+    correct: 'Infinitely: at a slightly higher price it sells nothing',
+    wrong: [
+      err('Not at all: it sells the same quantity at any price', 'Read perfectly elastic as perfectly inelastic.', 'Buyers leave at once if the firm charges more than the market price.', true),
+      err('Unit elastic: its revenue is the same at any price', 'Took the curve of unit elasticity.', 'At a higher price its revenue would be nothing at all.'),
+      err('Slightly: it loses only a few buyers at a higher price', 'Took the firm’s product to be special.', 'The same good can be had elsewhere at the market price.'),
+    ],
+    hints: ['How many buyers stay if the firm charges a little more?'],
+    working: 'All its buyers can get the same good at the market price, so all of them leave.',
+    explanation: 'Demand for one firm’s output is perfectly elastic.',
+  },
+  {
+    stem: 'The market demand curve for wheat slopes downwards. What does the demand curve facing one small wheat farmer look like under perfect competition?',
+    correct: 'Horizontal, at the market price',
+    wrong: CURVE_WRONG,
+    hints: ['How much of the market is one farmer?'],
+    working: 'One farmer can sell the whole crop at the market price and nothing above it.',
+    explanation: 'The market’s curve slopes down, while the farmer’s own curve is flat.',
+  },
+  {
+    stem: 'The market price of maize rises. Under perfect competition, what happens to the demand curve facing one small grower?',
+    correct: 'It moves up and stays horizontal',
+    wrong: [
+      err('It stays put, as one grower cannot change the price', 'Mixed up who changes the price.', 'The grower cannot change the price, but the market has, and the curve lies at the market price.', true),
+      err('It moves up and begins to slope downwards', 'Took the market demand curve for the firm’s.', 'The grower can still sell any quantity at the new price.'),
+      err('It turns into a vertical line at the present output', 'Read perfectly elastic as perfectly inelastic.', 'The curve is flat at every market price.'),
+    ],
+    hints: ['At what height does the curve lie?'],
+    working: 'The curve lies at the market price, so it rises with that price.',
+    explanation: 'A new market price gives a new horizontal line at a new height.',
+  },
+  {
+    stem: 'A firm under perfect competition sells ten more units than before. What happens to the price it gets?',
+    correct: 'It stays the same, as the firm is too small to matter',
+    wrong: [
+      err('It falls, as more can be sold only at a lower price', 'Took the market demand curve for the firm’s.', 'That is true of the whole market and not of one small firm.', true),
+      err('It rises, as the firm is now a larger seller', 'Gave a small firm power over the price.', 'Ten more units change nothing in so large a market.'),
+      err('It falls, as each unit now costs less to make', 'Mixed up price and cost.', 'The price comes from the market and not from the firm’s cost.'),
+    ],
+    hints: ['Is ten units much in a market with thousands of sellers?'],
+    working: 'The market price does not respond to one firm’s output.',
+    explanation: 'The firm can sell any quantity at the market price.',
+  },
+  {
+    stem: 'Which relation holds at every output of a firm under perfect competition?',
+    correct: 'AR = MR = price',
+    wrong: [
+      err('AR = price, with MR below AR', 'Took the revenue of a monopolist.', 'MR is below AR only when the price must fall to sell more.', true),
+      err('MR = price, with AR above MR', 'Separated two curves that are the same here.', 'If every unit sells at one price, the average is that price too.'),
+      err('AR = MR = MC', 'Took the equilibrium for every output.', 'MC equals MR only at the equilibrium output.'),
+    ],
+    hints: ['Every unit sells at the same price.'],
+    working: 'One price for every unit makes the average and the addition both equal to it.',
+    explanation: 'AR and MR are one horizontal line at the market price.',
+  },
+  {
+    stem: 'How does the total revenue curve of a firm look under perfect competition?',
+    correct: 'A straight line that rises from the origin',
+    wrong: [
+      err('A horizontal line at the market price', 'Took average revenue for total revenue.', 'That is the AR and MR line. Total revenue grows with every unit sold.', true),
+      err('A curve that rises at first and then falls', 'Took the total revenue of a firm that must cut its price.', 'Here the price does not fall, so total revenue never falls.'),
+      err('A vertical line at the present output', 'Read revenue as fixed at one output.', 'Total revenue can be found for any output.'),
+    ],
+    hints: ['Total revenue is price × quantity. What if the price never changes?'],
+    working: 'At a price of ₹ 20, revenue is ₹ 20, ₹ 40, ₹ 60 and so on.',
+    explanation: 'Each unit adds the same amount, so total revenue rises in a straight line.',
+  },
+  {
+    stem: 'A firm finds that its marginal revenue falls as it sells more. What does this show?',
+    correct: 'It is not in a perfectly competitive market',
+    wrong: [
+      err('It is a price taker with a great many rivals', 'Took a falling MR for a price taker’s.', 'A price taker’s MR stays equal to the market price.', true),
+      err('It is selling its output at a loss', 'Mixed up revenue and profit.', 'Falling MR says nothing about cost.'),
+      err('It is working beyond its full capacity', 'Mixed up revenue and cost.', 'Capacity affects cost and not marginal revenue.'),
+    ],
+    hints: ['What does MR look like for a price taker?'],
+    working: 'A price taker’s MR is constant, and this firm’s is not.',
+    explanation: 'MR falls when a firm must lower its price to sell more, which a price taker never has to do.',
+  },
+], [], 4);
 
 const TAKER_WRONG = [
   err('Its sales stay the same, because the market demand curve slopes downwards', 'Applied the market’s demand curve to one firm.', 'Buyers can get an identical good elsewhere, so the firm’s own sales are what change.', true),
@@ -170,7 +394,91 @@ export const priceTakerReasonTemplate = wordTemplate('price-taker-reason', 'c2',
     working: 'The market price is set by total demand and total supply, and the firm must accept it.',
     explanation: 'A firm in this market is a price taker, so it cannot hold a price above the market price.',
   },
-], [], 2);
+  {
+    stem: 'Why does a small onion grower in a perfectly competitive market not charge less than the market price?',
+    correct: 'The whole crop can be sold at the market price',
+    wrong: [
+      err('Rival growers would cut their prices in turn', 'Assumed firms watch and follow one another.', 'One small grower has no effect on the rest, so they do not react.', true),
+      err('Buyers would take the onions to be of poor quality', 'Assumed that buyers do not know the good.', 'Buyers know that the onions are the same.'),
+      err('Selling below the market price is against the law', 'Brought in a legal rule.', 'No law is needed. A lower price simply brings in less money.'),
+    ],
+    hints: ['What would the grower gain from a lower price?'],
+    working: 'A lower price cannot add to sales that are already as large as the grower wants.',
+    explanation: 'A price taker gains nothing from charging less, since it can sell all it has at the market price.',
+  },
+  {
+    stem: 'What does it mean to call a firm a price taker?',
+    correct: 'It accepts the market price and chooses only its output',
+    wrong: [
+      err('It accepts whatever price each of its buyers offers', 'Took it for bargaining with each buyer.', 'There is one market price, and all buyers pay it.', true),
+      err('It watches its rivals and then sets its own price', 'Described oligopoly.', 'A price taker does not set a price at all.'),
+      err('It sells at a price which the government has fixed', 'Took an administered price for a market price.', 'The market price comes from demand and supply.'),
+    ],
+    hints: ['Which of the two, price and output, can the firm decide?'],
+    working: 'The market gives the price, and the firm adjusts its output to it.',
+    explanation: 'A price taker is too small to influence the price, so output is its only decision.',
+  },
+  {
+    stem: 'What decides the price in a perfectly competitive market?',
+    correct: 'Total demand and total supply',
+    wrong: [
+      err('The demand for one firm’s output', 'Took one firm for the market.', 'One firm’s demand curve takes its height from the market price.', true),
+      err('The costs of the largest firm', 'Gave one firm the power to set the price.', 'No firm is large enough for that.'),
+      err('An agreement among the sellers', 'Described a cartel.', 'There are far too many sellers to agree.'),
+    ],
+    hints: ['One firm, or all buyers and sellers together?'],
+    working: 'The price settles where market demand equals market supply.',
+    explanation: 'The industry sets the price, and each firm takes it.',
+  },
+  {
+    stem: 'One farmer among many thousands keeps a whole crop off a perfectly competitive market. What happens to the market price?',
+    correct: 'It hardly moves, as one crop is a tiny part of supply',
+    wrong: [
+      err('It rises, as there is now less of the good for sale', 'Gave one farmer power over the price.', 'The fall in total supply is too small to notice.', true),
+      err('It falls, as buyers lose interest in the good', 'Mixed up demand and supply.', 'Buyers still want the good and find it with other farmers.'),
+      err('It becomes zero, as the market can no longer work', 'Took one seller for the whole market.', 'Thousands of others go on selling.'),
+    ],
+    hints: ['How large is one crop beside the whole supply?'],
+    working: 'Total supply is almost unchanged, and so is the price.',
+    explanation: 'No single seller can influence the price, whether by selling or by not selling.',
+  },
+  {
+    stem: 'Which two features make a firm a price taker?',
+    correct: 'Many small sellers and identical goods',
+    wrong: [
+      err('Many small sellers and branded goods', 'Got one feature right and took the other from monopolistic competition.', 'A brand gives a firm some control over its price.', true),
+      err('A few large sellers and identical goods', 'Took the number of sellers from oligopoly.', 'A large seller can affect the price.'),
+      err('A single seller and no close substitute', 'Described monopoly.', 'A monopolist sets its own price.'),
+    ],
+    hints: ['What must be true of the sellers, and of the goods?'],
+    working: 'Small size leaves a firm without influence, and identical goods leave it without loyal buyers.',
+    explanation: 'A small seller of a good that others also sell must accept the market price.',
+  },
+  {
+    stem: 'No wheat farmer can change the price alone, yet all farmers have a good harvest in the same year. What happens to the price, if demand is unchanged?',
+    correct: 'It falls, because total supply is larger',
+    wrong: [
+      err('It stays the same, because farmers are price takers', 'Applied what is true of one farmer to all of them.', 'One farmer cannot move the price, but all of them together change market supply.', true),
+      err('It rises, because farmers have more to sell', 'Reversed the effect of supply.', 'More supply with the same demand lowers the price.'),
+      err('It falls only for those farmers with large farms', 'Gave different farmers different prices.', 'There is one price for the same good.'),
+    ],
+    hints: ['What happens to market supply when everybody has more?'],
+    working: 'Market supply shifts to the right, so the price falls.',
+    explanation: 'The price is beyond the control of one seller, but it does respond to total supply.',
+  },
+  {
+    stem: 'What can a firm under perfect competition decide for itself?',
+    correct: 'Its output, but not its price',
+    wrong: [
+      err('Its price, but not its output', 'Swapped the two.', 'The market gives the price. The firm chooses how much to sell at it.', true),
+      err('Both its output and its price', 'Gave the firm power over the price.', 'Above the market price it would sell nothing.'),
+      err('Neither its output nor its price', 'Took the output to be fixed by the market.', 'Each firm chooses the output at which it earns most.'),
+    ],
+    hints: ['What does a price taker take?'],
+    working: 'The price is given, and output is the firm’s own choice.',
+    explanation: 'A price taker adjusts its output to the market price.',
+  },
+], [], 3);
 
 // ---------------------------------------------------------------- c3: the equilibrium conditions
 
@@ -210,7 +518,91 @@ export const equilibriumConditionsTemplate = wordTemplate('equilibrium-condition
     working: 'At the first crossing MC is falling, so more output still adds to profit. The second is the equilibrium.',
     explanation: 'Only the crossing where MC cuts MR from below gives maximum profit.',
   },
-]);
+  {
+    stem: 'At its present output a firm’s MR is ₹ 50. Its MC is ₹ 42 and rising. What should it do to earn the highest profit?',
+    correct: 'Produce more, until MC rises to ₹ 50',
+    wrong: [
+      err('Stay here, where the last unit earns ₹ 8', 'Maximised the gap on the last unit, not total profit.', 'The next unit also earns more than it costs, so profit can still grow.', true),
+      err('Produce less, until MC falls below ₹ 42', 'Moved the wrong way.', 'Units that earn more than they cost would be given up.'),
+      err('Stop production, as MR and MC differ', 'Took MR = MC as a test for staying open.', 'A gap between them is a reason to change output, not to close.'),
+    ],
+    hints: ['Does the next unit add more to revenue or to cost?'],
+    working: '₹ 50 is more than ₹ 42, so the next unit adds to profit.',
+    explanation: 'While MR is above MC, more output adds to profit. The firm stops where they are equal.',
+  },
+  {
+    stem: 'At a firm’s present output, MC is rising and is already above MR. What would add to its profit?',
+    correct: 'Producing less than now',
+    wrong: [
+      err('Producing more than now', 'Moved the wrong way.', 'Each further unit costs even more than it earns.', true),
+      err('Keeping output as it is', 'Took the present output to be the best.', 'The last units cost more than they earn, so dropping them helps.'),
+      err('Spending more on fixed factors', 'Looked at a cost that is not in question.', 'The trouble lies in units whose MC is above MR.'),
+    ],
+    hints: ['Is the last unit worth making?'],
+    working: 'The last unit adds more to cost than to revenue.',
+    explanation: 'Output has gone past the point where MR = MC, so the firm should cut back.',
+  },
+  {
+    stem: 'Why is MR = MC not enough by itself to show the most profitable output?',
+    correct: 'The two can also be equal where MC is falling',
+    wrong: [
+      err('The price must also be equal to average cost', 'Took the condition for normal profit as the second condition.', 'A firm can be at its best output with a profit or a loss.', true),
+      err('The two are equal at every output of a price taker', 'Took MR = price for MR = MC.', 'For a price taker MR equals price at every output, and MC changes with output.'),
+      err('The two become equal only when profit is nil', 'Mixed up a marginal and a total.', 'At MR = MC the last unit adds nothing, while total profit is at its highest.'),
+    ],
+    hints: ['An MC curve can cross MR more than once.'],
+    working: 'Where MC is falling through MR, the next units earn more than they cost.',
+    explanation: 'The second condition, a rising MC, picks out the right crossing.',
+  },
+  {
+    stem: 'In the short run a firm’s MR equals its rising MC and its price covers average variable cost, yet it makes a loss. What does this tell us?',
+    correct: 'This output keeps its loss as small as it can be',
+    wrong: [
+      err('It cannot be in equilibrium while it makes a loss', 'Thought that equilibrium needs a profit.', 'Equilibrium is the best output there is, and the best may still be a loss.', true),
+      err('It should raise its output until the loss is gone', 'Went past MR = MC.', 'Further units would cost more than they earn and add to the loss.'),
+      err('It should stop production in the short run', 'Ignored the variable cost.', 'The price covers average variable cost, so closing would lose more.'),
+    ],
+    hints: ['Would any other output be better?'],
+    working: 'More or less output would both make the loss larger.',
+    explanation: 'The same two conditions give the highest profit or the lowest loss.',
+  },
+  {
+    stem: 'The last unit made adds ₹ 90 to revenue and ₹ 90 to cost, and MC is rising. What can be said of total profit?',
+    correct: 'It is at its highest',
+    wrong: [
+      err('It is nil', 'Mixed up the profit on one unit with total profit.', 'The last unit adds nothing, but earlier units earned more than they cost.', true),
+      err('It is still rising', 'Went past the point of equality.', 'The next unit will cost more than ₹ 90 and cut the profit.'),
+      err('It is already falling', 'Placed the firm past its best output.', 'It begins to fall only with the next unit.'),
+    ],
+    hints: ['What did the units before this one add, and what will the next one do?'],
+    working: 'MR = MC = ₹ 90, and MC is rising.',
+    explanation: 'Both conditions are met, so no other output gives more profit.',
+  },
+  {
+    stem: 'For a price taker, why can MR = MC also be written as price = MC?',
+    correct: 'Each further unit brings in just the market price',
+    wrong: [
+      err('The firm sets its price equal to its marginal cost', 'Took the firm for a price maker.', 'The market sets the price, and the firm adjusts its output until MC equals it.', true),
+      err('Marginal cost is equal to the price at every output', 'Took the equilibrium for every output.', 'MC changes with output and equals the price only at some outputs.'),
+      err('Average cost is the same at every level of output', 'Brought in average cost.', 'The reason lies in revenue and not in average cost.'),
+    ],
+    hints: ['What is MR when the price does not change?'],
+    working: 'Selling one more unit adds exactly its price, so MR = price.',
+    explanation: 'A constant price makes marginal revenue equal to it.',
+  },
+  {
+    stem: 'In the second condition of equilibrium, what does “MC cuts MR from below” mean?',
+    correct: 'MC is below MR before that output and above it after',
+    wrong: [
+      err('MC is above MR before that output and below it after', 'Reversed the second condition.', 'That is a cut from above, where more output still adds to profit.', true),
+      err('MC is below MR at that output and at all the others', 'Took a crossing for a gap.', 'At a crossing the two are equal.'),
+      err('MC is at its lowest at that output and rises after', 'Took the lowest MC for the crossing.', 'MC has passed its lowest point well before it cuts MR from below.'),
+    ],
+    hints: ['Follow the MC curve from left to right.'],
+    working: 'MC comes up from under the MR line and goes above it.',
+    explanation: 'Before the crossing each unit adds to profit, and after it each unit cuts profit.',
+  },
+], [], 2);
 
 // ---------------------------------------------------------------- c5: a price against the costs
 
@@ -306,9 +698,81 @@ const LONG_ITEMS: WordItem[] = [
     working: 'Price settles at the lowest LAC, where it also equals marginal cost.',
     explanation: 'Consumers pay the lowest possible price, P = MC, one of the marks of optimal allocation.',
   },
+  {
+    stem: 'Why can supernormal profit not last under perfect competition?',
+    correct: 'New firms are free to enter',
+    wrong: [
+      err('Old firms cut prices to win buyers', 'Assumed that firms compete by setting prices.', 'Each firm takes the market price. It is the extra supply of new firms that lowers it.', true),
+      err('Buyers move to a better product', 'Took the products to differ.', 'All sellers offer the same product.'),
+      err('The State taxes such profit away', 'Brought in the government.', 'No tax is needed for this result.'),
+    ],
+    hints: ['What does a profit do to firms outside the industry?'],
+    working: 'New firms come in, market supply rises and the price falls.',
+    explanation: 'Free entry removes supernormal profit in the long run.',
+  },
+  {
+    stem: 'Under perfect competition the price has settled at the lowest LAC of every firm. What happens to the number of firms now?',
+    correct: 'It stays the same, as firms earn normal profit',
+    wrong: [
+      err('It rises, as firms outside still see a profit', 'Took normal profit for supernormal profit.', 'Normal profit is just enough to keep firms in. It does not draw in new ones.', true),
+      err('It falls, as firms earn nothing for their owners', 'Forgot that cost includes normal profit.', 'At this price the owners do earn a normal profit.'),
+      err('It falls to one, as the strongest firm is left', 'Described the growth of a monopoly.', 'No firm has an advantage that drives out the rest.'),
+    ],
+    hints: ['Is there any reason to enter or to leave?'],
+    working: 'Price = lowest LAC gives normal profit only.',
+    explanation: 'With normal profit nobody gains by entering or leaving, so the industry is at rest.',
+  },
+  {
+    stem: 'What is meant by an optimum firm?',
+    correct: 'One that produces at its lowest long-run average cost',
+    wrong: [
+      err('One that earns the largest supernormal profit', 'Took the best size for the highest profit.', 'The word is about cost per unit and not about profit.', true),
+      err('One that has the largest output in its industry', 'Took the largest size for the best size.', 'Past a certain size the cost per unit goes up.'),
+      err('One that produces where its marginal cost is lowest', 'Took marginal cost for average cost.', 'The lowest marginal cost comes at a smaller output.'),
+    ],
+    hints: ['Best in what sense? Think of cost per unit.'],
+    working: 'At the lowest point of LAC no other size gives a lower cost per unit.',
+    explanation: 'Under perfect competition every firm becomes an optimum firm in the long run.',
+  },
+  {
+    stem: 'In the long run the price equals average cost under perfect competition. Why do the owners stay in business?',
+    correct: 'Average cost already includes a normal profit',
+    wrong: [
+      err('Free exit does not apply in the long run', 'Denied a feature of perfect competition.', 'Firms can leave, and in the long run they do so if they make a loss.', true),
+      err('They still earn a supernormal profit', 'Left supernormal profit in place.', 'Price equal to average cost leaves none.'),
+      err('Their fixed costs must be paid in any case', 'Took a short-run reason.', 'In the long run no cost is fixed.'),
+    ],
+    hints: ['What is counted in cost when an economist draws LAC?'],
+    working: 'LAC covers all costs, with the owner’s normal profit among them.',
+    explanation: 'The owners earn as much as they could elsewhere, so they have no reason to leave.',
+  },
+  {
+    stem: 'Under perfect competition, why does no firm settle at an output beyond its lowest LAC in the long run?',
+    correct: 'The price would not cover its average cost there',
+    wrong: [
+      err('Its fixed factors would not allow a larger output', 'Took a short-run limit for a long-run one.', 'In the long run every factor can be changed.', true),
+      err('It could not find buyers for the larger output', 'Took the market demand curve for the firm’s.', 'A price taker can sell any quantity at the market price.'),
+      err('The law sets a limit on the size of each firm', 'Brought in a legal rule.', 'No such rule is part of the market.'),
+    ],
+    hints: ['In the long run the price equals the lowest LAC.'],
+    working: 'Beyond the lowest point LAC is higher than the price, so the firm would make a loss.',
+    explanation: 'Only at the lowest LAC does the price just cover the cost.',
+  },
+  {
+    stem: 'What may a firm under perfect competition earn in the short run but not in long-run equilibrium?',
+    correct: 'A supernormal profit or a loss',
+    wrong: [
+      err('A supernormal profit, but never a loss', 'Forgot that a firm can lose in the short run.', 'In the short run a firm may stay open at a loss if the price covers variable cost.', true),
+      err('A loss, but never a supernormal profit', 'Forgot that profit can be high for a time.', 'Before new firms arrive, the price can be above average cost.'),
+      err('A normal profit, but nothing else', 'Swapped the short run and the long run.', 'Normal profit is what is left in the long run.'),
+    ],
+    hints: ['Entry and exit take time. What can happen before that?'],
+    working: 'Firms have had no time to enter or leave, so price and average cost can differ.',
+    explanation: 'Entry and exit remove both profit above normal and losses in the long run.',
+  },
 ];
 
-export const longRunConditionTemplate = wordTemplate('long-run-condition', 'c7', 'easy', LONG_ITEMS);
+export const longRunConditionTemplate = wordTemplate('long-run-condition', 'c7', 'easy', LONG_ITEMS, [], 2);
 
 export const entryExitTemplate: Template<McqQuestion> = {
   ...mcqMeta('entry-exit-adjustment', 'c7', 'medium'),

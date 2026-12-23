@@ -106,8 +106,8 @@ describe('E03 topic pack', () => {
     expect(pack.glossary.length).toBeGreaterThanOrEqual(10);
   });
 
-  it('has 33 templates, all MCQ, with at least 6 at each difficulty', () => {
-    expect(templates).toHaveLength(33);
+  it('has 34 templates, all MCQ, with at least 6 at each difficulty', () => {
+    expect(templates).toHaveLength(34);
     for (const t of templates) expect(t.kind, t.id).toBe('mcq');
     for (const d of ['easy', 'medium', 'complex'] as const) {
       expect(templates.filter((t) => t.kind === 'mcq' && t.difficulty === d).length, d).toBeGreaterThanOrEqual(6);

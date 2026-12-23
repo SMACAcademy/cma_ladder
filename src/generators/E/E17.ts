@@ -6,7 +6,7 @@
 import type { Template } from '../api';
 import { aggregateTemplate, valueOfMoneyTemplate } from './E17.figures';
 import { cambridgeDemandTemplate, cambridgeKTemplate, cambridgePriceTemplate, fisherNewPriceTemplate, fisherVelocityTemplate } from './E17.numeric';
-import { keynesMotiveTemplate, moneyFunctionTemplate } from './E17.theory';
+import { keynesMotiveTemplate, moneyFunctionTemplate, qualityTemplate } from './E17.theory';
 import {
   barterPairTemplate,
   barterTemplate,
@@ -27,6 +27,7 @@ export const templates: Template[] = [
   barterTemplate,
   kindTemplate,
   moneyFunctionTemplate,
+  qualityTemplate,
   fisherVelocityTemplate,
   cambridgeDemandTemplate,
   keynesMotiveTemplate,

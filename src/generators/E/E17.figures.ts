@@ -21,7 +21,7 @@ export const PARTS = [
 ] as const;
 
 export const aggregateTemplate: Template<McqQuestion> = {
-  ...mcqMeta('monetary-aggregate', 'c12', 'medium'),
+  ...mcqMeta('monetary-aggregate', 'c12', 'medium', 2),
   generate: withRetries((rng): McqBody | null => {
     const values = [rng.step(2000, 6000, 100), rng.step(1500, 5000, 100), rng.step(50, 300, 10), rng.step(1000, 4000, 100), rng.step(200, 900, 50), rng.step(1000, 4000, 100), rng.step(3000, 9000, 100), rng.step(200, 900, 50)];
     const total = (level: number) => PARTS.reduce((sum, [, l], i) => (l <= level ? sum + (values[i] as number) : sum), 0);
@@ -51,7 +51,7 @@ export const aggregateTemplate: Template<McqQuestion> = {
       prompt: rich(`The figures below are for the imaginary economy of ${economy(rng)}. What is M${level}?`, [
         table(['Item', '₹ crore'], PARTS.map(([name], i) => [name, count(values[i] as number)])),
       ]),
-      conventions: ['M1, M2 and M3 are the measures of the money supply, each wider than the one before.', ILLUSTRATIVE],
+      conventions: ['M1, M2 and M3 here are the Reserve Bank’s newer measures of the money supply, also written NM1, NM2 and NM3, each wider than the one before. Post office savings are not part of them.', ILLUSTRATIVE],
       hints: ['M1 is ready to spend. M2 adds savings and deposits up to one year. M3 adds the longer ones.'],
       working: [{ title: `Items in M${level}`, text: `${parts.join(' + ')} = ${count(answer)}` }],
       explanation: `M${level} is ${crore(answer)}. For these figures M1 is ${crore(m1)}, M2 is ${crore(m2)} and M3 is ${crore(m3)}. Each measure contains the one before it.`,

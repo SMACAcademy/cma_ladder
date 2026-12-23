@@ -227,6 +227,31 @@ describe('E05 probe: answers and slips from the printed question', () => {
     expect(branches.size).toBe(6);
   });
 
+  it('two shifts of unknown size: only what holds for a small and a large shift alike is certain', () => {
+    const seen = new Set<string>();
+    each('E05.two-shifts-of-unknown-size', (q, seed) => {
+      const t = q.prompt.text.toLowerCase();
+      const d = /in favour of|many new buyers/.test(t) ? 1 : /away from|leave the market/.test(t) ? -1 : 0;
+      const s = /better method|new firms start/.test(t) ? 1 : /floods|excise duty|a strike/.test(t) ? -1 : 0;
+      expect(d * s, `seed ${seed}`).not.toBe(0);
+      seen.add(`${d}:${s}`);
+      // Demand 5000 − 3P and supply 1000 + 5P, moved by a small and a large shift in both orders.
+      const moves = [[100, 900], [900, 100]].map(([a, b]) => {
+        const [x, y] = [d * (a as number), s * (b as number)];
+        const price = (x - y) / 8;
+        return { price, qty: x - 3 * price };
+      });
+      const holds: Record<string, boolean> = {
+        'The price is higher than before': moves.every((m) => m.price > 0),
+        'The price is lower than before': moves.every((m) => m.price < 0),
+        'The quantity is larger than before': moves.every((m) => m.qty > 0),
+        'The quantity is smaller than before': moves.every((m) => m.qty < 0),
+      };
+      for (const o of q.options) expect(holds[o.text], `seed ${seed}: ${o.text}`).toBe(o.id === q.answer);
+    });
+    expect(seen.size).toBe(4);
+  });
+
     it('capacity schedule: both elasticities, the slip options exact to two places', () => {
     each('E05.limited-capacity-supply-schedule', (q, seed) => {
       const [p1, q1, p2, q2, p3, q3] = [cell(q, 0, 0), cell(q, 0, 1), cell(q, 1, 0), cell(q, 1, 1), cell(q, 2, 0), cell(q, 2, 1)] as number[] as [number, number, number, number, number, number];

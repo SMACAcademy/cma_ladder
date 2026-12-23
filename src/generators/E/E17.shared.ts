@@ -107,7 +107,7 @@ export interface BankItem {
 export const FRAMES = [
   (who: string) => `${who} is revising for the Business Economics paper.`,
   (who: string) => `In a class quiz, ${who} is asked this.`,
-  (who: string) => `${who} is making revision notes on why people hold cash.`,
+  (who: string) => `${who} is making revision notes on money.`,
   (who: string) => `${who} wants to check one point before a test.`,
   () => '',
 ] as const;

@@ -101,7 +101,7 @@ const m = (is: Model, near: Model, text: string, because: string, not?: readonly
 export const MODEL_SCENES: Scene<Model>[] = [
   m('cournot', 'stackelberg', 'Each of two spring-water sellers decides how much to bottle, believing that the other’s quantity will not change.', 'The rival’s output is taken as fixed.'),
   m('cournot', 'bertrand', 'Quantity is what each seller chooses, and both treat the quantity of the rival as given.', 'Output is the choice, and the rival’s output is taken as given.', ['stackelberg']),
-  m('cournot', 'collusive', 'Acting alone, two sellers together end up supplying two-thirds of the competitive output.', 'Two-thirds of the competitive output is the Cournot result.', ['stackelberg', 'bertrand']),
+  m('cournot', 'collusive', 'Acting alone, two sellers together end up supplying two-thirds of the competitive output.', 'Two-thirds of the competitive output is the Cournot result.', ['stackelberg']),
   m('stackelberg', 'cournot', 'One seller works out how the other will respond, builds that into its own profit plan and moves first.', 'One seller has taken the rival’s response into account, and so leads.'),
   m('stackelberg', 'collusive', 'With no agreement between them, one of the two sellers becomes the leader and the other the follower.', 'A leader and a follower emerge without collusion.'),
   m('bertrand', 'cournot', 'Two sellers undercut each other little by little until the price is no higher than the cost of production.', 'Price is the weapon, and it can fall to cost.', ['edgeworth']),
