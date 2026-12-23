@@ -135,7 +135,7 @@ export const PLACEMENT: Partial<Record<PaperId, Record<number, readonly PlannedT
     ],
     4: [
       ['E27', 'PESTEL analysis'],
-      ['E28', 'VUCAFU: volatile, uncertain, complex and changing conditions'],
+      ['E28', 'VUCAFU: six conditions of a changing environment'],
     ],
     5: [
       ['M01', 'Introduction to management; stewardship and agency theory'],
