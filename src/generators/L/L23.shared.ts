@@ -77,6 +77,8 @@ export const SIGNS: Stmt[] = [
   F('scan', 'A photograph of a handwritten signature pasted into a file is a digital signature.', 'A digital signature uses a key pair and a hash function; a picture does neither.', 'Took a picture of a signature for a digital signature.'),
   T('equal', 'Where a law asks for a signature, an electronic signature of the prescribed kind satisfies it.', 'Section 5 gives it the same standing, except for documents that the Act excludes.', 'Thought only ink satisfies the law.'),
   F('issuer', 'Any business may issue Digital Signature Certificates to the public without a licence.', 'Certifying Authorities need a licence from the Controller of Certifying Authorities.', 'Forgot the licence.'),
+  T('proof', 'A court presumes that an electronic agreement signed electronically by both sides was made by them.', 'Section 85 of the Bharatiya Sakshya Adhiniyam, 2023 says so. The other side may still prove that it was not.', 'Thought an electronic signature must be proved afresh in every case.'),
+  F('proof', 'A court must accept what a signature certificate says, even against clear proof that it is wrong.', 'Section 87 of the Bharatiya Sakshya Adhiniyam, 2023 only presumes it to be correct until the contrary is proved.', 'Took a presumption for final proof.'),
   T('aadhaar', 'Signing online through Aadhaar e-KYC is a recognised form of electronic signature.', 'The Second Schedule to the Act lists this technique.', 'Thought only a token with a key pair is recognised.'),
   F('share', 'The holder of a digital signature may freely give the private key to colleagues.', 'The holder must take reasonable care to keep control of the private key.', 'Treated the private key like the public key.'),
 ];

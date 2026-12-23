@@ -8,6 +8,8 @@ const APP = 'Appellate jurisdiction';
 const WRIT = 'Writ jurisdiction';
 const ADV = 'Advisory jurisdiction';
 const SUP = 'Power of superintendence';
+const PUN = 'Power to punish for contempt';
+const REV = 'Power of review';
 
 const power = classScene({
   [ORIG]: 'Original jurisdiction is the power to hear a case first, before any other court.',
@@ -15,6 +17,8 @@ const power = classScene({
   [WRIT]: 'Writ jurisdiction is the power to issue orders such as mandamus to protect rights.',
   [ADV]: 'Advisory jurisdiction is the Supreme Court’s power to give an opinion the President asks for.',
   [SUP]: 'Superintendence is a High Court’s power to supervise the courts below it.',
+  [PUN]: 'The power to punish for contempt protects the authority of the court when its orders are defied.',
+  [REV]: 'Review is the power of a court to look again at its own judgment.',
 });
 
 export const POWERS: Scene[] = [
@@ -26,6 +30,50 @@ export const POWERS: Scene[] = [
   power('habeas', 'A person is held without lawful authority. A relative asks the Supreme Court to order that the person be produced and freed.', WRIT, 'This is the writ of habeas corpus, which protects personal liberty.', [APP, 'Forgot that there is no judgment to challenge.'], [ADV, 'Took a petition for a request for an opinion.'], [SUP, 'Mixed up the custody of a person with the supervision of courts.']),
   power('opinion', 'The President refers a doubtful question of law of public importance to the Supreme Court and asks for its view.', ADV, 'Only the President can seek such an opinion.', [ORIG, 'Took a question for a dispute between parties.'], [APP, 'Forgot that no decision is being challenged.'], [WRIT, 'Took a question for a claim to a right.']),
   power('inspect', 'A High Court calls for returns from the courts below it and lays down the forms in which their registers are kept.', SUP, 'Calling for returns and settling forms are part of supervising the subordinate courts.', [APP, 'Took general supervision for the hearing of an appeal.'], [WRIT, 'Took general supervision for an order to protect a right.'], [ORIG, 'Took supervision for the trial of a case.']),
+  power('defy', 'A High Court orders {co} Limited to stop dumping waste. Its directors read the order and openly go on dumping. The High Court takes action against them.', PUN, 'Wilful disobedience of a court’s order is contempt of court.', [SUP, 'Mixed up the supervision of lower courts with action against those who defy an order.'], [APP, 'Forgot that no decision of a lower court is being challenged.'], [WRIT, 'Took the punishment for defying an order for the order itself.']),
+  power('undertaking', '{p} promises the Supreme Court in writing not to sell a house while a case is pending, and then knowingly sells it. The Court calls {p} to answer for this.', PUN, 'Wilful breach of an undertaking given to a court is contempt of court.', [ORIG, 'Took the breach for a new dispute between parties.'], [REV, 'Mixed up punishing a person with looking again at a judgment.'], [ADV, 'Took a charge for a request for an opinion.']),
+  power('again', 'The Supreme Court is asked to look again at a judgment that it gave last month, because the judgment has a plain error on its face.', REV, 'A court that looks again at its own judgment uses the power of review.', [APP, 'Mixed up a second look by the same court with an appeal to a higher one.'], [ORIG, 'Took the request for a new case.'], [SUP, 'Mixed up a court’s own judgment with the work of lower courts.']),
+];
+
+// ---------------------------------------------------------------- c1: which Article gives the power
+
+const article = classScene({
+  'Article 32': 'Article 32 lets a person move the Supreme Court to enforce a fundamental right.',
+  'Article 129': 'Article 129 makes the Supreme Court a court of record, with power to punish for contempt of itself.',
+  'Article 131': 'Article 131 gives the Supreme Court its original jurisdiction in disputes between the Union and States.',
+  'Article 136': 'Article 136 lets the Supreme Court give special leave to appeal.',
+  'Article 137': 'Article 137 lets the Supreme Court review its own judgment or order.',
+  'Article 141': 'Article 141 makes the law declared by the Supreme Court binding on all courts.',
+  'Article 143': 'Article 143 lets the President ask the Supreme Court for its opinion.',
+  'Article 215': 'Article 215 makes every High Court a court of record, with power to punish for contempt of itself.',
+  'Article 226': 'Article 226 lets a High Court issue writs.',
+  'Article 227': 'Article 227 gives a High Court superintendence over the courts and tribunals in its territory.',
+});
+
+export const ARTICLES: Scene[] = [
+  article('sc-writ', '{p} goes straight to the Supreme Court for a writ to enforce a fundamental right.', 'Article 32', 'Article 32 gives the right to move the Supreme Court to enforce a fundamental right.', ['Article 226', 'Mixed up the Supreme Court with a High Court.'], ['Article 136', 'Took a writ petition for an appeal by special leave.'], ['Article 131', 'Took a claim to a right for a dispute between governments.']),
+  article('hc-writ', '{p} asks a High Court for a writ ordering a city office to issue a licence that the law entitles {p} to.', 'Article 226', 'Article 226 lets a High Court issue writs for fundamental rights and for other purposes.', ['Article 32', 'Mixed up a High Court with the Supreme Court.'], ['Article 227', 'Mixed up a writ against an office with the supervision of courts.'], ['Article 215', 'Took a writ petition for a case of contempt.']),
+  article('watch', 'A High Court calls for returns from every civil court and tribunal in its territory and settles the forms they must use.', 'Article 227', 'Article 227 gives a High Court superintendence over the courts and tribunals in its territory.', ['Article 226', 'Mixed up supervising courts with issuing writs.'], ['Article 141', 'Mixed up supervision with binding precedent.'], ['Article 215', 'Mixed up supervision with contempt.']),
+  article('sc-contempt', 'A company knowingly disobeys an order of the Supreme Court, which now takes action for contempt of itself.', 'Article 129', 'Article 129 gives the Supreme Court the power to punish for contempt of itself.', ['Article 215', 'Mixed up the Supreme Court with a High Court.'], ['Article 137', 'Mixed up punishing contempt with reviewing a judgment.'], ['Article 141', 'Took disobeying an order for ignoring a precedent.']),
+  article('hc-contempt', 'A company knowingly disobeys an order of a High Court, which now takes action for contempt of itself.', 'Article 215', 'Article 215 gives a High Court the power to punish for contempt of itself.', ['Article 129', 'Mixed up a High Court with the Supreme Court.'], ['Article 227', 'Mixed up contempt with the supervision of courts.'], ['Article 226', 'Mixed up punishing contempt with issuing a writ.']),
+  article('dispute', 'The Union and a State dispute a legal right, and the case starts in the Supreme Court.', 'Article 131', 'Article 131 gives the Supreme Court original jurisdiction in such a dispute.', ['Article 143', 'Took a dispute for a request for an opinion.'], ['Article 136', 'Took a new case for an appeal.'], ['Article 32', 'Took a dispute between governments for a claim to a fundamental right.']),
+  article('review', 'The Supreme Court is asked to look again at a judgment of its own.', 'Article 137', 'Article 137 gives the Supreme Court the power to review its own judgment or order.', ['Article 136', 'Mixed up review with an appeal.'], ['Article 129', 'Mixed up review with contempt.'], ['Article 141', 'Mixed up changing a judgment with following it.']),
+  article('binding', 'A District Judge has to follow the law that the Supreme Court has declared.', 'Article 141', 'Article 141 makes the law declared by the Supreme Court binding on all courts.', ['Article 227', 'Mixed up precedent with supervision by the High Court.'], ['Article 137', 'Mixed up following a judgment with reviewing it.'], ['Article 129', 'Took the duty to follow a ruling for a matter of contempt.']),
+  article('opinion', 'The President asks the Supreme Court for its opinion on a question of law of public importance.', 'Article 143', 'Article 143 gives the Supreme Court its advisory jurisdiction.', ['Article 131', 'Took a question for a dispute.'], ['Article 137', 'Took a new question for the review of an old judgment.'], ['Article 32', 'Took a question for a claim to a fundamental right.']),
+  article('leave', '{p}, who has no other right of appeal, asks the Supreme Court for special leave to appeal against the order of a tribunal.', 'Article 136', 'Article 136 lets the Supreme Court, at its discretion, give special leave to appeal.', ['Article 137', 'Mixed up an appeal with the review of the Court’s own judgment.'], ['Article 227', 'Mixed up an appeal with supervision by a High Court.'], ['Article 131', 'Took an appeal for a case that starts in the Supreme Court.']),
+];
+
+export const ARTICLE_PAIRS = [
+  { a: 'Article 32', b: 'Writs of the Supreme Court for fundamental rights' },
+  { a: 'Article 129', b: 'Contempt of the Supreme Court' },
+  { a: 'Article 131', b: 'Disputes between the Union and States' },
+  { a: 'Article 136', b: 'Special leave to appeal' },
+  { a: 'Article 137', b: 'Review by the Supreme Court of its own judgment' },
+  { a: 'Article 141', b: 'Law declared by the Supreme Court binds all courts' },
+  { a: 'Article 143', b: 'Opinion given to the President' },
+  { a: 'Article 215', b: 'Contempt of a High Court' },
+  { a: 'Article 226', b: 'Writs of a High Court' },
+  { a: 'Article 227', b: 'Supervision of the lower courts by a High Court' },
 ];
 
 // ---------------------------------------------------------------- c4: which forum
@@ -126,4 +174,4 @@ export const PAIRS = [
   { a: 'Judicial Magistrate of the first class (conviction)', b: 'Court of Session' },
 ];
 
-export const SCENES: Record<string, Scene[]> = { POWERS, FORUMS, METHODS, OUTCOMES, RULINGS };
+export const SCENES: Record<string, Scene[]> = { POWERS, ARTICLES, FORUMS, METHODS, OUTCOMES, RULINGS };

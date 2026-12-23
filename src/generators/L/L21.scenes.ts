@@ -30,6 +30,50 @@ export const LISTS: Scene[] = [
   list('new', 'A law is planned on a new kind of activity that appears in none of the three lists.', REST, 'A subject outside all three lists falls to Parliament’s residuary power.', [STATE, 'Gave unlisted subjects to the States.'], [BOTH, 'Thought an unlisted subject is shared.'], [NOBODY, 'Thought a subject outside the lists is closed to every legislature.']),
 ];
 
+// ---------------------------------------------------------------- c1: which Article of the Constitution
+
+const article = classScene({
+  'Article 13': 'Article 13 makes a law void so far as it takes away a fundamental right.',
+  'Article 79': 'Article 79 sets up Parliament: the President and two Houses.',
+  'Article 107': 'Article 107 lays down how Bills are introduced and passed in Parliament.',
+  'Article 123': 'Article 123 lets the President make an ordinance.',
+  'Article 168': 'Article 168 sets up the Legislature of each State.',
+  'Article 213': 'Article 213 lets the Governor of a State make an ordinance.',
+  'Article 245': 'Article 245 fixes the area for which Parliament and the State Legislatures can make laws.',
+  'Article 246': 'Article 246 divides the subjects of law by the three lists.',
+  'Article 254': 'Article 254 settles a conflict between a central law and a State law.',
+  'Article 312': 'Article 312 deals with the All-India Services.',
+  'Article 368': 'Article 368 deals with amending the Constitution.',
+});
+
+export const ARTICLES: Scene[] = [
+  article('bill', 'An ordinary Bill on seed quality is introduced in the Rajya Sabha. It must be agreed to by both Houses.', 'Article 107', 'Article 107 deals with the introduction and passing of Bills in Parliament.', ['Article 368', 'Took an ordinary Bill for an amendment of the Constitution.'], ['Article 123', 'Mixed up a Bill with an ordinance.'], ['Article 245', 'Took the power to make laws for the steps of a Bill.']),
+  article('president', 'Parliament is not in session. The President is satisfied that action cannot wait and makes a law with the force of an Act.', 'Article 123', 'Article 123 gives the President the power to make ordinances.', ['Article 213', 'Mixed up the President with a Governor.'], ['Article 107', 'Mixed up an ordinance with a Bill.'], ['Article 368', 'Took a temporary law for an amendment of the Constitution.']),
+  article('governor', 'A State Legislature is not in session. The Governor is satisfied that action cannot wait and makes a law with the force of a State Act.', 'Article 213', 'Article 213 gives a Governor the power to make ordinances for the State.', ['Article 123', 'Mixed up a Governor with the President.'], ['Article 168', 'Took the make-up of the Legislature for a power of the Governor.'], ['Article 254', 'Mixed up an ordinance with a conflict of laws.']),
+  article('area', 'Parliament can legislate for all of India or a part of it, and a State Legislature for all of its own State or a part of it.', 'Article 245', 'Article 245 fixes the area for which each legislature can make laws.', ['Article 246', 'Mixed up the area of a law with its subject.'], ['Article 79', 'Took the make-up of Parliament for its power to make laws.'], ['Article 107', 'Took the steps of a Bill for the power to make laws.']),
+  article('lists', 'Banking is for Parliament and police is for the States, because the subjects of law are divided into three lists.', 'Article 246', 'Article 246, read with the Seventh Schedule, divides the subjects of law.', ['Article 245', 'Mixed up the subject of a law with its area.'], ['Article 254', 'Mixed up the division of subjects with a conflict of laws.'], ['Article 312', 'Took a rule on public services for one on law-making.']),
+  article('clash', 'An Act of Parliament and a State Act, both on a Concurrent List subject, contradict each other. It must be settled which prevails.', 'Article 254', 'Article 254 ordinarily makes the central law prevail over the State law that conflicts with it.', ['Article 246', 'Stopped at the lists, which let both legislatures act.'], ['Article 13', 'Mixed up a clash with a central law and a clash with a fundamental right.'], ['Article 245', 'Took the area of a law for its rank.']),
+  article('amend', 'Parliament wants to change the words of the Constitution itself. Each House must pass the change by a special majority.', 'Article 368', 'Article 368 gives the power to amend the Constitution and the procedure for it.', ['Article 107', 'Took an amendment of the Constitution for an ordinary Bill.'], ['Article 246', 'Mixed up changing the Constitution with dividing subjects.'], ['Article 13', 'Mixed up changing the Constitution with testing an Act against it.']),
+  article('parliament', 'The legislature of the Union is made up of the President, the Rajya Sabha and the Lok Sabha.', 'Article 79', 'Article 79 says who makes up Parliament.', ['Article 168', 'Mixed up Parliament with a State Legislature.'], ['Article 107', 'Took the steps of a Bill for the make-up of Parliament.'], ['Article 245', 'Took the power of Parliament for its make-up.']),
+  article('state-house', 'The legislature of a State is made up of the Governor and either one House or two.', 'Article 168', 'Article 168 says who makes up the Legislature of a State.', ['Article 79', 'Mixed up a State Legislature with Parliament.'], ['Article 213', 'Took the make-up of the Legislature for a power of the Governor.'], ['Article 246', 'Took the subjects of a State law for the body that makes it.']),
+  article('services', 'The Rajya Sabha resolves that the nation needs a new service shared by the Union and the States. Parliament may now create it.', 'Article 312', 'Article 312 deals with the All-India Services.', ['Article 368', 'Took a resolution of one House for an amendment of the Constitution.'], ['Article 246', 'Took a public service for a subject in the lists.'], ['Article 107', 'Took the resolution for the passing of a Bill.']),
+  article('rights', 'An Act takes away a fundamental right. To that extent it is void.', 'Article 13', 'Article 13 makes a law void so far as it takes away a fundamental right.', ['Article 254', 'Mixed up a clash with a fundamental right and a clash of two laws.'], ['Article 368', 'Mixed up testing an Act with amending the Constitution.'], ['Article 245', 'Took the area of a law for its limits.']),
+];
+
+export const ARTICLE_PAIRS = [
+  { a: 'Article 13', b: 'Laws that take away fundamental rights are void' },
+  { a: 'Article 79', b: 'Who makes up Parliament' },
+  { a: 'Article 107', b: 'Introducing and passing Bills in Parliament' },
+  { a: 'Article 123', b: 'Ordinances made by the President' },
+  { a: 'Article 168', b: 'Who makes up a State Legislature' },
+  { a: 'Article 213', b: 'Ordinances made by a Governor' },
+  { a: 'Article 245', b: 'The area for which each legislature makes laws' },
+  { a: 'Article 246', b: 'Subjects divided by the three lists' },
+  { a: 'Article 254', b: 'Conflict between a central law and a State law' },
+  { a: 'Article 312', b: 'All-India Services' },
+  { a: 'Article 368', b: 'Amendment of the Constitution' },
+];
+
 // ---------------------------------------------------------------- c4: what kind of law is it
 
 const ACT = 'An Act (primary legislation)';
@@ -105,6 +149,7 @@ export const FATES: Scene[] = [
   { id: 'start-other', text: 'A Ministry wants to begin an ordinary Bill on warehouses in the Rajya Sabha.', answer: 'It may do so, because an ordinary Bill can begin in either House', mark: 'either House', wrong: [['It may not, because every Bill begins in the Lok Sabha', 'Applied the Money Bill rule to every Bill.', 'Only Money Bills and certain financial Bills must begin there.'], ['It may do so only if no Lok Sabha member objects', 'Invented a condition.', 'No consent of the other House is needed to introduce a Bill.'], ['It may do so only after an ordinance', 'Mixed up two ways of making law.', 'An ordinance is not a step in passing a Bill.']], rule: 'An ordinary Bill may originate in either House of Parliament.' },
   { id: 'reject', text: 'The Lok Sabha passes an ordinary Bill on lifts. The Rajya Sabha rejects it.', answer: 'The President may call a joint sitting to decide it', mark: 'joint sitting', wrong: [['The Bill becomes an Act, as the Lok Sabha has the last word', 'Used the rule for Money Bills.', 'On an ordinary Bill the two Houses have equal power.'], ['The Bill is sent to the Supreme Court', 'Gave a court a part in passing laws.', 'Courts judge an Act after it is made.'], ['The Speaker alone may certify it as passed', 'Stretched the Speaker’s power.', 'The Speaker certifies Money Bills; that does not pass an ordinary Bill.']], rule: 'Rejection by the other House is a deadlock, which can be settled at a joint sitting.' },
   { id: 'amend', text: 'A Bill to amend the Constitution is passed by the Lok Sabha and rejected by the Rajya Sabha.', answer: 'The Bill fails, because each House must pass it separately', mark: 'separately', wrong: [['The President may call a joint sitting on it', 'Extended the joint sitting to an amendment of the Constitution.', 'The special procedure needs a special majority in each House.'], ['The Bill passes, because the Lok Sabha is directly elected', 'Gave the Lok Sabha the last word.', 'Both Houses must pass it by a special majority.'], ['The Bill is treated as a Money Bill', 'Mixed up two special kinds of Bill.', 'A Money Bill deals only with taxes, borrowing and public funds.']], rule: 'An amendment of the Constitution has to be passed by each House with a special majority, and no joint sitting is allowed.' },
+  { id: 'basic', text: 'Each House passes, by the special majority, an amendment that ends the power of every court to test a law against the Constitution. The amendment is challenged.', answer: 'It can be struck down, as it damages the basic structure', mark: 'basic structure', wrong: [['It stands, because each House passed it by the special majority', 'Thought the right procedure is the only limit.', 'The power to amend does not reach the basic structure of the Constitution.'], ['It stands, because a court may test an Act but not an amendment', 'Put amendments beyond the courts.', 'The Supreme Court can test an amendment too, and has struck some down.'], ['It fails, because Parliament cannot change the Constitution at all', 'Went too far.', 'Article 368 lets Parliament amend any part, so long as the basic structure is left whole.']], rule: 'Parliament can amend the Constitution but cannot destroy its basic structure (Kesavananda Bharati, 1973), and the power of the courts to review laws is part of that structure.' },
   { id: 'assented', text: 'An Act received assent on 12 May. It says that it will come into force on a date to be notified. By 30 June nothing is notified.', answer: 'It is an Act, but it is not yet in force', mark: 'not yet in force', wrong: [['It has been in force since 12 May', 'Took assent for commencement.', 'The Act itself postpones its start to a notified date.'], ['It is still a Bill', 'Thought a Bill becomes an Act only when it starts.', 'Assent made it an Act.'], ['It has lapsed for want of a notification', 'Treated it like an ordinance.', 'An Act does not lapse because its start is delayed.']], rule: 'Assent makes the Act; commencement brings it into operation, and the two can be months apart.' },
   { id: 'default', text: 'A central Act receives assent on 9 March and says nothing about when it starts.', answer: 'It comes into operation on 9 March', mark: 'on 9 March', wrong: [['It comes into operation on 1 April', 'Thought every law starts with the financial year.', 'Only an Act that says so waits for that date.'], ['It never starts until a notification is issued', 'Thought a notification is always needed.', 'It is needed only when the Act asks for one.'], ['It comes into operation six weeks after assent', 'Used the period for an ordinance.', 'Six weeks is the life left to an ordinance after Parliament reassembles.']], rule: 'Under the General Clauses Act, 1897, a central Act with no starting date operates from the day of assent.' },
 ];
@@ -147,4 +192,4 @@ export const PAIRS = [
   { a: 'Repeal clause', b: 'Ends an earlier Act' },
 ];
 
-export const SCENES: Record<string, Scene[]> = { LISTS, KINDS, PIECES, FATES, VALID, WORDS };
+export const SCENES: Record<string, Scene[]> = { LISTS, ARTICLES, KINDS, PIECES, FATES, VALID, WORDS };

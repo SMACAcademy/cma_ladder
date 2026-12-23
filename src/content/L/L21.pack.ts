@@ -46,7 +46,7 @@ function ask(id: string, conceptId: string, difficulty: McqQuestion['difficulty'
 const lesson: LessonBlock[] = [
   {
     type: 'text',
-    md: 'A trader in Nashik is told to keep a stock register in “Form 2”. Who decided that? Not Parliament. An **Act** of Parliament said that traders must keep records “in the prescribed form”, and the Government then made **rules** that contain Form 2. If the form asked for something the Act never allowed, the trader could challenge the form, but not by arguing that it is a nuisance.\n\nThat is the shape of our law: the **Constitution** at the top, **Acts** under it, and **rules, regulations, bye-laws, orders and notifications** under the Acts. Court rulings and settled custom fill in the rest.\n\n**Who may make an Act?** The Seventh Schedule of the Constitution has three lists. The **Union List** (defence, currency, banking) belongs to Parliament. The **State List** (police, agriculture, local government) belongs to the State Legislatures. The **Concurrent List** (contracts, insolvency, education) is open to both, and in a conflict the central law ordinarily prevails. A subject in no list goes to Parliament.',
+    md: 'A trader in Nashik is told to keep a stock register in “Form 2”. Who decided that? Not Parliament. An **Act** of Parliament said that traders must keep records “in the prescribed form”, and the Government then made **rules** that contain Form 2. If the form asked for something the Act never allowed, the trader could challenge the form, but not by arguing that it is a nuisance.\n\nThat is the shape of our law: the **Constitution** at the top, **Acts** under it, and **rules, regulations, bye-laws, orders and notifications** under the Acts. Court rulings and settled custom fill in the rest.\n\n**Who may make an Act?** The Seventh Schedule of the Constitution has three lists. The **Union List** (defence, currency, banking) belongs to Parliament. The **State List** (police, agriculture, local government) belongs to the State Legislatures. The **Concurrent List** (contracts, insolvency, education) is open to both, and in a conflict the central law ordinarily prevails. A subject in no list goes to Parliament.\n\n**A federal structure with a strong centre.** The Union and the States both get their powers from the Constitution, so India is federal. But the centre is strong: Parliament takes the unlisted subjects and, while an Emergency is proclaimed, can make laws on State subjects too. Parliament has two Houses. Every State has a **Legislative Assembly**, and a few also have a **Legislative Council**. Below the State come local bodies: **Panchayats** in rural areas (Part IX) and **Municipalities** in towns and cities (Part IXA). The Union and the States also share the **All-India Services**, such as the Indian Administrative Service.',
   },
   { type: 'why', md: 'A legislature meets for only part of the year and cannot settle every form, fee and technical standard. So it fixes the policy in an Act and hands the detail to others. The price of that convenience is control: whoever receives the power must stay inside it.' },
   {
@@ -69,7 +69,25 @@ const lesson: LessonBlock[] = [
       rows: [
         ['Money Bill', 'Begins only in the Lok Sabha, on the President’s recommendation. The Rajya Sabha has 14 days and can only recommend. No joint sitting; the President does not return it. The Speaker decides whether a Bill is one.'],
         ['Ordinance', 'Made by the President when the two Houses are not both in session, or by a Governor when the State Legislature is not in session. It has the force of an Act but ends six weeks after the legislature reassembles, unless replaced, disapproved or withdrawn earlier.'],
-        ['Amendment of the Constitution', 'Each House separately: more than half of its total membership and at least two-thirds of those present and voting. Some amendments also need half the State Legislatures. No joint sitting.'],
+        ['Amendment of the Constitution', 'Each House separately: more than half of its total membership and at least two-thirds of those present and voting. Some amendments also need half the State Legislatures. No joint sitting. Any part can be amended, but the **basic structure** of the Constitution cannot be destroyed.'],
+      ],
+    },
+  },
+  {
+    type: 'table',
+    table: {
+      caption: 'Articles to know by number',
+      head: ['Article', 'What it deals with'],
+      rows: [
+        ['13', 'A law is void so far as it takes away a fundamental right'],
+        ['79 and 168', 'Who makes up Parliament, and who makes up a State Legislature'],
+        ['107', 'Introducing and passing Bills in Parliament'],
+        ['123 and 213', 'Ordinances: 123 for the President, 213 for a Governor'],
+        ['245', 'The area for which Parliament and the State Legislatures make laws'],
+        ['246', 'The subjects each may deal with, by the three lists of the Seventh Schedule'],
+        ['254', 'Conflict between a central law and a State law'],
+        ['312', 'All-India Services'],
+        ['368', 'Amendment of the Constitution'],
       ],
     },
   },
@@ -126,6 +144,13 @@ const cards: Card[] = [
   card(19, 'c6', 'Schedule', 'Lists, forms or detail at the end of an Act, referred to in a section, with the force of the Act.', 'The Constitution’s Seventh Schedule holds the three lists.', 'Treating it as an unofficial appendix.'),
   card(20, 'c7', '“Notwithstanding” and “subject to”', '“Notwithstanding Section 8”: this provision prevails over Section 8. “Subject to Section 8”: Section 8 prevails over this one.', 'A section “notwithstanding anything in this Act” overrides every other section of the Act.', 'Reading the two the wrong way round.'),
   card(21, 'c7', '“Shall”, “may”, “and”, “or”', '“Shall” ordinarily imposes a duty and “may” gives a choice. “And” needs every condition; “or” needs one.', 'A rebate for a shop that is small and new is lost if it is small but old.', 'Treating “and” as “or”.'),
+  card(22, 'c1', 'Articles 245, 246 and 254', '245: the area for which each legislature makes laws. 246: the subjects, divided by the three lists. 254: which law prevails when a central law and a State law conflict.', 'Police in Kerala: 245 lets Kerala legislate for Kerala, and 246 gives it the subject.', 'Mixing up the area of a law (245) with its subject (246).'),
+  card(23, 'c3', 'Articles 107, 123, 213 and 368', '107: introducing and passing Bills in Parliament. 123: ordinances of the President. 213: ordinances of a Governor. 368: amending the Constitution.', 'A Governor acts between sessions of the State Legislature: Article 213.', 'Swapping 123 and 213.'),
+  card(24, 'c1', 'Is India federal or unitary?', 'Federal in structure: the Constitution divides powers between the Union and the States. But it leans towards the centre, for example through the residuary power and in an Emergency.', 'Each State makes its own law on police, yet only Parliament can deal with an unlisted subject.', 'Taking a strong centre for a unitary system.'),
+  card(25, 'c3', 'What limits the power to amend the Constitution?', 'The special procedure of Article 368, and the basic structure of the Constitution, which no amendment can destroy (Kesavananda Bharati, 1973). Fundamental rights can be amended within that limit.', 'An amendment ending all review of laws by the courts can be struck down.', 'Thinking that the right majority is enough, or that fundamental rights can never be amended.'),
+  card(26, 'c1', 'Legislative Assembly and Legislative Council', 'Every State has an Assembly, elected directly. Some States also have a Council as a second House. Parliament may create or abolish a Council after the Assembly passes a resolution for it.', 'Karnataka has both Houses; Kerala has only an Assembly.', 'Thinking that every State has two Houses.'),
+  card(27, 'c1', 'Panchayats and Municipalities', 'Local self-government. Panchayats serve rural areas (Part IX of the Constitution); Municipalities serve towns and cities (Part IXA). State law gives them their powers.', 'A Municipal Corporation runs a large city.', 'Swapping Part IX and Part IXA.'),
+  card(28, 'c1', 'All-India Services', 'Services common to the Union and the States (Article 312). Parliament may create a new one after the Rajya Sabha resolves, by a two-thirds majority of those present and voting, that the nation needs it.', 'The administrative service (IAS) and the police service (IPS).', 'Thinking that a State or the Lok Sabha alone can create one.'),
 ];
 
 const handwritten: McqQuestion[] = [
@@ -183,7 +208,7 @@ export const pack = definePack({
     questionLevel(T, 3, 'recognition', 'Name the law and its maker', 8, 0.8, { kinds: ['mcq', 'tf'], difficulty: ['easy'], conceptIds: ['c1', 'c2', 'c4'], handwrittenIds: hw(1) }),
     questionLevel(T, 4, 'practice', 'First practice', 8, 0.7, { kinds: ['mcq', 'tf'], difficulty: ['easy'] }),
     questionLevel(T, 5, 'guided', 'Reading an Act', 8, 0.7, { templateIds: ['L21.mcq-part-of-act', 'L21.mcq-match-parts', 'L21.mcq-words-effect', 'L21.tf-parts'] }, { hintsOpen: true }),
-    questionLevel(T, 6, 'medium', 'Bills and their special routes', 8, 0.7, { templateIds: ['L21.mcq-bill-fate', 'L21.mcq-special-wrong', 'L21.tf-special'], handwrittenIds: hw(2) }),
+    questionLevel(T, 6, 'medium', 'Bills and their special routes', 8, 0.7, { templateIds: ['L21.mcq-bill-fate', 'L21.mcq-special-wrong', 'L21.tf-special', 'L21.mcq-match-articles', 'L21.mcq-federal-wrong'], handwrittenIds: hw(2) }),
     questionLevel(T, 7, 'medium', 'Does the rule stand?', 8, 0.7, { templateIds: ['L21.mcq-delegated-valid', 'L21.mcq-limits-wrong', 'L21.mcq-words-effect'], handwrittenIds: hw(3) }),
     questionLevel(T, 8, 'complex', 'Harder questions', 8, 0.7, { kinds: ['mcq'], difficulty: ['complex'], handwrittenIds: hw(4, 5) }),
     questionLevel(T, 9, 'mixed', 'Mixed review', 12, 0.7, { kinds: ['mcq', 'tf'], difficulty: ['easy', 'medium', 'complex'] }),
@@ -201,6 +226,8 @@ export const pack = definePack({
     { term: 'Official Gazette', definition: 'The Government’s official journal, in which Acts, rules and notifications are published.' },
     { term: 'Proviso', definition: 'Words, usually beginning “Provided that”, that carve an exception out of the provision before them.' },
     { term: 'Non obstante clause', definition: 'Words beginning “Notwithstanding” that make a provision override another.' },
+    { term: 'Basic structure', definition: 'The essential features of the Constitution, which no amendment can destroy.' },
+    { term: 'Federal structure', definition: 'A system in which a constitution divides power between a central government and the States.' },
     { term: 'Residuary power', definition: 'Parliament’s power to make laws on subjects found in none of the three lists.' },
   ],
 });

@@ -21,6 +21,22 @@ export const SOURCES: Stmt[] = [
   F('courts', 'Courts enact statutes when the legislature is slow to act.', 'Courts interpret and declare the law; statutes are enacted by legislatures.', 'Mixed up a precedent with a statute.'),
 ];
 
+// ---------------------------------------------------------------- c1: the Union, the States and local bodies
+
+export const FEDERAL: Stmt[] = [
+  T('powers', 'The Union and the States each get their power to make law from the Constitution.', 'This division of powers by a written Constitution is what makes the structure federal.', 'Thought the States hold their powers from Parliament.'),
+  F('powers', 'Parliament can abolish the State List by passing an ordinary Act.', 'The lists are part of the Constitution. Changing them needs an amendment that half of the State Legislatures also ratify.', 'Treated the lists like an ordinary law.'),
+  T('tilt', 'While an Emergency is proclaimed, Parliament can make laws even on State List subjects.', 'India is federal, but with a strong centre; this is one sign of it.', 'Thought the lists can never bend.'),
+  F('tilt', 'India has a unitary system, in which the States only carry out central laws.', 'The States have legislatures and subjects of their own, so the structure is federal, though the centre is strong.', 'Took a strong centre for a unitary system.'),
+  T('house', 'Some States have a second House, called the Legislative Council.', 'Every State has a Legislative Assembly; only some have a Council as well.', 'Thought every State has the same number of Houses.'),
+  F('house', 'Every State must have a Legislative Council as well as a Legislative Assembly.', 'The Council is found only in some States. Parliament may create or abolish one after the Assembly asks for it.', 'Thought every State has two Houses.'),
+  T('village', 'Part IX of the Constitution deals with Panchayats, the local bodies of villages.', 'Part IX covers local self-government in rural areas.', 'Thought village bodies rest only on custom.'),
+  F('town', 'The local bodies of towns and cities are called Panchayats.', 'Those are Municipalities, dealt with in Part IXA; Panchayats, in Part IX, serve rural areas.', 'Mixed up Panchayats and Municipalities.'),
+  T('service', 'The Indian Administrative Service is common to the Union and the States.', 'It is an All-India Service, to which Article 312 applies.', 'Took it for a service of the Union alone.'),
+  F('service', 'A State Legislature can create a new All-India Service.', 'Only Parliament can do so, after the Rajya Sabha resolves by two-thirds of those present and voting that it is needed.', 'Gave a national service to one State.'),
+  T('local', 'A State Legislature decides by law what powers its Municipalities have.', 'Local government is a State List subject, and the Constitution leaves these powers to State laws.', 'Thought Parliament fixes the powers of city bodies.'),
+];
+
 // ---------------------------------------------------------------- c2: from Bill to Act
 
 export const BILLS: Stmt[] = [
@@ -49,6 +65,8 @@ export const SPECIAL: Stmt[] = [
   F('ordinance-life', 'An ordinance of the President stays in force until a court sets it aside.', 'It ceases six weeks after Parliament reassembles, unless replaced by an Act, disapproved or withdrawn earlier.', 'Forgot that an ordinance is temporary.'),
   F('ordinance-when', 'The President may make an ordinance while both Houses of Parliament are in session.', 'The power is available except when both Houses are in session.', 'Forgot the condition for the power.'),
   T('governor', 'The Governor of a State can make an ordinance when the State Legislature is not in session.', 'The Constitution gives a Governor a power like the President’s, limited to the State’s field.', 'Thought only the President can make one.'),
+  T('basic', 'Parliament can amend a part on fundamental rights, but cannot destroy the basic structure.', 'Article 368 reaches every part of the Constitution, but not its basic structure (Kesavananda Bharati, 1973).', 'Thought fundamental rights can never be touched by an amendment.'),
+  F('basic', 'An amendment passed by the right majority in both Houses can never be struck down.', 'A court can strike it down if it destroys the basic structure of the Constitution.', 'Thought the right procedure is the only limit.'),
 ];
 
 // ---------------------------------------------------------------- c4: primary and delegated legislation
@@ -96,4 +114,4 @@ export const PARTS: Stmt[] = [
   F('illustration', 'An illustration can cut down the clear words of the section it illustrates.', 'An illustration shows how the section works; the section’s own words control.', 'Ranked the example above the rule.'),
 ];
 
-export const STATEMENTS: Record<string, Stmt[]> = { SOURCES, BILLS, SPECIAL, DELEGATED, LIMITS, PARTS };
+export const STATEMENTS: Record<string, Stmt[]> = { SOURCES, FEDERAL, BILLS, SPECIAL, DELEGATED, LIMITS, PARTS };

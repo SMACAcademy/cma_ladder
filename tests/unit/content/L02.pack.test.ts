@@ -140,7 +140,7 @@ describe('L02 topic pack', () => {
 
   it('lesson opens with the Narmada Agencies story and has the required blocks', () => {
     const types = pack.lesson.map((b) => b.type);
-    expect(types.filter((t) => t !== 'check' && t !== 'why')).toHaveLength(4);
+    expect(types.filter((t) => t !== 'check' && t !== 'why')).toHaveLength(5);
     expect(types.filter((t) => t === 'why')).toHaveLength(2);
     expect(types.filter((t) => t === 'check')).toHaveLength(2);
     for (const t of ['steps', 'table', 'example'] as const) expect(types).toContain(t);

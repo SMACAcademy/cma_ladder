@@ -116,6 +116,7 @@ interface Situation {
 const SITUATIONS: Situation[] = [
   { re: rx(`^${N} threatens to set fire to the godown of ${N}`), status: 'voidable', who: 2, factor: 'Coercion', slip: 'Undue influence' },
   { re: rx(`^${N} has paid the agreed storage charges`), status: 'voidable', who: 1, factor: 'Coercion', slip: 'Undue influence' },
+  { re: rx(`^${N}, a relative of ${N}, threatens suicide unless`), status: 'voidable', who: 2, factor: 'Coercion', slip: 'None: the consent is free' },
   { re: rx(`threatens to beat up the brother of ${N}`), status: 'voidable', who: 1, factor: 'Coercion', slip: 'None: the consent is free' },
   { re: rx(`a spiritual guide to whom ${N} is deeply devoted`), status: 'voidable', who: 1, factor: 'Undue influence', slip: 'Coercion' },
   { re: rx(`a doctor treating ${N} for a serious illness`), status: 'voidable', who: 1, factor: 'Undue influence', slip: 'Coercion' },
@@ -322,7 +323,7 @@ describe('L04 probe: capacity (c1, c2)', () => {
 
 describe('L04 probe: free consent (c3, c4, c5, c8)', () => {
   it('mcq-coercion-or-undue-influence: every coercion and undue influence situation', () => {
-    probeFactor('L04.mcq-coercion-or-undue-influence', 6);
+    probeFactor('L04.mcq-coercion-or-undue-influence', 7);
   });
 
   it('mcq-presumed-domination: domination is presumed only for authority or trust, and spouses are always the key slip', () => {
@@ -441,7 +442,7 @@ describe('L04 probe: free consent (c3, c4, c5, c8)', () => {
 
 describe('L04 probe: legality and void agreements (c6, c7)', () => {
   it('mcq-unlawful-object: exactly one option has an unlawful object or consideration', () => {
-    const UNLAWFUL = [/arranging the marriage of/, /using influence with officials/, /never to plead limitation/, /selling fake gold coins as genuine/, /illegal gambling den/, /work for .* unpaid for five years/];
+    const UNLAWFUL = [/arranging the marriage of/, /using influence with officials/, /never to plead limitation/, /selling fake gold coins as genuine/, /illegal gambling den/, /work for .* unpaid for five years/, /drop a prosecution for robbery/];
     const seen = new Set<RegExp>();
     for (const seed of SEEDS) {
       const q = build<McqQuestion>('L04.mcq-unlawful-object', seed);

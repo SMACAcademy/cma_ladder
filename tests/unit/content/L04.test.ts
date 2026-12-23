@@ -42,6 +42,7 @@ const IDS: [string, Question['kind'], Question['difficulty'], string][] = [
   ['L04.mcq-void-three', 'mcq', 'complex', 'c7'],
   ['L04.mcq-minor-claims', 'mcq', 'complex', 'c1'],
   ['L04.mcq-consent-cases', 'mcq', 'complex', 'c4'],
+  ['L04.mcq-void-cases', 'mcq', 'complex', 'c7'],
 ];
 
 function byId(id: string): Template {
@@ -191,6 +192,7 @@ describe('L04 hand-checked rulings', () => {
   it('rules on each situation as worked out by hand', () => {
     const expected: Record<string, ['void' | 'voidable' | 'valid', string | null]> = {
       'co-godown': ['voidable', 'Coercion'],
+      'co-suicide': ['voidable', 'Coercion'],
       'co-goods': ['voidable', 'Coercion'],
       'co-stranger': ['voidable', 'Coercion'],
       'ui-guide': ['voidable', 'Undue influence'],

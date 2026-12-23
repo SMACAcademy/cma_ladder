@@ -157,7 +157,7 @@ const lesson: LessonBlock[] = [
       '**From the story to the rules**',
       '• **Who performs.** The parties must perform or offer to perform (Section 37), and on death the promise binds the representatives unless a contrary intention appears. A promise resting on personal skill must be performed by the promisor; any other may be performed through a competent person (Section 40). On death the representatives answer only up to the value of what they inherit. A promisee who accepts performance from a third person cannot then enforce it against the promisor, to the extent accepted (Section 41). A debtor cannot pass a liability to someone else by assigning it. Any one joint promisor can be compelled to perform the whole, and the others must then contribute equally; a default falls equally on the rest (Sections 42 to 44). Joint promisees hold the right together, and after a death the representative joins the survivor (Section 45).',
       '• **Time and place.** No time fixed: a reasonable time (Section 46). A day fixed: usual hours of business (Sections 47 and 48). No place fixed: ask the promisee to appoint a reasonable place (Section 49). The promisee may prescribe or sanction any manner or time (Section 50). If time is of the essence, a failure on time makes the contract voidable; if not, the promisee gets compensation only (Section 55).',
-      '• **Reciprocal promises.** Promises to be performed together: neither need perform unless the other is ready and willing (Section 51). Otherwise the order is the one the contract fixes or the transaction requires (Section 52). Preventing the other party makes the contract voidable at that party’s option (Section 53). A party who fails in the earlier promise cannot claim the later one (Section 54).',
+      '• **Reciprocal promises.** Promises to be performed together: neither need perform unless the other is ready and willing (Section 51). Otherwise the order is the one the contract fixes or the transaction requires (Section 52). Preventing the other party makes the contract voidable at that party’s option (Section 53). A party who fails in the earlier promise cannot claim the later one (Section 54). If a contract has a lawful set of promises and an unlawful set, the lawful set stands (Section 57). If one promise can be kept in either of two ways and only one is lawful, that one alone can be enforced (Section 58).',
       '• **Discharge.** A contract ends by performance, by agreement (Sections 62 and 63), by impossibility arising later (Section 56), by lapse of time, by operation of law such as death or insolvency, by breach, or by merger of a lesser right in a greater one.',
       '• **Afterwards.** A party who rescinds a voidable contract must restore any benefit received (Section 64), and the rescission must be communicated like a proposal (Section 66). If it turns out that there is no valid agreement, or a contract later becomes void, whoever received an advantage must restore it (Section 65).',
       '• **Tender.** An offer of performance is also called attempted performance. A valid offer that is refused leaves the promisor free of blame and with all its rights (Section 38).',
@@ -300,6 +300,14 @@ const cards: Card[] = [
     back: 'The legal set of promises is a contract. Only the illegal set is void.',
     example: `A sale of a godown for ${r(700000)} stands, though a further promise tied to storing smuggled goods is void.`,
     usualMistake: 'Letting the illegal part spoil the whole contract.',
+  },
+  {
+    id: 'L05-k27',
+    conceptId: 'c3',
+    front: 'What if a promise can be kept in either of two ways, one of them unlawful (Section 58)?',
+    back: 'Only the lawful way can be enforced. The promise is called an alternative promise, and its unlawful branch is void.',
+    example: `For ${r(60000)} a seller promises wheat or smuggled watches: the buyer can claim the wheat and nothing else.`,
+    usualMistake: 'Treating the whole promise as void, or letting the promisor choose the unlawful way.',
   },
   {
     id: 'L05-k11',

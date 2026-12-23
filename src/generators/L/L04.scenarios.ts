@@ -77,6 +77,14 @@ export const SCENARIOS: Scenario[] = [
     ground: 'Coercion may be used by any person, even one who is not a party, against any person, so {A} may avoid the agreement under Section 19.',
     factorSlip: { factor: 'none', mistake: 'Held the consent free because the other party made no threat.', why: 'Coercion may be used by any person, even one who is not a party to the agreement, and the threat may be against any person.' },
   },
+  {
+    key: 'co-suicide',
+    facts: '{B}, a relative of {A}, threatens suicide unless {A} gives up all claims to a family shop. {A} signs a release.',
+    factor: 'coercion',
+    status: 'voidable',
+    ground: 'Courts have held that a threat of suicide is coercion under Section 15, so {A} may avoid the release under Section 19.',
+    factorSlip: { factor: 'none', mistake: 'Held the consent free because {A} was in no danger.', why: 'The threat need not be aimed at the person who signs; it is enough that it was made to obtain the agreement.' },
+  },
   // Undue influence
   {
     key: 'ui-guide',

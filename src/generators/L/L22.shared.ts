@@ -18,6 +18,9 @@ export const TOP: Stmt[] = [
   T('watch', 'A High Court supervises the courts and tribunals within its territory.', 'The Constitution gives it superintendence over them, other than military tribunals.', 'Thought the State Government supervises the courts.'),
   F('bench', 'The Supreme Court is bound to follow the earlier decisions of a High Court.', 'Precedent binds downwards; a High Court’s view can only persuade the Supreme Court.', 'Turned the hierarchy upside down.'),
   T('record', 'The Supreme Court and the High Courts can punish for contempt of themselves.', 'Each is a court of record and has this power under the Constitution.', 'Thought contempt is dealt with only by the police.'),
+  F('record', 'Contempt of court is a matter of manners and carries no punishment.', 'Under the Contempt of Courts Act, 1971 it can bring imprisonment of up to six months, a fine, or both.', 'Thought contempt cannot be punished.'),
+  T('review', 'The Supreme Court can review a judgment that it has itself given.', 'Article 137 gives this power. It is used on narrow grounds, such as a plain error on the face of the judgment.', 'Thought a judgment of the highest court can never be looked at again.'),
+  F('review', 'A request for review is heard by a court higher than the one that gave the judgment.', 'Review is a second look by the same court; an appeal goes to a higher one.', 'Mixed up review with an appeal.'),
   F('state', 'Every State must have a High Court that serves no other State.', 'Parliament may set up one High Court for two or more States, and some High Courts do serve more than one.', 'Thought one State always means one High Court.'),
 ];
 
@@ -33,6 +36,7 @@ export const CIVIL: Stmt[] = [
   T('again', 'A matter finally decided between the parties cannot be tried again between them.', 'This is the rule of res judicata: one matter is decided once.', 'Thought a loser can simply file again.'),
   F('again', 'A party who loses a suit may file the same suit again in another court of equal rank.', 'Res judicata bars it; the remedy is an appeal.', 'Mixed up an appeal with a fresh suit.'),
   T('district', 'The court of the District Judge is the principal civil court of a district.', 'It hears original cases within its powers and appeals from the civil judges below it.', 'Placed the civil judges above it.'),
+  T('small', 'A Court of Small Causes deals with small money claims by a quicker procedure.', 'Such courts exist in some places to keep small claims away from the longer procedure of an ordinary suit.', 'Thought every claim follows the full procedure.'),
   F('police', 'A civil suit begins when the police file a report in court.', 'A civil suit begins when the plaintiff presents a plaint; a police report belongs to a criminal case.', 'Mixed up civil and criminal procedure.'),
 ];
 
@@ -63,6 +67,7 @@ export const ADR: Stmt[] = [
   T('signed', 'A settlement signed in a conciliation under the Act of 1996 has the effect of an award.', 'It is treated as an arbitral award on agreed terms, so it can be enforced.', 'Thought a signed settlement is only a promise.'),
   F('odd', 'An arbitral tribunal may have two or four arbitrators if the parties so agree.', 'The parties may choose the number, but it must not be an even number.', 'Forgot the rule against an even number.'),
   T('refer', 'A court asked to hear a dispute covered by a valid arbitration agreement refers it to arbitration.', 'It does so when a party asks in time, unless it finds that no valid agreement exists.', 'Thought a party can ignore the clause by suing.'),
+  T('pending', 'A civil court can send the parties in a pending suit to try to settle it outside court.', 'Section 89 of the Code of Civil Procedure, 1908 lets the court do so where a settlement looks possible.', 'Thought a suit once filed can end only in a judgment.'),
   F('crime', 'Whether a person is guilty of murder can be settled by arbitration.', 'Guilt of a crime concerns the public, so it is decided only by a criminal court.', 'Thought every dispute can be arbitrated.'),
 ];
 

@@ -162,6 +162,7 @@ describe('L05 probe: every branch of the banks is reached and keyed from the fac
       [/locked the gates/, /may end the contract and claim/],
       [/hired lorries/, /cannot claim the carriage/],
       [/sell a godown/, /^The sale is valid; only/],
+      [/smuggled watches/, /can claim the wheat/],
     ]);
     for (const q of qs) {
       if (!/sell a godown|40 cartons/.test(q.prompt.text)) expect(q.options.map((o) => o.text).join(' ')).not.toMatch(/sale and all/);

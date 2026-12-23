@@ -158,6 +158,8 @@ const lesson: LessonBlock[] = [
       '• **Kinds of damages.** *Ordinary* (natural loss), *special* (from circumstances known when contracting), *exemplary* (only for a broken promise to marry or a bank’s wrongful dishonour of a cheque) and *nominal* (a token sum where a breach caused no loss).',
       '• **Section 74.** Where the contract names a sum for breach, the court gives reasonable compensation not exceeding that sum, whatever the clause is called. A rate of interest that rises on default can be treated as a penalty; a bond for a public duty makes the whole sum payable.',
       '• **Other remedies.** *Rescission* with compensation (Section 75), *quantum meruit* for work done, and the court orders of *specific performance* and *injunction* (Specific Relief Act, 1963). An actual breach discharges the contract; an anticipatory breach does so only when the other party accepts it.',
+      '• **Substituted performance.** Since 1 October 2018, Section 20 of the Specific Relief Act, 1963 lets the injured party have the work done by a third party or by its own agency and recover the cost from the party in breach, unless the contract says otherwise. It must first give at least 30 days’ written notice to perform. Afterwards it cannot ask for specific performance, but it can still claim compensation.',
+      '• **When rescission is refused.** A court may refuse it if the injured party has affirmed the contract, if the parties can no longer be put back where they were, if a third party has gained rights in good faith, for value and without notice, or if only a part that cannot be separated is to be rescinded (Section 27 of the same Act).',
     ].join('\n'),
   },
   {
@@ -171,6 +173,7 @@ const lesson: LessonBlock[] = [
         ['Sum named for breach', 'Reasonable compensation, up to the sum named', 'A building contract with a delay clause', 'Section 74'],
         ['Quantum meruit', 'A reasonable sum for work done', 'An owner stops a contractor halfway', 'General principle of restitution'],
         ['Specific performance', 'An order to perform the promise itself', 'Sale of a particular plot of land', 'Specific Relief Act, 1963'],
+        ['Substituted performance', 'The cost of having the promise performed by someone else', 'A contractor who will not finish the job after 30 days’ notice', 'Specific Relief Act, 1963, Section 20'],
         ['Injunction', 'An order restraining a breach', 'A promise not to perform for a rival', 'Specific Relief Act, 1963'],
       ],
     },
@@ -354,6 +357,22 @@ const cards: Card[] = [
     back: 'An actual breach discharges the contract and gives a right to damages. An anticipatory breach does so only when the other party accepts the refusal; until then the contract goes on, and the promisor may still perform.',
     example: `A seller of ${r(90000)} of cloth refuses in May, is not taken at the word, and delivers on the due date in July: there is no claim.`,
     usualMistake: 'Thinking an early refusal ends the contract whatever the other party does.',
+  },
+  {
+    id: 'L06-k18',
+    conceptId: 'c6',
+    front: 'What is substituted performance (Section 20 of the Specific Relief Act, 1963)?',
+    back: 'After a breach, the injured party may have the contract performed by a third party or its own agency and recover the cost actually spent. It must first give at least 30 days’ written notice to perform. It then loses specific performance but keeps the claim to compensation.',
+    example: `A contractor abandons a roof. After notice the owner pays another ${r(150000)} to finish it and claims that sum.`,
+    usualMistake: 'Forgetting the notice, or claiming the cost without having the work done.',
+  },
+  {
+    id: 'L06-k19',
+    conceptId: 'c7',
+    front: 'When may a court refuse to rescind a contract?',
+    back: 'When the party has affirmed it; when the parties cannot be put back where they were; when a third party has gained rights in good faith, for value and without notice; or when only a part that cannot be separated is to be rescinded (Section 27 of the Specific Relief Act, 1963).',
+    example: `A shop bought by a misstatement is mortgaged to a bank for ${r(800000)}; the bank knew nothing, so the sale is not undone.`,
+    usualMistake: 'Thinking that a voidable contract can be rescinded at any time.',
   },
 ];
 
@@ -663,6 +682,7 @@ const glossary = [
   { term: 'Liquidated damages and penalty', definition: 'A sum named in the contract as payable on breach; under Section 74 either way the court allows reasonable compensation not exceeding it.' },
   { term: 'Quantum meruit', definition: '“As much as is earned”: a reasonable sum for work done, claimed by a party not in default.' },
   { term: 'Specific performance', definition: 'A court order directing the party in breach to carry out the promise itself.' },
+  { term: 'Substituted performance', definition: 'Having a broken promise performed by someone else and recovering the cost from the party in breach, after written notice.' },
   { term: 'Injunction', definition: 'A court order restraining a party from doing an act, often one it promised not to do.' },
   { term: 'Rescission', definition: 'Putting an end to the contract; under Section 75 the party who rightly rescinds may also claim compensation.' },
 ];

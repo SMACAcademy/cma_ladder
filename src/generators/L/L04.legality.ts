@@ -40,6 +40,13 @@ const AGREEMENTS: Agreement[] = [
   { text: '{A}, {B} and {C} agree to share the money they will get by selling fake gold coins as genuine.', unlawful: true, mistake: '', why: 'The object is fraudulent, so it is unlawful under Section 23.' },
   { text: '{B} lets a house to {A} at {Y} a month, knowing it will be an illegal gambling den.', unlawful: true, mistake: '', why: 'The landlord knows the house is let for a purpose forbidden by law, so the object is unlawful under Section 23.' },
   { text: '{A} borrows {Y} and agrees to work for {B} unpaid for five years if an instalment is missed.', unlawful: true, mistake: '', why: 'The consideration involves injury to the person of {A}, so it is unlawful under Section 23.' },
+  { text: '{A} agrees to drop a prosecution for robbery against {B} if {B} pays back the value of what was taken.', unlawful: true, mistake: '', why: 'An agreement to stop a prosecution for such a crime in return for money interferes with justice, so its object is unlawful under Section 23.' },
+  {
+    text: '{A} agrees to withdraw a civil suit over an unpaid bill if {B} pays {Y} in full settlement.',
+    unlawful: false,
+    mistake: 'Confused settling a civil claim with stopping a prosecution.',
+    why: 'Parties are free to settle a money claim between themselves; only a bargain to stifle a prosecution is against public policy.',
+  },
   {
     text: '{A}, knowing its true worth and acting freely, sells a house to {B} for {X}, well below its market value.',
     unlawful: false,
@@ -81,7 +88,7 @@ const AGREEMENTS: Agreement[] = [
 const UNLAWFUL_ASK = 'Which of these agreements is void because its object or consideration is unlawful?';
 
 export const mcqUnlawfulTemplate: Template<McqQuestion> = {
-  ...meta('L04.mcq-unlawful-object', 'c6', 'mcq', 'medium', 1, 2),
+  ...meta('L04.mcq-unlawful-object', 'c6', 'mcq', 'medium', 1, 3),
   generate(rng): Body<McqQuestion> | null {
     const v = pickVars(rng);
     const right = rng.pick(AGREEMENTS.filter((a) => a.unlawful));

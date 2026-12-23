@@ -4,7 +4,7 @@ import { buildQuestion, type Template } from '@/generators/api';
 import { runHarness, visibleStrings } from '@/generators/harness';
 import { templates } from '@/generators/L/L21';
 import { bankFaults, type Scene } from '@/generators/L/L21.kit';
-import { SCENES } from '@/generators/L/L21.scenes';
+import { ARTICLE_PAIRS, SCENES } from '@/generators/L/L21.scenes';
 import { FRAME, STATEMENTS } from '@/generators/L/L21.shared';
 import { mark } from '@/play/marking';
 import { loadDenylist } from '../../../scripts/audit-originality';
@@ -15,9 +15,10 @@ const CONCEPTS = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7'];
 /** The answer to every scene, written from the law and apart from the banks. */
 const KEYS: Record<string, Record<string, string>> = {
   LISTS: { defence: 'Union List', currency: 'Union List', banking: 'Union List', police: 'State List', agriculture: 'State List', town: 'State List', contract: 'Concurrent', insolvency: 'Concurrent', education: 'Concurrent', new: 'residuary' },
+  ARTICLES: { bill: 'Article 107', president: 'Article 123', governor: 'Article 213', area: 'Article 245', lists: 'Article 246', clash: 'Article 254', amend: 'Article 368', parliament: 'Article 79', 'state-house': 'Article 168', services: 'Article 312', rights: 'Article 13' },
   KINDS: { act: 'An Act', 'state-act': 'An Act', ordinance: 'An ordinance', governor: 'An ordinance', rules: 'Rules', 'state-rules': 'Rules', regulations: 'Regulations', council: 'Regulations', byelaw: 'Bye-laws', notification: 'commencement' },
   PIECES: { short: 'short title', preamble: 'preamble', def: 'definition', proviso: 'proviso', proviso2: 'proviso', expl: 'Explanation', ill: 'illustration', sch: 'Schedule', non: 'non obstante', sch2: 'Schedule' },
-  FATES: { returned: 'must now give assent', money: 'taken as passed', 'money-changes': 'without the two', 'start-other': 'either House', reject: 'joint sitting', amend: 'fails', assented: 'not yet in force', default: '9 March' },
+  FATES: { returned: 'must now give assent', money: 'taken as passed', 'money-changes': 'without the two', 'start-other': 'either House', reject: 'joint sitting', amend: 'fails', basic: 'can be struck down', assented: 'not yet in force', default: '9 March' },
   VALID: { beyond: 'fails', conflict: '60 days', subdelegate: 'delegate cannot delegate', laying: 'ceases', retro: 'cannot apply', draft: 'struck down', constitution: 'Constitution', fee: 'stand' },
   WORDS: { notwithstanding: 'Section 12 prevails', subject: 'Section 8 prevails', means: 'No', includes: 'Yes', prescribed: 'rules', deemed: 'after five days', may: 'duty', and: 'No rebate' },
 };
@@ -25,8 +26,9 @@ const KEYS: Record<string, Record<string, string>> = {
 /** Statements that are wrong in law, by their point. Every other statement is right. */
 const WRONG: Record<string, string[]> = {
   SOURCES: ['normally applies to the whole of India', 'belongs to the States', 'always prevails within that State', 'lapsed when', 'Courts enact'],
+  FEDERAL: ['abolish the State List', 'unitary system', 'must have a Legislative Council', 'called Panchayats', 'State Legislature can create'],
   BILLS: ['Only a Minister', 'as soon as the second House', 'is introduced and its title', 'any number of times', 'is in force from the day of assent'],
-  SPECIAL: ['can reject a Money Bill', 'Finance Minister', 'amend the Constitution is settled', 'until a court sets it aside', 'while both Houses'],
+  SPECIAL: ['can reject a Money Bill', 'Finance Minister', 'amend the Constitution is settled', 'until a court sets it aside', 'while both Houses', 'can never be struck down'],
   DELEGATED: ['gave no power', 'basic policy', 'Bye-laws of a municipality are primary', 'circular can take away', 'needs no power'],
   LIMITS: ['later in date', 'no longer check', 'from a date before', 'cannot examine', 'new tax'],
   PARTS: ['override the clear words', 'no legal force', 'every section of the Act', 'covers nothing else', 'cut down the clear words'],
@@ -118,6 +120,18 @@ describe(`${TOPIC} generators`, () => {
         if (q.options.every((o) => o.id === q.answer || o.text.length < answerOf(q).length)) longest++;
       }
       expect(longest / 200, t.id).toBeLessThanOrEqual(0.6);
+    }
+  });
+});
+
+describe(`${TOPIC} Articles by number`, () => {
+  /** What each Article is about, in words of our own from the Constitution as it stands. */
+  const ABOUT: Record<string, RegExp> = { 13: /void/, 79: /up Parliament/, 107: /Bills/, 123: /President/, 168: /State Legislature/, 213: /Governor/, 245: /area/, 246: /lists/, 254: /Conflict/, 312: /Services/, 368: /Amendment/ };
+  it('pairs each Article with its subject', () => {
+    expect(ARTICLE_PAIRS.map((p) => p.a)).toEqual(Object.keys(ABOUT).map((n) => `Article ${n}`));
+    for (const p of ARTICLE_PAIRS) {
+      const fits = Object.entries(ABOUT).filter(([, rx]) => rx.test(p.b)).map(([n]) => `Article ${n}`);
+      expect(fits, p.b).toEqual([p.a]);
     }
   });
 });

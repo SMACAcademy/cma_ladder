@@ -172,6 +172,14 @@ const lesson: LessonBlock[] = [
     table: { head: ['Date', 'Event'], rows: EXAMPLE_TIMELINE.map(([d, e]) => [d, e]) },
   },
   {
+    type: 'text',
+    md: [
+      '**Contracts without a word, and contracts without a choice**',
+      'Not every contract is spoken or written. An **implied** contract is gathered from what people do and the setting they do it in. Many teachers use the name **tacit** contract for one that the parties make by their conduct alone, as when a bank’s machine pays out cash or the hammer falls at an auction.',
+      'A **standard-form** contract is printed by one side in the same words for every customer: a rail ticket, an insurance policy, a loan paper. The customer signs on the dotted line, to “take it or leave it”. Such a contract binds, but the customer must have had fair notice of its terms, a doubtful term is read against the party who drew it up, and a court can refuse to enforce a term that is plainly unfair between unequal parties.',
+    ].join('\n'),
+  },
+  {
     type: 'steps',
     title: 'Working out a case question',
     steps: [
@@ -362,6 +370,22 @@ const cards: Card[] = [
     back: 'They bind if the customer was given fair notice of them, before or when the contract was made. Whether the customer read them does not matter.',
     example: 'A ticket that says “Conditions on the back” on its front gives fair notice; a circular sent two days later does not.',
     usualMistake: 'Thinking that a condition binds only a person who has read it.',
+  },
+  {
+    id: 'L02.card.22',
+    conceptId: 'c3',
+    front: 'Tacit contract',
+    back: 'A contract gathered from the conduct of the parties, with no words exchanged. It is close to an implied contract, and both are agreements.',
+    example: 'Taking cash from a bank’s machine; the fall of the hammer at an auction.',
+    usualMistake: 'Thinking that silence alone makes a contract; there must be conduct that shows consent.',
+  },
+  {
+    id: 'L02.card.23',
+    conceptId: 'c3',
+    front: 'Standard-form contract',
+    back: 'A contract drawn up by one side in fixed terms, which the other can only take or leave. It binds if there was fair notice; doubtful words are read against the party who wrote them, and a court may refuse to enforce a plainly unfair term.',
+    example: 'An insurance policy or a courier’s receipt.',
+    usualMistake: 'Thinking that it is void because the customer could not bargain.',
   },
 ];
 
@@ -618,6 +642,7 @@ const glossary = [
   { term: 'Unilateral contract', definition: 'A contract in which only one side still has a duty when it is made, as when a reward has been earned.' },
   { term: 'Formal contract', definition: 'In English law, a contract that binds because of its form, such as a sealed deed or a court’s record; all others are simple contracts.' },
   { term: 'Special terms', definition: 'Conditions printed on a ticket, receipt or notice, which bind only if fair notice of them is given in time.' },
+  { term: 'Standard-form contract', definition: 'A contract in fixed terms drawn up by one party, which the other can only accept or refuse.' },
   { term: 'Quasi-contract', definition: 'An obligation imposed by law, without any agreement, on a person who receives a benefit not meant as a gift.' },
 ];
 

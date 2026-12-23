@@ -1,6 +1,6 @@
 /**
  * L05 reciprocal promises (c3): the order of performance (Section 52), the effect of default and
- * prevention (Sections 51, 53, 54 and 67), mixed legal and illegal promises (Sections 57 and 58), and
+ * prevention (Sections 51, 53 and 54), mixed legal and illegal promises (Sections 57 and 58), and
  * a seven-mark case.
  */
 import type { McqQuestion } from '@/content/types';
@@ -138,6 +138,8 @@ export const RECIPROCAL = {
   noEffect: 'The contract stands, and neither party owes the other anything',
   allValid: 'Both promises are valid, and {p} can enforce each of them',
   saleOnly: 'The sale is void, but {q} must still pay the further sum',
+  lawfulBranch: '{p} can claim the wheat; the promise of the watches is void',
+  eitherBranch: '{f} may choose, and can perform by handing over the watches',
 } as const;
 
 const DEFAULT_SCENARIOS: McqScenario[] = [
@@ -185,6 +187,17 @@ const DEFAULT_SCENARIOS: McqScenario[] = [
     ],
     rule: 'Under Section 57, where persons reciprocally promise to do things that are legal and also other things that are illegal, the first set is a contract and the second is a void agreement.',
   },
+  {
+    id: 's58',
+    text: '{p} pays {f} {s}. In return {f} promises to deliver to {p} either 40 bags of wheat or a box of smuggled watches. {f} delivers neither.',
+    answer: RECIPROCAL.lawfulBranch,
+    wrong: [
+      err(RECIPROCAL.allVoid, 'Let the unlawful choice spoil the lawful one.', 'Under Section 58 the lawful branch of an alternative promise can be enforced on its own.', true),
+      err(RECIPROCAL.eitherBranch, 'Treated the unlawful choice as open.', 'Goods that are smuggled cannot be a lawful way to perform a promise.'),
+      err(RECIPROCAL.deadVoid, 'Thought an unlawful choice wipes out every claim.', 'The promise of wheat is lawful, so {p} has a claim on it.'),
+    ],
+    rule: 'Under Section 58, where a promise can be performed in one of two ways, one lawful and the other unlawful, only the lawful one can be enforced.',
+  },
 ];
 
 export const DEFAULT_KEY: Record<string, string> = {
@@ -192,6 +205,7 @@ export const DEFAULT_KEY: Record<string, string> = {
   s53: RECIPROCAL.voidable,
   s54: RECIPROCAL.noClaim,
   s57: RECIPROCAL.partValid,
+  s58: RECIPROCAL.lawfulBranch,
 };
 
 export const mcqReciprocalDefaultTemplate = bankMcq({
@@ -199,7 +213,7 @@ export const mcqReciprocalDefaultTemplate = bankMcq({
   conceptId: 'c3',
   difficulty: 'medium',
   ask: 'What is the legal position?',
-  version: 3,
+  version: 4,
   scenarios: DEFAULT_SCENARIOS,
   key: DEFAULT_KEY,
   hints: ['Ask who failed first, and whether that failure stopped the other side.', 'If something illegal is promised, ask whether it can be cut away from the rest.'],
@@ -289,8 +303,8 @@ export const tfReciprocalTemplate = bankTf({
   difficulty: 'medium',
   entries: RECIPROCAL_TF,
   key: RECIPROCAL_TF_KEY,
-  version: 3,
-  hints: ['Sections 51 to 54 and Section 67 settle the order and the effect of default; Sections 57 and 58 deal with an illegal part.'],
+  version: 4,
+  hints: ['Sections 51 to 54 settle the order and the effect of default; Sections 57 and 58 deal with an illegal part.'],
 });
 
 export const reciprocalTemplates: Template[] = [mcqReciprocalOrderTemplate, mcqReciprocalDefaultTemplate, tfReciprocalTemplate];

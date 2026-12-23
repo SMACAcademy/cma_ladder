@@ -27,7 +27,7 @@ const WRONG: Record<string, string[]> = {
   WRAPS: ['never be an acceptance', 'no reasonable notice', 'negotiate line by line', 'in the online cart', 'without the buyer’s consent'],
   SENDER: ['can never be treated', 'stole a password', 'has no effect unless', 'cancels the message at once', 'whose network'],
   CLOCK: ['own drafts', 'only when it is read', 'is never received', 'travelling', 'can never agree'],
-  SIGNS: ['is the wider term', 'made with the public key', 'photograph', 'without a licence', 'freely give'],
+  SIGNS: ['is the wider term', 'made with the public key', 'photograph', 'without a licence', 'freely give', 'even against clear proof'],
   EXCLUDED: ['signs it with a digital', 'can never exist', 'two friends', 'needs no registration', 'supply of goods'],
 };
 

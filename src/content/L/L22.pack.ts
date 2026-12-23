@@ -46,7 +46,7 @@ function ask(id: string, conceptId: string, difficulty: McqQuestion['difficulty'
 const lesson: LessonBlock[] = [
   {
     type: 'text',
-    md: 'Girija in Madurai sells a loom to a buyer in Rajkot, who does not pay. Before any hearing, one plain question must be answered: **which door to knock on?** A civil court, a tribunal, an arbitrator or a Lok Adalat? In which city? This topic is a map of those doors.\n\n**At the top.** The **Supreme Court** hears disputes between the Union and States first (**original** jurisdiction), hears challenges to High Court judgments (**appellate**), issues **writs** to protect fundamental rights under Article 32, and gives an opinion when the President asks for one (**advisory**). A **High Court** hears appeals from its territory, issues writs under Article 226 for fundamental and other legal rights, and supervises the courts below it.',
+    md: 'Girija in Madurai sells a loom to a buyer in Rajkot, who does not pay. Before any hearing, one plain question must be answered: **which door to knock on?** A civil court, a tribunal, an arbitrator or a Lok Adalat? In which city? This topic is a map of those doors.\n\n**At the top.** The **Supreme Court** hears disputes between the Union and States first (**original** jurisdiction, Article 131), hears challenges to High Court judgments (**appellate**, in some cases by its own special leave under Article 136), issues **writs** to protect fundamental rights under Article 32, and gives an opinion when the President asks for one (**advisory**, Article 143). A **High Court** hears appeals from its territory, issues writs under Article 226 for fundamental and other legal rights, and supervises the courts below it (Article 227).\n\n**Contempt and review.** The Supreme Court and every High Court are **courts of record** and can punish **contempt** of themselves (Articles 129 and 215). Disobeying a court’s order on purpose, or breaking a promise given to a court, is civil contempt; acts that attack the court’s authority or obstruct justice are criminal contempt. The Contempt of Courts Act, 1971 allows up to six months’ imprisonment, a fine, or both, and the court may let the person off on a sincere apology. The Supreme Court may also **review** its own judgment (Article 137), but only on narrow grounds such as a plain error. Review is not an appeal: the same court looks again.',
   },
   { type: 'why', md: 'Courts are arranged in levels for two reasons. A mistake at one level can be put right at the next. And if every case began at the top, the few judges there could not do the work that only they can do. That is why a suit starts in the lowest court able to try it.' },
   {
@@ -56,7 +56,7 @@ const lesson: LessonBlock[] = [
       head: ['Civil', 'Criminal'],
       rows: [
         ['Court of the District Judge: principal civil court of the district; also hears appeals from Civil Judges. A further appeal goes to the High Court on a substantial question of law', 'Court of Session: any sentence the law allows; a death sentence needs the High Court’s confirmation. It also hears appeals from Judicial Magistrates'],
-        ['Civil Judges of the senior and junior divisions (names differ between States)', 'Chief Judicial Magistrate: up to 7 years. Judicial Magistrate, first class: up to 3 years. Second class: up to 1 year'],
+        ['Civil Judges of the senior and junior divisions (names differ between States). In some places a Court of Small Causes decides small money claims by a quicker procedure', 'Chief Judicial Magistrate: up to 7 years. Judicial Magistrate, first class: up to 3 years. Second class: up to 1 year'],
         ['Procedure: Code of Civil Procedure, 1908', 'Procedure: Bharatiya Nagarik Suraksha Sanhita, 2023. Offences: Bharatiya Nyaya Sanhita, 2023. Proof: Bharatiya Sakshya Adhiniyam, 2023. All three began on 1 July 2024'],
       ],
     },
@@ -102,7 +102,7 @@ const lesson: LessonBlock[] = [
   },
   {
     type: 'text',
-    md: '**Precedent.** The law declared by the Supreme Court binds every other court in India (Article 141). A High Court’s rulings bind the courts below it in its own territory and only persuade other High Courts. What binds is the **ratio decidendi**, the reason on which the decision rests. A remark in passing is **obiter dictum**.\n\nThree words to keep apart: a decision is **reversed** when it is changed on appeal in the same case; it is **overruled** when a higher court rejects its rule in a later case; and it is **distinguished** when a court finds that the facts before it differ on a point that matters.',
+    md: '**From court to settlement.** A suit already in court can still be settled outside it. Under Section 89 of the Code of Civil Procedure, 1908, if the court sees a chance of settlement it can send the parties to arbitration, conciliation, mediation or a Lok Adalat. It needs the consent of both sides for arbitration or conciliation.\n\n**Precedent.** The law declared by the Supreme Court binds every other court in India (Article 141). A High Court’s rulings bind the courts below it in its own territory and only persuade other High Courts. What binds is the **ratio decidendi**, the reason on which the decision rests. A remark in passing is **obiter dictum**.\n\nThree words to keep apart: a decision is **reversed** when it is changed on appeal in the same case; it is **overruled** when a higher court rejects its rule in a later case; and it is **distinguished** when a court finds that the facts before it differ on a point that matters.',
   },
   {
     type: 'check',
@@ -138,6 +138,12 @@ const cards: Card[] = [
   card(18, 'c7', 'Who is bound by whom', 'Supreme Court: binds all other courts. High Court: binds the courts under it. One High Court only persuades another.', 'A Civil Judge follows the High Court of the same State.', 'Treating a decision of an equal court as binding.'),
   card(19, 'c7', 'Ratio and obiter', 'Ratio decidendi: the reason needed for the decision; it binds. Obiter dictum: a remark in passing.', 'A comment on auctions in a case about cheques is obiter.', 'Thinking every sentence of a judgment binds.'),
   card(20, 'c7', 'Reversed, overruled, distinguished', 'Reversed: changed on appeal in the same case. Overruled: its rule rejected by a higher court in a later case. Distinguished: not applied because the facts differ.', 'A 2015 rule rejected in a different case in 2024 is overruled.', 'Using “overruled” for all three.'),
+  card(21, 'c1', 'Contempt of court', 'Civil: wilful disobedience of a court’s order, or wilful breach of an undertaking given to a court. Criminal: scandalising the court or obstructing justice. Punishment: up to six months’ imprisonment, a fine, or both.', 'A company goes on building after a High Court orders it to stop.', 'Thinking that contempt carries no punishment.'),
+  card(22, 'c1', 'Review by the Supreme Court', 'Article 137: the Court may look again at its own judgment or order, on narrow grounds such as a plain error on its face.', 'A judgment overlooks a section that settles the point.', 'Calling review an appeal; an appeal goes to a higher court.'),
+  card(23, 'c1', 'Articles that come in pairs', 'Writs: 32 for the Supreme Court, 226 for a High Court. Contempt: 129 for the Supreme Court, 215 for a High Court.', 'A High Court punishes a person who defies its order: Article 215.', 'Swapping the numbers of the two courts.'),
+  card(24, 'c1', 'Articles 131, 137, 141 and 227', '131: disputes between the Union and States start in the Supreme Court. 137: it can review its own judgment. 141: its law binds all courts. 227: a High Court supervises the courts below it.', 'Two States dispute a legal right: Article 131.', 'Taking 137 (review) for a right of appeal.'),
+  card(25, 'c2', 'Court of Small Causes', 'A civil court, found in some places, for small money claims. Its procedure is short and the right to appeal is limited.', 'A shop sues for a small unpaid bill.', 'Thinking that it tries small crimes.'),
+  card(26, 'c5', 'Section 89 of the Code of Civil Procedure', 'If a pending suit looks fit for settlement, the court may send the parties to arbitration, conciliation, mediation or a Lok Adalat. Arbitration and conciliation need the consent of both sides.', 'Two partners fighting over accounts are sent to mediation.', 'Thinking that a suit once filed can end only in a judgment.'),
 ];
 
 const handwritten: McqQuestion[] = [
@@ -196,7 +202,7 @@ export const pack = definePack({
     questionLevel(T, 4, 'practice', 'First practice', 8, 0.7, { kinds: ['mcq', 'tf'], difficulty: ['easy'] }),
     questionLevel(T, 5, 'guided', 'Where to sue and where to appeal', 8, 0.7, { templateIds: ['L22.mcq-place-of-suit', 'L22.mcq-match-appeal', 'L22.mcq-which-forum'], handwrittenIds: hw(4) }, { hintsOpen: true }),
     questionLevel(T, 6, 'medium', 'Settling without a trial', 8, 0.7, { templateIds: ['L22.mcq-adr-outcome', 'L22.mcq-lok-wrong', 'L22.mcq-which-method'], handwrittenIds: hw(2) }),
-    questionLevel(T, 7, 'medium', 'Courts and precedent', 8, 0.7, { templateIds: ['L22.mcq-top-wrong', 'L22.mcq-precedent-case', 'L22.tf-precedent', 'L22.tf-criminal'], handwrittenIds: hw(3) }),
+    questionLevel(T, 7, 'medium', 'Courts and precedent', 8, 0.7, { templateIds: ['L22.mcq-top-wrong', 'L22.mcq-which-article', 'L22.mcq-match-articles', 'L22.mcq-precedent-case', 'L22.tf-precedent', 'L22.tf-criminal'], handwrittenIds: hw(3) }),
     questionLevel(T, 8, 'complex', 'Harder questions', 8, 0.7, { kinds: ['mcq'], difficulty: ['complex'], handwrittenIds: hw(5) }),
     questionLevel(T, 9, 'mixed', 'Mixed review', 12, 0.7, { kinds: ['mcq', 'tf'], difficulty: ['easy', 'medium', 'complex'] }),
     questionLevel(T, 10, 'challenge', 'Challenge: exam pace', 12, 0.6, { kinds: ['mcq'], difficulty: ['medium', 'complex'] }, { timerSeconds: 72 }),
@@ -208,6 +214,8 @@ export const pack = definePack({
     { term: 'Decree', definition: 'The formal decision of a civil court on the rights of the parties in a suit.' },
     { term: 'Cause of action', definition: 'The facts that give a person the right to sue.' },
     { term: 'Res judicata', definition: 'The rule that a matter finally decided between the parties cannot be tried again between them.' },
+    { term: 'Contempt of court', definition: 'Defying a court’s order, breaking an undertaking given to it, or attacking its authority or obstructing justice.' },
+    { term: 'Review', definition: 'A second look by a court at its own judgment.' },
     { term: 'Tribunal', definition: 'A body set up by law to decide disputes of one kind.' },
     { term: 'Arbitral award', definition: 'The binding decision of an arbitrator or arbitral tribunal.' },
     { term: 'Mediation', definition: 'A process in which a neutral person helps the parties reach their own settlement.' },

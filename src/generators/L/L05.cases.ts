@@ -60,6 +60,7 @@ const RECIPROCALS: Stmt[] = [
   F('prevent', 'A contract becomes void at once when one party prevents the other from performing.', 'It becomes voidable, and the party prevented has the choice.', 'Treated voidable as void.'),
   F('first', 'A party who fails to do what had to be done first can still claim the other side’s promise.', 'Section 54 denies that claim and makes the party in default pay compensation.', 'Let the party in default claim performance.'),
   F('illegal', 'A contract with one lawful set of promises and one unlawful set is void as a whole.', 'Section 57 keeps the lawful set and avoids only the other.', 'Let the unlawful set spoil the lawful one.'),
+  T('either', 'If a promise can be kept in a lawful way or an unlawful way, only the lawful way can be enforced.', 'This is the rule in Section 58 on alternative promises.', 'Let the unlawful choice spoil the promise.'),
   T('late', 'Where time is not of the essence, a late performance gives a claim for compensation but no right to end the contract.', 'This is the second rule in Section 55.', 'Let any delay end the contract.'),
   F('notice', 'A buyer who accepts late goods in silence can still claim for the delay later on.', 'Section 55 needs notice of the claim when the goods are accepted.', 'Kept the claim alive without notice.'),
 ];
@@ -81,7 +82,7 @@ export const L05_STATEMENTS = { OFFERS, RECIPROCALS, PERFORMERS };
 export const caseTemplates: Template[] = [
   v(which('mcq-tender-right', 'c7', 'easy', 'an offer of performance (tender)', OFFERS, true, ['Section 38: unconditional, at a proper time and place, for the whole, and open to checking.']), 2),
   judge3('mcq-performers-three', 'c1', 'complex', 'who must perform a promise', PERFORMERS, ['Judge each statement on its own before you look at the options.']),
-  v(judge3('mcq-reciprocal-three', 'c3', 'complex', 'reciprocal promises and time', RECIPROCALS, ['Judge each statement on its own before you look at the options.']), 2),
+  v(judge3('mcq-reciprocal-three', 'c3', 'complex', 'reciprocal promises and time', RECIPROCALS, ['Judge each statement on its own before you look at the options.']), 3),
   v(scenes('mcq-impossibility-cases', 'c5', 'complex', 'Does impossibility free the promisor from all liability?', IMPOSSIBLE_SCENES, ['Ask three things: can the act really not be done, did that happen after the contract, and whose doing was it?']), 2),
   scenes('mcq-still-bound', 'c6', 'complex', 'Can the original promise still be enforced?', STILL_SCENES, ['Look for what might have ended it: an agreement of all the parties, a giving up, time, or a rule of law.']),
 ];

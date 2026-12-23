@@ -4,7 +4,7 @@ import { buildQuestion, type Template } from '@/generators/api';
 import { runHarness, visibleStrings } from '@/generators/harness';
 import { templates } from '@/generators/L/L22';
 import { bankFaults, type Scene } from '@/generators/L/L21.kit';
-import { SCENES } from '@/generators/L/L22.scenes';
+import { ARTICLE_PAIRS, SCENES } from '@/generators/L/L22.scenes';
 import { FRAME, STATEMENTS } from '@/generators/L/L22.shared';
 import { mark } from '@/play/marking';
 import { loadDenylist } from '../../../scripts/audit-originality';
@@ -14,7 +14,8 @@ const CONCEPTS = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7'];
 
 /** The answer to every scene, written from the law and apart from the banks. */
 const KEYS: Record<string, Record<string, string>> = {
-  POWERS: { water: 'Original', union: 'Original', 'civil-appeal': 'Appellate', 'hc-appeal': 'Appellate', mandamus: 'Writ', habeas: 'Writ', opinion: 'Advisory', inspect: 'superintendence' },
+  POWERS: { water: 'Original', union: 'Original', 'civil-appeal': 'Appellate', 'hc-appeal': 'Appellate', mandamus: 'Writ', habeas: 'Writ', opinion: 'Advisory', inspect: 'superintendence', defy: 'contempt', undertaking: 'contempt', again: 'review' },
+  ARTICLES: { 'sc-writ': 'Article 32', 'hc-writ': 'Article 226', watch: 'Article 227', 'sc-contempt': 'Article 129', 'hc-contempt': 'Article 215', dispute: 'Article 131', review: 'Article 137', binding: 'Article 141', opinion: 'Article 143', leave: 'Article 136' },
   FORUMS: { oppression: 'National Company Law', cirp: 'National Company Law', tax: 'Income Tax', bank: 'Debts Recovery', phone: 'Consumer', river: 'Green', promotion: 'Central Administrative', sebi: 'Securities Appellate', insurance: 'Consumer', merger: 'National Company Law' },
   METHODS: { clause: 'Arbitration', panel: 'Arbitration', talk: 'Mediation', 'court-med': 'Mediation', propose: 'Conciliation', invite: 'Conciliation', people: 'Lok Adalat', bill: 'Lok Adalat', suit: 'civil suit' },
   OUTCOMES: { 'clause-suit': 'to arbitration', 'wrong-award': 'request fails', 'no-notice': 'set the award aside', even: 'not allowed', 'walk-out': 'may leave', admission: 'cannot', 'lok-appeal': 'No appeal', commercial: 'turned away' },
@@ -23,7 +24,7 @@ const KEYS: Record<string, Record<string, string>> = {
 
 /** Statements that are wrong in law, by their point. Every other statement is right. */
 const WRONG: Record<string, string[]> = {
-  TOP: ['two States', 'Only the Supreme Court', 'hear every appeal', 'follow the earlier decisions of a High Court', 'serves no other State'],
+  TOP: ['two States', 'Only the Supreme Court', 'hear every appeal', 'follow the earlier decisions of a High Court', 'serves no other State', 'carries no punishment', 'heard by a court higher'],
   CIVIL: ['any suit in the High Court', 'always sue in the city', 'both parties agree', 'same suit again', 'police'],
   CRIMINAL: ['only in large cities', 'for life', 'five years', 'defines offences', 'fixes the punishment'],
   ADR: ['tried afresh', 'decides who is right', 'whatever settlement', 'two or four', 'murder'],
@@ -117,6 +118,18 @@ describe(`${TOPIC} generators`, () => {
         if (q.options.every((o) => o.id === q.answer || o.text.length < answerOf(q).length)) longest++;
       }
       expect(longest / 200, t.id).toBeLessThanOrEqual(0.6);
+    }
+  });
+});
+
+describe(`${TOPIC} Articles by number`, () => {
+  /** What each Article is about, in words of our own from the Constitution as it stands. */
+  const ABOUT: Record<string, RegExp> = { 32: /Writs of the Supreme/, 129: /Contempt of the Supreme/, 131: /Disputes/, 136: /leave/, 137: /Review/, 141: /binds/, 143: /President/, 215: /Contempt of a High/, 226: /Writs of a High/, 227: /Supervision/ };
+  it('pairs each Article with its subject', () => {
+    expect(ARTICLE_PAIRS.map((p) => p.a)).toEqual(Object.keys(ABOUT).map((n) => `Article ${n}`));
+    for (const p of ARTICLE_PAIRS) {
+      const fits = Object.entries(ABOUT).filter(([, rx]) => rx.test(p.b)).map(([n]) => `Article ${n}`);
+      expect(fits, p.b).toEqual([p.a]);
     }
   });
 });

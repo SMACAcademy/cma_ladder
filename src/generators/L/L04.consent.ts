@@ -35,7 +35,7 @@ const withKeys = (prefix: string) => SCENARIOS.filter((s) => s.key.startsWith(pr
 
 export const mcqCoercionUndueTemplate = caseMcqTemplate({
   id: 'L04.mcq-coercion-or-undue-influence',
-  version: 2,
+  version: 3,
   conceptId: 'c3',
   difficulty: 'easy',
   ask: FACTOR_ASK,
@@ -392,7 +392,7 @@ export const tfMistakeTemplate = tfTemplate({
 
 export const mcqVoidOrVoidableTemplate = caseMcqTemplate({
   id: 'L04.mcq-void-or-voidable',
-  version: 2,
+  version: 3,
   conceptId: 'c8',
   difficulty: 'medium',
   ask: STATUS_ASK,

@@ -7,6 +7,9 @@ import { CLOCK, EXCLUDED, SENDER, SIGNS, VALID, WRAPS, judge3, match, scenes, tf
 const THE_ACT = ['“The Act” means the Information Technology Act, 2000.'];
 const ONE_BY_ONE = 'Judge each statement on its own before you look at the options.';
 
+/** Raise the version of a template whose bank has changed. */
+const v = <Q extends Template>(t: Q, version: number): Q => ({ ...t, version });
+
 export const templates: Template[] = [
   // Easy
   which('mcq-valid-right', 'c1', 'easy', 'contracts made online', VALID, true, ['Section 10A deals with form; the Contract Act deals with the rest.']),
@@ -21,7 +24,7 @@ export const templates: Template[] = [
   which('mcq-wrap-wrong', 'c2', 'medium', 'online terms and orders', WRAPS, false, ['Ask of each: was there notice, and was there assent?']),
   scenes('mcq-whose-message', 'c3', 'medium', 'What is the position in law?', MESSAGES, ['Section 11 is about who sent it; Section 12 is about acknowledgment.']),
   dispatchTime,
-  which('mcq-sign-wrong', 'c5', 'medium', 'electronic and digital signatures', SIGNS, false, ['Keep the private key and the public key apart.']),
+  v(which('mcq-sign-wrong', 'c5', 'medium', 'electronic and digital signatures', SIGNS, false, ['Keep the private key and the public key apart.']), 2),
   which('mcq-excluded-wrong', 'c6', 'medium', 'documents and the First Schedule', EXCLUDED, false, ['Use the First Schedule as changed in 2022.'], THE_ACT),
   tf('tf-sender', 'c3', 'medium', SENDER, ['Did the sender have authority, and was a condition made?']),
   tf('tf-excluded', 'c6', 'medium', EXCLUDED, ['Use the First Schedule as changed in 2022.'], THE_ACT),
@@ -30,6 +33,6 @@ export const templates: Template[] = [
   placeOfRecord,
   judge3('mcq-sender-three', 'c3', 'complex', 'attribution and acknowledgment', SENDER, [ONE_BY_ONE]),
   judge3('mcq-clock-three', 'c4', 'complex', 'the time and place of electronic messages', CLOCK, [ONE_BY_ONE]),
-  judge3('mcq-sign-three', 'c5', 'complex', 'electronic and digital signatures', SIGNS, [ONE_BY_ONE]),
+  v(judge3('mcq-sign-three', 'c5', 'complex', 'electronic and digital signatures', SIGNS, [ONE_BY_ONE]), 2),
   judge3('mcq-excluded-three', 'c6', 'complex', 'documents and the First Schedule', EXCLUDED, [ONE_BY_ONE], THE_ACT),
 ];
