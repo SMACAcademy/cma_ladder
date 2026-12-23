@@ -95,6 +95,7 @@ export const lendingRateTemplate: Template<McqQuestion> = {
 
 export const bondYieldTemplate: Template<McqQuestion> = {
   ...meta('effective-rate-on-a-bond', 'c12', 'medium'),
+  version: 2,
   generate: withRetries((rng): McqBody | null => {
     const face = rng.pick([1000, 2000, 5000]);
     const rate = rng.pick([6, 7, 8, 9, 10, 12]);

@@ -120,7 +120,7 @@ export function solution(p: Pick<BodyParts, 'hints' | 'working' | 'explanation'>
  * `allowZero`), repeats an earlier value (a key slip wins), sits closer to the answer than
  * `minimumGap`, or lies outside ten times the answer either way. The three wrong options shown are
  * also kept `minimumGap` apart from one another. Null, so the seed is rejected, when the key slip
- * is dropped or fewer than three slips remain. When a shown slip had to be rounded
+ * is dropped or fewer than three slips remain. When the answer or a shown slip had to be rounded
  * and the question states no rounding, the format's rounding note is added to the conventions.
  */
 export function numericMcq(
@@ -182,7 +182,8 @@ export function numericMcq(
     shownSlips.map((k) => ({ ...k.e, value: f.text(k.e.value) })),
   );
   const conventions = [...p.conventions];
-  if (built.options.some((o) => rounded.get(o.text) === true) && !conventions.some((c) => ROUNDING_STATED.test(c))) {
+  const answerRounded = Math.abs(answer - p.answer) > 1e-6;
+  if ((answerRounded || built.options.some((o) => rounded.get(o.text) === true)) && !conventions.some((c) => ROUNDING_STATED.test(c))) {
     conventions.push(f.roundingNote);
   }
 
@@ -264,7 +265,8 @@ export function figureMcq(
   );
   const conventions = [...p.conventions];
   const note = f.roundingNote;
-  if (note !== undefined && shown.some((k) => k.rounded) && !conventions.includes(note)) conventions.push(note);
+  const answerRounded = Math.abs(answer - p.answer) > 1e-6;
+  if (note !== undefined && (answerRounded || shown.some((k) => k.rounded)) && !conventions.includes(note)) conventions.push(note);
   return {
     prompt: p.prompt,
     conventions,
