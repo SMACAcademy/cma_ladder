@@ -25,6 +25,10 @@ export const routes = {
   progress: '/progress/',
   /** Mock papers: the exam-style rehearsals of the objective papers and their history. */
   mocks: '/mock/',
+  /** The Answer Desk: written questions for the papers that have them. */
+  desk: '/desk/',
+  /** One written question: `unit` is a desk unit id; `seed` fixes its figures. */
+  deskRun: (unitId: string, seed: number) => `/desk/run/?unit=${encodeURIComponent(unitId)}&seed=${seed}`,
   /** The mock papers hub with a paper chosen. */
   mockPaper: (courseId: CourseId) => `/mock/?paper=${courseId}`,
   /**

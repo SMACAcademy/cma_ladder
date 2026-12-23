@@ -96,7 +96,7 @@ export function ReadinessRow({ learner, progressByCourse, detail = false }: { le
       >
         Exam readiness
       </h2>
-      <p className="mt-1 text-sm text-muted">An indicator, not a prediction. The bar shows a band of likely marks out of 100; the tick is the pass line of {passMark}.</p>
+      <p className="mt-1 text-sm text-muted">An indicator, not a prediction. The bar shows a band of likely marks out of 100; the tick is {passMark}, the least you need in each paper. You also need {Math.round(aggregateShare * 100)}% overall.</p>
       <ul className="mt-2 grid grid-cols-2 gap-2 lg:gap-3 xl:grid-cols-4">
         {papers.map((r) => (
           <ReadinessMeter key={r.courseId} readiness={r} detail={detail} />

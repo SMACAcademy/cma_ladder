@@ -58,6 +58,7 @@ export function paletteItems(input: {
     if (href) items.push({ id: `practice:${way.id}`, label: way.label, group: 'Practice', href, keywords: way.keywords });
   }
   items.push({ id: 'practice:mocks', label: 'Mock papers', group: 'Practice', href: routes.mocks, keywords: 'mock exam rehearsal sprint test timed' });
+  items.push({ id: 'practice:desk', label: 'Answer Desk', group: 'Practice', href: routes.desk, keywords: 'written answers seven marks working notes' });
   // Keypad Coach is a static page outside the router: the palette opens it with a full page load.
   items.push({ id: 'practice:numpad', label: 'Calculator practice', group: 'Practice', href: routes.numpad, keywords: 'keypad numpad calculator fingering speed' });
   for (const course of courses) {

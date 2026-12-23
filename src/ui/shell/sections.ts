@@ -7,7 +7,7 @@ export type Section = 'home' | 'learn' | 'practice' | 'cards' | 'progress' | 'se
 export function sectionOf(pathname: string): Section | null {
   if (pathname === '/' || pathname === '') return 'home';
   if (/^\/(paper|topic|play)(\/|$)/.test(pathname)) return 'learn';
-  if (/^\/(practice|mistakes|mock)(\/|$)/.test(pathname)) return 'practice';
+  if (/^\/(practice|mistakes|mock|desk)(\/|$)/.test(pathname)) return 'practice';
   if (/^\/cards(\/|$)/.test(pathname)) return 'cards';
   if (/^\/progress(\/|$)/.test(pathname)) return 'progress';
   if (/^\/(settings|learners)(\/|$)/.test(pathname)) return 'settings';

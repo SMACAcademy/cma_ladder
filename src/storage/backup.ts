@@ -196,6 +196,18 @@ const storedEvent = z.discriminatedUnion('type', [
     }),
   ),
   event('mock_submitted', z.object({ mockId: z.string(), reason: z.enum(['submit', 'time']), at: timestamp })),
+  event(
+    'desk_marked',
+    z.object({
+      unitId: z.string(),
+      version: z.number().int(),
+      seed: z.number().int(),
+      earned: z.number().nonnegative().finite(),
+      outOf: z.number().positive().finite(),
+      ms: z.number().nonnegative().finite(),
+      firstWrong: z.string().nullable(),
+    }),
+  ),
 ]);
 
 const backupFile = z

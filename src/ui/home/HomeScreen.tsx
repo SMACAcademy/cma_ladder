@@ -113,6 +113,8 @@ function Greeting({
         {/* The name starts with the visible word, and says who is learning now. */}
         Switch<span className="sr-only"> learner, now {learner.nickname}</span>
       </Link>
+      {/* A row of zeros tells a newcomer nothing. */}
+      {progress.xpTotal > 0 || answered > 0 ? (
       <StatTiles
         className="hidden w-full grid-cols-5 lg:grid xl:w-auto xl:min-w-[32rem]"
         tiles={[
@@ -123,6 +125,7 @@ function Greeting({
           { label: 'Avg mastery', value: `${mastery}%` },
         ]}
       />
+      ) : null}
     </header>
   );
 }
@@ -138,6 +141,8 @@ function Home({ learner, progressByCourse }: { learner: Learner; progressByCours
   const [now] = useState(() => Date.now());
 
   const stats = useLearnerStats(learner.id);
+  // A learner has begun once anything is earned: the first lesson, a question or a card.
+  const begun = progress.xpTotal > 0 || stats.answered > 0;
   const mastery = useMemo(
     () => meanMastery(papersOf(learner).flatMap((id) => paperStanding(id, progressByCourse[id]).startedMastery)),
     [learner, progressByCourse],
@@ -153,28 +158,34 @@ function Home({ learner, progressByCourse }: { learner: Learner; progressByCours
     <div className="flex flex-col gap-4 lg:gap-6">
       <BrandLink />
       <Greeting learner={learner} progress={progress} answered={stats.answered} accuracy={stats.accuracy} mastery={mastery} />
-      <PapersOverview learner={learner} progressByCourse={progressByCourse} unlockAll={unlockAll} aside={<ExamCountdown learner={learner} />} />
-      <ReadinessRow learner={learner} progressByCourse={progressByCourse} />
+      {/* What to do now comes first; everything below it is a choice. */}
       <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[3fr_2fr] lg:items-start">
         {course ? (
           <NextStepCard key={`${learner.courseId}-${day}`} course={course} progress={progress} daily={daily} unlockAll={unlockAll} />
         ) : null}
-        <TodayCard progress={progress} goal={learner.dailyGoalXp} links={links} />
+        {begun ? <TodayCard progress={progress} goal={learner.dailyGoalXp} links={links} /> : <HowItWorks />}
       </div>
-      <QuickActions links={links} sheets={sheets} />
-      {/* On phones the week chart stays in the Today card, and recent activity is on the progress page. */}
-      <div className="hidden gap-4 lg:grid lg:grid-cols-2 lg:items-start">
-        <Card title="This week">
-          <div className="mt-2">
-            <WeekChart xpByDay={progress.xpByDay} />
+      <PapersOverview learner={learner} progressByCourse={progressByCourse} unlockAll={unlockAll} aside={<ExamCountdown learner={learner} />} />
+      {/* Readiness, the ways to practise and the charts have nothing to say until something is answered. */}
+      {begun ? (
+        <>
+          <ReadinessRow learner={learner} progressByCourse={progressByCourse} />
+          <QuickActions links={links} sheets={sheets} />
+          {/* On phones the week chart stays in the Today card, and recent activity is on the progress page. */}
+          <div className="hidden gap-4 lg:grid lg:grid-cols-2 lg:items-start">
+            <Card title="This week">
+              <div className="mt-2">
+                <WeekChart xpByDay={progress.xpByDay} />
+              </div>
+            </Card>
+            <RecentActivity activity={stats.activity} />
           </div>
-        </Card>
-        <RecentActivity activity={stats.activity} />
-      </div>
-      <Link href={routes.progress} className={buttonClass('secondary', false, 'self-start lg:self-end')}>
-        <Icon name="chart" size={18} />
-        Your progress
-      </Link>
+          <Link href={routes.progress} className={buttonClass('secondary', false, 'self-start lg:self-end')}>
+            <Icon name="chart" size={18} />
+            Your progress
+          </Link>
+        </>
+      ) : null}
       {course ? <CourseCard course={course} progress={progress} /> : null}
     </div>
   );
@@ -260,7 +271,7 @@ function NextStepCard({
       href = routes.mission;
       break;
     case 'level':
-      reason = `Next in ${step.topicTitle}: ${endSentence(step.levelTitle)}`;
+      reason = `${place.kind === 'start' ? 'Begin with' : 'Next in'} ${step.topicTitle}: ${endSentence(step.levelTitle)}`;
       action = place.kind === 'start' ? 'Start' : 'Continue';
       href = routes.play(step.levelId);
       break;
@@ -289,6 +300,40 @@ function NextStepCard({
       <ButtonLink href={href} block className="mt-4">
         {action}
       </ButtonLink>
+    </Card>
+  );
+}
+
+const WAY: readonly { icon: IconName; title: string; text: string }[] = [
+  { icon: 'book', title: 'Learn', text: 'Open a topic: a short lesson, revision cards, then questions that get harder.' },
+  { icon: 'target', title: 'Practise', text: 'New figures every time. A wrong answer names the slip and comes back later.' },
+  { icon: 'timer', title: 'Mock', text: 'A timed paper in the real exam pattern, once most topics are done.' },
+  { icon: 'cards', title: 'Revise', text: 'Cards return just before you forget them. A few minutes a day is enough.' },
+];
+
+/** For someone who has not begun: the whole method in four lines, and where the dates and rules are. */
+function HowItWorks() {
+  return (
+    <Card title="How you get there">
+      <ol className="mt-3 flex flex-col gap-3">
+        {WAY.map((step) => (
+          <li key={step.title} className="flex items-start gap-3">
+            <span className="fl-hue-badge fl-hue-learn">
+              <Icon name={step.icon} size={18} />
+            </span>
+            <span>
+              <strong>{step.title}.</strong> {step.text}
+            </span>
+          </li>
+        ))}
+      </ol>
+      <p className="mt-4 text-sm text-muted">
+        New to the course?{' '}
+        <Link href={routes.journey} className="font-medium text-accent underline underline-offset-4">
+          See every step, date and pass rule
+        </Link>
+        .
+      </p>
     </Card>
   );
 }

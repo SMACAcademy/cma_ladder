@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { Suspense, useId, type ReactNode } from 'react';
-import { choiceTitle, papersOf } from '@/content/exams';
+import { choiceTitle, hasWrittenPapers, papersOf } from '@/content/exams';
 import type { CourseId } from '@/content/types';
 import { cardsDueFromOutline } from '@/learning/practice';
 import type { PracticeMode } from '@/learning/practiceId';
@@ -177,6 +177,8 @@ export function Sidebar() {
       <ul aria-labelledby={`${id}-practise`} className="flex flex-col gap-0.5">
         {/* On a mock page the sidebar marks Mock papers alone (the bottom navigation, with no such link, marks Practice). */}
         <NavItem href={mine(routes.practice)} icon="target" label="Practice" current={underMocks ? undefined : at(mine(routes.practice), 'practice')} />
+        {/* Foundation is wholly multiple choice, so the desk for written answers waits until Intermediate. */}
+        {learner && hasWrittenPapers(learner) ? <SubItem href={routes.desk} label="Answer Desk" current={pathname.startsWith(routes.desk) ? 'page' : undefined} /> : null}
         <SubItem href={mine(routes.mocks)} label="Mock papers" current={learner ? mockCurrent(pathname) : undefined} />
         <PracticeSetItem
           href={courseId ? routes.practicePlay('smart', courseId) : routes.learners}
@@ -240,7 +242,7 @@ function StudyingFor({ learner }: { learner: Learner }) {
         <span className="block text-xs font-semibold tracking-wider text-muted uppercase">Studying for</span>
         <span className="block font-semibold break-words">{choiceTitle(learner)}</span>
       </span>
-      <span className="text-sm font-medium text-accent">Change</span>
+      <span className="shrink-0 text-sm font-medium text-accent">Change</span>
     </Link>
   );
 }

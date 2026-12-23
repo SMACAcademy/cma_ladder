@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useId, useState, type ReactNode } from 'react';
+import { hasWrittenPapers } from '@/content/exams';
 import type { Progress } from '@/learning/progress';
 import type { Learner } from '@/storage';
 import { withBase } from '@/ui/basePath';
@@ -181,9 +182,17 @@ function Hub({ learner, progress }: { learner: Learner; progress: Progress }) {
             description="Harder questions, the same for everyone today."
             {...links.challenge}
           />
+          {hasWrittenPapers(learner) ? (
+            <Tile
+              title="Answer Desk" hue="learn" icon="paper"
+              description="Written questions on paper, against the clock, then checked figure by figure and marked with a step guide."
+              status="Paper 8 to begin with"
+              href={routes.desk}
+            />
+          ) : null}
           <Tile
             title="Mock papers" hue="challenge" icon="paper"
-            description="Exam-style papers for Papers 3 and 4: the real clock, −¼ marking, and a result that tells you what to practise."
+            description="Exam-style Foundation papers: the real clock, 2 marks a question, and a result that tells you what to practise."
             status="Full, half, sprint or topic"
             href={routes.mocks}
           />

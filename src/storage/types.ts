@@ -38,7 +38,8 @@ export type EventType =
   | 'mistake_tagged'
   | 'mock_started'
   | 'mock_answer'
-  | 'mock_submitted';
+  | 'mock_submitted'
+  | 'desk_marked';
 
 /** A mock paper set: its questions and its deadline (`startedAt` plus the paper's time). */
 export interface MockStartedPayload {
@@ -72,6 +73,20 @@ export interface MockSubmittedPayload {
   mockId: string;
   reason: 'submit' | 'time';
   at: number;
+}
+
+/** A written answer marked by the learner at the Answer Desk. */
+export interface DeskMarkedPayload {
+  unitId: string;
+  version: number;
+  seed: number;
+  /** Marks the learner gave, out of the unit's marks. */
+  earned: number;
+  outOf: number;
+  /** Writing time. */
+  ms: number;
+  /** The first checkpoint that was wrong; null when none was (or none was typed). */
+  firstWrong: string | null;
 }
 
 export interface EventPayload {
@@ -123,6 +138,7 @@ export interface EventPayload {
   mock_started: MockStartedPayload;
   mock_answer: MockAnswerPayload;
   mock_submitted: MockSubmittedPayload;
+  desk_marked: DeskMarkedPayload;
 }
 
 /**

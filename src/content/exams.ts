@@ -116,6 +116,9 @@ export function sittingCountdown(
   return { kind: 'days', days: toFirst };
 }
 
+/** True for Intermediate and Final, whose papers are mostly written answers. */
+export const hasWrittenPapers = (choice: StudyChoice): boolean => levelOf(choice).id !== 'foundation';
+
 /** "CMA Foundation", "CMA Intermediate · Group I", "CMA Final · Groups III and IV". */
 export function choiceTitle(choice: StudyChoice): string {
   const level = levelOf(choice);

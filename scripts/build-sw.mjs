@@ -40,8 +40,8 @@ const HOST_CONTROL_FILES = new Set(['_headers', '_redirects']);
  * would fail the worker's install; offline navigations fall back to /offline/index.html instead.
  */
 const NOT_FOUND_PAGES = new Set(['404.html', '404/index.html']);
-/** The link-preview picture (public/share/) is only for other sites: never saved, and left out of the version. */
-const LINKED_ONLY = /^share\//;
+/** For other sites and search engines only, or opened when online: never saved, and left out of the version. */
+const LINKED_ONLY = /^(share\/|sitemap\.xml$|third-party-notices\.txt$)/;
 const CHUNK_DIR = '_next/static/chunks/';
 const CHUNK_URL_DIR = `/${CHUNK_DIR}`;
 /** Every file under a topic's own folder (its page, the page's payload files, later its sheet) is that topic's page file. */

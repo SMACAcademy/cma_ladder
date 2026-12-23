@@ -28,7 +28,7 @@ export interface MockPlan {
   byChapter: { chapterId: string; planned: number; drawn: number }[];
   /** Chapters of the paper with at least one live topic that has an MCQ template, of all its chapters. */
   coverage: { chaptersLive: number; chaptersTotal: number };
-  /** A full paper with every chapter live: the 100 questions of the exam. */
+  /** A full paper with every chapter live: the 50 questions of the exam. */
   isFull: boolean;
 }
 
@@ -87,7 +87,7 @@ function chapterTemplates(sources: readonly Source[], count: number, rng: Rng): 
  * A mock paper from the live topics of `courseId`, MCQs only, by the paper's blueprint. A chapter is
  * live when one of its topics is live with an MCQ template; a chapter that is not is left out and
  * never made up from the others (`coverage` tells how much of the paper there is).
- * - `full`: each live chapter's blueprint count (100 questions when every chapter is live).
+ * - `full`: each live chapter's blueprint count (50 questions when every chapter is live).
  * - `half`: half the live chapters' total, rounded half up, shared by largest remainder of their counts.
  * - `sprint`: `CONFIG.mock.sprintCount` questions, each chapter drawn by its blueprint count.
  * - `topic`: `CONFIG.mock.topicCount` questions from `topicId` alone (none when it is not live).
@@ -170,8 +170,8 @@ export interface PaperCoverage {
 
 /**
  * The coverage of `courseId` when `liveTopicIds` are the topics written, by the paper's blueprint, as
- * `planMock` counts it for topics that each have an MCQ template (every written topic of Papers 3 and
- * 4 has; a unit test holds that to the topics written today). Ids of another paper are left out.
+ * `planMock` counts it for topics that each have an MCQ template (every written topic of the objective papers
+ * has; a unit test holds that to the topics written today). Ids of another paper are left out.
  */
 export function paperCoverage(courseId: CourseId, liveTopicIds: readonly string[]): PaperCoverage {
   const live = new Set(liveTopicIds);

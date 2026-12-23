@@ -26,6 +26,7 @@ describe('paletteItems', () => {
       'Daily mission',
       'Daily challenge',
       'Mock papers',
+      'Answer Desk',
       'Calculator practice',
     ]);
     expect(items.filter((i) => i.group === 'Papers').map((i) => [i.label, i.href])).toEqual([

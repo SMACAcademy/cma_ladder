@@ -1,6 +1,7 @@
 // Build-time only (generateStaticParams and page props in app/**): client code must not import this, or
 // the outline would be bundled into route chunks again. Screens get the outline from src/ui/outline.ts at runtime.
 import outlineJson from '@/generated/outline.json';
+import { levelOfPaper, paperNumber } from '@/content/exams';
 import type { CourseId, GeneratedOutline } from '@/content/types';
 
 const outline = outlineJson as GeneratedOutline;
@@ -14,6 +15,16 @@ export const TOPIC_IDS: readonly string[] = topics.map((t) => t.id);
 export function topicSummary(topicId: string): string | undefined {
   return topics.find((t) => t.id === topicId)?.summary;
 }
+
+/** "Bank reconciliation statement: CMA Foundation Paper 2", for the browser tab and search results. */
+export function topicHeading(topicId: string): string {
+  const course = outline.courses.find((c) => c.units.some((u) => u.topics.some((t) => t.id === topicId)));
+  const title = topics.find((t) => t.id === topicId)?.title ?? topicId;
+  return course ? `${title}: ${paperHeading(course.id)}` : title;
+}
+
+/** "CMA Foundation Paper 2". */
+export const paperHeading = (courseId: CourseId): string => `CMA ${levelOfPaper(courseId).title} Paper ${paperNumber(courseId)}`;
 
 /** The landing page's figures (app/welcome), counted from the generated outline at build time. */
 export function landingStats(): { papers: number; topics: number; levels: number; templates: number; cards: number; topicsByPaper: Record<CourseId, number> } {

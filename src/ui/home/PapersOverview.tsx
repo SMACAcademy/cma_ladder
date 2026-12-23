@@ -176,7 +176,7 @@ export function PapersOverview({
                   </span>
                   <span className="text-sm text-muted lg:sr-only">{standing.mastery}% mastery</span>
                   <span className="hidden text-sm font-medium lg:block">
-                    {target ? waitingIn(progress, standing.startedIds, now) : 'Topics coming soon'}
+                    {!target ? 'Not written yet' : standing.startedMastery.length > 0 ? waitingIn(progress, standing.startedIds, now) : 'Not started'}
                   </span>
                 </span>
               </button>
@@ -187,7 +187,7 @@ export function PapersOverview({
                     onClick={(event) => continueIn(event, course.id, routes.play(target.levelId))}
                     className={buttonClass('soft', false, 'px-3 text-sm')}
                   >
-                    Continue<span className="sr-only"> in {course.title}</span>
+                    {standing.startedMastery.length > 0 ? 'Continue' : 'Start'}<span className="sr-only"> in {course.title}</span>
                   </Link>
                 ) : null}
                 <Link href={routes.course(course.id)} className={buttonClass('secondary', false, 'px-3 text-sm')}>
