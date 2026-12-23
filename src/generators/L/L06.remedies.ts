@@ -373,7 +373,7 @@ const QM_WHY = 'Quantum meruit pays for work done; here the question is about a 
 
 export const REMEDY_CASES: readonly RemedyCase[] = [
   {
-    text: '%A% agreed to sell a particular plot of land to %B% and received part of the price, but now refuses to sign the sale deed. %B% wants the land itself.',
+    text: '%A% agreed to sell a particular plot of land to %B% and received part of the price, but now refuses to sign the sale deed. %B% is ready to pay the rest and wants the land itself.',
     remedy: 'sp',
     key: 'dam',
     why: { sp: '', inj: 'An injunction restrains an act; here the buyer needs a positive act, the sale deed.', dam: 'The buyer wants the land and not money, and the court may order the sale deed to be signed.', qm: QM_WHY },
@@ -405,7 +405,7 @@ export const REMEDY_CASES: readonly RemedyCase[] = [
 ];
 
 export const mcqEquitableRemedyTemplate: Template<McqQuestion> = {
-  ...meta('L06.mcq-equitable-remedy', 'c6', 'mcq', 'medium', 1, 3),
+  ...meta('L06.mcq-equitable-remedy', 'c6', 'mcq', 'medium', 1, 4),
   generate(rng): Body<McqQuestion> | null {
     const c = rng.pick(REMEDY_CASES);
     const slots = peopleSlots(rng);

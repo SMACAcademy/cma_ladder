@@ -6,6 +6,7 @@ import { ICA } from './L06.shared';
 const { scenes, which, judge3 } = lawKit('L06', ICA);
 
 const LUCKY = 'Reached the right verdict by a wrong rule.';
+const v = <Q extends Template>(t: Q, version: number): Q => ({ ...t, version });
 
 // ---------------------------------------------------------------- c2: does the claim for damages succeed?
 
@@ -24,7 +25,7 @@ export const CLAIM_SCENES: Scene[] = [
 // ---------------------------------------------------------------- c7: does the court give the remedy asked for?
 
 export const REMEDY_SCENES: Scene[] = [
-  { id: 'land', text: '{p} contracts to sell a house to {q} and takes part of the price. {p} then refuses to sign the sale deed and offers to pay damages. {q} asks for the house itself.', answer: 'Yes: the court can order {p} to sign the deed', mark: 'order {p} to sign', wrong: [['No: a party who offers damages is free', 'Let the party in breach choose the remedy.', 'The injured party may ask for the promise itself.'], ['No: a court can award only money for a breach', 'Forgot specific performance.', 'A sale of land is the usual case for such an order.'], ['Yes: a court orders performance of every contract', LUCKY, 'The Specific Relief Act has exceptions, such as contracts that rest on personal skill.']], rule: 'A contract to sell land can be specifically enforced.' },
+  { id: 'land', text: '{p} contracts to sell a house to {q} and takes part of the price. {p} then refuses to sign the sale deed and offers to pay damages. {q}, ready to pay the rest, asks for the house itself.', answer: 'Yes: the court can order {p} to sign the deed', mark: 'order {p} to sign', wrong: [['No: a party who offers damages is free', 'Let the party in breach choose the remedy.', 'The injured party may ask for the promise itself.'], ['No: a court can award only money for a breach', 'Forgot specific performance.', 'A sale of land is the usual case for such an order.'], ['Yes: a court orders performance of every contract', LUCKY, 'The Specific Relief Act has exceptions, such as contracts that rest on personal skill.']], rule: 'A contract to sell land can be specifically enforced.' },
   { id: 'paint', text: '{p}, a well-known artist, promises to paint a portrait of {q} and then refuses. {q} asks the court to order {p} to paint it.', answer: 'No: the promise rests on personal skill', mark: 'personal skill', wrong: [['Yes: no other artist can do the same work', 'Turned the reason against the order into a reason for it.', 'It is because the work is personal that a court cannot enforce it.'], ['Yes: a person must do what was promised', 'Thought every promise can be enforced as such.', 'For a promise of personal skill the remedy is damages.'], ['No: a court gives such an order only to the State', LUCKY, 'It can be given against anyone, but not for this kind of contract.']], rule: 'A contract that depends on the personal skill of a party is not specifically enforced; the injured party gets damages.' },
   { id: 'rival', text: '{p}, a dancer, promises to dance only for {co} Theatre this season, and then agrees to dance for a rival. {co} Theatre asks the court to stop {p} from dancing for the rival.', answer: 'Yes: a promise not to do a thing can be enforced', mark: 'not to do a thing', wrong: [['No: a court cannot make {p} dance', 'Mixed up an order to act with an order not to act.', 'No one asks that {p} be made to dance; the order only stops a breach.'], ['No: {co} Theatre must wait and claim damages', 'Forgot that a breach can be prevented.', 'An injunction can be given before the harm is done.'], ['Yes: a performer may work for one theatre at a time', LUCKY, 'There is no such rule; it is the promise of {p} that counts.']], rule: 'An injunction can hold a party to a promise not to do something.' },
   { id: 'both', text: '{p} does not deliver goods on the day fixed, time being essential. {q} rightly ends the contract and also claims the loss caused by the failure.', answer: 'Yes: {q} may end the contract and claim the loss', mark: 'end the contract and claim', wrong: [['No: {q} must choose one remedy or the other', 'Thought that rescission gives up the claim.', 'Section 75 gives compensation to a party who rightly rescinds.'], ['No: once the contract is ended no right remains', 'Treated rescission as if there had been no contract.', 'The claim for the breach survives.'], ['Yes: a party may always add one remedy to another', LUCKY, 'Not always: no one can have both the land and its full value.']], rule: 'Under Section 75 a party who rightly rescinds a contract may also claim compensation for the damage.' },
@@ -45,8 +46,8 @@ const BREACHES: Stmt[] = [
   T('conduct', 'Selling the promised car to someone else before the due date is a breach by conduct.', 'The seller has made performance impossible.', 'Looked for a refusal in words.'),
   T('sue', 'After an early refusal the other party may sue without waiting for the due date.', 'Section 39 lets that party end the contract at once.', 'Made the promisee wait for the due date.'),
   F('keep', 'An early refusal ends the contract even if the other party does not accept it.', 'The contract goes on until the other party accepts the refusal.', 'Thought the refusal ends the contract by itself.'),
-  F('words', 'An anticipatory breach must always be made in writing.', 'It can be made by words or by conduct.', 'Added a matter of form.'),
-  F('wait', 'A buyer must wait for the due date before acting on an early refusal.', 'Section 39 lets the buyer end the contract at once.', 'Made the promisee wait for the due date.'),
+  F('conduct', 'An anticipatory breach must always be made in writing.', 'It can be made by words or by conduct.', 'Added a matter of form.'),
+  F('sue', 'A buyer must wait for the due date before acting on an early refusal.', 'Section 39 lets the buyer end the contract at once.', 'Made the promisee wait for the due date.'),
   F('risk', 'A buyer who keeps the contract alive after a refusal is sure of damages later.', 'If performance becomes unlawful before the due date, the claim is lost.', 'Overlooked the risk of keeping the contract alive.'),
   F('actual', 'A failure to deliver on the due date is an anticipatory breach.', 'It is an actual breach.', 'Swapped the two kinds of breach.'),
 ];
@@ -57,9 +58,9 @@ const ORDERS: Stmt[] = [
   T('skill', 'A singer cannot be ordered to sing, as the contract rests on personal skill.', 'The remedy for such a promise is damages.', 'Thought every promise can be specifically enforced.'),
   T('meruit', 'Quantum meruit means as much as is earned.', 'It is a claim for a reasonable sum for work done.', 'Doubted the meaning of quantum meruit.'),
   T('free', 'A party who rightly rescinds is freed from the duties under the contract.', 'Rescission puts an end to the contract.', 'Kept the innocent party bound.'),
-  F('positive', 'An injunction orders a party to pay for the loss caused by a breach.', 'Payment for a loss is damages; an injunction restrains an act.', 'Confused an injunction with damages.'),
-  F('all', 'Every contract can be enforced by an order of specific performance.', 'Contracts that rest on personal skill, among others, cannot.', 'Thought every promise can be specifically enforced.'),
-  F('price', 'On a quantum meruit the whole contract price can be claimed for part of the work.', 'Only a reasonable sum for the work done can be claimed.', 'Took quantum meruit to mean the whole price.'),
+  F('negative', 'An injunction orders a party to pay for the loss caused by a breach.', 'Payment for a loss is damages; an injunction restrains an act.', 'Confused an injunction with damages.'),
+  F('skill', 'Every contract can be enforced by an order of specific performance.', 'Contracts that rest on personal skill, among others, cannot.', 'Thought every promise can be specifically enforced.'),
+  F('meruit', 'On a quantum meruit the whole contract price can be claimed for part of the work.', 'Only a reasonable sum for the work done can be claimed.', 'Took quantum meruit to mean the whole price.'),
   F('give-up', 'A party who rescinds the contract gives up the claim to compensation.', 'Section 75 gives compensation to a party who rightly rescinds.', 'Thought that rescission gives up the claim.'),
 ];
 
@@ -79,9 +80,9 @@ const SUMS: Stmt[] = [
 export const L06_STATEMENTS = { BREACHES, ORDERS, SUMS };
 
 export const caseTemplates: Template[] = [
-  which('mcq-breach-right', 'c1', 'easy', 'a breach of contract', BREACHES, true, ['Ask when the breach came: before the due date, or on it or later?']),
-  which('mcq-remedy-wrong', 'c6', 'easy', 'the remedies for a breach', ORDERS, false, ['Match each remedy with what it does: stop an act, order an act, pay for work done, or end the contract.']),
+  v(which('mcq-breach-right', 'c1', 'easy', 'a breach of contract', BREACHES, true, ['Ask when the breach came: before the due date, or on it or later?']), 2),
+  v(which('mcq-remedy-wrong', 'c6', 'easy', 'the remedies for a breach', ORDERS, false, ['Match each remedy with what it does: stop an act, order an act, pay for work done, or end the contract.']), 2),
   judge3('mcq-sums-three', 'c4', 'complex', 'damages and sums named in a contract', SUMS, ['Judge each statement on its own before you look at the options.']),
   scenes('mcq-damages-cases', 'c2', 'complex', 'Does the claim succeed?', CLAIM_SCENES, ['Is the loss natural, or special and known when contracting? Could it have been avoided?']),
-  scenes('mcq-remedy-cases', 'c7', 'complex', 'Does the claim succeed?', REMEDY_SCENES, ['Name the remedy asked for, then the condition that it needs.'], ['The Specific Relief Act, 1963 governs orders to perform and orders not to act.']),
+  v(scenes('mcq-remedy-cases', 'c7', 'complex', 'Does the claim succeed?', REMEDY_SCENES, ['Name the remedy asked for, then the condition that it needs.'], ['The Specific Relief Act, 1963 governs orders to perform and orders not to act.']), 2),
 ];

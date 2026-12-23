@@ -141,7 +141,7 @@ const NO_GIFT = 'No: the act was meant to be gratuitous';
 const NO_LAW = 'No: the other person was not bound by law to pay';
 const NO_ENJOY = 'No: the benefit was not enjoyed, so the goods need only be given back';
 const NO_UNLAWFUL = 'No: the act was not lawfully done';
-const NO_PROMISE = 'No: there was no promise to pay';
+const NO_PROMISE = 'No: there was no promise to pay the claimant';
 
 export const BENEFIT_CASES: McqScenario[] = [
   {
@@ -203,7 +203,7 @@ export const mcqBenefitTemplate = bankMcq({
   scenarios: BENEFIT_CASES,
   key: { 'tenant-tax': YES_69, seized: YES_69, moral: NO_LAW, used: YES_70, unused: NO_ENJOY, kindness: NO_GIFT, unlawful: NO_UNLAWFUL },
   hints: ['Is the claim about a payment (Section 69) or an act or delivery (Section 70)?', 'Test every condition of the section; one missing condition defeats the claim.'],
-  version: 2,
+  version: 3,
 });
 
 // ---------------------------------------------------------------- c6: true/false
@@ -237,8 +237,8 @@ const SUE_KEEP = 'The finder may sue for the sum and keep the goods until it is 
 const KEEP_ONLY = 'The finder cannot sue for the sum, but may keep the goods until it is paid';
 const SUE_ONLY = 'The finder may sue for the sum, but must give up the goods at once';
 const NEITHER = 'The finder must give up the goods at once and can claim nothing';
-const SELL = 'The finder may sell the goods';
-const NO_SELL = 'The finder may not sell the goods';
+const SELL = 'The finder may sell the goods, as the conditions for a sale are met';
+const NO_SELL = 'The finder may not sell the goods, as the conditions for a sale are not met';
 const SELL_ANY = 'The finder may sell the goods, because any finder may sell';
 const OWN = 'The finder may keep the goods as owner';
 const LIABLE = 'The finder is liable, having failed in a bailee’s care';
@@ -273,7 +273,7 @@ export const FINDER_CASES: McqScenario[] = [
     id: 'perishing',
     text: '{a} found a crate of ripe mangoes fallen from a truck. After making reasonable inquiries {a} could not find the owner, and the fruit would be rotten in two days. Mangoes are commonly bought and sold.',
     answer: SELL,
-    wrong: [err(NO_SELL, 'Thought a finder can never sell.', 'Section 169 allows a sale of a thing in danger of perishing.', true), err(OWN, 'Thought finding gives ownership.', 'The finder holds as a bailee would.'), err(SELL_ANY, 'Stated the right to sell too widely.', 'A sale is allowed only on the conditions of Section 169.')],
+    wrong: [err(NO_SELL, 'Did not see that the fruit was in danger of perishing.', 'Section 169 allows a sale of a thing in danger of perishing.', true), err(OWN, 'Thought finding gives ownership.', 'The finder holds as a bailee would.'), err(SELL_ANY, 'Stated the right to sell too widely.', 'A sale is allowed only on the conditions of Section 169.')],
     rule: 'Under Section 169 a thing commonly on sale may be sold if the owner cannot with reasonable diligence be found and it is in danger of perishing.',
   },
   {
@@ -315,7 +315,7 @@ export const mcqFinderTemplate = bankMcq({
   key: { reward: SUE_KEEP, expenses: KEEP_ONLY, perishing: SELL, 'two-thirds': SELL, below: NO_SELL, careless: LIABLE, held: BETTER },
   hints: ['Section 71 sets the responsibility; Section 168 the right to keep or sue; Section 169 the right to sell.', 'Where a sale is in question, test the owner, then the thing, then the charges.'],
   vars: finderVars,
-  version: 2,
+  version: 3,
 });
 
 // ---------------------------------------------------------------- c7: true/false

@@ -6,6 +6,7 @@ import { ACT } from './L07.shared';
 const { scenes, which, judge3 } = lawKit('L07', ACT);
 
 const LUCKY = 'Reached the right verdict by a wrong rule.';
+const v = <Q extends Template>(t: Q, version: number): Q => ({ ...t, version });
 
 // ---------------------------------------------------------------- c2: can the promise be enforced today?
 
@@ -29,7 +30,7 @@ export const QUASI_SCENES: Scene[] = [
   { id: 'rent', text: '{q} holds a shop on lease from {p}. {p} does not pay the land tax, and the shop is about to be sold for it. {q} pays the tax and claims it from {p}.', answer: 'Yes: {q} had an interest in the payment', mark: 'an interest in', wrong: [['No: {p} never asked {q} to pay', 'Looked for a request.', 'Section 69 imposes the duty without one.'], ['No: {q} paid a debt that was not owed by {q}', 'Turned the reason for the claim against it.', 'It is because {p} owed the tax that {p} must repay it.'], ['Yes: a person who pays the debt of another can always recover', LUCKY, 'A stranger with no interest cannot.']], rule: 'Under Section 69 a person who has an interest in a payment that another must make by law, and makes it, can recover it.' },
   { id: 'stranger', text: '{q} admires {p} and, without being asked, pays the overdue house tax of {p}. {q} has no interest in the house. Later they quarrel, and {q} claims the sum.', answer: 'No: {q} paid as a volunteer', mark: 'volunteer', wrong: [['Yes: {p} was bound by law to pay the tax', 'Dropped one condition of Section 69.', 'The payer must also have an interest in the payment.'], ['Yes: {p} has saved the money at the cost of {q}', 'Counted the benefit alone.', 'A payment made as a favour gives no claim.'], ['No: tax can be recovered only by the State', LUCKY, 'A payer with an interest could have recovered it.']], rule: 'Section 69 protects a payer with an interest in the payment, not one who pays as a favour.' },
   { id: 'boxes', text: '{co} Foods leaves ten boxes of fruit at the shop of {p} by mistake. {p} knows that they were not ordered and sells them. {co} Foods claims their value.', answer: 'Yes: {p} enjoyed the benefit of the goods', mark: 'enjoyed the benefit', wrong: [['No: {p} never agreed to buy the fruit', 'Looked for a contract.', 'Section 70 needs no agreement.'], ['No: {co} Foods must bear its own mistake', 'Let the receiver keep a windfall.', 'The fruit was not meant as a gift.'], ['Yes: anyone who receives goods must pay for them', LUCKY, '{p} could have returned them and paid nothing.']], rule: 'Under Section 70 a person who enjoys the benefit of goods delivered, but not as a gift, must pay for them or give them back.' },
-  { id: 'favour', text: '{q} helps {p} to save goods from a flood and says that neighbours do not charge for such help. After a quarrel {q} claims {amt} for the work.', answer: 'No: {q} meant the help to be free', mark: 'to be free', wrong: [['Yes: {p} enjoyed the benefit of the help', 'Saw only one condition of Section 70.', 'The act must also not be meant as a free one.'], ['Yes: {q} may change a kind offer before payment', 'Let a later wish change the act.', 'What counts is the intention at the time of the help.'], ['No: help given in a flood is never paid for', LUCKY, 'It could be, if it was not meant to be free.']], rule: 'Section 70 gives no claim for an act that was meant to be gratuitous.' },
+  { id: 'child', text: '{p}, a person of unsound mind, owns a house and has a young child. {q} supplies food to the child on credit at a fair price, and claims it out of the property of {p}.', answer: 'Yes: {p} was bound by law to support the child', mark: 'bound by law to support', wrong: [['No: {p} did not get the food', 'Limited Section 68 to the person who cannot contract.', 'It also covers those whom that person is bound to support.'], ['No: {p} is not able to make a contract', 'Stopped at the want of capacity.', 'Section 68 gives the claim for that very case.'], ['Yes: a parent answers for whatever a child buys', LUCKY, 'Section 68 covers necessaries only, supplied to someone whom the law makes that person support.']], rule: 'Section 68 covers necessaries supplied to a person who cannot contract or to anyone that person is legally bound to support.' },
   { id: 'joint', text: '{p} and {q} together owe {r} {amt}. {p} pays it all. {q}, not knowing this, pays {r} the {amt} again, and then claims it back from {r}.', answer: 'Yes: {q} paid {r} by mistake', mark: 'by mistake', wrong: [['No: {q} too owed the debt', 'Forgot that the debt was already paid.', 'When {q} paid, nothing was due.'], ['No: {q} should have asked {p} first', 'Made care a condition.', 'Section 72 orders repayment even if the payer was careless.'], ['Yes: a payment can be taken back until it is spent', LUCKY, 'It is the mistake that gives the claim.']], rule: 'Under Section 72 money paid by mistake must be repaid.' },
   { id: 'regret', text: '{p} pays {q} the full rent that is due. A week later {p} learns that a neighbour pays less, and claims a part of the rent back.', answer: 'No: the whole sum was due', mark: 'whole sum was due', wrong: [['Yes: {p} was mistaken about the usual rent', 'Took any error for a mistake under Section 72.', 'The mistake must be about what is owed, and the rent was owed.'], ['Yes: {q} must not gain more than is fair', 'Turned Section 72 into a rule on fair prices.', '{q} received what the lease gave.'], ['No: money once paid can never be recovered', LUCKY, 'It can, if it was paid by mistake or under coercion.']], rule: 'Section 72 returns money that was not due; a payment of a real debt stays with the receiver.' },
   { id: 'held', text: '{co} Carriers refuses to release the goods of {p} unless {p} pays ₹ 5,000 more than the lawful charge. {p} pays, knowing that it is not due, and claims the ₹ 5,000.', answer: 'Yes: the money was paid under coercion', mark: 'under coercion', wrong: [['No: {p} knew that the money was not due', 'Treated a forced payment as a free one.', 'Knowledge defeats a claim of mistake, not one of coercion.'], ['No: {p} agreed to the charge by paying it', 'Read consent into a forced payment.', 'The goods were held back to force the payment.'], ['Yes: any charge above the usual rate comes back', LUCKY, 'A higher charge that is freely agreed does not.']], rule: 'Under Section 72 money paid under coercion must be repaid, even if the payer knew that it was not due.' },
@@ -46,21 +47,21 @@ const CONTINGENTS: Stmt[] = [
   T('valid', 'A contingent contract is valid from the day it is made.', 'Only its enforcement waits for the event.', 'Confused waiting with being void.'),
   F('certain', 'The event must be one that is sure to happen.', 'The event must be uncertain.', 'Reversed the need for uncertainty.'),
   F('will', 'The event may rest on the mere wish of the promisor.', 'A promise to pay if one feels like it binds no one.', 'Treated a wish as an uncertain event.'),
-  F('void', 'A contingent contract is void until the event happens.', 'It is valid, but cannot be enforced yet.', 'Confused waiting with being void.'),
+  F('valid', 'A contingent contract is void until the event happens.', 'It is valid, but cannot be enforced yet.', 'Confused waiting with being void.'),
   F('writing', 'A contingent contract must be in writing and registered.', 'The Act lays down no such form.', 'Added a matter of form.'),
   F('date', 'A loan to be repaid on a fixed date is a contingent contract.', 'The date is certain to come.', 'Treated a date as an uncertain event.'),
 ];
 
 const QUASIS: Stmt[] = [
-  T('law', 'A quasi-contract is imposed by law and not by agreement.', 'The parties have promised nothing.', 'Looked for an agreement.'),
+  T('likeness', 'A quasi-contract resembles a contract in its result.', 'The heading of Sections 68 to 72 speaks of relations resembling those created by contract.', 'Missed the likeness to a contract.'),
   T('persons', 'The right under a quasi-contract lies against particular persons only.', 'It is not a right against the whole world.', 'Treated the right as good against everyone.'),
   T('suit', 'A suit can be filed on a quasi-contract as on a contract.', 'Section 73 gives the same compensation when such a duty is broken.', 'Thought that a duty without a promise has no remedy.'),
-  T('money', 'The right under a quasi-contract is generally a right to money.', 'It is generally, though not always, a fixed sum.', 'Looked for some other kind of right.'),
+  T('money', 'A quasi-contract generally gives a right to money.', 'It is generally, though not always, a fixed sum.', 'Looked for some other kind of right.'),
   T('gain', 'Quasi-contracts prevent one person from gaining unfairly at the cost of another.', 'This is the principle of unjust enrichment.', 'Looked for a promise as the basis.'),
   F('consent', 'A quasi-contract needs the free consent of both parties.', 'The duty is imposed by law, without consent.', 'Applied the essentials of a contract.'),
-  F('offer', 'A quasi-contract begins with an offer and its acceptance.', 'There is no offer and no acceptance.', 'Applied the essentials of a contract.'),
+  F('offer', 'A quasi-contract begins with an offer and its acceptance, as any contract does.', 'There is no offer and no acceptance.', 'Applied the essentials of a contract.'),
   F('persons', 'A quasi-contract gives a right against the whole world.', 'The right lies only against particular persons.', 'Treated the right as good against everyone.'),
-  F('promise', 'The promise of a party is the basis of a quasi-contract.', 'Its basis is a duty and not a promise.', 'Looked for a promise as the basis.'),
+  F('promise', 'The basis of a quasi-contract is a promise made by one of the parties.', 'Its basis is a duty and not a promise.', 'Looked for a promise as the basis.'),
 ];
 
 const FINDERS: Stmt[] = [
@@ -68,7 +69,7 @@ const FINDERS: Stmt[] = [
   T('reward', 'A finder can sue for a reward that the owner has offered.', 'Section 168 gives this right for a specific reward.', 'Gave the finder no right to sue at all.'),
   T('hold', 'A finder may hold the goods until the owner pays the expenses.', 'Section 168 gives a right to keep the goods, not a right to sue.', 'Thought that no suit means no remedy.'),
   T('others', 'A finder may keep the goods against everyone but the true owner.', 'Only the true owner has a better right.', 'Thought a finder has no right at all.'),
-  F('owner', 'A finder becomes the owner if no one claims the goods in a month.', 'Keeping the goods gives no ownership against the true owner.', 'Thought that finding gives ownership.'),
+  F('others', 'A finder becomes the owner if no one claims the goods in a month.', 'Keeping the goods gives no ownership against the true owner.', 'Thought that finding gives ownership.'),
   F('sell', 'A finder can sell the goods whenever the finder likes.', 'Section 169 allows a sale only on certain conditions.', 'Ignored the conditions for a sale.'),
   F('sue', 'A finder can sue the owner for the expenses of keeping the goods.', 'The finder may only hold the goods until paid.', 'Gave the finder a suit for expenses.'),
   F('use', 'A finder may use the goods while the owner is being traced.', 'A finder must take care of the goods and not use them.', 'Treated finding as giving a right to use.'),
@@ -82,7 +83,7 @@ const REPAID: Stmt[] = [
   F('gift', 'A sum given as a gift can be recovered if the giver regrets it.', 'A gift is neither a mistake nor coercion.', 'Treated regret as a mistake.'),
   F('whole', 'If a charge was too high, the lawful part comes back as well.', 'Only the part that was not due comes back.', 'Claimed the lawful part too.'),
   F('agree', 'Money paid by mistake comes back only if the receiver agrees.', 'Section 72 imposes the duty by law.', 'Looked for a promise.'),
-  F('knew', 'A person who knew that the charge was unlawful can never recover it.', 'Money paid under coercion comes back even so.', 'Treated a forced payment as a free one.'),
+  F('force', 'A person who knew that the charge was unlawful can never recover it.', 'Money paid under coercion comes back even so.', 'Treated a forced payment as a free one.'),
 ];
 
 const BETS: Stmt[] = [
@@ -92,32 +93,32 @@ const BETS: Stmt[] = [
   T('interest', 'The parties to a wager have no interest in the event beyond the stake.', 'A real interest takes the agreement out of the class of wagers.', 'Missed the mark of a wager.'),
   T('main', 'In a wager the uncertain event is the main thing; in a contingent contract it is collateral.', 'A contingent contract has a real bargain behind it.', 'Missed the place of the event.'),
   F('insurance', 'Insurance of one’s own house is a wager.', 'The owner has a real interest in the house.', 'Treated insurance as a bet.'),
-  F('suit', 'The winner of a bet can sue for the amount won.', 'Section 30 allows no such suit.', 'Thought that a bet can be enforced.'),
+  F('void', 'The winner of a bet can sue for the amount won.', 'Section 30 allows no such suit.', 'Thought that a bet can be enforced.'),
   F('both-void', 'Contingent contracts and wagers are both void.', 'A contingent contract is valid.', 'Treated the two as the same thing.'),
   F('one-side', 'A bonus that a buyer promises a builder if a wall survives the monsoon is a wager.', 'The buyer has a real interest in the wall, and the builder stakes nothing.', 'Took every uncertain event for a bet.'),
 ];
 
 const CLAIMS: Stmt[] = [
   T('property', 'For necessaries supplied to a minor, the claim lies against the minor’s property.', 'This is the rule in Section 68.', 'Thought that nothing can be claimed.'),
-  F('personal', 'A minor is personally liable for necessaries.', 'Under Section 68 only the property is liable.', 'Made the minor personally liable.'),
+  F('property', 'A minor is personally liable for necessaries.', 'Under Section 68 only the property is liable.', 'Made the minor personally liable.'),
   F('agreed', 'A supplier of necessaries can claim whatever price the minor agreed to.', 'Only a reasonable price can be claimed.', 'Enforced a void agreement.'),
   T('interest', 'Section 69 protects a person who has an interest in the payment.', 'A stranger who pays as a favour has no claim.', 'Dropped the need for an interest.'),
   F('moral', 'Section 69 covers a sum that the other person owes only as a matter of honour.', 'The other person must be bound by law to pay.', 'Stretched Section 69 to a moral duty.'),
   T('three', 'Section 70 asks for a lawful act that was not meant to be free and a benefit enjoyed.', 'All three conditions must be met.', 'Dropped a condition of Section 70.'),
   F('request', 'Section 70 applies only if the person benefited had asked for the act.', 'No request is needed.', 'Added a request.'),
   T('restore', 'A person who has goods delivered by mistake may give them back instead of paying.', 'Section 70 allows either.', 'Forgot that goods can be given back.'),
-  F('unlawful', 'Work done against the law can be claimed for under Section 70.', 'The act must be done lawfully.', 'Ignored the word lawfully.'),
+  F('three', 'Work done against the law can be claimed for under Section 70.', 'The act must be done lawfully.', 'Ignored the word lawfully.'),
 ];
 
 export const L07_STATEMENTS = { CONTINGENTS, QUASIS, FINDERS, REPAID, BETS, CLAIMS };
 
 export const caseTemplates: Template[] = [
-  which('mcq-contingent-right', 'c1', 'easy', 'a contingent contract', CONTINGENTS, true, ['The event must be uncertain, in the future and outside the promises of the parties.']),
-  which('mcq-quasi-wrong', 'c4', 'easy', 'a quasi-contract', QUASIS, false, ['Ask where the duty comes from: from the parties or from the law?']),
-  which('mcq-finder-right', 'c6', 'easy', 'a finder of goods', FINDERS, true, ['A finder has the duties of a bailee and a few rights.']),
-  which('mcq-repay-wrong', 'c7', 'easy', 'Section 72', REPAID, false, ['Section 72 returns what was not due and was paid by mistake or under coercion.']),
-  judge3('mcq-wager-three', 'c3', 'complex', 'wagers and contingent contracts', BETS, ['Judge each statement on its own before you look at the options.']),
-  judge3('mcq-claims-three', 'c5', 'complex', 'Sections 68 to 70', CLAIMS, ['Judge each statement on its own before you look at the options.']),
-  scenes('mcq-event-cases', 'c2', 'complex', 'Can the promise be enforced?', EVENT_SCENES, ['Does the promise depend on the event happening or on its not happening?', 'Is a time fixed, and has the event become impossible?']),
-  scenes('mcq-quasi-cases', 'c4', 'complex', 'Does the claim succeed?', QUASI_SCENES, ['Find the section, from 68 to 72, and test each of its conditions.']),
+  v(which('mcq-contingent-right', 'c1', 'easy', 'a contingent contract', CONTINGENTS, true, ['The event must be uncertain, in the future and outside the promises of the parties.']), 2),
+  v(which('mcq-quasi-wrong', 'c4', 'easy', 'a quasi-contract', QUASIS, false, ['Ask where the duty comes from: from the parties or from the law?']), 2),
+  v(which('mcq-finder-right', 'c6', 'easy', 'a finder of goods', FINDERS, true, ['A finder has the duties of a bailee and a few rights.']), 2),
+  v(which('mcq-repay-wrong', 'c7', 'easy', 'Section 72', REPAID, false, ['Section 72 returns what was not due and was paid by mistake or under coercion.']), 2),
+  v(judge3('mcq-wager-three', 'c3', 'complex', 'wagers and contingent contracts', BETS, ['Judge each statement on its own before you look at the options.']), 2),
+  v(judge3('mcq-claims-three', 'c5', 'complex', 'Sections 68 to 70', CLAIMS, ['Judge each statement on its own before you look at the options.']), 2),
+  v(scenes('mcq-event-cases', 'c2', 'complex', 'Can the promise be enforced?', EVENT_SCENES, ['Does the promise depend on the event happening or on its not happening?', 'Is a time fixed, and has the event become impossible?'], ['Take it that the promise is part of a genuine bargain and not a bet.']), 2),
+  v(scenes('mcq-quasi-cases', 'c4', 'complex', 'Does the claim succeed?', QUASI_SCENES, ['Find the section, from 68 to 72, and test each of its conditions.']), 2),
 ];

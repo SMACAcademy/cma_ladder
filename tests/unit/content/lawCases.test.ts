@@ -33,7 +33,7 @@ const TOPICS: Record<string, { templates: Template[]; scenes: Record<string, Sce
       FORM_SCENES: { cat: /^Uni/, ticket: /^Uni/, cycle: /^Bi/, paint: /^Bi/, jetty: /^Multi/, road: /^Multi/, judgment: /^Formal/, seal: /^Formal/ },
       TERM_SCENES: { face: YES, hidden: NO, after: NO, told: YES, tick: YES, room: NO, stamp: NO, signed: YES, board: YES },
       OFFER_SCENES: { enquiry: /^Contract: the question/, figure: /^Contract at \{q\}/, cross: /^Contract: one of/, standing: /first three .* not the fourth/, first: /^Only \{p\}/, third: NO, bid: NO, open: NO },
-      ACCEPT_SCENES: { used: YES, member: NO, later: NO, manner: YES, late: NO, extra: YES, subject: NO, death: YES, part: NO },
+      ACCEPT_SCENES: { used: YES, member: NO, refused: NO, manner: YES, late: NO, extra: YES, subject: NO, death: YES, part: NO },
     },
   },
   L03: {
@@ -78,7 +78,7 @@ const TOPICS: Record<string, { templates: Template[]; scenes: Record<string, Sce
     statements: L07_STATEMENTS,
     keys: {
       EVENT_SCENES: { posted: YES, reserved: NO, sunk: YES, closed: NO, late: NO, early: YES, marries: NO, dead: NO, burnt: NO },
-      QUASI_SCENES: { minor: YES, luxury: NO, rent: YES, stranger: NO, boxes: YES, favour: NO, joint: YES, regret: NO, held: YES },
+      QUASI_SCENES: { minor: YES, luxury: NO, rent: YES, stranger: NO, boxes: YES, child: YES, joint: YES, regret: NO, held: YES },
     },
   },
 };

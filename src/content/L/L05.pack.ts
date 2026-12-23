@@ -749,7 +749,7 @@ const glossary = [
   { term: 'Time-barred debt', definition: 'A debt whose recovery by suit is barred by the law of limitation; it can still take an appropriation.' },
   { term: 'Debts of equal standing', definition: 'Debts of which neither comes before the other in time; a payment not appropriated is shared proportionately.' },
   { term: 'Discharge of contract', definition: 'The ending of the obligations under a contract.' },
-  { term: 'Supervening impossibility', definition: 'An impossibility arising after the contract is made, which makes the contract void under Section 56.' },
+  { term: 'Supervening impossibility', definition: 'An impossibility arising after the contract is made, which makes the contract void under Section 56; also called frustration of the contract.' },
   { term: 'Novation', definition: 'A new contract in place of the old, with or without a new party, by the assent of all the parties.' },
   { term: 'Rescission', definition: 'Cancelling a contract, with nothing put in its place.' },
   { term: 'Alteration', definition: 'A change in a term of the contract, between the same parties, with the contract going on.' },

@@ -63,7 +63,7 @@ export const templates: Template[] = [
   match('mcq-match-courts', 'c10', 'medium', 'Name', 'Meaning', COURT_PAIRS, ['Begin with the name you are surest of and strike out its meaning.']),
   match('mcq-match-years', 'c11', 'medium', 'Landmark', 'Year', LANDMARKS.map(({ a, b }) => ({ a, b })), ['Put the landmarks in order first; the years then fall into place.']),
   which('mcq-modern-right', 'c11', 'medium', 'the making of the modern legal system', MODERN, true, ['Fix four dates: 1726, 1772, 1861 and 1950.']),
-  which('mcq-ministries-wrong', 'c5', 'medium', 'the ministries', MINISTRIES, false, ['Ask whether the work is about money, companies or law.'], NAMES),
+  v(which('mcq-ministries-wrong', 'c5', 'medium', 'the ministries', MINISTRIES, false, ['Ask whether the work is about money, companies or law.'], NAMES), 2),
   which('mcq-market-wrong', 'c7', 'medium', 'SEBI and the Reserve Bank of India', MARKET, false, ['One looks after securities, the other after money and banks.'], NAMES),
   which('mcq-sectors-wrong', 'c12', 'medium', 'bodies for insurance, pensions, home loans and mutual funds', SECTORS, false, ['Three of the bodies are statutory; one is an association of the industry.'], NAMES),
   match('mcq-match-body', 'c8', 'medium', 'Body', 'Field', BODY_PAIRS, ['Begin with the body you are surest of and strike out its field.'], NAMES),
@@ -75,5 +75,5 @@ export const templates: Template[] = [
   judge3('mcq-early-three', 'c10', 'complex', 'law in ancient and medieval India', EARLY, [ONE_BY_ONE]),
   landmarkOrder,
   v(scenes('mcq-regulator-near-miss', 'c8', 'complex', 'Which body is chiefly concerned?', NEAR_SCENES, [ACTIVITY], NAMES), 2),
-  judge3('mcq-bodies-three', 'c8', 'complex', 'the ministries and regulators', [...MINISTRIES, ...MARKET, ...SECTORS], [ONE_BY_ONE, ACTIVITY], NAMES),
+  v(judge3('mcq-bodies-three', 'c8', 'complex', 'the ministries and regulators', [...MINISTRIES, ...MARKET, ...SECTORS], [ONE_BY_ONE, ACTIVITY], NAMES), 2),
 ];

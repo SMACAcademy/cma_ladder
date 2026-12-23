@@ -88,9 +88,9 @@ export const MINISTRIES: Stmt[] = [
   T('draft', 'The Ministry of Law and Justice drafts the Central Government’s Bills in legal form.', 'The ministry concerned decides the policy, and the Legislative Department puts it into words.', 'Thought each ministry drafts its own Bills.'),
   F('judge', 'The Ministry of Law and Justice decides disputes between citizens and the Government.', 'Disputes are decided by independent courts and tribunals.', 'Took the law ministry for a court.'),
   T('companies', 'The Companies Act, 2013 is administered by the Ministry of Corporate Affairs.', 'So is the Limited Liability Partnership Act, 2008.', 'Thought SEBI administers company law.'),
-  F('register', 'A new company is registered by SEBI.', 'It is registered by the Registrar of Companies, who works under the Ministry of Corporate Affairs.', 'Thought SEBI registers companies.'),
+  F('register', 'A new company has to be registered by SEBI before it can start business.', 'It is registered by the Registrar of Companies, who works under the Ministry of Corporate Affairs.', 'Thought SEBI registers companies.'),
   T('advice', 'A ministry that needs legal advice asks the Ministry of Law and Justice.', 'The Department of Legal Affairs advises the other ministries.', 'Thought ministries go to a court for advice.'),
-  F('notes', 'The Ministry of Corporate Affairs issues bank notes.', 'Bank notes are issued by the Reserve Bank of India.', 'Gave a central bank’s work to a ministry.'),
+  F('notes', 'The Ministry of Corporate Affairs issues bank notes for the whole country.', 'Bank notes are issued by the Reserve Bank of India.', 'Gave a central bank’s work to a ministry.'),
 ];
 
 // ---------------------------------------------------------------- c7: SEBI and the RBI

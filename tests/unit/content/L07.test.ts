@@ -177,7 +177,7 @@ describe('L07 contingent and quasi contract generators', () => {
       if (!q.prompt.text.includes('mountain bicycle')) continue;
       const [value = 0, charges = 0] = rupeesIn(q.prompt.text);
       const canSell = 3 * charges === 2 * value;
-      expect(optionText(q, q.answer)).toBe(canSell ? 'The finder may sell the goods' : 'The finder may not sell the goods');
+      expect(optionText(q, q.answer)).toBe(canSell ? 'The finder may sell the goods, as the conditions for a sale are met' : 'The finder may not sell the goods, as the conditions for a sale are not met');
       if (!canSell) expect(3 * charges).toBe(value);
     }
   });

@@ -205,7 +205,7 @@ const MCQ: Record<string, [string, RegExp][]> = {
   'L07.mcq-finder-rights': [
     ['advertised a reward', /^The finder may sue for the sum and keep/],
     ['on notices and storage', /^The finder cannot sue for the sum, but may keep/],
-    ['crate of ripe mangoes', /^The finder may sell the goods$/],
+    ['crate of ripe mangoes', /^The finder may sell the goods, as the conditions for a sale are met$/],
     ['open windowsill', /^The finder is liable, having failed/],
     ['gold chain in a taxi', /^The finder can recover the goods/],
   ],
@@ -223,7 +223,7 @@ describe('L07 probe: multiple choice', () => {
         expect(q.errors.filter((e) => e.key === true), id).toHaveLength(1);
         if (facts.includes('mountain bicycle')) {
           const [value = 0, charges = 0] = amounts(facts);
-          expect(answerText(q)).toBe(3 * charges === 2 * value ? 'The finder may sell the goods' : 'The finder may not sell the goods');
+          expect(answerText(q)).toBe(3 * charges === 2 * value ? 'The finder may sell the goods, as the conditions for a sale are met' : 'The finder may not sell the goods, as the conditions for a sale are not met');
           seen.add(3 * charges === 2 * value ? 'at-two-thirds' : 'at-one-third');
           continue;
         }

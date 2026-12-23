@@ -165,7 +165,7 @@ export function readElection(text: string): 'damages' | 'void' | undefined {
 }
 
 export const mcqAnticipatoryElectionTemplate: Template<McqQuestion> = {
-  ...meta('L06.mcq-anticipatory-election', 'c1', 'mcq', 'medium', 1),
+  ...meta('L06.mcq-anticipatory-election', 'c1', 'mcq', 'medium', 1, 3),
   generate(rng): Body<McqQuestion> | null {
     const [A = '', B = ''] = pickNames(rng, FIRMS, 2);
     const g = rng.pick(GOODS);
@@ -181,14 +181,14 @@ export const mcqAnticipatoryElectionTemplate: Template<McqQuestion> = {
     const o = {
       damages: `${B} can claim damages from ${A} for breach of contract.`,
       void: `The contract became void when performance became unlawful, so ${B} cannot claim damages.`,
-      wait: `${B} must wait until ${dayText(due)} before any claim for damages can be made.`,
+      wait: `${B} must wait until ${dayText(due)} before claiming damages.`,
       price: `${B} can claim the full contract value from ${A}, whatever the actual loss.`,
       early: `${B} can still claim damages, because ${A} refused before the order was made.`,
-      lost: `${B} lost the right to damages by not accepting the refusal when it was made.`,
+      lost: `${B} lost the right to damages by not accepting the refusal.`,
     };
     const price = err(o.price, 'Took the contract value as the measure of damages.', 'Compensation makes good the loss caused by the breach; it is not the whole value of the contract.');
-    const notice = err(`${B} cannot claim damages, because ${A} only gave notice of a refusal and never failed on the due date.`, 'Thought a refusal before the due date is not itself a breach.', 'Under Section 39 a refusal to perform wholly before the due date is an anticipatory breach, and the promisee who accepts it may sue at once.');
-    const excused = err(`${B} cannot claim damages, because ${A} gave notice of the refusal in advance.`, 'Thought advance notice of a refusal excuses the later failure.', 'Notice of a refusal excuses nothing; the contract was kept alive and then broken on the due date.');
+    const notice = err(`${B} cannot claim damages, because a refusal in advance is not a breach.`, 'Thought a refusal before the due date is not itself a breach.', 'Under Section 39 a refusal to perform wholly before the due date is an anticipatory breach, and the promisee who accepts it may sue at once.');
+    const excused = err(`${B} cannot claim damages, because ${A} gave notice in advance.`, 'Thought advance notice of a refusal excuses the later failure.', 'Notice of a refusal excuses nothing; the contract was kept alive and then broken on the due date.');
     const errors: CommonError<string>[] =
       branch === 'accept'
         ? [

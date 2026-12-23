@@ -51,11 +51,11 @@ interface Relation {
 }
 
 const RELATIONS: Relation[] = [
-  { text: '{B} is the spiritual guide of {A}.', presumed: true, mistake: '', why: '' },
+  { text: '{B} is the spiritual guide whom {A} has followed for years.', presumed: true, mistake: '', why: '' },
   { text: '{B} is the doctor treating {A} for an illness.', presumed: true, mistake: '', why: '' },
   { text: '{B} is the lawyer of {A} in a property dispute.', presumed: true, mistake: '', why: '' },
-  { text: '{B} is a trustee and {A} is the beneficiary.', presumed: true, mistake: '', why: '' },
-  { text: '{B} is the guardian of {A}.', presumed: true, mistake: '', why: '' },
+  { text: '{B} is a trustee who holds property for {A}.', presumed: true, mistake: '', why: '' },
+  { text: '{B} is the guardian who looks after {A}.', presumed: true, mistake: '', why: '' },
   {
     text: '{B} has been the spouse of {A} for ten years.',
     presumed: false,
@@ -63,19 +63,19 @@ const RELATIONS: Relation[] = [
     why: 'The law raises no presumption that one spouse dominates the will of the other; domination must be proved on the facts.',
   },
   {
-    text: '{B} is the landlord of the house in which {A} lives.',
+    text: '{B} is the landlord of {A}.',
     presumed: false,
     mistake: 'Presumed domination between landlord and tenant.',
     why: 'A landlord holds no authority or trust over a tenant that the law presumes; domination must be proved.',
   },
   {
-    text: '{B} is a creditor to whom {A} has long owed money.',
+    text: '{B} is a creditor to whom {A} owes money.',
     presumed: false,
     mistake: 'Presumed domination between creditor and debtor.',
     why: 'Owing money does not by itself give the creditor the power to dominate the debtor.',
   },
   {
-    text: '{B} is the shopkeeper from whom {A} buys groceries.',
+    text: '{B} is the shopkeeper who sells {A} groceries.',
     presumed: false,
     mistake: 'Presumed domination in an ordinary sale.',
     why: 'Buyer and seller deal at arm’s length; no relation of trust or authority arises.',
@@ -85,7 +85,7 @@ const RELATIONS: Relation[] = [
 const PRESUMED_ASK = 'In which of these cases does the law presume that {B} can dominate the will of {A}?';
 
 export const mcqPresumedTemplate: Template<McqQuestion> = {
-  ...meta('L04.mcq-presumed-domination', 'c3', 'mcq', 'medium', 1, 2),
+  ...meta('L04.mcq-presumed-domination', 'c3', 'mcq', 'medium', 1, 3),
   generate(rng): Body<McqQuestion> | null {
     const v = pickVars(rng);
     const right = rng.pick(RELATIONS.filter((r) => r.presumed));
