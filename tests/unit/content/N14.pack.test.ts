@@ -24,6 +24,17 @@ describe('N14 topic pack', () => {
     expect(Math.round(profit(3))).toBe(-78);
   });
 
+  it('the lesson holds every rule that the questions ask for, and each example is right', () => {
+    const table = pack.lesson.find((b) => b.type === 'table');
+    const rows = table?.type === 'table' ? table.table.rows.map((r) => r[0]) : [];
+    for (const f of ['ax', 'xⁿ', 'a/x', '√x', 'ln x', 'e^(mx)', 'u × v']) expect(rows).toContain(f);
+    for (const x of [5, 20, 80]) {
+      const e = Math.exp(-0.02 * x);
+      expect(near((v) => Math.exp(-0.02 * v), x)).toBeCloseTo(-0.02 * e, 6);
+      expect(near((v) => v * Math.exp(-0.02 * v), x)).toBeCloseTo(e - 0.02 * x * e, 6);
+    }
+  });
+
   it('stools, sugar and lamps, each by trying many values', () => {
     expect(cheapest).toBeCloseTo(30, 4);
     expect([shop(30) / 30, Math.round(near(shop, 30))]).toEqual([360, 360]);

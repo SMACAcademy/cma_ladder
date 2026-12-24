@@ -8,7 +8,7 @@ import type { Rng } from '../rng';
 export { twoMarks } from '../C/C10.shared';
 export { at } from './N07.shared';
 
-/** A firm whose goods are weighed. */
+/** A firm whose goods are weighed. All of them sell at many thousands of rupees a tonne, so money is in thousands. */
 export interface Bulk {
   firm: string;
   goods: string;
@@ -31,19 +31,22 @@ export interface Made {
   many: string;
   one: string;
 }
+/** Goods that a buyer may meet at any price between about ₹ 100 and ₹ 1,200. */
 const MADE: Made[] = [
-  { firm: 'Barsana Looms', many: 'blankets', one: 'blanket' },
+  { firm: 'Barsana Looms', many: 'cushion covers', one: 'cushion cover' },
   { firm: 'Titli Toys', many: 'toy trains', one: 'toy train' },
-  { firm: 'Chhaya Tents', many: 'play tents', one: 'play tent' },
+  { firm: 'Chhaya Bags', many: 'school bags', one: 'school bag' },
   { firm: 'Komal Stools', many: 'stools', one: 'stool' },
-  { firm: 'Dhruva Compasses', many: 'compasses', one: 'compass' },
-  { firm: 'Mridang Instruments', many: 'drums', one: 'drum' },
+  { firm: 'Dhruva Clocks', many: 'wall clocks', one: 'wall clock' },
+  { firm: 'Mridang Toys', many: 'toy drums', one: 'toy drum' },
   { firm: 'Saanjh Lanterns', many: 'lanterns', one: 'lantern' },
-  { firm: 'Pankhi Kites', many: 'kite sets', one: 'kite set' },
+  { firm: 'Pankhi Games', many: 'chess sets', one: 'chess set' },
   { firm: 'Nirjhar Mirrors', many: 'mirrors', one: 'mirror' },
-  { firm: 'Vahini Paddles', many: 'boat paddles', one: 'boat paddle' },
+  { firm: 'Vahini Trays', many: 'serving trays', one: 'serving tray' },
 ];
 export const pickMade = (rng: Rng): Made => rng.pick(MADE);
+/** The highest price at which these goods are still believable. */
+export const DEAREST = 1200;
 
 // ---------------------------------------------------------------- functions as printed
 

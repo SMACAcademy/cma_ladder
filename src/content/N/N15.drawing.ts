@@ -26,7 +26,7 @@ export function ringsPicture(f: Quad, top: Point, rings: readonly number[], limi
     body.push(`<path d="M${points.join('L')}Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 3"/>`);
   }
   body.push(`<line x1="${X(limit - high + 3)}" y1="${Y(high - 3)}" x2="${X(limit)}" y2="${Y(0)}" stroke="currentColor" stroke-width="2.5"/>`);
-  for (const [name, p, dx, dy] of [['A', top, 8, -6], ['B', touch, -16, 14]] as const) {
+  for (const [name, p, dx, dy] of [['A', top, 8, 16], ['B', touch, -16, 14]] as const) {
     body.push(`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="4" fill="currentColor"/>`, `<text x="${X(p.x) + dx}" y="${Y(p.y) + dy}" font-weight="bold">${name}</text>`);
   }
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 370 ${bottom + 42}"><g fill="currentColor" font-size="12">${body.join('')}</g></svg>`;

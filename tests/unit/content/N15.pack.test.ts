@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DAYS, FREE, HELD, P, ROWS, SADDLE, pack, withDays } from '@/content/N/N15.pack';
-import { kindOf, quadAt, slopesAt, testFigure } from '@/engine/operations/optimum';
+import { borderedFigure, kindOf, quadAt, slopesAt, testFigure } from '@/engine/operations/optimum';
 import { templates } from '@/generators/N/N15';
 import { packSuite } from './C01.suite';
 
@@ -31,6 +31,16 @@ describe('N15 topic pack', () => {
     const all = Array.from({ length: 11 }, (_, n) => gain(n));
     expect(all.indexOf(Math.max(...all))).toBe(4);
     expect([gain(4), gain(10)]).toEqual([12, -15]);
+  });
+
+  it('the sign of λ: both ways of writing L give 25 and 15, with 15 and with −15, and the bordered test shows a top', () => {
+    const slopes = [80 - 2 * HELD.x - HELD.y, 70 - HELD.x - 2 * HELD.y];
+    // P + λ(40 − x − y) and P + λ(x + y − 40)
+    for (const [sign, λ] of [[-1, 15], [1, -15]] as const) for (const s of slopes) expect(s + sign * λ).toBe(0);
+    expect(tried(profit, (x, y) => x + y <= DAYS + 1).v - 1825).toBeCloseTo(15, -1);
+    expect(borderedFigure(P, { a: 1, b: 1 })).toBe(2);
+    const text = JSON.stringify([pack.lesson, pack.cards, pack.glossary]);
+    for (const word of ['P + λ(x + y − 40)', 'Hessian', 'ordered Hessian', 'price discrimination', 'Constrained optimisation']) expect(text).toContain(word);
   });
 
   it('the saddle: one good alone brings more than the level point', () => {

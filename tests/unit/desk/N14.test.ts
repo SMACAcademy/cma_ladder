@@ -47,6 +47,7 @@ describe('N14 written units, worked by hand from the printed figures', () => {
       verdicts.add(best);
       expect(all(s)).toContain({ extend: 'rent the second line and make', fill: 'do not rent the second line. Fill', stop: 'make nothing for the time being' }[best]);
       expect([c.small, c.wide]).toEqual([Math.abs(plans.fill), Math.abs(plans.extend)]);
+      expect(P(cap)).not.toBe(P(0));
       // Marginal cost is positive at every output that the functions cover.
       for (let x = 0; x <= 25; x++) expect(3 * x * x + 2 * coef(s, 'C', 'x²') * x + coef(s, 'C', 'x')).toBeGreaterThan(0);
       expect(A - B * 25).toBeGreaterThan(0);
@@ -87,6 +88,10 @@ describe('N14 written units, worked by hand from the printed figures', () => {
       const [, buyers, firm] = /= \*\*₹ ([\d,]+)\*\* of the ₹ [\d,]+\. The other ₹ ([\d,]+)/.exec(all(s))!;
       expect(num(buyers!) + num(firm!)).toBe(t);
       expect(num(buyers!)).toBe(B * (c.x0! - c.x1!));
+      expect(A - B * c.x1!).toBeLessThanOrEqual(1200);
+      // What the duty costs the firm: the tax, and the profit lost because output is no longer the best one.
+      const lost = num(/paid to the state, and ₹ ([\d,]+) of profit that is lost/.exec(all(s))![1]!);
+      expect(c.tax! + lost).toBe(c.now! - c.duty!);
       expect(c.duty!).toBeGreaterThan(0);
       expect(c.now! - fee).toBeGreaterThan(0);
     });

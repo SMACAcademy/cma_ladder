@@ -55,8 +55,9 @@ describe('N14 maxima and minima for a firm: templates', () => {
         return money(Math.round((B + d) * ((A - c) / (2 * (B + d)) - Math.sqrt(F / d)) ** 2));
       },
       'N14.cost-of-a-wrong-order-size': (q) => {
-        const [o, h] = rs(q);
-        const [D, now] = [get(q, /uses ([\d,]+)/), get(q, /ordered ([\d,]+)/)];
+        const [o, h, wrong] = rs(q);
+        const D = get(q, /uses ([\d,]+)/);
+        const now = Math.sqrt((2 * D * wrong!) / h!);
         return money(Math.round((D * o!) / now + (h! * now) / 2 - Math.sqrt(2 * D * o! * h!)));
       },
       'N14.price-rise-after-a-duty': (q) => { const { B, d } = line(q); return money((rs(q)[0]! * B) / (2 * (B + d))); },
@@ -101,6 +102,43 @@ describe('N14 maxima and minima for a firm: templates', () => {
     }
     expect(Math.min(up, down)).toBeGreaterThan(60);
     expect(far).toBeGreaterThan(20);
+  });
+
+  it('prices stay believable for the goods that are named, and no unit costs less than nothing', () => {
+    for (const id of ['N14.price-from-an-average-cost-function', 'N14.fixed-cost-behind-the-best-output', 'N14.profit-missed-at-the-lowest-average-cost', 'N14.price-rise-after-a-duty']) {
+      for (const q of many(id)) {
+        const [A, B] = [coef(q, 'p', ''), -coef(q, 'p', 'x')];
+        const x = id.includes('fixed-cost') ? get(q, /known to make (\d+)/) : id.includes('average-cost-function') ? (A - num(answerOf(q))) / B : (A - coef(q, 'C', 'x')) / (2 * (B + coef(q, 'C', 'x²')));
+        expect(A - B * x, id).toBeLessThanOrEqual(1210);
+        expect(A - B * x, id).toBeGreaterThan(60);
+      }
+    }
+    for (const id of ['N14.price-from-elasticity-and-cost', 'N14.highest-sales-value-on-a-curve']) for (const q of many(id)) expect(num(answerOf(q)), id).toBeLessThanOrEqual(1200);
+    for (const q of many('N14.slope-of-a-business-function', 600)) {
+      if (!q.prompt.text.includes('**C = ')) continue;
+      const [a, c] = [-coef(q, 'C', 'x²'), coef(q, 'C', 'x')];
+      expect(c - a * a, q.prompt.text).toBeGreaterThan(0);
+    }
+  });
+
+  it('duty on each unit: the firm still covers its fixed cost with the duty, so it has a reason to go on', () => {
+    for (const q of many('N14.price-rise-after-a-duty')) {
+      const { A, B, F, c, d } = line(q);
+      const x = (A - c - rs(q)[0]!) / (2 * (B + d));
+      expect((B + d) * x * x).toBeGreaterThanOrEqual(F);
+    }
+  });
+
+  it('wrong lot: the two percentages of the remark are true for each case', () => {
+    for (const q of many('N14.cost-of-a-wrong-order-size')) {
+      const [o, h, wrong] = rs(q) as [number, number, number];
+      const least = Math.sqrt(2 * get(q, /uses ([\d,]+)/) * o * h);
+      const [, slip, way, above] = /was put ([\d.]+)% too (high|low), .+ about ([\d.]+)% above/.exec(q.explanation)!;
+      expect(Number(slip)).toBeCloseTo((100 * Math.abs(wrong - o)) / o, 6);
+      expect(way).toBe(wrong > o ? 'high' : 'low');
+      expect(Math.abs(Number(above) - (100 * num(answerOf(q))) / least)).toBeLessThan(0.06);
+      expect(Number(above)).toBeLessThan(Number(slip));
+    }
   });
 
   it('top or bottom: the smaller and the larger output are both right at times', () => {

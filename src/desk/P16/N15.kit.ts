@@ -1,6 +1,6 @@
 /** Shared by the written questions of N15: functions of two unknowns as they are printed, and searches that need no derivative. */
-export { drawUntil, fig, grab, plainCheck, rupeeCheck, peak, expr, pickBulk } from './N14.kit';
-export { MEDIA, WORKS, bestWhole, pickPair, printQuad, quadAt, quadOf, readQuad, testFigure, type Pair, type Point } from '@/generators/N/N15.shared';
+export { drawUntil, fig, grab, plainCheck, rupeeCheck, peak, expr } from './N14.kit';
+export { MEDIA, WORKS, bestWhole, fairHours, pickHeavy, pickPair, printQuad, quadAt, quadOf, readQuad, testFigure, type Pair, type Point } from '@/generators/N/N15.shared';
 import { printedAs, readQuad, working } from '@/generators/N/N15.shared';
 import type { DeskSheet } from '../types';
 

@@ -3,11 +3,11 @@
  * method and its multiplier. Each `check` tries whole numbers or searches along the limit, without a derivative.
  */
 import type { Template } from '../api';
+import { toDecimals } from '@/engine/math/round';
 import type { Rng } from '../rng';
 import { COUNT, RUPEES, amounts, computedTextTemplate, err, figureTemplate, grab, rupees } from '../C/costing.shared';
-import { pickBulk } from './N14.shared';
 import {
-  MEDIA, WEEK, WORKS, bestWhole, dip, drawShop, expr, fig, hoursEach, limitText, peak, pickPair, printQuad, printedAs, quadAt, quadFrom, quadOf, readFn, readQuad, same, testFigure, twoMarks, until, working,
+  MEDIA, WEEK, WORKS, bestWhole, dip, drawShop, expr, fairHours, fig, hoursEach, limitText, peak, pickHeavy, pickPair, printQuad, printedAs, quadAt, quadFrom, quadOf, readFn, readQuad, same, testFigure, twoMarks, until, working,
   type Pair, type Point, type Quad,
 } from './N15.shared';
 
@@ -107,7 +107,7 @@ function drawDemand(rng: Rng, help: 1 | -1) {
   const [e1, e2] = [rng.int(1, 3), rng.int(1, 3)];
   const e = help * (e1 + e2);
   const best = { x: rng.int(6, 30), y: rng.int(6, 30) };
-  const [c, d] = [10 * rng.int(4, 30), 10 * rng.int(4, 30)];
+  const [c, d] = [10 * rng.int(8, 30), 10 * rng.int(8, 30)];
   const [A, B] = [c + 2 * a * best.x + e * best.y, d + 2 * b * best.y + e * best.x];
   const alone = { x: (A - c) / (2 * a), y: (B - d) / (2 * b) };
   if (4 * a * b - e * e < 3 || best.x === best.y || !whole(alone.x, alone.y) || alone.x < 2 || alone.y < 2) return null;
@@ -297,16 +297,16 @@ const twoPlants = figureTemplate({
   difficulty: 'medium',
   format: COUNT,
   build(rng) {
-    const k = pickBulk(rng);
+    const k = pickHeavy(rng);
     const [d1, d2] = [rng.int(1, 6), rng.int(1, 6)];
     const [x, y] = [rng.int(8, 60), rng.int(8, 60)];
-    const c1 = rng.step(20, 200, 10);
+    const c1 = rng.step(100, 400, 10);
     const c2 = c1 + 2 * d1 * x - 2 * d2 * y;
     const Q = x + y;
     const even = (c2 - c1 + d2 * Q) / (d1 + d2);
-    if (c2 < 10 || d1 === d2 || Math.abs(x - y) < 4 || Q % 2 !== 0 || even < 1 || even > Q - 1) return null;
+    if (c2 < 100 || d1 === d2 || Math.abs(x - y) < 4 || Q % 2 !== 0 || even < 1 || even > Q - 1) return null;
     return {
-      text: `${k.firm} makes ${k.goods} in two plants. For x tonnes a week in the first plant, the variable cost is **C = ${expr([c1, 'x'], [d1, 'x²'])}**. For y tonnes in the second, it is **K = ${expr([c2, 'y'], [d2, 'y²'])}**. Together they must make ${Q} tonnes a week. How many tonnes should the **first** plant make, so that the total cost is lowest?`,
+      text: `${k.firm} makes ${k.goods} in two plants. For x tonnes a day in the first plant, the variable cost is **C = ${expr([c1, 'x'], [d1, 'x²'])}**. For y tonnes in the second, it is **K = ${expr([c2, 'y'], [d2, 'y²'])}**. Together they must make ${Q} tonnes a day. How many tonnes should the **first** plant make, so that the total cost is lowest?`,
       conventions: ['C and K are in rupees. Both plants stay open.'],
       hints: ['If a tonne costs less in one plant than in the other at the margin, move it there. When does this stop?'],
       working: [
@@ -338,20 +338,20 @@ const plantsAndPrice = figureTemplate({
   difficulty: 'complex',
   format: RUPEES,
   build(rng) {
-    const k = pickBulk(rng);
+    const k = pickHeavy(rng);
     const [B, d1, d2] = [rng.int(1, 4), rng.int(1, 6), rng.int(1, 6)];
     const [x, y] = [rng.int(5, 30), rng.int(5, 30)];
-    const m = rng.step(120, 500, 10);
+    const m = rng.step(250, 700, 10);
     const [c1, c2] = [m - 2 * d1 * x, m - 2 * d2 * y];
     const Q = x + y;
     const A = m + 2 * B * Q;
-    if (c1 < 10 || c2 < 10 || c1 === c2) return null;
+    if (c1 < 100 || c2 < 100 || c1 === c2 || A - B * Q > 1000) return null;
     const apart = [(A - c1) / (2 * (B + d1)), (A - c2) / (2 * (B + d2))] as const;
     const low = A - B * (apart[0] + apart[1]);
     const alone = A - B * (c1 < c2 ? apart[0] : apart[1]);
     if (low < 20) return null;
     return {
-      text: `${k.firm} makes ${k.goods} in two plants and sells all of it in one market. If it sells s tonnes a week, the price of a tonne is **p = ${expr([A, ''], [-B, 's'])}**. The variable cost is **C = ${expr([c1, 'x'], [d1, 'x²'])}** for x tonnes in the first plant and **K = ${expr([c2, 'y'], [d2, 'y²'])}** for y tonnes in the second. Which price brings the highest profit?`,
+      text: `${k.firm} makes ${k.goods} in two plants and sells all of it in one market. If it sells s tonnes a day, the price of a tonne is **p = ${expr([A, ''], [-B, 's'])}**. The variable cost is **C = ${expr([c1, 'x'], [d1, 'x²'])}** for x tonnes in the first plant and **K = ${expr([c2, 'y'], [d2, 'y²'])}** for y tonnes in the second. Which price brings the highest profit?`,
       conventions: ['p, C and K are in rupees. s = x + y. Fixed cost does not change.'],
       hints: ['Marginal revenue depends on the sum of both outputs. It must equal the marginal cost of each plant.'],
       working: [
@@ -428,9 +428,11 @@ const budget = figureTemplate({
     const s = rng.pick(MEDIA);
     const [u, v] = rng.pick([[2, 1], [1, 2], [3, 1], [1, 3], [3, 2], [2, 3], [4, 3], [3, 4], [4, 1], [1, 4], [5, 3], [3, 5]] as const);
     const t = rng.int(2, 12);
-    const k = 10 * rng.int(2, 9);
+    const k = rng.int(2, 24);
     const M = (u * u + v * v) * t;
-    if (M < 20 || M > 300) return null;
+    /** What the last rupee brings back at the best split: a believable sum, below or above the rupee itself. */
+    const back = k / (2 * Math.sqrt(t));
+    if (M < 20 || M > 300 || back < 0.7 || back > 4) return null;
     const share = (M * u) / (u + v);
     return {
       text: `${s.firm} has a monthly budget of ₹ ${M} thousand for advertising. If it spends x thousand rupees on ${s.x} and y thousand on ${s.y}, the extra contribution in thousands of rupees is **E = ${expr([k * u, '√x'], [k * v, '√y'])}**. How much should it spend on ${s.x}, if the whole budget is used?`,
@@ -525,10 +527,10 @@ const setUp = computedTextTemplate({
     const back = expr([-hx, 'x'], [-hy, 'y']).replace('−', '− ');
     return {
       text: `${g.firm} wants the highest weekly profit **P = ${P}**. A ${g.oneX} takes ${hx} ${hx === 1 ? 'hour' : 'hours'} of work and a ${g.oneY} ${hy}. All ${m} hours of the week are to be used. Which function L does the Lagrange method begin with?`,
-      conventions: [WEEK(g), 'λ is the multiplier.'],
+      conventions: [WEEK(g), 'λ is the multiplier. It is to come out as the worth of one more hour, and not as that worth with a minus.'],
       hints: ['What is added to P must be nil whenever the limit is kept.'],
       working: [{ title: 'Limit', text: `${use} = ${m}, so ${m} ${back} = 0` }, { title: 'Function L', text: `P + λ × nil: L = ${P} + λ(${m} ${back})` }],
-      explanation: 'As long as the limit is kept, the bracket is nil and L equals P. The slope of L for λ gives the limit back.',
+      explanation: 'As long as the limit is kept, the bracket is nil and L equals P. The slope of L for λ gives the limit back. Some books write P − λ(hours used − hours there are). This is the same function.',
       correct: `${P} + λ(${m} ${back})`,
       errors: [
         err(`${P} + λ(${use})`, `Left out the ${m} hours.`, 'Then the bracket is not nil when the limit is kept, and L is no longer the profit.', true),
@@ -552,9 +554,9 @@ const setUp = computedTextTemplate({
 /** Best hours x and y with Q = k√(xy) and prices w and r: the money for both is the same. */
 function drawMix(rng: Rng) {
   const [u, v] = rng.pick([[2, 1], [1, 2], [3, 1], [1, 3], [3, 2], [2, 3], [4, 3], [3, 4]] as const);
-  const [t, s, k] = [rng.pick([10, 15, 20, 25, 30, 40, 50]), rng.int(2, 12), rng.int(1, 6)];
+  const [t, s, k] = [rng.pick([10, 15, 20, 25, 30, 40, 50, 60, 75, 90]), rng.int(2, 12), rng.int(1, 6)];
   const [w, r] = [t * v * v, t * u * u];
-  if (w > 500 || r > 500 || w < 30 || r < 30) return null;
+  if (!fairHours(w, r)) return null;
   return { u, v, k, w, r, x: s * u * u, y: s * v * v, Q: k * s * u * v, m: 2 * t * s * u * u * v * v };
 }
 const mostOutput = figureTemplate({
@@ -700,7 +702,7 @@ const fewHours = figureTemplate({
     const ratio = Math.round((P * (m + s * n)) / m);
     if (new Set([P + s * λ * n, P + s * λ, P - s * λ * n, ratio]).size < 4) return null;
     return {
-      text: `${g.firm} has found its best weekly plan for ${m} hours in ${g.place}. It earns ${rupees(P)}, and the multiplier of the hours is ${rupees(λ)}. Next week there will be ${n} hours ${more ? 'more' : 'less'}. About what profit can the firm expect if it plans anew?`,
+      text: `${g.firm} has found its best weekly plan for ${m} hours in ${g.place}. It earns ${rupees(P)}, and the multiplier of the hours is ${rupees(λ)}. Next week there will be ${n} hours ${more ? 'more' : 'fewer'}. About what profit can the firm expect if it plans anew?`,
       conventions: ['Use the multiplier as an estimate. The hours cost the same in any case.'],
       hints: ['The multiplier tells what one hour more or less means for the best profit.'],
       working: [{ title: 'Change', text: `${n} × ${fig(λ)} = ${fig(n * λ)}` }, { title: 'Profit', text: `${fig(P)} ${more ? '+' : '−'} ${fig(n * λ)} = ${fig(P + s * n * λ)}` }],
@@ -708,7 +710,7 @@ const fewHours = figureTemplate({
       answer: P + s * λ * n,
       errors: [
         err(ratio, 'Changed the profit in proportion to the hours.', 'What the average hour brings says nothing about the next one. The multiplier does.', true),
-        err(P + s * λ, 'Counted one hour only.', `There are ${n} hours ${more ? 'more' : 'less'}.`),
+        err(P + s * λ, 'Counted one hour only.', `There are ${n} hours ${more ? 'more' : 'fewer'}.`),
         err(P - s * λ * n, 'Went in the wrong direction.', `With ${more ? 'more' : 'fewer'} hours, the best profit ${more ? 'rises' : 'falls'}.`),
         err(P, 'Took the profit for fixed.', 'The hours hold the firm back, so each of them counts.'),
       ],
@@ -824,7 +826,7 @@ const overstated = figureTemplate({
         { title: 'True gain', text: `Z(${H + n}) − Z(${H}) = ${fig(real)}` },
         { title: 'Gap', text: `${fig(n * λ)} − ${fig(real)} = ${fig(s * n * n)}` },
       ],
-      explanation: `The multiplier falls by ${fig(2 * s)} with every further hour. After ${n} hours it is only ${fig(λ - 2 * s * n)}. So the estimate is too high by ${rupees(s * n * n)}. For a single hour, the gap would be only ${rupees(s)}.`,
+      explanation: `The multiplier falls by ${fig(2 * s)} with every further hour. After ${n} hours it is only ${fig(λ - 2 * s * n)}. So the estimate is too high by ${rupees(s * n * n)}. For a single hour, the gap would be only ${whole(s) ? rupees(s) : `₹ ${toDecimals(s, 2)}`}.`,
       answer: s * n * n,
       errors: [
         err(2 * s * n * n, 'Let the multiplier fall at once by its whole change.', `It falls step by step, so on average only half of the ${fig(2 * s * n)} is missing.`, true),

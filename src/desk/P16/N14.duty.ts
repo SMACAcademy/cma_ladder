@@ -2,7 +2,7 @@
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
 import { agrees, clean, inr, num, step, unitsFor } from './kit';
-import { drawUntil, expr, fig, fnOf, grab, pickMade, plainCheck, rupeeCheck, peak } from './N14.kit';
+import { DEAREST, drawUntil, expr, fig, fnOf, grab, pickMade, plainCheck, rupeeCheck, peak } from './N14.kit';
 
 function build(rng: Rng): DeskSheet | null {
   const g = pickMade(rng);
@@ -22,7 +22,7 @@ function build(rng: Rng): DeskSheet | null {
   const fee = 100 * Math.round((loss * (rng.bool() ? rng.int(80, 95) : rng.int(106, 125))) / 10000);
   const lic = now - fee;
   const gap = Math.abs(lic - duty);
-  if (!clean(now, duty, tax) || F < 1000 || gap < 200 || lic < 1000 || duty < 1000 || t < 16 || t >= c || Math.abs(fee - tax) < 100 || Math.abs(fee - t * x0) < 100) return null;
+  if (!clean(now, duty, tax) || F < 1000 || gap < 200 || lic < 1000 || duty < 1000 || t < 16 || t >= c || price(x1) > DEAREST || Math.abs(fee - tax) < 100 || Math.abs(fee - t * x0) < 100) return null;
   const good = lic > duty;
   const rise = B * j;
   return {
@@ -45,7 +45,7 @@ function build(rng: Rng): DeskSheet | null {
       { text: `**(d) The choice**\nThe fee is a fixed sum. Its slope is nil, so MR = MC still gives ${x0} ${g.many} at ${inr(price(x0))}. Only the profit falls.`, tables: [{ caption: 'A month in ₹', head: ['Item', 'Duty', 'Licence fee'], rows: [['Output', String(x1), String(x0)], ['Price', num(price(x1)), num(price(x0))], ['Paid to the state', num(tax), num(fee)], ['**Profit of the firm**', `**${num(duty)}**`, `**${num(lic)}**`]] }] },
       { text: `**Advice:** choose the ${good ? 'licence fee' : 'duty'}. It leaves ${inr(gap)} a month more. ${good
         ? `The duty costs the firm ${inr(loss)} a month: the ${inr(tax)} paid to the state, and ${inr(loss - tax)} of profit that is lost because output is no longer the best one.${fee > tax ? ` So the fee is better, although the firm pays the state ${inr(fee - tax)} more.` : ''}`
-        : `The duty costs the firm ${inr(loss)} a month, a part of which is borne through lost sales. The fee of ${inr(fee)} is higher than that. It would be the better form only below ${inr(loss)}.`}\n**To the manager:** the price of ${inr(price(x0))} is already the one with the highest profit. If the fee is added to the price, some buyers leave, and the firm loses more than it gains. A sum that does not change with output is no reason to change output or price. ${good ? 'If demand turns out much lower than expected, look again: the fee is due even then, while the duty falls with the sales.' : 'A further point for the duty: if sales turn out lower than expected, it falls with them, while the fee does not.'}` },
+        : `The duty costs the firm ${inr(loss)} a month: the ${inr(tax)} paid to the state, and ${inr(loss - tax)} of profit that is lost because output is no longer the best one. The fee of ${inr(fee)} is higher than both together. It would be the better form only below ${inr(loss)}.`}\n**To the manager:** the price of ${inr(price(x0))} is already the one with the highest profit. If the fee is added to the price, some buyers leave, and the firm loses more than it gains. A sum that does not change with output is no reason to change output or price. ${good ? 'If demand turns out much lower than expected, look again: the fee is due even then, while the duty falls with the sales.' : 'A further point for the duty: if sales turn out lower than expected, it falls with them, while the fee does not.'}` },
     ],
     guide: [
       step(1, `Best output of ${x0} at ${inr(price(x0))}, with the second test`),

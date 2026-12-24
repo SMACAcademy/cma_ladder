@@ -3,9 +3,10 @@
  * duties and commissions, limits and whole numbers. Each `check` finds the best point again by a search, without a derivative.
  */
 import type { Template } from '../api';
+import { toDecimals } from '@/engine/math/round';
 import type { Rng } from '../rng';
 import { COUNT, RUPEES, amounts, computedTextTemplate, err, figureTemplate, grab, rupees } from '../C/costing.shared';
-import { IN_RUPEES, IN_THOUSANDS, dip, expr, fig, peak, pickBulk, pickMade, quadratic, readFn, slope, twoMarks, working } from './N14.shared';
+import { DEAREST, IN_RUPEES, IN_THOUSANDS, dip, expr, fig, peak, pickBulk, pickMade, quadratic, readFn, slope, twoMarks, working } from './N14.shared';
 
 const whole = (...xs: number[]) => xs.every((x) => Math.abs(x - Math.round(x)) < 1e-9);
 const BEST = 'The firm wants the highest profit.';
@@ -64,7 +65,9 @@ const FAMILIES: ((rng: Rng) => Family)[] = [
     };
   },
   (rng) => {
-    const [F, c, a] = [10 * rng.int(4, 40), rng.int(80, 240), rng.int(4, 12)];
+    const [F, a] = [10 * rng.int(4, 40), rng.int(4, 12)];
+    // Marginal cost is (x − a)² + c − a², so c must lie above a², or a further unit would cost less than nothing.
+    const c = a * a + rng.int(8, 90);
     return {
       name: 'C', what: 'the total cost of a day', letter: 'x', text: `x³/3 − ${a}x² + ${c}x + ${F}`,
       right: `x² − ${2 * a}x + ${c}`,
@@ -325,7 +328,7 @@ const fromAverage = figureTemplate({
     const low = x + rng.pick([-12, -10, -8, -6, -4, 3, 5]);
     const F = d * low * low;
     const [slip, even] = [(A - c) / (2 * B + d), (A - c) / (B + d)];
-    if (x < 12 || low < 6 || F < 200 || F > 0.9 * (B + d) * x * x) return null;
+    if (x < 12 || low < 6 || F < 200 || F > 0.9 * (B + d) * x * x || A - B * x > DEAREST) return null;
     return {
       text: `${g.firm} sells x ${g.many} a month at a price of **p = ${expr([A, ''], [-B, 'x'])}**. Its books show the **average** cost of a ${g.one}: **A = ${fig(F)}/x + ${c} + ${expr([d, 'x'])}**. Which price brings the highest profit?`,
       conventions: ['p and A are in rupees. A holds fixed cost and variable cost.'],
@@ -365,7 +368,7 @@ const hiddenFixed = figureTemplate({
     const c = rng.step(30, 150, 5);
     const A = c + 2 * (B + d) * x;
     const P = 100 * Math.round((Math.min(B, d) * x * x * rng.int(20, 70)) / 10000);
-    if (B === d || P < 200) return null;
+    if (B === d || P < 200 || A - B * x > DEAREST) return null;
     const F = (B + d) * x * x - P;
     return {
       text: `${g.firm} sells x ${g.many} a month at **p = ${expr([A, ''], [-B, 'x'])}**. Its cost has the form C = F + cx + ${expr([d, 'x²'])}, but the pages that show F and c are lost. The firm is known to make ${x} ${g.many} a month, its best output, with a profit of ${rupees(P)}. What is the fixed cost F?`,
@@ -452,7 +455,7 @@ const curvedDemand = figureTemplate({
     const g = pickMade(rng);
     const [b, x] = [rng.int(1, 5), rng.int(8, 24)];
     const A = 3 * b * x * x;
-    if (A % 2 !== 0 || A > 6000) return null;
+    if (A % 2 !== 0 || A > 1.5 * DEAREST) return null;
     return {
       text: `Demand for the ${g.many} of ${g.firm} does not follow a straight line. To sell x hundred a month, the firm must charge **p = ${expr([A, ''], [-b, 'x²'])}** rupees each. At which **price** is the sales value highest?`,
       conventions: ['x is the number sold in hundreds.'],
@@ -484,7 +487,7 @@ const markUp = figureTemplate({
     const E = rng.pick([1.5, 1.6, 2.5, 3, 4, 5, 6]);
     const m = rng.step(60, 900, 30);
     const p = (m * E) / (E - 1);
-    if (!whole(p, m * (1 + 1 / E))) return null;
+    if (!whole(p, m * (1 + 1 / E)) || p > DEAREST) return null;
     return {
       text: `A further ${g.one} costs ${g.firm} ${rupees(m)} at any output. Market research finds that the price elasticity of demand is ${E} at every price. Which price brings the highest profit?`,
       conventions: ['Elasticity is given as a positive number. At a price p, marginal revenue is p × (1 − 1 ÷ elasticity).'],
@@ -529,7 +532,7 @@ const speed = figureTemplate({
     const w = k * v * v;
     if (!whole(w)) return null;
     return {
-      text: `${s.who} needs fuel that costs **f = ${expr([k, 'v²'])}** rupees an hour at a speed of v km an hour. For each hour on the road, ${s.wages} cost ${rupees(w)}. At which speed, in km an hour, is the cost of a **kilometre** lowest?`,
+      text: `${s.who} needs fuel that costs **f = ${expr([k, 'v²'])}** rupees an hour at a speed of v km an hour. For each hour under way, ${s.wages} cost ${rupees(w)}. At which speed, in km an hour, is the cost of a **kilometre** lowest?`,
       conventions: ['The speed stays the same on the whole way.'],
       hints: ['One kilometre takes 1/v of an hour. Write the cost of a kilometre as a function of v.'],
       working: [{ title: 'Cost of a kilometre', text: `(${fig(w)} + ${expr([k, 'v²'])}) ÷ v = ${fig(w)}/v + ${expr([k, 'v'])}` }, { title: 'Slope', text: `−${fig(w)}/v² + ${k} = 0, so v² = ${fig(w)} ÷ ${k} = ${fig(v * v)} and v = ${v}` }, { title: 'Second test', text: `${fig(2 * w)}/v³ is positive: a lowest point` }],
@@ -605,7 +608,8 @@ const averageTrap = figureTemplate({
     const c = rng.step(20, 120, 5);
     const A = c + 2 * (B + d) * best;
     const F = d * low * low;
-    const P = (x: number) => (A - B * x) * x - F - c * x - d * x * x;
+    const R = (x: number) => (A - B * x) * x;
+    const P = (x: number) => R(x) - F - c * x - d * x * x;
     if (Math.abs(gap) < 10 || Math.abs(gap) > 20 || B === d || P(low) < 300) return null;
     return {
       text: `${g.firm} sells x ${g.many} a month at **p = ${expr([A, ''], [-B, 'x'])}** and has a total cost of **C = ${expr([F, ''], [c, 'x'], [d, 'x²'])}**. The works manager always makes the number at which **average** cost is lowest. How much profit does this habit cost the firm each month?`,
@@ -617,13 +621,14 @@ const averageTrap = figureTemplate({
         { title: 'Profits', text: `P(${low}) = ${fig(P(low))} and P(${best}) = ${fig(P(best))}` },
         { title: 'Gap', text: `${fig(P(best))} − ${fig(P(low))} = ${fig(P(best) - P(low))}` },
       ],
-      explanation: `The manager makes ${low} ${g.many}, but ${best} would bring ${rupees(P(best) - P(low))} more. ${gap > 0 ? `Beyond ${low}, average cost rises, but buyers still pay more than a further ${g.one} costs.` : `The last ${-gap} lower the average cost, but they press the price down by more than that.`}`,
+      explanation: `The manager makes ${low} ${g.many}, but ${best} would bring ${rupees(P(best) - P(low))} more. ${gap > 0 ? `Beyond ${low}, average cost rises, but a further ${g.one} still adds more to sales value than to cost.` : `The last ${-gap} lower the average cost, but they press the price down by more than that.`}`,
       answer: P(best) - P(low),
       errors: [
         err(d * gap * gap, 'Compared average cost at the two outputs.', `This looks at cost alone. The price also moves when output changes.`, true),
+        err(B * gap * gap, 'Multiplied the change in price by the change in output.', 'The new price holds for all units that are sold, and cost changes with output as well.'),
         err(2 * (B + d) * gap * gap, `Used the slope of profit at ${low} for the whole way.`, `The slope shrinks to nil on the way to ${best}, so on average only half of it counts.`),
         err(P(low), 'Gave the profit that the manager earns.', 'The question asks for what is missing.'),
-        err(B * gap * gap, 'Looked at sales value alone.', 'Cost changes with output as well.'),
+        err(Math.abs(R(best) - R(low)), 'Looked at sales value alone.', 'Cost changes with output as well.'),
       ],
     };
   },
@@ -643,37 +648,39 @@ const wrongLot = figureTemplate({
     const s = rng.pick(STORES);
     const [q, n, h] = [rng.step(240, 2400, 120), rng.pick([4, 5, 6, 8, 10, 12]), rng.int(2, 12)];
     const [D, O] = [q * n, (h * q) / (2 * n)];
-    const r = rng.pick([0.5, 1.5, 2, 2.5, 3]);
-    const now = q * r;
+    /** The lot moves with the root of the cost of an order, so a cost of r² times the true one gives r times the best lot. */
+    const r = rng.pick([0.5, 0.75, 1.25, 1.5, 2]);
+    const [now, guess] = [q * r, O * r * r];
     const extra = (h * q * (r + 1 / r - 2)) / 2;
-    const T = (x: number) => (D * O) / x + (h * x) / 2;
-    if (!whole(O, now, D / now, extra, T(now)) || O < 60 || O > 2000 || extra < 60) return null;
+    const T = (x: number, order = O) => (D * order) / x + (h * x) / 2;
+    if (!whole(O, guess, now, D / now, extra, T(now)) || O < 60 || O > 2000 || extra < 60) return null;
     return {
-      text: `${s.who} uses ${fig(D)} ${s.unit} of ${s.what} a year, at an even rate. An order costs ${rupees(O)}, and it costs ${rupees(h)} to keep one ${one(s.unit)} in store for a year. The store has always ordered ${fig(now)} ${s.unit} at a time. By how much would the yearly cost of ordering and storing fall with the best order size?`,
+      text: `${s.who} uses ${fig(D)} ${s.unit} of ${s.what} a year, at an even rate. An order costs ${rupees(O)}, and it costs ${rupees(h)} to keep one ${one(s.unit)} in store for a year. By a slip, the buyer has put the cost of an order at ${rupees(guess)}, and always orders the lot that would be best for this figure. How much does the slip add to the yearly cost of ordering and storing?`,
       conventions: ['A new lot comes in when the old one is used up, so on average half a lot is in store.'],
-      hints: ['Find the lot at which the slope of the yearly cost is nil. Then compare two totals.'],
+      hints: ['Work out two lots from the slope: the one that the buyer orders and the best one. What does each really cost?'],
       working: [
+        { title: 'Lot of the buyer', text: `−${fig(D * guess)}/q² + ${fig(h / 2)} = 0, so q = ${fig(now)}` },
         { title: 'Best lot', text: `−${fig(D * O)}/q² + ${fig(h / 2)} = 0, so q = ${fig(q)}` },
-        { title: 'Cost now', text: `${fig(D / now)} orders × ${fig(O)} + ${fig(now / 2)} × ${h} = ${fig(T(now))}` },
+        { title: 'True cost now', text: `${fig(D / now)} orders × ${fig(O)} + ${fig(now / 2)} × ${h} = ${fig(T(now))}` },
         { title: 'Lowest cost', text: `${fig(D / q)} orders × ${fig(O)} + ${fig(q / 2)} × ${h} = ${fig(T(q))}` },
       ],
-      explanation: `The saving is ${rupees(extra)}. The present lot is ${r === 2 ? 'twice the best one' : r > 1 ? `${r} times the best one` : 'only half the best one'}, yet its cost is only about ${Math.round((extra / T(q)) * 100)}% above the lowest. Around a lowest point the curve is flat.`,
+      explanation: `The slip costs ${rupees(extra)} a year. The cost of an order was put ${fig(Math.abs(r * r - 1) * 100)}% too ${r > 1 ? 'high' : 'low'}, but the yearly cost is only about ${fig(Math.round((extra / T(q)) * 1000) / 10)}% above the lowest. The lot moves with the root of the cost, and near its lowest point the curve is flat.`,
       answer: extra,
       errors: [
-        err(Math.abs((h * now) / 2 - (h * q) / 2), 'Compared the cost of storing only.', `The number of orders changes as well, from ${fig(D / now)} to ${fig(D / q)}.`, true),
+        err(T(q, guess) - T(now, guess), 'Priced the orders at the wrong figure.', `The firm really pays ${rupees(O)} for an order. The figure of the buyer only decides the lot.`, true),
+        err(Math.abs((h * now) / 2 - (h * q) / 2), 'Compared the cost of storing only.', `The number of orders changes as well, from ${fig(D / now)} to ${fig(D / q)}.`),
         err(Math.abs((D * O) / now - (D * O) / q), 'Compared the cost of ordering only.', 'The average stock changes as well.'),
-        err(T(now) - T(q / Math.SQRT2), 'Compared with a lot that is too small.', 'Only half a lot is in store on average. Without the ½ the best lot comes out too small, and so does the saving.'),
+        err(Math.abs(guess - O) * (D / now), 'Counted the slip once for each order.', 'The firm does not pay the wrong figure. It only orders a lot that is not the best one.'),
         err(T(q), 'Gave the lowest yearly cost.', 'The question asks for the difference between two costs.'),
         err(T(now), 'Gave the present yearly cost.', 'Even with the best lot, ordering and storing cost something.'),
-        err(T(q) * Math.abs(r - 1), 'Took cost to grow as fast as the lot.', 'One part of the cost rises with the lot, but the other part falls.'),
       ],
     };
   },
   check: (q) => {
-    const [O = 0, h = 0] = amounts(q);
-    const [D, now] = [grab(q, /uses ([\d,]+)/), grab(q, /always ordered ([\d,]+)/)];
-    const T = (x: number) => (D * O) / x + (h * x) / 2;
-    return Math.round((T(now) - T(dip(T, 1, 9000))) * 100) / 100;
+    const [O = 0, h = 0, guess = 0] = amounts(q);
+    const D = grab(q, /uses ([\d,]+)/);
+    const T = (order: number) => (x: number) => (D * order) / x + (h * x) / 2;
+    return Math.round((T(O)(dip(T(guess), 1, 9000)) - T(O)(dip(T(O), 1, 9000))) * 100) / 100;
   },
 });
 
@@ -692,9 +699,10 @@ const dutyRise = figureTemplate({
     const x = j + rng.step(20, 60, 5);
     const c = rng.step(20, 120, 5);
     const A = c + 2 * (B + d) * x;
-    const F = 100 * rng.int(5, 30);
-    if (t > c || t < 12) return null;
     const after = x - j;
+    // Even after the duty, what is left before fixed cost covers it, so the firm has a reason to go on.
+    const F = 100 * rng.int(5, Math.min(30, Math.floor(((B + d) * after * after) / 110)));
+    if (t > c || t < 12 || F < 500 || A - B * after > DEAREST) return null;
     return {
       text: `${g.firm} sells x ${g.many} a month at **p = ${expr([A, ''], [-B, 'x'])}** and has a total cost of **C = ${expr([F, ''], [c, 'x'], [d, 'x²'])}**. A new duty of ${rupees(t)} must be paid on every ${g.one}. By how much does the best price rise?`,
       conventions: [IN_RUPEES, BEST],
@@ -738,7 +746,7 @@ const mostDuty = figureTemplate({
     const t = (A - c) / 2;
     return {
       text: `${g.firm} is the only maker of a kind of ${g.one}. It sells x a month at **p = ${expr([A, ''], [-B, 'x'])}** and has a total cost of **C = ${expr([F, ''], [c, 'x'], [d, 'x²'])}**. The state plans a duty of ₹ t on each unit. After each change of the duty, the firm chooses its best output anew. Which duty brings the state the **most** money?`,
-      conventions: [IN_RUPEES, 'The firm goes on working as long as it sells anything.'],
+      conventions: [IN_RUPEES, 'The firm goes on working as long as it sells anything. Numbers are averages over many months, so parts of a unit count.'],
       hints: ['Write the firm’s best output as a function of t. Then multiply it by t.'],
       working: [
         { title: 'Output with a duty', text: `${expr([A, ''], [-2 * B, 'x'])} = ${expr([c, ''], [2 * d, 'x'])} + t, so x = (${fig(A - c)} − t) ÷ ${2 * (B + d)}` },
@@ -845,7 +853,7 @@ const depots = computedTextTemplate({
       conventions: [`Only whole ${s.many} are possible.`],
       hints: ['Find the best n from the slope. Then work out the total cost at the whole numbers on both sides of it.'],
       working: [
-        { title: 'Slope', text: `T = ${a}n + ${fig(K)}/n. ${a} − ${fig(K)}/n² = 0, so n = √${fig(Math.round((K / a) * 100) / 100)}, a little ${x - lo < 0.5 ? `above ${lo}` : `below ${hi}`}${near ? ', nearly in the middle between the two' : ''}` },
+        { title: 'Slope', text: `T = ${a}n + ${fig(K)}/n. ${a} − ${fig(K)}/n² = 0, so n = √${fig(Math.round((K / a) * 100) / 100)}, or about ${toDecimals(x, 2)}. Try ${lo} and ${hi}.` },
         { title: `${lo}`, text: `${fig(a * lo)} + ${fig(K / lo)} = ${fig(T(lo))}` },
         { title: `${hi}`, text: `${fig(a * hi)} + ${fig(K / hi)} = ${fig(T(hi))}` },
       ],
@@ -898,7 +906,7 @@ const plantLimit = computedTextTemplate({
         { title: 'Limit', text: want === 'top' ? `${r2} lies within ${cap}: P(${r2}) = ${P(r2)}` : `${r2} is out of reach. Between ${r1} and ${cap} profit rises, so ${cap} is the best output above ${r1}` },
         { title: 'Compare', text: `P(0) = ${P(0)}${want === 'top' ? '' : ` and P(${cap}) = ${P(cap)}`}` },
       ],
-      explanation: want === 'top' ? `The top at ${r2} tonnes can be reached. More would lower profit again.` : want === 'limit' ? `The firm fills its plant. The result of ${P(cap)} is better than the ${P(0)} of standing still.` : `${cap} tonnes would bring ${P(cap)}, but standing still costs only ${P(0)}. The plant is too small to come out of the low part of the curve.`,
+      explanation: want === 'top' ? `The top at ${r2} tonnes can be reached. More would lower profit again.` : want === 'limit' ? `The firm fills its plant. The result of ${P(cap)} is better than the ${P(0)} of standing still.` : `${cap} tonnes would bring ${P(cap)}, but standing still loses only ${fig(F)}. The plant is too small to come out of the low part of the curve.`,
       correct: say(right),
       errors: [r1, r2, cap, 0].filter((x) => x !== right).map((x) => ({ ...(slips[x] as ReturnType<typeof err<string>>), ...(x === key ? { key: true as const } : {}) })),
     };

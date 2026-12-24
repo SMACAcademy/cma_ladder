@@ -31,7 +31,7 @@ function build(rng: Rng): DeskSheet | null {
   const price = A - B * r2;
   const lin = half + B;
   // Marginal cost must stay above nil at every output.
-  if (gap < 15 || F < 40 || rent < 20 || price < 40 || c - (lin * lin) / 3 < 10 || small - F === 0 || wide - F === 0 || (want === 'stop' && small > -15)) return null;
+  if (gap < 15 || F < 40 || rent < 20 || price < 40 || c - (lin * lin) / 3 < 10 || small === 0 || small - F === 0 || wide - F === 0 || (want === 'stop' && small > -15)) return null;
   const P = (x: number) => G(x) - F;
   const MR = A - 2 * B * r2;
   if (MR < 10) return null;

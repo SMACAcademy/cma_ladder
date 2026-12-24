@@ -2,7 +2,7 @@
 import type { McqQuestion } from '@/content/types';
 import { levelPoint, pointOnLimit, quadAt, testFigure, type Point, type Quad } from '@/engine/operations/optimum';
 import type { Rng } from '../rng';
-import { expr, printedAs, working } from './N14.shared';
+import { expr, printedAs, working, type Bulk } from './N14.shared';
 
 export { dip, expr, fig, peak, printedAs, readFn, twoMarks, working } from './N14.shared';
 
@@ -13,21 +13,32 @@ export interface Pair {
   y: string;
   oneX: string;
   oneY: string;
-  /** 'the kiln' */
+  /** 'the glazing room' */
   place: string;
 }
 const pair = (firm: string, x: string, oneX: string, y: string, oneY: string, place: string): Pair => ({ firm, x, oneX, y, oneY, place });
+/** Small goods that a buyer may meet at any price between about ₹ 100 and ₹ 900. */
 const PAIRS: Pair[] = [
-  pair('Sheesham Works', 'tables', 'table', 'cupboards', 'cupboard', 'the varnish room'),
+  pair('Sheesham Works', 'trays', 'tray', 'stools', 'stool', 'the varnish room'),
   pair('Rasika Bags', 'bags', 'bag', 'belts', 'belt', 'the stitching room'),
-  pair('Nalanda Lamps', 'desk lamps', 'desk lamp', 'floor lamps', 'floor lamp', 'the test room'),
-  pair('Gulmohar Ceramics', 'vases', 'vase', 'bowls', 'bowl', 'the kiln'),
-  pair('Tarana Instruments', 'sitars', 'sitar', 'veenas', 'veena', 'the tuning room'),
-  pair('Avani Stoves', 'stoves', 'stove', 'grills', 'grill', 'the press shop'),
+  pair('Nalanda Lamps', 'desk lamps', 'desk lamp', 'wall lamps', 'wall lamp', 'the wiring room'),
+  pair('Gulmohar Ceramics', 'vases', 'vase', 'bowls', 'bowl', 'the glazing room'),
+  pair('Tarana Instruments', 'flutes', 'flute', 'tambourines', 'tambourine', 'the tuning room'),
+  pair('Avani Cookware', 'griddles', 'griddle', 'pans', 'pan', 'the polishing room'),
   pair('Hariyali Tools', 'spades', 'spade', 'rakes', 'rake', 'the forge'),
-  pair('Meghdoot Coolers', 'coolers', 'cooler', 'fans', 'fan', 'the winding room'),
+  pair('Meghdoot Flasks', 'flasks', 'flask', 'mugs', 'mug', 'the engraving room'),
 ];
 export const pickPair = (rng: Rng): Pair => rng.pick(PAIRS);
+/** Firms with heavy goods that cost some hundreds of rupees a tonne. */
+const HEAVY: Bulk[] = [
+  { firm: 'Shila Crushers', goods: 'gravel' },
+  { firm: 'Retika Sands', goods: 'washed sand' },
+  { firm: 'Kankar Works', goods: 'stone chips' },
+  { firm: 'Dhavala Quarries', goods: 'crushed limestone' },
+  { firm: 'Mrittika Clays', goods: 'brick clay' },
+  { firm: 'Haritima Farms', goods: 'garden compost' },
+];
+export const pickHeavy = (rng: Rng): Bulk => rng.pick(HEAVY);
 export const WEEK = (g: Pair): string => `x is the number of ${g.x} and y the number of ${g.y} a week. Money is in rupees.`;
 
 /** gx + hy − ax² − exy − by² − F */
@@ -100,7 +111,9 @@ export const limitText = (s: Pick<Shop, 'hx' | 'hy' | 'm'>): string => `${expr([
 export const MEDIA = [
   { firm: 'Sarangi Sweets', x: 'radio', y: 'posters' }, { firm: 'Jharna Mineral Water', x: 'film clips', y: 'leaflets' }, { firm: 'Mohini Cosmetics', x: 'web adverts', y: 'shop displays' }, { firm: 'Udaan Schoolbags', x: 'newspapers', y: 'bus boards' }, { firm: 'Swarna Rice', x: 'local television', y: 'wall paintings' }, { firm: 'Chirag Batteries', x: 'text messages', y: 'fair stalls' },
 ] as const;
+/** Wages and hire that a reader would believe: ₹ 60 to ₹ 360 for an hour of handwork, up to ₹ 900 for a machine hour. */
+export const fairHours = (machine: number, hand: number): boolean => machine >= 60 && machine <= 900 && hand >= 60 && hand <= 360;
 /** Firms that make one good with machine hours and handwork. */
 export const WORKS = [
-  { firm: 'Vishwas Castings', what: 'castings' }, { firm: 'Kaveri Baskets', what: 'cane baskets' }, { firm: 'Sundari Prints', what: 'printed sarees' }, { firm: 'Himalaya Ropes', what: 'coils of rope' }, { firm: 'Dayal Tiles', what: 'boxes of tiles' }, { firm: 'Shikhar Wheels', what: 'cart wheels' },
+  { firm: 'Vishwas Castings', what: 'castings' }, { firm: 'Kaveri Baskets', what: 'bamboo baskets' }, { firm: 'Sundari Prints', what: 'printed scarves' }, { firm: 'Himalaya Ropes', what: 'coils of rope' }, { firm: 'Dayal Tiles', what: 'boxes of tiles' }, { firm: 'Shikhar Wheels', what: 'trolley wheels' },
 ] as const;

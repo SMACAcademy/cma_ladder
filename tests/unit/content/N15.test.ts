@@ -101,6 +101,29 @@ describe('N15 optimising within a limit: templates', () => {
     expect(binds).toBeLessThan(260);
   });
 
+  it('money that a reader would believe: wages, tonnes and what a rupee of advertising brings back', () => {
+    for (const id of ['N15.most-output-for-the-money', 'N15.saving-from-a-better-mix']) for (const q of many(id)) {
+      const [machine, hand] = rs(q) as [number, number];
+      expect(Math.min(machine, hand), id).toBeGreaterThanOrEqual(60);
+      expect(machine, id).toBeLessThanOrEqual(900);
+      expect(hand, id).toBeLessThanOrEqual(360);
+    }
+    for (const q of many('N15.budget-for-two-media')) {
+      const back = Math.sqrt((coef(q, 'E', '√x') ** 2 + coef(q, 'E', '√y') ** 2) / get(q, /budget of ₹ (\d+)/)) / 2;
+      expect(back).toBeGreaterThanOrEqual(0.7);
+      expect(back).toBeLessThanOrEqual(4);
+    }
+    for (const id of ['N15.share-of-the-first-plant', 'N15.price-with-two-plants']) for (const q of many(id)) {
+      expect(q.prompt.text, id).toMatch(/gravel|washed sand|stone chips|crushed limestone|brick clay|garden compost/);
+      expect(Math.min(coef(q, 'C', 'x'), coef(q, 'K', 'y')), id).toBeGreaterThanOrEqual(100);
+    }
+  });
+
+  it('overstated gain: the gap of a single hour is printed to the paisa, and hours are “fewer”', () => {
+    for (const q of many('N15.how-far-the-multiplier-overstates')) expect(num(/gap would be only ₹ ([\d.]+)\.$/.exec(q.explanation)![1]!)).toBe(-coef(q, 'Z', 'h²'));
+    for (const q of many('N15.profit-after-a-small-change', 60)) expect(q.prompt.text).toMatch(/\d hours (more|fewer)\./);
+  });
+
   it('kinds, moves and offers: every answer is right at times', () => {
     const answers = (id: string, read: (a: string) => string) => {
       const n = new Map<string, number>();

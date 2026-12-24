@@ -27,7 +27,7 @@ function build(rng: Rng): DeskSheet | null {
   const mean = (l1 + l2) / 2;
   const w = want === 'take' ? rng.int(Math.ceil(mean * 0.6), mean - 3) : rng.int(mean + 3, l1 - 2);
   if (H < 5 || need - m > 0.6 * need || w < 5 || w >= l1 || w === l2) return null;
-  const [c, d] = [10 * rng.int(4, 40), 10 * rng.int(4, 40)];
+  const [c, d] = [10 * rng.int(8, 30), 10 * rng.int(8, 30)];
   const [A, B] = [c + f.x, d + f.y];
   const [low1, low2] = [(p: Point) => f.x - a * p.x - link * e1 * p.y, (p: Point) => f.y - link * e2 * p.x - b * p.y];
   if (f.x < 40 || f.y < 40 || [free, held, more].some((p) => low1(p) < 10 || low2(p) < 10)) return null;

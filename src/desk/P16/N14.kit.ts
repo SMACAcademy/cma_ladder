@@ -1,6 +1,6 @@
 /** Shared by the written questions of N14: small helpers for functions as they are printed. */
 export { at, drawUntil, grab, plainCheck, rupeeCheck } from './N07.kit';
-export { dip, peak, expr, fig, pickBulk, pickMade, working } from '@/generators/N/N14.shared';
+export { DEAREST, dip, peak, expr, fig, pickBulk, pickMade, working } from '@/generators/N/N14.shared';
 import type { DeskSheet } from '../types';
 import { printedAs, working } from '@/generators/N/N14.shared';
 

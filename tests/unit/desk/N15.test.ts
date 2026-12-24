@@ -49,7 +49,7 @@ describe('N15 written units, worked by hand from the printed figures', () => {
       const [free, held, more] = [Infinity, m, m + H].map((h) => tried(P, (x, y) => hx * x + y <= h)) as [number, number, number][];
       expect([c.freeX, c.freeY, c.heldX]).toEqual([free![0], free![1], held![0]]);
       expect(hx * free![0] + free![1]).toBeGreaterThan(m + H - 1);
-      for (const [x, y] of [free!, held!, more!]) { expect(p(x, y)).toBeGreaterThan(cx); expect(q(x, y)).toBeGreaterThan(cy); }
+      for (const [x, y] of [free!, held!, more!]) { expect(p(x, y)).toBeGreaterThan(cx); expect(q(x, y)).toBeGreaterThan(cy); expect(Math.max(p(x, y), q(x, y))).toBeLessThan(900); expect(Math.min(cx, cy)).toBeGreaterThanOrEqual(80); }
       expect(c.gain).toBe(more![2] - held![2]);
       const net = c.gain! - H * w;
       expect(c.net).toBe(Math.abs(net));
@@ -79,9 +79,11 @@ describe('N15 written units, worked by hand from the printed figures', () => {
       expect(c.worth).toBe(coef(s, 'K', 'y') + 2 * coef(s, 'K', 'y²') * (Q - c.x!));
       const [x, y, less] = tried((a, b) => -(C(a) + K(b) + (Q - a - b) * w), (a, b) => a + b <= Q);
       const bought = Q - x - y;
+      expect(c.own).toBe(x + y);
+      expect(Math.min(c1, c2)).toBeGreaterThanOrEqual(100);
       verdicts.add(bought > 0);
       if (bought > 0) {
-        expect(all(s)).toContain(`**Recommendation:** buy ${bought} tonnes a week, make ${x} in the first plant and ${y} in the second`);
+        expect(all(s)).toContain(`**Recommendation:** buy ${bought} tonnes a day, make ${x} in the first plant and ${y} in the second`);
         expect(all(s)).toContain((-less).toLocaleString('en-IN'));
         expect(2 * (c.best! + less)).toBe(bought * c.gap!);
       } else {
@@ -137,7 +139,9 @@ describe('N15 written units, worked by hand from the printed figures', () => {
       expect(all(s)).toContain(`too much of the ${x0 > c.x! ? 'machine hours' : 'handwork'}`);
       const weeks = num(/(?:back after|at least) (\d+) weeks/.exec(all(s))![1]!);
       expect(weeks * (c.now! - c.best!)).toBeGreaterThanOrEqual(once);
-      expect((weeks - 1) * (c.now! - c.best!)).toBeLessThan(once + 1e-6);
+      expect((weeks - 1) * (c.now! - c.best!)).toBeLessThan(once);
+      expect(Math.min(w, r)).toBeGreaterThanOrEqual(60);
+      expect(r).toBeLessThanOrEqual(360);
       expect(weeks <= N).toBe(net > 0);
     });
     expect(verdicts.size).toBe(2);

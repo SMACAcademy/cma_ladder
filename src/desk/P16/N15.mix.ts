@@ -2,13 +2,13 @@
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
 import { agrees, inr, num, step, unitsFor } from './kit';
-import { WORKS, drawUntil, expr, fnIn, grab, peak, plainCheck, rupeeCheck, whole } from './N15.kit';
+import { WORKS, drawUntil, expr, fairHours, fnIn, grab, peak, plainCheck, rupeeCheck, whole } from './N15.kit';
 
 function build(rng: Rng): DeskSheet | null {
   const g = rng.pick(WORKS);
   const change = rng.bool();
   const [u, v] = rng.pick([[2, 1], [1, 2], [3, 1], [1, 3], [3, 2], [2, 3], [4, 3], [3, 4]] as const);
-  const [t, z, k] = [rng.pick([10, 15, 20, 25, 30, 40, 50]), rng.int(4, 40), rng.int(2, 6)];
+  const [t, z, k] = [rng.pick([10, 15, 20, 25, 30, 40, 50, 60, 75, 90]), rng.int(4, 40), rng.int(2, 6)];
   const [w, r] = [t * v * v, t * u * u];
   const [x, y] = [z * u * u, z * v * v];
   const Q = k * z * u * v;
@@ -17,13 +17,13 @@ function build(rng: Rng): DeskSheet | null {
   const [x0, y0] = [(x * i) / j, (y * j) / i];
   const now = w * x0 + r * y0;
   const worth = best / Q;
-  if (w > 500 || r > 500 || w < 30 || r < 30 || Q > 900 || !whole(x0, y0, worth) || x0 === y0 || worth < 10 || Math.min(x, y, x0, y0) < 8 || Math.max(x, y, x0, y0) > 600) return null;
+  if (!fairHours(w, r) || Q > 900 || !whole(x0, y0, worth) || x0 === y0 || worth < 10 || Math.min(x, y, x0, y0) < 8 || Math.max(x, y, x0, y0) > 600) return null;
   const saving = now - best;
   const N = rng.pick([12, 16, 20, 26, 30]);
   const once = 500 * Math.round((saving * N * (change ? rng.int(40, 80) : rng.int(115, 150))) / 50000);
   const net = saving * N - once;
   if (saving < 200 || once < 2000 || Math.abs(net) < 800) return null;
-  const weeks = Math.floor(once / saving) + 1;
+  const weeks = Math.ceil(once / saving);
   const extra = 10 * Math.ceil(Q / 100);
   const [many, few] = i > j ? ['machine hours', 'handwork'] : ['handwork', 'machine hours'];
   const cost = (a: number, b: number) => inr(w * a + r * b);
