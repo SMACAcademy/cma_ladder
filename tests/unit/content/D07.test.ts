@@ -51,6 +51,10 @@ describe('D07 data analysis and data mining: templates', () => {
     }
   });
 
+  it('the description of a tree leaves no doubt which question “if no” belongs to', () => {
+    for (let seed = 1; seed <= 200; seed++) expect(build<McqQuestion>(templates, 'D07.which-technique', seed).prompt.text).not.toMatch(/If yes:.*If no:/);
+  });
+
   it('the tree leads to each of its four ends', () => {
     const seen = new Map<string, number>();
     for (let seed = 1; seed <= 200; seed++) {

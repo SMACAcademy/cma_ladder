@@ -2,8 +2,8 @@
 import { table } from '@/content/rich';
 import type { Template } from '../api';
 import {
-  PERCENT_1, PLAIN_1, computedTextTemplate, count, err, exact, fact, factTemplate, figureTemplate, rupees, sum, tidy, twoMarks,
-  type Fact,
+  PERCENT_1, PLAIN_1, computedTextTemplate, count, err, exact, fact, factTemplate, figureTemplate, orderTemplate, rupees, sum, tidy, twoMarks,
+  type Chain, type Fact,
 } from './D01.shared';
 
 const nums = (q: { prompt: { tables?: { rows: string[][] }[] } }) => (q.prompt.tables?.[0]?.rows ?? []).map((r) => r.slice(1).map((x) => Number(x.replace(/[^\d.]/g, ''))));
@@ -92,6 +92,14 @@ const PREDICT: Fact[] = [
   fact('Classification forecasts a class, such as “will pay late”. Regression forecasts a figure.', 'Classification forecasts a figure in rupees. Regression forecasts a class.', 'Sales of ₹ 42 lakh are a figure. “Will leave” or “will stay” is a class.'),
 ];
 const predict = factTemplate({ id: 'D08.true-of-forecasts', conceptId: 'c4', difficulty: 'medium', about: 'predictive analytics', facts: PREDICT, hints: ['A forecast learns from the past and is tested by the future.'] });
+
+const CHAINS: Chain[] = [
+  { scene: 'A bank wants a model that warns of late payment.', steps: ['Settle what counts as a late payment', 'Gather old loans, each marked late or on time by this rule', 'Put every fifth of the marked loans aside', 'Let the model learn from the loans not put aside', 'Count how many of the loans put aside the model calls rightly'], why: 'The rule marks the loans, the test loans are taken out before the model learns, and only a model that has learnt can be tested.' },
+  { scene: 'A bakery wants to forecast how many loaves it will sell.', steps: ['Fetch the daily sales of three years', 'Correct the slips in the sales fetched', 'Keep the last of the corrected years back', 'Fit a trend and a season to the years not kept back', 'Compare the forecasts of this trend and season with the year kept back'], why: 'Sales are corrected once they have been fetched, one year is kept back before the fitting, and a forecast can be compared only when it exists.' },
+  { scene: 'A firm wants to know which of its staff may leave.', steps: ['Collect the records of staff who left and of staff who stayed', 'Choose the features in these records that may matter', 'Teach a model with the features chosen', 'Try the model on staff whose records it has not seen', 'Use the model, once the trial has shown few errors'], why: 'Features are chosen from the records, the model learns from the features, and it is used only after a trial on new cases.' },
+  { scene: 'An old forecast of prices has become poor. The buyers want it mended.', steps: ['Ask the buyers how large an error they can bear', 'Measure whether the old model goes beyond this error', 'Look for the reason why the model goes beyond the error', 'Put the reason right, and teach the model anew', 'Measure the error of the newly taught model'], why: 'The error allowed is the yardstick, the reason is looked for once the fault is known, and a mended model has to be measured again.' },
+];
+const building = orderTemplate({ id: 'D08.order-of-building-a-model', conceptId: 'c4', difficulty: 'complex', chains: CHAINS, hints: ['Which step uses what another step has produced?', 'Cases for the test must be new to the model.'] });
 
 // ---------------------------------------------------------------- c5
 
@@ -223,7 +231,7 @@ const recall = figureTemplate({
     if (t === null) return null;
     const ans = (t.tp / (t.tp + t.fn)) * 100;
     return {
-      text: `A model was tested on ${count(t.all)} ${what} whose outcome was known. The firm fears above all the bad cases that slip through. What percentage of the ${what} that really ${bad} did the model find?`,
+      text: `A model was tested on ${count(t.all)} ${what} whose outcome was known. The firm fears above all the bad cases that slip through. What percentage of the ${what} that really ${bad} did the model find? This share is called the recall.`,
       tables: grid(t, bad, good),
       hints: [`How many really ${bad}? Look along the row.`],
       working: [{ title: `Really ${bad}`, text: `${count(t.tp)} + ${count(t.fn)} = ${count(t.tp + t.fn)}` }, { title: 'Found', text: `${count(t.tp)} ÷ ${count(t.tp + t.fn)} = ${ans.toFixed(1)}%` }],
@@ -239,6 +247,37 @@ const recall = figureTemplate({
     };
   },
   check: (q) => { const [a] = nums(q) as [[number, number]]; return (a[0] * 100) / (a[0] + a[1]); },
+});
+
+const precision = figureTemplate({
+  id: 'D08.how-far-to-trust-a-warning',
+  conceptId: 'c5',
+  difficulty: 'complex',
+  format: PERCENT_1,
+  build(rng) {
+    const [bad, good, what] = rng.pick(WHO);
+    const t = test(rng);
+    if (t === null) return null;
+    const called = t.tp + t.fp;
+    const ans = (t.tp / called) * 100;
+    if (Math.abs(ans - (t.tp / (t.tp + t.fn)) * 100) < 1) return null;
+    return {
+      text: `A model was tested on ${count(t.all)} ${what} whose outcome was known. The firm wants to know how far it can trust the word “bad”. What percentage of the ${what} that the model called “bad” really ${bad}? This share is called the precision.`,
+      tables: grid(t, bad, good),
+      hints: ['How many were called “bad”? Look down the column.'],
+      working: [{ title: 'Called “bad”', text: `${count(t.tp)} + ${count(t.fp)} = ${count(called)}` }, { title: 'Rightly so', text: `${count(t.tp)} ÷ ${count(called)} = ${ans.toFixed(1)}%` }],
+      explanation: `The model called ${count(called)} ${what} “bad”, and ${count(t.tp)} of these really ${bad}: ${ans.toFixed(1)}%. The other ${count(t.fp)} were false alarms.`,
+      answer: ans,
+      errors: [
+        err((t.tp / (t.tp + t.fn)) * 100, `Divided by all that really ${bad}.`, 'That is the recall. It tells how many bad cases were found, not how far a warning can be trusted.', true),
+        err(((t.tp + t.tn) / t.all) * 100, 'Gave the accuracy.', 'It counts the cases called “good” too.'),
+        err((t.fp / called) * 100, 'Gave the share of false alarms.', 'The share of right warnings is asked for.'),
+        err((t.tp / t.all) * 100, 'Divided by all cases.', 'Only those called “bad” count.'),
+        err((called / t.all) * 100, 'Gave the share that was called “bad”.', 'The question asks how many of these really were bad.'),
+      ],
+    };
+  },
+  check: (q) => { const [a, b] = nums(q) as [[number, number], [number, number]]; return (a[0] * 100) / (a[0] + b[0]); },
 });
 
 // ---------------------------------------------------------------- c6
@@ -292,4 +331,4 @@ const PRESCRIBE: Fact[] = [
 ];
 const prescribe = factTemplate({ id: 'D08.true-of-recommendations', conceptId: 'c6', difficulty: 'medium', about: 'prescriptive analytics', facts: PRESCRIBE, hints: ['Goal, limits, forecasts: what does advice need?'] });
 
-export const forecastTemplates: Template[] = [smooth, seasonal, predict, mad, better, accuracy, recall, price, prescribe].map((t) => twoMarks(t as Template) as Template);
+export const forecastTemplates: Template[] = [smooth, seasonal, predict, building, mad, better, accuracy, recall, precision, price, prescribe].map((t) => twoMarks(t as Template) as Template);

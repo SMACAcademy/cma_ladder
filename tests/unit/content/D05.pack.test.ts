@@ -13,4 +13,8 @@ describe('D05 topic pack', () => {
     expect(score).toBeCloseTo(47.5 + 30 + 24, 9);
     expect(JSON.stringify(pack.lesson)).toContain('103.5%');
   });
+
+  it('the lesson names the three objectives of visualisation', () => {
+    for (const w of ['**Better analysis**', '**Quicker decisions**', '**Making sense of complicated data**']) expect(JSON.stringify(pack.lesson)).toContain(w);
+  });
 });

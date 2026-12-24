@@ -39,9 +39,36 @@ describe('D08 analytics and model building: templates', () => {
       const [tp, fn] = cells(q)[0] as [number, number];
       return 100 - (100 * fn) / (tp + fn);
     },
+    'D08.how-far-to-trust-a-warning': (q: McqQuestion) => {
+      const [[tp], [fp]] = cells(q) as [[number, number], [number, number]];
+      return 100 - (100 * fp) / (tp + fp);
+    },
   };
   templateSuite(templates, { atLeast: 20, concepts: ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7'], figures });
   dataChecks(templates, pack, Object.keys(figures));
+
+  it('names recall and precision, and offers each as the slip of the other', () => {
+    for (let seed = 1; seed <= 200; seed++) {
+      for (const [id, name] of [['D08.share-of-bad-cases-found', 'recall'], ['D08.how-far-to-trust-a-warning', 'precision']] as const) {
+        const q = build<McqQuestion>(templates, id, seed);
+        const [[tp, fn], [fp]] = cells(q) as [[number, number], [number, number]];
+        expect(q.prompt.text).toContain(`This share is called the ${name}.`);
+        const other = name === 'recall' ? tp / (tp + fp) : tp / (tp + fn);
+        expect(q.options.map((o) => o.text)).toContain(`${(100 * other).toFixed(1)}%`);
+      }
+    }
+  });
+
+  it('a model is tested only after it has learnt', () => {
+    for (let seed = 1; seed <= 200; seed++) {
+      const q = build<McqQuestion>(templates, 'D08.order-of-building-a-model', seed);
+      const line = Object.fromEntries([...q.prompt.text.matchAll(/^([PQRS])\. (.+)$/gm)].map((m) => [m[1], m[2]!]));
+      const order = answerOf(q).split(', ').map((l) => line[l]!);
+      const at = (re: RegExp) => order.findIndex((s) => re.test(s));
+      const [learn, trial] = [at(/^(Let the model learn|Fit a trend|Teach a model|Put the reason right)/), at(/^(Count how many|Compare the forecasts|Try the model|Measure the error of the newly)/)];
+      if (learn >= 0 && trial >= 0) expect(learn).toBeLessThan(trial);
+    }
+  });
 
   it('the better forecast has the smaller mean absolute error, and errors with signs would mislead', () => {
     for (let seed = 1; seed <= 200; seed++) {

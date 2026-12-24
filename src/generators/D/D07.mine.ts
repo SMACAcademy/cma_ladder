@@ -131,7 +131,7 @@ const method = classifyTemplate({
   items: [
     item('A chemist’s shop finds that cough syrup and tissues often stand on one bill.', 'rule', 'group', 'It tells which goods occur together.'),
     item('A web shop learns, “Whoever takes a tent also takes a lamp in 60% of cases.”', 'rule', 'tree', 'It is a rule about things that occur together, with its confidence.'),
-    item('“Income above ₹ 40,000? If yes: any late payment? If no: approve.”', 'tree', 'rule', 'A chain of questions leads to a decision.'),
+    item('First the income is asked for. If it is above ₹ 40,000, late payments are asked for next. If there are none, the loan is approved.', 'tree', 'rule', 'A chain of questions leads to a decision.'),
     item('A claim is sorted by three questions in a row, each with two branches.', 'tree', 'near', 'Questions with branches make up a tree.'),
     item('Pictures of cheques pass through many layers of nodes, whose weights are adjusted after each mistake.', 'net', 'tree', 'Layers of nodes with weights that are learnt form a neural network.'),
     item('Each node adds up its weighted inputs, and passes a signal on if the sum is high enough.', 'net', 'near', 'This is how the nodes of a neural network work.'),
@@ -221,7 +221,7 @@ const TECH: Fact[] = [
   fact('A neural network learns by adjusting its weights so that its errors get smaller.', 'A neural network keeps the weights with which it began.', 'After each round the weights are shifted a little in the direction that lowers the error.'),
   fact('Clustering forms groups without labels given beforehand.', 'Clustering needs cases that already carry the name of their group.', 'With names given, it would be classification.'),
   fact('The confidence of a rule changes when the rule is turned round.', 'The confidence of a rule stays the same when the rule is turned round.', 'It is a share of the bills with the first item, and this item is then another one.'),
-  fact('A rule with high confidence tells little if the second item is bought by nearly everybody.', 'A rule with high confidence is useful in every case.', 'If 90% of all buyers take a bag, 90% of tea buyers take one too. The lift is 1.'),
+  fact('A rule with high confidence tells little if the second item is bought by nearly everybody.', 'A rule with high confidence is useful in every case.', 'If 90% of all buyers take a bag, a confidence of 90% for tea buyers tells nothing new. The lift is 1.'),
   fact('A rule tells which things occur together, not why.', 'A rule proves that buying one thing causes the buying of the other.', 'A party may be the reason for both.'),
   fact('A tree with very many branches may fit the old cases and fail on new ones.', 'A tree with more branches does better on new cases, without limit.', 'It then follows chance details of the old cases.'),
 ];

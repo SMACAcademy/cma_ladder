@@ -143,7 +143,7 @@ const lesson: LessonBlock[] = [
       '- **Microsoft Excel**: a spreadsheet that also draws charts from its cells.',
       '- **Microsoft Power BI**: joins several sources, and shares dashboards and reports within a firm.',
       '- **Tableau**: a program for interactive charts, maps and dashboards.',
-      '- **QlikView**: a tool for exploring data. A choice in one chart also filters the others.',
+      '- **QlikView**: a tool for exploring data. A choice in one chart also filters the others. Its maker also offers a newer program, Qlik Sense.',
       '',
       'This is no advice to buy. Weigh the need, the sources, the skills of the staff, the cost, and who will be able to see the data. What a program can do changes from version to version.',
     ].join('\n'),

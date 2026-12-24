@@ -55,12 +55,20 @@ describe('D09 XBRL, cloud, BI, AI and automation: templates', () => {
       const [, tag, period] = /give for the ([a-z ]+) of the (year to March \d{4})/.exec(q.prompt.text)!;
       const hit = rowsOf(q).filter((r) => `${r[0]}, ${r[1]}`.toLowerCase() === `${tag}, ${period}`.toLowerCase());
       expect(hit).toHaveLength(1);
-      expect(answerOf(q)).toBe(`₹ ${hit[0]![3]} lakh`);
+      expect(answerOf(q)).toBe(`₹ ${hit[0]![3]}`);
+    }
+  });
+
+  it('gives tagged figures in whole currency units, as XBRL does', () => {
+    const q = build<McqQuestion>(templates, 'D09.read-the-tagged-report', 1);
+    for (const r of rowsOf(q)) {
+      expect(r[2]).toBe('Indian rupee');
+      expect(r[3]).toMatch(/,00,000$/);
     }
   });
 
   it('asks for every way of learning and every method of business intelligence', () => {
-    for (const [id, many] of [['D09.which-way-of-learning', 4], ['D09.which-method-of-bi', 5]] as const) {
+    for (const [id, many] of [['D09.which-way-of-learning', 4], ['D09.which-method-of-bi', 5], ['D09.which-cloud-service', 9], ['D09.which-kind-of-cloud', 9]] as const) {
       expect(new Set(Array.from({ length: 200 }, (_, i) => answerOf(build<McqQuestion>(templates, id, i + 1)))).size, id).toBe(many);
     }
   });

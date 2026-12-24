@@ -81,7 +81,7 @@ const steps = classifyTemplate({
 
 const tools = classifyTemplate({
   id: 'D08.which-kind-uses-this-method',
-  conceptId: 'c2',
+  conceptId: 'c1',
   difficulty: 'easy',
   cats: KINDS,
   ask: 'A firm uses this method for the purpose named. To which kind of analytics does it belong?',
@@ -97,6 +97,17 @@ const tools = classifyTemplate({
     item('Applying rules to a forecast, to say how much to order', 'act', 'next', 'The outcome is a recommended action.'),
   ],
 });
+
+const DESCRIBE: Fact[] = [
+  fact('A measure must mean the same in all branches before its figures are added up.', 'A total is sound even if each branch means something else by the measure.', 'One branch may count bills and another visitors. Their sum means nothing.'),
+  fact('Preparing the data often takes more time than the calculations.', 'Preparing the data takes hardly any time, so it need not be planned.', 'Gaps, double entries and unlike forms have to be dealt with before anything is added up.'),
+  fact('An average can hide that the single values lie far apart.', 'An average tells all that there is to know about the single values.', 'Waits of 1 and 19 minutes have the same average as two waits of 10 minutes.'),
+  fact('A summary of this year says more when last year stands beside it.', 'A summary of this year is complete without any figure to compare it with.', 'An income that looks good may be lower than that of the year before.'),
+  fact('The measures should be settled before the data are fetched.', 'The data should be fetched first, and the measures settled afterwards.', 'The measure decides which data are needed, and from which source.'),
+  fact('Results of descriptive analytics should be understood by people without training.', 'Results of descriptive analytics are meant for trained analysts only.', 'Managers, staff and owners use them in their daily work.'),
+  fact('Counting the likes and comments of a week is a descriptive task.', 'Counting the likes and comments of a week is a predictive task.', 'The count sums up what people have done, not what they will do.'),
+];
+const describing = factTemplate({ id: 'D08.true-of-describing', conceptId: 'c2', difficulty: 'easy', about: 'descriptive analytics', facts: DESCRIBE, hints: ['Measures, sources, preparation, analysis, presentation: what can go wrong at each step?'] });
 
 // ---------------------------------------------------------------- c3
 
@@ -367,4 +378,4 @@ const modelT = sceneTemplate({ id: 'D08.model-or-data', conceptId: 'c7', difficu
 
 const mix = statementsTemplate({ id: 'D08.statements-on-the-four-kinds', conceptId: 'c1', difficulty: 'complex', about: 'analytics', facts: FOUR, hints: ['What happened, why, what may come, what to do?'] });
 
-export const kindTemplates: Template[] = [kind, four, fourTf, steps, tools, contribution, drill, whyT, driven, modelT, mix].map((t) => twoMarks(t as Template) as Template);
+export const kindTemplates: Template[] = [kind, four, fourTf, steps, describing, tools, contribution, drill, whyT, driven, modelT, mix].map((t) => twoMarks(t as Template) as Template);

@@ -15,7 +15,7 @@ const XML: Fact[] = [
   fact('An XML document is valid if it also follows its schema.', 'An XML document is valid if a director has signed it.', 'The schema lays down which tags must appear, and what they may contain.'),
   fact('A valid XML document is well-formed as well.', 'A valid XML document need not be well-formed.', 'It has to keep the basic rules first, and then those of its schema.'),
   fact('With XML, two different systems can exchange data if they agree on the tags.', 'With XML, two systems can exchange data only if they come from the same maker.', 'An agreed text format is what makes the exchange independent of the maker.'),
-  fact('Users of XML can make up the tags that their field needs.', 'XML has a short, fixed list of tags to which nobody can add.', 'That is the meaning of “extensible”. Banks, hospitals and publishers have tags of their own.'),
+  fact('Users of XML can make up the tags that their field needs.', 'XML has a short, fixed list of tags to which nobody can add.', '“Extensible” means that tags can be added. Banks, hospitals and publishers have tags of their own.'),
 ];
 const xml = factTemplate({ id: 'D09.true-of-xml', conceptId: 'c1', difficulty: 'easy', about: 'XML', facts: XML, hints: ['A tag names a piece of data.'] });
 
@@ -69,13 +69,14 @@ const formed = computedTextTemplate({
 
 const XBRL: Fact[] = [
   fact('XBRL is built on XML and made for business reports.', 'XBRL is an older language from which XML was made.', 'XML came first. XBRL uses its rules for financial data.'),
-  fact('In XBRL, a tag links a figure with a fixed meaning, such as revenue.', 'In XBRL, a tag hides a figure from the readers.', 'A program then knows what the figure stands for.'),
+  fact('In XBRL, a tag links a figure with a fixed meaning, such as revenue.', 'In XBRL, a tag hides a figure from the readers.', 'The tag tells a program what the figure stands for.'),
   fact('In XBRL, a figure also carries its period and its unit.', 'In XBRL, a figure stands alone, without period or unit.', '45,00,000 says little. “Revenue, year to March 2026, in rupees” says what is meant.'),
   fact('A taxonomy is the agreed list of tags with their meanings.', 'A taxonomy is the tax that a company pays for its report.', 'All who report by the same taxonomy mean the same by the same tag.'),
   fact('With XBRL, figures typed once can be used in many reports.', 'With XBRL, each report has to be typed again.', 'Fewer entries by hand mean fewer slips and less cost.'),
   fact('With XBRL, reports of many companies can be compared by a program.', 'With XBRL, reports can be compared only by reading them one by one.', 'The same tag marks the same item in all of them.'),
   fact('A figure with a proper XBRL tag can still be wrong.', 'A figure with an XBRL tag is sure to be correct.', 'The tag tells what the figure means. It does not check the books.'),
   fact('The choice of a wrong tag makes a correct figure misleading.', 'The choice of the tag is of no importance if the figure is correct.', 'If wages are tagged as revenue, each program will read them as revenue.'),
+  fact('In India, companies file the cost audit report with the Central Government in XBRL.', 'In India, XBRL is used for financial statements only, and never for the cost audit report.', 'The report goes in with Form CRA-4, tagged by a costing taxonomy.'),
 ];
 const xbrl = factTemplate({ id: 'D09.true-of-xbrl', conceptId: 'c2', difficulty: 'medium', about: 'XBRL', facts: XBRL, hints: ['XBRL stands for eXtensible Business Reporting Language.'] });
 const tagMix = statementsTemplate({ id: 'D09.statements-on-tagging', conceptId: 'c2', difficulty: 'complex', about: 'XML and XBRL', facts: [...XBRL, ...XML], hints: ['Tags give meaning. They do not vouch for the figure.'] });
@@ -93,25 +94,25 @@ const readTag = computedTextTemplate({
     const rows = rng.shuffle([[one[0], 'Year to March 2026', a26], [one[0], 'Year to March 2025', a25], [two[0], 'Year to March 2026', b26], [two[0], 'Year to March 2025', b25]] as const);
     const late = rng.int(0, 1) === 1;
     const [ans, year] = late ? [a26, 2026] : [a25, 2025];
-    const lakh = (x: number) => `₹ ${count(x)} lakh`;
+    const money = (x: number) => rupees(x * 1_00_000);
     return {
       text: `A program reads these tagged figures from the report of a company. Each has a tag, a period and a unit. Which figure does it give for the ${one[1]} of the year to March ${year}?`,
-      tables: [table(['Tag', 'Period', 'Unit', 'Figure'], rows.map((r) => [r[0], r[1], '₹ lakh', count(r[2])]))],
+      tables: [table(['Tag', 'Period', 'Unit', 'Figure'], rows.map((r) => [r[0], r[1], 'Indian rupee', count(r[2] * 1_00_000)]))],
       hints: ['Two things have to fit: the tag and the period.'],
-      working: [{ title: 'Tag', text: one[0] }, { title: 'Period', text: `Year to March ${year}` }, { title: 'Figure', text: lakh(ans) }],
-      explanation: `Only one line has both the tag “${one[0]}” and the year to March ${year}. The program does not guess: tag, period and unit tell it what ${count(ans)} means.`,
-      correct: lakh(ans),
+      working: [{ title: 'Tag', text: one[0] }, { title: 'Period', text: `Year to March ${year}` }, { title: 'Figure', text: money(ans) }],
+      explanation: `Only one line has both the tag “${one[0]}” and the year to March ${year}. The program does not guess: tag, period and unit tell it what ${count(ans * 1_00_000)} means.`,
+      correct: money(ans),
       errors: [
-        err(lakh(late ? a25 : a26), 'Took the right tag with the wrong period.', `This is the figure for the year to March ${late ? 2025 : 2026}.`, true),
-        err(lakh(late ? b26 : b25), 'Took the right period with the wrong tag.', `This figure is tagged “${two[0]}”.`),
-        err(lakh(late ? b25 : b26), 'Took a line in which neither tag nor period fits.', `This figure is tagged “${two[0]}”, for the other year.`),
+        err(money(late ? a25 : a26), 'Took the right tag with the wrong period.', `This is the figure for the year to March ${late ? 2025 : 2026}.`, true),
+        err(money(late ? b26 : b25), 'Took the right period with the wrong tag.', `This figure is tagged “${two[0]}”.`),
+        err(money(late ? b25 : b26), 'Took a line in which neither tag nor period fits.', `This figure is tagged “${two[0]}”, for the other year.`),
       ],
     };
   },
   check: (q) => {
     const m = /give for the ([a-z ]+) of the (year to March \d+)\?/.exec(q.prompt.text);
     const r = (q.prompt.tables?.[0]?.rows ?? []).find((x) => x[0]?.toLowerCase() === m?.[1] && x[1]?.toLowerCase() === m?.[2]?.toLowerCase());
-    return `₹ ${r?.[3] ?? ''} lakh`;
+    return `₹ ${r?.[3] ?? ''}`;
   },
 });
 
@@ -134,10 +135,34 @@ const cloud = pickTemplate({
     item('A ministry offers computing to its own offices over an inner network', 'own', 'both', 'It serves one organisation only.'),
     item('A new firm rents space on a provider’s shared machines, and pays by use', 'shared', 'own', 'Many customers share the machines.'),
     item('A web shop takes more shared capacity before a festival and gives it back afterwards', 'shared', 'both', 'Shared capacity is taken and returned as needed.'),
-    item('A school keeps all its files with a provider that serves thousands of schools on the same machines', 'shared', 'own', 'Many customers share the machines.'),
+    item('A school keeps all its files with a provider that serves thousands of customers of all kinds on the same machines', 'shared', 'own', 'Many customers share the machines.'),
     item('An insurer keeps patient files on its own cloud and runs heavy calculations on shared machines', 'both', 'own', 'Private and public cloud work together.'),
     item('A maker uses its own cloud all year, and rents shared capacity at the year end', 'both', 'shared', 'Private and public cloud work together.'),
     item('A bank holds accounts on machines of its own and its public website with a shared provider', 'both', 'own', 'Private and public cloud work together.'),
+  ],
+});
+
+const service = pickTemplate({
+  id: 'D09.which-cloud-service',
+  conceptId: 'c3',
+  difficulty: 'easy',
+  cats: {
+    infra: { label: 'Infrastructure as a service', means: 'Machines, storage and networks are rented, and the customer runs the software on them.', chosen: 'Chose a firm that rents bare machines and runs the software on them itself.' },
+    platform: { label: 'Platform as a service', means: 'A ready place is rented in which the customer builds and runs programs of its own.', chosen: 'Chose a firm that builds its own program on a ready platform.' },
+    soft: { label: 'Software as a service', means: 'A finished program is used over the internet, and the provider runs it.', chosen: 'Chose a firm that uses a finished program.' },
+  },
+  asks: { infra: 'Cloud services differ in what is rented. Which firm uses infrastructure as a service (IaaS)?', platform: 'Cloud services differ in what is rented. Which firm uses platform as a service (PaaS)?', soft: 'Cloud services differ in what is rented. Which firm uses software as a service (SaaS)?' },
+  hints: ['Is it bare machines, a place for programs of one’s own, or a finished program?'],
+  items: [
+    item('A firm rents bare machines and disks, and installs the operating system itself', 'infra', 'platform', 'Machines and storage are rented, and the rest is the firm’s own work.'),
+    item('A bank’s computer team rents virtual servers and looks after all the software on them', 'infra', 'soft', 'Only the servers come from the provider.'),
+    item('A maker rents storage and computing power, on which its own staff set up every program', 'infra', 'platform', 'Only storage and computing power come from the provider.'),
+    item('A team writes its own app and loads it up. The provider looks after system and database', 'platform', 'infra', 'The program is the firm’s own, and all below it comes from the provider.'),
+    item('Programmers build a booking app with a provider’s tools and never see a server', 'platform', 'soft', 'The firm builds its own program in a ready place.'),
+    item('A start-up runs the program it has written on a ready system that the provider maintains', 'platform', 'infra', 'The program is the firm’s own, and the system below it is rented.'),
+    item('Staff log in to a finished payroll program over the internet, at a fee for each user', 'soft', 'platform', 'A finished program is used.'),
+    item('A shop does its books in ready-made software in the browser, and installs nothing', 'soft', 'infra', 'A finished program is used.'),
+    item('An office uses an e-mail program that the provider runs, updates and repairs', 'soft', 'platform', 'A finished program is used, and the provider looks after it.'),
   ],
 });
 
@@ -409,4 +434,4 @@ const FITS: Scene[] = [
 ];
 const fits = sceneTemplate({ id: 'D09.which-technology-fits', conceptId: 'c4', difficulty: 'complex', scenes: FITS, hints: ['What is the task: repeat, compare, learn, show or prepare?'] });
 
-export const taggingTemplates: Template[] = [xml, formed, xbrl, tagMix, readTag, cloud, idle, own, cloudT, bi, fits].map((t) => twoMarks(t as Template) as Template);
+export const taggingTemplates: Template[] = [xml, formed, xbrl, tagMix, readTag, cloud, service, idle, own, cloudT, bi, fits].map((t) => twoMarks(t as Template) as Template);

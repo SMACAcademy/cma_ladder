@@ -190,11 +190,11 @@ const chartsTf = tfTemplate({ id: 'D06.tf-charts', conceptId: 'c2', difficulty: 
 
 const TABLES: Fact[] = [
   fact('A table serves readers who look up single exact values.', 'A table serves readers who want to see a trend at one glance.', 'Numbers are read one by one. A line shows the trend at once.'),
-  fact('A crosstab groups the data by two characteristics at once.', 'A crosstab is a table in which some rows have been crossed out.', 'For example, sales by region down the side and by product across the top.'),
+  fact('A crosstab groups the data by two characteristics at once.', 'A crosstab is a table in which some rows have been crossed out.', 'It can show, for example, sales by region down the side and by product across the top.'),
   fact('Subtotals and totals help the reader of a long table.', 'Subtotals should be left out, since the reader can add up alone.', 'They give the main points without any adding.'),
   fact('A shade of colour in the cells can point to high and low values in a table.', 'A table must not have any colour, or it is no longer a table.', 'The numbers stay, and the eye is led to the ones that matter.'),
   fact('A table with very many rows and columns is hard to take in.', 'A table grows clearer with every row and column that is added.', 'After ten or fifteen rows most readers lose the thread.'),
-  fact('Amounts in a column should have the same unit and the same number of decimals.', 'Amounts in a column may have different units, as long as they are correct.', 'Otherwise 4.2 lakh looks smaller than 90,000.'),
+  fact('Amounts in a column should have the same unit and the same number of decimals.', 'Amounts in a column may have different units, as long as they are correct.', 'With mixed units, a 4.2 that means lakh looks smaller than a 90,000 that means rupees.'),
   fact('A table can hold words as well as numbers.', 'A table can hold numbers only.', 'A list of tasks with the persons in charge is a table too.'),
 ];
 const tables = factTemplate({ id: 'D06.true-of-tables', conceptId: 'c5', difficulty: 'medium', about: 'tables', facts: TABLES, hints: ['Reading numbers is slow and exact. Seeing shapes is quick and rough.'] });
