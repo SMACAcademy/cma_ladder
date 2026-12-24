@@ -25,6 +25,24 @@ describe('T30: answers hold together over many seeds', () => {
     expect(pays).toBeLessThan(140);
   });
 
+  it('two systems: the stock at the first look is one that constant watching can leave', () => {
+    sweep(unit(1), (s) => {
+      const [hand, late] = [/look, ([\d,]+) units/, /store, and (\d+) units/].map((r) => num(r.exec(s.prompt.text)![1]!)) as [number, number];
+      const { point, lot, average } = values(s) as { point: number; lot: number; average: number };
+      expect(hand + late).toBeGreaterThanOrEqual(point);
+      expect(hand).toBeLessThanOrEqual(average + lot / 2);
+    });
+  });
+
+  it('season: a sure forecast is worth the average loss of the best order, and the unit is a whole question', () => {
+    expect([unit(3).marks, unit(3).minutes]).toEqual([14, 25]);
+    sweep(unit(3), (s) => {
+      const { few, many, best, worth } = values(s) as { few: number; many: number; best: number; worth: number };
+      const loss = s.prompt.tables![0]!.rows.reduce((t, r) => t + (parseFloat(r[1]!) / 100) * (num(r[0]!) > best ? (num(r[0]!) - best) * few : (best - num(r[0]!)) * many), 0);
+      expect(loss).toBeCloseTo(worth, 6);
+    });
+  });
+
   it('price list: the order kept under the limit of time is the cheapest of all that last short enough', () => {
     let [broken, small] = [0, 0];
     sweep(unit(2), (s, seed) => {
@@ -69,11 +87,11 @@ describe('T30: answers hold together over many seeds', () => {
 describe('T30: worked by hand from the printed figures', () => {
   it('two systems', () => {
     const s = deskSheet(unit(1), 1);
-    expect(s.prompt.text).toMatch(/sells 300 .*on 300 days.*of a day is 40.*costs ₹ 3,200, .*arrive 16 days.*costs ₹ 16 a year.*every 20 days.*look, 6,350 units.*delivery of 40 .*watching, ₹ 1,200/s);
-    expect(s.conventions[0]).toContain('z = 1.65');
-    // √(2 × 90,000 × 3,200 ÷ 16). 4,800 + 1.65 × 160. 3,000 + 264. 10,800 + 1.65 × 240 − 6,390. 396 − 264. × 16.
-    expect(values(s)).toEqual({ lot: 6000, point: 5064, average: 3264, order: 4806, extra: 132, more: 2112 });
-    expect(s.answer[4]!.text).toContain('it would cost ₹ 912 a year more');
+    expect(s.prompt.text).toMatch(/sells 150 .*on 360 days.*of a day is 50.*costs ₹ 3,675, .*arrive 4 days.*costs ₹ 40 a year.*every 21 days.*look, 1,910 units.*and 40 units of the last delivery.*watching, ₹ 5,400/s);
+    expect(s.conventions[0]).toContain('z = 1.64');
+    // √(2 × 54,000 × 3,675 ÷ 40). 600 + 1.64 × 100. 1,575 + 164. 3,750 + 1.64 × 250 − 1,950. 410 − 164. × 40.
+    expect(values(s)).toEqual({ lot: 3150, point: 764, average: 1739, order: 2210, extra: 246, more: 9840 });
+    expect(s.answer[4]!.text).toContain('it would cost ₹ 4,440 a year more');
     expect([unit(1).marks, unit(1).minutes]).toEqual([14, 25]);
   });
 

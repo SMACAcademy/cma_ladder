@@ -3,7 +3,7 @@
  * that fall with the lot, and goods that lose their value. Each `check` works the figure again from the printed question.
  */
 import { table } from '@/content/rich';
-import { chanceBelow, cover, expectedProfit, expectedSales, shortageAt } from '@/engine/operations/stockpoints';
+import { chanceBelow, cover, expectedLoss, expectedProfit, expectedSales, shortageAt } from '@/engine/operations/stockpoints';
 import type { Template } from '../api';
 import { RUPEES, amounts, computedTextTemplate, count, err, figureTemplate, grab, percents, rupees, sum } from '../C/costing.shared';
 import { NEAREST, NORMAL, ONE_PLACE, PCT1, SERVICES, UNITS, bandText, column, costs, dec, drawUntil, pickDealer, pickPerishable, price, priceCase, seasonCase, share, twoMarks, whole, zNote } from './T30.shared';
@@ -97,7 +97,8 @@ const pointFromTotals = figureTemplate({
     const m = pickDealer(rng);
     const [average, sd, s] = [20 * rng.int(10, 60), 5 * rng.int(4, 20), rng.pick(SERVICES)];
     const safety = Math.round(s.z * sd);
-    if (sd > average / 4) return null;
+    // A safety stock that ends in one half could be rounded either way.
+    if (sd > average / 4 || Math.abs(((s.z * sd) % 1) - 0.5) < 0.01) return null;
     return {
       text: `While ${m.firm} waits for a delivery of ${m.goods}, ${count(average)} are sold on average. The standard deviation of the sales over this whole time is ${sd}. At which stock must the order go out, if there is to be a chance of **${s.chance}%** of not running out?`,
       conventions: ['Sales in the lead time follow the normal curve.', zNote(s), NEAREST],
@@ -264,7 +265,7 @@ const dearer = figureTemplate({
         { title: 'More safety stock', text: `(${high.z} − ${low.z}) × ${spreadL} = ${dec(more)}` },
         { title: 'Cost of a year', text: `${dec(more)} × ${rupees(hold)} = ${rupees(answer)}` },
       ],
-      explanation: `${high.chance - low.chance} points more cost ${rupees(answer)} a year. The closer to 100%, the dearer each further point gets.`,
+      explanation: `${high.chance - low.chance} percentage points more cost ${rupees(answer)} a year. The closer to 100%, the dearer each further point gets.`,
       answer,
       errors: [
         err((answer * days) / spreadL, 'Used the deviation of a single day.', `The lead time is ${lead} days: × √${lead}.`, true),
@@ -292,12 +293,13 @@ const served = computedTextTemplate({
     const got = drawUntil(() => {
       const sd = 20 * rng.int(2, 8);
       const lot = 50 * rng.int(4, 24);
-      const goal = rng.pick([95, 96, 97, 98, 99]);
+      // The last line of the table has a chance of 98%, so that the goal can always be misread as a chance.
+      const goal = rng.pick([95, 96, 97, 98]);
       const rows = [0, 0.25, 0.5, 1, 2.05].map((z) => ({ safety: Math.round(z * sd), chance: Math.round(1000 * chanceBelow(z)) / 10, short: Math.round(10 * shortageAt(z) * sd) / 10 }));
       const best = rows.findIndex((r) => 100 * (1 - r.short / lot) >= goal);
       const byChance = rows.findIndex((r) => r.chance >= goal);
       const clear = rows.every((r) => Math.abs(100 * (1 - r.short / lot) - goal) > 0.1);
-      return best >= 1 && best <= 3 && clear && (byChance === -1 || byChance > best) ? { sd, lot, goal, rows, best, lure: byChance === -1 ? 4 : byChance } : null;
+      return best >= 1 && best <= 3 && clear && byChance > best ? { lot, goal, rows, best, lure: byChance } : null;
     });
     if (!got) return null;
     const { lot, goal, rows, best, lure } = got;
@@ -719,6 +721,53 @@ const averageProfit = figureTemplate({
   },
 });
 
+const averageLoss = figureTemplate({
+  id: 'T30.average-loss-of-an-order',
+  conceptId: 'c8',
+  difficulty: 'complex',
+  format: RUPEES,
+  build(rng) {
+    const m = pickPerishable(rng);
+    const c = seasonCase(rng);
+    if (c === null) return null;
+    const { season, season: { demand, chance }, prices, prices: { cost, sale, left } } = c;
+    const [few, many] = [sale - cost, cost - left];
+    const order = at(demand, rng.int(1, 3));
+    const mean = (f: (d: number) => number) => Math.round(sum(demand.map((d, i) => f(d) * at(chance, i))) * 1e6) / 1e6;
+    const [short, over] = [mean((d) => Math.max(0, d - order)), mean((d) => Math.max(0, order - d))];
+    const answer = Math.round(expectedLoss(season, prices, order) * 1e6) / 1e6;
+    if (!whole(short, over) || few === many) return null;
+    const lossOf = (d: number) => (d < order ? (order - d) * many : (d - order) * few);
+    return {
+      text: `${m.firm} buys ${order} ${m.goods} ${m.before}. Each unit too few loses ${rupees(few)} of profit, and each unit left over loses ${rupees(many)}. What is the **average loss** of this order from units too few and too many?`,
+      tables: [table(['Demand (units)', 'Chance'], demand.map((d, i) => [String(d), share(at(chance, i))]))],
+      conventions: ['No more can be bought later. Average = each case weighed with its chance.'],
+      hints: ['For each demand: is the order too large or too small, and by how many units?'],
+      working: [
+        { title: 'Loss in each case', text: demand.map((d) => (d === order ? `${d}: nil` : `${d}: ${Math.abs(order - d)} × ${rupees(d < order ? many : few)} = ${rupees(lossOf(d))}`)).join('; ') },
+        { title: 'Average', text: `${demand.map((d, i) => `${share(at(chance, i))} × ${count(lossOf(d))}`).join(' + ')} = ${rupees(answer)}` },
+      ],
+      explanation: 'The order with the lowest average loss is also the one with the highest average profit.',
+      answer,
+      errors: [
+        err(over * many, 'Counted only the units left over.', `If more than ${order} are asked for, profit is missed as well.`, true),
+        err(short * few, 'Counted only the units too few.', `If fewer than ${order} are asked for, units are left over.`),
+        err(over * few + short * many, 'Changed the two losses round.', `A unit left over loses ${rupees(many)}, and a unit too few ${rupees(few)}.`),
+        err(sum(demand.map(lossOf)) / 5, 'Gave each case the same weight.', 'Use the chances in the table.'),
+        err(sum(demand.map(lossOf)), 'Added the losses of all cases.', 'Only one of the cases will happen. Weigh each with its chance.'),
+      ].filter((e) => e.value > 0),
+    };
+  },
+  check: (q) => {
+    const order = grab(q, /buys (\d+)/);
+    const [few, many] = amounts(q) as [number, number];
+    const mean = (f: (d: number) => number) => sum((q.prompt.tables?.[0]?.rows ?? []).map((r) => (parseFloat(r[1] ?? '') / 100) * f(Number(r[0]))));
+    // What a sure forecast would earn, less what this order earns.
+    const sells = mean((d) => Math.min(d, order));
+    return Math.round((mean((d) => d) * few - (sells * few - (order - sells) * many)) * 1e6) / 1e6;
+  },
+});
+
 export const figureTemplates: Template[] = [
-  spread, pointFromTotals, oneTooMany, shorter, pointFromDays, turnover, runsOut, atReview, averageOfReviews, lotsToCompare, sold, dearer, served, extraSafety, cheapest, howMany, averageProfit,
+  spread, pointFromTotals, oneTooMany, shorter, pointFromDays, turnover, runsOut, atReview, averageOfReviews, lotsToCompare, sold, dearer, served, extraSafety, cheapest, howMany, averageProfit, averageLoss,
 ].map(twoMarks);

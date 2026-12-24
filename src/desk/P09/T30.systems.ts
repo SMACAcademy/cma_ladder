@@ -23,11 +23,12 @@ function build(rng: Rng): DeskSheet | null {
     const point = cover({ mean, sd }, lead, s.z, true);
     const fill = cover({ mean, sd }, both, s.z, true);
     const late = 10 * rng.int(4, 12);
-    const order = Math.round((lot * rng.pick([0.8, 0.9, 1.1, 1.2])) / 10) * 10 + (fill.level % 10);
+    const order = Math.round((lot * rng.pick([0.6, 0.7, 0.8, 0.9])) / 10) * 10 + (fill.level % 10);
+    // Until today, an order went out at the reorder point: stock and goods on their way cannot be below it.
     const inHand = fill.level - order - late;
     const extra = fill.safety - point.safety;
     const watch = Math.round((extra * hold * (cheaper ? rng.pick([1.4, 1.7, 2]) : rng.pick([0.4, 0.55, 0.7]))) / 100) * 100;
-    const fit = whole(setUp / 5, demand / lot * setUp, (lot * hold) / 2) && setUp >= 100 && setUp <= 5000 && lot > point.level && inHand >= 20 && watch >= 300 && Math.abs(watch - extra * hold) > 100;
+    const fit = whole(setUp / 5, demand / lot * setUp, (lot * hold) / 2) && setUp >= 100 && setUp <= 5000 && lot > point.level && inHand + late >= point.level && inHand <= lot + point.safety && watch >= 300 && Math.abs(watch - extra * hold) > 100;
     return fit ? { s, lead, T, days, sd, mean, hold, lot, demand, setUp: Math.round(setUp), point, fill, late, order, inHand, extra, watch } : null;
   });
   if (!got) return null;
@@ -39,11 +40,11 @@ function build(rng: Rng): DeskSheet | null {
   const gain = Math.abs(watch - more);
   return {
     prompt: {
-      text: `${m.firm} sells ${mean} ${m.goods} a day on average, on ${days} days a year. The standard deviation of the sales of a day is ${sd}. An order costs ${inr(setUp)}, and the goods arrive ${lead} days later. Holding a unit in stock costs ${inr(hold)} a year. In ${s.chance}% of all waits, the stock should be enough.\n\nToday, the stock is watched all the time, and the economic order quantity is ordered whenever the stock falls to the reorder point.\n\n(a) Find the economic order quantity and the days between two orders.\n(b) Find the safety stock and the reorder point.\n(c) Find the average stock, how often it is turned over in a year, and the yearly cost of orders and stock.\n(d) It is proposed to look at the stock only every ${T} days and to order then. At the first look, ${count(inHand)} units are in the store, and a late delivery of ${late} is still on its way. How many should be ordered?\n(e) How much more safety stock does the new way need, and what does it cost in a year? Without the constant watching, ${inr(watch)} a year would be saved. Should the firm change? Name one more point that speaks for each way.`,
+      text: `${m.firm} sells ${mean} ${m.goods} a day on average, on ${days} days a year. The standard deviation of the sales of a day is ${sd}. An order costs ${inr(setUp)}, and the goods arrive ${lead} days later. Holding a unit in stock costs ${inr(hold)} a year. In ${s.chance}% of all waits, the stock should be enough.\n\nToday, the stock is watched all the time, and the economic order quantity is ordered whenever the stock falls to the reorder point.\n\n(a) Find the economic order quantity and the days between two orders.\n(b) Find the safety stock and the reorder point.\n(c) Find the average stock, how often it is turned over in a year, and the yearly cost of orders and stock.\n(d) It is proposed to look at the stock only every ${T} days and to order then. At the first look, ${count(inHand)} units are in the store, and ${late} units of the last delivery are still on their way. How many should be ordered for the same chance of ${s.chance}%?\n(e) How much more safety stock does the new way need, and what does it cost in a year? Without the constant watching, ${inr(watch)} a year would be saved. Should the firm change? Name one more point that speaks for each way.`,
     },
     conventions: [
       `Normal curve, one side: z = ${s.z} for ${s.chance}%.`,
-      'The sales of one day do not depend on those of another. Lead times are fixed, and all days are selling days.',
+      'The sales of one day do not depend on those of another. Lead times are fixed. All days in the question are selling days.',
       'The safety stock is not used in an average cycle.',
     ],
     checkpoints: [
@@ -93,7 +94,7 @@ function build(rng: Rng): DeskSheet | null {
 }
 
 function verify(s: DeskSheet): boolean {
-  const [mean, days, sd, setUp, lead, hold, T, hand, late] = [/sells (\d+)/, /on (\d+) days a year/, /of a day is (\d+)/, /order costs ₹ ([\d,]+)/, /arrive (\d+) days/, /stock costs ₹ (\d+)/, /every (\d+) days/, /look, ([\d,]+) units/, /delivery of (\d+)/].map((r) => grab(s, r)) as [number, number, number, number, number, number, number, number, number];
+  const [mean, days, sd, setUp, lead, hold, T, hand, late] = [/sells (\d+)/, /on (\d+) days a year/, /of a day is (\d+)/, /order costs ₹ ([\d,]+)/, /arrive (\d+) days/, /stock costs ₹ (\d+)/, /every (\d+) days/, /look, ([\d,]+) units/, /store, and (\d+) units/].map((r) => grab(s, r)) as [number, number, number, number, number, number, number, number, number];
   const z = Number(/z = ([\d.]+)/.exec(s.conventions[0] ?? '')?.[1]);
   const cost = (x: number) => ((mean * days) / x) * setUp + (x / 2) * hold;
   let lot = 1;

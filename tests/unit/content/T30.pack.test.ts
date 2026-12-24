@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BANDS, BUY, BUYING, CHEAPEST, DAY, FILL, IN_HAND, KITE, LEAD, LOTS, POINT, PRICES, RATIO, REVIEW, SEASON, SHORT, Z, pack } from '@/content/T/T30.pack';
+import { BANDS, BUY, BUYING, CHEAPEST, DAY, FILL, IN_HAND, KITE, LEAD, LOSS, LOTS, POINT, PRICES, RATIO, REVIEW, SEASON, SHORT, Z, pack } from '@/content/T/T30.pack';
 import { chanceBelow } from '@/engine/operations/stockpoints';
 import { templates } from '@/generators/T/T30';
 import { packSuite } from './C01.suite';
@@ -34,6 +34,9 @@ describe('T30 topic pack', () => {
     expect([RATIO, BUY]).toEqual([0.75, 130]);
     const profits = SEASON.demand.map(earns);
     expect(Math.max(...profits)).toBe(profits[3]);
+    const loss = (q: number) => SEASON.demand.reduce((t, d, i) => t + SEASON.chance[i]! * (d > q ? (d - q) * 30 : (q - d) * 10), 0);
+    expect(loss(BUY)).toBeCloseTo(LOSS, 6);
+    expect(Math.min(...SEASON.demand.map(loss))).toBe(loss(BUY));
     expect(JSON.stringify(pack.lesson)).toContain(`₹ ${Math.round(profits[3]!).toLocaleString('en-IN')} on average`);
   });
 

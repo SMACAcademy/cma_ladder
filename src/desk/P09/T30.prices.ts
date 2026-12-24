@@ -72,7 +72,7 @@ function build(rng: Rng): DeskSheet | null {
     ],
     guide: [
       step(1, `Economic order quantities of ${plans.map(ideal).join(', ')}, each with its own price`),
-      step(1, `Only ${count(first.lot)} can be bought at its price; ${count(low.from)} is tested at ${price(low.price)}`),
+      step(1, `Only ${count(first.lot)} can be bought at its price; ${middle ? `${count(middle.lot)} is tested at ${price(middle.price)} and ` : ''}${count(low.from)} ${middle ? '' : 'is tested '}at ${price(low.price)}`),
       step(1, `Yearly cost of ${inr(first.total)} with ${count(first.lot)} units`),
       step(1, `Yearly cost of ${inr(last.total)} with ${count(last.lot)} units${middle ? `, and ${inr(middle.total)} with ${count(middle.lot)}` : ''}`),
       step(1, `Decision for ${count(winner.lot)} units, by the lowest total`),

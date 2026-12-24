@@ -2,7 +2,7 @@
  * T30 Stock when demand varies: the topic pack. What a stock is for, use over several days, the reorder point,
  * chance and share served, two ways of ordering, the order at a review, falling prices, and goods bought only once.
  */
-import { bestLot, bestPurchase, costOfLot, criticalRatio, expectedProfit, priceBands, reorderPoint, shortageAt, upTo } from '@/engine/operations/stockpoints';
+import { bestLot, bestPurchase, costOfLot, criticalRatio, expectedLoss, expectedProfit, priceBands, reorderPoint, shortageAt, upTo } from '@/engine/operations/stockpoints';
 import { formatRupees } from '@/engine/math/money';
 import { cardMaker, handWritten, hwIds, lessonChecks, type WrittenQuestion } from '../C/costing.helpers';
 import { cardsLevel, definePack, lessonLevel, questionLevel } from '../pack';
@@ -47,6 +47,7 @@ export const SEASON = { demand: [100, 110, 120, 130, 140], chance: [0.1, 0.2, 0.
 export const KITE = { cost: 60, sale: 90, left: 50 };
 export const RATIO = criticalRatio(KITE);
 export const BUY = bestPurchase(SEASON, KITE);
+export const LOSS = Math.round(expectedLoss(SEASON, KITE, BUY));
 const chances = upTo(SEASON.chance);
 
 const bell = (x: number) => Math.exp(-(((x - POINT.average) / POINT.spread) ** 2) / 2);
@@ -126,9 +127,15 @@ const lesson: LessonBlock[] = [
       `**Safety stock:** ${Z} × ${POINT.spread} = ${POINT.safety}`,
       `**Reorder point:** ${n(POINT.average)} + ${POINT.safety} = **${n(POINT.level)} lanterns**`,
       '',
+      'If a question does not say how to round, take the nearest whole unit and say so. Rounding up keeps the full chance.',
+      '',
+      '**Not the reorder level of maximum use × longest delivery time.** That rule fits a question that gives the greatest and smallest figures. Here you get a standard deviation and a chance.',
+      '',
       'The picture below shows all possible waits. With no safety stock, half of them would end in a shortage.',
       '',
       `**Chance is not share.** 95% counts waits without a shortage. The share of the **demand** served from stock is higher, as only the last few units are missing in a bad wait. If a question gives the units short in a cycle, the share is 1 − units short ÷ units of the cycle. Here, about ${SHORT.toFixed(1)} lanterns are short on average. With lots of 900, more than 99.8% of the demand is served.`,
+      '',
+      'Some questions ask for “98% of the demand from stock”, but give only z and no units short. Then z = 2.05 is meant. Use it, and write that you take the 98% as the chance of not running out.',
     ].join('\n'),
   },
   {
@@ -160,7 +167,7 @@ const lesson: LessonBlock[] = [
     type: 'steps',
     title: 'Prices that fall with the lot',
     steps: [
-      { title: 'The case', md: `A shop needs ${n(BUYING.demand)} tins of paint a year. An order costs ${rs(BUYING.perOrder)}. Holding costs 20% of the price a year. All units cost ₹ 50, from 600 units on ₹ 45, and from 2,000 units on ₹ 44. The simple case is one offer against the present lot. With several prices, go step by step.` },
+      { title: 'The case', md: `A shop needs ${n(BUYING.demand)} tins of paint a year. An order costs ${rs(BUYING.perOrder)}. Holding costs 20% of the price a year. The price of a unit is ₹ 50. It is ₹ 45 in orders of 600 or more, and ₹ 44 in orders of 2,000 or more, for all units of the order. The simple case is one offer against the present lot. With several prices, go step by step.` },
       { title: 'Economic lot at each price', md: `√(2 × ${n(BUYING.demand)} × ${BUYING.perOrder} ÷ (20% × price)). As the holding cost follows the price, each price has a lot of its own: **${BANDS.map((b) => n(Math.round(b.ideal))).join(', ')}**.` },
       { title: 'Which lots are possible?', md: `At ₹ 44, ${n(Math.round(BANDS[2]!.ideal))} is too small. Go up to **2,000**, the smallest lot at this price. At ₹ 45, **1,000** is possible. At ₹ 50, ${Math.round(BANDS[0]!.ideal)} is not: from 600 units on, the price is lower already. So ₹ 50 drops out.` },
       { title: 'Compare the whole year', md: LOTS.map((l) => `${n(l.lot)} units: ${rs(l.purchase)} for the goods + ${rs(l.ordering)} for orders + ${rs(Math.round(l.holding))} for stock = **${rs(Math.round(l.total))}**.`).join(' ') },
@@ -180,6 +187,8 @@ const lesson: LessonBlock[] = [
       'Buy the **smallest number whose chance of being enough reaches the critical ratio**.',
       '',
       `Demand may be ${SEASON.demand.join(', ')}, with chances of ${SEASON.chance.map((p) => `${Math.round(100 * p)}%`).join(', ')}. Added up from the left: ${chances.map((p) => `${Math.round(100 * p)}%`).join(', ')}. The first figure of at least ${100 * RATIO}% belongs to **${BUY} kites**. They earn ${rs(expectedProfit(SEASON, KITE, BUY))} on average, more than any other number in the table.`,
+      '',
+      `**The same with losses.** A question may ask for the average **loss** of each order. For ${BUY} kites: 100 asked for means 30 too many × ₹ 10 = ₹ 300, 110 means ₹ 200, 120 means ₹ 100, 130 means nil, and 140 means 10 too few × ₹ 30 = ₹ 300. Weighed with the chances: 30 + 40 + 30 + 0 + 45 = **${rs(LOSS)}**. The order with the lowest average loss always has the highest average profit. A sure forecast would save just this loss, so it is worth ${rs(LOSS)} at most.`,
       '',
       'If customers who find nothing never come back, add this loss to “one too few”. The same ratio helps with the choice of a safety stock.',
     ].join('\n'),
@@ -205,7 +214,7 @@ const cards = [
   card('c3', 'Reorder point when demand varies', 'Average use in the lead time + z × deviation over the lead time.', '540 + 1.65 × 60 = 639.', 'Using the deviation of a single day.'),
   card('c3', 'z', 'The number of standard deviations held as safety stock. It is read from a table for the chance wanted.', '95%: 1.64 or 1.65. 98%: 2.05. 99%: 2.33.', 'Taking 1.96 for 95%, which belongs to two sides of the curve.'),
   card('c4', 'Chance of not running out', 'The share of waits in which the stock is enough.', '95%: one wait in twenty ends in a shortage.', 'Reading it as the share of customers served.'),
-  card('c4', 'Share of demand served from stock', '1 − units short in a cycle ÷ units asked for in a cycle.', '1 − 6 ÷ 500 = 98.8%.', 'Taking z for this share from the table of chances.'),
+  card('c4', 'Share of demand served from stock', '1 − units short in a cycle ÷ units asked for in a cycle.', '1 − 6 ÷ 500 = 98.8%.', 'Reading this share in the column of chances, although the units short are given.'),
   card('c5', 'Fixed-quantity system', 'The same lot is ordered whenever the stock falls to the reorder point.', 'Dear or vital goods with exact records.', 'Expecting the same time between orders.'),
   card('c5', 'Fixed-period system', 'The stock is checked on set days, and the order fills it up to a set level.', 'All goods of one supplier each Monday.', 'Expecting the same quantity each time.'),
   card('c5', 'Why a fixed period needs more safety stock', 'It has to be safe for the time between reviews and the lead time. A reorder point has to be safe for the lead time only.', '165 against 99 lanterns.', 'Looking at the lead time in both systems.'),
@@ -214,6 +223,7 @@ const cards = [
   card('c7', 'Costs to compare when prices fall with the lot', 'Goods + orders + stock for the whole year.', `${rs(407_050)} against ${rs(414_000)}.`, 'Leaving out the price of the goods.'),
   card('c8', 'Loss of one too few', 'Selling price − cost, and lost goodwill if it is given.', '₹ 90 − ₹ 60 = ₹ 30.', 'Taking the selling price.'),
   card('c8', 'Loss of one too many', 'Cost − what a unit left over still brings.', '₹ 60 − ₹ 50 = ₹ 10.', 'Taking the whole cost.'),
+  card('c8', 'Average loss of an order', 'For each demand: units too many × loss of one too many, or units too few × loss of one too few. Weigh with the chances.', '130 kites: ₹ 145, the lowest of the table.', 'Counting only the units left over.'),
   card('c8', 'Critical ratio', 'Loss of one too few ÷ (loss of one too few + loss of one too many). Buy the first number whose chance of being enough reaches it.', '30 ÷ 40 = 75%.', 'Putting the loss of one too many on top.'),
 ];
 
@@ -325,7 +335,7 @@ const glossary = [
   { term: 'Fixed-period system', definition: 'Ordering on set days as much as fills the stock up to a level; also called P system or periodic review.' },
   { term: 'Price break', definition: 'The smallest lot from which a lower price is given for all units; also called quantity discount.' },
   { term: 'Back order', definition: 'An order that cannot be met now and is delivered later.' },
-  { term: 'Critical ratio', definition: 'Loss of one too few ÷ (loss of one too few + loss of one too many).' },
+  { term: 'Critical ratio', definition: 'Loss of one too few ÷ (loss of one too few + loss of one too many); also called the service level that pays.' },
   { term: 'Single-period model', definition: 'Choosing how much to buy if there is only one order and leftovers lose their value; also called the newsboy or newsvendor problem.' },
 ];
 

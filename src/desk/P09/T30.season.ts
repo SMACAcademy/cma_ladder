@@ -1,4 +1,4 @@
-/** T30.d3: goods that can be bought only once. Losses of one too few and one too many, the critical ratio, average profit of each order, goodwill, and the worth of a sure forecast. */
+/** T30.d3, a whole question: goods that can be bought only once. Losses of one too few and one too many, the critical ratio, average profit of each order, goodwill, and the worth of a sure forecast. */
 import type { Rng } from '@/generators/rng';
 import { pickPerishable, seasonCase, share, whole } from '@/generators/T/T30.shared';
 import { bestPurchase, criticalRatio, expectedProfit, expectedSales } from '@/engine/operations/stockpoints';
@@ -71,7 +71,7 @@ function build(rng: Rng): DeskSheet | null {
       },
       { text: `For ${count(best)}: ${count(own.sold)} × ${inr(few)} − ${count(spare)} × ${inr(many)} = **${inr(own.profit)}**. No other order earns more, so (b) is right.` },
       { text: `**(d) With goodwill**\nOne too few now costs ${inr(few)} + ${inr(goodwill)} = ${inr(few + goodwill)}. The ratio is ${few + goodwill} ÷ ${few + goodwill + many} = ${Number.isInteger(tidy(1000 * ratio2)) ? '' : 'about '}${pct(ratio2)}. The best order is ${then === best ? `**still ${count(best)} units**, as its chance of ${share(cumulative[index]!)} is enough for this ratio too` : `now **${count(then)} units**`}.` },
-      { text: `**(e) Worth of a sure forecast**\nAverage demand: ${demand.map((d, i) => `${share(chance[i]!)} × ${count(d)}`).join(' + ')} = ${count(average)}. With a sure forecast, all these units would be sold with nothing left over: ${count(average)} × ${inr(few)} = ${inr(sure)} on average.\nThis is ${inr(sure)} − ${inr(own.profit)} = **${inr(worth)}** more than now. A forecast must not cost more than this.` },
+      { text: `**(e) Worth of a sure forecast**\nAverage demand: ${demand.map((d, i) => `${share(chance[i]!)} × ${count(d)}`).join(' + ')} = ${count(average)}. With a sure forecast, all these units would be sold with nothing left over: ${count(average)} × ${inr(few)} = ${inr(sure)} on average.\nThis is ${inr(sure)} − ${inr(own.profit)} = **${inr(worth)}** more than now. A forecast must not cost more than this.\nCheck: it is also the average loss of the best order. ${count(spare)} too many × ${inr(many)} + (${count(average)} − ${count(own.sold)}) too few × ${inr(few)} = ${inr(worth)}.` },
     ],
     guide: [
       step(1, `Losses of ${inr(few)} and ${inr(many)}`),

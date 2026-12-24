@@ -6,4 +6,4 @@ import { systemsUnit } from './T30.systems';
 import { theoryUnit } from './T30.theory';
 
 /** T30 Stock when demand varies. */
-export const units: readonly DeskUnit[] = [wholeQuestion(systemsUnit), pricesUnit, seasonUnit, theoryUnit];
+export const units: readonly DeskUnit[] = [wholeQuestion(systemsUnit), pricesUnit, wholeQuestion(seasonUnit), theoryUnit];

@@ -92,6 +92,11 @@ describe('T30 stock when demand varies: templates', () => {
         const loss = (x: number) => mean(q, (d) => (d > x ? (d - x) * (sale - cost) : (x - d) * (cost - left)));
         return String(col(q, 0).reduce((a, b) => (loss(b) < loss(a) ? b : a)));
       },
+      'T30.average-loss-of-an-order': (q) => {
+        const [few, many] = rs(q) as [number, number];
+        const x = cap(q, /buys (\d+)/);
+        return tidy(mean(q, (d) => (d > x ? (d - x) * few : (x - d) * many)));
+      },
       'T30.average-profit-of-an-order': (q) => {
         const [cost, sale, left] = rs(q) as [number, number, number];
         const x = cap(q, /buys (\d+)/);
@@ -110,6 +115,28 @@ describe('T30 stock when demand varies: templates', () => {
     }
     expect(larger).toBeGreaterThan(50);
     expect(larger).toBeLessThan(150);
+  });
+
+  it('reorder point: no safety stock ends in one half', () => {
+    for (let seed = 1; seed <= 300; seed++) {
+      const q = build<McqQuestion>(templates, 'T30.reorder-point-from-the-lead-time', seed);
+      expect(Math.abs(((z(q) * cap(q, /whole time is (\d+)/)) % 1) - 0.5)).toBeGreaterThan(0.01);
+    }
+  });
+
+  it('share of demand: the goal can always be misread in the column of chances', () => {
+    for (let seed = 1; seed <= 200; seed++) {
+      const q = build<McqQuestion>(templates, 'T30.share-of-demand-from-stock', seed);
+      const goal = cap(q, /serve \*\*(\d+)%/);
+      const key = q.errors.find((e) => e.key)!;
+      expect(q.options.find((o) => o.id === key.value)!.text).toBe(`${col(q, 0)[col(q, 1).findIndex((c) => c >= goal)]} units`);
+    }
+  });
+
+  it('two systems: goods on their way are never said to be taken off a fixed lot', () => {
+    for (let seed = 1; seed <= 200; seed++) {
+      expect(build<McqQuestion>(templates, 'T30.three-statements-two-systems', seed).prompt.text).not.toMatch(/off the order in both/);
+    }
   });
 
   it('single order: the best number is not always the middle one', () => {
