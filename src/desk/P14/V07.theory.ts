@@ -23,8 +23,8 @@ const CASES: Case[] = [
   { firm: 'Pishtaka Flour', does: 'mills flour', plan: 'a pet hotel near the airport', trade: 'pet care', hope: 'all rooms are taken in every week of the year', end: 'turn the site back into farm land', risk: 'that people travel less' },
   { firm: 'Kalpataru Paper', does: 'makes writing paper', plan: 'an indoor farm for strawberries', trade: 'indoor farming', hope: 'no harvest is ever lost', end: 'clear the halls and recycle the lamps', risk: 'that plants fall ill' },
   { firm: 'Setubandh Cement', does: 'makes cement', plan: 'a diving school on an island', trade: 'holiday sports', hope: 'the sea is calm for ten months a year', end: 'remove the jetty', risk: 'that storms close the beach' },
-  { firm: 'Resham Threads', does: 'spins sewing thread', plan: 'a studio for computer games', trade: 'computer games', hope: 'every second game is a hit', end: 'pay the staff what was promised for the closing of the studio', risk: 'that players do not like the games' },
-  { firm: 'Gomti Pipes', does: 'makes water pipes', plan: 'a fleet of hot-air balloons', trade: 'balloon flights', hope: 'there are 300 days a year with good wind', end: 'take back the landing fields', risk: 'that flights are called off' },
+  { firm: 'Resham Threads', does: 'spins sewing thread', plan: 'a studio for computer games', trade: 'computer games', hope: 'every second game is a hit', end: 'clear the studio and strip out its cables', risk: 'that players do not like the games' },
+  { firm: 'Gomti Pipes', does: 'makes water pipes', plan: 'a fleet of hot-air balloons', trade: 'balloon flights', hope: 'there are 300 days a year with good wind', end: 'turn the landing fields back into meadows', risk: 'that flights are called off' },
 ];
 interface Part { ask: string; title: string; points: string[]; guide: string[] }
 

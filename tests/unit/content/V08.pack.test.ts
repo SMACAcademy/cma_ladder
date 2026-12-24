@@ -23,8 +23,18 @@ describe('V08 topic pack', () => {
     expect(normalArea(2.33)).toBeCloseTo(0.4901, 4);
     expect(normalArea(1) + normalArea(0.5)).toBeCloseTo(0.5328, 4);
     expect(0.28 / 0.4).toBeCloseTo(0.7, 9);
-    // A premium in the rate raises z's denominator less than it lowers the mean.
-    const z = (k: number) => { const f = [1, 2, 3].map((n) => (1 + k) ** -n); return (20 * f.reduce((a, b) => a + b) - 40) / Math.hypot(...f.map((x) => 5 * x)); };
-    expect(z(0.13)).toBeLessThan(z(0.07));
+    // Year 1 of the flute works: average and spread from its two results.
+    expect(0.2 * 28 + 0.8 * 18).toBeCloseTo(20, 9);
+    expect(Math.sqrt(0.2 * (28 - 20) ** 2 + 0.8 * (18 - 20) ** 2)).toBeCloseTo(4, 9);
+    // Equal inflows and spreads: a premium in the rate makes z smaller, whatever the life, the outlay and the link.
+    for (let life = 2; life <= 12; life++) {
+      const f = (k: number) => Array.from({ length: life }, (_, i) => (1 + k) ** -(i + 1));
+      const all = (k: number) => f(k).reduce((a, b) => a + b);
+      for (const share of [0.1, 0.5, 0.95]) {
+        const mean = (k: number) => all(k) - share * all(0.13);
+        expect(mean(0.13) / all(0.13)).toBeLessThan(mean(0.07) / all(0.07));
+        expect(mean(0.13) / Math.hypot(...f(0.13))).toBeLessThan(mean(0.07) / Math.hypot(...f(0.07)));
+      }
+    }
   });
 });

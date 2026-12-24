@@ -184,7 +184,7 @@ const written: WrittenQuestion[] = [
     text: 'The average cost of capital of a paint maker is 12%, with a risk-free rate of 7%. Its rule: “New goods: 4 points extra. Savings of power: 3 points less.” Which rate goes with a plan to save power, and how much of it is pay for risk?',
     hints: ['12% already holds one premium.'],
     working: '12 − 3 = 9%. 9 − 7 = 2 points.',
-    explanation: 'The rate is 9%, and 2 points of it are pay for risk. The premium for this plan is negative only against the normal risk of the firm.',
+    explanation: 'The rate is 9%, and 2 points of it are pay for risk. The extra for this plan is negative only against the normal risk of the firm.',
     choices: [
       ['4%, and nothing of it is pay for risk', 'Took the 3 points off the risk-free rate.', 'They come off the average cost of capital.'],
       '9%, and 2 points of it are pay for risk',

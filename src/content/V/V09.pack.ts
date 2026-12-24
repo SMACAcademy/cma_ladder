@@ -105,6 +105,8 @@ const lesson: LessonBlock[] = [
       '- Work from right to left.',
       '',
       `**The money comes in different years.** Bring each sum straight to today with the factor of **its own year**. Then all sums on the tree can be added and compared. A sale at the end of year 1 takes the factor of year 1. The flow of year 2 takes the factor of year 2.`,
+      '',
+      '**The rate.** Use the rate that the question names. It should pay for waiting, and for such risk as the branches do not show.',
     ].join('\n'),
   },
   {
@@ -199,7 +201,7 @@ const written: WrittenQuestion[] = [
       ['₹ 14 lakh', 'Left out the chance.', 'The flow comes in 3 of 10 cases only.'],
       ['₹ 6 lakh', 'Left out the factor.', 'The flow comes in three years.', 'key'],
       '₹ 4.2 lakh',
-      ['₹ 12.6 lakh', 'Used the chance three times, once for each year.', 'A joint chance already covers the whole path.'],
+      ['₹ 12.6 lakh', 'Multiplied the chance by the three years.', 'A joint chance already covers the whole path.'],
     ],
   },
   {

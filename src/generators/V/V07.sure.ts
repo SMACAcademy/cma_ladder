@@ -182,8 +182,8 @@ const twoPlans = computedTextTemplate({
       conventions: [ENDS],
       hints: ['Work out both NPVs from the sure flows.', 'A low coefficient is the sign of a high risk.'],
       working: [
-        { title: 'Plan A', text: `${rupees(tidy(pvs[0] as number))} − ${rupees(outlay)} = ${signed(npv[0])}` },
-        { title: 'Plan B', text: `${rupees(tidy(pvs[1] as number))} − ${rupees(outlay)} = ${signed(npv[1])}` },
+        { title: 'Plan A', text: `${sumText(at(flows, 0).map((x, i) => x * at(at(cs, 0), i)), fr, f)} − ${rupees(outlay)} = ${signed(npv[0])}` },
+        { title: 'Plan B', text: `${sumText(at(flows, 1).map((x, i) => x * at(at(cs, 1), i)), fr, f)} − ${rupees(outlay)} = ${signed(npv[1])}` },
         { title: 'Risk', text: rateWhy },
       ],
       explanation: `${chooseWhy} ${rateWhy} ${best === riskier ? 'The riskier plan can still be the better one: its flows are large enough to pay for the risk.' : 'Here the better plan is also the safer one.'}`,

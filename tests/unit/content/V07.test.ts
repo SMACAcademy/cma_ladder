@@ -142,4 +142,15 @@ describe('V07 certainty equivalents and risk-adjusted rates: templates', () => {
     expect(both).toBeGreaterThan(15);
     expect(both).toBeLessThan(85);
   });
+
+  it('the table of a risk that falls later never shows the same annuity twice', () => {
+    for (let seed = 1; seed <= 200; seed++) {
+      const head = build<McqQuestion>(templates, 'V07.npv-when-the-risk-falls-later', seed).prompt.tables![0]!.head;
+      expect(new Set(head).size, head.join(' | ')).toBe(head.length);
+    }
+  });
+
+  it('the note on two methods does not claim that only one set of coefficients agrees', () => {
+    for (let seed = 1; seed <= 20; seed++) expect(build<McqQuestion>(templates, 'V07.do-both-methods-agree', seed).explanation).toMatch(/would match the rate of \d+%/);
+  });
 });

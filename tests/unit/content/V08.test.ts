@@ -19,12 +19,17 @@ const two = (z: number) => Math.round(Math.abs(z) * 100) / 100;
 
 describe('V08 expected NPV and its standard deviation: templates', () => {
   templateSuite(templates, {
-    atLeast: 23,
+    atLeast: 24,
     concepts: ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7'],
     figures: {
       'V08.expected-npv-of-two-open-years': (q) => show(q.prompt.tables![0]!.rows.reduce((a, r) => a + (n(r[1]!) * Number(r[2]) + n(r[3]!) * (1 - Number(r[2]))) * n(r[4]!), 0) - rs(q)[0]!),
       'V08.spread-when-years-move-together': (q) => rows(q).reduce((a, r) => a + r[1]! * r[2]!, 0),
       'V08.spread-with-independent-years': (q) => Math.sqrt(rows(q).reduce((a, r) => a + (r[1]! * r[2]!) ** 2, 0)),
+      'V08.spread-from-good-and-poor-years': (q) => {
+        // Half the average squared distance between two draws, year by year.
+        const v = q.prompt.tables![0]!.rows.map((r) => Number(r[2]) * (1 - Number(r[2])) * ((n(r[1]!) - n(r[3]!)) * n(r[4]!)) ** 2);
+        return Math.sqrt(v[0]! + v[1]!);
+      },
       'V08.spread-with-a-given-correlation': (q) => {
         const [a, b] = rows(q).map((r) => r[1]! * r[2]!) as [number, number];
         const m = /of (−?)(0\.\d)\./.exec(q.prompt.text)!;

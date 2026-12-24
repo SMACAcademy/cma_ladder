@@ -12,10 +12,10 @@ const METHODS: Fact[] = [
   fact('With coefficients, the risk of each year can be judged by itself.', 'With coefficients, every year must be cut by the same share.', 'A board may trust year 1 much more than year 5, or the other way round.'),
   fact('A project with the same risk as the firm can be judged at the average cost of capital.', 'A project with the same risk as the firm needs an extra premium over the average cost of capital.', 'That cost already holds a premium for the normal risk of the firm.'),
   fact('A project that is safer than the firm may deserve a rate below the average cost of capital.', 'A project that is safer than the firm must still earn the average cost of capital.', 'The premium for project risk can be negative.'),
-  fact('A NPV of certainty equivalents above nil means: more than the sure sums needed to repay the outlay at the risk-free rate.', 'A NPV of certainty equivalents above nil means that the project can no longer lose money.', 'The coefficients show what the board would accept. They do not make the flows certain.'),
+  fact('An NPV of certainty equivalents above nil means that the plan is worth more to the board than it costs.', 'An NPV of certainty equivalents above nil means that the plan can no longer lose money.', 'The coefficients show what the board would accept. They do not make the flows certain.'),
   fact('Coefficients rest on the judgement of the people who decide.', 'Coefficients can be read from the market in the same way as share prices.', 'Two boards may give different coefficients to the same flow.'),
-  fact('A single risk-adjusted rate is easier to explain to a board than a list of coefficients.', 'A list of coefficients is easier to set without judgement than a single risk-adjusted rate.', 'Managers are used to rates of return. This is one reason why rates are common in practice.'),
-  fact('In a risk-adjusted rate the premium for waiting and the premium for risk are mixed.', 'In a risk-adjusted rate the premium for waiting and the premium for risk are kept apart.', 'One figure does both jobs. Certainty equivalents keep the two apart.'),
+  fact('A single risk-adjusted rate is easier to explain to a board than a list of coefficients.', 'A list of coefficients is easier to explain to a board than a single risk-adjusted rate.', 'Managers are used to rates of return. This is one reason why rates are common in practice.'),
+  fact('In a risk-adjusted rate the pay for waiting and the pay for risk are mixed.', 'In a risk-adjusted rate the pay for waiting and the pay for risk are kept apart.', 'One figure does both jobs. Certainty equivalents keep the two apart.'),
 ];
 
 const RATES: Fact[] = [
@@ -27,9 +27,9 @@ const RATES: Fact[] = [
   fact('The interest rate of the loan raised for a project does not show the risk of the project.', 'The interest rate of the loan raised for a project is the right rate for its flows.', 'The lender looks at the whole firm and its security.'),
   fact('Expected flows must already allow for bad results as well as good ones.', 'Expected flows show the plan if all goes well, and the premium in the rate allows for bad results.', 'An expected flow is an average over all results. A premium does not correct a hopeful forecast.'),
   fact('A project with much risk of its own but a low beta may need only a low rate.', 'A project with much risk of its own always needs a rate above that of the market.', 'Owners who hold many shares can spread away the risk that belongs to one project.'),
-  fact('The premium of a project below the normal risk of the firm is taken off its average cost of capital.', 'The premium of a project below the normal risk of the firm is taken as nil.', 'Otherwise a safe project would be asked to earn too much.'),
+  fact('For a project that is safer than the usual business of the firm, some points are taken off the average cost of capital.', 'For a project that is safer than the usual business of the firm, the average cost of capital is used unchanged.', 'Otherwise a safe project would be asked to earn too much.'),
   fact('If the risk of a firm’s usual business changes, its average cost of capital changes too.', 'If the risk of a firm’s usual business changes, its average cost of capital stays as it was.', 'Those who supply the money ask for a return that fits the risk they now carry.'),
-  fact('A premium of 5 points cuts a flow of year 10 much more than a flow of year 1.', 'A premium of 5 points cuts a flow of year 10 as much as a flow of year 1.', 'The premium is compounded over the years of waiting.'),
+  fact('A premium of 5 points takes a much larger share off a flow of year 10 than off a flow of year 1.', 'A premium of 5 points takes the same share off a flow of year 10 as off a flow of year 1.', 'The premium is compounded over the years of waiting.'),
   fact('A project that is one more branch of the usual trade can be judged at the rate of the firm.', 'A project that is one more branch of the usual trade needs a rate of its own.', 'Its risk is that of the firm.'),
 ];
 
@@ -43,7 +43,7 @@ const LINKS: Fact[] = [
   fact('A higher premium for risk goes with lower coefficients.', 'A higher premium for risk goes with higher coefficients.', 'Both say that the expected flow is trusted less.'),
   fact('If a sure cost lies at the end of a project, a high discount rate makes the project look better than it is.', 'If a sure cost lies at the end of a project, a high discount rate makes the project look worse than it is.', 'The high rate shrinks the cost.'),
   fact('For a risky cost that a careful board fears, the coefficient lies above 1.', 'For a risky cost that a careful board fears, the coefficient lies below 1.', 'The board would pay more than the expected cost to be rid of the doubt.'),
-  fact('The two methods can give opposite verdicts on the same project.', 'The two methods always give the same verdict on the same project.', 'They do so if the coefficients of the board do not match the rate that is used.'),
+  fact('The two methods can give opposite verdicts on the same project.', 'The two methods always give the same verdict on the same project.', 'This can happen if the coefficients of the board do not match the rate that is used.'),
   fact('A coefficient of 0.90 in year 1 cuts more, in terms of a yearly rate, than one of 0.90 in year 3.', 'A coefficient of 0.90 in year 1 cuts less, in terms of a yearly rate, than one of 0.90 in year 3.', 'In year 1 the whole cut falls on a single year of waiting.'),
   fact('To compare two boards’ views of risk, their coefficients can be turned into yearly rates.', 'To compare two boards’ views of risk, their coefficients must be added up.', 'Each coefficient hides a yearly rate that can be worked out for its year.'),
 ];
@@ -345,6 +345,6 @@ export const wordTemplates: Template[] = [
   factTemplate({ id: 'V07.true-of-the-two-methods', conceptId: 'c2', difficulty: 'easy', about: 'the two ways to allow for risk', ask: 'either', facts: METHODS, hints: ['Where is the risk taken into account: in the flow or in the rate?'] }),
   tfTemplate({ id: 'V07.tf-risk-adjusted-rates', conceptId: 'c3', difficulty: 'medium', facts: RATES, hints: ['Ask what the rate is meant to pay for.'] }),
   statementsTemplate({ id: 'V07.three-statements-on-the-link', conceptId: 'c5', difficulty: 'medium', about: 'coefficients and risk-adjusted rates', facts: LINKS, hints: ['Think of the coefficient as one factor divided by another.'] }),
-  sceneTemplate({ id: 'V07.what-is-wrong-with-this-allowance', conceptId: 'c7', difficulty: 'medium', scenes: FAULTS, hints: ['Count how often the risk is allowed for: once, twice or not at all?'] }),
+  sceneTemplate({ id: 'V07.what-is-wrong-with-this-allowance', conceptId: 'c7', difficulty: 'medium', scenes: FAULTS, hints: ['Ask what the coefficients stand for and what the rate pays for.'] }),
   sceneTemplate({ id: 'V07.advice-when-risk-is-priced', conceptId: 'c6', difficulty: 'complex', scenes: ADVICE, hints: ['Ask what each figure assumes about the risk, and which facts of the case support it.'] }),
 ].map((t) => twoMarks(t as Template));

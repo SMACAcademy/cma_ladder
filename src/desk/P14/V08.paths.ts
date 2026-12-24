@@ -60,7 +60,7 @@ function build(rng: Rng): DeskSheet | null {
   const squares = ends.map((e) => near((e.p * (e.x - mean) ** 2) / 1e8));
   return {
     prompt: {
-      text: `${c.firm} plans ${c.plan}. It costs ${inr(outlay)} now and runs for three years. Each year is high (H) or low (L). Year 1 is high with a chance of ${q(p)}. After a high year, the next one is high with a chance of ${q(h)}, since ${c.why}. After a low year, this chance is only ${q(l)}.\n\nThe risk-free rate is ${rf}%. The board accepts a plan if its expected NPV is positive and the chance of a negative NPV is **not above ${limit}%**.\n\n(a) List all paths with their joint chances and their NPVs.\n(b) Find the expected NPV, its standard deviation and the coefficient of variation.\n(c) How likely is a negative NPV by the list of paths? How likely is it by the normal curve? Why do the two differ?\n(d) By how much would the outlay have to fall so that, on the normal curve, the chance of a negative NPV is just 10%?\n(e) Advise the board.`,
+      text: `${c.firm} plans ${c.plan}. It costs ${inr(outlay)} now and runs for three years. Each year is high (H) or low (L). Year 1 is high with a chance of ${q(p)}. After a high year, the next one is high with a chance of ${q(h)}, since ${c.why}. After a low year, this chance is only ${q(l)}.\n\nThe risk-free rate is ${rf}%. The board accepts a plan if its expected NPV is positive and the chance of a negative NPV, taken from the list of paths, is **not above ${limit}%**.\n\n(a) List all paths with their joint chances and their NPVs.\n(b) Find the expected NPV, its standard deviation and the coefficient of variation.\n(c) How likely is a negative NPV by the list of paths? How likely is it by the normal curve? Why do the two differ?\n(d) By how much would the outlay have to fall so that, on the normal curve, the chance of a negative NPV is just 10%?\n(e) Advise the board.`,
       tables: [
         { caption: 'Flows (₹)', head: ['Year', 'High', 'Low', `Factor at ${rf}%`], rows: upTo(3).map((n, i) => [String(n), num(at(hi, i)), num(at(lo, i)), d3(at(fs, i))]) },
         areas([z, 1.28]),
@@ -84,7 +84,7 @@ function build(rng: Rng): DeskSheet | null {
         text: `**(b) Mean and spread**\nExpected NPV: **${inr(mean)}**.`,
         tables: [{ caption: 'Weighed squares, in units of ₹ 10,000 squared', head: ['Path', 'Distance from the mean (₹)', 'Chance × distance²'], rows: [...ends.map((e, i) => [e.name, bracket(near(e.x - mean)), num(at(squares, i))]), ['**Variance**', '', `**${num(near(deviationOf(ends) ** 2 / 1e8))}**`]] }],
       },
-      { text: `Standard deviation: √${num(near(deviationOf(ends) ** 2 / 1e8))} × ₹ 10,000 = **${inr(sd)}**.\nCoefficient of variation: ${num(sd)} ÷ ${num(mean)} = **${d2(sd / mean)}**.` },
+      { text: `Standard deviation: √${num(near(deviationOf(ends) ** 2 / 1e8))} × ₹ 10,000 = **${inr(sd)}**, worked from the variance before rounding.\nCoefficient of variation: ${num(sd)} ÷ ${num(mean)} = **${d2(sd / mean)}**.` },
       { text: `**(c) Chance of a negative NPV**\nList. Below nil: ${ends.filter((e) => e.x < 0).map((e) => e.name).join(', ')}. This makes **${num(lose)}** cases in 1,000, or ${toDecimals(lose / 10, 1)}%.\nNormal curve: z = (0 − ${num(mean)}) ÷ ${num(sd)} = ${f2(z)}. 0.5 − ${f4(mid(z))} = ${share(curve)}.\nThe curve is smooth and even on both sides. This plan has only eight ends. Good years follow good ones, so many cases lie at the far ends: ${best.name} alone has ${toDecimals(100 * best.p, 1)}% and ${worst.name} ${toDecimals(100 * worst.p, 1)}%. The list is exact for the given chances. The worst path lies **${inr(mean - worst.x)}** below the expected NPV.` },
       { text: `**(d) A lower outlay**\nFor a tail of 10%, nil must lie 1.28 standard deviations below the mean: 1.28 × ${num(sd)} = ${inr(near(1.28 * sd))}. The expected NPV is ${num(mean)}, so the outlay would have to fall by **${inr(margin)}**. The spread stays the same, since the outlay is certain.` },
       {
@@ -93,7 +93,7 @@ function build(rng: Rng): DeskSheet | null {
           yes
             ? `**Accept the plan.** The expected NPV is ${inr(mean)}, and the chance of a negative NPV is ${toDecimals(lose / 10, 1)}%, within the limit of ${limit}%.`
             : `**Do not accept the plan as it stands.** The expected NPV of ${inr(mean)} is positive, but the chance of a negative NPV is ${toDecimals(lose / 10, 1)}%, above the limit of ${limit}%.`,
-          curveSaysYes === yes ? 'The normal curve leads to the same verdict.' : `The normal curve would ${curveSaysYes ? 'let the plan in' : 'keep the plan out'}. The list goes first, since it shows what can really happen.`,
+          curveSaysYes === yes ? 'The normal curve leads to the same verdict.' : `The normal curve would ${curveSaysYes ? 'let the plan in' : 'keep the plan out'}. The rule of the board goes by the list, which shows what can really happen.`,
           `The board should also look at the size of a bad result. After three low years the plan is ${inr(-worst.x)} below nil.`,
           `Year 1 tells much about the later years. Before it decides, the firm should find out ${c.check}. It should also ask whether it could stop after a low year 1. This choice is not in the figures.`,
         ].join('\n'),

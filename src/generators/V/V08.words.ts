@@ -6,7 +6,7 @@ import { twoMarks } from './V08.shared';
 const MEANS: Fact[] = [
   fact('The expected NPV is an average over all possible results, weighed with their chances.', 'The expected NPV is the result that is most likely to happen.', 'It may even be a figure that can never come out.'),
   fact('How the years hang together changes the spread of the NPV, but not its expected value, if the yearly averages stay the same.', 'How the years hang together changes the expected NPV, but not its spread, if the yearly averages stay the same.', 'Averages add up in every case. Variances do so only for independent years.'),
-  fact('In this method the flows are discounted at the risk-free rate.', 'In this method the flows are discounted at a rate with a premium for risk.', 'The spread shows the risk. A premium would count it a second time.'),
+  fact('If the standard deviation is to show the risk, the flows are discounted at the risk-free rate.', 'If the standard deviation is to show the risk, the flows are discounted at a rate with a premium for risk.', 'The spread shows the risk. A premium would count it a second time.'),
   fact('Independent years give a smaller spread of the NPV than fully linked years with the same yearly figures.', 'Independent years give a larger spread of the NPV than fully linked years with the same yearly figures.', 'Good and poor years can make up for each other.'),
   fact('A yearly standard deviation is discounted with the same factor as the flow of that year.', 'A yearly standard deviation is not discounted, since it is no cash flow.', 'If a flow is worth less today, so are its deviations.'),
   fact('An outlay that is certain moves the expected NPV and leaves the spread as it is.', 'An outlay that is certain raises both the expected NPV and the spread.', 'A sure sum has no deviation of its own.'),
@@ -147,7 +147,7 @@ const FAULTS: Scene[] = [
     why: 'The board needs both: how likely, and how bad. The worst cases of a dam may be very costly.',
   },
   {
-    stem: 'A team works out −z = 1.20 and finds 0.3849 in a table of areas from the middle of the curve. It reports: “The chance of a negative NPV is 38.49%.” What should be reported?',
+    stem: 'For an NPV of nil a team finds z = −1.20. It reads 0.3849 in a table of areas from the middle of the curve. It reports: “The chance of a negative NPV is 38.49%.” What should be reported?',
     correct: '11.51%, since the tail is what is left of one half',
     wrong: [
       err('88.49%, since the area has to be added to one half', 'Took the good side.', 'This is the chance of a positive NPV.', true),
@@ -342,7 +342,7 @@ const ADVICE: Scene[] = [
 ];
 
 export const wordTemplates: Template[] = [
-  classifyTemplate({ id: 'V08.which-way-to-the-spread', conceptId: 'c4', difficulty: 'easy', cats: WAYS, items: PLANS, ask: 'Which way leads to the standard deviation of the NPV?', hints: ['Does one year tell something about the next? Everything, nothing, or a part?'] }),
+  classifyTemplate({ id: 'V08.which-way-to-the-spread', conceptId: 'c4', difficulty: 'easy', cats: WAYS, items: PLANS, ask: 'Which way to the standard deviation of the NPV fits best?', hints: ['Does one year tell something about the next? Everything, nothing, or a part?'] }),
   match,
   factTemplate({ id: 'V08.true-of-mean-and-spread', conceptId: 'c1', difficulty: 'easy', about: 'the expected NPV and its spread', ask: 'either', facts: MEANS, hints: ['Think of two years with a good and a poor result each.'] }),
   tfTemplate({ id: 'V08.tf-reading-the-spread', conceptId: 'c7', difficulty: 'medium', facts: LIMITS, hints: ['Try the statement on a simple case.'] }),

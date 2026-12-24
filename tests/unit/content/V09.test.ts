@@ -162,4 +162,11 @@ describe('V09 decision trees for projects: templates', () => {
     expect(seen.size).toBe(many);
     expect(Math.min(...seen.values())).toBeGreaterThan(15);
   });
+
+  it('the trainee’s tree of joint chances names all four paths and the sum that comes out', () => {
+    const stem = Array.from({ length: 200 }, (_, i) => build<McqQuestion>(templates, 'V09.what-is-wrong-with-this-project-tree', i + 1).prompt.text).find((t) => t.includes('A trainee multiplies'))!;
+    const [p, q, gg, gp, pg, pp, total] = [...stem.matchAll(/0\.\d+/g)].map((m) => Number(m[0])) as [number, number, number, number, number, number, number];
+    expect(gg + gp + pg + pp).toBeCloseTo(1, 9);
+    expect(p * (gg + gp) + q * (pg + pp)).toBeCloseTo(total, 9);
+  });
 });

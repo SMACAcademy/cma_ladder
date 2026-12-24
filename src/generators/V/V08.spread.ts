@@ -128,6 +128,59 @@ const openYears = figureTemplate({
   check: (q) => Math.round(Math.sqrt(sum(readSpread(q).map((x) => x * x)))),
 });
 
+const ROOTS: Record<string, number> = { '0.1': 0.3, '0.2': 0.4, '0.5': 0.5, '0.8': 0.4, '0.9': 0.3 };
+
+const goodAndPoor = figureTemplate({
+  id: 'V08.spread-from-good-and-poor-years',
+  conceptId: 'c2',
+  difficulty: 'medium',
+  format: RUPEES,
+  build: patiently((rng) => {
+    const v = pickVenture(rng);
+    const rf = rng.int(5, 9);
+    const years = [0, 1].map(() => {
+      const [p, lo] = [rng.pick([0.1, 0.2, 0.5, 0.8, 0.9]), rng.int(4, 14)];
+      return { p, lo: lo * LAKH, hi: (lo + rng.int(3, 14)) * LAKH };
+    });
+    if (at(years, 0).p === at(years, 1).p) return null;
+    const fs = [f3(rf, 1), f3(rf, 2)];
+    const gaps = years.map((y) => y.hi - y.lo);
+    const roots = years.map((y) => ROOTS[p2(y.p)] as number);
+    const ds = gaps.map((g, i) => tidy(g * at(roots, i)));
+    const xs = ds.map((d, i) => tidy(d * at(fs, i)));
+    const raw = deviationOf([1, 0].flatMap((a) => [1, 0].map((b) => {
+      const [one, two] = [at(years, 0), at(years, 1)];
+      return { p: (a ? one.p : 1 - one.p) * (b ? two.p : 1 - two.p), x: (a ? one.hi : one.lo) * at(fs, 0) + (b ? two.hi : two.lo) * at(fs, 1) };
+    })));
+    const answer = Math.round(raw);
+    if (!whole(...xs) || at(ds, 0) === at(ds, 1)) return null;
+    return {
+      text: `${v.firm} plans ${v.plan}, which will run for two years. The table shows what a good and a poor year would bring. The two years are independent. What is the standard deviation of the NPV?`,
+      tables: [table(['Year', 'Good year', 'Chance of a good year', 'Poor year', `Factor at ${rf}%`], years.map((y, i) => [String(i + 1), rupees(y.hi), p2(y.p), rupees(y.lo), f(at(fs, i))]))],
+      conventions: [`The method uses the risk-free rate, ${rf}%. The outlay is certain. If a year is not good, it is poor.`, NEAREST],
+      hints: ['Find the standard deviation of each year first: square the distances from its average and weigh them with the chances.', 'Then bring each one to today before you square and add.'],
+      working: [
+        { title: 'Standard deviation of each year', text: years.map((y, i) => `Year ${i + 1}: gap ${rupees(at(gaps, i))} × √(${p2(y.p)} × ${p2(1 - y.p)}) = ${rupees(at(ds, i))}`).join('; ') },
+        { title: 'In money of today', text: ds.map((d, i) => `${rupees(d)} × ${f(at(fs, i))} = ${rupees(at(xs, i))}`).join('; ') },
+        { title: 'Root of the sum of squares', text: `${squares(xs)} = ${rupees(answer)}` },
+      ],
+      explanation: `The standard deviation is ${rupees(answer)}. With two results, the standard deviation of a year is the gap between them × √(chance of good × chance of poor).`,
+      answer,
+      errors: keyed(rng, [
+        err(Math.round(spreadIndependent(gaps.map((g) => g / 2), fs)), 'Took half the gap as the standard deviation of each year.', 'Half the gap fits equal chances of good and poor only.'),
+        err(sum(xs), 'Added the discounted figures of the two years.', 'This is right only if the years move together fully.'),
+        err(Math.round(spreadIndependent(ds, [1, 1])), 'Did not discount the yearly figures.', 'They belong to later dates, like the flows.'),
+        err(Math.round(spreadIndependent(gaps.map((g, i) => g * at(roots, i) ** 2), fs)), 'Weighed the gap with both chances and took no root.', 'The chances weigh the squared distances, so the root has to be taken over them as well.'),
+      ], 2),
+    };
+  }, 60),
+  check: (q) => Math.round(Math.sqrt(sum(rowsOf(q).map((r) => {
+    const [hi, p, lo, factor] = [1, 2, 3, 4].map((c) => readNumber(r[c])) as [number, number, number, number];
+    const mean = p * hi + (1 - p) * lo;
+    return (p * (hi - mean) ** 2 + (1 - p) * (lo - mean) ** 2) * factor ** 2;
+  })))),
+});
+
 const givenLink = figureTemplate({
   id: 'V08.spread-with-a-given-correlation',
   conceptId: 'c3',
@@ -427,4 +480,4 @@ const riskForEachRupee = computedTextTemplate({
   },
 });
 
-export const spreadTemplates: Template[] = [twoOpenYears, linkedYears, weakSecond, riskForEachRupee, openYears, overPaths, mixed, givenLink, fromPaths, hiddenPart].map((t) => twoMarks(t as Template));
+export const spreadTemplates: Template[] = [twoOpenYears, linkedYears, weakSecond, riskForEachRupee, openYears, goodAndPoor, overPaths, mixed, givenLink, fromPaths, hiddenPart].map((t) => twoMarks(t as Template));

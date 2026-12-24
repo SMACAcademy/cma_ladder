@@ -23,7 +23,7 @@ const WAYS: Fact[] = [
   fact('A sale is right when its price beats the worth of going on, both at the same date.', 'A sale is right when its price beats the outlay of the plan.', 'The outlay is paid. It is gone in both cases.'),
   fact('A way out that would never be used adds nothing to the expected NPV.', 'A way out that would never be used still raises the expected NPV.', 'It changes no end of the tree.'),
   fact('A way out raises the worst end that the plan can reach, if it is used there.', 'A way out raises the best end that the plan can reach.', 'It is used after poor years. The good paths stay as they are.'),
-  fact('Growth after a good year makes the spread of the results wider.', 'Growth after a good year makes the spread of the results narrower.', 'It moves the good ends further away from the poor ones.'),
+  fact('As a rule, growth after a good year makes the spread of the results wider.', 'As a rule, growth after a good year makes the spread of the results narrower.', 'It moves the good ends further away from the poor ones.'),
   fact('The cost of growth is weighed with the chance that the firm grows.', 'The cost of growth is taken off in every case.', 'After a poor year it is not paid.'),
   fact('A plan with a negative expected NPV can become worth starting through a later choice.', 'A plan with a negative expected NPV stays below nil whatever choices come later.', 'The right to sell or to grow can add more than what is missing.'),
   fact('To find the worth of a way out, one compares the plan with and without it.', 'To find the worth of a way out, one takes the sale price.', 'By the sale the firm also gives up the later flows.'),
@@ -117,7 +117,7 @@ const FAULTS: Scene[] = [
     why: '32 ÷ 1.12 = about ₹ 28.6 lakh, less than the ₹ 30 lakh of the sale.',
   },
   {
-    stem: 'A tree gives year 1 good 0.6 and poor 0.4. For year 2 it gives good 0.42 after a good year 1 and good 0.12 after a poor one. A trainee multiplies along the paths once more. The paths then add up to far less than 1. What has happened?',
+    stem: 'A tree gives year 1 good 0.6 and poor 0.4. For year 2 it gives good 0.42 and poor 0.18 after a good year 1, and good 0.12 and poor 0.28 after a poor one. A trainee multiplies along the paths once more. The paths then add up to 0.52. What has happened?',
     correct: 'The figures of year 2 were joint chances already',
     wrong: [
       err('The figures of year 2 were rounded too roughly', 'Blamed the rounding.', 'Rounding moves the sum by a hair, not by a large part.'),

@@ -364,7 +364,7 @@ const agree = computedTextTemplate({
           { title: 'Certainty equivalents', text: `${sumText(flows.map((x, t) => x * at(cs, t)), [1, 2, 3].map((t) => f3(rf, t)), f)} − ${rupees(outlay)} = ${signed(sure)}` },
           { title: 'Risk-adjusted rate', text: `${sumText(flows, [1, 2, 3].map((t) => f3(k, t)), f)} − ${rupees(outlay)} = ${signed(rate)}` },
         ],
-        explanation: `${both} The two would agree to the rupee only if the coefficients were ${match.map((m) => c2(m)).join(', ')}. The first director trusts year 3 ${harsh ? 'less' : 'more'} than that.`,
+        explanation: `${both} Coefficients of ${match.map((m) => c2(m)).join(', ')} would match the rate of ${k}%. The first director trusts year 3 ${harsh ? 'less' : 'more'} than that.`,
         correct: wanted,
         errors: keyed(rng, VERDICTS.filter((x) => x !== wanted).map((x) => {
           const [s, r] = [x === VERDICTS[0] || x === VERDICTS[2], x === VERDICTS[0] || x === VERDICTS[3]];
@@ -439,6 +439,7 @@ const calmer = signedTemplate({
   build: patiently((rng) => {
     const v = pickVenture(rng);
     const [wait, late] = [rng.int(2, 3), rng.int(3, 6)];
+    if (wait === late) return null;
     const low = rng.int(9, 11);
     const high = low + rng.int(4, 8);
     const flow = rng.int(4, 30) * LAKH;
