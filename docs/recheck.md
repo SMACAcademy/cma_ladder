@@ -2,14 +2,16 @@
 
 Some facts in the lessons can change when a law, a rule or a regulator changes. Figures that many topics share are kept
 in [facts.ts](../src/content/facts.ts). The facts below are typed into the lessons and questions themselves, so a change
-in the law will not reach them unless someone looks. This list covers the accounting standards topics of Paper 6, A59 to
-A64.
+in the law will not reach them unless someone looks. This list covers these topics of Paper 6: A46 (dissolution of a
+firm), A49 (sale of a firm to a company), A50 (limited liability partnerships, LLP) and A59 to A64 (accounting
+standards).
 
 Look again:
 
 - before every exam term, when the institute's circular and supplements come out;
 - after the Finance Act each year (usually by the end of March);
 - when the Ministry of Corporate Affairs (MCA) amends the rules on AS or Ind AS;
+- when Parliament changes the LLP Act or the Insolvency and Bankruptcy Code (IBC), or the MCA amends the LLP Rules;
 - when the Reserve Bank of India (RBI) or the insurance regulator (IRDAI) says something new on Ind AS.
 
 When a fact changes, correct the lesson, the cards, the questions and the written questions of the topic, run its tests,
@@ -18,11 +20,24 @@ and change the row here. When nothing has changed, change only the date in "Last
 ## The list
 
 "Officially" means that the text was read on the site of the Gazette, a regulator or the Institute of Chartered
-Accountants of India (ICAI), which publishes the standards. The sites of the MCA, the Income Tax Department and the
-Union Budget refuse automated reading, so other official copies were used.
+Accountants of India (ICAI), which publishes the standards. The sites of the MCA, the Income Tax Department, the
+Union Budget and India Code refuse automated reading, so other official copies were used.
 
 | Topic | Fact | In force since | Source | Last checked | Confirmed |
 | --- | --- | --- | --- | --- | --- |
+| A46 | Section 41 of the Partnership Act dissolves a firm by law in two cases: all partners, or all but one, are declared insolvent (clause (a)), or the business is unlawful. The IBC (section 245 and First Schedule) would strike out clause (a), but that section has not been brought into force | 1932, and still so | [IBC as on 2 July 2026, with every date of commencement](https://ibbi.gov.in/uploads/legalframwork/7c72232fd71326469f6cbab27f7c6d11.pdf), from the insolvency board; [the Act, Government of Delhi](https://industries.delhi.gov.in/industries/partnership-act) | 24 December 2026 | Officially, as on 2 July 2026. Look for a notification that starts section 245 |
+| A49 | Costs of forming a company are an expense when incurred (AS 26, paragraph 56) | Years beginning on or after 1 April 2003 or, for smaller enterprises, 1 April 2004 | [AS 26 in the government’s compendium of standards](https://cga.nic.in/writereaddata/CompendiumofAccountingStandards.pdf) | 24 December 2026 | Officially |
+| A50 | No audit is needed within a turnover of ₹ 40 lakh or a contribution of ₹ 25 lakh. By its words the exemption is met by either one; many advisers have the accounts audited if either is exceeded. No official ruling was found, so the questions do not ask the mixed case | 2009 | [Rule 24 of the LLP Rules, 2009, ICAI copy](https://palakkad.icai.org/detail/11637.aspx), sub-rule (8) | 24 December 2026 | Officially, for the text of the rule |
+| A50 | Books are preserved for eight years. The auditor is a chartered accountant in practice, appointed each year at least thirty days before the year ends (in the first year, any time before its end). Partners add a statement if there is no audit | 2009 | [Rule 24 of the LLP Rules, 2009, ICAI copy](https://palakkad.icai.org/detail/11637.aspx) | 24 December 2026 | Officially |
+| A50 | Statement of Account and Solvency within six months (30 September), in Form 8 thirty days later (30 October) | 2009 | [LLP Act, ICAI copy with the changes of 2021](https://palakkad.icai.org/laws/2907/The_Limited_Liability_Partnership_ACT,_2008.aspx), section 34; [Rule 24 of the LLP Rules, 2009, ICAI copy](https://palakkad.icai.org/detail/11637.aspx) | 24 December 2026 | Officially. Extensions for a single year are not taught |
+| A50 | Annual return in Form 11 within sixty days (30 May) | 2009 | [LLP Act, ICAI copy with the changes of 2021](https://palakkad.icai.org/laws/2907/The_Limited_Liability_Partnership_ACT,_2008.aspx), section 35 | 24 December 2026 | Officially. Extensions for a single year are not taught |
+| A50 | Late statement or return: ₹ 100 a day, at most ₹ 1,00,000 for the LLP and ₹ 50,000 for each designated partner; half for small and start-up LLPs | 1 April 2022 | [LLP Act, ICAI copy with the changes of 2021](https://palakkad.icai.org/laws/2907/The_Limited_Liability_Partnership_ACT,_2008.aspx), sections 34, 35 and 76A | 24 December 2026 | Officially |
+| A50 | No proper books, no statement or no compulsory audit: fine of ₹ 25,000 to ₹ 5,00,000 for the LLP and ₹ 10,000 to ₹ 1,00,000 for each designated partner | 1 April 2022 | [LLP Act, ICAI copy with the changes of 2021](https://palakkad.icai.org/laws/2907/The_Limited_Liability_Partnership_ACT,_2008.aspx), section 34(6) | 24 December 2026 | Officially. The [Corporate Laws (Amendment) Bill, 2026](https://prsindia.org/billtrack/the-corporate-laws-amendment-bill-2026) would leave this fine for a missing audit only, and put a penalty of ₹ 100 a day on the other failures. It was before the Lok Sabha in December 2026 and is not law |
+| A50 | A partner may leave after thirty days’ notice, and receives the contribution made and a share in accumulated profits less losses. The former partner still counts as a partner for an outsider until that person has notice or the Registrar has been told | 2009 | [LLP Act, ICAI copy with the changes of 2021](https://palakkad.icai.org/laws/2907/The_Limited_Liability_Partnership_ACT,_2008.aspx), section 24 | 24 December 2026 | Officially |
+| A50 | The LLP tells the Registrar of a change of partners within thirty days | 2009 | [LLP Act, ICAI copy with the changes of 2021](https://palakkad.icai.org/laws/2907/The_Limited_Liability_Partnership_ACT,_2008.aspx), section 25 | 24 December 2026 | Officially |
+| A50 | One partner who knowingly carries on alone for more than six months answers for the debts of that time | 2009 | [LLP Act, ICAI copy with the changes of 2021](https://palakkad.icai.org/laws/2907/The_Limited_Liability_Partnership_ACT,_2008.aspx), section 6 | 24 December 2026 | Officially |
+| A50 | An LLP formed after 30 September may end its first financial year on the 31 March after the next one | 2009 | [LLP Act, ICAI copy with the changes of 2021](https://palakkad.icai.org/laws/2907/The_Limited_Liability_Partnership_ACT,_2008.aspx), section 2(1)(l) | 24 December 2026 | Officially |
+| A50 | The Guidance Note on Financial Statements of LLPs must be followed: turnover above ₹ 5 crore first, then all | Years from 1 April 2025, and from 1 April 2026 | [ICAI announcement of 31 March 2026](https://icai.org/post/asb-announ-310326) | 24 December 2026 | Officially |
 | A59 | Ind AS 118 replaces Ind AS 1, and the rules on disclosing accounting policies move to Ind AS 8 | Years beginning on or after 1 April 2027 | G.S.R. 1068(E) of 16 December 2026, in the [e-Gazette](https://egazette.gov.in/WriteReadData/2026/278961.pdf) | 24 December 2026 | Officially |
 | A59 | Insurers apply Ind AS. The regulator may allow one more year to an insurer that applied for it | 1 April 2026 | [IRDAI circular of 1 April 2026](https://irdai.gov.in/documents/37343/365525/IRDAI+Ind+AS+Circular+01.04.2026.pdf/75505922-46a0-cd6a-efc2-00b38d38f49c?version=2.0&t=1775049958849&download=true) | 24 December 2026 | Officially. The [circular of 14 July 2026](https://irdai.gov.in/document-detail?documentId=9658463), IRDAI/IFRS/CIR/MISC/94/7/2026, says the same: from 2026-27, or from 2027-28 with the extra year |
 | A59 | Ind AS for scheduled commercial banks is put off until further notice | 22 March 2019, and still so | [RBI circular of 22 March 2019](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11506&Mode=0); repeated in the [RBI directions on financial statements of commercial banks](https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13143), under "Other Disclosures" | 24 December 2026 | Officially |
