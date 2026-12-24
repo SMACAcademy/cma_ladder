@@ -1,5 +1,5 @@
 {
-  "generatedAt": "content-1605f4613f67",
+  "generatedAt": "content-af1533c8662c",
   "courses": [
     {
       "id": "P01",
@@ -10142,7 +10142,7 @@
               ],
               "counts": {
                 "concepts": 6,
-                "cards": 15,
+                "cards": 16,
                 "handwritten": 5,
                 "templates": 20
               }
