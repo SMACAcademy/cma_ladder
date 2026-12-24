@@ -10,7 +10,7 @@ const note = (x: number, y: number, t: string, anchor = 'start'): string => `<te
 export function wayOfTheData(): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 370 350" width="370" height="350" font-size="12" fill="currentColor" role="img">${[
     box(5, 5, 215, 42, ['Daily systems', 'tills, orders, wages, bank']),
-    box(250, 5, 115, 42, ['Other sources', 'photos, calls, clicks']),
+    box(250, 5, 115, 42, ['Other sources', 'photos, clicks']),
     down(112, 47, 80),
     note(122, 68, 'extract'),
     box(5, 80, 215, 42, ['Staging area', 'a short stop for copies'], true),
