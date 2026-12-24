@@ -24,6 +24,8 @@ const TEST_FACTS: Fact[] = [
   fact('Moving goods round a loop leaves the total of every row and column as it was.', 'Moving goods round a loop changes the totals of the rows on it.', 'In each row and column of the loop, one load rises and one falls by the same quantity.'),
   fact('One row or column figure may be set at nil at the start.', 'All row figures must be nil at the start.', 'Only sums matter. If all row figures rise by 5 and all column figures fall by 5, nothing changes.'),
   fact('A degenerate plan has fewer than m + n − 1 used routes.', 'A degenerate plan breaks the totals of a row or column.', 'It can be carried out, but the row and column figures cannot all be found. A nil load on an empty route closes the gap.'),
+  fact('The stepping stone method follows one unit round the closed path of an empty route.', 'The stepping stone method finds a row figure and a column figure for each line.', 'It adds and takes off the costs at the corners in turn. Row and column figures belong to the MODI method. Both give the same result.'),
+  fact('The nil load of a degenerate plan goes on a route that makes no loop with the used ones.', 'The nil load of a degenerate plan goes on a route that makes a loop with the used ones.', 'Only a route that makes no loop ties the separate parts of the plan together.'),
   fact('With whole supplies and demands, there is a best plan with whole loads.', 'Even with whole supplies and demands, the best plan usually needs fractions of a unit.', 'Loads arise by taking whole figures from whole figures, so they stay whole.'),
 ];
 
@@ -71,7 +73,7 @@ const SCENES: Scene[] = [
     why: 'The method looks for low figures. Taking each profit from the highest one turns it round, so that the lowest total marks the highest profit.',
   },
   {
-    stem: 'A plant has 60 bales more than all shops want. The best plan puts 40 of them in the dummy column at plant A and 20 at plant C. What does this mean?',
+    stem: 'The plants have 60 bales more than all shops want. The best plan puts 40 of them in the dummy column at plant A and 20 at plant C. What does this mean?',
     correct: 'Plants A and C should make or send 40 and 20 bales less',
     wrong: [
       wrong('Another shop should be opened to sell the 60 bales', 'Took the dummy for a real shop.', 'It only shows where goods are left. Whether a new shop pays is another question.', true),
@@ -139,6 +141,46 @@ const SCENES: Scene[] = [
       wrong('None, as a plan without a test cannot be carried out', 'Took the test for a condition of the work.', 'The plan can be carried out. It may only be dearer than needed.'),
     ],
     why: 'Vogel’s method takes a little longer, but its first plan is usually near the best one.',
+  },
+  {
+    stem: 'A plan for three plants and four shops uses five routes. A clerk puts a nil load on the cheapest empty route, but the row and column figures still cannot all be found. What went wrong?',
+    correct: 'The chosen route makes a loop with the used ones',
+    wrong: [
+      wrong('The nil load is too small to count as a used route', 'Went by the size of the load.', 'Any route that is marked as used counts, even with nothing on it.', true),
+      wrong('Two nil loads are needed, as five is two short', 'Counted the routes wrongly.', 'The test needs 3 + 4 − 1 = 6, so one is missing.'),
+      wrong('The nil load belongs on the dearest empty route', 'Turned the rule of thumb round.', 'The cost is not what matters here. A dear route may make a loop as well.'),
+    ],
+    why: 'A route on a loop joins lines that are tied together already. The nil load has to link the two separate parts of the plan.',
+  },
+  {
+    stem: 'The best plan sends 30 drums over a road that is safe and 50 over one that often floods. The test shows a figure of nil on another empty route that is safe. What can the firm do?',
+    correct: 'Move drums onto the safe route at the same total cost',
+    wrong: [
+      wrong('Keep the plan, as any other one costs more', 'Read nil as a loss.', 'A figure of nil means that nothing is added.', true),
+      wrong('Move drums onto the safe route and save money', 'Read nil as a gain.', 'Only a figure below nil would save money.'),
+      wrong('Bar the road that floods, which leaves the cost unchanged in any case', 'Took a barred route for a free choice.', 'Barring a route can raise the lowest cost.'),
+    ],
+    why: 'The figures leave the choice open. The firm can look at other reasons, here the safety of the roads, as far as the loop allows.',
+  },
+  {
+    stem: 'Shops want 80 sacks more than the plants have. A clerk cuts each shop’s order by the same share and then solves the table. What is the drawback?',
+    correct: 'The method can no longer choose where a shortage costs least',
+    wrong: [
+      wrong('The totals still differ, so that no first plan can be made', 'Overlooked that the cuts close the gap.', 'After the cuts, supply and demand agree.', true),
+      wrong('The clerk should have raised the supply of each plant instead', 'Added goods that do not exist.', 'The plants have no more to send.'),
+      wrong('There is none, as every way of sharing leads to the same freight', 'Took all shortages for equal.', 'Shops differ in freight, so it matters who goes short.'),
+    ],
+    why: 'A dummy plant with 80 sacks leaves this choice to the method. If fairness matters more than freight, equal cuts can still be right, but that is a decision of the firm.',
+  },
+  {
+    stem: 'Two plants make the same tile, one at ₹ 40 and one at ₹ 46. Together they make just what the shops want. The table shows the freight only. Does the plan change if the costs of making are added?',
+    correct: 'No, as each plant makes the same number of tiles in any plan',
+    wrong: [
+      wrong('Yes, as more tiles will then come from the cheaper plant', 'Forgot that all of the supply is needed.', 'Both plants must send all they have, or some shops go short.', true),
+      wrong('Yes, as the dearer plant should serve the nearest shops', 'Joined two costs that do not depend on each other.', 'The cost of making is the same wherever the tile goes.'),
+      wrong('No, as costs of making never belong in such a table', 'Made a rule out of one case.', 'If supply were higher than demand, they would decide which plant makes less.'),
+    ],
+    why: 'Each row rises by the same figure on all routes, so the differences stay as they are. With idle capacity it would be another matter.',
   },
 ];
 

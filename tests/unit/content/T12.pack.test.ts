@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { CRAFTS, CRAFT_BEST, CRAFT_CORNERS, FEED, FEED_BEST, FEED_CORNERS, pack } from '@/content/T/T12.pack';
+import { CASES, CRAFTS, CRAFT_BEST, CRAFT_CORNERS, FEED, FEED_BEST, FEED_CORNERS, pack } from '@/content/T/T12.pack';
 import { templates } from '@/generators/T/T12';
+import { bestPlan, redundant } from '@/engine/operations/linear';
 import { packSuite } from './C01.suite';
 
 describe('T12 topic pack', () => {
@@ -42,5 +43,16 @@ describe('T12 topic pack', () => {
     let best = [0, 0, 0];
     for (let x = 0; x <= 30; x++) for (let y = 0; 3 * x + y <= 90 && x + y <= 50; y++) if (40 * x + 10 * y > best[2]!) best = [x, y, 40 * x + 10 * y];
     expect(best).toEqual([30, 0, 1200]);
+  });
+
+  it('the four pictures show the cases they are named for', () => {
+    expect(redundant(CASES.idle.limits, 1)).toBe(true);
+    expect(redundant(CASES.idle.limits, 0)).toBe(false);
+    const plan = (k: keyof typeof CASES) => bestPlan(CASES[k].limits, CASES[k].worth, 'max');
+    expect(plan('many')).toMatchObject({ status: 'many', value: 30 });
+    expect(plan('many').at.map(String).sort()).toEqual(['2,4', '6,0']);
+    expect(plan('none').status).toBe('none');
+    expect(plan('endless').status).toBe('endless');
+    expect(pack.lesson.filter((b) => b.type === 'diagram')).toHaveLength(2);
   });
 });

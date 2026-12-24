@@ -150,6 +150,36 @@ const SCENES: Scene[] = [
     ],
     why: 'A shadow price comes from the plan of the firm itself. It says how Z changes with one hour more or less.',
   },
+  {
+    stem: 'The last table of a cheapest feed mix has the figure 3 under the surplus of the protein need. The vet wants 10 more units of protein in each batch. What does the table say?',
+    correct: 'The batch would cost ₹ 30 more, while the figure holds',
+    wrong: [
+      wrong('The batch would cost ₹ 30 less, while the figure holds', 'Read a tighter need as a help.', 'A need that asks for more can never make the best mix cheaper.', true),
+      wrong('The batch would cost the same, as there is a surplus', 'Took the index for a quantity left over.', 'A figure above nil in the index row means that the surplus itself is nil.'),
+      wrong('The batch would cost ₹ 3 more, whatever the vet adds', 'Took the worth of one unit for the whole change.', 'The figure counts for each unit, and there are 10.'),
+    ],
+    why: 'Each further unit of protein adds ₹ 3 to the lowest cost, as long as the mix keeps its form.',
+  },
+  {
+    stem: 'The shadow price of a polishing hour is ₹ 18, and it holds for 40 more hours. A manager wants to add 100 hours and expects ₹ 1,800. What is wrong with this?',
+    correct: 'Beyond 40 hours, each further hour adds less than ₹ 18',
+    wrong: [
+      wrong('Beyond 40 hours, each further hour adds more than ₹ 18', 'Expected the worth of an hour to grow.', 'The best uses are taken first, so more of one resource is never worth more.', true),
+      wrong('Nothing, as a shadow price is the same for all hours', 'Took the shadow price as fixed for ever.', 'It holds only while the plan keeps its form, here for 40 hours.'),
+      wrong('The gain is ₹ 18 in all, however many hours are added', 'Took the worth of one hour for the whole gain.', 'Each of the first 40 hours adds ₹ 18.'),
+    ],
+    why: 'After 40 hours another limit stops the plan. The worth of a further hour falls then, perhaps to nil.',
+  },
+  {
+    stem: 'A bakery makes only buns and rusks. The last table has an index of 7 under cakes. The baker finds a way to earn ₹ 10 more on each cake, with the same hours. What now?',
+    correct: 'Cakes should come into the plan, at a gain of ₹ 3 each at first',
+    wrong: [
+      wrong('Cakes should stay out of the plan, as their index is not negative', 'Used the old index after a change.', 'The index falls by the ₹ 10 to −3, so the table is no longer the last.', true),
+      wrong('Cakes should come into the plan, at a gain of ₹ 10 each at first', 'Left out what the hours earn now.', 'The first ₹ 7 only make up for what buns and rusks lose.'),
+      wrong('Cakes should come into the plan, at a gain of ₹ 17 each at first', 'Added the index to the rise.', 'The index of 7 is a loss for each cake, so it is taken off.'),
+    ],
+    why: 'The new index is 7 − 10 = −3. A negative figure says that Z rises by ₹ 3 with each cake that enters.',
+  },
 ];
 
 type Word = 'none' | 'many' | 'endless' | 'tie' | 'bigm' | 'phase';

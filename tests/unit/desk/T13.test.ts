@@ -42,6 +42,33 @@ describe('answers hold together over many seeds', () => {
       expect(w.filter((v) => v >= w[bold]!)).toHaveLength(1);
     });
   });
+
+  it('no hour is counted in the plural when there is one, and no equation shows a 1', () => {
+    sweep(unit(2), (s) => { for (const m of s.prompt.text.matchAll(/\b(\d+) (?!an )\w+ (hours?)\b/g)) expect(m[2]).toBe(m[1] === '1' ? 'hour' : 'hours'); });
+    sweep(unit(3), (s) => expect(all(s)).not.toMatch(/\b1[pqxy]\b/));
+  });
+
+  it('big M: each table meets the needs, with what is missing in the artificial variables', () => {
+    const f = (c: string) => { const [a, b = '1'] = c.replace('−', '-').replace(/,/g, '').split('/'); return Number(a) / Number(b); };
+    sweep(unit(4), (s) => {
+      const units = s.prompt.tables![0]!.rows.map((r) => r.slice(1).map((c) => Number(c.replace(/[^\d]/g, ''))));
+      const needs = [...s.prompt.text.matchAll(/at least ([\d,]+) units/g)].map((m) => Number(m[1]!.replace(/,/g, '')));
+      const tables = s.answer.flatMap((a) => a.tables ?? []);
+      expect(tables).toHaveLength(3);
+      for (const t of tables) {
+        const at = Object.fromEntries(t.rows.slice(0, 2).map((r) => [r[0]!, f(r.at(-1)!)]));
+        for (const i of [0, 1]) {
+          const sub = '₁₂'[i];
+          const got = units[0]![i]! * (at['x₁'] ?? 0) + units[1]![i]! * (at['x₂'] ?? 0) - (at[`s${sub}`] ?? 0) + (at[`A${sub}`] ?? 0);
+          expect(Math.abs(got - needs[i]!)).toBeLessThan(1e-9);
+        }
+      }
+      const last = tables[2]!;
+      expect(last.head.some((h) => h.startsWith('A'))).toBe(false);
+      expect(last.rows.at(-1)!.slice(2, -1).every((c) => /^\d/.test(c))).toBe(true);
+      expect(last.rows.at(-1)!.at(-1)).toBe(`−${values(s).z!.toLocaleString('en-IN')}`);
+    });
+  });
 });
 
 describe('worked by hand from the printed figures', () => {

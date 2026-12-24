@@ -185,4 +185,10 @@ describe('T12 linear programming by graph: templates', () => {
     const m = /^Minimise (\d*)x \+ (\d*)y, with (\d*)x \+ (\d*)y ≥ (\d+) and (\d*)x \+ (\d*)y ≥ (\d+)$/.exec(answerOf(q))!.slice(1).map((v) => (v === '' ? 1 : Number(v)));
     expect(m).toEqual([one![2], two![2], one![0], two![0], need![0], one![1], two![1], need![1]]);
   }));
+
+  it('the reading of a result has at least twelve cases', () => {
+    const seen = new Set<string>();
+    each('T12.reading-a-result', (q) => seen.add(q.prompt.text));
+    expect(seen.size).toBeGreaterThanOrEqual(12);
+  });
 });

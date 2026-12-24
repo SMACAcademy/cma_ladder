@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FITTER_PAY, HOURS, POINTS, RATE, SOLVED, TOTAL, pack } from '@/content/T/T15.pack';
+import { FITTER_PAY, HOURS, NEXT_TOWNS, POINTS, RATE, ROUNDS, SOLVED, TOTAL, pack } from '@/content/T/T15.pack';
 import { best } from '@/engine/operations/assignment';
 import { templates } from '@/generators/T/T15';
 import { packSuite } from './C01.suite';
@@ -23,5 +23,12 @@ describe('T15 topic pack', () => {
     expect(SOLVED.plan).toEqual([2, 1, 3, 0]);
     expect(TOTAL).toBe(22);
     expect(best(HOURS)).toEqual({ total: 22, plans: [[2, 1, 3, 0]] });
+  });
+
+  it('the van: next towns fall into two rounds, and the six round trips by hand', () => {
+    expect(NEXT_TOWNS).toEqual({ total: 15 + 10 + 10 + 10, plans: [[2, 3, 0, 1]] });
+    expect(ROUNDS.map((x) => [x.order.join(''), x.total])).toEqual([
+      ['0132', 20 + 10 + 15 + 10], ['0312', 20 + 10 + 30 + 10], ['0213', 15 + 30 + 10 + 25], ['0321', 20 + 15 + 30 + 35], ['0231', 15 + 40 + 10 + 35], ['0123', 20 + 30 + 40 + 25],
+    ]);
   });
 });

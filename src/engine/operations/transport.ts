@@ -143,6 +143,25 @@ export function loop(loads: Loads, from: Cell): Cell[] | null {
   };
   return walk([from], true);
 }
+/**
+ * A plan with too few routes is tied together: a nil load goes on the cheapest empty route that makes no loop with
+ * the used ones, again until m + n − 1 routes are in use. `tie`: two such routes were equally cheap.
+ */
+export function tieUp(p: Freight, loads: Loads): { loads: Loads; put: Cell[]; tie: boolean } {
+  const next = loads.map((row) => [...row]);
+  const put: Cell[] = [];
+  let tie = false;
+  while (used(next).length < p.supply.length + p.demand.length - 1) {
+    const free = next.flatMap((row, r) => row.flatMap((x, c): Cell[] => (x === null && loop(next, [r, c]) === null ? [[r, c]] : [])));
+    const low = Math.min(...free.map((x) => costAt(p, x)));
+    const best = free.filter((x) => costAt(p, x) === low);
+    if (best.length > 1) tie = true;
+    const [r, c] = get(best, 0);
+    get(next, r)[c] = 0;
+    put.push([r, c]);
+  }
+  return { loads: next, put, tie };
+}
 /** Move as much as possible round the loop. */
 export function shift(loads: Loads, from: Cell): { loads: Loads; path: Cell[]; moved: number } | null {
   const path = loop(loads, from);

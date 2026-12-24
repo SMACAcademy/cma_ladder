@@ -5,6 +5,7 @@
 import { table } from '@/content/rich';
 import type { McqQuestion, Table } from '@/content/types';
 import { Fraction } from '@/engine/math/fraction';
+import { bigIndex, bigTotal, type BigTable, type Need, type Weight } from '@/engine/operations/bigm';
 import { frac, indexRow, solve, total, type Programme, type Tableau } from '@/engine/operations/simplex';
 import type { Rng } from '../rng';
 import { count, readNumber } from '../C/costing.shared';
@@ -123,3 +124,31 @@ export const HOURS = [
   ['sawing hours', 'joining hours', 'painting hours'],
   ['weaving hours', 'dyeing hours', 'folding hours'],
 ] as const;
+
+// ---------------------------------------------------------------- the big M method
+
+/** '−4M + 16', '−5M/3 + 20/3', '−M', '0' */
+export function weightText({ m, k }: Weight): string {
+  if (m.numerator === 0) return ft(k);
+  const n = Math.abs(m.numerator);
+  const big = `${m.numerator < 0 ? '−' : ''}${n === 1 ? '' : count(n)}M${m.denominator === 1 ? '' : `/${count(m.denominator)}`}`;
+  return k.numerator === 0 ? big : `${big} ${k.numerator < 0 ? '−' : '+'} ${ft(k).replace('−', '')}`;
+}
+export function bigTableau(t: BigTable, caption?: string): Table {
+  return table(['Basis', 'Cb', ...t.names, 'Quantity'], [
+    ...t.rows.map((r, i) => [at(t.names, at(t.basis, i)), weightText(at(t.worth, at(t.basis, i))), ...r.map(ft), ft(at(t.rhs, i))]),
+    ['Zj − Cj', '—', ...bigIndex(t).map(weightText), weightText(bigTotal(t))],
+  ], caption);
+}
+/** 'Maximise Z = −12x₁ − 16x₂ − MA₁ − MA₂' */
+export const penaltyText = (cost: readonly number[], needs: readonly Need[]): string =>
+  `Maximise Z = ${sumText(cost.map((c) => -c), X)}${needs.map((n, i) => (n.sense === '<=' ? '' : ` − MA${at(SUB, i)}`)).join('')}`;
+export const needText = (n: Need): string => lineText(n.takes, X, n.sense, n.rhs);
+/** '2x₁ + x₂ − s₁ + A₁ = 80' */
+export const equationText = (n: Need, i: number): string =>
+  lineText(n.takes, X, '=', n.rhs).replace(' =', `${n.sense === '=' ? '' : ` ${n.sense === '<=' ? '+' : '−'} s${at(SUB, i)}`}${n.sense === '<=' ? '' : ` + A${at(SUB, i)}`} =`);
+/** The limits of a printed least cost problem, read back. */
+export function readNeeds(text: string): { cost: number[]; needs: Need[] } {
+  const p = readProgramme(text.replace('Minimise C', 'Minimise W'));
+  return { cost: [...p.worth], needs: p.limits.map((l, i) => ({ ...l, sense: p.senses[i] === '≤' ? '<=' : p.senses[i] === '≥' ? '>=' : '=' })) };
+}

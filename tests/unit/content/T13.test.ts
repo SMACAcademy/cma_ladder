@@ -59,7 +59,7 @@ const slackOf = (q: McqQuestion, hours: string) => new RegExp(`${hours} \\((s.)\
 
 describe('T13 the simplex method and the dual: templates', () => {
   templateSuite(templates, {
-    atLeast: 22,
+    atLeast: 24,
     concepts: ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8'],
     figures: {
       'T13.rise-of-z-in-one-turn': (q) => {
@@ -218,5 +218,58 @@ describe('T13 the simplex method and the dual: templates', () => {
     each('T13.what-a-table-says', (q) => { seen[answerOf(q)] = (seen[answerOf(q)] ?? 0) + 1; });
     expect(Object.keys(seen)).toHaveLength(4);
     expect(Math.min(...Object.values(seen)), JSON.stringify(seen)).toBeGreaterThan(40);
+  });
+
+  /** Costs and needs of a least cost problem, read apart from the generators' own reader. */
+  const feed = (q: McqQuestion) => {
+    const lines = q.prompt.text.split('\n');
+    const two = (l: string) => ['x₁', 'x₂'].map((x) => { const m = new RegExp(`(\\d*)${x}`).exec(l); return m ? Number(m[1] || 1) : 0; }) as [number, number];
+    const cost = two(lines.find((l) => l.startsWith('Minimise C'))!);
+    const needs = lines.flatMap((l) => { const m = /^(\d*x₁ \+ \d*x₂) (≤|≥|=) ([\d,]+)$/.exec(l); return m ? [{ a: two(m[1]!), s: m[2]!, b: n(m[3]) }] : []; });
+    return { cost, needs };
+  };
+
+  it('a table that prints an index row says which difference it is', () => {
+    for (const t of templates.filter((x) => x.kind === 'mcq')) each(t.id, (q) => {
+      if (!(q.prompt.tables ?? []).some((x) => x.rows.some((r) => r[0] === 'Zj − Cj'))) return;
+      expect([q.prompt.text, ...(q.conventions ?? [])].join(' '), q.id).toMatch(/Zj − Cj/);
+    });
+  });
+
+  it('the product that stays out is named as in the problem', () => each('T13.best-contribution-of-three-products', (q) => {
+    const { c, ls } = programme(q);
+    const out = ['x₁', 'x₂', 'x₃'].indexOf(/(x.) stays out/.exec(q.explanation)![1]!);
+    // Without it, nothing is lost.
+    expect(near(highest(c.map((v, j) => (j === out ? 0 : v)), ls), n(answerOf(q))), q.id).toBe(true);
+  }));
+
+  it('big M: the index of a column is what a very large penalty gives', () => each('T13.index-with-a-penalty', (q) => {
+    const { cost, needs } = feed(q);
+    const j = ['x₁', 'x₂'].indexOf(ask(q, /column (\S+) in the first/)[0]!);
+    const M = 1e6;
+    const zj = needs.reduce((s, l) => s + (l.s === '≤' ? 0 : -M * l.a[j]!), 0);
+    const [, k, rest] = /^−(\d*)M \+ (\d+)$/.exec(answerOf(q))!;
+    expect(-Number(k || 1) * M + Number(rest), q.id).toBe(zj + cost[j]!);
+  }));
+
+  it('big M: the first turn goes by the numbers of M, and the plan stays above nil', () => {
+    let dear = 0;
+    each('T13.first-turn-with-big-m', (q) => {
+      const { cost, needs } = feed(q);
+      const m = [0, 1].map((j) => needs.reduce((s, l) => s + l.a[j]!, 0));
+      const j = m[0]! > m[1]! ? 0 : 1;
+      expect(m[0]).not.toBe(m[1]);
+      const r = needs.map((l) => l.b / l.a[j]!);
+      expect(r[0]).not.toBe(r[1]);
+      expect(answerOf(q)).toBe(`x${'₁₂'[j]} enters, A${'₁₂'[r[0]! < r[1]! ? 0 : 1]} leaves`);
+      dear += Number(cost[j]! > cost[1 - j]!);
+    });
+    expect(dear).toBeGreaterThan(200);
+  });
+
+  it('the advice from a last table has at least twelve cases', () => {
+    const seen = new Set<string>();
+    each('T13.advice-from-a-last-table', (q) => seen.add(q.prompt.text));
+    expect(seen.size).toBeGreaterThanOrEqual(12);
   });
 });

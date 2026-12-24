@@ -44,7 +44,7 @@ function build(rng: Rng): DeskSheet | null {
       text: `${g.firm} has three plants, A, B and C, and ${n === 3 ? 'three shops, P, Q and R' : 'four shops, P, Q, R and S'}. The table shows the cost of sending a ${g.one} on each route, and the ${g.goods} supplied and needed in a week.\n\n(a) Make a first plan by Vogel’s method, and find its cost.\n(b) Test the plan with row and column figures.\n(c) Improve it until the cost is lowest, and prove that it is.\n(d) A new toll adds ${inr(toll)} to the cost of each ${g.one} that leaves plant ${at(names.rows, k)}, whatever the shop. What does the best plan cost now?`,
       tables: [freightTable(p)],
     },
-    conventions: ['The row figure of plant A is nil.', 'Penalties are worked out again after each load.'],
+    conventions: ['The row figure of plant A is nil.', 'Penalties are worked out again after each load.', 'If several empty routes would save money, the one with the lowest figure is used first.'],
     checkpoints: [
       rupeeCheck('first', 'Cost of the first plan by Vogel’s method', first, 'Load × cost for each used route. Check first that the loads add up to supply and demand.'),
       rupeeCheck('per', `Saving for each ${g.one} on the empty route that should be used`, per, 'Cost − u − v for each empty route. Look for a figure below nil.'),

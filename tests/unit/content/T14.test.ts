@@ -67,7 +67,7 @@ const ask = (q: McqQuestion, re: RegExp) => re.exec(q.prompt.text)!.slice(1);
 
 describe('T14 the transportation problem: templates', () => {
   templateSuite(templates, {
-    atLeast: 22,
+    atLeast: 24,
     concepts: ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8'],
     figures: {
       'T14.routes-a-plan-needs': (q) => { const [m, k] = ask(q, /from (\d+) plants to (\d+) shops/).map(Number); return `${m! + k! - 1} routes`; },
@@ -133,6 +133,54 @@ describe('T14 the transportation problem: templates', () => {
     const { per } = change(q, cellAt(ask(q, /Route (\S+) is empty/)[0]!));
     expect(answerOf(q)).toMatch(per < 0 ? new RegExp(`^It would save ₹ ${-per} a `) : new RegExp(`^It would cost ₹ ${per} a \\w+ more$`));
   }));
+
+  it('one unit round a loop: the change is the difference of two whole plans', () => {
+    const seen = { rises: 0, falls: 0 };
+    each('T14.one-unit-round-a-loop', (q) => {
+      const { per } = change(q, cellAt(ask(q, /the empty route (\S+),/)[0]!));
+      expect(answerOf(q)).toBe(`The total cost ${per < 0 ? 'falls' : 'rises'} by ₹ ${Math.abs(per)}`);
+      seen[per < 0 ? 'falls' : 'rises'] += 1;
+    });
+    expect(Math.min(seen.rises, seen.falls), JSON.stringify(seen)).toBeGreaterThan(40);
+  });
+
+  it('the nil load ties all lines together, on the cheapest route that can do so', () => {
+    let trap = 0;
+    each('T14.route-for-the-nil-load', (q) => {
+      const x = loads(q);
+      const [m, k] = [x.length, x[0]!.length];
+      const real = x.flatMap((r, i) => r.flatMap((v, j) => (v === null ? [] : [[i, j]])));
+      expect(real).toHaveLength(m + k - 2);
+      // Lines joined by used routes, spread from plant A; tied when every line is reached.
+      const tied = (extra: [number, number]) => {
+        const seen = new Set(['r0']);
+        for (let z = 0; z < m + k; z++) for (const [i, j] of [...real, extra]) if (seen.has(`r${i}`) || seen.has(`c${j}`)) { seen.add(`r${i}`); seen.add(`c${j}`); }
+        return seen.size === m + k;
+      };
+      const priced = empties(q).map((y) => ({ y, ok: tied(y), c: cost(q)[y[0]]![y[1]]! })).sort((a, b) => a.c - b.c);
+      const [first, second] = priced.filter((y) => y.ok);
+      expect(first!.c).toBeLessThan(second!.c);
+      expect(answerOf(q)).toBe(`${'ABC'[first!.y[0]]}–${'PQRS'[first!.y[1]]}`);
+      if (!priced[0]!.ok) trap += 1;
+    });
+    expect(trap).toBeGreaterThan(100);
+  });
+
+  it('second route by least cost: a closed route is never called open', () => each('T14.second-route-by-least-cost', (q) => {
+    const [i, j] = firstPlan(q, cheap).order[0]!;
+    const shut = (s: string) => { const [a, b] = cellAt(s); return supply(q)[i]! < demand(q)[j]! ? a === i : b === j; };
+    for (const e of q.errors) {
+      const text = q.options.find((o) => o.id === e.value)!.text;
+      if (/closed/.test(e.mistake)) expect(shut(text), q.id).toBe(true);
+      if (/open/.test(e.mistake)) expect(shut(text), q.id).toBe(false);
+    }
+  }));
+
+  it('written scenes are many enough not to come back soon', () => {
+    const seen = new Set<string>();
+    each('T14.advice-to-a-shipper', (q) => seen.add(q.prompt.text));
+    expect(seen.size).toBeGreaterThanOrEqual(12);
+  });
 
   it('the verdict on a plan agrees with a search of all plans, and each verdict comes up', () => {
     const seen: Record<string, number> = {};

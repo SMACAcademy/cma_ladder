@@ -48,7 +48,7 @@ function build(rng: Rng): DeskSheet | null {
       text: `${g.firm} sends ${g.goods} from the plants A, B and C to the shops P, Q and R. The table shows the cost of sending a ${g.one}, and the week’s supply and demand.\n\n(a) What has to be added to the table before it can be solved, and what does it stand for?\n(b) Make a first plan by the least cost method, and find its cost.\n(c) Test the plan, and improve it until the cost is lowest. ${more ? 'Where do goods stay behind?' : 'Which orders are not met in full?'}\n(d) ${more ? `From next week, each ${g.one} that stays at a plant costs ${inr(fee)} for a hired store` : `From next week, each ${g.one} that is not delivered costs ${inr(fee)} in lost goodwill`}. Does the plan change? What is the total cost then?`,
       tables: [freightTable(p)],
     },
-    conventions: ['In (b), the real routes are loaded first and the dummy takes what is left.', 'The row figure of plant A is nil.', `Until (d), ${more ? 'goods that stay behind' : 'orders that are not met'} cost nothing.`],
+    conventions: ['In (b), the real routes are loaded first and the dummy takes what is left.', 'The row figure of plant A is nil.', 'If several empty routes would save money, the one with the lowest figure is used first.', `Until (d), ${more ? 'goods that stay behind' : 'orders that are not met'} cost nothing.`],
     checkpoints: [
       plainCheck('gap', `${g.goods.charAt(0).toUpperCase()}${g.goods.slice(1)} in the dummy line`, gap, 'Add up supply and demand, and compare.'),
       rupeeCheck('first', 'Cost of the first plan', first, 'Begin with the cheapest real route of the whole table. The dummy line costs nothing.'),

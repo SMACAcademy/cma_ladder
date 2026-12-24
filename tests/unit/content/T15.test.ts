@@ -33,7 +33,7 @@ const pairOf = (q: McqQuestion, re: RegExp): [number, number] => { const [a, b] 
 
 describe('T15 job evaluation and the assignment problem: templates', () => {
   templateSuite(templates, {
-    atLeast: 22,
+    atLeast: 23,
     concepts: ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7'],
     figures: {
       'T15.points-of-a-job': (q) => add(rows(q).map((r) => n(r[1]) * n(r[2]))),
@@ -85,6 +85,11 @@ describe('T15 job evaluation and the assignment problem: templates', () => {
       },
       'T15.lowest-total-with-a-barred-pair': (q) => lowest(cost(q)),
       'T15.price-of-a-wish': (q) => { const [i, j] = pairOf(q, /insists on \w+ (\w) on \w+ (\d)/); return Math.min(...totals(cost(q)).filter((x) => x.p[i] === j).map((x) => x.z)) - lowest(cost(q)); },
+      'T15.shortest-round-trip': (q) => {
+        const t = rows(q).map((r) => r.slice(1).map((c) => (c === '—' ? NaN : n(c))));
+        const trips = [[1, 2, 3], [1, 3, 2], [2, 1, 3], [2, 3, 1], [3, 1, 2], [3, 2, 1]].map(([a, b, c]) => t[0]![a!]! + t[a!]![b!]! + t[b!]![c!]! + t[c!]![0]!);
+        return Math.min(...trips);
+      },
       'T15.profit-table-turned-round': (q) => { const [i, j] = pairOf(q, /stands for \w+ (\w) in \w+ (\d)/); return Math.max(...cost(q).flat()) - cost(q)[i]![j]!; },
       'T15.highest-profit': (q) => Math.max(...totals(cost(q)).map((x) => x.z)),
     },
@@ -97,6 +102,24 @@ describe('T15 job evaluation and the assignment problem: templates', () => {
       const [i, j] = pairOf(q, /The pair (\w)–(\d) is not allowed/);
       expect(cost(q).flat().filter((x) => x === 1000)).toHaveLength(1);
       expect(cost(q)[i]![j]).toBe(1000);
+    }
+  });
+
+  it('round trips: the plan of next towns is a floor, and it often falls into two rounds', () => {
+    let split = 0;
+    for (let s = 1; s <= 300; s++) {
+      const q = build<McqQuestion>(templates, 'T15.shortest-round-trip', s);
+      const [, round, floor] = /with (\d+) minutes\..* which has (\d+)\./.exec(q.explanation)!.map(Number) as [number, number, number];
+      const two = /falls into two rounds/.test(q.working[0]!.text);
+      if (two) { split++; expect(floor).toBeLessThan(round); } else expect(floor).toBe(round);
+    }
+    expect(split).toBeGreaterThan(100);
+    expect(split).toBeLessThan(270);
+  });
+
+  it('written scenes are many enough not to come back soon', () => {
+    for (const id of ['T15.advice-on-job-rating', 'T15.advice-on-assignments']) {
+      expect(new Set(Array.from({ length: 400 }, (_, s) => build<McqQuestion>(templates, id, s + 1).prompt.text)).size, id).toBeGreaterThanOrEqual(12);
     }
   });
 

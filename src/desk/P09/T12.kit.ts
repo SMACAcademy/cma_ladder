@@ -38,9 +38,14 @@ export function solveText(p: Limit, q: Limit, [x, y]: Point): string {
   if (q.b === 0 || q.a === 0) return solveText(q, p, [x, y]);
   if (p.b === 0) return `x = ${num(x)}, so ${q.b === 1 ? '' : q.b}y = ${num(q.rhs)} − ${num(q.a * x)} = ${num(q.b * y)} and y = ${num(y)}`;
   if (p.a === 0) return `y = ${num(y)}, so ${q.a === 1 ? '' : q.a}x = ${num(q.rhs)} − ${num(q.b * y)} = ${num(q.a * x)} and x = ${num(x)}`;
-  const [k, l] = [p.a * q.b, q.a * p.b];
+  // The smallest multipliers that make the figures before y equal.
+  const gcd = (m: number, n: number): number => (n === 0 ? m : gcd(n, m % n));
+  const g = gcd(p.b, q.b);
+  const [m, n] = [q.b / g, p.b / g];
+  const times = [m === 1 ? '' : `the first by ${m}`, n === 1 ? '' : `the second by ${n}`].filter(Boolean).join(' and ');
+  const [k, l] = [p.a * m, q.a * n];
   const det = Math.abs(k - l);
-  const [one, two] = [p.rhs * q.b, q.rhs * p.b];
+  const [one, two] = [p.rhs * m, q.rhs * n];
   const [high, low] = k > l ? [one, two] : [two, one];
-  return `multiply the first by ${q.b} and the second by ${p.b}, and subtract: ${det === 1 ? '' : det}x = ${num(high)} − ${num(low)} = ${num(high - low)}. So x = ${num(x)} and y = ${num(y)}`;
+  return `${times ? `multiply ${times}, and subtract` : 'subtract one line from the other'}: ${det === 1 ? '' : det}x = ${num(high)} − ${num(low)} = ${num(high - low)}. So x = ${num(x)} and y = ${num(y)}`;
 }

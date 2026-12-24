@@ -4,7 +4,7 @@
  */
 import { table } from '@/content/rich';
 import {
-  chances, costOf, leastCost, level, northWest, optimise, potentials, shift, used, vogel, worstChance,
+  chances, costOf, leastCost, level, loop, northWest, optimise, potentials, shift, tieUp, used, vogel, worstChance,
   type Cell, type Freight, type Loads,
 } from '@/engine/operations/transport';
 import type { Template } from '../api';
@@ -152,9 +152,11 @@ const secondRoute = computedTextTemplate({
     const same = (a: Cell, b: Cell) => a[0] === b[0] && a[1] === b[1];
     const others = all.filter((x) => !same(x, first) && !same(x, second) && !shut.some((y) => same(x, y)));
     const [r, c] = first;
-    const done = at(p.supply, r) < at(p.demand, c) ? `plant ${at(ROWS, r)} is empty` : `shop ${at(COLS, c)} is full`;
+    const rowDone = at(p.supply, r) < at(p.demand, c);
+    const done = rowDone ? `plant ${at(ROWS, r)} is empty` : `shop ${at(COLS, c)} is full`;
+    const closed = (x: Cell) => (rowDone ? x[0] === r : x[1] === c);
     const goods = pickLoad(rng);
-    const wrong = [...shut.map((x) => err(routeText(x), 'Took a route whose row or column is closed.', `After the first load ${done}, so this route is out.`)), err(routeText(first), 'Gave the first route.', 'The question asks for the second.'), ...others.map((x) => err(routeText(x), 'Passed over a cheaper route that is open.', `${routeText(second)} costs ${rupees(k(second))}, and this one ${rupees(k(x))}.`))];
+    const wrong = [...shut.map((x) => err(routeText(x), 'Took a route whose row or column is closed.', `After the first load ${done}, so this route is out.`)), err(routeText(first), 'Gave the first route.', 'The question asks for the second.'), ...others.map((x) => (closed(x) ? err(routeText(x), 'Took a route whose row or column is closed.', `After the first load ${done}, so this route is out.`) : err(routeText(x), 'Passed over a cheaper route that is open.', `${routeText(second)} costs ${rupees(k(second))}, and this one ${rupees(k(x))}.`)))];
     return {
       text: `${intro(pickFirm(rng), goods, p)}\n\nThe least cost method is used for a first plan. Which route gets the second load?`,
       tables: [freightTable(p)],
@@ -600,6 +602,94 @@ const saving = figureTemplate({
   },
 });
 
+/** The change in cost when one unit goes round the closed path of an empty route. */
+const roundTheLoop = (p: Freight, path: readonly Cell[]) => sum(path.map(([r, c], i) => (i % 2 === 0 ? 1 : -1) * at(at(p.cost, r), c)));
+const changeText = (x: number) => (x === 0 ? 'The total cost stays the same' : `The total cost ${x < 0 ? 'falls' : 'rises'} by ${rupees(Math.abs(x))}`);
+const stone = computedTextTemplate({
+  id: 'T14.one-unit-round-a-loop',
+  conceptId: 'c6',
+  difficulty: 'medium',
+  build: again(30, (rng) => {
+    const d = drawPlan(rng, 3, rng.int(3, 4));
+    if (!d) return null;
+    const { p, loads } = d;
+    const cells = loads.flatMap((r, i) => r.flatMap((x, j): Cell[] => (x === null ? [[i, j]] : [])));
+    const cell = rng.pick(cells);
+    const path = loop(loads, cell);
+    if (!path) return null;
+    const ks = path.map(([r, c]) => at(at(p.cost, r), c));
+    const x = roundTheLoop(p, path);
+    if (x === 0) return null;
+    const goods = pickLoad(rng);
+    const last = at(ks, ks.length - 1);
+    return {
+      text: `${intro(pickFirm(rng), goods, p)} The second table shows a plan.\n\nThe plan is tested by the stepping stone method: one ${ONE[goods]} is sent over the empty route ${routeText(cell)}, and other loads change by one so that all totals are kept. What happens to the total cost?`,
+      tables: [freightTable(p), planTable(loads)],
+      hints: [`Find the closed path from ${routeText(cell)} that turns only at used routes.`, 'Add the cost at the first corner, take it off at the second, and so on.'],
+      working: [
+        { title: 'Closed path', text: path.map((y, i) => `${routeText(y)} (${i % 2 === 0 ? '+' : '−'})`).join(', ') },
+        { title: 'Change in cost', text: `${ks.map((k, i) => `${i === 0 ? '' : i % 2 === 0 ? ' + ' : ' − '}${k}`).join('')} = ${signed(x)}` },
+      ],
+      explanation: `${changeText(x)} for each ${ONE[goods]}. ${x < 0 ? 'So this route should be used.' : 'So this route is better left empty.'} The row and column figures give the same result.`,
+      correct: changeText(x),
+      errors: [
+        err(changeText(-x), 'Mixed up the signs of the corners.', 'The load on the empty route rises, so its cost is added. The next corner falls.', true),
+        err(changeText(at(ks, 0)), 'Looked at the cost of the new route only.', 'Loads at the other corners change too, as every total must be kept.'),
+        err(changeText(x + last), 'Left out the last corner of the path.', 'Without it, a row or column would not keep its total.'),
+        err(changeText(at(ks, 0) - at(ks, 1)), 'Stopped after two corners.', 'The path has to be closed, so that all totals are kept.'),
+        err(changeText(sum(ks)), 'Added up all corners.', 'At every second corner a load falls, and its cost is saved.'),
+      ],
+    };
+  }),
+  check(q) {
+    const path = loop(readPlan(q), readRoute(/the empty route (\S+),/.exec(q.prompt.text)?.[1]));
+    return path ? changeText(roundTheLoop(readFreight(q), path)) : '';
+  },
+});
+
+const nilLoad = computedTextTemplate({
+  id: 'T14.route-for-the-nil-load',
+  conceptId: 'c6',
+  difficulty: 'complex',
+  build: again(200, (rng) => {
+    const p = drawFreight(rng, 3, rng.int(3, 4));
+    if (!p) return null;
+    const s = rng.bool(0.7) ? leastCost(p) : northWest(p);
+    if (!s.degenerate || s.tie) return null;
+    const t = tieUp(p, s.loads);
+    if (t.tie || t.put.length !== 1) return null;
+    const right = at(t.put, 0);
+    const k = ([r, c]: Cell) => at(at(p.cost, r), c);
+    const empty = s.loads.flatMap((r, i) => r.flatMap((x, j): Cell[] => (x === null ? [[i, j]] : []))).filter((x) => x.join() !== right.join()).sort((a, b) => k(a) - k(b));
+    const closed = empty.filter((x) => loop(s.loads, x));
+    const open = empty.filter((x) => !loop(s.loads, x));
+    // In most questions the cheapest empty route makes a loop, so that the learner has to look.
+    if (closed.length === 0 || open.length === 0 || (k(at(closed, 0)) >= k(right) && rng.bool(0.85))) return null;
+    const goods = pickLoad(rng);
+    const pathOf = (x: Cell) => pathText(loop(s.loads, x) as Cell[]);
+    const need = p.supply.length + p.demand.length - 1;
+    const slips = [
+      ...closed.slice(0, 2).map((x) => err(routeText(x), `Took a route that makes a loop${k(x) < k(right) ? ', as it costs less' : ''}.`, `${pathOf(x)} is closed. Then the row and column figures still cannot all be found.`)),
+      ...open.slice(0, 2).map((x) => err(routeText(x), 'Passed over a cheaper route that makes no loop.', `${routeText(right)} costs ${rupees(k(right))}, and this one ${rupees(k(x))}.`)),
+    ];
+    if (slips.length < 3) return null;
+    return {
+      text: `${intro(pickFirm(rng), goods, p)} The second table shows a first plan. It uses only ${need - 1} routes, and the test needs ${need}. So a nil load is put on an empty route. On which one?`,
+      tables: [freightTable(p), planTable(s.loads)],
+      conventions: ['The nil load goes on the cheapest empty route that makes no loop with the used routes.'],
+      hints: ['Try the empty routes in the order of their costs.', 'Can you go from the route over used ones and back to it, turning at each corner?'],
+      working: [
+        { title: 'Routes that make a loop', text: closed.map((x) => `${routeText(x)} at ${rupees(k(x))}`).join(', ') },
+        { title: 'Routes that make none', text: [right, ...open].map((x) => `${routeText(x)} at ${rupees(k(x))}`).join(', ') },
+      ],
+      explanation: `${routeText(right)}, the cheapest empty route that makes no loop. With the nil load there, every row and column is tied to the others, and the plan can be tested. Its cost does not change.`,
+      correct: routeText(right),
+      errors: slips.slice(0, 3).map((e, i) => (i === 0 ? { ...e, key: true as const } : e)),
+    };
+  }),
+  check: (q) => routeText(at(tieUp(readFreight(q), readPlan(q)).put, 0)),
+});
+
 // ---------------------------------------------------------------- c7: dummies and barred routes
 
 const dummy = computedTextTemplate({
@@ -871,5 +961,5 @@ const highestProfit = figureTemplate({
 
 export const figureTemplates: Template[] = [
   routesNeeded, cornerCost, cornerLoad, secondRoute, leastCostPlan, penalty, vogelFirst, vogelPlan, lineFigure, emptyRoute, testPlan,
-  moved, saving, dummy, unbalanced, barredRoute, unitProfit, turnedRound, highestProfit,
+  moved, saving, stone, nilLoad, dummy, unbalanced, barredRoute, unitProfit, turnedRound, highestProfit,
 ].map((t) => twoMarks(t));

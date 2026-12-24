@@ -1,8 +1,8 @@
 /** T15 Job evaluation, and the assignment problem: the topic pack. The tables of the lesson come from the engine and are checked by hand in the test. */
 import { table } from '@/content/rich';
 import { formatRupees as r } from '@/engine/math/money';
-import { hungarian, totalOf } from '@/engine/operations/assignment';
-import { costTable } from '@/generators/T/T15.shared';
+import { allRounds, best, hungarian, totalOf } from '@/engine/operations/assignment';
+import { costTable, townTable } from '@/generators/T/T15.shared';
 import { cardMaker, handWritten, hwIds, lessonChecks, type WrittenQuestion } from '../C/costing.helpers';
 import { cardsLevel, definePack, lessonLevel, questionLevel } from '../pack';
 import type { Concept, LessonBlock, Question } from '../types';
@@ -15,7 +15,7 @@ const concepts: Concept[] = [
   { id: 'c3', title: 'From points to pay', oneLiner: 'Weights and degrees give points. Key jobs or grades turn points into pay.', links: ['c2', 'c1'] },
   { id: 'c4', title: 'The Hungarian method: rows and columns', oneLiner: 'Take the lowest figure off each row, then off each column. The best plan stays the same.', links: ['c5'] },
   { id: 'c5', title: 'Lines, improvement and the plan', oneLiner: 'With as many lines as rows, a plan of zeros can be read. With fewer, improve the table.', links: ['c4', 'c6'] },
-  { id: 'c6', title: 'Dummies and barred pairs', oneLiner: 'A dummy makes the table square. A very high figure keeps a pair out.', links: ['c5', 'c7'] },
+  { id: 'c6', title: 'Dummies, barred pairs and round trips', oneLiner: 'A dummy makes the table square. A very high figure keeps a pair out. A round trip needs one closed round.', links: ['c5', 'c7'] },
   { id: 'c7', title: 'Plans for the highest profit', oneLiner: 'Take every profit from the highest one of the table, then go on as usual.', links: ['c4', 'c6'] },
 ];
 
@@ -34,6 +34,10 @@ export const FITTER_PAY = KEY_PAY.packer + RATE * (POINTS.fitter - POINTS.packer
 export const HOURS = [[15, 4, 7, 10], [13, 4, 15, 10], [14, 13, 10, 5], [6, 15, 4, 12]];
 export const SOLVED = hungarian(HOURS);
 export const TOTAL = totalOf(HOURS, SOLVED.plan);
+/** Four towns, in minutes; the way there and the way back can differ. */
+export const TOWNS = [[null, 20, 15, 20], [35, null, 30, 10], [10, 30, null, 40], [25, 10, 15, null]];
+export const NEXT_TOWNS = best(TOWNS);
+export const ROUNDS = allRounds(TOWNS).sort((a, b) => a.total - b.total);
 const FITTERS = { who: 'fitter', what: 'machine', head: 'Machine' };
 const FACTORS = ['Skill', 'Effort', 'Responsibility', 'Working conditions'];
 
@@ -112,7 +116,7 @@ const lesson: LessonBlock[] = [
     md: [
       'Four fitters are to run four machines, one each. The table shows the hours each would need. Which plan needs the fewest hours in all?',
       '',
-      'This is an **assignment problem**: a transportation problem in which each row supplies one and each column needs one. There are 4 × 3 × 2 × 1 = 24 plans. With eight rows there would be 40,320. The **Hungarian method** finds the best plan in a few tables.',
+      'This is an **assignment problem**: a transportation problem in which each row supplies one and each column needs one. There are 4 × 3 × 2 × 1 = 24 plans. With eight rows there would be 40,320. The simplex method or the transportation method would also work, but with much writing. The **Hungarian method** finds the best plan in a few tables.',
     ].join('\n'),
     table: costTable(FITTERS, HOURS, 'Hours needed'),
   },
@@ -144,8 +148,21 @@ const lesson: LessonBlock[] = [
       '- **A pair that is not allowed**: give it a figure so high, often written M, that no good plan uses it.',
       '- **Highest profit**: take every figure from the highest one of the whole table. Then go on as usual, and value the plan with the first table.',
       '- **More than one best plan**: at some point no row or column has a single zero left. Choose one, and note that another plan has the same total.',
-      '- **A round trip** through several towns can be written as an assignment of “next towns”. The plan may fall into two small rounds. Then it must be changed until one closed trip is left, and the shortest one is found by comparing.',
     ].join('\n'),
+  },
+  {
+    type: 'example',
+    title: 'Worked example: a round trip',
+    md: [
+      'A van starts in town A, visits B, C and D once each and comes back to A. The table shows the minutes. Which order is the shortest? In exams this is called the **travelling salesman problem**.',
+      '',
+      `**Start with an assignment.** Give each town one next town, and bar the way from a town to itself. The best plan is A–C, C–A, B–D, D–B, with 15 + 10 + 10 + 10 = ${NEXT_TOWNS.total} minutes. But this is not one trip. It falls into **two small rounds**, and a van that starts in A never sees B or D.`,
+      '',
+      `**Then compare the closed rounds.** From A there are 3 × 2 × 1 = 6 orders. The shortest is **A–B–D–C–A**: 20 + 10 + 15 + 10 = **${ROUNDS[0]!.total} minutes**. The next one, A–D–B–C–A, takes ${ROUNDS[1]!.total}.`,
+      '',
+      '**With more towns** the list grows fast: 24 orders for five towns, 120 for six. Then use the assignment again. Take a small round, bar one of its legs, and solve. Do the same with each of its other legs in turn. The lowest total that forms one closed round is the answer. Just going on to the next higher figure of the table gives a round that can be driven, but not always the shortest one.',
+    ].join('\n'),
+    table: townTable(TOWNS),
   },
 ];
 
@@ -170,6 +187,7 @@ const cards = [
   card('c5', 'Reading the plan', 'Begin with a row or column that has a single zero. Strike out the other zeros of its column or row.', 'Row B has one zero: machine 2.', 'Adding up the last table for the total. Use the first one.'),
   card('c6', 'Unbalanced assignment', 'Add a dummy row or column with figures of nil until the table is square.', '5 typists, 4 reports: a dummy report.', 'Striking out a person by hand.'),
   card('c6', 'Barred pair', 'Give it a very high figure M.', 'No licence for machine 2.', 'Writing nil, which draws the plan to that pair.'),
+  card('c6', 'Round trip (travelling salesman problem)', 'Assign a next town to each town, with the way to itself barred. If the plan falls into small rounds, look for the shortest single round.', 'A–C–A and B–D–B: two rounds, so not a trip.', 'Taking the total of the assignment for the length of the trip.'),
   card('c7', 'Assignment for the highest profit', 'Take each figure from the highest one of the table, then look for the lowest total.', 'Highest 59: a profit of 48 becomes 11.', 'Using a different highest figure for each column.'),
 ];
 
@@ -286,6 +304,7 @@ const glossary = [
   { term: 'Hungarian method', definition: 'A way to solve assignment problems by making zeros in rows and columns and covering them with lines.' },
   { term: 'Row operation', definition: 'Taking the lowest figure of a row off all figures of that row.' },
   { term: 'Dummy job', definition: 'An invented job that makes the table square; whoever gets it stays free.' },
+  { term: 'Travelling salesman problem', definition: 'The search for the shortest round trip that visits each town once and ends where it began.' },
   { term: 'Relative loss table', definition: 'A table of profit turned round: each figure is taken from the highest one.' },
 ];
 
@@ -297,7 +316,7 @@ export const pack = definePack({
     unitTitle: 'Production planning and control',
     title: 'Job evaluation, and the assignment problem',
     summary:
-      'What a job is worth and who should do it: job description and specification, ranking, grading, factor comparison and points, pay from points, and the Hungarian method with its lines and improvements, dummies, barred pairs and tables of profit.',
+      'What a job is worth and who should do it: job description and specification, ranking, grading, factor comparison and points, pay from points, and the Hungarian method with its lines and improvements, dummies, barred pairs, round trips and tables of profit.',
   },
   concepts,
   lesson,

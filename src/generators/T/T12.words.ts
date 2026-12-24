@@ -165,6 +165,36 @@ const SCENES: Scene[] = [
     ],
     why: 'Only the two lines that cross at the best corner fix it. Sugar has slack, so a small change there makes no difference.',
   },
+  {
+    stem: 'A poultry farm looks for the cheapest feed that meets two needs. The region on the graph has no end on the outside. A trainee reports that there is no best plan. What is right?',
+    correct: 'There is one, at a corner on the side that faces the origin',
+    wrong: [
+      wrong('There is none, as an open region never has a best plan', 'Took every open region for a case without end.', 'The region is open where costs rise. The lowest cost lies on the other side.', true),
+      wrong('There is one, at the point farthest away from the origin', 'Looked for the highest cost.', 'Far out, more feed is bought than the needs ask for.'),
+      wrong('There is one, at the origin, where nothing is spent at all', 'Forgot the needs.', 'Without feed, neither need is met, so the origin is not in the region.'),
+    ],
+    why: 'An open region has no best plan only if the objective improves in the open direction. A cost rises there, so the cheapest corner is on the near side.',
+  },
+  {
+    stem: 'A planner reads the best corner off a hand-drawn graph as about 34 chairs and 21 tables. The lines are thick, and the scale is small. How should the plan be made exact?',
+    correct: 'Solve the equations of the two lines that cross there',
+    wrong: [
+      wrong('Take the reading, as a graph always gives exact figures', 'Trusted the drawing too far.', 'A thick line and a small scale can hide an error of a unit or two.', true),
+      wrong('Take the point midway between the two nearest corners', 'Moved away from the corner.', 'That is another plan, and it is no better than the better corner.'),
+      wrong('Solve the equation of the profit line for x and for y', 'Used one equation for two unknowns.', 'The profit line holds endless plans, and only one of them is this corner.'),
+    ],
+    why: 'The graph shows which two lines cross at the best corner. Their two equations then give the exact quantities.',
+  },
+  {
+    stem: 'A workshop has found its best plan for lamps and vases. Then the contribution of a lamp and that of a vase both rise by a tenth. The limits stay as they are. What happens?',
+    correct: 'The best plan stays the same, and Z rises by a tenth',
+    wrong: [
+      wrong('The best plan moves outwards, and Z rises by a tenth', 'Moved the region with the contributions.', 'The region depends on the limits only, and these have not changed.', true),
+      wrong('The best plan stays the same, and Z rises by a fifth', 'Added the two rises together.', 'Each part of Z grows by a tenth, so the total does too.'),
+      wrong('The best plan has more of the product that earns more', 'Expected a new slope.', 'The slope is one contribution over the other. If both rise by a tenth, it is unchanged.'),
+    ],
+    why: 'The profit line keeps its slope, so it leaves the region at the same corner. Every plan is now worth a tenth more.',
+  },
 ];
 
 export const wordTemplates: Template[] = [

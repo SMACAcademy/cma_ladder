@@ -45,6 +45,16 @@ describe('no plan is better: every split in steps of 5 is tried', () => {
     expect(Math.min(seen.shop, seen.plant)).toBeGreaterThan(20);
   });
 
+  it('a route too few: the nil load, and no plan is cheaper', () => sweep(unit(4), (s) => {
+    const p = problem(s);
+    expect(cheapest(p.cost, p.supply, p.demand, 5)).toBe(values(s).best);
+    expect(planTables(s)).toEqual([values(s).first, values(s).best]);
+    const plan = s.answer.flatMap((a) => a.tables ?? [])[0]!.rows.slice(0, 3).map((r) => r.slice(1, 4));
+    expect(plan.flat().filter((c) => c !== '—')).toHaveLength(4);
+    const put = /\*\*([ABC])–([PQR])\*\* at/.exec(all(s))!;
+    expect(plan['ABC'.indexOf(put[1]!)]!['PQR'.indexOf(put[2]!)]).toBe('—');
+  }, 80));
+
   it('highest profit', () => sweep(unit(3), (s) => {
     const rows = s.prompt.tables![0]!.rows;
     const gain = rows.slice(0, 3).map((r) => [1, 2, 3].map((j) => n(rows[3]![j]!) - n(r[4]!) - n(r[j]!)));
@@ -69,6 +79,13 @@ describe('worked by hand from the printed figures', () => {
     expect(cells(s)).toEqual(['15 | 8 | 21 | 90', '4 | 15 | 13 | 40', '7 | 21 | 18 | 30', '35 | 65 | 90 | —']);
     // B–P 35, A–Q 65, B–R 5, C–R 30, A–R 25: 140 + 520 + 65 + 540 + 525. C–P: 7 − 18 + 13 − 4 = −2 for 30 cartons.
     expect(values(s)).toEqual({ gap: 30, first: 1790, less: 60, best: 1730, all: 1730 + 30 * 2 });
+  });
+
+  it('a route too few', () => {
+    const s = deskSheet(unit(4), 1);
+    expect(cells(s)).toEqual(['14 | 13 | 17 | 40', '7 | 19 | 4 | 60', '12 | 15 | 5 | 60', '25 | 40 | 95 | —']);
+    // B–R 60, C–R 35, C–P 25, A–Q 40; nil on A–P. B–P: 7 − 4 + 5 − 12 = −4 for 25 bales.
+    expect(values(s)).toEqual({ first: 240 + 175 + 300 + 520, per: 4, moved: 25, less: 100, best: 1135 });
   });
 
   it('highest profit', () => {

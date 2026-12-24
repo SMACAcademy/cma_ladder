@@ -61,6 +61,20 @@ describe('every plan is tried', () => {
     expect(Math.min(seen.up, seen.down), JSON.stringify(seen)).toBeGreaterThan(10);
   });
 
+  it('round trips: the assignment is in two parts, and all six round trips are longer', () => sweep(unit(5), (s) => {
+    const t = s.prompt.tables![0]!.rows.map((r) => r.slice(1).map((c) => (c === '—' ? Infinity : Number(c))));
+    const sums = FOUR.map((p) => ({ p, z: add(p.map((j, i) => t[i]![j]!)) })).sort((a, b) => a.z - b.z);
+    expect(sums[0]!.z).toBe(values(s).legs);
+    expect(sums[1]!.z).toBeGreaterThan(sums[0]!.z);
+    expect(sums[0]!.p.every((j, i) => sums[0]!.p[j] === i)).toBe(true);
+    const single = sums.filter(({ p }) => p[0] !== 0 && p[p[0]!] !== 0 && p[p[p[0]!]!] !== 0 && p[p[p[p[0]!]!]!] === 0);
+    expect(single).toHaveLength(6);
+    expect(single[0]!.z).toBe(values(s).round);
+    expect(single[1]!.z).toBeGreaterThan(single[0]!.z);
+    expect(single.map((x) => x.z)).toContain(values(s).near);
+    expect(zeros(lastTable(s, 1), FOUR)).toEqual([sums[0]!.p]);
+  }));
+
   it('theory: a small firm and a large one get different advice', () => {
     const seen = new Set<boolean>();
     sweep(unit(4), (s) => {

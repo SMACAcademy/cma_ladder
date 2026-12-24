@@ -40,11 +40,12 @@ function build(rng: Rng): DeskSheet | null {
   if (gain < 20 || price < 20) return null;
   const [one, two] = tight;
   const name = (i: number) => `${at(g.hours, i)} hours`;
+  const hoursText = (i: number) => `${at(takes, i)} ${at(g.hours, i)} hour${at(takes, i) === 1 ? '' : 's'}`;
   const col = t.rows.map((r) => at(r, 2 + k));
   const names = ['x₁', 'x₂', ...S];
   return {
     prompt: {
-      text: `${g.firm} plans its week for ${g.goods[0]} (x₁) and ${g.goods[1]} (x₂). There are limits on ${name(0)} (slack s₁), ${name(1)} (s₂) and ${name(2)} (s₃). The simplex method for the highest contribution has led to the last table below.\n${cjText(t)}\n\n(a) State the plan and the contribution. Which hours are not used up?\n(b) Give the worth of one more hour of each kind, and explain the figures.\n(c) The firm can get ${extra} more ${name(k)} for ${inr(fee)} an hour above the usual rate. What would it gain?\n(d) A customer asks for ${g.extra}. One piece takes ${takes[0]} ${name(0)}, ${takes[1]} ${name(1)} and ${takes[2]} ${name(2)}, and would contribute ${inr(price)}. Advise the firm.`,
+      text: `${g.firm} plans its week for ${g.goods[0]} (x₁) and ${g.goods[1]} (x₂). There are limits on ${name(0)} (slack s₁), ${name(1)} (s₂) and ${name(2)} (s₃). The simplex method for the highest contribution has led to the last table below.\n${cjText(t)}\n\n(a) State the plan and the contribution. Which hours are not used up?\n(b) Give the worth of one more hour of each kind, and explain the figures.\n(c) The firm can get ${extra} more ${name(k)} for ${inr(fee)} an hour above the usual rate. What would it gain?\n(d) A customer asks for ${g.extra}. One piece takes ${hoursText(0)}, ${hoursText(1)} and ${hoursText(2)}, and would contribute ${inr(price)}. Advise the firm.`,
       tables: [tableauTable(t)],
     },
     conventions: ['The index row is Zj − Cj.', 'The usual rates for the hours have been charged in the contributions.', 'The worth of an hour holds for the extra hours in (c). In (d) no extra hours are bought.'],

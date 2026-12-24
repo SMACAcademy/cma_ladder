@@ -1,8 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { allPlans, best, cover, hungarian, improve, reduceCols, reduceRows, square, totalOf, type Costs } from '@/engine/operations/assignment';
+import { allPlans, allRounds, best, cover, hungarian, improve, reduceCols, reduceRows, roundsOf, square, totalOf, type Costs } from '@/engine/operations/assignment';
 import { makeRng } from '@/generators/rng';
 
 describe('the assignment problem', () => {
+  it('finds the rounds of a plan, and every round trip once', () => {
+    expect(roundsOf([2, 3, 0, 1])).toEqual([[0, 2], [1, 3]]);
+    expect(roundsOf([1, 2, 3, 0])).toEqual([[0, 1, 2, 3]]);
+    // Five towns: 24 trips. The shortest are 74: 12 + 16 + 18 + 16 + 12 and 12 + 7 + 23 + 18 + 14.
+    const t = [[null, 12, 24, 25, 15], [6, null, 16, 18, 7], [10, 11, null, 18, 12], [14, 17, 22, null, 16], [12, 13, 23, 25, null]];
+    const all = allRounds(t);
+    expect(new Set(all.map((x) => x.order.join('')))).toHaveProperty('size', 24);
+    const low = Math.min(...all.map((x) => x.total));
+    expect(low).toBe(74);
+    expect(all.filter((x) => x.total === low).map((x) => x.order.join('')).sort()).toEqual(['01234', '01423']);
+  });
+
   it('works a small table as by hand', () => {
     const t = [[9, 4, 7], [6, 5, 8], [3, 8, 6]];
     const rows = reduceRows(t);

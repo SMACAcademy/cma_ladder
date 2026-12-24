@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { balanced, chances, costOf, leastCost, level, loop, northWest, optimise, potentials, shift, vogel, type Freight } from '@/engine/operations/transport';
+import { balanced, chances, costOf, leastCost, level, loop, northWest, optimise, potentials, shift, tieUp, used, vogel, type Freight } from '@/engine/operations/transport';
 import { makeRng } from '@/generators/rng';
 import { cheapest } from './transport.brute';
 
@@ -46,8 +46,11 @@ describe('transport plans', () => {
       });
       expect(balanced(p)).toBe(true);
       for (const start of [northWest(p), leastCost(p), vogel(p)]) {
-        if (start.degenerate) continue;
-        const best = optimise(p, start.loads).at(-1)!;
+        const { loads, put } = tieUp(p, start.loads);
+        expect(put.length > 0).toBe(start.degenerate);
+        expect(used(loads)).toHaveLength(p.supply.length + p.demand.length - 1);
+        expect(costOf(p, loads)).toBe(costOf(p, start.loads));
+        const best = optimise(p, loads).at(-1)!;
         expect(costOf(p, best)).toBe(cheapest(p.cost, p.supply, p.demand));
         runs += 1;
       }

@@ -82,3 +82,23 @@ export const worth = (t: Costs, plan: Plan): number => (plan.includes(-1) ? Infi
 export const rowDream = (t: Costs): number => t.reduce((s, r) => s + Math.min(...r.map((x) => x ?? Infinity)), 0);
 export const colDream = (t: Costs): number => at(t, 0).reduce((s: number, _, c) => s + Math.min(...t.map((r) => at(r, c) ?? Infinity)), 0);
 export const lowest = (t: Costs): number => best(t).total;
+
+// ---------------------------------------------------------------- round trips through towns A, B, C …
+
+export const townTable = (t: Costs, caption = 'Driving time (minutes)'): Table =>
+  table(['From', ...t.map((_, j) => `To ${at(NAMES, j)}`)], t.map((r, i) => [at(NAMES, i), ...r.map((x) => (x === null ? '—' : count(x)))]), caption);
+export const readTowns = (q: Pick<McqQuestion, 'prompt'>): (number | null)[][] => (q.prompt.tables?.[0]?.rows ?? []).map((r) => r.slice(1).map((c) => (c === '—' ? null : readNumber(c))));
+/** 'A–C, B–D, C–A, D–B' */
+export const townLegs = (plan: Plan): string => plan.map((c, r) => `${at(NAMES, r)}–${at(NAMES, c)}`).join(', ');
+/** 'A–C–B–D–A' */
+export const townRound = (order: readonly number[]): string => [...order, at(order, 0)].map((x) => at(NAMES, x)).join('–');
+/** From town A always to the nearest town that is left; the first one in the table if two are equally near. */
+export function nearestRound(t: Costs): number[] {
+  const order = [0];
+  while (order.length < t.length) {
+    let low = { x: Infinity, c: -1 };
+    at(t, at(order, order.length - 1)).forEach((x, c) => { if (!order.includes(c) && x !== null && x < low.x) low = { x, c }; });
+    order.push(low.c);
+  }
+  return order;
+}

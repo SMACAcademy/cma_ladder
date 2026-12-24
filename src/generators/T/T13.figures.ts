@@ -281,7 +281,7 @@ const newRow = computedTextTemplate({
     return {
       text: `In the table below, ${at(names, e.col)} enters and ${at(names, at(t.basis, l.row))} leaves. What is the new row of ${at(names, e.col)}?`,
       tables: [tableauTable(t)],
-      conventions: [`The figures are given in the order ${names.join(', ')}.`],
+      conventions: [`The figures are given in the order ${names.join(', ')}.`, 'The last row of the table is Zj − Cj.'],
       hints: ['The figure where the entering column meets the leaving row must become 1.'],
       working: [
         { title: 'Key figure', text: `Column ${at(names, e.col)}, row ${at(names, at(t.basis, l.row))}: ${ft(k)}` },
@@ -460,7 +460,7 @@ const threeProducts = figureTemplate({
       conventions: ['Quantities may take any value from nil upwards.'],
       hints: ['Set up the first table with the slacks s₁ and s₂.', 'Two turns are needed. Stop when no figure of Zj − Cj is negative.'],
       working: d.tables.slice(1).map((t, i) => ({ title: `After turn ${i + 1}`, text: `${planText(t)}; Zj − Cj: ${indexRow(t).map((f, j) => `${at(names, j)} ${ft(f)}`).join(', ')}; Z = ${ft(total(t))}` })),
-      explanation: `The best plan is ${planText(d.last)}, with ${rupees(z)}. The third product stays out: its hours earn more in the other two.`,
+      explanation: `The best plan is ${planText(d.last)}, with ${rupees(z)}. ${at(X, d.last.basis.reduce((left, b) => left - b, 3))} stays out: its hours earn more in the other two.`,
       answer: z,
       errors: [
         err(middle, 'Stopped after the first turn.', 'A figure in the index row is still negative, so Z can rise.', true),

@@ -3,8 +3,9 @@
  * and checked by hand in the test.
  */
 import { formatRupees as r } from '@/engine/math/money';
+import { bigTotal, solveBigM, type BigTable, type Need } from '@/engine/operations/bigm';
 import { shadowPrices, solve, total, type Programme, type Tableau } from '@/engine/operations/simplex';
-import { tableauTable } from '@/generators/T/T13.shared';
+import { bigTableau, tableauTable } from '@/generators/T/T13.shared';
 import { cardMaker, handWritten, hwIds, lessonChecks, type WrittenQuestion } from '../C/costing.helpers';
 import { cardsLevel, definePack, lessonLevel, questionLevel } from '../pack';
 import type { Concept, LessonBlock, Question } from '../types';
@@ -36,6 +37,18 @@ export const TABLES = solve(CRAFTS).tables;
 const [ONE, TWO, THREE] = TABLES as [Tableau, Tableau, Tableau];
 export const CRAFT_Z = total(THREE).toNumber();
 export const CRAFT_PRICES = shadowPrices(THREE).map((f) => f.toNumber());
+
+/** Kamal Dairy: the cheapest feed from husk and meal, with two needs. */
+export const FEED: { cost: number[]; needs: Need[] } = {
+  cost: [12, 16],
+  needs: [
+    { takes: [2, 1], sense: '>=', rhs: 80 },
+    { takes: [1, 3], sense: '>=', rhs: 90 },
+  ],
+};
+export const FEED_TABLES = solveBigM(FEED.cost, FEED.needs).tables;
+const [FEED_ONE, , FEED_LAST] = FEED_TABLES as [BigTable, BigTable, BigTable];
+export const FEED_COST = -bigTotal(FEED_LAST).k.toNumber();
 
 const twoMarks = (q: Question): Question => ({ ...q, marks: 2 });
 
@@ -85,6 +98,8 @@ const lesson: LessonBlock[] = [
       '- For = add an artificial variable only.',
       '',
       'An artificial variable has no meaning in the firm. It gives the first table a start and must leave again. In the **big M method** it has a heavy penalty in the objective: −M in a maximum, +M in a minimum. In the **two-phase method** the sum of the artificial variables is first brought to nil, and only then is the real objective used.',
+      '',
+      'Every variable of a table is nil or more. If x may also fall below nil (it is **unrestricted**), write it as the difference of two such variables: x = x′ − x″.',
     ].join('\n'),
   },
   {
@@ -122,6 +137,8 @@ const lesson: LessonBlock[] = [
       '- **Hours**: s₁ and s₂ are not in the basis, so all hours are used.',
       '- **Shadow prices**: under s₁ and s₂ stand 20 and 10. One more carving hour would add ₹ 20, one more weaving hour ₹ 10.',
       '- **Boxes**: their index is 10. A box takes hours worth 1 × 20 + 2 × 10 = ₹ 40 and brings only ₹ 30. Each box would cost ₹ 10 of contribution.',
+      '',
+      '**How far does a shadow price hold?** Look at the column of the slack. Under s₁ stand 2/3 for x₁ and −1/3 for x₂. With each carving hour more, trays rise by 2/3 and baskets fall by 1/3. After 40 ÷ 1/3 = 120 hours no basket is left. Beyond that, the price changes.',
     ].join('\n'),
     table: tableauTable(THREE, { caption: 'Table 3: no negative figure in the index row' }),
   },
@@ -137,6 +154,25 @@ const lesson: LessonBlock[] = [
     ].join('\n'),
   },
   {
+    type: 'example',
+    title: 'Worked example: a lowest cost by big M',
+    md: [
+      'Kamal Dairy mixes feed from husk (x₁, ₹ 12 a kg) and meal (x₂, ₹ 16 a kg). A kg of husk holds 2 units of protein and 1 of minerals, a kg of meal 1 and 3. At least 80 units of protein and 90 of minerals are needed.',
+      '',
+      'Turn the signs of the cost and solve a maximum: Z = −12x₁ − 16x₂ − MA₁ − MA₂, with 2x₁ + x₂ − s₁ + A₁ = 80 and x₁ + 3x₂ − s₂ + A₂ = 90.',
+      '',
+      'A₁ and A₂ fill the first basis. For x₂, Zj = −M × 1 − M × 3 = −4M, and Zj − Cj = −4M − (−16) = −4M + 16. M is above any other figure, so −4M + 16 is lower than −3M + 12, and **x₂ enters**.',
+      '',
+      '- **First turn**: 80 ÷ 1 = 80 and 90 ÷ 3 = 30, so A₂ leaves. Its column can be left out from now on. The plan has 30 kg of meal, and A₁ = 50: so many units of protein are still missing.',
+      '- **Second turn**: x₁ enters. 50 ÷ 5/3 = 30 and 30 ÷ 1/3 = 90, so A₁ leaves.',
+      '',
+      `Now no M and no negative index is left: **30 kg of husk and 20 kg of meal**. Z is −680, so the cost is ${r(FEED_COST)}. The index under s₁ has become 4: one more unit of protein would add ₹ 4 to the cost.`,
+      '',
+      'If an artificial variable had stayed above nil, no batch could meet all the needs.',
+    ].join('\n'),
+    table: bigTableau(FEED_ONE, 'First table: only the artificial variables have a quantity'),
+  },
+  {
     type: 'text',
     md: [
       '**The dual**',
@@ -149,14 +185,6 @@ const lesson: LessonBlock[] = [
       '- An equation gives a price that may have either sign.',
       '',
       `The best prices are y₁ = 20 and y₂ = 10, and W = 2,000 + 1,100 = ${r(CRAFT_Z)}, the same as Z. The dual has two variables here, so it can be drawn on a graph, although the firm has three products.`,
-    ].join('\n'),
-  },
-  { type: 'check', question: lessonQs[1] as Question },
-  {
-    type: 'text',
-    md: [
-      '**How far does a shadow price hold?**',
-      'Look at the column of the slack in the last table. Under s₁ stand 2/3 for x₁ and −1/3 for x₂. With each carving hour more, trays rise by 2/3 and baskets fall by 1/3. After 40 ÷ 1/3 = 120 hours no basket is left. Beyond that, the price changes.',
       '',
       '**Special cases in the table**',
       '- **Equal plans**: a variable outside the basis has an index of nil in the last table. It can enter, and Z stays the same.',
@@ -165,6 +193,7 @@ const lesson: LessonBlock[] = [
       '- **No plan**: an artificial variable is still above nil in the last table.',
     ].join('\n'),
   },
+  { type: 'check', question: lessonQs[1] as Question },
 ];
 
 // ---------------------------------------------------------------- cards
@@ -190,6 +219,8 @@ const cards = [
   card('c7', 'Shadow price of a resource with hours to spare', 'Nil. One more hour would lie idle as well.', 'A slack of 25 in the basis has the index 0.', 'Paying extra for hours that are not used up.'),
   card('c8', 'Signs of equal plans, and of no end', 'Equal plans: an index of nil outside the basis. No end: the entering column has no figure above nil.', 'Column −2, 0: nothing stops the rise.', 'Taking the nil figures of the basis for equal plans.'),
   card('c8', 'Big M and two phases', 'Big M: a heavy penalty on artificial variables in one objective. Two phases: first bring their sum to nil, then use the real objective.', '−M in a maximum, +M in a minimum.', 'Giving a reward in place of a penalty.'),
+  card('c8', 'How are figures with M compared?', 'By the number of M first. The plain figures decide only if the M are equal.', '−4M + 16 is lower than −3M + 12.', 'Choosing by the costs, as if M were small.'),
+  card('c1', 'A variable that may fall below nil', 'Write it as the difference of two variables that are nil or more.', 'x = x′ − x″: a change of −5 is 0 − 5.', 'Putting it into the table as it stands.'),
 ];
 
 // ---------------------------------------------------------------- hand-written questions
@@ -249,7 +280,7 @@ const written: WrittenQuestion[] = [
       'Yes, as each part would raise Z by ₹ 6',
       ['Yes, as each part would raise Z by ₹ 90', 'Set the price against the hours.', 'The variable cost of ₹ 84 comes off as well.'],
       ['Yes, as each part would raise Z by ₹ 56', 'Treated the hours as free.', 'They are taken from products that earn ₹ 50 with them.', 'key'],
-      ['No, as each part would lower Z by ₹ 34', 'Took off the hours and the variable cost, but halved the price.', 'The contribution of ₹ 56 is higher than ₹ 50.'],
+      ['No, as each part would lower Z by ₹ 34', 'Set the variable cost against the hours and left out the price.', 'The part brings 140 − 84 = ₹ 56, which is more than the ₹ 50 its hours earn now.'],
     ],
   },
   {
@@ -280,7 +311,7 @@ const ladder = [
   }),
   questionLevel(T, 4, 'practice', 'Enter, leave and read', 10, 0.7, { kinds: ['mcq'], difficulty: ['easy'] }),
   questionLevel(T, 5, 'guided', 'One turn of a table', 8, 0.7, {
-    templateIds: ['T13.index-figure-of-a-column', 'T13.variable-that-leaves', 'T13.new-row-of-the-entering-variable', 'T13.new-quantity-of-another-row', 'T13.rise-of-z-in-one-turn'],
+    templateIds: ['T13.index-figure-of-a-column', 'T13.variable-that-leaves', 'T13.new-row-of-the-entering-variable', 'T13.new-quantity-of-another-row', 'T13.rise-of-z-in-one-turn', 'T13.index-with-a-penalty'],
     handwrittenIds: hwIds(T, 1),
   }, { hintsOpen: true }),
   questionLevel(T, 6, 'medium', 'The dual', 10, 0.7, {
@@ -305,6 +336,7 @@ const glossary = [
   { term: 'Key figure', definition: 'The figure where the entering column meets the leaving row; also called the pivot.' },
   { term: 'Artificial variable', definition: 'An invented variable that gives a limit with ≥ or = a start in the first table.' },
   { term: 'Big M method', definition: 'Solving with a very heavy penalty, M, on every artificial variable in the objective.' },
+  { term: 'Unrestricted variable', definition: 'A variable that may fall below nil; in a table it is written as the difference of two others.' },
   { term: 'Two-phase method', definition: 'First bringing the sum of the artificial variables to nil, then improving the real objective.' },
   { term: 'Primal and dual', definition: 'A problem and its mirror image, in which rows and columns, limits and variables change places.' },
   { term: 'Shadow price', definition: 'The rise of the best objective when one more unit of a resource can be had.' },

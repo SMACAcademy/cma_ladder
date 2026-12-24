@@ -1,12 +1,12 @@
 /** T15 figure templates: points and pay of jobs, and the steps and results of the Hungarian method. */
 import { table } from '@/content/rich';
-import { allPlans, best, cover, hungarian, improve, reduceCols, reduceRows, square, totalOf, type Costs } from '@/engine/operations/assignment';
+import { allPlans, allRounds, best, cover, hungarian, improve, reduceCols, reduceRows, roundsOf, square, totalOf, type Costs } from '@/engine/operations/assignment';
 import type { CommonError } from '@/content/types';
 import type { Template } from '../api';
 import type { Rng } from '../rng';
 import { COUNT, RUPEES, computedTextTemplate, count, err, figureTemplate, grab, pickFirm, readNumber, rupees, sum } from '../C/costing.shared';
 import {
-  NAMES, again, at, colDream, costTable, drawCosts, hasty, heads, inTurn, intro, linesText, lowest, many, pair, pickSetting, planText, readCosts, readLines, rowDream, sumOf, twoMarks, word, worth,
+  NAMES, again, at, colDream, costTable, drawCosts, hasty, heads, inTurn, intro, linesText, lowest, many, nearestRound, pair, pickSetting, planText, readCosts, readLines, rowDream, sumOf, townLegs, townRound, townTable, readTowns, twoMarks, word, worth,
 } from './T15.shared';
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -567,7 +567,7 @@ const lowestTotal = figureTemplate({
         ...(h.covered.length > 1 ? [{ title: 'Improvements', text: `${h.covered.length - 1}, until four lines are needed` }] : []),
         { title: 'Best plan', text: `${planText(h.plan, 4, 4)}: ${sumOf(t, h.plan, 4, 4)} = ${z}` },
       ],
-      explanation: `The best plan is ${planText(h.plan, 4, 4)}, with ${z} hours. Use the hours of the first table for the total.`,
+      explanation: `${best(t).plans.length > 1 ? 'More than one plan is best. One of them is' : 'The best plan is'} ${planText(h.plan, 4, 4)}, with ${z} hours. Use the hours of the first table for the total.`,
       answer: z,
       errors,
     };
@@ -749,6 +749,51 @@ const forced = figureTemplate({
   },
 });
 
+const roundTrip = figureTemplate({
+  id: 'T15.shortest-round-trip',
+  conceptId: 'c6',
+  difficulty: 'complex',
+  format: COUNT,
+  build: again(60, (rng) => {
+    const t: Costs = [0, 1, 2, 3].map((i) => [0, 1, 2, 3].map((j) => (i === j ? null : rng.step(10, 60, 5))));
+    const all = allRounds(t).sort((a, b) => a.total - b.total);
+    const [first, second] = [at(all, 0), at(all, 1)];
+    if (first.total === second.total) return null;
+    const z = first.total;
+    const legs = best(t);
+    const plan = at(legs.plans, 0);
+    const split = roundsOf(plan).length > 1;
+    if (legs.plans.length > 1 || (!split && rng.bool(0.5))) return null;
+    const near = nearestRound(t);
+    const lengthOf = (o: number[]) => at(all.filter((x) => x.order.join() === o.join()), 0).total;
+    const home = at(at(t, at(first.order, 3)), 0) as number;
+    const errors = totals(rng, z, [
+      ...(split ? [err(legs.total, 'Took the best plan of “next towns” for a round trip.', `${townLegs(plan)} falls into two separate rounds.`)] : [err(rowDream(t), 'Added up the lowest figure of each row.', 'Then two towns would lead to the same next town.')]),
+      err(z - home, 'Left out the way back to town A.', `The van has to come home, which takes ${home} minutes more.`),
+      err(colDream(t), 'Added up the lowest figure of each column.', 'Then one town would lead to two next towns.'),
+    ], [
+      err(lengthOf(near), 'Always drove to the nearest town that was left.', 'The last legs can then be long.'),
+      err(lengthOf([0, 1, 2, 3]), 'Took the towns in the order of the table.', 'The order of the names says nothing about the length.'),
+      err(lengthOf([0, ...first.order.slice(1).reverse()]), 'Drove the shortest round the other way about.', 'The times differ with the direction, so the total does too.'),
+      err(second.total, 'Overlooked one of the six rounds.', `${townRound(first.order)} takes less.`),
+    ], rng.int(1, 2));
+    if (!errors) return null;
+    return {
+      text: `A van of ${pickFirm(rng)} starts in town A, visits the towns B, C and D once each, and returns to town A. The table shows the driving time in minutes. It can differ with the direction.\n\nHow many minutes does the shortest round trip take?`,
+      tables: [townTable(t)],
+      hints: ['After town A, there are 3 × 2 × 1 = 6 orders in which the others can be visited.', 'Add four legs for each order. The last one leads home.'],
+      working: [
+        { title: 'Best plan of next towns', text: `${townLegs(plan)}: ${legs.total}. ${split ? 'It falls into two rounds and cannot be driven' : 'It is a single round'}` },
+        { title: 'All six rounds', text: all.map((x) => `${townRound(x.order)} ${x.total}`).join('; ') },
+      ],
+      explanation: `The shortest round is ${townRound(first.order)}, with ${z} minutes. No round can be shorter than the best plan of next towns, which has ${legs.total}.`,
+      answer: z,
+      errors,
+    };
+  }),
+  check: (q) => Math.min(...allRounds(readTowns(q)).map((x) => x.total)),
+});
+
 // ---------------------------------------------------------------- c7: highest total
 
 const AGENTS = [
@@ -829,7 +874,7 @@ const highest = figureTemplate({
         { title: 'Turned round', text: `${top} less each profit` },
         { title: 'Best plan', text: `${planText(h.plan, 4, 4)}: ${sumOf(t, h.plan, 4, 4)} = ${z}` },
       ],
-      explanation: `The best plan is ${planText(h.plan, 4, 4)}. It brings ${z} thousand rupees a month.`,
+      explanation: `${best(turned).plans.length > 1 ? 'More than one plan is best. One of them is' : 'The best plan is'} ${planText(h.plan, 4, 4)}. It brings ${z} thousand rupees a month.`,
       answer: z,
       errors,
     };
@@ -841,5 +886,5 @@ const highest = figureTemplate({
 });
 
 export const figureTemplates: Template[] = [
-  points, compare, payLine, grade, factorPay, howMany, rowStep, bothSteps, takenOff, linesNeeded, improved, readPlan, lowestTotal, uneven, idle, barredPair, forced, loss, highest,
+  points, compare, payLine, grade, factorPay, howMany, rowStep, bothSteps, takenOff, linesNeeded, improved, readPlan, lowestTotal, uneven, idle, barredPair, forced, roundTrip, loss, highest,
 ].map((t) => twoMarks(t));

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { deskSheet } from '@/desk/desk';
 import { units } from '@/desk/P09/T12';
+import { solveText } from '@/desk/P09/T12.kit';
 import type { DeskSheet } from '@/desk/types';
 import { cells, sweep, values } from './C22.kit';
 import { deskSuite } from './desk.suite';
@@ -41,6 +42,15 @@ describe('answers hold together over many seeds', () => {
       expect(values(s).even).toBeLessThan(c[1]!);
       expect(all(s)).not.toMatch(/−(\d+)\/\1\b/);
     });
+  });
+
+  it('no line is multiplied by 1, and the crossing is worked out rightly', () => {
+    for (const k of [1, 2, 3]) sweep(unit(k), (s) => expect(all(s)).not.toMatch(/(first|second) by 1\b(?!\d)/));
+    const l = (a: number, b: number, rhs: number) => ({ a, b, sense: '<=' as const, rhs });
+    // 4x + 2y = 100 and 3x + 6y = 120: 12x − 3x = 300 − 120.
+    expect(solveText(l(4, 2, 100), l(3, 6, 120), [20, 10])).toBe('multiply the first by 3, and subtract: 9x = 300 − 120 = 180. So x = 20 and y = 10');
+    expect(solveText(l(1, 3, 40), l(4, 3, 70), [10, 10])).toBe('subtract one line from the other: 3x = 70 − 40 = 30. So x = 10 and y = 10');
+    expect(solveText(l(2, 5, 120), l(3, 2, 70), [10, 20])).toBe('multiply the first by 2 and the second by 5, and subtract: 11x = 350 − 240 = 110. So x = 10 and y = 20');
   });
 });
 

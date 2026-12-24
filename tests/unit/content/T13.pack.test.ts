@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { CRAFTS, CRAFT_PRICES, CRAFT_Z, TABLES, pack } from '@/content/T/T13.pack';
+import { CRAFTS, CRAFT_PRICES, CRAFT_Z, FEED, FEED_COST, FEED_TABLES, TABLES, pack } from '@/content/T/T13.pack';
+import { bigIndex } from '@/engine/operations/bigm';
 import { rangeOf } from '@/engine/operations/simplex';
 import { templates } from '@/generators/T/T13';
 import { packSuite } from './C01.suite';
@@ -27,5 +28,17 @@ describe('T13 topic pack', () => {
     let low = Infinity;
     for (let a = 0; a <= 60; a++) for (let b = 0; b <= 60; b++) if (CRAFTS.worth.every((c, j) => CRAFTS.limits[0]!.takes[j]! * a + CRAFTS.limits[1]!.takes[j]! * b >= c)) low = Math.min(low, 100 * a + 110 * b);
     expect(low).toBe(CRAFT_Z);
+  });
+
+  it('Kamal Dairy: the three tables with M, by hand', () => {
+    expect(FEED_TABLES.map((t) => t.basis.map((b) => t.names[b]).join(' '))).toEqual(['A₁ A₂', 'A₁ x₂', 'x₁ x₂']);
+    const w = FEED_TABLES.map((t) => bigIndex(t).map((v) => `${v.m}M ${v.k}`));
+    expect(w[0]).toEqual(['-3M 12', '-4M 16', '1M 0', '1M 0', '0M 0', '0M 0']);
+    expect(w[1]!.slice(0, 4)).toEqual(['-5/3M 20/3', '0M 0', '1M 0', '-1/3M 16/3']);
+    expect(w[2]).toEqual(['0M 0', '0M 0', '0M 4', '0M 4']);
+    expect(FEED_TABLES.map((t) => s(t.rhs))).toEqual(['80 90', '50 30', '30 20']);
+    let low = Infinity;
+    for (let x = 0; x <= 90; x++) for (let y = 0; y <= 80; y++) if (2 * x + y >= 80 && x + 3 * y >= 90) low = Math.min(low, 12 * x + 16 * y);
+    expect([low, FEED_COST, FEED.cost[0]! * 30 + FEED.cost[1]! * 20]).toEqual([680, 680, 680]);
   });
 });

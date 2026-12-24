@@ -5,7 +5,7 @@ import { corners, type Limit } from '@/engine/operations/linear';
 import { drawProgramme } from '@/generators/T/T13.shared';
 import type { DeskSheet } from '../types';
 import { agrees, figure, inr, num, step, unitsFor } from './kit';
-import { at, cap, grab, limitText, le, plainCheck, pointText, rupeeCheck, solveText, whole, worthAt } from './T12.kit';
+import { at, cap, grab, limitText, le, plainCheck, pointText, rupeeCheck, solveText, sumText, whole, worthAt } from './T12.kit';
 
 const MIXES = [
   { firm: 'Surabhi Dairy', what: 'cattle feed', kinds: ['maize', 'bran', 'oilcake'], needs: ['protein', 'minerals'] },
@@ -61,7 +61,7 @@ function build(rng: Rng): DeskSheet | null {
       },
       { text: `The best corner lies where the limits of ${kind(used[0])} and ${kind(used[1])} cross: ${solveText(L, K, best)}. So a unit of ${g.needs[0]} is priced at **${inr(best[0])}** and a unit of ${g.needs[1]} at ${inr(best[1])}, and W = **${inr(z)}**.` },
       {
-        text: `**(c) The cheapest batch**\nAt these prices the units in a kg of ${kind(out)} are worth ${O.a} × ${best[0]} + ${O.b} × ${best[1]} = ${inr(value)}, less than its cost of ${inr(O.rhs)}. So ${kind(out)} is not used. Both prices are above nil, so both needs are just met:\n${L.a}p + ${K.a}q = ${num(need[0])}\n${L.b}p + ${K.b}q = ${num(need[1])}\np = **${num(at(kg, used[0]))} kg of ${kind(used[0])}** and q = **${num(at(kg, used[1]))} kg of ${kind(used[1])}**.\nTest: ${num(at(kg, used[0]))} × ${L.rhs} + ${num(at(kg, used[1]))} × ${K.rhs} = ${inr(z)}, the same as W.`,
+        text: `**(c) The cheapest batch**\nAt these prices the units in a kg of ${kind(out)} are worth ${O.a} × ${best[0]} + ${O.b} × ${best[1]} = ${inr(value)}, less than its cost of ${inr(O.rhs)}. So the batch has no ${kind(out)}. Both prices are above nil, so both needs are just met:\n${sumText([L.a, K.a], ['p', 'q'])} = ${num(need[0])}\n${sumText([L.b, K.b], ['p', 'q'])} = ${num(need[1])}\np = **${num(at(kg, used[0]))} kg of ${kind(used[0])}** and q = **${num(at(kg, used[1]))} kg of ${kind(used[1])}**.\nTest: ${num(at(kg, used[0]))} × ${L.rhs} + ${num(at(kg, used[1]))} × ${K.rhs} = ${inr(z)}, the same as W.`,
       },
       { text: `**(d) One material only**\n${lines.map((l, i) => `- ${cap(kind(i))}: ${two(Math.max(need[0] / l.a, need[1] / l.b))} kg, ${inr(Math.round(at(alone, i)))}`).join('\n')}\nThe cheapest of these costs ${inr(cheap)}. The mix saves ${num(cheap)} − ${num(z)} = **${inr(cheap - z)}**.` },
     ],
@@ -70,7 +70,7 @@ function build(rng: Rng): DeskSheet | null {
       step(1, 'Dual written as a maximum with two prices and three “≤” limits'),
       step(1, 'Lines of the dual drawn, and its corners found'),
       step(1, `Best corner ${pointText(best)} found, with W = ${inr(z)}`),
-      step(1, `${cap(kind(out))} ruled out, as its units are worth less than its cost`),
+      step(1, `No ${kind(out)} in the batch, as the units in a kg are worth less than the kg costs`),
       step(1, `Both needs set as equations and solved, and the cost tested: ${inr(z)}`),
       step(1, `Batches of one material worked out, and the saving of ${inr(cheap - z)}`),
     ],

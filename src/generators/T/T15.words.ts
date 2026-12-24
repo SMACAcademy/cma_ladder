@@ -146,6 +146,46 @@ const PAY_SCENES: Scene[] = [
     ],
     why: 'A job description names duties, tools, responsibility and conditions. They are the same whoever holds the job.',
   },
+  {
+    stem: 'A workshop has six jobs and wants a fair order of them by next week. All judges know all six jobs well. Which method fits?',
+    correct: 'Ranking, as it is quick and the jobs are few',
+    wrong: [
+      wrong('Weighted points, as every firm should use them', 'Chose the longest way for a small task.', 'Setting up scales and weights takes weeks, and six known jobs do not need them.', true),
+      wrong('Merit rating, as the judges know the workers', 'Took a rating of persons for one of jobs.', 'The order of the jobs is asked for.'),
+      wrong('None, as six jobs are too few to be compared', 'Thought that only large firms can rate jobs.', 'A few jobs are the easiest to compare.'),
+    ],
+    why: 'Ranking judges whole jobs. It works well where the jobs are few and known to all judges.',
+  },
+  {
+    stem: 'A firm uses straight points. A guard and a chief mechanic come out with the same total: the guard gains by long hours outdoors, the mechanic by skill. All agree that skill matters more here. What should be changed?',
+    correct: 'The factors should get weights, with more for skill',
+    wrong: [
+      wrong('The guard should get fewer degrees for conditions', 'Bent a rating to reach a wished result.', 'The hours outdoors are as hard as before.', true),
+      wrong('The factor of working conditions should be dropped', 'Struck out a factor that counts.', 'It should count for less, not for nothing.'),
+      wrong('All factors should get the same higher top score', 'Raised all factors alike.', 'Then the two jobs would still be equal.'),
+    ],
+    why: 'In the straight method all factors count alike. Weights let the factors that matter more bring more points.',
+  },
+  {
+    stem: 'After the rating, one job turns out to be paid far above its worth. Two people hold it today. What is a fair way to bring the new rate in?',
+    correct: 'Keep their present pay, and use the new rate for those who come later',
+    wrong: [
+      wrong('Raise the points of the job until they fit the present pay', 'Bent the rating to fit the pay.', 'The rating is there to test the pay, not to excuse it.', true),
+      wrong('Cut the pay of both at once, and ask for the difference back', 'Punished the holders for an old rate.', 'They were paid what was agreed, and the scheme would lose all trust.'),
+      wrong('Raise the pay of all other jobs until the gap has gone', 'Moved every job for the sake of one.', 'The other jobs would then be paid above their worth.'),
+    ],
+    why: 'The new rate belongs to the job. Protecting those who hold it today keeps the trust in the scheme.',
+  },
+  {
+    stem: 'A firm divides each job’s daily pay among skill, effort, responsibility and conditions for ten trusted jobs. A new job matches one trusted job in skill and another in effort. Which method is this, and what comes next?',
+    correct: 'Factor comparison: add the amounts of the matching jobs, factor by factor',
+    wrong: [
+      wrong('Factor comparison: pay as much as the job that matches in skill', 'Stopped after one factor.', 'The other factors have matches of their own.', true),
+      wrong('Weighted points: multiply the amounts by the weight of each factor', 'Mixed up two methods.', 'The amounts are money already. No weights are used.'),
+      wrong('Grading: put the new job into the grade of the first matching job', 'Mixed up two methods.', 'Grading looks at whole jobs, not at single factors.'),
+    ],
+    why: 'In factor comparison the trusted jobs are a ruler in money. A new job gets, for each factor, the amount of the job that it matches.',
+  },
 ];
 
 const PLAN_SCENES: Scene[] = [
@@ -228,6 +268,46 @@ const PLAN_SCENES: Scene[] = [
       wrong('Begin again with the columns and then stop', 'Hoped for luck from another start.', 'The same test would follow.'),
     ],
     why: 'With three lines there is no full set of four zeros. The improvement makes a new zero without changing which plan is best.',
+  },
+  {
+    stem: 'A van must visit five towns in one round trip. The assignment of “next towns” gives 71 km but falls into two rounds. The planner finds a single round of 76 km. What can be said about it?',
+    correct: 'It can be driven, but a round between 71 and 76 km may exist',
+    wrong: [
+      wrong('It is the shortest, as it is the first that forms one round', 'Took the first round that works for the best one.', 'Only a comparison with the other rounds can show this.', true),
+      wrong('It is wrong, as the shortest round must have exactly 71 km', 'Took the assignment for the answer.', '71 km is only a floor. No round can be shorter, but it may not be reached.'),
+      wrong('It is worse than the plan with two rounds, so that one is used', 'Chose a plan that cannot be driven.', 'With two rounds, the van never reaches some of the towns.'),
+    ],
+    why: 'The assignment gives a floor that no round can go below. A single round near the floor is good, but it is the best one only if all rounds between the two are ruled out.',
+  },
+  {
+    stem: 'Four jobs are open and six people have applied. Each job needs one person. How many dummies does the table need, and with which figures?',
+    correct: 'Two dummy jobs, with figures of nil',
+    wrong: [
+      wrong('Two dummy people, with figures of nil', 'Added to the longer side.', 'There are more people than jobs already.', true),
+      wrong('One dummy job, with figures of nil', 'Added one line only.', 'Six rows and five columns are still not square.'),
+      wrong('Two dummy jobs, with very high figures', 'Mixed up a dummy and a barred pair.', 'A figure that is the same in a whole column does no harm, but nil shows what staying free costs.'),
+    ],
+    why: 'Six rows need six columns. The two people who get a dummy job are not hired.',
+  },
+  {
+    stem: 'A manager assigns jobs in this way: the lowest figure of the whole table first, then the lowest of what is left, and so on. What is the danger?',
+    correct: 'The last pairs can be so dear that the total is not the lowest',
+    wrong: [
+      wrong('Two people can end up with the same job in the last step', 'Overlooked that rows and columns are struck out.', 'Each step takes one row and one column away, so no job is given twice.', true),
+      wrong('The plan depends on the order in which the names are written', 'Thought that the order of the rows decides.', 'The lowest figure is the same wherever it stands. Only a tie could matter.'),
+      wrong('None, as the lowest figures must lead to the lowest total', 'Took a chain of good steps for a good plan.', 'An early choice can force a very dear pair at the end.'),
+    ],
+    why: 'What counts is the total of all pairs. The Hungarian method looks at the whole table at once.',
+  },
+  {
+    stem: 'After the row operation, each column of the table already has a zero. What does the column operation do now?',
+    correct: 'It takes off nil, so the table stays as it is',
+    wrong: [
+      wrong('It takes the next higher figure off each column', 'Looked for a figure above nil.', 'Then the zeros would fall below nil.', true),
+      wrong('It shows that the best plan has been found already', 'Mixed up two tests.', 'A zero in each column is not yet a full set of zeros. The lines must be counted.'),
+      wrong('It has to be done on the first table instead', 'Went back to the first table.', 'The columns are always read from the table after the row operation.'),
+    ],
+    why: 'The lowest figure of each column is nil. The next step is to cover the zeros with as few lines as possible.',
   },
 ];
 

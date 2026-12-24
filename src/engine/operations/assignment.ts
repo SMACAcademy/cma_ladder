@@ -102,6 +102,25 @@ export function allPlans(n: number): Plan[] {
   if (n === 0) return [[]];
   return allPlans(n - 1).flatMap((p) => Array.from({ length: n }, (_, i) => [...p.slice(0, i), n - 1, ...p.slice(i)]));
 }
+/** The closed rounds of a plan of next towns: A–C, B–D, C–A, D–B falls into [0, 2] and [1, 3]. */
+export function roundsOf(plan: Plan): number[][] {
+  const seen = new Set<number>();
+  return plan.flatMap((_, start) => {
+    const round: number[] = [];
+    for (let x = start; !seen.has(x); x = get(plan, x)) {
+      seen.add(x);
+      round.push(x);
+    }
+    return round.length > 0 ? [round] : [];
+  });
+}
+/** Every order in which a round trip can go from town 0 through all others, with its length. The way home is included. */
+export function allRounds(t: Costs): { order: number[]; total: number }[] {
+  return allPlans(t.length - 1).map((p) => {
+    const order = [0, ...p.map((x) => x + 1)];
+    return { order, total: order.reduce((s, x, i) => s + (get(get(t, x), get(order, (i + 1) % order.length)) ?? Infinity), 0) };
+  });
+}
 /** Every plan is tried: the lowest total and all plans that reach it. */
 export function best(t: Costs): { total: number; plans: Plan[] } {
   const all = allPlans(t.length).map((plan) => ({ plan, total: totalOf(t, plan) }));

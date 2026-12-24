@@ -1,6 +1,6 @@
 /** T14 The transportation problem: the topic pack. The plans of the lesson come from the engine and are checked by hand in the test. */
 import { formatRupees as r } from '@/engine/math/money';
-import { chances, costOf, leastCost, northWest, optimise, potentials, vogel, type Freight, type Loads } from '@/engine/operations/transport';
+import { chances, costOf, leastCost, northWest, optimise, potentials, tieUp, vogel, type Freight, type Loads } from '@/engine/operations/transport';
 import { freightTable, planTable } from '@/generators/T/T14.shared';
 import { cardMaker, handWritten, hwIds, lessonChecks, type WrittenQuestion } from '../C/costing.helpers';
 import { cardsLevel, definePack, lessonLevel, questionLevel } from '../pack';
@@ -35,6 +35,19 @@ export const BEST_COST = costOf(TILES, BEST);
 export const FIGURES = potentials(TILES, FIRST.vogel) as { u: number[]; v: number[] };
 export const TEST = chances(TILES, FIRST.vogel) as Loads;
 export const LAST_TEST = chances(TILES, BEST) as Loads;
+
+/** Indrani Glass: a first plan with a route too few. */
+export const GLASS: Freight = {
+  cost: [[6, 2, 6], [3, 9, 4], [13, 5, 8]],
+  supply: [20, 20, 60],
+  demand: [30, 20, 50],
+};
+export const THIN = leastCost(GLASS).loads;
+export const TIED = tieUp(GLASS, THIN);
+export const GLASS_FIGURES = potentials(GLASS, TIED.loads) as { u: number[]; v: number[] };
+export const GLASS_TEST = chances(GLASS, TIED.loads) as Loads;
+export const GLASS_PLANS = optimise(GLASS, TIED.loads);
+export const GLASS_COSTS = GLASS_PLANS.map((x) => costOf(GLASS, x));
 
 const twoMarks = (q: Question): Question => ({ ...q, marks: 2 });
 
@@ -98,6 +111,7 @@ const lesson: LessonBlock[] = [
     type: 'example',
     title: 'Test and improve the plan',
     md: [
+      'The test with row and column figures is called the **modified distribution method**, or **MODI**.',
       '**1. Row and column figures.** Set u = 0 for plant A. On every used route, u + v = cost. A–Q: v of Q is 10. A–R: v of R is 6. B–Q: u of B is 4 − 10 = −6. C–Q: u of C is 2 − 10 = −8. C–P: v of P is 3 + 8 = 11.',
       '**2. Empty routes.** Work out cost − u − v. A–P: 9 − 0 − 11 = **−2**. B–P: 12 + 6 − 11 = 7. B–R: 5 + 6 − 6 = 5. C–R: 10 + 8 − 6 = 12.',
       'A figure below nil means that the route would save money. If none is below nil, the plan is the best.',
@@ -111,11 +125,28 @@ const lesson: LessonBlock[] = [
     md: [
       '**Why does u + v tell the truth about an empty route?**',
       'Suppose one pallet is sent from A to P. Then plant A must send one less to Q, plant C one more to Q, and one less to P. The change in cost is 9 − 10 + 2 − 3 = −2. This is the figure of the test. So u + v is what the present plan pays, by a detour, for a pallet from this plant to this shop.',
+      'Working out the change round the closed path in this way, for one empty route after the other, is the **stepping stone method**. It gives the same figures as MODI, but needs a path for each empty route. MODI needs a path only for the route that is chosen.',
       '',
-      '**Why m + n − 1 routes?** There are m + n figures u and v, and one of them is set at nil. So m + n − 1 equations are needed to find the rest. A plan with fewer used routes is called **degenerate**. It can be carried out, but not tested. Put a nil load on a suitable empty route, one that makes no loop with the used routes, and count it as used.',
+      '**Why m + n − 1 routes?** There are m + n figures u and v, and one of them is set at nil. So m + n − 1 equations are needed to find the rest. A plan with fewer used routes is called **degenerate**. It can be carried out, but not tested.',
     ].join('\n'),
   },
   { type: 'check', question: lessonQs[1] as Question },
+  {
+    type: 'example',
+    title: 'Worked example: a plan with a route too few',
+    md: [
+      `Indrani Glass makes a first plan by the least cost method. A–Q at 2 takes 20. That empties plant A **and** fills shop Q at the same moment, so two lines close with one load. Then B–P gets 20, C–R 50 and C–P 10. Cost: 40 + 60 + 400 + 130 = **${r(GLASS_COSTS[0] as number)}**. Only 4 routes are used, and the test needs 3 + 3 − 1 = 5.`,
+      '',
+      '**Where does the nil load go?** On an empty route that makes **no loop** with the used ones. If there is a choice, take the cheapest. B–R at 4 is the cheapest empty route. But it makes a loop: B–R, B–P, C–P, C–R. So it will not do. The next is C–Q at 5. From there no closed path leads back, so C–Q gets the load **0** and counts as used. (Often a tiny ε is written for it.)',
+      '',
+      '**Now the test works.** u of A = 0, v of Q = 2, u of C = 5 − 2 = 3, v of P = 10, v of R = 5, u of B = −7. Empty routes: A–P: 6 − 0 − 10 = **−4**. A–R: 1. B–Q: 14. B–R: 6.',
+      '',
+      `**Loop:** A–P (+), A–Q (−), C–Q (+), C–P (−). The loads that fall are 20 and 10, so 10 crates move. C–Q now has 0 + 10 = 10. Saving: 10 × 4 = ₹ 40. The new cost is **${r(GLASS_COSTS[1] as number)}**, and a second test shows no figure below nil.`,
+      '',
+      'If the nil load itself lies on a corner that falls, nothing can be moved. Then the nil load just changes its place, and the test is made again.',
+    ].join('\n'),
+    table: freightTable(GLASS),
+  },
   {
     type: 'text',
     md: [
@@ -153,6 +184,8 @@ const cards = [
   card('c6', 'Loop', 'A closed path that starts at an empty route and turns only at used routes. Its corners are marked + and − in turn.', 'A–P, A–Q, C–Q, C–P.', 'Turning at a second empty route.'),
   card('c6', 'How much can be moved round a loop?', 'The lowest of the loads marked −.', '20 and 40 fall: move 20.', 'Taking the lowest load of the whole plan.'),
   card('c6', 'Degenerate plan', 'A plan with fewer than m + n − 1 used routes. A nil load on a suitable route makes the test possible.', '3 + 3 − 1 = 5, but only 4 in use.', 'Calling such a plan impossible.'),
+  card('c6', 'Where does the nil load go?', 'On an empty route that makes no loop with the used ones; if there is a choice, on the cheapest of these.', 'B–R at ₹ 4 makes a loop, so C–Q at ₹ 5 gets the nil load.', 'Taking the cheapest empty route without a look for a loop.'),
+  card('c6', 'Stepping stone method', 'Send one unit over an empty route and round its closed path. Add the costs at the + corners, take off those at the − corners.', '9 − 10 + 2 − 3 = −2 for A–P.', 'Stopping before the path is closed.'),
   card('c7', 'Dummy shop and dummy plant', 'A dummy shop takes surplus supply. A dummy plant stands for orders that cannot be met. Costs are nil if nothing else is said.', 'Supply 150, demand 130: dummy shop with 20.', 'Adding the dummy to the longer side.'),
   card('c7', 'Barred route', 'Give it a very high cost M, so that no good plan uses it.', 'A bridge is closed between B and R.', 'Giving it a cost of nil.'),
   card('c8', 'From profits to a table for lowest total', 'Take each profit from the highest profit of the table.', 'Highest 40: a profit of 28 becomes 12.', 'Valuing the final plan with the turned figures.'),
@@ -248,7 +281,7 @@ const ladder = [
     templateIds: ['T14.load-by-the-north-west-corner', 'T14.cost-of-the-north-west-plan', 'T14.second-route-by-least-cost', 'T14.cost-of-the-least-cost-plan', 'T14.penalty-of-a-line', 'T14.first-load-by-vogel'],
   }, { hintsOpen: true }),
   questionLevel(T, 6, 'medium', 'Test and improve', 10, 0.7, {
-    templateIds: ['T14.row-or-column-figure', 'T14.worth-of-an-empty-route', 'T14.load-moved-round-a-loop', 'T14.state-of-a-plan', 'T14.tf-test'],
+    templateIds: ['T14.row-or-column-figure', 'T14.worth-of-an-empty-route', 'T14.load-moved-round-a-loop', 'T14.one-unit-round-a-loop', 'T14.state-of-a-plan', 'T14.tf-test'],
     handwrittenIds: hwIds(T, 1),
   }),
   questionLevel(T, 7, 'medium', 'Dummies, closed roads and profits', 10, 0.7, {
@@ -268,6 +301,7 @@ const glossary = [
   { term: 'Vogel’s method', definition: 'A way to a first plan that serves the line with the highest penalty first; also called VAM.' },
   { term: 'Penalty', definition: 'The difference between the two lowest open costs of a row or column.' },
   { term: 'Test of the plan (MODI)', definition: 'Finding row and column figures from the used routes and comparing their sums with the costs of the empty ones.' },
+  { term: 'Stepping stone method', definition: 'Testing an empty route by the change in cost when one unit is sent round its closed path.' },
   { term: 'Loop', definition: 'A closed path from an empty route over used routes, along which goods are moved.' },
   { term: 'Degenerate plan', definition: 'A plan with fewer than m + n − 1 used routes, which needs a nil load before it can be tested.' },
   { term: 'Dummy', definition: 'An invented shop or plant that closes the gap between supply and demand.' },
@@ -282,7 +316,7 @@ export const pack = definePack({
     unitTitle: 'Production planning and control',
     title: 'The transportation problem',
     summary:
-      'Finding the cheapest way to serve several shops from several plants: first plans by the north-west corner rule, the least cost method and Vogel’s method, the test with row and column figures, improvement round a loop, dummies, barred routes, and tables of profit.',
+      'Finding the cheapest way to serve several shops from several plants: first plans by the north-west corner rule, the least cost method and Vogel’s method, the test with row and column figures or round a loop, improvement, degenerate plans, dummies, barred routes, and tables of profit.',
   },
   concepts,
   lesson,

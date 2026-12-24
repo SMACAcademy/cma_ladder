@@ -61,15 +61,57 @@ const graph = (() => {
     line([17.5, 65], [50, 0]), line([0, 55], [60, 25]), line([40, 0], [40, 65]),
     line([10, 65], [55, 8.75], ' stroke-dasharray="5 4"'),
     ...CRAFT_CORNERS.map(([x, y]) => `<circle cx="${X(x)}" cy="${Y(y)}" r="4"/>`),
-    text(X(17.5) - 4, Y(65) - 6, 'Carving'), text(X(60), Y(25) - 7, 'Weaving', 'end'), text(X(40) + 5, Y(65) + 6, 'x ≤ 40'),
-    text(X(10) - 4, Y(65) - 6, 'Z = 3,100', 'end'),
-    text(X(0) + 7, Y(55) - 8, '(0, 55)'), text(X(30) + 9, Y(40) - 5, '(30, 40)'), text(X(40) - 8, Y(20) + 4, '(40, 20)', 'end'), text(X(40) - 6, Y(0) - 8, '(40, 0)', 'end'),
+    text(X(17.5) - 4, Y(65) - 6, 'Carving'), text(X(62), Y(31), 'Weaving', 'end'), text(X(40) + 5, Y(65) + 6, 'x ≤ 40'),
+    text(X(54), Y(12), 'Z = 3,100'),
+    text(X(0) + 7, Y(55) - 8, '(0, 55)'), text(X(30) + 4, Y(40) - 7, '(30, 40)'), text(X(40) - 8, Y(20) + 4, '(40, 20)', 'end'), text(X(40) - 6, Y(0) - 8, '(40, 0)', 'end'),
     ...[10, 20, 30, 40, 50, 60].map((k) => text(X(k), Y(0) + 15, String(k), 'middle')),
     ...[10, 20, 30, 40, 50, 60].map((k) => text(X(0) - 6, Y(k) + 4, String(k), 'end')),
     text(X(31), Y(0) + 31, 'x: trays', 'middle'), text(4, 13, 'y: baskets'),
     text(X(12), Y(20), 'Feasible region'),
   ].join('');
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 370 382"><g fill="currentColor" font-size="12">${body}</g></svg>`;
+})();
+
+/** One small programme for each special case, as drawn in the four pictures. */
+export const CASES: Record<'idle' | 'many' | 'none' | 'endless', { worth: Point; limits: Limit[] }> = {
+  idle: { worth: [5, 4], limits: [{ a: 1, b: 1, sense: '<=', rhs: 5 }, { a: 3, b: 4, sense: '<=', rhs: 24 }] },
+  many: { worth: [5, 5], limits: [{ a: 1, b: 1, sense: '<=', rhs: 6 }, { a: 0, b: 1, sense: '<=', rhs: 4 }] },
+  none: { worth: [5, 4], limits: [{ a: 1, b: 1, sense: '<=', rhs: 3 }, { a: 1, b: 0, sense: '>=', rhs: 5 }] },
+  endless: { worth: [2, 1], limits: [{ a: 1, b: 1, sense: '>=', rhs: 3 }, { a: 0, b: 1, sense: '<=', rhs: 4 }] },
+};
+/** The four cases side by side, 16 dots to a unit. */
+const casesPicture = (() => {
+  const panel = (left: number, top: number, title: string, draw: (X: (x: number) => number, Y: (y: number) => number) => string[]) => {
+    const X = (x: number) => left + 16 * x;
+    const Y = (y: number) => top + 130 - 16 * y;
+    return [`<text x="${left}" y="${top}" font-weight="bold">${title}</text>`, line(X(0), Y(0), X(9.6), Y(0)), line(X(0), Y(0), X(0), Y(6.8)), ...draw(X, Y)].join('');
+  };
+  const line = (x1: number, y1: number, x2: number, y2: number, more = '') => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="currentColor" stroke-width="1.5"${more}/>`;
+  const label = (x: number, y: number, s: string) => `<text x="${x}" y="${y}">${s}</text>`;
+  const area = (points: [number, number][], X: (x: number) => number, Y: (y: number) => number) => `<polygon points="${points.map(([x, y]) => `${X(x)},${Y(y)}`).join(' ')}" opacity="0.18"/>`;
+  const body = [
+    panel(12, 16, '1. Idle limit', (X, Y) => [
+      area([[0, 0], [0, 5], [5, 0]], X, Y), line(X(0), Y(5), X(5), Y(0)), line(X(0), Y(6), X(8), Y(0)),
+      label(X(4.2), Y(3.4), '3x + 4y ≤ 24'), label(X(0.3), Y(0.6), 'x + y ≤ 5'),
+    ]),
+    panel(202, 16, '2. Many best plans', (X, Y) => [
+      area([[0, 0], [0, 4], [2, 4], [6, 0]], X, Y), line(X(0), Y(4), X(7), Y(4)), line(X(0), Y(6), X(6), Y(0)),
+      line(X(2), Y(4), X(6), Y(0), ' stroke-width="4"').replace(' stroke-width="1.5"', ''),
+      line(X(0.4), Y(6.4), X(6.8), Y(0), ' stroke-dasharray="5 4"'),
+      `<circle cx="${X(2)}" cy="${Y(4)}" r="4"/>`, `<circle cx="${X(6)}" cy="${Y(0)}" r="4"/>`,
+      label(X(4.6), Y(2.8), 'Z = 30'), label(X(0.3), Y(1), 'x + y ≤ 6'), label(X(7.2), Y(3.8), 'y ≤ 4'),
+    ]),
+    panel(12, 186, '3. No plan', (X, Y) => [
+      area([[0, 0], [0, 3], [3, 0]], X, Y), area([[5, 0], [5, 6], [9.4, 6], [9.4, 0]], X, Y), line(X(0), Y(3), X(3), Y(0)), line(X(5), Y(0), X(5), Y(6.4)),
+      label(X(0.3), Y(3.6), 'x + y ≤ 3'), label(X(6), Y(3), 'x ≥ 5'),
+    ]),
+    panel(202, 186, '4. No end', (X, Y) => [
+      area([[0, 3], [0, 4], [9.4, 4], [9.4, 0], [3, 0]], X, Y), line(X(0), Y(4), X(9.6), Y(4)), line(X(0), Y(3), X(3), Y(0)),
+      line(X(4), Y(1.2), X(8.6), Y(1.2)), `<polygon points="${X(9.2)},${Y(1.2)} ${X(8.5)},${Y(1.5)} ${X(8.5)},${Y(0.9)}"/>`,
+      label(X(4.4), Y(1.6), 'Z rises'), label(X(6.6), Y(4.4), 'y ≤ 4'), label(X(2), Y(2.8), 'x + y ≥ 3'),
+    ]),
+  ].join('');
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 370 326"><g fill="currentColor" font-size="12">${body}</g></svg>`;
 })();
 
 const twoMarks = (q: Question): Question => ({ ...q, marks: 2 });
@@ -110,23 +152,16 @@ const lessonQs = lessonChecks(T, checks).map(twoMarks);
 
 const lesson: LessonBlock[] = [
   {
-    type: 'text',
+    type: 'example',
+    title: 'One plan, many limits: from words to a model',
     md: [
-      '**One plan, many limits**',
       'A small workshop has carving hours, weaving hours and a shop that takes only so many trays. Each of them limits the plan. Which plan earns the most? **Linear programming** answers this. A linear programme has four parts:',
       '- **Decision variables**: the quantities to be chosen, such as x trays and y baskets.',
       '- **Objective**: what is to be made highest or lowest, written Z.',
       '- **Constraints**: the limits. Each is a line with ≤ (no more than), ≥ (at least) or =.',
       '- **Non-negativity**: x ≥ 0 and y ≥ 0, since nobody can make −5 trays.',
       '',
-      'Where it is used: product mix, blends and diets, transport, staff rosters, advertising plans, cutting of sheets with little waste, and make-or-buy choices.',
-    ].join('\n'),
-  },
-  {
-    type: 'example',
-    title: 'Worked example: from words to a model',
-    md: [
-      'Rohini Crafts makes trays and baskets. The table shows the hours for one piece. The shop takes at most 40 trays a week. A tray contributes ₹ 50 and a basket ₹ 40.',
+      '**Worked example.** Rohini Crafts makes trays and baskets. The table shows the hours for one piece. The shop takes at most 40 trays a week. A tray contributes ₹ 50 and a basket ₹ 40.',
       '',
       'Let x be the number of trays and y the number of baskets in a week.',
       '**Maximise Z = 50x + 40y**',
@@ -191,16 +226,21 @@ const lesson: LessonBlock[] = [
   },
   { type: 'check', question: lessonQs[1] as Question },
   {
+    type: 'diagram',
+    svg: casesPicture,
+    alt: 'Four small graphs with shaded regions. 1, idle limit: the region of x + y ≤ 5 is a triangle at the origin, and the line 3x + 4y = 24 passes outside it. 2, many best plans: a dashed profit line, Z = 30, runs side by side with the edge from (2, 4) to (6, 0), and the whole edge is marked. 3, no plan: the area below x + y = 3 and the area to the right of x = 5 do not meet. 4, no end: the region between x + y = 3 and y = 4 is open to the right, and an arrow shows that Z rises that way.',
+  },
+  {
     type: 'text',
     md: [
       '**What is left over?**',
       'Put the best plan into each limit. Rohini Crafts uses 2 × 30 + 40 = 100 carving hours and 30 + 2 × 40 = 110 weaving hours. Both limits are **binding**. Of the 40 trays the shop would take, 10 are not made. This is the **slack** of that limit. What a plan gives above an “at least” limit is called **surplus**.',
       '',
-      '**Special cases**',
-      '- **Redundant limit**: its line lies wholly outside the region. Leave it out, and nothing changes.',
-      '- **Many best plans**: the profit line runs along an edge.',
-      '- **No feasible plan**: the limits contradict each other.',
-      '- **No end (unbounded)**: the region is open and Z rises in that direction. In real life a limit has been forgotten.',
+      '**Special cases (the four pictures)**',
+      '- **Redundant limit** (1): its line lies wholly outside the region. A plan that keeps x + y ≤ 5 keeps 3x + 4y ≤ 24 as well. Leave the second one out, and nothing changes.',
+      '- **Many best plans** (2): the profit line runs along an edge. With Z = 5x + 5y, the corners (2, 4) and (6, 0) both earn 30, and so does each plan between them, such as (4, 2).',
+      '- **No feasible plan** (3): the limits contradict each other. If x is 5 or more, x + y cannot be 3 or less.',
+      '- **No end (unbounded)** (4): the region is open, and Z = 2x + y rises without end in that direction. In real life a limit has been forgotten. An open region does no harm if Z is best at its near side, as in the feed example.',
       '',
       '**What the method takes for granted**',
       '- **Proportion**: ten units use ten times the hours of one. No discounts, no learning.',
@@ -209,7 +249,7 @@ const lesson: LessonBlock[] = [
       '- **Known figures**: every hour, cost and contribution is certain and stays the same for the period.',
       '- **One aim**: a second aim has to be written as a limit.',
       '',
-      'A graph has two axes, so this method serves two variables. For three or more, firms use the **simplex method**, which moves from corner to corner in a table.',
+      'A graph has two axes, so this method serves two variables. For three or more, firms use the **simplex method**, which moves from corner to corner in a table. Linear programmes serve for product mix, blends and diets, transport, staff rosters, advertising plans, cutting of sheets with little waste, and make-or-buy choices.',
     ].join('\n'),
   },
 ];
