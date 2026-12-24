@@ -47,4 +47,22 @@ describe('C40 written units', () => {
     // The budget line at 7,680 hours is 1,25,000 + 6,800 = 1,31,800, and 3,100 more was spent.
     expect(values(s)).toEqual({ hours: 7680, rate: 10, efficiency: 1800, cost: 4900, variable: 79_900, total: 134_900 });
   });
+
+  it('follows a slip that turns the direction of efficiency: unfinished units left out', () => {
+    let turned = 0;
+    sweep(unit(1), (s) => {
+      const [box, right] = [(id: string) => s.checkpoints.find((c) => c.id === id)!, values(s)];
+      const units = Number(/completed ([\d,]+) units/.exec(s.prompt.text)![1]!.replace(/,/g, ''));
+      const incurred = Number(/Variable overheads of ₹ ([\d,]+) were/.exec(s.prompt.text)![1]!.replace(/,/g, ''));
+      const own: Record<string, number> = { ...right, units };
+      for (const id of ['absorbed', 'efficiency', 'cost']) own[id] = box(id).fromOwn!(own);
+      expect(own.cost).toBeCloseTo(Math.abs(own.absorbed! - incurred), 6);
+      if (Math.abs(own.absorbed! - right.absorbed!) > right.efficiency! && /favourable/.test(box('efficiency').label)) turned += 1;
+    });
+    expect(turned).toBeGreaterThan(20);
+  });
+
+  it('names no maker after another trade', () => {
+    for (const u of units) sweep(u, (s) => expect(s.prompt.text).not.toMatch(/Chemicals|Foods|Coatings|Oils|Polymers|Soaps|Paints|Extracts/));
+  });
 });

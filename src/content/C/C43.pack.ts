@@ -51,7 +51,6 @@ const middle = BUDGET + V.price + V.volume;
 export const ACTUAL = middle + costs;
 const atContribution = (ACT.made - ACT.planned) * (profit + unit.fo);
 const n = (x: number) => r(x).replace('₹ ', '');
-const way = (x: number) => `${r(Math.abs(x))} ${x > 0 ? 'favourable' : 'adverse'}`;
 const col = (x: number) => `${n(Math.abs(x))} ${x > 0 ? 'favourable' : 'adverse'}`;
 const twoMarks = (q: Question): Question => ({ ...q, marks: 2 });
 
@@ -73,15 +72,15 @@ const checks: WrittenQuestion[] = [
   {
     conceptId: 'c6',
     difficulty: 'medium',
-    text: 'The buyer of Nandi Lanterns is proud of a material price variance of ₹ 3,800 favourable. The works manager shows that the cheap steel caused the 100 kg of waste and the 100 lost hours. What did the purchase bring the firm on balance?',
-    hints: ['An hour lost costs wages, variable overheads and fixed overheads at standard rates.'],
-    working: '3,800 − 100 × ₹ 30 − 100 × (₹ 40 + ₹ 10 + ₹ 20) = 3,800 − 3,000 − 7,000 = − 6,200.',
-    explanation: 'A loss of ₹ 6,200. The favourable variance and most of the adverse ones come from the same order.',
+    text: 'The buyer of Nandi Lanterns is proud of a material price variance of ₹ 3,800 favourable. The works manager shows that the cheap steel caused the 100 kg of waste and the 100 extra hours. What did the purchase bring the firm on balance?',
+    hints: ['Which costs rise when 100 more hours are worked for the same 900 lanterns?'],
+    working: '3,800 − 100 × ₹ 30 − 100 × (₹ 40 + ₹ 10) = 3,800 − 3,000 − 5,000 = − 4,200.',
+    explanation: 'A loss of ₹ 4,200. The extra hours also make fixed overhead efficiency ₹ 2,000 worse, but capacity ₹ 2,000 better, so they change nothing there.',
     choices: [
-      ['A gain of ₹ 3,800', 'Judged the purchase by the price alone.', 'It also led to waste and lost hours.', 'key'],
-      ['A gain of ₹ 800', 'Stopped at the material.', 'The lost hours cost wages and overheads.'],
-      ['A loss of ₹ 3,200', 'Left out the overheads of the lost hours.', 'Two overhead efficiency variances rest on them.'],
-      'A loss of ₹ 6,200',
+      ['A gain of ₹ 3,800', 'Judged the purchase by the price alone.', 'It also led to waste and extra hours.', 'key'],
+      ['A gain of ₹ 800', 'Stopped at the material.', 'The extra hours cost wages and variable overheads.'],
+      ['A loss of ₹ 6,200', 'Counted the fixed overhead efficiency variance alone.', 'The capacity variance gains the same ₹ 2,000. The fixed overheads spent have not changed.'],
+      'A loss of ₹ 4,200',
     ],
   },
 ];
@@ -155,6 +154,7 @@ const lesson: LessonBlock[] = [
       { title: 'The budgeted profit', md: 'Start at the actual profit and **take the variances out**: a favourable one comes off, and an adverse one is added.' },
       { title: 'Units sold', md: `Margin volume variance ÷ budgeted margin = units above or below the budget: ₹ 6,000 ÷ ${r(profit)} = 100 fewer.` },
       { title: 'The actual cost', md: `Standard cost of the output, less favourable and plus adverse cost variances: ${ACT.made} × ${r(cost)} + ${r(-costs)} = ${r(ACT.made * cost - costs)}.` },
+      { title: 'The net effect of one decision', md: `Add up every variance that it touched. Extra hours for the same output hurt fixed overhead efficiency and help capacity by the same sum, because the volume variance follows the output. So only wages and variable overheads are lost with the hours: ${r(STD.wage + STD.vo)} an hour here.` },
       { title: 'Several unknowns', md: 'Begin with the variance that has only one unknown in its formula. Each figure you find opens the next one.' },
     ],
   },
@@ -211,7 +211,7 @@ const cards = [
   card('c4', 'What do all cost variances add up to?', 'Standard cost of the actual output − actual cost.', '900 × ₹ 270 − ₹ 2,58,500 = ₹ 15,500 adverse.', 'Using the cost of the planned output.'),
   card('c5', 'A missing variance', 'Actual profit − budgeted profit − known variances.', 'If all but capacity are known, −12,500 − (−8,500) = ₹ 4,000 adverse.', 'Adding the known ones to the change in profit.'),
   card('c5', 'Going back to the budget', 'Actual profit − favourable + adverse variances.', '47,500 + 12,500 = ₹ 60,000.', 'Keeping the signs of the way forward.'),
-  card('c6', 'Linked variances', 'One decision that touches several lines. Judge it by the net effect.', 'Cheap steel: +3,800 − 3,000 − 7,000 = −₹ 6,200.', 'Praising the buyer for the price alone.'),
+  card('c6', 'Linked variances', 'One decision that touches several lines. Judge it by the net effect.', 'Cheap steel: +3,800 − 3,000 − 5,000 = −₹ 4,200.', 'Praising the buyer for the price alone.'),
   card('c6', 'Controllable or not?', 'Ask whether a manager in the firm could have changed the cause. A new tax or a flood is reported but not blamed on anyone.', 'A rise in the minimum wage: change the standard.', 'Blaming the place where the variance shows.'),
   card('c7', 'Management by exception', 'Attention goes to variances beyond a set limit, in either direction. The rest are left alone.', 'Limit: ₹ 5,000 or 5% of standard cost.', 'Looking only at adverse variances.'),
   card('c7', 'Is it worth looking into?', 'Chance × (saving − cost of putting right) must exceed the cost of looking.', '40% × ₹ 8,000 = ₹ 3,200, against ₹ 2,000.', 'Taking the repair as a certain cost.'),
@@ -251,14 +251,14 @@ const written: WrittenQuestion[] = [
   {
     conceptId: 'c6',
     difficulty: 'medium',
-    text: 'A works manager replaces six skilled workers by six beginners at a lower wage. The labour rate variance is ₹ 9,000 favourable, labour efficiency ₹ 7,000 adverse, and overhead efficiency ₹ 4,000 adverse. How should this be reported?',
+    text: 'A works manager replaces six skilled workers by six beginners at a lower wage. The labour rate variance is ₹ 9,000 favourable, labour efficiency ₹ 7,000 adverse, and variable overhead efficiency ₹ 4,000 adverse. Output did not change. How should this be reported?',
     hints: ['Do the three figures have one cause?'],
     working: '9,000 − 7,000 − 4,000 = − 2,000.',
     explanation: 'As one decision with a net cost of ₹ 2,000. There may be a case for waiting, as beginners learn, but the first month did not pay.',
     choices: [
       'As one decision that cost ₹ 2,000 on balance',
       ['As a saving of ₹ 9,000 and two separate losses', 'Kept apart what hangs together.', 'The slower work is the other side of the lower wage.', 'key'],
-      ['As a saving of ₹ 2,000 on labour', 'Left out the overheads.', 'The same lost hours took ₹ 4,000 of overheads.'],
+      ['As a saving of ₹ 2,000 on labour', 'Left out the overheads.', 'The same extra hours took ₹ 4,000 of variable overheads.'],
       ['As a loss of ₹ 11,000 from slow work', 'Left out the lower wage.', 'The beginners were also paid ₹ 9,000 less.'],
     ],
   },

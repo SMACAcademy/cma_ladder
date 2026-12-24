@@ -46,8 +46,8 @@ describe('C42 sales variances: templates', () => {
         const [low, high] = [cap(q, /Another ([\d,]+) went/), cap(q, /and ([\d,]+) were sold at a premium/)];
         return say(low * list * (1 - pc(q)[0]! / 100) + high * list * (1 + pc(q)[1]! / 100) - (low + high) * list);
       },
-      'C42.mix-by-value': (q) => say(averages(q, (r) => r[1]!, 2).mix),
-      'C42.quantity-by-value': (q) => say(averages(q, (r) => r[1]!, 2).quantity),
+      'C42.mix-by-value': (q) => say(averages(q, (r) => r[1]!, 3).mix),
+      'C42.quantity-by-value': (q) => say(averages(q, (r) => r[1]!, 3).quantity),
       'C42.mix-by-margin': (q) => say(averages(q, margin, 3).mix),
       'C42.margin-mix-of-three-products': (q) => say(averages(q, margin, 3).mix),
       'C42.volume-by-contribution': (q) => {
@@ -100,5 +100,22 @@ describe('C42 sales variances: templates', () => {
         for (const r of rows(q)) expect(margin(r)).toBeGreaterThan(0);
         expect(answerOf(q)).toMatch(/^₹ [\d,]+ (adverse|favourable)$/);
       }
+  });
+
+  it('by value, the option worked on the profit a unit can be found from the table', () => {
+    let seen = 0;
+    for (const [id, part] of [['C42.mix-by-value', 'mix'], ['C42.quantity-by-value', 'quantity']] as const)
+      for (let seed = 1; seed <= 200; seed++) {
+        const q = build<McqQuestion>(templates, id, seed);
+        const slip = q.errors.find((e) => e.mistake === 'Used the profit a unit.');
+        if (!slip) continue;
+        seen += 1;
+        expect(q.options.find((o) => o.id === slip.value)!.text).toBe(say(averages(q, margin, 3)[part]));
+      }
+    expect(seen).toBeGreaterThan(50);
+  });
+
+  it('no sentence says “A adverse”', () => {
+    for (const t of templates) for (let seed = 1; seed <= 60; seed++) expect(JSON.stringify(build(templates, t.id, seed))).not.toMatch(/\bA adverse|\ba adverse/);
   });
 });

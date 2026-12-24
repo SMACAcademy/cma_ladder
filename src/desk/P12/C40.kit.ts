@@ -1,6 +1,9 @@
 /** Shared by the written questions on overhead and sales variances and on profit (C40 to C43): amounts with their direction, statements and small checks. */
 import type { Rng } from '@/generators/rng';
 
+/** Makers whose names say nothing of their trade, as each may make any kind of goods. */
+export const pickFirm = (rng: Rng): string => rng.pick(['Arunodaya Works', 'Kesari Makers', 'Narmada Products', 'Sahyadri Products', 'Tapti Industries', 'Vaigai Industries', 'Ganga Makers', 'Malwa Works', 'Indravati Industries', 'Kaveri Products']);
+
 export { AMOUNT_ONLY, follow, side, tag, towards, way } from '../P08/C25.kit';
 export { grab, rupeeCheck, statement, unitCheck } from '../P08/C22.kit';
 

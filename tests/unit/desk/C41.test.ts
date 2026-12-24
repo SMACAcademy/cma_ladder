@@ -53,4 +53,20 @@ describe('C41 written units', () => {
     // 3 hours a unit; 3,600 budgeted, 3,720 standard and 3,780 worked hours at 19 and 31.
     expect(values(s)).toEqual({ varSpend: 71_820 - 69_720, varPace: 60 * 19, fixSpend: 3300, fixPace: 60 * 31, fixCap: 180 * 31, total: 3720 * 50 - 178_020 });
   });
+
+  it('follows a slip in the overheads absorbed through to the cost variance, even if efficiency turns round', () => {
+    sweep(unit(1), (s) => {
+      const box = (id: string) => s.checkpoints.find((c) => c.id === id)!;
+      const incurred = Number(cells(s)[5]!.split(' | ')[1]!.replace(/[₹ ,]/g, ''));
+      for (const factor of [0.8, 1.2]) {
+        const own: Record<string, number> = { ...values(s), absorbed: values(s).absorbed! * factor };
+        for (const id of ['efficiency', 'cost']) own[id] = box(id).fromOwn!(own);
+        expect(own.cost).toBeCloseTo(Math.abs(own.absorbed! - incurred), 4);
+      }
+    });
+  });
+
+  it('says which hours the variable expenditure and the capacity variance use', () => {
+    expect(deskSheet(unit(4), 1).conventions.join(' ')).toMatch(/expenditure variance is worked on the hours worked.*hours worked with the budgeted hours/);
+  });
 });

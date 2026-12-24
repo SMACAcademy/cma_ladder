@@ -119,7 +119,7 @@ const lesson: LessonBlock[] = [
       'The same words are used for different sums, so say what you compare.',
       `- **With or without a calendar variance.** If the change in days is not shown apart, capacity is measured against the ${n(hours)} hours of the budget: (${n(MONTH.worked)} − ${n(hours)}) × ${r(rate)} = ₹ 20,000 adverse. That is capacity and calendar in one. Never report ₹ 20,000 **and** a calendar variance: the holiday would be counted twice.`,
       `- **Hours or units.** On units, volume is (${n(MONTH.made)} − 2,000) × ${r(rate * MONTH.per)} = ${way(V.volume)}, as before. Hours are needed only to split it. On units, efficiency compares the output with what the hours worked should have yielded.`,
-      '- **Names.** The expenditure variance is also called the budget or spending variance. The cost variance is the over- or under-absorption.',
+      '- **Names.** The expenditure variance is also called the budget or spending variance. The cost variance is the over- or under-absorption. The capacity variance is also called the idle capacity variance, and what is left of it when the calendar is shown apart the revised capacity variance.',
       '- **A part of a year.** If the budget is for a year, bring overheads and output to the period first. State whether it is a twelfth, or a number of weeks or days.',
       '',
       '**The control ratios say the same**',

@@ -63,9 +63,9 @@ describe('C43 reconciling profit and reading variances: templates', () => {
       'C43.actual-cost-from-the-variances': (q) => rupee(cap(q, /and ([\d,]+) were made/) * rs(q)[0]! - good(lines(q)) + bad(lines(q))),
       'C43.net-effect-of-a-decision': (q) => {
         // What was paid against what the good material and the usual hours would have cost.
-        const [cheap = NaN, std = NaN, wage = NaN, vo = NaN, fo = NaN] = rs(q);
-        const [kg, waste, hours] = [cap(q, /bought ([\d,]+) kg/), cap(q, /to (\d+) kg of extra/), cap(q, /and (\d+) lost/)];
-        return say((kg - waste) * std - kg * cheap - hours * wage - hours * vo - hours * fo);
+        const [cheap = NaN, std = NaN, wage = NaN, vo = NaN] = rs(q);
+        const [kg, waste, hours] = [cap(q, /bought ([\d,]+) kg/), cap(q, /to (\d+) kg of extra/), cap(q, /and (\d+) extra labour/)];
+        return say((kg - waste) * std - kg * cheap - hours * wage - hours * vo);
       },
       'C43.chance-that-makes-it-worthwhile': (q) => {
         const [look = NaN, repair = NaN, monthly = NaN] = rs(q);
@@ -80,5 +80,26 @@ describe('C43 reconciling profit and reading variances: templates', () => {
       const q = build<McqQuestion>(templates, 'C43.actual-cost-from-the-variances', seed);
       expect(lines(q)['Fixed overhead volume']! > 0).toBe(cap(q, /and ([\d,]+) were made/) > cap(q, /unit\. ([\d,]+) units were/));
     }
+  });
+
+  it('extra hours for the same output cost no fixed overheads, and the option that counts them is explained', () => {
+    let seen = 0;
+    for (let seed = 1; seed <= 200; seed++) {
+      const q = build<McqQuestion>(templates, 'C43.net-effect-of-a-decision', seed);
+      const slip = q.errors.find((e) => e.mistake === 'Counted the fixed overhead efficiency variance alone.');
+      if (!slip) continue;
+      seen += 1;
+      const value = (id: unknown) => {
+        const m = /₹ ([\d,]+) (adverse|favourable)/.exec(q.options.find((o) => o.id === id)!.text)!;
+        return (m[2] === 'adverse' ? -1 : 1) * n(m[1]);
+      };
+      expect(value(q.answer) - value(slip.value)).toBe(cap(q, /and (\d+) extra labour/) * rs(q)[4]!);
+    }
+    expect(seen).toBeGreaterThan(50);
+  });
+
+  it('where volume and cost lines are mixed, a wrong direction is explained by the profit', () => {
+    for (const id of ['C43.the-missing-variance', 'C43.each-variance-once', 'C43.net-effect-of-a-decision'])
+      for (let seed = 1; seed <= 60; seed++) expect(JSON.stringify(build<McqQuestion>(templates, id, seed).errors)).not.toMatch(/Actual above standard/);
   });
 });

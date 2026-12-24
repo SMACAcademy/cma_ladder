@@ -19,6 +19,11 @@ describe('C43 topic pack', () => {
     expect(120_000 - 60_000 + 9000 - 12_000 + 3800 - 3000 - 2800 - 4000 - 2000 - 1500).toBe(ACTUAL);
     // The card on all cost variances, and the purchase of cheap steel.
     expect(900 * 270 - 258_500).toBe(-15_500);
-    expect(3800 - 100 * 30 - 100 * 70).toBe(-6200);
+    // With standard steel: 1,800 kg at 30, and 2,700 hours at the wage and the overhead rate that were paid. Fixed overheads stay.
+    const good = 900 * 340 - 1800 * 30 - 2700 * 41 - (ACT.vo - 100 * 10) - ACT.fo;
+    // The purchase cost 4,200 at standard rates, and 100 more for the higher wage of the extra hours.
+    expect(3800 - 100 * 30 - 100 * (40 + 10)).toBe(-4200);
+    expect(ACTUAL - good).toBe(-4200 - 100);
+    expect(JSON.stringify(pack)).toContain('−₹ 4,200');
   });
 });

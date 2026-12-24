@@ -64,4 +64,10 @@ describe('C43 written units', () => {
     });
     expect([stories.size, ends.size]).toEqual([4, 3]);
   });
+
+  it('a slip in the budgeted profit a unit moves the volume variance as well', () => {
+    const s = deskSheet(unit(1), 11);
+    // 60 a unit in place of 75: 1,620 units at 60, and 1,620 × 5 for the price.
+    expect(s.checkpoints.find((c) => c.id === 'middle')!.fromOwn!({ budget: 1500 * 60 })).toBeCloseTo(1620 * 60 + 1620 * 5, 6);
+  });
 });

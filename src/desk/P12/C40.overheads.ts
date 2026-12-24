@@ -2,8 +2,8 @@
 import { variableOverhead } from '@/engine/costing/overheadSales';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
-import { AMOUNT_ONLY, add, apart, directed, eitherWay, follow, grab, rupeeCheck, sign, statement, tag, towards, unitCheck, way } from './C40.kit';
-import { agrees, clean, figure, inr, num, pickFirm, pickMonth, step, unitsFor } from './kit';
+import { AMOUNT_ONLY, add, apart, directed, eitherWay, follow, grab, pickFirm, rupeeCheck, sign, statement, tag, towards, unitCheck, way } from './C40.kit';
+import { agrees, clean, figure, inr, num, pickMonth, step, unitsFor } from './kit';
 
 const unitOf = unitsFor('C40');
 const ON_HOURS = 'Variable overheads are absorbed on direct labour hours. The expenditure variance is worked on the hours actually worked.';
@@ -48,7 +48,7 @@ function buildAll(rng: Rng): DeskSheet | null {
       rupeeCheck('absorbed', 'Variable overheads absorbed', standard * rate, 'Complete units × standard hours × standard rate.', (own) => (own.units ?? 0) * per * rate),
       rupeeCheck('expenditure', towards('Expenditure variance', v.expenditure), Math.abs(v.expenditure), 'Hours worked × standard rate, against the overheads incurred. Leave out the hours of the power cut.'),
       rupeeCheck('efficiency', towards('Efficiency variance', v.efficiency), Math.abs(v.efficiency), 'Overheads absorbed against the allowance for the hours worked.', (own) => Math.abs((own.absorbed ?? 0) - worked * rate)),
-      rupeeCheck('cost', towards('Cost variance', v.cost), Math.abs(v.cost), 'Expenditure and efficiency together, each with its direction.', follow({ expenditure: v.expenditure, efficiency: v.efficiency })),
+      rupeeCheck('cost', towards('Cost variance', v.cost), Math.abs(v.cost), 'Expenditure and efficiency together, each with its direction.', (own) => Math.abs(Math.sign(v.expenditure) * (own.expenditure ?? 0) + Math.sign((own.absorbed ?? 0) - worked * rate) * (own.efficiency ?? 0))),
       rupeeCheck('manager', `${gap > 0 ? 'Saving' : 'Loss'} reported by the manager`, Math.abs(gap), 'The original budget against the overheads incurred.'),
     ],
     answer: [

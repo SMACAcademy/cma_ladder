@@ -11,7 +11,7 @@ const STORIES: readonly Story[] = [
     text: 'The buyer took a cheaper grade of material. Much of it was wasted, and work on it was slow.',
     name: 'the cheaper material',
     helps: 'The material price variance is favourable, because each kilogram cost less than the standard.',
-    hurts: 'Material usage is adverse through the waste. Labour efficiency and the efficiency variances of variable and fixed overheads are adverse through the slow work.',
+    hurts: 'Material usage is adverse through the waste. Labour efficiency and the efficiency variances of variable and fixed overheads are adverse through the slow work. If more hours were worked for the same output, the capacity variance gains what fixed overhead efficiency loses.',
     who: 'The buyer should explain all of them, although most stand in the report of the works.',
     lines: ['Favourable material price variance', 'Adverse usage and adverse efficiency of labour and overheads'],
   },
@@ -19,7 +19,7 @@ const STORIES: readonly Story[] = [
     text: 'To save wages, beginners took the place of skilled workers. They needed more time and spoiled some material.',
     name: 'the use of beginners',
     helps: 'The labour rate variance is favourable, because beginners are paid less an hour.',
-    hurts: 'Labour efficiency and the efficiency variances of the overheads are adverse through the extra hours. Material usage is adverse through the spoiled material.',
+    hurts: 'Labour efficiency and the efficiency variances of the overheads are adverse through the extra hours. Material usage is adverse through the spoiled material. If more hours were worked for the same output, the capacity variance gains what fixed overhead efficiency loses.',
     who: 'Whoever placed the workers should explain all of them, and not the beginners.',
     lines: ['Favourable labour rate variance', 'Adverse efficiency of labour and overheads, and adverse usage'],
   },
@@ -96,7 +96,7 @@ function build(rng: Rng): DeskSheet {
     ],
     watch: [
       'Name each variance in full, with its direction. “Costs went up” earns little.',
-      'Follow the lost hours into the overheads. They are easily forgotten.',
+      'Follow the extra hours into the overheads. They are easily forgotten.',
       'In (b), explain each rule in a sentence. A list of words is not enough.',
     ],
   };

@@ -239,7 +239,7 @@ const written: WrittenQuestion[] = [
     difficulty: 'complex',
     text: 'To cut costs, a foreman stopped the weekly oiling of the machines. In the first month the variable overhead expenditure variance was ₹ 3,000 favourable. In the third month the machines ran slowly, and wages and variable overheads showed adverse efficiency variances of ₹ 9,500 in all. How should the first variance be read?',
     hints: ['Set the saving beside what it led to.'],
-    working: 'Three months of saving: at most ₹ 9,000. Loss in the third month alone: ₹ 9,500, and it may go on.',
+    working: 'Three months of saving at ₹ 3,000 each: ₹ 9,000. Loss in the third month alone: ₹ 9,500, and it may go on.',
     explanation: 'As a cost put off and not saved. A favourable variance has to be explained just like an adverse one.',
     choices: [
       'As a cost put off, which came back larger as lost hours',

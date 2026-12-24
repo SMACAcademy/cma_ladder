@@ -46,4 +46,16 @@ describe('C42 written units', () => {
     expect(s.prompt.text).toMatch(/market of 24,000 units and planned to hold 15% .* at 27,000 units/);
     expect(values(s)).toEqual({ planned: 3600 * 90, price: 38_700, volume: 270 * 90, steady: 4050, size: 450 * 90, share: 180 * 90 });
   });
+
+  it('follows a slip in the standard sales, even if the volume variance turns round', () => {
+    sweep(unit(1), (s) => {
+      const rows = s.prompt.tables![0]!.rows.map((r) => r.slice(1).map((x) => Number(x.replace(/[₹ ,]/g, '')))) as [number, number, number, number][];
+      const [budget, actual] = [rows.reduce((t, r) => t + r[0] * r[1], 0), rows.reduce((t, r) => t + r[2] * r[3], 0)];
+      for (const factor of [0.7, 1.3]) {
+        const own: Record<string, number> = { ...values(s), standard: values(s).standard! * factor };
+        for (const id of ['price', 'volume', 'total']) own[id] = s.checkpoints.find((c) => c.id === id)!.fromOwn!(own);
+        expect(own.total).toBeCloseTo(Math.abs(actual - budget), 4);
+      }
+    });
+  });
 });

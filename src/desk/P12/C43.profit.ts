@@ -2,8 +2,8 @@
 import { fixedOverhead, salesVariances, variableOverhead } from '@/engine/costing/overheadSales';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
-import { AMOUNT_ONLY, add, apart, directed, eitherWay, follow, grab, rupeeCheck, sign, statement, tag, towards, unitCheck, way } from './C40.kit';
-import { agrees, clean, figure, inr, num, pickFirm, pickMonth, step, unitsFor } from './kit';
+import { AMOUNT_ONLY, add, apart, directed, eitherWay, follow, grab, pickFirm, rupeeCheck, sign, statement, tag, towards, unitCheck, way } from './C40.kit';
+import { agrees, clean, figure, inr, num, pickMonth, step, unitsFor } from './kit';
 
 const unitOf = unitsFor('C43');
 const ALL_SOLD = 'All that was made was sold, and there was no opening or closing stock.';
@@ -54,7 +54,7 @@ function buildFull(rng: Rng): DeskSheet | null {
     conventions: [BY_MARGIN, 'Fixed overheads are absorbed on labour hours. Split their volume variance into efficiency and capacity. There are no variable overheads.', ALL_SOLD, AMOUNT_ONLY],
     checkpoints: [
       rupeeCheck('budget', 'Budgeted profit', budget, 'Budgeted units × (price − standard cost of material, labour and overheads).'),
-      rupeeCheck('middle', 'Profit on actual sales at standard cost', middle, 'Budgeted profit with the sales price and the margin volume variance.', (own) => (own.budget ?? 0) + sales),
+      rupeeCheck('middle', 'Profit on actual sales at standard cost', middle, 'Budgeted profit with the sales price and the margin volume variance.', (own) => ((own.budget ?? 0) * made) / planned + s.price),
       rupeeCheck('material', towards('Material variances together', material), Math.abs(material), 'Price on the kilograms used, and usage at the standard price.'),
       rupeeCheck('labour', towards('Labour variances together', labour), Math.abs(labour), 'Rate on the hours worked, and efficiency at the standard rate.'),
       rupeeCheck('overheads', towards('Fixed overhead variances together', f.cost), Math.abs(f.cost), 'Expenditure, efficiency and capacity, each with its direction.'),

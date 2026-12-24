@@ -2,8 +2,8 @@
 import { revisedUnits, salesVariances, type ProductSales } from '@/engine/costing/overheadSales';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
-import { AMOUNT_ONLY, add, apart, eitherWay, follow, grab, rupeeCheck, statement, tag, towards, unitCheck, way } from './C40.kit';
-import { agrees, clean, figure, inr, num, pickFirm, pickMonth, step, unitsFor } from './kit';
+import { AMOUNT_ONLY, add, apart, eitherWay, follow, grab, pickFirm, rupeeCheck, statement, tag, towards, unitCheck, way } from './C40.kit';
+import { agrees, clean, figure, inr, num, pickMonth, step, unitsFor } from './kit';
 
 const unitOf = unitsFor('C42');
 const BY_VALUE = 'Work by **value**: units are valued at budgeted selling prices.';
@@ -43,6 +43,8 @@ function buildValue(rng: Rng): DeskSheet | null {
   const actual = add(ls.map((l) => l.sold * l.actualPrice));
   if (!apart(price, value.mix, value.quantity, value.volume, value.total)) return null;
   const [sold, bud] = [add(ls.map((l) => l.sold)), add(ls.map((l) => l.budgeted))];
+  /** The learner’s own standard sales give the direction of the volume variance, which a slip may turn round. */
+  const volumeSide = (own: Readonly<Record<string, number>>) => Math.sign((own.standard ?? 0) - value.budget);
 
   return {
     prompt: {
@@ -55,8 +57,8 @@ function buildValue(rng: Rng): DeskSheet | null {
       rupeeCheck('price', towards('Price variance', price), Math.abs(price), 'Actual sales against standard sales.', (own) => Math.abs(actual - (own.standard ?? 0))),
       rupeeCheck('volume', towards('Volume variance', value.volume), Math.abs(value.volume), 'Standard sales against budgeted sales.', (own) => Math.abs((own.standard ?? 0) - value.budget)),
       rupeeCheck('mix', towards('Mix variance', value.mix), Math.abs(value.mix), `Split the ${num(sold)} units sold in the budgeted mix. Compare with the units sold, at budgeted prices.`),
-      rupeeCheck('quantity', towards('Quantity variance', value.quantity), Math.abs(value.quantity), 'The revised units against the budgeted units, at budgeted prices.', (own) => Math.abs(Math.sign(value.volume) * (own.volume ?? 0) - value.mix)),
-      rupeeCheck('total', towards('Total sales variance', value.total), Math.abs(value.total), 'Price and volume together, each with its direction.', follow({ price, volume: value.volume })),
+      rupeeCheck('quantity', towards('Quantity variance', value.quantity), Math.abs(value.quantity), 'The revised units against the budgeted units, at budgeted prices.', (own) => Math.abs(volumeSide(own) * (own.volume ?? 0) - value.mix)),
+      rupeeCheck('total', towards('Total sales variance', value.total), Math.abs(value.total), 'Price and volume together, each with its direction.', (own) => follow({ price: actual - (own.standard ?? 0), volume: volumeSide(own) })(own)),
     ],
     answer: [
       {
@@ -144,7 +146,7 @@ function buildMargin(rng: Rng): DeskSheet | null {
       rupeeCheck('mix', towards('Margin mix variance', margin.mix), Math.abs(margin.mix), 'Units sold against the same total in the budgeted mix, at budgeted margins.'),
       rupeeCheck('quantity', towards('Margin quantity variance', margin.quantity), Math.abs(margin.quantity), 'The total sold in the budgeted mix against the budget, at budgeted margins.'),
       rupeeCheck('volume', towards('Margin volume variance', margin.volume), Math.abs(margin.volume), 'Mix and quantity together, each with its direction.', follow({ mix: margin.mix, quantity: margin.quantity })),
-      rupeeCheck('profit', 'Profit on actual sales at standard cost', actual, 'Budgeted profit, moved by the price and the volume variance.', (own) => (own.budget ?? 0) + Math.sign(price) * (own.price ?? 0) + Math.sign(margin.volume) * (own.volume ?? 0)),
+      rupeeCheck('profit', 'Profit on actual sales at standard cost', actual, 'Budgeted profit, moved by the price and the volume variance.', (own) => (own.budget ?? 0) + Math.sign(price) * (own.price ?? 0) + Math.sign(Math.sign(margin.mix) * (own.mix ?? 0) + Math.sign(margin.quantity) * (own.quantity ?? 0)) * (own.volume ?? 0)),
     ],
     answer: [
       {

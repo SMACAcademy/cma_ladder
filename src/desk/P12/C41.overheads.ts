@@ -2,8 +2,8 @@
 import { fixedOverhead, variableOverhead } from '@/engine/costing/overheadSales';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
-import { AMOUNT_ONLY, add, apart, directed, eitherWay, follow, grab, rupeeCheck, sign, statement, tag, towards, unitCheck, way } from './C40.kit';
-import { agrees, clean, figure, inr, num, pickFirm, pickMonth, step, unitsFor } from './kit';
+import { AMOUNT_ONLY, add, apart, directed, eitherWay, follow, grab, pickFirm, rupeeCheck, sign, statement, tag, towards, unitCheck, way } from './C40.kit';
+import { agrees, clean, figure, inr, num, pickMonth, step, unitsFor } from './kit';
 
 const unitOf = unitsFor('C41');
 const ON_HOURS = 'Fixed overheads are absorbed on standard hours for the output, at budgeted overheads ÷ budgeted hours.';
@@ -54,7 +54,7 @@ function buildSix(rng: Rng): DeskSheet | null {
       rupeeCheck('efficiency', towards('Efficiency variance', v.efficiency), Math.abs(v.efficiency), 'Overheads absorbed against the hours worked at the standard rate.', (own) => Math.abs((own.absorbed ?? 0) - worked * rate)),
       rupeeCheck('capacity', towards('Capacity variance', v.capacity), Math.abs(v.capacity), 'Hours worked against workers × hours × the days really worked.'),
       rupeeCheck('calendar', towards('Calendar variance', v.calendar), Math.abs(v.calendar), 'Budgeted overheads of one day × the change in days.'),
-      rupeeCheck('cost', towards('Cost variance', v.cost), Math.abs(v.cost), 'All four variances together, each with its direction.', follow({ expenditure: v.expenditure, efficiency: v.efficiency, capacity: v.capacity, calendar: v.calendar })),
+      rupeeCheck('cost', towards('Cost variance', v.cost), Math.abs(v.cost), 'All four variances together, each with its direction.', (own) => follow({ expenditure: v.expenditure, efficiency: (own.absorbed ?? 0) - worked * rate, capacity: v.capacity, calendar: v.calendar })(own)),
     ],
     answer: [
       {
@@ -137,7 +137,7 @@ function buildYear(rng: Rng): DeskSheet | null {
     },
     conventions: ['Fixed overheads are absorbed on units, at budgeted overheads ÷ budgeted units.', 'On units, the capacity variance compares the standard output of the hours worked with the budgeted output. The efficiency variance compares the output with the standard output of the hours worked.', AMOUNT_ONLY],
     checkpoints: [
-      unitCheck('planned', 'Budgeted output of the period, in units', planned, `The yearly output × ${part}/${weeks}. Do not take a twelfth.`),
+      unitCheck('planned', 'Budgeted output of the period', planned, `The yearly output × ${part}/${weeks}. Do not take a twelfth.`),
       rupeeCheck('absorbed', 'Fixed overheads absorbed', units * rate, 'Units made × rate a unit. The rate is the same for a year and for a week.'),
       rupeeCheck('volume', towards('Volume variance', v.volume), Math.abs(v.volume), 'Units made against the budgeted units of the period, at the rate a unit.', (own) => Math.abs((own.absorbed ?? 0) - (own.planned ?? 0) * rate)),
       rupeeCheck('capacity', towards('Capacity variance', v.capacity), Math.abs(v.capacity), 'Hours worked × standard output an hour, against the budgeted units.', (own) => Math.abs(worked * pace - (own.planned ?? 0)) * rate),
@@ -315,7 +315,7 @@ function buildBoth(rng: Rng): DeskSheet | null {
         },
       ],
     },
-    conventions: ['Both kinds of overheads are absorbed on standard hours for the output. The month had the budgeted number of working days.', AMOUNT_ONLY],
+    conventions: ['Both kinds of overheads are absorbed on standard hours for the output. The month had the budgeted number of working days.', 'The variable overhead expenditure variance is worked on the hours worked. The capacity variance compares the hours worked with the budgeted hours.', AMOUNT_ONLY],
     checkpoints: [
       rupeeCheck('varSpend', towards('Variable overheads: expenditure variance', v.expenditure), Math.abs(v.expenditure), 'Hours worked × variable rate, against the amount spent.'),
       rupeeCheck('varPace', towards('Variable overheads: efficiency variance', v.efficiency), Math.abs(v.efficiency), 'Standard hours for the output less hours worked, at the variable rate.'),

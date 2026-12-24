@@ -287,6 +287,7 @@ const unitsBasis = signedTemplate({
   id: 'C41.efficiency-in-units',
   conceptId: 'c4',
   difficulty: 'medium',
+  flip: HOURS_FLIP,
   build(rng) {
     const p = pickProduct(rng);
     const pace = rng.int(4, 15);
@@ -378,7 +379,7 @@ const stoppages = signedTemplate({
           ['Hours lost by running slowly', String(slow)],
         ]),
       ],
-      conventions: [FO_CAPACITY, 'The month had as many working days as budgeted.'],
+      conventions: [FO_CAPACITY, 'The month had as many working days as budgeted, and the budget allowed for no stoppages.'],
       hints: ['Which entries change the hours run, and which one changes only what came out of them?'],
       working: [
         { title: 'Hours not run', text: `${lost.join(' + ')} = ${down}` },

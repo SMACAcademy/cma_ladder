@@ -92,4 +92,15 @@ describe('C41 fixed overhead variances: templates', () => {
       expect(cap(q, /ran ([\d,]+) machine/) / (cap(q, /has (\d+) machines/) * cap(q, /open on (\d+) days/))).toBeLessThan(16);
     }
   });
+
+  it('on units, a wrong direction is explained by output and never by cost', () => {
+    for (let seed = 1; seed <= 100; seed++) {
+      const q = build<McqQuestion>(templates, 'C41.efficiency-in-units', seed);
+      expect(JSON.stringify(q.errors)).not.toMatch(/adverse for a cost/);
+    }
+  });
+
+  it('a log of stoppages says that the budget allowed for none', () => {
+    expect(build<McqQuestion>(templates, 'C41.capacity-from-a-log', 1).conventions.join(' ')).toMatch(/budget allowed for no stoppages/);
+  });
 });

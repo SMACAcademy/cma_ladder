@@ -14,6 +14,9 @@ export const ABSORPTION = 'Absorption costing is used: the sales margin is the p
 export const MARGINAL = 'Marginal costing is used: the sales margin is the contribution a unit, and fixed overheads are a sum for the month.';
 export const NO_STOCK = 'All that was made in the month was sold in it.';
 
+/** For lists that mix costs, volume and margins, the direction is explained by the profit. */
+const PROFIT_FLIP = { mistake: 'Read the direction the wrong way round.', why: 'A favourable variance raises the profit and an adverse one lowers it.' };
+
 const plain = (n: number) => `${count(Math.abs(n))} ${n > 0 ? 'favourable' : 'adverse'}`;
 type Entry = [name: string, amount: number];
 const list = (rows: readonly Entry[]) => table(['Variance', 'Amount (₹)'], rows.map(([name, x]) => [name, plain(x)]));
@@ -153,6 +156,7 @@ const onlyOnce = signedTemplate({
   id: 'C43.each-variance-once',
   conceptId: 'c3',
   difficulty: 'easy',
+  flip: PROFIT_FLIP,
   build(rng) {
     const all = doubled(rng);
     if (all === null) return null;
@@ -252,6 +256,7 @@ const missing = signedTemplate({
   id: 'C43.the-missing-variance',
   conceptId: 'c5',
   difficulty: 'medium',
+  flip: PROFIT_FLIP,
   build(rng) {
     const budget = rng.step(50_000, 1_50_000, 5000);
     const names = rng.shuffle([...COSTS]).slice(0, 4);
@@ -445,10 +450,15 @@ const actualCostBack = figureTemplate({
   check: (q) => grab(q, /and ([\d,]+) were made/) * (amounts(q)[0] ?? NaN) - totalOf(entries(q)),
 });
 
+/**
+ * Extra hours for the same output make fixed overhead efficiency worse and capacity better by the same amount, as the
+ * volume variance follows the output. So the net effect holds no fixed overheads.
+ */
 const oneDecision = signedTemplate({
   id: 'C43.net-effect-of-a-decision',
   conceptId: 'c6',
   difficulty: 'complex',
+  flip: PROFIT_FLIP,
   build(rng) {
     const kilos = rng.step(1000, 5000, 100);
     const [std, drop] = [rng.step(40, 120, 5), rng.int(2, 9)];
@@ -456,33 +466,35 @@ const oneDecision = signedTemplate({
     const hours = rng.step(20, 160, 10);
     const [wage, vo, fo] = [rng.step(60, 110, 5), rng.int(8, 30), rng.int(10, 40)];
     const price = kilos * drop;
-    const [use, lab, over] = [-waste * std, -hours * wage, -hours * (vo + fo)];
+    const [use, lab, over, idle] = [-waste * std, -hours * wage, -hours * vo, -hours * fo];
     const answer = price + use + lab + over;
     if (Math.abs(answer) < 300) return null;
     return {
-      text: `The buyer of ${pickFirm(rng)} bought ${count(kilos)} kg of a cheaper material at ${rupees(std - drop)} a kg in place of the standard ${rupees(std)}. All of it was used. It led to ${waste} kg of extra waste and ${hours} lost labour hours. The standard rates an hour are ${rupees(wage)} for wages, ${rupees(vo)} for variable and ${rupees(fo)} for fixed overheads. What is the net effect of the decision on the variances of the month?`,
-      conventions: ['The extra waste is included in the kilograms bought and is valued at the standard price. Overheads are absorbed on labour hours, and no other product could have been made in the lost hours.'],
-      hints: ['List every variance that the cheaper material has touched.', 'Lost hours show in three variances.'],
+      text: `The buyer of ${pickFirm(rng)} bought ${count(kilos)} kg of a cheaper material at ${rupees(std - drop)} a kg in place of the standard ${rupees(std)}. All of it was used. It led to ${waste} kg of extra waste and ${hours} extra labour hours for the same output. The standard rates an hour are ${rupees(wage)} for wages, ${rupees(vo)} for variable and ${rupees(fo)} for fixed overheads. What is the net effect of the decision on **all the variances** of the month, and so on the profit?`,
+      conventions: ['The extra waste is included in the kilograms bought and is valued at the standard price. The extra hours were worked and paid at the standard rate. Overheads are absorbed on labour hours. Output, sales and the fixed overheads spent are the same as without the decision.'],
+      hints: ['List every variance that the cheaper material has touched.', 'The extra hours touch four variances. Which two of them cancel?'],
       working: [
         { title: 'Material price', text: `${count(kilos)} × ${rupees(drop)} = ${way(price)}` },
         { title: 'Material usage', text: `${waste} × ${rupees(std)} = ${way(use)}` },
-        { title: 'Labour and overhead efficiency', text: `${hours} × (${rupees(wage)} + ${rupees(vo)} + ${rupees(fo)}) = ${way(lab + over)}` },
+        { title: 'Labour and variable overhead efficiency', text: `${hours} × (${rupees(wage)} + ${rupees(vo)}) = ${way(lab + over)}` },
+        { title: 'Fixed overheads', text: `${hours} × ${rupees(fo)}: efficiency ${way(idle)}, capacity ${way(-idle)}, together nil` },
         { title: 'Net effect', text: way(answer) },
       ],
-      explanation: `The price variance looks good at ${way(price)}. Waste and lost hours bring ${way(use + lab + over)}, so the net effect is ${way(answer)}.`,
+      explanation: `The price variance looks good at ${way(price)}. Waste and extra hours bring ${way(use + lab + over)}, so the net effect is ${way(answer)}. Fixed overheads play no part: what efficiency loses, capacity gains, because more hours were worked for the same output.`,
       answer,
       slips: [
-        err(price + use + lab, 'Left out the overheads of the lost hours.', 'Both overhead efficiency variances rest on the same hours.', true),
+        err(answer + idle, 'Counted the fixed overhead efficiency variance alone.', 'The extra hours make the capacity variance better by the same amount. The fixed overheads spent have not changed.', true),
+        err(price + use + lab, 'Left out the variable overheads of the extra hours.', 'They rise with the hours worked.'),
         err(price + use, 'Stopped at the material variances.', 'The poor material also slowed down the workers.'),
-        err(price - use - lab - over, 'Added losses to the saving.', 'Waste and lost hours are adverse.'),
+        err(price - use - lab - over, 'Added losses to the saving.', 'Waste and extra hours are adverse.'),
         err(price + lab + over, 'Left out the extra waste.', 'Each wasted kilogram costs its standard price.'),
         err(price, 'Looked at the price alone.', 'The decision has to be judged by all that it led to.'),
       ],
     };
   },
   check: (q) => {
-    const [cheap = NaN, std = NaN, wage = NaN, vo = NaN, fo = NaN] = amounts(q);
-    return grab(q, /bought ([\d,]+) kg/) * (std - cheap) - grab(q, /to (\d+) kg of extra/) * std - grab(q, /and (\d+) lost/) * (wage + vo + fo);
+    const [cheap = NaN, std = NaN, wage = NaN, vo = NaN] = amounts(q);
+    return grab(q, /bought ([\d,]+) kg/) * (std - cheap) - grab(q, /to (\d+) kg of extra/) * std - grab(q, /and (\d+) extra labour/) * (wage + vo);
   },
 });
 

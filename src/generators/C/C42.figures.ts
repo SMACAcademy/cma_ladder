@@ -204,10 +204,11 @@ function mixOf(rng: Rng, shares: readonly number[]): Line[] | null {
   });
   return lines.every((l) => l.sold >= 0.4 * l.budgeted && Number.isInteger(l.sold)) && shift.every((x) => x !== 0) ? lines : null;
 }
-const mixTable = (ls: readonly Line[], margin: boolean) =>
+/** The standard cost is shown for both methods, so that the learner has to choose the rate. */
+const mixTable = (ls: readonly Line[]) =>
   table(
-    margin ? ['Product', 'Units budgeted', 'Budgeted price (₹)', 'Standard total cost (₹)', 'Units sold'] : ['Product', 'Units budgeted', 'Budgeted price (₹)', 'Units sold'],
-    ls.map((l) => [upper(l.p.many), count(l.budgeted), count(l.price), ...(margin ? [count(l.cost)] : []), count(l.sold)]),
+    ['Product', 'Units budgeted', 'Budgeted price (₹)', 'Standard total cost (₹)', 'Units sold'],
+    ls.map((l) => [upper(l.p.many), count(l.budgeted), count(l.price), count(l.cost), count(l.sold)]),
   );
 const cellsOf = (q: McqQuestion) => (q.prompt.tables?.[0]?.rows ?? []).map((r) => r.slice(1).map((c) => readNumber(c)));
 const revisedLine = (ls: readonly Line[]) => {
@@ -242,7 +243,7 @@ function mixQuestion(o: { id: string; conceptId: string; difficulty: 'medium' | 
       const isMix = o.ask === 'mix';
       return {
         text: `${pickFirm(rng)} sells ${ls.length === 2 ? 'two' : 'three'} products. The budget and the sales for ${pickMonth(rng)} are given below. What is the sales ${o.margin ? 'margin ' : ''}${o.ask} variance?`,
-        tables: [mixTable(ls, o.margin)],
+        tables: [mixTable(ls)],
         conventions: [o.margin ? BY_MARGIN : BY_VALUE, RQ_UNITS],
         hints: ['Split the total units sold in the budgeted mix first.', isMix ? 'Compare that with what was sold, product by product.' : 'Compare that with the budget, product by product.'],
         working: [
@@ -262,7 +263,7 @@ function mixQuestion(o: { id: string; conceptId: string; difficulty: 'medium' | 
         ],
       };
     },
-    check: (q) => readMix(q, (r) => (o.margin ? (r[1] ?? NaN) - (r[2] ?? NaN) : (r[1] ?? NaN)), o.margin ? 3 : 2)[o.ask],
+    check: (q) => readMix(q, (r) => (o.margin ? (r[1] ?? NaN) - (r[2] ?? NaN) : (r[1] ?? NaN)), 3)[o.ask],
   });
 }
 const PAIRS = [[3, 2], [2, 3], [3, 1], [1, 3], [4, 1], [1, 1]] as const;
@@ -291,7 +292,7 @@ const contribution = signedTemplate({
         { title: 'Contribution', text: `${rupees(x.price)} − ${rupees(variable)} = ${rupees(x.price - variable)} a unit` },
         { title: 'Margin volume variance', text: `${count(Math.abs(units))} units ${more(units)} × ${rupees(x.price - variable)} = ${way(answer)}` },
       ],
-      explanation: `Fixed costs stay as they are, so each unit moves the profit by its contribution of ${rupees(x.price - variable)}: ${way(answer)}. Under absorption costing it would be ${way(units * (x.price - variable - fixed))}, and a fixed overhead volume variance would make up the rest.`,
+      explanation: `Fixed costs stay as they are, so each unit moves the profit by its contribution of ${rupees(x.price - variable)}: ${way(answer)}. Under absorption costing it would be ${way(units * (x.price - variable - fixed))}. With output equal to sales, a fixed overhead volume variance would make up the rest.`,
       answer,
       slips: [
         err(units * (x.price - variable - fixed), 'Took fixed costs off the margin.', 'That is right for absorption costing only.', true),
@@ -514,7 +515,7 @@ const shareBack = figureTemplate({
       answer: actualSize,
       errors: [
         err(size + ((sizeUnits + shareUnits) * 100) / share, 'Used both variances.', 'The share variance has nothing to do with the size of the market.', true),
-        err(size - (sizeUnits * 100) / share, 'Read the direction the wrong way round.', `A ${sizeUnits > 0 ? 'favourable variance means a larger' : 'adverse variance means a smaller'} market than expected.`),
+        err(size - (sizeUnits * 100) / share, 'Read the direction the wrong way round.', `${sizeUnits > 0 ? 'A favourable variance means a larger' : 'An adverse variance means a smaller'} market than expected.`),
         err(size + sizeUnits, 'Stopped at the units of the firm.', `The firm has only ${share}% of every change in the market.`),
         err(size + (shareUnits * 100) / share, 'Used the market share variance.', 'It shows the change in the part that the firm has of the market.'),
       ],
