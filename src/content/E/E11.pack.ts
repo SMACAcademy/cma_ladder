@@ -75,7 +75,7 @@ function kinkDiagram(): string {
     '<line x1="190" y1="90" x2="190" y2="190" stroke="currentColor" stroke-width="1" stroke-dasharray="4 4"/>',
     '<text x="28" y="94" text-anchor="middle">P</text>',
     '<text x="190" y="207" text-anchor="middle">Q</text>',
-    '<text x="12" y="30">Price</text>',
+    '<text x="12" y="14">Price</text>',
     '<text x="255" y="207">Sales</text>',
     '<text x="110" y="42">Elastic</text>',
     '<text x="215" y="130">Inelastic</text>',

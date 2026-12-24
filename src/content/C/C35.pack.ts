@@ -101,7 +101,7 @@ const costLines = [
   `<text x="4" y="11">Cost, ₹ lakh a year</text>`,
   `<text x="${X(1000)}" y="236" text-anchor="middle">1,000</text>`,
   `<text x="310" y="252" text-anchor="end">Extra pumps a year</text>`,
-  `<text x="60" y="118">Own machine</text>`,
+  `<text x="52" y="100">Own machine</text>`,
   `<text x="112" y="186">Subcontractor</text>`,
 ].join('');
 const picture = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 258"><g fill="currentColor" font-size="12">${costLines}</g></svg>`;

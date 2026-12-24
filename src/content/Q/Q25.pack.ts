@@ -75,7 +75,7 @@ function linesDiagram(): string {
     '<circle cx="180" cy="110" r="5"/>',
     '</g>',
     '<g fill="currentColor" font-size="13">',
-    '<text x="262" y="76">y on x</text>',
+    '<text x="256" y="62">y on x</text>',
     '<text x="242" y="36">x on y</text>',
     '<text x="188" y="128">(x̄, ȳ)</text>',
     '<text x="174" y="207">x̄</text>',

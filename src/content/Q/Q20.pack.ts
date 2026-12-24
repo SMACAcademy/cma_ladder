@@ -91,7 +91,7 @@ function ogiveDiagram(): string {
     `<text x="${x(0) - 6}" y="${y(0) + 4}" text-anchor="end">0</text>`,
     `<text x="${x(0) - 6}" y="${y(20) + 4}" text-anchor="end">20</text>`,
     `<text x="${x(0) - 6}" y="${y(40) + 4}" text-anchor="end">40</text>`,
-    `<text x="${x(median) + 4}" y="${y(20) - 8}">Median ≈ 24.67</text>`,
+    `<text x="${x(median) + 10}" y="${y(20) + 6}">Median ≈ 24.67</text>`,
     `<text x="${x(25)}" y="${y(0) + 34}" text-anchor="middle">Marks</text>`,
     '</g>',
     '</svg>',
