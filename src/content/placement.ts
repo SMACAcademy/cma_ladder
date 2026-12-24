@@ -146,6 +146,62 @@ export const PLACEMENT: Partial<Record<PaperId, Record<number, readonly PlannedT
       ['M06', 'Monitoring and control'],
     ],
   },
+  P06: {
+    1: [
+      ['A29', 'Accounting frameworks, principles, and capital against revenue'],
+      ['A30', 'Accounting cycle, codes of accounts, journal, ledger and trial balance'],
+      ['A31', 'Cash book, and bank reconciliation with an amended cash book'],
+      ['A32', 'Rectification of errors: suspense account and effect on profit'],
+      ['A33', 'Depreciation and amortisation: changes, disposals and part years'],
+      ['A34', 'Bad debts and provisions, with discount on debtors and creditors'],
+    ],
+    2: [
+      ['A35', 'Bills of exchange: renewal, retirement, accommodation and insolvency'],
+      ['A36', 'Consignment: invoice price, losses and commission'],
+      ['A37', 'Joint venture: every method of keeping the accounts'],
+    ],
+    3: [
+      ['A38', 'Final accounts of a trader or manufacturer with adjustments'],
+      ['A39', 'Not-for-profit organisations: all three statements'],
+      ['A40', 'Incomplete records: profit from statements of affairs'],
+      ['A41', 'Incomplete records: building the final accounts'],
+    ],
+    4: [
+      ['A42', 'Partnership: appropriation, capitals, guarantee and past adjustments'],
+      ['A43', 'Goodwill, and admission of a partner'],
+      ['A44', 'Retirement of a partner'],
+      ['A45', 'Death of a partner, and joint life policy'],
+      ['A46', 'Dissolution of a firm, and insolvency of partners'],
+      ['A47', 'Piecemeal distribution of cash'],
+      ['A48', 'Amalgamation of firms'],
+      ['A49', 'Conversion or sale of a firm to a company'],
+      ['A50', 'Accounts of a limited liability partnership'],
+    ],
+    5: [
+      ['A51', 'Lease accounting under AS 19, compared with Ind AS 116'],
+    ],
+    6: [
+      ['A52', 'Dependent branches: debtors, stock and debtors, and final accounts systems'],
+      ['A53', 'Independent branches and foreign branches'],
+      ['A54', 'Departmental accounts and transfers between departments'],
+    ],
+    7: [
+      ['A55', 'Insurance claim for loss of stock'],
+      ['A56', 'Insurance claim for loss of profit'],
+    ],
+    8: [
+      ['A57', 'Hire purchase: cash price, interest and the accounts of both parties'],
+      ['A58', 'Repossession, hire purchase trading, and instalment sales'],
+    ],
+    9: [
+      ['A59', 'GAAP, accounting standards and Ind AS; AS 1 on accounting policies'],
+      ['A60', 'AS 10: property, plant and equipment'],
+      ['A61', 'AS 11: changes in foreign exchange rates'],
+      ['A62', 'AS 12: government grants'],
+      ['A63', 'AS 16: borrowing costs'],
+      ['A64', 'AS 22: taxes on income'],
+    ],
+  },
   P08: {
     1: [['C06', 'Cost terms, classification and the full cost sheet']],
     2: [
