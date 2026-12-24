@@ -49,6 +49,12 @@ describe('A43 goodwill and admission: templates', () => {
         const [x = NaN, y = NaN] = fr(q);
         return sameShares(q, [a * (1 - x), b * (1 - y), a * x + b * y]);
       },
+      'A43.new-ratio-when-the-sources-are-stated': (q) => {
+        const [a = NaN, b = NaN, c = NaN] = shares(ratios(q)[0]);
+        const [s = NaN, x = NaN, y = NaN] = fr(q);
+        expect(x + y).toBeCloseTo(1, 9);
+        return sameShares(q, [a, b - s * x, c - s * y, s]);
+      },
       'A43.premium-credited-to-an-old-partner': (q) => {
         const who = names(q).indexOf(/credited to (\w+)\?/.exec(q.prompt.text)?.[1] ?? '');
         return (rs(q)[1] ?? NaN) * (shares(ratios(q)[0])[who] ?? NaN);

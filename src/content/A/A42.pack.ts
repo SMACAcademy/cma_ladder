@@ -47,7 +47,7 @@ const checks: WrittenQuestion[] = [
     explanation: 'The rent is a charge, and the salary is an appropriation.',
     choices: [
       ['Both are appropriations of profit', 'Looked only at who receives the money.', 'Rent would be paid to any owner of the godown, partner or not.', 'key'],
-      ['Both are charges against profit', 'Treated the partner as an employee.', 'A partner cannot be an employee of the own firm; salary is a way to share profit.'],
+      ['Both are charges against profit', 'Treated the partner as an employee.', 'Partners are owners and not employees of their firm; the salary is a way to share profit.'],
       'The rent is a charge; the salary is an appropriation',
       ['The salary is a charge; the rent is an appropriation', 'Exchanged the two.', 'The rent is the expense here.'],
     ],
@@ -138,7 +138,7 @@ const lesson: LessonBlock[] = [
       '',
       '**Commission “after charging such commission”.** If 5% is due on the profit left after the commission, the profit before it is 105 parts: commission = profit × 5/105.',
       '',
-      '**Guarantee.** First share the profit as usual. If the protected partner falls short, those who gave the promise make up the difference in the ratio they agreed. The total does not change. Read who is protected against what: the promise may cover only the share of profit, or salary and interest as well. A partner may also promise something **to the firm**, such as a minimum of fees. The shortfall is then charged to that partner and added to the profit of all.',
+      '**Guarantee.** First share the profit as usual. If the protected partner falls short, those who gave the promise make up the difference in the ratio they agreed. If **the firm** gave it, all the other partners bear the difference, in the ratio in which they share profits between themselves unless they agreed another. The total does not change. Read who is protected against what: the promise may cover only the share of profit, or salary and interest as well. A partner may also promise something **to the firm**, such as a minimum of fees. The shortfall is then charged to that partner and added to the profit of all.',
     ].join('\n'),
   },
   { type: 'check', question: lessonQs[1] as Question },
@@ -150,7 +150,7 @@ const lesson: LessonBlock[] = [
       '',
       `Interest takes ₹ 36,000, and ₹ 54,000 is left to share. Compare the two columns below: Charu received ${r(-at(PAST_NET, 2))} too much.`,
       '',
-      `**Entry:** Charu’s Current A/c Dr. ${r(-at(PAST_NET, 2))}; To Asha’s Current A/c ${r(at(PAST_NET, 0))}; To Bala’s Current A/c ${r(at(PAST_NET, 1))}. The old accounts stay closed.`,
+      `**Entry:** Charu’s Current A/c Dr. ${r(-at(PAST_NET, 2))}; To Asha’s Current A/c ${r(at(PAST_NET, 0))}; To Bala’s Current A/c ${r(at(PAST_NET, 1))}. The old accounts stay closed. If the capitals fluctuated, the same entry would be made in the capital accounts.`,
     ].join('\n'),
     table: {
       caption: 'Statement of adjustment (₹)',
@@ -172,7 +172,7 @@ const lesson: LessonBlock[] = [
       { title: 'Correct the net profit', md: 'Charge what is an expense: interest on a partner’s loan, rent to a partner, the manager’s commission.' },
       { title: 'Appropriate', md: 'Add interest on drawings. Take off interest on capital, salaries and transfers to reserve. Is there enough profit?' },
       { title: 'Share, then adjust', md: 'Share the rest in the ratio, and only then look at a guarantee.' },
-      { title: 'Post to the partners', md: 'Fixed capitals: use current accounts. Check that the credits of all partners add up to the net profit.' },
+      { title: 'Post to the partners', md: 'Fixed capitals: use current accounts. Check that all credits, and any reserve, less the interest charged on drawings, add up to the net profit.' },
     ],
   },
   {

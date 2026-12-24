@@ -45,7 +45,7 @@ const byAverage = figureTemplate({
         err(((sum(xs) + loss) / 3) * years, 'Left out the year of loss.', 'All four years belong to the average.'),
         err(avg * (years - 1), 'Used one year of purchase too few.', `The agreement says ${years} years’ purchase.`),
         err((sum(xs) / 3) * years, 'Divided the total by three.', 'The average is over four years, the year of loss included.'),
-        err(((sum(xs) - loss) / 4) * years, 'Deducted the loss twice.', 'Deduct it once from the profits of the other years.'),
+        err((sum(xs.slice(1)) / 3) * years, 'Took the last three years only.', 'The agreement speaks of four years.'),
       ],
     };
   },
@@ -163,10 +163,10 @@ const byCapital = figureTemplate({
       answer: right,
       errors: [
         err(right - debts, 'Deducted the total assets.', 'The owners’ capital is what is left after the outside liabilities.', true),
-        err(right + debts, 'Deducted the outside liabilities twice.', 'They are taken off the assets once.'),
+        err(right - 2 * debts, 'Added the outside liabilities to the assets.', 'They are owed to others and lower the capital of the owners.'),
         err((profit * 100) / rate, 'Stopped at the capitalised value.', 'That is the value of the whole business, with its net assets.'),
-        err(((profit - (net * rate) / 100) * 100) / rate / 2, 'Halved the difference.', 'The full difference is the goodwill.'),
-        err(net - goodwill, 'Deducted the goodwill from the net assets.', 'The goodwill is the capitalised value less the net assets.'),
+        err(profit - (net * rate) / 100, 'Stopped at the super profit.', `At ${rate}% this extra profit stands for a larger amount of capital.`),
+        err((net * rate) / 100, 'Gave the normal profit on the net assets.', 'It is what this capital earns in a year, and not a value of the firm.'),
       ],
     };
   },
@@ -301,8 +301,9 @@ const revalue = figureTemplate({
         err(right + 2 * change.doubtful, 'Took the larger provision as a gain.', 'A provision is set against the debtors, so a larger one is a loss.', true),
         err(right + claim, 'Left out the claim that is not in the books.', 'It has to be recorded now, and that is a loss.'),
         err(change.building, 'Counted the building only.', 'The losses are set against its gain.'),
-        err(right + change.stock, 'Deducted the fall in the stock twice.', 'Each change is counted once.'),
-        err(right - claim, 'Deducted the claim twice.', 'Each change is counted once.'),
+        err(right - 2 * change.furniture, 'Took the fall in the furniture as a gain.', 'An asset that loses value is a loss.'),
+        err(right + 2 * claim, 'Took the claim as a gain.', 'It is a debt that the firm has to pay.'),
+        err(right - books.doubtful, 'Deducted the whole new provision.', 'A part of it is in the books already, so only the increase is a loss.'),
       ],
     };
   },

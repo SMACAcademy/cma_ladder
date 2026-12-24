@@ -4,6 +4,10 @@ import { templates } from '@/generators/A/A45';
 import { packSuite } from './C01.suite';
 
 describe('A45 topic pack', () => {
+  it('the lesson teaches section 37, which the questions ask about', () => {
+    expect(JSON.stringify(pack.lesson)).toMatch(/section 37\*\* gives the estate the choice/);
+  });
+
   packSuite(pack, templates, 14);
 
   it('the worked examples agree with a hand working', () => {
