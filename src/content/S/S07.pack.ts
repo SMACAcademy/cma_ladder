@@ -69,7 +69,7 @@ const lesson: LessonBlock[] = [
       '- **Rivalry**, if firms are many or equally strong and fight for each buyer. Eleven juice makers want the same shelves.',
       '- **Buyers**, if they buy much, can change easily, or could make the goods themselves. Two chains of shops take half of Tamra’s output.',
       '- **Suppliers**, if they are few, hard to replace, or do not need the industry. Five hundred growers sell oranges, so they are weak.',
-      '- **Substitutes**, if goods of another trade meet the same need well and cheaply: cold coffee, lassi, water.',
+      '- **Substitutes**, if goods of another trade meet the same need well and cheaply: cold coffee, lassi, water. Some books count very close substitutes as part of the industry. Draw the line first: what lies outside the industry is a substitute, and what lies inside is a rival.',
       '',
       '**Barriers to entry**',
       '- **Economies of scale**: the cost of a unit falls with output, so a small newcomer is dearer.',

@@ -56,6 +56,19 @@ describe('S06 the business environment and PESTEL: templates', () => {
     expect(met.size).toBe(6);
   });
 
+  it('a case that could be argued for a factor is not offered when this factor is asked for or missing', () => {
+    const LABEL = { P: 'political', E: 'economic', S: 'social', T: 'technological', N: 'environmental', L: 'legal' } as const;
+    const doubtful = CHANGES.filter((c) => c.avoid !== undefined);
+    expect(doubtful.length).toBeGreaterThan(3);
+    for (let seed = 1; seed <= 400; seed++) {
+      const [picked, gap] = ['S06.pick-the-factor', 'S06.gap-in-the-scan'].map((id) => build<McqQuestion>(templates, id, seed)) as [McqQuestion, McqQuestion];
+      for (const c of doubtful) {
+        if (picked.options.some((o) => o.text === c.short)) for (const k of c.avoid!) expect(picked.prompt.text).not.toContain(`**${LABEL[k]}**`);
+        if (gap.prompt.text.includes(`- ${c.short}\n`)) for (const k of c.avoid!) expect(answerOf(gap).toLowerCase()).not.toContain(LABEL[k]);
+      }
+    }
+  });
+
   it('exchange rate: gains and losses both come up, with a dearer and with a cheaper dollar', () => {
     const met = new Set<string>();
     for (let seed = 1; seed <= 200; seed++) {

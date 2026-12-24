@@ -81,7 +81,7 @@ const lesson: LessonBlock[] = [
       { title: 'Set the objective', md: 'What do we want to reach, for which unit, and by when? Bela: supply large shops within two years.' },
       { title: 'Collect', md: 'People from several departments write down points for each cell. PESTEL and the five forces feed the outer cells, the value chain the inner ones. Facts beat feelings.' },
       { title: 'Pick what matters', md: 'Cross out what has no effect. For threats, weigh the possible loss **and** the chance that it comes. A loss of ₹ 20 lakh with a chance of 10% counts for ₹ 2 lakh, a loss of ₹ 9 lakh with a chance of 50% for ₹ 4.5 lakh.' },
-      { title: 'Draw strategies', md: 'Join inside with outside, compare the possible strategies with the objective, and choose.' },
+      { title: 'Draw strategies', md: 'Join inside with outside, compare the possible strategies with the objective, and choose. Exam answers often split this step into five: build on the strengths, reduce the weaknesses, use the opportunities, guard against the threats, and recommend strategies.' },
     ],
   },
   {
@@ -130,7 +130,7 @@ const cards = [
   card('c1', 'SWOTC', 'Strengths, weaknesses, opportunities, threats or challenges: a picture of the firm and its surroundings on one page.', 'Neat sewing (S), a ban on plastic (O).', 'Taking T and C for two different cells that must both be filled.'),
   card('c1', 'Inside or outside?', 'Strengths and weaknesses are inside the firm, opportunities and threats outside.', 'Own oven: inside. Price of gas: outside.', 'Entering a growing market as a strength.'),
   card('c1', 'One change, two cells', 'The same change can be a chance for one firm and a danger for another, or both for one firm.', 'A fat rule helps the careful dairy and costs it money.', 'Looking for the one right cell without naming the firm.'),
-  card('c2', 'Steps of a SWOTC analysis', 'Set the objective; collect points; pick what matters; draw strategies.', 'Sixty cards become five, and five become a plan.', 'Stopping when the four cells are full.'),
+  card('c2', 'Steps of a SWOTC analysis', 'Set the objective; collect points and pick what matters; build on strengths; reduce weaknesses; use opportunities; guard against threats; recommend strategies.', 'Sixty cards become five, and five become a plan.', 'Stopping when the four cells are full.'),
   card('c2', 'Why the objective comes first', 'Only the aim tells whether a point helps or harms.', 'A quiet village: good for a rest home, bad for a cinema.', 'Collecting points before the subject is clear.'),
   card('c2', 'Where do the entries come from?', 'Outer cells: PESTEL and five forces. Inner cells: value chain and comparison with rivals.', 'A look at each step from purchase to service.', 'Filling the cells from memory.'),
   card('c3', 'Real strength', 'Buyers care about it, and the firm does it better than its rivals.', 'Delivery in two days where others need five.', 'Listing what every rival has as well.'),

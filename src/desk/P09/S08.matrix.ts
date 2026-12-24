@@ -1,5 +1,5 @@
 /** S08.d1: the matrix of a firm filled from a case, then strategies from it, the way it is made, or its weak spots. */
-import { sceneUnit, type Part } from './S01.kit';
+import { OWN_FIGURES, sceneUnit, type Part } from './S01.kit';
 
 interface Firm {
   name: string;
@@ -110,4 +110,5 @@ export const matrixUnit = sceneUnit<Firm>('S08', 1, {
     'A strategy is something that the firm does. “Growing demand” is not a strategy.',
     'Take the points from the case. General remarks about “good staff” or “strong rivals” earn nothing.',
   ],
+  convention: OWN_FIGURES,
 });

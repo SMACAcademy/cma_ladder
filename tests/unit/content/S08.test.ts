@@ -52,7 +52,7 @@ describe('S08 SWOTC analysis: templates', () => {
       const q = build<McqQuestion>(templates, 'S08.real-strength', seed);
       const rows = rowsOf(q);
       const level = rows.find((r) => r.name === wrong(q, /best mark/))!;
-      expect(level.x[1]).toBe(Math.max(...rows.map((r) => r.x[1]!)));
+      expect(level.name).toBe(top(rows, ([, own]) => own!));
       expect(level.x[1]).toBe(level.x[2]);
       expect(wrong(q, /widest lead/)).toBe(top(rows, ([, a, b]) => a! - b!));
       expect(wrong(q, /want most/)).toBe(top(rows, ([w]) => w!));

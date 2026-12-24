@@ -14,4 +14,10 @@ describe('S07.d1', () => {
       for (const p of points) expect(p).toMatch(/\b(strong|weak|growing|mixed|present)\b[^.]*(because|:)/);
     }
   });
+
+  it('claims nothing about rivalry that the case does not say', () => {
+    const answers = Array.from({ length: 100 }, (_, i) => deskSheet(units[0]!, i + 1).answer[1]!.text).join('\n');
+    expect(answers).toMatch(/each is so busy that/);
+    expect(answers).not.toMatch(/found their places/);
+  });
 });

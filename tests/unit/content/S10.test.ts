@@ -24,7 +24,6 @@ describe('S10 Stages and alternatives in strategic planning: templates', () => {
       'S10.plan-for-every-scenario': (q) => { const floor = n(/₹ (\d+) crore in every/.exec(q.prompt.text)![1]); return only(rows(q).filter((r) => Math.min(...r.slice(1).map(n)) >= floor).map((r) => r[0]!)); },
       'S10.plan-with-the-best-score': (q) => scores(q, true)[0]!.name,
       'S10.project-worth-finishing': (q) => only(rows(q).filter((r) => n(r[3]) - n(r[2]) > 0).map((r) => r[0]!)),
-      'S10.outside-view-of-the-cost': (q) => { const over = rows(q).map((r) => (n(r[2]) - n(r[1])) / n(r[1])); return n(/plant for ₹ ([\d,]+)/.exec(q.prompt.text)![1]) * (1 + over.reduce((a, x) => a + x, 0) / over.length); },
     },
   });
   intermediateChecks(templates, pack);
@@ -59,6 +58,12 @@ describe('S10 Stages and alternatives in strategic planning: templates', () => {
       expect(wrong(q, /best case/)).toBe(lead((r) => n(r[1]) + n(r[2]) + n(r[3])));
       expect(wrong(q, /only at the pessimistic/)).toBe(lead((r) => n(r[3])));
     }
+  });
+
+  it('no sum is asked for that a learner of the syllabus was never taught: the outside view stays in words', () => {
+    expect(templates.map((t) => t.id)).not.toContain('S10.outside-view-of-the-cost');
+    expect(TECHNIQUE_ITEMS.some((i) => i.is === 'outside')).toBe(true);
+    expect(build<McqQuestion>(templates, 'S10.plan-with-the-best-score', 1).conventions.join(' ')).toContain('sum of weight × mark');
   });
 
   it('scores: the plain total names another plan, and it is the usual mistake', () => {

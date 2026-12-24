@@ -287,6 +287,8 @@ const narrow = computedTextTemplate({
     if (from === to || (from !== 'star' && from !== 'cow')) return null;
     const a = drawUnit(rng, from, line);
     const b = drawUnit(rng, to, line);
+    // In the wider market the same unit has a smaller share.
+    if (b[0] >= a[0]) return null;
     const row = (l: string, [own, rival, g]: [number, number, number]) => [l.charAt(0).toUpperCase() + l.slice(1), `${own}%`, `${rival}%`, `${g}%`];
     const others = (Object.keys(CELL_NAME) as Cell[]).filter((c) => c !== to && c !== from);
     return {

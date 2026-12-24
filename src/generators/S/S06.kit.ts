@@ -7,7 +7,7 @@ import type { McqQuestion } from '@/content/types';
 import type { Rng } from '../rng';
 import type { Template } from '../api';
 import { answerText, meta, textMcq, withRetries, type Category, type Head, type McqBody } from '../C/costing.shared';
-import { err } from './S01.kit';
+import { err, pickTemplate } from './S01.kit';
 
 export { atTwoMarks, classifyTemplate, computedTextTemplate, err, fact, factTemplate, item, matchTemplate, pickTemplate, scene, sceneTemplate, statementsTemplate, tfTemplate, type Fact, type Item, type Scene } from './S01.kit';
 export type { Category } from '../C/costing.shared';
@@ -55,6 +55,24 @@ export function sortTemplate<K extends string>(h: Head & { cats: Record<K, Categ
   };
 }
 
+/** `pickTemplate` for sorted cases: a case is never a wrong option where it could be argued for the label that is asked for. */
+export function pickSorted<K extends string>(h: Omit<Parameters<typeof pickTemplate<K>>[0], 'items' | 'asks'> & { items: readonly Sorted<K>[]; asks: Record<K, string> }): Template<McqQuestion> {
+  const base = pickTemplate<K>({ ...h, items: h.items.map(({ text, short, is, near, why }) => ({ text, short, is, near, why })) });
+  const clear = (q: Pick<McqQuestion, 'prompt' | 'options'>) =>
+    q.options.every((o) => !(h.items.find((i) => i.short === o.text)?.avoid ?? []).some((k) => h.asks[k] === q.prompt.text));
+  return {
+    ...base,
+    generate(rng, ctx) {
+      for (let i = 0; i < 40; i++) {
+        const q = base.generate(rng, ctx);
+        if (q !== null && clear(q)) return q;
+      }
+      return null;
+    },
+    verify: (q) => base.verify(q) && clear(q),
+  };
+}
+
 /** A list with one case for every label but one: which label is missing? */
 export function missingTemplate<K extends string>(h: Head & { cats: Record<K, Category>; items: readonly Sorted<K>[]; intro: (rng: Rng) => string; ask: string; hints: string[]; conventions?: string[] }): Template<McqQuestion> {
   const keys = Object.keys(h.cats) as K[];
@@ -63,7 +81,7 @@ export function missingTemplate<K extends string>(h: Head & { cats: Record<K, Ca
     ...meta(h, 'mcq', 1),
     generate: withRetries((rng: Rng): McqBody | null => {
       const gone = rng.pick(keys);
-      const shown = rng.shuffle(keys.filter((k) => k !== gone)).map((k) => rng.pick(h.items.filter((i) => i.is === k)));
+      const shown = rng.shuffle(keys.filter((k) => k !== gone)).map((k) => rng.pick(h.items.filter((i) => i.is === k && !(i.avoid ?? []).includes(gone))));
       const like = shown.find((i) => i.near === gone);
       if (like === undefined) return null;
       const label = (i: Sorted<K>) => h.cats[i.is].label;

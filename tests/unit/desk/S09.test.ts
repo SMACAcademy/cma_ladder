@@ -4,8 +4,8 @@ import { deskSuite } from './desk.suite';
 import { sweep, values } from './C22.kit';
 import { theorySuite } from './S01.kit';
 
-deskSuite(units, { theory: ['S09.d2'], noAccounts: units.map((u) => u.id) });
-theorySuite(units.slice(1), { scenes: 5, ends: 4 });
+deskSuite(units, { theory: ['S09.d2', 'S09.d3'], noAccounts: units.map((u) => u.id) });
+theorySuite(units.slice(1), { scenes: 5, ends: 3 });
 
 const n = (s: string) => Number(s.replace(/[*,%₹\s]/g, '').replace(/^\((.*)\)$/, '-$1'));
 

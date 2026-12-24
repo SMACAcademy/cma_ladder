@@ -55,7 +55,7 @@ export const PROCESS: Fact[] = [
   fact('The feedback may show that goals or strategies have to be changed.', 'The feedback may be used only to praise the plan.', 'Top managers can confirm the present way or choose another.'),
   fact('Strategic planning never really ends.', 'Strategic planning ends once a strategy has been put into action.', 'The world and the firm go on changing, and so must the plan.'),
   fact('A look at strengths, weaknesses, opportunities and threats prepares the choice of strategies.', 'A look at strengths, weaknesses, opportunities and threats follows the implementation.', 'The choice tries to match the firm with its surroundings.'),
-  fact('To implement a strategy may mean to buy another firm or to give up a part of the own one.', 'To implement a strategy means only to change the advertising.', 'Quality programmes, new prices, new products and new structures are other examples.'),
+  fact('To implement a strategy may mean to buy another firm or to give up a part of its own business.', 'To implement a strategy means only to change the advertising.', 'Quality programmes, new prices, new products and new structures are other examples.'),
 ];
 const process = factTemplate({ id: 'S10.true-of-the-steps', conceptId: 'c1', difficulty: 'easy', about: 'formal strategic planning', facts: PROCESS, hints: ['Aim, outside, inside, choice, action, and back to the beginning.'] });
 const processStatements = statementsTemplate({ id: 'S10.statements-on-the-steps', conceptId: 'c1', difficulty: 'complex', about: 'formal strategic planning', facts: PROCESS, hints: ['Which step comes when, and what does it look for?'] });

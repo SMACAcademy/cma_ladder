@@ -152,7 +152,7 @@ const real = computedTextTemplate({
     const rows: Record<string, [number, number, number]> = {
       [right]: [rng.int(7, 8), own, own - rng.int(2, 3)],
       [common]: [rng.int(7, 9), 9, 9],
-      [vain]: [rng.int(1, 2), rng.int(7, 9), rng.int(1, 3)],
+      [vain]: [rng.int(1, 2), rng.int(7, 8), rng.int(1, 3)],
       [behind]: [10, rng.int(4, 6), rng.int(7, 9)],
     };
     const order = rng.shuffle(Object.keys(rows));

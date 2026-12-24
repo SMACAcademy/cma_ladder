@@ -67,6 +67,21 @@ describe('S09 Portfolio analysis and the BCG matrix: templates', () => {
     expect(asked.size).toBe(4);
   });
 
+  it('wider market: the own share is smaller there than in the narrow one', () => {
+    for (let seed = 1; seed <= 300; seed++) {
+      const [narrow, wide] = byRow(build<McqQuestion>(templates, 'S09.wider-market', seed));
+      expect(wide!.plain).toBeLessThan(narrow!.plain);
+    }
+  });
+
+  it('where the line stands is said wherever a unit has to be sorted', () => {
+    const says = (id: string) => build<McqQuestion>(templates, id, 1).conventions.join(' ');
+    for (const id of ['S09.which-cell', 'S09.advice-to-the-group', 'S09.place-the-unit', 'S09.find-the-unit', 'S09.wider-market', 'S09.cash-from-outside']) {
+      expect(says(id), id).toMatch(/\d+%/);
+      expect(says(id), id).toMatch(/largest rival|relative/i);
+    }
+  });
+
   it('place the unit: all four cells come up', () => {
     expect(new Set(Array.from({ length: 100 }, (_, i) => answerOf(build<McqQuestion>(templates, 'S09.place-the-unit', i + 1)))).size).toBe(4);
   });

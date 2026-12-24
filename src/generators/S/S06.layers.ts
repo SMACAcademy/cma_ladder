@@ -14,7 +14,7 @@ export const ENVIRONMENT: Fact[] = [
   fact('The environment keeps changing, so a study of it has to be repeated.', 'A careful study of the environment stays valid for good.', 'Buyers, rivals, laws and methods move on after the study is finished.'),
   fact('The survival of a firm depends on how it deals with its environment.', 'The survival of a firm depends only on its order and discipline inside.', 'A well-run firm fails too, if nobody wants its goods any longer.'),
   fact('Managers study the environment in order to be ready before a change arrives.', 'Managers study the environment in order to explain a change after it has passed.', 'A change that is seen early leaves time to act. An explanation afterwards comes too late.'),
-  fact('How a change is judged depends partly on who looks at it.', 'How a change is judged is the same for all who look at it.', 'Each observer sees it from the place, the aims and the strengths of the own firm.'),
+  fact('How a change is judged depends partly on who looks at it.', 'How a change is judged is the same for all who look at it.', 'Observers see it from the place, the aims and the strengths of their own firm.'),
   fact('New rivals are a part of the business environment.', 'New rivals lie outside the business environment.', 'They act on the firm’s sales and prices, and so they belong to the influences around it.'),
   fact('A change in the environment may touch several departments of a firm.', 'A change in the environment touches one department of a firm at a time.', 'A new fuel rule, say, concerns the vans, the purchases, the prices and the budget at once.'),
   fact('The environment is a source of openings as well as dangers.', 'The environment is a source of dangers only.', 'New needs, new methods and new laws open markets too.'),
@@ -105,7 +105,7 @@ export const TOOL_ITEMS = [
   item<Tool>('“Could goods of quite another kind take buyers away from everyone in our trade?”', 'forces', 'segments', 'Substitutes press on the whole industry.'),
   item<Tool>('“Why do our suppliers earn so much and all makers of our product so little?”', 'forces', 'pestel', 'The power of suppliers is one of the forces that shape the profit of an industry.'),
   item<Tool>('“Which of our forty rivals are like us in price, range and reach, so that we meet them every day?”', 'groups', 'forces', 'Firms with similar features and a similar approach form one group.'),
-  item<Tool>('“Why do we hardly ever lose a buyer to the luxury makers of our own trade?”', 'groups', 'segments', 'They follow another approach and so stand in another group of rivals.'),
+  item<Tool>('“Which makers of our trade are so far from us in price and range that they are hardly rivals at all?”', 'groups', 'segments', 'They follow another approach and so stand in another group of rivals.'),
   item<Tool>('“Which firms of our trade follow the same approach as we do, and which follow another?”', 'groups', 'forces', 'The question sorts rivals by the way in which they compete.'),
   item<Tool>('“Who competes with us at close quarters, and who only seems to, as it sells the same kind of goods?”', 'groups', 'segments', 'The question separates close from distant rivals.'),
   item<Tool>('“Do students, families and offices want different things from a printer?”', 'segments', 'groups', 'The question sorts buyers by their needs.'),
@@ -163,7 +163,7 @@ export const RIVALS: Fact[] = [
 const rivals = factTemplate({ id: 'S06.true-of-groups-and-segments', conceptId: 'c7', difficulty: 'medium', about: 'strategic groups, segments and critical success factors', facts: RIVALS, hints: ['Groups sort rivals, segments sort buyers.'] });
 
 const NAMES = [['Amrit', 'Bindu', 'Chandan', 'Deepak'], ['Eshwar', 'Firoza', 'Girija', 'Harit'], ['Ishani', 'Jamuna', 'Kesar', 'Lalit'], ['Manik', 'Neelam', 'Omkar', 'Padma']] as const;
-const GOODS = ['watches', 'furniture', 'hotels', 'shoes', 'saris', 'cameras', 'tea', 'kitchenware'] as const;
+const GOODS = ['watches', 'furniture', 'toys', 'shoes', 'saris', 'cameras', 'tea', 'kitchenware'] as const;
 const FEATURES = {
   price: ['Low', 'Middle', 'High'],
   range: ['Narrow', 'Wide'],
@@ -190,7 +190,7 @@ const closest = computedTextTemplate({
     };
     const goods = rng.pick(GOODS);
     return {
-      text: `Uttara and four rivals are all in the ${goods} trade. Which rival belongs to the **same strategic group** as Uttara?`,
+      text: `Uttara and four rivals all sell ${goods}. Which rival belongs to the **same strategic group** as Uttara?`,
       tables: [table(HEAD, [['Uttara', ...own, String(sales)], ...[...names].sort().map((nm) => [nm, ...(rows[nm] as [string, string, string, number]).map(String)])])],
       conventions: ['Here, firms form one strategic group if they agree in price level, range and reach.'],
       hints: ['Which columns count for the group, and which does not?', 'Compare Uttara’s row with each rival, column by column.'],

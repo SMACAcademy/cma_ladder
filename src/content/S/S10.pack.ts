@@ -100,7 +100,7 @@ const lesson: LessonBlock[] = [
   {
     type: 'example',
     title: 'Worked example: three plans of Padma Coolers',
-    md: 'Buyers of coolers look at low use of water (weight 60%), quick repair (30%) and looks (10%). Each plan gets marks from 1 to 10 for what it does for these factors. A plain sum would favour plan B. With weights, plan A wins: 60% × 9 + 30% × 5 + 10% × 3 = 5.4 + 1.5 + 0.3 = **7.2**.',
+    md: 'Buyers of coolers look at low use of water (weight 60%), quick repair (30%) and looks (10%). Each plan gets marks from 1 to 10 for what it does for these factors. A plain sum would favour plan B. With weights, plan A wins: 60% × 9 + 30% × 5 + 10% × 3 = 5.4 + 1.5 + 0.3 = **7.2**. Weights and marks are only a help for the eye. In a written answer, say which plans serve the success factors, drop the others, and ask for a forecast of what is left.',
     table: {
       caption: 'Marks and scores',
       head: ['Success factor', 'Weight', 'A: new water pad', 'B: new design', 'C: more mechanics'],
@@ -235,9 +235,9 @@ const ladder = theoryLadder(T, {
   cards: 'steps, scenarios, success factors and biases',
   know: { title: 'Know the steps and the terms', from: ['which-step', 'true-of-the-steps', 'pick-who-plans', 'true-of-alternatives', 'match-decision-words'] },
   easy: [5],
-  guided: { title: 'Steps, sources and biases, step by step', from: ['missing-step', 'source-of-the-success-factor', 'which-bias', 'outside-view-of-the-cost'], hw: [2] },
+  guided: { title: 'Steps, sources and biases, step by step', from: ['missing-step', 'source-of-the-success-factor', 'which-bias', 'technique-or-trap'], hw: [2] },
   first: { title: 'Planning and its alternatives', from: ['missing-step', 'how-the-strategy-arose', 'true-of-planning-and-its-critics', 'signpost', 'which-way-to-alternatives'], hw: [1] },
-  second: { title: 'Success factors and decisions', from: ['true-of-success-factors', 'source-of-the-success-factor', 'which-bias', 'technique-or-trap', 'outside-view-of-the-cost', 'tf-decisions'] },
+  second: { title: 'Success factors and decisions', from: ['true-of-success-factors', 'source-of-the-success-factor', 'which-bias', 'technique-or-trap', 'tf-decisions'] },
   hard: [3, 4],
 });
 

@@ -78,6 +78,8 @@ export const CELL_ITEMS = [
   item<Cell>('The market for iron trunks stands still. The unit is one of the smallest makers and takes up much of the directors’ time.', 'dog', 'question', 'Low share, no growth, and a burden on managers.'),
   item<Cell>('Year after year the same few people buy this unit’s wall clocks. A rival sells ten times as many in the same quiet market.', 'dog', 'cow', 'A low share in a market that does not grow.'),
 ];
+/** Said in every question that sorts units without giving a line of its own. */
+export const LINES = 'Share is high if the unit is larger than its largest rival. Growth of the market is high above 10% a year.';
 const cell = {
   star: { label: CELL_NAME.star, means: 'A star leads a market that grows fast.' },
   question: { label: CELL_NAME.question, means: 'A question mark is small in a market that grows fast.' },
@@ -86,7 +88,7 @@ const cell = {
 };
 const which = classifyTemplate<Cell>({
   id: 'S09.which-cell', conceptId: 'c4', difficulty: 'easy', items: CELL_ITEMS, cats: cell,
-  ask: 'In which cell of the BCG matrix does the unit stand?',
+  ask: 'In which cell of the BCG matrix does the unit stand?', conventions: [LINES],
   hints: ['Does it lead its market? Does the market grow fast?'],
 });
 
@@ -202,7 +204,7 @@ export const ADVICE: Scene[] = [
     ['Fund none of them, so that the cow keeps its cash', 'Saved where the future should be built.', 'Without new stars the group will fade together with its cow.'],
     ['Fund the dog, since it is weakest of all', 'Took need for promise.', 'The dog has no growing market to win.']),
 ];
-const advice = sceneTemplate({ id: 'S09.advice-to-the-group', conceptId: 'c5', difficulty: 'complex', scenes: ADVICE, hints: ['Who gives cash, who needs it, and who will lead tomorrow?'] });
+const advice = sceneTemplate({ id: 'S09.advice-to-the-group', conceptId: 'c5', difficulty: 'complex', scenes: ADVICE, conventions: [LINES], hints: ['Who gives cash, who needs it, and who will lead tomorrow?'] });
 
 // ---------------------------------------------------------------- c6
 

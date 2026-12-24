@@ -1,10 +1,9 @@
 /** S10 templates, second half: critical success factors (c5), biases (c6), techniques for better decisions and groupthink (c7). */
 import { table } from '@/content/rich';
 import type { Template } from '../api';
-import { count, figureTemplate, pickFirm, type OptionFormat } from '../C/costing.shared';
+import { pickFirm } from '../C/costing.shared';
 import { atTwoMarks, classifyTemplate, computedTextTemplate, err, fact, factTemplate, item, matchTemplate, placed, scene, sceneTemplate, sortTemplate, statementsTemplate, tfTemplate, type Fact, type Scene, type Sorted } from './S06.kit';
 
-const CRORE: OptionFormat = { dp: 0, text: (n) => `₹ ${count(n)} crore`, roundingNote: 'Amounts in the options are rounded to the nearest crore.' };
 const num = (s: string | undefined) => Number((s ?? '').replace(/[%₹,\s]/g, ''));
 
 // ---------------------------------------------------------------- c5
@@ -112,7 +111,7 @@ export const BIAS_ITEMS: Sorted<Bias>[] = [
   placed('sample', 'analogy', 'A director’s neighbour is delighted with an electric car. The director concludes that the whole city will soon drive electric, and buys land for charging points.', 'One vivid case is taken for the behaviour of a whole city.'),
   placed('sample', 'prior', 'Two of the first three buyers of a new tea come from Pune. The firm sends its whole sales team to Pune.', 'Three buyers are far too few to say anything about the market.'),
   placed('sample', 'analogy', 'A manager reads the story of a student who left college and became rich. The manager now hires only people who left college.', 'A single story says nothing about people in general.'),
-  placed('control', 'prior', 'The founder is certain to turn round any firm that the group buys, although four out of five such purchases in the trade have failed. “With me it will be different.”', 'The founder overrates the power to steer events.', 'commit'),
+  placed('control', 'prior', 'The founder has never led a takeover, but is certain to turn round any firm that the group buys, whatever its market does. “Where I take the wheel, things go well.”', 'The founder overrates the power to steer events.', 'commit'),
   placed('control', 'commit', 'A manager promises that sales will double, whatever rivals, weather and prices may do: “It all depends on me.”', 'The influence of things outside the manager’s hands is overlooked.', 'prior'),
   placed('control', 'commit', 'The board pays twice its market value for a rival, sure that its own people will lead it far better than those who run it now. Nobody has checked this.', 'Such trust in one’s own power is a known reason for paying too much in a takeover.', 'prior'),
 ];
@@ -221,45 +220,6 @@ const technique = classifyTemplate<Technique>({
   hints: ['One plan with a critic, two plans in a debate, a look at similar projects, or no doubt at all?'],
 });
 
-const outsideView = figureTemplate({
-  id: 'S10.outside-view-of-the-cost', conceptId: 'c7', difficulty: 'medium', format: CRORE,
-  build(rng) {
-    const plan = rng.step(80, 400, 20);
-    const over = [rng.step(10, 40, 5), rng.step(30, 80, 5), rng.step(20, 90, 5), rng.step(40, 100, 5)];
-    const mean = over.reduce((a, x) => a + x, 0) / 4;
-    const planned = over.map(() => rng.step(40, 200, 20));
-    const actual = planned.map((p, i) => (p * (100 + (over[i] as number))) / 100);
-    const answer = (plan * (100 + mean)) / 100;
-    const extra = actual.reduce((a, x, i) => a + x - (planned[i] as number), 0) / 4;
-    if (!Number.isInteger(mean) || !Number.isInteger(answer) || !actual.every(Number.isInteger) || new Set(over).size < 4) return null;
-    return {
-      text: `${pickFirm(rng)} plans a new plant for ₹ ${plan} crore. To take the **outside view**, it looks at four similar plants that others have built. What cost should it expect if its plan is exceeded by the **average percentage** of the four?`,
-      tables: [table(['Plant', 'Planned (₹ crore)', 'Real cost (₹ crore)'], planned.map((p, i) => [`Plant ${i + 1}`, String(p), String(actual[i])]))],
-      conventions: ['Take the plain average of the four percentages by which the plans were exceeded.'],
-      hints: ['First the excess of each plant in per cent of its plan, then the average, then apply it to the new plan.'],
-      working: [
-        ...over.map((x, i) => ({ title: `Plant ${i + 1}`, text: `(${actual[i]} - ${planned[i]}) ÷ ${planned[i]} = ${x}%` })),
-        { title: 'Average', text: `(${over.join(' + ')}) ÷ 4 = ${mean}%` },
-        { title: 'Expected cost', text: `₹ ${plan} crore × ${100 + mean}% = ₹ ${count(answer)} crore` },
-      ],
-      explanation: `₹ ${count(answer)} crore. Planners tend to think that their own project will go better than all others. The outside view corrects this.`,
-      answer,
-      errors: [
-        err(plan, 'Trusted the own plan.', 'This is the inside view. All four similar plants cost more than planned.', true),
-        err(plan + extra, 'Added the average excess in rupees.', `The four plants cost ₹ ${extra} crore more on average, but they differ in size from the new one. The question asks for the percentage.`),
-        err(actual.reduce((a, x) => a + x, 0) / 4, 'Took the average cost of the four plants.', 'They were planned for other sizes. Only the percentage can be carried over.'),
-        err((plan * (100 + Math.max(...over))) / 100, 'Took the worst plant.', 'The question asks for the average and not for the worst case.'),
-        err((plan * (100 + Math.min(...over))) / 100, 'Took the best plant.', 'The question asks for the average and not for the best case.'),
-      ],
-    };
-  },
-  check(q) {
-    const plan = Number(/plant for ₹ ([\d,]+) crore/.exec(q.prompt.text)?.[1]?.replace(/,/g, ''));
-    const rows = q.prompt.tables?.[0]?.rows ?? [];
-    return (plan * rows.reduce((a, r) => a + num(r[2]) / num(r[1]), 0)) / rows.length;
-  },
-});
-
 export const DECISIONS: Fact[] = [
   fact('People use rules of thumb because their power to work through facts is limited.', 'People use rules of thumb because they can work through any number of facts.', 'Such rules save time, but at times they lead to serious mistakes.'),
   fact('Biases lead to errors that go in the same direction again and again.', 'Biases lead to errors that cancel out in the long run.', 'They are systematic. Careful methods are therefore needed to catch them.'),
@@ -341,4 +301,4 @@ export const REMEDIES: Scene[] = [
 ];
 const remedy = sceneTemplate({ id: 'S10.which-remedy', conceptId: 'c7', difficulty: 'complex', scenes: REMEDIES, hints: ['Name the trap first. Then ask which step brings in the missing facts or the missing doubt.'] });
 
-export const decideTemplates: Template[] = atTwoMarks([source, factors, best, bias, goOn, words, technique, outsideView, statements, tf, remedy]);
+export const decideTemplates: Template[] = atTwoMarks([source, factors, best, bias, goOn, words, technique, statements, tf, remedy]);

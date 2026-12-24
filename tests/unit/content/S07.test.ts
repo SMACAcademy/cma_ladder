@@ -44,6 +44,14 @@ describe('S07 five forces and the value chain: templates', () => {
     VRIO_ITEMS: { items: VRIO_ITEMS, names: { V: /value/i, R: /\brare/i, I: /imitat/i, O: /organis/i } },
   });
 
+  it('no pressure of buyers rests on a price fight among sellers of equal goods, and no substitute is the same thing in another material', () => {
+    for (const i of FORCE_ITEMS.filter((x) => x.is === 'buyer')) expect(i.text).not.toMatch(/lowest bid|equally well/);
+    for (const i of TIE_ITEMS.filter((x) => x.is === 'subst')) {
+      const [, trade, other] = /Trade: (.+?)\. The other product: (.+)\./.exec(i.text)!;
+      expect(other, i.text).not.toContain(trade!.split(' ').at(-1)!);
+    }
+  });
+
   it('industries: the wrong options are the most points, the fastest growth and the weakest rivalry', () => {
     for (let seed = 1; seed <= 200; seed++) {
       const q = build<McqQuestion>(templates, 'S07.most-attractive-industry', seed);
