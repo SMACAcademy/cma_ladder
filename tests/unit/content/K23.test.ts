@@ -109,4 +109,25 @@ describe('K23 just in time and its measures: templates', () => {
       expect(n(answerOf(q))).toBeLessThan(rs(q)[0]!);
     }
   });
+
+  it('fans for the busy month come from April in some cases, and from overtime in others', () => {
+    const ways = new Set<boolean>();
+    for (let seed = 1; seed <= 80; seed++) {
+      const q = build<McqQuestion>(templates, 'K23.busy-month-by-stock-or-overtime', seed);
+      const [hold = NaN, over = NaN] = rs(q);
+      expect(/ in April/.test(q.explanation)).toBe(over > 2 * hold);
+      ways.add(over > 2 * hold);
+    }
+    expect(ways.size).toBe(2);
+  });
+
+  it('the yearly gain turns into a loss after the number of stops that is named', () => {
+    for (let seed = 1; seed <= 60; seed++) {
+      const q = build<McqQuestion>(templates, 'K23.net-gain-of-the-change', seed);
+      const more = Number(/ stops\. (\d+) more/.exec(q.explanation)![1]);
+      const [gain, stop] = [n(answerOf(q)), rs(q)[4]!];
+      expect(gain - more * stop).toBeLessThan(0);
+      expect(gain - (more - 1) * stop).toBeGreaterThanOrEqual(0);
+    }
+  });
 });

@@ -17,7 +17,7 @@ function build(rng: Rng): DeskSheet | null {
   const used = nPhone * phone + nApp * app + nAbroad * abroad;
   const free = can - used;
   const orders = rng.step(2000, 5000, 500);
-  const margin = rng.step(90, 220, 10);
+  const margin = rng.step(40, 220, 10);
   const need = orders * phone;
   const short = need - free;
   const over = rng.step(6, 10, 1);

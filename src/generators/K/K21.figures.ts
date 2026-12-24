@@ -126,7 +126,7 @@ const roomLeft = figureTemplate({
     if (!isWhole(time) || answer < 30 || answer > 500 || isWhole(left / (base + more))) return null;
     const paid = staff * hours * 60;
     return {
-      text: `The order desk of ${pickFirm(rng)} has ${staff} clerks. Each is paid for ${hours} hours a month, and ${share}% of this is time for orders. An order takes ${base} minutes, and an export order ${more} minutes more for its papers. Next month ${count(home)} home orders and ${count(abroad)} export orders are expected. How many **more export orders** can the desk take before it needs help?`,
+      text: `The order desk of ${pickFirm(rng)} has ${staff} clerks. Each is paid for ${hours} hours a month. After breaks and training, ${share}% of this is time for orders. An order takes ${base} minutes, and an export order ${more} minutes more for its papers. Next month ${count(home)} home orders and ${count(abroad)} export orders are expected. How many **more export orders** can the desk take before it needs help?`,
       conventions: ['Give whole orders only.'],
       hints: ['How many minutes has the desk, and how many are planned?', 'An export order takes both parts of the time.'],
       working: [
@@ -139,7 +139,7 @@ const roomLeft = figureTemplate({
       errors: keyed(rng, [
         err(Math.floor((left * share) / 100 / (base + more)), 'Took breaks and training off a second time.', `The ${share}% are already taken into account in the minutes of the desk.`),
         err(Math.floor(left / base), 'Gave a new export order the time of a home order.', `Its papers take ${more} minutes more.`),
-        err(Math.floor((paid - time + left) / (base + more)), 'Took all paid time as time for orders.', `Only ${share}% of it is left after breaks, training and talks.`),
+        err(Math.floor((paid - time + left) / (base + more)), 'Took all paid time as time for orders.', `Only ${share}% of it is left after breaks and training.`),
         err(Math.floor(left / more), 'Counted only the time for the papers.', 'The order itself has to be handled too.'),
         err(Math.floor((left + abroad * more) / (base + more)), 'Forgot the papers of the export orders that are already planned.', 'They take desk time as well.'),
         err(answer + abroad, 'Added the export orders that are already planned.', 'The question asks for those beyond the plan.'),
@@ -499,7 +499,7 @@ const mixChange = computedTextTemplate({
         { title: 'Cost of them', text: `${count(extra)} × ${rupees(cost)} + ${rupees(team)} = ${rupees(extra * cost + team)}` },
         { title: 'Profit', text: riseFall(answer) },
       ],
-      explanation: `Trim brings ${rupees(margin)} more contribution and ${rupees(extra * cost + team)} more set-up cost. Profit ${riseFall(answer).toLowerCase()}. ${answer > 0 ? 'The change pays, but far less than the contribution suggests.' : 'A better margin on each unit does not help if the work behind it grows faster.'}`,
+      explanation: `Trim brings ${rupees(margin)} more contribution and ${rupees(extra * cost + team)} more set-up cost. Profit ${riseFall(answer).toLowerCase()}. ${answer > 0 ? `The additional set-ups take about ${Math.round((100 * (extra * cost + team)) / margin)}% of the higher contribution.` : 'A better margin on each unit does not help if the work behind it grows faster.'}`,
       correct: riseFall(answer),
       errors,
     };

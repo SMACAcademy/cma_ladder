@@ -219,7 +219,7 @@ const SCENES: Scene[] = [
     why: 'The stock had hidden a weak press. Now that it is seen, care and repair can end the stops. A small buffer bridges the time.',
   },
   {
-    stem: 'A supplier was “missed” on 2% of its deliveries last year, and another on 5%. The 2% were lorries that came two or three days late and stopped the line. The 5% came up to 20 minutes late, and nobody noticed. The prices are equal. Which supplier is better for the line?',
+    stem: 'One supplier failed on 2% of its deliveries last year, and another on 5%. The 2% were lorries that came two or three days late and stopped the line. The 5% came up to 20 minutes late, and nobody noticed. The prices are equal. Which supplier is better for the line?',
     correct: 'The one with 5%, as its delays did no harm',
     wrong: [
       err('The one with 2%, as it missed fewer deliveries', 'Counted the cases and not their length.', 'Each of the 2% stopped the line for days.', true),

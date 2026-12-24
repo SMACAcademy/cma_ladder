@@ -30,7 +30,7 @@ const core = classifyTemplate<Core>({
     item('Pay of the works manager', 'expense', 'cut', 'It does not move with single units.'),
     item('Property tax and insurance of the year', 'expense', 'investment', 'They are spent, not tied up.'),
     item('Overhead charged to a shirt at 200% of wages', 'out', 'cut', 'It is a share worked out in the books. Not a rupee is paid because of it.'),
-    item('Contribution that a shirt lost by a rival might have brought', 'out', 'investment', 'It was never earned and never spent.'),
+    item('Contribution that a sale lost to a rival might have brought', 'out', 'investment', 'It was never earned and never spent.'),
     item('The value of unsold shirts at the price on the label', 'out', 'investment', 'Before a sale there is no throughput. In stock only the material counts.'),
   ],
 });

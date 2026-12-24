@@ -59,21 +59,21 @@ const yearlyGain = figureTemplate({
     const answer = interest + space + wages - lease - stops * each;
     if (let_ >= people || answer < 30_000) return null;
     return {
-      text: `By just in time deliveries ${pickFirm(rng)} can bring its stock of material down by ${rupees(cut)}. Money costs it ${r}% a year. The store is rented for ${rupees(rent)} a year. ${part}% of it would stand empty and could be let to a neighbour at the same rent. Of ${people} storekeepers, each paid ${rupees(pay)} a year, ${let_} would move to vacant posts. New gates and software are leased for ${rupees(lease)} a year. ${stops} times a year the line is expected to stop for want of material, at a cost of ${rupees(each)} each time. What does the firm **gain in a year**?`,
+      text: `By just in time deliveries ${pickFirm(rng)} can bring its stock of material down by ${rupees(cut)}. Money costs it ${r}% a year. The store is rented for ${rupees(rent)} a year. ${part}% of it would stand empty and could be let to a neighbour at the same rent. Of ${people} storekeepers, each paid ${rupees(pay)} a year, ${let_} would move to posts that would otherwise be filled from outside at the same pay. New gates and software are leased for ${rupees(lease)} a year. ${stops} times a year the line is expected to stop for want of material, at a cost of ${rupees(each)} each time. What does the firm **gain in a year**?`,
       hints: ['Sort the points into yearly savings and yearly costs.', 'The money set free is not itself a yearly gain.'],
       working: [
         { title: 'Savings', text: `Interest ${rupees(interest)} + rent ${rupees(space)} + pay ${let_} × ${rupees(pay)} = ${rupees(interest + space + wages)}` },
         { title: 'Costs', text: `Lease ${rupees(lease)} + stops ${stops} × ${rupees(each)} = ${rupees(lease + stops * each)}` },
         { title: 'Net gain', text: rupees(answer) },
       ],
-      explanation: `The firm gains ${rupees(answer)} a year. It rests on ${stops} stops. With ${count(Math.floor(answer / each))} more of them, nearly the whole gain would be gone, so the firm should watch the deliveries closely.`,
+      explanation: `The firm gains ${rupees(answer)} a year. It rests on ${stops} stops. ${Math.floor(answer / each) + 1} more of them would turn it into a loss, so the firm should watch the deliveries closely.`,
       answer,
       errors: keyed(rng, [
         err(answer + rent - space, 'Took the whole rent as saved.', `Only ${part}% of the store stands empty.`),
         err(answer + (people - let_) * pay, 'Took the pay of all storekeepers as saved.', `${let_} of the ${people} move to other posts.`),
         err(answer + stops * each, 'Left out the stops of the line.', 'They are expected every year and belong to the price of the change.'),
         err(answer - interest, 'Left out the interest on the money set free.', 'It is a saving of every year.'),
-        err(answer - wages, 'Left out the storekeepers.', 'The vacant posts need not be filled from outside.'),
+        err(answer - wages, 'Left out the storekeepers.', 'Their pay ends in the store, and nobody has to be hired for the vacant posts.'),
       ], 5),
     };
   }),
@@ -193,7 +193,7 @@ const dearer = figureTemplate({
         { title: 'Orders', text: `${n1 - n0} × ${rupees(order)} = ${rupees(extra)} more` },
         { title: 'For each tin', text: `${rupees(saved - extra)} ÷ ${count(D)} = ${rate(Math.round(answer * 100) / 100)}` },
       ],
-      explanation: `The firm saves ${rupees(saved - extra)} a year before the price. Spread over ${count(D)} tins this is ${rate(Math.round(answer * 100) / 100)}. A few paise on each tin can eat up the whole gain, since the rise is paid on every tin.`,
+      explanation: `The firm saves ${rupees(saved - extra)} a year before the price. Spread over ${count(D)} tins this is ${rate(Math.round(answer * 100) / 100)}. A small rise can eat up the whole gain, since it is paid on every tin.`,
       answer,
       errors: keyed(rng, [
         err(saved / D, 'Left out the additional orders.', `There are ${n1 - n0} more in a year.`),
@@ -396,11 +396,13 @@ const season = figureTemplate({
     const cap = rng.step(2000, 5000, 500);
     const [f1, f2] = [rng.step(200, 900, 50), rng.step(200, 900, 50)];
     const hold = rng.step(4, 15, 1);
-    const over = hold + rng.int(1, hold - 1);
+    const over = hold * rng.pick([1, 2]) + rng.int(1, hold - 1);
     const excess = f1 + rng.step(100, f2, 50);
-    const rest = excess - f1;
-    const answer = f1 * hold + rest * over;
-    if (over >= 2 * hold || over <= hold) return null;
+    // Overtime may cost less or more than two months in stock. Then April has its part too, if May is full.
+    const april = over > 2 * hold ? Math.min(f2, excess - f1) : 0;
+    const rest = excess - f1 - april;
+    const answer = f1 * hold + april * 2 * hold + rest * over;
+    if (over === 2 * hold) return null;
     return {
       text: `${pickFirm(rng)} can make ${count(cap)} fans a month in normal hours. For April ${count(cap - f2)} are ordered, for May ${count(cap - f1)} and for June ${count(cap + excess)}. Fans can be made early and stored, for ${rupees(hold)} a fan and month. Or they can be made in overtime in June, for ${rupees(over)} more a fan. What is the **least extra cost** at which all orders can be met on time?`,
       conventions: ['There is no stock on 1 April and none is wanted at the end of June. A fan made in May and sold in June is stored for one month. Overtime has no limit.'],
@@ -409,17 +411,20 @@ const season = figureTemplate({
         { title: 'Missing in June', text: `${count(cap + excess)} − ${count(cap)} = ${count(excess)}` },
         { title: 'Cost for each', text: `Made in May ${rupees(hold)}, in overtime ${rupees(over)}, in April ${rupees(2 * hold)}` },
         { title: 'May', text: `Room for ${count(f1)}: × ${rupees(hold)} = ${rupees(f1 * hold)}` },
-        { title: 'Overtime', text: `${count(rest)} × ${rupees(over)} = ${rupees(rest * over)}; together ${rupees(answer)}` },
+        ...(april > 0 ? [{ title: 'April', text: `${count(april)} × ${rupees(2 * hold)} = ${rupees(april * 2 * hold)}` }] : []),
+        { title: 'Overtime', text: rest > 0 ? `${count(rest)} × ${rupees(over)} = ${rupees(rest * over)}; together ${rupees(answer)}` : `None is needed; together ${rupees(answer)}` },
       ],
-      explanation: `Make ${count(f1)} fans in May and ${count(rest)} in overtime. Making to order is not always cheapest, and neither is making ahead: each unit takes the way that costs least for it.`,
+      explanation: `For June, make ${count(f1)} fans in May${april > 0 && rest > 0 ? `, ${count(april)} in April and ${count(rest)} in overtime` : april > 0 ? ` and ${count(april)} in April` : ` and ${count(rest)} in overtime`}. Each fan takes the cheapest way that still has room: one month in stock comes first, and overtime at ${rupees(over)} is ${over > 2 * hold ? 'dearer' : 'cheaper'} than two months in stock.`,
       answer,
       errors: keyed(rng, [
         err(excess * over, 'Made all the missing fans in overtime.', `${count(f1)} can be made in May for less.`),
-        err(f1 * hold + rest * 2 * hold, 'Made all the missing fans ahead.', 'A fan made in April is stored for two months, which costs more than overtime.'),
+        april > 0
+          ? err(f1 * hold + (excess - f1) * over, 'Used overtime for all that May cannot make.', `Two months in stock cost ${rupees(2 * hold)}, less than overtime.`)
+          : err(f1 * hold + rest * 2 * hold, 'Made all the missing fans ahead.', 'A fan made in April is stored for two months, which costs more than overtime.'),
         err(excess * hold, 'Stored all of them for one month.', `May has room for only ${count(f1)}.`),
         err(Math.min(f2, excess) * 2 * hold + Math.max(0, excess - f2) * hold, 'Filled April first.', 'Fans made in April are stored longest.'),
         err(rest * over, 'Left out the cost of storing.', 'The fans made in May are stored for a month.'),
-      ], 5),
+      ].filter((e) => e.value > 0), 5),
     };
   }),
   check: (q) => {
@@ -458,7 +463,7 @@ const inFull = figureTemplate({
         { title: 'Without a fault', text: `${orders} − ${late + short - both} = ${orders - late - short + both}` },
         { title: 'Share', text: `${orders - late - short + both} ÷ ${orders} = ${pct(Math.round(answer * 100) / 100)}` },
       ],
-      explanation: `${dec(answer)}% of the customers got what they wanted, when they wanted it. The firm might report ${dec((100 * (orders - late)) / orders)}% on time and ${dec((100 * (orders - short)) / orders)}% in full, and both look better than what the customers see.`,
+      explanation: `${dec(answer)}% of the orders were right in both ways. The firm might report ${dec((100 * (orders - late)) / orders)}% on time and ${dec((100 * (orders - short)) / orders)}% in full, and both look better than this.`,
       answer,
       errors: keyed(rng, [
         err((100 * (orders - late - short)) / orders, 'Took off the orders in both groups twice.', `The ${both} orders are in each of the two numbers.`),

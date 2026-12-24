@@ -222,7 +222,7 @@ const written: WrittenQuestion[] = [
       ['The team saved ₹ 80,000, as 1,300 deliveries may cost ₹ 6,50,000', 'Let the pay of the drivers rise with the deliveries.', 'They are on yearly pay.', 'key'],
       ['The blame is fair, as a budget is a limit', 'Held the team to a budget for other work.', 'The number of deliveries was not its choice.'],
       'The team spent ₹ 20,000 less than its work allowed',
-      ['The team spent ₹ 1,80,000 too much on diesel and tolls', 'Read the budget for diesel as a fixed sum, and took the rest wrongly.', '1,300 deliveries may use ₹ 3,90,000 for them.'],
+      ['The team spent ₹ 90,000 too much, as 300 more deliveries cost ₹ 300 each', 'Took the allowance for more work for an overrun.', 'The ₹ 90,000 are added to what the team may spend.'],
     ],
   },
   {

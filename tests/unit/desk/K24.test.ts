@@ -21,6 +21,20 @@ describe('K24 written units', () => {
     expect(ends(1, /\*\*Take (both offers|only the time)/)).toHaveLength(2);
   });
 
+  it('names in a table begin with a capital letter, and the offer for the time alone wins often enough', () => {
+    let [first, all] = [0, 0];
+    sweep(unit(1), (s) => {
+      all += 1;
+      if (s.answer.some((p) => /\*\*Take only the time/.test(p.text))) first += 1;
+      for (const t of s.answer.flatMap((p) => p.tables ?? [])) for (const r of t.rows) expect(r[0]).not.toMatch(/^[a-z]/);
+    });
+    expect(first / all).toBeGreaterThan(0.15);
+  });
+
+  it('the pieces of the won minutes are said to be sound', () => {
+    sweep(unit(4), (s) => expect((s.conventions ?? []).join(' ')).toContain('Pieces made in the won minutes are sound.'));
+  });
+
   it('the talk with the home workers has something to share: they earn more, and the firm no less', () => {
     sweep(unit(2), (s) => {
       const v = Object.fromEntries(s.checkpoints.map((c) => [c.id, c.value]));

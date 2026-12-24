@@ -83,10 +83,10 @@ function build(rng: Rng): DeskSheet | null {
             ? `1. Bhavya Traders have the lowest price, and here they are also the cheapest in all. But the lead is not ${inr(down)} a piece: inspection, returns and stops take ${inr(D * look + faults + stops)} a year away. The office should buy at the lowest **whole** cost.`
             : `1. The lowest price is not the lowest cost. Bhavya Traders save ${inr(D * down)} on the price of today, but bring ${inr(D * look + faults + stops)} for inspection, returns and stops. The office should buy at the lowest **whole** cost.`,
           best === 0
-            ? `2. Daily loads from Anand Parts would save ${inr(holdM - holdD)} of holding cost, but the higher price and the calls take more than this. The firm should ask for a lower surcharge: if it falls by more than ${rate(perUnit)} a piece, that offer is ahead of the monthly lots.`
+            ? `2. Daily loads from Anand Parts would save ${inr(holdM - holdD)} of holding cost. But the higher price takes ${inr(D * up)}, and the calls cost ${inr(Math.abs(n1 * call - n0 * order))} ${n1 * call > n0 * order ? 'more' : 'less'} than the orders of today. The firm should ask for a lower price for daily loads.${second === names[1] ? ` If it falls by ${rate(perUnit + 0.01)} a piece, that offer is ahead of the monthly lots.` : ''}`
             : best === 1
-              ? `2. Anand Parts take ${rate(up)} more for each piece. The firm gets rid of its reserve and of ${num(lot0 / 2 - lot1 / 2)} further pieces in stock, which is worth more.`
-              : `2. The lead is ${rate(perUnit)} for each piece. If the price rises by more than this, or if there are ${num(Math.floor(gap / stop) + 1)} more stops a year, another way is better. So price and dates should be fixed in a contract.`,
+              ? `2. Anand Parts take ${rate(up)} more for each piece. This is ${inr(D * up)} a year. The firm saves ${inr(holdM - holdD)} of holding cost, as the reserve and the large lots end, and the calls cost ${inr(Math.abs(n1 * call - n0 * order))} ${n1 * call > n0 * order ? 'more' : 'less'} than the orders of today.`
+              : `2. The lead is ${rate(perUnit)} for each piece. If the price rises by ${rate(perUnit + 0.01)}, or if there are ${num(Math.floor(gap / stop) + 1)} more stops a year, another way is better. So price and dates should be fixed in a contract.`,
           '3. Points without a figure: what returned goods do to the name of the firm, whether the supplier can keep its promise for years, and how much the firm would depend on one source.',
           '4. For the works, a trial of three months with records of faults and late loads should come before a contract for a year.',
         ].join('\n'),

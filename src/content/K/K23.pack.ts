@@ -89,7 +89,7 @@ const lesson: LessonBlock[] = [
     type: 'example',
     title: 'Worked example: what does it bring in a year?',
     md: [
-      'Madhavi Pumps wants its castings each day. Average stock would fall from ₹ 24,00,000 to ₹ 4,00,000. Holding costs 15% a year. Three quarters of a store rented for ₹ 1,60,000 could be let at the same rent. One storekeeper, paid ₹ 2,10,000, would fill a vacant post. There would be 200 more deliveries at ₹ 700, a lease of ₹ 90,000 for a new gate, and about 6 stops of the line a year at ₹ 20,000.',
+      'Madhavi Pumps wants its castings each day. Average stock would fall from ₹ 24,00,000 to ₹ 4,00,000. Capital, insurance and loss cost 15% of the stock a year. Three quarters of a store rented for ₹ 1,60,000 could be let at the same rent. One storekeeper, paid ₹ 2,10,000, would fill a vacant post. There would be 200 more deliveries at ₹ 700, a lease of ₹ 90,000 for a new gate, and about 6 stops of the line a year at ₹ 20,000.',
       '',
       'The firm gains **₹ 2,80,000 a year**. Each line passes the same test: **is it paid less, or more, in every year because of the change?**',
     ].join('\n'),
@@ -234,7 +234,7 @@ const written: WrittenQuestion[] = [
       ['₹ 6,000', 'Made all 300 in overtime.', '100 can be made one month ahead for ₹ 12 each.', 'key'],
       '₹ 5,200',
       ['₹ 3,600', 'Stored all 300 for one month.', 'The second month has room for only 100.'],
-      ['₹ 6,000, or more if stock is used', 'Took stock as dearer in every case.', 'One month in stock costs ₹ 12, less than ₹ 20.'],
+      ['₹ 7,200', 'Made all 300 in the first month.', 'Two months in stock cost ₹ 24 a fan, more than overtime.'],
     ],
   },
   {

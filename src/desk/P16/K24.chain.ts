@@ -46,6 +46,8 @@ function build(rng: Rng): DeskSheet | null {
   const best = Math.max(gA, gBoth);
   if (profit < 5000 || best < 4000 || Math.abs(gA - gBoth) < 2000 || Math.abs(gA) < 1000 || Math.abs(gBoth) < 1000) return null;
   const takeBoth = gBoth > gA;
+  // Both offers win far more often. Most of these are passed over, so that each answer turns up.
+  if (takeBoth && rng.next() > 0.12) return null;
   const adds = both.sum - onlyA.sum;
   const hoped = (addA * q.t) / q.m[0] - costA;
   if (hoped < best + 1000) return null;
@@ -104,8 +106,8 @@ function build(rng: Rng): DeskSheet | null {
             caption: 'Ratios at the bottleneck',
             head: ['Product', 'Throughput', 'Minutes', 'Return for an hour', 'Ratio'],
             rows: [
-              [gp, inr(p.t), String(p.m[0]), inr(ret[0]), two(ret[0] / hour)],
-              [gq, inr(q.t), String(q.m[0]), inr(ret[1]), two(ret[1] / hour)],
+              [gp.charAt(0).toUpperCase() + gp.slice(1), inr(p.t), String(p.m[0]), inr(ret[0]), two(ret[0] / hour)],
+              [gq.charAt(0).toUpperCase() + gq.slice(1), inr(q.t), String(q.m[0]), inr(ret[1]), two(ret[1] / hour)],
             ],
           },
         ],

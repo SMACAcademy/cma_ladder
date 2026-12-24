@@ -110,4 +110,10 @@ describe('K21 activity based costing and management: templates', () => {
   it('clearing the scene on the lorry: only the hire ends', () => {
     expect([300 * 450, 300 * 250, 300 * 700]).toEqual([135_000, 75_000, 210_000]);
   });
+
+  it('no reason names anything about the desk that the question leaves out', () => {
+    const q = build<McqQuestion>(templates, 'K21.orders-the-desk-can-still-take', 1);
+    expect(q.prompt.text).toContain('After breaks and training');
+    expect(JSON.stringify(q)).not.toContain('talks');
+  });
 });

@@ -468,6 +468,8 @@ const moves = figureTemplate({
     const cap = [low, second, third];
     if (answer < 2000 || Math.abs(one - both) < 1000 || demand <= second || (one <= 0 && both <= 0)) return null;
     const bothBest = both > one;
+    // Both offers win far more often. Most of these are passed over, so that each answer turns up.
+    if (bothBest && rng.next() > 0.12) return null;
     const place = (k: number) => at(names, order.indexOf(k));
     return {
       text: `Each valve body at ${pickFirm(rng)} passes three stations. The table shows what each can do in a week. Customers would take ${count(demand)} a week, and each one brings a throughput of ${rupees(t)}. Two offers can be taken alone or together. **First:** ${count(a1)} more units a week at ${place(0)}, for ${rupees(c1)} a week. **Second:** ${count(a2)} more units a week at ${place(1)}, for ${rupees(c2)} a week. What is the **highest gain** in a week?`,
@@ -505,6 +507,7 @@ const moves = figureTemplate({
 
 // ---------------------------------------------------------------- labour that can be avoided, and stock (c7)
 
+const hoursOf = (h: number) => `${h} ${h === 1 ? 'hour' : 'hours'}`;
 const avoidable = figureTemplate({
   id: 'K24.lost-by-the-throughput-ranking',
   conceptId: 'c7',
@@ -521,7 +524,7 @@ const avoidable = figureTemplate({
     if (!whole(na, nb) || ta / ma <= (tb / mb) * 1.05 || answer < 5000 || profit[0] <= 0 ) return null;
     const fixed = rng.step(20_000, 60_000, 5000);
     return {
-      text: `The kiln of ${pickFirm(rng)} is its bottleneck, with ${count(have)} hours a month. It can be filled with vases or with bowls, and all of either can be sold. A vase brings a throughput of ${rupees(ta)} and needs ${ma} hours. A bowl brings ${rupees(tb)} and needs ${mb} hours. Painters from outside are paid only for each piece: ${rupees(wa)} for a vase and ${rupees(wb)} for a bowl. The accountant has put this pay into the operating expense, with ${rupees(fixed)} of rent, and has ranked by throughput. How much **profit** does this ranking cost the firm in a month?`,
+      text: `The kiln of ${pickFirm(rng)} is its bottleneck, with ${count(have)} hours a month. It can be filled with vases or with bowls, and all of either can be sold. A vase brings a throughput of ${rupees(ta)} and needs ${hoursOf(ma)}. A bowl brings ${rupees(tb)} and needs ${hoursOf(mb)}. Painters from outside are paid only for each piece: ${rupees(wa)} for a vase and ${rupees(wb)} for a bowl. The accountant has put this pay into the operating expense, with ${rupees(fixed)} of rent, and has ranked by throughput. How much **profit** does this ranking cost the firm in a month?`,
       hints: ['Which product does the accountant choose?', 'The painters are paid only if a piece is made. What does an hour of the kiln really leave?'],
       working: [
         { title: 'The accountant’s ranking', text: `Vases ${rate(ta / ma)} an hour, bowls ${rate(tb / mb)}: vases` },
@@ -543,7 +546,7 @@ const avoidable = figureTemplate({
   }),
   check: (q) => {
     const [ta = NaN, tb = NaN, wa = NaN, wb = NaN] = amounts(q);
-    const [have, ma, mb] = [grab(q, /with ([\d,]+) hours/), grab(q, /and needs ([\d.]+) hours\. A bowl/), grab(q, /and needs ([\d.]+) hours\. Painters/)];
+    const [have, ma, mb] = [grab(q, /with ([\d,]+) hours/), grab(q, /and needs ([\d.]+) hours?\. A bowl/), grab(q, /and needs ([\d.]+) hours?\. Painters/)];
     return (have / mb) * (tb - wb) - (have / ma) * (ta - wa);
   },
 });

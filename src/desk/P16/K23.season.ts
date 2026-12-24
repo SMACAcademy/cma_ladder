@@ -15,23 +15,27 @@ function build(rng: Rng): DeskSheet | null {
   const need = [0, 1, 2, 3].map((i) => (busy.includes(i as never) ? cap + rng.step(400, 1500, 100) : cap - rng.step(400, 2000, 100)));
   const level = add(need) / 4;
   const h = rng.step(6, 20, 1);
-  const o = h + rng.int(2, h - 2);
+  // Overtime costs either less or more than two months in stock.
+  const dear = rng.next() < 0.5;
+  const o = dear ? 2 * h + rng.int(1, h - 1) : h + rng.int(2, h - 2);
   const most = rng.step(1500, 2000, 100);
   const over = need.map((d) => Math.max(0, d - cap));
   const room = need.map((d) => Math.max(0, cap - d));
-  // One month ahead is cheaper than overtime, two months are dearer.
+  // One month ahead is always cheaper than overtime. Two months ahead are cheaper only if overtime is dear.
   const early = over.map((x, i) => Math.min(x, i > 0 ? (room[i - 1] as number) : 0));
-  const late = over.map((x, i) => x - (early[i] as number));
+  const two = over.map((x, i) => (dear && i > 1 ? Math.min(x - (early[i] as number), (room[i - 2] as number) - (early[i - 1] as number)) : 0));
+  const late = over.map((x, i) => x - (early[i] as number) - (two[i] as number));
   const ends: number[] = [];
   need.reduce((s, d) => { ends.push(s + level - d); return s + level - d; }, 0);
-  if (!Number.isInteger(level) || level > cap || level < cap * 0.8 || ends.slice(0, 3).some((x) => x <= 0) || add(early) < 300 || add(late) < 200) return null;
-  const [levelCost, orderCost, least] = [add(ends) * h, add(over) * o, add(early) * h + add(late) * o];
+  if (!Number.isInteger(level) || level > cap || level < cap * 0.8 || ends.slice(0, 3).some((x) => x <= 0) || add(early) < 300 || add(late) < (dear ? 0 : 200) || (dear && add(two) < 200)) return null;
+  const [levelCost, orderCost, least] = [add(ends) * h, add(over) * o, add(early) * h + add(two) * 2 * h + add(late) * o];
   if (Math.abs(levelCost - orderCost) < 1500 || over.some((x) => x > most)) return null;
   const better = Math.min(levelCost, orderCost);
-  const make = need.map((d, i) => Math.min(d, cap) + (early[i + 1] ?? 0) + (late[i] as number));
+  const make = need.map((d, i) => Math.min(d, cap) + (early[i + 1] ?? 0) + (two[i + 2] ?? 0) + (late[i] as number));
   const stock = need.map((_, i) => early[i + 1] ?? 0);
   const name = (i: number) => months[i] as string;
   const saveOver = o - h;
+  const ways = ([[add(early), h], [add(two), 2 * h], [add(late), o]] as const).filter(([n]) => n > 0);
 
   return {
     prompt: {
@@ -60,22 +64,23 @@ function build(rng: Rng): DeskSheet | null {
       },
       { text: `Cost of storing: ${num(add(ends))} × ${inr(h)} = **${inr(levelCost)}**.\n**Only what is ordered:** overtime for ${over.map((x, i) => (x > 0 ? `${num(x)} in ${name(i)}` : '')).filter(Boolean).join(' and ')}. Together ${num(add(over))} × ${inr(o)} = **${inr(orderCost)}**. There is no stock.` },
       {
-        text: `**(b) The plan with the least cost**\nA piece made one month early costs ${inr(h)}, which is less than overtime at ${inr(o)}. Made two months early it costs ${inr(2 * h)}, which is more. So the month before a busy one is filled up in normal hours, and the rest is made in overtime.`,
+        text: `**(b) The plan with the least cost**\nA piece made one month early costs ${inr(h)}, which is less than overtime at ${inr(o)}. Made two months early it costs ${inr(2 * h)}, which is ${dear ? 'still less. Three months would cost more than overtime. So the month before a busy one is filled up first, then the month before that, and only what is still missing is made in overtime' : 'more. So the month before a busy one is filled up in normal hours, and the rest is made in overtime'}.`,
         tables: [
           statement('Output of each month (pieces)', months, [
             ['Made in normal hours for the month', ...need.map((d) => Math.min(d, cap))],
             ['Made in normal hours for the next month', ...stock],
+            ...(dear ? [['Made in normal hours for two months later', ...need.map((_, i) => two[i + 2] ?? 0)] as [string, ...number[]]] : []),
             ['Made in overtime', ...late],
             ['**Output**', ...make],
           ]),
         ],
       },
-      { text: `Cost: ${num(add(early))} × ${inr(h)} + ${num(add(late))} × ${inr(o)} = ${inr(add(early) * h)} + ${inr(add(late) * o)} = **${inr(least)}**. This is ${inr(better - least)} less than the better of the two plans.` },
+      { text: `Cost: ${ways.map(([n, c]) => `${num(n)} × ${inr(c)}`).join(' + ')} = ${ways.map(([n, c]) => inr(n * c)).join(' + ')} = **${inr(least)}**. This is ${inr(better - least)} less than the better of the two plans.` },
       {
         text: [
           '**(c) Reply to the two heads**',
-          `1. **To the works head:** an even output is calm, but some pieces lie in stock for two months or more. Each month costs ${inr(h)}. The staff can use quiet weeks for training and for the care of the machines.`,
-          `2. **To the head of planning:** just in time means no stock without a reason. Here there is a reason: ${num(add(early))} pieces made one month early save ${inr(o)} − ${inr(h)} = ${inr(saveOver)} each. Over the years the firm should make overtime cheaper or its capacity more flexible, and then less stock is needed.`,
+          `1. **To the works head:** an even output is calm, but it builds up stock early. The stock at the ends of the months adds up to ${num(add(ends))} pieces, at ${inr(h)} each. The staff can use quiet weeks for training and for the care of the machines.`,
+          `2. **To the head of planning:** just in time means no stock without a reason. Here there is a reason: ${num(add(early))} pieces made one month early save ${inr(o)} − ${inr(h)} = ${inr(saveOver)} each${dear ? `, and ${num(add(two))} made two months early save ${inr(o - 2 * h)} each` : ''}. Over the years the firm should make overtime cheaper or its capacity more flexible, and then less stock is needed.`,
           `3. **If the orders were not certain,** I would move more pieces from stock to overtime. A piece made early and never sold costs its material, but a piece not yet made costs nothing. If the pieces are of one plain kind and can be sold later, making ahead is safe enough. The answer also depends on how much overtime the staff are ready to work, so this should be agreed with them early.`,
         ].join('\n'),
       },
@@ -84,8 +89,8 @@ function build(rng: Rng): DeskSheet | null {
       step(1, `Same number every month: ${num(level)}, with the stock at the end of each month`),
       step(1, `Cost of storing: ${inr(levelCost)}`),
       step(1, `Only what is ordered: ${num(add(over))} pieces in overtime, ${inr(orderCost)}`),
-      step(1, `Order of the ways: one month early ${inr(h)}, overtime ${inr(o)}, two months early ${inr(2 * h)}`),
-      step(1, `Best plan: ${num(add(early))} pieces one month early and ${num(add(late))} in overtime`),
+      step(1, `Order of the ways: one month early ${inr(h)}, ${dear ? `two months early ${inr(2 * h)}, overtime ${inr(o)}` : `overtime ${inr(o)}, two months early ${inr(2 * h)}`}`),
+      step(1, `Best plan: ${num(add(early))} pieces one month early${dear ? `, ${num(add(two))} two months early` : ''} and ${add(late) > 0 ? num(add(late)) : 'none'} in overtime`),
       step(1, `Least cost: ${inr(least)}, saving ${inr(better - least)}`),
       step(1, 'Reply to both heads, and more overtime in place of stock if orders are not certain'),
     ],
@@ -121,8 +126,8 @@ function verify(s: DeskSheet): boolean {
   const over = add(need.map((d) => Math.max(0, d - cap)));
   // The table of the plan has to meet each month and to cost what is said.
   const rows = s.answer[2]?.tables?.[0]?.rows ?? [];
-  const read = (r: number) => [1, 2, 3, 4].map((c) => Number((rows[r]?.[c] ?? '').replace(/[*,]/g, '').replace('Nil', '0')));
-  const [made, extra] = [read(3), read(2)];
+  const read = (name: string) => [1, 2, 3, 4].map((c) => Number((rows.find((r) => r[0]?.includes(name))?.[c] ?? '').replace(/[*,]/g, '').replace('Nil', '0')));
+  const [made, extra] = [read('**Output**'), read('in overtime')];
   let have = 0;
   let cost = 0;
   for (let i = 0; i < 4; i++) {

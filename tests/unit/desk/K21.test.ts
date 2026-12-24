@@ -19,6 +19,12 @@ describe('K21 written units', () => {
     expect(ends.size).toBe(2);
   });
 
+  it('the larger lots do not always save the second team, and each of the three answers turns up', () => {
+    const seen = new Map<string, number>();
+    sweep(unit(1), (s) => { const k = /1\. (Agree on lots of 100|Take the order in lots of 50|Refuse the order in both forms)/.exec(s.answer.map((p) => p.text).join('\n'))![1]!; seen.set(k, (seen.get(k) ?? 0) + 1); });
+    expect(seen.size).toBe(3);
+  });
+
   it('the proposal that pays is sometimes the first and sometimes the second', () => {
     const ends = new Set<string>();
     sweep(unit(2), (s) => ends.add(s.checkpoints.find((c) => c.id === 'gross')!.label));

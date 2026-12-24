@@ -60,7 +60,7 @@ const checks: WrittenQuestion[] = [
     choices: [
       ['₹ 25,000', 'Valued all minutes at the desk lamp.', 'No more desk lamps can be sold.', 'key'],
       ['₹ 5,200', 'Filled all 600 minutes with wall lamps.', 'Only 40 more are wanted.'],
-      ['A loss of ₹ 6,600', 'Charged ₹ 15 for each minute as well.', 'The cost of the factory does not rise with the minutes used.'],
+      ['A loss of ₹ 8,600', 'Charged ₹ 15 for each of the 600 minutes as well.', 'The cost of the factory does not rise with the minutes used.'],
       '₹ 400',
     ],
   },

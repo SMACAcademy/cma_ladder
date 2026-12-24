@@ -37,7 +37,7 @@ const budget = (x: Case): Part => ({
   ask: '(a) The budget has so far been last year’s cost plus 7%. Explain to the board how a budget built from activities would work here, and what it does better. (4 marks)',
   title: '(a) A budget built from activities',
   points: [
-    `**Name the drivers.** The change of plan moves above all the ${x.activity}. This work follows ${x.driver}, not sales in rupees. Each other activity gets a driver of its own.`,
+    `**Name the drivers.** The change of plan adds most to one activity: ${x.activity}. This work follows ${x.driver}, not sales in rupees. Each other activity gets a driver of its own.`,
     `**Estimate their number.** It is worked out from next year’s plan: here from ${x.fromPlan}. Last year’s cost cannot show it, since the work was different.`,
     `**Estimate the cost of each and the people.** Time for each job × number gives the hours. Hours are turned into ${x.people} as whole posts. The budget names the spare hours, or it plans overtime if only a few hours are missing.`,
     `**What it does better.** An addition of 7% carries old waste along, such as ${x.waste}. Here needless work gets no money. Each team knows for how much work its money is meant, and the aim of the firm reaches the daily work.`,

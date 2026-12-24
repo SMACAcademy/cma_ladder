@@ -48,7 +48,7 @@ function build(rng: Rng): DeskSheet | null {
         },
       ],
     },
-    conventions: ['Throughput efficiency is throughput cost ÷ actual factory cost. The other stations have time to spare. The material of a piece with faults is lost in any case, whenever the fault is found. Each proposal is carried out as a whole or not at all, and only whole pieces count.'],
+    conventions: ['Throughput efficiency is throughput cost ÷ actual factory cost. The other stations have time to spare. The material of a piece with faults is lost in any case, whenever the fault is found. Pieces made in the won minutes are sound. Each proposal is carried out as a whole or not at all, and only whole pieces count.'],
     checkpoints: [
       plainCheck('minutes', 'Standard minutes of the sound output', made, 'Pieces of each kind × their standard minutes.'),
       percentCheck('eff', 'Throughput efficiency of the week (%)', eff, 'Value the standard minutes at the cost of a minute, and compare with the actual cost.', (own) => (100 * (own.minutes ?? 0) * perMinute) / actual),

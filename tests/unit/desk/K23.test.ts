@@ -25,6 +25,14 @@ describe('K23 written units', () => {
     expect(ends(2, /Best are \*\*[^*]+\*\*/)).toHaveLength(3);
   });
 
+  it('stock for two months is cheaper than overtime in some seasons and dearer in others', () => {
+    expect(ends(3, /Made two months early it costs ₹ \d+, which is (more|still less)/).map((x) => x.split(' is ')[1]).filter((x, i, a) => a.indexOf(x) === i)).toHaveLength(2);
+  });
+
+  it('the two causes of the surcharge are set against it in rupees', () => {
+    sweep(unit(2), (s) => expect(s.answer.map((p) => p.text).join('\n')).not.toMatch(/which is worth more|falls by more than/));
+  });
+
   it('either of the two simple plans may be the better one', () => {
     const seen = new Set<boolean>();
     sweep(unit(3), (s) => { const v = Object.fromEntries(s.checkpoints.map((c) => [c.id, c.value])); seen.add(v.levelCost! < v.orderCost!); expect(v.least!).toBeLessThan(Math.min(v.levelCost!, v.orderCost!)); });

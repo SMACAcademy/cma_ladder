@@ -21,8 +21,9 @@ describe('K22 written units', () => {
     expect(ends(1, /Choose \*\*[^*]+\*\*/)).toEqual(['Choose **smaller lots with the quick clamps**', 'Choose **the quick clamps**']);
   });
 
-  it('giving up both weak customers helps in some cases and hurts in others, and calls are always better', () => {
-    expect(ends(2, /Giving up both would (bring|cost)/)).toHaveLength(2);
+  it('calls for both, a farewell to both, a mixture, and no change at all each win in some cases', () => {
+    const names = /1\. \*\*(Serve both by phone|Give up both|Keep both|Give up (?!both)\w)/;
+    expect(new Set(ends(2, names).map((x) => x.replace(/up (?!both)\w$/, 'up one'))).size).toBe(4);
   });
 
   it('the purchase office has earned a bonus in some cases only', () => {

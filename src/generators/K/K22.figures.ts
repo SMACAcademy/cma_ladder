@@ -161,7 +161,7 @@ const fillGap = figureTemplate({
       ],
       explanation: best === whole
         ? `Take ${whole === 1 ? 'one packer' : `${whole} packers`} and fill the rest with overtime, for ${rupees(answer)}. One more packer would pay only from ${count(Math.ceil(pay / over))} hours on.`
-        : `The last ${count(rest)} hours are more than the ${dec(pay / over, 0)} at which overtime costs as much as a packer. So ${best} packers are cheapest, although the last one is not busy all year.`,
+        : `The last ${count(rest)} hours are more than the ${count(Math.floor(pay / over))} up to which overtime costs no more than a packer. So ${best} packers are cheapest, although the last one is not busy all year.`,
       answer,
       errors: keyed(rng, [
         err(at(cost, 0), 'Used overtime for all the hours.', 'A packer who is busy all year costs less than the same hours in overtime.'),

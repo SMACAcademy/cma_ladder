@@ -98,7 +98,7 @@ describe('K24 throughput accounting: templates', () => {
       'K24.lost-by-the-throughput-ranking': (q) => {
         const [ta = NaN, tb = NaN, wa = NaN, wb = NaN] = rs(q);
         const open = cap(q, /with ([\d,]+) hours/);
-        const h = [...q.prompt.text.matchAll(/and needs ([\d.]+) hours/g)].map((m) => Number(m[1]));
+        const h = [...q.prompt.text.matchAll(/and needs ([\d.]+) hours?/g)].map((m) => Number(m[1]));
         const plans = [{ t: (open / h[0]!) * ta, w: (open / h[0]!) * wa }, { t: (open / h[1]!) * tb, w: (open / h[1]!) * wb }];
         const chosen = plans[0]!.t > plans[1]!.t ? plans[0]! : plans[1]!;
         return Math.max(...plans.map((p) => p.t - p.w)) - (chosen.t - chosen.w);
@@ -118,5 +118,20 @@ describe('K24 throughput accounting: templates', () => {
     for (let seed = 1; seed <= 120; seed++) ways.add(build<McqQuestion>(templates, 'K24.gain-when-the-bottleneck-moves', seed).explanation.split(':')[0]!);
     expect([...ways].sort()).toEqual(['Both offers together', 'The first offer alone']);
     expect(n(answerOf(build<McqQuestion>(templates, 'K24.gain-when-the-bottleneck-moves', 1)))).toBeGreaterThan(0);
+  });
+
+  it('the first offer alone wins often enough to be a real answer', () => {
+    let first = 0;
+    for (let seed = 1; seed <= 120; seed++) if (build<McqQuestion>(templates, 'K24.gain-when-the-bottleneck-moves', seed).explanation.startsWith('The first')) first += 1;
+    expect(first).toBeGreaterThan(24);
+  });
+
+  it('one hour is not called one hours', () => {
+    for (let seed = 1; seed <= 60; seed++) expect(build<McqQuestion>(templates, 'K24.lost-by-the-throughput-ranking', seed).prompt.text).not.toMatch(/ 1 hours/);
+  });
+
+  it('the wrong profit of the lesson check follows from its own slip', () => {
+    expect(2400 - 2000 - 600 * 15).toBe(-8600);
+    expect(JSON.stringify(pack)).toContain('A loss of ₹ 8,600');
   });
 });

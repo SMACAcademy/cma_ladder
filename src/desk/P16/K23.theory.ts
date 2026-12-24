@@ -49,7 +49,7 @@ const SECOND: Record<'risk' | 'people' | 'bad', (x: Case) => Part> = {
     ask: `(b) Name the main risk of just in time in this case, and advise how to deal with it. Give three points. (3 marks)`,
     title: '(b) The risk and how to meet it',
     points: [
-      `**The risk.** The works holds hardly any ${x.part}, and ${x.risk}. Without a load the line stops, and there is nothing to live on.`,
+      `**The risk.** The works holds hardly any ${x.part}. The case names what can go wrong: ${x.risk}. Without a load the line stops, and there is nothing to live on.`,
       `**A shield that fits.** The firm could arrange ${x.shield}. This costs little against a stop of the line, and it does not bring back the full store.`,
       '**Rupees on both sides.** The expected stops in a year, times the cost of each, belong beside the saving on stock. If the shield costs less than the stops that it prevents, it is worth having. Once the cause is gone, it can be made smaller.',
     ],
@@ -84,7 +84,7 @@ function build(rng: Rng): DeskSheet {
   const lower = (g: string) => `${g.charAt(0).toLowerCase()}${g.slice(1)}`;
   return {
     prompt: {
-      text: `${x.firm} ${x.story} A year ago it turned to just in time. Its ${x.part} now come each day from ${x.supplier}, and there is hardly any stock. The firm ${x.service}.\n\nIn the first year ${x.missed}. Some ${x.short}, and others ${x.long}. The works head also points out that ${x.risk}. Since the change there is little work left for ${x.people}.\n\nOne office is still judged by ${x.bad}. Since then ${x.effect}.\n\n${a.ask}\n${b.ask}`,
+      text: `${x.firm} ${x.story} A year ago it turned to just in time. Each day a load of ${x.part} now comes from ${x.supplier}, and there is hardly any stock. The firm ${x.service}.\n\nIn the first year ${x.missed}. Some ${x.short}, and others ${x.long}. The works head also points out that ${x.risk}. Since the change there is little work left for ${x.people}.\n\nOne office is still judged by ${x.bad}. Since then ${x.effect}.\n\n${a.ask}\n${b.ask}`,
     },
     conventions: ['Give each point two or three sentences and link it to the case. No figures are needed.'],
     checkpoints: [],

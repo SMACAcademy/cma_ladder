@@ -46,6 +46,8 @@ function build(rng: Rng): DeskSheet | null {
   if (Math.abs(gSmall) < 10_000 || Math.abs(gQuick) < 10_000 || Math.abs(gBoth) < 10_000 || which === 0 || base.posts < 2 || small.posts > base.posts + 4) return null;
   // The two ideas must not simply add up, or there would be nothing to learn from the fourth plan.
   if (gSmall + gQuick === gBoth || !isWhole(sales) || gSmall > 0) return null;
+  // Both ideas together win far more often. Most of these are passed over, so that each answer turns up.
+  if (which === 3 && rng.next() > 0.08) return null;
   const spare = base.posts * each - base.hours;
   const names = ['as planned', 'smaller lots', 'the quick clamps', 'smaller lots with the quick clamps'] as const;
   const show = (x: number) => `${x >= 0 ? 'a gain' : 'a loss'} of ${inr(Math.abs(x))}`;
