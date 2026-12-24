@@ -2,7 +2,7 @@
 import { cashOfSale, workingCapitalFlows, worthToday, yearlyTax } from '@/engine/investment/projectFlows';
 import type { Template } from '../api';
 import {
-  NEAREST, OTHER_PROFIT, PAY, RATES, RUPEES, TAX_NOW, amounts, at, computedTextTemplate, count, dot, err, factorTableOf, factorText, factorsOf, figureTemplate, grab,
+  ADD_FACTORS, NEAREST, OTHER_PROFIT, PAY, RATES, RUPEES, TAX_NOW, amounts, at, computedTextTemplate, count, dot, err, factorTableOf, factorText, factorsOf, figureTemplate, grab,
   keyed, money, near, percents, pickLaunch, pickPlant, rupees, signedErrors, sum, tidy, twoMarks, val, yearColumn, yearsTable,
 } from './V01.shared';
 
@@ -65,7 +65,7 @@ const workers = figureTemplate({
     return {
       text: `A project of ${c.firm} for ${c.make} runs for 4 years and needs ${all} workers at ${rupees(wage)} a year each. ${idle} of them come from a closed workshop. By an agreement, the firm pays these ${idle} in years 1 and 2 even if there is no work for them, and after that they would leave. All others have to be hired. The tax rate is ${tax}%. What is the present value of the wages, after tax, that belong to the project?`,
       tables: [factorTableOf(k, 4)],
-      conventions: [PAY, OTHER_PROFIT, NEAREST],
+      conventions: [PAY, OTHER_PROFIT, ADD_FACTORS, NEAREST],
       hints: [`In years 1 and 2, for how many workers does the firm pay more because of the project?`, 'What changes in year 3?'],
       working: [
         { title: 'Years 1 and 2', text: `${all - idle} hired workers × ${rupees(wage)} × ${100 - tax}% = ${rupees(net(all - idle))} a year` },
@@ -383,7 +383,7 @@ const taxLater = figureTemplate({
     return {
       text: `${p.firm} can buy a ${p.one} for ${rupees(cost)}. It brings ${rupees(cash)} a year in cash, before tax, for 3 years and is then worthless. For tax, it is written off by equal amounts over the 3 years. The tax rate is ${tax}%. The tax on the profit of a year is paid **one year later**. What is the net present value?`,
       tables: [factorTableOf(k, 4)],
-      conventions: [PAY, NEAREST],
+      conventions: [PAY, ADD_FACTORS, NEAREST],
       hints: ['The tax is the same in each year. At the ends of which years is it paid?'],
       working: [
         { title: 'Tax on the profit of a year', text: `${tax}% of (${rupees(cash)} − ${rupees(dep)}) = ${rupees(due)}` },

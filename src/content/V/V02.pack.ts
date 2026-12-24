@@ -106,7 +106,7 @@ const lesson: LessonBlock[] = [
     type: 'steps',
     title: 'The extra outlay, and its limits',
     steps: [
-      { title: 'Sort the rivals by outlay', md: 'Start with the smallest. Check that its own IRR lies above the cost of capital.' },
+      { title: 'Sort the rivals by outlay', md: 'Start with the smallest. Check that its own IRR lies above the cost of capital. If not, drop it and start with the next one.' },
       { title: 'Subtract, year by year', md: 'Larger plan less smaller plan. A small plan of ₹ 2 lakh brings ₹ 2.8 lakh after a year, a large one of ₹ 10 lakh brings ₹ 12.5 lakh. The step is − 8 and + 9.7.' },
       { title: 'Find the IRR of the step', md: '9.7 ÷ 8 = 1.2125, so the extra outlay earns **21.25%**. At a cost of capital of 10%, take the step, though the IRR falls from 40% to 25%.' },
       { title: 'Go on from the winner', md: 'Compare the next larger plan with the best one so far, and not with the one that lost.' },

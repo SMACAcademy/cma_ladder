@@ -33,12 +33,12 @@ const counting = computedTextTemplate({
     });
     const good = kinds.indexOf(odd);
     return {
-      text: 'The table shows the cash flows of four projects. Which of them can have **more than one** internal rate of return above nil?',
+      text: 'The table shows the cash flows of four projects. Going by the changes of sign alone, which of them **can** have more than one internal rate of return?',
       tables: [flowsTable(names.map((n, i) => [n, flows[i] as number[]] as const))],
       conventions: [TODAY],
       hints: ['Go down each column and count how often plus turns to minus or back.'],
       working: [...kinds.keys()].map((i) => ({ title: names[i] as string, text: `Signs: ${(flows[i] as number[]).map((x) => (x < 0 ? '−' : '+')).join(' ')}. Changes: ${signChanges(flows[i] as number[])}` })),
-      explanation: `The number of rates can be no higher than the number of changes of sign. Only ${names[good]} has more than one change: ${odd === 'closing' ? 'it ends with a payment, as when land has to be cleaned up' : 'it needs a large payment in the middle of its life'}. Such a project may have several rates, but it need not.`,
+      explanation: `The number of rates can be no higher than the number of changes of sign. Only ${names[good]} has more than one change: ${odd === 'closing' ? 'it ends with a payment, as when land has to be cleaned up' : 'it needs a large payment in the middle of its life'}. Such a project may have several rates, but it need not, and one of them may lie below nil.`,
       correct: names[good] as string,
       errors: kinds.flatMap((k, i) => (i === good ? [] : [err(names[i] as string, SHAPES[k].mistake, SHAPES[k].why, (k === 'late') || undefined)])),
     };

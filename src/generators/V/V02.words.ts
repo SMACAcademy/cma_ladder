@@ -142,7 +142,7 @@ const ADVICE: Scene[] = [
       err('Nothing: the modified IRR already uses the cost of capital', 'Pointed to something true that does not help.', 'It settles the rate for free cash, but not the size.'),
       err('The plain IRR, as the mean of both rates is fair to both', 'Made up a remedy.', 'A mean of two rates measures nothing.'),
     ],
-    why: 'For yes or no on one project, the modified IRR is safe. Between ₹ 5 lakh and ₹ 80 lakh, wealth decides.',
+    why: 'For yes or no on one project, the modified IRR is safe if it is worked out at the cost of capital. Between ₹ 5 lakh and ₹ 80 lakh, wealth decides.',
   },
   {
     stem: 'A trader compares a two-year deal at 30% with a six-year deal at 21%. The outlays are the same. The trader says: “After two years I will find another deal at 30%.” For which case is the higher rate of the short deal a good guide?',

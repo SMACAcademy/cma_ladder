@@ -2,7 +2,7 @@
 import { cycleCost, cycleYearly, endlessChain, level, risingChain } from '@/engine/investment/lives';
 import type { Template } from '../api';
 import {
-  NEAREST, OTHER_PROFIT, PAY, RATES, RUPEES, TAX_NOW, amounts, at, computedTextTemplate, dec, err, factorText, factorsOf, figureTemplate, grab,
+  ADD_FACTORS, NEAREST, OTHER_PROFIT, PAY, RATES, RUPEES, TAX_NOW, amounts, at, computedTextTemplate, dec, err, factorText, factorsOf, figureTemplate, grab,
   keyed, levelOf, near, percents, pickFleet, pickPlant, rupees, share, sum, sumIn, twoMarks, yearColumn, yearsTable,
 } from './V03.shared';
 
@@ -285,7 +285,7 @@ const cycle = figureTemplate({
     return {
       text: `${p.firm} always needs one ${p.one}. It costs ${rupees(price)}. Running costs rise with age, and the sale price falls, as the table shows. What is the equivalent annual cost if the firm buys a new one **every ${n} years**?`,
       tables: [yearsTable([['Running cost', run], ['Sale price at the end', sale], [`Factor at ${k}%`, f.map((x) => factorText(x))]])],
-      conventions: [PAY, 'The firm pays no tax.', NEAREST],
+      conventions: [PAY, 'The firm pays no tax.', ADD_FACTORS, NEAREST],
       hints: [`Which lines belong to a cycle of ${n} years?`, 'Divide the cost of the cycle by the sum of its factors.'],
       working: [
         { title: 'Running costs today', text: `${run.slice(0, n).map((x, i) => `${rupees(x)} × ${factorText(at(f, i))}`).join(' + ')} = ${rupees(near(sum(run.slice(0, n).map((x, i) => x * at(f, i)))))}` },

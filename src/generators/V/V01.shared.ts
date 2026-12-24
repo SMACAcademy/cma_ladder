@@ -59,5 +59,7 @@ export const factorTableOf = (rate: number, years: number): Table => yearsTable(
 
 export const PAY = 'Yearly flows come at the end of each year.';
 export const NEAREST = 'Work to the nearest rupee.';
+/** Printed annuity tables can differ from the sum of three-place factors by 0.001. */
+export const ADD_FACTORS = 'For the annuity factor, add the factors of the table.';
 export const TAX_NOW = 'Tax is paid at the end of the year to which it belongs.';
 export const OTHER_PROFIT = 'The firm has other profits, so a loss or a deduction saves tax in the same year.';

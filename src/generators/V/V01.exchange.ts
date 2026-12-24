@@ -5,7 +5,7 @@ import type { Table } from '@/content/types';
 import type { Template } from '../api';
 import type { Rng } from '../rng';
 import {
-  NEAREST, OTHER_PROFIT, PAY, RATES, RUPEES, TAX_NOW, amounts, at, computedTextTemplate, count, dot, err, factorTableOf, factorText, factorsOf, figureTemplate, grab,
+  ADD_FACTORS, NEAREST, OTHER_PROFIT, PAY, RATES, RUPEES, TAX_NOW, amounts, at, computedTextTemplate, count, dot, err, factorTableOf, factorText, factorsOf, figureTemplate, grab,
   keyed, levelOf, near, npvVerdict, percents, pickLaunch, pickPlant, rupees, signedErrors, signedRupees, sum, tidy, twoMarks, yearColumn, yearsTable,
 } from './V01.shared';
 
@@ -128,7 +128,7 @@ const speed = figureTemplate({
     return {
       text: `${p.firm} has a branch abroad that buys a ${p.one} for ${rupees(cost)}. Tax law there lets the branch choose. It may write the cost off by the accelerated percentages in the table (MACRS, 3-year class), or by equal amounts over the same 4 years. The tax rate is ${tax}%. By how much do the accelerated percentages raise the net present value?`,
       tables: [yearsTable([['Percentage of cost', ps.map(pct2)], [`Factor at ${k}%`, f.map((x) => factorText(x))]])],
-      conventions: [TAX_NOW, OTHER_PROFIT, 'The value at the end is nil.', NEAREST],
+      conventions: [TAX_NOW, OTHER_PROFIT, 'The value at the end is nil.', ADD_FACTORS, NEAREST],
       hints: ['The total written off is the same. Only its dates differ.', `Tax saved is ${tax}% of each year’s depreciation.`],
       working: [
         { title: 'Accelerated: percentages × factors', text: `${ps.map((x, i) => `${toDecimals(x, 2)} × ${factorText(at(f, i))}`).join(' + ')} = ${toDecimals(dot(ps, f), 3)}% of cost` },
@@ -275,7 +275,7 @@ const overhaul = computedTextTemplate({
     return {
       text: `${p.firm} pays no tax for the next years. It can buy a new ${p.one} for ${rupees(price)} and sell the old one today for ${rupees(now)}. Running costs would fall by ${rupees(save)} a year. If the old ${p.one} is kept, it needs an overhaul for ${rupees(big)} at the end of year 2. After 4 years the work ends. The old one would then bring ${rupees(old4)}, the new one ${rupees(new4)}. The management asks whether to accept the plan to replace. What do you advise?`,
       tables: [factorTableOf(k, 4)],
-      conventions: [PAY, NEAREST],
+      conventions: [PAY, ADD_FACTORS, NEAREST],
       hints: ['List only what differs between the two futures.', 'Two sums belong to the old machine alone: one is saved, one is given up.'],
       working: [
         { title: 'Net outlay today', text: `${rupees(price)} − ${rupees(now)} = ${rupees(price - now)}` },

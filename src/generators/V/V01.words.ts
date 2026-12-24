@@ -179,7 +179,7 @@ const ADVICE: Scene[] = [
     why: 'A grant two years later is worth less today, and it takes tax savings away. Both lower the true value.',
   },
   {
-    stem: 'For a project of 4 years, a machine is written off for tax over 8 years. The analyst stops all flows after year 4 and puts in the sale price of the machine without tax. The price is far below the value for tax. Which flow has been forgotten?',
+    stem: 'For a project of 4 years, a machine is written off for tax by equal amounts over 8 years. The analyst stops all flows after year 4 and puts in the sale price of the machine without tax. The price is far below the value for tax. Which flow has been forgotten?',
     correct: 'The tax saved by the loss on the sale',
     wrong: [
       err('The depreciation of years 5 to 8', 'Went on after the sale.', 'A machine that is sold is no longer written off by the firm.', true),

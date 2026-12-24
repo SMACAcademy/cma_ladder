@@ -153,7 +153,7 @@ const lesson: LessonBlock[] = [
     type: 'text',
     md: [
       '**Reading the MACRS table**',
-      'The Modified Accelerated Cost Recovery System belongs to the tax law of the United States. Each asset falls in a class. The percentages are taken of the **full cost** each year, and the value at the end is ignored. An asset counts as bought in the middle of its first year (**half-year convention**), so the 5-year class runs into a sixth year. In the year of a sale, again only half of the percentage is allowed. A question gives the percentages. American law at times allows more in the first year, so follow the question.',
+      'The Modified Accelerated Cost Recovery System belongs to the tax law of the United States. Each asset falls in a class. The percentages are taken of the **full cost** each year, and the value at the end is ignored. An asset counts as bought in the middle of its first year (**half-year convention**), so the 5-year class runs into a sixth year. In the year of a sale, again only half of the percentage is allowed. A question gives the percentages. American law can also allow far more in the first year (**bonus depreciation**), at present often the whole cost. Then the table plays no part, so follow the question.',
       '',
       'India does it in another way: a rate on the falling value of a whole block of assets. In both systems depreciation is no payment. It only saves tax. A faster method saves the same total, but sooner.',
       '',

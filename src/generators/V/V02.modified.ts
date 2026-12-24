@@ -78,7 +78,7 @@ const needed = figureTemplate({
       explanation: `${answer < goal ? `The project earns more than ${goal}% by itself, so its early cash may earn less.` : `The early cash is large, so it must earn more than ${goal}% itself.`} If it earned the IRR of ${p1(irr)}, the owners would get ${p1(irr)} in all.`,
       answer,
       errors: keyed(rng, [
-        err(irr, 'Gave the IRR.', `That is needed only if the owners shall have ${p1(irr)} over both years.`),
+        err(irr, 'Gave the IRR.', `That is needed only if the owners are to have ${p1(irr)} over both years.`),
         err(goal, 'Took the promised rate for the cash of year 1 too.', `The project itself earns more than ${goal}%, so the rest can earn a different rate.`),
         err(((grown(cost, goal, 1) - b) / a - 1) * 100, 'Let the outlay grow for one year only.', 'The promise runs over two years.'),
         err((end / (a + b) - 1) * 100, 'Spread what is missing over the cash of both years.', 'The cash of year 2 comes on the last day and earns nothing.'),

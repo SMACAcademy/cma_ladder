@@ -47,7 +47,7 @@ const checks: WrittenQuestion[] = [
       ['A van kept for three years, as its yearly cost is the lowest', 'Used the answer for work without end.', 'The third year serves nobody. The shop is closed by then.', 'key'],
       'One van, sold after two years',
       ['Two vans one after the other, each sold after one year', 'Looked at low running costs alone.', 'The fall in the price of a new van would be paid twice.'],
-      ['Any of them, as the shop closes in any case', 'Took a fixed end for no difference.', 'The plans still differ by several thousand rupees.'],
+      ['Any of them, as the shop closes in any case', 'Took a fixed end for no difference.', 'One van for two years costs about ₹ 66,000 less than two vans in a row.'],
     ],
   },
   {
@@ -87,7 +87,7 @@ const lesson: LessonBlock[] = [
     md: [
       'Ramdhara Florists always needs one van. A new one costs ₹ 6,00,000. Money costs 10%, with factors of 0.909, 0.826, 0.751 and 0.683.',
       '',
-      `**Cycle of 3 years:** 600 + 60 × 0.909 + 90 × 0.826 + 150 × 0.751 − 220 × 0.751 = ${one(CYCLES[2]?.cost)}. Divide by 0.909 + 0.826 + 0.751 = 2.486: **${inr(CYCLES[2]?.yearly)} a year**.`,
+      `**Cycle of 3 years:** 600 + 60 × 0.909 + 90 × 0.826 + 150 × 0.751 − 220 × 0.751 = ${one(CYCLES[2]?.cost)}. Divide by 0.909 + 0.826 + 0.751 = 2.486: **${inr(CYCLES[2]?.yearly)} a year**. A printed annuity table shows 2.487. The gap of 0.001 comes from rounding, so use the factors that the question gives.`,
       `**The others:** ${[0, 1, 3].map((i) => `${inr(CYCLES[i]?.yearly)} for ${CYCLES[i]?.years} ${i === 0 ? 'year' : 'years'}`).join(', ')}.`,
       '**Advice:** buy a new van every three years. One cycle of one year costs least in total, but it would have to be paid again and again.',
       `**The van in use today** could be sold for ₹ 1,80,000. For next year it needs ₹ 1,90,000, and it would then bring ₹ 1,00,000. This year alone costs 180 × 1.10 + 190 − 100 = 288, or ₹ 2,88,000. That is more than ${inr(CYCLES[2]?.yearly)}, so replace it now, unless later years of the old van are much cheaper.`,

@@ -41,7 +41,7 @@ function build(rng: Rng): DeskSheet | null {
   const last = tidy(end - x(later));
   const npv = near(flow * a + x(big) * f2 + last * fn - out);
   const need = Math.ceil(more - npv / (x(m2) * a));
-  if (!clean(dNew, oldSale, flow, x(big), x(later)) || dNew <= dOld || Math.abs(npv) < 0.02 * price || Math.abs(npv) > 0.25 * price || need <= 200 || Math.abs(book - now) < 5_000 || Math.abs(need - more) < 100 || Math.abs((more - npv / (x(m2) * a)) % 1) < 0.02) return null;
+  if (!clean(dNew, oldSale, flow, x(big), x(later)) || dNew <= dOld || Math.abs(npv) < 0.02 * price || Math.abs(npv) > 0.25 * price || need <= 200 || Math.abs(book - now) < 5_000 || Math.abs(need - more) < 100 || Math.abs(((more - npv / (x(m2) * a)) % 1) - 0.5) > 0.4) return null;
   const go = npv > 0;
   return {
     prompt: {
