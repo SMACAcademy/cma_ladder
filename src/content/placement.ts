@@ -237,6 +237,70 @@ export const PLACEMENT: Partial<Record<PaperId, Record<number, readonly PlannedT
       ['C28', 'Functional budgets and the cash budget'],
     ],
   },
+  P11: {
+    1: [
+      ['F01', 'Financial management: goals, functions and the finance head'],
+      ['F02', 'Time value of money, and growth rates'],
+      ['F03', 'Risk, return and the capital asset pricing model'],
+    ],
+    2: [
+      ['F04', 'Reserve Bank, banks, NBFCs, insurers and pension funds'],
+      ['F05', 'Alternative investment funds, and the rules of SEBI'],
+      ['F06', 'Capital market: instruments and ways to issue them'],
+      ['F07', 'Trading, depositories, insider trading and credit rating'],
+      ['F08', 'Money market and its instruments'],
+    ],
+    3: [
+      ['F09', 'Comparative and common-size statements, and trends'],
+      ['F10', 'Ratios: meaning, working and reading'],
+      ['F11', 'Statements built from ratios'],
+      ['F12', 'Financial scores: Altman, Beneish and Piotroski'],
+      ['F13', 'Fund flow statement'],
+      ['F14', 'Cash flow statement and its analysis'],
+    ],
+    4: [
+      ['F15', 'Sources of finance, and money for a start-up'],
+      ['F16', 'Cost of debt, preference shares, equity and retained earnings'],
+      ['F17', 'Weighted average and marginal cost of capital'],
+    ],
+    5: [
+      ['F18', 'Capital budgeting: the process and the cash flows'],
+      ['F19', 'Payback and accounting rate of return'],
+      ['F20', 'NPV, IRR, profitability index and discounted payback'],
+      ['F21', 'Choosing projects: conflicts, rationing, lives and hurdle rates'],
+    ],
+    6: [
+      ['F22', 'Working capital: policy, operating cycle and cash cycle'],
+      ['F23', 'Estimating the working capital needed'],
+      ['F24', 'Managing receivables and payables'],
+      ['F25', 'Managing inventory'],
+      ['F26', 'Managing cash: motives and models'],
+      ['F27', 'Financing working capital: bank limits, commercial paper and exports'],
+    ],
+    7: [
+      ['F28', 'Capital stack, collateral and covenants'],
+      ['F29', 'Capital structure theories'],
+      ['F30', 'Leverage and EBIT-EPS analysis'],
+      ['F31', 'Dividend decisions and theories'],
+    ],
+    8: [
+      ['D01', 'Data: nature, kinds, digitisation and use in decisions'],
+      ['D02', 'Doubting data, and using it ethically'],
+    ],
+    9: [
+      ['D03', 'Data processing and organisation'],
+      ['D04', 'Data cleaning and validation'],
+    ],
+    10: [
+      ['D05', 'Presenting data: purpose, architecture and dashboards'],
+      ['D06', 'Choosing and reading charts, and the tools'],
+    ],
+    11: [
+      ['D07', 'Data analysis and data mining'],
+      ['D08', 'Analytics and model building'],
+      ['D09', 'XBRL, cloud, business intelligence, AI and automation'],
+    ],
+  },
   P12: {
     1: [['C29', 'Management accounting and the management accountant']],
     2: [
