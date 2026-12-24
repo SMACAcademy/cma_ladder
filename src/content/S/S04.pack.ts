@@ -63,7 +63,7 @@ const lesson: LessonBlock[] = [
       '',
       'A firm needs both. Without enough profit and cash it does not survive. Without a stronger position the profit will not last: this year’s figure can even be raised by saving on training and service, and the bill comes later. Position is an **early sign**, because firms that gain on their rivals tend to earn more in time.',
       '',
-      '**The balanced scorecard**, developed by Robert Kaplan and David Norton, joins the two. Paper 12 looks at it as a way to measure and to pay. In short: four perspectives (financial, customer, internal process, learning and growth), measures that lead and measures that lag. Here we ask how it carries a **strategy** from the board to each desk. It works from the **top down**: from strategic intent to daily targets.',
+      '**The balanced scorecard**, developed by Robert Kaplan and David Norton, joins the two. Paper 12 looks at it as a way to measure and to pay. In short: four perspectives (financial, customer, internal process, learning and growth), measures that **lead** (they show what drives later results) and measures that **lag** (they show a result once it has come about). Here we ask how it carries a **strategy** from the board to each desk. It works from the **top down**: from strategic intent to daily targets.',
     ].join('\n'),
   },
   {

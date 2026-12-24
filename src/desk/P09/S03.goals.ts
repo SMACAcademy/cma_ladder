@@ -1,5 +1,5 @@
 /** S03.d2: the goals of one employee against the aim of the firm; then why to align them, SMART and FAST, or management by objectives. */
-import { sceneUnit, type Part } from './S01.kit';
+import { OWN_FIGURES, sceneUnit, type Part } from './S01.kit';
 
 interface Job {
   name: string;
@@ -112,6 +112,7 @@ const agreed = (j: Job): Part => ({
 export const goalsUnit = sceneUnit<Job>('S03', 2, {
   title: 'The goals of one employee',
   asks: 'Four weaknesses of a person’s goals and their remedies, then three points on alignment, on SMART and FAST or on management by objectives',
+  convention: OWN_FIGURES,
   scenes: JOBS,
   opening: (j) => j.opening,
   first: improve,

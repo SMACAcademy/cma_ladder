@@ -74,10 +74,16 @@ const lesson: LessonBlock[] = [
     md: [
       'Nirmal Filters makes water filters. The table shows the chain from the horizon to next March. Read it downwards: each line makes the one above it more concrete. Read it upwards: each line has its reason in the one above.',
       '',
-      '**Goal or objective?** Writers use these two words in different ways, and some use them for the same thing. In this course, a goal says broadly what the firm hopes to achieve, and an **objective** is more concrete. It says what is to be reached, how it is measured and by when. Objectives guide decisions and are the yardstick for judging performance.',
+      '**Goal or objective?** Writers do not agree on these two words, so you should know both usages.',
+      '- **In this course**, a goal is broad, and an **objective** is concrete. It says what is to be reached, how it is measured and by when.',
+      '- **Some texts for Indian exams** call goals **close-ended**: they are precise, and one can say when they are reached. They call objectives **open-ended**: they describe a future state for which the firm keeps working, such as “be the safest maker of filters”.',
+      '',
+      'Both usages agree on the rest. Both words follow from vision and mission. Objectives show how the goals are to be reached, tell the world outside what the firm stands for, guide decisions and are the yardstick for judging performance.',
+      '',
+      '**In the exam**: if you have to compare the two, say which usage you follow, give an example of each, and name the other usage. If a question with options speaks of “close-ended” or “open-ended”, it follows the second usage: goals are close-ended and objectives open-ended.',
     ].join('\n'),
     table: {
-      caption: 'From vision to objective',
+      caption: 'From vision to objective, in the words of this course',
       head: ['Step', 'At Nirmal Filters'],
       rows: [
         ['Vision', 'One day, no child in our state will fall ill from water'],
@@ -123,8 +129,8 @@ const lesson: LessonBlock[] = [
     title: 'Three steps to ethical conduct',
     steps: [
       { title: 'State the values', md: 'Write down in a **code of ethics** what the firm holds to be right and what it will not do.' },
-      { title: 'Live by them', md: 'Leaders speak of the values again and again and follow them in their own decisions, also when it costs money. Some firms let an independent firm check their conduct.' },
-      { title: 'Reward and sanction', md: 'Pay and promotion go to those who act rightly. Those who do not must feel it. If tricks bring a bonus, the code is waste paper.' },
+      { title: 'Live by them', md: 'Leaders speak of the values again and again and follow them in their own decisions, also when it costs money.' },
+      { title: 'Reward and sanction', md: 'Pay and promotion go to those who act rightly. Those who do not must feel it. If tricks bring a bonus, the code is waste paper. As a further safeguard beside these three steps, some firms let an **independent firm** check their conduct.' },
     ],
   },
   {
@@ -147,6 +153,7 @@ const cards = [
   card('c2', 'Product-oriented and customer-oriented mission', 'The first names the goods, the second the need. The second leaves room for new ways to meet the need.', '“We make trunks” against “We keep belongings safe on a journey”.', 'Thinking that naming the product is the safer way.'),
   card('c3', 'Objective', 'A concrete result, with a yardstick and usually a date.', '12,000 filters by 31 March 2028.', 'Calling “grow strongly” an objective.'),
   card('c3', 'From vision to objective', 'Vision, mission, goals, objectives: each step is more concrete than the one before.', 'Safe water for all; safe water for homes without pipes; more village homes; 12,000 filters.', 'Setting objectives that have no link with the mission.'),
+  card('c3', 'Goal and objective: two usages', 'Here: a goal is broad, an objective concrete. Some texts: goals are close-ended and precise, objectives open-ended future states.', '“Reach more village homes” and “12,000 filters by 31 March 2028”.', 'Comparing the two without saying which usage you follow.'),
   card('c4', 'Six qualities of a good objective', 'Specific, understandable, measurable, attainable, relevant, time-bound.', 'Cut waste of cloth from 8% to 5% by 30 June.', 'Forgetting the date.'),
   card('c4', 'Attainable', 'Hard enough to call for effort, but within reach.', 'Two sewing machines cannot make 5,000 shirts a week.', 'Thinking that an impossible aim spurs people on.'),
   card('c5', 'Specificity and multiplicity of objectives', 'Specificity: how detailed at each level? Multiplicity: how many, and in which areas?', '“Be safe” for the group, “helmets on” for the furnace.', 'Setting 46 aims at once.'),
@@ -232,6 +239,20 @@ const written: WrittenQuestion[] = [
       'The new line is better: it names a need and still sets limits',
     ],
   },
+  {
+    conceptId: 'c3',
+    difficulty: 'medium',
+    text: 'A report says: “Our **objective** is to be the safest maker of stoves. Our **goal** is to bring burns down to six a year by March.” A student says that the two words have been mixed up. What is the best reply?',
+    hints: ['Does every writer use the two words in the same way?'],
+    working: 'The precise aim with a date is called a goal here, and the lasting aim an objective. Some texts use the words like this: close-ended goals, open-ended objectives.',
+    explanation: 'The report follows the usage in which goals are close-ended and objectives open-ended. Others use the words the other way round, so one should say what one means.',
+    choices: [
+      ['The student is right, as a precise aim is never called a goal', 'Knew one usage only.', 'Writers differ. Some call exactly the precise, close-ended aim a goal.', 'key'],
+      ['The words do not matter, as neither of the lines is an aim', 'Threw out both lines.', 'Both lines name something that the firm wants to reach.'],
+      'The report follows a usage in which goals are the precise aims',
+      ['The first line is a mission, as it has no figure and no date', 'Sorted by the lack of a figure.', 'A mission says what the firm does, for whom and why.'],
+    ],
+  },
 ];
 const handwritten = writtenOf(T, written);
 
@@ -241,7 +262,7 @@ const ladder = theoryLadder(T, {
   know: { title: 'Know the ideas', from: ['true-of-vision-and-mission', 'which-kind-of-statement', 'match-aims-and-culture', 'which-layer-of-culture', 'step-towards-ethical-conduct'] },
   easy: [1],
   guided: { title: 'Good objectives, step by step', from: ['pick-the-well-set-objective', 'which-quality-is-missing', 'objective-that-serves-the-mission', 'which-point-is-raised'], hw: [2] },
-  first: { title: 'Mission and objectives', from: ['pick-customer-or-product-view', 'objective-that-serves-the-mission', 'which-quality-is-missing', 'which-point-is-raised', 'tf-objectives'] },
+  first: { title: 'Mission and objectives', from: ['pick-customer-or-product-view', 'objective-that-serves-the-mission', 'which-quality-is-missing', 'which-point-is-raised', 'tf-objectives'], hw: [6] },
   second: { title: 'Culture and ethics', from: ['which-layer-of-culture', 'true-of-culture', 'true-of-ethics', 'step-towards-ethical-conduct', 'how-culture-steers'], hw: [3] },
   hard: [4, 5],
 });
@@ -250,8 +271,8 @@ const glossary = [
   { term: 'Vision', definition: 'A picture of the future that a firm wants to reach.' },
   { term: 'Mission', definition: 'A statement of what a firm does, for whom, and why it exists.' },
   { term: 'Customer-oriented mission', definition: 'A mission that defines the business by the need it meets and not by the goods it makes.' },
-  { term: 'Goal', definition: 'A broad aim. Writers differ on how it is told apart from an objective.' },
-  { term: 'Objective', definition: 'A concrete result to be reached, with a yardstick and usually a date.' },
+  { term: 'Goal', definition: 'A broad aim, in the usage of this course. Some texts use the word for a precise, close-ended aim.' },
+  { term: 'Objective', definition: 'A concrete result to be reached, with a yardstick and usually a date. Some texts use the word for an open-ended future state.' },
   { term: 'Official objective', definition: 'An objective that a firm professes in public.' },
   { term: 'Operative objective', definition: 'An objective that a firm truly pursues, as its spending and rewards show.' },
   { term: 'Organisational culture', definition: 'The values, beliefs, habits and assumptions that the members of an organisation share.' },
@@ -270,7 +291,7 @@ export const pack = definePack({
     unitTitle: 'Introduction to strategic management',
     title: 'Vision, mission, objectives and culture',
     summary:
-      'What a vision and a mission are and what makes them useful; product and customer views of a business; the qualities of a good objective and the points to watch in setting objectives; the four layers of culture and their pull on strategy; and how a firm fosters ethical conduct.',
+      'What a vision and a mission are and what makes them useful; product and customer views of a business; goals and objectives in both usages; the qualities of a good objective and the points to watch in setting objectives; the four layers of culture and their pull on strategy; and how a firm fosters ethical conduct.',
   },
   concepts,
   lesson,

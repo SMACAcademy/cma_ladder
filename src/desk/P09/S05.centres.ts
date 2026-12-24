@@ -151,7 +151,7 @@ function buildChange(rng: Rng): DeskSheet | null {
       rupeeCheck('profit', 'Rise of EVA through profit', up, 'Compare the profits after tax, not before.', undefined, 0),
       rupeeCheck('capital', 'Fall of EVA through additional capital', byCapital, 'Take only the capital that was added, at the old rate.', undefined, 0),
       rupeeCheck('rate', 'Fall of EVA through the higher rate', byRate, 'The three effects together must give the change from last year to this year.', (x) => (x.old ?? 0) + (x.profit ?? 0) - (x.capital ?? 0) - (x.new ?? 0)),
-      rupeeCheck('head', 'Size of the change that the head answers for', Math.abs(own), 'Which of the three effects does the head not decide on?', (x) => (good ? 1 : -1) * ((x.profit ?? 0) - (x.capital ?? 0))),
+      rupeeCheck('head', 'Size of the change that the head answers for', Math.abs(own), 'Which of the three effects does the head not decide on?', (x) => Math.abs((x.profit ?? 0) - (x.capital ?? 0))),
     ],
     answer: [
       {

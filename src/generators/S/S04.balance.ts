@@ -24,7 +24,7 @@ const kinds = pickTemplate<Kind>({
   items: [
     item('Raise earnings per share by 8% a year', 'fin', 'strat', 'It can be read from the accounts.'),
     item('Earn a net margin of 12% on sales', 'fin', 'strat', 'Margin is a figure from the accounts.'),
-    item('Pay for new machines out of own cash flow', 'fin', 'strat', 'It is about cash and the way funds are raised.'),
+    item('Pay for new machines without new loans', 'fin', 'strat', 'It is about cash and the way funds are raised.'),
     item('Lift return on capital from 11% to 15%', 'fin', 'strat', 'It compares profit with the capital used.'),
     item('Increase yearly revenue by ₹ 40 crore', 'fin', 'strat', 'Revenue is a figure from the accounts.'),
     item('Bring interest cover up to five times', 'fin', 'strat', 'It shows financial strength.'),
@@ -106,7 +106,7 @@ const trade = sceneTemplate({ id: 'S04.money-now-or-strength-later', conceptId: 
 // ---------------------------------------------------------------- c2
 
 export const BALANCE: Fact[] = [
-  fact('The balanced scorecard was developed by Robert Kaplan and David Norton.', 'The balanced scorecard was developed by Kurt Lewin and Peter Drucker.', 'Lewin is known for a model of change, and Drucker for management by objectives.'),
+  fact('The balanced scorecard was developed by Robert Kaplan and David Norton.', 'The balanced scorecard was developed by Kurt Lewin and Peter Drucker.', 'The two presented it in 1992 as a view beyond the accounts. Lewin is known for a model of change, and Drucker for management by objectives.'),
   fact('The scorecard was made to counter too much weight on short-term money results.', 'The scorecard was made to give more weight to short-term money results.', 'It adds views of buyers, inner work and learning.'),
   fact('The scorecard joins financial and strategic objectives in one view.', 'The scorecard drops financial objectives and keeps strategic ones.', 'It balances both. Neither is left out.'),
   fact('The scorecard works from the top down: from strategic intent to daily targets.', 'The scorecard works from daily targets up to the strategic intent.', 'The direction comes first, and the targets are derived from it.'),
@@ -131,7 +131,7 @@ export const VIEWS: Record<View, string> = { fin: 'Financial', cus: 'Customer', 
 export const AIMS: Record<View, readonly string[]> = {
   fin: ['Earn more on the capital used', 'Raise the yearly profit', 'Make sales grow by a tenth', 'Bring in cash more quickly', 'Lower the cost of borrowed funds'],
   cus: ['Win back buyers who have left', 'Be the first choice of young families', 'Have fewer buyers who complain', 'Keep the promises made to buyers', 'Gain a larger share of the market'],
-  pro: ['Cut waste at the machines', 'Shorten the way from order to dispatch', 'Get each piece right the first time', 'Develop new goods faster', 'Have fewer breakdowns in the works'],
+  pro: ['Cut waste at the machines', 'Shorten the way from order to dispatch', 'Get each piece right the first time', 'Set up the machines in less time', 'Have fewer breakdowns in the works'],
   learn: ['Teach each worker a second skill', 'Keep able people in the firm', 'Give staff better information systems', 'Let staff try out ideas of their own', 'Train the next heads of department'],
 };
 const viewItems = (Object.keys(AIMS) as View[]).flatMap((v) => AIMS[v].map((t) => item(t, v, v === 'fin' ? 'cus' : v === 'cus' ? 'pro' : v === 'pro' ? 'learn' : 'pro', `It belongs to the perspective “${VIEWS[v].toLowerCase()}”.`)));
@@ -203,7 +203,7 @@ const steps = classifyTemplate<Step>({
     item('A trust renews its mission, from which everything else on the card will be derived.', 'intent', 'metric', 'The mission is the root of the scorecard.'),
     item('A hotel decides to win by personal service, and names what it will watch for owners, guests, work and staff.', 'design', 'metric', 'Strategy and areas of measurement are chosen for the four perspectives.'),
     item('A bank picks loyalty, speed, skill and return as the four things that matter for its strategy.', 'design', 'map', 'It chooses what to watch in each perspective.'),
-    item('For each perspective, the team selects two things that show whether the strategy works.', 'design', 'metric', 'The design of the card is being settled.'),
+    item('The team settles what to watch in each perspective. How it will be counted is left for a later step.', 'design', 'metric', 'The design of the card is being settled.'),
     item('A courier settles its strategy of “never late” and what this means under each of the four headings.', 'design', 'intent', 'The strategy is laid out over the four perspectives.'),
     item('On a large sheet, the team draws arrows from “train fitters” to “fewer faults” to “loyal buyers”.', 'map', 'design', 'Activities are linked by cause and effect.'),
     item('A dairy lists the activities that follow from its strategy and connects those that support one another.', 'map', 'metric', 'Mapping derives and links activities.'),

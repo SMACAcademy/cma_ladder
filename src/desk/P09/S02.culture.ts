@@ -41,7 +41,7 @@ const HOUSES: House[] = [
     value: '“Dignity for every patient” in the mission paper', belief: 'managers do not understand medicine, as doctors say', behaviour: 'patients wait on benches while doctors use a separate door', core: 'a doctor’s time counts for more than a patient’s, which only a visitor noticed',
     captive: 'the clinics would buy more benches instead of changing the timetable of doctors', plan: 'the promise of treatment within 20 minutes', asset: 'the high standing of medical skill, which patients trust',
     practice: 'the clinics recommend their own laboratory and do not say that others are cheaper', hurt: 'poor patients pay more than they need to', right: 'tell patients that they may choose, and show the prices',
-    lead: 'the chief doctor gives up the separate door and speaks openly of own mistakes', reward: 'promotion that depends on fair advice as well as on skill',
+    lead: 'the chief doctor gives up the separate door and speaks openly of past mistakes at the top', reward: 'promotion that depends on fair advice as well as on skill',
   },
   {
     name: 'Meghna Tea', opening: 'Meghna Tea lists “Fairness to growers” among its principles. Its buyers say “Growers always hide the bad leaves”. Growers must stand while buyers sit. That a grower might be asked for advice has never crossed anyone’s mind. The firm now wants to develop new teas together with its growers. It pays growers after 90 days, which the contract allows, while it is paid itself after ten.',

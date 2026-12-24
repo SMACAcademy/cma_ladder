@@ -50,4 +50,15 @@ describe('S04 the balanced scorecard: templates', () => {
     }
     expect(seen.size).toBe(4);
   });
+
+  it('a line that lacks its measure still states a level and a date, so that the target is not missing as well', () => {
+    let met = 0;
+    for (let seed = 1; seed <= 200; seed++) {
+      const q = build<McqQuestion>(templates, 'S04.what-the-line-lacks', seed);
+      if (answerOf(q) !== 'The measure') continue;
+      met += 1;
+      expect(q.prompt.text).toMatch(/Wanted: \d+ instead of \d+ (by|this)/);
+    }
+    expect(met).toBeGreaterThan(10);
+  });
 });

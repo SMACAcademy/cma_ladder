@@ -147,13 +147,13 @@ const blocks = classifyTemplate<Block>({
   cats: {
     eff: { label: 'Superior efficiency', means: 'Efficiency means getting the same output from fewer resources.' },
     qual: { label: 'Superior quality', means: 'Quality means that goods do reliably and well what they are meant to do.' },
-    inno: { label: 'Superior innovation', means: 'Innovation means bringing out a new product or a new way of working.' },
+    inno: { label: 'Superior innovation', means: 'Innovation means bringing out a product or a way of working that is new to the whole trade.' },
     resp: { label: 'Superior response to customers', means: 'Response to customers means giving them what they ask for, in the form and at the time they want.' },
   },
   ask: 'An advantage is built from efficiency, quality, innovation and response to customers. On which of them does this step mainly work?',
   hints: ['Fewer resources, fewer faults, something new, or closer to the wishes of the buyer?'],
   items: [
-    item('A brick works uses the hot air of its kilns to dry the next batch and needs 20% less coal for the same bricks.', 'eff', 'inno', 'The same output needs less fuel.'),
+    item('Like most others in its trade, a brick works now dries its bricks with the hot air of the kiln. It needs 20% less coal for the same output.', 'eff', 'inno', 'The same output needs less fuel.'),
     item('By a better layout, a tailor’s shop sews 60 shirts a day with the staff that used to sew 45.', 'eff', 'resp', 'More output comes from the same people.'),
     item('A dairy plans its rounds so that the same milk is collected with five lorries instead of seven.', 'eff', 'qual', 'The same work is done with fewer lorries.'),
     item('A bank merges two back offices and handles the same number of cheques with fewer hours.', 'eff', 'resp', 'Hours are saved while the output stays.'),

@@ -110,7 +110,7 @@ const lesson: LessonBlock[] = [
     type: 'steps',
     title: 'Strategic management: four elements',
     steps: [
-      { title: 'Environmental scanning', md: 'Gather news from outside (buyers, rivals, laws, technology) and from inside (own strengths and weaknesses), and pass it to those who decide. Series of figures can be extended, and experts can be asked.' },
+      { title: 'Environmental scanning', md: 'Gather news from outside (buyers, rivals, laws, technology) and from inside (strengths and weaknesses), and pass it to those who decide. Series of figures can be extended, and experts can be asked.' },
       { title: 'Strategy formulation', md: 'Settle the mission and the objectives. Weigh strengths and weaknesses against opportunities and threats, choose a strategy and lay down policies.' },
       { title: 'Strategy implementation', md: 'Put it into practice with programmes, budgets and procedures. Much of this is done by middle and lower managers, and the top reviews it.' },
       { title: 'Evaluation and control', md: 'Compare results with aims, find the reasons for the gaps and correct them. If the plan itself was wrong, the process starts anew. It is a cycle.' },
@@ -144,7 +144,7 @@ const card = cardMaker(T);
 const cards = [
   card('c1', 'Strategy', 'The long-term direction and scope of a firm, chosen to gain an advantage with its resources in a changing world.', 'A hotel group gives up cities and turns to hill resorts.', 'Calling every plan a strategy.'),
   card('c1', 'Marks of a strategic decision', 'Long term, whole firm, scope, advantage, fit with the surroundings, large changes in resources, uncertain outcome.', 'To sell abroad for the first time.', 'Judging by the sum of money alone.'),
-  card('c1', 'Fit and stretch', 'Fit: answer a change outside. Stretch: put an own strength to a new use.', 'Paper bags after a ban on plastic: fit. A bell maker casts parts for ships: stretch.', 'Thinking that a firm can only react.'),
+  card('c1', 'Fit and stretch', 'Fit: answer a change outside. Stretch: put a strength of the firm to a new use.', 'Paper bags after a ban on plastic: fit. A bell maker casts parts for ships: stretch.', 'Thinking that a firm can only react.'),
   card('c2', 'Three parts of a good strategy', 'Diagnosis of the challenge, guiding policy, coherent actions.', 'Queues are too long; win by speed; five dishes in place of twenty.', 'Writing a target and calling it a strategy.'),
   card('c2', 'Trade-off', 'More of one good thing costs some of another, so a firm has to choose.', 'A long menu or a quick lunch.', 'Promising lowest price and best of everything.'),
   card('c3', 'Competitive advantage', 'Better results than rivals or than the average of the industry.', 'Return of 14% where others earn 9%.', 'Judging a firm by its own profit alone.'),

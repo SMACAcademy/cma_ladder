@@ -5,6 +5,9 @@ import { NO_FIGURES, guidePart, listPart, sevenPoints, type Part } from './T16.k
 
 export type { Part } from './T16.kit';
 
+/** For a sheet that asks for an objective or a target of the learner's own. */
+export const OWN_FIGURES = 'Give each point two or three sentences. There is nothing to calculate. Where an aim or a target needs a figure, assume a sensible one.';
+
 export interface SceneUnit<S> {
   title: string;
   asks: string;

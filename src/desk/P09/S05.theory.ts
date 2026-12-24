@@ -1,4 +1,4 @@
-/** S05.d4: what has to be settled before the heads of centres are judged by EVA; then what the charge changes, its limits, or how daily work is linked with it. */
+/** S05.d4: what has to be settled before the heads of centres are judged by EVA; then what the charge changes, its limits, how daily work is linked with it, or economic against accounting profit. */
 import { sceneUnit, type Part } from './S01.kit';
 
 type Driver = readonly [who: string, driver: string, why: string];
@@ -115,11 +115,21 @@ const seconds: ((c: Case) => Part)[] = [
     points: c.drivers.map(([who, driver, why]) => `**${who}: ${driver}.** The group sees this figure every week and can act on it. It moves EVA because ${why}.`),
     guide: c.drivers.map(([who, driver]) => `${who}: ${driver}, or another fitting driver`),
   }),
+  (c) => ({
+    ask: `(b) Distinguish economic from accounting profit, and explain two advantages of EVA over accounting profit for ${c.name}. (3 marks)`,
+    title: '(b) Economic and accounting profit',
+    points: [
+      '**Two kinds of profit.** Accounting profit still contains the normal return, which the owners could have had elsewhere at the same risk. Economic profit is what remains after this return too has been taken off. A firm can thus show an accounting profit and yet have an economic loss.',
+      `**A harder test.** Many units that show a profit no longer do so once they pay for their capital. ${c.name} would see which of its centres truly create value.`,
+      `**Better use of capital.** Accounting profit makes no charge for the owners’ money, so waste stays hidden. Here ${c.waste}. EVA charges for this, and capital can move to where it earns more.`,
+    ],
+    guide: ['Economic profit = accounting profit less the normal return on the owners’ capital', 'A harder test: a profit in the accounts may not cover the cost of capital', 'Better use of capital, with an example'],
+  }),
 ];
 
 export const theoryUnit = sceneUnit<Case>('S05', 4, {
   title: 'Before heads are judged by EVA',
-  asks: 'What must be settled first, and one question on effects, limits or drivers',
+  asks: 'What must be settled first, and one question on effects, limits, drivers or economic profit',
   scenes: CASES,
   opening: (c) => c.opening,
   first: settle,

@@ -1,5 +1,5 @@
 /** S04.d1: a scorecard is built for a firm: the four steps, then the map, a full line, or the two kinds of objectives. */
-import { sceneUnit, type Part } from './S01.kit';
+import { OWN_FIGURES, sceneUnit, type Part } from './S01.kit';
 
 interface Firm {
   name: string;
@@ -112,6 +112,7 @@ const kinds = (f: Firm): Part => ({
 export const buildUnit = sceneUnit<Firm>('S04', 1, {
   title: 'Building a balanced scorecard',
   asks: 'The four steps carried out for an organisation, then three points on the strategy map, on one full line or on financial and strategic objectives',
+  convention: OWN_FIGURES,
   scenes: FIRMS,
   opening: (f) => f.opening,
   first: steps,

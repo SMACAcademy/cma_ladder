@@ -1,5 +1,5 @@
 /** S02.d1: a firm rewords its vision and mission; then an objective, the money that shows the true aim, or what makes a vision work. */
-import { sceneUnit, type Part } from './S01.kit';
+import { OWN_FIGURES, sceneUnit, type Part } from './S01.kit';
 
 interface Firm {
   name: string;
@@ -112,6 +112,7 @@ const conditions = (f: Firm): Part => ({
 export const aimsUnit = sceneUnit<Firm>('S02', 1, {
   title: 'Vision, mission and objectives of a firm',
   asks: 'Vision and mission worded for a firm in a changing market, then three points on an objective, on official and operative aims or on what makes a vision work',
+  convention: OWN_FIGURES,
   scenes: FIRMS,
   opening: (f) => f.opening,
   first: words,

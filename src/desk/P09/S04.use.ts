@@ -29,7 +29,7 @@ interface Case {
 const CASES: Case[] = [
   {
     name: 'Gomti Bank', opening: 'Gomti Bank wants to be the adviser of small farmers. It has taken over the scorecard of a large city bank. Of its 14 lines, 12 are about money, and none is about staff. Only the directors know the card. Each quarter it is filled in and filed. One thing has improved: calls are answered in 20 seconds instead of 90. Yet farmers leave as before. In a survey they say that nobody understands their work.',
-    origin: 'the card comes from a city bank with another strategy', originDo: 'start with the own aim, to advise small farmers, and derive the lines from it', lop: '12 of 14 lines are about money and none is about staff', lopDo: 'keep three lines on money and add two or three on farmers, on inner work and on staff', hidden: 'only the directors know the card', hiddenDo: 'show it in each branch and explain it with examples', silent: 'it is filled in and filed', silentDo: 'talk each month about causes and next steps',
+    origin: 'the card comes from a city bank with another strategy', originDo: 'start with the aim of this bank, to advise small farmers, and derive the lines from it', lop: '12 of 14 lines are about money and none is about staff', lopDo: 'keep three lines on money and add two or three on farmers, on inner work and on staff', hidden: 'only the directors know the card', hiddenDo: 'show it in each branch and explain it with examples', silent: 'it is filled in and filed', silentDo: 'talk each month about causes and next steps',
     held: 'calls are answered in 20 seconds instead of 90', broke: 'farmers leave as before', cause: 'farmers miss people who understand their work, and quick answers do not replace this',
     lines: [['Branches', 'visits to farms in each month'], ['Staff department', 'advisers who have passed a course on farming'], ['Credit office', 'days until a farmer hears about a loan']],
     next: 'to lend to village shops as well', drop: 'loans to large firms per clerk', dropWhy: 'it pulls clerks away from small customers', fresh: 'share of village shops that bank with us, and clerks who can read the books of a small shop',
@@ -50,7 +50,7 @@ const CASES: Case[] = [
   },
   {
     name: 'Jhelum Motors', opening: 'Jhelum Motors repairs cars and wants to be the workshop that people trust. Its scorecard comes from a chain of tyre shops. Its nine lines count jobs, hours and sales of parts; customers do not appear. The mechanics believe that the card is a secret list for dismissals. The owner reads it alone. One line has turned green: a repair now takes two hours instead of three. Yet customers do not come more often. Many say that they do not understand the bill.',
-    origin: 'the card comes from a chain of tyre shops', originDo: 'begin with the own aim, trust, and ask what creates it', lop: 'jobs, hours and parts are counted, but customers do not appear', lopDo: 'add customers who return and repairs that hold, and drop some of the nine lines', hidden: 'the mechanics take it for a secret list for dismissals', hiddenDo: 'hang it on the wall and say openly what it is for', silent: 'the owner reads it alone', silentDo: 'go through it with the team every Friday',
+    origin: 'the card comes from a chain of tyre shops', originDo: 'begin with the aim of this firm, trust, and ask what creates it', lop: 'jobs, hours and parts are counted, but customers do not appear', lopDo: 'add customers who return and repairs that hold, and drop some of the nine lines', hidden: 'the mechanics take it for a secret list for dismissals', hiddenDo: 'hang it on the wall and say openly what it is for', silent: 'the owner reads it alone', silentDo: 'go through it with the team every Friday',
     held: 'a repair takes two hours instead of three', broke: 'customers do not come more often', cause: 'customers do not understand the bill, so they do not trust the workshop',
     lines: [['Workshop', 'repairs that hold without a second visit'], ['Front desk', 'bills explained before the work begins'], ['Parts store', 'jobs that did not have to wait for a part']],
     next: 'to look after electric cars', drop: 'litres of engine oil sold', dropWhy: 'electric cars do not need engine oil', fresh: 'mechanics with a permit for electric cars, and electric cars among the regular customers',
@@ -80,7 +80,7 @@ const faults = (c: Case): Part => ({
     `**People do not know it.** The card is meant to show everyone how their work serves the aims. Here ${c.hidden}. Remedy: ${c.hiddenDo}.`,
     `**Nobody learns from it.** The figures should start a talk about causes. Here ${c.silent}. Remedy: ${c.silentDo}.`,
   ],
-  guide: ['Card not derived from the own strategy, with a remedy', 'Card not balanced, with a remedy', 'Card not known to the staff, with a remedy', 'No talk about results, with a remedy'],
+  guide: ['Card not derived from the organisation’s strategy, with a remedy', 'Card not balanced, with a remedy', 'Card not known to the staff, with a remedy', 'No talk about results, with a remedy'],
 });
 
 const chain = (c: Case): Part => ({
@@ -95,14 +95,14 @@ const chain = (c: Case): Part => ({
 });
 
 const down = (c: Case): Part => ({
-  ask: '(b) Explain how a scorecard is passed down, and write one suitable line for each of three departments of this organisation. (3 marks)',
-  title: '(b) Lines for three departments',
+  ask: '(b) Explain how a scorecard is passed down, and name one suitable measure for each of three departments of this organisation. (3 marks)',
+  title: '(b) Measures for three departments',
   points: c.lines.map(([dept, l], i) => `**${dept}: ${l}.** ${[
-    'A line should be one that the department can influence by its own work. This is the case here, and those who do the work can see the effect at once.',
-    'Each line has to support an aim that stands above it. This one prepares the ground for better work and so for the aims of the whole organisation.',
-    'The departments should help to choose their lines and targets. Then they accept them, and the lines of all departments together add up to the strategy.',
+    'A measure should be one that the department can influence by its own work. This is the case here, and those who do the work can see the effect at once.',
+    'Each measure has to support an aim that stands above it. This one prepares the ground for better work and so for the aims of the whole organisation.',
+    'The departments should help to choose their measures and targets. Then they accept them, and the measures of all departments together add up to the strategy.',
   ][i]}`),
-  guide: c.lines.map(([dept], i) => `${dept}: suitable line, with the point that ${['the department can influence it', 'it supports an aim above it', 'the department takes part in choosing it'][i]}`),
+  guide: c.lines.map(([dept], i) => `${dept}: suitable measure, with the point that ${['the department can influence it', 'it supports an aim above it', 'the department takes part in choosing it'][i]}`),
 });
 
 const change = (c: Case): Part => ({

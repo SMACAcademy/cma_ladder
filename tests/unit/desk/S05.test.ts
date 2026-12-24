@@ -8,7 +8,7 @@ import { theorySuite } from './S01.kit';
 const [shared, change, capital, theory] = units as [DeskUnit, DeskUnit, DeskUnit, DeskUnit];
 
 deskSuite(units, { theory: [theory.id], noAccounts: [shared.id, change.id, capital.id] });
-theorySuite([theory], { scenes: 6, ends: 3 });
+theorySuite([theory], { scenes: 6, ends: 4 });
 
 describe('S05 written questions with figures', () => {
   it('vary from seed to seed, and the head of a centre is sometimes right and sometimes not', () => {

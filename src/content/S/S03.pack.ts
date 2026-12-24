@@ -40,7 +40,7 @@ const checks: WrittenQuestion[] = [
     text: 'Vasundhara Dairy wants to waste less milk. The only goal of its drivers is to finish the tour as early as possible, so they drive fast and jars break. Which change ties the goal of the drivers to the goal of the firm?',
     hints: ['Which goal would make a driver do what the firm needs?'],
     working: 'Aim of the firm: less waste. Present goal: speed. It leads to broken jars. A goal on unbroken jars brings both together.',
-    explanation: 'Now a driver who follows the own goal also serves the goal of the firm.',
+    explanation: 'Now a driver who reaches this goal also serves the goal of the firm.',
     choices: [
       ['A prize for the driver who is back first', 'Strengthened the wrong goal.', 'Still more speed would break still more jars.', 'key'],
       'A goal for jars delivered whole, beside the one for time',
@@ -71,7 +71,7 @@ const lesson: LessonBlock[] = [
       caption: 'Strategic leaders and their emotional intelligence',
       head: ['A strategic leader…', 'In daily life', 'Emotional intelligence (Goleman)', 'In daily life'],
       rows: [
-        ['has a vision and makes it known', 'tells the same picture again and again', 'Self-awareness', 'knows own moods and their effect on others'],
+        ['has a vision and makes it known', 'tells the same picture again and again', 'Self-awareness', 'knows one’s own moods and their effect on others'],
         ['spells out the business model', 'shows how the parts together reach the vision', 'Self-regulation', 'thinks before acting'],
         ['is committed', 'does first what others are asked to do', 'Motivation', 'loves the work beyond money and rank'],
         ['keeps well informed', 'has formal and informal sources', 'Empathy', 'considers the feelings of others in decisions'],
@@ -197,7 +197,7 @@ const written: WrittenQuestion[] = [
     explanation: 'The thought before the meeting is self-awareness. The pause in the meeting is self-regulation.',
     choices: [
       'Self-awareness, then self-regulation',
-      ['Empathy, then social skills', 'Looked at others instead of oneself.', 'The leader deals with own feelings and not with those of others.', 'key'],
+      ['Empathy, then social skills', 'Looked at others instead of oneself.', 'The leader deals with a personal feeling and not with those of others.', 'key'],
       ['Self-regulation, then motivation', 'Took the second for the first.', 'The regulation comes in the meeting. Before it, the leader only notices.'],
       ['Social skills, then self-awareness', 'Turned to ties with others.', 'Nobody is being won for an aim here.'],
     ],
