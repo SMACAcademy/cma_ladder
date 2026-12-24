@@ -1,6 +1,6 @@
 /**
  * A58 Repossession, hire purchase trading, and instalment sales: the topic pack. Default in the books of both parties, goods taken
- * back in part, trading in many small articles under the debtors and the stock and debtors systems, and sales by instalments.
+ * back in part, trading in many small articles under the debtors, stock and debtors and final accounts methods, and sales by instalments.
  */
 import { hireSchedule, hireTrading } from '@/engine/accounting/hirePurchase';
 import { formatRupees as r } from '@/engine/math/money';
@@ -116,7 +116,7 @@ const lesson: LessonBlock[] = [
     type: 'text',
     md: [
       '**The seller, and a trade in small articles**',
-      `The seller debits **Goods Repossessed** and credits the buyer, with the balance due or with the agreed value. Carriage and repairs are added, and the resale is credited. If all the looms come back at ${r(due)}, cost ${r(RESALE.repairs)} to repair and sell for ${r(RESALE.sold)}, the profit is ${r(RESALE.sold - RESALE.repairs - due)}. Goods still unsold at the year end are stock, and are not carried above what they can bring in.`,
+      `The seller debits **Goods Repossessed** and credits the buyer, with the balance due or with the agreed value. If all the goods go back in full settlement but are valued below the balance due, the seller enters that value and writes the rest of the buyer’s balance off to Profit and Loss. Carriage and repairs are added, and the resale is credited. If all the looms come back at ${r(due)}, cost ${r(RESALE.repairs)} to repair and sell for ${r(RESALE.sold)}, the profit is ${r(RESALE.sold - RESALE.repairs - due)}. Goods still unsold at the year end are stock, and are not carried above what they can bring in.`,
       '',
       'A shop that sells hundreds of fans on hire purchase does not work out interest for each. It treats interest and trading profit together as one **load** on cost, and counts profit **as instalments fall due**. Three words matter:',
       '- **Hire purchase stock** (stock with customers): instalments not yet due.',
@@ -154,9 +154,10 @@ const lesson: LessonBlock[] = [
       '',
       `For Ajanta Stores the loss is 15,000 − 9,000 = ${r(year.loss)}. The Adjustment Account is credited with ${n(year.load(TRADE.openHire))} and ${n(year.load(TRADE.sent))}, and debited with ${n(year.load(year.closeHire))} and ${n(year.loss)}. The balance is **${r(year.profit)}**, as before. If instalments on the goods taken back were due but unpaid, they are part of the loss too.`,
       '',
-      'One can also do all of it at cost: instalments that fell due, plus closing stock and goods taken back, less opening stock and goods sent. 5,70,000 + 2,12,000 + 9,000 − 2,00,000 − 4,80,000 = 1,11,000.',
+      '**Final accounts method**',
+      'This is an ordinary Trading Account with every stock at cost, so it needs no reserves. The sales are the instalments that fell due. Credit them with the goods taken back, at value, and the closing stocks. Debit the opening stocks, purchases, expenses, and any instalments that were due on the goods taken back, as these will not be received. For Ajanta Stores, with goods sent out in place of purchases and shop stocks: 5,70,000 + 9,000 + 2,12,000 − 2,00,000 − 4,80,000 = 1,11,000.',
       '',
-      'This method suits a shop with many small sales, and it is what questions ask for. It spreads the profit on goods over the instalments. AS 19, for companies, wants that profit in the year of the sale, and interest over the time of the credit.',
+      'All three suit a shop with many small sales, and they are what questions ask for. They spread the profit on goods over the instalments. AS 19, for companies, wants that profit in the year of the sale, and interest over the time of the credit.',
     ].join('\n'),
   },
   { type: 'check', question: lessonQs[1] as Question },
@@ -191,6 +192,7 @@ const cards = [
   card('c1', 'Buyer’s loss on full repossession', 'Book value of the asset − debt that ends.', '3,24,000 − 2,20,000 = 1,04,000.', 'Adding up the instalments paid.'),
   card('c2', 'Goods Repossessed Account', 'Debit: value taken in, carriage, repairs. Credit: resale. Balance: profit or loss.', '2,20,000 + 15,000 against 2,50,000: profit 15,000.', 'Charging the repairs elsewhere.'),
   card('c2', 'Value of goods taken back in full settlement', 'The balance of the buyer’s account, interest to date included, unless a value is stated.', '2,00,000 + 20,000 = 2,20,000.', 'Taking the unpaid instalment as the value.'),
+  card('c2', 'Goods taken back and valued below the sum due', 'Goods Repossessed takes the value stated. In full settlement, the rest of the buyer’s balance is written off to Profit and Loss.', '2,20,000 due, value 1,90,000: 30,000 written off.', 'Keeping the rest as a debt of the buyer.'),
   card('c3', 'Partial repossession: value allowed', 'Cash price of the goods taken back, less depreciation at the rate agreed with the seller.', '2,00,000 less 20%, twice = 1,28,000.', 'Using the buyer’s own rate.'),
   card('c3', 'Partial repossession: buyer’s loss', 'Book value of the goods taken back − value allowed.', '1,62,000 − 1,28,000 = 34,000.', 'Using the book value of all the goods.'),
   card('c3', 'Partial repossession: what stays', 'The goods kept, at book value, and the debt less the value allowed.', '1,62,000 kept, 92,000 owed.', 'Closing both accounts.'),
@@ -199,6 +201,7 @@ const cards = [
   card('c4', 'Stock reserve', 'The load in hire purchase stock. At cost plus 25% it is 25 ÷ 125 of the price.', '2,65,000 ÷ 5 = 53,000.', 'Taking 25% of the price.'),
   card('c5', 'Stock and debtors system', 'Shop Stock, Hire Purchase Stock, Hire Purchase Debtors and an Adjustment Account in place of one Trading Account.', 'Both systems give 1,11,000.', 'Expecting another profit.'),
   card('c5', 'Hire Purchase Adjustment Account', 'Credit: loads on opening stock and goods sent. Debit: load on closing stock, loss on goods taken back.', '1,70,000 − 53,000 − 6,000 = 1,11,000.', 'Entering goods at full price.'),
+  card('c5', 'Final accounts method', 'A Trading Account with all stocks at cost. The sales are the instalments that fell due.', '5,70,000 + 9,000 + 2,12,000 − 2,00,000 − 4,80,000 = 1,11,000.', 'Deducting stock reserves as well.'),
   card('c6', 'Goods taken back in trading', 'Loss = unpaid instalments on them − their value.', '15,000 − 9,000 = 6,000.', 'Deducting the cash received on them.'),
   card('c7', 'Instalment sale', 'Ownership passes on delivery. The unpaid seller can sue for the price but not take the goods.', 'A machine paid for in three yearly sums.', 'Applying the rule of hire purchase.'),
   card('c7', 'Interest Suspense in an instalment sale', 'Holds later interest in both sets of books. It is deducted from the sum payable or receivable.', 'Two instalments less the interest in them.', 'Taking all the interest on the day of sale.'),
@@ -277,6 +280,20 @@ const written: WrittenQuestion[] = [
       ['Neither, as the price is not yet paid', 'Tied ownership to payment in both.', 'In an instalment sale it passes on delivery.'],
     ],
   },
+  {
+    conceptId: 'c2',
+    difficulty: 'complex',
+    text: 'A hire purchase buyer owes ₹ 1,76,000, interest included, when the seller takes back all the goods in full settlement. The seller values them at ₹ 1,30,000, spends ₹ 12,000 on repairs and sells them for ₹ 1,58,000. What do the default and the resale add to or take from the seller’s profit in all?',
+    hints: ['The value does not cover the whole debt. What happens to the rest?'],
+    working: 'Written off: ₹ 1,76,000 − ₹ 1,30,000 = ₹ 46,000. Resale: ₹ 1,58,000 − ₹ 1,30,000 − ₹ 12,000 = ₹ 16,000 profit. In all: a loss of ₹ 30,000.',
+    explanation: 'Goods Repossessed starts at ₹ 1,30,000, and ₹ 46,000 of the debt is written off. The profit of ₹ 16,000 on resale makes up a part of it.',
+    choices: [
+      ['They add ₹ 16,000', 'Counted the resale and forgot the debt that is written off.', 'The settlement ends the whole debt, and the goods cover only a part of it.', 'key'],
+      ['They take away ₹ 18,000', 'Left out the repairs.', 'The repairs of ₹ 12,000 are part of the cost of the goods sold.'],
+      ['They take away ₹ 62,000', 'Treated the result of the resale as a loss.', 'The goods were sold for more than their value and the repairs.'],
+      'They take away ₹ 30,000',
+    ],
+  },
 ];
 const handwritten = handWritten(T, written).map(twoMarks);
 
@@ -290,7 +307,7 @@ const ladder = [
   questionLevel(T, 5, 'guided', 'Goods taken back, step by step', 8, 0.7, { templateIds: ['A58.amount-due-when-goods-are-taken-back', 'A58.loss-on-the-machines-taken-back', 'A58.debt-left-after-some-goods-are-taken-back', 'A58.loss-on-goods-taken-back-in-trading'] }, { hintsOpen: true }),
   questionLevel(T, 6, 'medium', 'Trading on hire purchase', 10, 0.7, { templateIds: ['A58.true-the-trading-account', 'A58.profit-on-hire-purchase-trading', 'A58.goods-sent-out-on-hire', 'A58.closing-stock-with-customers', 'A58.statements-on-the-stock-and-debtors-system'], handwrittenIds: hwIds(T, 3) }),
   questionLevel(T, 7, 'medium', 'Repossession and instalment sales', 10, 0.7, { templateIds: ['A58.hire-purchase-or-instalment-sale', 'A58.instalment-debtor-in-the-balance-sheet', 'A58.debt-left-after-some-goods-are-taken-back', 'A58.loss-on-the-machines-taken-back', 'A58.amount-due-when-goods-are-taken-back'], handwrittenIds: hwIds(T, 2, 5) }),
-  questionLevel(T, 8, 'complex', 'Harder questions', 10, 0.7, { kinds: ['mcq'], difficulty: ['complex'], handwrittenIds: hwIds(T, 4) }),
+  questionLevel(T, 8, 'complex', 'Harder questions', 10, 0.7, { kinds: ['mcq'], difficulty: ['complex'], handwrittenIds: hwIds(T, 4, 6) }),
   questionLevel(T, 9, 'mixed', 'Mixed review', 12, 0.7, { kinds: ['mcq', 'tf'], difficulty: ['easy', 'medium', 'complex'] }),
   questionLevel(T, 10, 'challenge', 'Challenge: fifteen at exam pace', 15, 0.6, { kinds: ['mcq'], difficulty: ['medium', 'complex'] }, { timerSeconds: 180 }),
 ];
@@ -306,6 +323,7 @@ const glossary = [
   { term: 'Stock reserve', definition: 'The load in stock with customers, held back as profit not yet earned.' },
   { term: 'Debtors system', definition: 'Finding the profit of hire purchase trading in one Hire Purchase Trading Account.' },
   { term: 'Stock and debtors system', definition: 'Finding the same profit through separate accounts for shop stock, stock with customers, debtors and adjustment.' },
+  { term: 'Final accounts method', definition: 'Finding the profit of hire purchase trading in a Trading Account with all stocks at cost and the instalments that fell due as sales.' },
   { term: 'Instalment sale', definition: 'An outright sale in which the price is paid over time. The buyer owns the goods from delivery.' },
 ];
 
@@ -317,7 +335,7 @@ export const pack = definePack({
     unitTitle: 'Hire purchase and instalment sale',
     title: 'Repossession, hire purchase trading, and instalment sales',
     summary:
-      'What both parties record when the buyer stops paying and the goods are taken back, in full or in part. Then the profit of a shop that sells many small articles on hire purchase, by the debtors system and by the stock and debtors system, and how an instalment sale differs.',
+      'What both parties record when the buyer stops paying and the goods are taken back, in full or in part. Then the profit of a shop that sells many small articles on hire purchase, by the debtors system, the stock and debtors system and the final accounts method, and how an instalment sale differs.',
   },
   concepts,
   lesson,

@@ -38,6 +38,10 @@ describe('worked by hand', () => {
     expect(s.conventions.join(' ')).toMatch(/plus 25%.*₹ 28,000.*₹ 12,000 .*₹ 3,000 /);
     // 93,000 + 3,58,000 − 4,57,000 ÷ 1.25 = 85,400, of which 22,400 lay with customers. Claim 54,000 × 2/3.
     expect(values(s)).toEqual({ credit: 408_000, bought: 373_000, owned: 85_400, burnt: 63_000, claim: 36_000 });
+    // Purchases are printed net, so that the debit side adds up as printed.
+    const debit = s.answer.flatMap((b) => b.tables ?? []).find((t) => t.caption?.startsWith('Memorandum'))!.rows.map((r) => r.slice(0, 2));
+    expect(debit).toContainEqual(['To Purchases, less own use and samples (note 3)', '3,58,000']);
+    expect(debit.some(([label]) => label?.startsWith('Less'))).toBe(false);
   });
 
   it('two fires', () => {

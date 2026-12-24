@@ -29,5 +29,7 @@ describe('A58 topic pack', () => {
     expect((240_000 * 60) / 160 - (160_000 * 60) / 160).toBe(30_000);
     expect(0.6 * (240_000 - 160_000)).toBe(48_000);
     expect(7 * 1000 - 4000).toBe(3000);
+    // Goods valued below the sum due: the rest is written off, then the resale.
+    expect(158_000 - 130_000 - 12_000 - (176_000 - 130_000)).toBe(-30_000);
   });
 });

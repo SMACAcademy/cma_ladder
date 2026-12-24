@@ -1,4 +1,4 @@
-/** A58.d3 and A58.d4: hire purchase trading in small articles, by the debtors system and by the stock and debtors system. */
+/** A58.d3, A58.d4 and A58.d6: hire purchase trading in small articles, by the debtors, the stock and debtors and the final accounts method. */
 import type { Rng } from '@/generators/rng';
 import { pickTrade } from '@/generators/A/A58.figures';
 import type { DeskSheet } from '../types';
@@ -159,3 +159,88 @@ function verifySystem(s: DeskSheet): boolean {
 }
 
 export const systemUnit = unitOf(4, 'Stock and debtors system', 'Six accounts for a year in which goods were taken back', { build: buildSystem, verify: verifySystem });
+
+// ---------------------------------------------------------------- d6: final accounts method, at cost
+
+function buildFinal(rng: Rng): DeskSheet | null {
+  const t = pickTrade(rng, { taken: true, due: true });
+  const [open, close] = [rng.step(30_000, 90_000, 1000), rng.step(30_000, 90_000, 1000)];
+  const bought = t.sentCost - open + close;
+  const costs = rng.step(8000, 30_000, 500);
+  const share = 100 + t.m;
+  const [cost1, cost2] = [t.openHire - t.load(t.openHire), t.closeHire - t.load(t.closeHire)];
+  const profit = t.profit - costs;
+  if (!clean(t.sentCost, cost1, cost2, profit) || profit < 10_000 || t.loss < 3000 || Math.abs(open - close) < 3000 || Math.abs(t.openHire - t.closeHire) < 10_000 || t.openDue === t.closeDue) return null;
+  const trader = pickTrader(rng);
+
+  return {
+    prompt: {
+      text: `${trader} sells ${rng.pick(ARTICLES)} only on hire purchase. During the year ended 31 March 2026 some customers stopped paying, and their goods were taken back. On these goods ${inr(t.takenDue)} was due but unpaid, and ${inr(t.takenNotDue)} was not yet due. They were valued at ${inr(t.value)} and are still unsold. The figures of the year are given below.\n\nFind the profit by the final accounts method: prepare a Hire Purchase Trading Account in which all stocks are at cost. Prove the profit from the loads.`,
+      tables: [given([[L.shopOpen, open], [L.hireOpen, t.openHire], [L.dueOpen, t.openDue], [L.bought, bought], [L.cash, t.cash], [L.costs, costs], [L.shopClose, close], [L.dueClose, t.closeDue]])],
+    },
+    conventions: [
+      `The hire purchase price is cost plus ${t.m}%.`,
+      'The sales of the year are the instalments that fell due in it.',
+      'The closing debtors do not include customers whose goods were taken back.',
+      'Instalments that were due on the goods taken back are written off, and these goods are entered at their value.',
+    ],
+    checkpoints: [
+      money('due', 'Instalments that fell due in the year', t.matured, 'Use the debtors account. Goods taken back clear a part of it.'),
+      money('stock', 'Stock with customers on 31 March 2026, at hire purchase price', t.closeHire, 'Opening stock and goods sent, less what fell due and what was not yet due on the goods taken back.', (own) => t.openHire + t.sent - (own.due ?? 0) - t.takenNotDue),
+      money('cost', 'Stock with customers on 31 March 2026, at cost', cost2, 'Take out the load.', (own) => ((own.stock ?? 0) * 100) / share),
+      money('profit', 'Profit of the year', profit, 'Sales and closing stocks on one side; opening stocks, purchases and costs on the other.', (own) => (own.due ?? 0) + (own.cost ?? 0) + close + t.value - cost1 - open - bought - t.takenDue - costs),
+    ],
+    answer: [
+      {
+        text: '**Memorandum accounts**',
+        tables: [
+          simple('Hire Purchase Debtors Account', [['To Balance b/d', t.openDue], ['To Hire Purchase Sales, fell due', t.matured]], [['By Bank', t.cash], ['By Goods taken back, due but unpaid', t.takenDue], ['By Balance c/d', t.closeDue]]),
+          simple('Stock with customers, at hire purchase price', [['To Balance b/d', t.openHire], ['To Goods sent out', t.sent]], [['By Instalments that fell due', t.matured], ['By Goods taken back, not yet due', t.takenNotDue], ['By Balance c/d', t.closeHire]]),
+        ],
+      },
+      {
+        text: [
+          `**Goods sent out.** At cost: ${num(open)} + ${num(bought)} − ${num(close)} = ${inr(t.sentCost)}. At hire purchase price: ${num(t.sentCost)} × ${share} ÷ 100 = ${inr(t.sent)}.`,
+          `**Stock with customers, at cost.** Opening: ${num(t.openHire)} × 100 ÷ ${share} = ${inr(cost1)}. Closing: ${num(t.closeHire)} × 100 ÷ ${share} = ${inr(cost2)}.`,
+        ].join('\n'),
+        tables: [
+          simple('Hire Purchase Trading Account, year ended 31 March 2026', [
+            ['To Opening Stock in the shop', open], ['To Opening Stock with customers, at cost', cost1], ['To Purchases', bought], ['To Hire expenses', costs], ['To Instalments due on goods taken back, written off', t.takenDue], ['To Profit and Loss A/c, profit', profit],
+          ], [
+            ['By Hire Purchase Sales, instalments that fell due', t.matured], ['By Goods Repossessed, at value', t.value], ['By Closing Stock in the shop', close], ['By Closing Stock with customers, at cost', cost2],
+          ]),
+        ],
+      },
+      { text: `**Proof.** Load in the instalments that fell due: ${num(t.matured)} × ${t.m} ÷ ${share} = ${inr(t.load(t.matured))}. The goods taken back lose ${num(t.takenDue)} that was due and ${num(t.takenNotDue - t.load(t.takenNotDue))} of cost in what was not yet due, less their value of ${num(t.value)}: ${inr(t.takenDue + t.takenNotDue - t.load(t.takenNotDue) - t.value)}. Profit: ${num(t.load(t.matured))} − ${num(t.takenDue + t.takenNotDue - t.load(t.takenNotDue) - t.value)} − ${num(costs)} = ${inr(profit)}.` },
+    ],
+    guide: [
+      step(1, `Instalments that fell due, ${inr(t.matured)}, taken as the sales of the year`),
+      step(1, `Goods sent out, ${inr(t.sentCost)} at cost and ${inr(t.sent)} at hire purchase price`),
+      step(1, `Closing stock with customers of ${inr(t.closeHire)} at hire purchase price`),
+      step(1, `Both stocks with customers at cost, ${inr(cost1)} and ${inr(cost2)}`),
+      step(1, 'Shop stocks, purchases and hire expenses on the right sides'),
+      step(0.5, `Goods taken back credited at ${inr(t.value)}, and ${inr(t.takenDue)} written off`),
+      step(0.5, `Profit of ${inr(profit)}, and equal totals`),
+      step(1, 'Proof of the profit from the loads'),
+    ],
+    watch: [
+      'Sales are the instalments that fell due. They are neither the cash received nor the price of the goods sent out.',
+      'Every stock is at cost here, so there is no stock reserve.',
+      `Cost is 100 parts in ${share} of the price. Do not take ${t.m}% off the price.`,
+    ],
+  };
+}
+
+function verifyFinal(s: DeskSheet): boolean {
+  const m = grab(s, /cost plus (\d+)%/);
+  const [gone, notDue, value] = [grab(s, /goods ₹ ([\d,]+) was due/), grab(s, /and ₹ ([\d,]+) was not yet due/), grab(s, /valued at ₹ ([\d,]+)/)];
+  const at = (l: keyof typeof L) => figure(s, L[l]);
+  const sent = (at('shopOpen') + at('bought') - at('shopClose')) * (1 + m / 100);
+  const due = at('cash') + at('dueClose') + gone - at('dueOpen');
+  const stock = at('hireOpen') + sent - due - notDue;
+  const load = (x: number) => (x * m) / (100 + m);
+  // From the loads: opening reserve and load on goods sent, less closing reserve, the loss on goods taken back and the expenses.
+  return agrees(s, { due, stock, cost: stock - load(stock), profit: load(at('hireOpen')) + load(sent) - load(stock) - (gone + notDue - value) - at('costs') });
+}
+
+export const finalUnit = unitOf(6, 'Hire purchase trading by the final accounts method', 'A Trading Account with all stocks at cost, in a year in which goods were taken back', { build: buildFinal, verify: verifyFinal });

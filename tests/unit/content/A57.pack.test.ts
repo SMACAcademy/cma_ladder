@@ -24,5 +24,10 @@ describe('A57 topic pack', () => {
     expect(288_000 - first).toBeCloseTo(68_000);
     expect(first * 0.2).toBeCloseTo(44_000);
     expect((400_000 * 0.12 * 3) / 12).toBeCloseTo(12_000);
+    // Rounded instalments: the last interest balances the account.
+    const two = 260_000 * 1.1 - 104_600;
+    const three = two * 1.1 - 104_600;
+    expect([two, three, 104_600 - three, three * 0.1].map(Math.round)).toEqual([181_400, 94_940, 9660, 9494]);
+    expect(Math.round((60_000 + 3 * 104_600 - 320_000) / 3)).toBe(17_933);
   });
 });
