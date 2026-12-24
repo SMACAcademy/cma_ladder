@@ -135,7 +135,7 @@ const demand = figureTemplate({
     const provide = rng.bool();
     const answer = provide ? accepted + lose : win;
     return {
-      text: `${pickCompany(rng)} got a tax demand of ${rupees(total)} for earlier years. It accepts ${rupees(accepted)} of it, and has appealed against the rest. On ${rupees(lose)} of the disputed sum its advisers think that it is more likely to lose than to win. On the balance they think that it is more likely to win, though a loss is not remote. Nothing has been paid. ${provide ? 'What provision is needed?' : 'What sum is disclosed as a contingent liability?'}`,
+      text: `${pickCompany(rng)} got a demand for customs duty of ${rupees(total)} for earlier years. It accepts ${rupees(accepted)} of it, and has appealed against the rest. On ${rupees(lose)} of the disputed sum its advisers think that it is more likely to lose than to win. On the balance they think that it is more likely to win, though a loss is not remote. Nothing has been paid. ${provide ? 'What provision is needed?' : 'What sum is disclosed as a contingent liability?'}`,
       conventions: [BOTH],
       hints: ['Split the demand into three parts. For which of them is a payment probable?'],
       working: [
@@ -411,7 +411,6 @@ const insurer = figureTemplate({
           ? err(p, 'Left out the money from the insurer.', 'It is virtually certain, so it is recorded.', true)
           : err(p - back, 'Deducted the money from the insurer.', 'It is only probable. It has to be virtually certain.', true),
         err(back, 'Took the money from the insurer.', 'The question asks for the expense.'),
-        err(p - back / 2, 'Counted half of the money from the insurer.', 'It is recorded in full or not at all.'),
         err(p + premium, 'Added the premium.', 'It is paid for cover and is not caused by this claim.'),
         err(p + back, 'Added the money from the insurer.', 'It would lower the expense.'),
       ],
@@ -488,7 +487,7 @@ const onerous = figureTemplate({
       errors: [
         err(other, penalty < loss ? 'Took the loss in keeping the contract.' : 'Took the penalty.', 'The company can choose the cheaper way out.', true),
         err(loss + penalty, 'Added the loss and the penalty.', 'It is one or the other.'),
-        err((loss + penalty) / 2, 'Took the middle of the two.', 'The company will take the cheaper way out.'),
+        err(cost, 'Took the whole cost of the machines.', 'The contract also brings in its price.'),
         err(Math.abs(loss - penalty), 'Took the difference between the loss and the penalty.', 'The provision is one of the two sums.'),
       ],
     };
@@ -541,7 +540,7 @@ const fulfil = figureTemplate({
 
 // ---------------------------------------------------------------- c7: restructuring
 
-const R = { pay: 'Payments to staff who have to leave', rent: 'Compensation for ending the lease of the plant', train: 'Training of staff who move to another plant', sys: 'New software for the other plant', loss: 'Expected losses of the plant until it closes', gain: 'Expected gain on the sale of its land', ads: 'Advertising to win back customers' } as const;
+const R = { pay: 'Payments to staff who have to leave', rent: 'Compensation for ending the lease of the plant', train: 'Training of staff who move to another plant', sys: 'New software for the other plant', loss: 'Expected losses of the plant until it closes', gain: 'Expected gain on the sale of its machines', ads: 'Advertising to win back customers' } as const;
 const restructure = figureTemplate({
   id: 'A88.cost-of-closing-a-plant',
   conceptId: 'c7',
@@ -563,7 +562,7 @@ const restructure = figureTemplate({
       answer,
       errors: [
         err(answer + train, 'Added the training of staff who stay.', 'It serves the business that goes on.', true),
-        err(answer - gain, 'Deducted the gain on the land.', 'A gain is recorded when the asset is sold.'),
+        err(answer - gain, 'Deducted the gain on the machines.', 'A gain is recorded when the asset is sold.'),
         err(answer + loss, 'Added losses until the plant closes.', 'Losses of the future are not provided for.'),
         err(answer + train + sys, `Added training and ${soft === 'sys' ? 'software' : 'advertising'}.`, 'Both serve the business that goes on.'),
         err(pay, 'Left out the compensation for the lease.', 'It is a direct cost of the closing.'),

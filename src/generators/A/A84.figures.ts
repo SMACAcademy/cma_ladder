@@ -628,7 +628,6 @@ const materials = figureTemplate({
       answer,
       errors: [
         err(other, loss ? 'Left the material at cost.' : 'Wrote the material down because its price has fallen.', loss ? 'The part made from it will sell below cost.' : 'The part made from it still sells above cost.', true),
-        err((answer + other) / 2, 'Took the middle of cost and buying price.', 'It is one or the other.'),
         err(answer + (stock / kg) * v, 'Added labour and overheads.', 'They have not been spent on this material yet.'),
         err(other + (stock / kg) * v, `Added labour and overheads to the ${loss ? 'old cost' : 'present buying price'}.`, 'They have not been spent on this material yet.'),
         err(answer - stock * (c - r), 'Took the fall in price off twice.', 'One fall is counted once.'),
@@ -653,7 +652,7 @@ const reversal = figureTemplate({
     const cost = 5000 * rng.int(30, 120);
     const first = 5000 * Math.round((cost * (0.6 + 0.25 * rng.next())) / 5000);
     const over = rng.bool();
-    const now = over ? cost + 5000 * rng.int(2, 10) : first + 5000 * Math.round(((cost - first) * (0.25 + 0.55 * rng.next())) / 5000);
+    const now = over ? cost + 5000 * rng.int(2, 30) : first + 5000 * Math.round(((cost - first) * (0.25 + 0.55 * rng.next())) / 5000);
     if (now <= first || (!over && (cost - now < 5000 || 2 * now === cost + first))) return null;
     const answer = Math.min(cost, now) - first;
     return {
@@ -670,14 +669,12 @@ const reversal = figureTemplate({
         ? [
             err(now - first, 'Raised the goods to net realisable value.', 'They may not stand above cost.', true),
             err(now - cost, 'Took the rise above cost.', 'That part is not recorded before the sale.'),
-            err(answer / 2, 'Reversed half of the write-down.', 'All of it is reversed, as net realisable value is above cost.'),
-            err(now - first + (now - cost), 'Counted the rise above cost twice.', 'It is not recorded at all before the sale.'),
+            err(cost, 'Gave the value at which the goods now stand.', 'The question asks by how much they are raised.'),
           ]
         : [
             err(cost - first, 'Reversed the whole write-down.', 'Net realisable value is still below cost.', true),
             err(cost - now, 'Took the part that is still below cost.', 'That part stays written down.'),
-            err((cost - first) / 2, 'Reversed half of the write-down.', 'The goods go to their net realisable value of today.'),
-            err(cost - first + answer, 'Added the whole write-down to the recovery.', 'The recovery is a part of the write-down.'),
+            err(now, 'Gave the value at which the goods now stand.', 'The question asks by how much they are raised.'),
           ],
     };
   },

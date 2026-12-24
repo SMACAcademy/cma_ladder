@@ -78,4 +78,17 @@ describe('A87 earnings per share: templates', () => {
     expect(three.out).toBeGreaterThan(40);
     expect(three.in).toBeGreaterThan(40);
   });
+
+  it('no equity dividend of a year is paid before the cumulative dividend of that year', () => {
+    const q = build<McqQuestion>(templates, 'A87.basic-earnings-per-share', 1);
+    expect(q.prompt.text).toContain('for last year was paid');
+    expect(q.prompt.text).not.toContain('No preference dividend was declared');
+  });
+
+  it('has twelve cases or more to judge', () => {
+    for (const id of ['A87.judge-the-case']) {
+      const seen = new Set(Array.from({ length: 300 }, (_, s) => build<McqQuestion>(templates, id, s + 1).prompt.text));
+      expect(seen.size, id).toBeGreaterThanOrEqual(12);
+    }
+  });
 });

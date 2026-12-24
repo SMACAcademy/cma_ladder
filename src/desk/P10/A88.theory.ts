@@ -38,6 +38,12 @@ const BANK: Part[] = [
     points: ['A duty needs a past event that cannot be undone', 'Losses: trading of the future, and a sign of impairment', 'Overhaul: can be avoided, for example by selling the machine', 'Overhaul as an asset when done, or fines once the law is broken'],
     watch: 'A cost may be certain in practice and still not be owed. Ask to whom it is owed today.',
   },
+  {
+    ask: 'What do the notes tell about provisions and contingent liabilities under Ind AS 37?',
+    answer: { text: 'Provisions rest on estimates, so the notes show how the figures moved and how sure they are.\n- **Movement of each class.** Opening and closing amounts, what was added, used and reversed without being used, and the rise through the passage of time or a new discount rate. Figures of the year before are not asked for here.\n- **Description.** What the duty is, when payments are expected, how uncertain they are, and what is expected back from others.\n- **Contingent liabilities.** Their nature and, where practicable, an estimate of the effect, the uncertainties and any reimbursement. Nothing is needed if a payment is remote.\n- **Extremely rare cases.** If details would seriously harm the company in a dispute, it may leave them out. It then states the general nature of the dispute and why the details are missing.\n- **AS 29.** The points are much the same, but small and medium-sized companies need not show the movement and the description of provisions.' },
+    points: ['Movement: added, used, reversed, and the discount', 'Nature, timing and uncertainties, and reimbursement', 'Contingent liabilities, unless a payment is remote', 'Extremely rare cases where details may be left out, or the relief in AS 29'],
+    watch: 'Warranties and lawsuits are different classes. Do not put them in one line of the movement.',
+  },
 ];
 
 export const theoryUnit = twoParts('A88', 4, 'Theory: provisions and contingencies', 'Two short answers with examples', BANK);

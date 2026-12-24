@@ -1,8 +1,8 @@
-import { describe } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { pack } from '@/content/A/A88.pack';
 import type { McqQuestion } from '@/content/types';
 import { templates } from '@/generators/A/A88';
-import { at, cap, cellOf, n, pc, rs, templateSuite } from './C01.suite';
+import { at, build, cap, cellOf, n, pc, rs, templateSuite } from './C01.suite';
 import { intermediateChecks } from './C22.kit';
 
 const has = (q: McqQuestion, s: string) => q.prompt.text.includes(s);
@@ -40,4 +40,15 @@ describe('A88 provisions and contingencies: templates', () => {
     },
   });
   intermediateChecks(templates, pack);
+
+  it('a disputed demand is for customs duty, as income tax has a standard of its own', () => {
+    for (let seed = 1; seed <= 20; seed++) expect(build<McqQuestion>(templates, 'A88.demand-under-appeal', seed).prompt.text).toContain('customs duty');
+  });
+
+  it('has twelve cases or more to judge', () => {
+    for (const id of ['A88.judge-the-case']) {
+      const seen = new Set(Array.from({ length: 300 }, (_, s) => build<McqQuestion>(templates, id, s + 1).prompt.text));
+      expect(seen.size, id).toBeGreaterThanOrEqual(12);
+    }
+  });
 });

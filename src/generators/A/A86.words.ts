@@ -80,11 +80,13 @@ const PLANS: Fact[] = [
 ];
 
 const CODES: Fact[] = [
-  fact('The Code on Social Security, 2020 has been in force since 21 November 2025.', 'The Payment of Gratuity Act, 1972 still governs the gratuity of those who retire in 2027.', 'The four Labour Codes came into force on that day, and the Act was repealed.'),
+  fact('The Code on Social Security, 2020 has been in force since 21 November 2025.', 'The Payment of Gratuity Act, 1972 still governs the gratuity of those who retire in 2027.', 'The four Labour Codes came into force on 21 November 2025, and the Payment of Gratuity Act, 1972 was repealed.'),
   fact('An employee with a fixed term can get gratuity after one year of service.', 'An employee with a fixed term gets gratuity only after five years of service.', 'The five years are not needed if a fixed term comes to its end. The labour ministry explains that one year of service is enough.'),
   fact('A permanent employee who resigns needs five years of service for gratuity.', 'A permanent employee who resigns needs one year of service for gratuity.', 'The Labour Codes have not changed the five years for permanent staff.'),
   fact('Payments left out of wages count as wages beyond one half of the total pay.', 'Payments left out of wages are left out however large they are.', 'So wages for gratuity come to at least one half of the total pay.'),
   fact('A rise in the obligation for earlier years through the Labour Codes is past service cost.', 'A rise in the obligation for earlier years through the Labour Codes is an actuarial loss.', 'A new law on the benefit changes the plan. It is not a new assumption.'),
+  fact('Under AS 15 a rise of 2025-26 through the Labour Codes may still bring a charge in 2026-27.', 'Under Ind AS 19 a rise of 2025-26 through the Labour Codes is spread over 2026-27 and later years.', 'AS 15 spreads the part for benefits that have not vested. Ind AS 19 charged the whole rise in 2025-26.'),
+  fact('A rise in the obligation for leave through the Labour Codes is charged at once under AS 15 too.', 'A rise in the obligation for leave through the Labour Codes is spread under AS 15 until the leave vests.', 'Leave that can be kept for years is an other long-term benefit. Past service cost on such benefits is not spread.'),
   fact('Under Ind AS 19 past service cost goes into profit or loss at once.', 'Under Ind AS 19 past service cost goes into other comprehensive income.', 'It is a part of the service cost.'),
   fact('Under AS 15 past service cost of a gratuity plan is spread as far as benefits have not vested.', 'Under AS 15 past service cost of a gratuity plan is charged at once as far as benefits have not vested.', 'The part for vested benefits is charged at once.'),
 ];
@@ -202,6 +204,36 @@ const SCENES: Scene[] = [
       err('Nowhere, until the salaries have in fact risen', 'Waited for the event.', 'The obligation is measured with the best assumptions of the last day.'),
     ],
     why: 'If the plan is changed, it is past service cost. If only an assumption is changed, it is an actuarial gain or loss.',
+  },
+  {
+    stem: 'When the Labour Codes came into force on 21 November 2025, they raised the gratuity obligation of a company under AS 15 by ₹ 36,00,000 for past years. Of this, ₹ 24,00,000 was for vested benefits. The rest vests after three years on average. What is charged for this rise in 2026-27?',
+    correct: '₹ 4,00,000, as the part that had not vested is spread',
+    wrong: [
+      err('Nothing, as the whole rise was charged in 2025-26', 'Used the rule of Ind AS 19.', 'AS 15 charges only the part for vested benefits at once.', true),
+      err('₹ 12,00,000, as the part that had not vested follows a year later', 'Charged the rest in one sum.', 'It is spread evenly until the benefits vest.'),
+      err('₹ 12,00,000, as one-third of the whole rise falls in each year', 'Spread the vested part as well.', 'The vested part was charged in 2025-26.'),
+    ],
+    why: 'AS 15 charged ₹ 24,00,000 in 2025-26 and spreads ₹ 12,00,000 evenly over three years from 21 November 2025. The year 2026-27 lies wholly within them, so it bears one-third.',
+  },
+  {
+    stem: 'In December 2025 a company had still not approved its accounts for 2024-25. The Labour Codes had come into force on 21 November 2025 and raised its gratuity obligation. What was right for the accounts for 2024-25?',
+    correct: 'The figures stay, and a material effect is disclosed',
+    wrong: [
+      err('The rise is charged in 2024-25, as the accounts are still open', 'Took a new law for news on an old state of things.', 'On 31 March 2025 the Codes were not in force.', true),
+      err('The rise is taken from retained earnings on 1 April 2024', 'Restated an earlier year for a new law.', 'The duty arose on 21 November 2025, and not before.'),
+      err('The figures stay, and nothing is said about the Codes', 'Left out the disclosure.', 'Readers should learn of a material event before the approval.'),
+    ],
+    why: 'The Codes changed the plan after the year had ended. This is a non-adjusting event for 2024-25. The rise belongs to 2025-26.',
+  },
+  {
+    stem: 'Staff of a company under AS 15 may keep leave for many years and use it later. Leave is paid at the rate of wages, and the Labour Codes raised this obligation by ₹ 5,00,000 on 21 November 2025. How was the rise treated?',
+    correct: 'All of it was charged to profit and loss in 2025-26',
+    wrong: [
+      err('The vested part was charged, and the rest is spread until it vests', 'Used the rule for gratuity.', 'Spreading is only for post-employment benefits such as gratuity.', true),
+      err('All of it went to reserves, as it concerns the work of earlier years', 'Took a new law for an old error.', 'It is a cost of the year in which the law changed the benefit.'),
+      err('Nothing was done, as leave is charged when it is used', 'Waited for the payment.', 'The staff have earned the leave by work already done.'),
+    ],
+    why: 'Leave that can be kept for years is an other long-term benefit. AS 15 charges its past service cost at once, and so does Ind AS 19.',
   },
 ];
 

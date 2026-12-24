@@ -28,7 +28,7 @@ function build(rng: Rng): DeskSheet | null {
     prompt: {
       text: `${who} had ${num(n)} equity shares of ₹ 10 all through 2025-26. On ${day} it offered its shareholders ${o} new ${o === 1 ? 'share' : 'shares'} for every ${h} held, at ${inr(price)} each, and all were taken up. Just before that day a share was quoted at ${inr(market)}. Earnings for equity holders were ${inr(e0)} in 2025-26 and ${inr(e1)} in 2026-27.\n\n(a) Find the theoretical price of a share after the rights issue.\n(b) Find basic earnings per share for 2026-27.\n(c) Find the figure for 2025-26 as it was reported then, and as it is shown beside that of 2026-27. Say why the two differ.`,
     },
-    conventions: ['Work in months. Keep the factor as a fraction.', 'Ind AS 33 and AS 20 lead to the same figures here.'],
+    conventions: ['Work in months. Keep the factor as a fraction, and round earnings per share to two decimal places.', 'Ind AS 33 and AS 20 lead to the same figures here.'],
     checkpoints: [
       perShare('ex', '(a) Theoretical price after the issue', ex, 'Old shares at the market price and new ones at the issue price, spread over all.'),
       count('before', '(b) Shares for the months before the issue, weighed', before, 'Apply the factor, and then the months.', (x) => ((n * market) / (x.ex ?? 1)) * ((12 - k) / 12)),

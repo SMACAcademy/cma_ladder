@@ -65,7 +65,7 @@ const DISCLOSE: Fact[] = [
   fact('If the effect of a material event cannot be estimated, the notes say so.', 'If the effect of a material event cannot be estimated, the event is left out of the notes.', 'The nature of the event still matters to readers.'),
   fact('A non-adjusting event that is not material needs no note.', 'Every non-adjusting event needs a note, however small.', 'Small matters would hide the large ones.'),
   fact('News on a contingent liability of the year-end is used to update its note.', 'News on a contingent liability of the year-end is kept for the next accounts.', 'Notes on conditions of the year-end are updated in the light of later news.'),
-  fact('A bonus issue after the year-end changes earnings per share of the year.', 'A bonus issue after the year-end is disclosed and leaves earnings per share as they were.', 'The standard on earnings per share asks for this, although it is an event of the next year.'),
+  fact('A bonus issue between the year-end and the approval changes earnings per share of the year.', 'A bonus issue between the year-end and the approval leaves earnings per share as they were.', 'The standard on earnings per share asks for this, although it is an event of the next year.'),
   fact('Events count up to the approval by the board, even if profit has been announced before.', 'Events count only up to the day on which profit is announced to the public.', 'The accounts are open until they are approved.'),
 ];
 
@@ -91,7 +91,7 @@ const GOING_ON: Fact[] = [
 
 const COVENANTS: Fact[] = [
   fact('A loan is non-current if the company has the right on the last day of the year to put off payment for at least twelve months.', 'A loan is non-current if the company expects on the last day of the year that nobody will ask for it.', 'The right counts, and not the hope.'),
-  fact('A waiver that the lender gives after the year-end leaves the loan current.', 'A waiver that the lender gives after the year-end, but before the approval, makes the loan non-current.', 'For years that begin on or after 1 April 2026 the right has to exist on the last day of the year.'),
+  fact('In accounts for 2026-27 a waiver that the lender gives after the year-end leaves the loan current.', 'In accounts for 2026-27 a waiver that the lender gives after the year-end, but before the approval, makes the loan non-current.', 'For years that begin on or after 1 April 2026 the right has to exist on the last day of the year. In accounts for 2025-26 such a waiver still kept the loan non-current.'),
   fact('A grace period of twelve months or more, given by the year-end, keeps the loan non-current.', 'A grace period of three months, given by the year-end, keeps the loan non-current.', 'The lender must be unable to ask for the money for at least twelve months after the year-end.'),
   fact('A covenant that is to be met only after the year-end does not change the class of the loan.', 'A covenant that is to be met only after the year-end makes the loan current at once.', 'The company still has its right on the last day of the year. The notes describe the risk.'),
   fact('A covenant on the ratios of 31 March counts on 31 March, even if the bank checks it in May.', 'A covenant on the ratios of 31 March, which the bank checks in May, has no effect on 31 March.', 'What matters is the day on which the covenant has to be met.'),
@@ -182,6 +182,46 @@ const GOING: Scene[] = [
     ],
     why: 'The owners mean to cease trading, and decided so before the approval. The notes say that the basis is not going concern, what it is, and why.',
   },
+  {
+    stem: 'On 31 March 2027 a company under Ind AS owed more than its assets were worth. On 20 April 2027 its owners put in new money. It can now pay its debts, and it has orders for two years. The accounts are approved on 28 May 2027. How are those for the year ended 31 March 2027 prepared?',
+    correct: 'On the going concern basis, as the company will go on',
+    wrong: [
+      err('Not as a going concern, as debts exceeded assets on 31 March', 'Took a weak balance sheet for the end.', 'The basis changes only if closing is intended or cannot be avoided.', true),
+      err('Not as a going concern, as the new money came after the year-end', 'Left out what happened before the approval.', 'The view on going concern takes in all that is known up to the approval.'),
+      err('On the going concern basis, with the new money shown as received by 31 March', 'Moved an event of April into March.', 'The money is a non-adjusting event, which is disclosed.'),
+    ],
+    why: 'Management looks at all that is known up to the approval. The new money is not in the figures of 31 March, but it supports the view that the company will go on.',
+  },
+  {
+    stem: 'A company under Ind AS is preparing its accounts for the year ended 31 March 2027. To judge going concern, management looked at the six months to 30 September 2027. The licence on which all sales depend ends on 31 December 2027. What is wrong?',
+    correct: 'It has to look at twelve months at least from 31 March 2027',
+    wrong: [
+      err('Nothing, as six months are enough if cash is sufficient', 'Took too short a time.', 'Ind AS 1 asks for at least twelve months from the end of the period.', true),
+      err('It should have looked only as far as the day of approval', 'Took the time for events for the time of the view.', 'News is taken in up to the approval, but the view goes further ahead.'),
+      err('It should have looked at the next five years in full detail', 'Asked for too much.', 'Twelve months are the least. How far to go beyond that depends on the facts.'),
+    ],
+    why: 'Management takes into account all that it knows about the future, which is at least, but not only, twelve months from the end of the period. So the end of the licence belongs to its view.',
+  },
+  {
+    stem: 'On 10 May 2027 the founders of a company under Ind AS sold all their shares to a competitor, which will carry on the business as it is. The accounts for the year ended 31 March 2027 are approved on 28 May 2027. What follows?',
+    correct: 'Going concern stays, as only the owners have changed',
+    wrong: [
+      err('Going concern ends, as the founders are leaving', 'Took the owners for the company.', 'The company itself goes on with its business.', true),
+      err('Going concern ends, as control passed before the approval', 'Took a change of control for a closing.', 'Nobody means to liquidate the company.'),
+      err('Going concern stays, but assets are raised to the price that was paid', 'Carried the price of the shares into the accounts.', 'The price was paid to the founders, and the assets of the company stay as they are.'),
+    ],
+    why: 'The basis depends on whether the company will go on, and not on who owns it. A sale of the shares is a non-adjusting event, which is disclosed if it is material.',
+  },
+  {
+    stem: 'The accounts of a company under Ind AS for the year ended 31 March 2027 are not prepared as a going concern. The notes state this fact. What else do they have to say?',
+    correct: 'Which basis was used, and why the company is no going concern',
+    wrong: [
+      err('Nothing else, as the auditor gives the reasons in the report', 'Left the duty to the auditor.', 'The accounts themselves have to tell what basis they use.', true),
+      err('What the accounts would show if the company were a going concern', 'Asked for a second set of accounts.', 'One set on the basis that fits is enough.'),
+      err('The price at which each asset will be sold after the year-end', 'Asked for figures that nobody knows yet.', 'The basis is described, and not every sale to come.'),
+    ],
+    why: 'Users can read the figures only if they know the basis behind them. So Ind AS 1 asks for the fact, the basis and the reason.',
+  },
 ];
 
 const SCENES: Scene[] = [
@@ -264,6 +304,46 @@ const SCENES: Scene[] = [
       err('It is only disclosed in the notes for 2026-27', 'Took an error for a non-adjusting event.', 'An error that shows the figures to be wrong is corrected.'),
     ],
     why: 'An error that is found before the approval shows that the draft is wrong. It is an adjusting event.',
+  },
+  {
+    stem: 'In February 2026 a company under Ind AS broke a covenant of a loan that is due in 2031, and the bank could then ask for it at any time. On 12 April 2026 the bank agreed not to do so. The board approved the accounts for the year ended 31 March 2026 on 28 May 2026. How was the loan shown on 31 March 2026?',
+    correct: 'As non-current, as the bank agreed before the approval',
+    wrong: [
+      err('As current, as the bank agreed only after the year-end', 'Used the rule of later years.', 'That rule holds for years that begin on or after 1 April 2026. This year began on 1 April 2025.', true),
+      err('As current, as the covenant was broken before the year-end', 'Overlooked the promise of the bank.', 'For 2025-26 a promise given before the approval still counted.'),
+      err('As a contingent liability, as the bank had not asked for it', 'Took a debt for a possible duty.', 'The loan is owed in any case. The question is only when.'),
+    ],
+    why: 'Up to accounts for 2025-26, Ind AS 1 kept such a loan non-current if the lender agreed before the approval not to ask for it because of the breach. The breach and the promise were disclosed.',
+  },
+  {
+    stem: 'An accident in June 2026 led to a claim, for which a company provided ₹ 10,00,000 on 31 March 2027. On 15 May 2027 the court fixed the damages at ₹ 14,00,000. The board approved the accounts on 28 May 2027. What is done?',
+    correct: 'The provision for 2026-27 is raised to ₹ 14,00,000',
+    wrong: [
+      err('The provision stays, and ₹ 4,00,000 is charged in 2027-28', 'Went by the date of the judgment.', 'The accident took place in 2026-27, and the judgment shows what was owed.', true),
+      err('The provision stays, and ₹ 4,00,000 is shown as a contingent liability', 'Took a certain debt for a possible one.', 'After the judgment the whole sum is owed.'),
+      err('The provision is raised, and ₹ 4,00,000 is taken from retained earnings', 'Kept a cost out of profit or loss.', 'It is a cost of 2026-27 like the first ₹ 10,00,000.'),
+    ],
+    why: 'The judgment settles a claim that existed on 31 March. It is an adjusting event.',
+  },
+  {
+    stem: 'On 31 March 2027 a company held goods that cost ₹ 8,00,000 and would then have brought ₹ 9,00,000. A flood on 10 April 2027 damaged them, and they were sold for ₹ 6,50,000. The board approved the accounts on 28 May 2027. At what amount are they shown on 31 March 2027?',
+    correct: 'At ₹ 8,00,000, as the flood came after the year-end',
+    wrong: [
+      err('At ₹ 6,50,000, as sales after the year-end show what stock will bring', 'Overlooked the cause of the low price.', 'Such a sale is evidence only if the goods were worth less on 31 March already.', true),
+      err('At ₹ 9,00,000, as this is what they would have brought on 31 March', 'Valued stock above cost.', 'Stock is shown at cost or net realisable value, whichever is lower.'),
+      err('At nil, as they were damaged before the accounts were approved', 'Took an event of April for one of March.', 'On 31 March the goods were sound.'),
+    ],
+    why: 'A sale after the year-end usually confirms net realisable value. Here the price fell because of a new event, which is non-adjusting. The loss belongs to 2027-28.',
+  },
+  {
+    stem: 'A company that follows the Accounting Standards has five plants. On 25 April 2027 a fire destroyed one of them. The loss is heavy, but the company goes on. The accounts for the year ended 31 March 2027 were approved on 28 May 2027. What does AS 4 ask for?',
+    correct: 'A mention in the report of the board, and no change in the figures',
+    wrong: [
+      err('A charge for the plant in the accounts for 2026-27', 'Adjusted for an event of the next year.', 'On 31 March the plant was standing.', true),
+      err('No change in the figures, and no mention before the next accounts', 'Left out the disclosure.', 'Readers of the report have to learn of a heavy loss.'),
+      err('A provision for a new plant in the accounts for 2026-27', 'Provided for a cost of the future.', 'Nothing was owed for a new plant on 31 March.'),
+    ],
+    why: 'The fire says nothing about the state of things on 31 March. AS 4 has such an event disclosed in the report of the approving authority. Ind AS 10 would ask for a note in the accounts.',
   },
 ];
 

@@ -174,6 +174,46 @@ const SCENES: Scene[] = [
     ],
     why: 'How goods are paid for does not change them. Borrowing costs enter inventory only when it takes a substantial time to make it ready, as with some wines and large machines.',
   },
+  {
+    stem: 'A dye works normally loses 4% of its input. In March 2027 a burst pipe spoilt a further ₹ 3,00,000 of materials. The accountant wants to spread this over the goods made in March. What is right under AS 2 and Ind AS 2?',
+    correct: 'The ₹ 3,00,000 is an expense of the year',
+    wrong: [
+      err('It is added to the cost of the goods made in March', 'Took abnormal waste for a cost of production.', 'Only normal waste is a part of the cost of the good units.', true),
+      err('It is spread with the fixed overheads at normal output', 'Took a loss for an overhead.', 'Abnormal waste stays out of the cost of inventory altogether.'),
+      err('It is carried forward until the goods of March are sold', 'Showed a loss as an asset.', 'The spoilt materials will bring nothing.'),
+    ],
+    why: 'What is lost beyond the normal rate is a loss of the year and never enters the cost of inventory.',
+  },
+  {
+    stem: 'On 31 March 2026 a company under Ind AS wrote goods that cost ₹ 5,00,000 down to ₹ 4,20,000. It still holds all of them on 31 March 2027, when they would bring ₹ 5,60,000 after selling costs. What is done on that day?',
+    correct: 'They are raised to ₹ 5,00,000, and profit or loss gets ₹ 80,000',
+    wrong: [
+      err('They stay at ₹ 4,20,000, as a write-down is final', 'Took a write-down for good.', 'It is reversed when the reason for it has gone.', true),
+      err('They are raised to ₹ 5,60,000, as this is what they will bring', 'Went above cost.', 'The reversal ends at the first cost.'),
+      err('They are raised to ₹ 5,00,000, and reserves get ₹ 80,000', 'Sent the reversal to the wrong place.', 'It lowers the cost of inventories charged in the year.'),
+    ],
+    why: 'Net realisable value is worked out anew in each period. A write-down is reversed up to the lower of cost and the new net realisable value.',
+  },
+  {
+    stem: 'A broker under Ind AS buys wheat to sell it soon and to gain from changes in its price. It measures the wheat at fair value less costs to sell, and takes all changes to profit or loss. Is this allowed by Ind AS 2?',
+    correct: 'Yes, as traders of this kind may value goods in this way',
+    wrong: [
+      err('No, as goods are never valued above their cost', 'Took the general rule for a rule without exceptions.', 'Broker-traders in commodities stand outside the rule on measurement.', true),
+      err('No, as only the farmer who grew the wheat may do so', 'Took one exception for the only one.', 'There is one for producers and another for broker-traders.'),
+      err('Yes, but a gain has to wait in reserves until the sale', 'Kept the gain out of profit or loss.', 'The changes in value are recorded in profit or loss as they arise.'),
+    ],
+    why: 'Ind AS 2 does not apply its rule on measurement to commodity broker-traders who use fair value less costs to sell, with the changes in profit or loss.',
+  },
+  {
+    stem: 'A dealer under Ind AS bought goods for ₹ 11,00,000, to be paid after 18 months. For payment within the usual 60 days the price would have been ₹ 10,00,000. What is the cost of the goods?',
+    correct: '₹ 10,00,000, and ₹ 1,00,000 is interest over the time of credit',
+    wrong: [
+      err('₹ 11,00,000, as this is the price on the invoice', 'Overlooked the loan inside the price.', 'The part above the usual price is paid for time, and not for goods.', true),
+      err('₹ 10,00,000, and ₹ 1,00,000 is an expense on the day of purchase', 'Charged the interest at once.', 'It is earned by the seller over the 18 months.'),
+      err('₹ 11,00,000, as interest is a part of the cost of bringing goods in', 'Added a finance cost.', 'Interest on goods bought on deferred terms is an expense over the time of credit.'),
+    ],
+    why: 'If a purchase contains a financing element, the difference from the price on normal credit terms is recognised as interest over the period of the financing.',
+  },
 ];
 
 // ---------------------------------------------------------------- c8: Ind AS 2 and AS 2

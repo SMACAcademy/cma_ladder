@@ -110,4 +110,11 @@ describe('A84 inventories: templates', () => {
       expect(x).toBeLessThan(160);
     }
   });
+
+  it('has twelve cases or more to judge', () => {
+    for (const id of ['A84.judge-the-case']) {
+      const seen = new Set(Array.from({ length: 300 }, (_, s) => build<McqQuestion>(templates, id, s + 1).prompt.text));
+      expect(seen.size, id).toBeGreaterThanOrEqual(12);
+    }
+  });
 });

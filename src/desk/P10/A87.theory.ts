@@ -38,6 +38,12 @@ const BANK: Part[] = [
     points: ['Cumulative dividend deducted, declared or not', 'Arrears left out, with the reason', 'Non-cumulative only if declared', 'Dividend on shares that are a liability already charged'],
     watch: 'What was paid in the year does not decide. Ask what is owed for the year.',
   },
+  {
+    ask: 'How are put options that a company has written on its own shares treated in diluted earnings per share? Give an example.',
+    answer: { text: 'With a written put option the holder may make the company buy back its shares at a fixed price.\n- **When they dilute.** Only if the fixed price is above the average market price of the period. Then the company would pay more than the shares are worth.\n- **Method of Ind AS 33.** The company is taken to issue enough shares at the average market price to raise the money for the buy-back. The shares issued, less those bought back, are added to the number of shares. Earnings stay as they are.\n- **Example.** Put options on 6,000 shares at ₹ 100, average market price ₹ 80. Money needed: ₹ 6,00,000. Shares to be issued: 6,00,000 ÷ 80 = 7,500. Added: 7,500 − 6,000 = 1,500 shares.\n- **Options bought by the company.** Put or call options that the company itself holds on its own shares are left out, as they would be anti-dilutive.' },
+    points: ['Meaning, and dilutive only if the fixed price is above the average market price', 'Shares taken as issued at the average price to pay for the buy-back', 'Example with figures', 'Options held by the company itself are left out'],
+    watch: 'Do not use the method for share options given to others. Here money goes out, and the shares issued to raise it dilute.',
+  },
 ];
 
 export const theoryUnit = twoParts('A87', 4, 'Theory: earnings per share', 'Two short answers with examples', BANK);

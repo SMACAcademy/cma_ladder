@@ -297,7 +297,7 @@ const offset = figureTemplate({
             err(due - bad - owe, 'Set the two sums off.', 'This is a net receivable. The payable is shown in full.', true),
             err(owe - bad > 0 ? owe - bad : owe + bad, owe - bad > 0 ? 'Deducted the allowance from the payable.' : 'Added the allowance to the payable.', 'It belongs to the receivable.'),
             err(owe + bad, 'Added the allowance to the payable.', 'It belongs to the receivable.'),
-            err(owe / 2, 'Took one half of the payable.', 'The company owes the whole sum.'),
+            err(due + owe, 'Added the two sums.', 'One is an asset and the other a liability.'),
             err(due - owe, 'Set the payable off against the receivable.', 'Without a right to do so, both are shown in full.'),
           ],
     };
@@ -315,10 +315,10 @@ const disposal = figureTemplate({
   format: RUPEES,
   build(rng) {
     const cost = 20_000 * rng.int(20, 60);
-    const dep = 10_000 * Math.round((cost * rng.pick([0.3, 0.4, 0.5, 0.6])) / 10_000);
+    const dep = 10_000 * Math.round((cost * rng.pick([0.4, 0.45, 0.55, 0.6])) / 10_000);
     const book = cost - dep;
     const fee = 2000 * rng.int(2, 12);
-    const diff = 4000 * rng.int(5, 25);
+    const diff = 4000 * rng.int(5, 32);
     const gain = rng.bool();
     const price = book + fee + (gain ? diff : -diff);
     if (price < 50_000 || diff === fee) return null;
@@ -335,7 +335,7 @@ const disposal = figureTemplate({
         err(gain ? diff + fee : Math.abs(diff - fee), 'Left out the fees.', 'They belong to the sale and are a part of its result.', true),
         err(gain ? Math.abs(diff - fee) : diff + fee, 'Deducted the fees twice.', 'They are set against the price once.'),
         err(price, 'Took the whole price.', 'It is no revenue. Only the net result is shown.'),
-        err(diff / 2, 'Took one half of the result.', 'The whole result belongs to the year of the sale.'),
+        err(Math.abs(price - fee - dep), 'Set the depreciation against the price.', 'What is left of the cost after depreciation counts: the carrying amount.'),
         err(Math.abs(price - fee - cost), 'Took the cost of the machine.', 'Depreciation has been charged already, so the carrying amount counts.'),
       ],
     };

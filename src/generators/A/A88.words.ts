@@ -29,11 +29,11 @@ const DO_ITEMS: Item<Do>[] = [
   item('Repairs under warranty of goods sold before the year-end. Some claims are sure to come.', 'prov', 'cont', 'The sale created the duty, and for all goods taken together an outflow is probable.'),
   item('A lawsuit over an accident of last year. Lawyers expect to lose and can estimate the damages.', 'prov', 'cont', 'A loss is more likely than not, and it can be measured.'),
   item('A fine for a law broken before the year-end. The amount is not yet fixed, but can be estimated.', 'prov', 'other', 'The breach has happened, so the fine is owed whatever the company does now.'),
-  item('A guarantee for the loan of another company, which has gone bankrupt before the year-end.', 'prov', 'cont', 'A payment under the guarantee has become probable.'),
+  item('A guarantee given by a company under AS 29 for the loan of another company, which has gone bankrupt before the year-end.', 'prov', 'cont', 'A payment under the guarantee has become probable.'),
   item('Damage to a river caused in the year, which a law in force requires the company to repair.', 'prov', 'none', 'The damage is done, and the law leaves no choice.'),
-  item('A guarantee for the loan of another company that is sound. A default is unlikely, but not remote.', 'cont', 'prov', 'The duty exists, but an outflow is not probable.'),
+  item('A guarantee given by a company under AS 29 for the loan of a sound company. A default is unlikely, but not remote.', 'cont', 'prov', 'The duty exists, but an outflow is not probable.'),
   item('A lawsuit that the company will probably win, though a loss is not remote.', 'cont', 'none', 'A loss is possible and not probable, so a note is enough.'),
-  item('A tax demand under appeal. Advisers think that the appeal will probably succeed.', 'cont', 'prov', 'A payment is possible and not probable.'),
+  item('A demand for customs duty under appeal. Advisers think that the appeal will probably succeed.', 'cont', 'prov', 'A payment is possible and not probable.'),
   item('A present duty whose amount cannot be estimated reliably, which is extremely rare.', 'cont', 'prov', 'Without a reliable estimate it cannot be recorded, so it is disclosed.'),
   item('Smoke filters that the law requires from next year. None has been fitted yet.', 'none', 'prov', 'The company could still change the way it works. Nothing is owed until the filters come.'),
   item('A new lining for a furnace, needed in two years’ time.', 'none', 'prov', 'No duty to anyone exists. The company could sell the furnace.'),
@@ -190,6 +190,56 @@ const SCENES: Scene[] = [
       err('None, but ₹ 5,00,000 is disclosed as a contingent liability', 'Took a free choice for a possible duty.', 'The company does not have to pay unless it wants the steel.'),
     ],
     why: 'A contract is onerous only as far as its costs cannot be avoided. Here the company can walk away.',
+  },
+  {
+    stem: 'A company under Ind AS has to put right a serious fault in one machine that it built for a customer. The most likely cost is ₹ 10,00,000, if the first attempt succeeds. But there is a real chance that a second or third attempt will be needed. What is the best estimate?',
+    correct: 'Somewhat more than ₹ 10,00,000, as the other outcomes cost more',
+    wrong: [
+      err('Exactly ₹ 10,00,000, as the most likely outcome always decides', 'Stopped at the most likely outcome.', 'For a single duty the other outcomes are looked at too. Here they are mostly higher.', true),
+      err('₹ 30,00,000, as three attempts are the worst that can happen', 'Took the worst case.', 'Caution does not allow a provision above the best estimate.'),
+      err('Nil, as the cost is known only after the first attempt', 'Waited for certainty.', 'The fault exists, and the cost can be estimated.'),
+    ],
+    why: 'For a single duty the most likely outcome is the starting point. If the other outcomes are mostly higher or mostly lower, the best estimate is higher or lower as well.',
+  },
+  {
+    stem: 'A company that follows AS 29 built a depot on leased land. When the lease ends after 20 years, it has to remove the depot and restore the land. The estimated cost is included in the cost of the depot. At what amount is the provision made?',
+    correct: 'At present value, as such duties are an exception in AS 29',
+    wrong: [
+      err('At the full sum, as AS 29 never allows discounting', 'Overlooked the exception.', 'Decommissioning, restoration and similar liabilities in the cost of an asset are discounted.', true),
+      err('At nil, as the land is restored only after 20 years', 'Waited for the payment.', 'Building the depot is the past event that creates the duty.'),
+      err('At one-twentieth of the sum, with as much added each year', 'Built up the provision year by year.', 'The duty exists in full once the depot stands.'),
+    ],
+    why: 'AS 29 does not discount provisions, except for decommissioning, restoration and similar liabilities that are recognised as part of the cost of property, plant and equipment. Ind AS 37 comes to the same result here.',
+  },
+  {
+    stem: 'On 10 March 2027 a company under Ind AS announced that it will sell its paper division as a going business. It is still looking for a buyer on 31 March 2027. The sale will cost ₹ 8,00,000. What is provided for on that day?',
+    correct: 'Nothing, as there is no binding agreement to sell',
+    wrong: [
+      err('₹ 8,00,000, as the plan was announced before the year-end', 'Used the test for closing a plant.', 'A sale needs another party. Until there is a binding agreement, the company can change its mind.', true),
+      err('₹ 8,00,000, less the gain expected from the sale', 'Set an expected gain off as well.', 'There is no duty yet, and gains on a sale are never set off against a provision.'),
+      err('Nothing, but ₹ 8,00,000 is a contingent liability', 'Took a plan for a possible duty.', 'Nobody can ask for this money, not even possibly.'),
+    ],
+    why: 'For the sale of an operation, Ind AS 37 sees no obligation before a binding sale agreement, even if the decision has been made public.',
+  },
+  {
+    stem: 'A company had provided ₹ 6,00,000 for a lawsuit. In January 2027 it won the case for good. In February 2027 a fire caused repairs of ₹ 5,00,000. The finance head wants to charge the repairs to the provision. What is right for 2026-27?',
+    correct: 'The provision is reversed, and the repairs are an expense',
+    wrong: [
+      err('The repairs are charged to the provision, and ₹ 1,00,000 is reversed', 'Used a provision for another purpose.', 'This would hide two different events, although profit is the same.', true),
+      err('The provision is kept for later lawsuits, and the repairs are an expense', 'Kept a provision without a duty.', 'The case is over, so nothing is owed.'),
+      err('The provision is kept, and the repairs are charged when next year begins', 'Moved a cost to the next year.', 'The fire took place in 2026-27.'),
+    ],
+    why: 'A provision may be used only for the cost for which it was made. If no payment is probable any more, it is reversed.',
+  },
+  {
+    stem: 'A company that follows AS 29 has moved out of a rented office. The lease cannot be ended for four years, at a rent of ₹ 6,00,000 a year. The office is let to another firm for those years at ₹ 2,00,000 a year. What provision is needed?',
+    correct: '₹ 16,00,000, the rent less what the other firm pays',
+    wrong: [
+      err('₹ 24,00,000, as the whole rent has to be paid', 'Left out the money from the other firm.', 'What is provided for is the net cost that cannot be avoided.', true),
+      err('₹ 4,00,000, as a provision covers the next year only', 'Looked one year ahead.', 'The company is bound for all four years.'),
+      err('Nil, as rent is an expense of the year in which it is paid', 'Overlooked that the lease has become onerous.', 'The office is of no more use to the company, but the rent is owed.'),
+    ],
+    why: 'The lease costs more than it brings, and there is no way out. So it is an onerous contract: 4 × (₹ 6,00,000 − ₹ 2,00,000). AS 29 does not discount this sum. Under Ind AS most leases are in the balance sheet already, and the asset is tested for impairment.',
   },
 ];
 

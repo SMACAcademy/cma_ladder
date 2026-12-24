@@ -34,7 +34,7 @@ const basic = figureTemplate({
     const profit = eps * n + d;
     if (!whole(profit, d, eq) || d === eq) return null;
     return {
-      text: `${pickCompany(rng)} has ${nos(n)} equity shares all through the year, and ${r}% cumulative preference shares of ${rupees(pref)} in total, which are classified as equity. Profit after tax is ${rupees(profit)}. No preference dividend was declared for the year. An equity dividend of ${rupees(eq)} was paid. What is basic earnings per share?`,
+      text: `${pickCompany(rng)} has ${nos(n)} equity shares all through the year, and ${r}% cumulative preference shares of ${rupees(pref)} in total, which are classified as equity. Profit after tax is ${rupees(profit)}. The preference dividend of the year will be declared only after the year-end. An equity dividend of ${rupees(eq)} for last year was paid. What is basic earnings per share?`,
       hints: ['What part of the profit belongs to equity holders?', 'Is what they were paid a cost of earning it?'],
       working: [
         { title: 'Preference dividend', text: `${rupees(pref)} × ${r}% = ${rupees(d)}` },
@@ -57,7 +57,7 @@ const basic = figureTemplate({
   },
 });
 
-const E = { pbt: 'Profit before tax', tax: 'Tax expense', now: 'Dividend of this year on cumulative preference shares, not yet declared', old: 'Arrears of last year on the same shares, paid this year', non: 'Dividend of this year on non-cumulative preference shares, not declared', eq: 'Equity dividend paid' } as const;
+const E = { pbt: 'Profit before tax', tax: 'Tax expense', now: 'Dividend of this year on cumulative preference shares, not yet declared', old: 'Arrears of last year on the same shares, paid this year', non: 'Dividend of this year on non-cumulative preference shares, not declared', eq: 'Equity dividend for last year, paid this year' } as const;
 const earnings = figureTemplate({
   id: 'A87.earnings-for-equity-holders',
   conceptId: 'c2',

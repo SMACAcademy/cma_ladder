@@ -5,7 +5,7 @@ import { count, grab, money, pickCompany, statement, working } from './company.k
 import { perShare } from './A87.shared';
 import { agrees, clean, figure, inr, num, step, unitsFor } from './kit';
 
-const L = { pbt: 'Profit before tax', tax: 'Tax expense', pref: 'Dividend for the year on cumulative preference shares', eq: 'Equity dividend paid' } as const;
+const L = { pbt: 'Profit before tax', tax: 'Tax expense', pref: 'Dividend for the year on cumulative preference shares', eq: 'Equity dividend for the year before, paid in the year' } as const;
 const DAYS = [['1 June 2026', 10], ['1 July 2026', 9], ['1 August 2026', 8], ['1 October 2026', 6]] as const;
 const LATE = [['1 December 2026', 4], ['1 January 2027', 3], ['1 February 2027', 2]] as const;
 const left = (t: string) => [...DAYS, ...LATE].find(([d]) => t.includes(d))![1];
@@ -32,10 +32,10 @@ function build(rng: Rng): DeskSheet | null {
   const total = ((n + m - back) * (a + b)) / b;
   return {
     prompt: {
-      text: `${who} had ${num(n)} equity shares all through 2025-26. In 2026-27 it issued ${num(m)} equity shares for cash at the market price on ${d1}, and bought back ${num(back)} equity shares at the market price on ${d2}. On 1 March 2027 it gave ${a} bonus share for every ${b === 1 ? 'share' : `${b} shares`} then held. Its preference shares are classified as equity, and their dividend for the two years has not been declared.\n\nFind basic earnings per share for 2026-27, and the figure for 2025-26 that is shown beside it.`,
+      text: `${who} had ${num(n)} equity shares all through 2025-26. In 2026-27 it issued ${num(m)} equity shares for cash at the market price on ${d1}, and bought back ${num(back)} equity shares at the market price on ${d2}. On 1 March 2027 it gave ${a} bonus share for every ${b === 1 ? 'share' : `${b} shares`} then held. Its preference shares are classified as equity, and their dividend is declared only after the end of each year.\n\nFind basic earnings per share for 2026-27, and the figure for 2025-26 that is shown beside it.`,
       tables: [{ head: ['Year ended 31 March', '2027 ₹', '2026 ₹'], rows: [[L.pbt, num(pbt1), num(pbt0)], [L.tax, num(pbt1 - t1), num(pbt0 - t0)], [L.pref, num(pref), num(pref)], [L.eq, num(eq1), num(eq1 - 50_000)]] }],
     },
-    conventions: ['Work in months.', 'Ind AS 33 and AS 20 lead to the same figures here.'],
+    conventions: ['Work in months. Round earnings per share to two decimal places.', 'Ind AS 33 and AS 20 lead to the same figures here.'],
     checkpoints: [
       money('earn', 'Earnings for equity holders, 2026-27', e1, 'Start from profit after tax. A cumulative dividend counts even if it is not declared.'),
       count('base', 'Average number of shares before the bonus, 2026-27', base, 'Weigh the issue and the buy-back by the months left in the year.'),
@@ -51,7 +51,7 @@ function build(rng: Rng): DeskSheet | null {
           statement('Earnings', [[L.pbt, pbt1, pbt0], ['Less: Tax expense', -(pbt1 - t1), -(pbt0 - t0)], ['Profit after tax', t1, t0], ['Less: Preference dividend for the year', -pref, -pref], ['**Earnings for equity holders**', e1, e0]], ['2026-27 ₹', '2025-26 ₹']),
         ],
       },
-      { text: 'The preference dividend is owed for each year, so it is deducted though it was not declared. The equity dividend is paid out of these earnings and is not deducted.' },
+      { text: 'The preference dividend is owed for each year, so it is deducted though it was not yet declared at the year-end. The equity dividend is paid out of these earnings and is not deducted.' },
       {
         text: '**2. Number of shares for 2026-27**',
         tables: [

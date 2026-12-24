@@ -176,6 +176,46 @@ const SCENES: Scene[] = [
     ],
     why: 'The number of shares follows the earnings. Once the interest ends, the lender takes part as a shareholder.',
   },
+  {
+    stem: 'On 1 January 2027 a company split each equity share of ₹ 10 into five shares of ₹ 2. Its year ends on 31 March 2027. How do the additional shares count in basic earnings per share?',
+    correct: 'For the whole of 2026-27, and 2025-26 is worked out again',
+    wrong: [
+      err('For three months of 2026-27, as they came on 1 January', 'Treated a split like an issue for cash.', 'A split brings no money, so it is treated as if it had always been in place.', true),
+      err('For the whole of 2026-27, while 2025-26 stays as reported', 'Left two years that cannot be compared.', 'The earlier year is put on the new number of shares as well.'),
+      err('Not at all, as the company got no money for them', 'Left the new shares out.', 'Earnings are now shared among five times as many shares.'),
+    ],
+    why: 'A split changes the number of shares and nothing else. So it is carried back to the start of the earliest period shown.',
+  },
+  {
+    stem: 'A company under Ind AS earned ₹ 48,00,000 from continuing operations and lost ₹ 60,00,000 on discontinued ones, so the year shows a loss. It has 10,00,000 shares, and options would add 2,00,000 for no consideration. Which number is used for diluted earnings per share?',
+    correct: '12,00,000 for all figures, as continuing operations earned a profit',
+    wrong: [
+      err('10,00,000 for all figures, as the year ended with a loss', 'Tested dilution on the wrong figure.', 'The test is made on profit from continuing operations.', true),
+      err('12,00,000 for continuing operations, and 10,00,000 for the total', 'Used two numbers of shares.', 'What passes the test for continuing operations counts in every figure.'),
+      err('10,00,000 for continuing operations, and 12,00,000 for the total', 'Turned the test round.', 'The options lower the earnings per share from continuing operations.'),
+    ],
+    why: 'Profit from continuing operations is the control number. If potential shares dilute it, they are used in all diluted figures, even if they lower a loss per share for the year.',
+  },
+  {
+    stem: 'A company had 12,00,000 equity shares on 1 April 2026. On 1 December 2026 it bought back 1,20,000 of them at the market price. Its year ends on 31 March 2027. How do these 1,20,000 shares count in basic earnings per share?',
+    correct: 'For eight months, up to the day of the buy-back',
+    wrong: [
+      err('Not at all, as they are gone on 31 March 2027', 'Used the number at the year-end.', 'Until December the money of their holders was at work in the company.', true),
+      err('For the whole year, as they existed on 1 April 2026', 'Used the number at the start.', 'After the buy-back neither the shares nor the money were there.'),
+      err('For four months, from the day of the buy-back', 'Counted the wrong part of the year.', 'This is the time in which they no longer existed.'),
+    ],
+    why: 'Shares are weighed by the time for which they were outstanding: here from April to November.',
+  },
+  {
+    stem: 'Options outstanding all year allow staff of a company to buy 1,00,000 shares at ₹ 150, for services already given. The average market price of a share in the year was ₹ 120, and the price on 31 March 2027 was ₹ 170. How do the options affect diluted earnings per share?',
+    correct: 'Not at all, as the average price is below ₹ 150',
+    wrong: [
+      err('They add shares, worked out with the price of 31 March', 'Used the price of the last day.', 'The treasury method takes the average price of the year.', true),
+      err('They add all 1,00,000 shares, as they can be used now', 'Overlooked the money that comes in.', 'Only shares given for no consideration are added.'),
+      err('They lower the number of shares by 25,000', 'Worked the formula to the end.', 'Options that would raise earnings per share are left out.'),
+    ],
+    why: 'At an average price of ₹ 120, nobody would pay ₹ 150. The options are not dilutive for the year.',
+  },
 ];
 
 export const wordTemplates: Template[] = [

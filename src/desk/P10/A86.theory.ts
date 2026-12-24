@@ -22,8 +22,8 @@ const BANK: Part[] = [
   },
   {
     ask: 'How did the Labour Codes change gratuity? How is the effect on past years shown in the accounts?',
-    answer: { text: 'The four Labour Codes have been in force since 21 November 2025. The Code on Social Security, 2020 replaced the Payment of Gratuity Act, 1972.\n- **Wages.** Gratuity is worked on basic pay, dearness allowance and retaining allowance. If the payments that are left out come to more than one half of the total pay, the excess is added to wages.\n- **Fixed term.** Employees on a fixed term can get gratuity in proportion after one year of service. Permanent staff still need five years.\n- **Accounts.** The rise in the obligation for past years comes from a change of the plan by law, so it is past service cost and not an actuarial loss.\n- **When.** Ind AS 19 charges it to profit or loss at once. AS 15 charges the vested part at once and spreads the rest until it vests.' },
-    points: ['Wages: at least one half of the total pay', 'Gratuity for staff on a fixed term after one year', 'Rise for past years is past service cost', 'Charge under Ind AS 19 and under AS 15'],
+    answer: { text: 'The four Labour Codes have been in force since 21 November 2025. The Code on Social Security, 2020 replaced the Payment of Gratuity Act, 1972.\n- **Wages.** Gratuity is worked on basic pay, dearness allowance and retaining allowance. If the payments that are left out come to more than one half of the total pay, the excess is added to wages.\n- **Fixed term.** Employees on a fixed term can get gratuity in proportion after one year of service. Permanent staff still need five years.\n- **Accounts.** The rise in the obligation for past years comes from a change of the plan by law, so it is past service cost and not an actuarial loss.\n- **Which year.** The rise belongs to the year in which the Codes came into force, 2025-26. Ind AS 19 charged all of it in that year. AS 15 charged the vested part in that year and spreads the rest until it vests, so 2026-27 and later years bear a share too.\n- **Accounts of an earlier year** that were still open on 21 November 2025 keep their figures. A material effect is disclosed.' },
+    points: ['Wages: at least one half of the total pay', 'Gratuity for staff on a fixed term after one year', 'Rise for past years is past service cost', 'Ind AS 19: all in 2025-26. AS 15: vested part in 2025-26, the rest spread over later years too'],
     watch: 'Five years of service are still needed for permanent staff, except on death or disablement.',
   },
   {
@@ -38,6 +38,12 @@ const BANK: Part[] = [
     points: ['Net sum: obligation at present value less plan assets at fair value', 'What plan assets are', 'Meaning of the asset ceiling', 'Lower of the surplus and the ceiling, with an example'],
     watch: 'Under AS 15, past service cost that has not been charged yet is deducted as well.',
   },
+  {
+    ask: 'What are termination benefits, and when are they recorded under Ind AS 19?',
+    answer: { text: 'Termination benefits are given for the end of the employment, and not for work.\n- **Two cases.** The company ends the employment before the normal date of retirement, or an employee accepts its offer to leave in return for a payment.\n- **When.** At the earlier of two dates: when the company can no longer withdraw the offer, and when it records the costs of a related restructuring under Ind AS 37.\n- **Offers to leave.** The offer can no longer be withdrawn once the employee has accepted it, or once a law or contract stops the company from withdrawing it.\n- **Measure.** They follow the rules for short-term benefits if they are expected to be settled wholly within twelve months after the year in which they are recorded. If not, the rules for other long-term benefits apply.\n- **Not a termination benefit.** A sum for which staff have to go on working is pay for that work. So is gratuity, which is due whatever the reason for leaving.' },
+    points: ['Meaning: given for the end of the employment', 'The two cases', 'Earlier of two dates: offer cannot be withdrawn, or restructuring costs recorded', 'Measurement, or what is not a termination benefit'],
+    watch: 'If an offer asks staff to stay for some months, look at what is paid for those months. That part is spread over the work.',
+  },
 ];
 
-export const theoryUnit = twoParts('A86', 4, 'Two short answers on employee benefits', 'Two of: kinds of plans, remeasurement, past service cost, gratuity, short-term benefits, and the balance sheet', BANK);
+export const theoryUnit = twoParts('A86', 4, 'Two short answers on employee benefits', 'Two of: kinds of plans, remeasurement, past service cost, gratuity, short-term and termination benefits, and the balance sheet', BANK);

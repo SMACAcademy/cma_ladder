@@ -51,7 +51,7 @@ function attempt(rng: Rng, withPref: boolean): DeskSheet | null {
     prompt: {
       text: `${who} follows Ind AS. Its profit after tax for the year ended 31 March 2027 is ${inr(profit)}, and the tax rate is 25%. It had ${num(n)} equity shares all through the year. It also had:\n\n(i) ${num(pn)} cumulative preference shares of ₹ 100 at ${pr}%, classified as equity, outstanding all through the year, each convertible into ${pInto} equity ${pInto === 1 ? 'share' : 'shares'};\n(ii) ${num(dn)} debentures of ₹ 100 at ${dr}%, issued on ${day}, each convertible into ${dInto} equity shares;\n(iii) options on ${num(k)} equity shares at ${inr(exercise)} each, outstanding all through the year. The average market price of a share was ${inr(market)}.\n\nFind basic and diluted earnings per share. Show the order in which you test the potential equity shares.`,
     },
-    conventions: ['Interest is charged to profit and loss at the rate stated, from the date of issue.', 'Work in months.'],
+    conventions: ['Interest is charged to profit and loss at the rate stated, from the date of issue.', 'Work in months. Round earnings per share to two decimal places.'],
     checkpoints: [
       money('earn', 'Earnings for equity holders', earn, 'Take the preference dividend of the year off profit after tax.'),
       count('free', 'Options: shares for no consideration', free, 'See how many shares the option money would buy at the average market price.'),

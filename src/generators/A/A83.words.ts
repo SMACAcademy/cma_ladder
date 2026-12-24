@@ -22,7 +22,7 @@ const FRAME: Fact[] = [
   fact('The Conceptual Framework is not an Ind AS.', 'The Conceptual Framework is an Ind AS like the others.', 'It describes aims and ideas, and sets no rule for a single item.'),
   fact('If an Ind AS and the Conceptual Framework differ, the Ind AS applies.', 'If an Ind AS and the Conceptual Framework differ, the Conceptual Framework applies.', 'The Framework never overrides a standard.'),
   fact('A company may turn to the Conceptual Framework if no Ind AS covers a case.', 'A company may not use the Conceptual Framework itself, as it is meant for standard setters only.', 'It helps to choose a policy where the standards are silent or leave a choice.'),
-  fact('Its main users are investors, lenders and other creditors, present and future.', 'Its main users are the managers of the company.', 'Managers can get what they need from inside the company.'),
+  fact('The main users of general purpose reports are investors, lenders and other creditors, present and future.', 'The main users of general purpose reports are the managers of the company.', 'Managers can get what they need from inside the company.'),
   fact('General purpose reports do not show what a company as a whole is worth.', 'General purpose reports show what a company as a whole is worth.', 'They help users to estimate its worth for themselves.'),
   fact('A reporting entity need not be a legal entity.', 'Only a legal entity can be a reporting entity.', 'It can be a part of a company, or a group of companies.'),
   fact('Financial statements are drawn up from the view of the reporting entity as a whole.', 'Financial statements are drawn up from the view of its largest shareholder.', 'No group of investors or lenders is put first.'),
@@ -45,7 +45,7 @@ const QUALITY_ITEMS: Item<Quality>[] = [
   item('Bad news is shown as openly as good news.', 'faith', 'more', 'The report is neutral.'),
   item('A sum is called an estimate, and its method and limits are explained.', 'faith', 'rel', 'An estimate is a faithful picture if it is described as one and worked without mistakes.'),
   item('A sale that is really a loan is shown as a loan.', 'faith', 'rel', 'The report shows the substance of a deal, and not only its legal form.'),
-  item('A figure comes with the notes that a user needs to understand what it stands for.', 'faith', 'more', 'The picture is complete.'),
+  item('A figure comes with all the notes on what it stands for, and nothing is left out.', 'faith', 'more', 'The picture is complete.'),
   item('Like items are treated alike in two companies.', 'more', 'faith', 'This is comparability.'),
   item('Two informed people who check a figure could both agree that it is fair.', 'more', 'faith', 'This is verifiability.'),
   item('The accounts come out in May, and not in December.', 'more', 'rel', 'This is timeliness.'),
@@ -212,6 +212,46 @@ const SCENES: Scene[] = [
       err('Policies belong in the balance sheet, and not in the notes', 'Looked for policies in the wrong place.', 'They stand in the notes.'),
     ],
     why: 'What users need is how the company applied the rules to its own material matters.',
+  },
+  {
+    stem: 'In 2026-27 a company under Ind AS moves its freight costs from “other expenses” to “cost of materials”, as this gives a truer picture. What does it do with the figures of 2025-26 beside them?',
+    correct: 'It moves the freight of 2025-26 too, and gives the reason',
+    wrong: [
+      err('It leaves the figures of 2025-26 as they were published', 'Left two years that cannot be compared.', 'If the way of showing an item changes, last year’s figures are moved as well.', true),
+      err('It leaves out the figures of 2025-26 for these two lines', 'Dropped the comparison.', 'Figures of the year before are shown for all amounts.'),
+      err('It moves the freight of 2025-26 too, and takes the change to retained earnings', 'Took a new place for a new amount.', 'Profit of 2025-26 is the same as before. Only the lines have changed.'),
+    ],
+    why: 'Users compare one year with the next. So a change in the way of showing items is made for the earlier year too, with the nature, the amount and the reason, unless this is impracticable.',
+  },
+  {
+    stem: 'A company follows every Ind AS but one, which it finds costly. Its notes say so openly and explain its own method. May it state that its accounts comply with Ind AS?',
+    correct: 'No, as this may be said only if every Ind AS is followed',
+    wrong: [
+      err('Yes, as the notes explain the method that is used', 'Took disclosure for a cure.', 'A wrong policy is not put right by describing it.', true),
+      err('Yes, with the words “except for one standard”', 'Made a half statement.', 'Compliance is stated without reservation or not at all.'),
+      err('Yes, if the auditor agrees with the method used', 'Asked the wrong person.', 'The auditor cannot set a standard aside.'),
+    ],
+    why: 'Accounts comply with Ind AS only if they meet all of its requirements. Neither a note nor an explanation makes a wrong policy right.',
+  },
+  {
+    stem: 'A company “sells” its stock to a finance firm for ₹ 50,00,000. In the same contract it agrees to buy the stock back after a year for ₹ 55,00,000. The goods never leave its store. What does a faithful picture show?',
+    correct: 'A loan of ₹ 50,00,000, and the stock stays in the books',
+    wrong: [
+      err('A sale of ₹ 50,00,000, as the contract speaks of a sale', 'Followed the words of the contract.', 'A faithful picture shows the substance of a deal, and not only its legal form.', true),
+      err('A sale of ₹ 50,00,000, with a note on the later purchase', 'Took a note for a remedy.', 'A note does not put right a sale that has not taken place in substance.'),
+      err('A loan of ₹ 55,00,000, as this is what has to be repaid', 'Took the interest as borrowed.', 'The ₹ 5,00,000 is the cost of the money, and it arises over the year.'),
+    ],
+    why: 'The company keeps the goods and their risks and will repay the money with interest. In substance this is a loan.',
+  },
+  {
+    stem: 'A company under Ind AS spent ₹ 20,00,000 on training its staff. The training will bring gains for years, but the staff may leave at any time. The chief executive wants to show an asset. What follows from the Conceptual Framework?',
+    correct: 'It is an expense, as the company does not control the gains',
+    wrong: [
+      err('It is an asset, as gains will come in later years', 'Overlooked control.', 'An asset is a resource that the company controls.', true),
+      err('It is an asset, as the cost can be measured exactly', 'Looked at the cost alone.', 'Spending money does not by itself create an asset.'),
+      err('It is a liability, as the staff now expect higher pay', 'Took a hope for a duty.', 'The company owes nothing for the training that has been given.'),
+    ],
+    why: 'An asset is a present economic resource that the company controls as a result of past events. It cannot stop trained staff from leaving.',
   },
 ];
 

@@ -49,4 +49,19 @@ describe('A85 events after the reporting period: templates', () => {
     const q = build<McqQuestion>(templates, 'A85.retained-earnings-and-dividends', 1);
     expect(at(q, 'Retained earnings on 1 April 2026')).toBeGreaterThan(0);
   });
+
+  it('a question on a broken covenant names its year, as the rule changed on 1 April 2026', () => {
+    for (let seed = 1; seed <= 40; seed++) expect(build<McqQuestion>(templates, 'A85.loan-with-a-broken-covenant', seed).conventions).toContain('The year began on 1 April 2026.');
+    const cases = Array.from({ length: 200 }, (_, s) => build<McqQuestion>(templates, 'A85.judge-the-case', s + 1)).filter((q) => has(q, 'covenant'));
+    const right = (year: string) => new Set(cases.filter((q) => has(q, `shown on 31 March ${year}`)).map((q) => q.options.find((o) => o.id === q.answer)!.text));
+    expect([...right('2026')]).toEqual(['As non-current, as the bank agreed before the approval']);
+    expect([...right('2027')]).toEqual(['As current, with a note on the waiver of April']);
+  });
+
+  it('has twelve cases or more to judge', () => {
+    for (const id of ['A85.judge-the-case', 'A85.going-concern-or-not']) {
+      const seen = new Set(Array.from({ length: 300 }, (_, s) => build<McqQuestion>(templates, id, s + 1).prompt.text));
+      expect(seen.size, id).toBeGreaterThanOrEqual(12);
+    }
+  });
 });

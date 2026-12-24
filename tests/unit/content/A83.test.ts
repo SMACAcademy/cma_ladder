@@ -1,8 +1,8 @@
-import { describe } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { pack } from '@/content/A/A83.pack';
 import type { McqQuestion } from '@/content/types';
 import { templates } from '@/generators/A/A83';
-import { at, cap, pc, rs, templateSuite } from './C01.suite';
+import { at, build, cap, pc, rs, templateSuite } from './C01.suite';
 import { intermediateChecks } from './C22.kit';
 
 const has = (q: McqQuestion, s: string) => q.prompt.text.includes(s);
@@ -42,4 +42,11 @@ describe('A83 conceptual framework and Ind AS 1: templates', () => {
     },
   });
   intermediateChecks(templates, pack);
+
+  it('has twelve cases or more to judge', () => {
+    for (const id of ['A83.judge-the-case']) {
+      const seen = new Set(Array.from({ length: 300 }, (_, s) => build<McqQuestion>(templates, id, s + 1).prompt.text));
+      expect(seen.size, id).toBeGreaterThanOrEqual(12);
+    }
+  });
 });

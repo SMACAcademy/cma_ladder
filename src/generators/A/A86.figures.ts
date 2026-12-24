@@ -243,7 +243,6 @@ const net = figureTemplate({
             err(pv, 'Left out the plan assets.', 'They are deducted, as they can be used only for these benefits.', true),
             err(fv, 'Took the plan assets.', 'The liability is what they do not cover.'),
             err(pv + fv, 'Added the two sums.', 'The plan assets lower the liability.'),
-            err(gap / 2, 'Took one half of the deficit.', 'The whole deficit is a liability of the company.'),
           ]
         : [
             err(answer === gap ? ceiling : gap, answer === gap ? 'Took the ceiling.' : 'Left out the ceiling.', 'The asset is the lower of the surplus and the ceiling.', true),

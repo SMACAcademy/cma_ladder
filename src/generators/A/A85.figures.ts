@@ -106,8 +106,7 @@ const prices = figureTemplate({
       errors: [
         err(n * later, 'Took the price on the day of approval.', 'The price moved after the year-end.', true),
         err(n * first, 'Took the price on the day of purchase.', 'The price on 31 March counts.'),
-        err((n * (at + later)) / 2, 'Took the middle of two prices.', 'The price on 31 March counts.'),
-        err((n * (at + first)) / 2, 'Took the middle of the first two prices.', 'The price on 31 March counts.'),
+        err((n * (at + first)) / 2, 'Took the average of the price at the purchase and at the year-end.', 'The price on 31 March counts.'),
       ],
     };
   },
@@ -424,6 +423,7 @@ const loan = figureTemplate({
     const answer = other + (all ? total : part);
     return {
       text: `${pickCompany(rng)} follows Ind AS. On 31 March 2027 it owes a bank ${rupees(total)}, of which ${rupees(part)} has to be paid by 31 March 2028 and the rest in later years. ${c.text} Its other current liabilities are ${rupees(other)}. The board approves the accounts on 28 May 2027. What are the total current liabilities on 31 March 2027?`,
+      conventions: ['The year began on 1 April 2026.'],
       hints: ['On 31 March 2027, did the company have the right to put off payment for at least twelve months?'],
       working: [
         { title: 'Current part of the loan', text: all ? `The whole loan: ${rupees(total)}` : `The instalment: ${rupees(part)}` },

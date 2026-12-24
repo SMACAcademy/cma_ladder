@@ -23,4 +23,8 @@ describe('the written questions of A87', () => {
     // 1,11,72,250 − 7,20,000; 27,000 × 8 × 9/12 × 75%; (1,04,52,250 + 1,21,500) ÷ 9,61,250 = 11, below the 12 of the preference shares.
     expect(values(3)).toEqual({ earn: 10_452_250, free: 10_000, net: 121_500, extra: 101_250, shares: 961_250, diluted: 11 });
   });
+
+  it('states how earnings per share are rounded', () => {
+    for (const u of units.slice(0, 3)) expect(deskSheet(u, 1).conventions.join(' ')).toMatch(/round earnings per share to two decimal places/i);
+  });
 });
