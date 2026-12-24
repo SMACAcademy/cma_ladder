@@ -24,7 +24,7 @@ export function chainPicture(): string {
     + '<text x="4" y="13">Support activities</text><text x="4" y="232">Primary activities</text>'
     + SUPPORT.map((s, i) => `<path d="M4 ${20 + (i + 1) * 25}H${308 + (i + 1) * 12.2}" stroke="currentColor"/><text x="156" y="${37 + i * 25}" text-anchor="middle">${s}</text>`).join('')
     + PRIMARY.map((p, i) => `${i > 0 ? `<path d="M${4 + i * 62} 120V216" stroke="currentColor"/>` : ''}${p.map((l, k) => `<text x="${35 + i * 62}" y="${172 + (k - (p.length - 1) / 2) * 15}" text-anchor="middle" font-size="11.5">${l}</text>`).join('')}`).join('')
-    + '<path d="M314 120V204" stroke="currentColor"/><text x="316" y="136" font-size="10.5">Margin</text>'
+    + '<path d="M314 120V204" stroke="currentColor"/><text x="330" y="146" text-anchor="middle" font-size="10.5" transform="rotate(-90 330 146)">Margin</text>'
     + '</g></svg>';
 }
 export const CHAIN_ALT = 'An arrow that points to the right. Its upper half has four support activities one above the other: firm infrastructure, human resource management, technology development and procurement. Its lower half has five primary activities side by side: inbound logistics, operations, outbound logistics, marketing and sales, and service. The tip of the arrow is the margin.';

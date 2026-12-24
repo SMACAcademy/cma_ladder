@@ -34,7 +34,7 @@ const lines = lineChart({
   x: { from: 0, to: 70, ticks: [[20, '20'], [40, '40'], [60, '60']], title: 'Lamps a year (thousands)' },
   y: { from: 0, to: 1050, ticks: [[200, '2'], [400, '4'], [600, '6'], [800, '8'], [1000, '10']], title: 'Total cost (₹ lakh)' },
   curves: [
-    { points: [[0, HAND.fixed / 1000], [70, siteCost(HAND, 70_000) / 1000]], thick: true, name: { text: 'By hand', at: [52, 880] } },
+    { points: [[0, HAND.fixed / 1000], [70, siteCost(HAND, 70_000) / 1000]], thick: true, name: { text: 'By hand', at: [41, 880] } },
     { points: [[0, LINE.fixed / 1000], [70, siteCost(LINE, 70_000) / 1000]], dashed: true, name: { text: 'Line', at: [61, 660] } },
   ],
 });

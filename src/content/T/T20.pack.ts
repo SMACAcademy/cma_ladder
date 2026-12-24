@@ -36,7 +36,7 @@ const picture = lineChart({
   y: { from: 0, to: 12, ticks: [[5, '5'], [10, '10']], title: 'Bags finished' },
   curves: [
     { points: finished(BAGS.stations), thick: true, name: { text: 'One by one', at: [10, 10.8] } },
-    { points: finished(AS_LOT - BAGS.lot + 1), dashed: true, name: { text: 'As one lot', at: [27, 5] } },
+    { points: finished(AS_LOT - BAGS.lot + 1), dashed: true, name: { text: 'As one lot', at: [23, 5] } },
   ],
 });
 

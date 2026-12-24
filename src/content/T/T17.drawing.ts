@@ -23,5 +23,5 @@ export function climbPicture(marks: readonly number[]): string {
   }
   body.push(`<text x="${(left + right) / 2}" y="${bottom + 32}" text-anchor="middle">Share of time in which the server is busy</text>`);
   body.push(`<text x="${left + 6}" y="${top + 12}">Average number in the system</text>`);
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 370 ${bottom + 38}"><g fill="currentColor" font-size="12">${body.join('')}</g></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 ${bottom + 38}"><g fill="currentColor" font-size="12">${body.join('')}</g></svg>`;
 }

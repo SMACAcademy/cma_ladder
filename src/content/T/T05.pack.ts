@@ -54,8 +54,8 @@ const picture = lineChart({
   curves: [
     { points: steps, thick: true, name: { text: 'demand', at: [3.05, 1230] } },
     { points: [[0, EVEN], [4, EVEN]], dashed: true, name: { text: 'level output', at: [0.06, 850] } },
-    { points: [[0, 0], [0, 0]], name: { text: 'stock grows', at: [0.12, 600] } },
-    { points: [[0, 0], [0, 0]], name: { text: 'stock is used', at: [2.12, 1080] } },
+    { points: [[0, 0], [0, 0]], name: { text: 'stock grows', at: [0.05, 600] } },
+    { points: [[0, 0], [0, 0]], name: { text: 'stock falls', at: [2.12, 1080] } },
   ],
 });
 
