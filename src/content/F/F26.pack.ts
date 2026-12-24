@@ -151,6 +151,7 @@ const cards = [
   card('c1', 'What does idle cash cost?', 'The return it could have earned: an opportunity cost that no bill shows.', '₹ 10 lakh idle at 9% costs ₹ 90,000 a year.', 'Taking cash as free to hold.'),
   card('c2', 'Payment float and collection float', 'Payment: cheques given out that the bank has not yet paid. Collection: cheques paid in that are not yet cleared.', 'Bank’s balance = cash book + payment float − collection float.', 'Exchanging the signs.'),
   card('c2', 'Cash freed by faster collection', 'Daily collections × days saved. It is freed once; the interest on it is saved each year.', '₹ 4 lakh × 2 days = ₹ 8 lakh.', 'Counting the ₹ 8 lakh as a yearly gain.'),
+  card('c2', 'Ways to speed receipts and slow payments', 'Receipts: collection centres, a lock box emptied by the bank, daily banking. Payments: one paying office, and the last agreed day.', 'A lock box: customers post cheques straight to the bank.', 'Slowing payments beyond the agreed terms.'),
   card('c3', 'Baumol’s economic lot of cash', '√(2 × need × cost of a sale ÷ rate), with need and rate for the same period.', '√(2 × 36,00,000 × 180 ÷ 0.09) = ₹ 1,20,000.', 'Using a month’s need with a year’s rate.'),
   card('c3', 'Yearly cost of a cash plan', 'Sales in a year × cost of a sale + half a lot × rate.', '30 × ₹ 180 + ₹ 60,000 × 9% = ₹ 10,800.', 'Taking interest on the full lot.'),
   card('c3', 'How do the need and the rate move the Baumol lot?', 'By square roots. Four times the need doubles the lot. Four times the rate halves it.', 'Rate from 9% to 16%: the lot falls by a quarter.', 'Expecting it to move in proportion.'),
@@ -160,6 +161,7 @@ const cards = [
   card('c5', 'Loan to keep a minimum balance', 'Minimum − (opening + receipts − payments), rounded up to the bank’s multiple.', 'A gap of ₹ 3,92,000 with multiples of ₹ 50,000: borrow ₹ 4,00,000.', 'Rounding down, or forgetting the minimum.'),
   card('c5', 'Repaying a loan from a surplus', 'Cash above the minimum has to cover the part repaid and the interest due with it.', '₹ 1,14,500 to spare: repay ₹ 1,00,000 and interest of ₹ 4,500.', 'Using all the spare cash for the loan itself.'),
   card('c6', 'Choosing a home for spare cash', 'Safety first, then quick access and a matching date, then yield.', 'Bills that mature just before the tax is due.', 'Picking the highest yield.'),
+  card('c6', 'Probability model of cash', 'Managers put chances on the net cash flow of the coming period, and invest cash as long as one more rupee invested is expected to earn more than the shortage it risks.', 'A 5% chance of a shortage may be worth taking, a 40% chance not.', 'Taking the expected flow as certain.'),
   card('c6', 'Best level of cash', 'Where the return given up and the expected cost of shortage together are lowest.', 'Add both costs for each level.', 'Setting a month’s shortage cost against a year’s interest.'),
 ];
 
@@ -261,6 +263,7 @@ const glossary = [
   { term: 'Precautionary motive', definition: 'Holding cash against needs that may or may not arise.' },
   { term: 'Speculative motive', definition: 'Holding cash to be ready for a chance of gain.' },
   { term: 'Float', definition: 'The difference between the balance in the cash book and at the bank that comes from money on its way.' },
+  { term: 'Lock box', definition: 'A post box to which customers send cheques, emptied by the bank, which credits the company at once.' },
   { term: 'Concentration banking', definition: 'Collecting money in accounts near the customers and moving it to one main account.' },
   { term: 'Baumol’s model', definition: 'A model for the cheapest sum to turn into cash at a time, when cash is used at an even rate.' },
   { term: 'Miller-Orr model', definition: 'A model that lets cash move at random between two limits, with a point to which it is brought back.' },

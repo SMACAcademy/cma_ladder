@@ -8,7 +8,7 @@ import type { McqQuestion } from '@/content/types';
 import { discountMissed, held } from '@/engine/finance/workingCapital';
 import { roundTo } from '@/engine/math/money';
 import type { Template } from '../api';
-import { DAYS, PERCENT_1, RUPEES, amounts, computedTextTemplate, err, figureTemplate, grab, note, percents, pickCompany, rupees, twoMarks, val, whole } from './F23.shared';
+import { DAYS, PERCENT_1, RUPEES, amounts, computedTextTemplate, err, figureTemplate, grab, note, percents, pickCompany, price, rupees, twoMarks, val, whole } from './F23.shared';
 
 const Y360 = 'Take a year of 360 days.';
 const L = 1_00_000;
@@ -196,6 +196,51 @@ const longerCredit = figureTemplate({
       return of(100 - v, s) - of(cellAt(q, i, 3), s) - of(k, held(of(v, s), cellAt(q, i, 2), 360));
     };
     return cost(1) - cost(0);
+  },
+});
+
+const extraReturn = figureTemplate({
+  id: 'F24.return-on-extra-investment',
+  conceptId: 'c4',
+  difficulty: 'complex',
+  format: PERCENT_1,
+  build(rng) {
+    const f = pickCompany(rng);
+    const s0 = rng.step(36, 90, 6) * L;
+    const s1 = s0 + rng.step(6, 18, 3) * L;
+    const v = rng.pick([70, 75, 80]);
+    const [d0, d1] = rng.pick([[30, 45], [30, 60], [45, 60]] as const);
+    const bad = rng.step(10, 80, 5) * 1000;
+    const k = rng.pick([15, 18, 20]);
+    const contribution = of(100 - v, s1 - s0);
+    const extra = contribution - bad;
+    const [now, then] = [held(of(v, s0), d0, 360), held(of(v, s1), d1, 360)];
+    const answer = (extra / (then - now)) * 100;
+    if (!whole(contribution, now, then) || extra <= 0 || answer < 8 || answer > 90 || Math.abs(answer - k) < 2) return null;
+    return {
+      text: `${f} now sells ${rupees(s0)} a year on credit of ${d0} days. With ${d1} days for all customers it expects sales of ${rupees(s1)} and extra bad debts of ${rupees(bad)} a year. Variable cost is ${v}% of sales, and fixed costs do not change. What yearly return, before tax, would the extra money in debtors earn?`,
+      conventions: [Y360, 'The investment in debtors is measured at variable cost. The return is the extra profit, before any charge for funds, as a percentage of the extra investment.'],
+      hints: ['Find the extra profit and the extra investment, and then divide.'],
+      working: [
+        { title: 'Extra profit', text: `${rupees(s1 - s0)} × ${100 - v}% − ${rupees(bad)} = ${rupees(extra)}` },
+        { title: 'Extra investment', text: `${rupees(then)} − ${rupees(now)} = ${rupees(then - now)}` },
+        { title: 'Return', text: `${rupees(extra)} ÷ ${rupees(then - now)} = ${PERCENT_1.text(answer)}` },
+      ],
+      explanation: `If the company wants ${k}% on its money, it should ${answer > k ? 'accept' : 'refuse'} the longer period, as the extra money would earn ${PERCENT_1.text(answer)}. This test and the net gain after the cost of funds lead to the same decision.`,
+      answer,
+      errors: [
+        err((extra / held(of(v, s1 - s0), d1, 360)) * 100, 'Counted only the debts from the new sales.', `Old customers will take ${d1} days too.`, true),
+        err((contribution / (then - now)) * 100, 'Left out the extra bad debts.', 'They cut the profit that the longer credit brings.'),
+        err((extra / then) * 100, 'Divided by the whole investment under the new policy.', 'Part of it is there under the present policy already.'),
+        err((extra / (held(s1, d1, 360) - held(s0, d0, 360))) * 100, 'Took the extra debtors at the selling price.', 'The investment is measured at variable cost.'),
+      ],
+    };
+  },
+  check: (q) => {
+    const [s0, s1, bad] = amounts(q) as [number, number, number];
+    const v = percents(q)[0]!;
+    const money = (s1 * grab(q, /With (\d+)/) - s0 * grab(q, /credit of (\d+)/)) / 360;
+    return ((of(100 - v, s1 - s0) - bad) / of(v, money)) * 100;
   },
 });
 
@@ -632,7 +677,7 @@ const overdue = figureTemplate({
       hints: ['From which group on is the credit period over?'],
       working: [
         { title: 'Total debts', text: rupees(total) },
-        { title: 'Overdue', text: `${sums.slice(cut).map((x) => rupees(x)).join(' + ')} = ${rupees(late(cut))}` },
+        { title: 'Overdue', text: cut < 4 ? `${sums.slice(cut).map((x) => rupees(x)).join(' + ')} = ${rupees(late(cut))}` : `Only the last group: ${rupees(late(cut))}` },
         { title: 'Share', text: `${rupees(late(cut))} ÷ ${rupees(total)} = ${pct(late(cut)).toFixed(1)}%` },
       ],
       explanation: `Debts older than ${terms} days are overdue. An average collection period would not show how the debts are spread.`,
@@ -669,14 +714,14 @@ const missed = figureTemplate({
       conventions: [Y360, 'Take the cost on the money really used, which is the price less the discount.'],
       hints: ['Think of an invoice of ₹ 100. How much more is paid, and for how many extra days?'],
       working: [
-        { title: 'Cost for the extra days', text: `₹ ${d} on ₹ ${100 - d}, for ${net} − ${by} = ${net - by} days` },
+        { title: 'Cost for the extra days', text: `${price(d)} on ${price(100 - d)}, for ${net} − ${by} = ${net - by} days` },
         { title: 'For a year', text: `${d} ÷ ${100 - d} × 360 ÷ ${net - by} = ${answer.toFixed(1)}%` },
       ],
-      explanation: `The company keeps ₹ ${100 - d} for ${net - by} more days and pays ₹ ${d} for it. If it can borrow for less than ${answer.toFixed(1)}% a year, it should take the discount.`,
+      explanation: `The company keeps ${price(100 - d)} for ${net - by} more days and pays ${price(d)} for it. If it can borrow for less than ${answer.toFixed(1)}% a year, it should take the discount.`,
       answer,
       errors: [
         err(cost(net), `Spread the discount over all ${net} days.`, `The first ${by} days are free in any case.`, true),
-        err(d * (360 / (net - by)), 'Took the discount on the full price.', `The money used is ₹ ${100 - d}, not ₹ 100.`),
+        err(d * (360 / (net - by)), 'Took the discount on the full price.', `The money used is ${price(100 - d)}, not ₹ 100.`),
         err(cost(by), 'Divided by the discount period.', `The extra time gained runs from day ${by} to day ${net}.`),
         err(cost(net + by), 'Added the two periods.', 'The extra days are the difference between them.'),
       ],
@@ -803,5 +848,5 @@ const borrow = figureTemplate({
 });
 
 export const figureTemplates: Template[] = [
-  invested, fundsCost, extraInvestment, longerCredit, riskClass, discountGiven, newPeriod, discountGain, effort, advance, factorCost, recourse, period, provision, overdue, missed, stretched, compound, borrow,
+  invested, fundsCost, extraInvestment, longerCredit, extraReturn, riskClass, discountGiven, newPeriod, discountGain, effort, advance, factorCost, recourse, period, provision, overdue, missed, stretched, compound, borrow,
 ].map((t) => twoMarks(t));

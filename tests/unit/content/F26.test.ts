@@ -1,6 +1,7 @@
-import { describe } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { pack } from '@/content/F/F26.pack';
 import type { Question } from '@/content/types';
+import { buildQuestion } from '@/generators/api';
 import { templates } from '@/generators/F/F26';
 import { cap, n, pc, rs, templateSuite } from './C01.suite';
 import { financeChecks } from './finance.kit';
@@ -84,4 +85,15 @@ describe('F26 managing cash: templates', () => {
     },
   });
   financeChecks(templates, pack);
+
+  it('the cheapest level of cash is not always the lowest one', () => {
+    const t = templates.find((x) => x.id === 'F26.level-of-cash-with-the-lowest-cost')!;
+    const seen = [0, 0, 0, 0];
+    for (let seed = 1; seed <= 200; seed++) {
+      const { question: q } = buildQuestion(t, seed);
+      const total = rowsOf(q).map((r) => (n(r[0]) * pc(q)[0]!) / 100 + 12 * (n(r[1]) / 100) * rs(q)[0]!);
+      seen[total.indexOf(Math.min(...total))]! += 1;
+    }
+    expect(Math.max(...seen)).toBeLessThan(120);
+  });
 });

@@ -63,7 +63,7 @@ const stages = classifyTemplate<Stage>({
     item('A tailoring unit moves its cutting and stitching rooms side by side, and a shirt is done in one day, not three.', 'work', 'raw', 'Less waiting between steps shortens the time to make a shirt.'),
     item('A rival opens nearby, and packed soap lies in the depot for six weeks, not three.', 'goods', 'debts', 'The soap is complete. It is waiting for a buyer.'),
     item('A furniture maker starts to work to order, and chairs leave on the day they are finished.', 'goods', 'work', 'Finished chairs no longer wait for a buyer.'),
-    item('Umbrellas are made all year and sold mostly in June and July.', 'goods', 'raw', 'Finished umbrellas wait for the season.'),
+    item('An umbrella maker starts to work all through the year, though most sales are in June and July.', 'goods', 'raw', 'Finished umbrellas wait for the season.'),
     item('Dealers are offered 2% off if they pay within ten days, and most of them do.', 'debts', 'goods', 'The goods are sold already. Only the wait for money is shorter.'),
     item('Credit terms are raised from 30 to 60 days to win new dealers.', 'debts', 'goods', 'Customers now hold the money for longer after the sale.'),
     item('Invoices go out by e-mail on the day of dispatch, and no longer ten days later.', 'debts', 'work', 'Customers start to count their credit days sooner, so money comes in sooner.'),

@@ -386,7 +386,7 @@ const target = figureTemplate({
       errors: [
         err(answer + cut, 'Left out the faster collection.', `Customers will pay ${cut} days sooner, which already shortens the cycle.`, true),
         err(answer + 2 * cut, 'Added the days saved on collection.', 'Faster collection shortens the cycle.'),
-        err(Math.abs(stock - goal), 'Left out the credit given to customers.', 'The cycle lasts until they pay.'),
+        ...(stock > goal ? [err(stock - goal, 'Left out the credit given to customers.', 'The cycle lasts until they pay.')] : []),
         err(goal, 'Gave the target itself.', 'The target is the cash cycle, not the credit from suppliers.'),
         err(collect - cut, 'Matched the suppliers’ credit to the customers’ credit.', 'The time in store has to be covered as well.'),
       ],

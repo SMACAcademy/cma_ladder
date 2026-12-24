@@ -462,7 +462,7 @@ const firstItem = computedTextTemplate({
   difficulty: 'easy',
   build(rng) {
     const f = pickCompany(rng);
-    const names = rng.shuffle(['Copper wire', 'Labels', 'Motors', 'Screws', 'Sheet metal', 'Paint', 'Gaskets']).slice(0, 5);
+    const names = rng.shuffle(['Copper wire', 'Label rolls', 'Valves', 'Brackets', 'Steel strips', 'Paint', 'Gaskets']).slice(0, 5);
     const rows = names.map(() => ({ n: rng.step(200, 9000, 100), p: rng.step(4, 400, 4) }));
     const v = rows.map((r) => r.n * r.p);
     const at = (xs: number[], pick: (...n: number[]) => number) => xs.indexOf(pick(...xs));
@@ -480,7 +480,7 @@ const firstItem = computedTextTemplate({
       explanation: `${names[best]!}, with ${rupees(v[best]!)} a year. Analysis by yearly value, as in ABC, ranks items this way.`,
       correct: names[best]!,
       errors: [
-        err(names[dear]!, 'Went by the price.', 'A dear item of which little is used ties up less money.', true),
+        err(names[dear]!, 'Went by the price.', 'A dear item of which little is used may cost less in a year.', true),
         err(names[many]!, 'Went by the number of units.', 'Many cheap units may cost less in all.'),
         err(names[rest]!, 'Judged price and units at a glance.', 'Multiply units by price for each item and compare.'),
       ],

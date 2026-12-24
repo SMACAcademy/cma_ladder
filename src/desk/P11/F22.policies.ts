@@ -61,7 +61,7 @@ function buildLevels(rng: Rng): DeskSheet | null {
           ]),
         ],
       },
-      { text: `**(c) Comment**\nThe aggressive policy gives the owners ${two(p[0].roe)}%, against ${two(p[2].roe)}% under the conservative one, although it loses some sales. It needs fewer assets, and so less equity and less interest.\nIts risk is higher. The current ratio is only ${two(p[0].ratio)}:1, so it has less to fall back on if customers pay late. The conservative policy, at ${two(p[2].ratio)}:1, is safer and earns less. The moderate policy lies in between. The choice depends on how steady sales and supplies are, and on how much risk the owners accept.` },
+      { text: `**(c) Comment**\nThe aggressive policy gives the owners ${two(p[0].roe)}%, against ${two(p[2].roe)}% under the conservative one, although it loses some sales. It needs fewer assets, and so less equity and less interest.\nIts risk is higher. The current ratio is the lowest of the three, at ${two(p[0].ratio)}:1, so the company has less to fall back on if customers pay late. The conservative policy, at ${two(p[2].ratio)}:1, is safer and earns less. The moderate policy lies in between. The choice depends on how steady sales and supplies are, and on how much risk the owners accept.` },
     ],
     guide: [
       step(1, 'Total assets, and equity as half of them, under each policy'),

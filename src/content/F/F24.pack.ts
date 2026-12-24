@@ -40,6 +40,7 @@ const look = (p: typeof NOW) => {
 };
 export const PAIR = [look(NOW), look(THEN)] as const;
 export const GAIN = PAIR[1].result - PAIR[0].result;
+export const RETURN = ((GAIN + PAIR[1].funds - PAIR[0].funds) / (PAIR[1].invested - PAIR[0].invested)) * 100;
 export const MISSED = [discountMissed(2, 20, 360), discountMissedCompound(2, 20, 360)] as const;
 
 const n = (x: number) => r(x).replace('₹ ', '');
@@ -137,6 +138,7 @@ const lesson: LessonBlock[] = [
     type: 'text',
     md: [
       `**The verdict**: profit rises by ${r(GAIN)} a year, so the longer period is worth having. The last column alone would have been enough, as only **changes** matter. Fixed costs drop out of the comparison, except where they enter the investment.`,
+      `The same answer comes from the **return on the extra investment**: (${r(PAIR[1].contribution - PAIR[0].contribution)} − ${r(PAIR[1].bad - PAIR[0].bad)}) ÷ ${r(PAIR[1].invested - PAIR[0].invested)} = ${RETURN}%, which is above the ${K}% that the company wants.`,
       '',
       '**Discounts and collection** are judged in the same way. A cash discount costs the discount on the sales that take it. In return it frees money and may cut bad debts. Extra spending on collection saves cost of funds and bad debts, but each further rupee saves less than the one before.',
       '',
@@ -152,9 +154,10 @@ const lesson: LessonBlock[] = [
       '',
       '**Is a factor worth its price?** Add the commission on sales and the interest on the advance. Take off what is saved: office costs, collection costs and, without recourse, bad debts. The net cost can be set against a bank loan of the same size. The reserve is not a cost, as it comes back.',
       '',
-      '**The other side: your own suppliers.** Their credit grows with your purchases and looks free. It is free only until the last day of the discount period.',
+      '**The other side: your own suppliers.** Their credit may stand on an **open account**, on a **promissory note** that the buyer signs, or on a **bill** that the buyer accepts and the supplier can discount. Suppliers’ credit grows with your purchases and looks free. It is free only until the last day of the discount period.',
       '**Yearly cost of missing a discount = discount ÷ (100 − discount) × 360 ÷ extra days**',
       `With terms of 2/10, net 30, the buyer keeps ₹ 98 for 20 more days and pays ₹ 2 for it: 2 ÷ 98 × 360 ÷ 20 = **${MISSED[0].toFixed(1)}%** a year. Compounded every 20 days it is 1.0204 to the power 18, less 1, or about **${MISSED[1].toFixed(1)}%**. If money can be had for less, take the discount on day 10. If not, pay on the last day of the credit period, and not later.`,
+      'With a micro or small enterprise the law sets a limit too: whatever the terms say, payment is due within **45 days**. After that, compound interest runs at three times the bank rate (as in December 2026).',
     ].join('\n'),
   },
   { type: 'check', question: lessonQs[1] as Question },
@@ -178,6 +181,7 @@ const cards = [
   card('c3', 'Yearly cost of funds in debtors', 'Investment × required return, for a full year.', '₹ 6,00,000 × 20% = ₹ 1,20,000.', 'Charging it for the credit period only.'),
   card('c4', 'Test for a new credit policy', 'Extra contribution − extra bad debts − other extra costs − return on extra investment. Accept if positive.', '₹ 4,50,000 − ₹ 90,000 − ₹ 1,20,000 = ₹ 2,40,000.', 'Applying the new credit period to new customers only.'),
   card('c4', 'Extra bad debts of a new policy', 'New rate × all new sales, less old rate × old sales.', '2% of ₹ 75 lakh − 1% of ₹ 60 lakh = ₹ 90,000.', 'Applying the new rate to the extra sales only.'),
+  card('c4', 'Return on the extra investment in debtors', '(Extra contribution − extra bad debts and other costs) ÷ extra investment. Accept if it is above the return wanted.', '₹ 3,60,000 ÷ ₹ 6,00,000 = 60%.', 'Dividing by the whole investment.'),
   card('c5', 'Gain or loss from a cash discount', 'Saving in cost of funds + bad debts saved − discount given.', 'Discount = sales × share that takes it × rate.', 'Giving the discount on all sales.'),
   card('c5', 'Average collection period with a discount', 'Weight each day of payment by its share of sales.', '60% on day 10 and 40% on day 60: 6 + 24 = 30 days.', 'Taking the plain average of the days.'),
   card('c6', 'Factoring with and without recourse', 'With: a bad debt comes back to the seller. Without: the factor bears it and charges more.', 'Commission of 1% with, 2.5% without.', 'Exchanging the two.'),
@@ -185,6 +189,8 @@ const cards = [
   card('c7', 'Average collection period', 'Average debtors × 360 ÷ credit sales.', '₹ 3,18,000 at ₹ 6,000 a day = 53 days.', 'Dividing by total sales, with cash sales in them.'),
   card('c7', 'Ageing of debts', 'A table of debts by the time they have been unpaid. It brings out old debts that an average hides.', '38% of the debts are overdue.', 'Trusting the average alone.'),
   card('c8', 'Yearly cost of not taking a discount', 'Discount ÷ (100 − discount) × 360 ÷ (day of payment − discount days).', '2/10, net 30: 2 ÷ 98 × 18 = 36.7%.', 'Dividing by the whole credit period.'),
+  card('c8', 'Three forms of trade credit', 'Open account: a ledger entry. Promissory note: the buyer’s signed promise. Bill: drawn by the seller, accepted by the buyer.', 'An accepted bill can be discounted with a bank.', 'Thinking that an open account needs a signed promise.'),
+  card('c8', 'How long may a buyer take to pay a micro or small supplier?', 'At most 45 days, even if longer terms were agreed. Then compound interest runs at three times the bank rate (as in December 2026).', 'Terms of 90 days with a small workshop do not hold.', 'Thinking that any agreed period is allowed.'),
   card('c8', 'When should a buyer take a cash discount?', 'When missing it costs more a year than other money. Then pay on the last discount day.', '36.7% against a loan at 13%: take it.', 'Comparing 2% with 13%.'),
 ];
 
@@ -293,6 +299,7 @@ const glossary = [
   { term: 'Factoring', definition: 'Handing over trade debts to a factor, who collects them and may advance money against them.' },
   { term: 'Recourse', definition: 'The factor’s right to turn back to the seller when a customer does not pay.' },
   { term: 'Forfaiting', definition: 'Selling export claims of a longer term without recourse.' },
+  { term: 'Seasonal dating', definition: 'Longer credit for goods sent before the season, so that dealers pay when they have sold them.' },
   { term: 'Trade credit', definition: 'Credit that a supplier gives by not asking for payment at once.' },
 ];
 

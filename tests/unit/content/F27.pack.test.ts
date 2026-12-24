@@ -16,4 +16,10 @@ describe('F27 topic pack', () => {
     expect(0.75 * CA - 110 - 30).toBe(160);
     expect(((6 / 194) * 300).toFixed(1)).toBe('9.3');
   });
+
+  it('figures set by the Reserve Bank carry their date', () => {
+    const lines = JSON.stringify(pack).split(/\\n|"/).filter((s) => /₹ 150 crore|₹ 100 crore|₹ 5 crore\b.*credit|7 days to 1 year|nine months/i.test(s) && !/above ₹ 150/.test(s));
+    expect(lines.length).toBeGreaterThanOrEqual(6);
+    for (const s of lines) expect(s).toContain('December 2026');
+  });
 });
