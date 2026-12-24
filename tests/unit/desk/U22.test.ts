@@ -19,12 +19,24 @@ describe('U22 desk units', () => {
     expect(seen.size).toBe(2);
   });
 
+  it('deposits: outsiders are a question of the bye-laws under the Act of 1912, and a breach in a multi-State society', () => {
+    const seen = new Set<string>();
+    sweep(units[0]!, (s) => {
+      const multi = s.prompt.text.includes('Act, 2002');
+      if (/deposits from outsiders were above the limit/.test(s.prompt.text)) { expect(multi).toBe(false); seen.add('1912'); }
+      if (/took deposits of ₹ 90 lakh/.test(s.prompt.text)) { expect(multi).toBe(true); expect(answerTextOf(s)).toContain('only from its voting members'); seen.add('2002'); }
+    });
+    expect(seen.size).toBe(2);
+  });
+
   it('what is set aside and what is left make up the corrected profit', () => {
     sweep(units[1]!, (s) => {
       const text = answerTextOf(s);
       const [net, aside, left] = ['Corrected net profit', 'Set aside', 'Left'].map((h) => rs(line(text, h)).at(-1)!) as [number, number, number];
       expect(aside + left).toBe(net);
       expect(net).toBeLessThan(rs(s.prompt.text)[0]!);
+      // Without this fact a society in profit would owe 1% more (section 63A).
+      expect(s.conventions.join(' ')).toMatch(/loss two years ago.*rehabilitation fund/);
     });
   });
 

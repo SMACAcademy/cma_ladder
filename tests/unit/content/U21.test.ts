@@ -45,6 +45,13 @@ describe('U21 audit of banks: templates', () => {
     expect(seen.size).toBe(4);
   });
 
+  it('a question with a class or a rate of the old rules names its date', () => {
+    for (let seed = 1; seed <= 60; seed++) {
+      expect((build<McqQuestion>(templates, 'U21.class-of-the-advance', seed).conventions ?? []).join(' ')).toContain('31 March 2027');
+      for (const id of ['U21.provision-that-is-missing', 'U21.statements-on-provisions']) expect(build<McqQuestion>(templates, id, seed).prompt.text).toContain('31 March 2027');
+    }
+  });
+
   it('keys agree with words of the case, read apart from the bank', () => {
     const want: [string, RegExp, RegExp][] = [
       ['U21.class-of-the-advance', /overdue for 60 days|all arrears of interest and principal were paid/, /^Standard/],
@@ -57,6 +64,8 @@ describe('U21 audit of banks: templates', () => {
       ['U21.where-does-it-stand', /guarantee|letter of credit/, /^Contingent/],
       ['U21.is-the-class-right', /selling a car/, /^Yes/],
       ['U21.where-and-how-to-report', /CARO/, /not required/],
+      ['U21.is-the-class-right', /31 March 2028/, /^No, the test of 90 days stays/],
+      ['U21.balances-and-bills-in-cases', /^Drafts of ₹ 3 crore/, /^They are a liability/],
     ];
     const seen = new Set<string>();
     for (const [id, words, key] of want) {

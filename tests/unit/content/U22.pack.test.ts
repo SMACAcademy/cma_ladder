@@ -13,6 +13,8 @@ describe('U22 topic pack', () => {
     expect(0.64 * S.profit).toBe(S.before);
     expect(S.before - S.left).toBe(S.over);
     const text = JSON.stringify(pack.lesson);
+    // 64% is right only for a society that owes nothing to the rehabilitation fund.
+    expect(text).toContain('It made a loss two years ago, so it owes nothing to the rehabilitation fund');
     for (const x of ['₹ 30,00,000', '₹ 7,50,000', '₹ 3,00,000', '₹ 30,000', '₹ 19,20,000', '₹ 25,60,000', '₹ 6,40,000']) expect(text).toContain(x);
   });
 });

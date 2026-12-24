@@ -211,9 +211,9 @@ const written: WrittenQuestion[] = [
   {
     conceptId: 'c5',
     difficulty: 'complex',
-    text: 'A hospital pays a visiting surgeon 40% of each operation fee of ₹ 25,000. In June it paid ₹ 5,20,000. The register of the operating theatre lists 46 operations by this surgeon. How much was paid too much?',
+    text: 'A hospital pays a visiting surgeon 40% of each operation fee of ₹ 25,000. In June it paid ₹ 5,20,000. The register of the operating theatre lists 46 operations by this surgeon. By how much is the payment too high?',
     hints: ['What is the share for one operation?'],
-    working: 'Share for one operation: ₹ 25,000 × 40% = ₹ 10,000. For 46 operations: ₹ 4,60,000. Paid: ₹ 5,20,000. Too much: ₹ 60,000, which is the share for six operations.',
+    working: 'Share for one operation: ₹ 25,000 × 40% = ₹ 10,000. For 46 operations: ₹ 4,60,000. Paid: ₹ 5,20,000. The payment is too high by ₹ 60,000, which is the share for six operations.',
     explanation: '₹ 5,20,000 − 46 × ₹ 10,000 = ₹ 60,000.',
     choices: [
       ['Nothing', 'Accepted the amount as paid.', 'The register supports only 46 operations.'],

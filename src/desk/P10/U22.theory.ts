@@ -1,4 +1,4 @@
-/** U22.d1 to U22.d3: the law and the special points of a society; its overdue loans and its surplus; and a town with its tax register, its grant and the kinds of public audit. */
+/** U22.d1 to U22.d4: the law and the special points of a society; its overdue loans and its surplus; a town with its tax register, its grant and the kinds of public audit; and a short note on the audit of local bodies. */
 import { rupees } from '@/generators/C/costing.shared';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
@@ -9,7 +9,7 @@ const amounts = (t: string) => [...t.matchAll(/₹ ([\d,]*\d)/g)].map((m) => Num
 const linesOf = (s: DeskSheet) => s.answer.flatMap((a) => a.text.split('\n')).filter((l) => /^\d\. /.test(l));
 const ROMAN = ['i', 'ii', 'iii'] as const;
 
-interface Case { text: string; point: Point }
+interface Case { text: string; point: Point; act?: '1912' | '2002' }
 const cases = (list: readonly Case[]) => ({ items: list.map((c) => c.text), points: list.map((c, i) => ({ ...c.point, head: `(${ROMAN[i]}) ${c.point.head}` })) });
 /** Each case of the question is answered in its own line with the point that belongs to it. */
 function casesFit(s: DeskSheet, lines: readonly string[], bank: readonly Case[]): boolean {
@@ -30,22 +30,24 @@ const POINTS: readonly Point[] = [
   point('Shares', 'does anybody hold more than the law allows?'),
   point('Loans', 'were they given to members only, and within the limits of the bye-laws?'),
   point('Overdue debts', 'how old are they, and what can still be recovered?'),
-  point('Borrowing', 'are deposits and loans from outsiders within the limits?'),
+  point('Borrowing', 'are deposits and loans within what the law and the bye-laws allow?'),
   point('Investments', 'is the money in places that the law allows?'),
   point('Reserve fund', 'was the share of the profit that the law asks for carried to it?'),
 ];
 
 const BREACH: readonly Case[] = [
-  { text: 'The society lent ₹ 5 lakh to a trader who is not a member. The loan was repaid on time.', point: point('Loan to an outsider', 'loans are meant for members. The good result does not cure the breach, so it is reported.', 'a breach, although it was repaid') },
+  { text: 'The society lent ₹ 5 lakh to a trader who is not a member, although its bye-laws allow loans to members only. The loan was repaid on time.', point: point('Loan to an outsider', 'loans are meant for members. The good result does not cure the breach, so it is reported.', 'a breach, although it was repaid') },
   { text: 'Overdue loans of ₹ 80 lakh fell to ₹ 6 lakh, as the same borrowers got new loans in the last week of March.', point: point('Renewed loans', 'nothing was repaid. The old loans were renewed, and the auditor reports the true amount that is overdue.', 'renewed and not repaid') },
   { text: 'Interest of ₹ 7 lakh on loans that have been overdue for four years is shown as income, and a dividend is to be paid out of it.', point: point('Interest not received', 'it is unlikely to come in. It should be kept out of the surplus, or the dividend would be paid from the savings of the members.', 'keep it out of the surplus that is shared') },
   { text: 'Nine borrowers wrote to the auditor that they had never asked for a loan.', point: point('Unknown loans', 'the loans may have been taken by somebody inside in false names. The auditor examines the applications, the signatures and who got the money.', 'possible fraud with false names; trace the money') },
-  { text: 'The society’s deposits from outsiders were above the limit of its bye-laws from June to January, but not on 31 March.', point: point('Limit on deposits', 'the limit holds on every day. The breach during the year is reported.', 'a breach during the year is a breach') },
+  { act: '1912', text: 'The society’s deposits from outsiders were above the limit of its bye-laws from June to January, but not on 31 March.', point: point('Limit on deposits', 'the limit holds on every day. The breach during the year is reported.', 'a breach during the year is a breach') },
+  { act: '2002', text: 'The society took deposits of ₹ 90 lakh from people who are not its members.', point: point('Deposits from outsiders', 'a multi-State society may take deposits only from its voting members. The auditor reports the breach.', 'deposits only from voting members') },
 ];
 
 function buildSociety(rng: Rng): DeskSheet {
   const form = rng.pick(FORMS);
-  const c = cases(rng.shuffle(BREACH).slice(0, 3));
+  const act = form.text.includes('Act, 1912') ? '1912' : '2002';
+  const c = cases(rng.shuffle(BREACH.filter((x) => x.act === undefined || x.act === act)).slice(0, 3));
   return sheet({
     story: `${rng.pick(['Annapurna Credit Society', 'Shramik Credit Society', 'Harit Farmers’ Credit Society', 'Karigar Weavers’ Credit Society'])} ${form.text}.`,
     parts: [
@@ -104,7 +106,7 @@ function buildSurplus(rng: Rng): DeskSheet {
       },
       { ask: end.ask, title: end.title, points: end.points },
     ],
-    conventions: ['Ignore tax.', 'Each share is a percentage of the corrected net profit.'],
+    conventions: ['Ignore tax.', 'Each share is a percentage of the corrected net profit.', 'The society made a loss two years ago, so nothing is due to the rehabilitation fund.'],
     watch: ['Correct the profit first. The reserves are worked out on the corrected figure.', 'Take off the provision that is already in the books.', 'A later figure that follows from your own earlier one earns its mark.'],
   });
 }
@@ -168,6 +170,44 @@ function checkTown(s: DeskSheet): boolean {
   return amounts(lines[0]!).at(-1) === old + due - (waived + paid + list) && amounts(lines[2]!)[3] === grant - works + interest && casesFit(s, lines.slice(3), PUBLIC);
 }
 
+// ---------------------------------------------------------------- d4 a short note on local bodies
+
+const AIMS: readonly Point[] = [
+  point('Accounts', 'the auditor finds out whether the yearly accounts are complete and free from material misstatement.'),
+  point('Rules', 'the auditor tests whether laws, rules, the budget and sanctions were kept.'),
+  point('Income', 'the auditor looks for taxes, fees and rents that were due and not claimed.'),
+  point('Value for money', 'the auditor asks whether spending was wise and whether schemes reached their aims.'),
+  point('Fraud', 'the auditor looks for signs of fraud and for weak controls that would allow it.'),
+];
+const AREAS: readonly Case[] = [
+  { text: 'Property tax', point: point('Property tax', 'the auditor compares the list of buildings, permits or aerial pictures with the bills, and tests what is unpaid and what was waived.', 'buildings against bills; unpaid tax; waivers') },
+  { text: 'Grants from the State', point: point('Grants', 'the auditor compares the letter of sanction with the bank and the bills, and tests whether the certificate on the use is true.', 'sanction, use, unspent part, certificate') },
+  { text: 'Building works', point: point('Building works', 'the auditor examines the tender and the contract, compares the bills with the measurement book, and looks at the work on the site.', 'tender, measurement book, visit') },
+  { text: 'Wages of casual labourers', point: point('Casual labourers', 'the auditor compares attendance sheets with bank accounts and addresses, and visits the site without notice.', 'sheets against bank accounts, and a visit') },
+  { text: 'Shops and land let by the body', point: point('Shops and land', 'the auditor compares the register of property and the leases with the rent received, and asks why old rents were never raised.', 'register and leases against rent') },
+  { text: 'Stores such as lamps, pipes and medicines', point: point('Stores', 'the auditor counts some items, compares the issues with requests and with their use, and asks about losses.', 'count, requests, losses') },
+];
+const NOTES: readonly { ask: string; title: string; points: readonly Point[] }[] = [
+  { ask: 'Distinguish the audit of regularity from the audit of propriety.', title: 'Two kinds of audit', points: [point('Regularity', 'this audit asks whether laws, rules and sanctions were kept.', 'regularity: rules kept'), point('Propriety', 'this audit goes further and asks whether the spending was wise and free of private benefit, even if each rule was kept.', 'propriety: wise, no private benefit')] },
+  { ask: 'Name the three levels of urban local bodies and the area that each of them serves, and say which Amendment gave them their place in the Constitution.', title: 'Urban local bodies', points: [point('Levels', 'a Nagar Panchayat serves an area that is changing from village to town, a Municipal Council a smaller town, and a Municipal Corporation a large city.', 'three levels with their areas'), point('Amendment', 'the 74th Amendment gave the municipalities their place, while the 73rd did so for the panchayats.', 'the 74th Amendment')] },
+  { ask: 'Who audits the local bodies, and what part does the Comptroller and Auditor General play?', title: 'Who audits', points: [point('Auditor', 'the law of the State decides. In most States the local fund auditor audits, and in some States an officer of the Comptroller and Auditor General does so.', 'law of the State; local fund auditor'), point('Comptroller and Auditor General', 'this office gives technical guidance and support in many States, and may audit bodies that live on grants or loans.', 'guidance, and audit of bodies that live on grants')] },
+];
+
+function buildNote(rng: Rng): DeskSheet {
+  const c = cases(rng.shuffle(AREAS).slice(0, 3));
+  const note = rng.pick(NOTES);
+  return sheet({
+    parts: [
+      { ask: 'State four aims of the audit of a local body.', title: 'Aims', points: rng.shuffle(AIMS).slice(0, 4).map(half) },
+      { ask: 'What does the auditor of a local body examine in each of these areas?', items: c.items, title: 'Three areas', points: c.points },
+      { ask: note.ask, title: note.title, points: note.points },
+    ],
+    watch: ['Set the note out under headings: aims, areas, who audits.', 'Name a record outside the office wherever you can: the site, the bank, a list of buildings.', 'A local body is no company, so the law of the State comes before the Companies Act.'],
+  });
+}
+const checkNote = (s: DeskSheet): boolean => casesFit(s, linesOf(s).slice(4), AREAS);
+
 export const societyUnit = theoryUnit('U22', 1, 'Theory: a society, its auditor and three facts', 'Who audits under which Act, four special points, and three findings', buildSociety, checkSociety);
 export const surplusUnit = theoryUnit('U22', 2, 'Overdue loans and the surplus of a society', 'Provision by age, corrected profit, reserves, and one question on the audit', buildSurplus, checkSurplus);
 export const townUnit = theoryUnit('U22', 3, 'A town: tax, a grant and kinds of public audit', 'Tax not accounted for, the unspent grant, and three facts to be placed', buildTown, checkTown);
+export const noteUnit = theoryUnit('U22', 4, 'Theory: a short note on the audit of local bodies', 'Four aims, three areas to be examined, and one question on who audits or how', buildNote, checkNote);

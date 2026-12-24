@@ -1,4 +1,4 @@
-/** U21.d1 and U21.d2: theory. Who appoints a bank’s auditors, how many and for how long, and their two reports; and four loans to be classed, with the steps of the examination. */
+/** U21.d1, U21.d2 and U21.d4: theory. Who appoints a bank’s auditors, how many and for how long, and their two reports; and four loans to be classed, with the steps of the examination; and how single items of the balance sheet are verified. */
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
 import { point, sheet, theoryUnit, type Point } from './U01.kit';
@@ -125,3 +125,50 @@ const checkLoans = (s: DeskSheet): boolean => {
 
 export const firmsUnit = theoryUnit('U21', 1, 'Theory: auditors of a bank and their reports', 'Who appoints and approves, how many firms, two candidates, and the two reports', buildFirms, checkFirms);
 export const loansUnit = theoryUnit('U21', 2, 'Theory: four loans and their files', 'The class of each loan with the reason, and what the auditor examines', buildLoans, checkLoans);
+
+// ---------------------------------------------------------------- d4 verifying the balance sheet
+
+const ITEMS: readonly { text: string; point: Point }[] = [
+  { text: 'Balance with the Reserve Bank', point: point('Balance with the Reserve Bank', 'the auditor compares the ledger with the certificate of the Reserve Bank, reads the reconciliation, and follows up entries that stay open.', 'certificate and reconciliation') },
+  { text: 'Balances with banks outside India', point: point('Banks outside India', 'the auditor gets a confirmation from each bank, tests the reconciliation, and checks the translation at the closing rate.', 'confirmation, reconciliation, closing rate') },
+  { text: 'Money at call and short notice', point: point('Call money', 'the auditor sees the approval and the letters of the other banks, looks at the repayment after the year end, and tests that lent and borrowed money are not set off.', 'approval, confirmation, no set-off') },
+  { text: 'Fixed assets', point: point('Fixed assets', 'the auditor reads title deeds and approvals of additions and sales, works out the depreciation, and keeps property taken over from borrowers apart.', 'title, approval, depreciation') },
+  { text: 'Bills for collection', point: point('Bills for collection', 'the auditor looks at the bills in hand and the registers, compares later receipts, and tests that customers are credited only after the money has come in.', 'bills in hand, registers, later receipts') },
+  { text: 'Fixed deposits of customers', point: point('Fixed deposits', 'the auditor agrees the list with the ledger, looks at deposits that came in or left around the year end, and works out the interest built up by 31 March.', 'list against ledger, year end, interest') },
+  { text: 'Borrowings from other institutions', point: point('Borrowings', 'the auditor gets confirmations from the lenders, reads the agreements, and tests that borrowings in and outside India are shown apart.', 'confirmation, agreements, presentation') },
+  { text: 'Bills payable, such as drafts issued', point: point('Bills payable', 'the auditor compares the open drafts with the register, tests payments after the year end, and asks about old items.', 'open drafts, later payments, old items') },
+  { text: 'Guarantees and letters of credit', point: point('Guarantees and letters of credit', 'the auditor reads the registers and copies, follows the numbers for gaps, and asks whether any bank promise is likely to be called up.', 'registers, numbers, likely claims') },
+];
+const CONTROL: readonly Point[] = [
+  point('Maker and checker', 'one person enters a transaction and another approves it.'),
+  point('Joint custody', 'cash and valuables can be reached only by two officers together.'),
+  point('Moving staff', 'people change their duties without long notice and have to take leave.'),
+  point('Reconciliation', 'accounts with branches and other banks are matched at short intervals.'),
+  point('Forms', 'unused cheque books and drafts are numbered, locked away and counted.'),
+  point('Computer system', 'loan classes and interest come from the system, and changes by hand need approval at two levels.'),
+];
+const LAST: readonly { ask: string; title: string; point: Point }[] = [
+  { ask: 'Loans and deposits of a branch rose together by ₹ 60 crore on 31 March and fell on 2 April. What is this called, and what does the auditor do?', title: 'The year end', point: point('Window dressing', 'the balance sheet was made to look larger for a day. The auditor traces where the money came from and reports the matter.', 'window dressing, trace and report') },
+  { ask: 'What changes for the provisions on loans in the years from 1 April 2027?', title: 'From 1 April 2027', point: point('Expected credit loss', 'the provision follows expected losses in three stages, with minimum rates, while the test of 90 days stays.', 'three stages in place of rates by class') },
+  { ask: 'A debit between two branches has been open for ten months. What does the auditor ask for?', title: 'An open entry', point: point('Old entry', 'the auditor asks for the reason, and for a provision of 100% if the entries of this kind leave a net debit older than six months.', 'reason, and full provision for a net debit') },
+];
+
+function buildItems(rng: Rng): DeskSheet {
+  const four = rng.shuffle(ITEMS).slice(0, 4);
+  const last = rng.pick(LAST);
+  return sheet({
+    story: `The auditor of ${rng.pick(BANKS)} turns to the balance sheet of 31 March.`,
+    parts: [
+      { ask: 'How does the auditor verify each of these items?', items: four.map((x) => x.text), title: 'Four items', points: four.map((x, i) => ({ ...x.point, head: `(${['i', 'ii', 'iii', 'iv'][i]}) ${x.point.head}` })) },
+      { ask: 'State four features of the internal control of a bank.', title: 'Internal control', points: rng.shuffle(CONTROL).slice(0, 4).map(half) },
+      { ask: last.ask, title: last.title, points: [last.point] },
+    ],
+    watch: ['For each item name the outside evidence first: a certificate, a confirmation, a later receipt.', 'Claims and debts with different banks are never set off.', 'A guarantee that is missing leaves no gap in the books, so follow the numbers of the register.'],
+  });
+}
+function checkItems(s: DeskSheet): boolean {
+  const asked = [...s.prompt.text.matchAll(/^\((?:i|ii|iii|iv)\) (.+)$/gm)].map((m) => ITEMS.find((x) => x.text === m[1]));
+  const lines = (s.answer[0]?.text ?? '').split('\n').slice(1);
+  return asked.length === 4 && asked.every((x, i) => x !== undefined && (lines[i] ?? '').includes(x.point.head));
+}
+export const itemsUnit = theoryUnit('U21', 4, 'Theory: verifying items of the balance sheet', 'Four items of a bank, four features of its control, and one short question', buildItems, checkItems);
