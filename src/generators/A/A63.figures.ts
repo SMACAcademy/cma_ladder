@@ -203,6 +203,46 @@ const limited = figureTemplate({
   },
 });
 
+const carrying = figureTemplate({
+  id: 'A63.second-year-with-a-progress-payment',
+  conceptId: 'c3',
+  difficulty: 'complex',
+  format: RUPEES,
+  build(rng) {
+    const spent = LAKH * rng.int(30, 90);
+    const before = 20_000 * rng.int(8, 30);
+    const more = LAKH * rng.int(10, 40);
+    const paid = LAKH * rng.int(8, 40);
+    const g = rng.pick([8, 9, 10, 11, 12]);
+    const base = spent + before + more - paid;
+    const answer = (base * g) / 100;
+    if (!whole(answer) || more === paid || base < 15 * LAKH) return null;
+    return {
+      text: `${pickCompany(rng)} is building a ship for a customer over three years with money drawn from its general loans. By 31 March 2026 it had spent ${r(spent)} and had capitalised interest of ${r(before)} besides. On 1 April 2026 it spent another ${r(more)} and received a progress payment of ${r(paid)} from the customer. Nothing more was paid or received in 2026-27, though work went on all through the year. The capitalisation rate is ${g}%. How much borrowing cost is capitalised in 2026-27?`,
+      conventions: ['The borrowing costs of the year on general loans are more than this amount.'],
+      hints: ['How much money does the company have tied up in the ship during the year?', 'Which sum adds to it, and which one takes from it?'],
+      working: [
+        { title: 'Cost on 31 March 2026, with interest', text: `${r(spent)} + ${r(before)} = ${r(spent + before)}` },
+        { title: 'Amount financed in 2026-27', text: `${r(spent + before)} + ${r(more)} - ${r(paid)} = ${r(base)}` },
+        { title: 'Capitalised', text: `${r(base)} × ${g}% = ${r(answer)}` },
+      ],
+      explanation: 'Interest capitalised earlier is part of the cost that has to be financed. A progress payment is money that the company need not borrow, so it is taken off.',
+      answer,
+      errors: [
+        err(((base - before) * g) / 100, 'Left out the interest capitalised earlier.', 'It is a part of the carrying amount of the ship.', true),
+        err(((base + paid) * g) / 100, 'Left out the progress payment.', 'The customer has financed that part of the cost.'),
+        err(((base + 2 * paid) * g) / 100, 'Added the progress payment.', 'It is money received, so it lowers the amount financed.'),
+        err(((base - more) * g) / 100, 'Left out the spending of 1 April 2026.', 'It is tied up in the ship for the whole year.'),
+        err(((more) * g) / 100, 'Took the new spending alone.', 'What was spent earlier still has to be financed.'),
+      ],
+    };
+  },
+  check: (q) => {
+    const [spent = NaN, before = NaN, more = NaN, paid = NaN] = amounts(q);
+    return (spent + before + more - paid) * pct(q, 0);
+  },
+});
+
 // ---------------------------------------------------------------- c4: pause, parts
 
 const paused = figureTemplate({
@@ -418,4 +458,4 @@ const shared = figureTemplate({
   check: (q) => val(q, 'Building of a factory shed, to take eighteen months') * pct(q, 0),
 });
 
-export const figureTemplates: Template[] = [specific, readyEarly, shared, capRate, general, limited, paused, inParts, borrowingCost, restOfLoss].map((t) => twoMarks(t as Template));
+export const figureTemplates: Template[] = [specific, readyEarly, shared, capRate, general, limited, carrying, paused, inParts, borrowingCost, restOfLoss].map((t) => twoMarks(t as Template));

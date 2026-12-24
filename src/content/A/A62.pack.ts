@@ -127,9 +127,12 @@ const lesson: LessonBlock[] = [
       `- **Grant deducted from the asset:** add the refund to the book value. For Saveri Ltd after two years, ${r(net - 2 * netCharge)} + ${r(PLANT.grant)} = ${r(bookAfter)}. Over the 8 years left, depreciation is ${r(newCharge)}. Past years are left alone.`,
       `- **Grant kept as deferred income:** use up the deferred balance of ${r(PLANT.grant - 2 * release)}. The other ${r(excess)} has been taken to income already, so it is charged to profit and loss.`,
       '- **Grant for expenses:** the same. First the deferred balance, then profit and loss.',
-      '- **Promoters’ contribution:** reduce capital reserve.',
+      '- **Promoters’ contribution, or a grant for land that went to capital reserve:** reduce capital reserve.',
       '',
       'If a refund is only possible, and not probable, it is a contingent liability.',
+      '',
+      '**In the notes**',
+      'State the accounting policy, with the way in which grants are shown, and the nature and extent of the grants recorded. Assets given free or at a low price are included.',
     ].join('\n'),
   },
   { type: 'check', question: lessonQs[1] as Question },
@@ -179,6 +182,8 @@ const cards = [
   card('c6', 'Refund: grant had been deducted from the asset', 'Add it to the book value, and depreciate over the residual life. No arrears.', '₹ 25,20,000 ÷ 8 = ₹ 3,15,000.', 'Charging it to profit at once.'),
   card('c6', 'Refund: grant had been deferred', 'First use the unamortised balance. Charge the excess to profit and loss.', '₹ 6,00,000 − ₹ 4,80,000 = ₹ 1,20,000.', 'Charging the whole refund.'),
   card('c6', 'Refund of promoters’ contribution', 'Reduce capital reserve by the amount refundable.', 'Debit Capital Reserve, credit Grant Refundable.', 'Charging it to profit and loss.'),
+  card('c6', 'Refund of a grant for land without conditions', 'If it was credited to capital reserve, reduce the reserve. If it was deducted from the land, add it back to the land.', 'Debit Capital Reserve or Land, credit Grant Refundable.', 'Charging it to profit and loss.'),
+  card('c4', 'Disclosure under AS 12', 'The accounting policy with the method of presentation, and the nature and extent of grants, including assets given free or at a concession.', '“Grants for machines are deducted from cost.”', 'Leaving out assets received free.'),
   card('c7', 'Refund of an asset grant under Ind AS 20', 'Raise the carrying amount, and charge the missed depreciation of past years at once.', '₹ 60,000 × 2 years = ₹ 1,20,000.', 'Spreading it over the years left, as in AS 12.'),
 ];
 
@@ -271,7 +276,7 @@ const ladder = [
     handwrittenIds: hwIds(T, 2, 4),
   }),
   questionLevel(T, 7, 'medium', 'Assets and refunds', 10, 0.7, {
-    templateIds: ['A62.true-asset-grants', 'A62.refund-of-a-grant-for-expenses', 'A62.refund-under-ind-as', 'A62.depreciation-after-a-refund', 'A62.refund-under-the-deferred-method'],
+    templateIds: ['A62.true-asset-grants', 'A62.refund-of-a-grant-for-expenses', 'A62.refund-under-ind-as', 'A62.book-value-after-a-refund', 'A62.depreciation-after-a-refund', 'A62.refund-under-the-deferred-method'],
   }),
   questionLevel(T, 8, 'complex', 'Harder questions', 10, 0.7, { kinds: ['mcq'], difficulty: ['complex'], handwrittenIds: hwIds(T, 3, 5) }),
   questionLevel(T, 9, 'mixed', 'Mixed review', 12, 0.7, { kinds: ['mcq', 'tf'], difficulty: ['easy', 'medium', 'complex'] }),

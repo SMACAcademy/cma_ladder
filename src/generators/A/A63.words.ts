@@ -61,6 +61,8 @@ const AMOUNT: Fact[] = [
   fact('A progress payment received from a customer reduces the expenditure that attracts interest.', 'A progress payment received from a customer has no effect on the interest capitalised.', 'That part of the cost is no longer financed by the company’s loans.'),
   fact('A government grant received for the asset reduces the expenditure that attracts interest.', 'A government grant received for the asset raises the expenditure that attracts interest.', 'The company needs to borrow only for the rest.'),
   fact('An unpaid bill on which no interest runs is not yet expenditure for this purpose.', 'An unpaid bill on which no interest runs counts as expenditure for this purpose.', 'Expenditure means cash paid, assets handed over, or a liability that bears interest.'),
+  fact('Interest capitalised in earlier years is part of the amount to which the rate is applied.', 'Interest capitalised in earlier years is left out of the amount to which the rate is applied.', 'It has become a part of the cost that the company has to finance.'),
+  fact('An asset whose cost, with interest, exceeds what can be recovered from it is written down.', 'An asset whose cost, with interest, exceeds what can be recovered from it stays at full cost.', 'AS 16 leaves the amount of the write-down to other standards, such as the one on impairment.'),
   fact('The weights in the capitalisation rate are the amounts and periods of the loans.', 'The capitalisation rate is the simple average of the rates of interest.', 'A large loan counts for more than a small one.'),
 ];
 
@@ -166,6 +168,7 @@ const EXCHANGE: Fact[] = [
   fact('The part of the exchange loss above the limit is dealt with under AS 11.', 'The part of the exchange loss above the limit is added to the asset under AS 16.', 'It is no longer an adjustment to interest.'),
   fact('Local interest is found at the rate at which the company could have borrowed at home.', 'Local interest is found at the bank rate fixed by the Reserve Bank.', 'It is the rate for the same company, had it not borrowed abroad.'),
   fact('If the exchange loss is less than the interest saved, all of it is borrowing cost.', 'If the exchange loss is less than the interest saved, none of it is borrowing cost.', 'It is within the limit.'),
+  fact('A company that applies the option of AS 11 for long-term items does not apply this limit.', 'A company that applies the option of AS 11 for long-term items has to apply this limit as well.', 'The Ministry of Corporate Affairs settled this in a circular of 9 August 2012. The difference then goes by the option.'),
   fact('With an exchange loss above the limit, total borrowing cost equals the local interest.', 'With an exchange loss above the limit, total borrowing cost equals the foreign interest alone.', 'Foreign interest and the interest saved add up to the local interest.'),
 ];
 

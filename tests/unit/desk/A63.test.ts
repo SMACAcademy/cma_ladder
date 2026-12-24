@@ -22,6 +22,15 @@ describe('worked by hand', () => {
     expect(values(s)).toEqual({ specific: 425_000, rate: 10, general: 210_000, all: 635_000, rest: 690_000 });
   });
 
+  it('the general loans are large enough for all that is drawn from general funds', () => {
+    for (let seed = 1; seed <= 200; seed++) {
+      const s = deskSheet(unit(1), seed);
+      const [own, ...paid] = [...s.prompt.text.matchAll(/₹ ([\d,]+)/g)].map((m) => Number(m[1]!.replace(/,/g, ''))) as [number, number, number, number];
+      const pool = (s.prompt.tables?.[0]?.rows ?? []).reduce((t, r) => t + Number(r[1]!.replace(/,/g, '')), 0);
+      expect(paid.reduce((a, b) => a + b, 0) - own, `seed ${seed}`).toBeLessThanOrEqual(pool);
+    }
+  });
+
   it('the dollar loan', () => {
     const s = deskSheet(unit(2), 11);
     expect(s.prompt.text).toMatch(/US\$ 1,00,000 at 5% .*in India at 8% .*₹ 84 on 1 April 2026 and ₹ 88 .*had been 13%/);

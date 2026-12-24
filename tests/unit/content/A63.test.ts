@@ -47,6 +47,10 @@ describe('A63 borrowing costs: templates', () => {
         const there = (pool * g) / 100;
         return (own * i) / 100 + (wanted > there ? there : wanted);
       },
+      'A63.second-year-with-a-progress-payment': (q) => {
+        const [spent, before, more, paid] = rs(q) as [number, number, number, number];
+        return [spent, before, more, -paid].reduce((s, x) => s + (x * (pc(q)[0] as number)) / 100, 0);
+      },
       'A63.a-pause-in-the-work': (q) => (((rs(q)[0] as number) * (pc(q)[0] as number)) / 1200) * (monthsLeft(q, /began on (1 \w+ 2026)/) - cap(q, /for (\d) other months/)),
       'A63.a-park-completed-in-parts': (q) => {
         const [a, b] = rs(q) as [number, number];

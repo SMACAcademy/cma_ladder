@@ -34,13 +34,14 @@ const RECOGNITION: Fact[] = [
   fact('An asset given free by the state is recorded at a nominal value.', 'An asset given free by the state is recorded at its market value.', 'AS 12 records it at a nominal value, as it cost the company nothing.'),
   fact('An asset given at a concessional price is recorded at what the company paid.', 'An asset given at a concessional price is recorded at its market value.', 'Cost of acquisition is used under AS 12.'),
   fact('“Government” takes in state bodies and similar agencies, local, national or international.', '“Government” means the central government of the country alone.', 'A municipal body or an international agency may also give a grant.'),
-  fact('Sums receivable under a tax holiday are not dealt with in AS 12.', 'Relief under a tax holiday is a government grant under AS 12.', 'Help given through the working out of taxable income is outside the standard.'),
+  fact('State help on which no value can be placed is not a grant under AS 12.', 'State help on which no value can be placed is a grant of a nominal amount under AS 12.', 'Such help, for example free advice, is left out of the definition.'),
+  fact('Assets given free or at a concession are disclosed in the notes.', 'Assets given free or at a concession need not be mentioned in the notes.', 'AS 12 asks for the nature and extent of all grants, and gifts in kind are among them.'),
 ];
 
 // ---------------------------------------------------------------- c2, c3: grants for assets
 
 const ASSETS: Fact[] = [
-  fact('A grant for a machine may be deducted from its gross value.', 'A grant for a machine must be credited to capital reserve.', 'The benefit then comes year by year, through lower depreciation.'),
+  fact('A grant for a machine may be deducted from its gross value.', 'A grant for a machine must be credited to capital reserve.', 'Deducting it brings the benefit year by year, through lower depreciation.'),
   fact('A grant for a machine may be kept as deferred income and released over its life.', 'A grant for a machine may be taken wholly to income in the year of receipt.', 'The release follows the depreciation of the machine.'),
   fact('Deferred income is released in the proportion in which depreciation is charged.', 'Deferred income is released equally each year, whatever the method of depreciation.', 'With a reducing balance the release falls along with the charge.'),
   fact('If a grant equals nearly the whole cost of an asset, the asset is shown at a nominal value.', 'If a grant equals nearly the whole cost of an asset, the asset is left out of the books.', 'It is still controlled by the company, so it stays in sight.'),
@@ -237,6 +238,7 @@ const REFUND: Fact[] = [
   fact('Under the deduction method, a refund is added to the book value of the asset.', 'Under the deduction method, a refund is charged at once to profit and loss.', 'The help that lowered the cost has gone, so the cost goes up again.'),
   fact('After a refund is added to the asset, depreciation changes for the years to come only.', 'After a refund is added to the asset, the depreciation of past years is charged as arrears.', 'AS 12 asks for the revised book value to be written off over the residual useful life.'),
   fact('Refund of promoters’ contribution is taken from capital reserve.', 'Refund of promoters’ contribution is charged to profit and loss.', 'It goes back the way it came.'),
+  fact('Refund of a grant for land that was credited to capital reserve reduces this reserve.', 'Refund of a grant for land that was credited to capital reserve is charged to profit and loss.', 'The refund undoes the entry made on receipt, as it does with promoters’ contribution.'),
   fact('A grant may become refundable because some condition was not fulfilled.', 'A grant may become refundable only if it was recorded at a wrong amount.', 'Leaving the backward area too early is a usual case.'),
   fact('A possible refund that is not probable is a contingent liability.', 'A possible refund that is not probable is deducted from the asset.', 'It is dealt with under the standard on provisions, and is disclosed in a note.'),
 ];

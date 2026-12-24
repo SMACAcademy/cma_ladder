@@ -6,6 +6,12 @@ import { packSuite } from './C01.suite';
 describe('A62 topic pack', () => {
   packSuite(pack, templates, 15);
 
+  it('teaches the refund out of capital reserve and the disclosures', () => {
+    const text = JSON.stringify(pack.lesson);
+    expect(text).toMatch(/grant for land that went to capital reserve:\*\* reduce capital reserve/);
+    expect(text).toMatch(/In the notes/);
+  });
+
   it('the machine of the example, before and after the refund', () => {
     expect([net, netCharge, release]).toEqual([2_400_000, 240_000, 60_000]);
     expect(3_000_000 / 10 - release).toBe(netCharge);

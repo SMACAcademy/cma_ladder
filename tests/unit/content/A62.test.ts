@@ -1,7 +1,7 @@
-import { describe } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { pack } from '@/content/A/A62.pack';
 import { templates } from '@/generators/A/A62';
-import { cap, n, pc, rs, templateSuite } from './C01.suite';
+import { build, cap, n, pc, rs, templateSuite } from './C01.suite';
 import { intermediateChecks } from './C22.kit';
 
 /** What is left of a sum after some years of a reducing balance. */
@@ -50,6 +50,12 @@ describe('A62 government grants: templates', () => {
         const written = ((cost - grant) / years) * used;
         return (cost - written) / (years - used);
       },
+      // The full refund, and not only what is left of it, goes back to the net book value.
+      'A62.book-value-after-a-refund': (q) => {
+        const [cost, grant] = rs(q) as [number, number];
+        const rate = pc(q)[0] as number;
+        return reduce(cost, rate, 2) + (grant - reduce(grant, rate, 2));
+      },
       'A62.refund-under-the-deferred-method': (q) => {
         const [grant, rate] = [rs(q)[1] as number, pc(q)[0] as number];
         return grant - reduce(grant, rate, 2);
@@ -62,5 +68,9 @@ describe('A62 government grants: templates', () => {
     },
   });
   intermediateChecks(templates, pack);
+
+  it('does not name tax holidays as an exclusion of AS 12, which is silent on them', () => {
+    expect(JSON.stringify([pack, ...Array.from({ length: 60 }, (_, i) => build(templates, 'A62.true-recognition', i + 1))])).not.toMatch(/tax holiday/i);
+  });
 });
 

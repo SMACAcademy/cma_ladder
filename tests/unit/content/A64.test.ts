@@ -59,6 +59,11 @@ describe('A64 taxes on income: templates', () => {
         expect((profit - gap) * t).toBeLessThan(profit * m);
         return (profit * m + gap * t) / 100;
       },
+      'A64.balance-after-set-off': (q) => {
+        const [owed, home, abroad] = [row(q, 0), row(q, 1), row(q, 2)];
+        // The net position of all, with the foreign asset put back.
+        return owed - home - abroad + abroad;
+      },
       'A64.liability-with-a-tax-holiday': (q) => {
         const [a, b, inside] = rs(q) as [number, number, number];
         // The first to arise reverse first.
@@ -68,6 +73,11 @@ describe('A64 taxes on income: templates', () => {
     },
   });
   intermediateChecks(templates, pack);
+
+  it('never uses the minimum tax rate of 15%, which was replaced from 1 April 2026', () => {
+    for (let s = 1; s <= 100; s++) expect(pc(build<McqQuestion>(templates, 'A64.tax-expense-under-minimum-tax', s))[1]).not.toBe(15);
+    expect(JSON.stringify(pack)).not.toMatch(/minimum tax is 15%/);
+  });
 
   it('asks for charges and for credits', () => {
     const kinds = Array.from({ length: 100 }, (_, i) => {

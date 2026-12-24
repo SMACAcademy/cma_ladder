@@ -23,7 +23,7 @@ function build(rng: Rng): DeskSheet | null {
   const late = p1 + p2 - own;
   const weighted = late / 2 + p3 / 4;
   const general = (weighted * rate) / 100;
-  if (a === b || !clean(idle, specific, weighted, general) || general > 0.8 * pool || a + b > 200 * LAKH || rate === i || rate === (ia + ib) / 2) return null;
+  if (a === b || !clean(idle, specific, weighted, general) || general > 0.8 * pool || late + p3 > a + b || a + b > 200 * LAKH || rate === i || rate === (ia + ib) / 2) return null;
   const all = specific + general;
   const spent = p1 + p2 + p3;
   const rest = pool - general;

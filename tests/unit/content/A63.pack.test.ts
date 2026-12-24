@@ -6,6 +6,12 @@ import { packSuite } from './C01.suite';
 describe('A63 topic pack', () => {
   packSuite(pack, templates, 15);
 
+  it('ties the option of AS 11 to depreciable assets, and dates the circular', () => {
+    const text = JSON.stringify(pack.lesson);
+    expect(text).toMatch(/loan for a depreciable asset/);
+    expect(text).toMatch(/circular of 9 August 2012/);
+  });
+
   it('the hotel of the example', () => {
     expect([idleIncome, specificCost, generalInterest, capRate, generalCost]).toEqual([30_000, 570_000, 600_000, 10, 150_000]);
     expect(capitalised).toBe(720_000);

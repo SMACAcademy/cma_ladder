@@ -17,6 +17,7 @@ const KIND_ITEMS: Item<Kind>[] = [
   item('A machine is written off in one year for tax, and over ten years in the books.', 'later', 'forever', 'The totals are the same in the end. Only the years differ.', 'A machine written off in one year for tax, ten years in the books'),
   item('Interest earned is recorded in the books as it accrues. It is taxed when it is received, which is next year.', 'later', 'sooner', 'The income is in the books now, and the tax on it comes later.', 'Interest in the books now, and taxed when received next year'),
   item('A bonus is charged in the books this year. It is still unpaid, and is allowed for tax only when it is paid.', 'sooner', 'forever', 'The cost will reduce tax in the year of payment.', 'An unpaid bonus, allowed for tax when it is paid'),
+  item('Interest on a bank loan is charged now but not paid. Tax law allows it only when it is paid.', 'sooner', 'forever', 'The year of payment will allow it, so the difference reverses.', 'Unpaid bank interest, allowed for tax when it is paid'),
   item('A provision for doubtful debts is charged now. Tax law allows a debt only when it is written off.', 'sooner', 'forever', 'The deduction comes later, when the debt is written off.', 'A provision for doubtful debts, allowed when debts are written off'),
   item('Costs of forming a company are charged at once in the books. For tax they are allowed over five years.', 'sooner', 'later', 'The rest of the deduction reduces tax in the coming years.', 'Formation costs charged at once, allowed over five years for tax'),
   item('Rent is received in advance. It is taxed now, but it is income of the books next year.', 'sooner', 'later', 'Tax is paid before the income reaches the books.', 'Rent in advance, taxed now and in the books next year'),
@@ -165,7 +166,7 @@ const SPECIAL: Fact[] = [
   fact('Deferred tax is shown apart from current assets and current liabilities.', 'Deferred tax is shown among current assets or current liabilities.', 'AS 22 asks for a separate heading.'),
   fact('Deferred tax assets and liabilities are offset if they fall under the same tax law and set-off is a legal right.', 'Deferred tax assets and liabilities of different countries are offset against each other.', 'Without the right to set off, both are shown.'),
   fact('The main components of deferred tax balances are disclosed in the notes.', 'Only the net balance of deferred tax is disclosed.', 'Readers can see from which differences the balance has come.'),
-  fact('An MSME that is not a company applies AS 22 to current tax only.', 'An MSME that is not a company leaves out AS 22 altogether.', 'This is a relief for non-company entities from 1 April 2024. Deferred tax is left out, and current tax is not.'),
+  fact('An MSME that is not a company need apply AS 22 to current tax only.', 'An MSME that is not a company need not apply AS 22 at all.', 'The relief, for periods beginning on or after 1 April 2024, is from deferred tax. Current tax is still accounted for.'),
 ];
 
 // ---------------------------------------------------------------- c7: Pillar Two

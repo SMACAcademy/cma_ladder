@@ -123,7 +123,7 @@ const ofTheYear = computedTextTemplate({
       err(gap, 'Gave the difference and not the tax on it.', 'Deferred tax is the tax effect: multiply by the rate.', true),
       err((Math.sign(gap) * tax * t) / 100, 'Took tax on the whole depreciation allowed.', 'Only the difference counts.'),
       err((Math.sign(gap) * book * t) / 100, 'Took tax on the depreciation of the books.', 'Only the difference counts.'),
-      err(answer / 2, 'Halved the difference.', 'The full difference of the year has a tax effect.'),
+      err(answer / 2, 'Took only half a year.', 'The two amounts of depreciation are for the full year.'),
     ], tell, { mistake: 'Took the direction the wrong way round.', why: 'If tax allows more now, tax is put off, and this is a charge. If it allows less, an earlier liability reverses, or an asset arises.' });
     if (errors === null) return null;
     return {
@@ -312,7 +312,7 @@ const minimumTax = figureTemplate({
   format: RUPEES,
   build(rng) {
     const profit = LAKH * rng.int(20, 90);
-    const m = rng.pick([12, 15]);
+    const m = rng.pick([12, 14]);
     const t = rng.pick([25, 30]);
     const gap = LAKH * rng.int(8, 60);
     const regular = ((profit - gap) * t) / 100;
@@ -387,4 +387,38 @@ const holiday = figureTemplate({
   },
 });
 
-export const figureTemplates: Template[] = [currentTax, ofTheYear, unpaid, totalExpense, afterTwoYears, newRate, losses, minimumTax, holiday].map((t) => twoMarks(t as Template));
+const setOff = figureTemplate({
+  id: 'A64.balance-after-set-off',
+  conceptId: 'c6',
+  difficulty: 'medium',
+  format: RUPEES,
+  build(rng) {
+    const home = 10_000 * rng.int(8, 40);
+    const abroad = 10_000 * rng.int(5, 30);
+    const owed = home + abroad + 10_000 * rng.int(5, 60);
+    const answer = owed - home;
+    if (home === abroad) return null;
+    return {
+      text: `${pickCompany(rng)} has the deferred tax balances below on 31 March 2027. What deferred tax **liability** does its balance sheet show after the set-off that AS 22 asks for?`,
+      tables: [table(['Balance', 'Amount'], [['Liability on depreciation, under Indian tax law', r(owed)], ['Asset on unpaid costs, under Indian tax law', r(home)], ['Asset on provisions of a branch, under the tax law of its country', r(abroad)]])],
+      conventions: ['Under each of the two laws, current tax assets may legally be set off against current tax liabilities of the same law. All assets meet the tests of AS 22.'],
+      hints: ['Which of the balances fall under the same tax law?'],
+      working: [
+        { title: 'Same law', text: `${r(owed)} - ${r(home)} = ${r(answer)}` },
+        { title: 'Other law', text: `The asset of ${r(abroad)} is shown by itself` },
+      ],
+      explanation: 'Deferred tax balances are set off only if they relate to taxes under the same tax law and the company has a legal right to set off current tax. The asset of the branch stays apart.',
+      answer,
+      errors: [
+        err(owed - home - abroad, 'Set off the asset of the branch as well.', 'It falls under the tax law of another country.', true),
+        err(owed, 'Made no set-off.', 'The two Indian balances fall under one tax law, so they are set off.'),
+        err(owed - abroad, 'Set off the asset of the branch in place of the Indian one.', 'Only the balances under Indian law belong together.'),
+        err(owed + home, 'Added the Indian asset to the liability.', 'An asset reduces the liability when the two are set off.'),
+        err(home + abroad, 'Gave the total of the two assets.', 'The question asks for the liability that is shown.'),
+      ],
+    };
+  },
+  check: (q) => val(q, 'Liability on depreciation, under Indian tax law') - val(q, 'Asset on unpaid costs, under Indian tax law'),
+});
+
+export const figureTemplates: Template[] = [currentTax, ofTheYear, unpaid, totalExpense, afterTwoYears, newRate, losses, minimumTax, holiday, setOff].map((t) => twoMarks(t as Template));

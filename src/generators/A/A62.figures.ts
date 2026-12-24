@@ -437,4 +437,43 @@ const indAsRefund = figureTemplate({
   check: (q) => ((amounts(q)[1] as number) * grab(q, /After (\d+) years/)) / life(q),
 });
 
-export const figureTemplates: Template[] = [netDepreciation, reducing, released, secondYear, training, reserve, landWithDuty, refundOfRevenue, refundOfAsset, refundOfDeferred, indAsRefund].map((t) => twoMarks(t as Template));
+const reducingRefund = figureTemplate({
+  id: 'A62.book-value-after-a-refund',
+  conceptId: 'c6',
+  difficulty: 'medium',
+  format: RUPEES,
+  build(rng) {
+    const rate = rng.pick([10, 15, 20, 25]);
+    const cost = 1_00_000 * rng.int(12, 50);
+    const grant = (cost * rng.pick([20, 25, 30])) / 100;
+    const keep = 1 - rate / 100;
+    const first = (cost - grant) * keep;
+    const second = first * keep;
+    const answer = second + grant;
+    if (!whole(grant, first, second, cost * keep * keep)) return null;
+    return {
+      text: `${pickCompany(rng)} bought a plant for ${r(cost)} on 1 April 2024 and deducted from it a government grant of ${r(grant)}, received on the same day. Depreciation is ${rate}% a year by the reducing balance method. On 1 April 2026 the whole grant became refundable. Under AS 12, at what amount does the plant stand just after the refund is recorded?`,
+      hints: ['Take the net cost through two years of depreciation first.', 'What does the refund do to the book value?'],
+      working: [
+        { title: '31 March 2025', text: `(${r(cost)} - ${r(grant)}) - ${rate}% = ${r(first)}` },
+        { title: '31 March 2026', text: `${r(first)} - ${rate}% = ${r(second)}` },
+        { title: 'After the refund', text: `${r(second)} + ${r(grant)} = ${r(answer)}` },
+      ],
+      explanation: 'The whole refund is added to the book value. Depreciation is then charged on the new amount in the years to come, and past years are left alone.',
+      answer,
+      errors: [
+        err(cost * keep * keep, 'Worked the past two years again as if there had been no grant.', 'AS 12 adds the refund to the book value and leaves past depreciation alone.', true),
+        err(second, 'Left the refund out.', 'The help that lowered the cost has gone, so the book value rises.'),
+        err(first + grant, 'Charged one year only.', 'From 1 April 2024 to 1 April 2026 is two years.'),
+        err(answer * keep, 'Charged a third year.', 'The question asks for the amount on 1 April 2026, just after the refund.'),
+        err(second - grant, 'Deducted the refund.', 'The receipt lowered the book value, so the refund raises it.'),
+      ],
+    };
+  },
+  check: (q) => {
+    const [cost = NaN, grant = NaN] = amounts(q);
+    return (cost - grant) * (1 - (percents(q)[0] as number) / 100) ** 2 + grant;
+  },
+});
+
+export const figureTemplates: Template[] = [netDepreciation, reducing, released, secondYear, training, reserve, landWithDuty, refundOfRevenue, refundOfAsset, reducingRefund, refundOfDeferred, indAsRefund].map((t) => twoMarks(t as Template));
