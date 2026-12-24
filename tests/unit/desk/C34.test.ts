@@ -75,4 +75,10 @@ describe('worked by hand from the printed figures', () => {
     // A: 1,900 + 480 + 560 or 2,090, plus 20%. B: 2,400 + 3,000 + 3,500 or 330, plus 20%.
     expect(values(s)).toEqual({ rl: 140, rm: 110, al: 3528, am: 5364, bl: 10_680, bm: 6876 });
   });
+
+  it('big order: the offer really is below full cost, as the manager says', () => sweep(unit(2), (s) => {
+    const g = (re: RegExp) => Number(re.exec(s.prompt.text)![1]!.replace(/,/g, ''));
+    const full = g(/variable cost of ₹ ([\d,]+)/) + g(/fixed cost of ₹ ([\d,]+)/) / g(/now sells ([\d,]+)/);
+    expect(g(/offers ₹ ([\d,]+)/)).toBeLessThan(full - 1);
+  }));
 });

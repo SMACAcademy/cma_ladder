@@ -38,6 +38,22 @@ describe('C39 setting a transfer price: templates', () => {
         expect((all - wanted) * (p - v) + wanted * (t - v)).toBe(out * (p - v));
         return t;
       },
+      'C39.least-price-behind-a-cost-plus-price': (q) => {
+        const [price, market, packing] = rs(q) as [number, number, number];
+        const [mark, share] = pc(q) as [number, number];
+        const v = ((price * 100) / (100 + mark)) * (share / 100);
+        return /idle capacity/.test(q.prompt.text) ? v : v + (market - packing - v);
+      },
+      'C39.supply-that-pushes-out-sales-after-tax': (q) => {
+        const [market, local, t, v] = rs(q) as [number, number, number, number];
+        const [home, away] = pc(q) as [number, number];
+        const [all, out, wanted] = [cap(q, /can make ([\d,]+)/), cap(q, /sells ([\d,]+)/), cap(q, /needs ([\d,]+)/)];
+        // Whole profit of both companies under each plan; the final selling price abroad is any figure.
+        const group = (sold: number, sent: number) => ((sold * market + sent * t - (sold + sent) * v) * (100 - home)) / 100 + (wanted * (9000 - (sent > 0 ? t : local)) * (100 - away)) / 100;
+        expect(all - out).toBeGreaterThan(0);
+        expect(all - out).toBeLessThan(wanted);
+        return say('Group profit after tax', Math.round(group(all - wanted, wanted) - group(out, 0)));
+      },
       'C39.most-the-buyer-can-pay': (q) => {
         const [outside, freight, price, own] = rs(q) as [number, number, number, number];
         return own + outside + freight < price ? outside + freight : price - own;
@@ -123,6 +139,7 @@ describe('C39 setting a transfer price: templates', () => {
       ['C39.effect-on-a-third-division', /rises/, 50, 150],
       ['C39.tax-set-against-duty', /rises/, 50, 150],
       ['C39.room-to-agree', /^No price/, 25, 90],
+      ['C39.supply-that-pushes-out-sales-after-tax', /rises/, 50, 150],
       ['C39.high-or-low-price-abroad', /highest/, 40, 95],
       ['C39.high-or-low-price-abroad', /lowest/, 40, 95],
       ['C39.high-or-low-price-abroad', /^Any/, 40, 95],
@@ -130,6 +147,25 @@ describe('C39 setting a transfer price: templates', () => {
       const k = share(id, re);
       expect(k, `${id} ${re}`).toBeGreaterThanOrEqual(lo);
       expect(k, `${id} ${re}`).toBeLessThanOrEqual(hi);
+    }
+  });
+
+  it('a range runs from a figure the supplier could name to one the buyer could, and never backwards', () => {
+    for (let seed = 1; seed <= 300; seed++) {
+      const q = build<McqQuestion>(templates, 'C39.room-to-agree', seed);
+      const [v, cost, market, selling, offer, test] = rs(q) as [number, number, number, number, number, number];
+      for (const o of q.options) {
+        const m = /^From ₹ ([\d,]+) to ₹ ([\d,]+)$/.exec(o.text);
+        if (m === null) continue;
+        const [lo, hi] = [n(m[1]), n(m[2])];
+        expect(lo, `${q.id}: ${o.text}`).toBeLessThan(hi);
+        const e = q.errors.find((x) => x.value === o.id);
+        if (/gap between the two limits/.test(e?.mistake ?? '')) expect([lo, hi]).toEqual([offer + test, market - selling]);
+        else {
+          expect([v, cost, market, market - selling], `${q.id}: ${o.text}`).toContain(lo);
+          expect([offer, offer + test, market], `${q.id}: ${o.text}`).toContain(hi);
+        }
+      }
     }
   });
 

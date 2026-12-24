@@ -53,9 +53,9 @@ function buildOwn(rng: Rng): DeskSheet | null {
     conventions: [`The common fixed cost of the factory is ${inr(common)} a year.`, 'All units made are sold. Prices and costs do not change with the mix.'],
     checkpoints: [
       unitCheck('own', `${names[0]}: units that cover its own fixed cost`, cover[0] as number, 'Its own fixed cost ÷ its contribution per unit. Leave the common cost out.'),
-      unitCheck('e1', 'Break-even point of the firm under the first mix, in units', e1 * size, `Contribution of a batch of ${size} units, then all fixed cost ÷ that, then units.`),
+      unitCheck('e1', 'Break-even point of the firm under the first mix', e1 * size, `Contribution of a batch of ${size} units, then all fixed cost ÷ that, then units.`),
       rupeeCheck('p1', 'Budgeted profit under the first mix', p1, 'Contribution of the units past break-even, or total contribution less all fixed cost.', (o) => ((units - (o.e1 ?? 0)) * b1) / size),
-      unitCheck('e2', 'Break-even point of the firm under the new mix, in units', e2 * size, 'Make a new batch. The fixed cost is the same.'),
+      unitCheck('e2', 'Break-even point of the firm under the new mix', e2 * size, 'Make a new batch. The fixed cost is the same.'),
       rupeeCheck('p2', 'Profit under the new mix', p2, 'The same number of batches at the new contribution, less the same fixed cost.', (o) => ((units - (o.e2 ?? 0)) * b2) / size),
     ],
     answer: [

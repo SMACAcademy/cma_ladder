@@ -80,7 +80,7 @@ function build(rng: Rng): DeskSheet | null {
     ],
     answer: [
       {
-        text: `**(a) Two rankings**\nPer machine hour: ${x} ${share(c, a1)}, ${y} ${share(d, a2)}, so ${lead(c / a1, d / a2)}.\nPer kg of ${stuff}: ${x} ${share(c, b1)}, ${y} ${share(d, b2)}, so ${lead(c / b1, d / b2)}.\nBoth resources can run out, and a ranking by one of them does not see the other. Plans have to be tested against both limits.`,
+        text: `**(a) Two rankings**\nPer machine hour: ${x} ${share(c, a1)}, ${y} ${share(d, a2)}, so ${lead(c / a1, d / a2)}.\nPer kg of ${stuff}: ${x} ${share(c, b1)}, ${y} ${share(d, b2)}, so ${lead(c / b1, d / b2)}.\nThe two rankings disagree. Both resources can run out, and a ranking by one of them does not see the other. Plans have to be tested against both limits.`,
       },
       {
         text: `**(b) The corner plans**\nLet X be ${x} and Y be ${y}.\nHours: ${side(a1, 'X')} + ${side(a2, 'Y')} = ${num(H)}. ${S}: ${side(b1, 'X')} + ${side(b2, 'Y')} = ${num(K)}.\nMultiply the first by ${b2} and the second by ${a2}, and take one from the other: ${side(det, 'X')} = ${num(H * b2)} − ${num(K * a2)} = ${num(H * b2 - K * a2)}.\nSo X = **${num(p)}** and Y = ${a2 === 1 ? `${num(H)} − ${num(a1 * p)}` : `(${num(H)} − ${num(a1 * p)}) ÷ ${a2}`} = **${num(q)}**.`,

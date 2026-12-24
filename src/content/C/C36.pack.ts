@@ -143,7 +143,7 @@ const lesson: LessonBlock[] = [
     type: 'text',
     md: [
       '**The same thing on a graph**',
-      'Put chairs on one axis and stools on the other. Each limit is a straight line, and a plan must lie on or below **both** lines. The plans that fit form an area with corners. From any plan inside it, you can still make more of something, so the best plan is never inside. It is at a corner.',
+      'Put chairs on one axis and stools on the other. Each limit is a straight line, and a plan must lie on or below **both** lines. The plans that fit form an area with corners. From any plan inside it, you can still make more of something, so the best plan is never inside. It is at a corner. Now and then two corners earn the same, and so does every plan on the line between them.',
       '',
       'With two products you can draw this or test the corners by hand. With more products and limits, firms use a method called **linear programming**, and a computer does the search. The idea is the same.',
       '',

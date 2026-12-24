@@ -139,4 +139,10 @@ describe('C36 limiting factors: templates', () => {
     expect(why('C36.best-plan-with-fixed-costs-of-each-product', /^Making both/)).toBeGreaterThan(40);
     expect(why('C36.best-plan-with-fixed-costs-of-each-product', /^Making both/)).toBeLessThan(160);
   });
+
+  it('a plan to buy parts says how many are needed', () => {
+    const texts = Array.from({ length: 100 }, (_, i) => build<McqQuestion>(templates, 'C36.advice-on-a-shortage', i + 1).prompt.text).filter((t) => t.includes('Part K'));
+    expect(texts.length).toBeGreaterThan(0);
+    for (const t of texts) expect(t).toContain('needs 200 of each');
+  });
 });

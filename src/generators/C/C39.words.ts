@@ -18,7 +18,7 @@ const RANGE_FACTS: Fact[] = [
   fact('A buying division pays no more than the part would cost it outside.', 'A buying division pays up to the full cost of the supplying division.', 'If the inside price is higher, its manager can go to the outside firm.'),
   fact('Freight that would be paid on an outside purchase raises the most a buyer can pay.', 'Freight that would be paid on an outside purchase lowers the most a buyer can pay.', 'It is saved when the part comes from inside.'),
   fact('The most a buyer can pay is also limited by what the final product can bear.', 'The most a buyer can pay depends on the outside price and on nothing else.', 'If the product cannot cover the price of the part, the division would stop making it.'),
-  fact('If the least price is above the most price, the transfer should not take place.', 'If the least price is above the most price, the head office should order the transfer.', 'The company earns more when one division sells outside and the other buys outside.'),
+  fact('If the least price is above the most price, the transfer should not take place.', 'If the least price is above the most price, the head office should order the transfer.', 'Each unit transferred would cost the company more than it saves or earns.'),
   fact('Any price between the least and the most gives the company the same gain.', 'The company gains most when the price is at the top of the range.', 'The price within the range only decides how the two divisions share the gain.'),
   fact('The gain to the company on a unit is the most price less the least price.', 'The gain to the company on a unit is the transfer price less the least price.', 'That gap is what the transfer saves. The price chosen splits it between the divisions.'),
   fact('The range should be worked out again when the supplier’s capacity fills up.', 'The range stays the same when the supplier’s capacity fills up.', 'The least price rises as soon as transfers begin to push out other sales.'),
@@ -110,7 +110,7 @@ const SCENES: Scene[] = [
   },
   {
     stem: 'A motor division has idle capacity and refuses to sell motors to the fan division below full cost of ₹ 640. Variable cost is ₹ 480. The fan division can buy them outside at ₹ 560 and is about to do so. What should the managers be shown?',
-    correct: 'Any price from ₹ 480 to ₹ 560 is better for both of them',
+    correct: 'Any price between ₹ 480 and ₹ 560 is better for both of them',
     wrong: [
       wrong('The outside offer is best, as it is below the cost of ₹ 640', 'Took full cost as what the company would save.', 'The fixed cost goes on. Buying at ₹ 560 replaces a cost of ₹ 480.', true),
       wrong('The price of ₹ 640 is right, as fixed cost has to be recovered', 'Held to full cost.', 'At that price the fan division buys outside, and nothing at all is recovered.'),

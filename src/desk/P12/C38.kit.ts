@@ -17,12 +17,12 @@ export interface Two {
 
 const two = (maker: string, user: string, part: string, parts: string, product: string, products: string): Two => ({ maker: `${maker} Division`, user: `${user} Division`, part, parts, product, products });
 const TWOS: Two[] = [
-  two('Engine', 'Mower', 'engine', 'engines', 'lawn mower', 'lawn mowers'),
+  two('Engine', 'Mower', 'petrol engine', 'petrol engines', 'lawn mower', 'lawn mowers'),
   two('Tank', 'Geyser', 'tank', 'tanks', 'geyser', 'geysers'),
   two('Blade', 'Fan', 'blade set', 'blade sets', 'fan', 'fans'),
   two('Lens', 'Projector', 'lens', 'lenses', 'projector', 'projectors'),
   two('Wheel', 'Trolley', 'wheel set', 'wheel sets', 'trolley', 'trolleys'),
-  two('Heater', 'Iron', 'heating plate', 'heating plates', 'iron', 'irons'),
+  two('Heater', 'Iron', 'heating plate', 'heating plates', 'steam iron', 'steam irons'),
   two('Speaker', 'Radio', 'speaker', 'speakers', 'radio', 'radios'),
   two('Drum', 'Washer', 'drum', 'drums', 'washing machine', 'washing machines'),
 ];

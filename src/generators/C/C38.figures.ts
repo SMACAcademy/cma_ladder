@@ -324,17 +324,19 @@ const atMarket = figureTemplate({
       answer,
       errors: maker
         ? [
-            err(Math.abs((units - inside) * price - own), 'Left out the income from transfers.', 'Transfers are income of the division that makes the goods.', true),
+            err((units - inside) * price * (1 - cost / 100), 'Counted the profit on outside sales only.', 'The units transferred earn a profit at the same rate.', true),
+            // Shown only where the slip leaves a profit: a loss must not be printed as one.
+            err((units - inside) * price - own, 'Left out the income from transfers.', 'Transfers are income of the division that makes the goods.'),
             err(used, 'Gave the profit of the other division.', `The question asks for the ${p.maker}.`),
             err(made + used, 'Gave the profit of the company.', 'The question asks for one division.'),
-            err((units - inside) * price * (1 - cost / 100), 'Counted the profit on outside sales only.', 'The units transferred earn a profit at the same rate.'),
+            err(inside * price * (1 - cost / 100), 'Counted the profit on transfers only.', 'The units sold outside earn a profit as well.'),
           ]
         : [
             err(sales - added - (own * pct) / 100, `Charged the units at the cost of the ${p.maker}.`, 'Transfers are recorded at the market price.', true),
             err(made, 'Gave the profit of the other division.', `The question asks for the ${p.user}.`),
             err(made + used, 'Gave the profit of the company.', 'The question asks for one division.'),
             err(sales - added, `Left out the cost of the ${p.parts}.`, 'The units taken in must be paid for in the books.'),
-            err(Math.abs(sales - added - units * price), 'Charged all the units made.', `Only ${pct}% of them came to this division.`),
+            err(sales - added - units * price, 'Charged all the units made.', `Only ${pct}% of them came to this division.`),
           ],
     };
   },
@@ -376,8 +378,8 @@ const whoGains = figureTemplate({
       errors: [
         asks === 'company' ? err(units * b, `Counted the saving of the ${p.user} only.`, `The ${p.maker} gains as well.`, true) : err(units * (a + b), 'Gave the gain of the whole company.', 'The two divisions share it.', true),
         err(units * (asks === 'maker' ? b : a), asks === 'company' ? `Counted the gain of the ${p.maker} only.` : 'Gave the gain of the other division.', `The question asks for ${who}.`),
-        asks === 'user' ? err(units * (a + b - fixed), 'Compared the outside price with full cost.', 'This division pays the transfer price, not the cost.') : err(units * Math.abs((asks === 'maker' ? a : a + b) - fixed), 'Charged the units with a share of fixed cost.', 'The fixed cost is there already and does not change.'),
-        err((units * (a + b)) / 2, 'Split the gain equally.', 'The agreed price decides how the gain is shared.'),
+        asks === 'user' ? err(units * (a + b - fixed), 'Compared the outside price with full cost.', 'This division pays the transfer price, not the cost.') : err(units * ((asks === 'maker' ? a : a + b) - fixed), 'Charged the units with a share of fixed cost.', 'The fixed cost is there already and does not change.'),
+        ...(asks === 'company' ? [] : [err((units * (a + b)) / 2, 'Split the gain equally.', 'The agreed price decides how the gain is shared.')]),
         err(units * (a + b + fixed), 'Added the share of fixed cost to the gain.', 'The fixed cost does not change.'),
       ],
     };
@@ -503,8 +505,10 @@ const dual = figureTemplate({
       errors: [
         err(made + used, 'Added the two reports.', 'The margin on transfers is in both of them.', true),
         err(made + used + twice, 'Added the gap between the two prices.', 'It is counted once too often, so take it out.'),
-        err(Math.abs(made + used - units * (variable + gap)), 'Took out the whole market value of the transfers.', 'Part of it was charged to the other division, and that part cancels.'),
-        err(Math.abs(made + used - units * variable), 'Took out the variable cost of the transfers.', 'That sum is charged and credited, so it cancels already.'),
+        err(made + used - units * (variable + gap), 'Took out the whole market value of the transfers.', 'Part of it was charged to the other division, and that part cancels.'),
+        err(made + used - units * variable, 'Took out the variable cost of the transfers.', 'That sum is charged and credited, so it cancels already.'),
+        err(made, `Gave the profit reported by the ${p.maker}.`, 'The question asks for the whole company.'),
+        err(used, `Gave the profit reported by the ${p.user}.`, 'The question asks for the whole company.'),
       ],
     };
   },

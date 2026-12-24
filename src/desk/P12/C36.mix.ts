@@ -32,11 +32,12 @@ function build(rng: Rng): DeskSheet | null {
   if (at(per, second) - at(per, third) < 2 || at(per, first) - at(per, second) < 2 || at(plan, second) !== units2 || at(plan, third) !== promise) return null;
   if (total(free, hours) !== haveH || at(free, third) !== 0 || haveK === haveH || best - kept < 200 || !clean(best, kept, gain) || extra % at(hours, second) !== 0) return null;
   const [n1, n2, n3] = [first, second, third].map((i) => g.names[i] as string) as [string, string, string];
+  const Stuff = g.stuff.charAt(0).toUpperCase() + g.stuff.slice(1);
   const fixed = 10_000 * Math.max(1, Math.round((kept * (0.5 + 0.3 * rng.next())) / 10_000));
 
   return {
     prompt: {
-      text: `${g.firm} makes three products. For next month it has ${num(haveH)} machine hours and ${num(haveK)} kg of steel. Fixed cost is ${inr(fixed)} a month. The firm has promised a shop ${num(promise)} ${lower(n3)}, which are part of the demand shown.\n\n(a) Show which resource limits the output of the month.\n(b) Work out the mix that earns the most while the promise is kept, and the profit it gives.\n(c) What does the promise cost the firm in profit?\n(d) The machines can be run ${num(extra)} hours longer in the month, at ${inr(premium)} an hour above the normal running cost. Should the firm do so, and by how much would profit change?`,
+      text: `${g.firm} makes three products. For next month it has ${num(haveH)} machine hours and ${num(haveK)} kg of ${g.stuff}. Fixed cost is ${inr(fixed)} a month. The firm has promised a shop ${num(promise)} ${lower(n3)}, which are part of the demand shown.\n\n(a) Show which resource limits the output of the month.\n(b) Work out the mix that earns the most while the promise is kept, and the profit it gives.\n(c) What does the promise cost the firm in profit?\n(d) The machines can be run ${num(extra)} hours longer in the month, at ${inr(premium)} an hour above the normal running cost. Should the firm do so, and by how much would profit change?`,
       tables: [
         {
           head: ['Per unit', ...g.names],
@@ -44,7 +45,7 @@ function build(rng: Rng): DeskSheet | null {
             ['Selling price', ...each.map((c, i) => inr(c + at(variable, i)))],
             ['Variable cost', ...variable.map(inr)],
             ['Machine hours', ...hours.map(String)],
-            ['Steel (kg)', ...kg.map(String)],
+            [`${Stuff} (kg)`, ...kg.map(String)],
             ['Demand for the month (units)', ...demand.map(num)],
           ],
         },
@@ -63,7 +64,7 @@ function build(rng: Rng): DeskSheet | null {
       {
         text: '**(a) The limiting factor**',
         tables: [
-          statement('Need of the whole demand', ['Machine hours', 'Steel (kg)'], [
+          statement('Need of the whole demand', ['Machine hours', `${Stuff} (kg)`], [
             ...g.names.map((x, i): [string, number, number] => [`${x}, ${num(at(demand, i))} units`, at(demand, i) * at(hours, i), at(demand, i) * at(kg, i)]),
             ['**Needed**', needH, needK],
             ['Available', haveH, haveK],
@@ -71,7 +72,7 @@ function build(rng: Rng): DeskSheet | null {
           ]),
         ],
       },
-      { text: 'Machine hours are the limiting factor. There is enough steel for the whole demand, so the kilograms per unit play no part in the ranking.' },
+      { text: `Machine hours are the limiting factor. There is enough ${g.stuff} for the whole demand, so the kilograms per unit play no part in the ranking.` },
       {
         text: '**(b) The best mix with the promise kept**',
         tables: [
@@ -98,7 +99,7 @@ function build(rng: Rng): DeskSheet | null {
       },
     ],
     guide: [
-      step(1, `Needs of the whole demand set against both resources: machine hours short by ${num(needH - haveH)}, and steel enough`),
+      step(1, `Needs of the whole demand set against both resources: machine hours short by ${num(needH - haveH)}, and ${g.stuff} enough`),
       step(1, `Contribution per machine hour, and the ranking ${n1}, ${n2}, ${n3}`),
       step(1, `${num(promise)} ${lower(n3)} put in first, then ${num(at(plan, first))} ${lower(n1)}`),
       step(1, `${num(units2)} ${lower(n2)} from the hours left, a contribution of ${inr(kept)}, and the ${kept >= fixed ? 'profit' : 'loss'} after fixed cost`),
@@ -107,7 +108,7 @@ function build(rng: Rng): DeskSheet | null {
       step(1, `Gain of ${inr(gain)}, after the extra running cost`),
     ],
     watch: [
-      'Do not rank by contribution per kilogram. Steel is not short.',
+      `Do not rank by contribution per kilogram. ${Stuff} is not short.`,
       `The new hours are worth what they earn on ${lower(n2)}, and not on ${lower(n1)}.`,
       'Take the promised units out of the demand before you use the ranking, so that they are not made twice.',
     ],
@@ -115,9 +116,10 @@ function build(rng: Rng): DeskSheet | null {
 }
 
 function verify(s: DeskSheet): boolean {
+  const material = s.prompt.tables?.[0]?.rows.find((r) => r[0]?.endsWith(' (kg)'))?.[0] ?? '';
   const row = (l: string) => [1, 2, 3].map((c) => figure(s, l, c));
-  const [price, cost, hours, kg, demand] = ['Selling price', 'Variable cost', 'Machine hours', 'Steel (kg)', 'Demand for the month (units)'].map(row) as [number[], number[], number[], number[], number[]];
-  const [H, K] = [grab(s, /has ([\d,]+) machine/), grab(s, /and ([\d,]+) kg of steel/)];
+  const [price, cost, hours, kg, demand] = ['Selling price', 'Variable cost', 'Machine hours', material, 'Demand for the month (units)'].map(row) as [number[], number[], number[], number[], number[]];
+  const [H, K] = [grab(s, /has ([\d,]+) machine/), grab(s, /and ([\d,]+) kg of /)];
   const fixed = grab(s, /Fixed cost is ₹ ([\d,]+)/);
   const [more, premium] = [grab(s, /run ([\d,]+) hours longer/), grab(s, /at ₹ ([\d,]+) an hour above/)];
   const heads = s.prompt.tables?.[0]?.head ?? [];

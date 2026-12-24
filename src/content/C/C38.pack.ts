@@ -122,7 +122,7 @@ const lesson: LessonBlock[] = [
       '- **Refusing an order.** The exporter’s ₹ 2,300 looks like a loss at a transfer price of ₹ 1,000, and is a gain at ₹ 600.',
       '- **Selling too few.** If the part looks dear, the receiving manager sets a high selling price and is content with a small quantity.',
       '',
-      'Now change one fact: the Frame Division is **busy**, and outsiders take every frame at ₹ 1,000. A frame sent inside gives up ₹ 1,000. The market price is then the true cost to the company, and the refusals above are right. So look at **capacity** before you judge a price.',
+      'Now change one fact: the Frame Division is **busy**, and outsiders take every frame at ₹ 1,000. A frame sent inside gives up ₹ 1,000. The market price is then the true cost to the company. Buying outside at ₹ 850 now pays, and so does refusing the exporter. So look at **capacity** before you judge a price.',
     ].join('\n'),
   },
   {

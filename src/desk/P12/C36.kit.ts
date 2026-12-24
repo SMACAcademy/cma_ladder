@@ -6,17 +6,19 @@ export { grab, rupeeCheck, statement, unitCheck, type Row } from '../P08/C22.kit
 
 export interface Goods {
   firm: string;
+  /** The material that all three products take. */
+  stuff: string;
   names: readonly [string, string, string];
 }
 const GOODS: Goods[] = [
-  { firm: 'Nilima Kitchenware', names: ['Kettles', 'Steamers', 'Trays'] },
-  { firm: 'Harit Garden Tools', names: ['Spades', 'Rakes', 'Shears'] },
-  { firm: 'Surya Lights', names: ['Lanterns', 'Lamps', 'Torches'] },
-  { firm: 'Vasant Furniture', names: ['Desks', 'Shelves', 'Benches'] },
-  { firm: 'Megha Rainwear', names: ['Raincoats', 'Umbrellas', 'Gumboots'] },
-  { firm: 'Tarang Sports', names: ['Bats', 'Stumps', 'Pads'] },
-  { firm: 'Lipi Stationery', names: ['Files', 'Folders', 'Registers'] },
-  { firm: 'Dhara Pumps', names: ['Hand pumps', 'Foot pumps', 'Valves'] },
+  { firm: 'Nilima Kitchenware', stuff: 'steel', names: ['Kettles', 'Steamers', 'Trays'] },
+  { firm: 'Harit Garden Tools', stuff: 'steel', names: ['Spades', 'Rakes', 'Shears'] },
+  { firm: 'Surya Lights', stuff: 'brass', names: ['Lanterns', 'Lamps', 'Torches'] },
+  { firm: 'Vasant Furniture', stuff: 'wood', names: ['Desks', 'Shelves', 'Benches'] },
+  { firm: 'Megha Rainwear', stuff: 'rubber', names: ['Raincoats', 'Umbrellas', 'Gumboots'] },
+  { firm: 'Tarang Sports', stuff: 'wood', names: ['Bats', 'Stumps', 'Pads'] },
+  { firm: 'Lipi Stationery', stuff: 'paper', names: ['Files', 'Folders', 'Registers'] },
+  { firm: 'Dhara Pumps', stuff: 'steel', names: ['Hand pumps', 'Foot pumps', 'Valves'] },
 ];
 export const pickGoods = (rng: Rng): Goods => rng.pick(GOODS);
 export const at = (xs: readonly number[], i: number): number => xs[i] as number;

@@ -98,6 +98,55 @@ const partSpare = figureTemplate({
   },
 });
 
+const behindCostPlus = figureTemplate({
+  id: 'C39.least-price-behind-a-cost-plus-price',
+  conceptId: 'c1',
+  difficulty: 'medium',
+  format: RUPEES,
+  build(rng) {
+    const [f, p] = [pickFirm(rng), pickPair(rng)];
+    const full = rng.bool();
+    const [cost, mark, share] = [20 * rng.int(8, 24), rng.pick([10, 15, 20, 25, 30]), rng.pick([60, 65, 70, 75, 80])];
+    const price = (cost * (100 + mark)) / 100;
+    const variable = (cost * share) / 100;
+    const packing = rng.int(6, 24);
+    const market = price + rng.int(0, 40);
+    if (!whole(price, variable) || market - packing <= cost) return null;
+    const answer = full ? market - packing : variable;
+    return {
+      text: `The ${p.maker} of ${f} transfers ${p.parts} to the ${p.user} at full cost plus ${mark}% of cost, which comes to ${rupees(price)} each. Of the full cost, ${share}% is variable and the rest is fixed. Outside, a ${p.part} sells at ${rupees(market)}. Each outside sale also needs packing of ${rupees(packing)}, which is not in the cost above and is not needed on a transfer. ${full ? `The ${p.maker} is full and can sell all it makes outside.` : `The ${p.maker} has idle capacity, enough for the ${p.user}, and outside buyers want no more.`} What is the least transfer price that leaves the ${p.maker} no worse off?`,
+      hints: ['Go back from the price to full cost, and from full cost to variable cost.', 'Is an outside sale given up?'],
+      working: [
+        { title: 'Full cost', text: `${rupees(price)} ÷ ${1 + mark / 100} = ${rupees(cost)}` },
+        { title: 'Variable cost', text: `${share}% of ${rupees(cost)} = ${rupees(variable)}` },
+        full
+          ? { title: 'Least price', text: `${rupees(variable)} + contribution lost (${rupees(market)} − ${rupees(packing)} − ${rupees(variable)}) = ${rupees(answer)}` }
+          : { title: 'Least price', text: `Variable cost ${rupees(variable)} + contribution lost, nil = ${rupees(answer)}` },
+      ],
+      explanation: full ? `Each transfer gives up an outside sale that leaves ${rupees(answer)} after packing. The way the present price was built does not matter.` : 'With idle capacity a transfer costs the division only the variable cost. The fixed part and the mark-up are no part of the least price.',
+      answer,
+      errors: full
+        ? [
+            err(variable, 'Took variable cost alone.', `The ${p.maker} is full, so each transfer also gives up the contribution of an outside sale.`, true),
+            err(market, 'Took the full outside price.', `Packing of ${rupees(packing)} is saved on a transfer.`),
+            err(cost, 'Took full cost.', 'What counts is the outside sale given up.'),
+            err(variable + market - packing - cost, 'Added the profit on an outside sale, not the contribution.', 'The fixed cost goes on, so the whole contribution is lost.'),
+          ]
+        : [
+            err(cost, 'Took off the mark-up and stopped at full cost.', 'The fixed part of the cost is there with or without the transfer.', true),
+            err((price * share) / 100, `Took ${share}% of the transfer price.`, `The ${share}% is a part of cost, so take off the mark-up first.`),
+            err(market - packing, 'Counted a lost outside sale.', 'No outside sale is lost while capacity is idle.'),
+            err(cost - variable, 'Gave the fixed part of the cost.', 'It is the variable part that a transfer adds.'),
+          ],
+    };
+  },
+  check: (q) => {
+    const [price = NaN, market = NaN, packing = NaN] = amounts(q);
+    const [mark = NaN, share = NaN] = percents(q);
+    return q.prompt.text.includes('is full') ? market - packing : ((price / (100 + mark)) * 100 * share) / 100;
+  },
+});
+
 // ---------------------------------------------------------------- c3: the most price
 
 const mostPrice = figureTemplate({
@@ -142,7 +191,7 @@ const mostPrice = figureTemplate({
 // ---------------------------------------------------------------- c4: the range, and the gain
 
 const NONE = 'No price suits both divisions';
-const range = (lo: number, hi: number) => `From ${rupees(Math.min(lo, hi))} to ${rupees(Math.max(lo, hi))}`;
+const range = (lo: number, hi: number) => `From ${rupees(lo)} to ${rupees(hi)}`;
 const roomToAgree = computedTextTemplate({
   id: 'C39.room-to-agree',
   conceptId: 'c4',
@@ -157,14 +206,18 @@ const roomToAgree = computedTextTemplate({
     const most = offer + inspect;
     if (Math.abs(most - least) < 6 || offer === market || offer <= variable + fixed || Math.abs(most - market) < 2) return null;
     const exists = most > least;
-    const key = full
-      ? err(range(variable, most), 'Took variable cost as the least price.', `The ${p.maker} is full, so each transfer gives up an outside sale.`, true)
-      : err(range(market - selling, most), 'Counted a lost outside sale in the least price.', `The ${p.maker} has idle capacity, so no sale is lost.`, true);
-    const errors: CommonError<string>[] = [key];
-    if (exists) errors.push(err(NONE, 'Set the least price above the most price.', `The ${p.maker} can accept ${rupees(least)}, and the ${p.user} can pay up to ${rupees(most)}.`));
-    else errors.push(err(range(most, least), 'Took the gap between the two limits as a range.', `The least the ${p.maker} can accept is above the most the ${p.user} would pay.`));
-    errors.push(err(range(full ? least : variable, offer), `Left out the cost of testing parts bought outside.`, 'It is saved when the part is made inside, so the buyer can pay that much more.'));
-    errors.push(err(range(full ? market : variable + fixed, most), full ? 'Left out the selling cost that a transfer saves.' : 'Took full cost as the least price.', full ? 'The supplier is as well off at the outside price less this cost.' : 'The fixed cost does not change with the transfer.'));
+    const noSale = `The ${p.maker} has idle capacity, so no sale is lost.`;
+    const errors: CommonError<string>[] = [];
+    // Each slip moves one limit. Where that leaves the least price above the most, the slip gives no range at all.
+    if (full) errors.push(err(range(variable, most), 'Took variable cost as the least price.', `The ${p.maker} is full, so each transfer gives up an outside sale.`, true));
+    else if (market - selling < most) errors.push(err(range(market - selling, most), 'Counted a lost outside sale in the least price.', noSale, true));
+    else errors.push(err(NONE, 'Counted a lost outside sale, which puts the least price above the most.', noSale, true), err(range(variable, market), `Took the outside price of the ${p.maker} as the most price.`, `The ${p.user} can have the part from the other firm for ${rupees(most)}, tested.`));
+    if (!exists) errors.push(err(range(most, least), 'Took the gap between the two limits as a range.', `The least the ${p.maker} can accept is above the most the ${p.user} would pay.`));
+    else if (full || market - selling < most) errors.push(err(NONE, 'Set the least price above the most price.', `The ${p.maker} can accept ${rupees(least)}, and the ${p.user} can pay up to ${rupees(most)}.`));
+    if (offer > least) errors.push(err(range(least, offer), 'Left out the cost of testing parts bought outside.', 'It is saved when the part is made inside, so the buyer can pay that much more.'));
+    else errors.push(err(range(variable, offer), 'Took variable cost as the least price, and left out the cost of testing.', `The ${p.maker} gives up an outside sale on each unit, and the ${p.user} saves the testing.`));
+    if (full && market < most) errors.push(err(range(market, most), 'Left out the selling cost that a transfer saves.', 'The supplier is as well off at the outside price less this cost.'));
+    else errors.push(err(range(variable + fixed, most), 'Took full cost as the least price.', full ? 'What counts is the outside sale given up, and not a share of fixed cost.' : 'The fixed cost does not change with the transfer.'));
     const correct = exists ? range(least, most) : NONE;
     if (new Set([correct, ...errors.map((e) => e.value)]).size < 5) return null;
     return {
@@ -410,7 +463,7 @@ const thirdDivision = computedTextTemplate({
     ], GROUP, { mistake: 'Worked out the difference but turned its direction round.', why: 'Set what two divisions gain against what the third one loses.' });
     if (options === null) return null;
     return {
-      text: `The ${p.user} of ${f} buys ${count(units)} ${p.parts} a year from an outside firm at ${rupees(offer)}. In return, for each ${p.part} it sells, that firm buys one item from the company’s Tools Division, which earns ${rupees(z)} on it. The ${p.maker} has idle capacity. It could supply the ${p.parts} at a transfer price of ${rupees(price)}, and its variable cost is ${rupees(variable)}. If the ${p.user} moves its orders to the ${p.maker}, the outside firm will stop buying from the Tools Division. What is the effect on the company for a year?`,
+      text: `The ${p.user} of ${f} buys ${count(units)} ${p.parts} a year from an outside firm at ${rupees(offer)}. In return, for each ${p.part} it sells, that firm buys one item from the company’s Tools Division, which earns a contribution of ${rupees(z)} on it. The ${p.maker} has idle capacity. It could supply the ${p.parts} at a transfer price of ${rupees(price)}, and its variable cost is ${rupees(variable)}. If the ${p.user} moves its orders to the ${p.maker}, the outside firm will stop buying from the Tools Division. What is the effect on the company for a year?`,
       hints: ['Three divisions are touched. Work out the change in each.'],
       working: [
         { title: `Gain of the ${p.maker}`, text: `${rupees(price)} − ${rupees(variable)} = ${rupees(a)} a unit` },
@@ -537,8 +590,8 @@ const buyFromGroup = figureTemplate({
     if (a === b) return null;
     const answer = (units * (a * (100 - home) + b * (100 - away))) / 100;
     return {
-      text: `A company owned abroad by ${f} buys ${count(units)} ${g} a year from a local maker at a price equal to ${rupees(variable + a + b)}. ${f} has idle capacity and can supply them at a transfer price of ${rupees(variable + a)}. Its variable cost, with freight, is ${rupees(variable)}. Profit is taxed at ${home}% at home and at ${away}% abroad. By how much would the yearly profit of the group after tax rise if the supply came from home?`,
-      conventions: [RATES, 'There is no import duty.'],
+      text: `A company owned abroad by ${f} buys ${count(units)} ${g} a year from a local maker at a price equal to ${rupees(variable + a + b)}. ${f} has enough idle capacity and can supply them all at a transfer price of ${rupees(variable + a)}. Its variable cost, with freight, is ${rupees(variable)}. Profit is taxed at ${home}% at home and at ${away}% abroad. By how much would the yearly profit of the group after tax rise if the supply came from home?`,
+      conventions: [RATES, 'Both tax offices accept the transfer price. There is no import duty.'],
       hints: ['Work out the gain of each company, and tax each at its own rate.'],
       working: [
         { title: 'At home', text: `${count(units)} × (${rupees(variable + a)} − ${rupees(variable)}) = ${rupees(units * a)}, less ${home}% = ${rupees((units * a * (100 - home)) / 100)}` },
@@ -561,6 +614,60 @@ const buyFromGroup = figureTemplate({
     const [home = NaN, away = NaN] = percents(q);
     const units = grab(q, /buys ([\d,]+) /);
     return units * (price - variable) * (1 - home / 100) + units * (local - price) * (1 - away / 100);
+  },
+});
+
+const AFTER = either('Group profit after tax rises', 'Group profit after tax falls');
+const switchSupplier = computedTextTemplate({
+  id: 'C39.supply-that-pushes-out-sales-after-tax',
+  conceptId: 'c7',
+  difficulty: 'complex',
+  build(rng) {
+    const [f, g] = [pickFirm(rng), rng.pick(GOODS)];
+    const [home, away] = rng.shuffle([15, 20, 25, 30, 35, 40]).slice(0, 2) as [number, number];
+    const wanted = rng.step(2000, 8000, 1000);
+    const spare = wanted * rng.pick([0.2, 0.25, 0.4, 0.5, 0.6, 0.75]);
+    const outside = wanted + rng.step(4000, 12_000, 1000);
+    const lost = wanted - spare;
+    const variable = rng.step(150, 400, 10);
+    const [each, onTransfer, local] = [rng.step(60, 180, 5), rng.step(20, 120, 5), rng.step(20, 120, 5)];
+    if (each === onTransfer || local === onTransfer || local === each || spare % 50 !== 0) return null;
+    const [here, there] = [wanted * onTransfer - lost * each, wanted * (local - onTransfer)];
+    const after = (a: number, b: number) => (a * (100 - home) + b * (100 - away)) / 100;
+    const net = after(here, there);
+    if (here === 0 || Math.abs(net) < 5000) return null;
+    const options = signedErrors(rng, net, [
+      err(after(wanted * onTransfer, there), 'Left out the outside sales that are pushed out.', `Only ${count(spare)} units fit the idle capacity, so ${count(lost)} outside sales are lost.`, true),
+      err(here + there, 'Left out the tax.', 'The question asks for profit after tax.'),
+      err(after(wanted * (onTransfer - each), there), 'Took every unit supplied as an outside sale lost.', `${count(spare)} of the units use idle capacity.`),
+      err(after(here, 0), 'Counted the company at home only.', 'The cost of the company abroad changes too.'),
+      err((here * (100 - away) + there * (100 - home)) / 100, 'Exchanged the two tax rates.', 'Each change is taxed at the rate of its own country.'),
+    ], AFTER, { mistake: 'Worked out the difference but turned its direction round.', why: 'Set the change at home against the change abroad, each after its own tax.' });
+    if (options === null) return null;
+    const change = (n: number) => (n < 0 ? `a fall of ${rupees(-n)}` : `a rise of ${rupees(n)}`);
+    const taxed = (n: number, t: number) => `${change(n)} before tax, and of ${rupees((Math.abs(n) * (100 - t)) / 100)} after ${t}% tax`;
+    return {
+      text: `${f} can make ${count(outside + spare)} ${g} a year. It sells ${count(outside)} to outside buyers at ${rupees(variable + each)}. A company it owns abroad needs ${count(wanted)} a year and buys them from a local maker at a price equal to ${rupees(variable + local)}. It is suggested that ${f} supply all ${count(wanted)} at a transfer price of ${rupees(variable + onTransfer)}, and give up outside sales where it has to. Its variable cost is ${rupees(variable)} on every unit, sold or transferred. Profit is taxed at ${home}% at home and at ${away}% abroad. What is the effect in a year?`,
+      conventions: ['Tax is charged on the profit of each company at the rate of its own country. Both make a profit before and after the change.', 'Both tax offices accept the transfer price. There is no import duty.'],
+      hints: ['How many outside sales have to be given up?', 'Work out the change in each company, and tax each at its own rate.'],
+      working: [
+        { title: 'Outside sales lost', text: `${count(wanted)} − ${count(spare)} units of idle capacity = ${count(lost)}` },
+        { title: 'At home', text: `${count(wanted)} × ${rupees(onTransfer)} − ${count(lost)} × ${rupees(each)}: ${taxed(here, home)}` },
+        { title: 'Abroad', text: `${count(wanted)} units at ${rupees(variable + onTransfer)} and not ${rupees(variable + local)}: ${taxed(there, away)}` },
+        { title: 'Group', text: `${change(net)} after tax` },
+      ],
+      explanation: `${AFTER(net)}. The lost outside sales count at home, the change in price paid counts abroad, and each is taxed at its own rate before the two are put together.`,
+      correct: AFTER(net),
+      errors: options,
+    };
+  },
+  check: (q) => {
+    const [market = NaN, local = NaN, price = NaN, variable = NaN] = amounts(q);
+    const [home = NaN, away = NaN] = percents(q);
+    const [all, sold, wanted] = [grab(q, /can make ([\d,]+)/), grab(q, /sells ([\d,]+) to/), grab(q, /needs ([\d,]+) a year/)];
+    const left = all - wanted;
+    const atHome = left * (market - variable) + wanted * (price - variable) - sold * (market - variable);
+    return AFTER((atHome * (100 - home) + wanted * (local - price) * (100 - away)) / 100);
   },
 });
 
@@ -617,7 +724,6 @@ const groupProfit = figureTemplate({
   },
 });
 
-const AFTER = either('Group profit after tax rises', 'Group profit after tax falls');
 const taxAgainstDuty = computedTextTemplate({
   id: 'C39.tax-set-against-duty',
   conceptId: 'c7',
@@ -708,5 +814,5 @@ const armsLength = figureTemplate({
 });
 
 export const figureTemplates: Template[] = [
-  ...[leastPrice, partSpare, mostPrice, roomToAgree, gainFromTransfer, scarceHour, hoursDiverted, bestPlan, thirdDivision, taxMoved, whichEnd, buyFromGroup, groupProfit, taxAgainstDuty, armsLength].map((t) => twoMarks(t)),
+  ...[leastPrice, partSpare, behindCostPlus, mostPrice, roomToAgree, gainFromTransfer, scarceHour, hoursDiverted, bestPlan, thirdDivision, taxMoved, whichEnd, buyFromGroup, switchSupplier, groupProfit, taxAgainstDuty, armsLength].map((t) => twoMarks(t)),
 ];

@@ -57,6 +57,10 @@ describe('answers hold together over many seeds', () => {
     expect(Math.min(way.rises, way.falls), JSON.stringify(way)).toBeGreaterThan(40);
   });
 
+  it('the article before a product or a part is right', () => {
+    for (const k of [1, 2, 3]) sweep(unit(k), (s) => expect(`${s.prompt.text} ${all(s)}`).not.toMatch(/\b[Aa] [aeio]\w+/));
+  });
+
   it('theory: both forms', () => {
     const asked = new Set<boolean>();
     sweep(unit(4), (s) => asked.add(s.prompt.text.includes('general rule')));

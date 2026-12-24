@@ -55,7 +55,7 @@ const checks: WrittenQuestion[] = [
     conceptId: 'c7',
     difficulty: 'medium',
     text: 'Revati Cycles raises its price to the company abroad by ₹ 100 a frame. Import duty there is 20%, not 10%. What happens to group profit after tax?',
-    conventions: ['2,000 frames a year. Tax is 25% at home and 35% abroad. Duty is deducted before tax is worked out abroad.'],
+    conventions: ['2,000 frames a year. Tax is 25% at home and 35% abroad. Duty is deducted before tax is worked out abroad.', 'Both tax offices accept the price, and both companies make a profit.'],
     hints: ['Tax saved on the profit moved is still ₹ 20,000.'],
     working: 'Extra duty: 20% of ₹ 2,00,000 = ₹ 40,000, or ₹ 26,000 after 35% tax relief. Tax saved: ₹ 20,000.',
     explanation: 'It falls by ₹ 6,000. At this rate of duty a lower price is better, though tax alone would favour a higher one.',
@@ -84,14 +84,14 @@ const lesson: LessonBlock[] = [
       '- the cost of the part **outside**, with freight, testing and other buying costs;',
       '- what the **final product can bear**: its selling price less the buyer’s own variable cost.',
       '',
-      'If the most is above the least, a transfer pays the company, and any price between them suits both managers. If not, it is better for the company that they deal outside.',
+      'If the most is above the least, a transfer pays the company, and any price between them suits both managers. If not, there should be no transfer: the company does better when each deals outside, or leaves the unit unmade if there is no outside deal worth having.',
     ].join('\n'),
   },
   {
     type: 'example',
     title: 'Worked example: one frame, four states of capacity',
     md: [
-      `A frame costs ₹ 600 to make. Outside it sells at ₹ 1,000, less ₹ 60 of selling cost that a transfer does not need. So an outside sale brings a contribution of ${r(LOST)}. The Cycle Division can buy a like frame at ₹ 980 plus ₹ 30 freight. A cycle leaves ₹ 1,500 for the frame, so the outside cost of ${r(MOST)} is the lower limit of the two and is **the most** it will pay.`,
+      `A frame costs ₹ 600 to make. Outside it sells at ₹ 1,000, less ₹ 60 of selling cost that a transfer does not need. So an outside sale brings a contribution of ${r(LOST)}. The Cycle Division can buy a like frame at ₹ 980 plus ₹ 30 freight. A cycle leaves ₹ 1,500 for the frame, so the outside cost of ${r(MOST)} is the lower of the two and so **the most** it will pay.`,
       '',
       'The least price depends on what the Frame Division would do with its capacity:',
       '- **Partly idle.** The Cycle Division wants 1,000 frames, and only 400 fit the idle capacity. The other 600 push out sales: 600 × ₹ 340 ÷ 1,000 = ₹ 204 on each frame.',
@@ -113,7 +113,7 @@ const lesson: LessonBlock[] = [
     type: 'steps',
     title: 'From the range to the best plan',
     steps: [
-      { title: 'The gain does not depend on the price', md: `With idle capacity, each frame made inside saves the company ₹ 1,010 − ₹ 600 = ${r(MOST - LEAST.idle)}. At a transfer price of ₹ 700, ₹ 100 of it goes to the Frame Division and ₹ 310 to the Cycle Division. At ₹ 900 it is the other way about. The total is the same.` },
+      { title: 'The gain does not depend on the price', md: `With idle capacity, each frame made inside saves the company ₹ 1,010 − ₹ 600 = ${r(MOST - LEAST.idle)}. At a transfer price of ₹ 700, ₹ 100 of it goes to the Frame Division and ₹ 310 to the Cycle Division. At ₹ 900 the shares are ₹ 300 and ₹ 110. The total is the same.` },
       { title: 'A market that takes only so much', md: 'Suppose the Frame Division can make 10,000 frames, and outsiders take only 7,000 at ₹ 1,000. To sell all outside, the price of every frame would have to come down. List the plans: all inside, some outside and the rest inside, or all outside at the lower price. Work out the contribution of the **company** under each.' },
       { title: 'Which product gives way?', md: 'If hours are short and the supplier has several products, rank them by contribution per hour. The transfer takes its hours from the **last product being made**, not from the best one, and not from one that is not made at all.' },
       { title: 'Look for a third division', md: 'An outside supplier may also be a customer. If it buys goods from another division only because it sells parts to this one, a transfer loses that contribution too. The whole company decides, not the two divisions that bargain.' },
@@ -138,6 +138,9 @@ const lesson: LessonBlock[] = [
   {
     type: 'text',
     md: [
+      '**A new supply across a border**',
+      'The company abroad may ask to be supplied from home and not by a local maker. Work out the change in each company’s profit, with any outside sales that are pushed out at home. Tax each change at the rate of its own country, and only then add the two. A plan that pays before tax may not pay after it.',
+      '',
       '**What limits a price across a border?**',
       'A group is not free to choose any price. The usual test is the **arm’s length** price: what two firms with no link would have agreed for the same deal. Suppose that other cycle makers abroad pay ₹ 1,150 for a frame, with ₹ 40 of freight and ₹ 30 of warranty in it. A group company that gets neither should pay about ₹ 1,080. If it was charged ₹ 1,000, the tax office at home may add ₹ 80 a frame to the profit it taxes. How each country applies the test is a matter for its tax law.',
       '',
@@ -165,10 +168,11 @@ const card = cardMaker(T);
 const cards = [
   card('c1', 'General rule for the least transfer price', 'Variable cost of the unit + contribution given up because of the transfer.', '₹ 600 + ₹ 340 = ₹ 940 for a full plant.', 'Adding a share of fixed cost.'),
   card('c1', 'Quick form for a full supplier', 'Outside price less the selling cost that a transfer saves.', '₹ 1,000 − ₹ 60 = ₹ 940.', 'Taking the full outside price.'),
+  card('c1', 'Finding variable cost inside a cost-plus price', 'Divide the price by 1 + the mark-up to reach full cost. Then take the variable part of full cost.', '₹ 900 at cost plus 25%, with 60% of cost variable: ₹ 900 ÷ 1.25 = ₹ 720, and 60% of it is ₹ 432.', 'Taking 60% of the price itself.'),
   card('c2', 'Least price with idle capacity', 'Variable cost, with any extra cost of the transfer. Nothing is given up.', 'A frame made in idle time: ₹ 600.', 'Adding the contribution of an outside sale that is not lost.'),
   card('c2', 'Least price when only part of the order fits', 'Variable cost + (outside sales lost × contribution of each) ÷ units transferred.', '₹ 600 + 600 × ₹ 340 ÷ 1,000 = ₹ 804.', 'Charging every unit with a lost sale.'),
   card('c3', 'The most a buying division can pay', 'The lower of the outside price with all buying costs, and the final selling price less the buyer’s own variable cost.', 'Lower of ₹ 980 + ₹ 30 and ₹ 1,500: ₹ 1,010.', 'Leaving out freight and testing.'),
-  card('c4', 'When should a transfer take place?', 'When the most price is above the least price. If it is below, both divisions should deal outside.', 'Least ₹ 940, most ₹ 930: no transfer.', 'Ordering a transfer to “keep the work inside”.'),
+  card('c4', 'When should a transfer take place?', 'When the most price is above the least price. If it is below, the company does better without the transfer.', 'Least ₹ 940, most ₹ 930: no transfer.', 'Ordering a transfer to “keep the work inside”.'),
   card('c4', 'Gain to the company from one transfer', 'Most price − least price. The transfer price only shares it.', '₹ 1,010 − ₹ 600 = ₹ 410.', 'Thinking that a price in the middle earns more.'),
   card('c5', 'Opportunity cost when hours are short', 'Hours the part takes × contribution per hour on the product that gives way.', '3 h × ₹ 170 = ₹ 510.', 'Adding the contribution of one unit of the other product.'),
   card('c5', 'Which product gives way to a transfer?', 'The last one being made in the ranking by contribution per hour.', 'A at ₹ 24, B at ₹ 21 and part of C at ₹ 16 an hour: C gives way.', 'Taking the hours from the best product.'),
@@ -269,7 +273,7 @@ const ladder = [
   }),
   questionLevel(T, 4, 'practice', 'First figures', 10, 0.7, { kinds: ['mcq'], difficulty: ['easy'] }),
   questionLevel(T, 5, 'guided', 'The least and the most', 8, 0.7, {
-    templateIds: ['C39.least-price-for-the-supplier', 'C39.least-price-with-some-idle-capacity', 'C39.most-the-buyer-can-pay', 'C39.room-to-agree'],
+    templateIds: ['C39.least-price-for-the-supplier', 'C39.least-price-with-some-idle-capacity', 'C39.least-price-behind-a-cost-plus-price', 'C39.most-the-buyer-can-pay', 'C39.room-to-agree'],
   }, { hintsOpen: true }),
   questionLevel(T, 6, 'medium', 'Hours, plans and other divisions', 10, 0.7, {
     templateIds: ['C39.price-when-hours-are-short', 'C39.effect-on-a-third-division', 'C39.room-to-agree', 'C39.company-gain-when-the-supplier-is-full'],

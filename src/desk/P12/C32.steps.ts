@@ -8,6 +8,7 @@ import { agrees, clean, inr, num, step, unitsFor } from './kit';
 
 const unitOf = unitsFor('C32');
 const CAPS = [[4000, 8000, 12_000], [3000, 6000, 9000], [5000, 10_000, 15_000], [2000, 4000, 6000]] as const;
+const and = (xs: readonly string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`);
 const signed = (n: number) => (n < 0 ? `loss of ${inr(-n)}` : `profit of ${inr(n)}`);
 
 function buildSteps(rng: Rng): DeskSheet | null {
@@ -54,7 +55,7 @@ function buildSteps(rng: Rng): DeskSheet | null {
           rows: names.map((n, i) => [n, num(fixed[i] as number), num(raw[i] as number), (span[i] as string).replace('up', 'Up'), points.includes(raw[i] as number) ? 'Yes' : 'No']),
         }],
       },
-      { text: `The firm breaks even at ${points.map(num).join(' and at ')} units. ${points.length === 3 ? 'All three points lie in their own ranges.' : 'A result outside its own range does not count, because the fixed cost used does not apply at that output.'}` },
+      { text: `The firm breaks even at ${and(points.map(num))} units. ${points.length === 3 ? 'All three points lie in their own ranges.' : 'A result outside its own range does not count, because the fixed cost used does not apply at that output.'}` },
       {
         text: '**(b) Best output**',
         tables: [statement('Profit at the full output of each number of shifts', names, [
@@ -71,7 +72,7 @@ function buildSteps(rng: Rng): DeskSheet | null {
     guide: [
       step(0.5, `Contribution of ${inr(each)} a unit`),
       step(1, `Results of ${raw.map(num).join(', ')} units, one for each fixed cost`),
-      step(1, `Each result tested against its own range, leaving ${points.map(num).join(' and ')}`),
+      step(1, `Each result tested against its own range, leaving ${and(points.map(num))}`),
       step(1, `Profits of ${inr(p1)}, ${inr(p2)} and ${inr(p3)} at full output`),
       step(0.5, `Best output of ${num(caps[best] as number)} units`),
       step(1, `Extra fixed cost of ${inr(f2 - f1)} turned into ${num(regain - a)} extra units`),

@@ -22,7 +22,7 @@ const METHOD_FACTS: Fact[] = [
   fact('With idle capacity in the supplier, a price near variable cost leads the buyer to choices that suit the company.', 'With idle capacity in the supplier, a price at full cost leads the buyer to choices that suit the company.', 'The company gives up only variable cost, and the buyer should see the same figure.'),
   fact('To the buying division, a price at full cost makes the supplier’s fixed cost look like a variable cost.', 'To the buying division, a price at full cost shows which of the supplier’s costs are fixed.', 'Each unit bought brings a charge for fixed cost, though the company’s fixed cost has not moved.'),
   fact('A market price suits an intermediate product that has a competitive outside market.', 'A market price suits an intermediate product that no one outside makes or buys.', 'There has to be a real price, open to both divisions, for the method to work.'),
-  fact('A market price is often reduced by the selling costs that a transfer saves.', 'A market price is often raised by the selling costs that a transfer saves.', 'Commission, packing and bad debts are avoided, so both divisions can share the saving.'),
+  fact('A market price is often reduced by the selling costs that a transfer saves.', 'A market price is often raised by the selling costs that a transfer saves.', 'Commission, packing and bad debts are avoided, so the supplier is no worse off at a lower price.'),
   fact('Cost-based prices are common where the part has no outside market.', 'Cost-based prices are used only where the part has a good outside market.', 'With no market price to look at, cost is the figure at hand.'),
   fact('A mark-up on cost lets the supplying division show a profit on its transfers.', 'A mark-up on cost makes the buying division show a profit on its transfers.', 'The mark-up is income to the supplier and an added cost to the buyer.'),
 ];
@@ -105,13 +105,13 @@ const whichSuits = classifyTemplate<Suits>({
     less: { label: 'The market price less costs saved', means: 'This suits goods with a competitive market, when selling inside avoids some costs.' },
     standard: { label: 'Standard cost', means: 'This suits a supplier that is judged only on keeping its cost down.' },
     talk: { label: 'A price settled by the two managers', means: 'This suits free divisions with no clear market price and few transfers.' },
-    two: { label: 'Variable cost and a yearly fee', means: 'This suits a supplier that keeps capacity for a buyer when there is no outside market.' },
+    two: { label: 'Variable cost and a yearly fee', means: 'This suits a supplier judged on profit that keeps capacity for one buyer, with no outside market.' },
   },
   ask: 'Which transfer price suits the case best?',
   hints: ['Is there an outside market? What is the supplier judged on?'],
   items: [
     item('Raw rubber has a busy market with one known price. Selling it inside or outside costs the plantation the same, and it sells all it grows.', 'market', 'talk', 'A known price that both could get outside, with nothing saved on a transfer, needs no change.'),
-    item('Cotton lint trades daily at a price that no single seller can move. The ginning unit works at full capacity and meets the same selling costs on every sale.', 'market', 'standard', 'Each kilogram sent inside gives up a sale at the market price.'),
+    item('Cotton lint trades daily at a price that no single seller can move. The ginning unit works at full capacity, and a transfer costs it as much in selling as an outside sale does.', 'market', 'standard', 'Each kilogram sent inside gives up a sale at the market price.'),
     item('Cement has a steady market price. On sales to the group’s own builders, the cement unit pays no dealer and has no bad debts.', 'less', 'market', 'The dealer’s cut and bad debts are avoided, so the price can fall by that much.'),
     item('A chemicals unit sells acid outside in drums. To its sister unit the acid flows through a pipe, with no drums and no lorry. Both units work in a competitive market.', 'less', 'two', 'Drums and lorry cost are saved on a transfer.'),
     item('A brewery’s bottle works sells most bottles outside through agents. Its own brewery takes the rest from the gate, and agents get nothing on those.', 'less', 'talk', 'No agent is paid on a transfer, so a price a little below the market is fair to both.'),
@@ -119,7 +119,7 @@ const whichSuits = classifyTemplate<Suits>({
     item('A steam plant serves three production departments and sells to no one else. It is run as a cost centre, and waste has been passed on to users for years.', 'standard', 'market', 'With a cost set in advance, waste stays with the plant that causes it.'),
     item('The design division makes a one-time test rig for the engine division. No one outside makes such a rig, and both heads answer for profit.', 'talk', 'market', 'A rare transfer with no market price is best settled between the two heads.'),
     item('A film unit and a television unit of one group both answer for profit. Now and then one lends a studio to the other, and rents outside vary widely.', 'talk', 'less', 'There is no one market price, and such loans are few, so bargaining is practical.'),
-    item('A division makes a special chip for one sister division only. Nobody else buys or makes it, and half its plant stands ready for that work all year.', 'two', 'standard', 'Variable cost guides the buyer on quantity, and the fee pays for the plant kept ready.'),
+    item('A division makes a special chip for one sister division only. Nobody else buys or makes it. Half the plant stands ready for that work all year, and the division is judged on profit.', 'two', 'standard', 'Variable cost guides the buyer on quantity, and the fee pays for the plant kept ready.'),
     item('A cold store holds a third of its rooms for the group’s fish division. No other store is near, and the store is judged on profit.', 'two', 'talk', 'The fee pays for the rooms, and a small charge per crate covers cost that moves with use.'),
   ],
 });
@@ -200,7 +200,7 @@ const SCENES: Scene[] = [
       wrong('The buying division has started to buy from outsiders', 'Guessed at a change that the facts do not support.', 'Then the profit of the company would hardly have stayed the same.'),
       wrong('A new method of pricing always lowers one division’s sales', 'Took the method as the cause of lower sales.', 'The number of units has not changed. Only the price of each has.'),
     ],
-    why: 'Under actual cost every excess was passed on. Under standard cost it stays where it arises, so the loss shows spending above standard.',
+    why: 'Under actual cost every excess was passed on. Under standard cost it stays where it arises, so the loss shows spending above standard or output below normal.',
   },
   {
     stem: 'Under dual pricing a spinning division is credited with the market price, and the weaving division is charged variable cost. Both report record profits, yet the company’s profit has fallen. What should the head office look at first?',

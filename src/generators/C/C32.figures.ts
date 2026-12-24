@@ -211,8 +211,8 @@ const drift = computedTextTemplate({
     const errors = signedErrors(rng, answer, [
       err(moved * ca, 'Counted the contribution of P and left out that of Q.', 'Each unit that moves to one product is a unit less of the other.', true),
       err(-moved * cb, 'Counted the contribution of Q and left out that of P.', 'Each unit that moves to one product is a unit less of the other.'),
-      err(units * (ca - cb), 'Took the difference in contribution on all the units.', 'Only the units that moved from one product to the other change the result.'),
-      err((units * actual[0] * (ca - cb)) / 100, 'Took the difference on all the units of P now sold.', 'Some of them were in the plan already.'),
+      err(Math.sign(moved) * units * (ca - cb), 'Took the difference in contribution on all the units.', 'Only the units that moved from one product to the other change the result.'),
+      err((Math.sign(moved) * units * (moved > 0 ? actual[0] : actual[1]) * (ca - cb)) / 100, `Took the difference on all the units of ${moved > 0 ? 'P' : 'Q'} now sold.`, 'Some of them were in the plan already.'),
       err(2 * moved * (ca - cb), 'Counted the units that moved twice.', 'A unit less of one and a unit more of the other is one change.'),
     ], result, RESULT_FLIP);
     if (errors === null) return null;

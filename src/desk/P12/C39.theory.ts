@@ -80,7 +80,7 @@ function build(rng: Rng): DeskSheet {
   const numbered = (p: Part) => p.points.map((t, i) => `${i + 1}. ${t}`).join('\n');
   return {
     prompt: { text: `${x.firm} is a group. In it, ${x.maker} supplies ${x.goods} to ${x.user}. ${x.goods.charAt(0).toUpperCase()}${x.goods.slice(1)} can also be bought and sold outside.\n\n(a) ${a.ask} (4 marks)\n(b) ${b.ask} (3 marks)` },
-    conventions: ['Give each point one or two sentences. No figures are needed, and no tax law of any country.'],
+    conventions: ['Give each point one or two sentences. No figures are needed, and no tax law of any country. Another sound point, with its reason, earns the mark as well.'],
     checkpoints: [],
     answer: [{ text: `**(a)**\n${numbered(a)}` }, { text: `**(b)**\n${numbered(b)}` }],
     guide: [...a.guide.map((g) => step(1, `Part (a): ${g}`)), ...b.guide.map((g) => step(1, `Part (b): ${g}`))],

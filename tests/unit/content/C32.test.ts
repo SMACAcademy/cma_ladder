@@ -165,4 +165,16 @@ describe('C32 break-even with several products, steps and charts: templates', ()
     spread('C32.which-firm-after-demand-moves', (s) => s.split(',')[0]!, 40, 2);
     spread('C32.every-break-even-point', (s) => String((s.match(/\d[\d,]*\d/g) ?? []).length), 10, 3);
   });
+
+  it('a slip in the size of a drift keeps the true direction', () => {
+    let seen = 0;
+    for (let s = 1; s <= 200; s++) {
+      const q = build<McqQuestion>(templates, 'C32.result-when-the-mix-drifts', s);
+      for (const e of q.errors.filter((x) => /^Took the difference/.test(x.mistake) && !/direction/.test(x.mistake))) {
+        seen++;
+        expect(q.options.find((o) => o.id === e.value)!.text.split(' ')[0], `seed ${s}`).toBe(answerOf(q).split(' ')[0]);
+      }
+    }
+    expect(seen).toBeGreaterThan(20);
+  });
 });

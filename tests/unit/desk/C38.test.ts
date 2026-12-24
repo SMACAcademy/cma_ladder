@@ -52,6 +52,10 @@ describe('answers hold together over many seeds', () => {
     expect(signs.size).toBe(2);
   });
 
+  it('the article before a product or a part is right', () => {
+    for (const k of [1, 2, 3]) sweep(unit(k), (s) => expect(`${s.prompt.text} ${all(s)}`).not.toMatch(/\b[Aa] [aeio]\w+/));
+  });
+
   it('theory: both forms of part (a)', () => {
     const asked = new Set<boolean>();
     sweep(unit(4), (s) => asked.add(s.prompt.text.includes('two merits')));
@@ -72,7 +76,7 @@ describe('worked by hand from the printed figures', () => {
 
   it('levels', () => {
     const s = deskSheet(unit(2), 11);
-    expect(cells(s)).toEqual(['4,000', '5,500', '7,000', '8,500', '10,000', '₹ 250 | ₹ 110, without the engine', '₹ 10,20,000 | ₹ 9,70,000']);
+    expect(cells(s)).toEqual(['4,000', '5,500', '7,000', '8,500', '10,000', '₹ 250 | ₹ 110, without the petrol engine', '₹ 10,20,000 | ₹ 9,70,000']);
     expect(s.prompt.text).toContain('transfer price is ₹ 470');
     // Going down a step adds 1,500 units and takes 60 off the others. Division (580 a unit): +2.25, +0.45, −1.35 lakh, so stop at 830.
     // Company (360 a unit): +5.55, +3.75, +1.95, +0.15 lakh, so go to 710: 1.95 + 0.15 = 2.1 lakh lost.

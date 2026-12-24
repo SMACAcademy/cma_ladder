@@ -75,4 +75,20 @@ describe('worked by hand from the printed figures', () => {
     // 4X + 2Y = 1,680 and X + 3Y = 1,620: X = 180, Y = 480. With 2,180 h: X = 330, Y = 430.
     expect(values(s)).toEqual({ x: 180, y: 480, worth: 19_800 + 62_400, one: 540 * 130, x2: 330, gain: 36_300 + 55_900 - 82_200 });
   });
+
+  it('mix: the material suits the goods, and the working names the same one', () => {
+    const seen = new Set<string>();
+    sweep(unit(1), (s) => {
+      const stuff = /kg of ([a-z]+)\. Fixed/.exec(s.prompt.text)![1]!;
+      seen.add(stuff);
+      if (/Raincoats|Files/.test(s.prompt.tables![0]!.head!.join())) expect(stuff).not.toBe('steel');
+      expect(all(s)).toContain(`There is enough ${stuff} for the whole demand`);
+      expect(s.prompt.tables![0]!.rows.map((r) => r[0]!.toLowerCase())).toContain(`${stuff} (kg)`);
+    });
+    expect(seen.size).toBeGreaterThan(3);
+  });
+
+  it('buying: the hours missing are not called units', () => sweep(unit(2), (s) => {
+    expect(s.checkpoints.find((c) => c.id === 'short')).toMatchObject({ unit: 'plain', label: 'Machine hours missing in a month' });
+  }));
 });

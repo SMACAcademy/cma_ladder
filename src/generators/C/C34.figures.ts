@@ -109,6 +109,7 @@ const afterCostsRise = figureTemplate({
     if (!whole(next, price, answer) || up1 === up2) return null;
     return {
       text: `${f} sells ${count(units)} units a year at ${rupees(price)} each. A unit costs ${rupees(m)} in materials, ${rupees(w)} in wages and ${rupees(o)} in overhead. Next year materials will cost ${up1}% more and wages ${up2}% more, and rent will rise by ${rupees(rent)} a year. What price will keep the same percentage of profit **on cost**, on the same sales?`,
+      conventions: ['No other cost changes.'],
       hints: ['What percentage of cost is the profit now?', 'Work out the new cost of a unit, with its share of the extra rent.'],
       working: [
         { title: 'Profit on cost now', text: `(${rupees(price)} − ${rupees(cost)}) ÷ ${rupees(cost)} = ${k}%` },

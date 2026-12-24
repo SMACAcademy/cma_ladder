@@ -51,7 +51,7 @@ function build(rng: Rng): DeskSheet | null {
         },
       ],
     },
-    conventions: ['All amounts are in rupees. Quantities and the final selling price do not change.', 'Each company is taxed on its own profit in its own country. No tax is charged on dividends.'],
+    conventions: ['All amounts are in rupees. Quantities and the final selling price do not change.', 'Each company is taxed on its own profit in its own country. No tax is charged on dividends.', 'Import duty follows the transfer price in every part, and is deducted before tax abroad.'],
     checkpoints: [
       rupeeCheck('now', 'Group profit after tax at the present price', x.net, 'Work out each company down to its own tax, with the duty abroad.'),
       rupeeCheck('top', 'Group profit after tax at the price suggested', y.net, 'More income at home, more cost and more duty abroad.'),

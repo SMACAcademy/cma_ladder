@@ -123,6 +123,26 @@ describe('C38 transfer prices, methods and goal congruence: templates', () => {
   });
   intermediateChecks(templates, pack);
 
+  it('a slip that would give a loss is never printed as a profit of that size', () => {
+    const wrong = (q: McqQuestion, mistake: RegExp) => q.errors.filter((e) => mistake.test(e.mistake)).map((e) => n(q.options.find((o) => o.id === e.value)?.text));
+    for (let seed = 1; seed <= 300; seed++) {
+      const d = build<McqQuestion>(templates, 'C38.company-profit-under-dual-prices', seed);
+      const [market, v] = rs(d) as [number, number];
+      const [units, both] = [cap(d, /year ([\d,]+) were/), labels(d).reduce((s, l) => s + at(d, l), 0)];
+      for (const x of wrong(d, /whole market value/)) expect(x, d.id).toBe(both - units * market);
+      for (const x of wrong(d, /^Took out the variable cost/)) expect(x, d.id).toBe(both - units * v);
+      const m = build<McqQuestion>(templates, 'C38.division-profit-at-market-price', seed);
+      const [own, added, sales] = labels(m).map((l) => at(m, l)) as [number, number, number];
+      const all = cap(m, /made ([\d,]+)/) * (rs(m)[0] as number);
+      for (const x of wrong(m, /^Left out the income from transfers/)) expect(x, m.id).toBe(Math.round(all * (1 - (pc(m)[0] as number) / 100) - own));
+      for (const x of wrong(m, /^Charged all the units/)) expect(x, m.id).toBe(sales - added - all);
+      const g = build<McqQuestion>(templates, 'C38.gain-from-an-agreed-price', seed);
+      const [out, cost, full, t] = rs(g) as [number, number, number, number];
+      const makes = /profit of the company rise/.test(g.prompt.text) ? out : t;
+      for (const x of wrong(g, /^Charged the units with a share/)) expect(x, g.id).toBe(cap(g, /buys ([\d,]+)/) * (makes - cost - (full - cost)));
+    }
+  });
+
   it('directed answers go both ways', () => {
     const share = (id: string, re: RegExp) => Array.from({ length: 200 }, (_, i) => re.test(answerOf(build<McqQuestion>(templates, id, i + 1)))).filter(Boolean).length;
     for (const [id, re] of [['C38.when-the-buyer-goes-outside', /rises/], ['C38.order-judged-at-the-transfer-price', /refuses/], ['C38.order-judged-at-the-transfer-price', /better/]] as const) {

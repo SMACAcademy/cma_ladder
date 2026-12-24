@@ -65,7 +65,7 @@ function build(rng: Rng): DeskSheet {
     prompt: {
       text: `At ${x.firm}, ${x.maker} sends ${x.goods} to ${x.user}. Both managers are judged on the profit of their divisions, and they cannot agree on the transfer price. The managing director says: “I will simply fix the price myself.”\n\n${a.ask}\n(b) What is meant by goal congruence in transfer pricing? Give one example from this company of a transfer price that would work against it, and say what harm the managing director’s plan may do. (3 marks)`,
     },
-    conventions: ['Give each point one or two sentences. No figures are needed.'],
+    conventions: ['Give each point one or two sentences. No figures are needed. Another sound point, with its reason, earns the mark as well.'],
     checkpoints: [],
     answer: [
       { text: ['**(a)**', ...a.points.map((p, i) => `${i + 1}. ${p}`)].join('\n') },

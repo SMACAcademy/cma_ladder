@@ -53,7 +53,7 @@ function build(rng: Rng): DeskSheet | null {
     },
     conventions: ['The present fixed cost does not change in any plan.', 'In the second shift, only the missing hours are worked, and every part is made.'],
     checkpoints: [
-      unitCheck('short', 'Machine hours missing', short, 'Hours that all the parts would take, less the hours available.'),
+      { id: 'short', label: 'Machine hours missing in a month', unit: 'plain', value: short, tolerance: 0, look: 'Hours that all the parts would take, less the hours available.' },
       unitCheck('units', 'Units to buy of the second part in the order of buying', units2, 'The first part does not set enough hours free. How many hours are still missing?'),
       rupeeCheck('cost', 'Extra spending in a month from buying in', cost, 'Units bought × (price outside − variable cost of making).', (o) => at(need, first) * at(extra, first) + (o.units ?? 0) * at(extra, second)),
       rupeeCheck('shift', 'Extra cost in a month of the second shift', shift, 'The monthly sum, and the extra cost of each missing hour.', (o) => shiftFixed + (o.short ?? 0) * shiftHour),

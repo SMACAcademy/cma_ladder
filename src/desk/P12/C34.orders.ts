@@ -127,6 +127,8 @@ function buildBig(rng: Rng): DeskSheet | null {
   const [lost, over, part] = [order * gain - short * each, order * gain - short * premium - guard, spare * gain];
   const fixed = 1000 * Math.round((usual * each * (0.6 + 0.2 * rng.next())) / 1000);
   if (![lost, over].every((x) => x > 0) || [lost - over, over - part, lost - part].some((d) => Math.abs(d) < 3000) || (short * each) % order !== 0) return null;
+  // The sales manager is right that the offer is below full cost, by enough to show after rounding.
+  if (offer > variable + fixed / usual - 2) return null;
   const firm = pickMaker(rng);
   const least = variable + pack + (short * each) / order;
   const best = Math.max(over, part);
@@ -159,7 +161,7 @@ function buildBig(rng: Rng): DeskSheet | null {
           ['**Rise in profit**', lost, over, part],
         ])],
       },
-      { text: `**Advice:** ${top === 1 ? `supply the whole order with overtime. Profit rises by ${inr(best)}, and no usual buyer is lost.` : `offer ${num(spare)} units only. Profit rises by ${inr(best)}. If the chain wants all or nothing, ${whole === 1 ? `use overtime, which still adds ${inr(over)}` : `turn some usual buyers away, which still adds ${inr(lost)}`}.`} Before agreeing, ask whether usual buyers would hear of the price, and whether any buyer turned away would come back.` },
+      { text: `**Advice:** ${top === 1 ? `supply the whole order with overtime. Profit rises by ${inr(best)}, and no usual buyer is lost.` : `offer ${num(spare)} units only. Profit rises by ${inr(best)}. If the chain wants all or nothing, ${whole === 1 ? `use overtime, which still adds ${inr(over)}` : `turn some usual buyers away, which still adds ${inr(lost)}`}.`} Before agreeing, ask whether usual buyers would hear of the price${top === 2 && whole === 0 ? ', and whether any buyer turned away would come back' : ' and want the same'}.` },
       { text: `**(b) The sales manager’s view**\nFull cost is ${inr(variable)} + ${inr(fixed)} ÷ ${num(usual)} = about ${inr(Math.round(variable + fixed / usual))}. It holds a share of fixed cost that will be paid whether or not the order is taken. Refusing would leave ${num(spare)} units of capacity idle and give up ${inr(best)}. Full cost is a guide for usual prices over the years, not for one order.` },
       { text: `**(c) Lowest price without overtime**\nVariable cost and packing: ${inr(variable + pack)}. Contribution given up: ${num(short)} × ${inr(each)} = ${inr(short * each)}, or ${inr((short * each) / order)} on each of ${num(order)} units. Lowest price: ${inr(variable + pack)} + ${inr((short * each) / order)} = ${inr(least)}.` },
     ],

@@ -113,4 +113,18 @@ describe('C33 differential cost, and the two systems in depth: templates', () =>
     for (const id of ['C33.profit-when-output-moves-up', 'C33.rework-or-scrap', 'C33.a-change-of-material']) spread(id, (s) => s.split(' ')[0]!, 40, 2);
     spread('C33.year-with-the-higher-absorption-profit', (s) => s, 25, 4);
   });
+
+  it('statements that hold only with steady costs, or only for fixed overhead, say so', () => {
+    // 1,000 units fall to 900, but the rate rises from 20 to 26: absorption costing is then higher.
+    expect(900 * 26 - 1000 * 20).toBeGreaterThan(0);
+    const ids = ['C33.true-two-systems-over-years', 'C33.true-which-system', 'C33.true-differential-cost', 'C33.three-statements-two-systems', 'C33.three-statements-differential'];
+    const shown = ids.flatMap((id) => Array.from({ length: 60 }, (_, i) => {
+      const q = build<McqQuestion>(templates, id, i + 1);
+      return [q.prompt.text, ...q.options.map((o) => o.text)].join('\n');
+    })).join('\n').split('\n');
+    const about = (x: RegExp) => shown.filter((s) => x.test(s));
+    expect(about(/when stock falls/).length).toBeGreaterThan(0);
+    for (const s of about(/when stock (falls|goes down)/i)) expect(s).toMatch(/steady unit costs/);
+    expect(about(/no overhead is under-absorbed|average cost of the extra units/)).toEqual([]);
+  });
 });

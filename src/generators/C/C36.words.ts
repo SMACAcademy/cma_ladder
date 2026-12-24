@@ -92,7 +92,7 @@ const SCENES: Scene[] = [
     why: 'Two resources are short at once. A ranking by one of them does not see the other, so plans must be tested against both.',
   },
   {
-    stem: 'A firm short of machine hours can buy its parts outside. Part K costs ₹ 20 more to buy and takes 1 hour to make. Part L costs ₹ 50 more to buy and takes 5 hours. The firm must free 100 hours. What is the cheapest way?',
+    stem: 'A firm short of machine hours can buy its parts outside. Part K costs ₹ 20 more to buy and takes 1 hour to make. Part L costs ₹ 50 more to buy and takes 5 hours. It needs 200 of each and must free 100 hours. What is the cheapest way?',
     correct: 'Buy 20 of Part L, at ₹ 10 for each hour set free',
     wrong: [
       wrong('Buy 100 of Part K, as it costs only ₹ 20 more a part', 'Compared the extra cost of a part.', 'It sets only 1 hour free, so an hour costs ₹ 20.', true),

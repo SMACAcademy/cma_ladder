@@ -69,7 +69,7 @@ const DIFFERENTIAL: Fact[] = [
   fact('Differential costs are not entered in the books as costs of products.', 'Differential costs are entered in the books as costs of products.', 'They are worked out for one decision and serve no purpose after it.'),
   fact('When output falls, the drop in total cost is called decremental cost.', 'When output falls, the drop in total cost is called opportunity cost.', 'It is differential cost read downwards.'),
   fact('Differential cost looks at the future, though past figures may help to estimate it.', 'Differential cost looks at the past, and future figures have no place in it.', 'It is the difference that a choice still to be made will bring.'),
-  fact('With no change in fixed cost, differential cost equals the marginal cost of the extra units.', 'With no change in fixed cost, differential cost equals the average cost of the extra units.', 'Then only variable cost can move.'),
+  fact('With no change in fixed cost, differential cost equals the marginal cost of the extra units.', 'With no change in fixed cost, differential cost equals the full cost of the extra units, fixed overhead included.', 'Then only variable cost can move.'),
   fact('An extra sale can pay even if its price is below the average cost.', 'An extra sale can pay only if its price is above the average cost.', 'The average holds fixed cost that would be paid in any case.'),
 ];
 
@@ -78,7 +78,7 @@ const YEARS_FACTS: Fact[] = [
   fact('With steady prices and costs, marginal costing profit moves with sales.', 'With steady prices and costs, marginal costing profit moves with output.', 'Each unit sold adds the same contribution, and the fixed cost is charged in full each year.'),
   fact('Under absorption costing, profit can rise in a year when sales fall.', 'Under absorption costing, profit cannot rise in a year when sales fall.', 'If much is made for stock, more overhead is carried forward than the lost sales would have earned.'),
   fact('Overhead held in closing stock is charged in the year when that stock is sold.', 'Overhead held in closing stock is charged in the year when that stock is made.', 'That is why the gap between the two profits turns round later.'),
-  fact('When stock goes down, absorption costing shows the lower profit.', 'When stock goes down, absorption costing shows the higher profit.', 'Overhead of earlier years is then charged along with that of this year.'),
+  fact('With steady unit costs, absorption costing shows the lower profit when stock falls.', 'With steady unit costs, absorption costing shows the higher profit when stock falls.', 'Overhead of earlier years is then charged along with that of this year.'),
   fact('If the overhead rate changes from year to year, opening and closing stock carry different rates.', 'If the overhead rate changes from year to year, all stock is restated at the newest rate.', 'Stock keeps the cost at which it was made.'),
   fact('When output equals sales and unit costs do not change, the two systems agree on the profit of the year.', 'When output equals sales and unit costs do not change, marginal costing shows the lower profit for the year.', 'The overhead brought in with opening stock equals that taken out with closing stock.'),
   fact('Output below normal leaves some fixed overhead under-absorbed.', 'Output below normal leaves some fixed overhead over-absorbed.', 'The rate was set to recover all of it at normal output.'),
@@ -92,7 +92,7 @@ const CHOICE: Fact[] = [
   fact('In a trade with stock built up for a season, marginal costing can show heavy losses in the quiet months.', 'In a trade with stock built up for a season, marginal costing spreads the profit evenly over the months.', 'The fixed cost of each month is charged at once, though the sales come later.'),
   fact('Splitting costs into fixed and variable takes judgement, and marginal costing depends on it.', 'Splitting costs into fixed and variable takes judgement, but marginal costing does not depend on it.', 'A poor split gives a wrong contribution.'),
   fact('As machines replace piece workers, variable cost becomes a smaller part of total cost.', 'As machines replace piece workers, variable cost becomes a larger part of total cost.', 'Machines bring fixed cost, so a statement of variable cost alone tells less.'),
-  fact('Under marginal costing no overhead is under-absorbed, as fixed overhead is never absorbed.', 'Under marginal costing the under-absorbed fixed overhead is charged to the profit and loss.', 'It is charged to the period as a whole.'),
+  fact('Under marginal costing no fixed overhead is under-absorbed, as none is absorbed at all.', 'Under marginal costing the under-absorbed fixed overhead is charged to the profit and loss.', 'It is charged to the period as a whole.'),
   fact('A product line can be judged by its contribution less the fixed cost that it alone causes.', 'A product line can be judged only by its profit after a share of all fixed cost.', 'The shared cost would remain without the line.'),
 ];
 
