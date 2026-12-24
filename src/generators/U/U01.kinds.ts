@@ -23,7 +23,7 @@ const limits = classifyTemplate({
     item('The life of a new kind of machine can only be estimated, so nobody can prove its depreciation right.', 'reporting', 'evidence', 'The figure rests on a view of the future.'),
     item('How much will be lost on a lawsuit that is still in court is a matter of opinion.', 'reporting', 'time', 'The provision is a judgement and cannot be checked against a fact.'),
     item('Part of the debtors may never pay, and the allowance for them is the best guess of the management.', 'reporting', 'test', 'An allowance is an estimate by its nature.'),
-    item('A supplier and a manager agreed to forge a contract, and it looks quite real.', 'evidence', 'control', 'A paper can persuade and still be false. Auditors are not trained to tell forged papers.'),
+    item('A supplier sent an invoice with a forged stamp. It looks quite real.', 'evidence', 'control', 'A paper can persuade and still be false. Auditors are not trained to tell forged papers.'),
     item('The management did not tell the auditor that a warehouse had been pledged to a lender.', 'evidence', 'time', 'The auditor depends on being told, and cannot force open every drawer.'),
     item('An auditor can ask questions, but has no power of search like that of the police.', 'evidence', 'control', 'What may be collected as evidence is limited by law.'),
     item('Of 9,000 purchase invoices, 120 were examined, and a false one was among the others.', 'test', 'time', 'The false invoice was not in the part examined.'),

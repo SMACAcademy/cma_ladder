@@ -23,4 +23,12 @@ describe('the written questions of U03', () => {
       expect(rows.find((r) => r[0] === 'Completeness')![2]).toContain('on the shelves and look for them on the list');
     }
   }));
+
+  it('each way of getting evidence is named by what the auditor does', () => sweep(units[2]!, (s) => {
+    const names = [...s.answer[0]!.text.matchAll(/^\d\. \*\*(.+?)\*\*/gm)].map((m) => m[1]);
+    expect(new Set(names).size).toBe(4);
+    expect(/auditor (asks|talks)/.test(s.prompt.text)).toBe(names.includes('Inquiry'));
+    expect(/(watches|stands at the gate)/.test(s.prompt.text)).toBe(names.includes('Observation'));
+    expect(/(afresh|matches order)/.test(s.prompt.text)).toBe(names.includes('Reperformance'));
+  }));
 });

@@ -19,7 +19,7 @@ const elements = classifyTemplate({
   ask: 'Section 134 of the Companies Act names the aims of internal financial controls. Which aim does this control serve most directly?',
   hints: ['Ask what would go wrong first if the control were missing.'],
   items: [
-    item('Once a year, a sample of travel claims is checked against the travel policy of the company.', 'policy', 'records', 'The rules of the company itself are the yardstick.'),
+    item('Before a journey is booked, the staff office looks up in the travel policy whether the person may go by air.', 'policy', 'records', 'The rules of the company itself are the yardstick.'),
     item('Every manager confirms in writing each year that the purchase policy has been followed.', 'policy', 'fraud', 'It is about keeping to a policy.'),
     item('The factory has a fence, guards and fire alarms.', 'assets', 'fraud', 'Goods and buildings are protected.'),
     item('Gold is kept in a vault that needs two keys.', 'assets', 'policy', 'A valuable thing is kept from being lost or stolen.'),
@@ -27,7 +27,7 @@ const elements = classifyTemplate({
     item('A program looks for suppliers who have the same bank account as an employee.', 'fraud', 'records', 'It searches for a sign of dishonesty.'),
     item('A telephone line lets employees report dishonest acts without giving a name.', 'fraud', 'policy', 'It helps wrongdoing to come to light.'),
     item('Delivery notes carry numbers, and a list shows each number that has not been billed.', 'records', 'timely', 'It makes sure that no sale is left out of the books.'),
-    item('The ledger of customers is compared with the control account every week.', 'records', 'assets', 'The two records have to agree.'),
+    item('At each month end, a list makes sure that rent, unpaid wages and depreciation have all been entered.', 'records', 'assets', 'It makes sure that no cost is left out of the books.'),
     item('A calendar fixes the day by which each branch closes its month, so that the board gets its report by the tenth.', 'timely', 'records', 'The report has to be ready on time.'),
     item('Two people are trained for the month-end closing, so that reports are not late when one of them is ill.', 'timely', 'policy', 'The date of the reports is made safe.'),
   ],

@@ -22,4 +22,9 @@ describe('the written questions of U01', () => {
     });
     expect(seen.size).toBe(2);
   });
+
+  it('three principles are explained, and fraud is never the main aim', () => sweep(units[2]!, (s) => {
+    expect(s.answer[0]!.text.match(/^\d\. /gm)).toHaveLength(3);
+    expect(s.answer[1]!.text).toMatch(/\*\*Main aim\*\*: an opinion/);
+  }));
 });

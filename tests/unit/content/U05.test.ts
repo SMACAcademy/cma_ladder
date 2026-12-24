@@ -47,4 +47,11 @@ describe('U05 internal audit and internal financial controls: templates', () => 
     }
     expect(seen.size).toBe(5);
   });
+
+  it('a policy control is not told as a search for wrong claims, nor a records control as a search for errors', () => {
+    for (let seed = 1; seed <= 300; seed++) {
+      const q = build<McqQuestion>(templates, 'U05.which-aim-of-ifc', seed);
+      if (/policies|records/i.test(answerOf(q))) expect(q.prompt.text).not.toMatch(/claims is checked|is compared with/);
+    }
+  });
 });

@@ -3,6 +3,7 @@
  * The limits stand in `U05.law.ts`, with their sources; lesson, cards and templates read them from there.
  */
 import { EXEMPT, LIMITS } from '@/generators/U/U05.law';
+import { fact } from '../facts';
 import { definePack } from '../pack';
 import type { Concept, LessonBlock, Question } from '../types';
 import { cardMaker, checksOf, theoryLadder, writtenOf, type WrittenQuestion } from './U01.kit';
@@ -18,6 +19,9 @@ const concepts: Concept[] = [
   { id: 'c6', title: 'Who reports on the controls', oneLiner: 'Directors under section 134, the auditor under section 143, with some private companies exempt.', links: ['c5', 'c4'] },
   { id: 'c7', title: 'Risk-based internal audit', oneLiner: 'Time goes where loss is likely and large: plan, test, report, follow up.', links: ['c1', 'c5'] },
 ];
+
+/** The limits of a small company in force in December 2026, in ₹ crore. */
+export const SMALL = { capital: fact('smallCompanyPaidUpMaxCrore', '2026-12-24'), turnover: fact('smallCompanyTurnoverMaxCrore', '2026-12-24') };
 
 /** The worked example, in ₹ crore, for the preceding financial year. */
 export const EXAMPLE = {
@@ -70,7 +74,7 @@ const lesson: LessonBlock[] = [
       '',
       '**Who does it?** Section 138 of the Companies Act, 2013 names a chartered accountant, a cost accountant, or another professional chosen by the board. It may be a person, a firm or a body corporate, employed by the company or not. The audit committee or the board fixes scope, timing and method together with the internal auditor. One person is barred: the **statutory auditor** may not also be the internal auditor (section 144).',
       '',
-      '**How is it planned?** Modern internal audit is **risk-based**. Risk has two sides: how likely is an event, and how much harm would it do? Areas are rated, and time goes to the highest ones. Then come the field work, the report with the findings in order of weight, and the **follow-up**: has the weak point really been put right?',
+      '**How is it planned?** Modern internal audit is **risk-based**. Risk has two sides: how likely is an event, and how much harm would it do? Areas are rated, and time goes to the highest ones. Then come the field work, the report with the findings in order of weight, and the **follow-up**: has the weak point really been put right? The older kind of internal audit goes round by a fixed calendar and looks for breaches of rules. An area with a new and large risk may then have to wait for years.',
     ].join('\n'),
   },
   {
@@ -140,6 +144,8 @@ const lesson: LessonBlock[] = [
       '- The **statutory auditor** reports on the controls **with reference to financial statements**: are they adequate, and do they work (section 143(3)(i))? So both design and operation are tested.',
       '',
       `**Who is exempt from the auditor’s report?** A one person company, a small company, and any other private company whose turnover is below ₹ ${EXEMPT.turnover} crore **and** whose borrowings stayed below ₹ ${EXEMPT.borrowings} crore all through the year. A private company that has not filed its accounts or its annual return loses the exemption.`,
+      '',
+      `A **small company** is, as a rule, a private company with a paid-up capital of up to ₹ ${SMALL.capital} crore and a turnover of up to ₹ ${SMALL.turnover} crore, if it is neither a holding nor a subsidiary company. These limits were raised in December 2025, so many private companies are now exempt as small ones. The other two limits matter for the rest. Questions here say so when a company is not small.`,
     ].join('\n'),
   },
   { type: 'check', question: lessonQs[1] as Question },
@@ -171,6 +177,7 @@ const cards = [
   card('c5', 'Material weakness', 'A gap in control through which a material misstatement may not be prevented or found in time.', 'One person enters, approves and pays.', 'Waiting for a proved loss.'),
   card('c6', 'Section 134 and section 143', 'Directors of a listed company state that controls were laid down, are adequate and work. The auditor reports on those with reference to financial statements.', 'Directors make the statement, the auditor tests it.', 'Letting the auditor lay down the controls.'),
   card('c6', 'Exempt from the auditor’s report on controls', `One person and small companies; other private companies with turnover below ₹ ${EXEMPT.turnover} crore and borrowings below ₹ ${EXEMPT.borrowings} crore. Filings must be in order.`, 'Turnover ₹ 38 crore, highest loan ₹ 9 crore: exempt.', 'Taking one of the two limits as enough.'),
+  card('c7', 'Older or risk-based internal audit?', 'Older: a fixed calendar and a search for broken rules. Risk-based: the rated risks fix the order, and the board is told how they are managed.', 'A new warehouse with a flood risk is visited first.', 'Thinking that a risk-based audit tests no transactions.'),
   card('c7', 'Risk-based internal audit', 'Areas are rated by the chance and the effect of what may go wrong, and time goes to the highest.', 'The only furnace comes before the canteen.', 'Giving every area the same number of days.'),
   card('c7', 'Four stages of an internal audit', 'Planning, field work, reporting, follow-up.', 'Six months later: was the lock fitted?', 'Stopping at the report.'),
 ];

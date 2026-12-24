@@ -160,6 +160,8 @@ const card = cardMaker(T);
 const cards = [
   card('c1', 'What changes in the audit when books are kept by computer?', 'The way of working. The aim and the responsibility stay the same.', 'The auditor tests rights and programs, not only sums.', 'Thinking that the aim changes.'),
   card('c1', 'Error in a program', 'It is repeated in each entry of that kind.', 'A wrong tax rate makes all bills of the item wrong.', 'Looking for single slips only.'),
+  card('c1', 'Parts of an automated environment', 'Application software, databases, operating systems, networks, hardware and storage, and the physical surroundings.', 'Billing program, customer tables, router, server room.', 'Naming the accounting program alone.'),
+  card('c1', 'Gains and new risks of a computer system', 'Gains: speed, right sums, controls that never tire. Risks: one wrong rule repeated in each entry, and changes that nobody sees.', 'A wrong tax rate in 4,000 bills.', 'Thinking that a computer makes the accounts right.'),
   card('c2', 'General controls', 'They protect all programs and data.', 'Passwords, rights, approval of changes, back-up.', 'Taking a check on one screen for a general control.'),
   card('c2', 'Application controls', 'They belong to one task: input, processing, output, master files.', 'A limit for discounts in the billing program.', 'Relying on them while anybody can change the program.'),
   card('c2', 'Master file', 'Standing data that are used again and again.', 'Price list, pay rates, list of suppliers.', 'Forgetting that one error there is repeated each time.'),

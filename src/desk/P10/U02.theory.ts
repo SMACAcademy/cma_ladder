@@ -15,6 +15,13 @@ const STEPS: readonly Point[] = [
 interface Choice { key: string; ask: string; title: string; points: readonly Point[] }
 const SECOND: readonly Choice[] = [
   {
+    key: 'board', ask: 'State two tasks of the Auditing and Assurance Standards Board (AASB).', title: 'Tasks of the Board',
+    points: [
+      point('Drafting standards', 'the Board finds the subjects that need a standard, and drafts it with the help of a study group, close to the international one.', 'finding subjects and drafting standards'),
+      point('Keeping them of use', 'the Board reviews older standards and prepares guidance notes and answers to questions on their use.', 'review of older standards, and guidance'),
+    ],
+  },
+  {
     key: 'purpose', ask: 'Give two reasons why auditing standards are needed.', title: 'Why standards are needed',
     points: [
       point('Common minimum', 'readers cannot watch the auditor at work. A common minimum lets them trust reports of different auditors in the same way.'),

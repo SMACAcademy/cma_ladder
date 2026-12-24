@@ -132,8 +132,8 @@ const threeMatch = matchTemplate({
     ['Internal audit', 'A review through the year by people who take no part in daily work'],
     ['Statutory audit', 'An opinion for the members by an independent outsider'],
     ['Rotation of duties', 'A new person in a post may find what the former one has hidden'],
-    ['Monitoring', 'Asking from time to time whether the controls still work'],
-    ['Segregation of duties', 'Approving, holding and recording an asset lie with different people'],
+    ['Control environment', 'The attitude and the example of those at the top'],
+    ['Internal control questionnaire', 'A list of questions to the client, in which “no” points to a gap'],
   ],
 });
 

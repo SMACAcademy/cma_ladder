@@ -214,6 +214,7 @@ const files = classifyTemplate({
     item('Copies of long-term lease and loan agreements that run for many years', 'permanent', 'books', 'The auditor will need these terms in each of the coming audits.'),
     item('Key ratios of the client over the last ten years, with one line added each year', 'permanent', 'current', 'A long series is of use year after year.'),
     item('Replies of customers who confirmed their balances on 31 March of this year', 'current', 'permanent', 'They prove the debtors of this year only.'),
+    item('A copy of the letter in which the auditor told the management of weak controls found this year', 'current', 'permanent', 'It belongs to the findings of one year.'),
     item('The signed programme for this year’s tests of purchases', 'current', 'permanent', 'It shows the work of one year.'),
     item('The auditor’s list of misstatements found this year, with their total', 'current', 'published', 'It leads to the opinion of this year.'),
     item('The letter of representation signed by the management for this year’s audit', 'current', 'permanent', 'Such a letter is needed anew for each audit.'),

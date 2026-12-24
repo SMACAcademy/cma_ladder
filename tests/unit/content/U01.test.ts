@@ -15,6 +15,7 @@ describe('U01 auditing, nature, scope, aims and kinds: templates', () => {
       ['U01.whose-work-is-it', /buy a mill|Cash is missing|borrower can repay|new partner/, /^Investigation/],
       ['U01.which-principle-is-broken', /brother|holds shares|fee will be doubled/, /independence/],
       ['U01.which-limit-of-an-audit', /120 were examined|60 of 2,000/, /samples/],
+      ['U01.which-limit-of-an-audit', /forged stamp/, /evidence|persuade/],
       ['U01.kind-by-subject', /for a court|falsified/, /^Forensic/],
       ['U01.kind-by-subject', /gold watches|proper use of public money/, /^Propriety/],
     ];
@@ -32,6 +33,13 @@ describe('U01 auditing, nature, scope, aims and kinds: templates', () => {
     for (let seed = 1; seed <= 200; seed++) {
       const q = build<McqQuestion>(templates, 'U01.aims-of-an-audit', seed);
       if (/is correct\?$/.test(q.prompt.text)) expect(answerOf(q)).not.toMatch(/every fraud|complete assurance that/);
+    }
+  });
+
+  it('a forged paper is not told with people acting together, which would also be a limit of internal control', () => {
+    for (let seed = 1; seed <= 300; seed++) {
+      const q = build<McqQuestion>(templates, 'U01.which-limit-of-an-audit', seed);
+      if (/forge/.test(q.prompt.text)) expect(q.prompt.text).not.toMatch(/agreed|together/);
     }
   });
 });

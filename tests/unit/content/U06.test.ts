@@ -76,4 +76,11 @@ describe('U06 sampling, techniques and analytical procedures: templates', () => 
     }
     expect(seen.size).toBe(want.length);
   });
+
+  it('a comparison with the trade does not use a ratio, which would fit ratio analysis as well', () => {
+    for (let seed = 1; seed <= 300; seed++) {
+      const q = build<McqQuestion>(templates, 'U06.which-comparison', seed);
+      if (/trade/.test(answerOf(q))) expect(q.prompt.text).not.toMatch(/%| per /);
+    }
+  });
 });

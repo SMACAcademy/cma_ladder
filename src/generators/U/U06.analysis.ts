@@ -115,8 +115,8 @@ const tools = classifyTemplate({
     item('The cost of diesel is worked out from the kilometres driven and the use per kilometre.', 'reason', 'trend', 'Facts that are not in money lead to an expected amount.'),
     item('Advertising is ₹ 40 lakh, but only ₹ 15 lakh had been planned. The auditor asks why.', 'budget', 'trend', 'The result is held against the plan.'),
     item('The sales of each branch are compared with the targets that the board had set in April.', 'budget', 'trade', 'Targets set in advance are the yardstick.'),
-    item('The waste of a paper mill is 11%, while like mills report 5% to 6%.', 'trade', 'ratio', 'Other firms are the yardstick.'),
-    item('The auditor compares the wage cost per tonne with figures published for the whole cement industry.', 'trade', 'budget', 'The industry is the yardstick.'),
+    item('A paper mill spends ₹ 90 lakh on repairs, while like mills of the same size report about ₹ 50 lakh.', 'trade', 'budget', 'Other firms are the yardstick.'),
+    item('The wage bill is set beside the average that is published for works of this size in the cement industry.', 'trade', 'budget', 'The industry is the yardstick.'),
   ],
 });
 

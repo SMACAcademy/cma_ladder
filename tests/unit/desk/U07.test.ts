@@ -27,4 +27,12 @@ describe('the written questions of U07', () => {
     });
     expect(seen.size).toBeGreaterThanOrEqual(5);
   });
+
+  it('each test of a control is named by what the auditor does', () => sweep(units[2]!, (s) => {
+    const names = [...s.answer[1]!.text.matchAll(/^\d\. \*\*(.+?)\*\*/gm)].map((m) => m[1]);
+    expect(new Set(names).size).toBe(3);
+    expect(/(asks the IT head|is asked)/.test(s.prompt.text)).toBe(names.includes('Inquiry'));
+    expect(/(reads a print|looks through)/.test(s.prompt.text)).toBe(names.includes('Inspection'));
+    expect(/ again/.test(s.prompt.text)).toBe(names.includes('Reperformance'));
+  }));
 });

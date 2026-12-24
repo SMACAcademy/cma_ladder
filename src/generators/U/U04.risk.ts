@@ -20,12 +20,12 @@ const which = classifyTemplate({
     item('The value of a complex contract rests on many guesses about future interest rates.', 'inherent', 'detection', 'The item is hard to measure by its very nature.'),
     item('Small gems are easy to steal and hard to value.', 'inherent', 'control', 'It follows from the kind of goods, whatever the controls may be.'),
     item('Cash is more open to theft than a factory building is.', 'inherent', 'control', 'The danger lies in the nature of cash.'),
-    item('Technology moves so fast that stock may lose its value within months.', 'inherent', 'business', 'It makes a misstatement of stock more likely, before any control is considered.'),
+    item('Technology moves so fast that old stock may stand in the books above what it will fetch.', 'inherent', 'business', 'The kind of goods makes a wrong value more likely, before any control is considered.'),
     item('One clerk both orders goods and approves the payment for them, and nobody checks it.', 'control', 'inherent', 'The client’s own arrangement would not stop or find a false payment.'),
     item('The client has not reconciled its bank account since June.', 'control', 'detection', 'A control of the client is not working.'),
     item('A new computer program accepts sales invoices without a customer number.', 'control', 'inherent', 'The client’s system lets errors through.'),
     item('The auditor chose a sample that happens to contain none of the false invoices.', 'detection', 'control', 'The misstatement is there, but the auditor’s test missed it.'),
-    item('An assistant did not notice that a voucher had been changed.', 'detection', 'inherent', 'The mistake lies in the auditor’s own work.'),
+    item('An assistant of the auditor did not notice that a voucher had been changed.', 'detection', 'inherent', 'The mistake lies in the auditor’s own work.'),
     item('The auditor used a test that does not suit the purpose, and so saw nothing wrong.', 'detection', 'control', 'The choice of tests is the auditor’s.'),
     item('Fuel prices may rise and eat up the profit of a transport firm that records all costs correctly.', 'business', 'inherent', 'A loss that is correctly recorded is no misstatement.'),
     item('A rival opens a cheaper shop next door, and sales may fall. The books are in perfect order.', 'business', 'control', 'Falling sales do not make the accounts wrong.'),
@@ -61,7 +61,9 @@ const change = sceneTemplate({ id: 'U04.what-can-the-auditor-change', conceptId:
 
 const MODEL = 'Audit risk = inherent risk × control risk × detection risk.';
 const pc = (n: number) => `${Number(n.toFixed(2))}%`;
-const two = (n: number) => Math.abs(n * 100 - Math.round(n * 100)) < 1e-9;
+/** Risks are judgements, so the audit risk that is given stands in whole or half per cents. */
+export const MODEL_NOTE = 'The percentages stand for the auditor’s judgement. They show a direction and are no exact measure.';
+const halves = (n: number) => Math.abs(n * 2 - Math.round(n * 2)) < 1e-9;
 const AREAS = ['sales', 'stock', 'trade receivables', 'purchases', 'wages', 'cash receipts', 'contract revenue', 'spare parts'] as const;
 
 const detection = figureTemplate({
@@ -72,11 +74,11 @@ const detection = figureTemplate({
   build(rng) {
     const [ir, cr, dr] = [rng.pick([50, 60, 75, 80, 90, 100]), rng.pick([20, 25, 30, 40, 50, 60, 80]), rng.pick([5, 8, 10, 12, 15, 20, 25])];
     const ar = (ir * cr * dr) / 10_000;
-    if (!two(ar) || ar < 1 || ar > 6) return null;
+    if (!halves(ar) || ar < 1 || ar > 6) return null;
     const rmm = (ir * cr) / 100;
     return {
       text: `For the ${rng.pick(AREAS)} of ${rng.pick(COMPANIES)} Ltd., the auditor judges inherent risk at ${ir}% and control risk at ${cr}%. The audit risk is to be held at ${pc(ar)}. What detection risk can be accepted?`,
-      conventions: [MODEL],
+      conventions: [MODEL, MODEL_NOTE],
       hints: ['First multiply the two risks that lie with the client.', 'Then see what the third factor has to be.'],
       working: [
         { title: 'Risk of material misstatement', text: `${ir}% × ${cr}% = ${pc(rmm)}` },
@@ -104,10 +106,10 @@ const auditRisk = figureTemplate({
   build(rng) {
     const [ir, cr, dr] = [rng.pick([40, 50, 60, 70, 80, 90]), rng.pick([20, 30, 40, 50, 60, 70]), rng.pick([5, 10, 15, 20, 25, 30])];
     const ar = (ir * cr * dr) / 10_000;
-    if (!two(ar)) return null;
+    if (!halves(ar) || ar > 10) return null;
     return {
       text: `An auditor of ${rng.pick(COMPANIES)} Ltd. looks at ${rng.pick(AREAS)}. Inherent risk is ${ir}%, control risk is ${cr}% and the planned tests leave a detection risk of ${dr}%. What is the audit risk for this area?`,
-      conventions: [MODEL],
+      conventions: [MODEL, MODEL_NOTE],
       hints: ['A misstatement must arise, slip through the controls and escape the auditor.'],
       working: [
         { title: 'Arises and passes the controls', text: `${ir}% × ${cr}% = ${pc((ir * cr) / 100)}` },
@@ -139,12 +141,12 @@ const moved = computedTextTemplate({
     const dr1 = rng.pick([8, 10, 12, 16, 20, 24, 30, 40]);
     const ar = (ir * cr1 * dr1) / 10_000;
     const dr2 = (dr1 * cr1) / cr2;
-    if (!two(ar) || !two(dr2) || dr2 > 60 || dr2 < 4 || ar > 8) return null;
+    if (!halves(ar) || !halves(dr2) || dr2 > 60 || dr2 < 4 || ar > 8) return null;
     const wrongWay = (dr1 * cr2) / cr1;
     const opposite = (dr: number, was: number) => `${pc(dr)}, which means ${dr < was ? 'less' : 'more'} substantive work`;
     return {
       text: `For ${rng.pick(AREAS)}, the auditor of ${rng.pick(COMPANIES)} Ltd. planned with inherent risk ${ir}%, control risk ${cr1}% and detection risk ${dr1}%. Tests now show that control risk is ${cr2}%. Audit risk and inherent risk stay as they were. What is the new detection risk, and what does it mean?`,
-      conventions: [MODEL],
+      conventions: [MODEL, MODEL_NOTE],
       hints: ['Work out the audit risk of the first plan, then the detection risk that keeps it.', 'A lower detection risk has to be earned by work.'],
       working: [
         { title: 'Audit risk of the plan', text: `${ir}% × ${cr1}% × ${dr1}% = ${pc(ar)}` },

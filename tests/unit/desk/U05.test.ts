@@ -34,4 +34,11 @@ describe('the written questions of U05', () => {
     });
     expect(seen.size).toBe(4);
   });
+
+  it('risk-based internal audit is set against the older kind on three points', () => sweep(units[2]!, (s) => {
+    const t = s.answer[1]!.tables![0]!;
+    expect(t.head).toEqual(['Point', 'Older kind', 'Risk-based']);
+    expect(t.rows).toHaveLength(3);
+    if (/SA 610|work of the internal auditors/.test(s.prompt.text)) expect(answerTextOf(s)).toContain('answers alone for the opinion');
+  }));
 });

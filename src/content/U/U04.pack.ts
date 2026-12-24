@@ -77,7 +77,7 @@ const lesson: LessonBlock[] = [
       '',
       '**Finding.** Tests in August show that approvals are often missing. Control risk is now 50%. Risk of material misstatement = 80% × 50% = 40%. Detection risk = 4% ÷ 40% = **10%**.',
       '',
-      'The detection risk must be halved. The auditor takes a larger sample, tests nearer to the year end and writes to more customers. In practice many auditors use the words high, medium and low in place of figures. The logic is the same.',
+      'The detection risk must be halved. The auditor takes a larger sample, tests nearer to the year end and writes to more customers. The figures are judgements and not measurements. Many auditors use the words high, medium and low in their place. The logic is the same.',
     ].join('\n'),
     table: { caption: 'The two plans', head: ['Risk', 'First plan', 'After the tests'], rows: [['Inherent risk', '80%', '80%'], ['Control risk', '25%', '50%'], ['Detection risk that can be accepted', '20%', '10%'], ['Audit risk', '4%', '4%']] },
   },
@@ -129,6 +129,15 @@ const lesson: LessonBlock[] = [
       ],
     },
   },
+  {
+    type: 'text',
+    md: [
+      '**A theft that needs one pair of hands**',
+      'A cashier who takes the money and also writes the customers’ accounts can keep ₹ 5,000 paid by Asha. When Bala pays ₹ 5,000, it is entered for Asha. Carl’s money is then entered for Bala, and so on. Each customer’s account is wrong for a few days only. This is called **teeming and lading**, or lapping.',
+      '',
+      'The same person can also hide a theft by writing the debt off as bad, or by entering a discount that was never given. **Signs**: receipts entered later than they were banked, many small part payments, and a cashier who never takes leave. **Remedy**: one person opens the post and lists the receipts, another banks them, a third keeps the accounts, and statements are sent to customers by somebody else.',
+    ].join('\n'),
+  },
   { type: 'check', question: lessonQs[1] as Question },
   {
     type: 'why',
@@ -157,6 +166,7 @@ const cards = [
   card('c5', 'What follows from weak controls?', 'More substantive tests, and a written report of serious weaknesses to the board.', 'Approvals are missing, so more payments are tested.', 'Reporting the weakness and leaving the tests as they were.'),
   card('c6', 'Internal check', 'Daily work is divided so that one person’s work is checked by another, and nobody handles a transaction alone.', 'One bills, one takes the money, one gives out the goods.', 'Taking it for a check at the year end.'),
   card('c6', 'Four duties to keep apart', 'Approving, holding the asset, recording it, and checking the record.', 'The cashier does not write the customers’ accounts.', 'Dividing the work, but letting people check their own records.'),
+  card('c6', 'Teeming and lading (lapping)', 'A stolen receipt is covered with the money of the next customer, and so on.', 'Asha’s payment is kept, and Bala’s is entered for Asha.', 'Taking late entries for mere slowness.'),
   card('c6', 'Rotation and leave', 'Changing posts and taking leave bring hidden things to light.', 'An accountant who has refused leave for six years is a warning sign.', 'Seeing it as loyalty and nothing else.'),
   card('c7', 'Internal check or internal audit?', 'Check: part of the daily work, by the usual staff. Audit: a separate review afterwards.', 'A second clerk checks the prices; a department tests the branches.', 'Letting internal auditors do daily bookkeeping.'),
   card('c7', 'Control, the widest idea', 'Internal control is the whole system. Internal check and internal audit are parts of it.', 'Policies, approvals, reviews and the tone at the top.', 'Using control and check for the same thing.'),

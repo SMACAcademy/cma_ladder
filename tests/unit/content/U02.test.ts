@@ -31,7 +31,7 @@ describe('U02 Standards on Auditing: templates', () => {
       ['U02.which-planning-standard', /outside company, whose controls/, 'SA 402'],
       ['U02.which-planning-standard', /pollution laws/, 'SA 250'],
       ['U02.which-planning-standard', /surprise count/, 'SA 330'],
-      ['U02.which-evidence-standard', /client’s lawyer/, 'SA 501'],
+      ['U02.which-evidence-standard', /legal fees/, 'SA 501'],
       ['U02.which-evidence-standard', /number of flats/, 'SA 520'],
       ['U02.which-evidence-standard', /taken over from another firm/, 'SA 510'],
       ['U02.which-reporting-standard', /own audit department/, 'SA 610'],
@@ -46,5 +46,12 @@ describe('U02 Standards on Auditing: templates', () => {
       }
     }
     expect(seen.size).toBe(want.length);
+  });
+
+  it('no case asks for selected items where a letter to an outsider would point to confirmations as well', () => {
+    for (let seed = 1; seed <= 300; seed++) {
+      const q = build<McqQuestion>(templates, 'U02.which-evidence-standard', seed);
+      if (/SA 50[01]/.test(answerOf(q))) expect(q.prompt.text).not.toMatch(/writes to|letter from/);
+    }
   });
 });

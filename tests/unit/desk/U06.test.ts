@@ -38,4 +38,16 @@ describe('the written questions of U06', () => {
     });
     expect(seen.size).toBeGreaterThanOrEqual(6);
   });
+
+  it('two techniques are explained, each with its use', () => {
+    const seen = new Set<string>();
+    sweep(units[2]!, (s) => {
+      const heads = [...s.answer[0]!.text.matchAll(/^\d\. \*\*(.+?)\*\*/gm)].map((m) => m[1] as string);
+      expect(heads).toHaveLength(4);
+      expect(heads[1]).toBe(`${heads[0]}, use`);
+      expect(heads[3]).toBe(`${heads[2]}, use`);
+      seen.add(heads[0]!);
+    });
+    expect(seen.size).toBe(6);
+  });
 });

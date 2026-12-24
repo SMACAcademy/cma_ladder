@@ -13,4 +13,9 @@ describe('U04 topic pack', () => {
     const text = JSON.stringify(pack.lesson);
     for (const s of ['4% ÷ 20% = **20%**', '4% ÷ 40% = **10%**']) expect(text).toContain(s);
   });
+
+  it('teaches teeming and lading with its signs and its remedy', () => {
+    const text = JSON.stringify(pack.lesson);
+    for (const s of ['teeming and lading', 'lapping', '**Signs**', '**Remedy**']) expect(text).toContain(s);
+  });
 });

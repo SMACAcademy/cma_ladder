@@ -128,7 +128,7 @@ const PLAN_ACTS: Scene[] = [
 const EVIDENCE_USES: readonly Use[] = [
   ['The auditor writes to the bank and has the reply sent straight to the audit firm.', 505, 500, 'The reply comes to the auditor from an outsider.'],
   ['On 31 March the auditor watches the staff count the stock of a steel yard.', 501, 500, 'Attending the count of inventory is one of the special items of this standard.'],
-  ['The auditor writes to the client’s lawyer about a claim for damages that is still in court.', 501, 560, 'Lawsuits and claims belong to the selected items of this standard.'],
+  ['The auditor goes through the account of legal fees and the minutes, to find lawsuits against the client.', 501, 560, 'Lawsuits and claims belong to the selected items of this standard.'],
   ['The audit has just been taken over from another firm. Are the balances of 1 April right?', 510, 560, 'Opening balances are the problem of a first audit.'],
   ['Rent received is compared with the number of flats, the rent of each and the months let.', 520, 530, 'An expected figure is worked out from facts that belong together.'],
   ['The gross profit ratio jumped from 22% to 31% with no change of prices, and the auditor asks why.', 520, 540, 'An unexpected relationship is being followed up.'],
@@ -138,7 +138,7 @@ const EVIDENCE_USES: readonly Use[] = [
   ['In May, before the report is signed, a warehouse burns down. The auditor considers what this means for the accounts to 31 March.', 560, 570, 'The event came after the date of the accounts.'],
   ['Loans fall due in six months and no bank will renew them. The auditor asks whether the company can carry on.', 570, 560, 'The survival of the business is in doubt.'],
   ['The directors confirm in a signed letter to the auditor that all lawsuits have been made known.', 580, 505, 'It is a written statement by the management itself.'],
-  ['A trainee asks whether a letter from a supplier is better evidence than the word of a clerk.', 500, 580, 'The question is about the reliability of evidence in general.'],
+  ['A trainee asks whether a printed invoice is better evidence than the word of a clerk.', 500, 580, 'The question is about the reliability of evidence in general.'],
 ];
 
 const EVIDENCE_ACTS: Scene[] = [

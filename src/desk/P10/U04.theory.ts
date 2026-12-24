@@ -1,4 +1,5 @@
 /** U04.d1 and U04.d2: theory. Audit risk with a small sum; and the gaps in one office's internal check, with a new division of duties. */
+import { MODEL_NOTE } from '@/generators/U/U04.risk';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
 import { low, point, sheet, theoryUnit, type Point } from './U01.kit';
@@ -29,7 +30,7 @@ function buildRisk(rng: Rng): DeskSheet | null {
   const dr1 = rng.pick([10, 12, 16, 20, 24, 30, 40]);
   const ar = (ir * cr1 * dr1) / 10_000;
   const dr2 = (dr1 * cr1) / cr2;
-  const whole = (n: number) => Math.abs(n * 10 - Math.round(n * 10)) < 1e-9;
+  const whole = (n: number) => Math.abs(n * 2 - Math.round(n * 2)) < 1e-9;
   if (!whole(ar) || !whole(dr2) || ar > 6 || ar < 1 || dr2 > 60) return null;
   const more = dr2 < dr1;
   return sheet({
@@ -53,7 +54,7 @@ function buildRisk(rng: Rng): DeskSheet | null {
         ],
       },
     ],
-    conventions: ['Audit risk = inherent risk × control risk × detection risk.', 'One or two sentences for each point are enough.'],
+    conventions: ['Audit risk = inherent risk × control risk × detection risk.', MODEL_NOTE, 'One or two sentences for each point are enough.'],
     watch: [
       'The auditor **assesses** inherent and control risk, but can **change** only detection risk.',
       'Multiply the two risks of the client before you divide.',

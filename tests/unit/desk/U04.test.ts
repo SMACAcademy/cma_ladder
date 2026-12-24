@@ -23,4 +23,16 @@ describe('the written questions of U04', () => {
     expect(s.answer[0]!.tables![0]!.rows).toHaveLength(4);
     expect(s.answer[1]!.text.match(/^\d\. /gm)).toHaveLength(4);
   }));
+
+  it('the way of hiding the theft fits what the cashier does, and the remedy brings in another person', () => {
+    const seen = new Set<string>();
+    sweep(units[2]!, (s) => {
+      const text = s.answer[2]!.text;
+      const want = /next customer/.test(s.prompt.text) ? 'Teeming and lading' : /as bad/.test(s.prompt.text) ? 'False write-off' : 'False discount';
+      expect(text).toContain(`**${want}`);
+      expect(text).toMatch(/another|approval of/);
+      seen.add(want);
+    });
+    expect(seen.size).toBe(3);
+  });
 });

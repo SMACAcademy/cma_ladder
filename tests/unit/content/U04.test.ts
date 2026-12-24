@@ -26,7 +26,7 @@ describe('U04 audit risk, internal control and internal check: templates', () =>
   it('keys agree with words of the case, read apart from the bank', () => {
     const want: [string, RegExp, RegExp][] = [
       ['U04.which-risk', /^(Small gems|Cash is more)/, /^Inherent/],
-      ['U04.which-risk', /auditor chose|assistant did not|auditor used/, /^Detection/],
+      ['U04.which-risk', /auditor chose|assistant of the auditor did not|auditor used/, /^Detection/],
       ['U04.which-risk', /books are in perfect order|records all costs correctly/, /^A risk of the business/],
       ['U04.which-limit-of-control', /share the money/, /^Collusion/],
       ['U04.which-limit-of-control', /finance head tells|owner takes/, /^Override/],
@@ -44,5 +44,24 @@ describe('U04 audit risk, internal control and internal check: templates', () =>
       }
     }
     expect(seen.size).toBe(want.length);
+  });
+
+  it('the risks are said to be judgements, and none is given more finely than half a per cent', () => {
+    for (const id of ['U04.detection-risk-to-accept', 'U04.audit-risk-from-its-parts', 'U04.when-control-risk-moves']) {
+      for (let seed = 1; seed <= 300; seed++) {
+        const q = build<McqQuestion>(templates, id, seed);
+        expect(JSON.stringify(q)).toContain('no exact measure');
+        expect(Number.isInteger(Number.parseFloat(answerOf(q)) * 2)).toBe(true);
+        for (const r of rates(q)) expect(Number.isInteger(r * 2), `${id} ${seed}: ${r}%`).toBe(true);
+      }
+    }
+  });
+
+  it('no feature in the matching question fits two of the ideas', () => {
+    for (let seed = 1; seed <= 100; seed++) {
+      const text = JSON.stringify(build(templates, 'U04.match-check-control-audit', seed));
+      // Divided duties are internal check, and watching over controls is what internal audit does.
+      expect(text).not.toMatch(/Segregation of duties|Monitoring/);
+    }
   });
 });
