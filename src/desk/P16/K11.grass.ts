@@ -1,7 +1,7 @@
 /** K11.d2: three joint products from lemon grass. Which to finish, short finishing hours, a wrong note, and an order for one of them. */
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
-import { grab, plainCheck, rupeeCheck, statement, unitCheck } from './K09.kit';
+import { grab, plainCheck, rupeeCheck, statement } from './K09.kit';
 import { agrees, inr, num, step, unitsFor } from './kit';
 
 const NAMES = ['Oil', 'Herbal water', 'Dry cake'] as const;
@@ -57,7 +57,7 @@ function build(rng: Rng): DeskSheet | null {
     },
     conventions: ['A part of a product may be finished and the rest sold as it is.', 'All of the usual output can be sold in both forms.'],
     checkpoints: [
-      unitCheck('part', `Kg of ${l(second)} to finish`, part, 'Give the hours first to the product that gains most for an hour. What is left goes to the other.'),
+      plainCheck('part', `Kg of ${l(second)} to finish`, part, 'Give the hours first to the product that gains most for an hour. What is left goes to the other.'),
       rupeeCheck('add', 'Added to the month’s profit by finishing', add, 'Kg finished of each product, times what finishing adds to a kg.', (v) => total[first] * gain[first] + (v.part ?? 0) * gain[second]),
       rupeeCheck('profit', 'Best profit for the month', profit, 'All products at their price as they are, plus the gain from finishing, less the batches and fixed cost.', (v) => income + (v.add ?? 0) - batches * variable - fixed),
       rupeeCheck('floor', 'Lowest price a kg for the further oil', floor, 'The oil must bear whole batches, less what the water brings, plus the carting.'),

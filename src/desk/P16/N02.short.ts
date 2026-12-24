@@ -43,7 +43,7 @@ function build(rng: Rng): DeskSheet | null {
     },
     conventions: ['Print Cj − Zj as the last row of each table, not Zj − Cj.', RULE_MAX, 'Z is the contribution in rupees at the usual cost.', `The firm makes no ${k.x} until the contract is kept.`],
     checkpoints: [
-      unitCheck('made', `${cap(k.y)} that the present hours allow`, made, 'Read the quantity of x₂ in the last table.'),
+      unitCheck('made', `${cap(k.y)} in the last table`, made, 'Read the quantity of x₂ in the last table.'),
       unitCheck('missing', `${cap(k.y)} that are missing`, missing, 'The artificial variable in the last table shows them.', (o) => P - (o.made ?? 0)),
       plainCheck('hours', `More ${k.hours} needed`, hours, `Missing pieces times the hours of ${k.one}.`, (o) => b1 * (o.missing ?? 0)),
       rupeeCheck('over', 'Contribution of the missing pieces with overtime', over, 'Usual contribution of these pieces, less the extra pay.', (o) => d * (o.missing ?? 0) - rate * (o.hours ?? 0)),

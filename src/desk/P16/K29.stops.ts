@@ -56,7 +56,7 @@ function build(rng: Rng): DeskSheet | null {
       rupeeCheck('idle1', `Idle time variance of ${g.first}, adverse`, lost1 * wage1, 'Hours lost × standard wage.'),
       rupeeCheck('idle2', `Idle time variance of ${g.second}, adverse`, lost2 * wage2, 'Hours lost × standard wage.'),
       plainCheck('hours', `Hours that a contract would win back in ${g.first}`, cured, 'The share of its lost hours that is prevented.'),
-      unitCheck('possible', `Pieces that ${g.first} could make in these hours`, units, 'Hours won back ÷ hours for a piece.', (own) => (own.hours ?? 0) / slow),
+      unitCheck('possible', `Pieces that ${g.first} could make in the time won back`, units, 'Hours won back ÷ hours for a piece.', (own) => (own.hours ?? 0) / slow),
       unitCheck('more', `Pieces that can really be finished in addition, with a contract for ${g.first}`, more, 'Can the second department finish all of them in its spare hours?'),
       rupeeCheck('gain', 'What these pieces bring in a month, before the fee', gain, 'Wages are paid in any case, so only the other variable costs are added.', (own) => (own.more ?? 0) * each),
     ],
