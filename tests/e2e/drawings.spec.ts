@@ -26,6 +26,8 @@ test('no word in a lesson drawing is crossed by a line, covered by another word 
   test.skip(info.project.name !== 'laptop', 'a drawing has the same shape on every screen');
   const all = await drawings();
   expect(all.length).toBeGreaterThan(20);
+  // Only the page's styles and font are wanted. With its scripts, the app would draw itself again over the drawings.
+  await page.route(/\.js(\?|$)/, (route) => route.abort());
   await page.goto('/');
   await page.evaluate((list) => {
     // The page keeps the app's own font, so that words are as wide as a learner sees them.
@@ -34,6 +36,7 @@ test('no word in a lesson drawing is crossed by a line, covered by another word 
   }, all);
   const faults = await page.evaluate(() => {
     const out: string[] = [];
+    const seen = document.querySelectorAll('div[data-topic] > svg').length;
     for (const div of document.querySelectorAll<HTMLElement>('div[data-topic]')) {
       const svg = div.querySelector('svg') as SVGSVGElement;
       const back = (svg.getScreenCTM() as DOMMatrix).inverse();
@@ -64,7 +67,9 @@ test('no word in a lesson drawing is crossed by a line, covered by another word 
         for (const name of hit) say(`a line crosses "${name}"`);
       }
     }
-    return out;
+    return { out, seen, font: document.fonts.check('12px ' + getComputedStyle(document.body).fontFamily) };
   });
-  expect(faults).toEqual([]);
+  expect(faults.seen).toBe(all.length);
+  expect(faults.font).toBe(true);
+  expect(faults.out).toEqual([]);
 });
