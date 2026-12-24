@@ -76,7 +76,7 @@ const seas = (f: Firm): Part => ({
   points: [
     `**Market.** A red ocean is a known and crowded market. Example: ${f.red}. A blue ocean is a market that nobody serves yet. Example: ${f.blue}.`,
     '**Buyers and rivals.** In a red ocean, firms fight for buyers whom the industry already has, and the aim is to beat rivals. In a blue ocean, a firm wins people who did not buy before, and rivals matter little.',
-    '**Value and cost.** In a red ocean, a firm chooses between a special product and low cost. In a blue ocean, it seeks both by leaving out what buyers do not value and adding something new.',
+    '**Value and cost.** In a red ocean, a firm chooses between differentiation, that is, something special, and low cost. In a blue ocean, it seeks both by leaving out what buyers do not value and adding something new.',
   ],
   guide: ['Known, crowded market against a new one, with examples', 'Fight for present buyers against winning non-buyers', 'Trade-off between value and cost accepted, or broken'],
 });

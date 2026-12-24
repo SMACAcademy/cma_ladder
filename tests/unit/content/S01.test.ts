@@ -3,11 +3,12 @@ import { pack } from '@/content/S/S01.pack';
 import type { McqQuestion } from '@/content/types';
 import { templates } from '@/generators/S/S01';
 import { ADVANTAGE } from '@/generators/S/S01.advantage';
-import { LEVELS, NATURE, WEAK } from '@/generators/S/S01.nature';
+import { DIRECTION_ITEMS, LEVELS, NATURE, WEAK } from '@/generators/S/S01.nature';
 import { MISSING, OCEANS, PROCESS, PURPOSE } from '@/generators/S/S01.process';
 import { answerOf, build, templateSuite } from './C01.suite';
 import { intermediateChecks } from './C22.kit';
 import { bankSuite } from './S01.kit';
+import { sortedSuite } from './S06.kit';
 
 const rows = (q: McqQuestion) => (q.prompt.tables?.[0]?.rows ?? []).map(([name, ...x]) => ({ name: name!, x: x.map((c) => Math.round(Number(c.replace('%', '')) * 10)) }));
 
@@ -35,6 +36,8 @@ describe('S01 strategy and strategic management: templates', () => {
   });
   intermediateChecks(templates, pack);
   bankSuite(templates, { facts: { NATURE, LEVELS, PROCESS, PURPOSE, ADVANTAGE }, scenes: { WEAK, MISSING, OCEANS } });
+
+  sortedSuite({ DIRECTION_ITEMS: { items: DIRECTION_ITEMS, names: { field: /diversif|new field/i, chain: /integrat|vertical/i, keep: /stabil/i, cut: /retrench|cuts? back/i } } });
 
   it('four firms: the wrong options are the best average, the best last year and the steady riser', () => {
     for (let seed = 1; seed <= 200; seed++) {

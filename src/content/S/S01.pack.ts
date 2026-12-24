@@ -1,6 +1,6 @@
 /**
  * S01 Strategy and strategic management: the topic pack. What a strategy is and what makes one good, advantage over
- * others, the three levels, the four elements of strategic management and its purpose, and red and blue oceans.
+ * others, the three levels, the directions of corporate strategy, the four elements of strategic management and its purpose, and red and blue oceans.
  */
 import { definePack } from '../pack';
 import type { Concept, LessonBlock, Question } from '../types';
@@ -12,7 +12,7 @@ const concepts: Concept[] = [
   { id: 'c1', title: 'What a strategy is', oneLiner: 'A strategy sets the long-term direction and scope of a firm so that it gains an advantage in a changing world.', links: ['c2', 'c4'] },
   { id: 'c2', title: 'What makes a strategy good', oneLiner: 'It explains the challenge, chooses an approach and takes steps that fit together; it also says what will not be done.', links: ['c1', 'c3'] },
   { id: 'c3', title: 'Competitive advantage', oneLiner: 'Better results than rivals or than the average of the industry; sustained if the lead lasts for years.', links: ['c2', 'c7'] },
-  { id: 'c4', title: 'Three levels of strategy', oneLiner: 'Corporate: which businesses? Business: how to compete? Functional: how does each department help?', links: ['c1', 'c5'] },
+  { id: 'c4', title: 'Three levels of strategy', oneLiner: 'Corporate: which businesses, and grow, hold or cut back? Business: how to compete? Functional: how does each department help?', links: ['c1', 'c5'] },
   { id: 'c5', title: 'Four elements of strategic management', oneLiner: 'Scan the surroundings, formulate, implement, evaluate, and begin again.', links: ['c4', 'c6'] },
   { id: 'c6', title: 'What strategic management is for', oneLiner: 'It looks at the whole firm and at open questions, to win and keep an advantage.', links: ['c5', 'c3'] },
   { id: 'c7', title: 'Red and blue oceans', oneLiner: 'Fight for known buyers in a crowded market, or open a market that nobody serves yet.', links: ['c3', 'c2'] },
@@ -98,11 +98,16 @@ const lesson: LessonBlock[] = [
       '- worse: **competitive disadvantage**, even if the firm makes a profit',
       '',
       '**Three levels**',
-      '- **Corporate strategy**: in which businesses should the group be, and who gets how much money? Its general directions are growth, stability and retrenchment (cutting back).',
+      '- **Corporate strategy**: in which businesses should the group be, and who gets how much money?',
       '- **Business strategy**: how does one unit win in its own market, by competing or with the help of partners?',
       '- **Functional strategy**: how do purchasing, production, staff or finance support the unit, and get the most out of their resources?',
       '',
       'A group uses all three at once. They nest in one another, and so people speak of a **hierarchy of strategy**. If the unit competes by low prices, a purchase department that insists on the finest wood works against it.',
+      '',
+      '**Three directions of corporate strategy**',
+      '- **Growth**. With **diversification** the group goes into a new field, with other products for other buyers: a tea company builds hotels. With **vertical integration** it takes over another stage of its own trade: backward, towards the inputs (a weaving mill buys a spinning mill), or forward, towards the buyer (the mill opens its own shops). An **acquisition**, the purchase of another firm, is a quick means to either.',
+      '- **Stability**. The group keeps its fields and its size, because it is content or because the times are unsure.',
+      '- **Retrenchment**. The group cuts back. It closes something or sells it (a **divestment**) to stop losses or to free money.',
     ].join('\n'),
   },
   { type: 'check', question: lessonQs[1] as Question },
@@ -133,7 +138,7 @@ const lesson: LessonBlock[] = [
         ['Which buyers?', 'Those whom the industry has', 'Those who do not buy so far'],
         ['What about rivals?', 'Beat them', 'Make them unimportant'],
         ['What about demand?', 'Fight for what is there', 'Create something new'],
-        ['Value or cost?', 'Choose: a special product or low cost', 'Seek both, by leaving some things out and adding others'],
+        ['Value or cost?', 'Choose: differentiation (something special) or low cost', 'Seek both at once, by leaving some things out and adding others'],
         ['The danger', 'Prices and profits are pressed down', 'Demand may not come, or imitators may come soon'],
       ],
     },
@@ -153,6 +158,9 @@ const cards = [
   card('c4', 'Corporate strategy', 'In which businesses should the group be, and how is money shared among them?', 'A group sells its hotels and goes into solar power.', 'Confusing it with how one product competes.'),
   card('c4', 'Business strategy', 'How does one unit win buyers in its own market?', 'A ten-year guarantee that no rival gives.', 'Placing the purchase of another company here.'),
   card('c4', 'Functional strategy', 'How does a department support its unit and get the most out of resources?', 'A two-year school for receptionists.', 'Making it without a look at the business strategy.'),
+  card('c4', 'Growth, stability, retrenchment', 'The three directions of corporate strategy: enlarge the group, keep it as it is, or cut it back.', 'Buying a rival; adding nothing for three years; selling the airline.', 'Taking stability for the lack of a strategy.'),
+  card('c4', 'Diversification and vertical integration', 'Diversification: a new field, with other products for other buyers. Vertical integration: another stage of the same trade.', 'A dairy opens a cinema; a dairy buys a cattle farm.', 'Calling the purchase of a supplier diversification.'),
+  card('c4', 'Acquisition', 'The purchase of another firm: a quick means of growth, in a new field or in the firm’s own trade.', 'A biscuit maker buys a flour mill.', 'Naming it as a direction of its own. Ask what the purchase is for.'),
   card('c5', 'Environmental scanning', 'Gathering news from outside and inside the firm and passing it to those who decide.', 'Birth rates, leather prices and rivals, for a maker of school shoes.', 'Looking outside only.'),
   card('c5', 'Formulation and implementation', 'Formulation chooses mission, objectives, strategy and policies. Implementation carries them out by programmes, budgets and procedures.', 'Choosing hospital paints; then training the salespeople.', 'Placing the budget for a chosen strategy under formulation.'),
   card('c5', 'Evaluation and control', 'Compare results with aims, correct, and start the cycle again if the plan was wrong.', 'Share of the market against the planned share, each quarter.', 'Taking it for the end of the process.'),
@@ -160,6 +168,7 @@ const cards = [
   card('c6', 'Four building blocks of advantage', 'Superior efficiency, quality, innovation and response to customers.', 'Less coal for the same bricks: efficiency.', 'Mixing up quality (fewer faults) and innovation (something new).'),
   card('c7', 'Red ocean', 'A known, crowded market in which firms fight for the same buyers.', 'Twelve sellers of the same bottled water.', 'Thinking that nobody can earn money there.'),
   card('c7', 'Blue ocean', 'A new market space, with new demand and at first no rivals.', 'Gentle exercise for people who never went to a gym.', 'Taking any product without rivals for a blue ocean.'),
+  card('c7', 'Differentiation or low cost?', 'Red ocean: choose one of the two. Blue ocean: seek both at the same time.', 'No beds and no meals, but a quiet cabin for an hour at the station.', 'Thinking that something special must always cost more.'),
 ];
 
 const written: WrittenQuestion[] = [
@@ -241,8 +250,8 @@ const ladder = theoryLadder(T, {
   cards: 'strategy, levels, process and oceans',
   know: { title: 'Know the ideas', from: ['true-nature-of-strategy', 'pick-the-strategic-decision', 'which-level', 'which-element', 'what-it-is-for'] },
   easy: [1],
-  guided: { title: 'Parts of a strategy, step by step', from: ['part-of-a-strategy', 'what-drives-the-decision', 'firm-against-its-industry', 'building-block-of-advantage'], hw: [2] },
-  first: { title: 'Strategy, advantage and levels', from: ['part-of-a-strategy', 'true-of-advantage', 'firm-against-its-industry', 'true-of-the-levels', 'tf-nature-of-strategy'] },
+  guided: { title: 'Parts of a strategy, step by step', from: ['part-of-a-strategy', 'what-drives-the-decision', 'firm-against-its-industry', 'building-block-of-advantage', 'which-direction'], hw: [2] },
+  first: { title: 'Strategy, advantage and levels', from: ['part-of-a-strategy', 'true-of-advantage', 'firm-against-its-industry', 'true-of-the-levels', 'which-direction', 'tf-nature-of-strategy'] },
   second: { title: 'The process, its purpose and the oceans', from: ['true-of-the-process', 'building-block-of-advantage', 'pick-red-or-blue', 'match-strategy-words', 'what-drives-the-decision'], hw: [5] },
   hard: [3, 4],
 });
@@ -255,11 +264,17 @@ const glossary = [
   { term: 'Competitive advantage', definition: 'Better performance than rivals or than the average of the industry.' },
   { term: 'Competitive parity', definition: 'Performance level with that of rivals.' },
   { term: 'Corporate strategy', definition: 'The choice of the businesses of a group and of how its resources are shared among them.' },
+  { term: 'Diversification', definition: 'Growth of a group into a new field, with other products for other buyers.' },
+  { term: 'Vertical integration', definition: 'Taking over an earlier or a later stage of the firm’s own trade, such as its supply or its shops.' },
+  { term: 'Acquisition', definition: 'The purchase of another firm.' },
+  { term: 'Stability strategy', definition: 'The choice of a group to keep its businesses and its size as they are.' },
+  { term: 'Retrenchment', definition: 'Cutting a group back by closing or selling parts of it.' },
   { term: 'Business strategy', definition: 'The way in which one business unit competes in its market.' },
   { term: 'Functional strategy', definition: 'The way in which a department supports the strategy of its unit.' },
   { term: 'Environmental scanning', definition: 'Gathering news on the outside world and on the firm itself, and passing it to those who decide.' },
   { term: 'Critical success factors', definition: 'The few things that a firm must do well in order to succeed in its market.' },
   { term: 'Inertia', definition: 'The tendency of a firm to stay with old habits although its surroundings change.' },
+  { term: 'Differentiation', definition: 'Standing out by something special that buyers prize and pay for.' },
   { term: 'Red ocean', definition: 'A crowded market in which firms fight for existing demand.' },
   { term: 'Blue ocean', definition: 'A new market space in which demand is created and rivals do not yet matter.' },
 ];
@@ -272,7 +287,7 @@ export const pack = definePack({
     unitTitle: 'Introduction to strategic management',
     title: 'Strategy and strategic management',
     summary:
-      'What a strategy is and how it differs from a plan; diagnosis, guiding policy and coherent actions; competitive advantage, parity and disadvantage; corporate, business and functional strategy; the four elements of strategic management and what it is for; and red and blue oceans.',
+      'What a strategy is and how it differs from a plan; diagnosis, guiding policy and coherent actions; competitive advantage, parity and disadvantage; corporate, business and functional strategy; growth by diversification, vertical integration or acquisition, stability and retrenchment; the four elements of strategic management and what it is for; and red and blue oceans.',
   },
   concepts,
   lesson,

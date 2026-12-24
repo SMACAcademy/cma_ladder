@@ -7,6 +7,14 @@ import { theorySuite } from './S01.kit';
 deskSuite(units, { theory: units.map((u) => u.id) });
 theorySuite(units, { scenes: 5, ends: 3 });
 
+describe('S07.d2', () => {
+  it('names the three ways to an advantage in one of its second parts', () => {
+    const answers = Array.from({ length: 100 }, (_, i) => deskSheet(units[1]!, i + 1).answer[1]!.text).filter((t) => t.includes('Cost leadership'));
+    expect(answers.length).toBeGreaterThan(10);
+    for (const a of answers) expect(a).toMatch(/\*\*Cost leadership\.[^]*\*\*Differentiation\.[^]*\*\*Focus\./);
+  });
+});
+
 describe('S07.d1', () => {
   it('gives a verdict on each of the four forces', () => {
     for (let seed = 1; seed <= 100; seed++) {

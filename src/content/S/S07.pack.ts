@@ -1,6 +1,7 @@
 /**
  * S07 Five forces and the value chain: the topic pack. The five forces and their use, barriers to entry, causes of
- * rivalry, power of buyers and suppliers, substitutes and complements, the value chain, and the VRIO questions.
+ * rivalry, power of buyers and suppliers, substitutes and complements, the value chain, the VRIO questions, and
+ * cost leadership, differentiation and focus.
  */
 import { definePack } from '../pack';
 import type { Concept, LessonBlock, Question } from '../types';
@@ -17,7 +18,7 @@ const concepts: Concept[] = [
   { id: 'c5', title: 'Substitutes and complements', oneLiner: 'A substitute is used in place of the product, a complement together with it.', links: ['c1', 'c4'] },
   { id: 'c6', title: 'The value chain: primary activities', oneLiner: 'Inbound logistics, operations, outbound logistics, marketing and sales, service.', links: ['c7', 'c8'] },
   { id: 'c7', title: 'The value chain: support activities', oneLiner: 'Procurement, technology development, human resource management, infrastructure.', links: ['c6', 'c8'] },
-  { id: 'c8', title: 'Which strengths give an advantage?', oneLiner: 'VRIO: of value, rare, hard to imitate, and the firm organised to use them.', links: ['c6', 'c7'] },
+  { id: 'c8', title: 'Strengths and three ways to win', oneLiner: 'VRIO tests a strength. Cost leadership, differentiation and focus are the ways to win with it.', links: ['c6', 'c7'] },
 ];
 
 const checks: WrittenQuestion[] = [
@@ -114,7 +115,7 @@ const lesson: LessonBlock[] = [
   {
     type: 'example',
     title: 'Worked example: where does Tamra lag?',
-    md: 'Tamra and its closest rival sell an equal litre of juice at the same price. Tamra earns ₹ 5 less on it. The table looks for the leak. Operations cost most, but nearly as much at the rival. The gap comes from **outbound logistics**: half-empty trucks. A chain can win in two ways: do a step **at lower cost** than others, or do it **in a way that buyers pay more for**.',
+    md: 'Tamra and its closest rival sell an equal litre of juice at the same price. Tamra earns ₹ 5 less on it. The table looks for the leak. Operations cost most, but nearly as much at the rival. The gap comes from **outbound logistics**: half-empty trucks. A chain can win in two ways: do its steps **at lower cost** than others (**cost leadership**), or do them **in a way that buyers pay more for** (**differentiation**).',
     table: {
       caption: 'Cost per litre (₹)',
       head: ['Activity', 'Tamra', 'Rival', 'Gap'],
@@ -141,6 +142,17 @@ const lesson: LessonBlock[] = [
       'Four times yes makes a **core competence**, on which a lasting advantage can rest.',
     ].join('\n'),
   },
+  {
+    type: 'why',
+    md: [
+      '**Three ways to win, and how the chain serves them**',
+      '- **Cost leadership**: serve the whole market at the lowest cost of the trade. Every activity is trimmed. Tamra would make three kinds of juice in long runs and fill its trucks both ways. The leader has the lowest **cost**. It may cut its price, or sell at the usual price and keep more.',
+      '- **Differentiation**: serve the whole market with something special that buyers prize. One or more activities are done in a way of their own. Tamra would press at night and sell in the morning. The extra price must be higher than the extra cost.',
+      '- **Focus**: serve **one narrow group** better or more cheaply than firms that serve everybody. Tamra would make juice without sugar for hospitals only. Low cost for the group is **cost focus**, something special for it is **differentiation focus**.',
+      '',
+      'A firm that tries a little of each and is best at nothing is **stuck in the middle**: dearer to run than the cost leader, and not special enough to charge more.',
+    ].join('\n'),
+  },
 ];
 
 const card = cardMaker(T);
@@ -161,9 +173,13 @@ const cards = [
   card('c6', 'Primary activities', 'Inbound logistics, operations, outbound logistics, marketing and sales, service.', 'Repairing a sold pump: service.', 'Putting service after the sale under support.'),
   card('c6', 'Inbound and outbound logistics', 'Inbound: inputs come in and are stored. Outbound: finished goods are stored and go out.', 'Milk tankers; ice cream trucks.', 'Deciding by the word “store” alone.'),
   card('c7', 'Support activities', 'Procurement, technology development, human resource management, infrastructure.', 'Asking for three offers: procurement.', 'Calling procurement a primary activity.'),
-  card('c7', 'Two ways to an advantage in the chain', 'Do an activity at lower cost than rivals, or in a way that buyers value more.', 'Full trucks; a repair within two hours.', 'Looking for savings only.'),
+  card('c7', 'Two ways to an advantage in the chain', 'Do activities at lower cost than rivals (cost leadership), or in a way that buyers value more (differentiation).', 'Full trucks; a repair within two hours.', 'Looking for savings only.'),
   card('c8', 'VRIO', 'Four questions to a strength: of value, rare, hard to imitate, organisation able to use it?', 'A patented blue that waits for a second vat fails at organisation.', 'Stopping at “rare”.'),
   card('c8', 'Threshold and core competence', 'Threshold: needed to stay in the trade. Core: distinctly better, and valued by buyers.', 'A clean clinic; the only surgeon for one operation.', 'Praising as a strength what all rivals have.'),
+  card('c8', 'Cost leadership', 'Serving the whole market at the lowest cost of the trade, with savings in every activity.', 'Four models of chairs in long runs, sold all over the country.', 'Taking it for the lowest price. The leader may charge the usual one.'),
+  card('c8', 'Differentiation', 'Serving the whole market with something special for which buyers pay more than it costs.', 'A cooker with a guarantee of 25 years.', 'Adding extras that buyers neither notice nor pay for.'),
+  card('c8', 'Focus', 'Serving one narrow group of buyers better or more cheaply than firms that serve everybody.', 'Shoes for nurses only.', 'Calling any special product a focus. Look at how wide the market is.'),
+  card('c8', 'Stuck in the middle', 'A firm with neither the lowest cost, nor something special, nor a group of its own.', 'Fans that cost more to make and look like all others.', 'Thinking that a bit of everything is the safest way.'),
 ];
 
 const written: WrittenQuestion[] = [
@@ -245,9 +261,9 @@ const ladder = theoryLadder(T, {
   cards: 'five forces, value chain, VRIO',
   know: { title: 'Know the forces and the chain', from: ['which-force', 'true-of-entry', 'substitute-or-complement', 'which-primary-activity', 'pick-primary-or-support', 'match-forces-and-chain'] },
   easy: [1],
-  guided: { title: 'Barriers, causes and activities, step by step', from: ['which-barrier', 'why-rivalry-is-fierce', 'which-support-activity', 'true-of-bargaining-power'], hw: [5] },
+  guided: { title: 'Barriers, causes and activities, step by step', from: ['which-barrier', 'why-rivalry-is-fierce', 'which-support-activity', 'true-of-bargaining-power', 'which-way-to-win'], hw: [5] },
   first: { title: 'The five forces', from: ['true-of-the-framework', 'which-barrier', 'why-rivalry-is-fierce', 'true-of-bargaining-power', 'true-of-substitutes', 'tf-rivalry'], hw: [3] },
-  second: { title: 'The value chain and strengths', from: ['which-support-activity', 'true-of-the-value-chain', 'true-of-vrio', 'which-primary-activity'] },
+  second: { title: 'The value chain and strengths', from: ['which-support-activity', 'true-of-the-value-chain', 'true-of-vrio', 'which-way-to-win', 'which-primary-activity'] },
   hard: [2, 4],
 });
 
@@ -267,6 +283,10 @@ const glossary = [
   { term: 'Procurement', definition: 'The support activity that acquires resources for all parts of a firm.' },
   { term: 'Threshold competence', definition: 'An ability that a firm needs to stay in its trade and that rivals have too.' },
   { term: 'Core competence', definition: 'An ability in which a firm is distinctly better and which buyers value.' },
+  { term: 'Cost leadership', definition: 'Serving the whole market at the lowest cost of the trade.' },
+  { term: 'Differentiation', definition: 'Serving the whole market with something special that buyers prize and pay for.' },
+  { term: 'Focus', definition: 'Serving one narrow group of buyers better or more cheaply than firms that serve everybody.' },
+  { term: 'Stuck in the middle', definition: 'Having neither the lowest cost, nor something special, nor a group of buyers of one’s own.' },
   { term: 'VRIO', definition: 'Four questions to a strength: value, rareness, imitability and organisation.' },
 ];
 
@@ -278,7 +298,7 @@ export const pack = definePack({
     unitTitle: 'Strategic analysis and strategic planning',
     title: 'Five forces and the value chain',
     summary:
-      'The five forces that press on the profit of an industry and how to use them; barriers to entry; causes of rivalry; the power of buyers and suppliers; substitutes and complements; primary and support activities of the value chain; and the four VRIO questions to a strength.',
+      'The five forces that press on the profit of an industry and how to use them; barriers to entry; causes of rivalry; the power of buyers and suppliers; substitutes and complements; primary and support activities of the value chain; the four VRIO questions to a strength; and cost leadership, differentiation and focus.',
   },
   concepts,
   lesson,

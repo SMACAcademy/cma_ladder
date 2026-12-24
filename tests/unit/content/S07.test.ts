@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { pack } from '@/content/S/S07.pack';
 import type { McqQuestion } from '@/content/types';
 import { templates } from '@/generators/S/S07';
-import { CHAIN, HALVES, PRIMARY_ITEMS, STRENGTHS, SUPPORT_ITEMS, VRIO_ITEMS } from '@/generators/S/S07.chain';
+import { CHAIN, HALVES, PRIMARY_ITEMS, STRENGTHS, SUPPORT_ITEMS, VRIO_ITEMS, WIN_ITEMS } from '@/generators/S/S07.chain';
 import { BARRIER_ITEMS, CAUSE_ITEMS, ENTRY, FORCE_ITEMS, FRAMEWORK, POWER, RIVALRY, SUBSTITUTES, TALKS, TIE_ITEMS } from '@/generators/S/S07.forces';
 import { build, templateSuite } from './C01.suite';
 import { intermediateChecks } from './C22.kit';
@@ -41,6 +41,7 @@ describe('S07 five forces and the value chain: templates', () => {
     PRIMARY_ITEMS: { items: PRIMARY_ITEMS, names: { inbound: /inbound|logistic/i, ops: /operation/i, outbound: /outbound|logistic/i, market: /marketing|\bsales\b/i, service: /service/i } },
     SUPPORT_ITEMS: { items: SUPPORT_ITEMS, names: { buy: /procure/i, tech: /technolog/i, staff: /human|staff/i, infra: /infrastructure/i } },
     HALVES: { items: HALVES, names: { primary: /primary/i, support: /support/i } },
+    WIN_ITEMS: { items: WIN_ITEMS, names: { cost: /cost leader/i, special: /differentiat|special/i, narrow: /focus|narrow/i, none: /stuck|middle/i } },
     VRIO_ITEMS: { items: VRIO_ITEMS, names: { V: /value/i, R: /\brare/i, I: /imitat/i, O: /organis/i } },
   });
 
@@ -50,6 +51,16 @@ describe('S07 five forces and the value chain: templates', () => {
       const [, trade, other] = /Trade: (.+?)\. The other product: (.+)\./.exec(i.text)!;
       expect(other, i.text).not.toContain(trade!.split(' ').at(-1)!);
     }
+  });
+
+  it('ways to win: a narrow group is named as the only one served, and every other firm is said to serve the whole market', () => {
+    for (const i of WIN_ITEMS) {
+      const only = /\bonly\b|nobody else|a single|nowhere else/.test(i.text);
+      const wide = /all over the country|every|anyone|all homes|all ages|all kinds|all parts|students, families and tourists/.test(i.text);
+      expect(only, i.text).toBe(i.is === 'narrow');
+      if (i.is !== 'narrow') expect(wide, i.text).toBe(true);
+    }
+    expect(WIN_ITEMS.length).toBeGreaterThanOrEqual(12);
   });
 
   it('industries: the wrong options are the most points, the fastest growth and the weakest rivalry', () => {
