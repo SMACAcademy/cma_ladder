@@ -1,0 +1,8 @@
+import type { DeskUnit } from '../types';
+import { directUnit } from './F14.direct';
+import { indirectUnit } from './F14.indirect';
+import { readingUnit } from './F14.reading';
+import { theoryUnit } from './F14.theory';
+
+/** F14 Cash flow statement and its analysis. */
+export const units: readonly DeskUnit[] = [indirectUnit, directUnit, readingUnit, theoryUnit];
