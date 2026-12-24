@@ -156,7 +156,7 @@ const laterFlow = figureTemplate({
     if (g === p) return null;
     const answer = near(risen(risen(today, g, n), p, n));
     return {
-      text: `At today’s prices and today’s volume, ${s.what} of ${s.firm} takes in ${rupees(today)} a year. From now on, ${s.count} will grow by ${g}% a year, and ${s.price} will rise by ${p}% a year. What will it take in **in year ${n}, in money terms**?`,
+      text: `At today’s prices and today’s volume, ${s.what} of ${s.firm} takes in ${rupees(today)} a year. From now on, ${s.count} will grow by ${g}% a year, and ${s.price} will rise by ${p}% a year. What will its receipts be **in year ${n}, in money terms**?`,
       conventions: ['Both begin to rise in year 1. Round to the nearest rupee.'],
       hints: ['Volume and price multiply each other.'],
       working: [

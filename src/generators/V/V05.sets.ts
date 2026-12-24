@@ -162,6 +162,8 @@ const waitLoss = figureTemplate({
     const [k, f] = rng.pick(FACTORS);
     const npv = rng.step(20, 90, 5);
     const outlay = npv * rng.pick([2, 3, 4]);
+    // A product that ends on a half paisa step, such as 85 × 0.893, would be rounded one way in one line and the other way in the next.
+    if (Math.round(npv * f * 1000) % 10 !== 0) return null;
     return {
       text: `Money is short this year, and ${pickOwner(rng)} thinks of starting a project a year later. The project costs ${lakh(outlay)}, and its NPV is ${lakh(npv)} if it starts now. If it starts in a year, all its flows are the same, but each comes a year later. The cost of capital is ${k}%, and the factor for one year is ${f}. How much NPV does the firm lose by waiting, in money of today?`,
       conventions: ['Next year there is enough money.'],

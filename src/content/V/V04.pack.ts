@@ -223,7 +223,7 @@ const written: WrittenQuestion[] = [
     choices: [
       ['In year 10', 'Divided the margin of 20 by a gap of 2 points a year.', 'The rates work on different bases, and on figures that have grown already.', 'key'],
       ['Never, as both rise', 'Looked at the direction only.', 'Costs start lower, but grow faster.'],
-      ['In year 4', 'Worked with a cost that rises by ₹ 7 and a price that rises by nothing.', 'The price rises too.'],
+      ['In year 4', 'Let the cost rise by 7% a year and the price stay at ₹ 100.', 'The price rises too.'],
       'In year 12',
     ],
   },

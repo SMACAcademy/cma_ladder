@@ -296,7 +296,7 @@ const putRight = computedTextTemplate({
         { title: 'Right value', text: `${rupees(yearly)} × ${f3(ar)} (sum of the factors at ${pct(real)}) = ${rupees(near(yearly * ar))}` },
         { title: 'Net present value', text: `${rupees(near(yearly * ar))} − ${rupees(outlay)}: ${signedRupees(answer)}` },
       ],
-      explanation: `The right figure is ${signedRupees(answer)}. A money rate on flows at today’s prices takes inflation off twice${said < 0 && answer > 0 ? ', and here it would have killed a sound project' : ''}.`,
+      explanation: `The right figure is ${signedRupees(answer)}. A money rate takes off inflation that flows at today’s prices never held${said < 0 && answer > 0 ? ', and here it would have killed a sound project' : ''}.`,
       correct: signedRupees(answer),
       errors,
     };

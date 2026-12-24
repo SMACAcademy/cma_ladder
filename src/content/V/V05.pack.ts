@@ -101,12 +101,12 @@ const lesson: LessonBlock[] = [
       '- One site: xA + xB ≤ 1',
       '- Cold room: xE ≤ xC',
       '',
-      '**2. Feasible sets.** Of the 32 sets, 18 keep the last two lines. The table shows the best of them, with the test of both budgets.',
+      '**2. Feasible sets.** Of the 32 sets, 18 keep the last two lines. The table shows the best of those that also fit the first budget, with the test of the second.',
       '**3. Choice.** **B, C and E** add **₹ 45 lakh**. A, C and E would add 51, but need 60 in a year.',
       '**4. What a little more would do.** With ₹ 10 lakh more **in a year**, A, C and E become possible, and NPV rises by ₹ 6 lakh. With ₹ 10 lakh more **now**, nothing changes. This is worth telling the board.',
     ].join('\n'),
     table: {
-      caption: 'Sets that keep the conditions, highest NPV first',
+      caption: 'Sets that keep the conditions and the first budget, highest NPV first',
       head: ['Set', 'Now (100)', 'In a year (50)', 'NPV', 'Possible?'],
       rows: [
         ['A + C + E', '100', '60', '51', 'No, second budget'],
