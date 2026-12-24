@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { units } from '@/desk/P16/N01';
 import type { DeskSheet } from '@/desk/types';
-import { bestOf, uses, type Row } from '../content/N01.kit';
+import { bestOf, printedOnes, uses, type Row } from '../content/N01.kit';
 import { deskSuite } from './desk.suite';
 import { sweep, values } from './C22.kit';
 
@@ -93,5 +93,9 @@ describe('N01 written units, worked again from the printed figures', () => {
     const firms = new Set<string>();
     sweep(unit(5), (s) => firms.add(s.prompt.text.split(' ')[0]!));
     expect(firms.size).toBe(4);
+  });
+
+  it('no factor 1 before an unknown, and no plural after a single one', () => {
+    for (const u of units) sweep(u, (s, seed) => expect(printedOnes(s), `${u.id} ${seed}`).toEqual([]));
   });
 });

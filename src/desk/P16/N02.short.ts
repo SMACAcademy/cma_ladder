@@ -32,13 +32,16 @@ function build(rng: Rng): DeskSheet | null {
   const share = rng.step(20, 200, 5);
   const buy = missing * share;
   if (share >= d || over <= 0 || Math.abs(over - buy) < 0.08 * Math.max(over, buy)) return null;
+  // An hour spent on x₁ must earn less than the overtime pay, and less than buying one more y would set free: then neither way is worth more of it.
+  const other = at(m.worth, 0) / a1;
+  if (other >= rate || share + b1 * other >= d) return null;
   const own = over > buy;
   const gap = Math.abs(over - buy);
   return {
     prompt: {
       text: `${k.firm} makes x₁ ${k.x} and x₂ ${k.y} a week. It has signed a contract with ${k.buyer} for at least ${P} ${k.y} a week. The programme is:\n${modelLines(m, [k.hours, k.stuff, 'contract'])}\n\n(a) Solve it by the big M method. Show what the last table says about the contract. (3 marks)\n(b) How many ${k.y} are missing, and how many more ${k.hours} would they need? (1 mark)\n(c) The firm sees two ways to keep the contract:\n- Overtime, at ${inr(rate)} an hour on top of the usual cost.\n- Buying the missing ${k.y} from ${k.rival}. Each one then leaves a contribution of ${inr(share)}.\nWhich way is better, and what else should the firm check? (3 marks)`,
     },
-    conventions: ['Print Cj − Zj as the last row of each table.', RULE_MAX, 'Z is the contribution in rupees at the usual cost.', `The firm makes no ${k.x} until the contract is kept.`],
+    conventions: ['Print Cj − Zj as the last row of each table, not Zj − Cj.', RULE_MAX, 'Z is the contribution in rupees at the usual cost.', `The firm makes no ${k.x} until the contract is kept.`],
     checkpoints: [
       unitCheck('made', `${cap(k.y)} that the present hours allow`, made, 'Read the quantity of x₂ in the last table.'),
       unitCheck('missing', `${cap(k.y)} that are missing`, missing, 'The artificial variable in the last table shows them.', (o) => P - (o.made ?? 0)),
@@ -55,7 +58,7 @@ function build(rng: Rng): DeskSheet | null {
       { text: `In table 2 no figure of Cj − Zj is positive, so the work is over. But A₃ is still in the basis, with ${num(missing)}. **No plan keeps all limits.** The table is not a best plan. It shows how near the firm can come to the contract: **${num(made)} ${k.y}** of ${num(P)}.` },
       { text: `**(b) What is missing**\nA₃ = ${num(P)} − ${num(made)} = **${num(missing)} ${k.y}**\nThey need ${num(missing)} × ${b1} = **${num(hours)}** more ${k.hours}. The ${k.stuff} suffice: ${num(P)} × ${b2} = ${num(P * b2)}, and there are ${num(at(m.needs, 1).rhs)}.` },
       {
-        text: `**(c) Two ways out**\nOvertime: ${num(missing)} × ${inr(d)} − ${num(hours)} × ${inr(rate)} = ${inr(missing * d)} − ${inr(pay)} = **${inr(over)}**\nBuying: ${num(missing)} × ${inr(share)} = **${inr(buy)}**\n\n**Advice:** ${own ? 'work overtime' : `buy the missing ${k.y}`}. This is better by **${inr(gap)}** a week. Either way brings a contribution, so both are better than breaking the contract. ${own ? 'The firm should check that the staff can work these hours every week, and that quality does not suffer.' : `The firm should check the quality and the delivery times of ${k.rival}, because it answers for the goods itself.`} For the longer run it should look at more capacity, or at a smaller contract. At present the contract also leaves no hours for ${k.x}.`,
+        text: `**(c) Two ways out**\nOvertime: ${num(missing)} × ${inr(d)} − ${num(hours)} × ${inr(rate)} = ${inr(missing * d)} − ${inr(pay)} = **${inr(over)}**\nBuying: ${num(missing)} × ${inr(share)} = **${inr(buy)}**\n\n**Advice:** ${own ? 'work overtime' : `buy the missing ${k.y}`}. This is better by **${inr(gap)}** a week. It is better on each piece, so a mixture of the two ways would earn less. Either way brings a contribution, so both are better than breaking the contract. ${own ? 'The firm should check that the staff can work these hours every week, and that quality does not suffer.' : `The firm should check the quality and the delivery times of ${k.rival}, because it answers for the goods itself.`} For the longer run it should look at more capacity, or at a smaller contract. At present the contract also leaves no hours for ${k.x}.`,
       },
     ],
     guide: [

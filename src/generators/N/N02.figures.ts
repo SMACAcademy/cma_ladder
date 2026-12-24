@@ -15,6 +15,8 @@ import {
 
 const FRACTIONS = 'Quantities may be fractions.';
 const n0 = (f: Fraction): number => f.toNumber();
+/** '1 hour', '4 hours' */
+const hours = (n: number): string => `${count(n)} hour${n === 1 ? '' : 's'}`;
 const senses = (rng: Rng, k: number) => Array.from({ length: k }, () => rng.pick(['<=', '>=', '='] as const));
 
 // ---------------------------------------------------------------- c1: standard form
@@ -25,8 +27,8 @@ const columns = figure({
   difficulty: 'easy',
   format: COUNT,
   build(rng) {
-    const n = rng.int(2, 5);
-    const [a, b, c] = [rng.int(1, 4), rng.int(1, 4), rng.int(1, 3)];
+    const n = rng.int(2, 8);
+    const [a, b, c] = [rng.int(2, 6), rng.int(2, 5), rng.int(2, 5)];
     const right = n + a + 2 * b + c;
     return {
       text: `A linear programme has ${n} products. It has ${a} limits of the kind ≤, ${b} of the kind ≥ and ${c} equations. All right sides are above nil. It is to be solved by the simplex method with artificial variables. How many variables does the first table hold in all?`,
@@ -302,7 +304,7 @@ const hoursBehind = figure({
     const used = a * x1 + b * x2;
     if (a === 0 || b === 0 || a === b || x1 === x2) return null;
     return {
-      text: `A clerk has kept only the last simplex table of ${pickFirm(rng)}. The clerk remembers that a unit of x₁ takes ${a} hours in department ${i + 1} and a unit of x₂ takes ${b}. How many hours did department ${i + 1} have?`,
+      text: `A clerk has kept only the last simplex table of ${pickFirm(rng)}. The clerk remembers that a unit of x₁ takes ${hours(a)} in department ${i + 1} and a unit of x₂ takes ${b}. How many hours did department ${i + 1} have?`,
       tables: [stageTable(g)],
       conventions: [INDEX, `${at(S, i)} is the slack of department ${i + 1}.`],
       hints: ['Hours there = hours used by the plan + slack.'],
@@ -316,9 +318,9 @@ const hoursBehind = figure({
       errors: [
         err(used, 'Left the slack out.', `${at(S, i)} is in the basis, so ${count(left)} hours are not used.`, true),
         err(used - left, 'Took the slack off.', 'Unused hours were there too, so they are added.'),
-        err(b * x1 + a * x2 + left, 'Exchanged the hours of the two products.', `A unit of x₁ takes ${a} hours, one of x₂ ${b}.`),
+        err(b * x1 + a * x2 + left, 'Exchanged the hours of the two products.', `A unit of x₁ takes ${hours(a)}, one of x₂ ${b}.`),
         err(x1 + x2 + left, 'Added up units and hours.', 'Units must first be turned into hours.'),
-        err(Math.max(a, b) * (x1 + x2) + left, 'Used the higher hours for both products.', `Only a unit of ${a > b ? 'x₁' : 'x₂'} takes ${Math.max(a, b)} hours.`),
+        err(Math.max(a, b) * (x1 + x2) + left, 'Used the higher hours for both products.', `Only a unit of ${a > b ? 'x₁' : 'x₂'} takes ${hours(Math.max(a, b))}.`),
       ],
     };
   },
@@ -494,7 +496,7 @@ const firstIndex = worded({
         { title: 'Zj', text: `${m.needs.map((n) => `${n.sense === '<=' ? '0' : 'M'} × ${at(n.takes, j)}`).join(' + ')} = ${inM}M` },
         { title: 'Cj − Zj', text: `${c} − ${inM}M, written as ${say(c, -inM)}` },
       ],
-      explanation: `${say(c, -inM)}. A unit of ${at(X, j)} costs ${rupees(c)} but drives out ${inM} artificial units at M each. That is why the method brings it in.`,
+      explanation: `${say(c, -inM)}. A unit of ${at(X, j)} costs ${rupees(c)} but drives out ${inM} artificial units at M each. The more M a material drives out, the sooner it enters.`,
       correct: say(c, -inM),
       errors: [
         err(say(c, -all), 'Gave the slack a penalty as well.', `Limit ${slack + 1} is of the kind ≤. Its slack costs nothing.`, true),
@@ -946,7 +948,8 @@ const tieOut = worded({
     if (at(c, col) <= at(c, 1 - col)) return null;
     const m: Model = { aim: 'max', worth: c, needs: rhs.map((r, i) => ({ takes: col === 0 ? [at(a, i), at(b, i)] : [at(b, i), at(a, i)], sense: '<=', rhs: r })) };
     const g = at(solveModel(m).stages, 0);
-    const [r, s] = [...tied].sort((p, q) => p - q) as [number, number];
+    // Either of the two may leave.
+    const [r, s] = tied as [number, number];
     const third = 3 - r - s;
     const x = at(X, col);
     const right = `${at(S, s)} stays in the basis at nil`;

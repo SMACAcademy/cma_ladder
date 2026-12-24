@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { units } from '@/desk/P16/N03';
 import type { DeskSheet } from '@/desk/types';
-import { aimIn, bestOf, figuresOf, rowsIn, uses, type Row } from '../content/N01.kit';
+import { aimIn, bestOf, figuresOf, printedOnes, rowsIn, uses, type Row } from '../content/N01.kit';
 import { behind, faultsOf, gridOf, type Grid } from '../content/N02.kit';
 import { deskSuite } from './desk.suite';
 import { sweep, values } from './C22.kit';
@@ -152,5 +152,16 @@ describe('N03 written units, worked again from the printed figures', () => {
       seen.add(says.join());
     });
     expect(seen.size).toBe(4);
+  });
+
+  it('no factor 1 before an unknown, and no plural after a single one', () => {
+    for (const u of units) sweep(u, (s, seed) => expect(printedOnes(s), `${u.id} ${seed}`).toEqual([]));
+  });
+
+  it('offer: after the range an hour is worth nothing in some sheets and something in others', () => {
+    let some = 0;
+    sweep(unit(1), (s) => { if (all(s).includes('it brings only ₹')) some += 1; }, 100);
+    expect(some).toBeGreaterThan(30);
+    expect(some).toBeLessThan(70);
   });
 });

@@ -11,8 +11,8 @@ const broken = classifyTemplate<Rule>({
   ask: 'Which assumption of linear programming fails here?',
   hints: ['Is the trouble the quantity of one product, two products together, a fraction, or a figure that nobody knows?'],
   cats: {
-    proportion: { label: 'Proportion', means: 'Proportion fails when cost, time or worth per unit changes with the quantity of the product.' },
-    sum: { label: 'Adding up', means: 'Adding up fails when two products together use or earn something else than the sum of each alone.' },
+    proportion: { label: 'Proportionality', means: 'Proportionality fails when cost, time or worth per unit changes with the quantity of the product.' },
+    sum: { label: 'Additivity', means: 'Additivity (adding up) fails when two products together use or earn something else than the sum of each alone.' },
     parts: { label: 'Divisibility', means: 'Divisibility fails when only whole units make sense.' },
     known: { label: 'Certainty', means: 'Certainty fails when a figure of the model is not known or may change in the period.' },
   },
@@ -43,7 +43,7 @@ const MODELS: Fact[] = [
   fact('Two aims that pull against each other cannot both be the objective of one linear programme.', 'Two aims that pull against each other can both be the objective of one linear programme.', 'One aim becomes the objective, and the other may enter as a limit. Goal programming can handle several aims.'),
   fact('An equation in the model allows neither more nor less.', 'An equation in the model allows less, but not more.', 'An exact order of 90 units is x + y = 90.'),
   fact('The same method serves for a highest profit and for a lowest cost.', 'The method serves for a highest profit, but not for a lowest cost.', 'Product mix is a common case of the first, and blending or transport of the second.'),
-  fact('The number of variables and of constraints must be finite.', 'The number of variables must be the same as the number of constraints.', 'Two products may face five limits, and five products only two.'),
+  fact('The number of variables and of constraints must be finite.', 'The number of variables must be the same as the number of constraints.', 'Finite means that they can be counted and listed. The two numbers need not be equal: two products may face five limits.'),
   fact('A linear programme takes no account of chance by itself.', 'A linear programme weighs each figure with its chance by itself.', 'All figures count as known. Doubt is met by solving the problem again with other figures.'),
   fact('Quantities below nil are ruled out by a condition of their own.', 'Quantities below nil are ruled out by the objective.', 'This is the non-negativity condition, x ≥ 0 and y ≥ 0.'),
   fact('A resource that cannot be written as a straight line of the variables breaks the model.', 'A resource that cannot be written as a straight line of the variables is entered as it is.', 'Objective and constraints must all be linear.'),
@@ -83,20 +83,24 @@ const REGIONS: Fact[] = [
   fact('A basic solution is called degenerate if a basic variable stands at nil.', 'A basic solution is called degenerate if it breaks a constraint.', 'On a graph, more lines than needed then pass through the same corner.'),
   fact('To find a lowest cost with iso-cost lines, move the line towards the origin as far as the region allows.', 'To find a lowest cost with iso-cost lines, move the line away from the origin as far as the region allows.', 'All plans on one iso-cost line cost the same. Lines nearer to the origin cost less if both costs are above nil.'),
   fact('All feasible points lie in the first quadrant if no variable may fall below nil.', 'Feasible points may lie in any quadrant even if no variable may fall below nil.', 'In the first quadrant, both x and y are nil or more.'),
-  fact('A promise that lies beyond the crossing of the ceilings moves the best plan away from that crossing.', 'A promise that lies beyond the crossing of the ceilings has no effect on the best plan.', 'The crossing breaks the promise, so it is no longer a corner of the region.'),
+  fact('If a promise lies beyond the crossing of the ceilings, this crossing is no longer a corner of the region.', 'If a promise lies beyond the crossing of the ceilings, this crossing stays a corner of the region.', 'A plan at the crossing would break the promise.'),
+  fact('A feasible region may be empty although each limit by itself can be kept.', 'If each limit by itself can be kept, there is a feasible region.', 'One and the same plan must keep all limits. Two of them may ask for opposite things.'),
+  fact('A further constraint can only cut the feasible region or leave it as it is.', 'A further constraint can make the feasible region larger.', 'Each plan must now keep one rule more. No new plan becomes possible.'),
 ];
 const trueRegions = factTemplate({ id: 'N01.true-about-regions', conceptId: 'c4', difficulty: 'medium', about: 'the feasible region', facts: REGIONS, hints: ['Draw two lines and test a point.'] });
 
 const CASES: Fact[] = [
-  fact('Two limits that exclude each other leave no feasible region.', 'Two limits that exclude each other leave a single best plan.', 'No point keeps both, so there is nothing to choose from.'),
+  fact('If a maximum has no feasible plan, higher contributions cannot give it one.', 'If a maximum has no feasible plan, higher contributions may give it one.', 'The constraints alone decide which plans are feasible. The objective only chooses among them.'),
   fact('Buying more of a resource can make a programme without a plan solvable.', 'A programme without a plan stays so whatever resource is added.', 'If hours are short for the promises, enough extra hours open a region.'),
   fact('In a programme with many best plans, each plan on the best edge has the same Z.', 'In a programme with many best plans, only the two corners of the best edge have the same Z.', 'The line of equal Z runs along the whole edge.'),
   fact('A limit can be binding and still cause a tie between two best plans.', 'A limit that is binding always gives a single best plan.', 'If the line of the objective runs side by side with the binding limit, all plans on that edge tie.'),
   fact('An objective side by side with a limit that is not binding at the best corner gives no tie there.', 'An objective side by side with any limit always gives many best plans.', 'The tie needs an edge that the line of the objective touches last.'),
   fact('An open region has a highest Z if Z falls in all open directions.', 'An open region never has a highest Z.', 'The direction of the objective decides, not the region alone.'),
-  fact('An unbounded profit is a sign that a real limit is missing from the model.', 'An unbounded profit is a sign that the limits exclude each other.', 'Limits that exclude each other leave no plan at all. Here a limit on hours, material or sales was left out.'),
+  fact('A region that lets Z rise without end may still have a lowest Z.', 'A region that lets Z rise without end has no lowest Z either.', 'The region may be open on one side only. Towards the origin it can still end at a corner.'),
   fact('A redundant limit may start to bind when other limits are eased.', 'A redundant limit can never matter, whatever else changes.', 'With more sawing hours, for example, the packing hours may become the bottleneck.'),
   fact('If the lines of two limits run side by side, this alone gives no tie.', 'If the lines of two limits run side by side, there are always many best plans.', 'For a tie, the objective must have the slope of a limit. Two limits with the same slope do not matter for that.'),
+  fact('A plan that is made up of two best corners, half of each, is a best plan too.', 'A plan that is made up of two best corners, half of each, earns less than either.', 'Z changes evenly between two plans. If it is the same at both ends, it is the same halfway.'),
+  fact('The feasible region may be a single point.', 'A feasible region always holds more than one plan.', 'The limits may leave one plan only. This plan is then the best one as well.'),
   fact('A limit through the best corner may be redundant if two other lines already meet there.', 'A limit through the best corner always shapes the region.', 'It touches the region in this one point only. If it is left out, the region stays as it was.'),
 ];
 const statements = statementsTemplate({ id: 'N01.three-statements-on-special-cases', conceptId: 'c6', difficulty: 'medium', about: 'special cases of linear programmes', facts: CASES, hints: ['Draw a small graph for each statement.'] });

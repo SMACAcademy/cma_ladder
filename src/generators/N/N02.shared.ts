@@ -19,7 +19,7 @@ export { amount, solveModel } from '@/engine/operations/programme';
 export type { Model, Solved, Stage } from '@/engine/operations/programme';
 
 export const A = ['A₁', 'A₂', 'A₃', 'A₄'];
-export const INDEX = 'The last row is Cj − Zj. The figure in brackets beside a basic variable is its Cb.';
+export const INDEX = 'The last row is Cj − Zj, not Zj − Cj. The figure in brackets beside a basic variable is its Cb.';
 export const GONE = 'The columns of artificial variables are left out.';
 export const RULE_MAX = 'In a maximum, the highest positive Cj − Zj enters, and the plan is best when none is positive.';
 export const RULE_MIN = 'In a minimum, the most negative Cj − Zj enters, and the plan is best when none is negative.';
@@ -118,7 +118,7 @@ export interface Spec {
   takes?: number;
   turns?: readonly [number, number];
 }
-const small = (s: Solved, den: number): boolean =>
+export const small = (s: Solved, den: number): boolean =>
   s.stages.every(({ table: t, index }) => [...t.rows.flat(), ...t.rhs, ...index.flatMap((w) => [w.m, w.k])].every((f) => f.denominator <= den && Math.abs(f.numerator) < 20000));
 
 /** A programme around a hidden plan, drawn until its tables suit the question. */

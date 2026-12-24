@@ -45,7 +45,7 @@ function build(rng: Rng): DeskSheet | null {
     prompt: {
       text: `${k.firm} makes x₁ ${k.x} and x₂ ${k.y} a week. ${cap(k.buyer)} wants at least ${P} ${k.y} each week. The planner has written the problem with this wish:\n${modelLines(m, [...k.limits, `wish of ${the}`])}\nZ is the contribution in rupees at the usual prices.\n\n(a) Bring the problem into standard form for the big M method, and set up the first simplex table. (4 marks)\n(b) Carry the work on to the best plan. (5 marks)\n(c) ${cap(the)} would pay ${inr(b)} on top of the usual price for each of the ${P} ${k.y}. The firm is free to refuse. Find what the wish costs the firm, and give your advice. (5 marks)`,
     },
-    conventions: ['Print Cj − Zj as the last row of each table.', RULE_MAX, 'The column of an artificial variable may be dropped when it has left the basis.', 'The extra price is not part of Z. All goods can be sold.'],
+    conventions: ['Print Cj − Zj as the last row of each table, not Zj − Cj.', RULE_MAX, 'The column of an artificial variable may be dropped when it has left the basis.', 'The extra price is not part of Z. All goods can be sold.'],
     checkpoints: [
       unitCheck('x', `${cap(k.x)} in the best plan with the wish`, x, 'The work ends when no figure of Cj − Zj is positive. Then read the column of quantities.'),
       unitCheck('y', `${cap(k.y)} in the best plan with the wish`, y, 'The wish binds, so just what is asked for is made.'),
@@ -66,7 +66,7 @@ function build(rng: Rng): DeskSheet | null {
         tables: tablesOf(free).slice(-1).map((t) => ({ ...t, caption: 'Last table without the wish' })),
       },
       {
-        text: `Without the wish: ${num(fx)} ${k.x} and ${num(fy)} ${k.y}, with **${inr(zFree)}**\nCost of the wish: ${inr(zFree)} − ${inr(z)} = **${inr(cost)}** a week\nExtra income: ${P} × ${inr(b)} = ${inr(extra)} a week\n\n**Advice:** ${take ? `accept. The extra income is **${inr(gap)}** a week above the cost.` : `refuse at this price. The extra income is **${inr(gap)}** a week below the cost. The firm needs more than ${inr(Math.floor(cost / P))} on each of the ${k.y}, so it should ask for a better price.`} In table ${s.stages.length}, Cj − Zj of s₃ is −${num(each)}. So one more of the ${k.y} would cost a further ${inr(each)}, and the firm should not let the number grow at the same price. It should also ask how long the order will last, because hours that are tied up cannot serve other customers.`,
+        text: `Without the wish: ${num(fx)} ${k.x} and ${num(fy)} ${k.y}, with **${inr(zFree)}**\nCost of the wish: ${inr(zFree)} − ${inr(z)} = **${inr(cost)}** a week\nExtra income: ${P} × ${inr(b)} = ${inr(extra)} a week\n\n**Advice:** ${take ? `accept. The extra income is **${inr(gap)}** a week above the cost.` : `refuse at this price. The extra income is **${inr(gap)}** a week below the cost. The firm needs at least ${inr(Math.ceil(cost / P))} on each of the ${k.y} to be no worse off, so it should ask for a better price.`} In table ${s.stages.length}, Cj − Zj of s₃ is −${num(each)}. So one more of the ${k.y} would cost a further ${inr(each)}, and the firm should not let the number grow at the same price. It should also ask how long the order will last, because hours that are tied up cannot serve other customers.`,
       },
     ],
     guide: [

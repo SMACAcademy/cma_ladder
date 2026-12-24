@@ -8,25 +8,29 @@ const START: Fact[] = [
   fact('An equation needs an artificial variable, but no slack.', 'An equation needs a slack, but no artificial variable.', 'An equation leaves nothing over, and its row still needs a variable to start with.'),
   fact('In a minimum, an artificial variable costs +M.', 'In a minimum, an artificial variable costs −M.', 'The penalty must make the plan worse. In a minimum, that is a very high cost.'),
   fact('A limit with a right side below nil is first multiplied by −1.', 'A limit with a right side below nil is entered as it stands.', 'The quantities of the first table must not fall below nil. The sign ≤ or ≥ turns as well.'),
-  fact('The first simplex table is a corner of the region only if it needs no artificial variables.', 'The first simplex table is always a corner of the feasible region.', 'With artificial variables above nil, some limits are not yet met.'),
+  fact('A first table with artificial variables above nil does not yet show a feasible plan.', 'The first simplex table always shows a feasible plan.', 'As long as an artificial variable is above nil, some limit is not met.'),
   fact('An artificial variable that has left the basis need not be looked at again.', 'An artificial variable that has left the basis may come back later.', 'With M against it, it would only make the plan worse. Its column can be dropped.'),
   fact('A slack in the best plan stands for unused means.', 'A slack in the best plan stands for means that are still missing.', 'It fills the gap between what the plan uses and what there is.'),
   fact('M stands for a number larger than any other in the problem.', 'M stands for the right side of the limit in question.', 'It needs no value of its own. It is only known to outweigh all other figures.'),
   fact('With m limits, a basic plan has at most m variables above nil.', 'With m limits, a basic plan has at least m products above nil.', 'All variables outside the basis are nil, slacks and products alike.'),
-  fact('A minimum can be solved as the maximum of −Z.', 'A minimum can be solved as the maximum of 1 ÷ Z.', 'The plan that makes −Z highest makes Z lowest.'),
+  fact('A minimum can be solved as the maximum of −Z.', 'A minimum can be solved as the maximum of 1 ÷ Z.', 'The plan that makes −Z highest makes Z lowest. The new objective is still a straight line.'),
+  fact('A surplus variable has the figure nil in the objective.', 'A surplus variable has the penalty M in the objective.', 'Going beyond a need is allowed. Only a need that is not met is punished.'),
+  fact('Each row of the first table needs a variable that has +1 there and nil in all other rows.', 'Each row of the first table needs a product that has +1 there and nil in all other rows.', 'It gives the row its first quantity. A slack or an artificial variable does this.'),
 ];
 const factsStart = factTemplate({ id: 'N02.true-about-the-start', conceptId: 'c1', difficulty: 'easy', about: 'the start of the simplex method', facts: START, hints: ['Think of the first table. Which variable can stand in each row?'] });
 const tfStart = tfTemplate({ id: 'N02.tf-start', conceptId: 'c1', difficulty: 'easy', facts: START, hints: ['Think of the first table. Which variable can stand in each row?'] });
 
 const TABLE: Fact[] = [
-  fact('In a last table, Cj − Zj is nil for every basic variable.', 'In a last table, Cj − Zj is positive for every basic variable.', 'The column of a basic variable has a single 1, so Zj is its own Cj.'),
+  fact('The product with the highest contribution per unit may be missing from the last basis.', 'The product with the highest contribution per unit is always in the last basis.', 'It may also take the most of a scarce resource. Zj sets this against its contribution.'),
   fact('For a minimum, the table with Cj − Zj is the last when no figure is negative.', 'For a minimum, the table with Cj − Zj is the last when no figure is positive.', 'A negative figure means that the variable would still lower the cost.'),
   fact('The pivot is the figure where the column that enters meets the row that leaves.', 'The pivot is the highest figure of the row Cj − Zj.', 'The leaving row is divided by the pivot. It is also called the key element.'),
   fact('A row with nil or a negative figure in the entering column sets no limit to the entering variable.', 'A row with a negative figure in the entering column always leaves the basis.', 'The basic variable of this row does not fall as the new one comes in.'),
   fact('If another row than the one with the lowest ratio leaves, a quantity falls below nil.', 'If another row than the one with the lowest ratio leaves, the plan only gets a little worse.', 'The plan would then break a limit. It would not be feasible.'),
-  fact('Each new table must give the same plan as the first limits when the figures are put in.', 'Each new table changes the limits of the problem.', 'The rows are the same equations in another form.'),
+  fact('A plan that fits the rows of the last table also fits the equations of the first one.', 'The rows of the last table are other limits than those of the first one.', 'A turn only writes the same equations in another form.'),
   fact('If Cj − Zj of a product is −5 in the last table of a maximum, forcing one unit in lowers Z by 5.', 'If Cj − Zj of a product is −5 in the last table of a maximum, forcing one unit in raises Z by 5.', 'The unit earns its Cj, but the means it takes were worth 5 more elsewhere.'),
-  fact('Some works print the last row as Zj − Cj. All signs are then the other way round.', 'Some works print the last row as Zj − Cj. The best plan is then a different one.', 'The rule for entering turns with the signs, so the plan stays the same.'),
+  fact('For the same objective, Zj − Cj has the opposite sign of Cj − Zj in each column.', 'For the same objective, Zj − Cj leads to another best plan than Cj − Zj.', 'The rule for entering turns with the signs, so the plan stays the same.'),
+  fact('If every figure of the objective is doubled, the best quantities stay the same.', 'If every figure of the objective is doubled, the best quantities double as well.', 'All figures of the last row double, so their signs stay as they were. Only Z doubles.'),
+  fact('In a table on the way, a product may be in the basis that the last table leaves out.', 'A product that has once entered the basis stays in it to the end.', 'A later turn may let it leave again, if its row has the lowest ratio.'),
   fact('Z never gets worse from one table to the next if the rules are kept.', 'Z may get worse for one turn before it rises again.', 'A variable enters only if it helps. With a lowest ratio of nil, Z stays as it was.'),
   fact('The column of a slack in the last table shows how the plan changes when an hour is set aside.', 'The column of a slack in the last table shows how many hours were used.', 'An hour set aside is a unit of slack. The column gives the change of each basic variable.'),
 ];
@@ -70,7 +74,7 @@ const extra = classifyTemplate<Extra>({
     item('Two of the ten trucks are not needed.', 'slack', 'artificial', 'The trucks are a ceiling that is not reached.'),
     item('The feed holds 12 g more protein than it must.', 'surplus', 'slack', 'The need is a floor, and the plan goes beyond it.'),
     item('The dealer was promised 80 fans and gets 95.', 'surplus', 'slack', 'The promise is a floor. The 15 fans above it are surplus.'),
-    item('The blend is purer than the buyer asks.', 'surplus', 'shadow', 'Purity is a floor here, and it is passed.'),
+    item('The steel must hold at least 12 kg of chromium a tonne, and it holds 13 kg.', 'surplus', 'slack', 'The need is a floor, and the steel goes 1 kg beyond it.'),
     item('However the hours are used, 30 of the promised lamps cannot be made.', 'artificial', 'surplus', 'The promise is not met. The missing lamps are held by an artificial variable.'),
     item('The contract asks for exactly 50 tonnes, and the plant reaches 42.', 'artificial', 'slack', 'The equation is not met. What is missing stands in the artificial variable.'),
     item('The needs of the diet clash with its ceiling on fat.', 'artificial', 'shadow', 'No diet keeps all limits, so an artificial variable stays above nil.'),
@@ -90,7 +94,9 @@ const CASES: Fact[] = [
   fact('If two variables tie for entering, either may be taken.', 'If two variables tie for entering, both must be taken in the same turn.', 'Each turn lets one variable in. The end is the same Z, though the way may be longer or shorter.'),
   fact('A clash of limits is seen in a table only once no figure of the last row calls for another turn.', 'A clash of limits is seen as soon as an artificial variable stands in the first table.', 'Every problem with ≥ or = starts with artificial variables. What counts is whether they can leave.'),
   fact('A second best plan is found by letting in the variable whose nil stands outside the basis.', 'A second best plan is found by solving the problem again from the first table.', 'One more turn is enough, and Z stays as it was.'),
-  fact('A plan is degenerate if fewer variables are above nil than there are limits.', 'A plan is degenerate if more variables are above nil than there are limits.', 'One of the basic variables is then nil.'),
+  fact('A basic plan is degenerate if fewer variables are above nil than there are limits.', 'A basic plan is degenerate if more variables are above nil than there are limits.', 'Then at least one of the basic variables is nil. Slacks count as variables here.'),
+  fact('All best plans of a problem give the same Z.', 'A problem with many best plans has several highest values of Z.', 'The plans differ in their quantities. If one of them gave a higher Z, the others would not be best.'),
+  fact('With a single promise, an artificial variable above nil in the last table shows how much of it cannot be met.', 'With a single promise, an artificial variable above nil in the last table shows how far it is exceeded.', 'The method has pushed this variable as low as the other limits allow.'),
 ];
 const statements = statementsTemplate({ id: 'N02.three-statements-on-special-cases', conceptId: 'c7', difficulty: 'medium', about: 'special cases in a simplex table', facts: CASES, hints: ['What would the next turn do in each case?'] });
 const tfCases = tfTemplate({ id: 'N02.tf-special-cases', conceptId: 'c6', difficulty: 'medium', facts: CASES, hints: ['What would the next turn do in this case?'] });
@@ -251,7 +257,7 @@ const ADVICE: Scene[] = [
     ],
   },
   {
-    stem: 'A chemist must use exactly 200 litres of a solvent this week, by contract with its maker. The best plan of the table earns less than last week’s plan, which used 170 litres. How should this be read?',
+    stem: 'A chemist must use exactly 200 litres of a solvent this week, by contract with its maker. The best plan of the table earns less than last week’s plan, which used 170 litres. All other limits and prices are the same. How should this be read?',
     correct: 'The contract costs the firm contribution this week',
     why: 'An equation is tighter than a ceiling. If 170 litres would be better, the forced use of 200 lowers Z.',
     wrong: [

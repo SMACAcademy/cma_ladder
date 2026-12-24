@@ -120,6 +120,8 @@ const lesson: LessonBlock[] = [
       '**Range of the loom hours.** Let them change by d. Each quantity moves by d × its figure under s₁: x₁ = 20 − d, x₂ = 30 + d, s₃ = 20 + d. None may fall below nil, so d lies between −20 and 20. The price of ₹ 10 holds **from 60 to 100 loom hours**.',
       '',
       '**Range of a contribution.** Let the ₹ 40 of a shawl change by d. Each figure of the last row outside the basis falls by d × its figure in the row of x₁: −10 + d under s₁, and −30 − 2d under s₂. None may rise above nil, so d lies between −15 and 10. The plan holds **from ₹ 25 to ₹ 50**. Inside this range the numbers stay, and Z moves by ₹ 20 for each rupee, as 20 shawls are made.',
+      '',
+      '**At the ends of a range.** At 100 loom hours no shawl is left, and at 60 the promise of 10 blankets is just met. From there, the ₹ 10 holds only for a step back into the range. A step beyond has another price. At ₹ 25 or ₹ 50 for a shawl, two plans are equally good.',
     ].join('\n'),
     table: stageTable(LOOMS_SOLVED.last, { caption: 'Last table of Karnika Looms' }),
   },

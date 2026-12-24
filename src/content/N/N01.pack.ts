@@ -13,7 +13,7 @@ import { meltPicture } from './N01.drawing';
 const T = 'N01';
 
 const concepts: Concept[] = [
-  { id: 'c1', title: 'What a linear model takes for granted', oneLiner: 'Proportion, adding up, fractions and certainty. If one fails, the answer may mislead.', links: ['c2', 'c7'] },
+  { id: 'c1', title: 'What a linear model takes for granted', oneLiner: 'Proportionality, additivity, divisibility and certainty. If one fails, the answer may mislead.', links: ['c2', 'c7'] },
   { id: 'c2', title: 'Shares and ratios as limits', oneLiner: 'A share is a share of x + y. Bring all terms together, and it becomes a line through the origin.', links: ['c1', 'c4'] },
   { id: 'c3', title: 'Equations that take a variable out', oneLiner: 'Fixed totals and stock equations leave fewer free choices, often only two.', links: ['c2', 'c4'] },
   { id: 'c4', title: 'Regions with floors and equations', oneLiner: 'A floor cuts the origin away. An equation leaves only a stretch of a line.', links: ['c3', 'c5', 'c6'] },
@@ -90,8 +90,8 @@ const lesson: LessonBlock[] = [
       'You have met the method in “Linear programming by graph”: name the unknowns, write the objective and the limits, draw the lines, test the corners. Here the limits get harder. There are shares, equations, floors and several months, and the answer must become advice.',
       '',
       'A linear programme is a **constrained optimisation** problem in which everything is a straight line. It takes four things for granted:',
-      '- **Proportion**: ten units use and earn ten times as much as one. A discount for quantity breaks this rule.',
-      '- **Adding up**: products do not help or hurt each other. An oven that needs a new heat for a second product breaks it.',
+      '- **Proportionality**: ten units use and earn ten times as much as one. A discount for quantity breaks this rule.',
+      '- **Additivity** (adding up): products do not help or hurt each other. An oven that needs a new heat for a second product breaks it.',
       '- **Divisibility**: fractions are allowed. Half a ship breaks it. Then **integer programming** is needed.',
       '- **Certainty**: all figures are known and stay the same in the period.',
       '',
@@ -197,9 +197,9 @@ const lesson: LessonBlock[] = [
 
 const card = cardMaker(T);
 const cards = [
-  card('c1', 'Four assumptions of linear programming', 'Proportion, adding up, divisibility and certainty.', 'A price that falls with the quantity breaks proportion.', 'Naming them without testing the case.'),
+  card('c1', 'Four assumptions of linear programming', 'Proportionality, additivity, divisibility and certainty.', 'A price that falls with the quantity breaks proportionality.', 'Naming them without testing the case.'),
   card('c1', 'Two aims in a linear programme', 'It takes one objective. Write the other aim as a limit, or use goal programming.', 'Highest contribution, with at most 40 hours of overtime.', 'Adding rupees and hours into one Z.'),
-  card('c1', 'Adding up (additivity)', 'What the products use and earn together is the sum of what each uses and earns alone.', 'Fails if a new brand takes buyers from the old one.', 'Mixing it up with proportion, which is about one product.'),
+  card('c1', 'Adding up (additivity)', 'What the products use and earn together is the sum of what each uses and earns alone.', 'Fails if a new brand takes buyers from the old one.', 'Mixing it up with proportionality, which is about one product.'),
   card('c2', '“At least 30% of the blend” as a line', 'Content of all kinds ≥ 30% of (x + y). Then bring x and y together.', '50x + 20y ≥ 30(x + y) becomes 2x ≥ y.', 'Writing 30 on the right side without x + y.'),
   card('c2', 'Short way for a limit on a share', 'Take the distance of each grade from the limit. It stands before its own variable.', '10% and 4% against 8%: 2x ≤ 4y.', 'Putting the distances on the wrong sides.'),
   card('c2', '“At least 2 of x for every 3 of y”', '3x ≥ 2y. The figures change places.', 'x = 2 and y = 3 give 6 on both sides.', 'Writing 2x ≥ 3y.'),
@@ -216,7 +216,7 @@ const cards = [
   card('c6', 'No feasible plan: what to report', 'Which limits clash, and what would open the region.', '75 tonnes of Q would do.', 'Stopping at “no solution”.'),
   card('c6', 'From when on is a limit idle?', 'From the most that any corner of the other limits would use.', 'Corners need 130 and 210 hours: idle from 210 on.', 'Using the hours of the best plan only.'),
   card('c6', 'Open region: is there a best plan?', 'Yes, if Z gets no better in any open direction.', 'A lowest cost with needs only.', 'Calling every open region unbounded.'),
-  card('c7', 'Cost of a promise', 'Best Z without the promise less best Z with it.', '₹ 3,300 thousand − ₹ 3,150 thousand = ₹ 150 thousand for the short supply of Q.', 'Taking the contribution of the promised goods for the cost.'),
+  card('c7', 'Cost of a promise', 'The gap between the best Z without the promise and the best Z with it.', '₹ 700 without it and ₹ 660 with it: the promise costs ₹ 40.', 'Taking the contribution of the promised goods for the cost.'),
   card('c7', 'Best plan in whole units', 'Test the whole plans around the best corner in all limits. Rounding down is safe under ceilings, but not always best.', '(6.4, 3.8): test (6, 3), (6, 4), (7, 3), (5, 4) and so on.', 'Rounding up without a test.'),
 ];
 

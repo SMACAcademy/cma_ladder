@@ -4,7 +4,7 @@ import type { McqQuestion } from '@/content/types';
 import { templates } from '@/generators/N/N03';
 import { build, templateSuite } from './C01.suite';
 import { intermediateChecks } from './C22.kit';
-import { aimIn, bestOf, cornersOf, figuresOf, rowsIn, uses, type Row } from './N01.kit';
+import { aimIn, bestOf, cornersOf, figuresOf, printedOnes, rowsIn, uses, type Row } from './N01.kit';
 import { behind, faultsOf, gridIn, type Grid } from './N02.kit';
 
 const text = (q: McqQuestion) => q.prompt.text;
@@ -199,6 +199,40 @@ describe('N03 duality and sensitivity: templates', () => {
       expect(best.at.length).toBe(1);
       expect(best.value).toBeCloseTo(g.z, 6);
       expect(cornersOf(m.rows).length).toBeGreaterThan(2);
+    }
+  });
+
+  it('no factor 1 before an unknown, and no plural after a single one', () => {
+    for (const t of templates) for (let seed = 1; seed <= 150; seed++) expect(printedOnes(build<McqQuestion>(templates, t.id, seed)), `${t.id} ${seed}`).toEqual([]);
+  });
+
+  it('beyond the range: the second price is nil in some questions and above nil in others', () => {
+    for (const id of ['N03.gain-beyond-the-range', 'N03.overtime-worth-buying']) {
+      let above = 0;
+      for (let seed = 1; seed <= 100; seed++) {
+        const q = build<McqQuestion>(templates, id, seed);
+        const m = model(text(q));
+        const [, first, last] = /(?:can have|offer up to) (\d+) (?:more|further) (\S+) hours/.exec(text(q))!;
+        const i = [...text(q).matchAll(/\((\S+) hours\)/g)].findIndex((h) => h[1] === last);
+        const z = (by: number) => bestOf(m.rows.map((r, k) => (k === i ? { ...r, rhs: r.rhs + by } : r)), m.worth, 'max').value;
+        if (z(Number(first)) - z(Number(first) - 1) > 0.5) above += 1;
+      }
+      expect(above, id).toBeGreaterThan(30);
+      expect(above, id).toBeLessThan(70);
+    }
+  });
+
+  it('ranges run upwards in every option', () => {
+    for (const id of ['N03.range-of-hours', 'N03.range-of-a-contribution']) for (let seed = 1; seed <= 150; seed++) for (const o of build<McqQuestion>(templates, id, seed).options) {
+      const r = /From (?:₹ )?([\d,]+) to (?:₹ )?([\d,]+)/.exec(o.text);
+      if (r) expect(num(r[1]!), o.text).toBeLessThan(num(r[2]!));
+    }
+  });
+
+  it('price from the plan: no two limits run in the same direction', () => {
+    for (let seed = 1; seed <= 150; seed++) {
+      const { rows } = model(text(build<McqQuestion>(templates, 'N03.price-from-the-plan', seed)));
+      expect(new Set(rows.map((r) => r.takes[0]! / r.takes[1]!)).size).toBe(3);
     }
   });
 });

@@ -12,6 +12,7 @@ import {
 
 const LAST = 'This is the last simplex table of a maximum.';
 const SIGN = { '<=': '≤', '>=': '≥', '=': '=' } as const;
+const units = (n: number): string => `${count(n)} unit${n === 1 ? '' : 's'}`;
 const signed = (n: number): string => (n < 0 ? `(−${count(-n)})` : count(n));
 
 // ---------------------------------------------------------------- c1: the dual of a mixed problem
@@ -138,7 +139,7 @@ const priceFromPlan = figure({
   difficulty: 'complex',
   format: RUPEES,
   build(rng) {
-    const d = drawLast(rng, { aim: 'max', n: 2, senses: ['<=', '<=', '<='], worth: [6, 90, 1], den: 9 }, (g, m) => g.table.basis.filter((b) => b < 2).length === 2 && [0, 1, 2].every((i) => price(g, m, i) !== null));
+    const d = drawLast(rng, { aim: 'max', n: 2, senses: ['<=', '<=', '<='], worth: [6, 90, 1], den: 9 }, (g, m) => new Set(m.needs.map((n) => at(n.takes, 0) / at(n.takes, 1))).size === 3 && g.table.basis.filter((b) => b < 2).length === 2 && [0, 1, 2].every((i) => price(g, m, i) !== null));
     if (!d) return null;
     const { m, g } = d;
     const p = [0, 1, 2].map((i) => price(g, m, i) as number);
@@ -431,7 +432,7 @@ const hoursRange = worded({
         err(say(b - up, b + down), 'Exchanged the two directions.', 'A figure above nil lets its quantity fall when hours are lost, one below nil when hours are gained.', true),
         err(say(0, b + up), 'Let the hours fall to nil.', `After ${down} hours less, a quantity is nil already.`),
         err(say(b, b + up), 'Looked at further hours only.', 'The price also holds for some hours less.'),
-        err(say(down, up), 'Gave the changes and not the hours in all.', `They start from the ${count(b)} hours that the firm has.`),
+        ...(down < up ? [err(say(down, up), 'Gave the changes and not the hours in all.', `They start from the ${count(b)} hours that the firm has.`)] : [err(say(b - down, b), 'Looked at fewer hours only.', 'The price also holds for some further hours.')]),
       ],
     };
   },
@@ -619,9 +620,9 @@ const contributionRange = worded({
       correct: say(c - down, c + up),
       errors: [
         err(say(c - up, c + down), 'Exchanged the two directions.', 'Divide each figure of the last row by the figure in the row of the product, and mind the signs.', true),
-        err(say(0, c + up), 'Let the contribution fall to nil.', `Below ₹ ${c - down}, another product takes over.`),
+        err(say(0, c + up), 'Let the contribution fall to nil.', `Below ₹ ${c - down}, another plan is the best one.`),
         err(say(c, c + up), 'Took a higher contribution as the only safe change.', `It may also fall by ₹ ${down}.`),
-        err(say(down, up), 'Gave the changes, not the contributions.', `They start from ₹ ${c}.`),
+        ...(down < up ? [err(say(down, up), 'Gave the changes, not the contributions.', `They start from ₹ ${c}.`)] : [err(say(c - down, c), 'Took a lower contribution as the only safe change.', `It may also rise by ₹ ${up}.`)]),
       ],
     };
   },
@@ -667,16 +668,16 @@ const newZ = figure({
       hints: ['First test whether the plan stays the best one. Do all figures of the last row stay at nil or below?', 'If the plan stays, only the units of this product count.'],
       working: [
         { title: 'Plan stays', text: `Outside the basis, no figure of Cj − Zj rises above nil when Cj of ${at(X, j)} is ${count(at(m.worth, j) + by)}` },
-        { title: 'Change', text: `${count(at(plan, j))} units × ₹ ${Math.abs(by)} = ${rupees(Math.abs(by) * at(plan, j))}` },
+        { title: 'Change', text: `${units(at(plan, j))} × ₹ ${Math.abs(by)} = ${rupees(Math.abs(by) * at(plan, j))}` },
         { title: 'New Z', text: `${count(z)} ${by > 0 ? '+' : '−'} ${count(Math.abs(by) * at(plan, j))} = ${rupees(right)}` },
       ],
       explanation: `${rupees(right)}. The change is inside the range of this contribution, so the firm makes the same units as before.`,
       answer: right,
       errors: [
-        err(z + by * at(plan, other), `Used the units of ${at(X, other)}.`, `The change concerns ${at(X, j)}, with ${count(at(plan, j))} units.`, true),
+        err(z + by * at(plan, other), `Used the units of ${at(X, other)}.`, `The change concerns ${at(X, j)}, with ${units(at(plan, j))}.`, true),
         err(z - by * at(plan, j), 'Moved Z the wrong way.', `Z ${by > 0 ? 'rises' : 'falls'} with the contribution.`),
         err(z, 'Left Z as it was.', 'The plan stays, but each unit now earns another amount.'),
-        err(z + by, 'Changed Z for one unit only.', `The plan has ${count(at(plan, j))} units.`),
+        err(z + by, 'Changed Z for one unit only.', `The plan has ${units(at(plan, j))}.`),
       ],
     };
   },
@@ -741,7 +742,7 @@ const lowestPrice = figure({
     if (!d) return null;
     const { m, g } = d;
     const y = [0, 1, 2].map((i) => price(g, m, i) as number);
-    const h = [rng.int(1, 5), rng.int(1, 5), rng.int(1, 5)];
+    const h = [rng.int(1, 5), rng.int(1, 5), rng.int(2, 5)];
     const v = rng.step(40, 260, 5);
     const worth = h.reduce((s, k, i) => s + k * at(y, i), 0);
     const names = rng.pick(DEPTS);
@@ -752,13 +753,13 @@ const lowestPrice = figure({
       text: `${LAST} A new product would take ${h[0]} ${names[0]}, ${h[1]} ${names[1]} and ${h[2]} ${names[2]} hours a unit. Its variable cost is ${rupees(v)} a unit. From which selling price on does it pay to bring it into the plan, in rupees?`,
       tables: [stageTable(g)],
       conventions: [INDEX, slackWords(names), 'The usual pay for all hours is part of the variable cost.'],
-      hints: ['What are its hours worth in the present plan?', `One of the three departments has hours left over.`],
+      hints: ['What are its hours worth in the present plan?', 'At least one of the three departments has hours left over.'],
       working: [
         { title: 'Prices of an hour', text: names.map((n, i) => `${n} ₹ ${at(y, i)}`).join(', ') },
         { title: 'Worth of its hours', text: `${h.map((k, i) => `${k} × ${at(y, i)}`).join(' + ')} = ${rupees(worth)}` },
         { title: 'Lowest price', text: `${v} + ${worth} = ${rupees(v + worth)}` },
       ],
-      explanation: `${rupees(v + worth)}. The price must cover the variable cost and what its hours earn now. The ${names[idle]} hours cost the plan nothing, as some of them are idle.`,
+      explanation: `${rupees(v + worth)}. The price must cover the variable cost and what its hours earn now. ${y.filter((p) => p === 0).length === 1 ? `The ${names[idle]} hours cost the plan nothing, as some of them are idle.` : 'A kind of hours with the price nil costs the plan nothing, as some of them are idle.'}`,
       answer: v + worth,
       errors: [
         err(v, 'Asked for the variable cost only.', 'The new product takes hours away from products that earn a contribution.', true),
@@ -934,7 +935,7 @@ const ceiling = figure({
     if (Z > 0.92 * W) return null;
     const cover = (j: number) => `${at(a[0], j)} × ${y[0]} + ${at(a[1], j)} × ${y[1]} = ${at(a[0], j) * y[0] + at(a[1], j) * y[1]} ≥ ${at(c, j)}`;
     return {
-      text: `${modelLines(m)}\n\nA planner tries x₁ = ${x[0]} and x₂ = ${x[1]}, and the prices y₁ = ₹ ${y[0]} and y₂ = ₹ ${y[1]}. Without solving the problem, which contribution can the planner be sure that no plan will pass?`,
+      text: `${modelLines(m)}\n\nA planner tries x₁ = ${x[0]} and x₂ = ${x[1]}, and the prices y₁ = ₹ ${y[0]} and y₂ = ₹ ${y[1]}. Which ceiling for the contribution of every plan do these prices give, without solving the problem?`,
       hints: ['Do the prices keep all lines of the dual?', 'No plan earns more than the resources are worth at such prices.'],
       working: [
         { title: 'Prices are allowed', text: `${cover(0)} and ${cover(1)}` },

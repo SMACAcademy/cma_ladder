@@ -69,12 +69,12 @@ const rules = (x: Scene): Part => ({
   ask: '(a) Name the four assumptions of linear programming, and test each on the facts of the case. (4 marks)',
   title: '(a) Four assumptions, tested',
   points: [
-    `**Proportion.** Use and worth grow in step with the quantity. ${cap(x.proportion)}.`,
-    `**Adding up.** The total is the sum of what each product uses or earns by itself. ${cap(x.sum)}.`,
+    `**Proportionality.** Use and worth grow in step with the quantity. ${cap(x.proportion)}.`,
+    `**Additivity.** The total is the sum of what each product uses or earns by itself. ${cap(x.sum)}.`,
     `**Divisibility.** A plan may hold fractions. ${cap(x.parts)}.`,
     `**Certainty.** All figures are known and stay the same for the period. ${cap(x.known)}.`,
   ],
-  guide: ['Proportion explained, with one fact that fits and one that does not', 'Adding up explained, with the fact where two products affect each other', 'Divisibility explained and judged for this case', 'Certainty explained, with the known and the unknown figure'],
+  guide: ['Proportionality explained, with one fact that fits and one that does not', 'Additivity explained, with the fact where two products affect each other', 'Divisibility explained and judged for this case', 'Certainty explained, with the known and the unknown figure'],
 });
 const cures = (x: Scene): Part => ({
   ask: `(b) Advise ${x.firm} how it can still use the method, with one step for costs or times that change, one for whole units and one for doubtful figures. (3 marks)`,
@@ -94,7 +94,7 @@ function build(rng: Rng): DeskSheet {
     guide: [...guidePart(a, 'a'), ...guidePart(b, 'b')],
     watch: [
       'Each assumption needs a fact of the case. A bare list earns half at the most.',
-      'Proportion is about one product, adding up about two together. Do not mix them up.',
+      'Proportionality is about one product, additivity about two together. Do not mix them up.',
       'Do not write that the method cannot be used. Say what must be changed or tested first.',
     ],
   };

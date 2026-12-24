@@ -25,6 +25,7 @@ function build(rng: Rng): DeskSheet | null {
   const [low, high] = [b - ends.down, b + up];
   const [x1, x2] = planOf(g, 2).map(n0) as [number, number];
   const z = n0(g.z.k);
+  if (x1 < 2 || x2 < 2) return null;
   if (low < 5 || at(p, i) !== y) return null;
   const idle = p.indexOf(0);
   const rate = rng.int(Math.max(next + 1, 2), y - 2);
@@ -56,7 +57,7 @@ function build(rng: Rng): DeskSheet | null {
     ],
     answer: [
       {
-        text: `**(a) Plan, prices and proof**\nBest plan: **${num(x1)} ${k.goods[0]} and ${num(x2)} ${k.goods[1]}**, with Z = ${inr(z)}\nShadow prices, from the last row with the sign turned:\n${k.hours.map((v, r) => `- ${v}: **${inr(at(p, r))}** an hour${r === idle ? `, as ${num(n0(at(g.table.rhs, g.table.basis.indexOf(slackCol(g, r)))))} hours are left over` : ''}`).join('\n')}\n\n**The dual:** Minimise W = ${m.needs.map((n, r) => `${num(n.rhs)}${at(Y, r)}`).join(' + ')}, with\n${dualLines(m)}\ny₁, y₂, y₃ ≥ 0`,
+        text: `**(a) Plan, prices and proof**\nBest plan: **${num(x1)} ${k.goods[0]} and ${num(x2)} ${k.goods[1]}**, with Z = ${inr(z)}\nShadow prices, from the last row with the sign turned:\n${k.hours.map((v, r) => `- ${v}: **${inr(at(p, r))}** an hour${r === idle ? `, as ${left(n0(at(g.table.rhs, g.table.basis.indexOf(slackCol(g, r)))))} left over` : ''}`).join('\n')}\n\n**The dual:** Minimise W = ${m.needs.map((n, r) => `${num(n.rhs)}${at(Y, r)}`).join(' + ')}, with\n${dualLines(m)}\ny₁, y₂, y₃ ≥ 0`,
       },
       {
         text: `**Proof.** The prices keep both lines of the dual:\n${line(0)} = ${at(m.worth, 0)}\n${line(1)} = ${at(m.worth, 1)}\nW = ${m.needs.map((n, r) => `${num(n.rhs)} × ${at(p, r)}`).join(' + ')} = **${inr(z)}** = Z\nNo plan can earn more than W at allowed prices. This plan reaches it, so it is the best one.`,
@@ -90,6 +91,7 @@ function build(rng: Rng): DeskSheet | null {
     ],
   };
 }
+const left = (n: number): string => `${num(n)} ${n === 1 ? 'hour is' : 'hours are'}`;
 const dualLines = (m: Model): string => [0, 1].map((j) => `${worthRow(m.needs.map((n) => at(n.takes, j)))} ≥ ${at(m.worth, j)}`).join('\n');
 
 function verify(s: DeskSheet): boolean {

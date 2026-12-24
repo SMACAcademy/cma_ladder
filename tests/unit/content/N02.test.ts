@@ -4,7 +4,7 @@ import type { McqQuestion } from '@/content/types';
 import { templates } from '@/generators/N/N02';
 import { answerOf, build, templateSuite } from './C01.suite';
 import { intermediateChecks } from './C22.kit';
-import { aimIn, bestOf, cornersOf, figuresOf, rowsIn, uses, type Row } from './N01.kit';
+import { aimIn, bestOf, cornersOf, figuresOf, printedOnes, rowsIn, uses, type Row } from './N01.kit';
 import { M, faultsOf, gridIn, indexAt, solveAgain, totalOf, value } from './N02.kit';
 
 const text = (q: McqQuestion) => q.prompt.text;
@@ -177,5 +177,16 @@ describe('N02 the simplex method and special cases: templates', () => {
       expect(m.rows).toHaveLength(2);
       expect(cornersOf(m.rows).length).toBeGreaterThan(0);
     }
+  });
+
+  it('no factor 1 before an unknown, and no plural after a single one', () => {
+    for (const t of templates) for (let seed = 1; seed <= 150; seed++) expect(printedOnes(build<McqQuestion>(templates, t.id, seed)), `${t.id} ${seed}`).toEqual([]);
+  });
+
+  it('a tie of two rows: each of the three slacks is the one that stays at nil, about equally often', () => {
+    const seen: Record<string, number> = {};
+    for (let seed = 1; seed <= 200; seed++) { const a = answerOf(build<McqQuestion>(templates, 'N02.tie-of-two-rows', seed)); seen[a] = (seen[a] ?? 0) + 1; }
+    expect(Object.keys(seen)).toHaveLength(3);
+    expect(Math.min(...Object.values(seen))).toBeGreaterThan(40);
   });
 });

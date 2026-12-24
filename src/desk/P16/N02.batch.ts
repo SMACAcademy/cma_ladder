@@ -37,7 +37,7 @@ function build(rng: Rng): DeskSheet | null {
       text: `${k.firm} mixes batches of exactly ${N} kg of ${k.batch} from three materials. On average, a kg of the batch must hold at least ${least} units of ${k.need}. Let x₁, x₂ and x₃ be the kg of ${part(0)}, ${part(1)} and ${part(2)}.\n\n(a) Write the problem as a linear programme, and set up the first table of the big M method. (2 marks)\n(b) Find the cheapest batch by the simplex method. (4 marks)\n(c) One material is left out. At which price per kg would it be worth buying? (1 mark)`,
       tables: [{ head: ['One kg of', `${k.need.charAt(0).toUpperCase()}${k.need.slice(1)} (units)`, 'Price'], rows: k.parts.map((p, n) => [p.charAt(0).toUpperCase() + p.slice(1), String(at(a, n)), inr(at(m.worth, n))]) }],
     },
-    conventions: ['Print Cj − Zj as the last row of each table.', RULE_MIN, 'The column of an artificial variable may be dropped when it has left the basis.'],
+    conventions: ['Print Cj − Zj as the last row of each table, not Zj − Cj.', RULE_MIN, 'The column of an artificial variable may be dropped when it has left the basis.'],
     checkpoints: [
       plainCheck('m', 'Cost of the first table, as a number of M', first, 'Both artificial variables are in the first basis, at M each. Add their quantities.'),
       plainCheck('one', `Kg of ${part(i)} in the cheapest batch`, at(q, i), 'Go on until no figure of Cj − Zj is negative.'),

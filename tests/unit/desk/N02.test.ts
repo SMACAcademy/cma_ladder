@@ -3,7 +3,7 @@ import type { Table } from '@/content/types';
 import { units } from '@/desk/P16/N02';
 import { simplexIn } from '@/desk/P16/N02.kit';
 import type { DeskSheet } from '@/desk/types';
-import { aimIn, bestOf, rowsIn, uses, type Row } from '../content/N01.kit';
+import { aimIn, bestOf, figuresOf, printedOnes, rowsIn, uses, type Row } from '../content/N01.kit';
 import { deskSuite } from './desk.suite';
 import { sweep, values } from './C22.kit';
 
@@ -148,4 +148,23 @@ describe('N02 written units, worked again from the printed figures', () => {
     });
     expect(seen.size).toBe(2);
   });
+
+  it('no factor 1 before an unknown, and no plural after a single one', () => {
+    for (const u of units) sweep(u, (s, seed) => expect(printedOnes(s), `${u.id} ${seed}`).toEqual([]));
+  });
+
+  it('two best plans: the buyer asks for two pieces or more', () => sweep(unit(4), (s) => expect(read(s, /exactly (\d+) /)).toBeGreaterThan(1)));
+
+  it('contract: no mixture of overtime, buying and the other product beats the advice', () => sweep(unit(5), (s) => {
+    const [m, c] = [rowsIn(s.prompt.text, NAMES), values(s)];
+    const [x, y] = figuresOf(/Maximise Z = (.+)/.exec(s.prompt.text)![1]!, NAMES) as [number, number];
+    const [rate, share] = [read(s, /Overtime, at ₹ ([\d,]+)/), read(s, /leaves a contribution of ₹ ([\d,]+)/)];
+    const [h, need] = [m[0]!, m[2]!.rhs];
+    // x₁, own x₂, bought x₂ and overtime hours, with the contract kept from both sources of x₂.
+    const best = bestOf([
+      { takes: [h.takes[0]!, h.takes[1]!, 0, -1], sense: '<=', rhs: h.rhs }, { takes: [m[1]!.takes[0]!, m[1]!.takes[1]!, 0, 0], sense: '<=', rhs: m[1]!.rhs },
+      { takes: [0, 1, 1, 0], sense: '=', rhs: need },
+    ], [x, y, share, -rate], 'max');
+    expect(best.value).toBeCloseTo(y * c.made! + Math.max(c.over!, c.buy!), 4);
+  }, 60));
 });

@@ -4,7 +4,7 @@ import type { McqQuestion } from '@/content/types';
 import { templates } from '@/generators/N/N01';
 import { answerOf, build, templateSuite } from './C01.suite';
 import { intermediateChecks } from './C22.kit';
-import { aimIn, bestOf, cornersOf, figuresOf, grows, rowsIn, uses, type Row } from './N01.kit';
+import { aimIn, bestOf, cornersOf, figuresOf, grows, printedOnes, rowsIn, uses, type Row } from './N01.kit';
 
 const num = (s: string) => Number(s.replace('−', '-').replace(/[₹%,\s*]/g, ''));
 const cells = (q: McqQuestion) => q.prompt.tables![0]!.rows.map((r) => r.slice(1).map(num));
@@ -168,5 +168,13 @@ describe('N01 models and the graph: templates', () => {
 
   it('contributions that tie: the marked answer names two corners of the same edge', () => {
     for (let seed = 1; seed <= 100; seed++) expect(answerOf(build<McqQuestion>(templates, 'N01.contributions-that-tie', seed))).not.toBe('p = q');
+  });
+
+  it('no factor 1 before an unknown, and no plural after a single one', () => {
+    for (const t of templates) for (let seed = 1; seed <= 150; seed++) expect(printedOnes(build<McqQuestion>(templates, t.id, seed)), `${t.id} ${seed}`).toEqual([]);
+  });
+
+  it('hours short for the promises: every offered shortage is a figure above nil', () => {
+    for (let seed = 1; seed <= 200; seed++) for (const o of build<McqQuestion>(templates, 'N01.hours-short-for-the-promises', seed).options) expect(num(o.text.replace(/[^\d,−]/g, '')), o.text).toBeGreaterThan(0);
   });
 });

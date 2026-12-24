@@ -92,3 +92,12 @@ export function clashes(svg: string): string[] {
   }
   return out;
 }
+
+/** A factor 1 before an unknown ('1y', '1(…)') or a count of one with a plural ('1 hours'), in any text of a question or a sheet. */
+export const printedOnes = (x: unknown): string[] => {
+  const found: string[] = [];
+  const NAMES = 'hours|units|points|pieces|steps|plans|limits|bags|kg of';
+  const SLIP = new RegExp(`(?<![\\d,./])1[xypq](?!\\d)|(?<![\\d,./])1[xsy][₁₂₃]|(?<![\\d,.])1\\((?!\\))|(?<![\\d,.])1 (${NAMES})\\b`);
+  JSON.stringify(x, (_, v: unknown) => { if (typeof v === 'string' && SLIP.test(v)) found.push(v); return v; });
+  return found;
+};

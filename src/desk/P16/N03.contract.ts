@@ -30,7 +30,7 @@ function build(rng: Rng): DeskSheet | null {
   const d = rng.int(2, 10);
   const di = (0 - at(a, j) * d) / (at(a, i) - at(a, j));
   const [ni, nj] = [xi + di, xj + d - di];
-  if (!Number.isInteger(ni) || ni <= 0 || nj <= 0) return null;
+  if (!Number.isInteger(ni) || ni < 2 || nj < 2) return null;
   const change = Math.abs(d * y2);
   const up = y2 > 0;
   const good = (r: number) => at(k.goods, r);
@@ -59,7 +59,7 @@ function build(rng: Rng): DeskSheet | null {
         text: `**(a) The problem and its dual**\nMaximise Z = ${c.map((v, r) => `${v}${at(X, r)}`).join(' + ')}, with\n${a.map((v, r) => `${v === 1 ? '' : v}${at(X, r)}`).join(' + ')} ≤ ${num(H)} (${k.hours} hours)\nx₁ + x₂ + x₃ = ${K} (contract)\nx₁, x₂, x₃ ≥ 0\n\n**Dual:** Minimise W = ${num(H)}y₁ + ${K}y₂, with\n${[0, 1, 2].map((r) => `${lineOf(r)} ≥ ${at(c, r)} (${good(r)})`).join('\n')}\ny₁ ≥ 0, and **y₂ free**, as the contract is an equation`,
       },
       {
-        text: `**(b) The plan and the prices**\nWithout ${many(out)}, two equations are left:\n${at(X, small)} + ${at(X, big)} = ${K} and ${at(a, small)}${at(X, small)} + ${at(a, big)}${at(X, big)} = ${num(H)}\n${at(X, big)} = (${num(H)} − ${at(a, small)} × ${K}) ÷ ${da} = **${num(xb)}** and ${at(X, small)} = ${K} − ${num(xb)} = **${num(xs)}**\n\nBoth goods are made, so their lines hold as equations:\n${lineOf(small)} = ${at(c, small)} and ${lineOf(big)} = ${at(c, big)}\ny₁ = (${at(c, big)} − ${at(c, small)}) ÷ ${da} = **${inr(y1)}**\ny₂ = ${at(c, small)} − ${at(a, small)} × ${y1} = **${up ? '' : '−'}${inr(Math.abs(y2))}**`,
+        text: `**(b) The plan and the prices**\nWithout ${many(out)}, two equations are left:\n${at(X, small)} + ${at(X, big)} = ${K} and ${at(a, small) === 1 ? '' : at(a, small)}${at(X, small)} + ${at(a, big)}${at(X, big)} = ${num(H)}\n${at(X, big)} = (${num(H)} − ${at(a, small)} × ${K}) ÷ ${da} = **${num(xb)}** and ${at(X, small)} = ${K} − ${num(xb)} = **${num(xs)}**\n\nBoth goods are made, so their lines hold as equations:\n${lineOf(small)} = ${at(c, small)} and ${lineOf(big)} = ${at(c, big)}\ny₁ = (${at(c, big)} − ${at(c, small)}) ÷ ${da} = **${inr(y1)}**\ny₂ = ${at(c, small)} − ${at(a, small)} × ${y1} = **${up ? '' : '−'}${inr(Math.abs(y2))}**`,
       },
       {
         text: `**Proof.** The line of the ${good(out)}: ${at(a, out)} × ${y1} ${up ? '+' : '−'} ${Math.abs(y2)} = ${at(c, out) + gap}, not below ${at(c, out)}. So the prices are allowed.\nZ = ${xb} × ${at(c, big)} + ${xs} × ${at(c, small)} = **${inr(z)}**\nW = ${num(H)} × ${y1} + ${K} × ${w(y2)} = ${inr(z)}\nThe two values are equal, so both plans are the best. The planner is right: a ${good(out)} takes hours and a place in the contract that are worth ${inr(gap)} more than it brings.`,

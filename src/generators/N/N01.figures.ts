@@ -21,11 +21,16 @@ const ANY = 'Quantities may take any value from nil upwards.';
 
 const MELTS = [
   { act: 'melts', of: 'scrap', what: 'melt', good: 'copper', bad: 'tin' },
-  { act: 'mixes', of: 'fruit pulp', what: 'mix', good: 'sugar', bad: 'water' },
+  { act: 'blends', of: 'tea', what: 'blend', good: 'young leaf', bad: 'stalk' },
   { act: 'blends', of: 'coal', what: 'blend', good: 'carbon', bad: 'ash' },
   { act: 'blends', of: 'cotton', what: 'blend', good: 'long fibre', bad: 'waste' },
   { act: 'mixes', of: 'ore', what: 'mix', good: 'iron', bad: 'silica' },
 ] as const;
+
+/** '1 point', '3 points' */
+const many = (n: number, one: string): string => `${count(n)} ${one}${n === 1 ? '' : 's'}`;
+/** 'x', '4x', '(300 − x)', '4(300 − x)' */
+const times = (k: number, bracket: string): string => `${k === 1 ? '' : k}${bracket}`;
 
 const blendShare = worded({
   id: 'N01.blend-share-as-a-limit',
@@ -47,17 +52,17 @@ const blendShare = worded({
       text: `${pickFirm(rng)} ${s.act} x kg of ${s.of} of grade P with y kg of grade Q. Grade P holds ${a}% ${part} and grade Q ${b}%. The ${s.what} must hold ${least ? 'at least' : 'at most'} ${p}% ${part}. Its total weight is not fixed.\n\nWhich line says this?`,
       hints: [`How far does each grade lie from ${p}%?`, `The ${part} in x and y must be ${least ? 'at least' : 'at most'} ${p}% of (x + y).`],
       working: [
-        { title: 'As it is said', text: `${a}x + ${b}y ${sign} ${p}(x + y)` },
-        { title: 'Bring together', text: `(${a} − ${p})x ${sign} (${p} − ${b})y, so ${far}x ${sign} ${near}y` },
-        { title: 'Shorten', text: right },
+        { title: 'As it is said', text: `${a}x + ${term(b, 'y')} ${sign} ${p}(x + y)` },
+        { title: 'Bring together', text: `(${a} − ${p})x ${sign} (${p} − ${b})y, so ${term(far, 'x')} ${sign} ${term(near, 'y')}` },
+        ...(gcd(far, near) === 1 ? [] : [{ title: 'Shorten', text: right }]),
       ],
-      explanation: `${right}. Each kg of P lies ${far} points above the limit, and each kg of Q lies ${near} below it. The two must balance.`,
+      explanation: `${right}. Grade P lies ${many(far, 'point')} above the limit, and grade Q lies ${near} below it. ${least ? 'P must make up for Q.' : 'Q must make up for P.'}`,
       correct: right,
       errors: [
-        err(pairLimit(near, sign, far), 'Put the distances on the wrong sides.', `Each kg of P brings ${far} points too much, so ${far} stands before x.`, true),
+        err(pairLimit(near, sign, far), 'Put the distances on the wrong sides.', `Grade P lies ${many(far, 'point')} above ${p}%, so ${far} belongs to x and ${near} to y.`, true),
         err(pairLimit(far, other, near), 'Turned the sign round.', `More of grade ${least ? 'P helps' : 'P hurts'}, so x ${least ? 'needs a floor' : 'needs a ceiling'}.`),
         err(pairLimit(a, sign, b), 'Compared the contents and left the limit out.', `The ${p}% must appear. What counts is the distance of each grade from it.`),
-        err(`${a}x + ${b}y ${sign} ${p}`, 'Took one kg for the whole weight.', `The ${s.what} weighs x + y kg, so the right side is ${p}(x + y).`),
+        err(`${a}x + ${term(b, 'y')} ${sign} ${p}`, 'Took one kg for the whole weight.', `The ${s.what} weighs x + y kg, so the right side is ${p}(x + y).`),
       ],
     };
   },
@@ -368,8 +373,8 @@ const highestX = figure({
       hints: ['The equation says y = total − x. Put this into the hours.'],
       working: [
         { title: 'Take y out', text: `y = ${count(T)} − x` },
-        { title: 'Hours', text: `${a}x + ${b}(${count(T)} − x) ≤ ${count(H)}, so ${a - b === 1 ? '' : a - b}x ≤ ${count(H - b * T)}` },
-        { title: 'Result', text: `x ≤ ${count(x)}` },
+        { title: 'Hours', text: `${a}x + ${times(b, `(${count(T)} − x)`)} ≤ ${count(H)}, so ${term(a - b, 'x')} ≤ ${count(H - b * T)}` },
+        ...(a - b === 1 ? [] : [{ title: 'Result', text: `x ≤ ${count(x)}` }]),
       ],
       explanation: `${count(x)}. With an equation the feasible region is only a stretch of the line x + y = ${count(T)}. The hours cut it off at (${count(x)}, ${count(T - x)}).`,
       answer: x,
@@ -378,7 +383,7 @@ const highestX = figure({
           err(H / a, `Gave all hours to the ${g.x}.`, `The rest of the ${count(T)} pieces are ${g.y}, and they take hours too.`),
           err(H / (a + b), 'Divided by the hours of both products together.', `Only ${a - b} more ${a - b === 1 ? 'hour is' : 'hours are'} used when ${g.oneY} is replaced by ${g.oneX}.`),
           err((H - b * T) / a, `Divided the free hours by the hours of ${g.oneX}.`, `${cap(g.oneX)} takes the place of ${g.oneY}, so only the difference counts.`),
-          err((H - T) / a, `Took off one hour for each piece.`, `${cap(g.oneY)} takes ${b} hours.`),
+          err((H - T) / a, `Took off one hour for each piece.`, `${cap(g.oneY)} takes ${many(b, 'hour')}.`),
         ]),
         err(T - x, `Gave the number of ${g.y}.`, `The question asks for ${g.x}.`, true),
         err(T, 'Forgot the hours.', `${count(T)} ${g.x} would take ${count(a * T)} hours.`),
@@ -419,7 +424,7 @@ const batchCost = figure({
       hints: [`Let x be the kg of P. Then Q has ${count(T)} − x.`, `The ${s.good} gives a floor for x, the ${s.bad} a ceiling.`],
       working: [
         { title: cap(s.good), text: `${a}x + ${b}(${count(T)} − x) ≥ ${p} × ${count(T)}, so x ≥ ${count(low)}` },
-        { title: cap(s.bad), text: `${d}x + ${e}(${count(T)} − x) ≤ ${w} × ${count(T)}, so x ≤ ${count(high)}` },
+        { title: cap(s.bad), text: `${d}x + ${times(e, `(${count(T)} − x)`)} ≤ ${w} × ${count(T)}, so x ≤ ${count(high)}` },
         { title: 'Cheaper end', text: `Grade ${c1 > c2 ? 'P is dearer, so take as little of it' : 'P is cheaper, so take as much of it'} as possible: x = ${count(x)}` },
         { title: 'Cost', text: `${count(x)} × ${c1} + ${count(T - x)} × ${c2} = ${rupees(cost(x))}` },
       ],
@@ -611,13 +616,14 @@ const shortHours = figure({
         { title: 'Its hours', text: `${a} × ${count(M)} + ${b} × ${count(N - M)} = ${count(least)}` },
         { title: 'Shortage', text: `${count(least)} − ${count(H)} = ${count(short)}` },
       ],
-      explanation: `${count(short)} hours. The three promises and the market leave a region of their own, and the line of the hours lies wholly below it. It must move out until it touches the corner ${pointText([M, N - M])}.`,
+      explanation: `${count(short)} hours. The two promises and the market leave a region of their own, and the line of the hours lies wholly below it. It must move out until it touches the corner ${pointText([M, N - M])}.`,
       answer: short,
       errors: [
+        err(b * N - H, `Filled the whole order with ${g.y}.`, `${cap(g.oneX)} takes fewer hours, and the market takes ${count(M)} of them.`, true),
         err(least, 'Gave all the hours of the plan.', `${count(H)} of them are there.`),
-        err(Math.abs(a * (N - m) + b * m - H), `Made only the ${count(m)} ${g.y} that are promised.`, `Then ${count(N - m)} ${g.x} would be needed, and the market takes ${count(M)}.`, true),
-        err(b * N - H, `Filled the whole order with ${g.y}.`, `${cap(g.oneX)} takes fewer hours, and the market takes ${count(M)} of them.`),
-        err(Math.abs(a * M + b * m - H), 'Met the single limits but not the total.', `${count(M)} and ${count(m)} make ${count(M + m)} pieces, and ${count(N)} are promised.`),
+        ...(a * (N - m) + b * m <= H ? [] : [err(a * (N - m) + b * m - H, `Made only the ${count(m)} ${g.y} that are promised.`, `Then ${count(N - m)} ${g.x} would be needed, and the market takes ${count(M)}.`)]),
+        ...(a * M + b * m <= H ? [] : [err(a * M + b * m - H, 'Met the single limits but not the total.', `${count(M)} and ${count(m)} make ${count(M + m)} pieces, and ${count(N)} are promised.`)]),
+        ...((a + b) * N <= 2 * H || 2 * M === N ? [] : [err(((a + b) * N) / 2 - H, 'Took the average hours of the two products for every piece.', `That fits only equal numbers. Here, ${count(M)} ${g.x} and ${count(N - M)} ${g.y} are made.`)]),
         err(N - M - m, 'Counted pieces and not hours.', `The question asks for ${g.hours[0]}.`),
       ],
     };
@@ -659,7 +665,7 @@ const idleFrom = figure({
         err(second.h, 'Stopped at another corner.', `The plan ${pointText(best.r)} is possible too, and it needs more.`, true),
         err(c * M + d * Y, 'Took the highest x and the highest y together.', `The plan ${pointText([M, Y])} breaks the first limit.`),
         err(H, `Copied the ${g.hours[0]}.`, 'The two kinds of work take different hours for each piece.'),
-        ...wholeOnly([err((c + d) * Math.min(M, Y), 'Used one figure for both products.', 'Each corner has its own x and y.')]),
+        ...wholeOnly([err((c + d) * Math.min(M, Y), 'Made equal numbers of both products.', 'Nothing asks for equal numbers. Test each corner.')]),
         err(uses.reduce((s, u) => s + u.h, 0) - best.h, 'Added up the other corners.', 'Only one plan is carried out at a time.'),
       ],
     };
@@ -754,7 +760,7 @@ const wholePlan = figure({
       hints: ['Rounding down keeps the limits, but it may waste hours. Test the other whole plans near the corner as well.', 'For each x near the corner, find the highest whole y.'],
       working: [
         { title: 'Rounded down', text: `${pointText(down)}: ${worthText(z, down)}` },
-        ...[Math.max(0, best.p[0] - 1), best.p[0], best.p[0] + 1].flatMap((k) => {
+        ...[best.p[0] - 1, best.p[0], best.p[0] + 1].filter((k) => k >= 0).flatMap((k) => {
           const most = Math.floor(Math.min(...limits.map((l) => (l.rhs - l.a * k) / l.b)));
           return most < 0 ? [] : [{ title: `x = ${k}`, text: `Highest whole y is ${most}: ${worthText(z, [k, most])}` }];
         }),
@@ -805,9 +811,9 @@ const promiseCost = figure({
       errors: [
         err((k * b * c) / a, `Left out what the ${g.y} earn.`, `The ${count(k)} ${g.y} bring ${rupees(k * d)} themselves.`, true),
         err(k * d, `Gave the contribution of the ${g.y}.`, `They do bring this in, but they take hours from ${g.x}.`),
-        err(k * Math.abs(c - d), 'Exchanged piece for piece.', `${cap(g.oneX)} takes ${a} and ${g.oneY} ${b} hours, so the exchange is not one for one.`),
+        err(k * Math.abs(c - d), 'Exchanged piece for piece.', `${cap(g.oneX)} takes ${many(a, 'hour')} and ${g.oneY} ${b}, so the exchange is not one for one.`),
         err(free - lost, 'Gave the contribution that is left.', 'The question asks for the fall.'),
-        err(k * (r1 - r2), 'Counted one hour for each piece.', `Each of the ${g.y} takes ${b} hours.`),
+        err(k * (r1 - r2), 'Counted one hour for each piece.', `Each of the ${g.y} takes ${many(b, 'hour')}.`),
       ],
     };
   },

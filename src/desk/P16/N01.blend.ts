@@ -3,7 +3,7 @@ import type { DeskSheet } from '../types';
 import { bestPlan, corners, type Limit, type Point } from '@/engine/operations/linear';
 import type { Rng } from '@/generators/rng';
 import { agrees, inr, num, step, unitsFor } from './kit';
-import { at, cornerTable, drawUntil, ge, grab, le, limitText, pairLimit, plainCheck, pointText, round, rowOf, rupeeCheck, search, whole, worthAt } from './N01.kit';
+import { at, cornerTable, drawUntil, ge, grab, le, limitText, pairLimit, plainCheck, pointText, round, rowOf, rupeeCheck, search, term, whole, worthAt } from './N01.kit';
 
 const FIRMS = ['Ulka Coke Works', 'Deepanjali Coal Depot', 'Jwalamukhi Fuels', 'Angara Coal Traders'];
 const gcd = (a: number, b: number): number => (b === 0 ? Math.abs(a) : gcd(b, a % b));
@@ -65,7 +65,7 @@ function build(rng: Rng): DeskSheet | null {
     ],
     answer: [
       {
-        text: `**(a) The model**\nLet x and y be the tonnes of coal P and coal Q.\n**Minimise Z = ${num(c)}x + ${num(d)}y**, subject to:\nOrder: ${limitText(order)}\nHeat: ${heatP}x + ${heatQ}y ≥ ${least}(x + y), so ${heatP - least}x ≥ ${least - heatQ}y${short(heatP - least, '≥', least - heatQ)}\nAsh: ${ashP}x + ${ashQ}y ≤ ${w}(x + y), so ${ashP - w}x ≤ ${w - ashQ}y${short(ashP - w, '≤', w - ashQ)}\nSupply: ${limitText(supply)}\nx ≥ 0, y ≥ 0`,
+        text: `**(a) The model**\nLet x and y be the tonnes of coal P and coal Q.\n**Minimise Z = ${num(c)}x + ${num(d)}y**, subject to:\nOrder: ${limitText(order)}\nHeat: ${heatP}x + ${heatQ}y ≥ ${least}(x + y), so ${term(heatP - least, 'x')} ≥ ${term(least - heatQ, 'y')}${short(heatP - least, '≥', least - heatQ)}\nAsh: ${ashP}x + ${ashQ}y ≤ ${w}(x + y), so ${term(ashP - w, 'x')} ≤ ${term(w - ashQ, 'y')}${short(ashP - w, '≤', w - ashQ)}\nSupply: ${limitText(supply)}\nx ≥ 0, y ≥ 0`,
       },
       {
         text: `**(b) The cheapest blend**\nThe lines of heat and ash start at the origin. The order cuts the origin away, and the supply closes the region at the top. The corners are the crossings of these four lines:`,
@@ -75,7 +75,7 @@ function build(rng: Rng): DeskSheet | null {
         text: `The cheapest blend takes **${num(P[0])} tonnes of coal P and ${num(P[1])} tonnes of coal Q** and costs **${inr(one.value)}**.\nIt lies where the order meets the ash limit. These two hold the firm back. The heat limit has room: the blend gives ${round((heatP * P[0] + heatQ * P[1]) / N)} units per kg. ${num(Y - P[1])} tonnes of the supply of Q stay unused.`,
       },
       {
-        text: `**(c) The offer for less ash**\nNew ash limit: ${ashP - w2}x ≤ ${w2 - ashQ}y${short(ashP - w2, '≤', w2 - ashQ)}. It meets the order at ${pointText(Q)}, which keeps all other limits.\nCost: ${num(Q[0])} × ${num(c)} + ${num(Q[1])} × ${num(d)} = **${inr(two.value)}**\nExtra cost: ${inr(two.value)} − ${inr(one.value)} = ${inr(more)}, or ${inr(more)} ÷ ${num(N)} = **${inr(per)}** per tonne\nExtra income: ${inr(offer)} per tonne\n\n**Advice:** ${take ? `accept. The offer brings ${inr(offer)} − ${inr(per)} = ${inr(offer - per)} a tonne more than it costs, ${inr(gain)} on the order.` : `do not accept at this price. The offer falls short by ${inr(per)} − ${inr(offer)} = ${inr(per - offer)} a tonne, ${inr(gain)} on the order. Ask for more than ${inr(per)} a tonne.`} Before it signs, the firm should test whether the ash in both coals is as steady as the table says. A single poor load of P could break the tighter limit.`,
+        text: `**(c) The offer for less ash**\nNew ash limit: ${term(ashP - w2, 'x')} ≤ ${term(w2 - ashQ, 'y')}${short(ashP - w2, '≤', w2 - ashQ)}. It meets the order at ${pointText(Q)}, which keeps all other limits.\nCost: ${num(Q[0])} × ${num(c)} + ${num(Q[1])} × ${num(d)} = **${inr(two.value)}**\nExtra cost: ${inr(two.value)} − ${inr(one.value)} = ${inr(more)}, or ${inr(more)} ÷ ${num(N)} = **${inr(per)}** per tonne\nExtra income: ${inr(offer)} per tonne\n\n**Advice:** ${take ? `accept. The offer brings ${inr(offer)} − ${inr(per)} = ${inr(offer - per)} a tonne more than it costs, ${inr(gain)} on the order.` : `do not accept at this price. The offer falls short by ${inr(per)} − ${inr(offer)} = ${inr(per - offer)} a tonne, ${inr(gain)} on the order. Ask for more than ${inr(per)} a tonne.`} Before it signs, the firm should test whether the ash in both coals is as steady as the table says. A single poor load of P could break the tighter limit.`,
       },
     ],
     guide: [

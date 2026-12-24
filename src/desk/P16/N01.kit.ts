@@ -7,7 +7,7 @@ import { inr, num } from './kit';
 export { cap, endsText, plainCheck, rupeeCheck, solveText, unitCheck } from '../P09/T12.kit';
 export { grab } from '../P08/C22.kit';
 export { drawUntil } from './N07.kit';
-export { at, ge, le, limitText, pairLimit, pointText, samePoint, sumText, whole, worthAt } from '@/generators/N/N01.shared';
+export { at, ge, le, limitText, pairLimit, pointText, samePoint, sumText, term, whole, worthAt } from '@/generators/N/N01.shared';
 
 /** The corners with their worth, the best ones in bold. */
 export const cornerTable = (caption: string, heads: [string, string, string], [c, d]: Point, points: readonly Point[], ...best: Point[]): Table => ({

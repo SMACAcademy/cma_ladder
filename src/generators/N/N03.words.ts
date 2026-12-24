@@ -4,11 +4,12 @@ import { classifyTemplate, err, fact, factTemplate, item, matchTemplate, sceneTe
 import { twoMarks } from './N02.shared';
 
 const DUAL: Fact[] = [
-  fact('An equation in a problem gives a price that may have either sign.', 'An equation in a problem gives a price of nil.', 'One more unit on its right side may help or hurt, so the sign is open.'),
+  fact('If only the right sides of a problem change, the lines of its dual stay as they are.', 'If only the right sides of a problem change, the lines of its dual change as well.', 'The right sides stand in the objective of the dual. Its lines come from the uses and the contributions.'),
   fact('A variable that may have either sign gives an equation in the dual.', 'A variable that may have either sign gives no line in the dual.', 'Each variable gives one line. Without a sign for the variable, the line has no room to either side.'),
-  fact('The dual of the dual is the first problem again.', 'The dual of the dual is a third problem.', 'Rows and columns change places twice, and so do the two aims.'),
+  fact('A further product in a problem gives its dual a further line.', 'A further product in a problem gives its dual a further variable.', 'The new line asks whether the resources of this product are worth what it brings. Variables of the dual belong to limits.'),
   fact('A problem with 6 variables and 2 limits has a dual with 2 variables.', 'A problem with 6 variables and 2 limits has a dual with 6 variables.', 'Each limit gives one price. The dual has 6 lines, one for each variable.'),
-  fact('The right sides of a problem become the figures of the dual objective.', 'The right sides of a problem stay right sides in the dual.', 'Right sides and the figures of the objective change places.'),
+  fact('If an equation is written as a ceiling (≤) and a promise (≥), its price is the first price less the second, each counted as nil or more.', 'If an equation is written as a ceiling (≤) and a promise (≥), its price is the sum of the two, each counted as nil or more.', 'In a maximum the ceiling helps and the promise hurts. The difference may lie above or below nil.'),
+  fact('If a contribution rises, prices that were allowed in the dual may no longer be allowed.', 'If a contribution rises, prices that were allowed in the dual stay allowed.', 'The contribution is the right side of a line of the dual. The worth of the resources must now reach a higher figure.'),
   fact('In a maximum, a promise (≥) is multiplied by −1 before the dual is written, if all prices are to be nil or more.', 'In a maximum, a promise (≥) enters the dual like a ceiling (≤).', 'Without this step, the price of the promise is nil or less.'),
   fact('The figures of one product, read down its column, form one line of the dual.', 'The figures of one resource, read along its row, form one line of the dual.', 'The line asks whether the resources of this product are worth what it brings.'),
   fact('The dual of a least-cost problem is a maximum.', 'The dual of a least-cost problem is a minimum as well.', 'The two problems always have opposite aims.'),
@@ -46,7 +47,8 @@ const PAIR: Fact[] = [
   fact('Prices that keep all lines of the dual give a ceiling for the contribution of every plan.', 'Prices that keep all lines of the dual give a floor for the best contribution.', 'At such prices, each product is worth no more than its resources.'),
   fact('If a plan and a set of allowed prices have the same value, both are best.', 'If a plan and a set of allowed prices have the same value, one of them must be wrong.', 'The plan cannot pass the ceiling, and it already stands at it.'),
   fact('A product that is made earns just what its resources are worth at the best prices.', 'A product that is made earns more than its resources are worth at the best prices.', 'If it earned more, making more of it would still raise Z.'),
-  fact('A resource that is not used up has the shadow price nil.', 'A resource that is not used up has the highest shadow price.', 'One more unit of it would only add to what is left over.'),
+  fact('A resource that is just used up may still have the shadow price nil.', 'A resource that is just used up always has a shadow price above nil.', 'Other limits may fix the same plan already. One more unit of this resource then changes nothing.'),
+  fact('A plan and a set of allowed prices show how much could still be gained at most.', 'Before the last table, nothing can be said about how much could still be gained.', 'The plan gives a floor and the prices a ceiling for the best Z. No plan can gain more than the gap.'),
   fact('A product whose resources are worth more than it brings is not made.', 'A product whose resources are worth more than it brings is made last.', 'Each unit of it would lower the contribution.'),
   fact('A price above nil shows that its limit is used up exactly.', 'A price above nil shows that some of its resource is left over.', 'Only something scarce can have a worth at the best plan.'),
   fact('For a least-cost plan, any allowed plan of the dual gives a cost that cannot be undercut.', 'For a least-cost plan, any allowed plan of the dual gives a cost that can always be reached.', 'The dual is a maximum here. Its values lie at or below the lowest cost.'),
@@ -66,6 +68,7 @@ const RANGE: Fact[] = [
   fact('The usual ranges are found for one change at a time.', 'The usual ranges hold for any number of changes at once.', 'With several changes, all quantities must be tested together.'),
   fact('With more and more of one resource, its shadow price can only fall or stay.', 'With more and more of one resource, its shadow price rises step by step.', 'The best uses come first. Later hours find poorer uses or none.'),
   fact('Beyond its range, a shadow price is replaced by another one.', 'Beyond its range, a shadow price goes on and only becomes less exact.', 'It jumps at the end of the range, when the basis changes.'),
+  fact('At the upper end of its range, an hour less still costs the shadow price.', 'At the upper end of its range, an hour less costs nothing.', 'This hour lies inside the range. Only a further hour is worth less there.'),
   fact('A price cut on a product in the plan lowers Z even if the plan stays the same.', 'A price cut on a product in the plan leaves Z as it is if the plan stays the same.', 'Each unit of the product now earns less.'),
   fact('If a product at the end of its range of contribution ties, two best plans exist there.', 'If a product stands at the end of its range of contribution, no best plan exists there.', 'A figure of Cj − Zj is nil outside the basis, which is the sign of a second best plan.'),
 ];

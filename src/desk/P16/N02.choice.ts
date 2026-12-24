@@ -33,10 +33,11 @@ function build(rng: Rng): DeskSheet | null {
   const units = n0(amount(next.table, nameOf(g, col)));
   const den = Math.max(at(f, 0).denominator, at(f, 1).denominator);
   const K = den * rng.int(1, 6);
-  if (units < 4 || K >= units || !Number.isInteger(n0(at(f, 0)) * K) || !Number.isInteger(n0(at(f, 1)) * K)) return null;
+  if (units < 4 || K < 2 || K >= units || !Number.isInteger(n0(at(f, 0)) * K) || !Number.isInteger(n0(at(f, 1)) * K)) return null;
   const q = (i: number, x: number) => n0(at(g.table.rhs, i)) - n0(at(f, i)) * x;
   const plan = (x: number) => [0, 1, 2].map((j) => (j === col ? x : j === out ? q(gone, x) : q(stay, x)));
   const [now, mix, then] = [plan(0), plan(K), plan(units)];
+  if ([...now, ...mix, ...then].some((v) => v === 1) || mix.some((v) => v < 1)) return null;
   const water = (p: number[]) => p.reduce((s, v, j) => s + v * at(e, j), 0);
   const [uNow, uThen] = [water(now), water(then)];
   if (Math.abs(uNow - uThen) < 0.1 * Math.max(uNow, uThen)) return null;

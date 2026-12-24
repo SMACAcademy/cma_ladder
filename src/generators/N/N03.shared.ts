@@ -4,7 +4,7 @@ import type { Fraction } from '@/engine/math/fraction';
 import { limitReach, priceOf, worthReach, type Reach } from '@/engine/operations/programme';
 import type { Rng } from '../rng';
 import { frac } from '@/engine/operations/simplex';
-import { S, at, bestByPlans, clean, drawModel, solveModel, type Model, type Printed, type Solved, type Spec, type Stage } from './N02.shared';
+import { S, at, bestByPlans, clean, drawModel, small, solveModel, type Model, type Printed, type Solved, type Spec, type Stage } from './N02.shared';
 
 export * from './N02.shared';
 export { frac };
@@ -48,12 +48,38 @@ export function bestAfter(p: Printed, aim: Model['aim'], moves: readonly { name:
 /** Printed names in a table changed, for a table of the dual. */
 export const renamed = (t: Table, swap: (s: string) => string): Table => ({ ...t, head: t.head.map(swap), rows: t.rows.map((r) => r.map((c, j) => (j === 0 || c.startsWith('Z = ') ? swap(c) : c))) });
 
-/** A problem whose price for limit i holds for a while and then falls, with the price behind the end of the range. */
+const holdsAWhile = (i: number) => (g: Stage, m: Model): boolean => {
+  const r = limitEnds(g, m, i);
+  return (price(g, m, i) ?? 0) > 3 && r !== null && r.up >= 3 && r.up <= 60 && g.table.basis.filter((b) => b < 2).length === 2 && new Set(m.needs.map((n) => at(n.takes, 0) / at(n.takes, 1))).size === 3;
+};
+/**
+ * Three limits that meet in one plan. Limit i then loses some hours, so that it and limit k hold the best plan and the
+ * third limit is slack. As the hours come back, the third limit takes over from limit k, and limit i keeps a lower price.
+ */
+function drawSecondPrice(rng: Rng, i: number): Last | null {
+  const [k, l] = rng.shuffle([0, 1, 2].filter((r) => r !== i)) as [number, number];
+  for (let t = 0; t < 400; t++) {
+    const pair = (): [number, number] => [rng.int(1, 6), rng.int(1, 6)];
+    const [own, third, meet] = [pair(), pair(), [rng.int(6, 40), rng.int(6, 40)] as [number, number]];
+    const [low, other] = [rng.int(2, 9), rng.int(1, 12)];
+    const [high, first] = [low + rng.int(2, 9), rng.int(1, 12)];
+    const worth = [0, 1].map((j) => low * at(own, j) + other * at(third, j));
+    const second = [0, 1].map((j) => (at(worth, j) - high * at(own, j)) / first);
+    if (second.some((v) => !Number.isInteger(v) || v < 1 || v > 9) || worth.some((v) => v > 90) || worth[0] === worth[1]) continue;
+    const by = rng.int(3, 24);
+    const takes = [0, 1, 2].map((r) => (r === i ? own : r === k ? second : third));
+    const needs = takes.map((a, r) => ({ takes: a, sense: '<=' as const, rhs: at(a, 0) * meet[0] + at(a, 1) * meet[1] - (r === i ? by : 0) }));
+    const m: Model = { aim: 'max', worth, needs };
+    if (needs.some((n) => n.rhs < 4)) continue;
+    const s = solveModel(m);
+    if (!clean(s) || !small(s, 9) || !holdsAWhile(i)(s.last, m) || price(s.last, m, l) !== 0) continue;
+    return { m, s, g: s.last };
+  }
+  return null;
+}
+/** A problem whose price for limit i holds for a while and then falls, with the price behind the end of the range: nil in about half of the draws. */
 export function drawEnd(rng: Rng, i: number) {
-  const d = drawLast(rng, { aim: 'max', n: 2, senses: ['<=', '<=', '<='], worth: [8, 90, 1], plan: [4, 30, 1], den: 7 }, (g, m) => {
-    const r = limitEnds(g, m, i);
-    return (price(g, m, i) ?? 0) > 3 && r !== null && r.up >= 3 && r.up <= 60 && g.table.basis.filter((b) => b < 2).length === 2 && new Set(m.needs.map((n) => at(n.takes, 0) / at(n.takes, 1))).size === 3;
-  });
+  const d = rng.bool() ? drawSecondPrice(rng, i) : drawLast(rng, { aim: 'max', n: 2, senses: ['<=', '<=', '<='], worth: [8, 90, 1], plan: [4, 30, 1], den: 7 }, holdsAWhile(i));
   if (!d) return null;
   const { m, g } = d;
   const up = (limitEnds(g, m, i) as { up: number }).up;
