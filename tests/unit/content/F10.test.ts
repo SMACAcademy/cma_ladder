@@ -85,6 +85,11 @@ describe('F10 ratios: templates', () => {
         const p = inLabel(q, /Preference/);
         return (100 * (rs(q)[0]! - (at(q, p) * n(p)) / 100)) / (at(q, 'Equity share capital') + at(q, 'Reserves'));
       },
+      'F10.return-on-equity-in-three-factors': (q) => {
+        const [margin, owed] = pc(q) as [number, number];
+        const [assets, sales] = [1000, 1000 * cap(q, /are ([\d.]+) times/)];
+        return (sales * margin) / (assets - (assets * owed) / 100);
+      },
       'F10.return-after-a-loan-funded-project': (q) => {
         const [e, l, p] = rs(q) as [number, number, number];
         const [r, roce, r2, y, t] = pc(q) as number[] as [number, number, number, number, number];

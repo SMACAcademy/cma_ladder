@@ -42,7 +42,7 @@ function build(rng: Rng): DeskSheet | null {
   return {
     prompt: {
       text: `${firm} makes machine parts. Its ${num(shares)} equity shares are listed, and the price on 31 March 2027 was ₹ ${price} a share. For the year, sales were ${inr(sales)} and profit before interest and tax was ${inr(pbit)}.\n(a) Work out the Z-score by Altman’s original model, and name the zone.\n(b) To what market value could the equity fall, with nothing else changed, before the score reached 1.81?\n(c) Say in three or four lines how far a lender may rely on this score.`,
-      tables: [given('Balance sheet on 31 March 2027', ['₹'], [['Equity share capital', capital * unit], ['Retained earnings', kept * unit], ['Long-term loans', loans * unit], ['Current liabilities', owed * unit], ['Fixed assets', (100 - current) * unit], ['Current assets', current * unit]])],
+      tables: [given('Balance sheet on 31 March 2027', ['₹'], [['Equity share capital and securities premium', capital * unit], ['Retained earnings', kept * unit], ['Long-term loans', loans * unit], ['Current liabilities', owed * unit], ['Fixed assets', (100 - current) * unit], ['Current assets', current * unit]])],
     },
     conventions: ['Weights: 1.2, 1.4, 3.3, 0.6 and 1.0. Limits: below 1.81 is the distress zone, and above 2.99 the safe zone.'],
     checkpoints: [
@@ -93,7 +93,7 @@ function verify(s: DeskSheet): boolean {
   const [shares, price, sales, pbit] = [grab(s, /Its ([\d,]+) equity shares/), grab(s, /was ₹ ([\d,]+) a share/), grab(s, /sales were ₹ ([\d,]+)/), grab(s, /interest and tax was ₹ ([\d,]+)/)];
   const ta = f('Fixed assets') + f('Current assets');
   const tl = f('Long-term loans') + f('Current liabilities');
-  if (ta !== tl + f('Equity share capital') + f('Retained earnings')) return false;
+  if (ta !== tl + f('Equity share capital and securities premium') + f('Retained earnings')) return false;
   const wc = f('Current assets') - f('Current liabilities');
   const market = shares * price;
   const z = (120 * wc + 140 * f('Retained earnings') + 330 * pbit + 100 * sales) / ta + (60 * market) / tl;

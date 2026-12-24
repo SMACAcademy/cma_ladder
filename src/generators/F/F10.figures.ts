@@ -697,6 +697,45 @@ const sharePrice = figureTemplate({
   },
 });
 
+const threeFactors = figureTemplate({
+  id: 'F10.return-on-equity-in-three-factors',
+  conceptId: 'c6',
+  difficulty: 'medium',
+  format: PERCENT,
+  build(rng) {
+    const margin = rng.step(3, 12, 0.5);
+    const turnover = rng.pick([0.8, 1.2, 1.25, 1.5, 1.6, 2, 2.4]);
+    const owed = rng.pick([20, 25, 40, 60, 75]);
+    const onAssets = margin * turnover;
+    const answer = (100 * onAssets) / (100 - owed);
+    if (answer < 6 || answer > 40) return null;
+    const own = 100 - owed;
+    return {
+      text: `${pickCompany(rng)} earns ${margin}% after tax on its sales. Its sales are ${turnover} times its total assets. All that it owes, long-term and current, comes to ${owed}% of total assets. What is its return on equity?`,
+      conventions: ['There are no preference shares. Return on equity is profit after tax on shareholders’ funds.'],
+      hints: ['First find the profit on ₹ 100 of assets. Then ask how much of the ₹ 100 belongs to the shareholders.'],
+      working: [
+        { title: 'Profit on ₹ 100 of assets', text: `${margin}% × ${turnover} = ${PERCENT.text(onAssets)}` },
+        { title: 'Shareholders’ part of the assets', text: `100% − ${owed}% = ${own}%` },
+        { title: 'Return on equity', text: `${r2(onAssets)} ÷ ${own} × 100 = ${PERCENT.text(answer)}` },
+      ],
+      explanation: `Return on equity = net margin × asset turnover × (total assets ÷ equity). The last factor is ${r2(100 / own)} here: loans and creditors carry a part of the assets, so the return on equity is above the return on assets.`,
+      answer,
+      errors: [
+        err(onAssets, 'Gave the return on total assets.', `Shareholders gave only ${own}% of the assets, and the whole profit after tax is theirs.`, true),
+        err((onAssets * own) / 100, 'Multiplied by the share of the owners.', 'A smaller share of the owners raises their return, so divide by it.'),
+        err((100 * onAssets) / owed, 'Divided by what is owed.', `The shareholders’ part is the other ${own}%.`),
+        err((100 * margin) / own, 'Left out the turnover of the assets.', 'The margin is earned on sales, and sales are not equal to assets.'),
+        err((onAssets * (100 + owed)) / 100, 'Raised the return by the share of what is owed.', 'The factor is total assets over equity.'),
+      ],
+    };
+  },
+  check: (q) => {
+    const [margin = NaN, owed = NaN] = percents(q);
+    return (margin * grab(q, /sales are ([\d.]+) times/)) / (1 - owed / 100);
+  },
+});
+
 const dividendYield = figureTemplate({
   id: 'F10.yield-from-payout-and-pe',
   conceptId: 'c7',
@@ -776,4 +815,4 @@ const priceToBook = figureTemplate({
   },
 });
 
-export const figureTemplates: Template[] = [quick, defensive, effect, reachTarget, threeDeals, debtEquity, debtService, roomForLoan, stockTurnover, collection, paying, longerInStock, capitalReturn, equityReturn, afterProject, sharePrice, dividendYield, priceToBook].map((t) => twoMarks(t));
+export const figureTemplates: Template[] = [quick, defensive, effect, reachTarget, threeDeals, debtEquity, debtService, roomForLoan, stockTurnover, collection, paying, longerInStock, capitalReturn, equityReturn, threeFactors, afterProject, sharePrice, dividendYield, priceToBook].map((t) => twoMarks(t));

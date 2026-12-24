@@ -54,4 +54,16 @@ describe('F12 written questions over many seeds', () => {
     });
     expect(scores.size).toBeGreaterThanOrEqual(5);
   });
+
+  it('F: the question states the bands that the answer uses', () => {
+    const seen = new Set<string>();
+    sweep(unit(3), (s) => {
+      expect(s.conventions.join(' ')).toContain('8 or 9 is called strong, and one of 0 to 2 weak');
+      const all = (values(s) as Record<string, number>).all!;
+      const band = /The score is (strong|weak|in the middle)/.exec(s.answer.map((p) => p.text).join(' '))![1]!;
+      expect(band).toBe(all >= 8 ? 'strong' : all <= 2 ? 'weak' : 'in the middle');
+      seen.add(band);
+    }, 400);
+    expect(seen.size).toBeGreaterThanOrEqual(2);
+  });
 });

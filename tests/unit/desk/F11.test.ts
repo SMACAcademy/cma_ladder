@@ -46,4 +46,6 @@ describe('F11 balance sheets balance at every seed and give the ratios back', ()
     balances(s);
     expect(bs(s, /^Share/) + bs(s, /^Reserves/)).toBeCloseTo(Number(s.prompt.tables![0]!.rows[9]![1]!.replace(':1', '')) * bs(s, /^Total of assets/), 6);
   }, 300));
+
+  it('the two larger statements are questions of 14 marks', () => expect(units.map((u) => u.marks)).toEqual([7, 14, 14]));
 });

@@ -63,4 +63,34 @@ describe('F09 written questions over many seeds', () => {
     });
     expect(seen.size).toBe(2);
   });
+
+  it('part (b) of the comparative statement asks about the two costs that the answer names', () => sweep(unit(1), (s) => {
+    const [, b] = s.prompt.text.split('(b)');
+    expect(b).toMatch(/cost of goods sold and operating expenses/);
+  }));
+
+  it('the statement with gaps: one solution, whole shares, and a comment that explains the profit', () => {
+    const seen = new Set<string>();
+    sweep(unit(4), (s) => {
+      const read = (x: string) => Number(x.replace(/[*,]/g, ''));
+      const [shares, rupees] = [s.answer[0]!.tables![0]!.rows, s.answer[1]!.tables![0]!.rows];
+      const col = (rows: string[][], c: number) => rows.map((r) => read(r[c]!));
+      for (const c of [1, 2]) for (const [sales, cost, gross, spent, interest, profit] of [col(shares, c), col(rupees, c)] as number[][]) {
+        expect(sales! - cost!).toBe(gross);
+        expect(gross! - spent! - interest!).toBe(profit);
+      }
+      // Each trend printed is the one that the rupees give, and each figure of the question stands in the answer.
+      shares.forEach((r, i) => expect(read(r[3]!)).toBeCloseTo((100 * read(rupees[i]![2]!)) / read(rupees[i]![1]!), 2));
+      s.prompt.tables![0]!.rows.forEach((r, i) => r.forEach((x, c) => { if (x !== '?') expect(shares[i]![c]!.replace(/\*/g, '')).toBe(x); }));
+      const [before, after] = [col(shares, 1), col(shares, 2)];
+      const moved = after.map((x, i) => x - before[i]!);
+      const name = /largest change is in ([a-z ]+)\./.exec(s.answer[2]!.text)![1]!;
+      const i = shares.findIndex((r) => r[0]!.toLowerCase() === name);
+      expect(Math.abs(moved[i]!)).toBe(Math.max(...[1, 3, 4].map((k) => Math.abs(moved[k]!))));
+      expect(moved[i]! > 0).toBe(moved[5]! < 0);
+      expect(/takes a larger share/.test(s.prompt.text)).toBe(moved[5]! > 0);
+      seen.add(`${name}${moved[5]! > 0}`);
+    }, 300);
+    expect(seen.size).toBeGreaterThanOrEqual(3);
+  });
 });

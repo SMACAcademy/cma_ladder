@@ -62,16 +62,16 @@ const checks: WrittenQuestion[] = [
   {
     conceptId: 'c3',
     difficulty: 'medium',
-    text: 'The current ratio of Revati Ltd is 2:1. It now pays ₹ 2,50,000 to its creditors from the bank. What happens to the ratio?',
-    conventions: ['Current assets were ₹ 15,00,000 and current liabilities ₹ 7,50,000. Assume that an overdraft is not needed.'],
+    text: 'The current ratio of Revati Ltd is 2:1. It now pays ₹ 1,50,000 to its creditors from the bank. What happens to the ratio?',
+    conventions: ['Current assets were ₹ 15,00,000 and current liabilities ₹ 7,50,000.'],
     hints: ['Work out both sides after the payment.'],
-    working: '₹ 12,50,000 ÷ ₹ 5,00,000 = 2.5.',
-    explanation: 'It rises to 2.5:1, though working capital is still ₹ 7,50,000. The company looks more liquid and has less cash.',
+    working: '₹ 13,50,000 ÷ ₹ 6,00,000 = 2.25.',
+    explanation: 'It rises to 2.25:1, though working capital is still ₹ 7,50,000. The company looks more liquid and has less cash.',
     choices: [
-      'It rises to 2.5:1',
+      'It rises to 2.25:1',
       ['It stays at 2:1', 'Thought that equal changes cancel out.', 'They cancel in working capital, which is a difference. A ratio moves.', 'key'],
-      ['It falls to 1.67:1', 'Took the payment off the assets only.', 'The creditors have been paid, so the liabilities fall too.'],
-      ['It rises to 3:1', 'Took the payment off the liabilities only.', 'The money has left the bank as well.'],
+      ['It falls to 1.8:1', 'Took the payment off the assets only.', 'The creditors have been paid, so the liabilities fall too.'],
+      ['It rises to 2.5:1', 'Took the payment off the liabilities only.', 'The money has left the bank as well.'],
     ],
   },
 ];
@@ -289,7 +289,7 @@ const ladder = [
     templateIds: ['F10.quick-ratio-from-balances', 'F10.defensive-interval', 'F10.one-deal-and-the-current-ratio', 'F10.sum-that-brings-the-target-ratio'],
   }, { hintsOpen: true }),
   questionLevel(T, 6, 'medium', 'Speed, cover and returns', 10, 0.7, {
-    templateIds: ['F10.average-collection-period', 'F10.time-taken-to-pay-suppliers', 'F10.debt-service-cover', 'F10.return-on-capital-employed', 'F10.yield-from-payout-and-pe', 'F10.true-solvency'],
+    templateIds: ['F10.average-collection-period', 'F10.time-taken-to-pay-suppliers', 'F10.debt-service-cover', 'F10.return-on-capital-employed', 'F10.return-on-equity-in-three-factors', 'F10.yield-from-payout-and-pe', 'F10.true-solvency'],
     handwrittenIds: hwIds(T, 2, 3),
   }),
   questionLevel(T, 7, 'medium', 'Find the cause', 10, 0.7, {

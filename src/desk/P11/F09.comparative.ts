@@ -34,7 +34,7 @@ function build(rng: Rng): DeskSheet | null {
 
   return {
     prompt: {
-      text: `(a) Prepare a comparative income statement of ${firm} for the two years, with the change in rupees and in percent. Show gross profit, profit before tax and profit after tax. Tax is 25% of the profit before tax in both years.\n(b) Comment on the result in four or five lines. Name the line that helped profit most and the one that held it back, and say what you would ask the managers.`,
+      text: `(a) Prepare a comparative income statement of ${firm} for the two years, with the change in rupees and in percent. Show gross profit, profit before tax and profit after tax. Tax is 25% of the profit before tax in both years.\n(b) Comment on the result in four or five lines. Compare the two large costs, cost of goods sold and operating expenses, with the growth in sales: which of them helped profit, and which held it back? Say what you would ask the managers.`,
       tables: [given('Figures of two years', ['2025-26', '2026-27'], [['Net sales', s0, s1], ['Cost of goods sold', c0, c1], ['Operating expenses', e0, e1], ['Interest', i0, i1]])],
     },
     conventions: ['Take 2025-26 as the base of every percentage. Round percentages to two decimal places.'],
@@ -84,4 +84,4 @@ function verify(s: DeskSheet): boolean {
   });
 }
 
-export const comparativeUnit = unitsFor('F09')(1, 'Two years side by side', 'A comparative income statement, with a comment that names what helped profit and what held it back', { build, verify });
+export const comparativeUnit = unitsFor('F09')(1, 'Two years side by side', 'A comparative income statement, with a comment on which cost helped profit and which held it back', { build, verify });

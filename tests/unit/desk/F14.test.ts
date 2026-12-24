@@ -50,4 +50,14 @@ describe('F14 written questions over many seeds', () => {
     const rows = s.answer[0]!.tables![0]!.rows;
     expect(rows.filter((r) => r[1] !== r[2])).toHaveLength(2);
   }));
+
+  it('what the chairman says in d3 is true: more profit, a higher dividend and more spent on plant', () => sweep(unit(3), (s) => {
+    const rows = s.prompt.tables![0]!.rows;
+    for (const label of ['Profit after tax', 'Dividend paid', 'Paid for plant']) {
+      const [now, before] = rows.find((r) => r[0] === label)!.slice(1).map((x) => Number(x.replace(/,/g, '')));
+      expect(now!, label).toBeGreaterThan(before!);
+    }
+  }, 300));
+
+  it('the whole statement from two balance sheets is a question of 14 marks', () => expect(units.map((u) => u.marks)).toEqual([14, 7, 7, 7]));
 });

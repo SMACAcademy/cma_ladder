@@ -62,4 +62,11 @@ describe('F13 fund flow statement: templates', () => {
     }
     expect(seen.size).toBe(3);
   });
+
+  it('never asks for the one place of an item that has two: taken off the profit and shown as a source', () => {
+    for (let s = 1; s <= 200; s++) {
+      const q = build<McqQuestion>(templates, 'F13.place-of-the-item', s);
+      expect(q.prompt.text).not.toMatch(/dividend received|interest received/i);
+    }
+  });
 });

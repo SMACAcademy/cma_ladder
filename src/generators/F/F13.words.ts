@@ -35,7 +35,7 @@ const flow = classifyTemplate({
 
 const PLACE = {
   add: { label: 'Added to the profit, to find funds from operations', means: 'This is for a charge that lowered the profit without using working capital in trading.' },
-  less: { label: 'Taken off the profit, to find funds from operations', means: 'This is for an income that did not come from trading.' },
+  less: { label: 'Taken off the profit, to find funds from operations', means: 'This is for an income that did not come from trading, or that brought in no funds.' },
   source: { label: 'Shown by itself among the sources', means: 'This is for long-term money raised and for the price of long-term assets sold.' },
   use: { label: 'Shown by itself among the applications', means: 'This is for long-term assets bought, long-term debts repaid, and payments to the owners.' },
 } as const;
@@ -53,7 +53,7 @@ const place = classifyTemplate({
     item('Goodwill written off', 'add', 'use', 'It lowered the profit without any payment.'),
     item('Provision for tax made this year', 'add', 'use', 'On this basis it is money set aside. Funds move when the tax is paid.'),
     item('Profit on the sale of investments', 'less', 'source', 'It raised the profit, but the whole price is shown by itself.'),
-    item('Dividend received on shares held, credited to profit', 'less', 'add', 'It did not come from trading. It is shown as a source of its own.'),
+    item('Extra depreciation of earlier years, written back to profit', 'less', 'add', 'It raised the profit, but no funds came in.'),
     item('Price received for an old truck', 'source', 'less', 'The whole price brought in working capital.'),
     item('Premium received on new shares', 'source', 'add', 'It came in with the shares and never touched the profit.'),
     item('Tax paid this year', 'use', 'add', 'On this basis the payment uses funds.'),

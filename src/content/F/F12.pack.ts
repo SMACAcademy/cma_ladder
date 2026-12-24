@@ -121,7 +121,7 @@ const lesson: LessonBlock[] = [
       { title: 'Depreciation, weight 0.115', md: '**Last** year’s rate over this year’s. Above 1: assets are written off more slowly.' },
       { title: 'Selling and office expenses, weight −0.172', md: 'Their share of sales, this year over last year.' },
       { title: 'Accruals, weight 4.679', md: '(Profit from continuing business − operating cash) ÷ total assets. A high figure means that profit rests on book entries.' },
-      { title: 'Leverage, weight −0.327', md: 'Debt ÷ total assets, this year over last year.' },
+      { title: 'Leverage, weight −0.327', md: 'Debt ÷ total assets, this year over last year. Debt here is long-term debt **and** current liabilities.' },
       { title: 'Add up', md: `Add the weighted figures to **−4.84**. A firm in which nothing changed, and whose profit is all cash, scores ${f2(FLAT)}. A score **above −1.78** is a warning.` },
     ],
   },
@@ -154,7 +154,7 @@ const lesson: LessonBlock[] = [
       '- **It looks back.** A new order, a strike or a court case is not in it.',
       '- **It hides the reason.** Two firms with the same score can have quite different troubles. Go back to the ratios.',
       '',
-      'An F-score of 8 or 9 is called strong. Some call only 0 and 1 weak, and others 0 to 2. So state the band that you use.',
+      '**The bands of the F-score.** Here a score of 8 or 9 is strong, and one of 0 to 2 is weak. The first study called only 0 and 1 weak, so write down the band that you use.',
     ].join('\n'),
   },
 ];

@@ -12,4 +12,11 @@ describe('F14 topic pack', () => {
     expect(JSON.stringify(pack.lesson)).toContain('45,000 + 75,000');
     expect(JSON.stringify(pack.lesson)).toContain('4,35,000 − (2,80,000 − 65,000) = ₹ 2,20,000');
   });
+
+  it('says what becomes of foreign currency, which the standard keeps out of the three groups', () => {
+    const text = JSON.stringify(pack.lesson);
+    expect(text).toContain('**Foreign currency.**');
+    expect(text).toMatch(/line of its own, after the three groups/);
+    expect(10_000 * (87 - 85)).toBe(20_000);
+  });
 });

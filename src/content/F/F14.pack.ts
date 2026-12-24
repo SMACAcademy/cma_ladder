@@ -87,6 +87,10 @@ const lesson: LessonBlock[] = [
       '**Cash** is cash in hand and money in the bank on demand. **Cash equivalents** are short investments that turn into a known sum with hardly any risk. As a guide, they fall due within about three months of the day they were bought. Shares do not qualify, as their value can change.',
       '',
       '**Deals without cash stay out**: bonus shares, debentures turned into shares, a building paid for in shares. They are described elsewhere in the accounts.',
+      '',
+      '**Foreign currency.** A receipt or payment in dollars is turned into rupees at the rate of the day on which the cash moved. An average rate will do if it comes to nearly the same. A gain or loss on exchange that is not yet realised is no cash flow, so the indirect method takes it out of the profit. If the company **holds** dollars, their value in rupees changes with the rate. Show that change on a line of its own, after the three groups, so that opening and closing cash agree.',
+      '',
+      '**Extraordinary items** under AS 3, such as insurance money after a flood, stay in the group to which they belong, on a separate line.',
     ].join('\n'),
   },
   {
@@ -148,7 +152,7 @@ const lesson: LessonBlock[] = [
       '- **Operating cash ÷ current liabilities** tests the power to pay what falls due soon.',
       '- **The pattern of signs** tells the stage. Operating plus, investing minus and financing minus is a settled firm. Operating minus, investing minus and financing plus is a young one. Operating minus and investing plus is a firm that lives by selling its assets.',
       '',
-      '**Ind AS 7.** Companies under Ind AS follow it in place of AS 3. In India it puts interest and dividends in the same places as AS 3. It has no extraordinary items, it lets some overdrafts count within cash and cash equivalents, and it asks for a note on changes in borrowings. Changes that come with Ind AS 118 apply to years beginning on or after 1 April 2027. From then, Ind AS 7 starts the indirect method from operating profit.',
+      '**Ind AS 7.** Companies under Ind AS follow it in place of AS 3. In India it puts interest and dividends in the same places as AS 3. It has no extraordinary items, it lets some overdrafts count within cash and cash equivalents, and it asks for a note on changes in borrowings. Changes that come with Ind AS 118 apply to years beginning on or after 1 April 2027. From then, Ind AS 7 starts the indirect method from operating profit. For a manufacturer or trader, interest and dividends keep their places.',
     ].join('\n'),
   },
   {
@@ -179,6 +183,7 @@ const cards = [
   card('c6', 'Shares issued: which cash?', 'Issue for cash with its premium. Bonus shares and shares given for assets bring none.', '₹ 5 lakh at a premium of 20% brings ₹ 6 lakh.', 'Taking the whole rise in share capital.'),
   card('c7', 'Free cash flow', 'Net operating cash − net spending on fixed assets.', '4.35 − (2.8 − 0.65) = ₹ 2.2 lakh.', 'Taking off the dividend as well.'),
   card('c7', 'Operating −, investing +, financing −', 'A firm that sells its assets to pay its losses and its lenders.', 'Plant sold for ₹ 50 lakh, loans repaid ₹ 30 lakh.', 'Praising the cash that came from selling plant.'),
+  card('c1', 'Foreign cash held at the year end', 'The effect of a change in the rate is no cash flow. It has a line of its own, after the three groups.', '$ 10,000 held while the rate moves from ₹ 85 to ₹ 87: + ₹ 20,000.', 'Showing it under operating or investing.'),
   card('c8', 'Overdraft and cash equivalents', 'Ind AS 7: can be part of them if repayable on demand and a regular part of cash management. AS 3 has no such rule.', 'A current account that swings between plus and minus.', 'Applying the rule of Ind AS 7 under AS 3.'),
   card('c8', 'Extraordinary items', 'AS 3: a separate line within the group. Ind AS 7: none, as Ind AS knows no such items.', 'Insurance money after a flood.', 'Looking for such a line under Ind AS 7.'),
 ];

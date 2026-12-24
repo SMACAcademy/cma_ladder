@@ -96,6 +96,7 @@ const AS3_FACTS: Fact[] = [
   fact('When a machine is sold, its full price is an investing inflow.', 'When a machine is sold, only the profit on it is an investing inflow.', 'The profit is taken off in operating activities, so that nothing is counted twice.'),
   fact('If a machine is bought on instalments, the interest part is financing and the loan part is investing.', 'If a machine is bought on instalments, the whole of each instalment is operating.', 'AS 3 splits each payment into interest and the price of the machine.'),
   fact('Assets taken over in exchange for shares are left out of the cash flow statement and described elsewhere.', 'Assets taken over in exchange for shares are shown as an investing outflow and a financing inflow.', 'No cash moved on either side.'),
+  fact('Under AS 3 and Ind AS 7, the effect of a new exchange rate on foreign cash held is shown apart from the three groups.', 'Under AS 3 and Ind AS 7, the effect of a new exchange rate on foreign cash held is an investing flow.', 'No cash came in or went out. The separate line lets opening and closing cash agree.'),
 ];
 
 const IND_FACTS: Fact[] = [

@@ -38,7 +38,7 @@ function build(rng: Rng): DeskSheet | null {
   if (two === 0 || three === 0 || now.profit === before.profit || now.debt === before.debt) return null;
   const [roa, cfo] = [Math.round(100 * y.roa), Math.round(100 * y.cfo)];
   const mark = (i: number) => (p[i] ? '1' : '0');
-  const band = all >= 8 ? 'strong, as a score of 8 or 9 usually is called' : all <= 2 ? 'weak, as a score of 0 to 2 usually is called' : 'in the middle: neither strong (8 or 9) nor weak (0 to 2)';
+  const band = all >= 8 ? 'strong, as it is 8 or 9' : all <= 2 ? 'weak, as it is not above 2' : 'in the middle: neither strong (8 or 9) nor weak (0 to 2)';
   const good = ['net profit', 'operating cash', 'a better return on assets', 'cash above profit', 'less long-term debt', 'a better current ratio', 'no new shares', 'a better gross margin', 'a faster turnover of assets'];
   const lost = good.filter((_, i) => !p[i]);
 
@@ -50,7 +50,7 @@ function build(rng: Rng): DeskSheet | null {
         ['Long-term loans at the end', before.debt, now.debt], ['Current assets at the end', before.ca, now.ca], ['Current liabilities at the end', before.cl, now.cl],
       ])],
     },
-    conventions: ['Net profit, operating cash and sales are measured on total assets at the **start** of the year, and long-term loans on the average of the total assets at the start and at the end.'],
+    conventions: ['Net profit, operating cash and sales are measured on total assets at the **start** of the year, and long-term loans on the average of the total assets at the start and at the end.', 'A score of 8 or 9 is called strong, and one of 0 to 2 weak.'],
     checkpoints: [
       percentCheck('roa', 'Net profit on opening total assets, 2026-27', roa, 'Use the total assets at the start of the year.'),
       percentCheck('cfo', 'Operating cash on opening total assets, 2026-27', cfo, 'Use the total assets at the start of the year.'),

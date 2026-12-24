@@ -15,7 +15,7 @@ const opens = classifyTemplate({
   conceptId: 'c1',
   difficulty: 'easy',
   cats: OPENS,
-  ask: 'Which figure can be found from these two facts alone?',
+  ask: 'Which figure can be found from these facts alone?',
   hints: ['Write the ratio out. Which of its two figures is known?'],
   items: [
     item('Gross profit is ₹ 6,00,000. The gross profit ratio is 25% on sales.', 'sales', 'stock', 'Sales = ₹ 6,00,000 ÷ 25%.'),

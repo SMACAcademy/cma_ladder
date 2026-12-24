@@ -26,6 +26,14 @@ describe('F10 topic pack', () => {
     expect((2 * 6 - 9) / (2 - 1)).toBe(3);
     expect((590_000 - 50_000) / 2_700_000).toBe(0.2);
     expect(42 / 5).toBe(8.4);
-    expect(1_250_000 / 750_000).toBeCloseTo(1.67, 2);
+  });
+
+  it('the payment in the second check can be met from the bank, and gives the ratios printed', () => {
+    const paid = 150_000;
+    expect(FIRM.bank).toBeGreaterThanOrEqual(paid);
+    expect([(OUT.current - paid) / (OUT.owed - paid), (OUT.current - paid) / OUT.owed, OUT.current / (OUT.owed - paid)]).toEqual([2.25, 1.8, 2.5]);
+    const q = pack.lesson.flatMap((b) => (b.type === 'check' ? [b.question] : []))[1]!;
+    expect(q.prompt.text).toContain('₹ 1,50,000');
+    expect(JSON.stringify(q)).toContain('rises to 2.25:1');
   });
 });

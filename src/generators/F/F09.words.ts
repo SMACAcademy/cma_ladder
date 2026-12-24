@@ -109,7 +109,7 @@ const SCENES: Scene[] = [
     why: 'Debtors that grow much faster than credit sales point to slow collection or to easier credit.',
   },
   {
-    stem: 'Cost of goods sold went from 60% to 66% of net sales in a year in which sales grew by 20%. Selling prices were cut by 9% in March of the year before. What is the most likely cause?',
+    stem: 'Cost of goods sold went from 60% to 66% of net sales in a year in which sales grew by 20%. Selling prices were cut by 9% at the start of the year, and the cost of a unit did not change. What is the most likely cause?',
     correct: 'Lower prices: the same unit cost is now a larger part of each sale',
     wrong: [
       w('Higher sales: a larger volume always raises the share of the cost', 'Took a growth in volume for the cause.', 'More units bring more cost and more sales in step.', true),

@@ -19,4 +19,8 @@ describe('F12 topic pack', () => {
     const titles = steps.steps.slice(0, 8).map((s) => Number(s.title.split('weight ')[1]!.replace('−', '-')));
     expect(titles).toEqual([PRINTED.dsri, PRINTED.gmi, PRINTED.aqi, PRINTED.sgi, PRINTED.depi, PRINTED.sgai, PRINTED.tata, PRINTED.lvgi]);
   });
+
+  it('states one band for a weak F-score, the one that the written question uses', () => {
+    expect(JSON.stringify(pack.lesson)).toContain('8 or 9 is strong, and one of 0 to 2 is weak');
+  });
 });

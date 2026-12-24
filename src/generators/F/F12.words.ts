@@ -5,7 +5,7 @@ import { classifyTemplate, err, fact, factTemplate, item, matchTemplate, sceneTe
 const MODEL = {
   altman: { label: 'Altman’s Z-score', means: 'It joins ratios into one figure that shows how close a firm is to financial distress.' },
   beneish: { label: 'Beneish’s M-score', means: 'It joins eight indices into one figure that shows how likely it is that profit was managed.' },
-  piotroski: { label: 'Piotroski’s F-score', means: 'It gives nine points for signs of financial strength and improvement.' },
+  piotroski: { label: 'Piotroski’s F-score', means: 'It gives up to nine points for signs of financial strength and improvement.' },
   none: { label: 'None of the three', means: 'This is for a question that needs another tool.' },
 } as const;
 const model = classifyTemplate({

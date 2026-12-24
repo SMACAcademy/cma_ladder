@@ -441,7 +441,7 @@ const costTrend = figureTemplate({
     const [ts, te] = [rng.int(12, 18) * 10, rng.int(13, 24) * 10];
     const answer = (s0 * te) / ts;
     if (Math.abs(te - ts) < 20) return null;
-    const what = rng.pick(['Selling expenses', 'Fuel costs', 'Employee cost', 'Freight'] as const);
+    const what = rng.pick(['Selling expenses', 'Fuel costs', 'Employee costs', 'Freight charges'] as const);
     return {
       text: `${what} of ${pickCompany(rng)} were ${s0}% of net sales in the base year. This year the trend percentage of net sales is ${ts}, and that of ${what.toLowerCase()} is ${te}. What percentage of net sales does this cost take now?`,
       hints: ['Give the sales of the base year the value 100.'],

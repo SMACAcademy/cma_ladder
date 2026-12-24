@@ -24,7 +24,8 @@ function build(rng: Rng): DeskSheet | null {
   if (need < 100_000) return null;
   const loan1 = t * rng.int(5, need / t - 3);
   const fall = need - loan1;
-  if (plant1 <= plant0 || f0 < i0 + d0 + r0 + 20_000 || !Number.isInteger(owed0) || !Number.isInteger(owed1) || owed1 <= owed0) return null;
+  // The chairman speaks of a higher dividend and of more spending on plant, so both must have risen.
+  if (plant1 <= plant0 || d1 <= d0 || f0 < i0 + d0 + r0 + 20_000 || !Number.isInteger(owed0) || !Number.isInteger(owed1) || owed1 <= owed0) return null;
   const heads = ['2026-27', '2025-26'];
   const cause = stock ? 'stock' : 'debtors';
   const b0 = t * rng.int(30, 45);

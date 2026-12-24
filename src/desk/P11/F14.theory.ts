@@ -48,7 +48,7 @@ function build(rng: Rng): DeskSheet {
       step(1, 'One point on which the two standards agree'),
     ],
     watch: [
-      'Only interest paid, and interest and dividends received, change their place for a finance company. Dividends paid do not.',
+      'For a finance company, interest paid and interest and dividends received change their place. Dividends paid do not.',
       'A deal without cash is left out altogether. Do not show it as an outflow and an inflow.',
       'In (b) say what each standard asks for. “They are different” earns nothing.',
     ],

@@ -40,4 +40,6 @@ describe('F13 written questions over many seeds', () => {
     expect(line(s, /^Working capital/, /^Bank/, 2)).toBeGreaterThan(0);
     expect(line(s, /^From funds/, /^Cash from/)).toBe(v.cash);
   }));
+
+  it('the whole statement from two balance sheets is a question of 14 marks', () => expect(units.map((u) => u.marks)).toEqual([14, 7, 7]));
 });
