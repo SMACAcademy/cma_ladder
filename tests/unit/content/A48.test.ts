@@ -11,6 +11,8 @@ const tab = (q: McqQuestion) => q.prompt.tables?.[0]?.rows ?? [];
 const col = (q: McqQuestion, c = 1) => tab(q).map((r) => n(r[c]));
 const four = (q: McqQuestion) => [...(/^(\w+) and (\w+) share .* and (\w+) and (\w+) share/.exec(q.prompt.text) ?? [])].slice(1);
 const signed = (s: string) => n(/₹ ([\d,]+)/.exec(s)?.[1]) * (/^(Debit|Withdraws|Capital reserve)/.test(s) ? -1 : 1);
+/** The wrong options with their mistakes, as printed. */
+const wrongOnes = (q: McqQuestion) => (q.errors ?? []).map((e) => ({ mistake: e.mistake, value: n(q.options.find((o) => o.id === e.value)?.text) }));
 
 describe('A48 amalgamation of firms: templates', () => {
   templateSuite(templates, {
@@ -91,6 +93,20 @@ describe('A48 amalgamation of firms: templates', () => {
 
       const k = build<McqQuestion>(templates, 'A48.goodwill-or-reserve-in-the-new-books', seed);
       expect(signed(answerOf(k))).toBe(S(rs(k)) - (col(k)[0]! + col(k, 2)[0]! - col(k)[1]! - col(k, 2)[1]!));
+
+      for (const e of k.errors ?? []) expect(e.mistake).not.toContain('columns');
+
+      // The text asks for a profit or for a loss, so no wrong option may come from the other side.
+      const f = build<McqQuestion>(templates, 'A48.result-for-the-old-firm', seed);
+      const [assets, prov, debts, inv] = col(f) as [number, number, number, number];
+      const [price, sold, cost] = rs(f) as [number, number, number];
+      const res = price + sold - cost - (assets - prov - debts + inv);
+      const slips: Record<string, number> = {
+        'Left out the provision.': res - prov, 'Left out the expenses.': res + cost, 'Forgot the money for the investments.': res - sold,
+        'Kept the investments out of the account.': res + inv - sold, 'Debited the provision.': res - 2 * prov,
+      };
+      expect(wrongOnes(f).length).toBeGreaterThanOrEqual(3);
+      for (const { mistake, value } of wrongOnes(f)) expect(value * Math.sign(res), mistake).toBe(slips[mistake]);
 
       const s = build<McqQuestion>(templates, 'A48.share-in-the-new-firm', seed);
       const [p, d] = answerOf(s).split('/').map(Number) as [number, number];

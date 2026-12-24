@@ -6,7 +6,7 @@ import { byNetAssets, goodwillOrReserve, goodwillThroughCapitals, resultOfSale }
 import type { Rng } from '../rng';
 import type { Template } from '../api';
 import type { McqQuestion } from '@/content/types';
-import { amounts, at, err, figure, grab, part, partnerRows, people, pick3, r, ratioText, ratiosIn, rows, sum, val, whole, wording } from './A46.shared';
+import { amounts, at, err, figure, grab, onSameSide, part, partnerRows, people, pick3, r, ratioText, ratiosIn, rows, sum, val, whole, wording } from './A46.shared';
 
 const OLD = [[3, 2], [2, 1], [3, 1], [5, 3], [4, 3], [1, 1]] as const;
 const NEW = [[4, 3, 2, 1], [3, 3, 2, 2], [3, 2, 2, 1], [5, 3, 3, 1], [3, 2, 3, 2], [4, 2, 3, 1]] as const;
@@ -127,7 +127,14 @@ const result = figure(['A48.result-for-the-old-firm', 'c3', 'medium'], (rng) => 
   const price = net + rng.pick([-1, 1, 1]) * rng.step(10_000, 40_000, 1000);
   const res = resultOfSale({ assets: f.assets + f.inv, provisions: f.prov, liabilities: f.debts, consideration: price, otherAssets: f.value, expenses: f.cost });
   const [right, s] = [Math.abs(res), Math.sign(res)];
-  if (right < 4000) return null;
+  const errors = onSameSide(res, [
+    [res - f.prov, 'Left out the provision.', 'It reduces the book value of the debtors.'],
+    [res + f.cost, 'Left out the expenses.', 'The old firm pays them, so they lower the result.'],
+    [res - f.value, 'Forgot the money for the investments.', 'They are sold by the old firm, and the money is its own.'],
+    [res + f.inv - f.value, 'Kept the investments out of the account.', 'Gain or loss on them belongs to the realisation too.'],
+    [res - 2 * f.prov, 'Debited the provision.', 'A provision stands on the credit side.'],
+  ]);
+  if (right < 4000 || !errors) return null;
   const word = s > 0 ? 'profit' : 'loss';
   return {
     text: `A firm merges with another one. The new firm pays ${r(price)} for what it takes over. The old firm sells its investments for ${r(f.value)} and pays expenses of ${r(f.cost)} for the realisation. What is the ${word} on realisation in the books of the old firm?`,
@@ -140,13 +147,7 @@ const result = figure(['A48.result-for-the-old-firm', 'c3', 'medium'], (rng) => 
     ],
     explanation: `The ${word} is ${r(right)}. It goes to the capital accounts of the old partners in their old ratio.`,
     answer: right,
-    errors: [
-      err(Math.abs(res - f.prov), 'Left out the provision.', 'It reduces the book value of the debtors.', true),
-      err(Math.abs(res + f.cost), 'Left out the expenses.', 'The old firm pays them, so they lower the result.'),
-      err(Math.abs(res - f.value), 'Forgot the money for the investments.', 'They are sold by the old firm, and the money is its own.'),
-      err(Math.abs(res + f.inv - f.value), 'Kept the investments out of the account.', 'Gain or loss on them belongs to the realisation too.'),
-      err(Math.abs(res - 2 * f.prov), 'Debited the provision.', 'A provision stands on the credit side.'),
-    ],
+    errors,
   };
 }, (q) => {
   const [price = NaN, value = NaN, cost = NaN] = amounts(q);
@@ -265,7 +266,7 @@ const balancing = wording(['A48.goodwill-or-reserve-in-the-new-books', 'c4', 'me
     errors: [
       err(label(-gap), 'Exchanged the two cases.', 'Goodwill arises when more is given than the net assets are worth, and a reserve when less is given.', true),
       err(label(paid - a1 - a2), 'Forgot the creditors.', 'The new firm takes them over, and they reduce the net assets.'),
-      err(label(gap - d2), 'Mixed up the two columns.', 'All assets and all creditors of both firms have to be counted.'),
+      err(label(gap - d2), 'Left out the creditors of the second firm.', 'The new firm takes over the creditors of both firms.'),
       err('No further balance', 'Overlooked the difference.', 'Without a further balance the two sides would not agree.'),
     ].filter((e) => e.value !== right),
   };

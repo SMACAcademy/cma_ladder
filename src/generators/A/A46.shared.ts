@@ -6,7 +6,7 @@ import type { CommonError, Difficulty, McqQuestion, Table } from '@/content/type
 import { ratioText } from '@/engine/accounting/partnership';
 import type { Template } from '../api';
 import type { Rng } from '../rng';
-import { RUPEES, computedTextTemplate, figureTemplate, money, rupees, sum, twoMarks } from './A42.shared';
+import { RUPEES, computedTextTemplate, err, figureTemplate, money, rupees, sum, twoMarks } from './A42.shared';
 
 export {
   amounts, cell, classifyTemplate, err, fact, factTemplate, grab, item, listed, matchTemplate, money, people, percents, ratiosIn, rupees, sceneTemplate, statementsTemplate,
@@ -18,6 +18,15 @@ export const at = (xs: readonly number[], i: number): number => xs[i] ?? 0;
 /** The part of partner `i` when `amount` is divided in `ratio`. */
 export const part = (amount: number, ratio: readonly number[], i: number): number => (amount * at(ratio, i)) / sum(ratio);
 export const r = rupees;
+
+/**
+ * Wrong results of an account that shows a profit (above 0) or a loss (below 0). The question names the side, so a slip
+ * that lands on the other side is left out. The first one that remains is the common error. Null if fewer than three remain.
+ */
+export const onSameSide = (res: number, slips: readonly (readonly [value: number, mistake: string, why: string])[]): CommonError<number>[] | null => {
+  const kept = slips.filter(([v]) => v !== 0 && v > 0 === res > 0);
+  return kept.length < 3 ? null : kept.map(([v, mistake, why], i) => (i === 0 ? err(Math.abs(v), mistake, why, true) : err(Math.abs(v), mistake, why)));
+};
 
 export interface Parts {
   text: string;

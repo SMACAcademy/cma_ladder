@@ -19,6 +19,9 @@ describe('the written questions of A50', () => {
     // 1,060 + 90 + 20; 710 + 140 + 60 + 50 + 14 + 60 + 6.5; 129.5 less 30%; 300 + 300 + 75 + 90.65; 420 + 125 + 123.5 + 346.
     expect(checkpoints(1)).toEqual({ income: 11_70_000, spent: 10_40_500, after: 90_650, funds: 7_65_650, total: 10_14_500 });
   });
+  it('d3 gives each duty in words that stand alone, as the points are drawn and shuffled', () => {
+    for (let seed = 1; seed <= 60; seed++) expect(JSON.stringify(deskSheet(units[2]!, seed))).not.toMatch(/of those six months/);
+  });
   it('d2 agrees with a hand working', () => {
     // 381 - 57 - 156; 168 x 0.7; 10 + 12 + 84 + 39.2 - 105; 15 + 23.52 - 5 - 20; 950 + 142.08 + 88.52.
     expect(checkpoints(2)).toEqual({ pbt: 1_68_000, pat: 1_17_600, first: 40_200, third: 13_520, funds: 11_80_600 });

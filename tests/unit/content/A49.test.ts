@@ -9,6 +9,8 @@ const S = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
 const ratio = (q: McqQuestion) => (/\d+(?::\d+)+/.exec(q.prompt.text)?.[0] ?? '').split(':').map(Number);
 const tab = (q: McqQuestion) => q.prompt.tables?.[0]?.rows ?? [];
 const col = (q: McqQuestion, c = 1) => tab(q).map((r) => n(r[c]));
+/** The wrong options with their mistakes, as printed. */
+const wrongOnes = (q: McqQuestion) => (q.errors ?? []).map((e) => ({ mistake: e.mistake, value: n(q.options.find((o) => o.id === e.value)?.text) }));
 
 describe('A49 sale of a firm to a company: templates', () => {
   templateSuite(templates, {
@@ -79,6 +81,18 @@ describe('A49 sale of a firm to a company: templates', () => {
 
       const s = build<McqQuestion>(templates, 'A49.number-of-shares-issued', seed);
       expect(n(/^([\d,]+)/.exec(answerOf(s))?.[1]) * rs(s)[3]! + rs(s)[1]!).toBe(rs(s)[0]);
+
+      // The text asks for a profit or for a loss, so no wrong option may come from the other side.
+      const f = build<McqQuestion>(templates, 'A49.result-of-the-sale', seed);
+      const [assets, owed, inv, loan] = col(f) as [number, number, number, number];
+      const [paidFor, sold, cost] = rs(f) as [number, number, number];
+      const res = paidFor + owed - assets + sold - inv - cost;
+      const slips: Record<string, number> = {
+        'Debited the payment of the loan, but did not credit its book value.': res - loan, 'Credited the loan, but forgot that it was paid.': res + loan,
+        'Left out the expenses.': res + cost, 'Left out the investments.': res + inv - sold, 'Forgot to credit the creditors.': res - owed,
+      };
+      expect(wrongOnes(f).length).toBeGreaterThanOrEqual(3);
+      for (const { mistake, value } of wrongOnes(f)) expect(value * Math.sign(res), mistake).toBe(slips[mistake]);
 
       const h = build<McqQuestion>(templates, 'A49.shares-for-a-partner', seed);
       const byCapital = h.prompt.text.includes('agreed to divide the shares in the ratio of the capitals');

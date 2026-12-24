@@ -6,7 +6,7 @@ import { byNetAssets, byPayments, goodwillOrReserve, keepOldPosition, resultOfSa
 import type { Rng } from '../rng';
 import type { Template } from '../api';
 import type { McqQuestion } from '@/content/types';
-import { amounts, at, err, figure, firmLine, part, partnerRows, people, percents, pick3, r, ratioText, ratiosIn, rows, sum, val, whole, wording } from './A46.shared';
+import { amounts, at, err, figure, firmLine, onSameSide, part, partnerRows, people, percents, pick3, r, ratioText, ratiosIn, rows, sum, val, whole, wording } from './A46.shared';
 
 const PRICES = [[10, 12], [10, 15], [10, 16], [10, 20], [100, 120], [100, 125], [100, 150]] as const;
 const count = (x: number): string => x.toLocaleString('en-IN');
@@ -125,9 +125,8 @@ const number = wording(['A49.number-of-shares-issued', 'c3', 'easy'], (rng) => {
     errors: [
       ...(Number.isInteger(due / face) ? [err(show(due / face), 'Divided by the face value.', 'Each share settles its issue price.', true)] : []),
       ...(Number.isInteger((due + cash) / price) ? [err(show((due + cash) / price), 'Forgot the cash.', 'Only the rest of the price is settled in shares.')] : []),
-      ...(Number.isInteger(due / (2 * face)) ? [err(show(due / (2 * face)), 'Divided by twice the face value.', `The issue price is ${r(price)}.`)] : []),
       ...(Number.isInteger(due / (price + face)) ? [err(show(due / (price + face)), 'Added the face value to the issue price.', 'The issue price already contains the face value.')] : []),
-      err(show((right * 3) / 2), 'Took a wrong price for one share.', `One share settles ${r(price)}.`),
+      err(show((due + cash) / face), 'Forgot the cash, and divided by the face value.', `Only the rest of the price is settled in shares, at ${r(price)} each.`),
       err(show(right / 2), 'Shared the number between two partners.', 'The question asks for all shares.'),
     ].filter((e, i, all) => e.value !== show(right) && all.findIndex((x) => x.value === e.value) === i),
   };
@@ -236,7 +235,14 @@ const result = figure(['A49.result-of-the-sale', 'c4', 'medium'], (rng) => {
   const price = assets - debts + rng.pick([-1, 1, 1]) * rng.step(12_000, 50_000, 1000);
   const res = resultOfSale({ assets: assets + other, liabilities: debts + loan, consideration: price, otherAssets: sold, debtsPaid: loan, expenses: cost });
   const [right, word] = [Math.abs(res), res > 0 ? 'profit' : 'loss'];
-  if (right < 4000) return null;
+  const errors = onSameSide(res, [
+    [res - loan, 'Debited the payment of the loan, but did not credit its book value.', 'The loan was moved to the account like every outside debt.'],
+    [res + loan, 'Credited the loan, but forgot that it was paid.', 'The firm had to repay it.'],
+    [res + cost, 'Left out the expenses.', 'The firm bears them.'],
+    [res + other - sold, 'Left out the investments.', 'Gain or loss on them belongs to the realisation.'],
+    [res - debts, 'Forgot to credit the creditors.', 'The company takes them over, and the firm is free of them.'],
+  ]);
+  if (right < 4000 || !errors) return null;
   return {
     text: `A company buys the business of a firm for ${r(price)}. The firm sells its investments for ${r(sold)}, repays its bank loan at book value and pays expenses of realisation of ${r(cost)}. All assets and outside debts are moved to the Realisation Account. What is the ${word} on realisation?`,
     tables: [rows([[K.assets, assets], [K.debts, debts], [K.other, other], [K.loan, loan]])],
@@ -248,13 +254,7 @@ const result = figure(['A49.result-of-the-sale', 'c4', 'medium'], (rng) => {
     ],
     explanation: `The ${word} is ${r(right)}. The bank loan is credited at book value and debited when it is paid, so it has no effect.`,
     answer: right,
-    errors: [
-      err(Math.abs(res - loan), 'Debited the payment of the loan, but did not credit its book value.', 'The loan was moved to the account like every outside debt.', true),
-      err(Math.abs(res + loan), 'Credited the loan, but forgot that it was paid.', 'The firm had to repay it.'),
-      err(Math.abs(res + cost), 'Left out the expenses.', 'The firm bears them.'),
-      err(Math.abs(res + other - sold), 'Left out the investments.', 'Gain or loss on them belongs to the realisation.'),
-      err(Math.abs(res - debts), 'Forgot to credit the creditors.', 'The company takes them over, and the firm is free of them.'),
-    ],
+    errors,
   };
 }, (q) => {
   const [price = NaN, sold = NaN, cost = NaN] = amounts(q);

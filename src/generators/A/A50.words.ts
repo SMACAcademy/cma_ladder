@@ -14,7 +14,7 @@ const NATURE: Fact[] = [
 const BOOKS: Fact[] = [
   fact('An LLP may keep its books on cash basis or on accrual basis.', 'An LLP has to keep its books on accrual basis.', 'The Act leaves the choice to the LLP, but asks for double entry.'),
   fact('An LLP keeps its books by the double entry system.', 'An LLP may keep its books by single entry if it is small.', 'Section 34 asks for double entry from every LLP.'),
-  fact('An LLP has to keep its old books for eight years after they were made.', 'An LLP has to keep its old books for three years after they were made.', 'So the rules on LLPs of 2009 provide.'),
+  fact('An LLP has to keep its old books for eight years after they were made.', 'An LLP has to keep its old books for three years after they were made.', 'The rules on LLPs of 2009 fix this period.'),
   fact('The books of an LLP are kept at its registered office.', 'The books of an LLP are kept at the home of a designated partner.', 'There they can be inspected.'),
   fact('The Statement of Account and Solvency is signed by the designated partners.', 'The Statement of Account and Solvency is signed by the Registrar.', 'They declare that the LLP can pay its debts as they fall due.'),
   fact('The Statement of Account and Solvency is filed in Form 8.', 'The Statement of Account and Solvency is filed in Form 11.', 'Form 11 is used for the annual return.'),

@@ -465,7 +465,7 @@ const estates = figure(['A46.loss-of-the-creditors', 'c6', 'complex'], (rng) => 
       err(right - short, 'Set off the shortage of one estate against the others.', 'Each estate stands alone. Private creditors cannot take what other partners leave.', true),
       err(right + sum(free), 'Left out the private estates.', 'What is left of them after private debts goes to the creditors of the firm.'),
       err(right - cost, 'Forgot the expenses.', 'They are paid before the creditors.'),
-      err(right - short + sum(free), 'Charged the firm with a private debt.', 'The firm does not pay the private debts of a partner here.'),
+      err(right - short + sum(free), 'Charged the firm with a private debt, and left out what the other estates give.', 'The firm does not pay private debts, and what is left of the other estates goes to its creditors.'),
       err(right + cost, 'Deducted the expenses twice.', 'They are paid once, out of the money received.'),
     ],
   };
