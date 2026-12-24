@@ -281,7 +281,7 @@ function buildMissing(rng: Rng): DeskSheet | null {
         text: [
           '**(c) Comments**',
           `- By ROI, ${topRoi.name} is best with ${topRoi.roi}%. By residual income, ${topRi.name} is best with ${inr(topRi.ri)}.${topRoi.name === topRi.name ? '' : ' The two differ because residual income is an amount and grows with the size of the division.'}`,
-          `- ${weakest.name} has the lowest ROI. ${thin ? `Its assets are turned over ${times(weakest.t)}, faster than in the other divisions, but its margin of ${weakest.m}% is thin. It should look at its prices and its costs.` : `Its turnover of ${txt(weakest.t)} is ${weakest.name === names[2] ? 'the slowest of the three' : `well below the ${txt(b.t)} of ${names[1]}`}. It should ask whether stocks, debtors or machines lie idle.`}`,
+          `- ${weakest.name} has the lowest ROI. ${thin ? `Its assets are turned over ${times(weakest.t)}, faster than in the other divisions, but its margin of ${weakest.m}% is thin. It should look at its prices and its costs.` : `Its turnover of ${txt(weakest.t)} is ${weakest.name === names[2] ? 'the slowest of the three' : `well below the ${txt(b.t)} of ${names[1]}`}. It should ask whether stocks, debtors or machines lie idle.${weakest.name === names[2] ? '' : ` Its margin of ${weakest.m}% is also well below the ${c.m}% of ${names[2]}, so prices and costs deserve a look too.`}`}`,
         ].join('\n'),
       },
     ],
@@ -293,7 +293,7 @@ function buildMissing(rng: Rng): DeskSheet | null {
       step(0.5, `${names[2]}: ROI ${rz}%`),
       step(1, `Residual incomes of ${inr(x.ri)}, ${inr(y.ri)} and ${inr(z.ri)}`),
       step(1, `Best by ROI: ${topRoi.name}. Best by residual income: ${topRi.name}`),
-      step(1, `Points to the ${thin ? 'thin margin' : 'slow turnover'} of ${weakest.name}`),
+      step(1, weakest.name === names[0] ? `Names a weak factor of ${weakest.name} with its figure: turnover ${txt(weakest.t)} or margin ${weakest.m}%` : `Points to the ${thin ? 'thin margin' : 'slow turnover'} of ${weakest.name}`),
     ],
     watch: [
       'Two of the three figures margin, turnover and ROI always give the third.',

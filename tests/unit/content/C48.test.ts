@@ -43,6 +43,13 @@ describe('C48 learning curve: templates', () => {
         expect(Math.abs(Number(k) - x ** -Number(b))).toBeLessThan(0.0015);
         return x * Number(k) * num(q, /took ([\d,]+) hours/);
       },
+      'C48.hours-of-units-in-between': (q) => {
+        const [x1, x2] = [num(q, /units (\d+) to/) - 1, num(q, /units \d+ to (\d+)/)];
+        const b = Math.log2(r0(q) / 100);
+        const factor = (x: number) => Number(new RegExp(`(?:Take|and) ${x} (?:to this power )?as (0\\.\\d+)`).exec(q.conventions[1] ?? '')?.[1]);
+        for (const x of [x1, x2]) expect(Math.abs(factor(x) - x ** b)).toBeLessThan(0.00051);
+        return num(q, /took ([\d,]+) hours/) * (x2 * factor(x2) - x1 * factor(x1));
+      },
       'C48.labour-and-overhead-of-more-units': (q) => {
         const [f, m] = [num(q, /took ([\d,]+) hours/), made(q, 'made')];
         const more = /will one more/.test(q.prompt.text) ? 1 : num(q, /will (\d+) more/);
@@ -86,6 +93,23 @@ describe('C48 learning curve: templates', () => {
     },
   });
   intermediateChecks(templates, pack);
+
+  it('reasons in the sorting questions do not claim that a wrong label fits', () => {
+    for (const id of ['C48.why-does-this-cost-per-unit-move', 'C48.where-does-learning-hold'])
+      for (let seed = 1; seed <= 40; seed++)
+        for (const e of build<McqQuestion>(templates, id, seed).errors) expect(e.why, id).toMatch(/^That is so when /);
+  });
+
+  it('a true-or-false statement that depends on the model names it', () => {
+    let seen = 0;
+    for (let seed = 1; seed <= 200; seed++) {
+      const text = build(templates, 'C48.tf-learning-curve', seed).prompt.text;
+      if (!/second unit takes/.test(text)) continue;
+      seen++;
+      expect(text).toContain('cumulative average time model');
+    }
+    expect(seen).toBeGreaterThan(0);
+  });
 
   it('every figure question names the cumulative average time model', () => {
     for (const t of templates.filter((x) => x.kind === 'mcq'))

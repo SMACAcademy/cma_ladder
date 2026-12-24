@@ -272,6 +272,94 @@ const fullEva = figureTemplate({
   },
 });
 
+const fromLeverage = figureTemplate({
+  id: 'C47.eva-from-financial-leverage',
+  conceptId: 'c3',
+  difficulty: 'complex',
+  format: RUPEES,
+  build(rng) {
+    const l = rng.pick([1.2, 1.25, 1.4, 1.5, 2]);
+    const [rate, tax, k] = [rng.pick([8, 10, 12]), rng.pick([20, 25, 30]), rng.pick([10, 11, 12, 13, 14])];
+    const debt = rng.step(10 * LAKH, 60 * LAKH, 5 * LAKH);
+    const equity = rng.step(20 * LAKH, 90 * LAKH, 5 * LAKH);
+    const interest = (debt * rate) / 100;
+    const pbit = Math.round((l * interest) / (l - 1));
+    const after = (x: number) => (x * (100 - tax)) / 100;
+    const answer = eva(after(pbit), debt + equity, k);
+    if (!whole(interest, after(pbit), after(interest), answer) || Math.abs(pbit / (pbit - interest) - l) > 1e-9 || answer < 50_000) return null;
+    return {
+      text: `The financial leverage of ${pickFirm(rng)} is ${l} times. It has a loan of ${rupees(debt)} at ${rate}% and shareholders’ funds of ${rupees(equity)}. Income tax is ${tax}%, and the weighted average cost of capital is ${k}%. What is its economic value added?`,
+      conventions: ['Financial leverage = profit before interest and tax ÷ profit after interest but before tax.', 'Interest is allowed as an expense for income tax.'],
+      hints: ['Interest is the gap between the two profits in the leverage.', `If the profit after interest is 1, the profit before it is ${l}. What is the interest then?`],
+      working: [
+        { title: 'Interest', text: `${rate}% of ${rupees(debt)} = ${rupees(interest)}` },
+        { title: 'Profit before interest and tax', text: `Profit after interest: ${rupees(interest)} ÷ ${Math.round((l - 1) * 100) / 100} = ${rupees(pbit - interest)}. With the interest: ${rupees(pbit)}` },
+        { title: 'Operating profit after tax', text: `${rupees(pbit)} × ${100 - tax}% = ${rupees(after(pbit))}` },
+        { title: 'Capital charge', text: `${k}% of ${rupees(debt + equity)} = ${rupees(((debt + equity) * k) / 100)}` },
+        { title: 'Economic value added', text: `${rupees(after(pbit))} − ${rupees(((debt + equity) * k) / 100)} = ${rupees(answer)}` },
+      ],
+      explanation: `A leverage of ${l} with interest of ${rupees(interest)} means a profit of ${rupees(pbit)} before interest and tax. After tax and the capital charge, ${rupees(answer)} is left.`,
+      answer,
+      errors: [
+        err(eva(after(pbit - interest), debt + equity, k), 'Started from the profit after interest.', 'The capital charge already pays the lenders, so interest must not come off as well.', true),
+        err(eva(pbit, debt + equity, k), 'Forgot the income tax.', 'EVA starts from operating profit after tax.'),
+        err(eva(after(pbit), equity, k), 'Charged for the shareholders’ funds only.', 'The loan is a part of the capital employed.'),
+        err(eva(after(pbit) - interest, debt + equity, k), 'Took the interest off the operating profit after tax.', 'The capital charge already pays the lenders.'),
+        err((after(pbit) * k) / 100, `Took ${k}% of the profit.`, 'The cost of capital is worked out on the capital, not on the profit.'),
+        err(eva(after(pbit + interest), debt + equity, k), 'Took the profit after interest for the profit before it, and added interest again.', `${rupees(pbit)} is already the profit before interest.`),
+        err(eva(after(pbit), debt, k), 'Charged for the loan only.', 'Shareholders’ funds have a cost too.'),
+        err(((debt + equity) * k) / 100, 'Gave the capital charge.', 'EVA is what is left after this charge.'),
+      ],
+    };
+  },
+  check(q) {
+    const l = grab(q, /is ([\d.]+) times/);
+    const [debt = NaN, equity = NaN] = amounts(q);
+    const [r = NaN, t = NaN, k = NaN] = percents(q);
+    // Profit after interest is interest ÷ (leverage − 1).
+    const left = (debt * r) / 100 / (l - 1);
+    return left * l * (1 - t / 100) - ((debt + equity) * k) / 100;
+  },
+});
+
+const fromAssets = figureTemplate({
+  id: 'C47.eva-from-total-assets',
+  conceptId: 'c3',
+  difficulty: 'medium',
+  format: RUPEES,
+  build(rng) {
+    const k = rng.pick([10, 11, 12, 13, 14, 15]);
+    const current = rng.step(5 * LAKH, 25 * LAKH, 1 * LAKH);
+    const capital = rng.step(30 * LAKH, 90 * LAKH, 2 * LAKH);
+    const assets = capital + current;
+    const nopat = rng.step(6 * LAKH, 24 * LAKH, 50_000);
+    const answer = eva(nopat, capital, k);
+    if (!whole(answer, (assets * k) / 100, (current * k) / 100) || answer < 50_000) return null;
+    return {
+      text: `${pickFirm(rng)} has total assets of ${rupees(assets)}. Suppliers and other creditors who ask no interest have supplied ${rupees(current)} of this, and shareholders and lenders the rest. Operating profit after tax is ${rupees(nopat)}, and the weighted average cost of capital is ${k}%. What is the economic value added?`,
+      hints: ['Who asks for a return, and on how much money?'],
+      working: [
+        { title: 'Capital employed', text: `${rupees(assets)} − ${rupees(current)} = ${rupees(capital)}` },
+        { title: 'Capital charge', text: `${k}% of ${rupees(capital)} = ${rupees((capital * k) / 100)}` },
+        { title: 'Economic value added', text: `${rupees(nopat)} − ${rupees((capital * k) / 100)} = ${rupees(answer)}` },
+      ],
+      explanation: `Only the ${rupees(capital)} of shareholders and lenders has to earn ${k}%. After that charge ${rupees(answer)} is left.`,
+      answer,
+      errors: [
+        err(nopat - (assets * k) / 100, 'Charged for the total assets.', 'Creditors who ask no interest are not capital that must earn a return.', true),
+        err(eva(nopat, assets + current, k), 'Added the creditors to the assets.', 'They have paid for a part of the assets, so they are taken off.'),
+        err((capital * k) / 100, 'Gave the capital charge.', 'EVA is what is left after this charge.'),
+        err(nopat - (current * k) / 100, 'Charged for the creditors only.', 'It is the money of shareholders and lenders that has a cost.'),
+        err(nopat - current > 0 ? eva(nopat - current, capital, k) : nopat, nopat - current > 0 ? 'Took the creditors off the profit.' : 'Stopped at the operating profit after tax.', nopat - current > 0 ? 'They belong to the balance sheet and lower the capital, not the profit.' : 'The capital still has to be paid for.'),
+      ],
+    };
+  },
+  check(q) {
+    const [assets = NaN, current = NaN, nopat = NaN] = amounts(q);
+    return nopat - ((assets - current) * (percents(q)[0] ?? NaN)) / 100;
+  },
+});
+
 // ---------------------------------------------------------------- c4
 
 const research = figureTemplate({
@@ -290,7 +378,7 @@ const research = figureTemplate({
     if (!whole(part, before, answer) || before < 1 * LAKH) return null;
     return {
       text: `${pickFirm(rng)} charged research costs of ${rupees(spend)} against the profit of this year. Its operating profit after tax was ${rupees(nopat)}, and its capital employed ${rupees(capital)}. For economic value added the research is to be treated as an investment made at the start of the year and written off evenly over ${years} years. Capital costs ${k}%. What is the adjusted EVA?`,
-      conventions: ['Charge for capital at the start of the year, with the research added in full.', 'Ignore any effect on income tax.'],
+      conventions: ['Charge for capital at the start of the year, with the research added in full.', 'The income tax of the year does not change through the adjustment.'],
       hints: ['Two things change: the profit and the capital.', `Only one part in ${years} of the research belongs to this year.`],
       working: [
         { title: 'Adjusted profit', text: `${rupees(nopat)} + ${rupees(spend)} − ${rupees(part)} = ${rupees(nopat + spend - part)}` },
@@ -543,5 +631,5 @@ const bonusBank = figureTemplate({
 });
 
 export const figureTemplates: Template[] = [
-  capitalBehind, equityCost, weighted, simpleEva, fromNetProfit, fullEva, research, profitNeeded, bestPlan, weightedScore, slidingBonus, bonusBank,
+  capitalBehind, equityCost, weighted, simpleEva, fromNetProfit, fromAssets, fullEva, fromLeverage, research, profitNeeded, bestPlan, weightedScore, slidingBonus, bonusBank,
 ].map((t) => twoMarks(t as Template));

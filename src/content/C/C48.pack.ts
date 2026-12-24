@@ -85,7 +85,7 @@ const lesson: LessonBlock[] = [
       'This percentage is the **learning rate**. On an 80% curve the average falls to 80%, and so by 20%, at each doubling. Note three things:',
       '- It is the **average of all units so far** that falls to 80%, not the time of the latest unit.',
       '- The step is a **doubling**, not one more unit.',
-      '- A **lower** percentage means **faster** learning. 100% means none at all.',
+      '- A **lower** percentage means **faster** learning. 100% means none at all. The rate must stay above 50%: at 50% two units would take no longer than the first alone.',
     ].join('\n'),
   },
   {
@@ -127,6 +127,10 @@ const lesson: LessonBlock[] = [
       '- b is the **index**: log of the learning rate ÷ log of 2. For 80%: −0.0969 ÷ 0.3010 = **−0.322**. It is negative, because the time falls.',
       '',
       `For three boats: 3 to the power −0.322 is ${f3}, so the average is ${n(Math.round(1000 * f3))} hours and the total ${n(Math.round(3000 * f3))}. In an examination the log values are printed in the question.`,
+      '',
+      '**With logs:** log of y = log of a + b × log of x. For three boats: 3 − 0.322 × 0.4771 = 2.8464, and the antilog of 2.8464 is 702.',
+      '',
+      '**Units 31 to 40** of a series: total for 40 less total for 30. Each total needs its own factor, 30 to the power b and 40 to the power b.',
       '',
       '**One unit alone.** The time of boat 4 is the total for 4 less the total for 3. If learning stops there, every later boat takes just as long. This is the **steady state**.',
       '',
@@ -180,6 +184,7 @@ const cards = [
   card('c4', 'Formula of the curve', 'y = a × x to the power b: average time for the first x units.', '1,000 × 0.702 = 702 for three units.', 'Reading y as the total.'),
   card('c4', 'Learning index b', 'Log of the learning rate ÷ log of 2. It is negative.', '80%: −0.0969 ÷ 0.3010 = −0.322.', 'Dividing the other way round.'),
   card('c4', 'Counting in lots', 'If a is the time of the first lot, x counts lots, not pieces.', 'First lot 10 pieces: 40 pieces are x = 4.', 'Putting x = 40.'),
+  card('c4', 'A stretch between two numbers', 'Total for the higher number − total for the lower number, each with its own factor.', 'Units 31 to 40: total for 40 − total for 30.', 'Ten units × the average of all 40.'),
   card('c5', 'Costs that learning lowers', 'Wages by the hour and overhead that varies with labour hours.', '960 hours × ₹ 250.', 'Lowering material by the learning rate.'),
   card('c5', 'Fixed cost for each unit', 'It falls as output grows, but this is spreading and not learning.', 'Rent of ₹ 80,000 over 4, then 8 boats.', 'Counting it as a gain from learning.'),
   card('c6', 'Rate from two averages', 'Average at twice the number ÷ average at the number.', '85 ÷ 100 = 85%.', 'Comparing the second lot with the first.'),
@@ -218,7 +223,7 @@ const written: WrittenQuestion[] = [
       ['Buy, as making costs ₹ 2,200 a piece', 'Used the cost of the first lot.', 'Labour falls as the workers learn. The first lot does not show the cost of the next ones.', 'key'],
       ['Make, at a cost of ₹ 1,715 a piece', 'Used the average of all five lots for labour.', 'The first lot is already paid for. Labour for the next four lots is ₹ 594 a piece.'],
       'Make, at a cost of ₹ 1,594 a piece',
-      ['Buy, as making costs ₹ 2,160 a piece', 'Lowered the cost only a little.', 'Labour for the next four lots comes to less than half of its first cost.'],
+      ['Make, at a cost of ₹ 1,960 a piece', 'Lowered labour to 80% once only.', 'From one lot to five there are more than two doublings.'],
     ],
   },
   {
@@ -295,7 +300,7 @@ const ladder = [
 
 const glossary = [
   { term: 'Learning curve', definition: 'The regular fall in labour time per unit as workers repeat a new task.' },
-  { term: 'Learning rate', definition: 'The percentage to which the average time falls when the total number made doubles.' },
+  { term: 'Learning rate', definition: 'The percentage to which the average time falls when the total number made doubles. It lies above 50%, and 100% means no learning.' },
   { term: 'Cumulative average time', definition: 'Total time for all units made so far, divided by their number.' },
   { term: 'Doubling', definition: 'The step from any number of units to twice that number, such as 10 to 20.' },
   { term: 'Incremental time', definition: 'The extra time that further units need: the difference between two totals.' },

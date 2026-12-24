@@ -9,6 +9,26 @@ const plain = (s: string) => Number(s.replace(/[₹,%*\s]/g, ''));
 const find = (text: string, re: RegExp) => plain(re.exec(text)![1]!);
 
 describe('worked by hand from the printed figures', () => {
+  it('boxes for hours and people do not carry the label “units” on the screen', () => {
+    for (const u of units) sweep(u, (s) => { for (const c of s.checkpoints) expect(c.unit, `${u.id} ${c.id}`).not.toBe('units'); });
+  });
+
+  it('two orders: index and factors are true, the statements add up, and only fixed overhead parts full cost from the lowest price', () => sweep(unit(4), (s) => {
+    const rate = find(s.prompt.text, /curve of (\d+)%/);
+    const b = Math.round((Number(/= −(0\.\d+); log of 2/.exec(s.prompt.text)![1]) / 0.301) * 1000) / 1000;
+    expect(b).toBeCloseTo(-Math.log2(rate / 100), 3);
+    for (const [x, f] of s.prompt.tables![1]!.rows) expect(Math.abs(Number(f) - Number(x) ** -b)).toBeLessThan(0.00051);
+    const c = values(s);
+    for (const r of s.answer[1]!.tables![0]!.rows.slice(0, 2)) expect(plain(r[1]!.split('=')[1]!) * plain(r[0]!.replace('First', ''))).toBeCloseTo(plain(r[2]!), 4);
+    const v = (cap: RegExp, l: RegExp) => line(s, cap, l);
+    for (const [cap, full] of [[/^First order/, c.full1], [/^Repeat order/, c.full2]] as const) {
+      expect(v(cap, /^Material/) + v(cap, /^Wages/) + v(cap, /^Variable/) + v(cap, /^Fixed/)).toBe(v(cap, /^Full cost/));
+      expect(v(cap, /^Full cost/)).toBeCloseTo(full!, 4);
+    }
+    expect(c.full2! - c.low!).toBeCloseTo(v(/^Repeat order/, /^Fixed/), 4);
+    expect(c.full2).toBeLessThan(c.full1!);
+  }));
+
   it('quotation: the table halves nothing but the average, and the columns add up', () => sweep(unit(1), (s) => {
     const t = s.answer[0]!.tables![0]!.rows;
     const rate = find(s.prompt.text, /curve of (\d+)%/) / 100;

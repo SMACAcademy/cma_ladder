@@ -1,4 +1,4 @@
-/** C47.d1 and C47.d2: economic value added from first figures, and two divisions before and after research is treated as an investment. */
+/** C47.d1, C47.d2 and C47.d4: economic value added from first figures, two divisions before and after research is treated as an investment, and EVA when only the financial leverage tells the profit. */
 import { costOfEquity, debtAfterTax, eva, wacc } from '@/engine/costing/divisions';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
@@ -123,7 +123,7 @@ function buildResearch(rng: Rng): DeskSheet | null {
       text: `${firm} has two divisions. The head of the division with the higher economic value added (EVA) receives a bonus. The cost of capital of both divisions is ${k}%. At the start of the year the ${a} division spent ${inr(research)} on research, and all of it was charged against this year’s profit. The ${b} division does no research. The figures are given below.\n\n(a) Find the EVA of each division from these figures. Who gets the bonus?\n(b) The research will bring sales for ${years} years. Find the EVA of the ${a} division again if the research is treated as an investment and written off evenly over ${years} years.\n(c) Which way of working should the company use for its bonus, and why? Name one difficulty.`,
       tables: [{ head: ['Particulars', a, b], rows: [['Operating profit after tax', inr(na), inr(nb)], ['Capital employed at the start of the year', inr(ca), inr(cb)]] }],
     },
-    conventions: ['The profits are after the charge for research. Ignore any effect of the change on income tax.', 'Charge for the capital at the start of the year. In (b), add the research to it in full.'],
+    conventions: ['The profits are after the charge for research. The income tax of the year does not change through the adjustment.', 'Charge for the capital at the start of the year. In (b), add the research to it in full.'],
     checkpoints: [
       rupeeCheck('eva1', `EVA of ${a} as reported`, before1, `Take ${k}% of the capital from the profit.`),
       rupeeCheck('eva2', `EVA of ${b}`, before2, `Take ${k}% of the capital from the profit.`),
@@ -192,3 +192,103 @@ function verifyResearch(s: DeskSheet): boolean {
 }
 
 export const researchUnit = unitOf(2, 'Two divisions: research as an investment', 'EVA as reported and adjusted, and a fair basis for a bonus', { build: buildResearch, verify: verifyResearch });
+
+// ---------------------------------------------------------------- d4
+
+function buildLeverage(rng: Rng): DeskSheet | null {
+  const l = rng.pick([1.2, 1.25, 1.4, 1.5, 1.6]);
+  const [rate, tax, ke] = [rng.pick([8, 10, 12]), rng.pick([20, 25, 30]), rng.pick([14, 15, 16, 17.5, 18])];
+  const shares = rng.step(20_00_000, 80_00_000, 5_00_000);
+  const reserves = rng.step(10_00_000, 60_00_000, 5_00_000);
+  const debt = rng.step(20_00_000, 90_00_000, 5_00_000);
+  const equity = shares + reserves;
+  const interest = (debt * rate) / 100;
+  const left = Math.round(interest / (l - 1));
+  const pbit = left + interest;
+  const nopat = (pbit * (100 - tax)) / 100;
+  const charges = [(equity * ke) / 100, (debt * debtAfterTax(rate, tax)) / 100] as const;
+  // Exact rupees once `clean` has passed them: products such as 5.6% leave a trace in the last binary place.
+  const [own, lent] = [Math.round(charges[0]), Math.round(charges[1])];
+  const value = nopat - own - lent;
+  if (!clean(left, nopat, ...charges) || Math.abs(pbit / left - l) > 1e-9 || value < 50_000 || value > nopat * 0.6) return null;
+  const firm = pickFirm(rng);
+  return {
+    prompt: {
+      text: `The accounts of ${firm} are not complete. The figures below are known. The financial leverage is ${l} times, the shareholders expect ${ke}%, and the rate of income tax is ${tax}%.\n\n(a) Find the interest of the year and the profit before interest and tax.\n(b) Find the economic value added (EVA) of the year.\n(c) Name two ways in which the company could raise its EVA, with a short reason for each.`,
+      tables: [{ head: ['Particulars', 'Amount'], rows: [['Share capital', inr(shares)], ['Reserves and surplus', inr(reserves)], [`${rate}% debentures`, inr(debt)]] }],
+    },
+    conventions: ['Financial leverage = profit before interest and tax ÷ profit after interest but before tax.', 'Weigh share capital, reserves and debentures by the amounts given. They did not change during the year.', 'Interest is allowed as an expense for income tax.'],
+    checkpoints: [
+      rupeeCheck('interest', 'Interest on the debentures', interest, `${rate}% of the debentures.`, undefined, 0),
+      rupeeCheck('pbit', 'Profit before interest and tax', pbit, `Profit after interest is interest ÷ (${l} − 1). Then add the interest.`, (o) => ((o.interest ?? 0) * l) / (l - 1)),
+      rupeeCheck('nopat', 'Operating profit after tax', nopat, `Take ${tax}% off the profit before interest.`, (o) => ((o.pbit ?? 0) * (100 - tax)) / 100),
+      rupeeCheck('charge', 'Capital charge', own + lent, 'Reserves belong to the shareholders and cost as much as share capital. The debentures cost their rate less the tax saved.'),
+      rupeeCheck('eva', 'Economic value added', value, 'Operating profit after tax less the charge for all capital.', (o) => (o.nopat ?? 0) - (o.charge ?? 0)),
+    ],
+    answer: [
+      {
+        text: [
+          '**(a) Interest and profit**',
+          `- Interest: ${rate}% of ${inr(debt)} = **${inr(interest)}**`,
+          `- Let the profit after interest be P. Then (P + ${num(interest)}) ÷ P = ${l}, so P = ${num(interest)} ÷ ${txt(l - 1)} = ${inr(left)}.`,
+          `- Profit before interest and tax: ${inr(left)} + ${inr(interest)} = **${inr(pbit)}**`,
+          `- Check: ${num(pbit)} ÷ ${num(left)} = ${l}.`,
+        ].join('\n'),
+      },
+      {
+        text: '**(b) Economic value added**',
+        tables: [
+          statement('Cost of capital (₹)', ['Amount', 'Cost', 'Charge'], [
+            ['Share capital and reserves', equity, `${ke}%`, own],
+            [`Debentures: ${rate}% × (1 − ${tax}%)`, debt, `${txt(debtAfterTax(rate, tax))}%`, lent],
+            ['**Total**', equity + debt, '', own + lent],
+          ]),
+          statement('Economic value added of the year (₹)', ['Amount'], [
+            ['Profit before interest and tax', pbit],
+            [`Less: income tax at ${tax}%`, pbit - nopat],
+            ['Operating profit after tax', nopat],
+            ['Less: capital charge', own + lent],
+            ['**Economic value added**', value],
+          ]),
+        ],
+      },
+      { text: `The weighted average cost of capital is ${num(own + lent)} ÷ ${num(equity + debt)} = ${(wacc([{ amount: equity, cost: ke }, { amount: debt, cost: debtAfterTax(rate, tax) }])).toFixed(2)}%. A charge at this rate on all the capital gives the same result.` },
+      {
+        text: [
+          '**(c) Two ways to a higher EVA**',
+          '1. **More profit from the same capital:** less waste, better prices or fuller use of the machines raise the operating profit, and the charge stays the same.',
+          '2. **Capital out of poor uses:** idle stock, spare land and weak products are given up where they earn less than their capital costs. The charge then falls by more than the profit.',
+          'New projects that earn more than the cost of capital, or a cheaper mix of funds, are equally good answers.',
+        ].join('\n'),
+      },
+    ],
+    guide: [
+      step(1, `Interest: ${inr(interest)}`),
+      step(1, `Profit before interest and tax from the leverage: ${inr(pbit)}`),
+      step(1, `Operating profit after tax: ${inr(nopat)}`),
+      step(1, `Charge for all capital, reserves included and the debentures after tax: ${inr(own + lent)}`),
+      step(1, `EVA: ${inr(value)}`),
+      step(1, 'First way to raise EVA, with a reason'),
+      step(1, 'Second way to raise EVA, with a reason'),
+    ],
+    watch: [
+      'The leverage links two profits. Interest is the gap between them, not the profit times the leverage.',
+      'Reserves are not free money. They belong to the shareholders and cost as much as share capital.',
+      'Start EVA from the profit **before** interest. The charge for the debentures pays the lenders.',
+    ],
+  };
+}
+
+function verifyLeverage(s: DeskSheet): boolean {
+  const [l, ke, tax] = [grab(s, /leverage is ([\d.]+) times/), grab(s, /expect ([\d.]+)%/), grab(s, /tax is (\d+)%/)];
+  const loan = s.prompt.tables?.[0]?.rows[2]?.[0] ?? '';
+  const [c, r, d] = [figure(s, 'Share capital'), figure(s, 'Reserves and surplus'), figure(s, loan)];
+  const interest = (d * parseInt(loan, 10)) / 100;
+  const pbit = interest / (1 - 1 / l);
+  // From the net profit: what is left after the shareholders have been paid for.
+  const value = (pbit - interest) * (1 - tax / 100) - ((c + r) * ke) / 100;
+  const nopat = pbit * (1 - tax / 100);
+  return agrees(s, { interest, pbit, nopat, charge: nopat - value, eva: value });
+}
+
+export const leverageUnit = unitOf(4, 'EVA when only the financial leverage is known', 'The profit behind the leverage, the capital charge, EVA and two ways to raise it', { build: buildLeverage, verify: verifyLeverage });

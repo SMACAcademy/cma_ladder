@@ -49,6 +49,10 @@ describe('C46 divisions and their returns: templates', () => {
         const left = c - d * (/its third year/.test(q.prompt.text) ? 2 : 3);
         return (100 * (e - d)) / left;
       },
+      'C46.roi-after-entries-left-out': (q) => {
+        const [p = NaN, a = NaN, b = NaN, s = NaN] = rs(q);
+        return (100 * (p + s - b)) / (a + s - b);
+      },
       'C46.residual-income-of-a-year': (q) => {
         const [p = NaN, a = NaN, b = NaN] = rs(q);
         return p - ((pc(q)[0] ?? NaN) / 100) * ((a + b) / 2);
@@ -84,6 +88,24 @@ describe('C46 divisions and their returns: templates', () => {
       seen.conflict.add(answerOf(build<McqQuestion>(templates, 'C46.which-manager-acts-against-the-company', seed)).replace(/of [A-Z]\w+/, ''));
     }
     expect([seen.factor.size, seen.burden.size, seen.conflict.size]).toEqual([3, 2, 3]);
+  });
+
+  it('no second option can be defended', () => {
+    for (let seed = 1; seed <= 300; seed++) {
+      // A margin of 8% also gives more than the 18% that is wanted: the question asks for exactly 18%.
+      const s = build<McqQuestion>(templates, 'C46.what-the-ratios-say', seed);
+      if (/wants 18%/.test(s.prompt.text)) expect(s.prompt.text).toContain('to exactly 18%');
+      // Taking out old machines could lift the rate: new ones are added.
+      expect(build<McqQuestion>(templates, 'C46.this-year-and-the-long-run', seed).prompt.text).not.toContain('replace old ones');
+      // After a rise in prices, original cost does make old divisions look better.
+      expect(JSON.stringify(build<McqQuestion>(templates, 'C46.true-profit-and-assets-used', seed))).not.toContain('gross cost makes old divisions look better');
+    }
+  });
+
+  it('the reason after a wrong choice says when the label fits and does not claim that it fits here', () => {
+    for (const id of ['C46.effect-of-running-in-divisions', 'C46.which-factor-does-it-raise', 'C46.this-year-and-the-long-run']) {
+      for (let seed = 1; seed <= 60; seed++) for (const e of build<McqQuestion>(templates, id, seed).errors) expect(e.why, id).toMatch(/^That is so|when/);
+    }
   });
 
   it('keyed answers on conduct follow the rates in the scene', () => {

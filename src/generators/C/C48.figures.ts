@@ -139,7 +139,7 @@ const repeatOrder = figureTemplate({
         err(more * a2, 'Multiplied the new units by the average of all units.', `The average of ${hrs(a2)} includes the slow first units. The later ones take less.`, true),
         err(t2, 'Gave the time for all units.', `The first ${made === 1 ? 'one is' : `${made} are`} already made.`),
         err(more * a1, 'Used the average of the units already made.', 'Learning goes on during the new order.'),
-        err(clean(more * (averageTime(first, all, rate) * (rate / 100))), 'Counted one doubling too many.', `The total reaches ${all}, not ${all * 2}.`),
+        err(clean(more * (averageTime(first, all, rate) * (rate / 100))), 'Multiplied the new units by an average that lies one doubling too far on.', `The total made reaches ${all}, not ${all * 2}, and no average gives the time of the new units alone.`),
         err(clean(answer * (rate / 100)), 'Lowered the difference of the totals once more.', 'The totals already allow for all the learning.'),
         ...(more === 4 || more === 2 ? [err(clean(totalTime(first, more, rate)), 'Started the curve again from the first unit.', 'The workers have not forgotten what they learnt on the units already made.')] : []),
       ],
@@ -239,6 +239,49 @@ const byIndex = figureTemplate({
   },
   check(q) {
     return clean(grab(q, /took ([\d,]+) hours/) * grab(q, /for the first (\d+)\?/) * Number(/ as ([\d.]+)\.$/.exec(q.conventions[1] ?? '')?.[1]));
+  },
+});
+
+const inBetween = figureTemplate({
+  id: 'C48.hours-of-units-in-between',
+  conceptId: 'c4',
+  difficulty: 'complex',
+  format: HOURS,
+  build(rng) {
+    const { p, rate, first, firm } = setup(rng);
+    const [x1, x2] = rng.pick([[3, 5], [3, 6], [5, 9], [6, 10], [10, 15], [10, 25], [20, 30], [30, 40]] as const);
+    const more = x2 - x1;
+    const [f1, f2] = [Math.round(learningFactor(x1, rate) * 1000) / 1000, Math.round(learningFactor(x2, rate) * 1000) / 1000];
+    const [a1, a2] = [clean(first * f1), clean(first * f2)];
+    const [t1, t2] = [clean(a1 * x1), clean(a2 * x2)];
+    const answer = clean(t2 - t1);
+    if (!whole(a1, a2, t1, t2, answer)) return null;
+    const idx = `−${Math.abs(Math.log2(rate / 100)).toFixed(3)}`;
+    return {
+      text: `The first ${p[0]} made by ${firm} took ${hrs(first)}. A learning curve of ${rate}% holds; its index is ${idx}. How many hours will units ${x1 + 1} to ${x2} take **together**?`,
+      conventions: [MODEL, `Average time = first time × (number of units) to the power of the index. Take ${x1} to this power as ${f1.toFixed(3)}, and ${x2} as ${f2.toFixed(3)}.`],
+      hints: [`Find the total for the first ${x2} units.`, `Then take off the total for the first ${x1}.`],
+      working: [
+        { title: `First ${x2} units`, text: `${x2} × ${count(first)} × ${f2.toFixed(3)} = ${hrs(t2)}` },
+        { title: `First ${x1} units`, text: `${x1} × ${count(first)} × ${f1.toFixed(3)} = ${hrs(t1)}` },
+        { title: `Units ${x1 + 1} to ${x2}`, text: `${count(t2)} − ${count(t1)} = ${hrs(answer)}` },
+      ],
+      explanation: `The formula gives averages from the first unit on. For a stretch in the middle, take the difference of two totals: ${hrs(answer)}.`,
+      answer,
+      errors: [
+        err(more * a2, `Multiplied ${more} units by the average of all ${x2}.`, `The average of ${hrs(a2)} contains the slow first units, which are not asked for.`, true),
+        err(t2, `Gave the total for the first ${x2} units.`, `Units 1 to ${x1} have to come off.`),
+        err(t1, `Gave the total for the first ${x1} units.`, `The question asks for the units that follow them.`),
+        err(clean((answer * rate) / 100), 'Applied the learning rate to the difference of the totals.', 'Both totals already allow for learning.'),
+        err(clean(more * (a1 - a2)), 'Multiplied the new units by the difference of the two averages.', 'Turn each average into a total first, then subtract.'),
+        err(more * a1, `Multiplied ${more} units by the average of the first ${x1}.`, 'Learning goes on after these units.'),
+      ],
+    };
+  },
+  check(q) {
+    const [, from, to] = /units (\d+) to (\d+) take/.exec(q.prompt.text) ?? [];
+    const [, f1, f2] = /power as ([\d.]+), and \d+ as ([\d.]+)\.$/.exec(q.conventions[1] ?? '') ?? [];
+    return clean(grab(q, /took ([\d,]+) hours/) * (Number(to) * Number(f2) - (Number(from) - 1) * Number(f1)));
   },
 });
 
@@ -363,7 +406,7 @@ const rateFromAverages = figureTemplate({
     return {
       text: `${firm} needed ${hrs(t1)} for its first ${x} ${p[1]}, and ${hrs(t2)} for the first ${2 * x} together. What learning rate do these figures show?`,
       conventions: [MODEL, 'Percentages are rounded to two decimal places.'],
-      hints: ['Find the average time per unit at both points.', 'The total has doubled once.'],
+      hints: ['Find the average time per unit at both points.', 'The number made has doubled once.'],
       working: [
         { title: 'Averages', text: `${count(t1)} ÷ ${x} = ${hrs(a1)}; ${count(t2)} ÷ ${2 * x} = ${hrs(a2)}` },
         { title: 'Learning rate', text: `${count(a2)} ÷ ${count(a1)} = ${rate}%` },
@@ -429,14 +472,14 @@ const unitsForTarget = figureTemplate({
   format: UNITS,
   build(rng) {
     const { p, rate, first, firm } = setup(rng);
-    const lot = rng.pick([1, 5, 10, 20]);
+    const lot = rng.pick([2, 5, 10, 20]);
     const n = rng.pick([2, 3]);
     const start = lot;
     const target = clean(first * (rate / 100) ** n);
     const answer = start * 2 ** n;
     if (!whole(target)) return null;
     return {
-      text: `${firm} has made ${lot === 1 ? `one ${p[0]}` : `${lot} ${p[1]}`} at an average of ${hrs(first)} each. A learning curve of ${rate}% holds. How many units must be made **in all** before the average of all units is down to ${hrs(target)}?`,
+      text: `${firm} has made ${lot} ${p[1]} at an average of ${hrs(first)} each. A learning curve of ${rate}% holds. How many units must be made **in all** before the average of all units is down to ${hrs(target)}?`,
       conventions: [MODEL],
       hints: [`How many times must ${count(first)} be multiplied by ${rate}% to reach ${count(target)}?`, 'Each time stands for one doubling.'],
       working: [
@@ -446,7 +489,7 @@ const unitsForTarget = figureTemplate({
       explanation: `${n} doublings are needed, so ${answer} units in all.`,
       answer,
       errors: [
-        err(answer - start, 'Gave the units still to be made.', `The question asks for the number in all, with the ${start === 1 ? 'one' : start} already made.`, true),
+        err(answer - start, 'Gave the units still to be made.', `The question asks for the number in all, with the ${start} already made.`, true),
         err(start * 2 * n, 'Added the same number of units for each step.', 'Each step needs a doubling, so the steps grow.'),
         err(start * 2 ** (n - 1), 'Counted one doubling too few.', `The average falls ${n} times.`),
         err(start * 2 ** (n + 1), 'Counted one doubling too many.', `The average falls only ${n} times.`),
@@ -457,7 +500,7 @@ const unitsForTarget = figureTemplate({
     };
   },
   check(q) {
-    const made = /has made one/.test(q.prompt.text) ? 1 : grab(q, /has made (\d+)/);
+    const made = grab(q, /has made (\d+)/);
     const n = Math.log(grab(q, /down to ([\d,]+) hours/) / grab(q, /average of ([\d,]+) hours/)) / Math.log((percents(q)[0] ?? NaN) / 100);
     return made * 2 ** Math.round(n);
   },
@@ -524,7 +567,7 @@ const twoTeams = figureTemplate({
     if (!whole(one, per, averageTime(first, all, rate))) return null;
     const word = teams === 2 ? 'two' : 'four';
     return {
-      text: `${firm} has an order for ${all} ${p[1]}. A new team needs ${hrs(first)} for its first one and learns on a curve of ${rate}%. To finish sooner, the works manager wants to divide the order equally among ${word} new teams instead of giving it to one. How many **more** labour hours will the order then need?`,
+      text: `${firm} has an order for ${all} ${p[1]}. A new team needs ${hrs(first)} for its first one and learns on a curve of ${rate}%. To finish sooner, the works manager wants to divide the order equally ${teams === 2 ? 'between' : 'among'} ${word} new teams instead of giving it to one. How many **more** labour hours will the order then need?`,
       conventions: [MODEL, 'Each team learns only from the units that it makes itself.'],
       hints: ['How far down the curve does each team get?', `Compare ${word} short curves with one long one.`],
       working: [
@@ -546,7 +589,7 @@ const twoTeams = figureTemplate({
   },
   check(q) {
     const all = grab(q, /order for (\d+)/);
-    const teams = /among two/.test(q.prompt.text) ? 2 : 4;
+    const teams = /between two/.test(q.prompt.text) ? 2 : 4;
     const f = grab(q, /needs ([\d,]+) hours/);
     const r = (percents(q)[0] ?? NaN) / 100;
     return clean(all * f * (r ** Math.log2(all / teams) - r ** Math.log2(all)));
@@ -554,5 +597,5 @@ const twoTeams = figureTemplate({
 });
 
 export const figureTemplates: Template[] = [
-  averageAfter, totalFor, repeatOrder, steady, byIndex, labourOfRepeat, quote, rateFromAverages, rateFromSecond, unitsForTarget, fromHistory, twoTeams,
+  averageAfter, totalFor, repeatOrder, steady, byIndex, inBetween, labourOfRepeat, quote, rateFromAverages, rateFromSecond, unitsForTarget, fromHistory, twoTeams,
 ].map((t) => twoMarks(t as Template));

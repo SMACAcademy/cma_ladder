@@ -35,6 +35,18 @@ describe('worked by hand from the printed figures', () => {
     for (const col of [1, 2]) expect(line(s, /^EVA with/, /^Operating/, col) - line(s, /^EVA with/, /^Less/, col)).toBe(line(s, /^EVA with/, /^Economic/, col));
   }));
 
+  it('leverage: the profit gives the printed leverage back, and EVA is net profit less what the shareholders expect', () => sweep(unit(4), (s) => {
+    const c = values(s);
+    const l = Number(/leverage is ([\d.]+) times/.exec(s.prompt.text)![1]);
+    const [ke, tax] = [Number(/expect ([\d.]+)%/.exec(s.prompt.text)![1]), Number(/tax is (\d+)%/.exec(s.prompt.text)![1])];
+    expect(c.pbit! / (c.pbit! - c.interest!)).toBeCloseTo(l, 8);
+    const [a, b] = s.prompt.tables![0]!.rows.map((r) => plain(r[1]!)) as [number, number];
+    expect(((c.pbit! - c.interest!) * (100 - tax)) / 100 - ((a + b) * ke) / 100).toBeCloseTo(c.eva!, 4);
+    const v = (r: RegExp) => line(s, /^Economic value added/, r);
+    expect(v(/^Profit before/) - v(/^Less: income tax/)).toBe(v(/^Operating profit/));
+    expect(v(/^Operating profit/) - v(/^Less: capital/)).toBe(v(/^Economic value/));
+  }));
+
   it('scorecard: eight measures and three points, with all three second parts in use', () => {
     const asks = new Set<string>();
     sweep(unit(3), (s) => asks.add(s.prompt.text.split('\n').at(-1)!));

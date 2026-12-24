@@ -66,10 +66,10 @@ const ENDS: Record<'gains' | 'age' | 'manager', (x: Scene) => Part> = {
     title: '(b) Manager, division and time',
     points: [
       `**The manager.** The head of ${x.one} can answer only for revenue, costs and assets on which that person decides. Shares of head office costs are left out.`,
-      '**The division.** To see whether the business as such is worth keeping, all costs that it causes are counted. A good manager may be in charge of a weak division, and the other way round.',
+      '**The division.** To see how the business as such is doing, all costs that it causes are counted, and often a share of head office costs too. A good manager may be in charge of a weak division, and the other way round.',
       `**One year only.** By cutting ${x.cut}, a manager can lift the profit of this year and harm later ones. So results should be watched over several years, together with measures that are not in rupees.`,
     ],
-    guide: ['Manager: only controllable revenue, costs and assets', 'Division: all costs that it causes, so the two may differ', 'One year: profit now can be bought at the cost of later years'],
+    guide: ['Manager: only controllable revenue, costs and assets', 'Division: all its costs, with or without a share of head office, so the two may differ', 'One year: profit now can be bought at the cost of later years'],
   }),
 };
 

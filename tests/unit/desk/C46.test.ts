@@ -52,6 +52,8 @@ describe('worked by hand from the printed figures', () => {
       expect(text).toContain(`By ROI, ${names[rois.indexOf(Math.max(...rois))]} is best`);
       expect(text).toContain(`By residual income, ${names[ris.indexOf(Math.max(...ris))]} is best`);
       expect(text).toContain(`${low} has the lowest ROI`);
+      // The first division trails one other in turnover and one in margin: either answer earns the mark.
+      if (low === names[0]) expect(s.guide.at(-1)!.text).toMatch(/turnover [\d.]+ or margin \d+%$/);
       lows.add(/thin/.test(text) ? 'margin' : 'turnover');
       expect(/thin/.test(text)).toBe(low === names[1]);
     });

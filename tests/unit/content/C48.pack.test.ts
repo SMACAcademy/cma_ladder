@@ -19,6 +19,8 @@ describe('C48 topic pack', () => {
     const b = Math.log(0.8) / Math.log(2);
     expect(Math.round(5 ** b * 1000) / 1000).toBe(0.596);
     expect((5 * 0.596 - 1) * 1_20_000 + 4_00_000).toBeCloseTo(6_37_600, 6);
+    expect((0.8 * 1_20_000 + 1_00_000) / 100).toBe(1960);
+    expect(10 ** (3 - 0.322 * 0.4771)).toBeCloseTo(702, 0);
     expect(((0.596 * 1_20_000 + 1_00_000) / 100)).toBeCloseTo(1715.2, 6);
     expect(-0.0458 / 0.301).toBeCloseTo(-0.152, 3);
   });

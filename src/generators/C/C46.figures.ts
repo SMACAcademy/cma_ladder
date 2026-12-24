@@ -452,6 +452,48 @@ const ageing = figureTemplate({
   },
 });
 
+const lateEntries = figureTemplate({
+  id: 'C46.roi-after-entries-left-out',
+  conceptId: 'c5',
+  difficulty: 'complex',
+  format: PERCENT,
+  build(rng) {
+    const assets = rng.step(20_00_000, 60_00_000, 1_00_000);
+    const profit = rng.step(3_00_000, 12_00_000, 20_000);
+    const book = rng.step(1_00_000, 4_00_000, 20_000);
+    const gain = rng.step(40_000, 1_60_000, 20_000);
+    const price = book + gain;
+    const bought = rng.step(5_00_000, 12_00_000, 50_000);
+    const answer = roi(profit + gain, assets + gain);
+    if (answer < 10 || answer > 35 || Math.abs(((answer * 100) % 1) - 0.5) < 0.02) return null;
+    return {
+      text: `A division of ${pickFirm(rng)} reports a profit of ${rupees(profit)} and net assets of ${rupees(assets)} at the end of the year. Then it is found that two entries are missing. An old machine with a book value of ${rupees(book)} was sold for ${rupees(price)} in cash, and a new one was bought for ${rupees(bought)} in cash. What is the right return on investment?`,
+      conventions: ['Return is profit ÷ net assets at the end of the year. Cash is part of the net assets.', 'No depreciation is charged on either machine for the year. A gain on the sale counts as profit.', TWO_PLACES],
+      hints: ['What does each entry do to cash, and what to machines?', 'Which of the two entries changes the profit?'],
+      working: [
+        { title: 'Gain on the sale', text: `${rupees(price)} - ${rupees(book)} = ${rupees(gain)}` },
+        { title: 'Profit', text: `${rupees(profit)} + ${rupees(gain)} = ${rupees(profit + gain)}` },
+        { title: 'Net assets', text: `${rupees(assets)} + ${rupees(gain)} = ${rupees(assets + gain)}. The purchase only turns cash into a machine.` },
+        { title: 'Return', text: `${rupees(profit + gain)} ÷ ${rupees(assets + gain)} = ${answer.toFixed(2)}%` },
+      ],
+      explanation: `Only the gain of ${rupees(gain)} changes the totals, and it adds to the profit and to the net assets alike. The return is ${answer.toFixed(2)}%.`,
+      answer,
+      errors: [
+        err(roi(profit + gain, assets - book + bought), 'Added the new machine and left out the cash that moved.', 'Cash falls by the price of the new machine and rises by the price of the old one.', true),
+        err(roi(profit + gain, assets), 'Added the gain to the profit only.', 'The sale brought in more cash than the book value that left, so net assets rise too.'),
+        err(roi(profit, assets), 'Left the reported figures as they were.', 'The sale brought a gain, which is missing from the profit and the net assets.'),
+        err(roi(profit + price, assets + price), 'Took the whole price of the old machine as a gain.', 'Its book value has to come off first.'),
+        err(roi(profit + gain, assets + gain - bought), 'Took the price of the new machine off the net assets.', 'The cash has gone, but the machine has come.'),
+      ],
+    };
+  },
+  check(q) {
+    const [profit = NaN, assets = NaN, book = NaN, price = NaN, bought = NaN] = amounts(q);
+    const [cash, machines] = [price - bought, bought - book];
+    return (100 * (profit + price - book)) / (assets + cash + machines);
+  },
+});
+
 // ---------------------------------------------------------------- c6: residual income
 
 const yearRi = figureTemplate({
@@ -715,5 +757,5 @@ const cashNeeded = figureTemplate({
 });
 
 export const figureTemplates: Template[] = [
-  roeWithDebt, salesForTarget, factorBehind, burden, fiveFactors, cheaperLoan, assetsFromRoi, release, averageBook, ageing, yearRi, rateBehind, controllable, bestBy, againstCompany, cashNeeded,
+  roeWithDebt, salesForTarget, factorBehind, burden, fiveFactors, cheaperLoan, assetsFromRoi, release, averageBook, ageing, lateEntries, yearRi, rateBehind, controllable, bestBy, againstCompany, cashNeeded,
 ].map(twoMarks);

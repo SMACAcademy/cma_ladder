@@ -25,6 +25,17 @@ describe('C47 economic value added and scorecards: templates', () => {
         const [t = NaN, k = NaN] = pc(q);
         return net + i - (i * t) / 100 - (k / 100) * (at(q, 'Shareholders’ funds') + at(q, 'Loans'));
       },
+      'C47.eva-from-total-assets': (q) => {
+        const [a = NaN, c = NaN, p = NaN] = rs(q);
+        return p - ((pc(q)[0] ?? NaN) / 100) * (a - c);
+      },
+      'C47.eva-from-financial-leverage': (q) => {
+        const [d = NaN, e = NaN] = rs(q);
+        const [r = NaN, t = NaN, k = NaN] = pc(q);
+        const l = cap(q, /is ([\d.]+) times/);
+        const pbit = (l * d * r) / 100 / (l - 1);
+        return pbit * (1 - t / 100) - (k / 100) * (d + e);
+      },
       'C47.eva-from-first-figures': (q) => {
         const [rf = NaN, m = NaN, t = NaN] = pc(q);
         const [[, p], [, e], [name, d]] = rowsOf(q) as [string[], string[], string[]];
@@ -59,6 +70,19 @@ describe('C47 economic value added and scorecards: templates', () => {
     },
   });
   intermediateChecks(templates, pack);
+
+  it('research raises the figure only while the write-offs lag behind the spending', () => {
+    // 4 lakh a year over 4 years: in the first year 1 lakh is written off, from the fourth 4 × 1 lakh.
+    const addedBack = (year: number) => 4 - Math.min(year, 4);
+    expect([1, 2, 3, 4, 5].map(addedBack)).toEqual([3, 2, 1, 0, 0]);
+    const text = JSON.stringify(pack);
+    expect(text).toContain('the write-offs in time equal the spending');
+    expect(text).not.toContain('As long as research goes on');
+  });
+
+  it('the reason after a wrong choice does not claim that the label fits here', () => {
+    for (let seed = 1; seed <= 60; seed++) for (const e of build<McqQuestion>(templates, 'C47.how-does-it-raise-value-added', seed).errors) expect(e.why).toMatch(/^That is so when/);
+  });
 
   it('the best plan is neither the one with the most profit nor the one with the highest rate', () => {
     for (let seed = 1; seed <= 100; seed++) {

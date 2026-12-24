@@ -17,6 +17,7 @@ const IDEA: Fact[] = [
   fact('A later unit takes less time than the average of all units made so far.', 'A later unit takes exactly the average time of all units made so far.', 'The average still contains the slow first units.'),
   fact('On a curve of 90%, the second unit takes 80% of the time of the first.', 'On a curve of 90%, the second unit takes 90% of the time of the first.', 'The average of the two is 90, so together they take 180. That leaves 80 for the second.'),
   fact('The curve was first described from the building of aircraft.', 'The curve was first described from the baking of bread.', 'In the 1930s it was seen that the labour for each aircraft fell steadily as more were built.'),
+  fact('In this model the learning rate must be above 50%.', 'In this model the learning rate may be as low as 20%.', 'At 50% two units together would take no longer than the first one alone. The second would then need no time at all.'),
 ];
 const idea = factTemplate({ id: 'C48.true-learning-curve', conceptId: 'c1', difficulty: 'easy', about: 'the learning curve under the cumulative average time model', facts: IDEA, hints: ['Try the statement on a first unit of 100 hours and a second one.'] });
 
@@ -50,7 +51,7 @@ const INDEX: Fact[] = [
   fact('A curve of 70% has an index further below nil than a curve of 90%.', 'A curve of 90% has an index further below nil than a curve of 70%.', 'Faster learning means a steeper fall: about −0.515 against −0.152.'),
   fact('At a learning rate of 100% the index is nil.', 'At a learning rate of 100% the index is 1.', 'The log of 1 is nil. Any number to the power nil is 1, so the time never changes.'),
 ];
-const index = factTemplate({ id: 'C48.true-index-of-the-curve', conceptId: 'c4', difficulty: 'easy', about: 'the formula of the learning curve, with b as its index', facts: INDEX, hints: ['Put x = 1 and x = 2 into the formula and see what happens.'] });
+const index = factTemplate({ id: 'C48.true-index-of-the-curve', conceptId: 'c4', difficulty: 'easy', about: 'the formula of the learning curve and its index b', facts: INDEX, hints: ['Put x = 1 and x = 2 into the formula and see what happens.'] });
 
 // ---------------------------------------------------------------- c5
 
@@ -59,10 +60,10 @@ const costs = classifyTemplate({
   conceptId: 'c5',
   difficulty: 'easy',
   cats: {
-    learn: { label: 'It falls, as fewer labour hours are needed', means: 'The cost is paid by the labour hour, and learning saves hours.' },
-    same: { label: 'It stays the same for each unit', means: 'Each unit needs the same quantity at the same price, however skilled the workers are.' },
-    spread: { label: 'It falls, as a fixed sum is spread wider', means: 'The total does not change, so more units bear less each. This would happen without any learning.' },
-    bulk: { label: 'It falls, as larger purchases are cheaper', means: 'The price falls with the quantity bought, not with the skill of the workers.' },
+    learn: { label: 'It falls, as fewer labour hours are needed', means: 'That is so when the cost is paid by the labour hour, because learning saves hours.' },
+    same: { label: 'It stays the same for each unit', means: 'That is so when each unit needs the same quantity at the same price, however skilled the workers are.' },
+    spread: { label: 'It falls, as a fixed sum is spread wider', means: 'That is so when the total does not change and more units share it. It would happen without any learning.' },
+    bulk: { label: 'It falls, as larger purchases are cheaper', means: 'That is so when the price falls with the quantity bought. The skill of the workers plays no part in it.' },
   },
   ask: 'More and more units of a new product are made by hand. What happens to this cost per unit, and why?',
   conventions: ['Wage rates and machine settings do not change.'],
@@ -90,10 +91,10 @@ const holds = classifyTemplate({
   conceptId: 'c7',
   difficulty: 'medium',
   cats: {
-    yes: { label: 'The curve should hold well', means: 'New, repeated hand work by the same people leaves room for learning.' },
-    machine: { label: 'No, machines set the pace', means: 'Where machines do the work, the skill of the workers hardly changes the time.' },
-    gap: { label: 'No, what was learnt is lost again', means: 'Long breaks or new people send the work back up the curve.' },
-    done: { label: 'No, the learning is over already', means: 'The product is old and familiar, so the time has become steady.' },
+    yes: { label: 'The curve should hold well', means: 'That is so when new hand work is repeated by the same people without long breaks.' },
+    machine: { label: 'No, machines set the pace', means: 'That is so when machines do the work. The skill of the workers then hardly changes the time.' },
+    gap: { label: 'No, what was learnt is lost again', means: 'That is so when long breaks or new people send the work back to the start of the curve.' },
+    done: { label: 'No, the learning is over already', means: 'That is so when the product is old and familiar and the time has become steady.' },
   },
   ask: 'Will a learning curve describe the labour hours of this work?',
   hints: ['Is the work new, done by hand, repeated and done by the same people without long breaks?'],
@@ -124,7 +125,9 @@ const USES: Fact[] = [
   fact('Too much trust in learning can lead to prices that never cover the cost.', 'Trust in learning cannot lead to losses, because time always falls as planned.', 'If the workers change or the work stops, the hoped-for savings do not come.'),
 ];
 const uses = statementsTemplate({ id: 'C48.three-statements-on-its-use', conceptId: 'c7', difficulty: 'medium', about: 'using the learning curve', facts: USES, hints: ['Ask who gets faster, and what that changes: cost, price, dates or standards.'] });
-const tf = tfTemplate({ id: 'C48.tf-learning-curve', conceptId: 'c1', difficulty: 'medium', facts: [...IDEA.slice(3, 7), ...USES.slice(0, 3), ...INDEX.slice(4, 7)], hints: ['Unless it says otherwise, the statement follows the cumulative average time model.'] });
+/** A true-or-false statement stands alone, so one that is true under this model only has to name the model. */
+const alone = IDEA.slice(3, 7).map((x) => (x.t.startsWith('On a curve of 90%') ? { ...x, t: `Under the cumulative average time model: ${x.t}`, f: `Under the cumulative average time model: ${x.f}` } : x));
+const tf = tfTemplate({ id: 'C48.tf-learning-curve', conceptId: 'c1', difficulty: 'medium', facts: [...alone, ...USES.slice(0, 3), ...INDEX.slice(4, 7)], hints: ['Try it with a first unit of 100 hours, or with a team that has just begun.'] });
 
 const CASES: Scene[] = [
   {

@@ -27,10 +27,10 @@ const drivers = classifyTemplate({
   conceptId: 'c4',
   difficulty: 'medium',
   cats: {
-    run: { label: 'More profit from the capital already in use', means: 'Operating profit after tax rises while the capital stays as it is.' },
-    grow: { label: 'New capital that earns more than it costs', means: 'More money is put in, and its return is above the cost of capital.' },
-    free: { label: 'Capital set free from poor uses', means: 'Money is taken out of assets that do not earn the cost of capital.' },
-    fund: { label: 'A lower average cost of capital', means: 'The business stays as it is, but its funds cost less.' },
+    run: { label: 'More profit from the capital already in use', means: 'That is so when operating profit after tax rises while the capital stays as it is.' },
+    grow: { label: 'New capital that earns more than it costs', means: 'That is so when more money is put in and its return is above the cost of capital.' },
+    free: { label: 'Capital set free from poor uses', means: 'That is so when money is taken out of assets that do not earn the cost of capital.' },
+    fund: { label: 'A lower average cost of capital', means: 'That is so when the business stays as it is but its funds cost less.' },
   },
   ask: 'By which road does this step raise economic value added?',
   conventions: ['The cost of capital is 12% unless the step itself changes it. Look at the main effect.'],
@@ -54,6 +54,7 @@ const drivers = classifyTemplate({
 const ADJUST: Fact[] = [
   fact('Research that will pay off for years is often added back to profit and treated as an investment.', 'Research that will pay off for years is always charged in full against the profit of one year when finding economic value added.', 'Charging it at once makes managers cut it just when they want a good figure.'),
   fact('When research is treated as an investment, the capital employed goes up as well.', 'When research is treated as an investment, the capital employed goes down.', 'What is no longer an expense becomes an asset, and it has to earn its cost.'),
+  fact('If a firm spends the same on research every year, the adjusted profit is in time the same as the reported one.', 'If a firm spends the same on research every year, the adjusted profit always stays above the reported one.', 'After some years the parts written off add up to the spending of the year. Only the capital then stays larger.'),
   fact('Interest is added back, net of tax, when the start is made from net profit.', 'Interest is never added back when the start is made from net profit.', 'The capital charge already pays the lenders. Without the addition they would be paid twice.'),
   fact('Many adjustments make economic value added harder to explain to the staff.', 'The more adjustments are made, the easier economic value added is to explain to the staff.', 'Firms therefore keep to a few that matter.'),
   fact('A project adds to economic value added if its return after tax is above the cost of capital.', 'A project adds to economic value added only if its return after tax is above the present return of the firm.', 'The charge is made at the cost of capital, not at the rate now being earned.'),
@@ -109,6 +110,34 @@ const questions = matchTemplate({
     ['Strategy map', 'A drawing of how aims in one perspective support those in another'],
   ],
   hints: ['Is it the aim, the yardstick, the level or the work to be done?'],
+});
+
+const innerProcess = classifyTemplate({
+  id: 'C47.which-inner-process',
+  conceptId: 'c5',
+  difficulty: 'medium',
+  cats: {
+    innovate: { label: 'Innovation process', means: 'That covers finding out what buyers need and developing new goods or services for them.' },
+    operate: { label: 'Operations process', means: 'That covers making and delivering the goods and services that the firm already has.' },
+    service: { label: 'Service after the sale', means: 'That covers help for the buyer once the goods have been handed over, such as repairs.' },
+    other: { label: 'None: it belongs to another perspective', means: 'That covers results for owners, the views of buyers, and the skills and spirit of the staff.' },
+  },
+  ask: 'The internal process perspective covers three processes. To which of them does this measure belong?',
+  hints: ['Does it happen before the goods exist, while they are made and delivered, or after the sale?'],
+  items: [
+    item('Months from the idea for a mixer to its first sale', 'innovate', 'operate', 'The time measures how fast a new product is developed.'),
+    item('Number of new flavours tested by a biscuit maker in a year', 'innovate', 'operate', 'Testing new flavours is development, not daily baking.'),
+    item('Patents applied for by a maker of batteries', 'innovate', 'other', 'A patent protects something that the firm has newly developed.'),
+    item('Metres of cloth wasted for each 1,000 shirts', 'operate', 'service', 'Waste arises while the present goods are made.'),
+    item('Cost of making one bicycle', 'operate', 'other', 'The figure shows how well the present work is done inside the firm.'),
+    item('Orders that leave the works on the planned day', 'operate', 'service', 'Dispatch of present goods is a part of operations.'),
+    item('Hours until a broken lift is running again', 'service', 'operate', 'The lift has been sold, and the buyer needs help.'),
+    item('Repairs under guarantee that hold at the first visit', 'service', 'operate', 'Repairs come after the goods have been handed over.'),
+    item('Days needed to settle a claim for a refund', 'service', 'operate', 'A refund is dealt with after the sale.'),
+    item('Share of buyers who recommend the firm to friends', 'other', 'service', 'It shows what buyers think: the customer perspective.'),
+    item('Days of training for each worker in a year', 'other', 'operate', 'Skills belong to the learning and growth perspective.'),
+    item('Growth of sales over last year', 'other', 'innovate', 'It is a result for the owners: the financial perspective.'),
+  ],
 });
 
 // ---------------------------------------------------------------- c6
@@ -209,7 +238,7 @@ const BREAKS: Scene[] = [
     why: 'Low fares are possible only if each plane flies as many hours as it can. The measures must fit the strategy.',
   },
 ];
-const breaks = sceneTemplate({ id: 'C47.where-the-chain-breaks', conceptId: 'c6', difficulty: 'complex', scenes: BREAKS, hints: ['The usual chain is learning and growth, internal process, customer, financial.', 'Which step still improves, and which is the first that does not?'] });
+const breaks = sceneTemplate({ id: 'C47.where-the-chain-breaks', conceptId: 'c6', difficulty: 'complex', scenes: BREAKS, hints: ['The usual chain is learning and growth, internal process, customer, financial.', 'Follow the scene link by link, and keep the aim of the firm in mind.'] });
 
 // ---------------------------------------------------------------- c7
 
@@ -309,4 +338,4 @@ const PLANS: Scene[] = [
 ];
 const payScenes = sceneTemplate({ id: 'C47.what-the-bonus-plan-does', conceptId: 'c7', difficulty: 'complex', scenes: PLANS, hints: ['What would you do if you were paid by this plan?', 'What does the firm really want?'] });
 
-export const wordTemplates: Template[] = [value, drivers, adjustments, perspectives, questions, chain, chainFacts, breaks, pay, payScenes].map((t) => twoMarks(t as Template));
+export const wordTemplates: Template[] = [value, drivers, adjustments, perspectives, innerProcess, questions, chain, chainFacts, breaks, pay, payScenes].map((t) => twoMarks(t as Template));

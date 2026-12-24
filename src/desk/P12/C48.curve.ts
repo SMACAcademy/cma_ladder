@@ -1,7 +1,7 @@
-/** C48.d1 to C48.d3: a quotation for a repeat order, a learning rate from past months, and a contract that rests on a rate. */
-import { averageTime, totalTime } from '@/engine/costing/learning';
+/** C48.d1 to C48.d4: a quotation for a repeat order, a learning rate from past months, a contract that rests on a rate, and two orders costed with the index. */
+import { averageTime, learningFactor, learningIndex, totalTime } from '@/engine/costing/learning';
 import type { Rng } from '@/generators/rng';
-import type { DeskSheet } from '../types';
+import type { Checkpoint, DeskSheet } from '../types';
 import { grab, percentCheck as percentBox, rupeeCheck, statement, unitCheck } from '../P08/C22.kit';
 import { agrees, clean, figure, inr, num, step, unitsFor } from './kit';
 
@@ -10,7 +10,9 @@ const tidy = (x: number) => Math.round(x * 1e6) / 1e6;
 const MODEL = 'Use the cumulative average time model: whenever the total number made doubles, the average time for each unit made so far falls to the given percentage.';
 const THINGS = [['patrol boat', 'patrol boats'], ['ropeway cabin', 'ropeway cabins'], ['radar mast', 'radar masts'], ['mobile clinic', 'mobile clinics'], ['stage organ', 'stage organs'], ['training aircraft', 'training aircraft']] as const;
 const FIRMS = ['Dhruva Fabricators', 'Sagarika Engineering', 'Meru Assemblies', 'Tarang Works', 'Kalinga Craft Works', 'Agnishikha Engineering'] as const;
-const hoursCheck = (...args: Parameters<typeof unitCheck>) => ({ ...unitCheck(...args), tolerance: 0.5 });
+/** Hours and people take the plain box: the screen adds “(units)” to the other one. */
+const plainCheck = (...args: Parameters<typeof unitCheck>): Checkpoint => ({ ...unitCheck(...args), unit: 'plain' });
+const hoursCheck = (...args: Parameters<typeof unitCheck>): Checkpoint => ({ ...plainCheck(...args), tolerance: 0.5 });
 const percentCheck = (...args: Parameters<typeof percentBox>) => ({ ...percentBox(...args), tolerance: args[4] ? 0.05 : 0 });
 
 // ---------------------------------------------------------------- d1: quotation
@@ -130,8 +132,8 @@ function buildHistory(rng: Rng): DeskSheet | null {
       hoursCheck('total', `Total hours for the first ${4 * lot} units`, t4, 'At the end of July the number made has doubled once more.', (own) => (4 * lot * a2 * (own.rate ?? 0)) / 100),
       hoursCheck('july', 'Hours needed in July', july, 'Take off the hours of May and June.', (own) => (own.total ?? 0) - t2),
       rupeeCheck('wages', 'Wages in July', july * wage, 'Hours × wage for each hour.', (own) => (own.july ?? 0) * wage),
-      unitCheck('men', 'Fitters needed in July', workers, 'Divide by the hours of one fitter and round up.'),
-      unitCheck('plain', 'Fitters planned at the speed of June', naive, 'Twice as many units as in June, at the same hours for each.'),
+      plainCheck('men', 'Fitters needed in July', workers, 'Divide by the hours of one fitter and round up.'),
+      plainCheck('plain', 'Fitters planned at the speed of June', naive, 'Twice as many units as in June, at the same hours for each.'),
     ],
     answer: [
       {
@@ -280,3 +282,103 @@ function verifyContract(s: DeskSheet): boolean {
 }
 
 export const contractUnit = unitOf(3, 'A contract priced on the wrong curve', 'Planned price, the result when learning is slower, and how to guard against it', { build: buildContract, verify: verifyContract });
+
+// ---------------------------------------------------------------- d4: two orders with the index
+
+/** Four-figure logs. 85% is left out: its index from these logs differs in the third decimal from the true one. */
+const LOGS: Record<number, number> = { 70: -0.1549, 75: -0.1249, 80: -0.0969, 90: -0.0458 };
+const DEVICES = [['survey drone', 'survey drones'], ['dental scanner', 'dental scanners'], ['motor wheelchair', 'motor wheelchairs'], ['telescope', 'telescopes'], ['carved temple door', 'carved temple doors']] as const;
+/** An average of hours, such as 73.2. */
+const hrs = (x: number) => x.toLocaleString('en-IN', { maximumFractionDigits: 1 });
+const minus = (x: number, dp: number) => `−${Math.abs(x).toFixed(dp)}`;
+
+function buildOrders(rng: Rng): DeskSheet | null {
+  const [one, many] = rng.pick(DEVICES);
+  const rate = rng.pick([70, 75, 80, 90]);
+  const first = rng.pick([100, 200, 300, 400, 500]);
+  const [x1, x2] = rng.pick([[10, 30], [20, 30], [20, 50], [30, 40], [30, 50], [40, 60]] as const);
+  const more = x2 - x1;
+  const [wage, voh, foh] = [rng.pick([150, 180, 200, 250]), rng.pick([40, 50, 60]), rng.pick([60, 80, 100, 120])];
+  const material = rng.step(12_000, 60_000, 4_000);
+  const b = Math.round(learningIndex(rate) * 1000) / 1000;
+  const [f1, f2] = [x1, x2].map((x) => Math.round(learningFactor(x, rate) * 1000) / 1000) as [number, number];
+  // The factor must be the same from the rounded index as from the exact one.
+  if (Math.round((LOGS[rate]! / 0.301) * 1000) / 1000 !== b || [x1, x2].some((x, i) => Math.round(x ** b * 1000) / 1000 !== [f1, f2][i])) return null;
+  const [a1, a2] = [tidy(first * f1), tidy(first * f2)];
+  const [t1, t2] = [tidy(a1 * x1), tidy(a2 * x2)];
+  const hours = t2 - t1;
+  const [c1, c2, low] = [(t1 * (wage + voh + foh)) / x1 + material, (hours * (wage + voh + foh)) / more + material, (hours * (wage + voh)) / more + material];
+  if (!clean(t1, t2, c1, c2, low)) return null;
+  const firm = rng.pick(FIRMS);
+  const each = (label: string, h: number, n: number, x: number): [string, number] => [`${label}: ${num(h)} × ${x} ÷ ${n}`, tidy((h * x) / n)];
+  const parts1 = [each('Wages', t1, x1, wage), each('Variable overhead', t1, x1, voh), each('Fixed overhead', t1, x1, foh)] as const;
+  const parts2 = [each('Wages', hours, more, wage), each('Variable overhead', hours, more, voh), each('Fixed overhead', hours, more, foh)] as const;
+  if (!clean(...parts1.map((p) => p[1]), ...parts2.map((p) => p[1]))) return null;
+  const [w1, w2] = [parts1, parts2].map((p) => p.map((q) => Math.round(q[1]))) as [number[], number[]];
+  return {
+    prompt: {
+      text: `${firm} received a first order for ${x1} ${many}, a new product, and has just finished it. The first ${one} took ${num(first)} labour hours. The customer now orders ${more} more, to be made by the same workers at once. A learning curve of ${rate}% holds for all ${x2}.\n\nLog of ${rate / 100} = ${minus(LOGS[rate]!, 4)}; log of 2 = 0.3010.\n\n(a) Find the index of the learning curve.\n(b) Find the labour hours of the first order and of the repeat order.\n(c) Find the full cost of one unit in each of the two orders.\n(d) The workers and the works have time to spare, and fixed overhead does not change with the repeat order. What is the lowest price for one unit of this order at which the firm loses nothing? Why is it below the full cost?`,
+      tables: [
+        { caption: 'Costs', head: ['Particulars', 'Amount'], rows: [['Material for each unit', inr(material)], ['Wages for each labour hour', inr(wage)], ['Variable overhead for each labour hour', inr(voh)], ['Fixed overhead absorbed for each labour hour', inr(foh)]] },
+        { caption: 'Number of units to the power of the index', head: ['Units', 'Factor'], rows: [[String(x1), f1.toFixed(3)], [String(x2), f2.toFixed(3)]] },
+      ],
+    },
+    conventions: [MODEL, 'Average time = time of the first unit × (number of units) to the power of the index.', 'Round the index to three decimals and use the factors as printed. Wages are paid only for the hours worked.'],
+    checkpoints: [
+      hoursCheck('one', 'Hours of the first order', t1, `Average time for ${x1} units × ${x1}.`),
+      hoursCheck('all', `Hours for all ${x2} units`, t2, `Average time for ${x2} units × ${x2}.`),
+      hoursCheck('repeat', 'Hours of the repeat order', hours, 'The difference of the two totals.', (own) => (own.all ?? 0) - (own.one ?? 0)),
+      rupeeCheck('full1', 'Full cost of one unit, first order', c1, 'Material, and all three rates for the hours of one unit.', (own) => ((own.one ?? 0) * (wage + voh + foh)) / x1 + material),
+      rupeeCheck('full2', 'Full cost of one unit, repeat order', c2, 'The same material, but only the hours of the repeat order.', (own) => ((own.repeat ?? 0) * (wage + voh + foh)) / more + material),
+      rupeeCheck('low', 'Lowest price for one unit of the repeat order', low, 'Which costs arise only because of this order?', (own) => ((own.repeat ?? 0) * (wage + voh)) / more + material),
+    ],
+    answer: [
+      { text: `**(a) Index**\n${minus(LOGS[rate]!, 4)} ÷ 0.3010 = **${minus(b, 3)}**` },
+      {
+        text: '**(b) Labour hours**',
+        tables: [{ caption: 'Hours on the curve', head: ['Units', 'Average for each unit', 'Total'], rows: [[`First ${x1}`, `${num(first)} × ${f1.toFixed(3)} = ${hrs(a1)}`, num(t1)], [`First ${x2}`, `${num(first)} × ${f2.toFixed(3)} = ${hrs(a2)}`, num(t2)], [`**Repeat order of ${more}**`, '', `**${num(hours)}**`]] }],
+      },
+      {
+        text: '**(c) Full cost of one unit**',
+        tables: [
+          statement('First order (₹)', ['Amount'], [['Material', material], ...parts1.map((p, i) => [p[0], w1[i]!] as [string, number]), ['**Full cost**', c1]]),
+          statement('Repeat order (₹)', ['Amount'], [['Material', material], ...parts2.map((p, i) => [p[0], w2[i]!] as [string, number]), ['**Full cost**', c2]]),
+        ],
+      },
+      {
+        text: [
+          '**(d) Lowest price**',
+          `Material ${num(material)} + wages ${num(w2[0]!)} + variable overhead ${num(w2[1]!)} = **${inr(low)}**.`,
+          `The fixed overhead of ${inr(w2[2]!)} in the full cost is there with or without the order. A price above ${inr(low)} leaves something towards it. This holds for a single order while there is time to spare. In the long run prices have to cover fixed overhead too.`,
+        ].join('\n'),
+      },
+    ],
+    guide: [
+      step(1, `Index: ${minus(b, 3)}`),
+      step(1, `First order: ${num(t1)} hours`),
+      step(0.5, `All ${x2} units: ${num(t2)} hours`),
+      step(0.5, `Repeat order: ${num(hours)} hours`),
+      step(1, `Full cost of one unit in the first order: ${inr(c1)}`),
+      step(1, `Full cost of one unit in the repeat order: ${inr(c2)}`),
+      step(1, `Lowest price: ${inr(low)}`),
+      step(1, 'Says that fixed overhead does not change with the order, so any price above variable cost helps'),
+    ],
+    watch: [
+      `The formula gives the **average** for all units from the first one on. Multiply by ${x1} and by ${x2} before you subtract.`,
+      'Material for one unit is the same in both orders. Overhead absorbed by the hour falls with the hours.',
+      'Fixed overhead belongs in the full cost, but not in the lowest price for one extra order.',
+    ],
+  };
+}
+
+function verifyOrders(s: DeskSheet): boolean {
+  const [x1, first, more] = [grab(s, /first order for (\d+)/), grab(s, /took ([\d,]+) labour/), grab(s, /now orders (\d+) more/)];
+  const [f1, f2] = s.prompt.tables![1]!.rows.map((r) => Number(r[1])) as [number, number];
+  const repeat = first * ((x1 + more) * f2 - x1 * f1);
+  const material = figure(s, 'Material for each unit');
+  const variable = figure(s, 'Wages for each labour hour') + figure(s, 'Variable overhead for each labour hour');
+  const full = variable + figure(s, 'Fixed overhead absorbed for each labour hour');
+  return agrees(s, { one: first * x1 * f1, all: first * (x1 + more) * f2, repeat, full1: material + first * f1 * full, full2: material + (repeat / more) * full, low: material + (repeat / more) * variable });
+}
+
+export const ordersUnit = unitOf(4, 'Two orders costed with the index', 'The index from logs, hours and full cost of a first and a repeat order, and the lowest price', { build: buildOrders, verify: verifyOrders });
