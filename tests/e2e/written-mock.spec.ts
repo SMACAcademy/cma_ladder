@@ -118,7 +118,7 @@ test('a unit of 14 marks fills a question of the paper alone', async ({ page }) 
     await page.getByRole('button', { name: 'Submit paper' }).click();
     const question = page.locator('details').nth(alone);
     await question.locator('summary').click();
-    await expect(question.getByRole('heading', { name: 'Our answer to the question' })).toBeVisible();
+    await expect(question.getByRole('heading', { name: 'Our answer to the question', exact: true })).toBeVisible();
     for (const box of await question.getByRole('checkbox').all()) await box.check();
     await expect(question.getByRole('button', { name: `Save 14 of 14 marks for question ${number}` })).toBeEnabled();
     return;
