@@ -133,10 +133,10 @@ const lesson: LessonBlock[] = [
       '',
       '**What makes it work?**',
       '- The **top** takes the budget seriously and keeps to it.',
-      '- Those who carry out a budget **take part** in making it.',
+      '- Those who carry out a budget **take part** in making it. This is **participative** budgeting, from the bottom up. The opposite is an **imposed** budget, which comes down from the top.',
       '- Duties are clear. An organisation chart shows who answers for what, and a **budget manual** sets out rules, forms and dates.',
       '- Targets can be reached, but only with effort.',
-      '- Reports come soon enough to act on, and show the large gaps first.',
+      '- Reports come soon enough to act on, and show the large gaps first. They follow above all the **critical success factors**, the few things that must go right if the firm is to do well.',
       '- Where there are standard costs, budgets are built on them.',
     ].join('\n'),
   },
@@ -150,7 +150,9 @@ const lesson: LessonBlock[] = [
       '- **Narrow targets.** A buyer keeps the purchase budget with poor cotton, and the works pay for it.',
       '- **Unfair blame.** A foreman has to answer for a rent that the head office has set.',
       '',
-      'The cure is **goal congruence**: rules under which a manager who does well personally also does well for the firm. Taking part, fair targets, and judging people only on what they control all help.',
+      'The cure is **goal congruence**: rules under which a manager who does well personally also does well for the firm. Taking part, fair targets, and judging people only on what they control all help. But taking part has a risk of its own: those who write their own targets can hide slack in them, so the committee has to ask questions.',
+      '',
+      'Some firms go further, **beyond budgeting**. They give up the fixed yearly budget, steer by rolling forecasts, and let the people close to the customers decide more.',
     ].join('\n'),
   },
   {
@@ -183,6 +185,9 @@ const cards = [
   card('c6', 'What fixes the budget period?', 'Kind of business and of budget, pattern of demand, length of the trade cycle, the accounting year, finance and the need for control.', 'New plant: five years. Cash: weeks.', 'Saying that it must be one year.'),
   card('c6', 'Rolling budget', 'When a month has passed, a new one is added at the end. The plan always looks equally far ahead.', 'At the end of April, next April is added.', 'Taking it for a budget by months.'),
   card('c7', 'Conditions of good budgeting', 'Support from the top, a part in the plan, clear duties, fair targets, prompt reports, a link with standard costs.', 'April’s report arrives in the first week of May.', 'Trusting that correct sums are enough.'),
+  card('c7', 'Critical success factors', 'The few things that must go right if the firm is to do well. Reports should follow them first.', 'A courier firm: parcels on time, parcels lost.', 'Reporting on everything with equal weight.'),
+  card('c8', 'Participative or imposed?', 'Participative: those who carry out the budget help to make it. Imposed: it comes down from the top.', 'Branch heads draft, and the committee asks questions.', 'Thinking that taking part removes slack.'),
+  card('c8', 'Beyond budgeting', 'No fixed yearly budget. Rolling forecasts guide the firm, and those close to the customers decide more.', 'A bank gives its branches the decision on small loans.', 'Taking it for a firm without plans.'),
   card('c8', 'Budget slack', 'A cushion hidden in the plan: costs too high or sales too low.', 'Expected 9,000, planned 7,500.', 'Praising the manager for beating the plan.'),
   card('c8', 'Goal congruence', 'What is good for the manager is also good for the firm.', 'The buyer is judged by price **and** waste.', 'Judging each department by one figure only.'),
 ];
@@ -226,7 +231,7 @@ const written: WrittenQuestion[] = [
     working: '₹ 60,00,000 ÷ 12 = ₹ 5,00,000 ignores the seasons. August may be a normal month with ₹ 2,00,000.',
     explanation: 'The split of the year. Each month should get its usual share, and only then does a gap mean anything.',
     choices: [
-      ['The manager, who missed the target by 60%', 'Trusted the target without a look at it.', 'Sales of uniforms are always low in August.', 'key'],
+      ['The manager, who missed the target by 60%', 'Trusted the target without a look at it.', 'August is a quiet month for uniforms, so ₹ 5,00,000 was never a fair target.', 'key'],
       ['The budget for the year, which is too high', 'Changed the total in place of the split.', 'One quiet month does not show that the year will fail.'],
       ['The budget period, which should be five years', 'Took a longer period for a cure.', 'The seasons would be hidden even more.'],
       'The split of the year, which ignores the seasons',
@@ -260,6 +265,20 @@ const written: WrittenQuestion[] = [
       ['Wait until March, as a budget is for a whole year', 'Took the end of the year for the time to act.', 'By then nothing can be changed.'],
     ],
   },
+  {
+    conceptId: 'c7',
+    difficulty: 'medium',
+    text: 'The directors of a courier firm receive a budget report of 80 pages every month and hardly read it. Customers leave because parcels arrive late, which the report mentions only near its end. What should the firm do first?',
+    hints: ['Which few things decide whether this firm does well?'],
+    working: 'Customers stay if parcels arrive in time and in one piece. Such critical success factors belong on the first page, with the large gaps. The rest can follow for those who need it.',
+    explanation: 'Name the few things that must go right, and report on them first. They are the critical success factors.',
+    choices: [
+      ['Send the same report to more of its managers', 'Spread the paper wider.', 'More readers do not make 80 pages easier to use.', 'key'],
+      ['Leave late parcels out, as they are not in rupees', 'Took a budget report for a list of amounts.', 'Late parcels cost the firm its customers. They matter most here.'],
+      'Report first on the few things that must go right',
+      ['Prepare the same report only once in a year', 'Cut the number of reports and not their length.', 'Then late parcels would come to light even later.'],
+    ],
+  },
 ];
 const handwritten = handWritten(T, written).map(twoMarks);
 
@@ -282,6 +301,7 @@ const ladder = [
   }),
   questionLevel(T, 7, 'medium', 'What makes it work', 10, 0.7, {
     templateIds: ['C44.what-the-system-lacks', 'C44.true-people-and-targets', 'C44.estimates-of-the-sales-staff'],
+    handwrittenIds: hwIds(T, 6),
   }),
   questionLevel(T, 8, 'complex', 'Harder questions', 10, 0.7, { kinds: ['mcq'], difficulty: ['complex'], handwrittenIds: hwIds(T, 4, 5) }),
   questionLevel(T, 9, 'mixed', 'Mixed review', 12, 0.7, { kinds: ['mcq', 'tf'], difficulty: ['easy', 'medium', 'complex'] }),
@@ -299,6 +319,10 @@ const glossary = [
   { term: 'Budget officer', definition: 'The person who runs the budget process and helps the departments, without writing their plans.' },
   { term: 'Budget manual', definition: 'The written rules of the budget process: duties, forms and dates.' },
   { term: 'Rolling budget', definition: 'A budget to which a new month or quarter is added whenever one has passed; also called continuous budget.' },
+  { term: 'Participative budgeting', definition: 'Budgeting in which those who carry out a budget help to prepare it; also called bottom-up budgeting.' },
+  { term: 'Imposed budget', definition: 'A budget that is set at the top and handed down; also called top-down budget.' },
+  { term: 'Critical success factors', definition: 'The few things that must go right if a firm is to do well.' },
+  { term: 'Beyond budgeting', definition: 'Steering a firm by rolling forecasts and local decisions, without a fixed yearly budget.' },
   { term: 'Budget slack', definition: 'A margin hidden in a budget to make the target easy.' },
   { term: 'Goal congruence', definition: 'The state in which managers, by following their own aims, also serve those of the firm.' },
 ];

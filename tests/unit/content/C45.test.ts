@@ -21,7 +21,7 @@ const setups = (q: McqQuestion) => at(q, 'Small pumps') / at(q, 'Small pumps', 2
 
 describe('C45 flexible, functional and master budgets: templates', () => {
   templateSuite(templates, {
-    atLeast: 24,
+    atLeast: 25,
     concepts: ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8'],
     figures: {
       'C45.profit-in-the-flexible-budget': (q) => {
@@ -98,6 +98,13 @@ describe('C45 flexible, functional and master budgets: templates', () => {
         const others = x('Fixed assets at the start, net') + x('Machines to be bought and paid for') - x('Depreciation of the year') + x('Closing stocks') + x('Debtors at the end');
         return rupee(liabilities - others);
       },
+      'C45.cash-surplus-of-a-month': (q) => {
+        // Goods sold in June were made in May; goods made in June are sold in July.
+        const [may, june, july] = [cap(q, /sell ([\d,]+) /), cap(q, /([\d,]+) in June/), cap(q, /([\d,]+) in July/)];
+        const [price = NaN, material = NaN, wage = NaN] = rs(q);
+        const now = pc(q)[0]! / 100;
+        return rupee(june * price * now + may * price * (1 - now) - june * material - july * wage);
+      },
       'C45.teams-for-an-activity': (q) => {
         let teams = 0;
         while (teams * cap(q, /can do (\d+) set-ups/) < setups(q)) teams += 1;
@@ -106,6 +113,14 @@ describe('C45 flexible, functional and master budgets: templates', () => {
     },
   });
   intermediateChecks(templates, pack);
+
+  it('steps: the second percentage is never added to, or taken on, the first', () => {
+    for (let seed = 1; seed <= 200; seed++) {
+      const q = build<McqQuestion>(templates, 'C45.total-cost-with-steps', seed);
+      expect(JSON.stringify(q)).toContain('Both percentages are taken on the semi-variable costs at 50%.');
+      expect(q.explanation).toMatch(/stand \d+% above the figure at 50%/);
+    }
+  });
 
   it('the rounded percentage of an option is the one in the working, also in C44', () => {
     for (const [bank, id] of [[templates, 'C45.use-of-a-department'], [templates, 'C45.return-after-a-new-plan'], [earlier, 'C44.size-of-a-forecast-error'], [earlier, 'C44.growth-shown-by-a-quarter']] as const) {

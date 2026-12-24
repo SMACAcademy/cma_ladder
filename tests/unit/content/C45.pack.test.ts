@@ -20,6 +20,13 @@ describe('C45 topic pack', () => {
     expect(CASH - 158_000).toBe(300_000 + 40_000 - 120_000 - 10_000 - 150_000 + 50_000);
   });
 
+  it('treats the performance budget and the cash budget', () => {
+    const lesson = JSON.stringify(pack.lesson);
+    for (const t of ['Performance budget', 'Cash budget']) expect(pack.glossary.map((g) => g.term)).toContain(t);
+    expect(lesson).toContain('performance budget');
+    expect(lesson).toContain('The cash budget, month by month');
+  });
+
   it('three columns: budget 1,14,000, flexed 1,44,000, result 1,32,000', () => {
     expect([M.planned * M.contribution - M.fixed, M.made * M.contribution - M.fixed, M.actual]).toEqual([114_000, 144_000, 132_000]);
   });

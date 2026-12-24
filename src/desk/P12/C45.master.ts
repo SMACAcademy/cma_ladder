@@ -8,7 +8,9 @@ const unitOf = unitsFor('C45');
 
 // ---------------------------------------------------------------- d3
 
-const PAIRS = [['desks', 'shelves'], ['shirts', 'jackets'], ['kettles', 'pans'], ['trays', 'boxes'], ['bags', 'belts'], ['stools', 'benches']] as const;
+const PAIRS = [['desks', 'shelves'], ['gates', 'grilles'], ['drums', 'tanks'], ['crates', 'cases'], ['tables', 'racks'], ['stools', 'benches']] as const;
+
+const hoursOf = (h: number) => `${h} ${h === 1 ? 'hour' : 'hours'}`;
 
 function buildChain(rng: Rng): DeskSheet | null {
   const names = rng.pick(PAIRS);
@@ -46,7 +48,7 @@ function buildChain(rng: Rng): DeskSheet | null {
             ['Finished units in stock now', num(x.open), num(y.open)],
             ['Finished units wanted at the end', num(x.close), num(y.close)],
             ['Material in one finished unit', `${x.kg} kg`, `${y.kg} kg`],
-            ['Labour for one unit', `${x.hours} hours`, `${y.hours} hours`],
+            ['Labour for one unit', hoursOf(x.hours), hoursOf(y.hours)],
           ],
         },
       ],
@@ -171,7 +173,7 @@ function buildMaster(rng: Rng): DeskSheet | null {
       unitCheck('made', 'Units to be made', made, 'Sales + closing stock − opening stock.'),
       rupeeCheck('cost', 'Works cost of a unit', cost, 'Material, labour and variable overheads, with the fixed works overheads ÷ units made.', (own) => material + labour + variable + fixed / (own.made || 1), 0.01),
       rupeeCheck('profit', 'Budgeted profit', profit, 'Units sold × (price − works cost) − selling and office costs.', (own) => sold * (price - (own.cost ?? 0)) - selling),
-      rupeeCheck('cash', 'Closing cash', cashEnd, 'Opening cash + receipts from debtors − all payments. Depreciation is not a payment.'),
+      rupeeCheck('cash', 'Closing cash', cashEnd, 'Opening cash + receipts from debtors − all payments. Depreciation is not a payment.', (own) => cashEnd + (made - (own.made ?? made)) * (material + labour + variable)),
       rupeeCheck('total', 'Total of the budgeted balance sheet', total, 'Fixed assets, finished goods, debtors and cash at the end.', (own) => assets + machine - dep + close * (own.cost ?? 0) + debtorsEnd + (own.cash ?? 0)),
     ],
     answer: [

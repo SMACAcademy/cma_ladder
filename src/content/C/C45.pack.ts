@@ -19,7 +19,7 @@ const concepts: Concept[] = [
   { id: 'c5', title: 'Labour, plant and overhead budgets', oneLiner: 'Hours needed against hours that can be had, and what the gap costs.', links: ['c4', 'c6'] },
   { id: 'c6', title: 'The master budget', oneLiner: 'A budgeted income statement and balance sheet, built from all the other budgets.', links: ['c3', 'c5'] },
   { id: 'c7', title: 'Activity-based budgets', oneLiner: 'Overheads are planned by the work that causes them.', links: ['c1', 'c8'] },
-  { id: 'c8', title: 'Other ways of budgeting', oneLiner: 'Rolling, zero-based, programme and outcome budgets each answer a different problem.', links: ['c7'] },
+  { id: 'c8', title: 'Other ways of budgeting', oneLiner: 'Rolling, zero-based, performance, programme and outcome budgets each answer a different problem.', links: ['c7'] },
 ];
 
 // ---------------------------------------------------------------- the worked example
@@ -90,6 +90,8 @@ const lesson: LessonBlock[] = [
       '**Costs that jump**',
       'You know fixed, variable and semi-variable costs from Paper 8. Many real costs are **steps**: one supervisor for each shift, one more shed beyond a certain output. A question may say “constant from 40% to 70% of capacity, 10% more up to 85%”. Find the range first and then use its figure for the whole range. Do not spread the step over the units.',
       '',
+      'Watch the words of the second step. “15% above the figure at 50%” is clear. “A **further** increase of 5% beyond 85%” usually means 5% of the same first figure, so the cost stands 10% + 5% = 15% above it, and not 110% × 105%. If the question does not say it, write it down as your assumption.',
+      '',
       'Steps have a sting. If a shed for ₹ 60,000 is needed beyond 6,000 lamps, the first 400 lamps above that limit (₹ 60,000 ÷ ₹ 150) only pay the rent. A budget of 6,200 lamps earns **less** than one of 6,000.',
     ].join('\n'),
   },
@@ -133,6 +135,21 @@ const lesson: LessonBlock[] = [
   },
   { type: 'check', question: lessonQs[1] as Question },
   {
+    type: 'text',
+    md: [
+      '**The cash budget, month by month**',
+      'A quarter that ends with money in the bank may still have a month without any. So the cash budget is drawn up by months, and each figure of the other budgets is moved to the month in which money really flows.',
+      '',
+      'Take lamps that are **sold in June** and made one month before.',
+      '- **Customers.** If 40% pay in the month of sale and the rest one month later, June brings 40% of the sales of June and 60% of those of May.',
+      '- **Material.** It is bought in May, when the lamps are made, and paid for in June if the supplier gives one month.',
+      '- **Wages.** They are paid in May. The wages of **June** belong to the lamps of **July**.',
+      '- **Never in the cash budget:** depreciation. **Easily forgotten:** machines, tax and dividends, which are not in the cost of a unit.',
+      '',
+      'Write the closing balance of each month **before any loan**. The lowest of them, and not the last, shows how much the firm must be able to borrow. If it wants to keep a least balance, add that.',
+    ].join('\n'),
+  },
+  {
     type: 'table',
     table: {
       caption: 'Ways of budgeting and the problem that each one answers',
@@ -142,6 +159,7 @@ const lesson: LessonBlock[] = [
         ['Zero-based', 'Nothing: every activity is justified, ranked and then given money', 'Money is short, or old habits need a test', 'Takes much time and paper'],
         ['Activity-based', 'The work: orders, set-ups, visits', 'Overheads are large and do not follow units', 'Drivers have to be found and counted'],
         ['Rolling', 'The latest result; a new period is added each time', 'Prices and markets change fast', 'More work, and targets that keep moving'],
+        ['Performance', 'The work to be done for the money, in units', 'Work can be counted, as in public offices', 'What is counted may not be what matters'],
         ['Programme', 'Long-range aims', 'Several departments serve one aim', 'Gains are hard to measure'],
         ['Outcome', 'The change that people should feel', 'Public money is spent', 'Effects show late and have many causes'],
       ],
@@ -156,7 +174,7 @@ const lesson: LessonBlock[] = [
       'Count the driver first: units ÷ batch size gives the set-ups. Then use the cost of each. Some of the cost may come in steps. If a team can do 20 set-ups and 54 are needed, three teams have to be paid.',
       '',
       '**Outlay, output, outcome**',
-      'An **outcome budget** follows public money through three stages. The **outlay** is the sum given (₹ 12 crore for wells). The **output** is what is directly delivered (400 wells). The **outcome** is the change for people (fewer children fall ill). A scheme may spend its outlay and reach its output, and still miss the outcome.',
+      'A **performance budget** joins money with work: so many wells for so much money, checked at the end of the year. An **outcome budget** goes one step further and follows public money through three stages. The **outlay** is the sum given (₹ 12 crore for wells). The **output** is what is directly delivered (400 wells). The **outcome** is the change for people (fewer children fall ill). A scheme may spend its outlay and reach its output, and still miss the outcome.',
     ].join('\n'),
   },
   {
@@ -186,10 +204,13 @@ const cards = [
   card('c5', 'Plant utilisation budget', 'Hours needed ÷ hours that can really be used, for each department.', '8,000 ÷ (12,500 − 20%) = 80%.', 'Forgetting repairs and setting up.'),
   card('c6', 'Master budget', 'The budgeted income statement and balance sheet that sum up all functional budgets. The board approves it.', 'Palash Lamps: a profit of ₹ 3,00,000 in the quarter.', 'Calling every large budget a master budget.'),
   card('c6', 'Cash as the balancing figure', 'Capital + reserves + creditors − all other assets. It must agree with the cash budget.', 'If it does not, look for depreciation among the payments.', 'Forgetting that a dividend lowers the reserves.'),
+  card('c6', 'Whose wages are paid this month?', 'Those of the units made this month, whoever buys them later. Material follows with the credit of the supplier.', 'Made in May, sold in June: wages in May, material paid in June.', 'Taking the wages of the units sold.'),
+  card('c6', 'How much must the firm be able to borrow?', 'Least balance wanted − lowest closing balance of any month, before a loan.', 'Lowest − ₹ 30,000, wanted ₹ 20,000: ₹ 50,000.', 'Looking only at the end of the quarter.'),
   card('c6', 'Finished stock in the budget', 'Units left × budgeted works cost.', '1,000 × ₹ 300 = ₹ 3,00,000.', 'Adding selling costs or profit.'),
   card('c7', 'Activity-based budget', 'Number of the driver × cost of each, plus steps such as whole teams.', '33 set-ups, 8 for a team: 5 teams.', 'Budgeting for a part of a team.'),
   card('c8', 'Zero-based or incremental?', 'Zero-based when money is short or old work needs a test. Incremental when little changes and the base is sound.', 'After a full review last year: adjust it.', 'Doing a zero-based review of everything every year.'),
   card('c8', 'Option budget', 'Managers say what they would change if their money were cut, for example, by 5% or 10%.', 'A library: shorter hours, or fewer new books?', 'Taking it for a budget that may be left out.'),
+  card('c8', 'Performance budget', 'Joins the money for an activity with the work to be done, in units, and compares both with the result.', '₹ 40 lakh for 25 km of road mended.', 'Listing salaries and stores without the work.'),
   card('c8', 'Outlay, output, outcome', 'Money given, things delivered, life changed.', '₹ 12 crore, 400 wells, fewer sick children.', 'Taking wells for the outcome.'),
 ];
 
@@ -297,7 +318,7 @@ const ladder = [
 
 const glossary = [
   { term: 'Fixed budget', definition: 'A budget for one level of activity, which is not changed when another level is reached.' },
-  { term: 'Flexible budget', definition: 'A budget that shows costs and profit for the level of activity that is really reached.' },
+  { term: 'Flexible budget', definition: 'A budget that shows costs and profit for different levels of activity; for control it is worked out for the level really reached.' },
   { term: 'Step cost', definition: 'A cost that is constant within a range of activity and jumps at its end.' },
   { term: 'Flexible budget variance', definition: 'The result less the budget flexed to actual output; it comes from prices and costs.' },
   { term: 'Functional budget', definition: 'The budget of one function, such as sales, production, purchases, labour or plant.' },
@@ -307,6 +328,8 @@ const glossary = [
   { term: 'Activity-based budget', definition: 'A budget that plans overheads by activities and by what drives them.' },
   { term: 'Incremental budgeting', definition: 'Budgeting by adjusting the figures of last year.' },
   { term: 'Zero-based budgeting', definition: 'Budgeting in which every activity has to justify its whole cost afresh.' },
+  { term: 'Performance budget', definition: 'A budget that joins the money for an activity with the work to be done for it, in units.' },
+  { term: 'Cash budget', definition: 'The plan of receipts, payments and balances, by the months in which money really flows.' },
   { term: 'Programme budget', definition: 'A budget arranged by aims and the programmes that serve them, across departments and often over several years.' },
   { term: 'Outcome budget', definition: 'A budget of public bodies that joins the money given with things delivered and with the effect on people.' },
 ];
@@ -319,7 +342,7 @@ export const pack = definePack({
     unitTitle: 'Forecasting, budgeting and budgetary control',
     title: 'Flexible, functional and master budgets',
     summary:
-      'Flexible budgets with costs that jump, a change in profit split between activity and the rest, the chain from sales to production, purchases, labour and plant, the master budget with its balance sheet, and activity-based, rolling, zero-based, programme and outcome budgets.',
+      'Flexible budgets with costs that jump, a change in profit split between activity and the rest, the chain from sales to production, purchases, labour and plant, the cash budget by months, the master budget with its balance sheet, and activity-based, rolling, zero-based, performance, programme and outcome budgets.',
   },
   concepts,
   lesson,

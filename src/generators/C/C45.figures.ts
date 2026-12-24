@@ -159,7 +159,7 @@ const step = figureTemplate({
         { title: 'Semi-variable', text: `${rupees(semi)} × ${100 + up}% = ${rupees(s)}` },
         { title: 'Total', text: `${rupees(v)} + ${rupees(s)} + ${rupees(fixed)} = ${rupees(answer)}` },
       ],
-      explanation: `Variable costs follow capacity, semi-variable ones have gone up by one ${up}% step from the base, and fixed ones stay: ${rupees(answer)}.`,
+      explanation: `Variable costs follow capacity, semi-variable ones stand ${up}% above the figure at 50%, and fixed ones stay: ${rupees(answer)}.`,
       answer,
       errors: [
         err(v + semi + fixed, 'Left the semi-variable costs unchanged.', 'They are constant only up to 70%.', true),
@@ -593,6 +593,48 @@ const cash = figureTemplate({
   },
 });
 
+const surplus = figureTemplate({
+  id: 'C45.cash-surplus-of-a-month',
+  conceptId: 'c6',
+  difficulty: 'complex',
+  format: RUPEES,
+  build(rng) {
+    const p = pickProduct(rng);
+    const [may, june, july] = [rng.step(1000, 5000, 100), rng.step(1000, 5000, 100), rng.step(1000, 5000, 100)];
+    const [material, wage] = [rng.step(20, 80, 5), rng.step(15, 60, 5)];
+    const price = Math.round(((material + wage) * rng.pick([1.5, 1.6, 1.8])) / 10) * 10;
+    const now = rng.pick([20, 25, 30, 40, 60]);
+    const received = ((june * now + may * (100 - now)) * price) / 100;
+    const [bought, wages] = [june * material, july * wage];
+    const answer = received - bought - wages;
+    if (!isWhole(received) || answer < 10_000 || Math.min(Math.abs(may - june), Math.abs(june - july)) < 300) return null;
+    return {
+      text: `${pickFirm(rng)} expects to sell ${count(may)} ${p.many} in May, ${count(june)} in June and ${count(july)} in July, at ${rupees(price)} each. Customers pay ${now}% of the sales of a month in that month and the rest in the next. The goods are made in the month before they are sold. Their material costs ${rupees(material)} a unit. It is bought in the month in which the goods are made and paid for one month later. Wages of ${rupees(wage)} a unit are paid in the month in which the goods are made. What **surplus of cash** do these three items leave in June?`,
+      hints: ['Which goods are made in June, and which were made in May?'],
+      working: [
+        { title: 'From customers', text: `${count(june)} × ${rupees(price)} × ${now}% + ${count(may)} × ${rupees(price)} × ${100 - now}% = ${rupees(received)}` },
+        { title: 'To suppliers', text: `Goods sold in June, made in May: ${count(june)} × ${rupees(material)} = ${rupees(bought)}` },
+        { title: 'Wages', text: `Goods made in June, sold in July: ${count(july)} × ${rupees(wage)} = ${rupees(wages)}` },
+        { title: 'Surplus', text: `${rupees(received)} − ${rupees(bought)} − ${rupees(wages)} = ${rupees(answer)}` },
+      ],
+      explanation: `June pays for the material of the goods made in May and for the wages of the goods made in June. The surplus is ${rupees(answer)}.`,
+      answer,
+      errors: [
+        err(received - bought - june * wage, 'Paid the wages of the units sold in June.', 'Those units were made in May. In June the goods for July are made.', true),
+        err(received - july * material - wages, 'Paid for the material bought in June.', 'It is paid for in July. June pays for the material of May.'),
+        err(june * price - bought - wages, 'Took all sales of June as received in June.', `Only ${now}% is received at once, and the rest of May comes in.`),
+        err(((june * (100 - now) + may * now) * price) / 100 - bought - wages, 'Exchanged the shares of the two months.', `${now}% is paid in the month of sale.`),
+      ],
+    };
+  },
+  check: (q) => {
+    const [may, june, july] = [grab(q, /sell ([\d,]+) /), grab(q, /([\d,]+) in June and/), grab(q, /([\d,]+) in July,/)];
+    const [price = NaN, material = NaN, wage = NaN] = amounts(q);
+    const later = 1 - (percents(q)[0] ?? NaN) / 100;
+    return june * (price - material) - (june - may) * price * later - july * wage;
+  },
+});
+
 // ---------------------------------------------------------------- activity-based and rolling budgets
 
 /** Two products made in batches. */
@@ -717,5 +759,5 @@ const rolling = figureTemplate({
 });
 
 export const figureTemplates: Template<McqQuestion>[] = [
-  flexed, area, activity, byActivity, byCosts, step, campaign, ingredient, overtime, plant, stock, rolling, payStep, chain, plan, cash, teams,
+  flexed, area, activity, byActivity, byCosts, step, campaign, ingredient, overtime, plant, stock, rolling, payStep, chain, plan, cash, surplus, teams,
 ].map(twoMarks);

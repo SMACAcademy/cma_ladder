@@ -138,7 +138,7 @@ const PEOPLE: Fact[] = [
   fact('The budget manual sets out who does what, on which form and by which date.', 'The budget manual sets out the sales and the profit of the coming year.', 'It holds the rules, and not the figures.'),
   fact('The heads of the main departments sit on the budget committee.', 'Only accountants sit on the budget committee.', 'The plans of all functions have to be fitted together.'),
   fact('An organisation chart helps, because each budget needs a person who answers for it.', 'An organisation chart is of no use in budgeting, because budgets are about money.', 'Without clear duties nobody can be asked about a gap.'),
-  fact('The chief executive usually leads the budget committee.', 'The youngest accountant usually leads the budget committee.', 'The budget needs the weight of the top behind it.'),
+  fact('The chief executive usually leads the budget committee.', 'The budget committee usually meets without the chief executive.', 'The budget needs the weight of the top behind it.'),
   fact('The head of a department proposes its budget, and the committee may ask for changes.', 'The head of a department first sees its budget when the year begins.', 'Taking part makes people feel bound by the plan.'),
 ];
 const people = factTemplate({
@@ -213,6 +213,9 @@ const BEHAVE: Fact[] = [
   fact('A manager should be judged on costs that the manager can influence.', 'A manager should be judged on all costs that show in the department.', 'To answer for what one cannot change is felt to be unfair.'),
   fact('A target that can be reached with effort motivates best.', 'A target that cannot be reached motivates best.', 'People give up on what seems impossible.'),
   fact('Budgets make up the plan. Budgetary control uses the plan to steer.', 'Budgets steer the firm. Budgetary control makes up the plan.', 'Control needs a comparison with results, and action.'),
+  fact('Participative budgeting lets those who carry out a budget help to prepare it.', 'Participative budgeting means that the board sets the figures and hands them down.', 'The figures come from below and are fitted together above. Budgets handed down are called imposed.'),
+  fact('Even where managers take part in the plan, somebody has to check their figures for slack.', 'Where managers take part in the plan, there can be no slack in their figures.', 'People who set their own targets may be tempted to set easy ones.'),
+  fact('A firm that goes beyond budgeting steers by rolling forecasts and leaves more decisions to those close to the customers.', 'A firm that goes beyond budgeting fixes a stricter yearly budget and leaves more decisions to the head office.', 'It gives up the fixed yearly budget, so that it can react quickly when markets move.'),
   fact('A budget may be used as a basis for bargaining over scarce money.', 'A budget rules out any bargaining over scarce money.', 'Departments argue their case before the figures are approved.'),
 ];
 const behave = factTemplate({

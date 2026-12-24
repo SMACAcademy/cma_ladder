@@ -51,8 +51,8 @@ function build(rng: Rng): DeskSheet | null {
         text: `**(a) and (b) Forecast, limits and budget**\nYear: ${num(last)} × ${100 + growth}% = ${num(year)} units. Each quarter gets its usual share. The material allows kg ÷ ${kg}, and the machines ${num(capacity)} units.`,
         tables: [
           statement('Sales budget in units', ['Forecast', 'Material allows', 'Machines allow', 'Budget', 'Key factor'], [
-            ...NAMES.map((x, i): [string, ...(string | number)[]] => [x, demand[i]!, Math.floor(material[i]! / kg), capacity, units[i]!, i === peak ? 'Machines' : i === scarce ? 'Material' : 'Demand']),
-            ['**Year**', year, 'None', 'None', total, 'None'],
+            ...NAMES.map((x, i): [string, ...(string | number | null)[]] => [x, demand[i]!, Math.floor(material[i]! / kg), capacity, units[i]!, i === peak ? 'Machines' : i === scarce ? 'Material' : 'Demand']),
+            ['**Year**', year, null, null, total, null],
           ]),
         ],
       },

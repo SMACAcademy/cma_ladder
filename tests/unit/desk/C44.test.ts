@@ -31,6 +31,13 @@ describe('C44 written units', () => {
     expect(places.size).toBeGreaterThan(4);
   });
 
+  it('leaves cells blank that have no yearly figure', () => {
+    sweep(unit(1), (s) => {
+      const year = s.answer[0]!.tables![0]!.rows[4]!;
+      expect([year[2], year[3], year[5]]).toEqual(['', '', '']);
+    });
+  });
+
   it('theory: every fault and ending turns up, and the marks of the parts agree with the guide', () => {
     const faults = new Set<string>();
     const ends = new Set<string>();

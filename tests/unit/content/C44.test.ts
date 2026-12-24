@@ -1,8 +1,8 @@
-import { describe } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { pack } from '@/content/C/C44.pack';
 import type { McqQuestion } from '@/content/types';
 import { templates } from '@/generators/C/C44';
-import { cap, n, pc, rs, templateSuite } from './C01.suite';
+import { build, cap, n, pc, rs, templateSuite } from './C01.suite';
 import { intermediateChecks } from './C22.kit';
 
 const whole = (x: number) => Math.round(x).toLocaleString('en-IN');
@@ -52,4 +52,16 @@ describe('C44 forecasts, budgets and the budget process: templates', () => {
     },
   });
   intermediateChecks(templates, pack);
+
+  it('the sales staff hold both hopeful and careful people, as the text says', () => {
+    for (let seed = 1; seed <= 300; seed++) {
+      const usual = col(build<McqQuestion>(templates, 'C44.estimates-of-the-sales-staff', seed), 2);
+      expect(Math.min(...usual), `seed ${seed}`).toBeLessThan(100);
+      expect(Math.max(...usual), `seed ${seed}`).toBeGreaterThan(100);
+    }
+  });
+
+  it('the three cases are the sales of the firm, and not of the whole market', () => {
+    for (let seed = 1; seed <= 100; seed++) expect(build<McqQuestion>(templates, 'C44.expected-sales-of-three-cases', seed).prompt.text).toMatch(/forecasts its own sales of/);
+  });
 });

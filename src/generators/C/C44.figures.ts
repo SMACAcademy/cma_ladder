@@ -95,7 +95,8 @@ const staff = figureTemplate({
     const answer = sum(rows.map((r) => (r.said * r.usual) / 100));
     const said = sum(rows.map((r) => r.said));
     const mean = sum(rows.map((r) => r.usual)) / 3;
-    if (Math.abs(answer - said) < 0.01 * said) return null;
+    // The text speaks of hopeful and of careful people, so both have to be there.
+    if (Math.abs(answer - said) < 0.01 * said || !rows.some((r) => r.usual < 100) || !rows.some((r) => r.usual > 100)) return null;
     return {
       text: `The sales staff of ${pickFirm(rng)} have estimated next year’s sales of ${p.many}. Some of them are always too hopeful and others too careful, so the head office corrects each estimate by past experience. What is the corrected forecast in all?`,
       tables: [table(['Region', 'Estimate (units)', 'Actual sales in past years, as % of the estimate'], rows.map((r) => [r.name, count(r.said), `${r.usual}%`]))],
@@ -109,7 +110,7 @@ const staff = figureTemplate({
       errors: [
         err(said, 'Added the estimates as they stand.', 'Past experience shows that they are too high or too low.', true),
         err((said * mean) / 100, 'Used the plain average of the percentages.', 'The regions differ in size, so each needs its own correction.'),
-        err(2 * said - answer, 'Corrected in the wrong direction.', 'Below 100% the estimate was too high and has to come down.'),
+        err(2 * said - answer, 'Corrected in the wrong direction.', 'Below 100% the estimate was too high and has to come down. Above 100% it has to go up.'),
         err(sum(rows.map((r) => (r.said * 100) / r.usual)), 'Divided by the percentages.', 'The percentage tells which part of the estimate was really sold.'),
       ],
     };
@@ -285,7 +286,7 @@ const expected = figureTemplate({
     const answer = (mean * (100 - cut)) / 100;
     if (!isWhole(answer)) return null;
     return {
-      text: `${pickFirm(rng)} forecasts the market for ${p.many} in its town from the three cases below. After that, a rival opens a shop there and is expected to take ${cut}% of the sales in every case. What is the expected number of units that the firm will sell?`,
+      text: `${pickFirm(rng)} forecasts its own sales of ${p.many} for next year from the three cases below. Then a rival opens a shop nearby and is expected to take ${cut}% of these sales in every case. What is now the expected number of units that the firm will sell?`,
       tables: [table(['Case', 'Units without the rival', 'Chance'], [['Weak season', count(low), `${a}%`], ['Usual season', count(mid), `${b}%`], ['Strong season', count(high), `${c}%`]])],
       hints: ['Weigh each case by its chance.', 'Then let the rival take a part.'],
       working: [

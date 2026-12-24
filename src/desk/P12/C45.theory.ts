@@ -1,4 +1,4 @@
-/** C45.d5: theory. Which way of budgeting suits each of three cases, and one longer question on a single way. */
+/** C45.d5: theory. Which way of budgeting suits each of three cases, and one longer question on one or two ways. */
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
 import { step, unitsFor } from './kit';
@@ -10,6 +10,7 @@ const CASES: readonly Case[] = [
   { text: 'A dealer in electronic parts finds that prices and demand have changed so much by July that nobody looks at the yearly budget any more.', way: 'A rolling budget', why: 'The plan is renewed every month or quarter, and a new period is added at the end. Targets stay realistic, and the firm always sees a year ahead.', guide: 'rolling, as the yearly plan is soon out of date' },
   { text: 'A mail-order house has overheads of 45% of its costs. They depend on the number of parcels, returns and calls, but are budgeted as a percentage of sales.', way: 'An activity-based budget', why: 'Parcels, returns and calls drive the cost. A plan by activities shows what each of them costs, and which work could be saved.', guide: 'activity-based, as parcels, returns and calls drive the cost' },
   { text: 'A state wants fewer deaths on the road. Its police, its schools and its road office all spend money on this, each from a budget of its own.', way: 'A programme budget', why: 'The costs of one aim are brought together across departments and over several years, so that different ways to the aim can be compared.', guide: 'programme budget, as several departments serve one aim' },
+  { text: 'A town pays ₹ 40 lakh a year for mending its roads, listed as wages, stores and fuel. The council wants the budget to say how many kilometres are to be mended for the money, so that this can be checked.', way: 'A performance budget', why: 'It joins the money for an activity with the work to be done, here kilometres mended. At the end of the year the work and its cost are compared with the target.', guide: 'performance budget, as money is to be joined with work that can be counted' },
   { text: 'A ministry can prove that it spent every rupee for new health centres, but not that people are healthier.', way: 'An outcome budget', why: 'It joins the money given with the centres opened and with the change in people’s health. The last of these is what the money was for.', guide: 'outcome budget, as the effect on people is not shown' },
 ];
 
@@ -48,6 +49,17 @@ const LONGS: readonly Long[] = [
     ],
     guide: ['Budgeted income statement and balance sheet', 'Order from the key factor to cash, with approval at the end', 'A use, such as a test of profit and cash before the year begins', 'A second use, such as finding budgets that do not agree, or one plan known to all'],
   },
+  {
+    ask: '(b) How is a performance budget prepared and used, and how does an outcome budget go beyond it? (4 marks)',
+    title: '(b) Performance budget and outcome budget',
+    points: [
+      '**Centres and targets.** The work is divided into activities, each with a person in charge. For each one a target is set in units of work, such as children to be taught or kilometres to be mended.',
+      '**Money.** The cost of reaching these targets is estimated, so that the budget shows work and money side by side.',
+      '**Review.** Results are compared with both during the year and at its end, and the programme is changed where that is needed.',
+      '**Outcome budget.** It does not stop at the work done. It asks what has changed for people, for example whether more children can read, and joins outlay, output and outcome.',
+    ],
+    guide: ['Activities with a person in charge and targets in units of work', 'Cost of reaching the targets, with work and money side by side', 'Comparison of results with the targets, and a review', 'Outcome budget: the effect on people, beyond the work done'],
+  },
 ];
 
 function build(rng: Rng): DeskSheet {
@@ -57,7 +69,7 @@ function build(rng: Rng): DeskSheet {
     prompt: {
       text: `(a) Name the way of budgeting that suits each of these cases best, and give the reason. (3 marks)\n${cases.map((c, i) => `${i + 1}. ${c.text}`).join('\n')}\n\n${long.ask}`,
     },
-    conventions: ['Choose in (a) from: incremental, zero-based, activity-based, rolling, programme and outcome budgets.', 'Give each point one to three sentences. No figures are needed.'],
+    conventions: ['Choose in (a) from: incremental, zero-based, activity-based, rolling, performance, programme and outcome budgets.', 'Give each point one to three sentences. No figures are needed.'],
     checkpoints: [],
     answer: [
       { text: ['**(a) The three cases**', ...cases.map((c, i) => `${i + 1}. **${c.way}.** ${c.why}`)].join('\n') },
@@ -70,7 +82,7 @@ function build(rng: Rng): DeskSheet {
     watch: [
       'In (a), the name alone earns half the mark. The reason must use a fact of the case.',
       'Keep to the marks: four points for four marks.',
-      'State a drawback as well as the gains. No way of budgeting is best everywhere.',
+      'If a drawback is asked for, do not leave it out. No way of budgeting is best everywhere.',
     ],
   };
 }

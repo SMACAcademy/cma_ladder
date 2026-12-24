@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { deskSheet } from '@/desk/desk';
 import { units } from '@/desk/P12/C45';
 import { deskSuite } from './desk.suite';
-import { cells, sweep, values } from './C22.kit';
+import { cells, line, sweep, values } from './C22.kit';
 
 deskSuite(units, { theory: ['C45.d5'], noAccounts: units.map((u) => u.id) });
 const unit = (n: number) => units[n - 1]!;
@@ -31,6 +31,61 @@ describe('C45 written units', () => {
       best.add(level);
     });
     expect(best.size).toBe(2);
+  });
+
+  it('steps are taken on the base, and part (b) speaks of the level that is chosen', () => {
+    sweep(unit(1), (s) => {
+      expect(s.conventions).toContain('Both percentages for semi-variable costs are taken on the costs at 50%.');
+      const text = s.answer[2]!.text!;
+      expect(text.includes('return to the old price')).toBe(text.includes('95% should be the budget'));
+    });
+  });
+
+  it('a chain never prints 1 hours', () => {
+    sweep(unit(3), (s) => expect(cells(s).join(' ')).not.toMatch(/\b1 hours/));
+  });
+
+  it('a master budget: a slip in the units made is followed into the closing cash', () => {
+    sweep(unit(4), (s) => {
+      const [, material, labour, variable] = /material ₹ ([\d,]+), labour ₹ ([\d,]+), variable overheads ₹ ([\d,]+)/.exec(s.prompt.text)!.map((x) => Number(x.replace(/,/g, '')));
+      const v = values(s);
+      const own = { ...v, made: v.made! + 100 };
+      expect(s.checkpoints.find((c) => c.id === 'cash')!.fromOwn!(own)).toBe(v.cash! - 100 * (material! + labour! + variable!));
+    });
+  });
+
+  it('worked by hand: a cash budget from the other budgets', () => {
+    const s = deskSheet(unit(6), 1);
+    expect(s.prompt.text).toMatch(/price is ₹ 140 a unit\.\n\nCustomers pay 40% .* for 20% of the next .* Material costs ₹ 60 .* Wages of ₹ 40 .* are ₹ 41,000 a month, .* depreciation of ₹ 10,000/s);
+    expect(s.prompt.text).toMatch(/machine for ₹ 1,50,000 .* in April, and tax of ₹ 15,000 in June\. .* cash of ₹ 65,000, debtors of ₹ 2,18,400 and .* of ₹ 1,62,000\. .* at least ₹ 30,000/);
+    expect(cells(s)).toEqual(['3,100', '4,000', '3,500', '4,000']);
+    // Made: 3,100 + 800 − 620 = 3,280; 4,000 + 700 − 800 = 3,900; 3,500 + 800 − 700 = 3,600.
+    const april = 65_000 + (173_600 + 218_400) - (162_000 + 131_200 + 31_000 + 150_000);
+    const may = april + (224_000 + 260_400) - (196_800 + 156_000 + 31_000);
+    const june = may + (196_000 + 336_000) - (234_000 + 144_000 + 31_000 + 15_000);
+    expect([april, may, june]).toEqual([-17_200, 83_400, 191_400]);
+    expect(values(s)).toEqual({ made: 3900, received: 484_400, paid: 234_000, need: 47_200, last: 191_400 });
+  });
+
+  it('a cash budget: every column adds up, balances are carried forward, and the loan can be repaid', () => {
+    const lowest = new Set<number>();
+    sweep(unit(6), (s) => {
+      const f = (label: RegExp, col: number) => line(s, /Cash budget/, label, col);
+      const least = Number(/at least ₹ ([\d,]+)/.exec(s.prompt.text)![1]!.replace(/,/g, ''));
+      const ends = [1, 2, 3].map((c) => {
+        const paid = [/suppliers/, /wages/, /fixed/, /machine/, /tax/].reduce((a, l) => a + f(l, c), 0);
+        expect(f(/Total payments/, c)).toBe(paid);
+        expect(f(/Total receipts/, c)).toBe(f(/sales of the month$/, c) + f(/month before$/, c));
+        expect(f(/Closing/, c)).toBe(f(/Opening/, c) + f(/Total receipts/, c) - paid);
+        if (c > 1) expect(f(/Opening/, c)).toBe(f(/Closing/, c - 1));
+        return f(/Closing/, c);
+      });
+      const low = Math.min(...ends);
+      expect(values(s).need).toBe(least - low);
+      expect(ends[2]).toBeGreaterThan(least);
+      lowest.add(ends.indexOf(low));
+    });
+    expect([...lowest].sort()).toEqual([0, 1]);
   });
 
   it('worked by hand: a report in three columns', () => {
@@ -77,9 +132,9 @@ describe('C45 written units', () => {
       expect(names).toHaveLength(3);
       names.forEach((x) => cases.add(x));
       const title = /\*\*\(b\) ([^*]+)\*\*/.exec(s.answer[1]!.text!)![1]!.toLowerCase();
-      expect(names).not.toContain(title);
+      expect(names.filter((x) => title.includes(x))).toEqual([]);
       longs.add(title);
     });
-    expect([cases.size, longs.size]).toEqual([6, 3]);
+    expect([cases.size, longs.size]).toEqual([7, 4]);
   });
 });

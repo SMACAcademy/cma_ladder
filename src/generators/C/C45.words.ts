@@ -64,7 +64,7 @@ const outcome = classifyTemplate<Level>({
 // ---------------------------------------------------------------- facts
 
 const FLEX: Fact[] = [
-  fact('The flexible budget is set for the output that was really reached.', 'The flexible budget is set for the output that was planned.', 'Only then do budget and result belong to the same number of units.'),
+  fact('To judge a month, the flexible budget is worked out for the output really reached.', 'To judge a month, the flexible budget is kept at the output first planned.', 'Budget and result must belong to the same number of units.'),
   fact('The step from the first budget to the flexed one shows the effect of activity.', 'The step from the first budget to the flexed one shows how well costs were kept down.', 'Prices and costs a unit are the same in both columns. Only the units differ.'),
   fact('The step from the flexed budget to the result shows the effect of prices and costs.', 'The step from the flexed budget to the result shows the effect of activity.', 'The units are the same in both columns.'),
   fact('A step cost is constant within a range and jumps at its end.', 'A step cost rises a little with every unit.', 'One supervisor is enough up to a point. Then a second one is needed.'),
@@ -76,6 +76,7 @@ const FLEX: Fact[] = [
 ];
 
 const FUNCTIONAL: Fact[] = [
+  fact('The lowest balance of any month decides how much the firm has to be able to borrow.', 'The balance at the end of the year decides how much the firm has to be able to borrow.', 'Cash may run out in May although the year ends well.'),
   fact('Material to buy depends on units to be made, not on units to be sold.', 'Material to buy depends on units to be sold, not on units to be made.', 'The stock of finished goods may rise or fall between the two.'),
   fact('The master budget holds a budgeted income statement and a budgeted balance sheet.', 'The master budget holds the sales budget and nothing else.', 'It sums up all the functional budgets.'),
   fact('The master budget is approved after the functional budgets have been fitted together.', 'The master budget is approved before any functional budget is made.', 'It is their summary.'),
@@ -96,6 +97,7 @@ const SYSTEMS: Fact[] = [
   fact('Activity-based budgets help to find work that adds nothing for the customer.', 'Activity-based budgets hide work that adds nothing for the customer.', 'Each activity is listed with its cost, so it can be questioned.'),
   fact('With option budgets, managers say what they would do if their money were cut by, say, 5%.', 'With option budgets, managers may choose whether to have a budget at all.', 'The options make them think about what matters most.'),
   fact('A programme budget starts from aims and then plans the programmes that serve them.', 'A programme budget starts from last year’s spending of each office.', 'It joins long-range aims with money.'),
+  fact('A performance budget joins the money for an activity with the work to be done, in units.', 'A performance budget lists the money for salaries and stores, and leaves out the work to be done.', 'Kilometres of road mended or children taught can be compared with the target.'),
   fact('An outcome budget looks beyond things delivered to their effect on people.', 'An outcome budget looks only at whether the money was spent.', 'A road that nobody can use is an output without an outcome.'),
   fact('Zero-based budgeting for every activity every year takes a great deal of time.', 'Zero-based budgeting is chosen because it is the quickest way to a budget.', 'Many bodies therefore take a part of their activities in turn.'),
   fact('After a full zero-based review, a small change in activity can be budgeted from that base.', 'After a full zero-based review, the next budget may not use its figures.', 'The base has just been tested, so an adjustment is enough.'),

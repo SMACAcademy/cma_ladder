@@ -6,6 +6,11 @@ import { packSuite } from './C01.suite';
 describe('C44 topic pack', () => {
   packSuite(pack, templates, 15);
 
+  it('names participative and imposed budgets, critical success factors and beyond budgeting', () => {
+    const terms = pack.glossary.map((g) => g.term);
+    for (const t of ['Participative budgeting', 'Imposed budget', 'Critical success factors', 'Beyond budgeting']) expect(terms).toContain(t);
+  });
+
   it('the worked example agrees with a hand working', () => {
     expect(FORECAST).toBe(22_000);
     expect(SHARES.reduce((a, b) => a + b, 0)).toBe(100);

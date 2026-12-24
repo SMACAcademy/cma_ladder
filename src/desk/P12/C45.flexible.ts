@@ -54,7 +54,7 @@ function buildSteps(rng: Rng): DeskSheet | null {
         },
       ],
     },
-    conventions: ['All that is made is sold.', 'Fixed costs are the same at all levels.'],
+    conventions: ['Both percentages for semi-variable costs are taken on the costs at 50%.', 'All that is made is sold.', 'Fixed costs are the same at all levels.'],
     checkpoints: [
       rupeeCheck('low', 'Total cost at 60%', a.cost, 'Variable costs × 60/50, with semi-variable and fixed costs unchanged.'),
       rupeeCheck('mid', 'Total cost at 80%', b.cost, `Variable costs × 80/50, semi-variable costs ${low}% above the base, fixed costs unchanged.`),
@@ -86,7 +86,7 @@ function buildSteps(rng: Rng): DeskSheet | null {
         text: `**Workings**\nVariable costs: ${inr(material)} + ${inr(labour)} + ${inr(other)} = ${inr(each)} a unit.\nSemi-variable costs together: ${inr(a.semi)} at 60%, ${inr(b.semi)} at 80% and ${inr(c.semi)} at 95%.\nPrice at 95%: ${inr(price)} less ${cut}% = ${inr(c.p)}.\nThe loss at 60% is ${inr(-a.profit)}. The profit is ${inr(b.profit)} at 80% and ${inr(c.profit)} at 95%.`,
       },
       {
-        text: `**(b) Choice**\n${best.level}% should be the budget, as it promises the highest profit of the three, ${inr(best.profit)}. ${best === c ? 'The larger volume makes up for the lower price and the higher step.' : 'The lower price and the higher step take more than the extra units bring.'}\nThe figures do not show whether buyers will accept a return to the old price later, whether so many units can be sold at all, or whether the plant can run at 95% without breakdowns.`,
+        text: `**(b) Choice**\n${best.level}% should be the budget, as it promises the highest profit of the three, ${inr(best.profit)}. ${best === c ? 'The larger volume makes up for the lower price and the higher step.' : 'The lower price and the higher step take more than the extra units bring.'}\nThe figures do not show ${best === c ? 'whether buyers will accept a return to the old price later, whether so many units can be sold at all, or whether the plant can run at 95% without breakdowns' : 'whether so many units can be sold at all, whether rivals will take the buyers who wait for a lower price, or whether the price could be cut for new buyers only'}.`,
       },
     ],
     guide: [
@@ -124,10 +124,10 @@ function verifySteps(s: DeskSheet): boolean {
 // ---------------------------------------------------------------- d2
 
 const COMMENTS = {
-  material: ['Material', 'Was the price or the quantity used higher or lower than planned? A cheaper grade may have been bought.'],
-  labour: ['Labour', 'Has the wage changed, or did the work go faster or slower than planned?'],
-  overhead: ['Variable overheads', 'Power and stores should be looked at together with the hours worked.'],
-  sales: ['Sales', 'The average price differs from the plan. Were discounts given, or was the price raised?'],
+  material: { name: 'Material', adverse: 'Did the price go up, or was more used than planned?', favourable: 'Was a cheaper grade bought, or was less used than planned?' },
+  labour: { name: 'Labour', adverse: 'Has the wage gone up, or did the work go more slowly than planned?', favourable: 'Did the work go faster than planned, or was it done by people on a lower wage?' },
+  overhead: { name: 'Variable overheads', adverse: 'Were more hours worked, or was power wasted?', favourable: 'Were fewer hours worked, or were repairs put off?' },
+  sales: { name: 'Sales', adverse: 'The average price was below the plan. Were discounts given?', favourable: 'The average price was above the plan. Was it raised, and will buyers accept that for long?' },
 } as const;
 
 function buildReport(rng: Rng): DeskSheet | null {
@@ -157,7 +157,7 @@ function buildReport(rng: Rng): DeskSheet | null {
 
   return {
     prompt: {
-      text: `The budget of ${pickFirm(rng)} for ${pickMonth(rng)} was drawn up for ${num(planned)} ${goods}. In fact ${num(made)} were made and sold. The owner compares the two columns below and is ${p3 > p1 ? 'pleased with the higher profit' : 'worried about the lower profit'}.\n\n(a) Prepare a report with the first budget, the flexed budget, the result and the variances.\n(b) Split the change in profit into the effect of activity and the effect of prices and costs.\n(c) Write two short remarks to the owner: what the split tells, and which line should be looked into first, measured by its variance as a percentage of the flexed budget. Leave fixed overheads out of this comparison.`,
+      text: `The budget of ${pickFirm(rng)} for ${pickMonth(rng)} was drawn up for ${num(planned)} ${goods}. In fact ${num(made)} were made and sold. The owner compares the two columns below and is ${p3 > p1 ? 'pleased with the higher profit' : 'worried about the lower profit'}.\n\n(a) Prepare a report with the first budget, the flexed budget, the result and the variances.\n(b) Split the change in profit into the effect of activity and the effect of prices and costs.\n(c) Write two short remarks to the owner: what the split tells, and which line should be looked into first, measured by its variance as a percentage of the flexed budget, to one decimal place. Leave fixed overheads out of this comparison.`,
       tables: [
         {
           head: ['Particulars', 'Budget', 'Actual'],
@@ -188,7 +188,7 @@ function buildReport(rng: Rng): DeskSheet | null {
       },
       { text: `**(b) The change in profit**\nActivity: ${inr(p2)} against ${inr(p1)} = ${way(activity)}.\nPrices and costs: ${inr(p3)} against ${inr(p2)} = ${way(rest)}.\nTogether: ${way(activity + rest)}.` },
       {
-        text: `**(c) Remarks**\n1. ${activity > 0 ? `The ${num(made - planned)} extra units alone should have added ${inr(activity)}.` : `The ${num(planned - made)} units that were not sold explain a loss of ${inr(-activity)}.`} ${rest > 0 ? `Apart from that, prices and costs were ${inr(rest)} better than the budget allows for this output.` : `Prices and costs were ${inr(-rest)} worse than the budget allows for this output.`}\n2. ${COMMENTS[big][0]} should be looked into first: ${way(gap[big])} is ${share}% of the flexed figure of ${inr(flex[big])}, more than for any other line. ${COMMENTS[big][1]}`,
+        text: `**(c) Remarks**\n1. ${activity > 0 ? `The ${num(made - planned)} extra units alone should have added ${inr(activity)}.` : `The ${num(planned - made)} units that were not sold explain a fall in profit of ${inr(-activity)}.`} ${rest > 0 ? `Apart from that, prices and costs were ${inr(rest)} better than the budget allows for this output.` : `Prices and costs were ${inr(-rest)} worse than the budget allows for this output.`}\n2. ${COMMENTS[big].name} should be looked into first: ${way(gap[big])} is ${share}% of the flexed figure of ${inr(flex[big])}, more than for any other of these lines. ${COMMENTS[big][gap[big] > 0 ? 'favourable' : 'adverse']}`,
       },
     ],
     guide: [
@@ -198,7 +198,7 @@ function buildReport(rng: Rng): DeskSheet | null {
       step(1, `Effect of activity: ${way(activity)}`),
       step(1, `Effect of prices and costs: ${way(rest)}`),
       step(1, 'Part (c): what the split tells the owner'),
-      step(1, `Part (c): ${COMMENTS[big][0].toLowerCase()} first, at ${share}% of the flexed figure, with a possible cause`),
+      step(1, `Part (c): ${COMMENTS[big].name.toLowerCase()} first, at ${share}% of the flexed figure, with a possible cause`),
     ],
     watch: [
       'Compare the result with the flexed budget and not with the first one.',
