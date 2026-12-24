@@ -3,6 +3,7 @@
  * value of money when prices rise. Every wrong option is the exact result of a named slip, and each verify
  * works the answer out again from the printed figures.
  */
+import { toDecimals } from '@/engine/math/round';
 import type { CommonError, McqQuestion } from '@/content/types';
 import { rich, table } from '@/content/rich';
 import type { Template } from '../api';
@@ -75,7 +76,7 @@ export const aggregateTemplate: Template<McqQuestion> = {
 
 const PERCENT: OptionFormat = {
   dp: 1,
-  text: (n) => `${n.toFixed(1)}%`,
+  text: (n) => `${toDecimals(n, 1)}%`,
   roundingNote: 'Percentages in the options are rounded to one decimal place.',
 };
 
@@ -92,10 +93,10 @@ export const valueOfMoneyTemplate: Template<McqQuestion> = {
       conventions: ['The value of money is 1 ÷ P, where P is the price level.', ILLUSTRATIVE],
       hints: ['Compare what a rupee buys after the rise with what it bought before.'],
       working: [
-        { title: 'Value after ÷ value before', text: `(1 ÷ ${after}) ÷ (1 ÷ ${before}) = ${before} ÷ ${after} = ${(100 - answer).toFixed(1)}%` },
-        { title: 'Fall', text: `100% − ${(100 - answer).toFixed(1)}% = ${answer.toFixed(1)}%` },
+        { title: 'Value after ÷ value before', text: `(1 ÷ ${after}) ÷ (1 ÷ ${before}) = ${before} ÷ ${after} = ${toDecimals(100 - answer, 1)}%` },
+        { title: 'Fall', text: `100% − ${toDecimals(100 - answer, 1)}% = ${toDecimals(answer, 1)}%` },
       ],
-      explanation: `A rupee now buys ${(100 - answer).toFixed(1)}% of what it bought before, so its value has fallen by ${answer.toFixed(1)}%.`,
+      explanation: `A rupee now buys ${toDecimals(100 - answer, 1)}% of what it bought before, so its value has fallen by ${toDecimals(answer, 1)}%.`,
       answer,
       errors: [
         err(rise, 'Gave the rise in prices.', 'The value of money is the inverse of the price level, so it falls by a smaller percentage than prices rise.', true),

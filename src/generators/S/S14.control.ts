@@ -11,7 +11,7 @@ const levels = classifyTemplate<Level>({
   difficulty: 'easy',
   cats: {
     strategic: { label: 'Strategic control', means: 'Strategic control asks whether the direction of the whole firm is still right.' },
-    management: { label: 'Management control', means: 'Management control makes sure that the heads of divisions and departments use their means for the strategy over the year.' },
+    management: { label: 'Management control', means: 'Management control takes the strategy as given and makes sure that the heads of divisions and departments use their means for it over the year.' },
     operational: { label: 'Operational control', means: 'Operational control compares the results of a short period with fixed standards and puts them right.' },
     task: { label: 'Task control', means: 'Task control sees to it that one single task is carried out properly.' },
   },

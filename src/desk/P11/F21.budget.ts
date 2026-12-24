@@ -1,4 +1,5 @@
 /** F21.d2: one short budget, spent on divisible projects, then on whole ones, and the price of the limit. */
+import { toDecimals } from '@/engine/math/round';
 import { annuityFactor, shareOutBudget, wholeSets } from '@/engine/finance/investment';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
@@ -64,10 +65,10 @@ function build(rng: Rng): DeskSheet | null {
     answer: [
       { text: '**(a) Net present value and index**', tables: [{
         head: ['Project', 'Outlay (₹)', 'Present value of cash (₹)', 'NPV (₹)', 'Index', 'Rank'],
-        rows: outlay.map((c, i) => [letter(i), num(c), num(c + npv(i)), inColumn(npv(i)), index(i).toFixed(3), i === weak ? 'Reject' : String(order.indexOf(i) + 1)]),
+        rows: outlay.map((c, i) => [letter(i), num(c), num(c + npv(i)), inColumn(npv(i)), toDecimals(index(i), 3), i === weak ? 'Reject' : String(order.indexOf(i) + 1)]),
       }] },
       { text: `Project ${letter(weak)} has a net present value of ${signed(npv(weak))}, so it is out, whatever the budget. The other four together would add ${inr(all)}, but they need ${inr(need)}.` },
-      { text: `**(b) Projects that can be split**\nIn order of the index: take ${list(full)} in full, for ${inr(budget - left)}. The remaining ${inr(left)} pays for ${num(left)} ÷ ${num(at(outlay, cut))} = ${((left / at(outlay, cut)) * 100).toFixed(1)}% of ${letter(cut)}.\nTotal: ${inr(sum(full.map(npv)))} + ${inr(part)} = **${inr(split)}**.` },
+      { text: `**(b) Projects that can be split**\nIn order of the index: take ${list(full)} in full, for ${inr(budget - left)}. The remaining ${inr(left)} pays for ${num(left)} ÷ ${num(at(outlay, cut))} = ${toDecimals((left / at(outlay, cut)) * 100, 1)}% of ${letter(cut)}.\nTotal: ${inr(sum(full.map(npv)))} + ${inr(part)} = **${inr(split)}**.` },
       { text: `**(c) Whole projects**\nThe index is no longer a safe guide, so sets are compared.`, tables: [{
         head: ['Set', 'Outlay (₹)', 'Total NPV (₹)'],
         rows: [...sets.slice(0, 4).map((x) => [list(x.picks), num(x.outlay), num(x.npv)]), ...(sets.slice(0, 4).some((x) => list(x.picks) === list(ranked)) ? [] : [[`${list(ranked)} (order of the index)`, num(sum(ranked.map((i) => at(outlay, i)))), num(sum(ranked.map(npv)))]])],

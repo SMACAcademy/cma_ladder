@@ -103,10 +103,10 @@ const SERVICE: Scene[] = [
     why: 'Services can use methods of the works: fixed steps, measured amounts, simple tools. This makes the result less dependent on the person.',
   },
   {
-    stem: 'A maker of tractors earns more with spare parts, repairs and training than with tractors. An old engineer says: “We are a works, and not a service firm.” What do the figures say?',
+    stem: 'A maker of tractors earns more with repairs, care contracts and training than with tractors. An old engineer says: “We are a works, and not a service firm.” What do the figures say?',
     correct: 'The firm sells goods and services together, and lives on both',
     wrong: [err('The engineer is right, as tractors can be touched', 'Went by what can be seen.', 'More than half of the earnings come from services.', true), err('The firm should give up tractors and only repair them', 'Went too far.', 'Without tractors in the field, there is nothing to repair.'), err('Services should be free, as they belong to the tractor', 'Gave away the best business.', 'Farmers gladly pay for a tractor that runs at harvest time.')],
-    why: 'Most offers are mixtures of goods and services. Operations has to plan fitters, parts and training as carefully as the line.',
+    why: 'Most offers are mixtures of goods and services. Operations has to plan fitters, visits and training as carefully as the line.',
   },
   {
     stem: 'A supermarket puts in tills where customers scan the goods themselves. Seen as an operating system, what has changed?',

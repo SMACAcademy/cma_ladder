@@ -1,4 +1,5 @@
 /** D06.d2: a crosstab to complete and to read: a missing figure, shares of the row and of the column, a rate against a number, the angle and the cut axis. */
+import { toDecimals } from '@/engine/math/round';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
 import { grab, percentCheck, plainCheck, statement, tidy } from './finance.kit';
@@ -55,10 +56,10 @@ function build(rng: Rng): DeskSheet | null {
     answer: [
       { text: `**(a) A share of the row**\nAt the counter: ${num(S(1))} − ${num(W(1))} = ${num(till[1] as number)}\nOver the web: ${num(W(1))} ÷ ${num(S(1))} = ${online[1]}%` },
       { text: `**(b) A share of the column**\n${num(W(1))} ÷ ${num(allWeb)} = ${tidy(share)}%\nThe two answers have the same figure above and different ones below. In (a) the whole is the bills of ${names[1]}, in (b) the web bills of all shops.` },
-      { text: '**(c) Number and rate**', tables: [statement('Rate of returns by shop', ['Returns', 'All bills', 'Rate'], [...names.map((n, i) => [n, num(B(i)), num(S(i)), `${rate[i]}%`] as [string, string, string, string]), ['All shops', num(allBack), num(all), `${((allBack / all) * 100).toFixed(1)}%`]])] },
+      { text: '**(c) Number and rate**', tables: [statement('Rate of returns by shop', ['Returns', 'All bills', 'Rate'], [...names.map((n, i) => [n, num(B(i)), num(S(i)), `${rate[i]}%`] as [string, string, string, string]), ['All shops', num(allBack), num(all), `${toDecimals((allBack / all) * 100, 1)}%`]])] },
       { text: `${names[0]} has the most returns, ${num(B(0))}, because it has the most bills. Its rate is ${rate[0]}%. The rate of ${names[2]} is ${rate[2]}%, so the search for causes should begin there. A bar chart of the rates shows this, and a chart of the numbers hides it.` },
       { text: `**(d) The angle of the slice**\n${num(S(1))} ÷ ${num(all)} × 360 = ${tidy(degrees)} degrees` },
-      { text: `**(e) The cut axis**\nThe bars would be ${num(S(0) - from)} and ${num(S(1) - from)} units long. So ${names[0]} would look about ${looks.toFixed(1)} times as large as ${names[1]}, while it has only ${(S(0) / S(1)).toFixed(1)} times as many bills. Bars have to begin at zero, since the eye compares their lengths.` },
+      { text: `**(e) The cut axis**\nThe bars would be ${num(S(0) - from)} and ${num(S(1) - from)} units long. So ${names[0]} would look about ${toDecimals(looks, 1)} times as large as ${names[1]}, while it has only ${toDecimals(S(0) / S(1), 1)} times as many bills. Bars have to begin at zero, since the eye compares their lengths.` },
     ],
     guide: [
       step(0.5, `${num(till[1] as number)} bills at the counter`),

@@ -1,4 +1,4 @@
-/** S01 word templates, first half: what a strategy is (c1), what makes one good (c2), and the levels of strategy (c4). */
+/** S01 word templates, first half: what a strategy is (c1), what makes one good (c2), and the levels and directions of strategy (c4). */
 import type { Template } from '../api';
 import { atTwoMarks, classifyTemplate, fact, factTemplate, item, pickTemplate, scene, sceneTemplate, statementsTemplate, tfTemplate, type Fact, type Scene } from './S01.kit';
 
@@ -202,9 +202,9 @@ const level = classifyTemplate<Level>({
   ask: 'At which level does this decision belong?',
   hints: ['Is it about which businesses to be in, how to compete in one, how a department works, or today’s work?'],
   items: [
-    item('A group that makes tiles and runs hotels sells the hotels and puts the money into solar power.', 'corp', 'bus', 'It decides which businesses belong to the group.'),
+    item('A group that makes tiles and runs hotels sells the hotels and puts the money into solar power.', 'corp', 'bus', 'It decides which businesses belong to the group: retrenchment in one field, diversification into another.'),
     item('The head office of a group gives most of next year’s funds to its pharma company and least to its paper mill.', 'corp', 'func', 'Money is shared out among the businesses of the group.'),
-    item('A steel group buys an iron-ore mine so as to own the whole chain from ore to sheet.', 'corp', 'bus', 'The group takes on a further business.'),
+    item('A steel group buys an iron-ore mine so as to own the whole chain from ore to sheet.', 'corp', 'bus', 'The group takes on a further business, here an earlier stage of its own chain. This is vertical integration.'),
     item('A group with five companies decides to add no new line and to keep each at its present size for three years.', 'corp', 'bus', 'It is a choice for stability for the group as a whole.'),
     item('The biscuit company of a group will compete by low prices in small towns.', 'bus', 'corp', 'It settles how one company competes in its own market.'),
     item('A watch company decides to stand out by a ten-year guarantee that no competitor gives.', 'bus', 'func', 'It is the way in which the company wants to win its buyers.'),
@@ -226,6 +226,11 @@ export const LEVELS: Fact[] = [
   fact('Business strategy asks how a unit can win buyers in its own market.', 'Business strategy asks which companies the group should buy or sell.', 'Buying and selling companies changes the group and belongs to the corporate level.'),
   fact('Functional strategies help the business strategy to succeed.', 'Functional strategies are made without regard to the business strategy.', 'Purchasing, production, staff and finance must work for the way in which the unit competes.'),
   fact('Stability, growth and retrenchment are general directions of corporate strategy.', 'Stability, growth and retrenchment are names for functional strategies.', 'They say whether the group as a whole keeps its size, expands or cuts back.'),
+  fact('Diversification takes a group into a new field.', 'Diversification takes a group back to the one field that it knows best.', 'A tea company that builds hotels, for example, gains other products and other buyers.'),
+  fact('Vertical integration means taking over an earlier or later stage of the firm’s own trade.', 'Vertical integration means entering a trade that has nothing to do with the firm’s own.', 'A juice maker that buys orchards or opens juice bars stays in one chain from the fruit to the glass.'),
+  fact('An acquisition can serve diversification as well as vertical integration.', 'An acquisition is another word for retrenchment.', 'It is the purchase of another firm, and so a means to grow. The firm that is bought may be a supplier or may work in a new field.'),
+  fact('Retrenchment may mean closing or selling a part of the group.', 'Retrenchment means buying further firms of the same trade.', 'A group cuts back to stop losses or to free money for better uses.'),
+  fact('Stability can be a deliberate choice of a group.', 'Stability means that a group has no strategy.', 'A group may be content with its results, or may wait until the times are clearer.'),
   fact('Sharing out money among the companies of a group is a corporate decision.', 'Sharing out money among the companies of a group is a functional decision.', 'Only the centre can weigh one company of the group against another.'),
   fact('A business strategy may rest on competition or on working with partners.', 'A business strategy leaves no room for working with partners.', 'Firms sometimes gain a stronger place in the market together.'),
   fact('The three levels are used at the same time in a group.', 'A group must choose one of the three levels and leave out the other two.', 'Each level answers a different question, so none of them replaces another.'),
@@ -238,4 +243,35 @@ export const LEVELS: Fact[] = [
 const levelStatements = statementsTemplate({ id: 'S01.statements-on-levels', conceptId: 'c4', difficulty: 'complex', about: 'the levels of strategy', facts: LEVELS, hints: ['Corporate: which businesses? Business: how to compete? Functional: how does a department help?'] });
 const levelFacts = factTemplate({ id: 'S01.true-of-the-levels', conceptId: 'c4', difficulty: 'medium', about: 'corporate, business and functional strategy', facts: LEVELS, hints: ['Which question does each level answer?'] });
 
-export const natureTemplates: Template[] = atTwoMarks([nature, strategicOrDaily, drivers, natureTf, pieces, weak, level, levelFacts, levelStatements]);
+type Direction = 'field' | 'chain' | 'keep' | 'cut';
+export const DIRECTION_ITEMS = [
+  item<Direction>('A cement maker builds and runs four hospitals.', 'field', 'chain', 'Hospitals are a new field with other services and other buyers.'),
+  item<Direction>('A tea company starts to make school bags for children.', 'field', 'chain', 'Bags have nothing in common with tea, neither in the making nor in the buyers.'),
+  item<Direction>('A shipping group buys a firm that writes computer games.', 'field', 'chain', 'The purchase takes the group into a field far from ships. The acquisition is only the means.'),
+  item<Direction>('A bicycle maker founds a company that sells life insurance.', 'field', 'chain', 'Insurance is another trade with other rules and other skills.'),
+  item<Direction>('A biscuit maker buys the flour mill that supplies it.', 'chain', 'field', 'It takes over an earlier stage of its own trade: a step backward in the chain, by an acquisition.'),
+  item<Direction>('A weaving mill that sold its saris to dealers opens shops of its own for them.', 'chain', 'field', 'It takes over a later stage of its own trade: a step forward, towards the buyer.'),
+  item<Direction>('A steel works opens an iron-ore mine to feed its own furnaces.', 'chain', 'field', 'The mine is an earlier stage of the way from ore to steel.'),
+  item<Direction>('A dairy takes over the dealer that used to bring its milk to the shops.', 'chain', 'field', 'Bringing the milk to the shops is a later stage of the dairy’s own trade.'),
+  item<Direction>('After a good year, a hotel group decides to add no house and to close none until the new tax rules are clear.', 'keep', 'cut', 'The group waits and keeps its size.'),
+  item<Direction>('A group will keep its five companies, their markets and their shares of the money as they are for three years.', 'keep', 'cut', 'Fields and size stay the same by choice.'),
+  item<Direction>('A printing firm is content with its size. It serves the same buyers with the same goods and replaces machines only as they wear out.', 'keep', 'cut', 'The firm neither enlarges its business nor gives up any of it.'),
+  item<Direction>('The owners of a rope works turn down two offers of other firms for sale, as the works runs well and the market is calm.', 'keep', 'field', 'They refuse to grow and go on as before.'),
+  item<Direction>('A group sells its airline, which has lost money for six years, and pays back loans with the price.', 'cut', 'keep', 'The group gives up a business to stop a loss. Such a sale is called a divestment.'),
+  item<Direction>('A shoe maker closes eleven of its thirty shops and gives up sandals.', 'cut', 'keep', 'The firm becomes smaller on purpose.'),
+  item<Direction>('A car group leaves three countries in which it sells too little, and puts nothing in their place.', 'cut', 'keep', 'The group withdraws from a part of its markets.'),
+  item<Direction>('A media group closes its two weekly papers and dismisses their staff.', 'cut', 'keep', 'A part of the group is given up.'),
+];
+const direction = classifyTemplate<Direction>({
+  id: 'S01.which-direction', conceptId: 'c4', difficulty: 'medium', items: DIRECTION_ITEMS,
+  cats: {
+    field: { label: 'Growth by diversification', means: 'Diversification takes a group into a new field, with other products for other buyers.' },
+    chain: { label: 'Growth by vertical integration', means: 'Vertical integration takes over an earlier or later stage of the firm’s own trade.' },
+    keep: { label: 'Stability', means: 'With stability, a group keeps its fields and its size as they are.' },
+    cut: { label: 'Retrenchment', means: 'With retrenchment, a group cuts back by closing or selling something.' },
+  },
+  ask: 'Which direction of corporate strategy does this show?',
+  hints: ['Does the business become larger, stay the same or become smaller? If larger: in a new field, or along its own chain from input to buyer?'],
+});
+
+export const natureTemplates: Template[] = atTwoMarks([nature, strategicOrDaily, drivers, natureTf, pieces, weak, level, levelFacts, levelStatements, direction]);

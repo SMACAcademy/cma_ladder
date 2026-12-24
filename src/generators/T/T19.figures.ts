@@ -3,6 +3,7 @@
  * by the longest-task rule, efficiency and balance delay, idle time and its cost, and the slowest station. Each
  * `check` reads the printed tables and works the plan again on a list sorted by time.
  */
+import { toDecimals } from '@/engine/math/round';
 import { table } from '@/content/rich';
 import { assignTasks, balanceDelay, efficiency, followersOf, leastStations, openTasks, type LineTask, type Station } from '@/engine/operations/balancing';
 import type { McqQuestion } from '@/content/types';
@@ -102,7 +103,7 @@ const least = figureTemplate({
       text: `All tasks on one unit at ${l.firm} take ${content} seconds together. The line is to bring out ${hourly} ${l.goods} an hour. How many stations are needed at least?`,
       conventions: ['Each station has one worker.'],
       hints: ['Find the cycle time first. What does it mean if the division leaves a rest?'],
-      working: [{ title: 'Cycle time', text: `3,600 ÷ ${hourly} = ${sec} seconds` }, { title: 'Stations', text: `${content} ÷ ${sec} = ${(content / sec).toFixed(2)}, rounded up: ${n}` }],
+      working: [{ title: 'Cycle time', text: `3,600 ÷ ${hourly} = ${sec} seconds` }, { title: 'Stations', text: `${content} ÷ ${sec} = ${toDecimals(content / sec, 2)}, rounded up: ${n}` }],
       explanation: `${NUMBER[n - 1] === undefined ? '' : cap(NUMBER[n - 1] as string)} stations have ${(n - 1) * sec} seconds in a cycle, and ${content} are needed. So there must be at least ${NUMBER[n]}. The real plan may need more, as tasks cannot be cut up freely.`,
       answer: n,
       errors: [
@@ -390,8 +391,8 @@ const eff = figureTemplate({
     return {
       text: `The work on one unit at ${l.firm} takes ${content} seconds. The line has ${NUMBER[n]} stations and a cycle time of ${sec} seconds. What is its efficiency?`,
       hints: ['How many seconds of station time are paid for each unit?'],
-      working: [{ title: 'Paid time for a unit', text: `${n} × ${sec} = ${n * sec} seconds` }, { title: 'Efficiency', text: `${content} ÷ ${n * sec} = ${e.toFixed(1)}%` }],
-      explanation: `For each unit, ${NUMBER[n]} stations are paid for ${sec} seconds each, ${n * sec} in all. Work fills ${content} of them: ${e.toFixed(1)}%.`,
+      working: [{ title: 'Paid time for a unit', text: `${n} × ${sec} = ${n * sec} seconds` }, { title: 'Efficiency', text: `${content} ÷ ${n * sec} = ${toDecimals(e, 1)}%` }],
+      explanation: `For each unit, ${NUMBER[n]} stations are paid for ${sec} seconds each, ${n * sec} in all. Work fills ${content} of them: ${toDecimals(e, 1)}%.`,
       answer: e,
       errors: [
         err(100 - e, 'Gave the share that is lost.', 'This is the balance delay. Efficiency is the share that is used.', true),
@@ -429,9 +430,9 @@ const delay = figureTemplate({
       working: [
         { title: 'Cycle time', text: `the slowest station: ${sec} seconds` },
         { title: 'Work', text: `${loads.join(' + ')} = ${content}` },
-        { title: 'Balance delay', text: `(${n} × ${sec} − ${content}) ÷ (${n} × ${sec}) = ${n * sec - content} ÷ ${n * sec} = ${d.toFixed(1)}%` },
+        { title: 'Balance delay', text: `(${n} × ${sec} − ${content}) ÷ (${n} × ${sec}) = ${n * sec - content} ÷ ${n * sec} = ${toDecimals(d, 1)}%` },
       ],
-      explanation: `Of ${n * sec} seconds paid for each unit, ${n * sec - content} are idle: ${d.toFixed(1)}%. The efficiency is the rest, ${(100 - d).toFixed(1)}%.`,
+      explanation: `Of ${n * sec} seconds paid for each unit, ${n * sec - content} are idle: ${toDecimals(d, 1)}%. The efficiency is the rest, ${toDecimals(100 - d, 1)}%.`,
       answer: d,
       errors: [
         err(100 - d, 'Gave the efficiency.', 'The balance delay is the share of idle time.', true),
@@ -473,9 +474,9 @@ const effOfPlan = figureTemplate({
       working: [
         { title: 'Cycle time', text: `3,600 ÷ ${hourly} = ${sec} seconds` },
         { title: 'Plan', text: stationsText(plan) },
-        { title: 'Efficiency', text: `${content} ÷ (${N} × ${sec}) = ${e.toFixed(1)}%` },
+        { title: 'Efficiency', text: `${content} ÷ (${N} × ${sec}) = ${toDecimals(e, 1)}%` },
       ],
-      explanation: `The plan needs ${NUMBER[N]} stations. For each unit, ${N} × ${sec} = ${N * sec} seconds are paid for and ${content} are used: ${e.toFixed(1)}%.`,
+      explanation: `The plan needs ${NUMBER[N]} stations. For each unit, ${N} × ${sec} = ${N * sec} seconds are paid for and ${content} are used: ${toDecimals(e, 1)}%.`,
       answer: e,
       errors: [
         N > low ? err((100 * content) / (low * sec), 'Used the lowest number of stations.', `By the rule the plan needs ${NUMBER[N]} stations, not ${NUMBER[low]}.`, true) : err(100 - e, 'Gave the balance delay.', 'Efficiency is the share of the paid time that is used.', true),
@@ -624,7 +625,7 @@ const parallel = figureTemplate({
       text: `One task at ${l.firm} takes ${task} seconds and cannot be split or speeded up. The line must bring out ${hourly} ${l.goods} an hour. How many equal places side by side are needed for this task?`,
       conventions: ['Each place works on a unit of its own from start to end.'],
       hints: ['How many units can one place finish in an hour?'],
-      working: [{ title: 'Cycle time', text: `3,600 ÷ ${hourly} = ${sec} seconds` }, { title: 'Places', text: `${task} ÷ ${sec} = ${(task / sec).toFixed(2)}, rounded up: ${n}` }],
+      working: [{ title: 'Cycle time', text: `3,600 ÷ ${hourly} = ${sec} seconds` }, { title: 'Places', text: `${task} ÷ ${sec} = ${toDecimals(task / sec, 2)}, rounded up: ${n}` }],
       explanation: `A unit is due every ${sec} seconds, and one place is busy with a unit for ${task}. With ${NUMBER[n]} places, one becomes free every ${String(Math.round((10 * task) / n) / 10)} seconds on average, and this is quick enough.`,
       answer: n,
       errors: [

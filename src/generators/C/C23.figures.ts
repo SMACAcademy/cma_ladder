@@ -3,6 +3,7 @@
  * periods, readings from charts, several products, and changes in price, cost or volume. Each `check`
  * works the figure again from the printed question.
  */
+import { toDecimals } from '@/engine/math/round';
 import { table } from '@/content/rich';
 import { isWhole } from '@/engine/math/money';
 import { pvFromPeriods, pvRatio, salesFor, unitsFor } from '@/engine/costing/marginal';
@@ -13,7 +14,7 @@ import { twoMarks } from './C22.shared';
 
 const SAME = 'Price, variable cost per unit and total fixed cost do not change.';
 const RATIOS = [20, 24, 25, 30, 32, 35, 36, 40, 45] as const;
-const pct = (n: number) => `${isWhole(n) ? n : n.toFixed(2)}%`;
+const pct = (n: number) => `${isWhole(n) ? n : toDecimals(n, 2)}%`;
 const whole = (...xs: number[]) => xs.every((x) => isWhole(x) && x > 0);
 
 // ---------------------------------------------------------------- P/V ratio
@@ -38,9 +39,9 @@ const ratioPerUnit = figureTemplate({
       hints: ['Is the commission fixed or variable?'],
       working: [
         { title: 'Variable cost', text: `${rupees(material)} + ${rupees(wages)} + ${rupees(fee)} commission = ${rupees(variable)}` },
-        { title: 'P/V ratio', text: `(${rupees(price)} − ${rupees(variable)}) ÷ ${rupees(price)} × 100 = ${answer.toFixed(2)}%` },
+        { title: 'P/V ratio', text: `(${rupees(price)} − ${rupees(variable)}) ÷ ${rupees(price)} × 100 = ${toDecimals(answer, 2)}%` },
       ],
-      explanation: `Contribution of ${rupees(price - variable)} on a price of ${rupees(price)} is ${answer.toFixed(2)}%.`,
+      explanation: `Contribution of ${rupees(price - variable)} on a price of ${rupees(price)} is ${toDecimals(answer, 2)}%.`,
       answer,
       errors: [
         err(pvRatio(price, variable - fee), 'Left out the commission.', 'It moves with sales, so it is a variable cost.', true),

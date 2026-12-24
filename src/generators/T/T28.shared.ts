@@ -1,4 +1,5 @@
 /** T28 shared pieces: machines that wear out, items that fail suddenly, clean figures for both, and readers of the printed tables. */
+import { toDecimals } from '@/engine/math/round';
 import type { McqQuestion, Table } from '@/content/types';
 import { table } from '@/content/rich';
 import { cheapest, failures, meanLife, yearlyAverages, type AverageRow, type Wear } from '@/engine/operations/replacement';
@@ -141,7 +142,7 @@ export const GROUP = 'All are replaced together at the end of the period, whatev
 /** '312', '46.5', '12,000'. */
 export const short = (n: number, dp = 2): string => {
   const v = Math.round(n * 10 ** dp) / 10 ** dp;
-  const [w = '0', f] = v.toFixed(dp).split('.');
+  const [w = '0', f] = toDecimals(v, dp).split('.');
   const tail = (f ?? '').replace(/0+$/, '');
   return `${count(Number(w))}${tail === '' ? '' : `.${tail}`}`;
 };

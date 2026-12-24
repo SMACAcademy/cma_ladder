@@ -1,4 +1,5 @@
 /** C31.d1 and C31.d2: a statement of profit by customer with a change of terms, and the used and unused capacity of an activity. */
+import { toDecimals } from '@/engine/math/round';
 import { capacityCost } from '@/engine/costing/abc';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
@@ -195,7 +196,7 @@ function buildCapacity(rng: Rng): DeskSheet | null {
       },
       { text: `**(b) A rate on the work dealt with**\n${inr(cap.supplied)} ÷ ${num(used)} = ${inr(wrong)}. This is ${inr(wrong - cap.rate)} more, because it loads each ${x.one} with the cost of idle time. If the number falls again, the rate goes up, although the work on one ${x.one} is the same. Prices based on it would rise just when business is slack, and nobody would be asked about the idle capacity.` },
       {
-        text: `**(c) Saving next year**\nNumber: ${num(used)} × ${100 - down}% = ${num(later)}. Staff needed: ${num(later)} ÷ ${num(each)} = ${(later / each).toFixed(2)}, so ${need}. Posts freed: ${staff} − ${need} = ${freed}.`,
+        text: `**(c) Saving next year**\nNumber: ${num(used)} × ${100 - down}% = ${num(later)}. Staff needed: ${num(later)} ÷ ${num(each)} = ${toDecimals(later / each, 2)}, so ${need}. Posts freed: ${staff} − ${need} = ${freed}.`,
         tables: [
           statement('Net saving in a year', ['Amount (₹)'], [
             [`Pay: ${freed} × ${inr(pay)}`, freed * pay],

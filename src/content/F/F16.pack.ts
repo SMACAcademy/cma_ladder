@@ -2,6 +2,7 @@
  * F16 Cost of debt, preference shares, equity and retained earnings: the topic pack. One company raises money from every
  * source, and each cost is worked by the short formula, by yield or by the approach that its facts allow.
  */
+import { toDecimals } from '@/engine/math/round';
 import { capmCost, growthCost, interestAfterTax, perpetualCost, redeemableCost, retainedCost } from '@/engine/finance/capital';
 import { annuityFactor, interpolatedRate, pvFactor } from '@/engine/finance/investment';
 import { cardMaker, handWritten, hwIds, lessonChecks, type WrittenQuestion } from '../C/costing.helpers';
@@ -40,7 +41,7 @@ export const COSTS = {
   capm: capmCost(m.free, m.beta, m.market),
   retained: retainedCost(growthCost(e.next, e.price, e.growth), h.tax, h.brokerage),
 } as const;
-const f2 = (x: number) => `${x.toFixed(2)}%`;
+const f2 = (x: number) => `${toDecimals(x, 2)}%`;
 
 const twoMarks = (q: Question): Question => ({ ...q, marks: 2 });
 
@@ -112,7 +113,7 @@ const lesson: LessonBlock[] = [
     table: {
       caption: 'What the payments are worth today (₹)',
       head: ['Rate', '₹ 7 a year for 6 years', '₹ 100 in year 6', 'Total'],
-      rows: [8, 9].map((x) => [`${x}%`, `7 × ${annuityFactor(x, 6, 3).toFixed(3)} = ${(7 * annuityFactor(x, 6, 3)).toFixed(2)}`, `100 × ${pvFactor(x, 6, 3).toFixed(3)} = ${(100 * pvFactor(x, 6, 3)).toFixed(2)}`, valueAt(x).toFixed(2)]),
+      rows: [8, 9].map((x) => [`${x}%`, `7 × ${toDecimals(annuityFactor(x, 6, 3), 3)} = ${toDecimals(7 * annuityFactor(x, 6, 3), 2)}`, `100 × ${toDecimals(pvFactor(x, 6, 3), 3)} = ${toDecimals(100 * pvFactor(x, 6, 3), 2)}`, toDecimals(valueAt(x), 2)]),
     },
   },
   {

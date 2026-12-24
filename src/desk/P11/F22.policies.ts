@@ -1,4 +1,5 @@
 /** F22.d2: three levels of current assets, their return and risk. F22.d3: three ways to finance a seasonal need. */
+import { toDecimals } from '@/engine/math/round';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
 import { agrees, clean, figure, grab, inr, noted, pickCompany, rupeeCheck, statement, step, unitsFor } from './F23.kit';
@@ -6,7 +7,7 @@ import { agrees, clean, figure, grab, inr, noted, pickCompany, rupeeCheck, state
 const unitOf = unitsFor('F22');
 const L = 1_00_000;
 const lakhs = (x: number) => inr(x * L);
-const two = (x: number) => x.toFixed(2);
+const two = (x: number) => toDecimals(x, 2);
 type Three = readonly [number, number, number];
 const PLANS = ['Aggressive', 'Moderate', 'Conservative'] as const;
 

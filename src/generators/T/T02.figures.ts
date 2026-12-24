@@ -2,6 +2,7 @@
  * T02 figure templates: moving and weighted averages, exponential smoothing, trend and causal lines, seasonal relatives
  * and the size of forecast errors. Each `check` works from the printed question by another route than the generator.
  */
+import { toDecimals } from '@/engine/math/round';
 import { table } from '@/content/rich';
 import { centredAverages, fitLine, forecastErrors, movingAverage, onLine, seasonalRelatives, smooth, weightedAverage } from '@/engine/operations/forecast';
 import type { Template } from '../api';
@@ -66,14 +67,14 @@ const weighted = figureTemplate({
     const [x1, x2, x3] = xs as [number, number, number];
     if (Math.min(Math.abs(x1 - x2), Math.abs(x2 - x3), Math.abs(x1 - x3)) < 60) return null;
     return {
-      text: `${s.firm} forecasts its sales of ${s.goods} by a weighted average of three months. The weights are ${w[2].toFixed(2)} for ${at(m.past, 2)}, ${w[1].toFixed(2)} for ${at(m.past, 1)} and ${w[0].toFixed(2)} for ${at(m.past, 0)}. What is the forecast for ${m.next}?`,
+      text: `${s.firm} forecasts its sales of ${s.goods} by a weighted average of three months. The weights are ${toDecimals(w[2], 2)} for ${at(m.past, 2)}, ${toDecimals(w[1], 2)} for ${at(m.past, 1)} and ${toDecimals(w[0], 2)} for ${at(m.past, 0)}. What is the forecast for ${m.next}?`,
       tables: [salesTable(m.past, xs)],
       hints: ['Give each month its own weight. The weights are listed from the latest month to the oldest.'],
       working: [{ title: 'Weigh and add', text: `${w[2]} × ${count(x3)} + ${w[1]} × ${count(x2)} + ${w[0]} × ${count(x1)} = ${dec(w[2] * x3)} + ${dec(w[1] * x2)} + ${dec(w[0] * x1)}` }, { title: 'Forecast', text: `${count(answer)} units. The weights add to 1, so nothing is divided.` }],
       explanation: `The latest month counts most. The forecast is ${count(answer)} units.`,
       answer,
       errors: [
-        err(weightedAverage(xs, [w[2], w[1], w[0]]), 'Gave the largest weight to the oldest month.', `The question gives ${w[2].toFixed(2)} to ${at(m.past, 2)}, the latest month.`, true),
+        err(weightedAverage(xs, [w[2], w[1], w[0]]), 'Gave the largest weight to the oldest month.', `The question gives ${toDecimals(w[2], 2)} to ${at(m.past, 2)}, the latest month.`, true),
         err(mean(xs), 'Took the simple average.', 'That gives a third to each month and leaves the weights out.'),
         err(weightedAverage(xs, [w[1], w[0], w[2]]), 'Exchanged the two smaller weights.', 'Match each weight with the month named beside it.'),
         err(answer / 3, 'Divided by 3 at the end.', 'The weights already add to 1.'),
@@ -147,7 +148,7 @@ const smoothOnce = figureTemplate({
         err(old - alpha * gap, 'Corrected in the wrong direction.', `Sales were ${gap > 0 ? 'higher' : 'lower'} than the forecast, so the new forecast is ${gap > 0 ? 'higher' : 'lower'} too.`),
         err((old + actual) / 2, 'Took the average of forecast and sales.', 'That is right only for a constant of 0.5.'),
         err(actual, 'Repeated the latest sales.', 'That is right only for a constant of 1.'),
-        err(old + gap * alpha * 2, 'Corrected twice the share.', `Only ${alpha} of the error is carried over.`),
+        err(old + gap, 'Corrected the whole error.', `Only ${alpha} of the error is carried over.`),
       ],
     };
   },
@@ -211,15 +212,15 @@ const constantBehind = figureTemplate({
     return {
       text: `${s.firm} uses exponential smoothing. For ${month} it had forecast ${count(old)} ${s.goods}, and ${count(actual)} were sold. The forecast for ${m.next} is ${count(next)}. Which smoothing constant is used?`,
       hints: ['Which part of the error has been carried into the new forecast?'],
-      working: [{ title: 'Error of the old forecast', text: `${count(actual)} − ${count(old)} = ${signed(gap)}` }, { title: 'Change of the forecast', text: `${count(next)} − ${count(old)} = ${signed(next - old)}` }, { title: 'Constant', text: `${count(Math.abs(next - old))} ÷ ${count(Math.abs(gap))} = ${alpha.toFixed(2)}` }],
-      explanation: `The forecast moved by ${count(Math.abs(next - old))} of an error of ${count(Math.abs(gap))}. So the constant is ${alpha.toFixed(2)}.`,
+      working: [{ title: 'Error of the old forecast', text: `${count(actual)} − ${count(old)} = ${signed(gap)}` }, { title: 'Change of the forecast', text: `${count(next)} − ${count(old)} = ${signed(next - old)}` }, { title: 'Constant', text: `${count(Math.abs(next - old))} ÷ ${count(Math.abs(gap))} = ${toDecimals(alpha, 2)}` }],
+      explanation: `The forecast moved by ${count(Math.abs(next - old))} of an error of ${count(Math.abs(gap))}. So the constant is ${toDecimals(alpha, 2)}.`,
       answer: alpha,
       errors: [
         err(1 - alpha, 'Gave the weight of the old forecast.', 'The constant is the share of the error that is corrected, and the rest stays with the old forecast.', true),
-        err(Math.abs(next - old) / Math.abs(next - actual), 'Divided the change by the error that is left.', 'The change is compared with the whole error of the old forecast.'),
-        err(alpha / 2, 'Took half of the share.', 'The change is divided by the error once.'),
-        err((alpha + 1) / 2, 'Went half of the way to 1.', 'The change is divided by the whole error.'),
-        err(Math.abs(alpha - 0.1), 'Made a slip in the division.', 'Check: constant × error must give the change of the forecast.'),
+        ...(alpha < 0.5 ? [err(Math.abs(next - old) / Math.abs(next - actual), 'Divided the change by the error that is left.', 'The change is compared with the whole error of the old forecast.')] : []),
+        err(Math.abs(next - old) / old, 'Compared the change with the old forecast.', 'The constant is a share of the error, and not of the forecast.'),
+        err(Math.abs(next - old) / actual, 'Compared the change with the sales.', 'The constant is a share of the error, and not of the sales.'),
+        err(Math.abs(gap) / old, 'Gave the error as a share of the old forecast.', 'The question asks which part of the error was corrected.'),
       ],
     };
   },
@@ -404,9 +405,9 @@ const strongest = computedTextTemplate({
     const why = 'Divide the sales of each quarter by its relative, and compare the results.';
     return {
       text: `The table shows what ${s.firm} sold in the four quarters of last year, and the seasonal relatives (average quarter = 1.00). In which quarter was business best **once the season is taken out**, and what is the figure of that quarter without the season?`,
-      tables: [table(['Quarter', 'Units sold', 'Seasonal relative'], xs.map((x, i) => [QUARTERS[i] as string, count(x), ((r[i] as number) / 100).toFixed(2)]))],
+      tables: [table(['Quarter', 'Units sold', 'Seasonal relative'], xs.map((x, i) => [QUARTERS[i] as string, count(x), toDecimals((r[i] as number) / 100, 2)]))],
       hints: ['Divide each figure by its relative.'],
-      working: xs.map((x, i) => ({ title: QUARTERS[i] as string, text: `${count(x)} ÷ ${((r[i] as number) / 100).toFixed(2)} = ${count(level[i] as number)}` })),
+      working: xs.map((x, i) => ({ title: QUARTERS[i] as string, text: `${count(x)} ÷ ${toDecimals((r[i] as number) / 100, 2)} = ${count(level[i] as number)}` })),
       explanation: `${say(best)}. ${QUARTERS[seen]} sold most, but it is always a strong quarter.`,
       correct: say(best),
       errors: [
@@ -450,8 +451,8 @@ const relativeOf = figureTemplate({
       tables: [table(['Year', ...QUARTERS, 'Total'], years.map((y, k) => [String(start + k), ...y.map(String), String(sum(y))]))],
       conventions: ['An average quarter has a relative of 1.00.', TWO_PLACES.roundingNote],
       hints: [`Compare the average of ${QUARTERS[i]} with the average of all twelve quarters.`],
-      working: [{ title: `Average of ${QUARTERS[i]}`, text: `(${col.join(' + ')}) ÷ 3 = ${dec(sum(col) / 3)}` }, { title: 'Average of all quarters', text: `${count(total)} ÷ 12 = ${dec(total / 12)}` }, { title: 'Relative', text: `${dec(sum(col) / 3)} ÷ ${dec(total / 12)} = ${answer.toFixed(2)}` }],
-      explanation: `${QUARTERS[i]} sells ${answer.toFixed(2)} times as much as an average quarter.`,
+      working: [{ title: `Average of ${QUARTERS[i]}`, text: `(${col.join(' + ')}) ÷ 3 = ${dec(sum(col) / 3)}` }, { title: 'Average of all quarters', text: `${count(total)} ÷ 12 = ${dec(total / 12)}` }, { title: 'Relative', text: `${dec(sum(col) / 3)} ÷ ${dec(total / 12)} = ${toDecimals(answer, 2)}` }],
+      explanation: `${QUARTERS[i]} sells ${toDecimals(answer, 2)} times as much as an average quarter.`,
       answer,
       errors: [
         err(answer / 4, 'Compared the quarter with the whole year.', 'The relative compares it with an average quarter. That is a quarter of the year.', true),
@@ -489,10 +490,10 @@ const trendAndSeason = figureTemplate({
     const [first, next] = [2026 - past / 4, 2026];
     return {
       text: `From the quarterly sales of ${first} to 2025, the planner of ${s.firm} has worked out the trend of the sales of ${s.goods}: T = ${count(a)} + ${b}t units, with t = 1 for the first quarter of ${first}. The table gives the seasonal relatives. What is the forecast for **${QUARTERS[i]} of ${next}**?`,
-      tables: [table(['Quarter', 'Seasonal relative'], r.map((x, k) => [QUARTERS[k] as string, (x / 100).toFixed(2)]))],
+      tables: [table(['Quarter', 'Seasonal relative'], r.map((x, k) => [QUARTERS[k] as string, toDecimals(x / 100, 2)]))],
       conventions: ['The parts of the series are multiplied.'],
       hints: [`How many quarters lie between the first quarter of ${first} and this one? Count both.`, 'Read the trend, then put the season in.'],
-      working: [{ title: 'Number of the quarter', text: `${past / 4} years have ${past} quarters, so t = ${past} + ${i + 1} = ${t}` }, { title: 'Trend', text: `${count(a)} + ${b} × ${t} = ${count(trend)}` }, { title: 'With the season', text: `${count(trend)} × ${(rel / 100).toFixed(2)} = ${count(answer)}` }],
+      working: [{ title: 'Number of the quarter', text: `${past / 4} years have ${past} quarters, so t = ${past} + ${i + 1} = ${t}` }, { title: 'Trend', text: `${count(a)} + ${b} × ${t} = ${count(trend)}` }, { title: 'With the season', text: `${count(trend)} × ${toDecimals(rel / 100, 2)} = ${count(answer)}` }],
       explanation: `The trend stands at ${count(trend)}, and the season makes it ${count(answer)} units.`,
       answer,
       errors: [
@@ -574,8 +575,8 @@ const madOf = figureTemplate({
       text: `What is the mean absolute deviation of the forecasts of ${s.firm}?`,
       tables: [table(['Month', 'Forecast (units)', 'Actual (units)'], m.past.map((p, i) => [p, count(forecast[i] as number), count(actual[i] as number)]))],
       hints: ['How far off was each forecast, whether too high or too low?'],
-      working: [{ title: 'Errors, actual − forecast', text: errors.map(signed).join(', ') }, { title: 'Without the signs', text: `${errors.map(Math.abs).join(' + ')} = ${sum(errors.map(Math.abs))}` }, { title: 'Average', text: `${sum(errors.map(Math.abs))} ÷ 5 = ${mad.toFixed(1)}` }],
-      explanation: `On average a forecast was off by ${mad.toFixed(1)} units, in one direction or the other.`,
+      working: [{ title: 'Errors, actual − forecast', text: errors.map(signed).join(', ') }, { title: 'Without the signs', text: `${errors.map(Math.abs).join(' + ')} = ${sum(errors.map(Math.abs))}` }, { title: 'Average', text: `${sum(errors.map(Math.abs))} ÷ 5 = ${toDecimals(mad, 1)}` }],
+      explanation: `On average a forecast was off by ${toDecimals(mad, 1)} units, in one direction or the other.`,
       answer: mad,
       errors: [
         err(Math.abs(bias), 'Added the errors with their signs.', 'Errors of different signs then cancel out. That gives the bias.', true),

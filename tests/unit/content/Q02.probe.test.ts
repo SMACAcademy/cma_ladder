@@ -3,6 +3,7 @@
  * report, by routes that share nothing with the generators. Also sweeps every branch, the wrong
  * options of the rounded templates, and the stems removed for being too close to published ones.
  */
+import { toDecimals } from '@/engine/math/round';
 import { describe, expect, it } from 'vitest';
 import type { McqQuestion } from '@/content/types';
 import { buildQuestion, type Template } from '@/generators/api';
@@ -225,7 +226,7 @@ describe('Q02 probe: answers from the printed text', () => {
 
   each('change-base-with-given-logs', (x) => {
     const m = /find log([₀-₉]+) (\d+)\./.exec(x.prompt.text);
-    expect((L(Number(m?.[2])) / L(sub(m?.[1] ?? ''))).toFixed(2)).toBe(ans(x));
+    expect(toDecimals(L(Number(m?.[2])) / L(sub(m?.[1] ?? '')), 2)).toBe(ans(x));
   });
 
   each('digits-from-the-characteristic', (x) => {
@@ -259,11 +260,11 @@ describe('Q02 probe: answers from the printed text', () => {
     const a = value(ans(x)) ?? NaN;
     expect(a).toBeCloseTo(Number(m?.[4]) / Number(m?.[3]), 1);
     // Printed logs and true logs give one answer, so no second figure is defensible.
-    expect((Math.log(Number(m?.[2])) / Math.log(Number(m?.[1]))).toFixed(1)).toBe(a.toFixed(1));
+    expect(toDecimals(Math.log(Number(m?.[2])) / Math.log(Number(m?.[1])), 1)).toBe(toDecimals(a, 1));
     const g = Number(m?.[1]);
     const k = Number(m?.[2]);
-    const slips = [(k - 1) / (g - 1), Number(m?.[4]) / (g - 1), L(k + 1) / Number(m?.[3])].map((v) => v.toFixed(1));
-    for (const o of wrong(x)) expect(slips).toContain((value(o) ?? NaN).toFixed(1));
+    const slips = [(k - 1) / (g - 1), Number(m?.[4]) / (g - 1), L(k + 1) / Number(m?.[3])].map((v) => toDecimals(v, 1));
+    for (const o of wrong(x)) expect(slips).toContain(toDecimals(value(o) ?? NaN, 1));
   });
 
   each('cube-of-index-sum', (x) => {

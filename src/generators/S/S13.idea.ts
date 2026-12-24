@@ -3,7 +3,7 @@ import type { Template } from '../api';
 import { atTwoMarks, classifyTemplate, fact, factTemplate, item, pickTemplate, scene, sceneTemplate, statementsTemplate, tfTemplate, type Fact, type Scene } from './S01.kit';
 
 export const IDEA: Fact[] = [
-  fact('Re-engineering asks how a process would look if the firm began afresh.', 'Re-engineering asks how each present step could be done a little faster.', 'Speeding up present steps is improvement. Re-engineering first asks whether the steps are needed at all.'),
+  fact('Re-engineering asks how a process would look if the firm began afresh.', 'Re-engineering asks how each present step could be done a little faster.', 'Speeding up present steps is improvement. Re-engineering, as Michael Hammer and James Champy describe it, first asks whether the steps are needed at all.'),
   fact('Re-engineering aims at leaps in cost, quality, service or speed.', 'Re-engineering aims at gains of one or two per cent a year.', 'For small gains, a gentler method is enough and less risky.'),
   fact('Re-engineering looks at a process from beginning to end.', 'Re-engineering looks at one department at a time.', 'Most of the time is lost between departments, where work is handed on and waits.'),
   fact('Re-engineering is a way to carry out a strategy, for example a turnaround.', 'Re-engineering is one of the types of organisation structure.', 'It changes how work flows. Functional or matrix are types of structure.'),
@@ -32,7 +32,7 @@ const marks = classifyTemplate<Mark>({
     dramatic: { label: 'Dramatic', means: 'Dramatic refers to the size of the gain: a leap and not a small step.' },
     process: { label: 'Process', means: 'Process means looking at the whole chain of steps up to the customer, not at one desk or department.' },
   },
-  ask: 'Re-engineering can be described by four words: fundamental, radical, dramatic, process. Which of them does this sentence express above all?',
+  ask: 'Hammer and Champy describe re-engineering by four words: fundamental, radical, dramatic, process. Which of them does this sentence express above all?',
   hints: ['Asking why, designing anew, size of the gain, or the whole chain?'],
   items: [
     item('“Before we speak of faster invoices: why do we write invoices at all?”', 'fundamental', 'radical', 'It questions the purpose of the work.'),

@@ -2,6 +2,7 @@
  * D03 Data processing and organisation: the topic pack, a theory topic with some figures. Ways of processing, its
  * functions, the classification of data for safety, organising data, uses in finance, and ten distributions.
  */
+import { toDecimals } from '@/engine/math/round';
 import { cardMaker, handWritten, hwIds, lessonChecks, type WrittenQuestion } from '../C/costing.helpers';
 import { cardsLevel, definePack, lessonLevel, questionLevel } from '../pack';
 import type { Concept, LessonBlock, Question } from '../types';
@@ -123,9 +124,9 @@ const lesson: LessonBlock[] = [
       '',
       'The number of loans is fixed, the chance is the same, and one loan does not affect another. So the **binomial** fits: P(x) = nCx × p^x × (1 − p)^(n − x).',
       '',
-      `**None fails:** 0.9^5 = ${none.toFixed(4)}. **Exactly one fails:** 5 × 0.1 × 0.9^4 = ${one.toFixed(4)}. The 5 stands for the five loans that may be the one.`,
+      `**None fails:** 0.9^5 = ${toDecimals(none, 4)}. **Exactly one fails:** 5 × 0.1 × 0.9^4 = ${toDecimals(one, 4)}. The 5 stands for the five loans that may be the one.`,
       '',
-      `**Two or more:** 1 − ${none.toFixed(4)} − ${one.toFixed(4)} = **${twoOrMore.toFixed(4)}**, or about 8%.`,
+      `**Two or more:** 1 − ${toDecimals(none, 4)} − ${toDecimals(one, 4)} = **${toDecimals(twoOrMore, 4)}**, or about 8%.`,
       '',
       'If all five borrowers worked in one factory, they might fail together. Then the trials are not independent, and the true chance of several failures is higher.',
     ].join('\n'),
@@ -133,9 +134,9 @@ const lesson: LessonBlock[] = [
       caption: 'Other chances with the same care',
       head: ['Question', 'Working', 'Result'],
       rows: [
-        ['Calls succeed with a chance of 0.2. First sale at call 3?', '0.8 × 0.8 × 0.2', (0.8 * 0.8 * 0.2).toFixed(3)],
+        ['Calls succeed with a chance of 0.2. First sale at call 3?', '0.8 × 0.8 × 0.2', toDecimals(0.8 * 0.8 * 0.2, 3)],
         ['2 calls an hour on average, e^(−2) = 0.1353. No call in an hour?', 'e^(−2)', '0.135'],
-        ['2 wrong bills in 10. None among 3 drawn, none put back?', '8/10 × 7/9 × 6/8', ((8 * 7 * 6) / 720).toFixed(3)],
+        ['2 wrong bills in 10. None among 3 drawn, none put back?', '8/10 × 7/9 × 6/8', toDecimals((8 * 7 * 6) / 720, 3)],
       ],
     },
   },

@@ -94,7 +94,7 @@ const questions = (f: Firm): Part => ({
 });
 
 const loop = (f: Firm): Part => ({
-  ask: `(b) Show how ${f.name} could turn its data into an advantage, in a loop from the market to the digital world and back to the market. (3 marks)`,
+  ask: `(b) Show how ${f.name} could turn its data into an advantage, in a loop from the market to the digital world and back to the market (the PDP loop). (3 marks)`,
   title: '(b) From the market and back',
   points: [
     `**From the market.** Daily business leaves data behind. Here these are ${f.gives}. They have to be gathered at the source, put in order and protected.`,

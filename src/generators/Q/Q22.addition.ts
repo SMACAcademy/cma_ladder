@@ -4,6 +4,7 @@
  * one) and three-activity surveys. Each verify counts members of a pack, a list of numbers or a
  * notional group of 100 people instead of using the formula.
  */
+import { toDecimals } from '@/engine/math/round';
 import type { CommonError, McqQuestion } from '@/content/types';
 import { rich, table } from '@/content/rich';
 import type { Fraction } from '@/engine/math/fraction';
@@ -34,7 +35,7 @@ import {
 
 const TWO_DP = decimals(2);
 const hundredth = (h: number) => frac(h, 100);
-const p2 = (h: number) => (h / 100).toFixed(2);
+const p2 = (h: number) => toDecimals(h / 100, 2);
 
 // ---------------------------------------------------------------- a card that is A or B
 

@@ -1,4 +1,5 @@
 /** F20.d3: what the inflows earn when they are reinvested: ordinary and modified NPV, and modified IRR. */
+import { toDecimals } from '@/engine/math/round';
 import { modifiedInternalRate, pvFactors, terminalValue } from '@/engine/finance/investment';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
@@ -18,7 +19,7 @@ function build(rng: Rng): DeskSheet | null {
   const [npv, mnpv] = [pv - outlay, today - outlay];
   const mirr = modifiedInternalRate(outlay, flows, r);
   if (new Set(flows).size < 4 || mnpv < 8000 || npv - mnpv < 2000 || mirr - k < 0.6) return null;
-  const growth = [3, 2, 1, 0].map((p) => String(Number(((1 + r / 100) ** p).toFixed(6))));
+  const growth = [3, 2, 1, 0].map((p) => String(Number(toDecimals((1 + r / 100) ** p, 6))));
 
   return {
     prompt: {
@@ -39,7 +40,7 @@ function build(rng: Rng): DeskSheet | null {
       { text: '**(b) Terminal value**', tables: [
         closing(byYear([['Cash inflow (₹)', flows], ['Years of growth', ['3', '2', '1', '0']], [`Growth at ${r}%`, growth], ['Value at the end of year 4 (₹)', grown]]), ['**Terminal value**', '', '', '', `**${num(end)}**`]),
       ] },
-      { text: `**(c) Modified measures**\nToday the terminal value is worth ${inr(end)} × ${factorText(at(f, 3))} = ${inr(today)}.\nModified NPV = ${inr(today)} − ${inr(outlay)} = **${inr(mnpv)}**.\nEach rupee of outlay grows to ${num(end)} ÷ ${num(outlay)} = ${(end / outlay).toFixed(4)} in four years. The fourth root is ${(1 + mirr / 100).toFixed(4)}, so the modified IRR is **${mirr.toFixed(2)}%**.` },
+      { text: `**(c) Modified measures**\nToday the terminal value is worth ${inr(end)} × ${factorText(at(f, 3))} = ${inr(today)}.\nModified NPV = ${inr(today)} − ${inr(outlay)} = **${inr(mnpv)}**.\nEach rupee of outlay grows to ${num(end)} ÷ ${num(outlay)} = ${toDecimals(end / outlay, 4)} in four years. The fourth root is ${toDecimals(1 + mirr / 100, 4)}, so the modified IRR is **${toDecimals(mirr, 2)}%**.` },
       { text: `**(d) Comment**\nThe ordinary NPV takes the inflows as earning the cost of capital, ${k}%, once they are received. The modified NPV lets them earn only ${r}%. That lowers the result by ${inr(npv - mnpv)}.\nThe project should still go ahead. Even with the lower rate, the modified NPV is above nil and the modified IRR is above ${k}%.` },
     ],
     guide: [
@@ -48,7 +49,7 @@ function build(rng: Rng): DeskSheet | null {
       step(1, `Inflows grown for 3, 2, 1 and 0 years at ${r}%`),
       step(0.5, `Terminal value of ${inr(end)}`),
       step(1, `Terminal value brought back at ${k}%, and a modified NPV of ${inr(mnpv)}`),
-      step(1, `Modified IRR of ${mirr.toFixed(2)}%, from the fourth root`),
+      step(1, `Modified IRR of ${toDecimals(mirr, 2)}%, from the fourth root`),
       step(1, 'Reason for the gap: the rate at which inflows are reinvested'),
       step(1, 'Decision to go ahead, resting on both modified measures'),
     ],

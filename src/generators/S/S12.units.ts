@@ -246,7 +246,7 @@ export const TESTS: Fact[] = [
   fact('A vital contact that the structure strains needs a remedy.', 'A vital contact that the structure strains will sort itself out.', 'A go-between, a fixed budget or a common target can ease the strain.'),
   fact('What the corporate centre is good at should shape the structure.', 'The corporate centre should look the same in every firm.', 'A centre that spreads a skill needs the experts for it. One that only shares out money does not.'),
   fact('A sound chart still has to fit processes, relations and rewards.', 'A sound chart makes processes, relations and rewards unimportant.', 'These parts must support one another if the structure is to work.'),
-  fact('A tailor-made blend of structures can pass the tests better than a pure type.', 'Only a pure type of structure can pass the tests.', 'The tests ask about fit and not about purity.'),
+  fact('A tailor-made blend of structures can pass the tests better than a pure type.', 'Only a pure type of structure can pass the tests.', 'The nine tests of Michael Goold and Andrew Campbell ask about fit and not about purity.'),
 ];
 const tests = factTemplate({ id: 'S12.true-of-testing-a-structure', conceptId: 'c7', difficulty: 'easy', about: 'testing whether a structure is well designed', facts: TESTS, hints: ['A good structure fits strategy, people and bounds, and stays clear, lean and open to change.'] });
 

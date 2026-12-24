@@ -255,7 +255,7 @@ const SCENES: Scene[] = [
     wrong: [
       err('Gita’s, since the errors cancelled out over the six months', 'Judged by the sum of the errors.', 'In each month, stock was short or over by about 100 units.', true),
       err('Gita’s, since a sum of nil shows that there was no error', 'Took cancelled errors for no errors.', 'Plus and minus cancel out in a sum, but not in the store.'),
-      err('Both alike, since a sum of 30 over six months is next to nothing', 'Looked at the sums only.', 'The single errors were ten times as large with one method as with the other.'),
+      err('Both alike, since a sum of 30 over six months is next to nothing', 'Looked at the sums only.', 'The single errors were at least eight times as large with one method as with the other.'),
     ],
     why: 'The store feels the size of each error. The mean absolute deviation measures it, and Balu’s is far smaller.',
   },

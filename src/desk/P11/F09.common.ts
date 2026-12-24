@@ -1,4 +1,5 @@
 /** F09.d2: common-size balance sheets of a small and a large company, and how each of them is financed. */
+import { toDecimals } from '@/engine/math/round';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
 import { PAIRS, agrees, figure, given, inr, num, percentCheck, rupeeCheck, step, unitsFor } from './F10.kit';
@@ -27,7 +28,7 @@ function build(rng: Rng): DeskSheet | null {
   const [who, other] = smallSteady ? [small, large] : [large, small];
   const [sIdx, rIdx] = smallSteady ? ([0, 1] as const) : ([1, 0] as const);
   if (owed[rIdx] < owed[sIdx] + 4) return null;
-  const cr = (i: 0 | 1) => (current[i] / owed[i]).toFixed(2);
+  const cr = (i: 0 | 1) => toDecimals(current[i] / owed[i], 2);
   const rowsOf = (names: readonly string[], x: readonly number[], y: readonly number[]) => names.map((n, i) => [n, x[i]! * u, y[i]! * v] as const);
 
   return {

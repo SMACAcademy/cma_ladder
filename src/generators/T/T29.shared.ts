@@ -1,4 +1,5 @@
 /** T29 shared pieces: spare parts and the machines that use them, and printed tables of chances. */
+import { toDecimals } from '@/engine/math/round';
 import type { Table } from '@/content/types';
 import { table } from '@/content/rich';
 import { chanceTable } from '@/engine/operations/spares';
@@ -46,7 +47,7 @@ export function need(rng: Rng): Need {
 /** The part of the table that matters: from a little below the average to its end. */
 export const needTable = (many: string, x: Need): Table => {
   const from = Math.max(0, Math.floor(x.mean) - 1);
-  return table([`Number of ${many}`, 'Chance that at most so many are needed'], x.upTo.slice(from).map((p, i) => [String(from + i), p.toFixed(3)]));
+  return table([`Number of ${many}`, 'Chance that at most so many are needed'], x.upTo.slice(from).map((p, i) => [String(from + i), toDecimals(p, 3)]));
 };
 
 /** Chances, in whole per cents, that exactly 0, 1, 2, 3 and 4 parts are needed in the life of a machine. */

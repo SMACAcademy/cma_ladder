@@ -19,7 +19,7 @@ describe('S13 topic pack', () => {
     expect((90 / 2880) * 100).toBeCloseTo(3.1, 1);
     expect(0.9 * 2 + 0.1 * 20).toBeCloseTo(3.8);
     expect(90 / (0.04 * 0.3)).toBeCloseTo(7500);
-    expect(90 / (0.04 * 0.21)).toBeCloseTo(10714.29, 1);
+    expect([90 / 0.3, 90 / 0.04, 90 / (0.04 * 0.7)].map(Math.round)).toEqual([300, 2250, 3214]);
     expect(100 / (0.05 * 0.2)).toBeCloseTo(10000);
   });
 });

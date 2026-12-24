@@ -1,10 +1,11 @@
 /** F06 templates with figures: bonds between two coupons, on conversion and at a deep discount; proceeds, bids, extra shares, rights, and money from abroad. */
+import { toDecimals } from '@/engine/math/round';
 import { table } from '@/content/rich';
 import type { Template } from '../api';
 import { COUNT, PERCENT, RUPEES, amounts, count, err, figureTemplate, grab, percents, pickCompany, readNumber, rupees, twoMarks, type OptionFormat } from './F03.shared';
 
 const DATE = 'Rules in force in December 2026.';
-const DOLLARS: OptionFormat = { dp: 2, text: (n) => `$ ${n.toFixed(2)}`, roundingNote: 'Figures in the options are rounded to the nearest cent.' };
+const DOLLARS: OptionFormat = { dp: 2, text: (n) => `$ ${toDecimals(n, 2)}`, roundingNote: 'Figures in the options are rounded to the nearest cent.' };
 const column = (q: { prompt: { tables?: { rows: string[][] }[] } }, c: number): number[] => (q.prompt.tables?.[0]?.rows ?? []).map((r) => readNumber(r[c]));
 
 const currentYield = figureTemplate({
@@ -22,9 +23,9 @@ const currentYield = figureTemplate({
       hints: ['Interest is paid on the face value. The buyer pays the price.'],
       working: [
         { title: 'Interest a year', text: `₹ 1,000 × ${coupon}% = ₹ ${coupon * 10}` },
-        { title: 'Current yield', text: `₹ ${coupon * 10} ÷ ₹ ${count(price)} = ${answer.toFixed(2)}%` },
+        { title: 'Current yield', text: `₹ ${coupon * 10} ÷ ₹ ${count(price)} = ${toDecimals(answer, 2)}%` },
       ],
-      explanation: `At a price ${price < 1000 ? 'below' : 'above'} face value the current yield is ${price < 1000 ? 'above' : 'below'} the coupon: ${answer.toFixed(2)}%. The ${price < 1000 ? 'gain' : 'loss'} on repayment is not in it.`,
+      explanation: `At a price ${price < 1000 ? 'below' : 'above'} face value the current yield is ${price < 1000 ? 'above' : 'below'} the coupon: ${toDecimals(answer, 2)}%. The ${price < 1000 ? 'gain' : 'loss'} on repayment is not in it.`,
       answer,
       errors: [
         err(coupon, 'Gave the coupon rate.', 'The coupon is a share of the face value. The buyer pays the market price.', true),
@@ -169,9 +170,9 @@ const conversion = figureTemplate({
       hints: ['What does one share cost by the way of the debenture?'],
       working: [
         { title: 'Shares behind one debenture', text: `${shares} × ₹ ${price} = ₹ ${count(worth)}` },
-        { title: 'Extra', text: `(₹ ${count(quote)} − ₹ ${count(worth)}) ÷ ₹ ${count(worth)} = ${answer.toFixed(2)}%` },
+        { title: 'Extra', text: `(₹ ${count(quote)} − ₹ ${count(worth)}) ÷ ₹ ${count(worth)} = ${toDecimals(answer, 2)}%` },
       ],
-      explanation: `This extra is called the conversion premium: ${answer.toFixed(2)}%. Buyers pay it because the debenture also brings interest and repayment if the share does badly.`,
+      explanation: `This extra is called the conversion premium: ${toDecimals(answer, 2)}%. Buyers pay it because the debenture also brings interest and repayment if the share does badly.`,
       answer,
       errors: [
         err(((quote - worth) / quote) * 100, 'Took the percentage of the price of the debenture.', 'The price of the shares is the base.', true),
@@ -237,9 +238,9 @@ const receipt = figureTemplate({
       hints: ['What are the shares behind one receipt worth in dollars?'],
       working: [
         { title: 'Shares behind a receipt', text: `${k} × ₹ ${count(price)} = ₹ ${count(k * price)}` },
-        { title: 'In dollars', text: `₹ ${count(k * price)} ÷ ₹ ${rate} = $ ${answer.toFixed(2)}` },
+        { title: 'In dollars', text: `₹ ${count(k * price)} ÷ ₹ ${rate} = $ ${toDecimals(answer, 2)}` },
       ],
-      explanation: `A receipt is worth what lies behind it: $ ${answer.toFixed(2)}. If it were cheaper, traders would buy receipts and sell shares until the gap closed.`,
+      explanation: `A receipt is worth what lies behind it: $ ${toDecimals(answer, 2)}. If it were cheaper, traders would buy receipts and sell shares until the gap closed.`,
       answer,
       errors: [
         err(price / rate, 'Took one share for each receipt.', `Each receipt stands for ${k} shares.`, true),
@@ -352,19 +353,19 @@ const early = figureTemplate({
     const left = n - held;
     const [first, now] = [rng.int(7, 10), rng.int(6, 12)];
     if (left === held || first === now) return null;
-    const f = (r: number, t: number) => Number((1.0 / (1 + r / 100) ** t).toFixed(3));
+    const f = (r: number, t: number) => Number(toDecimals(1.0 / (1 + r / 100) ** t, 3));
     const face = 100_000;
     const paid = face * f(first, n);
     const price = face * f(now, left);
     const line = Math.round(paid + ((face - paid) * held) / n);
     return {
       text: `Sofia bought a deep discount bond at ${rupees(paid)}. It pays no interest and brings ${rupees(face)} at the end of ${n} years. The price was set to yield ${first}% a year. After ${held} years Sofia wants to sell it, and buyers now ask for ${now}% a year. What should it fetch?`,
-      tables: [table(['Present value of ₹ 1', `After ${held} years`, `After ${left} years`, `After ${n} years`], [first, now].map((r) => [`At ${r}%`, ...[held, left, n].map((t) => f(r, t).toFixed(3))]))],
+      tables: [table(['Present value of ₹ 1', `After ${held} years`, `After ${left} years`, `After ${n} years`], [first, now].map((r) => [`At ${r}%`, ...[held, left, n].map((t) => toDecimals(f(r, t), 3))]))],
       conventions: ['Use the factors given. Compound yearly, and ignore tax.'],
       hints: ['How long does the buyer have to wait, and which return does the buyer want?'],
       working: [
         { title: 'Time left', text: `${n} − ${held} = ${left} years` },
-        { title: 'Price', text: `${rupees(face)} × ${f(now, left).toFixed(3)} = ${rupees(price)}` },
+        { title: 'Price', text: `${rupees(face)} × ${toDecimals(f(now, left), 3)} = ${rupees(price)}` },
       ],
       explanation: `A buyer looks forward only: ${left} years at ${now}% make the bond worth ${rupees(price)}. ${now > first ? 'The rise in the wanted return has lowered the price.' : 'The fall in the wanted return has raised the price.'}`,
       answer: Math.round(price),
@@ -403,10 +404,10 @@ const dollarLoan = figureTemplate({
       hints: ['Follow one dollar: how many rupees came in, and how many go out?'],
       working: [
         { title: 'In', text: `One dollar brings ₹ ${s0}` },
-        { title: 'Out', text: `$ ${(1 + rate / 100).toFixed(3)} × ₹ ${s1} = ₹ ${((1 + rate / 100) * s1).toFixed(3)}` },
-        { title: 'Cost', text: `₹ ${((1 + rate / 100) * s1).toFixed(3)} ÷ ₹ ${s0} − 1 = ${answer.toFixed(2)}%` },
+        { title: 'Out', text: `$ ${toDecimals(1 + rate / 100, 3)} × ₹ ${s1} = ₹ ${toDecimals((1 + rate / 100) * s1, 3)}` },
+        { title: 'Cost', text: `₹ ${toDecimals((1 + rate / 100) * s1, 3)} ÷ ₹ ${s0} − 1 = ${toDecimals(answer, 2)}%` },
       ],
-      explanation: `The ${weaker ? 'weaker' : 'stronger'} rupee makes both interest and principal ${weaker ? 'dearer' : 'cheaper'}: ${answer.toFixed(2)}% in place of ${rate}%. With a rupee bond sold abroad, the investors would have ${weaker ? 'borne this loss' : 'had this gain'}.`,
+      explanation: `The ${weaker ? 'weaker' : 'stronger'} rupee makes both interest and principal ${weaker ? 'dearer' : 'cheaper'}: ${toDecimals(answer, 2)}% in place of ${rate}%. With a rupee bond sold abroad, the investors would have ${weaker ? 'borne this loss' : 'had this gain'}.`,
       answer,
       errors: [
         err(rate, 'Left the exchange rate out.', 'The company earns rupees and must buy dollars at the new rate.', true),

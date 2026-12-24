@@ -75,6 +75,10 @@ describe('T04 facility location and layout: templates', () => {
     },
   });
 
+  it('offers no score above 100 where scores run up to 100', () => {
+    for (let seed = 1; seed <= 200; seed++) for (const o of build<McqQuestion>(templates, 'T04.score-to-draw-level', seed).options) expect(Number(o.text)).toBeLessThanOrEqual(100);
+  });
+
   it('the middle site is printed in every place, and the two cheapest traps both occur', () => {
     const seen = new Set(Array.from({ length: 60 }, (_, i) => /is site (.) the/.exec(build<McqQuestion>(templates, 'T04.range-of-the-middle-site', i + 1).prompt.text)![1]));
     expect(seen.size).toBe(3);

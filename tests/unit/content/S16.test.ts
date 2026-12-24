@@ -1,3 +1,4 @@
+import { toDecimals } from '@/engine/math/round';
 import { describe } from 'vitest';
 import { pack } from '@/content/S/S16.pack';
 import { templates } from '@/generators/S/S16';
@@ -26,7 +27,7 @@ describe('S16 innovation and disruptive models: templates', () => {
       'S16.payback-of-a-software-bot': (q) => {
         const [cost, fee, cases, share, minutes, wage] = q.prompt.tables![0]!.rows.map((r) => num(r[1]!));
         const each = (minutes! / 60) * wage!;
-        return `${(cost! / (cases! * (share! / 100) * each - fee!)).toFixed(1)} months`;
+        return `${toDecimals(cost! / (cases! * (share! / 100) * each - fee!), 1)} months`;
       },
     },
   });

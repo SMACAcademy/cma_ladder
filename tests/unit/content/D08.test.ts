@@ -1,3 +1,4 @@
+import { toDecimals } from '@/engine/math/round';
 import { describe, expect, it } from 'vitest';
 import { pack } from '@/content/D/D08.pack';
 import type { McqQuestion } from '@/content/types';
@@ -54,7 +55,7 @@ describe('D08 analytics and model building: templates', () => {
         const [[tp, fn], [fp]] = cells(q) as [[number, number], [number, number]];
         expect(q.prompt.text).toContain(`This share is called the ${name}.`);
         const other = name === 'recall' ? tp / (tp + fp) : tp / (tp + fn);
-        expect(q.options.map((o) => o.text)).toContain(`${(100 * other).toFixed(1)}%`);
+        expect(q.options.map((o) => o.text)).toContain(`${toDecimals(100 * other, 1)}%`);
       }
     }
   });
@@ -77,7 +78,7 @@ describe('D08 analytics and model building: templates', () => {
       const off = (k: 1 | 2) => total(rows.map((r) => Math.abs(r[k] - r[0]))) / 4;
       const net = (k: 1 | 2) => Math.abs(total(rows.map((r) => r[k] - r[0]))) / 4;
       const best = off(1) < off(2) ? 1 : 2;
-      expect(answerOf(q)).toBe(`Method ${best === 1 ? 'A' : 'B'}, with ${off(best).toFixed(1)}`);
+      expect(answerOf(q)).toBe(`Method ${best === 1 ? 'A' : 'B'}, with ${toDecimals(off(best), 1)}`);
       expect(net(best === 1 ? 2 : 1)).toBeLessThan(off(best));
     }
   });

@@ -1,3 +1,4 @@
+import { toDecimals } from '@/engine/math/round';
 import { describe, expect, it } from 'vitest';
 import { pack } from '@/content/C/C44.pack';
 import type { McqQuestion } from '@/content/types';
@@ -6,7 +7,7 @@ import { build, cap, n, pc, rs, templateSuite } from './C01.suite';
 import { intermediateChecks } from './C22.kit';
 
 const whole = (x: number) => Math.round(x).toLocaleString('en-IN');
-const rate = (x: number) => `${x.toFixed(2)}%`;
+const rate = (x: number) => `${toDecimals(x, 2)}%`;
 /** A column of the printed table as numbers. */
 const col = (q: McqQuestion, i: number) => q.prompt.tables![0]!.rows.map((r) => n(r[i]!.replace('%', '')));
 

@@ -3,6 +3,7 @@
  * between banks, and the shortfall of reserves after a withdrawal. Every wrong option is the exact
  * result of a named slip; each verify reworks the answer from the printed figures by another route.
  */
+import { toDecimals } from '@/engine/math/round';
 import type { Difficulty, McqQuestion } from '@/content/types';
 import { formatRupees, roundTo } from '@/engine/math/money';
 import { rich, table } from '@/content/rich';
@@ -23,7 +24,7 @@ const figure = (name: string, conceptId: string, difficulty: Difficulty, build: 
 });
 
 const HOLDERS = ['A temple trust', 'A school', 'An insurance firm', 'A housing society', 'A charity', 'A sports club'] as const;
-const price = (p: number) => `₹ ${p.toFixed(2)}`;
+const price = (p: number) => `₹ ${toDecimals(p, 2)}`;
 const PAPER_RULE = 'A treasury bill pays no interest. It is sold below face value and repaid at face value. The prices are examples.';
 
 // ---------------------------------------------------------------- c6: treasury bills
@@ -44,7 +45,7 @@ export const gainTemplate = figure(
       conventions: [PAPER_RULE],
       hints: ['It pays the price now and receives the face value later. The gain is the difference.'],
       working: [
-        { title: 'Paid', text: `${rs(face)} × ${p.toFixed(2)} ÷ 100 = ${rs(paid)}` },
+        { title: 'Paid', text: `${rs(face)} × ${toDecimals(p, 2)} ÷ 100 = ${rs(paid)}` },
         { title: 'Gain', text: `${rs(face)} − ${rs(paid)} = ${rs(gain)}` },
       ],
       explanation: `The bills cost ${rs(paid)} and bring in ${rs(face)}, a gain of ${rs(gain)}.`,
@@ -80,7 +81,7 @@ export const resaleTemplate = figure(
       conventions: [PAPER_RULE, 'Ignore charges.'],
       hints: [`What did ${b} pay, and what does ${b} receive?`],
       working: [
-        { title: `${b} pays`, text: `${rs(face)} × ${second.toFixed(2)} ÷ 100 = ${rs(v(second))}` },
+        { title: `${b} pays`, text: `${rs(face)} × ${toDecimals(second, 2)} ÷ 100 = ${rs(v(second))}` },
         { title: `${b} receives`, text: rs(face) },
         { title: 'Gain', text: `${rs(face)} − ${rs(v(second))} = ${rs(face - v(second))}` },
       ],

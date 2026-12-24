@@ -3,6 +3,7 @@
  * three limits, least cost, slack and surplus, idle limits, special cases, and the slope of the profit line.
  * Each `check` works the answer again from the printed question.
  */
+import { toDecimals } from '@/engine/math/round';
 import { table } from '@/content/rich';
 import { bestPlan, corners, feasible, keeps, redundant, spare, type Limit, type Point } from '@/engine/operations/linear';
 import type { Template } from '../api';
@@ -13,7 +14,7 @@ import { again, at, drawMix, drawNeeds, falseCorners, ge, le, limitText, limitsI
 
 const pointsIn = (s: string): Point[] => [...s.matchAll(/\(([\d,]+), ([\d,]+)\)/g)].map((m) => [Number((m[1] as string).replace(/,/g, '')), Number((m[2] as string).replace(/,/g, ''))]);
 const MODEL = 'The model is linear, and any quantity from nil upwards is allowed.';
-const tenth = (n: number) => (whole(n) ? count(n) : `about ${n.toFixed(1)}`);
+const tenth = (n: number) => (whole(n) ? count(n) : `about ${toDecimals(n, 1)}`);
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 // ---------------------------------------------------------------- c2: writing the model
@@ -669,7 +670,7 @@ const idleLimit = computedTextTemplate({
     const limits = limitsIn(q.prompt.text);
     const names = [...q.prompt.text.matchAll(/\d \((\w+ hours)\)/g)].map((m) => m[1]);
     // The region without a limit has the same corners as with it.
-    const list = (ls: readonly Limit[]) => corners(ls).map((p) => p.map((v) => v.toFixed(6)).join()).sort().join('|');
+    const list = (ls: readonly Limit[]) => corners(ls).map((p) => p.map((v) => toDecimals(v, 6)).join()).sort().join('|');
     const same = limits.map((_, i) => list(limits) === list(limits.filter((_l, k) => k !== i)) && bestPlan(limits.filter((_l, k) => k !== i), [1, 1], 'max').status !== 'endless');
     return same.filter(Boolean).length > 1 ? 'several' : same.includes(true) ? `The limit on ${names[same.indexOf(true)]}` : 'None of them; each limit cuts the region';
   },

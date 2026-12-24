@@ -2,6 +2,7 @@
  * F30 figure templates: degrees of operating, financial and combined leverage, the financial break-even, earnings per
  * share under different plans, the point of indifference between them, and the price of a share.
  */
+import { toDecimals } from '@/engine/math/round';
 import { earningsPerShare, financialBreakEven, financialLeverage, grossedUp, indifferenceEbit, operatingLeverage } from '@/engine/finance/capital';
 import type { Rng } from '../rng';
 import type { Template } from '../api';
@@ -10,11 +11,11 @@ import {
   type OptionFormat,
 } from './F16.shared';
 
-const PERCENT_2: OptionFormat = { dp: 2, text: (n) => `${n.toFixed(2)}%`, roundingNote: 'Percentages in the options are rounded to two decimal places.' };
-const PAISE: OptionFormat = { dp: 2, text: (n) => `₹ ${n.toFixed(2).replace(/^\d+/, (d) => many(Number(d)))}`, roundingNote: 'Amounts in the options are rounded to the nearest paisa.' };
+const PERCENT_2: OptionFormat = { dp: 2, text: (n) => `${toDecimals(n, 2)}%`, roundingNote: 'Percentages in the options are rounded to two decimal places.' };
+const PAISE: OptionFormat = { dp: 2, text: (n) => `₹ ${toDecimals(n, 2).replace(/^\d+/, (d) => many(Number(d)))}`, roundingNote: 'Amounts in the options are rounded to the nearest paisa.' };
 /** True for an amount that ends in half a paisa, which two ways of working may round differently. */
 const half = (n: number) => Math.abs(((n * 100) % 1) - 0.5) < 1e-4;
-const x2 = (n: number) => n.toFixed(2);
+const x2 = (n: number) => toDecimals(n, 2);
 const NAMES = { ebit: 'Profit before interest and tax' } as const;
 const EBIT_NOTE = 'EBIT stands for profit before interest and tax.';
 const taxed = (n: number, tax: number) => (n * (100 - tax)) / 100;

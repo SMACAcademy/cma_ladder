@@ -2,6 +2,7 @@
  * D05 Presenting data: the topic pack, a theory topic with some figures. Why data are shown and to whom, five aims, data
  * presentation architecture and its steps, dashboards with their measures, and the design of reports.
  */
+import { toDecimals } from '@/engine/math/round';
 import { cardMaker, handWritten, hwIds, lessonChecks, type WrittenQuestion } from '../C/costing.helpers';
 import { cardsLevel, definePack, lessonLevel, questionLevel } from '../pack';
 import type { Concept, LessonBlock, Question } from '../types';
@@ -127,14 +128,14 @@ const lesson: LessonBlock[] = [
     md: [
       'After nine months a courier firm puts three figures on its dashboard. Each counts as actual ÷ target, but with no more than 120%, so that one great success cannot hide a failure.',
       '',
-      `The score is ${counted.map((c, i) => `${c.toFixed(0)}% × ${AREAS[i]?.weight}%`).join(' + ')} = **${score.toFixed(1)}%**.`,
+      `The score is ${counted.map((c, i) => `${toDecimals(c, 0)}% × ${AREAS[i]?.weight}%`).join(' + ')} = **${toDecimals(score, 1)}%**.`,
       '',
-      `It looks fine, since it is above 100%. Yet the main business, parcels carried, is 5% behind. Without the limit, new customers would count as 130% and the score would be ${(score + 2).toFixed(1)}%. So show the parts beside the score, and never the score alone.`,
+      `It looks fine, since it is above 100%. Yet the main business, parcels carried, is 5% behind. Without the limit, new customers would count as 130% and the score would be ${toDecimals(score + 2, 1)}%. So show the parts beside the score, and never the score alone.`,
     ].join('\n'),
     table: {
       caption: 'Dashboard after nine months',
       head: ['Figure', 'Weight', 'Target to date', 'Actual', 'Reached', 'Counts as'],
-      rows: AREAS.map((a, i) => [a.area, `${a.weight}%`, String(a.target), String(a.actual), `${reached[i]?.toFixed(0)}%`, `${counted[i]?.toFixed(0)}%`]),
+      rows: AREAS.map((a, i) => [a.area, `${a.weight}%`, String(a.target), String(a.actual), `${toDecimals(reached[i] ?? 0, 0)}%`, `${toDecimals(counted[i] ?? 0, 0)}%`]),
     },
   },
   {

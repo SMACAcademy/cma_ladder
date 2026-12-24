@@ -1,4 +1,5 @@
 /** C21 shared pieces: carriers, bus firms, hotels and hospitals, a rate in rupees and paise, and the wording of conventions. */
+import { toDecimals } from '@/engine/math/round';
 import type { OptionFormat } from './costing.shared';
 import type { Rng } from '../rng';
 
@@ -15,10 +16,10 @@ export const pickHospital = (rng: Rng): string => rng.pick(HOSPITALS);
 /** Rates in rupees and paise, for the cost of a kilometre or a tonne-km. */
 export const RATE: OptionFormat = {
   dp: 2,
-  text: (n) => `₹ ${n.toFixed(2)}`,
+  text: (n) => `₹ ${toDecimals(n, 2)}`,
   roundingNote: 'Rates in the options are rounded to two decimal places.',
 };
-export const rate = (n: number): string => `₹ ${n.toFixed(2)}`;
+export const rate = (n: number): string => `₹ ${toDecimals(n, 2)}`;
 export const TWO_PLACES = 'Give the answer to two decimal places.';
 /** Whether a figure lies halfway between two paise, where rounding is a matter of taste. */
 export const halfway = (n: number): boolean => Math.abs(n * 100 - Math.floor(n * 100) - 0.5) < 1e-6;

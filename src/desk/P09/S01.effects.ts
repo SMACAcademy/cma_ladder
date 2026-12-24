@@ -108,11 +108,11 @@ const directions = (f: Firm): Part => ({
   ask: `(b) Suppose that ${f.name} grows into a group with several businesses. Explain corporate strategy by its three general directions, with an example of each. (3 marks)`,
   title: '(b) Three directions of corporate strategy',
   points: [
-    `**Growth.** Corporate strategy settles in which businesses the group wants to be and how it shares its money among them. With growth it adds to them or enlarges them. Example: ${f.grow}.`,
+    `**Growth.** Corporate strategy settles in which businesses the group wants to be and how it shares its money among them. With growth it enlarges them or adds to them, by diversification into a new field, by vertical integration along its own chain, or by the acquisition of another firm. Example: ${f.grow}.`,
     `**Stability.** The group keeps its present fields and its size, for example because it is content with its results or because the times are unsure. Example: ${f.keep}.`,
     `**Retrenchment.** The group cuts back, sells or closes something, to stop losses or to free money for better uses. Example: ${f.cut}.`,
   ],
-  guide: ['Growth, with the task of corporate strategy and an example', 'Stability, with a reason and an example', 'Retrenchment, with its purpose and an example'],
+  guide: ['Growth, with at least one way to it (diversification, vertical integration, acquisition) and an example', 'Stability, with a reason and an example', 'Retrenchment, with its purpose and an example'],
 });
 
 const roots = (f: Firm): Part => ({

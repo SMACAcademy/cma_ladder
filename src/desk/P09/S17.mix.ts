@@ -40,7 +40,7 @@ const FIRMS: Firm[] = [
   {
     name: 'Roshni Solar', opening: 'Roshni Solar puts solar panels on the roofs of homes. Its sellers ring strangers in the evening, and most of them hang up at once. Those who are interested need months to decide, as a system costs ₹ 1.8 lakh. They ask about cost, roof, repairs and bad weather. The firm has 2,500 satisfied customers whom no one ever asks for anything.',
     aware: 'a small calculator: “What will my power bill be in ten years?”', consider: 'a guide on when a roof is suitable and what buying, hiring or waiting would cost', decide: 'a visit to the roof with a fixed offer, and talks with customers in the same street', after: 'a yearly report on the power gained and a request for a recommendation',
-    person: 'an engineer whose films on the own house thousands follow', partner: 'a page on saving power that gets a fixed sum for each system sold', danger: 'a partner might promise state money that is no longer paid', words: '“solar panels on an old roof”', seo: 'a page of its own for each question of buyers, with figures and drawings', soon: 'when a competitor in the town gives up and its customers look for a new firm', mail: 'a series of five letters that each answer one question', notice: 'a text message to confirm the visit to the roof', nuisance: 'calls to people who never asked for them do harm to the name',
+    person: 'an engineer whose films on repairs at home thousands follow', partner: 'a page on saving power that gets a fixed sum for each system sold', danger: 'a partner might promise state money that is no longer paid', words: '“solar panels on an old roof”', seo: 'a page of its own for each question of buyers, with figures and drawings', soon: 'when a competitor in the town gives up and its customers look for a new firm', mail: 'a series of five letters that each answer one question', notice: 'a text message to confirm the visit to the roof', nuisance: 'calls to people who never asked for them do harm to the name',
   },
   {
     name: 'Tala Dance School', opening: 'Tala Dance School has halls in three districts. On its network page it posts prices and holidays. The 1,200 followers are nearly all pupils already. Beginners write in forums that they have no sense of rhythm and would feel foolish. The school’s teachers are known for making anyone dance within an hour, but no one outside knows it.',
@@ -86,7 +86,7 @@ const search = (f: Firm): Part => ({
   ask: `(b) People type words into a search engine. Explain the two ways in which ${f.name} can be found there, and say when each of them is better. (3 marks)`,
   title: '(b) Being found',
   points: [
-    `**Search engine optimisation.** The own pages are improved so that they rise in the unpaid results, for example for ${f.words}. Here this calls for ${f.seo}. It takes months, but then brings visitors without a fee for each click.`,
+    `**Search engine optimisation.** The firm’s own pages are improved so that they rise in the unpaid results, for example for ${f.words}. Here this calls for ${f.seo}. It takes months, but then brings visitors without a fee for each click.`,
     '**Pay-per-click.** The firm bids for a word, its ad appears at a paid place, and each click costs a fee, even if nobody buys. It works from the first day and stops when the money stops.',
     `**When which?** For lasting questions, optimisation is better, together with useful content. For a short time, paid clicks are better, for example ${f.soon}. Many firms begin with paid clicks and lower them as their pages rise.`,
   ],

@@ -3,6 +3,7 @@
  * marginal product from tables (c6), and the stages of the law of variable proportions (c7). Numeric
  * questions read a printed schedule; each verify works from the table, never from the generator.
  */
+import { toDecimals } from '@/engine/math/round';
 import type { McqQuestion } from '@/content/types';
 import { rich, table } from '@/content/rich';
 import type { Template } from '../api';
@@ -146,8 +147,8 @@ export const apFromTpTemplate: Template<McqQuestion> = {
       prompt: rich(`${workshopLead(w)} What is the average product when ${L} workers are employed?`, [scheduleTable(s, w.output)]),
       conventions: [SHORT_RUN, AP_MEANS, AP_TWO_DP],
       hints: ['Share the total output equally among the workers.'],
-      working: [{ title: 'Average product', text: `${count(tp)} ÷ ${L} = ${ap.toFixed(2)} ${w.output}` }],
-      explanation: `${count(tp)} ${w.output} shared over ${L} workers is ${ap.toFixed(2)} a worker.`,
+      working: [{ title: 'Average product', text: `${count(tp)} ÷ ${L} = ${toDecimals(ap, 2)} ${w.output}` }],
+      explanation: `${count(tp)} ${w.output} shared over ${L} workers is ${toDecimals(ap, 2)} a worker.`,
       answer: tp / L,
       errors: [
         err(mp, 'Gave marginal product.', 'Marginal product is the rise from the row above; the average divides the whole of total product.', true),
@@ -303,9 +304,9 @@ export const apAfterHireTemplate: Template<McqQuestion> = {
       working: [
         { title: 'Old total', text: `${L} × ${a} = ${count(tp)}` },
         { title: 'New total', text: `${count(tp)} + ${m} = ${count(tp + m)}` },
-        { title: 'New average', text: `${count(tp + m)} ÷ ${L + 1} = ${answer.toFixed(2)} ${w.output}` },
+        { title: 'New average', text: `${count(tp + m)} ÷ ${L + 1} = ${toDecimals(answer, 2)} ${w.output}` },
       ],
-      explanation: `The new worker adds ${m > a ? 'more' : 'less'} than the old average, so the average ${verb} to ${answer.toFixed(2)}.`,
+      explanation: `The new worker adds ${m > a ? 'more' : 'less'} than the old average, so the average ${verb} to ${toDecimals(answer, 2)}.`,
       answer,
       errors: [
         err((a + m) / 2, 'Took the simple average of the old average and the marginal product.', `The old average stands for ${L} workers, so it carries ${L} times the weight of the newcomer.`, true),
@@ -437,7 +438,7 @@ export const stageFromScheduleTemplate: Template<McqQuestion> = {
     const mp = s.mp[L - 1] as number;
     const ap = s.ap[L - 1] as number;
     const before = s.mp[L - 2] as number;
-    const fmt = (x: number) => (x < 0 ? `−${count(-x)}` : Number.isInteger(x) ? count(x) : x.toFixed(2));
+    const fmt = (x: number) => (x < 0 ? `−${count(-x)}` : Number.isInteger(x) ? count(x) : toDecimals(x, 2));
     const key = phase === PHASE_A ? PHASE_B : phase === PHASE_B ? PHASE_C : phase === PHASE_C ? PHASE_B : PHASE_C;
     const slip = (name: string) => {
       const why = PHASES.find((c) => c.name === name)?.meaning ?? '';

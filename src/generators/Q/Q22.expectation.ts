@@ -3,6 +3,7 @@
  * a game, and a table with an unknown constant. Each verify recomputes by a different route: an
  * assumed mean, or the six faces one by one.
  */
+import { toDecimals } from '@/engine/math/round';
 import type { CommonError, McqQuestion } from '@/content/types';
 import { rich, table } from '@/content/rich';
 import type { Fraction } from '@/engine/math/fraction';
@@ -57,7 +58,7 @@ function weights(rng: Parameters<typeof person>[0], k: number, step: number): nu
   return out;
 }
 
-const dec2 = (h: number) => (h / 100).toFixed(2);
+const dec2 = (h: number) => toDecimals(h / 100, 2);
 const show2 = (f: Fraction) => TWO.text(f) ?? '';
 
 /** Values and probabilities read back from a two-column table; probabilities as exact fractions. */

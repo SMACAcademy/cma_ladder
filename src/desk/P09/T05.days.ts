@@ -1,4 +1,5 @@
 /** T05.d2: three months of different length. Plan A makes the same number each day and holds stock; plan B runs at the rate of the quietest month and buys the rest. */
+import { toDecimals } from '@/engine/math/round';
 import { closingStocks, dailyRate } from '@/engine/operations/aggregate';
 import type { Rng } from '@/generators/rng';
 import { pickMaker } from '@/generators/T/T05.shared';
@@ -68,7 +69,7 @@ function build(rng: Rng): DeskSheet | null {
         ],
       },
       { text: `Extra cost: ${count(add(bought))} × ${inr(extra)} = **${inr(costB)}**.` },
-      { text: `**(d) Comparison**\n**Plan ${wins ? 'A' : 'B'}** is cheaper by **${inr(gap)}**.\nPlan B is no dearer than plan A as long as the extra price is at most ${inr(costA)} ÷ ${count(add(bought))} = about **₹ ${limit.toFixed(2)}** a unit. Before the firm settles on plan B, it should also ask whether the other works can deliver on time and in good quality. For plan A, it needs a store for ${count(Math.max(...stocks))} units.` },
+      { text: `**(d) Comparison**\n**Plan ${wins ? 'A' : 'B'}** is cheaper by **${inr(gap)}**.\nPlan B is no dearer than plan A as long as the extra price is at most ${inr(costA)} ÷ ${count(add(bought))} = about **₹ ${toDecimals(limit, 2)}** a unit. Before the firm settles on plan B, it should also ask whether the other works can deliver on time and in good quality. For plan A, it needs a store for ${count(Math.max(...stocks))} units.` },
     ],
     guide: [
       step(1, 'Demand of a working day for all four months'),
@@ -77,7 +78,7 @@ function build(rng: Rng): DeskSheet | null {
       step(1, `Cost of plan A: ${inr(costA)}`),
       step(1, `Bought units of plan B: ${count(add(bought))}`),
       step(1, `Extra cost of plan B: ${inr(costB)}, so plan ${wins ? 'A' : 'B'} is cheaper`),
-      step(1, `Largest extra price of about ₹ ${limit.toFixed(2)} a unit`),
+      step(1, `Largest extra price of about ₹ ${toDecimals(limit, 2)} a unit`),
     ],
     watch: [
       'Do not take the average of the four daily figures. The months have different numbers of days.',

@@ -5,6 +5,7 @@
  * wrapper come from the shared objective-paper module, so every objective paper builds its options
  * the same way.
  */
+import { toDecimals } from '@/engine/math/round';
 import type { Difficulty, McqQuestion } from '@/content/types';
 import { formatRupees, roundTo } from '@/engine/math/money';
 import type { Rng } from '../rng';
@@ -92,7 +93,7 @@ export const rupees = (n: number) => formatRupees(n);
 /** '1.25', '−0.80': two decimals with a true minus sign. */
 export function signed(n: number, dp = 2): string {
   const v = roundTo(n, dp);
-  const body = Math.abs(v).toFixed(dp);
+  const body = toDecimals(Math.abs(v), dp);
   return v < 0 && Number(body) !== 0 ? `−${body}` : body;
 }
 

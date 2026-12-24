@@ -2,6 +2,7 @@
  * T26 figure templates: expected times and spreads from three estimates, the length of a project and its spread, the
  * chance of meeting a date, and the date for a wanted chance. Each `check` starts from the printed estimates again.
  */
+import { toDecimals } from '@/engine/math/round';
 import { table } from '@/content/rich';
 import { expectedTime, pathSpread, tableArea, variance, type Estimate } from '@/engine/operations/pert';
 import type { Template } from '../api';
@@ -12,7 +13,7 @@ import { FINISH_START, jobPath, pickProject, pickUnit, span } from './T24.networ
 import { BELL, FORMULA, HALF, ONE_PATH, PLAIN, areaTable, around, criticalSpread, drawPert, estimateFor, estimateTable, jobPaths, pathTime, pct, pertTable, readArea, readPert, type PertJob } from './T26.plans';
 
 const at = <T>(xs: readonly T[], i: number): T => xs[i] as T;
-const shown = (n: number) => String(Number(n.toFixed(2)));
+const shown = (n: number) => String(Number(toDecimals(n, 2)));
 const teText = (e: Estimate) => `(${e.optimistic} + 4 × ${e.likely} + ${e.pessimistic}) ÷ 6 = ${shown(expectedTime(e))}`;
 const sdOf = (e: Estimate) => (e.pessimistic - e.optimistic) / 6;
 const one = (q: Parameters<typeof val>[0]): Estimate => ({ optimistic: val(q, 'Optimistic'), likely: val(q, 'Most likely'), pessimistic: val(q, 'Pessimistic') });
@@ -350,10 +351,10 @@ const chance = figureTemplate({
       hints: ['Is the date before or after the expected end? So is the chance above or below 50%?'],
       working: [
         { title: 'z', text: `(${date} − ${mean}) ÷ ${sd} = ${late ? '' : '−'}${shown(z)}` },
-        { title: 'Area from the table', text: area.toFixed(4) },
-        { title: 'Chance', text: `0.5 ${late ? '+' : '−'} ${area.toFixed(4)} = ${(0.5 + (late ? area : -area)).toFixed(4)}` },
+        { title: 'Area from the table', text: toDecimals(area, 4) },
+        { title: 'Chance', text: `0.5 ${late ? '+' : '−'} ${toDecimals(area, 4)} = ${toDecimals(0.5 + (late ? area : -area), 4)}` },
       ],
-      explanation: `${late ? 'The date lies after the expected end, so the half before it is added to the area.' : 'The date lies before the expected end, so the area is taken off the half.'} The chance is ${answer.toFixed(2)}%.`,
+      explanation: `${late ? 'The date lies after the expected end, so the half before it is added to the area.' : 'The date lies before the expected end, so the area is taken off the half.'} The chance is ${toDecimals(answer, 2)}%.`,
       answer,
       errors: [
         err(pct(area), 'Gave the area itself.', 'The table counts from the middle, and not from the start.', true),
@@ -401,9 +402,9 @@ const chanceNetwork = figureTemplate({
         { title: 'Critical path', text: `${jobPath(c.path)}: ${c.mean}` },
         { title: 'Its variance', text: `${on.map((j) => variance(j)).join(' + ')} = ${c.variance}, so the standard deviation is ${c.sd}` },
         { title: 'z', text: `(${date} − ${c.mean}) ÷ ${c.sd} = ${late ? '' : '−'}${shown(z)}` },
-        { title: 'Chance', text: `0.5 ${late ? '+' : '−'} ${area.toFixed(4)} = ${(0.5 + (late ? area : -area)).toFixed(4)}` },
+        { title: 'Chance', text: `0.5 ${late ? '+' : '−'} ${toDecimals(area, 4)} = ${toDecimals(0.5 + (late ? area : -area), 4)}` },
       ],
-      explanation: `Only the activities of the critical path go into the variance. The chance is ${answer.toFixed(2)}%.`,
+      explanation: `Only the activities of the critical path go into the variance. The chance is ${toDecimals(answer, 2)}%.`,
       answer,
       errors: [
         err(100 - answer, late ? 'Took the area off the half.' : 'Added the area to the half.', late ? 'The date lies after the expected end, so the chance is above 50%.' : 'The date lies before the expected end, so the chance is below 50%.', true),
@@ -445,9 +446,9 @@ const between = figureTemplate({
       conventions: [BELL, HALF, ONE_PATH],
       hints: ['Draw the curve and mark both dates. On which sides of the middle do they lie?'],
       working: [
-        { title: `z of ${from}`, text: `(${from} − ${mean}) ÷ ${sd} = ${same ? '' : '−'}${shown(a)}, area ${x.toFixed(4)}` },
-        { title: `z of ${to}`, text: `(${to} − ${mean}) ÷ ${sd} = ${shown(b)}, area ${y.toFixed(4)}` },
-        { title: 'Between them', text: same ? `${y.toFixed(4)} − ${x.toFixed(4)} = ${(y - x).toFixed(4)}` : `${x.toFixed(4)} + ${y.toFixed(4)} = ${(x + y).toFixed(4)}` },
+        { title: `z of ${from}`, text: `(${from} − ${mean}) ÷ ${sd} = ${same ? '' : '−'}${shown(a)}, area ${toDecimals(x, 4)}` },
+        { title: `z of ${to}`, text: `(${to} − ${mean}) ÷ ${sd} = ${shown(b)}, area ${toDecimals(y, 4)}` },
+        { title: 'Between them', text: same ? `${toDecimals(y, 4)} − ${toDecimals(x, 4)} = ${toDecimals(y - x, 4)}` : `${toDecimals(x, 4)} + ${toDecimals(y, 4)} = ${toDecimals(x + y, 4)}` },
       ],
       explanation: same ? 'Both dates lie on the same side of the middle, so the smaller area is a part of the larger one and is taken off.' : 'The dates lie on different sides of the middle, so the two areas stand beside each other and are added.',
       answer,
@@ -489,8 +490,8 @@ const twoCritical = figureTemplate({
       conventions: ['The time of each path follows a normal curve.', HALF],
       hints: ['With which path is an end after this date more likely?'],
       working: [
-        ...rows.map(([id, sd]) => ({ title: `Path ${id}`, text: `z = (${mean + gap} − ${mean}) ÷ √${sd * sd} = ${gap} ÷ ${sd} = ${shown(gap / sd)}; chance ${(0.5 + tableArea(gap / sd)).toFixed(4)}` })),
-        { title: 'Lower of the two', text: `${answer.toFixed(2)}%` },
+        ...rows.map(([id, sd]) => ({ title: `Path ${id}`, text: `z = (${mean + gap} − ${mean}) ÷ √${sd * sd} = ${gap} ÷ ${sd} = ${shown(gap / sd)}; chance ${toDecimals(0.5 + tableArea(gap / sd), 4)}` })),
+        { title: 'Lower of the two', text: `${toDecimals(answer, 2)}%` },
       ],
       explanation: `For a date after the expected end, the path with the larger variance gives the lower chance. Even that is still a little too high, as both paths must be finished in time.`,
       answer,
@@ -531,9 +532,9 @@ const penalty = figureTemplate({
       conventions: [BELL, HALF, ONE_PATH],
       hints: ['How likely is it that the penalty falls due?'],
       working: [
-        { title: 'z', text: `(${date} − ${mean}) ÷ ${sd} = ${shown(z)}, area ${area.toFixed(4)}` },
-        { title: 'Chance of being late', text: `0.5 − ${area.toFixed(4)} = ${(0.5 - area).toFixed(4)}` },
-        { title: 'Expected penalty', text: `${(0.5 - area).toFixed(4)} × ${rupees(amount)} = ${rupees(answer)}` },
+        { title: 'z', text: `(${date} − ${mean}) ÷ ${sd} = ${shown(z)}, area ${toDecimals(area, 4)}` },
+        { title: 'Chance of being late', text: `0.5 − ${toDecimals(area, 4)} = ${toDecimals(0.5 - area, 4)}` },
+        { title: 'Expected penalty', text: `${toDecimals(0.5 - area, 4)} × ${rupees(amount)} = ${rupees(answer)}` },
       ],
       explanation: 'The penalty is due only if the project ends after the date. That is the part of the curve on the right of z.',
       answer,
@@ -554,7 +555,7 @@ const penalty = figureTemplate({
 // ---------------------------------------------------------------- c6: the date for a wanted chance
 
 const LEVELS = [[80, 0.84], [90, 1.28], [95, 1.65], [99, 2.33]] as const;
-const levelTable = () => table(['Chance of being in time', 'z'], LEVELS.map(([c, z]) => [`${c}%`, z.toFixed(2)]));
+const levelTable = () => table(['Chance of being in time', 'z'], LEVELS.map(([c, z]) => [`${c}%`, toDecimals(z, 2)]));
 const zFor = (q: Parameters<typeof val>[0]) => Number(cell(q, `${grab(q, /chance of (\d+)%/)}%`));
 
 const promise = figureTemplate({
@@ -575,7 +576,7 @@ const promise = figureTemplate({
       hints: ['How many standard deviations of reserve are needed?'],
       working: [
         { title: 'Standard deviation', text: `√${sd * sd} = ${sd}` },
-        { title: 'Reserve', text: `${z.toFixed(2)} × ${sd} = ${shown(z * sd)}` },
+        { title: 'Reserve', text: `${toDecimals(z, 2)} × ${sd} = ${shown(z * sd)}` },
         { title: 'Date', text: `${mean} + ${shown(z * sd)} = ${shown(answer)}` },
       ],
       explanation: `The expected end alone would be kept in only half of all cases. The reserve of ${shown(z)} standard deviations lifts the chance to ${level}%.`,
@@ -611,7 +612,7 @@ const mustCut = figureTemplate({
       conventions: [BELL, ONE_PATH, 'The standard deviation stays the same when the path is shortened.'],
       hints: ['How far before the date of the client must the expected end lie?'],
       working: [
-        { title: 'Reserve needed', text: `${z.toFixed(2)} × ${sd} = ${shown(z * sd)}` },
+        { title: 'Reserve needed', text: `${toDecimals(z, 2)} × ${sd} = ${shown(z * sd)}` },
         { title: 'Expected length wanted', text: `${date} − ${shown(z * sd)} = ${shown(date - z * sd)}` },
         { title: 'To be cut', text: `${mean} − ${shown(date - z * sd)} = ${shown(answer)}` },
       ],

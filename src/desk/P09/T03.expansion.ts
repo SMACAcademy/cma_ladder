@@ -1,6 +1,7 @@
 /** T03.d3: an extension judged against the base case: extra units, extra cash flows, and their present value over four years. */
+import { toDecimals } from '@/engine/math/round';
 import type { Rng } from '@/generators/rng';
-import { pickWorks } from '@/generators/T/T03.shared';
+import { pickDearWorks } from '@/generators/T/T03.shared';
 import type { DeskSheet } from '../types';
 import { add, count, drawUntil, grab, printedColumn, rupeeCheck, unitCheck } from './T02.kit';
 import { agrees, inr, step, unitsFor } from './kit';
@@ -9,7 +10,7 @@ const PV = [0.909, 0.826, 0.751, 0.683];
 const YEARS = ['2027', '2028', '2029', '2030'];
 
 function build(rng: Rng): DeskSheet | null {
-  const w = pickWorks(rng);
+  const w = pickDearWorks(rng);
   const got = drawUntil(() => {
     const cap = 1000 * rng.int(15, 40);
     const plus = 1000 * rng.int(8, 14);
@@ -33,7 +34,7 @@ function build(rng: Rng): DeskSheet | null {
   return {
     prompt: {
       text: `${w.firm} can make ${count(cap)} units of its ${w.goods} a year, and all of them are sold. An extension for ${inr(price)}, paid at the end of 2026, would add capacity for ${count(plus)} units a year from January 2027 on. The table gives the demand that is expected. A unit gives a contribution of ${inr(c)}. The extension costs ${inr(fixed)} a year in cash for wages and rent.\n\n(a) What is the base case, and how many extra units does the extension allow the firm to sell in each year?\n(b) Work out the extra cash flow of each year.\n(c) Find the net present value of the extension at 10%, and advise the firm.\n(d) Name one point, apart from these figures, that the firm should look at before it decides.`,
-      tables: [{ head: ['Year', 'Demand (units)', 'Present value of ₹ 1 at 10%'], rows: demand.map((x, i) => [YEARS[i] as string, count(x), (PV[i] as number).toFixed(3)]) }],
+      tables: [{ head: ['Year', 'Demand (units)', 'Present value of ₹ 1 at 10%'], rows: demand.map((x, i) => [YEARS[i] as string, count(x), toDecimals(PV[i] as number, 3)]) }],
     },
     conventions: ['Cash flows of a year count as received at its end. Leave out taxes and any value left after 2030.', 'Nothing is made for stock.'],
     checkpoints: [
@@ -63,12 +64,12 @@ function build(rng: Rng): DeskSheet | null {
           {
             caption: 'Present values at 10%',
             head: ['Year', 'Extra cash flow', 'Factor', 'Present value'],
-            rows: [...flows.map((f, i) => [YEARS[i] as string, inr(f), (PV[i] as number).toFixed(3), inr(pv[i] as number)]), ['**Together**', '', '', `**${inr(total)}**`], ['Less price of the extension', '', '', inr(price)], ['**Net present value**', '', '', `**${inr(npv)}**`]],
+            rows: [...flows.map((f, i) => [YEARS[i] as string, inr(f), toDecimals(PV[i] as number, 3), inr(pv[i] as number)]), ['**Together**', '', '', `**${inr(total)}**`], ['Less price of the extension', '', '', inr(price)], ['**Net present value**', '', '', `**${inr(npv)}**`]],
           },
         ],
       },
       { text: `The net present value is above nil, so the extension is worth its price. The firm should go ahead, if the demand figures can be trusted.` },
-      { text: `**(d) Other points**\nOne of these is enough: how sure the demand is, as nearly the whole gain rests on later years; whether a smaller step or a subcontractor could close the gap; whether skilled staff and materials can be found; how rivals will react; and that the works is too small again in 2030.` },
+      { text: `**(d) Other points**\nOne of these is enough: how sure the demand is, as most of the cash comes in the later years; whether a smaller step or a subcontractor could close the gap; whether skilled staff and materials can be found; how rivals will react; and that the works is too small again in 2030.` },
     ],
     guide: [
       step(1, `Base case: ${count(cap)} units a year are sold without the extension`),

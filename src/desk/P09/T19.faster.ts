@@ -1,4 +1,5 @@
 /** T19.d2: a running line and two ways to more output, a task moved or a second worker at the slowest station. */
+import { toDecimals } from '@/engine/math/round';
 import type { Rng } from '@/generators/rng';
 import { CYCLES, NUMBER, inWords } from '@/generators/T/T19.shared';
 import type { DeskSheet } from '../types';
@@ -16,7 +17,7 @@ const FIRMS = [
 ] as const;
 const HOURS = 8;
 const DAY = HOURS * 3600;
-const pct = (x: number) => `${(100 * x).toFixed(1)}%`;
+const pct = (x: number) => `${toDecimals(100 * x, 1)}%`;
 
 function build(rng: Rng): DeskSheet | null {
   const f = rng.pick(FIRMS);

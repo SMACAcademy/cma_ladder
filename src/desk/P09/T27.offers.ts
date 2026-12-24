@@ -1,4 +1,5 @@
 /** T27.d2: two machines on offer, compared by time between failures, time to repair, availability and yearly result. */
+import { toDecimals } from '@/engine/math/round';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
 import { agrees, figure, inr, num, step, unitsFor } from './kit';
@@ -37,7 +38,7 @@ function build(rng: Rng): DeskSheet | null {
   if (Math.abs(p.share - q.share) < 1 || p.left < 50_000 || q.left < 50_000 || Math.abs(p.left - q.left) < 20_000) return null;
   const better = p.left > q.left ? 'A' : 'B';
   const gap = Math.abs(p.left - q.left);
-  const pc = (v: number) => `${v.toFixed(1)}%`;
+  const pc = (v: number) => `${toDecimals(v, 1)}%`;
   return {
     prompt: {
       text: `${u.firm} needs a ${u.one} for ${num(year)} hours a year. Two makes are on offer. Each hour of running brings a contribution of ${inr(gain)} before the costs in the table.\n\n(a) Which make is more reliable, and which is easier to put right after a failure? Give the reason.\n(b) Find the availability of both.\n(c) How many hours does each run in a year, and how often does it fail?\n(d) Which make leaves the firm better off in a year, and by how much?`,

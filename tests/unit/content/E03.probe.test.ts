@@ -5,6 +5,7 @@
  * Each test records which branch every seed took (scenario, direction, class, variant) and fails if
  * a branch the template can take never appears.
  */
+import { toDecimals } from '@/engine/math/round';
 import { describe, expect, it } from 'vitest';
 import type { McqQuestion } from '@/content/types';
 import { buildQuestion } from '@/generators/api';
@@ -540,7 +541,7 @@ describe('E03 probe: price elasticity', () => {
       const k = n(/equal to (\d+\.\d+)\?/.exec(t)?.[1]);
       seen.add(String(k));
       checkFigures(q, (k * a) / (b * (1 + k)), {
-        [`Found the price where elasticity is ${(1 / k).toFixed(2)}.`]: a / (b * (1 + k)),
+        [`Found the price where elasticity is ${toDecimals(1 / k, 2)}.`]: a / (b * (1 + k)),
         'Left out the (1 + k) when solving.': (k * a) / b,
         'Gave the price of unit elasticity.': a / (2 * b),
       });

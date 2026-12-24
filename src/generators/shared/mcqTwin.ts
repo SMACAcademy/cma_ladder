@@ -1,3 +1,4 @@
+import { toDecimals } from '@/engine/math/round';
 import type { McqQuestion, NumericQuestion } from '@/content/types';
 import { formatRupees } from '@/engine/math/money';
 import { buildQuestion, type Template } from '../api';
@@ -14,7 +15,7 @@ function writerFor(display: string): { dp: number; text: (n: number) => string }
   if (/\d/.test(after) || /[-−]$/.test(before)) return null;
   const dp = (m[1] ?? '').length;
   const figure = (n: number) => {
-    const [whole, part] = asShown(n, dp).toFixed(dp).split('.');
+    const [whole, part] = toDecimals(asShown(n, dp), dp).split('.');
     const grouped = formatRupees(Number(whole)).replace(/^₹ /, '');
     return part === undefined ? grouped : `${grouped}.${part}`;
   };

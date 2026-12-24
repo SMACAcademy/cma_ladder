@@ -2,6 +2,7 @@
  * C11.d1 to C11.d3: distributing overheads. d1 is a primary distribution followed by simultaneous
  * equations; d2 is repeated distribution set beside the direct method; d3 is the step method on given bases.
  */
+import { toDecimals } from '@/engine/math/round';
 import type { Table } from '@/content/types';
 import { apportion, directDistribution, reciprocalTotals, repeatedDistribution, stepDistribution, type ServiceDept } from '@/engine/costing/overheads';
 import type { Rng } from '@/generators/rng';
@@ -132,8 +133,8 @@ function buildEquations(rng: Rng): DeskSheet | null {
           '**(b) Simultaneous equations**',
           `Let s be the full cost of ${s} and t the full cost of ${t}.`,
           `s = ${num(primary[2] as number)} + ${k2}t, and t = ${num(primary[3] as number)} + ${k1}s.`,
-          `Putting the second into the first: s = ${num(primary[2] as number)} + ${k2} × ${num(primary[3] as number)} + ${Number((k1 * k2).toFixed(4))}s.`,
-          `${Number((1 - k1 * k2).toFixed(4))}s = ${num((primary[2] as number) + k2 * (primary[3] as number))}, so s = ${inr(x)}.`,
+          `Putting the second into the first: s = ${num(primary[2] as number)} + ${k2} × ${num(primary[3] as number)} + ${Number(toDecimals(k1 * k2, 4))}s.`,
+          `${Number(toDecimals(1 - k1 * k2, 4))}s = ${num((primary[2] as number) + k2 * (primary[3] as number))}, so s = ${inr(x)}.`,
           `t = ${num(primary[3] as number)} + ${k1} × ${num(x)} = ${inr(y)}.`,
         ].join('\n'),
         tables: [secondary],

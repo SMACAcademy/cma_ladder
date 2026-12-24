@@ -1,4 +1,5 @@
 /** F30.d3: an expansion paid for by shares, a loan or preference shares: earnings, points of indifference, price and advice. */
+import { toDecimals } from '@/engine/math/round';
 import { indifferenceEbit, type Plan } from '@/engine/finance/capital';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
@@ -44,7 +45,7 @@ function build(rng: Rng): DeskSheet | null {
   if (mps[best] - mps[second] < 2 || Math.abs(ebit - p1) < 0.05 * ebit || Math.abs(ebit - p2) < 0.05 * ebit) return null;
   const top = [...keys].sort((x, y) => eps[y] - eps[x])[0] as 'shares' | 'loan' | 'pref';
   const name = { shares: 'the issue of equity shares', loan: 'the loan', pref: 'the issue of preference shares' } as const;
-  const T = (n: number) => `₹ ${n.toFixed(2)}`;
+  const T = (n: number) => `₹ ${toDecimals(n, 2)}`;
   const need = (extra * 100) / (100 - tax);
 
   return {

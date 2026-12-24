@@ -1,4 +1,5 @@
 /** F27.d1: bank finance by the three Tandon methods, and the excess borrowing. F27.d2: a small unit, by turnover and by the second method. */
+import { toDecimals } from '@/engine/math/round';
 import type { Rng } from '@/generators/rng';
 import { tandon } from '@/engine/finance/workingCapital';
 import type { DeskSheet } from '../types';
@@ -25,7 +26,7 @@ function buildThree(rng: Rng): DeskSheet | null {
   const nwc = gap - bank;
   if (!clean(...m) || m[2] < 10 * L || over < 5 * L || nwc < 5 * L) return null;
   const long = m.map((x) => gap - x) as [number, number, number];
-  const ratio = (x: number) => (ca / (ocl + x)).toFixed(2);
+  const ratio = (x: number) => toDecimals(ca / (ocl + x), 2);
 
   return {
     prompt: {

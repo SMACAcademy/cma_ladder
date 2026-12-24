@@ -1,4 +1,5 @@
 /** Shared by the data topics (D01 to D09): the builders of the costing topics, formats for shares and scores, and questions on the order of steps. */
+import { toDecimals } from '@/engine/math/round';
 import { rich } from '@/content/rich';
 import type { McqQuestion } from '@/content/types';
 import type { Template } from '../api';
@@ -13,7 +14,7 @@ export {
 } from '../C/costing.shared';
 export { twoMarks } from '../C/C10.shared';
 
-const format = (dp: number, unit: string, note: string): OptionFormat => ({ dp, text: (n) => `${n.toFixed(dp)}${unit}`, roundingNote: note });
+const format = (dp: number, unit: string, note: string): OptionFormat => ({ dp, text: (n) => `${toDecimals(n, dp)}${unit}`, roundingNote: note });
 export const PERCENT_0 = format(0, '%', 'Rates in the options are rounded to the nearest whole per cent.');
 export const PERCENT_1 = format(1, '%', 'Rates in the options are rounded to one decimal place.');
 export const PLAIN_1 = format(1, '', 'Figures in the options are rounded to one decimal place.');
@@ -21,7 +22,7 @@ export const PLAIN_2 = format(2, '', 'Figures in the options are rounded to two 
 export const PLAIN_3 = format(3, '', 'Figures in the options are rounded to three decimal places.');
 
 /** Clears the noise that decimals leave behind. */
-export const tidy = (x: number, dp = 8): number => Number(x.toFixed(dp));
+export const tidy = (x: number, dp = 8): number => Number(toDecimals(x, dp));
 /** True when `x` has at most `dp` decimals. */
 export const exact = (x: number, dp = 0): boolean => Math.abs(x * 10 ** dp - Math.round(x * 10 ** dp)) < 1e-7;
 

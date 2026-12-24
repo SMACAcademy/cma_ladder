@@ -1,4 +1,5 @@
 /** F02.d2: a pension planned backwards: the fund needed, what present savings become, and the yearly deposit. */
+import { toDecimals } from '@/engine/math/round';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
 import { factorNamed, factorTable, factorText, fv, fva, grab, pva, rupeeCheck } from './F02.kit';
@@ -44,7 +45,7 @@ function build(rng: Rng): DeskSheet | null {
       { text: `**(a) Fund needed**\nThe pension is an ordinary annuity seen from the last day of work.\n${inr(pension)} × ${factorText(income)} = **${inr(need)}**.` },
       { text: `**(b) Today’s savings**\n${inr(saved)} × ${factorText(single)} = **${inr(grown)}** on the last day of work.` },
       { text: `**(c) Yearly saving at the end of each year**\nStill needed: ${inr(need)} − ${inr(grown)} = **${inr(gap)}**.\nYearly sum: ${inr(gap)} ÷ ${factorText(series)} = **${inr(deposit)}**.` },
-      { text: `**(d) Saving at the start of each year**\nEvery deposit earns interest for one more year, so the factor is ${factorText(series)} × ${(1 + rate / 100).toFixed(2)} = ${(series * (1 + rate / 100)).toFixed(5)}.\nYearly sum: ${inr(gap)} ÷ ${(series * (1 + rate / 100)).toFixed(5)} = **${inr(early)}**.` },
+      { text: `**(d) Saving at the start of each year**\nEvery deposit earns interest for one more year, so the factor is ${factorText(series)} × ${toDecimals(1 + rate / 100, 2)} = ${toDecimals(series * (1 + rate / 100), 5)}.\nYearly sum: ${inr(gap)} ÷ ${toDecimals(series * (1 + rate / 100), 5)} = **${inr(early)}**.` },
       {
         text: `**(e) Two other changes** (any two)\n- **Work longer.** There are more deposits, each earns for longer, and today’s savings grow for longer too.\n- **Take a smaller pension, or one for fewer years.** The fund needed on the last day of work becomes smaller.\n- **Let the deposits rise each year with income.** The first ones can then be smaller, though the later ones are larger.\n- **Earn a higher return.** Interest supplies more of the fund, but a higher return usually brings more risk.`,
       },

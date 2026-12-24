@@ -1,4 +1,5 @@
 /** D07.d1: association rules from the bills of a shop: support, confidence, what chance alone would give, and which rule is worth acting on. */
+import { toDecimals } from '@/engine/math/round';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
 import { up } from './D01.kit';
@@ -22,7 +23,7 @@ function build(rng: Rng): DeskSheet | null {
   const [chance, chanceC] = [(A * pb) / 100, (A * pc) / 100];
   const extra = both - chance;
   if (!clean(both, bothC, support, chance, chanceC, extra) || both >= B || A === B || confC <= conf) return null;
-  const lift = (x: number, y: number) => (x / y).toFixed(2);
+  const lift = (x: number, y: number) => toDecimals(x / y, 2);
   return {
     prompt: {
       text: `${firm} has studied ${num(all)} bills. The table shows how many of them contain ${a}, ${b} and ${c}, and how many contain ${a} together with one of the other two.\n\n(a) Find the support and the confidence of the rule “whoever buys ${a} also buys ${b}”.\n(b) How many bills would contain both ${a} and ${b} if the two had nothing to do with each other? By how many do the real bills exceed this number?\n(c) Find the confidence of the rule “whoever buys ${a} also buys ${c}”, and the number of bills with both that chance alone would give.\n(d) Work out the lift of both rules. The manager wants to act on the second rule, since its confidence is higher. Advise the manager.\n(e) Name one thing that should be done before the shop is rearranged.`,

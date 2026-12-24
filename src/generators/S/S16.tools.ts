@@ -1,4 +1,5 @@
 /** S16 templates, second half: artificial intelligence (c4), blockchain (c5), software robots and things on the net (c6), fintech and the choice of a tool (c7). */
+import { toDecimals } from '@/engine/math/round';
 import { table } from '@/content/rich';
 import type { Template } from '../api';
 import { figureTemplate, rupees, val, type OptionFormat } from '../C/costing.shared';
@@ -117,7 +118,7 @@ export const BOTS: Fact[] = [
 const bots = tfTemplate({ id: 'S16.tf-bots-and-things', conceptId: 'c6', difficulty: 'medium', facts: BOTS, hints: ['A bot follows rules on a screen. A thing on the net measures and reports.'] });
 
 const OFFICES = ['entering invoices', 'checking addresses', 'copying orders into the stock program', 'sending reminders', 'comparing two lists', 'entering new employees'] as const;
-const MONTHS: OptionFormat = { dp: 1, text: (n) => `${n.toFixed(1)} months`, roundingNote: 'Times in the options are rounded to one decimal place.' };
+const MONTHS: OptionFormat = { dp: 1, text: (n) => `${toDecimals(n, 1)} months`, roundingNote: 'Times in the options are rounded to one decimal place.' };
 const payback = figureTemplate({
   id: 'S16.payback-of-a-software-bot',
   conceptId: 'c6',
@@ -139,13 +140,13 @@ const payback = figureTemplate({
     return {
       text: `A software bot is to take over ${rng.pick(OFFICES)}. After how many months has it earned back its cost?`,
       tables: [table(['Item', 'Figure'], [['Cost of setting up the bot', rupees(cost)], ['Fee for the bot, a month', rupees(fee)], ['Cases a month', cases.toLocaleString('en-IN')], ['Share of cases that the bot can do', `${share}%`], ['Working time of a clerk for a case', `${minutes} minutes`], ['Cost of a clerk for an hour', rupees(wage)]])],
-      conventions: ['The time saved is fully used for other paid work.', 'The remaining cases are done by clerks as before.'],
+      conventions: ['The time saved is fully used for other paid work.', 'The remaining cases are done by clerks as before.', 'Months = cost of setting up ÷ net saving a month. The net saving is the saving on clerks less the fee.'],
       hints: ['How many hours of work does the bot take over in a month?', 'Do not forget the monthly fee.'],
       working: [
-        { title: 'Hours saved a month', text: `${cases.toLocaleString('en-IN')} × ${share}% × ${minutes} ÷ 60 = ${Number((((cases * share) / 100) * (minutes / 60)).toFixed(2)).toLocaleString('en-IN')}` },
+        { title: 'Hours saved a month', text: `${cases.toLocaleString('en-IN')} × ${share}% × ${minutes} ÷ 60 = ${Number(toDecimals(((cases * share) / 100) * (minutes / 60), 2)).toLocaleString('en-IN')}` },
         { title: 'Worth a month', text: `× ${rupees(wage)} = ${rupees(gross)}` },
         { title: 'After the fee', text: `${rupees(gross)} − ${rupees(fee)} = ${rupees(net)}` },
-        { title: 'Payback', text: `${rupees(cost)} ÷ ${rupees(net)} = ${answer.toFixed(1)} months` },
+        { title: 'Payback', text: `${rupees(cost)} ÷ ${rupees(net)} = ${toDecimals(answer, 1)} months` },
       ],
       explanation: `The bot does ${share}% of the cases. The rest are exceptions, for which people are still needed.`,
       answer,

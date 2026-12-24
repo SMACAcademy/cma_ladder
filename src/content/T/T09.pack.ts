@@ -2,6 +2,7 @@
  * T09 Process design, selection and planning: the topic pack. What shapes a process, five types of process, making to stock or to
  * order, the focus of a plant, two ways of making compared by cost and volume, and the points that no cost table shows.
  */
+import { toDecimals } from '@/engine/math/round';
 import { sameCost, siteCost } from '@/engine/operations/location';
 import { roomToFall, unitCost } from '@/engine/operations/process';
 import { cardMaker, handWritten, hwIds, lessonChecks, type WrittenQuestion } from '../C/costing.helpers';
@@ -128,7 +129,7 @@ const lesson: LessonBlock[] = [
       '',
       `**1. Volume of equal cost:** (₹ 4,20,000 − ₹ 60,000) ÷ (₹ 14 − ₹ 5) = **${EQUAL.toLocaleString('en-IN')} lamps**. Below it, hand work is cheaper. Above it, the line is. At exactly this volume, both cost the same, and other points decide.`,
       `**2. Total cost at 50,000 lamps:** by hand ₹ 60,000 + 50,000 × ₹ 14 = ₹ 7,60,000. Line ₹ 4,20,000 + 50,000 × ₹ 5 = ₹ 6,70,000. The line saves **₹ 90,000**.`,
-      `**3. Cost of one lamp:** by hand ₹ ${unitCost(HAND, PLAN).toFixed(2)}, on the line ₹ ${unitCost(LINE, PLAN).toFixed(2)}. These figures hold for 50,000 lamps only.`,
+      `**3. Cost of one lamp:** by hand ₹ ${toDecimals(unitCost(HAND, PLAN), 2)}, on the line ₹ ${toDecimals(unitCost(LINE, PLAN), 2)}. These figures hold for 50,000 lamps only.`,
       `**4. How safe is it?** Demand may fall by (50,000 − 40,000) ÷ 50,000 = **${ROOM}%** before the line loses its advantage.`,
     ].join('\n'),
   },

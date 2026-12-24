@@ -101,7 +101,7 @@ const lesson: LessonBlock[] = [
       head: ['Way', 'How it works', 'Strength', 'Weak point'],
       rows: [
         ['Traditional mass production', 'One product, long runs, narrow tasks, thinking left to managers', 'Low cost of a unit', 'Quality suffers; hard to change'],
-        ['Continuous improvement', 'Teams from several departments look for better ways every week; the manager is a coach', 'Low cost and good quality', 'Needs time and trust'],
+        ['Continuous improvement (approach of W. Edwards Deming)', 'Teams from several departments look for better ways every week; the manager is a coach', 'Low cost and good quality', 'Needs time and trust'],
         ['Modular manufacturing', 'Ready subassemblies arrive and are quickly joined', 'Quick assembly', 'Depends on suppliers'],
         ['Customisation', 'Fitted to one buyer or a small group', 'Buyers pay for the fit', 'Costs more for each unit'],
       ],

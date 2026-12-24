@@ -1,3 +1,4 @@
+import { toDecimals } from '@/engine/math/round';
 import { describe, expect, it } from 'vitest';
 import { pack } from '@/content/E/E18.pack';
 import type { McqQuestion } from '@/content/types';
@@ -6,7 +7,7 @@ import { checkFigures, nums, topicSuite } from './E24.suite';
 
 /** The figures of the question sentence, in the order printed. */
 const f = (q: McqQuestion) => nums(q.prompt.text) as [number, number, number, number];
-const to2 = (x: number) => Number(x.toFixed(2));
+const to2 = (x: number) => Number(toDecimals(x, 2));
 
 describe('E18 credit control', () => {
   topicSuite(pack, templates, true);

@@ -1,3 +1,4 @@
+import { toDecimals } from '@/engine/math/round';
 import { describe, expect, it } from 'vitest';
 import { pack } from '@/content/F/F12.pack';
 import type { McqQuestion, Question } from '@/content/types';
@@ -8,7 +9,7 @@ import { intermediateChecks } from './C22.kit';
 const rows = (q: Question) => (q.prompt.tables?.[0]?.rows ?? []) as string[][];
 /** A printed figure with its sign. */
 const x = (q: Question, row: number, col: number) => Number(rows(q)[row]![col]!.replace('−', '-').replace(/[₹%,\s]/g, ''));
-const score = (v: number) => `${v < 0 ? '−' : ''}${(Math.round(Math.abs(v) * 100 + 1e-7) / 100).toFixed(2)}`;
+const score = (v: number) => `${v < 0 ? '−' : ''}${toDecimals(Math.round(Math.abs(v) * 100 + 1e-7) / 100, 2)}`;
 const on = (q: Question, label: string, base: string) => at(q, label) / at(q, base);
 const TA = 'Total assets';
 const plural = (k: number) => `${k} point${k === 1 ? '' : 's'}`;

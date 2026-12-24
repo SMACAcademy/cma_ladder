@@ -2,6 +2,7 @@
  * F31 figure templates: yield, the share price by Walter, Gordon and Modigliani–Miller, new shares to issue, Lintner,
  * the residual dividend, bonus issues and splits, and the limits on a dividend out of free reserves.
  */
+import { toDecimals } from '@/engine/math/round';
 import { gordonPrice, lintnerDividend, mmClosingPrice, mmNewMoney, walterPrice } from '@/engine/finance/capital';
 import type { Rng } from '../rng';
 import type { Template } from '../api';
@@ -9,10 +10,10 @@ import {
   RUPEES, TWO_PLACES, computedTextTemplate, err, figureTemplate, grab, many, paise, pct, percents, pickCompany, rupees, signedErrors, twoMarks, type OptionFormat,
 } from './F16.shared';
 
-const PERCENT_2: OptionFormat = { dp: 2, text: (n) => `${n.toFixed(2)}%`, roundingNote: 'Percentages in the options are rounded to two decimal places.' };
-const PAISE: OptionFormat = { dp: 2, text: (n) => `₹ ${n.toFixed(2).replace(/^\d+/, (d) => many(Number(d)))}`, roundingNote: 'Amounts in the options are rounded to the nearest paisa.' };
+const PERCENT_2: OptionFormat = { dp: 2, text: (n) => `${toDecimals(n, 2)}%`, roundingNote: 'Percentages in the options are rounded to two decimal places.' };
+const PAISE: OptionFormat = { dp: 2, text: (n) => `₹ ${toDecimals(n, 2).replace(/^\d+/, (d) => many(Number(d)))}`, roundingNote: 'Amounts in the options are rounded to the nearest paisa.' };
 const SHARES: OptionFormat = { dp: 0, text: (n) => `${many(n)} shares`, roundingNote: 'The options are rounded to whole shares.' };
-const WHOLE_PERCENT: OptionFormat = { dp: 1, text: (n) => `${n.toFixed(1)}%`, roundingNote: 'Percentages in the options are rounded to one decimal place.' };
+const WHOLE_PERCENT: OptionFormat = { dp: 1, text: (n) => `${toDecimals(n, 1)}%`, roundingNote: 'Percentages in the options are rounded to one decimal place.' };
 const L = 100_000;
 const FACE = 10;
 /** True for an amount that ends in half a paisa, which two ways of working may round differently. */
@@ -313,7 +314,7 @@ const closing = figureTemplate({
       conventions: [MM_NOTE],
       hints: ['In one year a shareholder must have the price of today and the return on it. A part comes as dividend.'],
       working: [
-        { title: 'What a shareholder must have at the end', text: `${paise(p0)} × ${(1 + k / 100).toFixed(2)} = ${paise(tidy(grown))}` },
+        { title: 'What a shareholder must have at the end', text: `${paise(p0)} × ${toDecimals(1 + k / 100, 2)} = ${paise(tidy(grown))}` },
         { title: 'Price after the dividend', text: `${paise(tidy(grown))} − ${paise(d)} = ${paise(tidy(answer))}` },
       ],
       explanation: `The share will sell at ${paise(tidy(answer))}. With the dividend of ${paise(d)} the holder has ${paise(tidy(grown))}. Without a dividend the price itself would be ${paise(tidy(grown))}.`,
@@ -405,7 +406,7 @@ const newShares = figureTemplate({
       conventions: [MM_NOTE, 'The new shares are sold at the price that rules just after the dividend.', 'No loans are taken.'],
       hints: ['You need two things: the price at the end of the year, and the money that is short.'],
       working: [
-        { title: 'Price at the end of the year', text: `${paise(p0)} × ${(1 + k / 100).toFixed(2)} − ${paise(d)} = ${paise(p1)}` },
+        { title: 'Price at the end of the year', text: `${paise(p0)} × ${toDecimals(1 + k / 100, 2)} − ${paise(d)} = ${paise(p1)}` },
         { title: 'Money to raise', text: `${rupees(invest)} − (${rupees(profit)} − ${many(shares)} × ${paise(d)}) = ${rupees(money)}` },
         { title: 'New shares', text: `${rupees(money)} ÷ ${paise(p1)} = ${many(issued)}` },
       ],

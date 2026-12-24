@@ -3,6 +3,7 @@
  * sentences, travellers with believable speeds, and readers that pull figures back out of a printed
  * question for `verify`.
  */
+import { toDecimals } from '@/engine/math/round';
 import type { Difficulty, McqQuestion } from '@/content/types';
 import { count, type OptionFormat } from '../shared/objective';
 
@@ -23,7 +24,7 @@ const PLACES = ['the nearest whole number', 'one decimal place', 'two decimal pl
 export function inUnits(dp: 0 | 1 | 2, unit: string): OptionFormat {
   return {
     dp,
-    text: (n) => `${dp === 0 ? count(n) : n.toFixed(dp)}${unit.startsWith('%') ? '' : ' '}${unit}`,
+    text: (n) => `${dp === 0 ? count(n) : toDecimals(n, dp)}${unit.startsWith('%') ? '' : ' '}${unit}`,
     roundingNote: `Figures in the options are rounded to ${PLACES[dp]}.`,
   };
 }

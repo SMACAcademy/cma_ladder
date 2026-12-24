@@ -1,4 +1,5 @@
 /** D03 templates, second half: distributions of counts (c6) and of measured values (c7), with their figures. */
+import { toDecimals } from '@/engine/math/round';
 import { table } from '@/content/rich';
 import type { Template } from '../api';
 import {
@@ -7,9 +8,9 @@ import {
 } from './D01.shared';
 
 const choose = (n: number, k: number): number => { let c = 1; for (let i = 1; i <= k; i++) c = (c * (n - k + i)) / i; return Math.round(c); };
-const three = (x: number) => x.toFixed(3);
+const three = (x: number) => toDecimals(x, 3);
 const num = (x: number) => x.toLocaleString('en-IN');
-const PCT2 = { dp: 2, text: (n: number) => `${n.toFixed(2)}%`, roundingNote: 'Shares in the options are given to two decimal places.' };
+const PCT2 = { dp: 2, text: (n: number) => `${toDecimals(n, 2)}%`, roundingNote: 'Shares in the options are given to two decimal places.' };
 
 // ---------------------------------------------------------------- c6 in words
 
@@ -67,8 +68,8 @@ const binomial = figureTemplate({
       hints: [`In how many ways can ${k} be picked out of ${n}?`, 'Multiply by the chance of each such case: some succeed and all others do not.'],
       working: [
         { title: 'Number of ways', text: `${n}C${k} = ${choose(n, k)}` },
-        { title: 'Chance of one such way', text: `${p}^${k} × ${q}^${n - k} = ${(p ** k * q ** (n - k)).toFixed(5)}` },
-        { title: 'Chance', text: `${choose(n, k)} × ${(p ** k * q ** (n - k)).toFixed(5)} = ${three(f(k))}` },
+        { title: 'Chance of one such way', text: `${p}^${k} × ${q}^${n - k} = ${toDecimals(p ** k * q ** (n - k), 5)}` },
+        { title: 'Chance', text: `${choose(n, k)} × ${toDecimals(p ** k * q ** (n - k), 5)} = ${three(f(k))}` },
       ],
       explanation: `There are ${choose(n, k)} ways to have exactly ${k}, and each has the same small chance. Together they give ${three(f(k))}.`,
       answer: f(k),
@@ -113,9 +114,9 @@ const spread = figureTemplate({
       working: [
         { title: 'Expected number', text: `${n} × ${p} = ${mean}` },
         { title: 'Variance', text: `${mean} × ${tidy(1 - p)} = ${v}` },
-        { title: 'Standard deviation', text: `√${v} = ${sd.toFixed(1)}` },
+        { title: 'Standard deviation', text: `√${v} = ${toDecimals(sd, 1)}` },
       ],
-      explanation: `About ${mean} cases are expected, and the number usually differs from that by about ${sd.toFixed(1)}.`,
+      explanation: `About ${mean} cases are expected, and the number usually differs from that by about ${toDecimals(sd, 1)}.`,
       answer: sd,
       errors: [
         err(v, 'Stopped at the variance.', 'The standard deviation is its square root.', true),
@@ -150,8 +151,8 @@ const geometric = figureTemplate({
       conventions: ['The geometric distribution applies.'],
       hints: [`What must happen in the ${k - 1} trials before?`],
       working: [
-        { title: `First ${k - 1} trials without it`, text: `${q}^${k - 1} = ${(q ** (k - 1)).toFixed(4)}` },
-        { title: `It happens in trial ${k}`, text: `${(q ** (k - 1)).toFixed(4)} × ${p} = ${three(ans)}` },
+        { title: `First ${k - 1} trials without it`, text: `${q}^${k - 1} = ${toDecimals(q ** (k - 1), 4)}` },
+        { title: `It happens in trial ${k}`, text: `${toDecimals(q ** (k - 1), 4)} × ${p} = ${three(ans)}` },
       ],
       explanation: `It must fail to happen ${k - 1} times and then happen once: ${three(ans)}.`,
       answer: ans,
@@ -188,15 +189,15 @@ const poisson = figureTemplate({
     const [p0, p1, p2] = [e, e * m, (e * m * m) / 2];
     const none = more === 1 ? p0 + p1 : p0 + p1 + p2;
     const ans = tidy(1 - none);
-    const parts = [p0, p1, ...(more === 2 ? [p2] : [])].map((x) => x.toFixed(4)).join(' + ');
+    const parts = [p0, p1, ...(more === 2 ? [p2] : [])].map((x) => toDecimals(x, 4)).join(' + ');
     return {
       text: `${who} ${m} ${per}. What is the chance of more than ${more} ${more === 1 ? what.replace(/^(call|stoppage|claim)s/, '$1') : what}?`,
       conventions: [`The Poisson distribution applies. Take e^(−${m}) as ${e}.`],
       hints: [`It is easier to find the chance of ${more} or fewer first.`, 'P(x) = e^(−m) × m^x ÷ x!'],
       working: [
         { title: 'None', text: `${e} × ${m}^0 ÷ 0! = ${p0}` },
-        { title: 'One', text: `${e} × ${m} = ${p1.toFixed(4)}` },
-        ...(more === 2 ? [{ title: 'Two', text: `${e} × ${m}^2 ÷ 2 = ${p2.toFixed(4)}` }] : []),
+        { title: 'One', text: `${e} × ${m} = ${toDecimals(p1, 4)}` },
+        ...(more === 2 ? [{ title: 'Two', text: `${e} × ${m}^2 ÷ 2 = ${toDecimals(p2, 4)}` }] : []),
         { title: `More than ${more}`, text: `1 - (${parts}) = ${three(ans)}` },
       ],
       explanation: `The chance of ${more} or fewer is ${three(none)}, so that of more than ${more} is ${three(ans)}.`,
@@ -317,14 +318,14 @@ const normal = figureTemplate({
     const s = (v: number) => `${pre}${v}${unit}`;
     return {
       text: `${what} is normally distributed, with a mean of ${s(mean)} and a standard deviation of ${s(sd)}. On what percentage of ${many} is it ${show === 'above' ? `more than ${s(x)}` : `between ${s(low)} and ${s(x)}`}?`.replace('On what percentage of bags', 'In what percentage of bags').replace('On what percentage of months', 'In what percentage of months'),
-      tables: [table(['z', 'Area from the mean to z'], [lower, [z, a] as const, upper].map(([zz, aa]) => [zz.toFixed(2), `${aa.toFixed(2)}%`]))],
+      tables: [table(['z', 'Area from the mean to z'], [lower, [z, a] as const, upper].map(([zz, aa]) => [toDecimals(zz, 2), `${toDecimals(aa, 2)}%`]))],
       hints: ['How many standard deviations does the value lie away from the mean?', 'Draw the bell and shade the part that is asked for.'],
       working: [
         { title: 'z', text: `(${x} - ${mean}) ÷ ${sd} = ${z}` },
-        { title: 'Area from the mean to z', text: `${a.toFixed(2)}%` },
-        { title: show === 'above' ? 'Area beyond z' : 'Area on both sides', text: show === 'above' ? `50% - ${a.toFixed(2)}% = ${ans.toFixed(2)}%` : `2 × ${a.toFixed(2)}% = ${ans.toFixed(2)}%` },
+        { title: 'Area from the mean to z', text: `${toDecimals(a, 2)}%` },
+        { title: show === 'above' ? 'Area beyond z' : 'Area on both sides', text: show === 'above' ? `50% - ${toDecimals(a, 2)}% = ${toDecimals(ans, 2)}%` : `2 × ${toDecimals(a, 2)}% = ${toDecimals(ans, 2)}%` },
       ],
-      explanation: show === 'above' ? `Half of all values lie above the mean, and ${a.toFixed(2)}% of all lie between the mean and this value. The rest of that half is ${ans.toFixed(2)}%.` : `The bell is symmetrical, so the area on one side of the mean is taken twice: ${ans.toFixed(2)}%.`,
+      explanation: show === 'above' ? `Half of all values lie above the mean, and ${toDecimals(a, 2)}% of all lie between the mean and this value. The rest of that half is ${toDecimals(ans, 2)}%.` : `The bell is symmetrical, so the area on one side of the mean is taken twice: ${toDecimals(ans, 2)}%.`,
       answer: ans,
       errors: show === 'above'
         ? [

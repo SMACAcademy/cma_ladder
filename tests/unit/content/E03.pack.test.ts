@@ -1,3 +1,4 @@
+import { toDecimals } from '@/engine/math/round';
 import { describe, expect, it } from 'vitest';
 import { pack } from '@/content/E/E03.pack';
 import { validatePack } from '@/content/schema';
@@ -85,7 +86,7 @@ function packStrings(): string[] {
 
 const answerOf = (q: McqQuestion) => q.options.find((o) => o.id === q.answer)?.text ?? '';
 const hwq = (n: number) => pack.handwritten.find((q) => q.id === `hw:E03:${String(n).padStart(2, '0')}`) as McqQuestion;
-const r2 = (x: number) => (Math.round(x * 100) / 100).toFixed(2);
+const r2 = (x: number) => toDecimals(Math.round(x * 100) / 100, 2);
 
 describe('E03 topic pack', () => {
   it('E03 pack validates and matches the syllabus', () => {

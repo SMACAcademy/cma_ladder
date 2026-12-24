@@ -1,4 +1,5 @@
 /** T13.d3: the cheapest mix of three materials for two needs, solved through the graph of the dual. */
+import { toDecimals } from '@/engine/math/round';
 import type { Rng } from '@/generators/rng';
 import { shadowPrices, total } from '@/engine/operations/simplex';
 import { corners, type Limit } from '@/engine/operations/linear';
@@ -34,7 +35,7 @@ function build(rng: Rng): DeskSheet | null {
   const lowest = Math.min(...alone);
   const cheap = Math.round(lowest);
   if (!whole(lowest) || cheap - z < 20) return null;
-  const two = (n: number) => (Number.isInteger(n) ? num(n) : n.toFixed(2));
+  const two = (n: number) => (Number.isInteger(n) ? num(n) : toDecimals(n, 2));
   const kind = (i: number) => at(g.kinds, i);
   const value = O.a * best[0] + O.b * best[1];
   return {

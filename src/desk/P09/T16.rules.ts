@@ -1,4 +1,5 @@
 /** T16.d3: two priority rules for one machine compared by finishing days, delays and cost. */
+import { toDecimals } from '@/engine/math/round';
 import { criticalRatio, orderBy, runOne, slackOf, type DueJob, type OneMachineRun } from '@/engine/operations/sequencing';
 import type { Rng } from '@/generators/rng';
 import { drawDue, dueTable, orderText } from '@/generators/T/T16.shared';
@@ -28,7 +29,7 @@ function build(rng: Rng): DeskSheet | null {
   if (!jobs) return null;
   const [firm, work] = rng.pick(SHOPS);
   const [r1, r2] = rng.pick([['short', 'due'], ['short', 'slack'], ['due', 'ratio']] as const) as readonly [RuleName, RuleName];
-  if (new Set(jobs.map((j) => criticalRatio(j).toFixed(2))).size < 5) return null;
+  if (new Set(jobs.map((j) => toDecimals(criticalRatio(j), 2))).size < 5) return null;
   const [stay, late] = [rng.step(100, 300, 50), rng.step(400, 1500, 100)];
   const [a, b] = [r1, r2].map((r) => runOne(jobs, orderBy(jobs, RULES[r].key))) as [OneMachineRun, OneMachineRun];
   const cost = (r: OneMachineRun) => r.flow * stay + r.late * late;
@@ -42,7 +43,7 @@ function build(rng: Rng): DeskSheet | null {
     rows: [...r.rows.map((x) => [x.id, String(x.time), String(x.finish), String(x.due), x.late === 0 ? 'Nil' : String(x.late)]), ['**Total**', `**${r.elapsed}**`, `**${r.flow}**`, '', `**${r.late}**`]],
   });
   const costText = (r: OneMachineRun) => `${r.flow} × ${inr(stay)} + ${r.late} × ${inr(late)} = ${inr(cost(r))}`;
-  const wip = (best.flow / best.elapsed).toFixed(2);
+  const wip = toDecimals(best.flow / best.elapsed, 2);
   return {
     prompt: {
       text: `${firm} has five ${work}, and one person who can do it. The table shows the days of work and the days, counted from now, for which each job is promised. A job costs ${inr(stay)} for storage and insurance for each day until it is finished. For each day after the promise the firm pays the customer ${inr(late)}.\n\n(a) Put the jobs in order by the rule “${RULES[r1].name}”. Find the day on which each is finished and the days late.\n(b) Do the same by the rule “${RULES[r2].name}”.\n(c) Find the cost of both plans. Which one should the firm choose, and how many jobs are in the shop on average under it?\n(d) A trainee expects the better rule to finish all the work sooner. What do you say?`,
@@ -59,7 +60,7 @@ function build(rng: Rng): DeskSheet | null {
     ],
     answer: [
       { text: '**(a) First rule**', tables: [sheetOf(a, RULES[r1].name)] },
-      { text: `**(b) Second rule**${r2 === 'slack' ? `\nSlack: ${jobs.map((j) => `${j.id} ${j.due} − ${j.time} = ${j.due - j.time}`).join('; ')}` : r2 === 'ratio' ? `\nCritical ratio: ${jobs.map((j) => `${j.id} ${j.due} ÷ ${j.time} = ${criticalRatio(j).toFixed(2)}`).join('; ')}` : ''}`, tables: [sheetOf(b, RULES[r2].name)] },
+      { text: `**(b) Second rule**${r2 === 'slack' ? `\nSlack: ${jobs.map((j) => `${j.id} ${j.due} − ${j.time} = ${j.due - j.time}`).join('; ')}` : r2 === 'ratio' ? `\nCritical ratio: ${jobs.map((j) => `${j.id} ${j.due} ÷ ${j.time} = ${toDecimals(criticalRatio(j), 2)}`).join('; ')}` : ''}`, tables: [sheetOf(b, RULES[r2].name)] },
       {
         text: [
           '**(c) Cost and choice**',

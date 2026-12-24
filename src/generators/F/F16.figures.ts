@@ -2,6 +2,7 @@
  * F16 figure templates: cost of debt for ever and to be repaid, by the short formula and by yield, preference shares,
  * equity by four approaches, and retained earnings. Each `check` works the figure again from the printed question.
  */
+import { toDecimals } from '@/engine/math/round';
 import { capmCost, growthCost, interestAfterTax, perpetualCost, redeemableCost, redeemableCostGapAllowed, retainedCost } from '@/engine/finance/capital';
 import { annuityFactor, interpolatedRate, pvFactor } from '@/engine/finance/investment';
 import type { Template } from '../api';
@@ -449,7 +450,7 @@ const nextDividend = figureTemplate({
       conventions: ['Dividends are paid once a year.', TWO_PLACES],
       hints: ['The approach uses the dividend that comes next, not the one just paid.'],
       working: [
-        { title: 'Next dividend', text: `₹ ${last} × ${(1 + growth / 100).toFixed(2)} = ${paise(next)}` },
+        { title: 'Next dividend', text: `₹ ${last} × ${toDecimals(1 + growth / 100, 2)} = ${paise(next)}` },
         { title: 'Cost', text: `${paise(next)} ÷ ₹ ${price} + ${growth}% = ${pct(answer - growth)} + ${growth}% = ${pct(answer)}` },
       ],
       explanation: `At ₹ ${price}, a buyer gets ${pct(answer - growth)} as next year’s dividend and expects ${growth}% more each year. Together that is ${pct(answer)}.`,
@@ -543,8 +544,8 @@ const newShares = figureTemplate({
       conventions: ['Growth is compounded once a year. Take it to the nearest whole per cent.', 'Take the next dividend to the nearest paisa.', TWO_PLACES],
       hints: [`What yearly rate turns ${paise(first)} into ${paise(now)} in ${gaps} years?`, 'The company gets the price less the issue costs.'],
       working: [
-        { title: 'Growth', text: `${paise(now)} ÷ ${paise(first)} = ${(now / first).toFixed(4)}, and ${(1 + growth / 100).toFixed(2)} to the power ${gaps} is ${((1 + growth / 100) ** gaps).toFixed(4)}. So ${growth}% a year.` },
-        { title: 'Next dividend', text: `${paise(now)} × ${(1 + growth / 100).toFixed(2)} = ${paise(next)}` },
+        { title: 'Growth', text: `${paise(now)} ÷ ${paise(first)} = ${toDecimals(now / first, 4)}, and ${toDecimals(1 + growth / 100, 2)} to the power ${gaps} is ${toDecimals((1 + growth / 100) ** gaps, 4)}. So ${growth}% a year.` },
+        { title: 'Next dividend', text: `${paise(now)} × ${toDecimals(1 + growth / 100, 2)} = ${paise(next)}` },
         { title: 'Cost', text: `${paise(next)} ÷ (₹ ${price} − ₹ ${cost}) + ${growth}% = ${pct(answer)}` },
       ],
       explanation: `The dividend grew at ${growth}% a year. New shareholders pay ₹ ${price}, but the company gets ₹ ${net}, and has to earn ${pct(answer)} on that.`,

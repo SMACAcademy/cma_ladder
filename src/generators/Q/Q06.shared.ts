@@ -4,6 +4,7 @@
  * The option builders (`numericMcq`, `textMcq`) and the plain number formats come from Q05's shared
  * file, so both finance topics show their options the same way.
  */
+import { toDecimals } from '@/engine/math/round';
 import type { Difficulty } from '@/content/types';
 import { roundTo } from '@/engine/math/money';
 import type { OptionFormat } from '../shared/objective';
@@ -87,12 +88,12 @@ export const firm = (rng: Rng) => rng.pick(FIRMS);
 /** Four-decimal factors, as in a table of present or future value factors. */
 export const FACTOR: OptionFormat = {
   dp: 4,
-  text: (n) => roundTo(n, 4).toFixed(4),
+  text: (n) => toDecimals(n, 4),
   roundingNote: 'Factors in the options are rounded to four decimal places.',
 };
 
 /** A factor as printed in a prompt or working line: four decimals. */
-export const f4 = (x: number) => roundTo(x, 4).toFixed(4);
+export const f4 = (x: number) => toDecimals(x, 4);
 /** A factor as a number, rounded as printed. */
 export const r4 = (x: number) => roundTo(x, 4);
 

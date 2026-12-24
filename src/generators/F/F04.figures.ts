@@ -1,6 +1,6 @@
 /** F04 templates with figures: a lender's margin, a night with the central bank, deposit cover, the test for an NBFC, a premium and two pensions. */
 import { table } from '@/content/rich';
-import { roundTo } from '@/engine/math/round';
+import { toDecimals, roundTo } from '@/engine/math/round';
 import type { Template } from '../api';
 import { RUPEES, computedTextTemplate, count, err, figureTemplate, grab, percents, pickCompany, readNumber, rupees, twoMarks } from './F03.shared';
 
@@ -276,11 +276,11 @@ const fundPension = figureTemplate({
     const used = (fund * share) / 100;
     const answer = month(used);
     return {
-      text: `Under a defined contribution plan, ${rupees(yearly)} is paid in for Gurpreet at the end of each year for ${n} years, and the money earns ${r}% a year. The future value of ₹ 1 a year is ${f.toFixed(3)}. On retiring, Gurpreet uses ${share}% of the fund to buy an annuity and takes the rest in cash. The annuity pays ${pays}% of its price a year, in equal monthly parts. What is the monthly pension?`,
+      text: `Under a defined contribution plan, ${rupees(yearly)} is paid in for Gurpreet at the end of each year for ${n} years, and the money earns ${r}% a year. The future value of ₹ 1 a year is ${toDecimals(f, 3)}. On retiring, Gurpreet uses ${share}% of the fund to buy an annuity and takes the rest in cash. The annuity pays ${pays}% of its price a year, in equal monthly parts. What is the monthly pension?`,
       conventions: ['Ignore tax and charges. Round the pension to the nearest rupee.'],
       hints: ['Fund first, then the part used for the annuity, then one month’s share of the yearly pension.'],
       working: [
-        { title: 'Fund', text: `${rupees(yearly)} × ${f.toFixed(3)} = ${rupees(fund)}` },
+        { title: 'Fund', text: `${rupees(yearly)} × ${toDecimals(f, 3)} = ${rupees(fund)}` },
         { title: 'Spent on the annuity', text: `${share}% of ${rupees(fund)} = ${rupees(used)}` },
         { title: 'Pension', text: `${rupees(used)} × ${pays}% ÷ 12 = ${rupees(answer)} a month` },
       ],

@@ -123,8 +123,8 @@ const scoreToDraw = figureTemplate({
         err(at(r, k) + gap, 'Added the weighted gap to the score.', `A point of score brings only ${dec(w / 100)} weighted points.`, true),
         err(need - at(r, k), 'Gave the rise and not the new score.', `The site has ${r[k]} points in this factor already.`),
         err(at(p, k), 'Took the score of site P in the same factor.', 'R differs from P in the other factors as well.'),
-        err(at(r, k) + sum(p) - sum(r), 'Made up the gap of the plain scores.', 'Each factor counts by its weight.'),
-        err(need + 5, 'Went one step beyond.', 'The question asks where the two sites are level.'),
+        ...(at(r, k) + sum(p) - sum(r) <= 100 ? [err(at(r, k) + sum(p) - sum(r), 'Made up the gap of the plain scores.', 'Each factor counts by its weight.')] : []),
+        ...(at(p, k) + (100 * gap) / w <= 100 ? [err(at(p, k) + (100 * gap) / w, 'Started from the score of site P.', `The points are added to what site R has now, ${r[k]}.`)] : []),
       ],
     };
   },
@@ -528,7 +528,7 @@ const bestRow = computedTextTemplate({
       correct: text(right),
       errors: [
         err(text(listed), 'Put the rooms in the order of the work.', `It needs ${metres(listed)} m. What counts is how many trips there are between two rooms.`, true),
-        ...others.map((x) => err(text(x), 'Came close, but one exchange is missing.', `This order needs ${metres(x)} m a day, against ${metres(right)} m.`)),
+        ...others.map((x) => err(text(x), 'Stopped one exchange before the best order.', `This order needs ${metres(x)} m a day, against ${metres(right)} m.`)),
       ],
     };
   },

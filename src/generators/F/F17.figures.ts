@@ -2,6 +2,7 @@
  * F17 figure templates: the weighted average at book and at market values, the split of the market value of equity,
  * a cost or a share worked back from the average, and the marginal cost with its break points.
  */
+import { toDecimals } from '@/engine/math/round';
 import { averageCost, breakPoint, growthCost, interestAfterTax } from '@/engine/finance/capital';
 import type { McqQuestion } from '@/content/types';
 import type { Template } from '../api';
@@ -377,7 +378,7 @@ const newMoney = figureTemplate({
       hints: ['Retained earnings are a part of the equity, and not of the whole.'],
       working: [
         { title: 'Amounts', text: `Debt ${crore(debt)}, retained earnings ${crore(kept)}, new shares ${crore(equity - kept)}` },
-        { title: 'Yearly cost', text: `${debt} × ${pct(kd)} + ${kept} × ${pct(kr)} + ${equity - kept} × ${pct(kn)} = ₹ ${((answer * total) / 100).toFixed(3).replace(/0+$/, '').replace(/\.$/, '')} crore` },
+        { title: 'Yearly cost', text: `${debt} × ${pct(kd)} + ${kept} × ${pct(kr)} + ${equity - kept} × ${pct(kn)} = ₹ ${toDecimals((answer * total) / 100, 3).replace(/0+$/, '').replace(/\.$/, '')} crore` },
         { title: 'Weighted cost', text: `÷ ${crore(total)} = ${pct(answer)}` },
       ],
       explanation: `The equity part is ${crore(equity)}. Kept profit gives ${crore(kept)} of it, and new shares the other ${crore(equity - kept)}. The new money costs ${pct(answer)}.`,

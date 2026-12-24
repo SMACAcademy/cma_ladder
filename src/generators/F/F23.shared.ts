@@ -2,6 +2,7 @@
  * Pieces shared by the topics on working capital (F22 to F27): goods, a year of weeks, months or days, the unit cost
  * table and the conventions that these questions print. Companies and the builders come from the finance topics.
  */
+import { toDecimals } from '@/engine/math/round';
 import { table } from '@/content/rich';
 import type { McqQuestion, Table } from '@/content/types';
 import { formatRupees, isWhole, roundTo } from '@/engine/math/money';
@@ -13,9 +14,9 @@ export * from './finance.shared';
 // ---------------------------------------------------------------- how figures are shown
 
 export const DAYS: OptionFormat = { dp: 0, text: (n) => `${roundTo(n, 0)} days`, roundingNote: 'Days in the options are rounded to the nearest whole day.' };
-export const DAYS_1: OptionFormat = { dp: 1, text: (n) => `${roundTo(n, 1).toFixed(1)} days`, roundingNote: 'Days in the options are rounded to one decimal place.' };
+export const DAYS_1: OptionFormat = { dp: 1, text: (n) => `${toDecimals(n, 1)} days`, roundingNote: 'Days in the options are rounded to one decimal place.' };
 /** '1.65:1' */
-export const RATIO: OptionFormat = { dp: 2, text: (n) => `${roundTo(n, 2).toFixed(2)}:1`, roundingNote: 'Ratios in the options are rounded to two decimal places.' };
+export const RATIO: OptionFormat = { dp: 2, text: (n) => `${toDecimals(n, 2)}:1`, roundingNote: 'Ratios in the options are rounded to two decimal places.' };
 /** '₹ 45 lakh' */
 export const LAKH: OptionFormat = { dp: 2, text: (n) => lakh(n), roundingNote: 'Amounts in the options are rounded to two decimal places of a lakh.' };
 

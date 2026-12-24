@@ -1,4 +1,5 @@
 /** A53.d6: a non-integral branch abroad: trial balance in rupees, final accounts, and the translation reserve in its Balance Sheet. */
+import { toDecimals } from '@/engine/math/round';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
 import { pickOffice } from '@/generators/A/A52.shared';
@@ -9,7 +10,7 @@ import { agrees, clean, figure, inr, num, step, unitsFor } from './kit';
 const D = { furniture: 'Shop furniture, less depreciation', wear: 'Depreciation of furniture', stock: 'Stock on 1 April 2026', bought: 'Purchases', pay: 'Salaries', other: 'Rent, interest and other expenses', sentHome: 'Remittances to head office', debtors: 'Debtors', bank: 'Bank' } as const;
 const C = { sales: 'Sales', creditors: 'Creditors', loan: 'Loan from a local bank', office: 'Head Office Account' } as const;
 const RESERVE = 'Foreign currency translation reserve';
-const per = (x: number): string => `₹ ${x.toFixed(2)}`;
+const per = (x: number): string => `₹ ${toDecimals(x, 2)}`;
 
 function build(rng: Rng): DeskSheet | null {
   const up = rng.bool(0.6) ? 1 : -1;
@@ -46,7 +47,7 @@ function build(rng: Rng): DeskSheet | null {
   const cr = (l: string, x: number, at: string, y: number): [string, string, string, null, number] => [l, num(x), at, null, y];
   const total = Math.max(debit, credit);
   const all = sales + creditors + loan + office;
-  const [F, A, Z] = [first, avg, close].map((x) => x.toFixed(2)) as [string, string, string];
+  const [F, A, Z] = [first, avg, close].map((x) => toDecimals(x, 2)) as [string, string, string];
 
   return {
     prompt: {

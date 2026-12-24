@@ -50,7 +50,7 @@ const measures = pickTemplate<Measure>({
   items: [
     item('A hospital: number of beds', 'input', 'output', 'Beds are a resource. Patients cured would be output.'),
     item('A repair shop: machine hours available in a week', 'input', 'output', 'Hours are there to be used for very different jobs.'),
-    item('An airline: seats multiplied by kilometres flown', 'input', 'output', 'It shows the places on offer, and not the passengers carried.'),
+    item('An airline: number of seats in all its aircraft', 'input', 'output', 'It shows the places on offer, and not the passengers carried.'),
     item('A theatre: number of seats', 'input', 'output', 'Seats are there whether or not they are sold.'),
     item('A warehouse: cubic metres of space', 'input', 'output', 'Space is the resource of a warehouse.'),
     item('A consulting firm: hours of its advisers', 'input', 'output', 'Each case differs, so the hours are counted.'),
@@ -116,7 +116,7 @@ const timing = classifyTemplate<Plan>({
     item('A tile maker orders a new kiln only after it has turned customers away for a whole year.', 'lag', 'lead', 'Demand was above capacity before anything was added.'),
     item('A printer waits until every press runs day and night and orders are being lost. Only then does the printer buy another press.', 'lag', 'match', 'The purchase follows proven demand. It keeps machines busy, at the price of lost orders.'),
     item('A careful board approves a new line only when present demand would fill it at once.', 'lag', 'lead', 'The new line comes after the demand for it.'),
-    item('A bus company adds two or three buses in each season, close behind the number of passengers.', 'match', 'lead', 'Capacity grows in small steps with demand.'),
+    item('A bus company adds two or three buses in each season, in step with the number of passengers.', 'match', 'lead', 'Capacity grows in small steps with demand.'),
     item('A software firm rents a few more servers each month as new users sign up.', 'match', 'lag', 'Rented servers let capacity follow demand in small steps.'),
     item('A tailoring firm adds one sewing table at a time, sometimes a little early and sometimes a little late.', 'match', 'lag', 'On average, the small steps keep pace with demand.'),
     item('A maker of heaters turns out 500 a day all year. The store fills in summer and empties in winter.', 'level', 'match', 'Output is steady, and stock takes up the season.'),

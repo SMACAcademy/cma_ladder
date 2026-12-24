@@ -1,4 +1,5 @@
 /** D02 templates, first half: professional scepticism (c1), how data mislead (c2), false alarms (c3) and the price of doubt (c4). */
+import { toDecimals } from '@/engine/math/round';
 import { table } from '@/content/rich';
 import type { Template } from '../api';
 import {
@@ -310,7 +311,7 @@ const genuine = figureTemplate({
       working: [
         { title: 'Frauds flagged', text: `${count(bad)} × ${caught}% = ${count(hits)}` },
         { title: 'Honest payments flagged', text: `(${count(all)} - ${count(bad)}) × ${rate}% = ${count(false_)}` },
-        { title: 'Share of flags that are right', text: `${count(hits)} ÷ (${count(hits)} + ${count(false_)}) = ${share.toFixed(1)}%` },
+        { title: 'Share of flags that are right', text: `${count(hits)} ÷ (${count(hits)} + ${count(false_)}) = ${toDecimals(share, 1)}%` },
       ],
       explanation: `The program gives ${count(flags)} flags, and ${count(hits)} of them are frauds. Honest payments are so many that even ${rate}% of them make a long list.`,
       answer: share,

@@ -1,4 +1,4 @@
-/** S07 templates on the value chain: primary activities (c6), support activities (c7), and strengths put to the VRIO test (c8). */
+/** S07 templates on the value chain: primary activities (c6), support activities (c7), strengths put to the VRIO test and three ways to win (c8). */
 import { table } from '@/content/rich';
 import type { Template } from '../api';
 import { pickFirm, rupees } from '../C/costing.shared';
@@ -150,8 +150,8 @@ export const CHAIN: Fact[] = [
   fact('Service after the sale is a primary activity.', 'Service after the sale is a support activity.', 'It deals with the product directly and keeps up its value for the user.'),
   fact('Support activities make primary activities more effective or cheaper.', 'Support activities take the place of primary activities.', 'Trained people or a better method help the work at the machine, but do not replace it.'),
   fact('Human resource management supports all primary activities.', 'Human resource management supports operations only.', 'Drivers, salespeople and mechanics have to be found and trained as well.'),
-  fact('An advantage can come from doing an activity at lower cost than rivals.', 'An advantage can come only from selling at a higher price than rivals.', 'With equal value for the buyer, the firm with the lower cost keeps more.'),
-  fact('An advantage can come from doing an activity in a way that buyers value more.', 'An advantage can come from an activity only if it becomes cheaper.', 'A quicker repair may cost more and still pay, if buyers are willing to pay for it.'),
+  fact('An advantage can come from doing an activity at lower cost than rivals.', 'An advantage can come only from selling at a higher price than rivals.', 'With equal value for the buyer, the firm with the lower cost keeps more. This is the idea of cost leadership.'),
+  fact('An advantage can come from doing an activity in a way that buyers value more.', 'An advantage can come from an activity only if it becomes cheaper.', 'A quicker repair may cost more and still pay, if buyers are willing to pay for it. This is the idea of differentiation.'),
   fact('Links between activities can lower cost or raise value.', 'Activities of the chain are best run without any regard to one another.', 'More careful checks on arrival, for example, can save much repair later.'),
   fact('Value can be added upstream, near the inputs, or downstream, near the customer.', 'Value can be added at the machine only.', 'Good storage of inputs, quick delivery and advice all add value for the user.'),
   fact('Even a firm that sells a service has a value chain.', 'Only a firm that makes goods has a value chain.', 'A clinic receives patients, treats them, informs the public and looks after them later.'),
@@ -207,9 +207,48 @@ export const STRENGTHS: Fact[] = [
   fact('The VRIO questions are put to the resources and abilities of the firm itself.', 'The VRIO questions are put to the buyers and suppliers of the firm.', 'They look inside: is what we have of value, rare, hard to copy and well used?'),
   fact('An organisation that rewards new ideas uses its strengths better.', 'An organisation that punishes every risk uses its strengths better.', 'People who may try something find more uses for what the firm can do.'),
   fact('A strength can be rare without being of any value.', 'Whatever is rare is of value.', 'A skill that nobody asks for may well be unique.'),
+  fact('A cost leader has the lowest cost of its trade.', 'A cost leader must have the lowest price of its trade.', 'It may also sell at the usual price and keep more on each unit than its rivals.'),
+  fact('Cost leadership needs attention to cost in every activity of the value chain.', 'Cost leadership needs attention to cost in operations only.', 'Purchasing, transport, selling and service cost money too, and savings in all of them add up.'),
+  fact('Differentiation pays only if the special feature brings in more than it costs.', 'Differentiation pays whatever the special feature costs.', 'A feature that adds ₹ 50 to the cost and ₹ 30 to the income of each unit makes the firm poorer.'),
+  fact('A firm with a focus strategy serves one narrow group of buyers.', 'A firm with a focus strategy serves every buyer in the market.', 'It means to serve this group better or more cheaply than firms that sell to everybody.'),
   fact('A lasting advantage calls for a “yes” to all four VRIO questions.', 'A lasting advantage calls for a “yes” to one of the four VRIO questions.', 'Valued, rare, hard to copy and well used: if one is missing, the advantage is absent, short or unused.'),
 ];
 const strengths = factTemplate({ id: 'S07.true-of-vrio', conceptId: 'c8', difficulty: 'medium', about: 'strengths and competitive advantage', facts: STRENGTHS, hints: ['Value, rareness, imitability, organisation.'] });
+
+type Win = 'cost' | 'special' | 'narrow' | 'none';
+export const WIN_ITEMS: Sorted<Win>[] = [
+  placed('cost', 'special', 'A maker of plastic chairs sells all over the country. It makes four models in very long runs, so that a chair costs it a fifth less than any rival.', 'It serves the whole market and makes its goods more cheaply than all others.'),
+  placed('cost', 'narrow', 'An airline flies between all large cities and carries every kind of passenger. With one type of plane, no meals and quick turns, a seat costs it less than any other line.', 'Leaving out extras keeps the cost of a seat below that of all rivals.'),
+  placed('cost', 'special', 'A cement firm sells to builders of every kind. Its huge works stands beside its own quarry. The cement is like any other and sells at the usual price, but each bag costs the firm least to make.', 'The buyer gets the usual cement at the usual price. The advantage lies in the cost alone.'),
+  placed('cost', 'special', 'A courier takes parcels from anyone to anywhere. It sorts by machine and fills its trucks both ways, and no rival can carry a parcel so cheaply.', 'Savings in the activities of the chain give it the lowest cost in the whole market.'),
+  placed('cost', 'special', 'A maker of light bulbs supplies every shop in the country. It ships plain bulbs in plain cartons, runs its works day and night, and still earns at a price at which its rivals lose.', 'The bulbs are nothing special. The firm wins because its cost is the lowest.'),
+  placed('special', 'narrow', 'A maker of pressure cookers sells to households of every kind. It gives a guarantee of 25 years, which no rival dares to give, and most buyers gladly pay ₹ 300 more.', 'A feature of its own wins buyers across the whole market at a higher price.'),
+  placed('special', 'narrow', 'A soap is sold in every town and village. It carries a scent that nobody has been able to copy, and rich and poor pay a little more for it than for other soaps.', 'Buyers of all kinds pay for something that only this soap has.'),
+  placed('special', 'narrow', 'A phone maker sells to young and old in all parts of the country. Its phones run for five days on one charge, and people pay extra for that.', 'The long charge sets the phones apart in the whole market.'),
+  placed('special', 'cost', 'A chain of petrol stations stands on every main road. Drivers of all kinds pass cheaper stations to reach its clean rooms and friendly staff.', 'Service that others lack draws buyers in spite of a higher price.'),
+  placed('special', 'cost', 'A tractor firm serves farms of every size. It repairs any tractor within six hours, while others need days, and farmers accept its higher price for that.', 'The quick repair is worth more to farmers everywhere than it costs them.'),
+  placed('narrow', 'special', 'A shoe maker makes shoes only for nurses, who stand all day. They find nothing so comfortable elsewhere.', 'It serves one group of buyers better than makers of shoes for everybody.'),
+  placed('narrow', 'special', 'A bank lends to fishing crews and to nobody else. It knows their seasons and lets them pay after the catch.', 'All its rules are made for one narrow group.'),
+  placed('narrow', 'special', 'A printer prints wedding cards for a single community, in its own script. Large printers cannot be bothered with such small orders.', 'It has picked a small group that firms with a wide market neglect.'),
+  placed('narrow', 'special', 'A tour firm takes only travellers in wheelchairs. Every bus, room and path is chosen for them.', 'The whole chain is shaped to the needs of one group.'),
+  placed('narrow', 'cost', 'A small works makes plain notebooks for the schools of one hill district and sells nowhere else. There it is cheaper than the large makers, who must bring theirs from far away.', 'It has the lower cost, but only for one small group of buyers. This is cost focus.'),
+  placed('none', 'cost', 'A maker of fans for all homes has higher costs than the cheap makers. Buyers see nothing in its fans for which they would pay more.', 'It leads neither in cost nor in value, and it has no group of its own.'),
+  placed('none', 'special', 'A chain of restaurants serves students, families and tourists. It adds a few dear dishes, then saves on staff, then adds a cheap lunch. Others are cheaper, others cook better, and no group of guests is loyal to it.', 'It tries a little of everything and is best at nothing.'),
+  placed('none', 'cost', 'A clothing firm for all ages copies the low prices of one rival and the fine shops of another. Its costs are high, its name means little to buyers, and it earns less than both.', 'High costs do not go with low prices, and buyers see nothing special in the firm.'),
+  placed('none', 'special', 'A furniture maker wants to please every buyer. Its tables cost more to make than plain ones, and in the eyes of buyers they are no better than others.', 'The extra cost brings no extra value, so the firm has no advantage of any kind.'),
+];
+const win = sortTemplate<Win>({
+  id: 'S07.which-way-to-win', conceptId: 'c8', difficulty: 'medium', items: WIN_ITEMS,
+  cats: {
+    cost: { label: 'Cost leadership', means: 'Cost leadership serves the whole market at the lowest cost of the trade.' },
+    special: { label: 'Differentiation', means: 'Differentiation serves the whole market with something special for which buyers pay.' },
+    narrow: { label: 'Focus', means: 'Focus serves one narrow group of buyers and leaves the rest to others.' },
+    none: { label: 'Stuck in the middle', means: 'A firm is stuck in the middle if it has neither the lowest cost, nor something special, nor a group of its own.' },
+  },
+  ask: 'Which of these describes the position of the firm?',
+  hints: ['First ask: the whole market or one narrow group? Then: lowest cost, something special, or neither?'],
+  conventions: ['Cost leadership and differentiation aim at the whole market of a trade, focus at one narrow group of buyers.'],
+});
 
 const words = matchTemplate({
   id: 'S07.match-forces-and-chain',
@@ -227,10 +266,13 @@ const words = matchTemplate({
     ['Consolidated industry', 'A trade held by a few large firms'],
     ['Inbound logistics', 'Receiving, storing and handing out inputs'],
     ['Outbound logistics', 'Storing finished goods and bringing them to buyers'],
+    ['Cost leadership', 'Serving the whole market at the lowest cost of the trade'],
+    ['Differentiation', 'Serving the whole market with something special'],
+    ['Focus', 'Serving one narrow group of buyers'],
     ['Threshold competence', 'An ability needed just to stay in the trade'],
     ['Core competence', 'An ability in which a firm is distinctly better'],
   ],
   hints: ['Entry and exit, inbound and outbound: settle these pairs first.'],
 });
 
-export const chainTemplates: Template[] = atTwoMarks([primary, costGap, support, half, chain, chainStatements, vrio, strengths, words]);
+export const chainTemplates: Template[] = atTwoMarks([primary, costGap, support, half, chain, chainStatements, vrio, strengths, win, words]);

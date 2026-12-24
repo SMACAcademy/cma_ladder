@@ -1,7 +1,7 @@
 /** F03 shared pieces: signed rates, tables of states and years, and formats for a beta and for squared percents. */
 import { table } from '@/content/rich';
 import type { McqQuestion, Table } from '@/content/types';
-import { roundTo } from '@/engine/math/round';
+import { toDecimals, roundTo } from '@/engine/math/round';
 import type { Rng } from '../rng';
 import { figureTemplate as plainFigure, type OptionFormat } from './finance.shared';
 
@@ -21,19 +21,19 @@ export const figureTemplate: typeof plainFigure = (h) =>
 export const at = (xs: readonly number[], i: number): number => xs[i] as number;
 export const add = (xs: readonly number[]): number => roundTo(xs.reduce((a, b) => a + b, 0), 9);
 /** '12%', '−4.5%' */
-export const rate = (x: number, dp = 2): string => `${x < 0 ? '−' : ''}${Number(Math.abs(x).toFixed(dp))}%`;
+export const rate = (x: number, dp = 2): string => `${x < 0 ? '−' : ''}${Number(toDecimals(Math.abs(x), dp))}%`;
 /** '2.5 points': the size of the gap between two rates. A gap is never a percentage of either rate. */
 export const points = (x: number, dp = 2): string => {
-  const size = Number(Math.abs(x).toFixed(dp));
+  const size = Number(toDecimals(Math.abs(x), dp));
   return `${size} ${size === 1 ? 'point' : 'points'}`;
 };
 /** '12', '(−4)' inside a sum */
-export const bare = (x: number, dp = 4): string => (x < 0 ? `(−${Number(Math.abs(x).toFixed(dp))})` : String(Number(x.toFixed(dp))));
+export const bare = (x: number, dp = 4): string => (x < 0 ? `(−${Number(toDecimals(Math.abs(x), dp))})` : String(Number(toDecimals(x, dp))));
 export const readRate = (s: string | undefined): number => Number((s ?? 'x').replace('−', '-').replace('%', ''));
 
 /** A plain figure with up to two decimals: a covariance or a variance. */
-export const SQUARED: OptionFormat = { dp: 1, text: (n) => roundTo(n, 1).toFixed(1), roundingNote: 'Returns are taken in percent, as 12 and not 0.12. Figures in the options are rounded to one decimal place.' };
-export const RATIO: OptionFormat = { dp: 2, text: (n) => roundTo(n, 2).toFixed(2), roundingNote: 'Figures in the options are rounded to two decimal places.' };
+export const SQUARED: OptionFormat = { dp: 1, text: (n) => toDecimals(n, 1), roundingNote: 'Returns are taken in percent, as 12 and not 0.12. Figures in the options are rounded to one decimal place.' };
+export const RATIO: OptionFormat = { dp: 2, text: (n) => toDecimals(n, 2), roundingNote: 'Figures in the options are rounded to two decimal places.' };
 
 export const CHANCES = [[0.2, 0.5, 0.3], [0.3, 0.5, 0.2], [0.25, 0.5, 0.25], [0.3, 0.4, 0.3], [0.1, 0.6, 0.3], [0.2, 0.6, 0.2], [0.4, 0.4, 0.2]] as const;
 const STATES = [['Boom', 'Normal', 'Slump'], ['Good rains', 'Normal rains', 'Drought'], ['Rates fall', 'Rates hold', 'Rates rise'], ['High demand', 'Steady demand', 'Low demand']] as const;

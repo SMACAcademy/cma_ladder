@@ -1,4 +1,5 @@
 /** F05 templates with figures: a manager's own stake, a limit for one company, carry, a multiple, a short sale, a fund with debt, and fees. */
+import { toDecimals } from '@/engine/math/round';
 import type { Template } from '../api';
 import { PERCENT, RUPEES, amounts, count, err, figureTemplate, grab, percents, pickCompany, rupees, twoMarks } from './F03.shared';
 
@@ -137,11 +138,11 @@ const multiple = figureTemplate({
       text: `A venture capital fund put ${rupees(paid)} into ${pickCompany(rng)} and sold its stake for ${rupees(back)} exactly ${n} years later. Nothing was received in between. What was the return a year, compounded yearly?`,
       hints: [`Which growth factor, multiplied by itself ${n} times, gives the multiple?`],
       working: [
-        { title: 'Multiple', text: `${rupees(back)} ÷ ${rupees(paid)} = ${Number(times.toFixed(4))}` },
-        { title: 'Growth a year', text: `${Number(times.toFixed(4))} ^ (1/${n}) = ${g}` },
-        { title: 'Return', text: `${g} − 1 = ${((g - 1) * 100).toFixed(2)}%` },
+        { title: 'Multiple', text: `${rupees(back)} ÷ ${rupees(paid)} = ${Number(toDecimals(times, 4))}` },
+        { title: 'Growth a year', text: `${Number(toDecimals(times, 4))} ^ (1/${n}) = ${g}` },
+        { title: 'Return', text: `${g} − 1 = ${toDecimals((g - 1) * 100, 2)}%` },
       ],
-      explanation: `The stake grew by ${((g - 1) * 100).toFixed(0)}% a year. A multiple alone tells nothing about time.`,
+      explanation: `The stake grew by ${toDecimals((g - 1) * 100, 0)}% a year. A multiple alone tells nothing about time.`,
       answer: (g - 1) * 100,
       errors: [
         err(gain / n, 'Shared the whole gain evenly over the years.', 'This leaves out growth on earlier growth.', true),
@@ -213,11 +214,11 @@ const geared = figureTemplate({
       conventions: ['Ignore fees and tax.'],
       hints: ['Earn on all the money, pay for the borrowed part, and share the rest among the investors.'],
       working: [
-        { title: 'Earned', text: `${earns}% of ₹ ${own + debt} crore = ₹ ${Number(((earns * (own + debt)) / 100).toFixed(2))} crore` },
-        { title: 'Interest', text: `${costs}% of ₹ ${debt} crore = ₹ ${Number(((costs * debt) / 100).toFixed(2))} crore` },
-        { title: 'Return on own money', text: `₹ ${Number(((answer * own) / 100).toFixed(2))} crore ÷ ₹ ${own} crore = ${answer.toFixed(2)}%` },
+        { title: 'Earned', text: `${earns}% of ₹ ${own + debt} crore = ₹ ${Number(toDecimals((earns * (own + debt)) / 100, 2))} crore` },
+        { title: 'Interest', text: `${costs}% of ₹ ${debt} crore = ₹ ${Number(toDecimals((costs * debt) / 100, 2))} crore` },
+        { title: 'Return on own money', text: `₹ ${Number(toDecimals((answer * own) / 100, 2))} crore ÷ ₹ ${own} crore = ${toDecimals(answer, 2)}%` },
       ],
-      explanation: earns > costs ? `The borrowed money earned more than it cost, which lifts the return from ${earns}% to ${answer.toFixed(2)}%. In a bad year borrowing deepens the loss in the same way.` : `The borrowed money earned less than it cost, which pulls the return from ${earns}% down to ${answer.toFixed(2)}%.`,
+      explanation: earns > costs ? `The borrowed money earned more than it cost, which lifts the return from ${earns}% to ${toDecimals(answer, 2)}%. In a bad year borrowing deepens the loss in the same way.` : `The borrowed money earned less than it cost, which pulls the return from ${earns}% down to ${toDecimals(answer, 2)}%.`,
       answer,
       errors: [
         err(earns, 'Left the borrowing out.', 'The borrowed money earns something and costs something.', true),
@@ -256,7 +257,7 @@ const fees = figureTemplate({
         { title: 'Fees', text: `${rupees(promised)} × ${rate}% × ${years} = ${rupees(yearly * years)}` },
         { title: 'Left', text: `${rupees(promised)} − ${rupees(yearly * years)} − ${rupees(setUp)} = ${rupees(answer)}` },
       ],
-      explanation: `A small yearly rate adds up: ${Number((rate * years).toFixed(1))}% of the promised money goes in fees. ${rupees(answer)} can be invested.`,
+      explanation: `A small yearly rate adds up: ${Number(toDecimals(rate * years, 1))}% of the promised money goes in fees. ${rupees(answer)} can be invested.`,
       answer,
       errors: [
         err(promised - yearly - setUp, 'Charged the fee for one year only.', `The fee is due in each of the ${years} years.`, true),

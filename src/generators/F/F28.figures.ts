@@ -1,10 +1,11 @@
 /** F28 figure templates: losses run through the layers of a capital stack, secured claims, covenants with room to spare, and cross default. */
+import { toDecimals } from '@/engine/math/round';
 import type { McqQuestion } from '@/content/types';
 import type { Rng } from '../rng';
 import type { Template } from '../api';
 import { RUPEES, TWO_PLACES, err, figureTemplate, grab, pct, percents, pickCompany, readNumber, rupees, twoMarks, type OptionFormat } from './F16.shared';
 
-const PERCENT_2: OptionFormat = { dp: 2, text: (n) => `${n.toFixed(2)}%`, roundingNote: 'Percentages in the options are rounded to two decimal places.' };
+const PERCENT_2: OptionFormat = { dp: 2, text: (n) => `${toDecimals(n, 2)}%`, roundingNote: 'Percentages in the options are rounded to two decimal places.' };
 const L = 100_000;
 const lakhs = (rng: Rng, lo: number, hi: number, by: number) => rng.step(lo, hi, by) * L;
 const half = (n: number) => Math.abs(((n * 100) % 1) - 0.5) < 1e-4;
@@ -272,7 +273,7 @@ const coverRoom = figureTemplate({
         { title: 'Lowest profit allowed', text: `${need} × ${rupees(interest)} = ${rupees(floor)}` },
         { title: 'Room', text: `${rupees(ebit)} − ${rupees(floor)} = ${rupees(answer)}` },
       ],
-      explanation: `It can fall by ${rupees(answer)}. Cover is ${(ebit / interest).toFixed(2)} times now, and ${need} times is the limit.`,
+      explanation: `It can fall by ${rupees(answer)}. Cover is ${toDecimals(ebit / interest, 2)} times now, and ${need} times is the limit.`,
       answer,
       errors: [
         err(ebit - interest, 'Took a cover of once as the limit.', `The covenant asks for ${need} times the interest.`, true),

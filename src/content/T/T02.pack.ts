@@ -3,6 +3,7 @@
  * over an odd number of years. Here: Delphi, weights and smoothing, an even number of years, seasonal relatives, and
  * how to judge a method by its errors.
  */
+import { toDecimals } from '@/engine/math/round';
 import { fitLine, forecastErrors, movingAverage, onLine, seasonalRelatives, smooth, weightedAverage } from '@/engine/operations/forecast';
 import { cardMaker, handWritten, hwIds, lessonChecks, type WrittenQuestion } from '../C/costing.helpers';
 import { cardsLevel, definePack, lessonLevel, questionLevel } from '../pack';
@@ -119,7 +120,7 @@ const lesson: LessonBlock[] = [
     title: 'From past months to the next one',
     steps: [
       { title: 'The facts', md: `A firm sold ${BAGS.slice(0, 5).join(', ')} and ${BAGS[5]} school bags in January to June. What will July bring?` },
-      { title: 'Simple moving average, three months', md: `(600 + 580 + 620) ÷ 3 = **${JULY.simple}**. Each new month pushes the oldest one out. More months make it smoother, and slower to follow a change.` },
+      { title: 'Simple moving average, three months', md: `(600 + 580 + 620) ÷ 3 = **${JULY.simple}**. Each new month pushes the oldest one out. More months make it smoother, and slower to follow a change. In Foundation, a moving average was set against the middle of its months, to show the trend. Here the same average is carried forward, as the forecast of the next month.` },
       { title: 'Weighted moving average', md: `With weights 0.5 for June, 0.3 for May and 0.2 for April: 310 + 174 + 120 = **${JULY.weighted}**. Weights that add to 1 need no division.` },
       { title: 'Exponential smoothing', md: `New forecast = old forecast + α × (actual − old forecast). The constant α (alpha) lies between 0 and 1. If June had been forecast at 560 and α is 0.3: 560 + 0.3 × (620 − 560) = **${JULY.smoothed}**. All older months live on in the old forecast. A high α follows fast, a low one stays calm.` },
       { title: 'Which one is better? Look at the errors', md: `Try each method on months you already know. For April to June, the three-month average was off by ${TRIAL.three.errors.map((e) => Math.round(Math.abs(e) * 10) / 10).join(', ')}, on average ${Math.round(TRIAL.three.mad * 10) / 10}. “Same as last month” was off by 40, 20 and 40, on average ${Math.round(TRIAL.last.mad * 10) / 10}. This average size is the **mean absolute deviation (MAD)**. The smaller one fits better.` },
@@ -151,7 +152,7 @@ const lesson: LessonBlock[] = [
       'A maker of blankets wants a forecast for each quarter of 2026.',
       '',
       `**1. Trend of the yearly totals.** X = −1, 0, 1. a = ${TOTALS.join(' + ')}, divided by 3 = ${LINE.a}. b = (${TOTALS[2]} − ${TOTALS[0]}) ÷ 2 = ${LINE.b}. For 2026, X = 2: ${LINE.a} + 2 × ${LINE.b} = **${YEAR}** hundred.`,
-      `**2. Seasonal relatives by simple averages.** Averages of the quarters: 160, 240, 220 and 180. Average of all twelve quarters: 200. Relatives: **${RELATIVES.map((x) => x.toFixed(2)).join(', ')}**. They add to 4.`,
+      `**2. Seasonal relatives by simple averages.** Averages of the quarters: 160, 240, 220 and 180. Average of all twelve quarters: 200. Relatives: **${RELATIVES.map((x) => toDecimals(x, 2)).join(', ')}**. They add to 4.`,
       `**3. Put them together.** An average quarter of 2026 has ${YEAR} ÷ 4 = ${YEAR / 4}. The quarters: ${NEXT.join(', ')} hundred. They add to ${YEAR}.`,
       '',
       'With a strong trend, simple averages favour the later quarters a little. **Centred moving averages** avoid this: each quarter is compared with the average of the four quarters around it. As four is even, that average falls between two quarters, so the mean of two neighbouring averages is taken.',

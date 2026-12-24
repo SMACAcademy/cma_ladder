@@ -1,3 +1,4 @@
+import { toDecimals } from '@/engine/math/round';
 import { describe, expect, it } from 'vitest';
 import { pack } from '@/content/T/T21.pack';
 import type { McqQuestion } from '@/content/types';
@@ -25,7 +26,7 @@ describe('T21 productivity: templates', () => {
       'T21.output-and-hours-both-change': (q) => {
         const [a, b] = [...q.prompt.text.matchAll(/(rises|falls) by (\d+)%/g)].map((m) => 100 + (m[1] === 'rises' ? 1 : -1) * Number(m[2]));
         const x = (100 * (a! - b!)) / b!;
-        return `It ${x > 0 ? 'rises' : 'falls'} by ${Math.abs(x).toFixed(1)}%`;
+        return `It ${x > 0 ? 'rises' : 'falls'} by ${toDecimals(Math.abs(x), 1)}%`;
       },
       'T21.index-against-the-base-year': (q) => {
         const [[o0, h0], [o1, h1]] = [col(q, 1), col(q, 2)] as [[number, number], [number, number]];

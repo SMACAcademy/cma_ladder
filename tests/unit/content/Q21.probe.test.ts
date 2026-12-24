@@ -7,6 +7,7 @@
  * branch every seed took (scene, variant, what is asked, rounding note or not) and fails if a branch
  * the template can take never appears.
  */
+import { toDecimals } from '@/engine/math/round';
 import { describe, expect, it } from 'vitest';
 import type { McqQuestion } from '@/content/types';
 import { buildQuestion } from '@/generators/api';
@@ -68,7 +69,7 @@ const expand = (values: number[], fs: number[]) => values.flatMap((x, i) => Arra
 type Slip = [RegExp, number | string];
 
 /** Round as the options are shown: a hair below an exact half on paper still rounds up. */
-const shown = (v: number, dp: number) => Math.round(Number(v.toFixed(dp + 6)) * 10 ** dp) / 10 ** dp;
+const shown = (v: number, dp: number) => Math.round(Number(toDecimals(v, dp + 6)) * 10 ** dp) / 10 ** dp;
 
 /**
  * The answer is `answer` at the decimals shown, the rounding is stated when it was needed, every

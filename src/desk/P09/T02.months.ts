@@ -25,7 +25,7 @@ function build(rng: Rng): DeskSheet | null {
   const [simple, weighted, trend] = [movingAverage(xs, 5), Math.round(weightedAverage(xs.slice(-3), w) * 1e6) / 1e6, onLine(line, 4)];
   const actual = trend + rng.pick([-9, -7, -5, 5, 7, 9]);
   const miss = [simple, weighted, trend].map((f) => Math.abs(actual - f));
-  if (!clean(simple, weighted, trend, line.a, line.b) || Math.min(miss[0] as number, miss[1] as number) <= (miss[2] as number) + 3) return null;
+  if (!clean(simple, weighted, trend, line.a, line.b) || Math.min(miss[0] as number, miss[1] as number) <= (miss[2] as number) + 3 || Math.max(simple, weighted) >= trend) return null; // The averages run behind the growth, as the answer says.
   const [p, q, r] = xs.slice(-3) as [number, number, number];
   const cross = xs.map((y, i) => y * (X[i] as number));
   const names = m.past;

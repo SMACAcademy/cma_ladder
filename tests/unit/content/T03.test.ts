@@ -70,6 +70,18 @@ describe('T03 capacity planning: templates', () => {
     },
   });
 
+  it('says on which capacity a rate is based, and that machines are bought whole', () => {
+    for (let seed = 1; seed <= 20; seed++) {
+      expect(build<McqQuestion>(templates, 'T03.utilisation', seed).conventions.join(' ')).toContain('design capacity');
+      expect(build<McqQuestion>(templates, 'T03.efficiency', seed).conventions.join(' ')).toContain('effective capacity');
+      for (const id of ['T03.machines-for-a-product', 'T03.machines-with-set-ups']) expect(build<McqQuestion>(templates, id, seed).conventions.join(' ')).toContain('Machines are bought whole');
+    }
+  });
+
+  it('no loaf of bread leaves a contribution of ₹ 50 or more', () => {
+    for (const id of ['T03.when-the-next-machine-pays', 'T03.first-output-without-loss', 'T03.extra-cash-from-expansion']) for (let seed = 1; seed <= 60; seed++) expect(build<McqQuestion>(templates, id, seed).prompt.text).not.toContain('loaves');
+  });
+
   it('the gap of a line is not always closed by the same stage', () => {
     const at = new Set(Array.from({ length: 60 }, (_, i) => {
       const xs = rows(build<McqQuestion>(templates, 'T03.capacity-of-a-line', i + 1)).map(([m, r]) => m! * r!);

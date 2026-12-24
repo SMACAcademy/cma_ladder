@@ -1,4 +1,5 @@
 /** T19.d1 and T19.d3: a line planned from its tasks, and two rules for placing the same tasks. */
+import { toDecimals } from '@/engine/math/round';
 import type { Table } from '@/content/types';
 import { assignTasks, bestPlan, efficiency, followersOf, leastStations, type LineTask, type Station } from '@/engine/operations/balancing';
 import type { Rng } from '@/generators/rng';
@@ -19,7 +20,7 @@ const FIRMS = [
   { firm: 'Prayag Furniture', goods: 'folding tables' },
 ] as const;
 
-const pct = (x: number) => `${(100 * x).toFixed(1)}%`;
+const pct = (x: number) => `${toDecimals(100 * x, 1)}%`;
 const time = (tasks: readonly LineTask[], id: string) => tasks.find((t) => t.id === id)?.time ?? 0;
 /** Hours to two decimal places, marked if they are rounded. */
 const hoursText = (h: number) => { const r = Math.round(h * 100) / 100; return Math.abs(r - h) < 1e-9 ? String(r) : `about ${r}`; };
@@ -93,7 +94,7 @@ function buildPlan(rng: Rng): DeskSheet | null {
       rupeeCheck('lost', 'Wages for idle time in a day', lost, 'Idle seconds for one unit × units of the day, turned into hours, × the hourly wage.', (own) => ((own.idle ?? 0) * x.units * pay) / 3600),
     ],
     answer: [
-      { text: `**(a) Cycle time and lowest number of stations**\n${cycleLines(x)}\nWork on one unit: ${tasks.map((t) => t.time).join(' + ')} = ${content} seconds\nLowest number of stations: ${content} ÷ ${x.sec} = ${(content / x.sec).toFixed(2)}, so **${low}**` },
+      { text: `**(a) Cycle time and lowest number of stations**\n${cycleLines(x)}\nWork on one unit: ${tasks.map((t) => t.time).join(' + ')} = ${content} seconds\nLowest number of stations: ${content} ÷ ${x.sec} = ${toDecimals(content / x.sec, 2)}, so **${low}**` },
       { text: '**(b) Plan (seconds)**', tables: [planTable(tasks, plan)] },
       { text: `**(c) Measures**\nEfficiency: ${content} ÷ (${N} × ${x.sec}) = ${content} ÷ ${N * x.sec} = **${pct(efficiency(content, N, x.sec))}**\nBalance delay: ${idle} ÷ ${N * x.sec} = **${pct(idle / (N * x.sec))}**\nIdle time in a day: ${idle} × ${num(x.units)} ÷ 3,600 = ${hoursText((idle * x.units) / 3600)} hours, at ${inr(pay)}: **${inr(lost)}**` },
       N === low
@@ -192,7 +193,7 @@ function buildRules(rng: Rng): DeskSheet | null {
           ],
         }],
       },
-      { text: `Here ${name} saves ${NUMBER[bad.length - good.length] === 'one' ? 'one station' : `${NUMBER[bad.length - good.length]} stations`} and **${inr(gap)}** of wages a day. ${good.length === low ? `Its ${NUMBER[good.length]} stations are also the lowest number possible: ${content} ÷ ${x.sec} = ${(content / x.sec).toFixed(2)}, rounded up.` : `The division ${content} ÷ ${x.sec} = ${(content / x.sec).toFixed(2)} would even allow ${NUMBER[low]} stations. ${best.length < good.length ? `Neither rule finds it, but a plan with ${NUMBER[best.length]} stations exists: ${stationsText(best)}.` : `But whole tasks in this order cannot be done with fewer than ${NUMBER[good.length]}, whatever the rule.`}`}\nThis does not hold for every line. Both rules are only aids. With other times or another order, the other rule may do better, so it pays to try both.` },
+      { text: `Here ${name} saves ${NUMBER[bad.length - good.length] === 'one' ? 'one station' : `${NUMBER[bad.length - good.length]} stations`} and **${inr(gap)}** of wages a day. ${good.length === low ? `Its ${NUMBER[good.length]} stations are also the lowest number possible: ${content} ÷ ${x.sec} = ${toDecimals(content / x.sec, 2)}, rounded up.` : `The division ${content} ÷ ${x.sec} = ${toDecimals(content / x.sec, 2)} would even allow ${NUMBER[low]} stations. ${best.length < good.length ? `Neither rule finds it, but a plan with ${NUMBER[best.length]} stations exists: ${stationsText(best)}.` : `But whole tasks in this order cannot be done with fewer than ${NUMBER[good.length]}, whatever the rule.`}`}\nThis does not hold for every line. Both rules are only aids. With other times or another order, the other rule may do better, so it pays to try both.` },
     ],
     guide: [
       step(1, `Cycle time of ${x.sec} seconds`),

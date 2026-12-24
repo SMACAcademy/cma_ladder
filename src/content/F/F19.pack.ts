@@ -2,6 +2,7 @@
  * F19 Payback and accounting rate of return: the topic pack. One oven is measured first by the time that it takes to
  * give its cost back, and then by its average profit on each base.
  */
+import { toDecimals } from '@/engine/math/round';
 import { accountingReturn, averageInvestment, flowAfterTax, internalRate, payback, straightLine } from '@/engine/finance/investment';
 import { formatRupees as r } from '@/engine/math/money';
 import { cardMaker, handWritten, hwIds, lessonChecks, type WrittenQuestion } from '../C/costing.helpers';
@@ -97,11 +98,11 @@ const lesson: LessonBlock[] = [
     md: [
       `The oven costs ${r(cost)} and will be sold for ${r(scrap)} after 5 years. Depreciation is by equal amounts: (${n(cost)} − ${n(scrap)}) ÷ 5 = ${r(dep)} a year, for tax as well. Tax is ${tax}%.`,
       '',
-      `**Payback:** after 3 years, ${r(F.running[2] as number)} is back, and ${r(cost - (F.running[2] as number))} is missing. Year 4 brings ${r(F.flows[3] as number)}. So payback is 3 + ${n(cost - (F.running[2] as number))} ÷ ${n(F.flows[3] as number)} = **${F.payback.toFixed(2)} years**.`,
+      `**Payback:** after 3 years, ${r(F.running[2] as number)} is back, and ${r(cost - (F.running[2] as number))} is missing. Year 4 brings ${r(F.flows[3] as number)}. So payback is 3 + ${n(cost - (F.running[2] as number))} ÷ ${n(F.flows[3] as number)} = **${toDecimals(F.payback, 2)} years**.`,
       `**Cash after payback:** all inflows of ${r(add(F.flows))}, plus ${r(scrap)} from the sale, less ${r(cost)} = **${r(F.after)}**. This is sometimes called payback profitability.`,
       `**Average profit:** ${r(add(F.profits))} ÷ 5 = ${r(F.mean)}.`,
-      `**ARR on the first investment:** ${n(F.mean)} ÷ ${n(cost)} = **${F.first.toFixed(1)}%**.`,
-      `**ARR on the average investment:** (${n(cost)} + ${n(scrap)}) ÷ 2 = ${r(F.base)}, and ${n(F.mean)} ÷ ${n(F.base)} = **${F.average.toFixed(1)}%**.`,
+      `**ARR on the first investment:** ${n(F.mean)} ÷ ${n(cost)} = **${toDecimals(F.first, 1)}%**.`,
+      `**ARR on the average investment:** (${n(cost)} + ${n(scrap)}) ÷ 2 = ${r(F.base)}, and ${n(F.mean)} ÷ ${n(F.base)} = **${toDecimals(F.average, 1)}%**.`,
     ].join('\n'),
     table: {
       caption: 'The oven, year by year (₹)',
@@ -117,7 +118,7 @@ const lesson: LessonBlock[] = [
       { title: 'Average the profit', md: 'Take the profit of every year, after depreciation, and divide the total by the life. Say whether it is before or after tax. Here, after tax is meant unless the question says otherwise.' },
       { title: 'Choose the base, and name it', md: 'The **initial investment** is all the money put in at the start, working capital included. The **average investment** is the middle of the first and the last value: (cost + end value) ÷ 2. The end value is **added**, because that money stays tied up until the last day.' },
       { title: 'Add working capital in full', md: 'A machine wears down, but stock and debtors do not. All the working capital is tied up until the end, so the average counts it in full.' },
-      { title: 'Compare like with like', md: `The oven earns ${F.first.toFixed(0)}% or ${F.average.toFixed(0)}% on the same profit. Set the rate against a target on the same base. With no end value and no working capital, the rate on the average is exactly twice the rate on the first cost.` },
+      { title: 'Compare like with like', md: `The oven earns ${toDecimals(F.first, 0)}% or ${toDecimals(F.average, 0)}% on the same profit. Set the rate against a target on the same base. With no end value and no working capital, the rate on the average is exactly twice the rate on the first cost.` },
     ],
   },
   { type: 'check', question: lessonQs[1] as Question },
@@ -126,7 +127,7 @@ const lesson: LessonBlock[] = [
     md: [
       '**The payback reciprocal**',
       'Turn the payback over: yearly cash ÷ outlay. If a machine costs ₹ 4,00,000 and brings in ₹ 1,00,000 a year for ever, it earns exactly 25% a year. So for **equal inflows and a long life**, the reciprocal is close to the IRR. As a rule of thumb, the life should be at least twice the payback.',
-      `Real machines stop one day, so the true rate is lower. With a payback of 4 years, the IRR is ${irrOfFour(20).toFixed(1)}% over 20 years, ${irrOfFour(8).toFixed(1)}% over 8 years and only ${irrOfFour(5).toFixed(1)}% over 5 years. In each case the reciprocal says 25%.`,
+      `Real machines stop one day, so the true rate is lower. With a payback of 4 years, the IRR is ${toDecimals(irrOfFour(20), 1)}% over 20 years, ${toDecimals(irrOfFour(8), 1)}% over 8 years and only ${toDecimals(irrOfFour(5), 1)}% over 5 years. In each case the reciprocal says 25%.`,
       '',
       '**What to trust them for**',
       '- **Payback** is a test of risk and cash. It helps where machines soon go out of date, or where a firm is short of money. It misses all later cash and, inside the payback time, the order of the inflows. Its limit is a matter of judgement.',
@@ -152,17 +153,17 @@ const cards = [
   card('c1', 'Payback period', 'The time in which a project’s cash inflows recover its outlay.', '₹ 6,00,000 ÷ ₹ 2,00,000 a year = 3 years.', 'Dividing the outlay by the profit after depreciation.'),
   card('c1', 'From profit to the cash flow for payback', 'Profit after tax + depreciation.', 'Profit ₹ 1,00,000 + depreciation ₹ 1,50,000 = ₹ 2,50,000.', 'Taking depreciation off once more.'),
   card('c1', 'When does payback accept a project?', 'When its payback is within the limit set by management.', 'Limit 4 years, payback 3.1 years: it passes.', 'Thinking that the limit follows from a formula.'),
-  card('c2', 'Payback with uneven inflows', 'Full years + missing sum ÷ inflow of the next year.', `3 + ${n(cost - (F.running[2] as number))} ÷ ${n(F.flows[3] as number)} = ${F.payback.toFixed(2)} years.`, 'Dividing the outlay by the average inflow.'),
+  card('c2', 'Payback with uneven inflows', 'Full years + missing sum ÷ inflow of the next year.', `3 + ${n(cost - (F.running[2] as number))} ÷ ${n(F.flows[3] as number)} = ${toDecimals(F.payback, 2)} years.`, 'Dividing the outlay by the average inflow.'),
   card('c2', 'Payback in months', 'The part of a year × 12.', '0.25 of a year = 3 months.', 'Reading 3.25 years as 3 years and 25 days or 2.5 months.'),
   card('c3', 'Payback reciprocal', 'Yearly cash inflow ÷ outlay, as a percentage.', '₹ 1,00,000 ÷ ₹ 4,00,000 = 25%.', 'Using it when the inflows are uneven.'),
-  card('c3', 'When is the reciprocal close to the IRR?', 'When inflows are equal and the life is at least twice the payback. The IRR is a little lower.', `Payback 4 years, life 20 years: IRR ${irrOfFour(20).toFixed(1)}%, reciprocal 25%.`, 'Trusting it for a short life.'),
+  card('c3', 'When is the reciprocal close to the IRR?', 'When inflows are equal and the life is at least twice the payback. The IRR is a little lower.', `Payback 4 years, life 20 years: IRR ${toDecimals(irrOfFour(20), 1)}%, reciprocal 25%.`, 'Trusting it for a short life.'),
   card('c4', 'What payback leaves out', 'Cash after the payback date, and the time value of money.', 'Two projects with one payback may differ widely in later cash.', 'Taking the shortest payback for the best project.'),
   card('c4', 'Cash after payback', 'Total inflows, end value included, less the outlay. Also called payback profitability.', `${n(add(F.flows))} + ${n(scrap)} − ${n(cost)} = ${r(F.after)}.`, 'Counting only the full years after the payback year.'),
   card('c4', 'Where payback is useful', 'Where cash is short, or where machines soon go out of date.', 'A small firm whose loan falls due in two years.', 'Using it alone for long projects.'),
   card('c5', 'Average yearly profit', 'Total profit after depreciation ÷ years of life.', `${n(add(F.profits))} ÷ 5 = ${r(F.mean)}.`, 'Averaging cash flows and calling the result profit.'),
   card('c5', 'From cash flow after tax to profit after tax', 'Take off depreciation.', `${n(F.flows[0] as number)} − ${n(dep)} = ${r(F.profits[0] as number)}.`, 'Taking tax off a second time.'),
   card('c6', 'Average investment', '(Cost + end value) ÷ 2, plus all the working capital.', `(${n(cost)} + ${n(scrap)}) ÷ 2 = ${r(F.base)}.`, 'Taking the end value off the cost before halving.'),
-  card('c6', 'ARR on two bases', 'Average profit ÷ initial investment, or average profit ÷ average investment.', `${F.first.toFixed(0)}% and ${F.average.toFixed(0)}% for one oven.`, 'Quoting a rate without its base.'),
+  card('c6', 'ARR on two bases', 'Average profit ÷ initial investment, or average profit ÷ average investment.', `${toDecimals(F.first, 0)}% and ${toDecimals(F.average, 0)}% for one oven.`, 'Quoting a rate without its base.'),
   card('c6', 'Working capital in the average investment', 'It counts in full, as it stays in the project to the end.', '₹ 80,000 adds ₹ 80,000, not ₹ 40,000.', 'Halving it along with the machine.'),
   card('c7', 'Good points of ARR', 'It counts every year of the life and links to the published accounts.', 'A return on capital can be compared with it.', 'Taking this for proof that the project adds value.'),
   card('c7', 'Weak points of ARR', 'It uses profit and not cash, ignores timing, and depends on the base.', 'Equal averages, with early profits in one project and late ones in the other.', 'Comparing it with an IRR as if the two were alike.'),

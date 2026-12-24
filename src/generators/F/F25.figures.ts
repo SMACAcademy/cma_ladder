@@ -4,6 +4,7 @@
  * Paper 8 (C07) teaches the levels and the formula. Here each question asks what they mean in money.
  * Each `check` works the figure again from the printed question.
  */
+import { toDecimals } from '@/engine/math/round';
 import { table } from '@/content/rich';
 import type { McqQuestion } from '@/content/types';
 import type { Rng } from '../rng';
@@ -388,7 +389,7 @@ const leastDiscount = figureTemplate({
         { title: 'Less ordering cost', text: `(${o.need / o.q0} − ${o.need / o.q1}) orders × ${rupees(o.order)} = ${rupees(less)}` },
         { title: 'Saving needed', text: `${rupees(more)} − ${rupees(less)} = ${rupees(answer)}` },
       ],
-      explanation: `Spread over ${count(o.need)} units, that is about ₹ ${(answer / o.need).toFixed(2)} a unit. A smaller discount than this should be refused.`,
+      explanation: `Spread over ${count(o.need)} units, that is about ₹ ${toDecimals(answer / o.need, 2)} a unit. A smaller discount than this should be refused.`,
       answer,
       errors: [
         err(more, 'Left out the fall in ordering costs.', 'Fewer orders are placed with larger lots.', true),
@@ -431,7 +432,7 @@ const discountNet = figureTemplate({
       working: [
         { title: 'Discount', text: `${count(o.need)} × ${rupees(o.p)} × ${d}% = ${rupees(off)}` },
         { title: 'Fewer orders', text: `(${o.need / o.q0} − ${o.need / o.q1}) × ${rupees(o.order)} = ${rupees(less)}` },
-        { title: 'More cost of funds', text: `(${count(o.q1 / 2)} × ₹ ${p1.toFixed(2)} − ${count(o.q0 / 2)} × ${rupees(o.p)}) × ${k}% = ${rupees(i1 - i0)}` },
+        { title: 'More cost of funds', text: `(${count(o.q1 / 2)} × ₹ ${toDecimals(p1, 2)} − ${count(o.q0 / 2)} × ${rupees(o.p)}) × ${k}% = ${rupees(i1 - i0)}` },
         { title: 'Net gain', text: `${rupees(off)} + ${rupees(less)} − ${rupees(i1 - i0)} − ${rupees(rent)} = ${rupees(answer)}` },
       ],
       explanation: 'The offer pays, as the discount on the whole year’s need is more than the cost of the extra money and space.',

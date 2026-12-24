@@ -2,6 +2,7 @@
  * C09 Employee cost: time, wages, incentives and turnover: the topic pack. What employees cost, time keeping and
  * booking, time and piece wages, premium plans, task and group schemes, overtime, idle time and labour turnover.
  */
+import { toDecimals } from '@/engine/math/round';
 import { halsey, rowan } from '@/engine/costing/wages';
 import { formatRupees as r } from '@/engine/math/money';
 import { cardsLevel, definePack, lessonLevel, questionLevel } from '../pack';
@@ -29,7 +30,7 @@ export const PLANS = [40, 32, 20, 12].map((taken) => {
 });
 
 const twoMarks = (q: Question): Question => ({ ...q, marks: 2 });
-const paise = (x: number) => (x % 1 === 0 ? r(x) : `₹ ${x.toFixed(2)}`);
+const paise = (x: number) => (x % 1 === 0 ? r(x) : `₹ ${toDecimals(x, 2)}`);
 
 const checks: WrittenQuestion[] = [
   {

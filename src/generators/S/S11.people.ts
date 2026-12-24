@@ -14,7 +14,7 @@ export const FLOW: Fact[] = [
   fact('A lower defection rate can lower the cost per unit.', 'A lower defection rate has no bearing on cost.', 'Fewer new customers must then be won to keep sales level.'),
   fact('Loyal customers often bring new ones by praising the firm.', 'Loyal customers keep new ones away.', 'A friend’s advice costs the firm nothing and is trusted more than an advertisement.'),
   fact('To lower defection, a firm should ask those who left for their reasons.', 'To lower defection, a firm should forget those who left and look ahead.', 'Only the reasons for leaving show what must be changed for the others.'),
-  fact('Low prices and strong promotion can speed up the way down the experience curve.', 'Low prices and strong promotion slow down the way down the experience curve.', 'More sales mean more output, and with total output the cost of a unit falls.'),
+  fact('Low prices and strong promotion can speed up the way down the experience curve.', 'Low prices and strong promotion delay the way down the experience curve.', 'More sales mean more output, and with total output the cost of a unit falls.'),
   fact('Supply chain management aims at low stock and a high stock turnover.', 'Supply chain management aims at high stock and a low stock turnover.', 'Stock ties up money and room. A good flow needs little of it.'),
   fact('Just-in-time gives up the buffer that protects against late deliveries.', 'Just-in-time adds a buffer that protects against late deliveries.', 'Saving stock is the gain, and being open to disturbance is the price.'),
   fact('Buying from two suppliers lowers the risk of depending on one.', 'Buying from two suppliers doubles the risk of depending on one.', 'If one fails, the other can still deliver.'),
@@ -74,7 +74,7 @@ const loyalty = figureTemplate({
     return {
       text: `The marketing head of ${who} plans better service that lowers the yearly defection rate from ${r1}% to ${r2}%. The better service costs nothing extra. What will be the profit from one customer over the whole stay after the change?`,
       tables: [table(['For one customer', 'Amount'], [['Cost of winning, paid once', rupees(winning)], ['Profit in each year, before the cost of winning', rupees(margin)]])],
-      conventions: ['Average stay in years = 1 ÷ yearly defection rate.', 'Interest is left out.'],
+      conventions: ['Average stay in years = 1 ÷ yearly defection rate. Example: if 5 customers in 100 leave each year, a customer stays 100 ÷ 5 = 20 years on average.', 'Interest is left out.'],
       hints: ['Turn the new defection rate into years.', 'The cost of winning is paid only once.'],
       working: [
         { title: 'Average stay after the change', text: `1 ÷ ${r2}% = ${y2} years` },

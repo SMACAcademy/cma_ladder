@@ -21,6 +21,8 @@ const WORKS: Works[] = [
   { firm: 'Penna Ceramics', goods: 'dinner plates', stages: ['Shaping', 'Glazing', 'Firing', 'Sorting'] },
 ];
 export const pickWorks = (rng: Rng): Works => rng.pick(WORKS);
+/** For goods with a contribution of ₹ 50 or more a unit, which a loaf of bread never has. */
+export const pickDearWorks = (rng: Rng): Works => rng.pick(WORKS.filter((w) => !w.goods.startsWith('loaves')));
 
 export const whole = (...xs: number[]): boolean => xs.every((x) => Math.abs(x - Math.round(x)) < 1e-9);
 export const distinct = (xs: readonly number[]): boolean => new Set(xs).size === xs.length;

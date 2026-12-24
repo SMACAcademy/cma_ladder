@@ -1,4 +1,5 @@
 /** S17 templates, first half: social media and influencers (c1), email and mobile (c2), content and the journey of the buyer (c3), search (c4), affiliates (c5). */
+import { toDecimals } from '@/engine/math/round';
 import { table } from '@/content/rich';
 import type { Template } from '../api';
 import { COUNT, RUPEES, count, figureTemplate, rupees, val } from '../C/costing.shared';
@@ -62,9 +63,9 @@ const paid = pickTemplate<Way>({
     item('An answer to a customer’s question under a post', 'organic', 'paid', 'It costs working time but no fee for space.'),
     item('A high place in the search results thanks to a useful article', 'organic', 'paid', 'The place is earned by content and not bought.'),
     item('A picture that customers pass on to friends of their own accord', 'organic', 'paid', 'They spread it without a fee.'),
-    item('A vote among the followers of the own page', 'organic', 'paid', 'It takes place on the firm’s own page.'),
+    item('A vote among the followers of the firm’s page', 'organic', 'paid', 'It takes place on the firm’s own page.'),
     item('Praise that a guest writes unasked on a rating page', 'organic', 'paid', 'The guest writes without a fee.'),
-    item('A film with repair tips on the firm’s own channel', 'organic', 'paid', 'The space on the own channel is free.'),
+    item('A film with repair tips on the firm’s own channel', 'organic', 'paid', 'The space on such a channel is free.'),
   ],
 });
 
@@ -81,7 +82,7 @@ export const DIRECT: Fact[] = [
   fact('Mobile marketing can make use of many other channels.', 'Mobile marketing leaves out mails and social networks.', 'Mails, posts and films are also seen on the phone, besides text messages and apps.'),
   fact('Firms should ask people for consent before sending them advertising.', 'Firms may send advertising to every number they can find.', 'Consent builds trust, and many places have rules that call for it.'),
   fact('The success of a mailing can be measured exactly.', 'Nobody can find out whether a mailing had any effect.', 'The firm sees how many opened the letter, clicked and bought.'),
-  fact('A mailing to an own list costs little for each reader.', 'A mailing to an own list costs more for each reader than an ad on television.', 'There is no space to be paid for, so even small groups can be written to.'),
+  fact('A mailing to a list of one’s own costs little for each reader.', 'A mailing to a list of one’s own costs more for each reader than an ad on television.', 'There is no space to be paid for, so even small groups can be written to.'),
   fact('The time of sending affects how many people read a notice.', 'The time of sending makes no difference to a notice.', 'Tea at four is welcome, but a notice at three in the night is not.'),
 ];
 const direct = factTemplate({ id: 'S17.true-of-email-and-mobile', conceptId: 'c2', difficulty: 'easy', about: 'email and mobile marketing', facts: DIRECT, hints: ['Who gets the message, did they want it, and does the moment fit?'] });
@@ -145,7 +146,7 @@ export const FIT: Scene[] = [
   scene('A maker of hearing aids plans to work with an influencer: 9 lakh followers, nearly all pupils, known for dance films. What speaks against it most?',
     'The followers do not need the product', 'Reach helps only if the right people are reached. A smaller circle of older people would be better.',
     ['The number of the followers is far too small', 'Looked at the number and misjudged it.', '9 lakh is many, but they are the wrong ones.'],
-    ['Influencers may never speak about health at all', 'Invented a rule.', 'The scene says nothing of the kind.'],
+    ['Influencers are of use for toys and sweets only', 'Made up a limit.', 'A fitting person can speak for any product, if the followers need it.'],
     ['Dance films are always dearer than other films', 'Looked at the cost of a film.', 'Even for free, it would reach the wrong people.']),
 ];
 const fit = sceneTemplate({ id: 'S17.which-channel-fits', conceptId: 'c2', difficulty: 'medium', scenes: FIT, hints: ['Who is to be reached, how soon, and what does the firm already have?'] });
@@ -196,8 +197,8 @@ export const CONTENT: Fact[] = [
   fact('With pay-per-click, visitors stop coming when the payment stops.', 'With pay-per-click, visitors keep coming for years after the last payment.', 'The place is hired and not earned.'),
   fact('The price of a search ad often depends on bids for a word.', 'The price of a search ad is the same for every word.', 'Words that many firms want become dearer.'),
   fact('Content and search engine optimisation help each other.', 'Content and search engine optimisation get in each other’s way.', 'Good answers are found only if the page is well built, and a well-built page needs something to say.'),
-  fact('Most people click on one of the first results of a search.', 'Most people begin with the last page of the results.', 'So a place far down is hardly ever seen.'),
-  fact('A page with useful text can still fail because it loads slowly.', 'Slow pages are placed higher by search engines.', 'Visitors leave before they have read a word, and search engines take speed into account.'),
+  fact('A place far down in the results of a search is seldom seen.', 'A place far down in the results of a search is as good as the first.', 'People look at the first results, and many go no further.'),
+  fact('A page with useful text can still fail because it loads slowly.', 'Visitors wait for a page with useful text, however slowly it loads.', 'Many visitors leave before they have read a word.'),
 ];
 const content = factTemplate({ id: 'S17.true-of-content-and-search', conceptId: 'c3', difficulty: 'medium', about: 'content marketing and search', facts: CONTENT, hints: ['Unpaid places are earned by useful pages. Paid places last as long as the payment.'] });
 const contentStatements = statementsTemplate({ id: 'S17.statements-on-content-and-search', conceptId: 'c4', difficulty: 'complex', about: 'content marketing and search', facts: CONTENT, hints: ['Unpaid places are earned by useful pages. Paid places last as long as the payment.'] });
@@ -254,11 +255,11 @@ const bid = figureTemplate({
     return {
       text: `A shop advertises ${rng.pick(GOODS)} by pay-per-click. What is the highest price for a click at which the ad does not lose money?`,
       tables: [table(['Item', 'Figure'], [['Selling price', rupees(price)], ['Contribution of an order before advertising', rupees(margin)], ['Click-through rate', `${ctr}%`], ['Conversion rate', `${conv}%`], ['Orders sent back', `${back}%`]])],
-      conventions: ['Conversion rate = orders ÷ clicks.', 'An order that is sent back brings no contribution and causes no further cost.'],
+      conventions: ['Conversion rate = orders ÷ clicks.', 'An order that is sent back brings no contribution and causes no further cost.', 'The highest price is the contribution that one click brings in on average.'],
       hints: ['Take 100 clicks. How many orders are kept?', 'What do these bring in before advertising?'],
       working: [
-        { title: 'Orders from 100 clicks', text: `${conv}` },
-        { title: 'Of these, kept', text: `${conv} × ${100 - back}% = ${Number(((conv * (100 - back)) / 100).toFixed(2))}` },
+        { title: 'Orders from 100 clicks', text: `${conv}, as ${conv} visitors in 100 order` },
+        { title: 'Of these, kept', text: `${conv} × ${100 - back}% = ${Number(toDecimals((conv * (100 - back)) / 100, 2))}` },
         { title: 'Contribution from 100 clicks', text: `× ${rupees(margin)} = ${rupees(answer * 100)}` },
         { title: 'For one click', text: rupees(answer) },
       ],

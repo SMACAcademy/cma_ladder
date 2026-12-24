@@ -1,4 +1,5 @@
 /** F19.d3: working back from a payback limit and a wanted accounting rate to the sales that a project needs. */
+import { toDecimals } from '@/engine/math/round';
 import { averageInvestment } from '@/engine/finance/investment';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
@@ -45,8 +46,8 @@ function build(rng: Rng): DeskSheet | null {
     ],
     answer: [
       { text: `**Working:** depreciation = (${inr(cost)} − ${inr(scrap)}) ÷ ${life} = ${inr(dep)} a year.` },
-      { text: `**(a) Payback rule**\nCash flow needed: ${inr(cost)} ÷ ${limit} = ${inr(flow)} a year after tax.\nDepreciation saves tax of ${tax}% × ${inr(dep)} = ${inr(shield)}.\nCash profit = (${inr(flow)} − ${inr(shield)}) ÷ ${kept.toFixed(2)} = **${inr(byPayback)}**.` },
-      { text: `**(b) Rule on return**\nAverage investment: (${inr(cost)} + ${inr(scrap)}) ÷ 2 = ${inr(base)}.\nProfit after tax: ${target}% of it = ${inr(profit)}. Before tax: ÷ ${kept.toFixed(2)} = ${inr(profit / kept)}.\nCash profit = ${inr(profit / kept)} + ${inr(dep)} = **${inr(byReturn)}**.` },
+      { text: `**(a) Payback rule**\nCash flow needed: ${inr(cost)} ÷ ${limit} = ${inr(flow)} a year after tax.\nDepreciation saves tax of ${tax}% × ${inr(dep)} = ${inr(shield)}.\nCash profit = (${inr(flow)} − ${inr(shield)}) ÷ ${toDecimals(kept, 2)} = **${inr(byPayback)}**.` },
+      { text: `**(b) Rule on return**\nAverage investment: (${inr(cost)} + ${inr(scrap)}) ÷ 2 = ${inr(base)}.\nProfit after tax: ${target}% of it = ${inr(profit)}. Before tax: ÷ ${toDecimals(kept, 2)} = ${inr(profit / kept)}.\nCash profit = ${inr(profit / kept)} + ${inr(dep)} = **${inr(byReturn)}**.` },
       { text: `**(c) Sales**\nThe rule on ${binding} asks for more, so it decides.\nContribution needed: ${inr(need)} + ${inr(fixed)} = ${inr(need + fixed)}.\n${inr(need + fixed)} ÷ ${inr(each)} = **${num(units)} units** a year.`, tables: [
         statement(`Proof at ${num(units)} units`, ['Amount (₹)'], [
           ['Contribution', units * each],
@@ -73,7 +74,7 @@ function build(rng: Rng): DeskSheet | null {
       step(1, 'Comment on the two rules'),
     ],
     watch: [
-      `To undo a tax of ${tax}%, divide by ${kept.toFixed(2)}. Adding ${tax}% to the figure after tax falls short.`,
+      `To undo a tax of ${tax}%, divide by ${toDecimals(kept, 2)}. Adding ${tax}% to the figure after tax falls short.`,
       'The payback rule works on cash flow after tax, and the other rule on profit after tax. Depreciation is the difference.',
       'The sale price enters the average investment and the depreciation. It does not shorten the payback.',
     ],

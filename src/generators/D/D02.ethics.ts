@@ -3,6 +3,7 @@
  * Digital Personal Data Protection Act, 2023 (c7). Questions on the Act rest on its definitions (Section 2), in force
  * since 13 November 2025; no question asks for a date.
  */
+import { toDecimals } from '@/engine/math/round';
 import { table } from '@/content/rich';
 import type { Template } from '../api';
 import {
@@ -148,7 +149,7 @@ const gap = figureTemplate({
   id: 'D02.gap-between-two-groups',
   conceptId: 'c5',
   difficulty: 'medium',
-  format: { ...PERCENT_1, text: (n) => `${n.toFixed(1)} percentage points`, roundingNote: 'Gaps in the options are rounded to one decimal place.' },
+  format: { ...PERCENT_1, text: (n) => `${toDecimals(n, 1)} percentage points`, roundingNote: 'Gaps in the options are rounded to one decimal place.' },
   build(rng) {
     const [a, b, what, who] = rng.pick(GROUPS);
     const [na, nb] = [rng.step(400, 1600, 200), rng.step(200, 1200, 100)];

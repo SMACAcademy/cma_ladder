@@ -1,4 +1,5 @@
 /** F03.d1: two shares over three states of the economy: expected return, spread, covariance, and half of the money in each. */
+import { toDecimals } from '@/engine/math/round';
 import { covarianceOf, expected, varianceOf } from '@/engine/finance/riskReturn';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
@@ -59,7 +60,7 @@ function build(rng: Rng): DeskSheet | null {
       {
         text: `**(a) Each share alone**\nShare A: expected return ${prob.map((q, i) => `${q} × ${bare(at(a, i))}`).join(' + ')} = **${ma}%**.\nVariance ${work(a, ma)} = ${bare(va)}, so the standard deviation is **${bare(sa)}%**.\nShare B: expected return ${prob.map((q, i) => `${q} × ${bare(at(b, i))}`).join(' + ')} = **${mb}%**.\nVariance ${work(b, mb)} = ${bare(vb)}, so the standard deviation is **${bare(sb)}%**.`,
       },
-      { text: `**(b) Risk for each point of return**\nCoefficient of variation: A ${bare(sa)} ÷ ${ma} = ${ca.toFixed(2)}; B ${bare(sb)} ÷ ${mb} = ${cb.toFixed(2)}.\nShare ${ca < cb ? 'A' : 'B'} has less risk for each point of expected return.` },
+      { text: `**(b) Risk for each point of return**\nCoefficient of variation: A ${bare(sa)} ÷ ${ma} = ${toDecimals(ca, 2)}; B ${bare(sb)} ÷ ${mb} = ${toDecimals(cb, 2)}.\nShare ${ca < cb ? 'A' : 'B'} has less risk for each point of expected return.` },
       {
         text: `**(c) How the two move together**\nCovariance = the weighted sum of the last column below = **${rate(cov).replace('%', '')}**.\nCorrelation = ${bare(cov)} ÷ (${bare(sa)} × ${bare(sb)}) = **${bare(r, 2).replace(/[()]/g, '')}**.`,
         tables: [{ caption: 'Distances from the expected return', head: ['State', 'Probability', 'Share A', 'Share B', 'Probability × both distances'], rows: prob.map((q, i) => [`State ${i + 1}`, String(q), rate(at(a, i) - ma).replace('%', ''), rate(at(b, i) - mb).replace('%', ''), rate(q * (at(a, i) - ma) * (at(b, i) - mb)).replace('%', '')]) }],

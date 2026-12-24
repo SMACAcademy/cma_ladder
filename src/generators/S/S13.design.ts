@@ -1,4 +1,5 @@
 /** S13 templates, second half: rules for a new design (c4), figures of a process (c5), dangers (c6). */
+import { toDecimals } from '@/engine/math/round';
 import { table } from '@/content/rich';
 import type { Template } from '../api';
 import { PERCENT, RUPEES, figureTemplate, grab, rupees, sum, val, type OptionFormat } from '../C/costing.shared';
@@ -203,12 +204,12 @@ const share = figureTemplate({
     return {
       text: `The table shows how long people really work on ${c.what}. From the start to the end, the case takes ${days} working days of 8 hours. In what percentage of this time is it being worked on?`,
       tables: [table(['Step', 'Working time (minutes)'], c.steps.map((s, i) => [s, String(mins[i])]))],
-      conventions: ['The steps follow one another. The rest of the time, the case lies waiting.'],
+      conventions: ['The steps follow one another. The rest of the time, the case lies waiting.', 'Share = working time ÷ total time × 100.'],
       hints: ['Turn the days into minutes.', 'Add up the four steps.'],
       working: [
         { title: 'Working time', text: `${mins.join(' + ')} = ${work} minutes` },
         { title: 'Time from start to end', text: `${days} × 8 × 60 = ${total} minutes` },
-        { title: 'Share', text: `${work} ÷ ${total} × 100 = ${((work / total) * 100).toFixed(2)}%` },
+        { title: 'Share', text: `${work} ÷ ${total} × 100 = ${toDecimals((work / total) * 100, 2)}%` },
       ],
       explanation: 'The case lies waiting nearly all the time. So faster steps bring little, and fewer hand-overs bring much.',
       answer: (work / total) * 100,
@@ -225,7 +226,7 @@ const share = figureTemplate({
   check: (q) => (sum((q.prompt.tables?.[0]?.rows ?? []).map((r) => Number(r[1]))) / (grab(q, /takes (\d+) working/) * 480)) * 100,
 });
 
-const HOURS: OptionFormat = { dp: 1, text: (n) => `${n.toFixed(1)} hours`, roundingNote: 'Times in the options are rounded to one decimal place.' };
+const HOURS: OptionFormat = { dp: 1, text: (n) => `${toDecimals(n, 1)} hours`, roundingNote: 'Times in the options are rounded to one decimal place.' };
 const triage = figureTemplate({
   id: 'S13.average-time-after-redesign',
   conceptId: 'c5',
@@ -246,9 +247,9 @@ const triage = figureTemplate({
       hints: ['Out of 100 cases, how many are plain and how many are difficult?'],
       working: [
         { title: '100 cases', text: `${plain} × ${quick} + ${100 - plain} × ${slow} = ${plain * quick} + ${(100 - plain) * slow} = ${plain * quick + (100 - plain) * slow} hours` },
-        { title: 'Average', text: `${plain * quick + (100 - plain) * slow} ÷ 100 = ${answer.toFixed(1)} hours` },
+        { title: 'Average', text: `${plain * quick + (100 - plain) * slow} ÷ 100 = ${toDecimals(answer, 1)} hours` },
       ],
-      explanation: `The average falls from ${old} to ${answer.toFixed(1)} hours, as the many plain cases no longer follow the path of the few difficult ones.`,
+      explanation: `The average falls from ${old} to ${toDecimals(answer, 1)} hours, as the many plain cases no longer follow the path of the few difficult ones.`,
       answer,
       errors: [
         err((quick + slow) / 2, 'Took the plain average of the two times.', 'Plain cases are far more frequent, so their time has more weight.', true),
@@ -278,7 +279,7 @@ const checks = figureTemplate({
     return {
       text: `At present every ${paper} is checked. In future a check is to be made only where it saves at least what it costs. From which amount upwards should a ${paper} be checked?`,
       tables: [table(['Item', 'Figure'], [['Cost of one check', rupees(cost)], ['Share of papers that are too high', `${faulty}%`], ['Excess in such a paper, as a share of its amount', `${over}%`]])],
-      conventions: ['The two shares are the same for small and large amounts.', 'A check finds every excess, and the excess is then saved in full.'],
+      conventions: ['The two shares are the same for small and large amounts.', 'A check finds every excess, and the excess is then saved in full.', 'Average saving of a check = amount × share of papers that are too high × share of the excess.'],
       hints: ['How much does a check save on average for each rupee of the paper?', `${faulty}% of ${over}%`],
       working: [
         { title: 'Average saving for each rupee checked', text: `${faulty}% × ${over}% = ${(faulty * over) / 100}%` },
@@ -291,7 +292,7 @@ const checks = figureTemplate({
         err((cost * 100) / faulty, 'Took the whole amount of a faulty paper as saved.', 'Only the excess is saved. The rest has to be paid in any case.'),
         err((cost * 100) / (faulty + over), 'Added the two shares.', 'One is a share of the other, so they have to be multiplied.'),
         err(limit * 2, 'Asked for twice the cost as saving.', 'The rule asks for a saving that at least equals the cost.'),
-        err(((cost * 100) / faulty) * ((100 - over) / 100 + 1), 'Added the part that is not saved.', 'Multiply the share of faulty papers by the share of excess.'),
+        err((limit * (100 + over)) / 100, 'Took the excess as a share of the right amount.', 'The table gives it as a share of the amount on the paper, which is the larger one.'),
         err((cost * 10_000) / (faulty * (100 - over)), 'Took the sound part of the paper for the excess.', 'What is saved is the excess and not the rest.'),
       ],
     };
@@ -307,7 +308,7 @@ export const RISKS: Fact[] = [
   fact('Many routines work although no single person understands them fully.', 'Every routine is fully known to the head of the department.', 'Knowledge is spread over many people who each know their part.'),
   fact('A clean sheet can destroy abilities that grew over years.', 'A clean sheet keeps all the abilities of the old process.', 'What nobody wrote down is easily lost when the old way is swept aside.'),
   fact('Re-engineering has often disappointed those who expected quick savings.', 'Re-engineering has always brought the savings that were expected.', 'The work is harder and takes longer than the plan on paper suggests.'),
-  fact('Staff who fear for their posts may hold back what they know.', 'Staff who fear for their posts explain the process most openly.', 'Nobody likes to help to remove the own desk. Open talk and fair offers help.'),
+  fact('Staff who fear for their posts may hold back what they know.', 'Staff who fear for their posts explain the process most openly.', 'Nobody likes to help to remove their own desk. Open talk and fair offers help.'),
   fact('Re-engineering needs the open support of the top managers.', 'Re-engineering works best if the top managers stay out of it.', 'It crosses the borders of departments, and only the top can settle disputes between them.'),
   fact('A trial with a part of the cases lowers the risk of a new design.', 'A trial with a part of the cases raises the risk of a new design.', 'Faults then show while the old way still runs.'),
   fact('Used only to cut posts, re-engineering loses the trust of the staff.', 'Used only to cut posts, re-engineering wins the trust of the staff.', 'People then hide what they know, and the next change becomes harder.'),

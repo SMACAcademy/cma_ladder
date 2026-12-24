@@ -117,7 +117,7 @@ const lesson: LessonBlock[] = [
       '**Why do large, clever firms so often miss the new thing?**',
       'Not because they are asleep. They listen to their best customers, and these want the known product a little better. They do their sums, and the new thing earns little at first. Every single decision is sensible. All of them together lead over the edge.',
       '',
-      'So a firm needs a small corner in which other rules hold: little money, quick trials, permission to fail, and permission to compete with the own main business. For if the old business is going to be lost anyway, it is better lost to oneself.',
+      'So a firm needs a small corner in which other rules hold: little money, quick trials, permission to fail, and permission to compete with the firm’s main business. For if the old business is going to be lost anyway, it is better lost to oneself.',
     ].join('\n'),
   },
 ];
@@ -190,7 +190,7 @@ const written: WrittenQuestion[] = [
   {
     conceptId: 'c6',
     difficulty: 'complex',
-    text: 'A bot costs ₹ 1,80,000 to set up and ₹ 12,000 a month. There are 3,000 cases a month, each taking a clerk 6 minutes at ₹ 240 an hour. The bot can do 80% of them. After how many months is its cost earned back?',
+    text: 'A bot costs ₹ 1,80,000 to set up and ₹ 12,000 a month. There are 3,000 cases a month, each taking a clerk 6 minutes at ₹ 240 an hour. The bot can do 80% of them, and the time saved is used for other paid work. After how many months does the saving, less the monthly fee, cover the cost of setting up?',
     hints: ['Hours saved × rate − fee = net saving a month.'],
     working: '3,000 × 80% × 6 ÷ 60 = 240 hours × 240 = ₹ 57,600. Less 12,000 = ₹ 45,600. 1,80,000 ÷ 45,600 = 3.9 months',
     explanation: 'In the fourth month the bot has paid for itself. For one case in five a clerk is still needed.',

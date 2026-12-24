@@ -2,6 +2,7 @@
  * F20 NPV, IRR, profitability index and discounted payback: the topic pack. One project is carried through every
  * measure that discounts, and then through the modified measures.
  */
+import { toDecimals } from '@/engine/math/round';
 import {
   discountedPayback, internalRate, interpolatedRate, modifiedInternalRate, modifiedNpv, netPresentValue, payback, presentValue, profitabilityIndex, pvFactors, terminalValue,
 } from '@/engine/finance/investment';
@@ -104,13 +105,13 @@ const lesson: LessonBlock[] = [
       `The press costs ${r(outlay)}. Its after-tax inflows are in the table. The cost of capital is ${rate}%.`,
       '',
       `**NPV** = ${r(F.pv)} − ${r(outlay)} = **${r(F.npv)}**. It is above nil, so the press adds value.`,
-      `**Index** = ${r(F.pv)} ÷ ${r(outlay)} = **${F.index.toFixed(2)}**.`,
-      `**Discounted payback**: after 3 years, ${r(running[2] as number)} is back, and ${r(outlay - (running[2] as number))} is still missing. Year 4 brings ${r(pvs[3] as number)}. So the payback is 3 + ${n(outlay - (running[2] as number))} ÷ ${n(pvs[3] as number)} = **${F.discounted.toFixed(2)} years**. Without discounting it would be ${F.plain.toFixed(2)} years.`,
+      `**Index** = ${r(F.pv)} ÷ ${r(outlay)} = **${toDecimals(F.index, 2)}**.`,
+      `**Discounted payback**: after 3 years, ${r(running[2] as number)} is back, and ${r(outlay - (running[2] as number))} is still missing. Year 4 brings ${r(pvs[3] as number)}. So the payback is 3 + ${n(outlay - (running[2] as number))} ÷ ${n(pvs[3] as number)} = **${toDecimals(F.discounted, 2)} years**. Without discounting it would be ${toDecimals(F.plain, 2)} years.`,
     ].join('\n'),
     table: {
       caption: `The press at ${rate}% and at ${high}%`,
       head: ['Year', 'Inflow (₹)', `Factor ${rate}%`, 'Present value (₹)', 'Running total (₹)', `Factor ${high}%`, 'Present value (₹)'],
-      rows: flows.map((x, i) => [String(i + 1), n(x), (low3[i] as number).toFixed(3), n(pvs[i] as number), n(running[i] as number), (high3[i] as number).toFixed(3), n(x * (high3[i] as number))]),
+      rows: flows.map((x, i) => [String(i + 1), n(x), toDecimals(low3[i] as number, 3), n(pvs[i] as number), n(running[i] as number), toDecimals(high3[i] as number, 3), n(x * (high3[i] as number))]),
     },
   },
   { type: 'check', question: lessonQs[0] as Question },
@@ -120,8 +121,8 @@ const lesson: LessonBlock[] = [
     steps: [
       { title: 'Equal inflows: use the annuity factor', md: 'At the IRR, outlay = yearly cash × annuity factor. So the factor is outlay ÷ yearly cash. Look along the row for the life of the project until you meet it. A project of ₹ 3,79,100 that brings in ₹ 1,00,000 for 5 years needs a factor of 3.791, which stands under 10%.' },
       { title: 'Unequal inflows: try two rates', md: `Find a rate with NPV above nil and one with NPV below nil. For the press, NPV is ${r(F.npv)} at ${rate}%. At ${high}% the inflows are worth only ${r(outlay + F.npvHigh)}, so NPV is −${r(-F.npvHigh)}.` },
-      { title: 'Interpolate', md: `NPV falls by ${n(F.npv)} + ${n(-F.npvHigh)} = ${n(F.npv - F.npvHigh)} over ${high - rate} points. To reach nil it must fall by ${n(F.npv)}. So IRR = ${rate} + ${n(F.npv)} ÷ ${n(F.npv - F.npvHigh)} × ${high - rate} = **${F.irr.toFixed(2)}%**.` },
-      { title: 'Know that it is an estimate', md: `NPV falls along a curve, and you have drawn a straight line. A computer gives ${F.exact.toFixed(2)}%. The closer the two trial rates, the smaller the error. A different pair of rates gives a slightly different answer, so always show the pair you used.` },
+      { title: 'Interpolate', md: `NPV falls by ${n(F.npv)} + ${n(-F.npvHigh)} = ${n(F.npv - F.npvHigh)} over ${high - rate} points. To reach nil it must fall by ${n(F.npv)}. So IRR = ${rate} + ${n(F.npv)} ÷ ${n(F.npv - F.npvHigh)} × ${high - rate} = **${toDecimals(F.irr, 2)}%**.` },
+      { title: 'Know that it is an estimate', md: `NPV falls along a curve, and you have drawn a straight line. A computer gives ${toDecimals(F.exact, 2)}%. The closer the two trial rates, the smaller the error. A different pair of rates gives a slightly different answer, so always show the pair you used.` },
     ],
   },
   { type: 'check', question: lessonQs[1] as Question },
@@ -147,14 +148,14 @@ const lesson: LessonBlock[] = [
       'Comparing projects by IRR treats each inflow as if it went on earning the IRR until the end. NPV treats it as earning the cost of capital. The modified measures state the reinvestment rate openly. They work in two steps.',
       '',
       `**Step 1.** Carry each inflow to the end of the last year at the reinvestment rate. This is the **terminal value**. The inflow of year 1 grows for 3 years and not for 4. At ${rate}%, the table gives ${r(F.end)}.`,
-      `**Step 2, modified IRR.** At what rate does ${r(outlay)} grow to ${r(F.end)} in 4 years? The ratio is ${(F.end / outlay).toFixed(4)}. Its fourth root (take the square root twice) is ${(1 + F.mirr / 100).toFixed(4)}, so the rate is **${F.mirr.toFixed(2)}%**. It lies between the cost of capital and the IRR.`,
+      `**Step 2, modified IRR.** At what rate does ${r(outlay)} grow to ${r(F.end)} in 4 years? The ratio is ${toDecimals(F.end / outlay, 4)}. Its fourth root (take the square root twice) is ${toDecimals(1 + F.mirr / 100, 4)}, so the rate is **${toDecimals(F.mirr, 2)}%**. It lies between the cost of capital and the IRR.`,
       'If more money goes out in later years, first bring those outlays to today, at the rate at which they are financed. The ratio is then the terminal value of the inflows ÷ the present value of all outlays.',
-      `**Step 2, modified NPV.** Bring the terminal value back at the cost of capital and take off the outlay. If inflows can earn only ${reinvest}%, the terminal value is ${r(terminalValue(flows, reinvest))}. Then modified NPV = ${r(terminalValue(flows, reinvest))} × ${(low3[3] as number).toFixed(3)} − ${r(outlay)} = **${r(F.mnpv)}**.`,
+      `**Step 2, modified NPV.** Bring the terminal value back at the cost of capital and take off the outlay. If inflows can earn only ${reinvest}%, the terminal value is ${r(terminalValue(flows, reinvest))}. Then modified NPV = ${r(terminalValue(flows, reinvest))} × ${toDecimals(low3[3] as number, 3)} − ${r(outlay)} = **${r(F.mnpv)}**.`,
     ].join('\n'),
     table: {
       caption: `Terminal value at ${rate}%`,
       head: ['Year', 'Inflow (₹)', 'Years of growth', 'Growth', 'Value at the end (₹)'],
-      rows: flows.map((x, i) => [String(i + 1), n(x), String(3 - i), String(Number((1.1 ** (3 - i)).toFixed(3))), n(x * 1.1 ** (3 - i))]),
+      rows: flows.map((x, i) => [String(i + 1), n(x), String(3 - i), String(Number(toDecimals(1.1 ** (3 - i), 3))), n(x * 1.1 ** (3 - i))]),
     },
   },
   {
@@ -178,16 +179,16 @@ const cards = [
   card('c2', 'Net present value (NPV)', 'Present value of inflows − present value of outlays. Accept if it is above nil.', `${r(F.pv)} − ${r(outlay)} = ${r(F.npv)}.`, 'Stopping at the present value of the inflows.'),
   card('c2', 'NPV of level cash with an end value', 'Yearly cash × annuity factor + end value × factor of the last year − outlay.', 'Scrap in year 5 takes the single factor for year 5.', 'Using the annuity factor for the scrap.'),
   card('c2', 'What an NPV of nil means', 'The project gives investors just the return they require.', 'IRR is then equal to the cost of capital.', 'Saying that the project earns nothing.'),
-  card('c3', 'Profitability index', 'Present value of inflows ÷ present value of outlays. Accept if it is above 1. Also called the benefit-cost ratio.', `${n(F.pv)} ÷ ${n(outlay)} = ${F.index.toFixed(2)}.`, 'Dividing NPV by the outlay. That gives the index less 1.'),
+  card('c3', 'Profitability index', 'Present value of inflows ÷ present value of outlays. Accept if it is above 1. Also called the benefit-cost ratio.', `${n(F.pv)} ÷ ${n(outlay)} = ${toDecimals(F.index, 2)}.`, 'Dividing NPV by the outlay. That gives the index less 1.'),
   card('c3', 'From index and NPV to the outlay', 'Outlay = NPV ÷ (index − 1).', 'NPV ₹ 60,000, index 1.20: ₹ 60,000 ÷ 0.20 = ₹ 3,00,000.', 'Dividing NPV by the index itself.'),
-  card('c4', 'Internal rate of return (IRR)', 'The discount rate at which NPV is nil. Accept if it is above the cost of capital.', `About ${F.irr.toFixed(1)}% for the press, against ${rate}%.`, 'Thinking that the cost of capital goes into its calculation.'),
-  card('c4', 'IRR by interpolation', 'Lower rate + NPV at lower rate ÷ (fall in NPV between the rates) × (gap between the rates).', `${rate} + ${n(F.npv)} ÷ ${n(F.npv - F.npvHigh)} × ${high - rate} = ${F.irr.toFixed(2)}%.`, 'Taking one NPV from the other without noticing that the second is negative.'),
+  card('c4', 'Internal rate of return (IRR)', 'The discount rate at which NPV is nil. Accept if it is above the cost of capital.', `About ${toDecimals(F.irr, 1)}% for the press, against ${rate}%.`, 'Thinking that the cost of capital goes into its calculation.'),
+  card('c4', 'IRR by interpolation', 'Lower rate + NPV at lower rate ÷ (fall in NPV between the rates) × (gap between the rates).', `${rate} + ${n(F.npv)} ÷ ${n(F.npv - F.npvHigh)} × ${high - rate} = ${toDecimals(F.irr, 2)}%.`, 'Taking one NPV from the other without noticing that the second is negative.'),
   card('c4', 'IRR with equal yearly inflows', 'Find the annuity factor equal to outlay ÷ yearly inflow, and read off its rate.', '₹ 3,79,100 ÷ ₹ 1,00,000 = 3.791: 10% for 5 years.', 'Dividing the inflow by the outlay.'),
   card('c5', 'Do NPV, index and IRR agree on one project?', 'Yes, if it has one outlay now and inflows later.', 'NPV above nil, index above 1 and IRR above the cost of capital go together.', 'Expecting the same when projects are ranked against each other.'),
   card('c5', 'When a project may have two IRRs', 'When its cash flows change sign more than once.', 'Outlay, inflows, then a payment to restore the land. Use NPV.', 'Choosing the IRR that suits the project.'),
-  card('c6', 'Discounted payback', 'Add up present values until they reach the outlay. Take a part of the last year in proportion.', `3 + ${n(outlay - (running[2] as number))} ÷ ${n(pvs[3] as number)} = ${F.discounted.toFixed(2)} years.`, 'Dividing by the undiscounted inflow of that year.'),
+  card('c6', 'Discounted payback', 'Add up present values until they reach the outlay. Take a part of the last year in proportion.', `3 + ${n(outlay - (running[2] as number))} ÷ ${n(pvs[3] as number)} = ${toDecimals(F.discounted, 2)} years.`, 'Dividing by the undiscounted inflow of that year.'),
   card('c6', 'What discounted payback leaves out', 'All cash that comes after the outlay is recovered.', 'A project that pays late but well looks poor.', 'Treating the shortest payback as the highest NPV.'),
-  card('c7', 'Modified IRR', '(Terminal value of the reinvested inflows ÷ outlay), to the power 1/n, less 1.', `${n(F.end)} ÷ ${n(outlay)}: fourth root ${(1 + F.mirr / 100).toFixed(4)}, or ${F.mirr.toFixed(2)}%.`, 'Letting the inflow of year 1 grow for n years. It grows for n − 1.'),
+  card('c7', 'Modified IRR', '(Terminal value of the reinvested inflows ÷ outlay), to the power 1/n, less 1.', `${n(F.end)} ÷ ${n(outlay)}: fourth root ${toDecimals(1 + F.mirr / 100, 4)}, or ${toDecimals(F.mirr, 2)}%.`, 'Letting the inflow of year 1 grow for n years. It grows for n − 1.'),
   card('c7', 'Modified IRR when money goes out in more than one year', '(Value of all inflows at the end ÷ value of all outlays today), to the power 1/n, less 1.', 'Outlays: at the financing rate. Inflows: at the reinvestment rate.', 'Taking a later outlay off the inflows of its year. Outlays and inflows have a rate each.'),
   card('c7', 'Modified NPV', 'Terminal value at the reinvestment rate × factor at the cost of capital − outlay.', `${n(terminalValue(flows, reinvest))} × 0.683 − ${n(outlay)} = ${n(F.mnpv)}.`, 'Using one rate for both jobs when two are given.'),
 ];

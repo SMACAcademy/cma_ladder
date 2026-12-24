@@ -3,6 +3,7 @@
  * sentences, goods and producers, option formats, the linear market every equilibrium template
  * builds on and readers for `verify`. The option builders come from the shared objective-paper module.
  */
+import { toDecimals } from '@/engine/math/round';
 import type { Difficulty, McqQuestion } from '@/content/types';
 import { formatRupees, roundTo } from '@/engine/math/money';
 import type { Rng } from '../rng';
@@ -80,7 +81,7 @@ export const rupees = (n: number) => formatRupees(n);
 
 // ---------------------------------------------------------------- figures and formats
 
-export const fixed2 = (n: number) => asShown(n, 2).toFixed(2);
+export const fixed2 = (n: number) => toDecimals(asShown(n, 2), 2);
 export const ELASTICITY: FigureFormat = { dp: 2, text: (n) => fixed2(n), signed: false };
 export const PCT: FigureFormat = { dp: 2, text: (n) => `${fixed2(n)}%`, signed: false };
 export const RUPEES: FigureFormat = { dp: 0, text: (n) => formatRupees(n), signed: false, roundingNote: NEAREST_RUPEE };

@@ -2,6 +2,7 @@
  * F02 figure templates: uneven streams, real rates and fees, delayed and growing payments, loan balances, saving with
  * money in hand, growth over years, and rates or terms read from tables.
  */
+import { toDecimals } from '@/engine/math/round';
 import { compoundGrowth, costWithFee, doublingBy69, doublingBy72, realRate } from '@/engine/finance/timeValue';
 import { table } from '@/content/rich';
 import type { McqQuestion } from '@/content/types';
@@ -11,7 +12,7 @@ import {
 } from './F02.shared';
 
 const years = (n: number): number[] => Array.from({ length: n }, (_, i) => i + 1);
-const pct = (x: number): string => `${Number(x.toFixed(2))}%`;
+const pct = (x: number): string => `${Number(toDecimals(x, 2))}%`;
 /** A factor in the table 'Factor | Value', found by a part of its name. */
 const factorOf = (q: Pick<McqQuestion, 'prompt'>, part: string): number => {
   const row = q.prompt.tables?.flatMap((t) => t.rows).find((r) => r[0]?.includes(part));
@@ -158,10 +159,10 @@ const real = figureTemplate({
       conventions: ['Work out the exact real rate, and not the rough one found by subtraction.', 'Rates in the options are rounded to two decimal places.'],
       hints: ['₹ 100 grows to how much money, and to how much buying power?'],
       working: [
-        { title: 'Growth of money and of prices', text: `${(1 + nominal / 100).toFixed(3)} and ${(1 + inflation / 100).toFixed(2)}` },
-        { title: 'Real rate', text: `${(1 + nominal / 100).toFixed(3)} ÷ ${(1 + inflation / 100).toFixed(2)} - 1 = ${answer.toFixed(2)}%` },
+        { title: 'Growth of money and of prices', text: `${toDecimals(1 + nominal / 100, 3)} and ${toDecimals(1 + inflation / 100, 2)}` },
+        { title: 'Real rate', text: `${toDecimals(1 + nominal / 100, 3)} ÷ ${toDecimals(1 + inflation / 100, 2)} - 1 = ${toDecimals(answer, 2)}%` },
       ],
-      explanation: `₹ 100 becomes ₹ ${100 + nominal}, but it then takes ₹ ${100 + inflation} to buy what ₹ 100 buys today. The gain in buying power is ${answer.toFixed(2)}%, a little less than the plain difference of ${pct(nominal - inflation)}.`,
+      explanation: `₹ 100 becomes ₹ ${100 + nominal}, but it then takes ₹ ${100 + inflation} to buy what ₹ 100 buys today. The gain in buying power is ${toDecimals(answer, 2)}%, a little less than the plain difference of ${pct(nominal - inflation)}.`,
       answer,
       errors: [
         err(nominal - inflation, 'Took the plain difference of the two rates.', 'This is only a rough answer. The gain, too, is paid in rupees that buy less.', true),
@@ -198,9 +199,9 @@ const fee = figureTemplate({
       working: [
         { title: 'Received', text: `${rupees(loan)} - ${rupees(cut)}${early ? ` - ${rupees(interest)}` : ''} = ${rupees(received)}` },
         { title: 'Extra money paid', text: `${rupees(interest)} + ${rupees(cut)} = ${rupees(interest + cut)}` },
-        { title: 'Cost', text: `${rupees(interest + cut)} ÷ ${rupees(received)} = ${answer.toFixed(2)}%` },
+        { title: 'Cost', text: `${rupees(interest + cut)} ÷ ${rupees(received)} = ${toDecimals(answer, 2)}%` },
       ],
-      explanation: `The company has the use of ${rupees(received)} only, and pays ${rupees(interest + cut)} for it. That is ${answer.toFixed(2)}% a year.`,
+      explanation: `The company has the use of ${rupees(received)} only, and pays ${rupees(interest + cut)} for it. That is ${toDecimals(answer, 2)}% a year.`,
       answer,
       errors: [
         err(rate + feePct, 'Set the cost against the full loan.', `The company never had the use of ${rupees(loan)}.`, true),
@@ -464,7 +465,7 @@ const growingForYears = figureTemplate({
     const answer = Math.round(forEver * (1 - ratio));
     return {
       text: `${pickCompany(rng)} lets out a warehouse for ${n} years. The rent is ${rupees(rent)} for the first year and rises by ${g}% every year. Each year’s rent is received at the end of the year. Money is worth ${rate}% a year. What are all the rents worth today?`,
-      conventions: [`Take (${(1 + g / 100).toFixed(2)} ÷ ${(1 + rate / 100).toFixed(2)})^${n} as ${factorText(ratio)}.`, 'Interest is compounded once a year. Amounts are rounded to the nearest rupee.'],
+      conventions: [`Take (${toDecimals(1 + g / 100, 2)} ÷ ${toDecimals(1 + rate / 100, 2)})^${n} as ${factorText(ratio)}.`, 'Interest is compounded once a year. Amounts are rounded to the nearest rupee.'],
       hints: ['First year’s rent ÷ (rate − growth) values rents that rise for ever. Which part of it has to be taken away?'],
       working: [
         { title: 'If the rents went on for ever', text: `${rupees(rent)} ÷ ${rate - g}% = ${rupees(forEver)}` },
@@ -508,8 +509,8 @@ const startOfYear = figureTemplate({
       conventions: ['Interest is compounded once a year.', 'Use the factors given. Amounts are rounded to the nearest rupee.'],
       hints: ['How does the factor change when every deposit comes one year earlier?'],
       working: [
-        { title: 'Factor for deposits at the start', text: `${factorText(f)} × ${(1 + rate / 100).toFixed(2)} = ${(f * (1 + rate / 100)).toFixed(5)}` },
-        { title: 'Deposit', text: `${rupees(target)} ÷ ${(f * (1 + rate / 100)).toFixed(5)} = ${rupees(answer)}` },
+        { title: 'Factor for deposits at the start', text: `${factorText(f)} × ${toDecimals(1 + rate / 100, 2)} = ${toDecimals(f * (1 + rate / 100), 5)}` },
+        { title: 'Deposit', text: `${rupees(target)} ÷ ${toDecimals(f * (1 + rate / 100), 5)} = ${rupees(answer)}` },
       ],
       explanation: `Each deposit earns interest for one year more than in the usual table, so the factor is raised by ${rate}%. The deposit is ${rupees(answer)}.`,
       answer,
@@ -660,7 +661,7 @@ const growthFromTable = figureTemplate({
     const [from, to] = [...q.prompt.text.matchAll(/in (\d{4})-/g)].map((m) => Number(m[1])) as [number, number];
     const t = q.prompt.tables?.[0];
     const col = t?.head.indexOf(`₹ 1 in ${to - from} years`) ?? -1;
-    return readNumber(t?.rows.find((r) => r[col] === (b / a).toFixed(3))?.[0]);
+    return readNumber(t?.rows.find((r) => r[col] === toDecimals(b / a, 3))?.[0]);
   },
 });
 
@@ -688,10 +689,10 @@ const overTwoYears = figureTemplate({
       conventions: ['Nothing was paid in or taken out.', 'Rates in the options are rounded to two decimal places.'],
       hints: ['What does ₹ 100 become after both years?'],
       working: [
-        { title: '₹ 1 after two years', text: `${((100 + a) / 100).toFixed(2)} × ${((100 + b) / 100).toFixed(2)} = ${product.toFixed(4)}` },
-        { title: 'Yearly rate', text: `√${product.toFixed(4)} - 1 = ${((100 + g) / 100).toFixed(2)} - 1 = ${g}%` },
+        { title: '₹ 1 after two years', text: `${toDecimals((100 + a) / 100, 2)} × ${toDecimals((100 + b) / 100, 2)} = ${toDecimals(product, 4)}` },
+        { title: 'Yearly rate', text: `√${toDecimals(product, 4)} - 1 = ${toDecimals((100 + g) / 100, 2)} - 1 = ${g}%` },
       ],
-      explanation: `The value becomes ${product.toFixed(4)} times what it was. Two equal steps of ${g}% lead to the same end, and this is the compound annual growth rate.`,
+      explanation: `The value becomes ${toDecimals(product, 4)} times what it was. Two equal steps of ${g}% lead to the same end, and this is the compound annual growth rate.`,
       answer: g,
       errors: [
         err((a + b) / 2, 'Took the plain average of the two rates.', 'The second rate works on a changed base. The plain average is too high whenever the two rates differ.', true),
@@ -727,9 +728,9 @@ const goOn = figureTemplate({
       conventions: ['Amounts are rounded to the nearest rupee.'],
       hints: ['Find the yearly rate first: two equal steps lead from the first figure to the second.'],
       working: [
-        { title: 'Two steps together', text: `${rupees(mid)} ÷ ${rupees(start)} = ${(g ** 2).toFixed(4)}` },
-        { title: 'One step', text: `√${(g ** 2).toFixed(4)} = ${g.toFixed(2)}, which is ${rate}% a year` },
-        { title: 'Next year', text: `${rupees(mid)} × ${g.toFixed(2)} = ${rupees(answer)}` },
+        { title: 'Two steps together', text: `${rupees(mid)} ÷ ${rupees(start)} = ${toDecimals(g ** 2, 4)}` },
+        { title: 'One step', text: `√${toDecimals(g ** 2, 4)} = ${toDecimals(g, 2)}, which is ${rate}% a year` },
+        { title: 'Next year', text: `${rupees(mid)} × ${toDecimals(g, 2)} = ${rupees(answer)}` },
       ],
       explanation: `Profit has grown by ${rate}% a year. One more step from ${rupees(mid)} gives ${rupees(answer)}.`,
       answer,
@@ -763,8 +764,8 @@ const doubling = figureTemplate({
       text: `A deposit earns ${rate}% a year, compounded once a year. By the rule of ${by72 ? '72' : '69'}, in about how many years will it double?`,
       conventions: ['Years in the options are rounded to one decimal place.'],
       hints: [by72 ? 'This rule needs one division only.' : 'This rule has a division and a small sum to add.'],
-      working: [{ title: `Rule of ${by72 ? '72' : '69'}`, text: by72 ? `72 ÷ ${rate} = ${right.toFixed(2)}` : `0.35 + 69 ÷ ${rate} = ${right.toFixed(2)}` }],
-      explanation: `${by72 ? 'The rule of 72 divides 72 by the rate' : 'The rule of 69 divides 69 by the rate and adds 0.35'}: about ${right.toFixed(1)} years.`,
+      working: [{ title: `Rule of ${by72 ? '72' : '69'}`, text: by72 ? `72 ÷ ${rate} = ${toDecimals(right, 2)}` : `0.35 + 69 ÷ ${rate} = ${toDecimals(right, 2)}` }],
+      explanation: `${by72 ? 'The rule of 72 divides 72 by the rate' : 'The rule of 69 divides 69 by the rate and adds 0.35'}: about ${toDecimals(right, 1)} years.`,
       answer: right,
       errors: [
         err(100 / rate, 'Divided 100 by the rate.', 'That is the time under simple interest. Compound interest doubles money sooner.', true),
@@ -806,17 +807,17 @@ const clearedAfter = computedTextTemplate({
       conventions: [END],
       hints: ['How large must the annuity factor be for the payments to be worth the loan?'],
       working: [
-        { title: 'Factor needed', text: `${rupees(loan)} ÷ ${rupees(pay)} = ${need.toFixed(3)}` },
+        { title: 'Factor needed', text: `${rupees(loan)} ÷ ${rupees(pay)} = ${toDecimals(need, 3)}` },
         { title: 'In the table', text: `${n - 1} years give ${factorText(pva(rate, n - 1))}, which is too little. ${n} years give ${factorText(pva(rate, n))}, which is enough.` },
       ],
-      explanation: `The payments must be worth ${rupees(loan)} today, so the factor must reach ${need.toFixed(3)}. It does so in year ${n}, and the payment of that year is smaller than ${rupees(pay)}.`,
+      explanation: `The payments must be worth ${rupees(loan)} today, so the factor must reach ${toDecimals(need, 3)}. It does so in year ${n}, and the payment of that year is smaller than ${rupees(pay)}.`,
       correct: say(n),
       errors: [
         err(say(plain), 'Divided the loan by the payment.', 'That leaves out the interest, which takes a large part of each payment.', true),
-        err(say(n - 1), 'Stopped at the year before.', `The factor of ${n - 1} years is below ${need.toFixed(3)}, so a part of the loan is still owed.`),
+        err(say(n - 1), 'Stopped at the year before.', `The factor of ${n - 1} years is below ${toDecimals(need, 3)}, so a part of the loan is still owed.`),
         err(say(plain + 1), 'Divided the loan by the payment, and added a year for the interest.', 'Interest runs every year until the loan is cleared, and it adds up to more than one payment.'),
         err(say(slow), 'Let the loan grow for a year before the first payment.', 'The annuity factor already allows for the year before the first payment.'),
-        err(say(n + 1), 'Read one line too far down the table.', `The factor passes ${need.toFixed(3)} in year ${n} already.`),
+        err(say(n + 1), 'Read one line too far down the table.', `The factor passes ${toDecimals(need, 3)} in year ${n} already.`),
       ],
     };
   },
@@ -848,11 +849,11 @@ const yieldBetween = figureTemplate({
       conventions: ['Interpolate between the two rates given. Rates in the options are rounded to two decimal places.'],
       hints: ['Find the factor at which the payments are worth the price. Where does it lie between the two factors?'],
       working: [
-        { title: 'Factor needed', text: `${rupees(price)} ÷ ${rupees(pay)} = ${f.toFixed(4)}` },
-        { title: `Distance from ${low}%`, text: `(${factorText(fl)} - ${f.toFixed(4)}) ÷ (${factorText(fl)} - ${factorText(fh)}) = ${((fl - f) / (fl - fh)).toFixed(4)}` },
-        { title: 'Rate', text: `${low}% + ${((fl - f) / (fl - fh)).toFixed(4)} × ${high - low}% = ${answer.toFixed(2)}%` },
+        { title: 'Factor needed', text: `${rupees(price)} ÷ ${rupees(pay)} = ${toDecimals(f, 4)}` },
+        { title: `Distance from ${low}%`, text: `(${factorText(fl)} - ${toDecimals(f, 4)}) ÷ (${factorText(fl)} - ${factorText(fh)}) = ${toDecimals((fl - f) / (fl - fh), 4)}` },
+        { title: 'Rate', text: `${low}% + ${toDecimals((fl - f) / (fl - fh), 4)} × ${high - low}% = ${toDecimals(answer, 2)}%` },
       ],
-      explanation: `At ${low}% the payments are worth more than the price, and at ${high}% less. The return lies between, at about ${answer.toFixed(2)}%.`,
+      explanation: `At ${low}% the payments are worth more than the price, and at ${high}% less. The return lies between, at about ${toDecimals(answer, 2)}%.`,
       answer,
       errors: [
         err(low + ((f - fh) / (fl - fh)) * (high - low), `Measured the distance from the factor at ${high}%, but added it to ${low}%.`, `A factor close to that of ${low}% means a rate close to ${low}%.`, true),

@@ -88,7 +88,7 @@ const lesson: LessonBlock[] = [
       caption: 'Questions before any technology is bought',
       head: ['Question', 'Example of an answer'],
       rows: [
-        ['Which business should we be in?', 'Phones replace cheap cameras, so we now make lenses for clinics.'],
+        ['Which business should we be in?', 'Phones replace cheap cameras, so we give up cameras and sell spectacles.'],
         ['How can we add more value in it?', 'Sensors warn us before a pump breaks.'],
         ['Who is our target customer?', 'Small loans are now cheap to handle, so street sellers can borrow.'],
         ['What do we promise?', 'Not a map, but a carefree arrival.'],
@@ -111,15 +111,17 @@ const lesson: LessonBlock[] = [
     type: 'text',
     md: [
       '**Where does the advantage come from?**',
-      'Not from the tool, since rivals can buy it as well. Four sources count: **scope** (more offers, markets, partners), **scale** (more volume at little extra cost), **speed** (launch and decide more quickly) and **new sources of value** (earn from data or a platform).',
+      'Not from the tool, since rivals can buy it as well. Four sources count: **scope** (more offers, markets, partners), **scale** (more volume at little extra cost), **speed** or agility (launch and decide more quickly) and **new sources of value** (earn from data or a platform).',
       '',
-      'Data can start a loop: the **market** gives data, the **digital world** finds patterns in them, and a new offer goes back to the **market**. Example: 9,000 shops pay in cash at the same hour, so the bank offers to pick it up.',
+      'Data can start a loop, the **PDP loop** (physical, digital, physical): the **market** gives data, the **digital world** finds patterns in them, and a new offer goes back to the **market**. Example: 9,000 shops pay in cash at the same hour, so the bank offers to pick it up.',
       '',
       '**What the journey needs**',
       '- **People**: training, new tasks, and the permission to make mistakes in trials.',
       '- **Processes**: old rules are questioned and not simply copied into software.',
       '- **Tools**: joined with the core systems, with data protection from the first day.',
       '- **Staying power**: firm funds and the support of all departments. The journey has no fixed end.',
+      '',
+      'The same is sometimes put in letters: **four Ds** (discover, design, deliver, de-risk), **two Ps** (people and process) and **one T** (tools).',
     ].join('\n'),
   },
   {
@@ -146,11 +148,12 @@ const cards = [
   card('c4', 'Platform interface integration', 'Joining the new system with the core systems.', 'The app writes directly into the stock program.', 'Typing data again from one system into the other.'),
   card('c5', 'Four elements of a digital strategy', 'Leader, attack or defence, measured approach, readiness for the future.', 'Hold the bookshops, attack in school supplies.', 'Buying a tool because rivals have it.'),
   card('c5', 'Measured approach', 'Check whether a technology fits the business before money is spent.', 'Trial in two branches for three months.', 'Rushing from fear of being late.'),
-  card('c6', 'Four sources of digital advantage', 'Scope, scale, speed, new sources of value.', 'One lesson for 10 lakh pupils: scale.', 'Taking the tool itself for the advantage.'),
+  card('c6', 'Four sources of digital advantage', 'Scope, scale, speed (agility), new sources of value.', 'One lesson for 10 lakh pupils: scale.', 'Taking the tool itself for the advantage.'),
   card('c6', 'Unit cost of a digital service', 'System cost ÷ number + further cost of each', '3,00,000 ÷ 1,20,000 + 2 = ₹ 4.50', 'Dividing the further cost by the number too.'),
   card('c6', 'From when does the digital way pay?', 'Additional fixed cost ÷ saving each time', '(5,00,000 − 50,000) ÷ (50 − 5) = 10,000', 'Forgetting that the old fixed cost falls away.'),
-  card('c6', 'Loop of data', 'Market gives data, digital tools find patterns, a new offer returns to the market.', 'Shops pay in at eight: pick up the cash.', 'Gathering data without using them.'),
+  card('c6', 'Loop of data (PDP loop)', 'Market gives data, digital tools find patterns, a new offer returns to the market.', 'Shops pay in at eight: pick up the cash.', 'Gathering data without using them.'),
   card('c7', 'People, process, tools', 'All three have to change together.', 'Tablets with the old worksheets change no lesson.', 'Expecting everything from the tool.'),
+  card('c7', 'Four Ds, two Ps, one T', 'Discover, design, deliver, de-risk; people and process; tools.', 'Find the need, draw the offer, bring it out, guard against dangers.', 'Beginning with the T.'),
   card('c7', 'What the journey needs', 'Training, room for mistakes, data protection from the start, firm funds, support of all departments.', 'A failed trial is rewarded as well.', 'Thinking that it is finished when the software runs.'),
 ];
 

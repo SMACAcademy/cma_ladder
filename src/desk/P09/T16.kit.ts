@@ -20,7 +20,8 @@ export interface Part {
   points: string[];
   guide: string[];
 }
-const lower = (g: string) => `${g.charAt(0).toLowerCase()}${g.slice(1)}`;
+/** An abbreviation (IaaS, SEO) keeps its capitals. */
+const lower = (g: string) => (/^[A-Z][a-z]?[A-Za-z]*[A-Z]/.test(g.split(/\W/)[0] ?? '') ? g : `${g.charAt(0).toLowerCase()}${g.slice(1)}`);
 export const listPart = (p: Part): RichText => ({ text: [`**${p.title}**`, ...p.points.map((t, i) => `${i + 1}. ${t}`)].join('\n') });
 export const guidePart = (p: Part, letter: string) => p.guide.map((g) => step(1, `Part (${letter}): ${lower(g)}`));
 

@@ -26,7 +26,7 @@ export const WRITTEN_PAPER = { mcqs: 15, marksEach: 2, questions: 7, answer: 5, 
  * The Intermediate and Final papers a whole mock can be set for: every planned topic written, each with questions at
  * the Answer Desk. A test holds this list to the catalogue.
  */
-export const WRITTEN_MOCKS: readonly CourseId[] = ['P06', 'P08', 'P11', 'P12'];
+export const WRITTEN_MOCKS: readonly CourseId[] = ['P06', 'P08', 'P09', 'P10', 'P11', 'P12'];
 
 /** The papers that are wholly multiple choice, so that a mock of one can be set and marked here. */
 export const OBJECTIVE_PAPERS: readonly CourseId[] = PAPERS.filter((p) => p.level === 'foundation').map((p) => p.id);

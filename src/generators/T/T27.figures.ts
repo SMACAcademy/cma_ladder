@@ -2,6 +2,7 @@
  * T27 figure templates: expected breakdowns and contracts, time between failures and availability, services at fixed
  * intervals, and the ratios of a maintenance department. Each `check` works the figure again from the printed question.
  */
+import { toDecimals } from '@/engine/math/round';
 import { table } from '@/content/rich';
 import { failures } from '@/engine/operations/replacement';
 import type { Template } from '../api';
@@ -37,9 +38,9 @@ const expected = figureTemplate({
       hints: ['How many breakdowns were there in all these months together?'],
       working: [
         { title: 'All breakdowns', text: `${products(r.times)} = ${r.all}` },
-        { title: 'For a month', text: `${r.all} ÷ ${r.months} = ${r.mean.toFixed(2)}` },
+        { title: 'For a month', text: `${r.all} ÷ ${r.months} = ${toDecimals(r.mean, 2)}` },
       ],
-      explanation: `${r.all} breakdowns in ${r.months} months make ${r.mean.toFixed(2)} a month. No single month has this number. It is an average for many months.`,
+      explanation: `${r.all} breakdowns in ${r.months} months make ${toDecimals(r.mean, 2)} a month. No single month has this number. It is an average for many months.`,
       answer: r.mean,
       errors: [
         err(2, 'Averaged the numbers from 0 to 4 without their months.', 'Some numbers came up far more often than others.', true),
@@ -233,9 +234,9 @@ const availability = figureTemplate({
       hints: ['One round consists of a run and a repair.'],
       working: [
         { title: 'One round', text: `${run} + ${repair} = ${round} hours` },
-        { title: share, text: `${part} ÷ ${round} = ${answer.toFixed(1)}%` },
+        { title: share, text: `${part} ÷ ${round} = ${toDecimals(answer, 1)}%` },
       ],
-      explanation: `Of each ${round} hours, it ${ready ? `can be used for ${run}` : `is under repair for ${repair}`}. That is ${answer.toFixed(1)}%.`,
+      explanation: `Of each ${round} hours, it ${ready ? `can be used for ${run}` : `is under repair for ${repair}`}. That is ${toDecimals(answer, 1)}%.`,
       answer,
       errors: ready
         ? [
@@ -543,9 +544,9 @@ const downtime = figureTemplate({
       hints: ['How many machine hours should have been ready in the month?'],
       working: [
         { title: 'Hours that should be ready', text: `${machines} × ${days} × ${hours} = ${count(all)}` },
-        { title: 'Downtime rate', text: `${count(down)} ÷ ${count(all)} = ${answer.toFixed(1)}%` },
+        { title: 'Downtime rate', text: `${count(down)} ÷ ${count(all)} = ${toDecimals(answer, 1)}%` },
       ],
-      explanation: `Of ${count(all)} machine hours, ${count(down)} were lost. That is ${answer.toFixed(1)}%. The figure says something only beside that of earlier months or of a similar works.`,
+      explanation: `Of ${count(all)} machine hours, ${count(down)} were lost. That is ${toDecimals(answer, 1)}%. The figure says something only beside that of earlier months or of a similar works.`,
       answer,
       errors: [
         err((100 * down) / (all - down), 'Divided by the hours of running.', 'The base is all hours in which the machines should have been ready.', true),
@@ -576,9 +577,9 @@ const planned = figureTemplate({
       working: [
         { title: 'Planned', text: `${service} + ${inspect} = ${service + inspect} hours` },
         { title: 'All work', text: `${service + inspect} + ${repair} = ${count(all)} hours` },
-        { title: 'Share', text: `${service + inspect} ÷ ${count(all)} = ${answer.toFixed(1)}%` },
+        { title: 'Share', text: `${service + inspect} ÷ ${count(all)} = ${toDecimals(answer, 1)}%` },
       ],
-      explanation: `${answer.toFixed(1)}% of the work was planned. The higher this share, the less the fitters are driven by breakdowns.`,
+      explanation: `${toDecimals(answer, 1)}% of the work was planned. The higher this share, the less the fitters are driven by breakdowns.`,
       answer,
       errors: [
         err((100 * service) / all, 'Left out the inspections.', 'They are planned too.', true),
@@ -616,9 +617,9 @@ const frequency = figureTemplate({
       working: [
         { title: 'Machine hours', text: `${machines} × ${days} × ${hours} = ${count(all)}` },
         { title: 'Hours of running', text: `${count(all)} − ${down} = ${count(ran)}` },
-        { title: 'For 1,000 hours', text: `${n} ÷ ${count(ran)} × 1,000 = ${answer.toFixed(2)}` },
+        { title: 'For 1,000 hours', text: `${n} ÷ ${count(ran)} × 1,000 = ${toDecimals(answer, 2)}` },
       ],
-      explanation: `${n} breakdowns in ${count(ran)} hours of running make ${answer.toFixed(2)} for each 1,000 hours. In this form, months of different length can be compared.`,
+      explanation: `${n} breakdowns in ${count(ran)} hours of running make ${toDecimals(answer, 2)} for each 1,000 hours. In this form, months of different length can be compared.`,
       answer,
       errors: [
         err((1000 * n) / (days * hours), 'Counted the hours of one machine.', `All ${machines} machines ran.`, true),

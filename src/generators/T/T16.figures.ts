@@ -3,6 +3,7 @@
  * machines, elapsed and idle time, and what an order costs. Each `check` reads the printed table again and works by a
  * second way: all orders, or the rule taken one place at a time.
  */
+import { toDecimals } from '@/engine/math/round';
 import { table } from '@/content/rich';
 import { criticalRatio, johnson, leastElapsed, orderBy, runOne, runShop, slackOf, twoFromThree, type DueJob, type ShopJob } from '@/engine/operations/sequencing';
 import type { Template } from '../api';
@@ -87,7 +88,7 @@ const RULE_WHY: Record<RuleName, string> = {
   ratio: 'Divide the days that are left by the days of work. The job with the smallest result goes first.',
 };
 const ruleValue = (r: RuleName, j: DueJob) =>
-  r === 'slack' ? `${j.id}: ${j.due} − ${j.time} = ${j.due - j.time}` : r === 'ratio' ? `${j.id}: ${j.due} ÷ ${j.time} = ${(j.due / j.time).toFixed(2)}` : `${j.id}: ${r === 'short' ? j.time : j.due}`;
+  r === 'slack' ? `${j.id}: ${j.due} − ${j.time} = ${j.due - j.time}` : r === 'ratio' ? `${j.id}: ${j.due} ÷ ${j.time} = ${toDecimals(j.due / j.time, 2)}` : `${j.id}: ${r === 'short' ? j.time : j.due}`;
 const WORKSHOPS = ['Shalini Alterations', 'Prabhat Bookbinders', 'Gomti Motor Works', 'Himgiri Moulds', 'Indradhanush Dyers', 'Swastik Pattern Makers', 'Vindhya Repairs', 'Lotus Engravers'] as const;
 
 const orderByRule = computedTextTemplate({
@@ -99,7 +100,7 @@ const orderByRule = computedTextTemplate({
     if (!jobs) return null;
     const rule = rng.pick(['short', 'due', 'slack', 'ratio'] as const);
     const of = (r: RuleName) => orderText(orderBy(jobs, RULE[r].key));
-    if (new Set((Object.keys(RULE) as RuleName[]).map(of)).size < 5 || new Set(jobs.map((j) => criticalRatio(j).toFixed(2))).size < 5) return null;
+    if (new Set((Object.keys(RULE) as RuleName[]).map(of)).size < 5 || new Set(jobs.map((j) => toDecimals(criticalRatio(j), 2))).size < 5) return null;
     const near: Record<Exclude<RuleName, 'arrival'>, RuleName> = { short: 'due', due: 'slack', slack: 'due', ratio: 'slack' };
     const others = (Object.keys(RULE) as RuleName[]).filter((r) => r !== rule);
     return {
@@ -128,7 +129,7 @@ const orderByRule = computedTextTemplate({
 });
 
 const DATES = [['3 August 2026', 3, 'August'], ['6 October 2026', 6, 'October'], ['4 January 2027', 4, 'January'], ['2 December 2026', 2, 'December'], ['5 May 2026', 5, 'May']] as const;
-const ratioText = (x: number, ahead: boolean) => `${x.toFixed(2)}, and the job is ${ahead ? 'ahead of' : 'behind'} its plan`;
+const ratioText = (x: number, ahead: boolean) => `${toDecimals(x, 2)}, and the job is ${ahead ? 'ahead of' : 'behind'} its plan`;
 const ratioOfJob = computedTextTemplate({
   id: 'T16.critical-ratio-of-a-job',
   conceptId: 'c2',
@@ -144,7 +145,7 @@ const ratioOfJob = computedTextTemplate({
       text: `Today is ${today}. An order at ${rng.pick(WORKSHOPS)} is due on ${d + left} ${month} and needs ${work} more days of work. What is its critical ratio, and what does it say?`,
       conventions: ['Every day is a working day. The days left are the due date less today’s date.', 'The ratio is rounded to two decimal places.'],
       hints: ['How many days are left, and how many are needed? The ratio should be high when there is plenty of time.'],
-      working: [{ title: 'Days left', text: `${d + left} − ${d} = ${left}` }, { title: 'Critical ratio', text: `${left} ÷ ${work} = ${ratio.toFixed(2)}` }, { title: 'Reading', text: `${left} days for ${work} days of work: ${ahead ? 'more than enough' : 'not enough'}` }],
+      working: [{ title: 'Days left', text: `${d + left} − ${d} = ${left}` }, { title: 'Critical ratio', text: `${left} ÷ ${work} = ${toDecimals(ratio, 2)}` }, { title: 'Reading', text: `${left} days for ${work} days of work: ${ahead ? 'more than enough' : 'not enough'}` }],
       explanation: `The critical ratio is the time left divided by the work left. Above 1 the job is ahead of its plan, below 1 it is behind.`,
       correct: ratioText(ratio, ahead),
       errors: [
@@ -223,8 +224,8 @@ const averageFinish = figureTemplate({
       tables: [listTimes(jobs)],
       conventions: ['The machine does one job at a time, without a break.', TWO_PLACES.roundingNote],
       hints: ['On which day is each job finished? A job waits for all jobs before it.'],
-      working: [{ title: 'Finishing days', text: r.rows.map((x) => `${x.id} ${x.finish}`).join(', ') }, { title: 'Average', text: `(${r.rows.map((x) => x.finish).join(' + ')}) ÷ ${n} = ${r.flow} ÷ ${n} = ${answer.toFixed(2)}` }],
-      explanation: `The time from the start to the end of a job, waiting included, is its flow time. The average flow time is ${answer.toFixed(2)} days.`,
+      working: [{ title: 'Finishing days', text: r.rows.map((x) => `${x.id} ${x.finish}`).join(', ') }, { title: 'Average', text: `(${r.rows.map((x) => x.finish).join(' + ')}) ÷ ${n} = ${r.flow} ÷ ${n} = ${toDecimals(answer, 2)}` }],
+      explanation: `The time from the start to the end of a job, waiting included, is its flow time. The average flow time is ${toDecimals(answer, 2)} days.`,
       answer,
       errors: [
         err(r.elapsed / n, 'Took the average of the working times.', 'That leaves out the days in which a job waits for those before it.', true),
@@ -262,7 +263,7 @@ const averageDelay = figureTemplate({
     if (!jobs) return null;
     const rule = rng.pick(['due', 'due', 'short', 'short', 'slack', 'ratio', 'last', 'long'] as const);
     const { say, key, figure } = DELAY_RULE[rule];
-    if (new Set(jobs.map((j) => key(j).toFixed(2))).size < 5) return null;
+    if (new Set(jobs.map((j) => toDecimals(key(j), 2))).size < 5) return null;
     const order = orderBy(jobs, key);
     const r = runOne(jobs, order);
     if (r.lateJobs < 2 || r.lateJobs === 5) return null;
@@ -276,9 +277,9 @@ const averageDelay = figureTemplate({
         ...(figure && (rule === 'slack' || rule === 'ratio') ? [{ title: figure, text: jobs.map((j) => ruleValue(rule, j)).join('; ') }] : []),
         { title: 'Order', text: orderText(order) },
         { title: 'End and promise', text: r.rows.map((x) => `${x.id} ${x.finish} against ${x.due}`).join(', ') },
-        { title: 'Delays', text: `${r.rows.map((x) => x.late).join(' + ')} = ${r.late}; ${r.late} ÷ 5 = ${answer.toFixed(2)}` },
+        { title: 'Delays', text: `${r.rows.map((x) => x.late).join(' + ')} = ${r.late}; ${r.late} ÷ 5 = ${toDecimals(answer, 2)}` },
       ],
-      explanation: `${cap(NUMBER[r.lateJobs] ?? '')} jobs are late, by ${r.late} days together. Over five jobs that is ${answer.toFixed(2)} days each.`,
+      explanation: `${cap(NUMBER[r.lateJobs] ?? '')} jobs are late, by ${r.late} days together. Over five jobs that is ${toDecimals(answer, 2)} days each.`,
       answer,
       errors: [
         err(r.late / r.lateJobs, 'Divided by the late jobs only.', 'The question asks for the average over all five jobs.', true),
@@ -317,9 +318,9 @@ const jobsInShop = figureTemplate({
       working: [
         { title: 'Order and ends', text: r.rows.map((x) => `${x.id} ${x.finish}`).join(', ') },
         { title: 'Days in the shop, all jobs', text: `${r.rows.map((x) => x.finish).join(' + ')} = ${r.flow}` },
-        { title: 'Average number', text: `${r.flow} ÷ ${r.elapsed} = ${answer.toFixed(2)}` },
+        { title: 'Average number', text: `${r.flow} ÷ ${r.elapsed} = ${toDecimals(answer, 2)}` },
       ],
-      explanation: `Total flow time ÷ total elapsed time gives the average number of jobs in the shop: ${r.flow} ÷ ${r.elapsed} = ${answer.toFixed(2)}. No other order gives a lower figure.`,
+      explanation: `Total flow time ÷ total elapsed time gives the average number of jobs in the shop: ${r.flow} ÷ ${r.elapsed} = ${toDecimals(answer, 2)}. No other order gives a lower figure.`,
       answer,
       errors: [
         err(listed.flow / listed.elapsed, 'Took the jobs in the order of the table.', 'The shop takes the shortest job first.', true),
@@ -355,7 +356,7 @@ const weightedOrder = computedTextTemplate({
       tables: [table(['Job', 'Work (hours)', 'Weight'], jobs.map((j) => [j.id, String(j.time), String(j.weight)]))],
       conventions: ['Weighted average: each finishing time is multiplied by the weight of its job. The sum is divided by the sum of the weights.'],
       hints: ['A job should come early if it is short, and also if it weighs much. Which one figure joins the two?'],
-      working: [{ title: 'Hours for each point of weight', text: jobs.map((j) => `${j.id} ${j.time} ÷ ${j.weight} = ${(j.time / j.weight).toFixed(2)}`).join('; ') }, { title: 'In rising order', text: right }],
+      working: [{ title: 'Hours for each point of weight', text: jobs.map((j) => `${j.id} ${j.time} ÷ ${j.weight} = ${toDecimals(j.time / j.weight, 2)}`).join('; ') }, { title: 'In rising order', text: right }],
       explanation: `Divide the time by the weight, and start with the lowest result: ${right}. If all weights were the same, this would be the rule of the shortest job first.`,
       correct: right,
       errors: [
@@ -402,10 +403,10 @@ const weightedMean = figureTemplate({
       conventions: [RIGHT_AWAY, 'Weighted average: each finishing time is multiplied by the weight of its job. The sum is divided by the sum of the weights.', TWO_PLACES.roundingNote],
       hints: ['Divide the hours of each job by its weight, and begin with the lowest result. Then find the hour at which each job ends.'],
       working: [
-        { title: 'Hours ÷ weight', text: jobs.map((j) => `${j.id} ${j.time} ÷ ${j.weight} = ${ratio(j).toFixed(2)}`).join('; ') },
+        { title: 'Hours ÷ weight', text: jobs.map((j) => `${j.id} ${j.time} ÷ ${j.weight} = ${toDecimals(ratio(j), 2)}`).join('; ') },
         { title: 'Order and ends', text: rows.map((j) => `${j.id} ${j.end}`).join(', ') },
         { title: 'Ends × weights', text: `${rows.map((j) => `${j.end} × ${j.weight}`).join(' + ')} = ${total}` },
-        { title: 'Average', text: `${total} ÷ ${points} = ${answer.toFixed(2)}` },
+        { title: 'Average', text: `${total} ÷ ${points} = ${toDecimals(answer, 2)}` },
       ],
       explanation: `The lowest ratio of time to weight goes first: ${orderText(order)}. The weighted finishing times add up to ${total}, and the weights to ${points}.`,
       answer,

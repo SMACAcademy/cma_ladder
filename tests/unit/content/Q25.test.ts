@@ -1,3 +1,4 @@
+import { toDecimals } from '@/engine/math/round';
 import { describe, expect, it } from 'vitest';
 import type { Difficulty, McqQuestion, OptionId } from '@/content/types';
 import { buildQuestion, type Template } from '@/generators/api';
@@ -80,7 +81,7 @@ const after = (t: string, label: string) => {
 /** Two decimals as the options print them, with a true minus sign. */
 const two = (x: number) => {
   const r = Math.round((x + Math.sign(x) * 1e-9) * 100) / 100;
-  return `${r < 0 ? '−' : ''}${Math.abs(r).toFixed(2)}`;
+  return `${r < 0 ? '−' : ''}${toDecimals(Math.abs(r), 2)}`;
 };
 interface Eq {
   a: number;

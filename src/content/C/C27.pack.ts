@@ -3,6 +3,7 @@
  * system, the key factor, kinds of budget, fixed and flexible budgets, control ratios, zero-based and performance
  * budgeting, and budgetary control beside standard costing.
  */
+import { toDecimals } from '@/engine/math/round';
 import { allowance, controlRatios, splitCost, type CostLine } from '@/engine/costing/budget';
 import { formatRupees as r } from '@/engine/math/money';
 import { cardsLevel, definePack, lessonLevel, questionLevel } from '../pack';
@@ -147,9 +148,9 @@ const lesson: LessonBlock[] = [
       '**Three control ratios**',
       `Hours tell the same story. At half an hour an umbrella, July was budgeted at 5,000 hours. The output was worth ${n(PLAN.made * PLAN.hoursEach)} standard hours, and ${n(PLAN.worked)} hours were worked.`,
       '',
-      `- **Activity ratio** = standard hours of output ÷ budgeted hours = 4,000 ÷ 5,000 = **${RATIOS.activity.toFixed(0)}%**`,
-      `- **Capacity ratio** = hours worked ÷ budgeted hours = 4,200 ÷ 5,000 = **${RATIOS.capacity.toFixed(0)}%**`,
-      `- **Efficiency ratio** = standard hours of output ÷ hours worked = 4,000 ÷ 4,200 = **${RATIOS.efficiency.toFixed(2)}%**`,
+      `- **Activity ratio** = standard hours of output ÷ budgeted hours = 4,000 ÷ 5,000 = **${toDecimals(RATIOS.activity, 0)}%**`,
+      `- **Capacity ratio** = hours worked ÷ budgeted hours = 4,200 ÷ 5,000 = **${toDecimals(RATIOS.capacity, 0)}%**`,
+      `- **Efficiency ratio** = standard hours of output ÷ hours worked = 4,000 ÷ 4,200 = **${toDecimals(RATIOS.efficiency, 2)}%**`,
       '',
       'Capacity ratio × efficiency ratio = activity ratio. The activity ratio is also called the production **volume ratio**.','','**Mind the base.** In the topic on employee cost, the volume and capacity ratios were measured on the hours **available**. In a budget the base is the hours **budgeted**. The efficiency ratio is the same in both. Use the base that the question names.',
     ].join('\n'),

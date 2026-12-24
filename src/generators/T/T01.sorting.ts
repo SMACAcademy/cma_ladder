@@ -295,7 +295,7 @@ const trendsB = classifyTemplate<TrendB>({
     item('A maker of buses and its 60 suppliers draw up one plan, so that no link holds more stock than needed.', 'chain', 'world', 'The chain is steered as a whole.'),
     item('The buyer visits not only the supplier, but also the supplier of the supplier.', 'chain', 'green', 'The view goes along the chain, beyond the next link.'),
     item('A maker of tools in Rajkot loses an order to a firm in Vietnam and compares its cost with the best in the world.', 'world', 'chain', 'The next rival may be in another continent.'),
-    item('Engines from Chennai, seats from Mexico, and final assembly in Hungary.', 'world', 'chain', 'Each step is done where it can be done best.'),
+    item('A bus maker builds engines in Chennai, seats in Mexico and bodies in Hungary, and sells the buses on five continents.', 'world', 'chain', 'Each step is done where it can be done best.'),
     item('A maker of fans changes its motors, because voltage and safety rules differ in the 40 countries that it now sells to.', 'world', 'green', 'Selling all over the world sets new demands on the product.'),
     item('A crew plans its own shifts, checks its own work and may stop the line.', 'people', 'chain', 'Decisions move to those who do the work.'),
     item('Two thirds of all improvements last year came from the shop floor and were carried out by those who had the ideas.', 'people', 'green', 'The firm uses the heads of its people, and not only their hands.'),

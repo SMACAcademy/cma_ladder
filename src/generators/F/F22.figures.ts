@@ -3,6 +3,7 @@
  * its own base, the cash cycle, return under three policies on current assets, and ways to finance them.
  * Each `check` works the figure again from the printed question.
  */
+import { toDecimals } from '@/engine/math/round';
 import { table } from '@/content/rich';
 import type { McqQuestion } from '@/content/types';
 import { held, periodOf } from '@/engine/finance/workingCapital';
@@ -11,7 +12,7 @@ import type { Template } from '../api';
 import { COUNT, DAYS, PERCENT_1, RATIO, RUPEES, amounts, err, figureTemplate, grab, percents, pickCompany, rupees, twoMarks, val, whole } from './F23.shared';
 
 const Y360 = 'Take a year of 360 days.';
-const pctText = (n: number) => `${n.toFixed(1)}%`;
+const pctText = (n: number) => `${toDecimals(n, 1)}%`;
 const days = (n: number) => `${n} days`;
 const at = (q: McqQuestion, row: number, col: number) => Number(/\d[\d,]*/.exec(q.prompt.tables?.[0]?.rows[row]?.[col] ?? '')?.[0].replace(/,/g, ''));
 
@@ -33,8 +34,8 @@ const fromRatio = figureTemplate({
       text: `${f} has a current ratio of ${r}:1 and net working capital of ${rupees(net)}. What is its gross working capital?`,
       hints: ['Gross working capital is another name for total current assets.', `For each ₹ 1 of current liabilities there are ₹ ${r} of current assets.`],
       working: [
-        { title: 'Net working capital per ₹ 1 of current liabilities', text: `₹ ${r} − ₹ 1 = ₹ ${(r - 1).toFixed(1)}` },
-        { title: 'Current liabilities', text: `${rupees(net)} ÷ ${(r - 1).toFixed(1)} = ${rupees(owed)}` },
+        { title: 'Net working capital per ₹ 1 of current liabilities', text: `₹ ${r} − ₹ 1 = ₹ ${toDecimals(r - 1, 1)}` },
+        { title: 'Current liabilities', text: `${rupees(net)} ÷ ${toDecimals(r - 1, 1)} = ${rupees(owed)}` },
         { title: 'Current assets', text: `${rupees(owed)} × ${r} = ${rupees(assets)}` },
       ],
       explanation: `Current assets of ${rupees(assets)} less current liabilities of ${rupees(owed)} leave ${rupees(net)}.`,
@@ -607,12 +608,12 @@ const ratioAfter = figureTemplate({
       working: [
         { title: 'Current assets', text: a === ca ? `No change: ${rupees(a * L)}` : `${rupees(ca * L)} + ${rupees(x * L)} = ${rupees(a * L)}` },
         { title: 'Current liabilities', text: b === cl ? `No change: ${rupees(b * L)}` : `${rupees(cl * L)} + ${rupees(x * L)} = ${rupees(b * L)}` },
-        { title: 'Current ratio', text: `${rupees(a * L)} ÷ ${rupees(b * L)} = ${(a / b).toFixed(2)}:1` },
+        { title: 'Current ratio', text: `${rupees(a * L)} ÷ ${rupees(b * L)} = ${toDecimals(a / b, 2)}:1` },
       ],
       explanation: {
-        repay: `The ratio falls from ${(ca / cl).toFixed(2)}:1. The company has more to repay soon, and no more current assets to do it with.`,
-        stock: `The ratio falls from ${(ca / cl).toFixed(2)}:1. Adding the same sum to both sides pulls a ratio above 1 down towards 1.`,
-        long: `The ratio rises from ${(ca / cl).toFixed(2)}:1. Long-term money now stands behind part of the current assets, which is the cautious way.`,
+        repay: `The ratio falls from ${toDecimals(ca / cl, 2)}:1. The company has more to repay soon, and no more current assets to do it with.`,
+        stock: `The ratio falls from ${toDecimals(ca / cl, 2)}:1. Adding the same sum to both sides pulls a ratio above 1 down towards 1.`,
+        long: `The ratio rises from ${toDecimals(ca / cl, 2)}:1. Long-term money now stands behind part of the current assets, which is the cautious way.`,
       }[kind],
       answer: a / b,
       errors: [

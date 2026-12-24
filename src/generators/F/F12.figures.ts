@@ -2,6 +2,7 @@
  * F12 figure templates: Altman's score in its three versions, the indices and the score of Beneish, and Piotroski's
  * points. Weights that a learner need not know by heart are printed. Each `check` works again from the print.
  */
+import { toDecimals } from '@/engine/math/round';
 import { table } from '@/content/rich';
 import { ALTMAN, BENEISH, altmanScore, altmanZone, beneishScore, beneishWarns, piotroski, type AltmanVersion, type Zone } from '@/engine/finance/statements';
 import type { McqQuestion } from '@/content/types';
@@ -9,7 +10,7 @@ import type { OptionFormat, Head } from './F10.shared';
 import type { Template } from '../api';
 import { RUPEES, amounts, computedTextTemplate, err, figureTemplate, money, pickCompany, rupees, sum, twoMarks, val } from './F10.shared';
 
-const SCORE: OptionFormat = { dp: 2, text: (n) => (Math.round(n * 100 + 1e-7) / 100).toFixed(2), roundingNote: 'Scores and indices are rounded to two decimal places.' };
+const SCORE: OptionFormat = { dp: 2, text: (n) => toDecimals(Math.round(n * 100 + 1e-7) / 100, 2), roundingNote: 'Scores and indices are rounded to two decimal places.' };
 const TWO = SCORE.roundingNote;
 const s2 = (n: number) => SCORE.text(Math.abs(n)).replace(/^/, n < 0 ? '−' : '');
 const LAKH = 100_000;
@@ -41,10 +42,10 @@ const zFromRatios = figureTemplate({
     if (!clear(z)) return null;
     return {
       text: `Work out the Z-score of ${pickCompany(rng)}, a listed maker of tools.`,
-      tables: [table(['Ratio', 'Value'], (Object.keys(ROWS) as (keyof typeof ROWS)[]).map((k) => [ROWS[k], x[k].toFixed(2)]))],
+      tables: [table(['Ratio', 'Value'], (Object.keys(ROWS) as (keyof typeof ROWS)[]).map((k) => [ROWS[k], toDecimals(x[k], 2)]))],
       conventions: [LISTED],
       hints: ['The weights are 1.2, 1.4, 3.3, 0.6 and 1.0. Which ratio gets the 3.3?'],
-      working: [{ title: 'Z-score', text: `1.2 × ${x.x1.toFixed(2)} + 1.4 × ${x.x2.toFixed(2)} + 3.3 × ${x.x3.toFixed(2)} + 0.6 × ${x.x4.toFixed(2)} + 1.0 × ${x.x5.toFixed(2)} = ${s2(z)}` }],
+      working: [{ title: 'Z-score', text: `1.2 × ${toDecimals(x.x1, 2)} + 1.4 × ${toDecimals(x.x2, 2)} + 3.3 × ${toDecimals(x.x3, 2)} + 0.6 × ${toDecimals(x.x4, 2)} + 1.0 × ${toDecimals(x.x5, 2)} = ${s2(z)}` }],
       explanation: 'The profit ratio carries the largest weight, as earning power tells most about survival.',
       answer: z,
       errors: [
@@ -81,8 +82,8 @@ const zFromBalances = figureTemplate({
       conventions: [LISTED],
       hints: ['Four ratios stand on total assets. On what does the ratio of equity stand?', 'The weights are 1.2, 1.4, 3.3, 0.6 and 1.0.'],
       working: [
-        { title: 'Ratios', text: `${(wc / ta).toFixed(2)}, ${(re / ta).toFixed(2)}, ${(pbit / ta).toFixed(2)}, ${(mv / tl).toFixed(2)} and ${(sales / ta).toFixed(2)}` },
-        { title: 'Z-score', text: `1.2 × ${(wc / ta).toFixed(2)} + 1.4 × ${(re / ta).toFixed(2)} + 3.3 × ${(pbit / ta).toFixed(2)} + 0.6 × ${(mv / tl).toFixed(2)} + ${(sales / ta).toFixed(2)} = ${s2(z)}` },
+        { title: 'Ratios', text: `${toDecimals(wc / ta, 2)}, ${toDecimals(re / ta, 2)}, ${toDecimals(pbit / ta, 2)}, ${toDecimals(mv / tl, 2)} and ${toDecimals(sales / ta, 2)}` },
+        { title: 'Z-score', text: `1.2 × ${toDecimals(wc / ta, 2)} + 1.4 × ${toDecimals(re / ta, 2)} + 3.3 × ${toDecimals(pbit / ta, 2)} + 0.6 × ${toDecimals(mv / tl, 2)} + ${toDecimals(sales / ta, 2)} = ${s2(z)}` },
       ],
       explanation: 'For a listed company the market value of equity is set against total liabilities. The book value is used in the later versions.',
       answer: z,
@@ -122,8 +123,8 @@ const zPrivate = figureTemplate({
       conventions: [PRIVATE],
       hints: ['There is no market price here. Which value of equity takes its place?'],
       working: [
-        { title: 'Ratios', text: `${x.x1.toFixed(2)}, ${x.x2.toFixed(2)}, ${x.x3.toFixed(2)}, ${bvShare} ÷ ${tlShare} = ${x.x4.toFixed(4)}, and ${x.x5.toFixed(2)}` },
-        { title: 'Z-score', text: `0.717 × ${x.x1.toFixed(2)} + 0.847 × ${x.x2.toFixed(2)} + 3.107 × ${x.x3.toFixed(2)} + 0.420 × ${x.x4.toFixed(4)} + 0.998 × ${x.x5.toFixed(2)} = ${s2(z)}` },
+        { title: 'Ratios', text: `${toDecimals(x.x1, 2)}, ${toDecimals(x.x2, 2)}, ${toDecimals(x.x3, 2)}, ${bvShare} ÷ ${tlShare} = ${toDecimals(x.x4, 4)}, and ${toDecimals(x.x5, 2)}` },
+        { title: 'Z-score', text: `0.717 × ${toDecimals(x.x1, 2)} + 0.847 × ${toDecimals(x.x2, 2)} + 3.107 × ${toDecimals(x.x3, 2)} + 0.420 × ${toDecimals(x.x4, 4)} + 0.998 × ${toDecimals(x.x5, 2)} = ${s2(z)}` },
       ],
       explanation: 'This version uses the book value of equity. All its weights differ from those of the original model.',
       answer: z,
@@ -161,8 +162,8 @@ const zGeneral = figureTemplate({
       conventions: [GENERAL],
       hints: ['There are four weights and five possible ratios. Which ratio is left out?'],
       working: [
-        { title: 'Ratios', text: `${x.x1.toFixed(2)}, ${x.x2.toFixed(2)}, ${x.x3.toFixed(2)}, and ${bvShare} ÷ ${tlShare} = ${x.x4.toFixed(4)}` },
-        { title: 'Z-score', text: `6.56 × ${x.x1.toFixed(2)} + 3.26 × ${x.x2.toFixed(2)} + 6.72 × ${x.x3.toFixed(2)} + 1.05 × ${x.x4.toFixed(4)} = ${s2(z)}` },
+        { title: 'Ratios', text: `${toDecimals(x.x1, 2)}, ${toDecimals(x.x2, 2)}, ${toDecimals(x.x3, 2)}, and ${bvShare} ÷ ${tlShare} = ${toDecimals(x.x4, 4)}` },
+        { title: 'Z-score', text: `6.56 × ${toDecimals(x.x1, 2)} + 3.26 × ${toDecimals(x.x2, 2)} + 6.72 × ${toDecimals(x.x3, 2)} + 1.05 × ${toDecimals(x.x4, 4)} = ${s2(z)}` },
       ],
       explanation: 'Sales ÷ total assets differs widely from trade to trade, so this version does without it.',
       answer: z,
@@ -190,7 +191,7 @@ const FIRMS: readonly (readonly [string, AltmanVersion])[] = [
   ['runs hotels', 'general'], ['sells groceries in its own shops', 'general'], ['carries goods by road', 'general'],
 ];
 const USED: Record<AltmanVersion, string> = { public: 'for listed manufacturers', private: 'for manufacturers that are not listed', general: 'for firms that are not manufacturers' };
-const LIMITS = (v: AltmanVersion) => `below ${ALTMAN[v].distress.toFixed(2)} is distress, above ${ALTMAN[v].safe.toFixed(2)} is safe`;
+const LIMITS = (v: AltmanVersion) => `below ${toDecimals(ALTMAN[v].distress, 2)} is distress, above ${toDecimals(ALTMAN[v].safe, 2)} is safe`;
 
 const zoneOf = computedTextTemplate({
   id: 'F12.zone-of-a-score',
@@ -205,9 +206,9 @@ const zoneOf = computedTextTemplate({
     const near = altmanZone(other, z);
     const rest = (['safe', 'grey', 'distress'] as const).filter((x) => x !== zone && x !== near);
     return {
-      text: `${pickCompany(rng)} ${does}. The version of Altman’s model that fits it gives a score of ${z.toFixed(2)}. In which zone does the company lie?`,
+      text: `${pickCompany(rng)} ${does}. The version of Altman’s model that fits it gives a score of ${toDecimals(z, 2)}. In which zone does the company lie?`,
       hints: ['Which of the three versions fits this company? Each has its own limits.'],
-      working: [{ title: 'Version', text: `The one ${USED[version]}: ${LIMITS(version)}.` }, { title: 'Zone', text: `${z.toFixed(2)} lies in the ${ZONES[zone].toLowerCase()}.` }],
+      working: [{ title: 'Version', text: `The one ${USED[version]}: ${LIMITS(version)}.` }, { title: 'Zone', text: `${toDecimals(z, 2)} lies in the ${ZONES[zone].toLowerCase()}.` }],
       explanation: 'The same score can mean different things in different versions, so name the version before you name the zone.',
       correct: ZONES[zone],
       errors: [
@@ -240,13 +241,13 @@ const fallInMarketValue = figureTemplate({
     const fall = Math.round((gap / 0.6) * tl);
     const left = mv - fall;
     return {
-      text: `The Z-score of ${pickCompany(rng)}, a listed manufacturer, is ${z.toFixed(2)}. The market value of its equity is ${rupees(mv)}, and its total liabilities are ${rupees(tl)}. If nothing else changes, to what market value can its equity fall before the score reaches the limit of the distress zone?`,
+      text: `The Z-score of ${pickCompany(rng)}, a listed manufacturer, is ${toDecimals(z, 2)}. The market value of its equity is ${rupees(mv)}, and its total liabilities are ${rupees(tl)}. If nothing else changes, to what market value can its equity fall before the score reaches the limit of the distress zone?`,
       conventions: [LISTED, 'The limit of the distress zone is 1.81.'],
       hints: ['By how much may the score fall? Which single term makes it fall?'],
       working: [
-        { title: 'Fall in the score', text: `${z.toFixed(2)} − 1.81 = ${gap.toFixed(2)}` },
-        { title: 'Fall in the ratio', text: `${gap.toFixed(2)} ÷ 0.6 = ${(gap / 0.6).toFixed(2)}` },
-        { title: 'Fall in market value', text: `${(gap / 0.6).toFixed(2)} × ${rupees(tl)} = ${rupees(fall)}` },
+        { title: 'Fall in the score', text: `${toDecimals(z, 2)} − 1.81 = ${toDecimals(gap, 2)}` },
+        { title: 'Fall in the ratio', text: `${toDecimals(gap, 2)} ÷ 0.6 = ${toDecimals(gap / 0.6, 2)}` },
+        { title: 'Fall in market value', text: `${toDecimals(gap / 0.6, 2)} × ${rupees(tl)} = ${rupees(fall)}` },
         { title: 'Market value at the limit', text: `${rupees(mv)} − ${rupees(fall)} = ${rupees(left)}` },
       ],
       explanation: 'The share price alone can move a company into another zone, though nothing has changed in its accounts.',
@@ -281,13 +282,13 @@ const profitForSafety = figureTemplate({
     const [profit, more] = [(ta * now) / 100, (ta * steps) / 100];
     if (steps === now) return null;
     return {
-      text: `${pickCompany(rng)}, a listed manufacturer, has total assets of ${rupees(ta)} and a profit before interest and tax of ${rupees(profit)}. Its Z-score is ${z.toFixed(3)}. What profit before interest and tax would bring the score to 2.99, if nothing else changed?`,
+      text: `${pickCompany(rng)}, a listed manufacturer, has total assets of ${rupees(ta)} and a profit before interest and tax of ${rupees(profit)}. Its Z-score is ${toDecimals(z, 3)}. What profit before interest and tax would bring the score to 2.99, if nothing else changed?`,
       conventions: [LISTED],
       hints: ['How much does the score rise if the profit ratio rises by 0.01?'],
       working: [
-        { title: 'Rise needed in the score', text: `2.99 − ${z.toFixed(3)} = ${(2.99 - z).toFixed(3)}` },
-        { title: 'Rise in the ratio', text: `${(2.99 - z).toFixed(3)} ÷ 3.3 = ${(steps / 100).toFixed(2)}` },
-        { title: 'Profit needed', text: `${rupees(profit)} + ${(steps / 100).toFixed(2)} × ${rupees(ta)} = ${rupees(profit + more)}` },
+        { title: 'Rise needed in the score', text: `2.99 − ${toDecimals(z, 3)} = ${toDecimals(2.99 - z, 3)}` },
+        { title: 'Rise in the ratio', text: `${toDecimals(2.99 - z, 3)} ÷ 3.3 = ${toDecimals(steps / 100, 2)}` },
+        { title: 'Profit needed', text: `${rupees(profit)} + ${toDecimals(steps / 100, 2)} × ${rupees(ta)} = ${rupees(profit + more)}` },
       ],
       explanation: 'In practice more would change with it: some of the profit would be retained, and working capital would grow.',
       answer: profit + more,
@@ -326,8 +327,8 @@ const debtorsIndex = figureTemplate({
       tables: [years([['Net sales', s0, s1], ['Trade debtors at the year end', d0, d1]])],
       hints: ['First relate debtors to sales in each year.'],
       working: [
-        { title: 'Debtors ÷ sales', text: `Last year ${(d0 / s0).toFixed(4)}, this year ${(d1 / s1).toFixed(4)}` },
-        { title: 'Index', text: `${(d1 / s1).toFixed(4)} ÷ ${(d0 / s0).toFixed(4)} = ${s2(x)}` },
+        { title: 'Debtors ÷ sales', text: `Last year ${toDecimals(d0 / s0, 4)}, this year ${toDecimals(d1 / s1, 4)}` },
+        { title: 'Index', text: `${toDecimals(d1 / s1, 4)} ÷ ${toDecimals(d0 / s0, 4)} = ${s2(x)}` },
       ],
       explanation: x > 1 ? 'Above 1: debtors grew faster than sales. Some sales may have been booked too early.' : 'Below 1: debtors grew more slowly than sales, so this index gives no warning.',
       answer: x,
@@ -382,7 +383,7 @@ const accruals = figureTemplate({
   id: 'F12.accruals-to-total-assets',
   conceptId: 'c5',
   difficulty: 'easy',
-  format: { ...SCORE, dp: 3, text: (n) => n.toFixed(3), roundingNote: 'The options are rounded to three decimal places.' },
+  format: { ...SCORE, dp: 3, text: (n) => toDecimals(n, 3), roundingNote: 'The options are rounded to three decimal places.' },
   build(rng) {
     const ta = 10 * LAKH * rng.int(5, 30);
     const [p, c] = [rng.int(6, 16), rng.int(1, 9)];
@@ -393,7 +394,7 @@ const accruals = figureTemplate({
       text: `${pickCompany(rng)} earned ${rupees(profit)} from its continuing business and had net operating cash of ${rupees(cash)}. Total assets were ${rupees(opening)} at the start of the year and ${rupees(ta)} at the end. What is the ratio of total accruals to total assets in Beneish’s model?`,
       conventions: ['Total accruals are the profit from continuing business less net operating cash. Total assets at the **end** of the year are used.'],
       hints: ['How much of the profit has not come in as cash?'],
-      working: [{ title: 'Accruals', text: `${rupees(profit)} − ${rupees(cash)} = ${rupees(profit - cash)}` }, { title: 'Ratio', text: `${rupees(profit - cash)} ÷ ${rupees(ta)} = ${((p - c) / 100).toFixed(3)}` }],
+      working: [{ title: 'Accruals', text: `${rupees(profit)} − ${rupees(cash)} = ${rupees(profit - cash)}` }, { title: 'Ratio', text: `${rupees(profit - cash)} ÷ ${rupees(ta)} = ${toDecimals((p - c) / 100, 3)}` }],
       explanation: 'The larger this ratio, the more of the profit rests on book entries. It has the largest weight in the model.',
       answer: (p - c) / 100,
       errors: [
@@ -429,11 +430,11 @@ const mScore = computedTextTemplate({
     const wrongWay = `${s2(m)}: ${beneishWarns(m) ? 'above −1.78, so no warning' : 'below −1.78, so a warning'}`;
     return {
       text: `In Beneish’s model, five indices of ${pickCompany(rng)} are exactly 1. The other figures are given. What is the M-score, and what does it say?`,
-      tables: [table(['Figure', 'Value', 'Weight'], [[M_ROWS[0], dsri.toFixed(2), '0.92'], [M_ROWS[1], sgi.toFixed(2), '0.892'], [M_ROWS[2], tata < 0 ? `−${(-tata).toFixed(2)}` : tata.toFixed(2), '4.679']])],
-      conventions: [`The constant is −4.84. The weights of the five other indices add up to ${others.toFixed(3)}.`, TWO],
+      tables: [table(['Figure', 'Value', 'Weight'], [[M_ROWS[0], toDecimals(dsri, 2), '0.92'], [M_ROWS[1], toDecimals(sgi, 2), '0.892'], [M_ROWS[2], tata < 0 ? `−${toDecimals(-tata, 2)}` : toDecimals(tata, 2), '4.679']])],
+      conventions: [`The constant is −4.84. The weights of the five other indices add up to ${toDecimals(others, 3)}.`, TWO],
       hints: ['Add the weighted figures to the constant. Then ask which side of −1.78 the score lies on.'],
       working: [
-        { title: 'Weighted figures', text: `0.92 × ${dsri.toFixed(2)} + 0.892 × ${sgi.toFixed(2)} ${tata < 0 ? '−' : '+'} 4.679 × ${Math.abs(tata).toFixed(2)} + ${others.toFixed(3)} = ${s2(m + 4.84)}` },
+        { title: 'Weighted figures', text: `0.92 × ${toDecimals(dsri, 2)} + 0.892 × ${toDecimals(sgi, 2)} ${tata < 0 ? '−' : '+'} 4.679 × ${toDecimals(Math.abs(tata), 2)} + ${toDecimals(others, 3)} = ${s2(m + 4.84)}` },
         { title: 'M-score', text: `−4.84 + ${s2(m + 4.84)} = ${s2(m)}` },
         { title: 'Reading', text: `${s2(m)} is ${beneishWarns(m) ? 'greater' : 'smaller'} than −1.78.` },
       ],
@@ -462,7 +463,7 @@ const F = {
   grossMargin: 'Gross profit ÷ sales', assetTurnover: 'Sales ÷ opening total assets',
 } as const;
 type Measure = keyof typeof F;
-const shown = (k: Measure, x: number) => (k === 'currentRatio' || k === 'assetTurnover' ? x.toFixed(2) : `${x < 0 ? '−' : ''}${Math.abs(x)}%`);
+const shown = (k: Measure, x: number) => (k === 'currentRatio' || k === 'assetTurnover' ? toDecimals(x, 2) : `${x < 0 ? '−' : ''}${Math.abs(x)}%`);
 const points = (n: number) => `${n} point${n === 1 ? '' : 's'}`;
 const read = (q: McqQuestion, k: Measure, c: number): number => {
   const cell = String(q.prompt.tables?.[0]?.rows.find((r) => r[0] === F[k])?.[c]);

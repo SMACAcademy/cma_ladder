@@ -1,4 +1,5 @@
 /** D07 templates, second half: association rules (c4), decision trees and neural networks (c5), nearest neighbours and groups (c6). */
+import { toDecimals } from '@/engine/math/round';
 import { table } from '@/content/rich';
 import type { Template } from '../api';
 import {
@@ -29,8 +30,8 @@ const support = figureTemplate({
     return {
       text: `${print(x)} What is the support of ${a} together with ${b}? The support is the share of all bills that contain both.`,
       hints: ['A share of all bills.'],
-      working: [{ title: 'Support', text: `${count(both)} ÷ ${count(all)} = ${ans.toFixed(1)}%` }],
-      explanation: `Both goods stand on ${count(both)} of ${count(all)} bills, so the support is ${ans.toFixed(1)}%. A rule with a tiny support rests on few cases.`,
+      working: [{ title: 'Support', text: `${count(both)} ÷ ${count(all)} = ${toDecimals(ans, 1)}%` }],
+      explanation: `Both goods stand on ${count(both)} of ${count(all)} bills, so the support is ${toDecimals(ans, 1)}%. A rule with a tiny support rests on few cases.`,
       answer: ans,
       errors: [
         err((both / A) * 100, `Divided by the bills with ${a}.`, 'That is the confidence of a rule. The support is a share of all bills.', true),
@@ -60,8 +61,8 @@ const confidence = figureTemplate({
     return {
       text: `${print({ a, b, all, A, B, both })} What is the confidence of the rule “whoever buys ${a} also buys ${b}”?`,
       hints: [`Look only at the bills with ${a}.`],
-      working: [{ title: 'Confidence', text: `${count(both)} ÷ ${count(A)} = ${conf.toFixed(1)}%` }],
-      explanation: `Of the ${count(A)} bills with ${a}, ${count(both)} also contain ${b}: ${conf.toFixed(1)}%.`,
+      working: [{ title: 'Confidence', text: `${count(both)} ÷ ${count(A)} = ${toDecimals(conf, 1)}%` }],
+      explanation: `Of the ${count(A)} bills with ${a}, ${count(both)} also contain ${b}: ${toDecimals(conf, 1)}%.`,
       answer: conf,
       errors: [
         err((both / B) * 100, `Divided by the bills with ${b}.`, `That is the confidence of the opposite rule, from ${b} to ${a}.`, true),
@@ -96,9 +97,9 @@ const lift = figureTemplate({
       working: [
         { title: 'Confidence', text: `${count(both)} ÷ ${count(A)} = ${tidy(conf, 2)}%` },
         { title: `Share of ${b} in all bills`, text: `${count(B)} ÷ ${count(all)} = ${pb}%` },
-        { title: 'Lift', text: `${tidy(conf, 2)} ÷ ${pb} = ${want.toFixed(2)}` },
+        { title: 'Lift', text: `${tidy(conf, 2)} ÷ ${pb} = ${toDecimals(want, 2)}` },
       ],
-      explanation: `The lift is ${want.toFixed(2)}. ${want > 1 ? `Buyers of ${a} take ${b} more often than other people do, so the rule tells something.` : `Buyers of ${a} take ${b} less often than people do on average. The rule would mislead, whatever its confidence.`}`,
+      explanation: `The lift is ${toDecimals(want, 2)}. ${want > 1 ? `Buyers of ${a} take ${b} more often than other people do, so the rule tells something.` : `Buyers of ${a} take ${b} less often than people do on average. The rule would mislead, whatever its confidence.`}`,
       answer: want,
       errors: [
         err(conf / 100, 'Stopped at the confidence.', `It has to be compared with the share of ${b} in all bills.`, true),
@@ -196,8 +197,8 @@ const node = figureTemplate({
       text: `A node in a neural network multiplies each input by its weight, adds up the results, and then adds the bias of ${bias < 0 ? `−${-bias}` : bias}. What sum does it reach?`,
       tables: [table(['Input', 'Value', 'Weight'], x.map((v, i) => [['First', 'Second', 'Third'][i] as string, String(v), String(w[i])]))],
       hints: ['Three products first, then the bias.'],
-      working: [{ title: 'Weighted inputs', text: `${x.map((v, i) => `${v} × ${w[i]}`).join(' + ')} = ${s.toFixed(1)}` }, { title: 'With the bias', text: `${s.toFixed(1)} ${say} = ${ans.toFixed(1)}` }],
-      explanation: `The node reaches ${ans.toFixed(1)}. Whether it passes a signal on depends on its threshold. While the network learns, weights and bias are adjusted.`,
+      working: [{ title: 'Weighted inputs', text: `${x.map((v, i) => `${v} × ${w[i]}`).join(' + ')} = ${toDecimals(s, 1)}` }, { title: 'With the bias', text: `${toDecimals(s, 1)} ${say} = ${toDecimals(ans, 1)}` }],
+      explanation: `The node reaches ${toDecimals(ans, 1)}. Whether it passes a signal on depends on its threshold. While the network learns, weights and bias are adjusted.`,
       answer: ans,
       errors: [
         err(s, 'Forgot the bias.', 'The bias is added after the weighted inputs.', true),
@@ -245,8 +246,8 @@ const distance = figureTemplate({
       text: 'Two customers are compared by two scores, both on a scale from 0 to 100. What is the Euclidean distance between them, that is, the length of the straight line between their two points?',
       tables: [table(['Customer', 'Income score', 'Payment score'], [['Old customer', String(a[0]), String(a[1])], ['New customer', String(b[0]), String(b[1])]])],
       hints: ['Find the difference for each score.', 'Square both, add them up, and take the root.'],
-      working: [{ title: 'Differences', text: `${dx} and ${dy}` }, { title: 'Squares', text: `${dx * dx} + ${dy * dy} = ${d * d}` }, { title: 'Distance', text: `√${d * d} = ${d.toFixed(1)}` }],
-      explanation: `The differences are ${dx} and ${dy}, so the straight line is ${d.toFixed(1)} long. The smaller the distance, the more alike the two customers are.`,
+      working: [{ title: 'Differences', text: `${dx} and ${dy}` }, { title: 'Squares', text: `${dx * dx} + ${dy * dy} = ${d * d}` }, { title: 'Distance', text: `√${d * d} = ${toDecimals(d, 1)}` }],
+      explanation: `The differences are ${dx} and ${dy}, so the straight line is ${toDecimals(d, 1)} long. The smaller the distance, the more alike the two customers are.`,
       answer: d,
       errors: [
         err(dx + dy, 'Added the two differences.', 'The straight line is shorter than the way round the corner.', true),

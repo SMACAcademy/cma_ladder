@@ -1,4 +1,5 @@
 /** T17 shared pieces: places where people or things wait, pairs of rates that give clean averages, and readers of the printed question. */
+import { toDecimals } from '@/engine/math/round';
 import type { McqQuestion } from '@/content/types';
 import { table } from '@/content/rich';
 import type { Rng } from '../rng';
@@ -43,8 +44,8 @@ export const SYSTEM = '“In the system” means waiting or being served.';
 const tidy = (n: number) => Math.round(n * 1e9) / 1e9;
 /** '7.5', '2.25', '12'. */
 export const short = (n: number): string => String(tidy(Math.round(n * 100) / 100));
-export const TWO: OptionFormat = { dp: 2, text: (n) => n.toFixed(2), roundingNote: 'Figures in the options are rounded to two decimal places.' };
-export const MINUTES: OptionFormat = { dp: 1, text: (n) => `${n.toFixed(1)}`, roundingNote: 'Figures in the options are rounded to one decimal place.' };
+export const TWO: OptionFormat = { dp: 2, text: (n) => toDecimals(n, 2), roundingNote: 'Figures in the options are rounded to two decimal places.' };
+export const MINUTES: OptionFormat = { dp: 1, text: (n) => `${toDecimals(n, 1)}`, roundingNote: 'Figures in the options are rounded to one decimal place.' };
 export const WHOLE_PERCENT: OptionFormat = { dp: 0, text: (n) => `${n}%`, roundingNote: 'Rates in the options are rounded to the nearest whole per cent.' };
 
 export const ratesTable = (p: Place, a: number, s: number) =>

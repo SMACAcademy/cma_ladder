@@ -1,4 +1,5 @@
 /** F01.d2: two plans judged by total cash and by wealth, down to the gain of one shareholder. */
+import { toDecimals } from '@/engine/math/round';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
 import { at, byYear, dot, factorText, grab, pickCompany, presentValues, pv, rupeeCheck, signed, sum, yearColumn } from './F02.kit';
@@ -48,7 +49,7 @@ function build(rng: Rng): DeskSheet | null {
       { text: `**(a) Cash in all**\nPlan 1: ${inr(sum(a))} − ${inr(outlay)} = ${inr(sum(a) - outlay)}. Plan 2: ${inr(sum(b))} − ${inr(outlay)} = ${inr(sum(b) - outlay)}.\nPlan 2 brings in **${inr(sum(b) - sum(a))}** more.` },
       { text: '**(b) Effect on wealth**', tables: [presentValues('Plan 1 (₹)', a, fa, low), presentValues('Plan 2 (₹)', b, fb, high)] },
       { text: `Plan 1: ${inr(va)} − ${inr(outlay)} = **${inr(na)}** added.\nPlan 2: ${inr(vb)} − ${inr(outlay)} = **${signed(nb)}**, so it takes wealth away.` },
-      { text: `**(c) Meenu’s wealth**\nPlan 1 adds ${inr(na)} ÷ ${num(shares)} = ₹ ${each.toFixed(2)} to each share. For ${num(held)} shares this is **${inr(gain)}**. The holding was worth ${inr(held * price)} before.` },
+      { text: `**(c) Meenu’s wealth**\nPlan 1 adds ${inr(na)} ÷ ${num(shares)} = ₹ ${toDecimals(each, 2)} to each share. For ${num(held)} shares this is **${inr(gain)}**. The holding was worth ${inr(held * price)} before.` },
       { text: '**(d) Reply to the director**\nPlan 2 does bring in more rupees, but most of them come late and they are far less sure. At the return that owners want for such a risk, the cash is worth less than the outlay. More profit in all therefore goes with less wealth, and Plan 1 is the better choice.' },
     ],
     guide: [

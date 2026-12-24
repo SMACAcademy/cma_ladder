@@ -2,6 +2,7 @@
  * T29 figure templates: the service level that pays, stock for a lead time, insurance and capital spares, rotable parts
  * and dead stock. Each `check` works the figure again from the printed question.
  */
+import { toDecimals } from '@/engine/math/round';
 import { table } from '@/content/rich';
 import { chanceOfAtLeast, levelThatPays, sparesWithMachine, stockForLevel } from '@/engine/operations/spares';
 import type { Template } from '../api';
@@ -163,9 +164,9 @@ const averageNeed = figureTemplate({
       hints: ['How many are needed in one month?'],
       working: [
         { title: 'Need of a month', text: `${machines} ÷ ${life} = ${short(machines / life)}` },
-        { title: 'Need in the lead time', text: `${machines} × ${short(lead)} ÷ ${life} = ${answer.toFixed(1)}` },
+        { title: 'Need in the lead time', text: `${machines} × ${short(lead)} ÷ ${life} = ${toDecimals(answer, 1)}` },
       ],
-      explanation: `Each of the ${machines} machines needs a new ${x.one} every ${life} months. In ${short(lead)} months this makes ${answer.toFixed(1)} on average.`,
+      explanation: `Each of the ${machines} machines needs a new ${x.one} every ${life} months. In ${short(lead)} months this makes ${toDecimals(answer, 1)} on average.`,
       answer,
       errors: [
         err(machines / life, 'Gave the need of one month.', `The delivery takes ${short(lead)} months.`, true),
@@ -237,9 +238,9 @@ const runsOut = figureTemplate({
       hints: [`The stock is enough if at most ${s} are needed.`],
       working: [
         { title: 'Stock is enough', text: `at most ${s} needed: ${pct(p)}` },
-        { title: 'Stock is not enough', text: `100% − ${pct(p)} = ${answer.toFixed(1)}%` },
+        { title: 'Stock is not enough', text: `100% − ${pct(p)} = ${toDecimals(answer, 1)}%` },
       ],
-      explanation: `In ${answer.toFixed(1)}% of all cases more than ${s} are needed. Then a machine has to wait.`,
+      explanation: `In ${toDecimals(answer, 1)}% of all cases more than ${s} are needed. Then a machine has to wait.`,
       answer,
       errors: [
         err(100 * p, 'Gave the chance that the stock is enough.', 'The question asks for the opposite case.', true),
@@ -449,9 +450,9 @@ const inWorkshop = figureTemplate({
       hints: ['How many motors are taken out in a week?'],
       working: [
         { title: 'Taken out in a week', text: `${machines} ÷ ${run} = ${short(machines / run)}` },
-        { title: 'On the round trip', text: `${short(machines / run)} × ${round} weeks = ${answer.toFixed(1)}` },
+        { title: 'On the round trip', text: `${short(machines / run)} × ${round} weeks = ${toDecimals(answer, 1)}` },
       ],
-      explanation: `Each week ${short(machines / run)} motors leave the machines, and each is away for ${round} weeks. So ${answer.toFixed(1)} are away at any time. At least so many spare motors are needed, and a few more for uneven weeks.`,
+      explanation: `Each week ${short(machines / run)} motors leave the machines, and each is away for ${round} weeks. So ${toDecimals(answer, 1)} are away at any time. At least so many spare motors are needed, and a few more for uneven weeks.`,
       answer,
       errors: [
         err((machines * round) / (run + round), 'Added the round trip to the time in use.', 'Another motor takes its place at once, so each machine needs one every ' + run + ' weeks.', true),

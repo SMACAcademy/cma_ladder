@@ -1,4 +1,5 @@
 /** F07 templates with figures: settlement day, netting, auction of missing shares, gains of an insider and the penalty, and what a rating is worth. */
+import { toDecimals } from '@/engine/math/round';
 import { table } from '@/content/rich';
 import type { Template } from '../api';
 import { COUNT, PERCENT, RUPEES, amounts, computedTextTemplate, count, err, figureTemplate, grab, percents, pickCompany, readNumber, rupees, twoMarks } from './F03.shared';
@@ -180,10 +181,10 @@ const cheaper = figureTemplate({
     const answer = Math.round(saving - fee);
     if (answer <= 0 || fee <= 0 || Math.abs(answer - fee) < 0.05 * saving || Math.abs(saving - Math.round(saving)) > 1e-6 * saving) return null;
     return {
-      text: `${pickCompany(rng)} wants to raise ₹ ${count(size)} crore by bonds. With the better rating, which a guarantee would bring, investors ask for ${low.toFixed(2)}% a year, and without it for ${high.toFixed(2)}%. The guarantee costs ${rupees(fee)} a year. How much does the company save a year by taking the guarantee?`,
+      text: `${pickCompany(rng)} wants to raise ₹ ${count(size)} crore by bonds. With the better rating, which a guarantee would bring, investors ask for ${toDecimals(low, 2)}% a year, and without it for ${toDecimals(high, 2)}%. The guarantee costs ${rupees(fee)} a year. How much does the company save a year by taking the guarantee?`,
       hints: ['What does the difference between the two rates mean in rupees?'],
       working: [
-        { title: 'Interest saved', text: `₹ ${count(size)} crore × (${high.toFixed(2)}% − ${low.toFixed(2)}%) = ${rupees(Math.round(saving))}` },
+        { title: 'Interest saved', text: `₹ ${count(size)} crore × (${toDecimals(high, 2)}% − ${toDecimals(low, 2)}%) = ${rupees(Math.round(saving))}` },
         { title: 'After the fee', text: `${rupees(Math.round(saving))} − ${rupees(fee)} = ${rupees(answer)}` },
       ],
       explanation: `A better rating lowers the return that lenders ask for. After the cost of the guarantee, ${rupees(answer)} a year remain.`,
@@ -300,10 +301,10 @@ const fairYield = figureTemplate({
       hints: ['Take ₹ 100 in each of 100 such bonds. How much must come back in all?'],
       working: [
         { title: 'Needed on average', text: `₹ ${100 + safe} for each ₹ 100` },
-        { title: 'From failures', text: `${p}% × ₹ ${back} = ₹ ${((p * back) / 100).toFixed(2)}` },
-        { title: 'Yield', text: `(₹ ${100 + safe} − ₹ ${((p * back) / 100).toFixed(2)}) ÷ ${((100 - p) / 100).toFixed(2)} = ₹ ${(100 + answer).toFixed(2)}, or ${answer.toFixed(2)}%` },
+        { title: 'From failures', text: `${p}% × ₹ ${back} = ₹ ${toDecimals((p * back) / 100, 2)}` },
+        { title: 'Yield', text: `(₹ ${100 + safe} − ₹ ${toDecimals((p * back) / 100, 2)}) ÷ ${toDecimals((100 - p) / 100, 2)} = ₹ ${toDecimals(100 + answer, 2)}, or ${toDecimals(answer, 2)}%` },
       ],
-      explanation: `The ${100 - p}% of bonds that pay must make up for the rest: ${answer.toFixed(2)}%. A buyer who dislikes risk will ask for still more. This is why a lower rating means dearer money.`,
+      explanation: `The ${100 - p}% of bonds that pay must make up for the rest: ${toDecimals(answer, 2)}%. A buyer who dislikes risk will ask for still more. This is why a lower rating means dearer money.`,
       answer,
       errors: [
         err(safe + lost, 'Added the expected loss to the safe yield.', `Only ${100 - p}% of the bonds pay, so they have to earn the missing sum among them.`, true),

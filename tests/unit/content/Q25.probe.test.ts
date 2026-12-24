@@ -6,6 +6,7 @@
  * which the current ICAI chapter does not teach; no negative standard deviation among the options;
  * believable scenes, means and coding origins; estimate-x-from-two-lines at medium like its mirror).
  */
+import { toDecimals } from '@/engine/math/round';
 import { describe, expect, it } from 'vitest';
 import { pack } from '@/content/Q/Q25.pack';
 import type { McqQuestion } from '@/content/types';
@@ -290,8 +291,8 @@ describe('Q25 examiner probe, seeds 1000 to 1300', () => {
         expect(Math.sign(byx)).toBe(Math.sign(bxy));
         expect(answerText(q)).toBe('No: their product would make r² greater than 1');
         slips(q, `seed ${s}`, [
-          [/without checking that it can be at most 1/, `Yes, and r = ${(Math.sign(byx) * Math.sqrt(byx * bxy) < 0 ? '−' : '') + Math.abs(rd(Math.sqrt(byx * bxy))).toFixed(2)}`],
-          [/average of the coefficients/, `Yes, and r = ${(byx < 0 ? '−' : '') + Math.abs(rd((byx + bxy) / 2)).toFixed(2)}`],
+          [/without checking that it can be at most 1/, `Yes, and r = ${(Math.sign(byx) * Math.sqrt(byx * bxy) < 0 ? '−' : '') + toDecimals(Math.abs(rd(Math.sqrt(byx * bxy))), 2)}`],
+          [/average of the coefficients/, `Yes, and r = ${(byx < 0 ? '−' : '') + toDecimals(Math.abs(rd((byx + bxy) / 2)), 2)}`],
           [/both coefficients can exceed 1/, 'Yes: each coefficient may be greater than 1'],
         ], /without checking/);
       } else {
@@ -301,9 +302,9 @@ describe('Q25 examiner probe, seeds 1000 to 1300', () => {
         expect(answerText(q)).toBe('No: the two coefficients must have the same sign');
         const root = Math.sqrt(Math.abs(byx * bxy));
         slips(q, `seed ${s}`, [
-          [/without checking the signs/, `Yes, and r = −${rd(root).toFixed(2)}`],
-          [/Ignored the signs/, `Yes, and r = ${rd(root).toFixed(2)}`],
-          [/product of the coefficients/, `Yes, and r = −${rd(Math.abs(byx * bxy)).toFixed(2)}`],
+          [/without checking the signs/, `Yes, and r = −${toDecimals(rd(root), 2)}`],
+          [/Ignored the signs/, `Yes, and r = ${toDecimals(rd(root), 2)}`],
+          [/product of the coefficients/, `Yes, and r = −${toDecimals(rd(Math.abs(byx * bxy)), 2)}`],
         ], /without checking the signs/);
       }
       expect(q.conventions.join(' '), `seed ${s}`).toMatch(/rounded to two decimal places/);

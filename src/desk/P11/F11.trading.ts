@@ -1,4 +1,5 @@
 /** F11.d3: a trading account and a balance sheet from turnovers, with purchases, bills payable and a loan as the last figure. */
+import { toDecimals } from '@/engine/math/round';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
 import { account, agrees, balanceSheet, figure, given, inr, num, pickFirm, rupeeCheck, step, sum, unitsFor } from './F10.kit';
@@ -55,7 +56,7 @@ function build(rng: Rng): DeskSheet | null {
       { text: `**Working notes**\n1. Cost of goods sold = ${num(profit)} ÷ ${onCost}% = ${inr(cost)}. Sales = ${inr(sales)}.\n2. Average stock = ${num(cost)} ÷ ${turns} = ${inr(mean)}. Half of ${num(2 * gap)} is ${num(gap)}, so opening stock is ${inr(open)} and closing stock ${inr(close)}.\n3. Purchases = ${num(cost)} + ${num(2 * gap)} = ${inr(purchases)}.\n4. Owed to suppliers = ${num(purchases)} × ${pay} ÷ 12 = ${inr(suppliers)}. Trade creditors = ${num(suppliers)} − ${num(bills)} = ${inr(suppliers - bills)}.\n5. Debtors = ${num(sales)} × ${collect} ÷ 12 = ${inr(debtors)}. Fixed assets = ${num(cost)} ÷ ${x(faTurns)} = ${inr(fixed)}.` },
       { text: '**(a) Trading account**', tables: [account('Trading Account for the year ended 31 March 2027', ['₹'], [['To Opening Stock', open], ['To Purchases', purchases], ['To Gross Profit', profit]], [['By Sales', sales], ['By Closing Stock', close]])] },
       { text: `6. Total assets = ${num(fixed)} + ${num(close)} + ${num(debtors)} + ${num(bank)} = ${inr(total)}. Shareholders’ funds = ${x(own)} × ${num(total)} = ${inr(funds)}. Reserves = ${inr(funds - capital)}.\n7. Long-term loan = ${num(total)} − ${num(funds)} − ${num(suppliers)} = ${inr(loan)}.\n**(b) Balance sheet**`, tables: [balanceSheet('Balance Sheet as at 31 March 2027', ['₹'], funding, assets)] },
-      { text: `**(c) Current ratio**\n(${num(close)} + ${num(debtors)} + ${num(bank)}) ÷ ${num(suppliers)} = ${num(close + debtors + bank)} ÷ ${num(suppliers)} = **${((close + debtors + bank) / suppliers).toFixed(2)}:1**.` },
+      { text: `**(c) Current ratio**\n(${num(close)} + ${num(debtors)} + ${num(bank)}) ÷ ${num(suppliers)} = ${num(close + debtors + bank)} ÷ ${num(suppliers)} = **${toDecimals((close + debtors + bank) / suppliers, 2)}:1**.` },
     ],
     guide: [
       step(1, `Cost of goods sold ${inr(cost)} and sales ${inr(sales)}`),

@@ -7,6 +7,7 @@
  * are the shared objective-paper ones (shared/objective); they are re-exported here so every Q20 file imports from
  * one place.
  */
+import { toDecimals } from '@/engine/math/round';
 import type { Difficulty, McqQuestion, Table } from '@/content/types';
 import { table } from '@/content/rich';
 import { formatRupees, isWhole, roundTo } from '@/engine/math/money';
@@ -80,7 +81,7 @@ function groupIndian(digits: string): string {
 
 /** A figure for a prompt or working: at most `dp` decimals, trailing zeros trimmed, Indian grouping. */
 export function fig(x: number, dp = 2): string {
-  const fixed = Math.abs(roundTo(x, dp)).toFixed(dp);
+  const fixed = toDecimals(Math.abs(roundTo(x, dp)), dp);
   const trimmed = fixed.includes('.') ? fixed.replace(/\.?0+$/, '') : fixed;
   const [whole = '0', frac] = trimmed.split('.');
   const body = `${groupIndian(whole)}${frac === undefined ? '' : `.${frac}`}`;
@@ -89,7 +90,7 @@ export function fig(x: number, dp = 2): string {
 
 /** A figure shown with exactly `dp` decimals and Indian grouping. */
 function fixedFig(x: number, dp: number): string {
-  const [whole = '0', frac] = roundTo(x, dp).toFixed(dp).split('.');
+  const [whole = '0', frac] = toDecimals(x, dp).split('.');
   return `${groupIndian(whole)}${frac === undefined ? '' : `.${frac}`}`;
 }
 
@@ -121,7 +122,7 @@ export const RUPEES_WHOLE: OptionFormat = {
 /** Options shown as percentages with two decimals. */
 export const PERCENT2: OptionFormat = {
   dp: 2,
-  text: (n) => `${roundTo(n, 2).toFixed(2)}%`,
+  text: (n) => `${toDecimals(n, 2)}%`,
   roundingNote: 'Rates in the options are rounded to two decimal places.',
 };
 

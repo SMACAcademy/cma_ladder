@@ -1,3 +1,4 @@
+import { toDecimals } from '@/engine/math/round';
 import { describe, expect, it } from 'vitest';
 import { LAMP, Q1, Q2, RATE, pack } from '@/content/C/C22.pack';
 import { templates } from '@/generators/C/C22';
@@ -31,7 +32,7 @@ describe('C22 topic pack', () => {
       expect(at(a, 0) - at(a, 4) - at(a, 5)).toBe(at(a, 6));
       expect(at(a, 6) - at(a, 7) - at(a, 8)).toBe(at(a, 9));
     }
-    expect((LAMP.fixedProduction / 1800).toFixed(2)).toBe('88.89');
-    expect((LAMP.fixedProduction / 2050).toFixed(2)).toBe('78.05');
+    expect(toDecimals(LAMP.fixedProduction / 1800, 2)).toBe('88.89');
+    expect(toDecimals(LAMP.fixedProduction / 2050, 2)).toBe('78.05');
   });
 });

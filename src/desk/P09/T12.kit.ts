@@ -1,4 +1,5 @@
 /** Shared by the written questions on linear programmes (T12 and T13): limits in symbols, plain checkpoints, and a table of corners. */
+import { toDecimals } from '@/engine/math/round';
 import type { Table } from '@/content/types';
 import type { Limit, Point } from '@/engine/operations/linear';
 import type { Checkpoint } from '../types';
@@ -30,7 +31,7 @@ export const cornerTable = (caption: string, heads: [string, string, string], [c
 
 /** 'x = 0, y = 60 and x = 40, y = 0': the two ends of a line on the axes. */
 export const endsText = (l: Limit): string => {
-  const f = (n: number) => (Number.isInteger(n) ? num(n) : n.toFixed(1));
+  const f = (n: number) => (Number.isInteger(n) ? num(n) : toDecimals(n, 1));
   return l.a === 0 ? `level at y = ${f(l.rhs / l.b)}` : l.b === 0 ? `upright at x = ${f(l.rhs / l.a)}` : `(0, ${f(l.rhs / l.b)}) and (${f(l.rhs / l.a)}, 0)`;
 };
 /** How the crossing of two lines is worked out. */

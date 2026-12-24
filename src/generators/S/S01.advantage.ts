@@ -1,4 +1,5 @@
 /** S01 templates on competitive advantage (c3): facts, one firm against its industry, and a choice among four firms, read from tables of returns. */
+import { toDecimals } from '@/engine/math/round';
 import { table } from '@/content/rich';
 import type { McqQuestion } from '@/content/types';
 import type { Template } from '../api';
@@ -23,7 +24,7 @@ const facts = factTemplate({ id: 'S01.true-of-advantage', conceptId: 'c3', diffi
 
 const YEARS = ['2022-23', '2023-24', '2024-25', '2025-26'] as const;
 const SUSTAINED = 'A lead is called sustained here if the firm was ahead of the average in all four years.';
-const show = (x: number) => `${x.toFixed(1)}%`;
+const show = (x: number) => `${toDecimals(x, 1)}%`;
 const returns = (q: McqQuestion): number[][] => (q.prompt.tables?.[0]?.rows ?? []).map((r) => r.slice(1).map((c) => Number.parseFloat(c)));
 const RETURN = 'Return means profit for the year as a percentage of capital employed.';
 
@@ -74,7 +75,7 @@ const against = computedTextTemplate({
       hints: ['Compare the two figures of each year, not one year with the next.'],
       working: YEARS.map((y, i) => {
         const gap = Math.round(((firm[i] as number) - (industry[i] as number)) * 10) / 10;
-        return { title: y, text: `${show(firm[i] as number)} against ${show(industry[i] as number)}: ${gap > 0 ? `ahead by ${gap.toFixed(1)} points` : gap < 0 ? `behind by ${(-gap).toFixed(1)} points` : 'level'}` };
+        return { title: y, text: `${show(firm[i] as number)} against ${show(industry[i] as number)}: ${gap > 0 ? `ahead by ${toDecimals(gap, 1)} points` : gap < 0 ? `behind by ${toDecimals(-gap, 1)} points` : 'level'}` };
       }),
       explanation: `${ANSWERS[kind]}. An advantage is a matter of comparison: whether the firm’s own return rises or falls does not decide it.`,
       correct: ANSWERS[kind],

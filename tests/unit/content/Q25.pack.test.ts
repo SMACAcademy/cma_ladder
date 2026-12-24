@@ -1,3 +1,4 @@
+import { toDecimals } from '@/engine/math/round';
 import { describe, expect, it } from 'vitest';
 import { pack } from '@/content/Q/Q25.pack';
 import { validatePack } from '@/content/schema';
@@ -257,19 +258,19 @@ describe('Q25 topic pack', () => {
       const q = pack.handwritten[n - 1] as McqQuestion;
       return q.options.find((o) => o.id === q.answer)?.text;
     };
-    expect(answer(1)).toBe(Math.sqrt(0.9 * 0.4).toFixed(2));
+    expect(answer(1)).toBe(toDecimals(Math.sqrt(0.9 * 0.4), 2));
     // y = 12 + 0.5x and x = 4 + 1.2y share the point of means.
-    expect(answer(2)).toBe((4 + 1.2 * 40).toFixed(2));
-    expect(answer(3)).toBe((((-4) * -4 - 16 * -2) / (1 * -4 - 5 * -2)).toFixed(2));
-    expect(answer(4)).toBe(((1.6 * 5) / 2).toFixed(2));
-    expect(answer(5)).toBe(`−${Math.sqrt((3 / 4) * (1 / 3)).toFixed(2)}`);
-    expect(answer(6)).toBe((45 / 50).toFixed(2));
-    expect(answer(7)).toBe(((0.8 * 9) / 25).toFixed(2));
+    expect(answer(2)).toBe(toDecimals(4 + 1.2 * 40, 2));
+    expect(answer(3)).toBe(toDecimals(((-4) * -4 - 16 * -2) / (1 * -4 - 5 * -2), 2));
+    expect(answer(4)).toBe(toDecimals((1.6 * 5) / 2, 2));
+    expect(answer(5)).toBe(`−${toDecimals(Math.sqrt((3 / 4) * (1 / 3)), 2)}`);
+    expect(answer(6)).toBe(toDecimals(45 / 50, 2));
+    expect(answer(7)).toBe(toDecimals((0.8 * 9) / 25, 2));
     const xs = [1, 2, 3, 4, 5];
     const ys = [2, 5, 4, 7, 7];
     const sxy = xs.reduce((a, x, i) => a + (x - 3) * ((ys[i] as number) - 5), 0);
     const sxx = xs.reduce((a, x) => a + (x - 3) ** 2, 0);
-    expect(answer(8)).toBe((5 + (sxy / sxx) * (6 - 3)).toFixed(2));
+    expect(answer(8)).toBe(toDecimals(5 + (sxy / sxx) * (6 - 3), 2));
   });
 
   it('hand-written answer letters are not bunched on one letter', () => {

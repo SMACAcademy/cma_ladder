@@ -1,4 +1,5 @@
 /** C08 shared pieces: stock movements that give whole prices, how they are printed, and how they are read again. */
+import { toDecimals } from '@/engine/math/round';
 import type { McqQuestion, Table } from '@/content/types';
 import { table } from '@/content/rich';
 import type { Rng } from '../rng';
@@ -6,7 +7,7 @@ import { count, readNumber, rupees, type OptionFormat } from './costing.shared';
 import type { Item } from './C07.shared';
 
 /** A price for one unit, in rupees and paise. */
-export const RATE: OptionFormat = { dp: 2, text: (n) => `₹ ${n.toFixed(2)}`, roundingNote: 'Prices in the options are rounded to two decimal places.' };
+export const RATE: OptionFormat = { dp: 2, text: (n) => `₹ ${toDecimals(n, 2)}`, roundingNote: 'Prices in the options are rounded to two decimal places.' };
 
 export const RETURN_RULE = 'Goods returned to store come in at the price at which they were issued and take their place after the stock then in hand.';
 export const MOVING = 'A new average is worked out after every receipt.';

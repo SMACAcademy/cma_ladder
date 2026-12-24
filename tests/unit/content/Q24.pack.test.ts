@@ -1,3 +1,4 @@
+import { toDecimals } from '@/engine/math/round';
 import { describe, expect, it } from 'vitest';
 import { blueprintOf } from '@/content/blueprint';
 import { pack } from '@/content/Q/Q24.pack';
@@ -85,7 +86,7 @@ function packStrings(): string[] {
 }
 
 const answerOf = (q: McqQuestion) => q.options.find((o) => o.id === q.answer)?.text;
-const round = (x: number, dp: number) => (Math.round(x * 10 ** dp + 1e-9) / 10 ** dp).toFixed(dp);
+const round = (x: number, dp: number) => toDecimals(Math.round(x * 10 ** dp + 1e-9) / 10 ** dp, dp);
 const minus = (s: string) => s.replace('-', '−');
 
 describe('Q24 topic pack', () => {
@@ -150,7 +151,7 @@ describe('Q24 topic pack', () => {
     expect(n(total[6])).toBe(sum(dx.map((d, i) => d * (dy[i] as number))));
     const r = sum(dx.map((d, i) => d * (dy[i] as number))) / Math.sqrt(sum(dx.map((d) => d * d)) * sum(dy.map((d) => d * d)));
     const why = pack.lesson.find((b) => b.type === 'why');
-    expect(why?.type === 'why' ? why.md : '').toContain(minus(r.toFixed(2)));
+    expect(why?.type === 'why' ? why.md : '').toContain(minus(toDecimals(r, 2)));
   });
 
   it('the worked tie example gives 0.686', () => {
@@ -267,7 +268,7 @@ describe('Q24 topic pack', () => {
     expect(a(7)).toBe(round(Math.sqrt((2 * 8 - 11) / 11), 2));
     expect(a(8)).toBe(round((16 / (0.8 * Math.sqrt(25))) ** 2, 2));
     expect(a(9)).toBe(round((25 + 16 - 9) / (2 * 5 * 4), 2));
-    expect(a(10)).toBe(minus((-Math.sqrt(0.81)).toFixed(2)));
+    expect(a(10)).toBe(minus(toDecimals(-Math.sqrt(0.81), 2)));
     expect(answerOf(checks[0] as McqQuestion)).toBe(round(1 - (6 * 8) / 120, 3));
     expect(answerOf(checks[1] as McqQuestion)).toBe(`${Math.round(0.8 * 0.8 * 100)}%`);
   });

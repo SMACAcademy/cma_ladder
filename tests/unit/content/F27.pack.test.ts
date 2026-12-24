@@ -1,3 +1,4 @@
+import { toDecimals } from '@/engine/math/round';
 import { describe, expect, it } from 'vitest';
 import { CA, CORE, FACE, LIMITS, NET, OCL, PAPER, pack } from '@/content/F/F27.pack';
 import { templates } from '@/generators/F/F27';
@@ -9,12 +10,12 @@ describe('F27 topic pack', () => {
   it('the figures of the lesson', () => {
     expect([200 + 160 + 40, 90 + 30]).toEqual([CA, OCL]);
     expect([...LIMITS]).toEqual([0.75 * 280, 300 - 120, 0.75 * (CA - CORE) - 120]);
-    expect(LIMITS.map((x) => (CA / (OCL + x)).toFixed(2))).toEqual(['1.21', '1.33', '1.67']);
+    expect(LIMITS.map((x) => toDecimals(CA / (OCL + x), 2))).toEqual(['1.21', '1.33', '1.67']);
     expect(FACE * 0.98 - 100_000).toBe(NET);
     expect(PAPER).toBeCloseTo((5 / 195) * 300, 6);
     // The lesson checks: more creditors, and dearer rating.
     expect(0.75 * CA - 110 - 30).toBe(160);
-    expect(((6 / 194) * 300).toFixed(1)).toBe('9.3');
+    expect(toDecimals((6 / 194) * 300, 1)).toBe('9.3');
   });
 
   it('figures set by the Reserve Bank carry their date', () => {

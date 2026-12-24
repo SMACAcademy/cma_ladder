@@ -2,6 +2,7 @@
  * T11 figure templates: normal and standard time, output and workers, the number of observations, work sampling, the
  * saving of a better method, and machines for one worker. Each `check` reads the printed question and works another way.
  */
+import { toDecimals } from '@/engine/math/round';
 import type { McqQuestion } from '@/content/types';
 import { table } from '@/content/rich';
 import { machinesPerWorker, normalTime, readingsNeeded, sampleError, samplesNeeded, samplingStandard, standardOfShift, standardTime, studyOf } from '@/engine/operations/workstudy';
@@ -269,7 +270,7 @@ const workers = figureTemplate({
       text: `${pickFirm(rng)} must make ${count(units)} ${many} a month. The normal time of one is ${plain(n)} minutes, and the allowance is ${rest}% of normal time. The month has ${days} days of 8 hours, and workers are absent for ${away}% of the time. How many workers must be on the list?`,
       conventions: ['Workers keep to the standard time. Round up to whole workers.'],
       hints: ['How many hours of standard time are needed? How many hours does one worker really come?'],
-      working: [{ title: 'Standard hours', text: `${plain(n)} × ${plain(1 + rest / 100)} = ${plain(s, 3)} minutes. ${count(units)} × ${plain(s, 3)} ÷ 60 = ${count(Math.round((units * s) / 60))} hours` }, { title: 'Hours of one worker', text: `${days} × 8 × ${100 - away}% = ${plain(hours)}` }, { title: 'Workers', text: `${count(Math.round((units * s) / 60))} ÷ ${plain(hours)} = ${exact.toFixed(2)}, rounded up: ${need}` }],
+      working: [{ title: 'Standard hours', text: `${plain(n)} × ${plain(1 + rest / 100)} = ${plain(s, 3)} minutes. ${count(units)} × ${plain(s, 3)} ÷ 60 = ${count(Math.round((units * s) / 60))} hours` }, { title: 'Hours of one worker', text: `${days} × 8 × ${100 - away}% = ${plain(hours)}` }, { title: 'Workers', text: `${count(Math.round((units * s) / 60))} ÷ ${plain(hours)} = ${toDecimals(exact, 2)}, rounded up: ${need}` }],
       explanation: `The month needs ${count(Math.round((units * s) / 60))} standard hours. A worker is there for ${plain(hours)} hours, so ${need} must be on the list.`,
       answer: need,
       errors: [
@@ -551,7 +552,7 @@ const machines = figureTemplate({
       text: `At ${pickFirm(rng)}, one worker looks after several equal ${rng.pick(TENDED)}. Unloading and loading a machine takes ${load} seconds, in which it stands still. Then it runs by itself for ${run} seconds, and the worker walks to the next one in ${walk} seconds. How many machines can the worker look after at most, so that no machine ever waits?`,
       conventions: ['The worker goes round the machines in a fixed order, and all times are constant.'],
       hints: ['For how long is one machine busy in a cycle? For how long does one machine keep the worker busy?'],
-      working: [{ title: 'Cycle of a machine', text: `${load} + ${run} = ${load + run} seconds` }, { title: 'Worker’s time for one machine', text: `${load} + ${walk} = ${load + walk} seconds` }, { title: 'Machines', text: `${load + run} ÷ ${load + walk} = ${exact.toFixed(2)}, rounded down: ${n}` }],
+      working: [{ title: 'Cycle of a machine', text: `${load} + ${run} = ${load + run} seconds` }, { title: 'Worker’s time for one machine', text: `${load} + ${walk} = ${load + walk} seconds` }, { title: 'Machines', text: `${load + run} ÷ ${load + walk} = ${toDecimals(exact, 2)}, rounded down: ${n}` }],
       explanation: `A round over ${n} machines takes ${n * (load + walk)} seconds, which is within the ${load + run} seconds of a machine’s cycle. With ${n + 1}, a round would take ${(n + 1) * (load + walk)} seconds, and machines would wait.`,
       answer: n,
       errors: [

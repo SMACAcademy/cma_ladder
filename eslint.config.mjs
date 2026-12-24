@@ -85,6 +85,22 @@ function layering(dir, forbid, { allowDexie = false, exceptions = [] } = {}) {
 
 const all = (...layers) => LAYERS.filter((l) => !layers.includes(l));
 
+/** Dynamic import() and require() would bypass the static layering rules. */
+const NO_DYNAMIC_IMPORT = {
+  selector: 'ImportExpression',
+  message: 'Dynamic import() bypasses the layering rules. Lazy loading goes through src/generated/catalogue.ts.',
+};
+
+const NO_REQUIRE = {
+  selector: "CallExpression[callee.name='require']",
+  message: 'require() bypasses the layering rules. Lazy loading goes through src/generated/catalogue.ts.',
+};
+/** Ends in 5 at the last place: 4.35.toFixed(1) is '4.3', where a student writes 4.4. */
+const NO_TO_FIXED = {
+  selector: "CallExpression[callee.property.name='toFixed']",
+  message: "Use toDecimals(n, places) from '@/engine/math/round', which rounds halves up.",
+};
+
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
@@ -210,18 +226,21 @@ const eslintConfig = defineConfig([
     rules: {
       'no-restricted-syntax': [
         'error',
-        {
-          selector: 'ImportExpression',
-          message:
-            'Dynamic import() bypasses the layering rules. Lazy loading goes through src/generated/catalogue.ts.',
-        },
-        {
-          selector: "CallExpression[callee.name='require']",
-          message:
-            'require() bypasses the layering rules. Lazy loading goes through src/generated/catalogue.ts.',
-        },
+        NO_DYNAMIC_IMPORT,
+        NO_REQUIRE,
       ],
     },
+  },
+
+  // Printed figures round halves up. (For these files, this list replaces the one above.)
+  {
+    files: ['src/content/**/*.{ts,tsx}', 'src/generators/**/*.{ts,tsx}'],
+    ignores: ['src/generators/harness.ts'],
+    rules: { 'no-restricted-syntax': ['error', NO_DYNAMIC_IMPORT, NO_REQUIRE, NO_TO_FIXED] },
+  },
+  {
+    files: ['src/desk/**/*.{ts,tsx}'],
+    rules: { 'no-restricted-syntax': ['error', NO_TO_FIXED] },
   },
 ]);
 

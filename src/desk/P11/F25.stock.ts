@@ -1,4 +1,5 @@
 /** F25.d1: a bulk offer against economic lots, with the cost of funds. F25.d2: a new policy by value of use. F25.d3: just in time. */
+import { toDecimals } from '@/engine/math/round';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
 import { agrees, clean, figure, grab, inr, noted, num, pickCompany, rupeeCheck, statement, step, unitCheck, unitsFor } from './F23.kit';
@@ -32,7 +33,7 @@ function buildOffer(rng: Rng): DeskSheet | null {
   const money = (big / 2) * cheap - (lot / 2) * price;
   if (!clean(o0, o1, c0, c1, off, money) || more <= 0 || diff < 3000 || diff > 1.5 * more) return null;
   const take = off > more;
-  const p2 = (x: number) => `₹ ${x.toFixed(2)}`;
+  const p2 = (x: number) => `₹ ${toDecimals(x, 2)}`;
 
   return {
     prompt: {
@@ -107,7 +108,7 @@ function buildClass(rng: Rng): DeskSheet | null {
   if (!clean(s0, ...parts, saved) || rank[0]!.price === Math.max(...prices)) return null;
   const vital = cls[2].find((x) => !/paper|bars/.test(x.name));
   if (!vital) return null;
-  const pct = (x: number) => ((x / total) * 100).toFixed(1);
+  const pct = (x: number) => toDecimals((x / total) * 100, 1);
   const list = (c: readonly { name: string }[]) => c.map((r) => r.name.toLowerCase()).join(' and ');
 
   return {
@@ -209,7 +210,7 @@ function buildJit(rng: Rng): DeskSheet | null {
         ],
       },
       { text: go ? `The company should go ahead: the plan brings ${inr(diff)} a year, and ${inr(s0 - s1)} of cash comes in once.` : `On these figures the company should not go ahead: the plan costs ${inr(diff)} a year more than it saves. Fewer stops, or a small safety stock, might turn the result.` },
-      { text: `**(c) Stops that the plan can bear**\n${inr(saved - extra)} is left before stops. ${inr(saved - extra)} ÷ ${inr(each)} = ${((saved - extra) / each).toFixed(2)}. So the plan bears ${cap === 0 ? 'no stop at all' : cap === 1 ? 'one stop a year' : `${cap} stops a year`} at most.` },
+      { text: `**(c) Stops that the plan can bear**\n${inr(saved - extra)} is left before stops. ${inr(saved - extra)} ÷ ${inr(each)} = ${toDecimals((saved - extra) / each, 2)}. So the plan bears ${cap === 0 ? 'no stop at all' : cap === 1 ? 'one stop a year' : `${cap} stops a year`} at most.` },
       { text: '**(d) What must be in place**\n1. Few, dependable suppliers, close enough to deliver every day, with long contracts.\n2. Material that is right the first time, as there is no spare stock to replace a faulty lot.\n3. A steady production plan that the supplier knows in advance.\nOther sound points: quick change of tools between products, workers who can stop and solve a problem at once, safe roads, and a second source for vital items.' },
     ],
     guide: [

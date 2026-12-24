@@ -5,6 +5,7 @@
  * meeting point, are recorded and must all appear. Text checks hold the review's
  * corrections.
  */
+import { toDecimals } from '@/engine/math/round';
 import { describe, expect, it } from 'vitest';
 import type { McqQuestion } from '@/content/types';
 import { buildQuestion } from '@/generators/api';
@@ -25,7 +26,7 @@ const num = (s: string | undefined) => Number(/\d[\d,]*(\.\d+)?/.exec(s ?? '')?.
 const answerText = (q: McqQuestion) => q.options.find((o) => o.id === q.answer)?.text ?? '';
 const optionText = (q: McqQuestion, id: string) => q.options.find((o) => o.id === id)?.text ?? '';
 function checkNumeric(q: McqQuestion, answer: number, slips: Record<string, number>, dp = 0) {
-  const r = (x: number) => Number(x.toFixed(dp));
+  const r = (x: number) => Number(toDecimals(x, dp));
   expect(num(answerText(q)), `${q.id} answer`).toBeCloseTo(r(answer), 6);
   for (const e of q.errors) {
     const named = slips[e.mistake];
@@ -85,7 +86,7 @@ describe('E06 probe', () => {
         const v = num(optionText(f, e.value));
         if (/Multiplied the last/.test(e.mistake)) expect(v).toBe((rows[p - 1] as number) * p);
         if (/Left the last/.test(e.mistake)) expect(v).toBe(sum - (rows[p - 1] as number));
-        if (/Gave average/.test(e.mistake)) expect(v).toBe(Number((sum / p).toFixed(0)));
+        if (/Gave average/.test(e.mistake)) expect(v).toBe(Number(toDecimals(sum / p, 0)));
       }
       expect(num(answerText(f))).toBe(sum);
     }

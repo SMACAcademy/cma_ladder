@@ -3,6 +3,7 @@
  * multiplies the terms out one by one from the printed question and adds them, instead of using
  * a × r^(n − 1) or the sum formula.
  */
+import { toDecimals } from '@/engine/math/round';
 import type { McqQuestion } from '@/content/types';
 import { rich, table } from '@/content/rich';
 import { roundTo } from '@/engine/math/money';
@@ -401,8 +402,8 @@ export const gpGrowthTotalTemplate: Template<McqQuestion> = {
     if (ans === null) return null;
     const who = person(rng);
     const text = rng.pick([
-      `A dairy cooperative in ${rng.pick(TOWNS)} collected the number of litres of milk shown in year 1. Collection rises by the stated percentage every year. What is the total collected over the years shown? Take (${growth})^${n} = ${factor.toFixed(4)}.`,
-      `${who} starts a small printing unit that makes the number of cartons shown in year 1, and output grows by the stated percentage each year. How many cartons are made in all over the years shown? Take (${growth})^${n} = ${factor.toFixed(4)}.`,
+      `A dairy cooperative in ${rng.pick(TOWNS)} collected the number of litres of milk shown in year 1. Collection rises by the stated percentage every year. What is the total collected over the years shown? Take (${growth})^${n} = ${toDecimals(factor, 4)}.`,
+      `${who} starts a small printing unit that makes the number of cartons shown in year 1, and output grows by the stated percentage each year. How many cartons are made in all over the years shown? Take (${growth})^${n} = ${toDecimals(factor, 4)}.`,
     ]);
     return numericMcq(rng, {
       prompt: rich(text, [table(['Year 1', 'Growth each year', 'Years'], [[count(base), `${g}%`, String(n)]])]),
@@ -410,7 +411,7 @@ export const gpGrowthTotalTemplate: Template<McqQuestion> = {
       hints: [`The yearly figures form a GP with ratio ${growth}.`, 'Sum = a(r^n − 1) ÷ (r − 1), and r − 1 is the growth as a decimal.'],
       working: [
         { title: 'Ratio', text: `r = 1 + ${g / 100} = ${growth}` },
-        { title: 'Total', text: `${count(base)} × (${factor.toFixed(4)} − 1) ÷ ${g / 100} = ${count(ans)} (to the nearest whole number)` },
+        { title: 'Total', text: `${count(base)} × (${toDecimals(factor, 4)} − 1) ÷ ${g / 100} = ${count(ans)} (to the nearest whole number)` },
       ],
       explanation: `The yearly figures grow by ${g}% each, a GP with ratio ${growth}; over ${n} years they add up to about ${count(ans)}.`,
       answer: ans,

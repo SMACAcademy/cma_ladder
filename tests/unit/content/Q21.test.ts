@@ -1,3 +1,4 @@
+import { toDecimals } from '@/engine/math/round';
 import { describe, expect, it } from 'vitest';
 import type { Difficulty, McqQuestion, OptionId } from '@/content/types';
 import { buildQuestion, type Template } from '@/generators/api';
@@ -257,7 +258,7 @@ describe('Q21 dispersion generators', () => {
       let xs = data(q);
       const L = Math.max(...xs);
       const S = Math.min(...xs);
-      expect(answerText(q)).toBe(`${round2(((L - S) / (L + S)) * 100).toFixed(2)}%`);
+      expect(answerText(q)).toBe(`${toDecimals(round2(((L - S) / (L + S)) * 100), 2)}%`);
       // The extremes are never first or last in the list, so the key slip is a real one.
       expect([xs[0], xs.at(-1)]).not.toContain(L);
       expect([xs[0], xs.at(-1)]).not.toContain(S);
@@ -266,10 +267,10 @@ describe('Q21 dispersion generators', () => {
       xs = data(q);
       const m = mean(xs);
       expect(Number.isInteger(m)).toBe(true);
-      expect(answerText(q)).toBe(round2(xs.reduce((a, x) => a + Math.abs(x - m), 0) / xs.length).toFixed(2));
+      expect(answerText(q)).toBe(toDecimals(round2(xs.reduce((a, x) => a + Math.abs(x - m), 0) / xs.length), 2));
 
       q = build('Q21.sd-raw-data', seed);
-      expect(answerText(q)).toBe(round2(popSd(data(q))).toFixed(2));
+      expect(answerText(q)).toBe(toDecimals(round2(popSd(data(q))), 2));
     }
   });
 
@@ -297,12 +298,12 @@ describe('Q21 dispersion generators', () => {
         }
         return NaN;
       };
-      expect(answerText(q)).toBe(round2((quartile((3 * N) / 4) - quartile(N / 4)) / 2).toFixed(2));
+      expect(answerText(q)).toBe(toDecimals(round2((quartile((3 * N) / 4) - quartile(N / 4)) / 2), 2));
 
       q = build('Q21.sd-step-deviation-grouped', seed);
       table = rows(q).map((r) => ({ lo: num(r[0]), up: num((r[0] ?? '').split('–')[1]), f: num(r[1]) }));
       const all = table.flatMap((r) => Array.from({ length: r.f }, () => (r.lo + r.up) / 2));
-      expect(answerText(q)).toBe(round2(popSd(all)).toFixed(2));
+      expect(answerText(q)).toBe(toDecimals(round2(popSd(all)), 2));
     }
   });
 
@@ -317,7 +318,7 @@ describe('Q21 dispersion generators', () => {
         const w = s * Math.sqrt(n / (n - 1));
         return [m, ...Array.from({ length: n - 1 }, (_, i) => (i % 2 === 0 ? m - w : m + w))];
       });
-      expect(answerText(q)).toBe(round2(popSd(pooled)).toFixed(2));
+      expect(answerText(q)).toBe(toDecimals(round2(popSd(pooled)), 2));
     }
   });
 
@@ -330,7 +331,7 @@ describe('Q21 dispersion generators', () => {
       const n = Number(/(\d+) (?:students|parcels|days|players)/.exec(t)?.[1]);
       const sx = n * m - a + b;
       const sxx = n * (s * s + m * m) - a * a + b * b;
-      expect(answerText(q)).toBe(round2(Math.sqrt(sxx / n - (sx / n) ** 2)).toFixed(2));
+      expect(answerText(q)).toBe(toDecimals(round2(Math.sqrt(sxx / n - (sx / n) ** 2)), 2));
     }
   });
 

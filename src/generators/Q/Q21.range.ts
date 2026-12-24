@@ -3,6 +3,7 @@
  * printed question and works the measure out by another route (class boundaries from the gap
  * between classes, quartiles by walking the ogive, or the coefficient rebuilt from the answer).
  */
+import { toDecimals } from '@/engine/math/round';
 import type { McqQuestion } from '@/content/types';
 import { rich, table } from '@/content/rich';
 import { isWhole } from '@/engine/math/money';
@@ -74,9 +75,9 @@ export const rangeCoefficientTemplate: Template<McqQuestion> = {
       hints: ['Find the largest value L and the smallest value S first.', 'Coefficient of range = (L − S) ÷ (L + S) × 100.'],
       working: [
         { title: 'Extremes', text: `Largest L = ${L}; smallest S = ${S}` },
-        { title: 'Coefficient of range', text: `(${L} − ${S}) ÷ (${L} + ${S}) × 100 = ${fig(L - S)} ÷ ${fig(L + S)} × 100 = ${answer.toFixed(2)}%` },
+        { title: 'Coefficient of range', text: `(${L} − ${S}) ÷ (${L} + ${S}) × 100 = ${fig(L - S)} ÷ ${fig(L + S)} × 100 = ${toDecimals(answer, 2)}%` },
       ],
-      explanation: `The range is ${fig(L)} − ${fig(S)} = ${fig(L - S)}. As a share of L + S = ${fig(L + S)}, it gives a coefficient of range of ${answer.toFixed(2)}%.`,
+      explanation: `The range is ${fig(L)} − ${fig(S)} = ${fig(L - S)}. As a share of L + S = ${fig(L + S)}, it gives a coefficient of range of ${toDecimals(answer, 2)}%.`,
       answer,
       errors: [
         err((Math.abs(first - last) / (first + last)) * 100, 'Took the first and last figures in the list as the extremes.', `The range uses the largest (${L}) and smallest (${S}) values, wherever they sit in the list.`, true),
@@ -153,9 +154,9 @@ export const rangeGroupedTemplate: Template<McqQuestion> = {
       hints: ['The classes are inclusive, so each boundary is half a unit beyond its limit.', 'Coefficient of range = (L − S) ÷ (L + S) × 100, with L and S the outer class boundaries.'],
       working: [
         { title: 'Outer boundaries', text: `Lowest boundary S = ${s} − 0.5 = ${fig(LB)}; highest boundary L = ${s + k * w - 1} + 0.5 = ${fig(UB)}` },
-        { title: 'Coefficient of range', text: `(${fig(UB)} − ${fig(LB)}) ÷ (${fig(UB)} + ${fig(LB)}) × 100 = ${answer.toFixed(2)}%` },
+        { title: 'Coefficient of range', text: `(${fig(UB)} − ${fig(LB)}) ÷ (${fig(UB)} + ${fig(LB)}) × 100 = ${toDecimals(answer, 2)}%` },
       ],
-      explanation: `Between the class boundaries ${fig(LB)} and ${fig(UB)} the range is ${fig(UB - LB)}, so the coefficient of range is ${answer.toFixed(2)}%.`,
+      explanation: `Between the class boundaries ${fig(LB)} and ${fig(UB)} the range is ${fig(UB - LB)}, so the coefficient of range is ${toDecimals(answer, 2)}%.`,
       answer,
       errors: [
         err(((k * w - 1) / (UB + LB)) * 100, 'Used the class limits instead of the class boundaries.', `The range is measured between class boundaries: ${fig(LB)} and ${fig(UB)}, not ${s} and ${s + k * w - 1}.`, true),
@@ -304,8 +305,8 @@ export const qdCoefficientTemplate: Template<McqQuestion> = {
       prompt: rich(`${scene.text(rng)} Find the coefficient of quartile deviation.`, [quartileTable(q1, md, q3)]),
       conventions: [PCT_DP2],
       hints: ['Coefficient of quartile deviation = (Q3 − Q1) ÷ (Q3 + Q1) × 100.'],
-      working: [{ title: 'Coefficient', text: `(${fig(q3)} − ${fig(q1)}) ÷ (${fig(q3)} + ${fig(q1)}) × 100 = ${fig(q3 - q1)} ÷ ${fig(q3 + q1)} × 100 = ${answer.toFixed(2)}%` }],
-      explanation: `The coefficient compares the gap between the quartiles with their sum: ${answer.toFixed(2)}%.`,
+      working: [{ title: 'Coefficient', text: `(${fig(q3)} − ${fig(q1)}) ÷ (${fig(q3)} + ${fig(q1)}) × 100 = ${fig(q3 - q1)} ÷ ${fig(q3 + q1)} × 100 = ${toDecimals(answer, 2)}%` }],
+      explanation: `The coefficient compares the gap between the quartiles with their sum: ${toDecimals(answer, 2)}%.`,
       answer,
       errors: [
         err(((q3 - q1) / 2 / (q3 + q1)) * 100, 'Put the quartile deviation, not Q3 − Q1, over Q3 + Q1.', 'The halves cancel: (Q3 − Q1) ÷ 2 over (Q3 + Q1) ÷ 2 is (Q3 − Q1) ÷ (Q3 + Q1).', true),

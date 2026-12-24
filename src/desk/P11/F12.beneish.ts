@@ -1,12 +1,13 @@
 /** F12.d2: Beneish's score from two years of accounts: four figures to work out, four given, and what the warning means. */
+import { toDecimals } from '@/engine/math/round';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
 import { BENEISH as W, beneishScore, beneishWarns } from '@/engine/finance/statements';
 import { agrees, figure, given, inr, num, percentCheck, pickFirm, plainCheck, rupeeCheck, step, unitsFor } from './F10.kit';
 
 const near = (x: number) => Math.abs(x - Math.round(x)) < 1e-6;
-const two = (x: number) => `${x < 0 ? '−' : ''}${Math.abs(x).toFixed(2)}`;
-const three = (x: number) => `${x < 0 ? '−' : ''}${Math.abs(x).toFixed(3)}`;
+const two = (x: number) => `${x < 0 ? '−' : ''}${toDecimals(Math.abs(x), 2)}`;
+const three = (x: number) => `${x < 0 ? '−' : ''}${toDecimals(Math.abs(x), 3)}`;
 
 function build(rng: Rng): DeskSheet | null {
   const firm = pickFirm(rng);
@@ -40,7 +41,7 @@ function build(rng: Rng): DeskSheet | null {
 
   return {
     prompt: {
-      text: `An auditor wants to test the accounts of ${firm}, a manufacturer, by Beneish’s model. Four of the eight figures are ready: asset quality index ${other.aqi.toFixed(2)}, depreciation index ${other.depi.toFixed(2)}, index of selling and office expenses ${other.sgai.toFixed(2)}, and leverage index ${other.lvgi.toFixed(2)}.\n(a) Work out the four other figures.\n(b) Work out the M-score, and say on which side of the cut-off it lies.\n(c) What should the auditor do now, and what may **not** be concluded? Answer in three or four lines.`,
+      text: `An auditor wants to test the accounts of ${firm}, a manufacturer, by Beneish’s model. Four of the eight figures are ready: asset quality index ${toDecimals(other.aqi, 2)}, depreciation index ${toDecimals(other.depi, 2)}, index of selling and office expenses ${toDecimals(other.sgai, 2)}, and leverage index ${toDecimals(other.lvgi, 2)}.\n(a) Work out the four other figures.\n(b) Work out the M-score, and say on which side of the cut-off it lies.\n(c) What should the auditor do now, and what may **not** be concluded? Answer in three or four lines.`,
       tables: [given('From the accounts', ['Last year', 'This year'], [['Net sales', s0, s1], ['Cost of goods sold', c0, c1], ['Trade debtors at the year end', d0, d1], ['Profit from continuing business', '—', num(profit)], ['Net operating cash', '—', num(cash)], ['Total assets at the year end', '—', num(assets)]])],
     },
     conventions: [
@@ -56,11 +57,11 @@ function build(rng: Rng): DeskSheet | null {
       plainCheck('top', 'Weighted figures added up, before −4.84, multiplied by 100 (enter 285 for 2.85)', top100, 'Two of the eight weights are below nil.', (o) => 100 * (beneishScore({ dsri: (o.dsri ?? 0) / 100, gmi: (o.gmi ?? 0) / 100, sgi: (o.sgi ?? 0) / 100, tata: (o.tata ?? 0) / 100, ...other }) + 4.84), 1),
     ],
     answer: [
-      { text: `**(a) The four figures**\n1. Receivables: (${num(d1)} ÷ ${num(s1)}) ÷ (${num(d0)} ÷ ${num(s0)}) = ${(dsri / 100).toFixed(2)}, or ${dsri}%.\n2. Gross margin: last year ${m0}% and this year ${m1}% of sales. ${m0} ÷ ${m1} = ${(gmi / 100).toFixed(2)}, or ${Math.round(gmi)}%.\n3. Sales growth: ${num(s1)} ÷ ${num(s0)} = ${(sgi / 100).toFixed(2)}, or ${sgi}%.\n4. Accruals: ${num(profit)} − ${num(cash)} = ${inr(accruals)}. Divided by ${num(assets)}, this is ${(tata / 100).toFixed(2)}, or ${tata}%.` },
+      { text: `**(a) The four figures**\n1. Receivables: (${num(d1)} ÷ ${num(s1)}) ÷ (${num(d0)} ÷ ${num(s0)}) = ${toDecimals(dsri / 100, 2)}, or ${dsri}%.\n2. Gross margin: last year ${m0}% and this year ${m1}% of sales. ${m0} ÷ ${m1} = ${toDecimals(gmi / 100, 2)}, or ${Math.round(gmi)}%.\n3. Sales growth: ${num(s1)} ÷ ${num(s0)} = ${toDecimals(sgi / 100, 2)}, or ${sgi}%.\n4. Accruals: ${num(profit)} − ${num(cash)} = ${inr(accruals)}. Divided by ${num(assets)}, this is ${toDecimals(tata / 100, 2)}, or ${tata}%.` },
       { text: '**(b) The M-score**', tables: [{
         caption: 'M-score',
         head: ['Figure', 'Value', 'Weight', 'Product'],
-        rows: [...rows.map(([l, x, w, shown]) => [l, x.toFixed(2), shown, three(x * w)]), ['**Weighted figures**', '', '', `**${two(top)}**`], ['Constant', '', '', '−4.84'], ['**M-score**', '', '', `**${two(m)}**`]],
+        rows: [...rows.map(([l, x, w, shown]) => [l, toDecimals(x, 2), shown, three(x * w)]), ['**Weighted figures**', '', '', `**${two(top)}**`], ['Constant', '', '', '−4.84'], ['**M-score**', '', '', `**${two(m)}**`]],
       }] },
       { text: `The weighted figures come to ${two(top)} (${top100} when multiplied by 100), so M = −4.84 + ${two(top)} = **${two(m)}**. This is ${warns ? 'greater than −1.78, so the model **gives a warning**' : 'smaller than −1.78, so the model **gives no warning**'}.` },
       { text: warns
@@ -68,9 +69,9 @@ function build(rng: Rng): DeskSheet | null {
         : '**(c) What to do**\nThe auditor can go on with the usual tests. The model gives no reason for special ones. Figures that moved most since last year still deserve a question.\nIt may **not** be concluded that the accounts are right. The model misses some cases, and it knows nothing of false stock or of hidden debts. It lowers the suspicion, and it does not replace the audit.' },
     ],
     guide: [
-      step(1, `Index of receivables of ${(dsri / 100).toFixed(2)}`),
-      step(1, `Gross margin index of ${(gmi / 100).toFixed(2)}, with last year above the line`),
-      step(0.5, `Sales growth index of ${(sgi / 100).toFixed(2)}`),
+      step(1, `Index of receivables of ${toDecimals(dsri / 100, 2)}`),
+      step(1, `Gross margin index of ${toDecimals(gmi / 100, 2)}, with last year above the line`),
+      step(0.5, `Sales growth index of ${toDecimals(sgi / 100, 2)}`),
       step(1, `Accruals of ${inr(accruals)}, or ${tata}% of total assets`),
       step(1, `M-score of ${two(m)}, with all signs right`),
       step(1, `Right side of the cut-off: ${warns ? 'a warning' : 'no warning'}`),

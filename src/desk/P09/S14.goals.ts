@@ -1,4 +1,5 @@
 /** S14.d2: a head of division turns down a good project; then the two agency problems, ways to pay, or key results and indicators. */
+import { toDecimals } from '@/engine/math/round';
 import { sceneUnit, type Part } from './S01.kit';
 
 interface Division {
@@ -23,7 +24,7 @@ interface Division {
   figure2: string;
 }
 
-const lakh = (n: number) => `₹ ${n % 1 === 0 ? n : n.toFixed(2).replace(/0$/, '')} lakh`;
+const lakh = (n: number) => `₹ ${n % 1 === 0 ? n : toDecimals(n, 2).replace(/0$/, '')} lakh`;
 
 const DIVISIONS: Division[] = [
   { name: 'Ujjwal Lamps', head: 'Farida', capital: 80, profit: 20, invest: 20, gain: 3.6, cost: 12, opening: 'Farida leads the street lamp division of Ujjwal Lamps. Farida’s bonus depends only on the division’s return on capital.', hidden: 'an applicant for a post as head conceals that the last division closed because of faulty lamps', careless: 'a head insures nothing and stores lamps in a damp hall, as the group pays for any damage', tempt: 'enter January’s sales in December', field: 'reliable lamps', figure: 'the share of lamps that fail within a year', field2: 'content towns', figure2: 'the share of towns that order again' },
@@ -34,24 +35,24 @@ const DIVISIONS: Division[] = [
   { name: 'Vaigai Boats', head: 'Selvam', capital: 40, profit: 11.2, invest: 10, gain: 1.9, cost: 11, opening: 'Selvam leads the fishing boat division of Vaigai Boats. The board pays Selvam a bonus by the division’s return on capital alone.', hidden: 'a yard that wants to be hired as partner conceals that two of its boats have leaked', careless: 'a head promises buyers ten years of free repairs, as a later head will have to pay for them', tempt: 'use up the stock of wood without buying new wood', field: 'boats without leaks', figure: 'repairs under guarantee for each boat', field2: 'content fishers', figure2: 'the share of orders that come by recommendation' },
 ];
 
-const pct = (n: number) => `${Number(n.toFixed(2))}%`;
+const pct = (n: number) => `${Number(toDecimals(n, 2))}%`;
 const now = (d: Division) => (d.profit / d.capital) * 100;
 const own = (d: Division) => (d.gain / d.invest) * 100;
 const after = (d: Division) => ((d.profit + d.gain) / (d.capital + d.invest)) * 100;
 const surplus = (d: Division) => d.gain - (d.invest * d.cost) / 100;
-const short = (n: number) => String(Number(n.toFixed(2)));
+const short = (n: number) => String(Number(toDecimals(n, 2)));
 
 const story = (d: Division) =>
-  `${d.opening} The division earns ${lakh(d.profit)} a year on a capital of ${lakh(d.capital)}. Now there is a project that needs ${lakh(d.invest)} and would earn ${lakh(d.gain)} a year. Capital costs the firm ${d.cost}%. ${d.head} turns the project down.`;
+  `${d.opening} The division earns ${lakh(d.profit)} a year on a capital of ${lakh(d.capital)}. Now there is a project that needs ${lakh(d.invest)} and would earn ${lakh(d.gain)} a year. Capital costs the firm ${d.cost}% a year. ${d.head} turns the project down.`;
 
 const conflict = (d: Division): Part => ({
   ask: `(a) Show by calculation why ${d.head} turns the project down and what the firm loses by it. Explain what goal congruence means and how the bonus should be changed. (4 marks)`,
   title: '(a) Two views of one project',
   points: [
     `**The view of ${d.head}.** Return now: ${short(d.profit)} ÷ ${short(d.capital)} = ${pct(now(d))}. With the project: (${short(d.profit)} + ${short(d.gain)}) ÷ (${short(d.capital)} + ${short(d.invest)}) = ${pct(after(d))}. The return falls, and the bonus with it.`,
-    `**The view of the firm.** The project earns ${short(d.gain)} ÷ ${short(d.invest)} = ${pct(own(d))}, which is more than the ${d.cost}% that capital costs. Profit ${short(d.gain)} − cost of capital ${short((d.invest * d.cost) / 100)} = ${lakh(Number(surplus(d).toFixed(2)))} a year. The firm loses this amount.`,
+    `**The view of the firm.** The project earns ${short(d.gain)} ÷ ${short(d.invest)} = ${pct(own(d))}, which is more than the ${d.cost}% that capital costs. Profit ${short(d.gain)} − cost of capital ${short((d.invest * d.cost) / 100)} = ${lakh(Number(toDecimals(surplus(d), 2)))} a year. The firm loses this amount.`,
     '**Goal congruence.** It exists when people who follow their own aims also serve the aims of the firm. Here it is missing: the decision is good for the head and bad for the firm, though nobody has acted against a rule.',
-    `**A better bonus.** It could depend on the profit after the cost of capital. The project would then raise the figure of the division by ${lakh(Number(surplus(d).toFixed(2)))}, and ${d.head} would accept it. A part tied to several years helps as well.`,
+    `**A better bonus.** It could depend on the profit after the cost of capital. The project would then raise the figure of the division by ${lakh(Number(toDecimals(surplus(d), 2)))}, and ${d.head} would accept it. A part tied to several years helps as well.`,
   ],
   guide: ['Return before and with the project, and the effect on the bonus', 'Gain for the firm after the cost of capital', 'Meaning of goal congruence and its absence here', 'Bonus on profit after capital cost or a similar measure, with a reason'],
 });
@@ -96,8 +97,8 @@ export const goalsUnit = sceneUnit<Division>('S14', 2, {
   opening: story,
   first: conflict,
   seconds: [agency, pay, keys],
-  convention: 'Give percentages to two decimal places at most and show your working. Give each other point two or three sentences.',
-  own: (d) => [pct(now(d)), pct(after(d)), pct(own(d)), lakh(Number(surplus(d).toFixed(2)))],
+  convention: 'Return = profit ÷ capital × 100. Give percentages to two decimal places at most and show your working. Give each other point two or three sentences.',
+  own: (d) => [pct(now(d)), pct(after(d)), pct(own(d)), lakh(Number(toDecimals(surplus(d), 2)))],
   watch: [
     'For the firm, compare the project with the cost of capital and not with the present return.',
     'Do not blame the head of the division. The measure leads to the decision.',

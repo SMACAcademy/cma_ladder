@@ -1,4 +1,5 @@
 /** T22 figure templates: the causes that matter most, work that is right through all steps, and what prevention saves. */
+import { toDecimals } from '@/engine/math/round';
 import { table } from '@/content/rich';
 import type { Template } from '../api';
 import { amounts, count, err, figureTemplate, grab, percents, rupees, sum, type OptionFormat } from '../C/costing.shared';
@@ -39,9 +40,9 @@ const pareto = figureTemplate({
       hints: ['Put the reasons in falling order first.'],
       working: [
         { title: 'The two largest', text: `${f.kinds[sizes.indexOf(a)] as string}: ${count(a)}; ${f.kinds[sizes.indexOf(b)] as string}: ${count(b)}` },
-        { title: 'Share', text: `(${count(a)} + ${count(b)}) ÷ ${count(total)} = ${answer.toFixed(1)}%` },
+        { title: 'Share', text: `(${count(a)} + ${count(b)}) ÷ ${count(total)} = ${toDecimals(answer, 1)}%` },
       ],
-      explanation: `Two of the six reasons stand for ${answer.toFixed(1)}% of all cases. A Pareto chart puts such reasons first, so that work begins where it helps most.`,
+      explanation: `Two of the six reasons stand for ${toDecimals(answer, 1)}% of all cases. A Pareto chart puts such reasons first, so that work begins where it helps most.`,
       answer,
       errors: [
         err((100 * a) / total, 'Took only the largest reason.', 'Two reasons are asked for.', true),
@@ -82,10 +83,10 @@ const chain = figureTemplate({
       conventions: ['Faults of one step have nothing to do with those of another.', 'No fault is repaired on the way.'],
       hints: [`Of those that are right after ${c.steps[0]}, which share is still right after ${c.steps[1]}?`],
       working: [
-        { title: 'After two steps', text: `${p[0]}% × ${p[1]}% = ${((p[0] * p[1]) / 100).toFixed(2)}%` },
-        { title: 'After three steps', text: `× ${p[2]}% = ${answer.toFixed(1)}%` },
+        { title: 'After two steps', text: `${p[0]}% × ${p[1]}% = ${toDecimals((p[0] * p[1]) / 100, 2)}%` },
+        { title: 'After three steps', text: `× ${p[2]}% = ${toDecimals(answer, 1)}%` },
       ],
-      explanation: `Only ${answer.toFixed(1)}% are right all the way through. Small faults of single steps add up, so each step must treat the next one as its customer.`,
+      explanation: `Only ${toDecimals(answer, 1)}% are right all the way through. Small faults of single steps add up, so each step must treat the next one as its customer.`,
       answer,
       errors: [
         err(sum(p) / 3, 'Averaged the three shares.', 'A fault in any step spoils the result, so the shares are multiplied.', true),

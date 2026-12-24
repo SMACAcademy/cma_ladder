@@ -1,4 +1,5 @@
 /** C20.d3: one joint cost shared on three bases, and what the choice of basis does and does not change. */
+import { toDecimals } from '@/engine/math/round';
 import { apportion, constantMargin } from '@/engine/costing/joint';
 import type { Rng } from '@/generators/rng';
 import { NRV_IS, pickPlant, pickProcess, units } from '@/generators/C/C20.shared';
@@ -31,7 +32,7 @@ function build(rng: Rng): DeskSheet | null {
   const profit = (share: readonly number[]) => nrv.map((x, i) => x - (share[i] as number)) as [number, number];
   // The question asks about the product with the lowest profit by quantity, which must be the second.
   if (profit(byQ)[1] > profit(byQ)[0] - 5000) return null;
-  const pct = (share: readonly number[]) => profit(share).map((x, i) => `${x < 0 ? '−' : ''}${((100 * Math.abs(x)) / (sales[i] as number)).toFixed(1)}%`);
+  const pct = (share: readonly number[]) => profit(share).map((x, i) => `${x < 0 ? '−' : ''}${toDecimals((100 * Math.abs(x)) / (sales[i] as number), 1)}%`);
 
   const checkpoints: Checkpoint[] = [
     { id: 'total', label: 'Total profit of the two products', unit: 'rupees', value: total, tolerance: 1, look: 'Total sales less later costs and the joint cost. No basis of sharing is needed.' },
@@ -43,7 +44,7 @@ function build(rng: Rng): DeskSheet | null {
   const rows = (name: string, share: readonly [number, number]) => [
     line(`${name}: joint cost`, [...share, joint]),
     line('Profit or (loss)', [...profit(share), total]),
-    ['Profit on sales', ...pct(share), `${rate.toFixed(1)}%`],
+    ['Profit on sales', ...pct(share), `${toDecimals(rate, 1)}%`],
   ];
   return {
     prompt: {

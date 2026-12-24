@@ -1,4 +1,5 @@
 /** Shared by the written questions on PERT: tables of estimates and of the normal curve, chances as whole percentages, readers. */
+import { toDecimals } from '@/engine/math/round';
 import type { Table } from '@/content/types';
 import { expectedTime, tableArea, variance, type Estimate } from '@/engine/operations/pert';
 import { areaTable, pct, readPert, type PertJob } from '@/generators/T/T26.plans';
@@ -21,4 +22,4 @@ export const estimatesWorked = (jobs: readonly (Estimate & { id: string })[], un
 });
 export const jobsOf = (s: DeskSheet): PertJob[] => readPert({ prompt: s.prompt });
 /** 'z' as it is written: up to two places. */
-export const zText = (z: number): string => String(Number(z.toFixed(2)));
+export const zText = (z: number): string => String(Number(toDecimals(z, 2)));

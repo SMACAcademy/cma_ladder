@@ -2,6 +2,7 @@
  * T26 PERT: the topic pack. Three estimates of a time, the expected time and its spread, the length of the critical
  * path with its variance, the chance of meeting a date, the date for a wanted chance, and PERT beside CPM.
  */
+import { toDecimals } from '@/engine/math/round';
 import { arrowsOf } from '@/generators/T/T24.networks';
 import { toJobs } from '@/engine/operations/network';
 import { expectedTime, pathSpread, tableArea, variance, type Estimate } from '@/engine/operations/pert';
@@ -123,7 +124,7 @@ const lesson: LessonBlock[] = [
       { title: 'Critical path', md: `Use the expected times. A – C – E: 8 + 10 + 7 = **${CRITICAL.mean}** days. B – D – E: 6 + 9 + 7 = ${OTHER.mean}. The first is critical.` },
       { title: 'Spread of this path', md: `**Add the variances, never the standard deviations:** 4 + 4 + 1 = ${CRITICAL.variance}. The standard deviation of the path is √${CRITICAL.variance} = ${CRITICAL.sd} days. (Adding 2 + 2 + 1 = 5 would be wrong. A slow activity is often made up for by a fast one.)` },
       { title: 'Distance of the date', md: 'z = (date − expected length) ÷ standard deviation = (28 − 25) ÷ 3 = **1**. Day 28 lies one standard deviation after the expected end.' },
-      { title: 'Chance from the table', md: `For z = 1, the table of the normal curve gives an area of ${AREA} between the middle and z. The half before the middle comes on top: 0.5 + ${AREA} = **${(0.5 + AREA).toFixed(4)}**. So the chance is about 84%.` },
+      { title: 'Chance from the table', md: `For z = 1, the table of the normal curve gives an area of ${AREA} between the middle and z. The half before the middle comes on top: 0.5 + ${AREA} = **${toDecimals(0.5 + AREA, 4)}**. So the chance is about 84%.` },
       { title: 'The other way round', md: 'Which date can the college promise with a chance of 95%? For that, we use z = 1.65. (Some tables give 1.64 or 1.645. In the exam, use the figure of the question.) Date = 25 + 1.65 × 3 = 29.95, so **day 30**.' },
     ],
   },

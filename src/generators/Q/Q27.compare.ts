@@ -2,6 +2,7 @@
  * Q27 comparing speeds over one distance (c3) and relative speed (c4). Each verify reads the printed
  * figures back and checks the answer by following both travellers.
  */
+import { toDecimals } from '@/engine/math/round';
 import type { McqQuestion } from '@/content/types';
 import { rich } from '@/content/rich';
 import type { Template } from '../api';
@@ -90,9 +91,9 @@ export const percentTimeTemplate: Template<McqQuestion> = {
       hints: ['Take the usual speed as 100 and the usual time as 100.', 'The distance is the same, so new time = 100 × 100 ÷ new speed.'],
       working: [
         { title: 'New speed', text: `100 ${up ? '+' : '−'} ${p} = ${up ? 100 + p : 100 - p}` },
-        { title: 'Change in time', text: `${p} ÷ ${up ? 100 + p : 100 - p} × 100 = ${ans.toFixed(2)}%` },
+        { title: 'Change in time', text: `${p} ÷ ${up ? 100 + p : 100 - p} × 100 = ${toDecimals(ans, 2)}%` },
       ],
-      explanation: `Time varies inversely as speed: with the speed at ${up ? 100 + p : 100 - p}% of usual, the time ${up ? 'falls' : 'rises'} by ${ans.toFixed(2)}%.`,
+      explanation: `Time varies inversely as speed: with the speed at ${up ? 100 + p : 100 - p}% of usual, the time ${up ? 'falls' : 'rises'} by ${toDecimals(ans, 2)}%.`,
       answer: ans,
       errors: [
         err(p, 'Took the time to change by the same percentage as the speed.', 'Time varies inversely as speed, so the two percentages are not equal.', true),

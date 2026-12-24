@@ -1,4 +1,5 @@
 /** F20.d4: a whole exam question. Cash profits before depreciation and tax lead to payback, accounting rate, NPV, index and IRR. */
+import { toDecimals } from '@/engine/math/round';
 import { interpolatedRate, payback, pvFactors, straightLine } from '@/engine/finance/investment';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
@@ -35,7 +36,7 @@ function build(rng: Rng): DeskSheet | null {
   const index = pv / outlay;
   const irr = interpolatedRate(low, over, high, -short);
   // When NPV says no, the accounting rate still looks good: that is what part (e) is about.
-  if (index.toFixed(2) === '1.00' || (dear && rate < k + 1)) return null;
+  if (toDecimals(index, 2) === '1.00' || (dear && rate < k + 1)) return null;
   const factors = (xs: readonly number[]) => xs.map((x) => factorText(x));
 
   return {
@@ -63,7 +64,7 @@ function build(rng: Rng): DeskSheet | null {
         ),
       ] },
       { text: 'Cash flow = profit after tax + depreciation.' },
-      { text: `**(b) Payback and accounting rate**\nAfter ${full} years, ${inr(before)} is back and ${inr(outlay - before)} is still missing. Year ${full + 1} brings ${inr(at(flows, full))}.\nPayback = ${full} + ${num(outlay - before)} ÷ ${num(at(flows, full))} = **${back.toFixed(2)} years**.\nAverage profit after tax = ${inr(sum(profits))} ÷ 5 = ${inr(mean)}. Average investment = (${inr(outlay)} + nil) ÷ 2 = ${inr(outlay / 2)}.\nAccounting rate of return = ${num(mean)} ÷ ${num(outlay / 2)} = **${rate.toFixed(2)}%**.` },
+      { text: `**(b) Payback and accounting rate**\nAfter ${full} years, ${inr(before)} is back and ${inr(outlay - before)} is still missing. Year ${full + 1} brings ${inr(at(flows, full))}.\nPayback = ${full} + ${num(outlay - before)} ÷ ${num(at(flows, full))} = **${toDecimals(back, 2)} years**.\nAverage profit after tax = ${inr(sum(profits))} ÷ 5 = ${inr(mean)}. Average investment = (${inr(outlay)} + nil) ÷ 2 = ${inr(outlay / 2)}.\nAccounting rate of return = ${num(mean)} ÷ ${num(outlay / 2)} = **${toDecimals(rate, 2)}%**.` },
       { text: '**Working for (c) and (d): present values**', tables: [
         closing(
           byYear([['Cash flow (₹)', flows], [`Factor ${low}%`, factors(f)], [`Present value at ${low}% (₹)`, flows.map((x, i) => x * at(f, i))], [`Factor ${high}%`, factors(g)], [`Present value at ${high}% (₹)`, flows.map((x, i) => x * at(g, i))]]),
@@ -72,23 +73,23 @@ function build(rng: Rng): DeskSheet | null {
           ['**NPV**', '', '', `**${inColumn(over)}**`, '', `**${inColumn(-short)}**`],
         ),
       ] },
-      { text: `**(c) NPV and index at ${k}%**\nNPV = ${inr(pv)} − ${inr(outlay)} = **${signed(npv)}**.\nIndex = ${inr(pv)} ÷ ${inr(outlay)} = **${index.toFixed(2)}**.` },
-      { text: `**(d) Internal rate of return**\nNPV falls from ${inr(over)} at ${low}% to ${signed(-short)} at ${high}%. That is a fall of ${inr(over + short)} over ${high - low} points.\nIRR = ${low} + ${num(over)} ÷ ${num(over + short)} × ${high - low} = **${irr.toFixed(2)}%**.` },
+      { text: `**(c) NPV and index at ${k}%**\nNPV = ${inr(pv)} − ${inr(outlay)} = **${signed(npv)}**.\nIndex = ${inr(pv)} ÷ ${inr(outlay)} = **${toDecimals(index, 2)}**.` },
+      { text: `**(d) Internal rate of return**\nNPV falls from ${inr(over)} at ${low}% to ${signed(-short)} at ${high}%. That is a fall of ${inr(over + short)} over ${high - low} points.\nIRR = ${low} + ${num(over)} ÷ ${num(over + short)} × ${high - low} = **${toDecimals(irr, 2)}%**.` },
       { text: dear
-        ? `**(e) Advice**\nDo not buy it. NPV is below nil, the index is below 1, and the IRR of about ${irr.toFixed(2)}% is less than the ${k}% that the money costs.\nThe payback and the accounting rate do not show this. The outlay does come back within ${back.toFixed(2)} years, but payback asks for no return on it. The accounting rate of ${rate.toFixed(2)}% is above ${k}%, but it is worked on profit and on half of the outlay, and it treats late profit like early profit. It cannot be set beside the cost of capital.\nNPV settles the matter. It counts all the cash, each sum at its worth today. For one project with a single outlay followed by inflows, the index and the IRR always agree with it.`
-        : `**(e) Advice**\nBuy it. NPV is above nil, the index is above 1, and the IRR of about ${irr.toFixed(2)}% is more than the ${k}% that the money costs.\nThe payback of ${back.toFixed(2)} years shows how long the outlay is at risk. It leaves out interest, and all cash after that date. The accounting rate of ${rate.toFixed(2)}% is worked on profit and on half of the outlay, and it treats late profit like early profit. It cannot be set beside the cost of capital. Neither settles the matter.\nNPV does. It counts all the cash, each sum at its worth today. For one project with a single outlay followed by inflows, the index and the IRR always agree with it.` },
+        ? `**(e) Advice**\nDo not buy it. NPV is below nil, the index is below 1, and the IRR of about ${toDecimals(irr, 2)}% is less than the ${k}% that the money costs.\nThe payback and the accounting rate do not show this. The outlay does come back within ${toDecimals(back, 2)} years, but payback asks for no return on it. The accounting rate of ${toDecimals(rate, 2)}% is above ${k}%, but it is worked on profit and on half of the outlay, and it treats late profit like early profit. It cannot be set beside the cost of capital.\nNPV settles the matter. It counts all the cash, each sum at its worth today. For one project with a single outlay followed by inflows, the index and the IRR always agree with it.`
+        : `**(e) Advice**\nBuy it. NPV is above nil, the index is above 1, and the IRR of about ${toDecimals(irr, 2)}% is more than the ${k}% that the money costs.\nThe payback of ${toDecimals(back, 2)} years shows how long the outlay is at risk. It leaves out interest, and all cash after that date. The accounting rate of ${toDecimals(rate, 2)}% is worked on profit and on half of the outlay, and it treats late profit like early profit. It cannot be set beside the cost of capital. Neither settles the matter.\nNPV does. It counts all the cash, each sum at its worth today. For one project with a single outlay followed by inflows, the index and the IRR always agree with it.` },
     ],
     guide: [
       step(0.5, `Depreciation of ${inr(dep)} a year`),
       step(1, 'Profit after tax and cash flow after tax of all five years'),
-      step(0.5, `Payback of ${back.toFixed(2)} years, with the part of a year shown`),
+      step(0.5, `Payback of ${toDecimals(back, 2)} years, with the part of a year shown`),
       step(0.5, `Average profit of ${inr(mean)}`),
-      step(0.5, `Accounting rate of ${rate.toFixed(2)}% on the average investment`),
+      step(0.5, `Accounting rate of ${toDecimals(rate, 2)}% on the average investment`),
       step(0.5, `Present value at ${low}%, ${inr(pvLow)}`),
       step(0.5, `Present value at ${high}%, ${inr(pvHigh)}`),
       step(0.5, `NPV of ${signed(npv)} at the cost of capital`),
-      step(0.5, `Index of ${index.toFixed(2)}`),
-      step(1, `IRR of about ${irr.toFixed(2)}%, with the interpolation shown`),
+      step(0.5, `Index of ${toDecimals(index, 2)}`),
+      step(1, `IRR of about ${toDecimals(irr, 2)}%, with the interpolation shown`),
       step(1, 'Advice that rests on NPV, and the limits of payback and of the accounting rate'),
     ],
     watch: [

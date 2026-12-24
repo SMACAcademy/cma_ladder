@@ -3,6 +3,7 @@
  * profit, margin of safety and angle of incidence, two-period figures, charts, several products,
  * cash break-even and changes in price, cost or volume.
  */
+import { toDecimals } from '@/engine/math/round';
 import { pvRatio, salesFor, unitsFor } from '@/engine/costing/marginal';
 import { formatRupees as r } from '@/engine/math/money';
 import { cardsLevel, definePack, lessonLevel, questionLevel } from '../pack';
@@ -79,9 +80,9 @@ const chartRow = (u: number) => [n(u), n(u * FAN.price), n(FAN.fixed), n(FAN.fix
 // ---------------------------------------------------------------- the two charts
 
 /** Rupees in lakh, as the charts mark them. */
-const lakh = (x: number) => String(Number((x / 100_000).toFixed(1)));
+const lakh = (x: number) => String(Number(toDecimals(x / 100_000, 1)));
 const seg = (a: readonly [number, number], b: readonly [number, number], width: number, dash = '') =>
-  `<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="currentColor" stroke-width="${width}"${dash === '' ? '' : ` stroke-dasharray="${dash}"`}/>`;
+  `<line x1="${toDecimals(a[0], 1)}" y1="${toDecimals(a[1], 1)}" x2="${toDecimals(b[0], 1)}" y2="${toDecimals(b[1], 1)}" stroke="currentColor" stroke-width="${width}"${dash === '' ? '' : ` stroke-dasharray="${dash}"`}/>`;
 const label = (x: number, y: number, text: string, anchor: 'start' | 'middle' | 'end' = 'start') => `<text x="${x}" y="${y}" text-anchor="${anchor}">${text}</text>`;
 
 /** Break-even chart of Rohini Fans, drawn from the same figures as the table of points. */
@@ -96,7 +97,7 @@ function breakEvenChart(): string[] {
     seg(at(0, FAN.fixed), at(end, FAN.fixed), 1.5, '6 4'),
     seg(cross, at(EVEN, 0), 1, '2 3'),
     seg(cross, at(0, EVEN * FAN.price), 1, '2 3'),
-    `<circle cx="${cross[0].toFixed(1)}" cy="${cross[1].toFixed(1)}" r="4"/>`,
+    `<circle cx="${toDecimals(cross[0], 1)}" cy="${toDecimals(cross[1], 1)}" r="4"/>`,
     label(12, 16, '₹ lakh'),
     label(38, 101, lakh(EVEN * FAN.price), 'end'),
     label(38, 166, lakh(FAN.fixed), 'end'),
@@ -125,7 +126,7 @@ function profitChart(): string[] {
     seg(at(0, 340_000), at(0, -520_000), 1.5),
     seg(at(0, -FAN.fixed), at(sales, PROFIT), 2.5),
     seg(at(sales, 0), at(sales, PROFIT), 1, '2 3'),
-    `<circle cx="${cross[0].toFixed(1)}" cy="${cross[1].toFixed(1)}" r="4"/>`,
+    `<circle cx="${toDecimals(cross[0], 1)}" cy="${toDecimals(cross[1], 1)}" r="4"/>`,
     label(12, top + 16, '₹ lakh'),
     label(38, top + 99, '0', 'end'),
     label(38, top + 195, `−${lakh(FAN.fixed)}`, 'end'),

@@ -2,6 +2,7 @@
  * Shared pieces for the Q29 time series templates: option formats, the sentences that fix where a
  * moving average is placed, the series the questions use, and readers for `verify`.
  */
+import { toDecimals } from '@/engine/math/round';
 import type { Difficulty, McqQuestion } from '@/content/types';
 import { roundTo } from '@/engine/math/money';
 import type { Rng } from '../rng';
@@ -35,7 +36,7 @@ export const deviation = (n: number) => (n > 0 ? `+${plain(n)}` : plain(n));
 /** A figure to `dp` decimals; the true minus sign is used when a value may be negative. */
 export function figure(dp: 0 | 1 | 2, signed = false): FigureFormat {
   const places = ['the nearest whole number', 'one decimal place', 'two decimal places'][dp] as string;
-  return { dp, text: (n) => minus((roundTo(n, dp) + 0).toFixed(dp)), signed, roundingNote: dp === 2 ? DP2 : `Figures in the options are rounded to ${places}.` };
+  return { dp, text: (n) => minus(toDecimals(roundTo(n, dp) + 0, dp)), signed, roundingNote: dp === 2 ? DP2 : `Figures in the options are rounded to ${places}.` };
 }
 
 // ---------------------------------------------------------------- series

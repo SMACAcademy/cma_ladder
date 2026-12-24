@@ -1,4 +1,5 @@
 /** F31.d2: Modigliani and Miller, with and without a dividend: closing price, new shares and the value of the company. */
+import { toDecimals } from '@/engine/math/round';
 import { mmClosingPrice, mmNewMoney } from '@/engine/finance/capital';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
@@ -55,7 +56,7 @@ function build(rng: Rng): DeskSheet | null {
       rupeeCheck('value', 'Value of the company today', value, 'Worth of all shares at the end, less investment, plus profit, brought back by one year.', (o) => ((n + (o.more ?? 0)) * (o.ex ?? 0) - invest + profit) / (1 + k / 100)),
     ],
     answer: [
-      { text: `**(a) Price at the end of the year**\nPrice = price today × (1 + cost of equity) − dividend.\nWith the dividend: ${paise(p0)} × ${(1 + k / 100).toFixed(2)} − ${paise(d)} = **${inr(ex)}**. Without it: **${inr(cum)}**.` },
+      { text: `**(a) Price at the end of the year**\nPrice = price today × (1 + cost of equity) − dividend.\nWith the dividend: ${paise(p0)} × ${toDecimals(1 + k / 100, 2)} − ${paise(d)} = **${inr(ex)}**. Without it: **${inr(cum)}**.` },
       {
         text: '**(b) New shares**',
         tables: [
@@ -79,7 +80,7 @@ function build(rng: Rng): DeskSheet | null {
             ['Less: Investment', invest, invest],
             ['Add: Profit', profit, profit],
             ['**Total at the end of the year**', old[0], old[1]],
-            [`**Value today, ÷ ${(1 + k / 100).toFixed(2)}**`, value, value],
+            [`**Value today, ÷ ${toDecimals(1 + k / 100, 2)}**`, value, value],
           ]),
         ],
       },

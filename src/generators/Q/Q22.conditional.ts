@@ -4,6 +4,7 @@
  * three balls without replacement and the colour of a second ball. Each verify lists the ordered
  * draws (or the cells of a table, or a notional group of 100) and counts.
  */
+import { toDecimals } from '@/engine/math/round';
 import type { CommonError, McqQuestion } from '@/content/types';
 import { rich, table } from '@/content/rich';
 import type { Fraction } from '@/engine/math/fraction';
@@ -135,7 +136,7 @@ export const conditionalFormulaTemplate: Template<McqQuestion> = {
     const givenB = rng.bool();
     const [X, Y, px, py] = givenB ? [ev.A, ev.B, a, b] : [ev.B, ev.A, b, a];
     const answer = frac(c, py);
-    const p = (h: number) => (h / 100).toFixed(2);
+    const p = (h: number) => toDecimals(h / 100, 2);
     const errors: CommonError<Fraction>[] = [
       err(frac(c, px), `Divided by P(${X}) instead of P(${Y}).`, `The condition is ${Y}, so divide by P(${Y}): P(${X} | ${Y}) = P(${X} ∩ ${Y}) ÷ P(${Y}).`, true),
       err(frac(c, 100), `Gave P(${X} ∩ ${Y}).`, `The joint probability must be divided by the probability of the condition, ${Y}.`),

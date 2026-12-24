@@ -1,4 +1,5 @@
 /** T26.d3: two chains of work side by side, the longer one steady and the shorter one uncertain: which of them endangers the date? */
+import { toDecimals } from '@/engine/math/round';
 import { pathSpread } from '@/engine/operations/pert';
 import type { Job } from '@/engine/operations/network';
 import type { Rng } from '@/generators/rng';
@@ -53,15 +54,15 @@ function build(rng: Rng): DeskSheet | null {
       timeCheck('first', `Expected length of the path that starts with ${p[0]?.id} (${u})`, a.mean, 'Add the expected times of its activities.'),
       timeCheck('second', `Expected length of the path that starts with ${q[0]?.id} (${u})`, b.mean, 'Add the expected times of its activities.'),
       timeCheck('spread', `Standard deviation of the path that starts with ${q[0]?.id} (${u})`, b.sd, 'Add the variances of its activities, and take the root.'),
-      chanceCheck('one', `Chance that the path starting with ${p[0]?.id} is in time`, pct(ca), 'One half, and the area of the table on top.', (o) => pct(0.5 + tableArea(Number(((date - (o.first ?? 0)) / a.sd).toFixed(2))) * Math.sign(date - (o.first ?? 0)))),
-      chanceCheck('two', `Chance that the path starting with ${q[0]?.id} is in time`, pct(cb), 'One half, and the area of the table on top.', (o) => pct(0.5 + tableArea(Number(((date - (o.second ?? 0)) / Math.max(o.spread ?? 1, 0.1)).toFixed(2))) * Math.sign(date - (o.second ?? 0)))),
+      chanceCheck('one', `Chance that the path starting with ${p[0]?.id} is in time`, pct(ca), 'One half, and the area of the table on top.', (o) => pct(0.5 + tableArea(Number(toDecimals((date - (o.first ?? 0)) / a.sd, 2))) * Math.sign(date - (o.first ?? 0)))),
+      chanceCheck('two', `Chance that the path starting with ${q[0]?.id} is in time`, pct(cb), 'One half, and the area of the table on top.', (o) => pct(0.5 + tableArea(Number(toDecimals((date - (o.second ?? 0)) / Math.max(o.spread ?? 1, 0.1), 2))) * Math.sign(date - (o.second ?? 0)))),
       chanceCheck('both', 'Chance that the whole project is in time', both, 'Both paths must be in time, so the two chances are multiplied.', (o) => ((o.one ?? 0) * (o.two ?? 0)) / 100),
     ],
     answer: [
       { text: '**(a) The two paths**', tables: [estimatesWorked(jobs, u)] },
       { text: `${namesP}: expected length ${p.map((j) => j.time).join(' + ')} = **${a.mean}**, variance ${a.variance}, standard deviation √${a.variance} = **${a.sd}**.\n${namesQ}: expected length ${q.map((j) => j.time).join(' + ')} = **${b.mean}**, variance ${b.variance}, standard deviation √${b.variance} = **${b.sd}**.\nBy expected times, ${namesP} is the critical path.` },
-      { text: `**(b) Each path by itself**\n${namesP}: z = ${work(a, za)}, area ${tableArea(za).toFixed(4)}. Chance: 0.5 + ${tableArea(za).toFixed(4)} = ${ca.toFixed(4)}, about **${Math.round(pct(ca))}%**.\n${namesQ}: z = ${work(b, zb)}, area ${tableArea(zb).toFixed(4)}. Chance: 0.5 + ${tableArea(zb).toFixed(4)} = ${cb.toFixed(4)}, about **${Math.round(pct(cb))}%**.` },
-      { text: `**(c) The whole project**\nBoth paths have to be in time: ${ca.toFixed(4)} × ${cb.toFixed(4)} = ${(ca * cb).toFixed(4)}, about **${Math.round(both)}%**.\nPERT looks at the critical path only and gives ${Math.round(pct(ca))}%. That is too hopeful, as it leaves out the danger from the other path.` },
+      { text: `**(b) Each path by itself**\n${namesP}: z = ${work(a, za)}, area ${toDecimals(tableArea(za), 4)}. Chance: 0.5 + ${toDecimals(tableArea(za), 4)} = ${toDecimals(ca, 4)}, about **${Math.round(pct(ca))}%**.\n${namesQ}: z = ${work(b, zb)}, area ${toDecimals(tableArea(zb), 4)}. Chance: 0.5 + ${toDecimals(tableArea(zb), 4)} = ${toDecimals(cb, 4)}, about **${Math.round(pct(cb))}%**.` },
+      { text: `**(c) The whole project**\nBoth paths have to be in time: ${toDecimals(ca, 4)} × ${toDecimals(cb, 4)} = ${toDecimals(ca * cb, 4)}, about **${Math.round(both)}%**.\nPERT looks at the critical path only and gives ${Math.round(pct(ca))}%. That is too hopeful, as it leaves out the danger from the other path.` },
       { text: `**(d) Where to look**\n${namesQ} needs more attention, though it is shorter by ${span(a.mean - b.mean, u)}. Its times are far less certain, so it is the more likely one to miss the date.\nPERT also takes for granted:\n- that the three estimates are good. The formulas cannot put bad ones right.\n- that the times do not depend on each other. One strike or one monsoon can delay many activities at once.\n- that the length of a path follows a normal curve. With few activities this is only roughly so.` },
     ],
     guide: [
@@ -87,7 +88,7 @@ function verify(s: DeskSheet): boolean {
   const [a, b] = paths;
   if (!a || !b || paths.length !== 2) return false;
   const date = grab(s, /finished within (\d+)/);
-  const chance = (x: typeof a) => 0.5 + readArea({ prompt: s.prompt }, Number(((date - x.mean) / x.sd).toFixed(2)));
+  const chance = (x: typeof a) => 0.5 + readArea({ prompt: s.prompt }, Number(toDecimals((date - x.mean) / x.sd, 2)));
   return agrees(s, { first: a.mean, second: b.mean, spread: b.sd, one: Math.round(100 * chance(a)), two: Math.round(100 * chance(b)), both: Math.round(100 * chance(a) * chance(b)) });
 }
 

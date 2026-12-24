@@ -1,4 +1,5 @@
 /** T20 figure templates: takt time, share of useful time, time through the works, cards, stock in a loop, lots moved whole or one by one, and shorter set-ups. */
+import { toDecimals } from '@/engine/math/round';
 import type { McqQuestion } from '@/content/types';
 import { table } from '@/content/rich';
 import { cardsNeeded, daysThrough, flowTime, lotTime, smallestLot, taktSeconds } from '@/engine/operations/lean';
@@ -17,7 +18,7 @@ const takt = figureTemplate({
   id: 'T20.takt-time',
   conceptId: 'c4',
   difficulty: 'easy',
-  format: { ...TENTHS, text: (v: number) => `${v.toFixed(1)} seconds` },
+  format: { ...TENTHS, text: (v: number) => `${toDecimals(v, 1)} seconds` },
   build(rng) {
     const [shifts, hours, pause] = [rng.int(1, 3), rng.pick([8, 9]), rng.pick([30, 40, 45, 60])];
     const minutes = shifts * (hours * 60 - pause);
@@ -102,7 +103,7 @@ const through = figureTemplate({
   id: 'T20.days-in-the-works',
   conceptId: 'c4',
   difficulty: 'medium',
-  format: { ...TENTHS, text: (v: number) => `${v.toFixed(1)} days` },
+  format: { ...TENTHS, text: (v: number) => `${toDecimals(v, 1)} days` },
   build(rng) {
     const perDay = rng.step(80, 400, 20);
     const [before, after] = [rng.int(6, 15), rng.int(2, 5)];

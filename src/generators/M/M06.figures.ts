@@ -1,4 +1,5 @@
 /** M06 figure templates: the size of a deviation, reporting by exception, and the volume for a target profit. */
+import { toDecimals } from '@/engine/math/round';
 import { rich, table } from '@/content/rich';
 import type { McqQuestion } from '@/content/types';
 import { formatRupees } from '@/engine/math/money';
@@ -67,7 +68,7 @@ export const exceptionTemplate: Template<McqQuestion> = {
     const gaps = rows.map(([b, a]) => Math.abs(a - b));
     if ((gaps[1] ?? 0) < 1.5 * Math.max(gaps[0] ?? 0, gaps[2] ?? 0, gaps[3] ?? 0)) return null;
     if (beyond(rows, limit).join() !== '0') return null;
-    const pct = (i: number) => Number((((gaps[i] ?? 0) * 100) / (rows[i]?.[0] ?? 1)).toFixed(2));
+    const pct = (i: number) => Number(toDecimals(((gaps[i] ?? 0) * 100) / (rows[i]?.[0] ?? 1), 2));
     const name = (i: number) => heads[i] ?? '';
     const order = rng.shuffle([0, 1, 2, 3]);
     return textMcq(rng, {

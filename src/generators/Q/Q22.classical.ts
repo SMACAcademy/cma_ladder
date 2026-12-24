@@ -4,6 +4,7 @@
  * Each generate counts with a formula; each verify lists the sample space and counts it outcome by
  * outcome from the printed question.
  */
+import { toDecimals } from '@/engine/math/round';
 import type { CommonError, McqQuestion } from '@/content/types';
 import { rich } from '@/content/rich';
 import type { Fraction } from '@/engine/math/fraction';
@@ -399,7 +400,7 @@ export const urnSingleTemplate: Template<McqQuestion> = {
 // ---------------------------------------------------------------- valid assignment (axioms)
 
 const MINUS = '−';
-const hundredths = (h: number) => `${h < 0 ? MINUS : ''}${(Math.abs(h) / 100).toFixed(2)}`;
+const hundredths = (h: number) => `${h < 0 ? MINUS : ''}${toDecimals(Math.abs(h) / 100, 2)}`;
 
 interface Setting {
   intro: (who: string) => string;

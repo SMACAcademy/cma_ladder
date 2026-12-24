@@ -1,4 +1,5 @@
 /** C07 figure templates on stock levels and stock turnover, and the refill of a sub-store kept on the imprest plan. */
+import { toDecimals } from '@/engine/math/round';
 import { table } from '@/content/rich';
 import { stockLevels, stockTurnover } from '@/engine/costing/material';
 import type { Template } from '../api';
@@ -249,9 +250,9 @@ const turnover = figureTemplate({
       working: [
         { title: 'Material used', text: `${rupees(s.opening)} + ${rupees(s.purchases)} − ${rupees(s.closing)} = ${rupees(r.consumed)}` },
         { title: 'Average stock', text: `(${rupees(s.opening)} + ${rupees(s.closing)}) ÷ 2 = ${rupees(r.average)}` },
-        { title: 'Turnover', text: `${rupees(r.consumed)} ÷ ${rupees(r.average)} = ${r.times.toFixed(1)} times` },
+        { title: 'Turnover', text: `${rupees(r.consumed)} ÷ ${rupees(r.average)} = ${toDecimals(r.times, 1)} times` },
       ],
-      explanation: `The average stock was used up and replaced ${r.times.toFixed(1)} times in the year.`,
+      explanation: `The average stock was used up and replaced ${toDecimals(r.times, 1)} times in the year.`,
       answer: r.times,
       errors: [
         err(s.consumed / s.closing, 'Divided by the closing stock alone.', 'One day’s stock may be unusual, so the average of the year is used.', true),

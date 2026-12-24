@@ -47,7 +47,7 @@ const functions = classifyTemplate<Fn>({
     item('A tyre firm lets one carrier bring rubber in and take tyres out on the same lorries.', 'supply', 'mark', 'Transport into and out of the works is part of materials management.'),
     item('A soap maker chooses to sell to hospitals and to leave households to others.', 'mark', 'prod', 'The choice of a market segment comes first in marketing.'),
     item('A phone company sets a low entry price to win many users quickly.', 'mark', 'supply', 'Pricing is a tool of marketing.'),
-    item('An insurer asks everyone who left why they went, so that others stay.', 'mark', 'hr', 'Keeping customers is a task of marketing.'),
+    item('An insurer asks every customer who has left for the reason, so that others stay.', 'mark', 'hr', 'Keeping customers is a task of marketing.'),
     item('A tea brand moves half of its advertising from hoardings to cooking shows.', 'mark', 'supply', 'Promotion belongs to marketing.'),
     item('A bank decides to hire for a friendly nature and to teach banking afterwards.', 'hr', 'mark', 'It is a rule for choosing staff.'),
     item('A works lets teams of ten plan their own shifts and share a bonus.', 'hr', 'prod', 'The way people are organised and rewarded is the core of the decision.'),
@@ -179,7 +179,7 @@ export const PRODUCTION: Fact[] = [
   fact('As a product becomes standard, efficiency gains weight over flexibility.', 'As a product becomes standard, flexibility gains weight over efficiency.', 'Buyers then see little difference between makers and look at the price.'),
   fact('A new product with small and uncertain sales is best made on flexible equipment.', 'A new product with small and uncertain sales is best made on a dedicated line.', 'A dedicated line pays only when large and steady quantities run over it.'),
   fact('Under traditional mass production, thinking about better methods is left to managers.', 'Under traditional mass production, teams of workers redesign the methods.', 'Workers are expected to carry out narrow tasks. The way of working is set from above.'),
-  fact('Continuous improvement relies on what workers know about their own work.', 'Continuous improvement relies on outside experts alone.', 'Those who stand at the machine see first where time and material are lost.'),
+  fact('Continuous improvement relies on what workers know about their own work.', 'Continuous improvement relies on outside experts alone.', 'Those who stand at the machine see first where time and material are lost. The approach is linked with the name of W. Edwards Deming.'),
   fact('Under continuous improvement, a manager acts more like a coach.', 'Under continuous improvement, a manager acts more like a strict overseer.', 'Teams look for better ways themselves and need support rather than orders.'),
   fact('Teams for improvement bring together people from several departments.', 'Teams for improvement are kept within one department, so that nobody interferes.', 'Many faults arise where the work passes from one department to the next.'),
   fact('In modular manufacturing, ready subassemblies come to the line and are quickly joined.', 'In modular manufacturing, each worker builds the whole product from single parts.', 'The slow part of the work has been done before, often by a supplier.'),
@@ -221,7 +221,7 @@ const systems = classifyTemplate<Sys>({
     item('A travel firm asks each guest for hobbies and health and then plans a trip that exists only once.', 'custom', 'module', 'The service is shaped by the wishes of one guest.'),
     item('A shoemaker measures both feet of each buyer by camera and makes a pair just for them.', 'custom', 'kaizen', 'Each pair is made for one person.'),
     item('A caterer to schools for sick children cooks by the diet sheet of each child.', 'custom', 'mass', 'The meal follows the needs of a single child.'),
-    item('A bicycle firm lets buyers choose frame, colour and saddle and builds only what has been ordered.', 'custom', 'module', 'The wish of the buyer comes first, and nothing is made without it.'),
+    item('A bicycle maker measures the arms and legs of each buyer and then builds a frame for this one person.', 'custom', 'module', 'The wish of the buyer comes first, and nothing is made without it.'),
   ],
 });
 

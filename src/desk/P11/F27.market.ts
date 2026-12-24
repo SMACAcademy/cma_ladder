@@ -1,4 +1,5 @@
 /** F27.d3: commercial paper against a bank loan. F27.d4: an export order from packing credit to the discounted bill. */
+import { toDecimals } from '@/engine/math/round';
 import type { Rng } from '@/generators/rng';
 import { paperCost } from '@/engine/finance/workingCapital';
 import type { DeskSheet } from '../types';
@@ -6,7 +7,7 @@ import { agrees, clean, grab, inr, pickCompany, rupeeCheck, statement, step, uni
 
 const unitOf = unitsFor('F27');
 const CR = 1_00_00_000;
-const rate = (x: number): string => `${x.toFixed(2)}%`;
+const rate = (x: number): string => `${toDecimals(x, 2)}%`;
 
 // ---------------------------------------------------------------- d3: commercial paper
 
@@ -30,7 +31,7 @@ function buildPaper(rng: Rng): DeskSheet | null {
 
   return {
     prompt: {
-      text: `${firm} needs money for ${days} days to build up stocks. It can issue commercial paper with a face value of ${inr(face)} at ₹ ${price.toFixed(2)} for every ₹ 100. It would pay ${inr(rating)} for the rating, ${inr(agent)} to the issuing and paying agent, and ${inr(stamp)} of stamp duty. Its bank would lend a sum equal to the net receipt for the same time at ${k}% a year.\n\n(a) What is the net receipt from the paper, and what does the paper cost in rupees for the ${days} days?\n(b) What is its effective cost a year?\n(c) What would the bank charge for the same money and time, and which source is cheaper by how much?\n(d) Name two points other than cost that speak for the bank.`,
+      text: `${firm} needs money for ${days} days to build up stocks. It can issue commercial paper with a face value of ${inr(face)} at ₹ ${toDecimals(price, 2)} for every ₹ 100. It would pay ${inr(rating)} for the rating, ${inr(agent)} to the issuing and paying agent, and ${inr(stamp)} of stamp duty. Its bank would lend a sum equal to the net receipt for the same time at ${k}% a year.\n\n(a) What is the net receipt from the paper, and what does the paper cost in rupees for the ${days} days?\n(b) What is its effective cost a year?\n(c) What would the bank charge for the same money and time, and which source is cheaper by how much?\n(d) Name two points other than cost that speak for the bank.`,
     },
     conventions: ['Take a year of 360 days. Interest is simple, and the bank’s interest is paid at the end.', 'All costs of the issue are paid at the start.'],
     checkpoints: [
@@ -44,7 +45,7 @@ function buildPaper(rng: Rng): DeskSheet | null {
         text: '**(a) Net receipt and cost**',
         tables: [
           statement(`Commercial paper of ${firm} (₹)`, ['Amount'], [
-            [`Issue price: ${price.toFixed(2)}% of ${inr(face)}`, gross], ['Less: Credit rating', rating], ['Less: Issuing and paying agent', agent], ['Less: Stamp duty', stamp], ['**Net receipt**', net], ['Repaid after the period', face], [`**Cost for ${days} days**`, paper],
+            [`Issue price: ${toDecimals(price, 2)}% of ${inr(face)}`, gross], ['Less: Credit rating', rating], ['Less: Issuing and paying agent', agent], ['Less: Stamp duty', stamp], ['**Net receipt**', net], ['Repaid after the period', face], [`**Cost for ${days} days**`, paper],
           ]),
         ],
       },
@@ -94,7 +95,7 @@ function buildExport(rng: Rng): DeskSheet | null {
 
   return {
     prompt: {
-      text: `${firm} has an export order for carpets worth $ ${usd.toLocaleString('en-US')}. On the day of the order, a dollar is worth ₹ ${r0.toFixed(2)}, and the bank gives packing credit of ${share}% of the order’s value in rupees at ${k1}% a year. The carpets are shipped ${d1} days later. On that day the company draws a bill for the full price, due after ${d2} days. The bank discounts the bill at ₹ ${r1.toFixed(2)} a dollar and at ${k2}% a year. Out of the proceeds it recovers the packing credit with its interest.\n\n(a) Work out the packing credit and its interest up to shipment.\n(b) What does the bank pay for the bill, and how much is left for the company after the packing credit has been recovered?\n(c) How does the chain finance the company from the order to the buyer’s payment? What would happen if the carpets were sold at home instead?`,
+      text: `${firm} has an export order for carpets worth $ ${usd.toLocaleString('en-US')}. On the day of the order, a dollar is worth ₹ ${toDecimals(r0, 2)}, and the bank gives packing credit of ${share}% of the order’s value in rupees at ${k1}% a year. The carpets are shipped ${d1} days later. On that day the company draws a bill for the full price, due after ${d2} days. The bank discounts the bill at ₹ ${toDecimals(r1, 2)} a dollar and at ${k2}% a year. Out of the proceeds it recovers the packing credit with its interest.\n\n(a) Work out the packing credit and its interest up to shipment.\n(b) What does the bank pay for the bill, and how much is left for the company after the packing credit has been recovered?\n(c) How does the chain finance the company from the order to the buyer’s payment? What would happen if the carpets were sold at home instead?`,
     },
     conventions: ['Take a year of 360 days. Interest is simple, and the discount is taken on the full bill in rupees.'],
     checkpoints: [
@@ -104,12 +105,12 @@ function buildExport(rng: Rng): DeskSheet | null {
       rupeeCheck('left', 'Left for the company', left, 'The packing credit and its interest come off.', (x) => (x.pays ?? 0) - (x.loan ?? 0) - (x.i1 ?? 0)),
     ],
     answer: [
-      { text: `**(a) Before shipment**\nOrder in rupees: ${usd.toLocaleString('en-US')} × ₹ ${r0.toFixed(2)} = ${inr(order)}.\nPacking credit: ${inr(order)} × ${share}% = **${inr(loan)}**.\nInterest: ${inr(loan)} × ${k1}% × ${d1} ÷ 360 = **${inr(i1)}**.` },
+      { text: `**(a) Before shipment**\nOrder in rupees: ${usd.toLocaleString('en-US')} × ₹ ${toDecimals(r0, 2)} = ${inr(order)}.\nPacking credit: ${inr(order)} × ${share}% = **${inr(loan)}**.\nInterest: ${inr(loan)} × ${k1}% × ${d1} ÷ 360 = **${inr(i1)}**.` },
       {
         text: '**(b) At shipment**',
         tables: [
           statement('Money from the bill (₹)', ['Amount'], [
-            [`Bill: ${usd.toLocaleString('en-US')} × ₹ ${r1.toFixed(2)}`, bill], [`Less: Discount, ${k2}% for ${d2} days`, i2], ['**Paid by the bank**', pays], ['Less: Packing credit', loan], ['Less: Interest on it', i1], ['**Left for the company**', left],
+            [`Bill: ${usd.toLocaleString('en-US')} × ₹ ${toDecimals(r1, 2)}`, bill], [`Less: Discount, ${k2}% for ${d2} days`, i2], ['**Paid by the bank**', pays], ['Less: Packing credit', loan], ['Less: Interest on it', i1], ['**Left for the company**', left],
           ]),
         ],
       },

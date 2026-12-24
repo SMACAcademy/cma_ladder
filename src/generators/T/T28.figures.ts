@@ -2,6 +2,7 @@
  * T28 figure templates: average yearly cost and the best year, with and without interest; average life, failures month by
  * month, and group against single replacement. Each `check` works the figure again from the printed question.
  */
+import { toDecimals } from '@/engine/math/round';
 import { table } from '@/content/rich';
 import { formatRupees } from '@/engine/math/money';
 import { averagesWithInterest, cheapest, factorTable, type Wear } from '@/engine/operations/replacement';
@@ -293,12 +294,12 @@ const presentWorth = figureTemplate({
     const early = c.price + sum(run.map((r, i) => r * (i === 0 ? 1 : at(f, i - 1)))) - resale * at(f, years - 1);
     return {
       text: `${m.a} costs ${rupees(c.price)} and is sold after ${word(years)} years for ${rupees(resale)}. Interest is ${pct}% a year. What is the present value of all costs of ${m.the}, less that of the sale?`,
-      tables: [table(['Year', 'Running cost', FACTOR], run.map((r, i) => [String(i + 1), rupees(r), at(f, i).toFixed(3)]))],
+      tables: [table(['Year', 'Running cost', FACTOR], run.map((r, i) => [String(i + 1), rupees(r), toDecimals(at(f, i), 3)]))],
       conventions: ['The price is paid now. Running costs are paid at the end of each year.', NEAREST],
       hints: ['Every sum is multiplied by the factor of the date on which it is paid or received.'],
       working: [
-        { title: 'Running costs', text: run.map((r, i) => `${rupees(r)} × ${at(f, i).toFixed(3)}`).join(' + ') + ` = ${rupees(sum(run.map((r, i) => r * at(f, i))))}` },
-        { title: 'Sale', text: `${rupees(resale)} × ${at(f, years - 1).toFixed(3)} = ${rupees(resale * at(f, years - 1))}` },
+        { title: 'Running costs', text: run.map((r, i) => `${rupees(r)} × ${toDecimals(at(f, i), 3)}`).join(' + ') + ` = ${rupees(sum(run.map((r, i) => r * at(f, i))))}` },
+        { title: 'Sale', text: `${rupees(resale)} × ${toDecimals(at(f, years - 1), 3)} = ${rupees(resale * at(f, years - 1))}` },
         { title: 'Present value', text: `${rupees(c.price)} + ${rupees(sum(run.map((r, i) => r * at(f, i))))} − ${rupees(resale * at(f, years - 1))} = ${rupees(answer)}` },
       ],
       explanation: `The price is paid today and keeps its full amount. Later sums weigh less, and the sale at the end reduces the cost. Together this gives ${rupees(answer)}.`,
@@ -334,16 +335,16 @@ const weighted = figureTemplate({
     const weights = [1, at(f, 0), at(f, 1)];
     const worth = c.price + sum(run.map((r, i) => r * at(weights, i)));
     const answer = Math.round(worth / sum(weights));
-    const w = weights.map((x, i) => (i === 0 ? '1' : x.toFixed(3)));
+    const w = weights.map((x, i) => (i === 0 ? '1' : toDecimals(x, 3)));
     return {
       text: `${m.a} costs ${rupees(c.price)} and is worth nothing when it goes. It is kept for three years. Interest is ${pct}% a year. Which equal sum, paid at the **start** of each of the three years, would cost the firm just as much?`,
-      tables: [table(['Year', 'Running cost, paid at the start of the year', FACTOR], run.map((r, i) => [String(i + 1), rupees(r), at(f, i).toFixed(3)]))],
+      tables: [table(['Year', 'Running cost, paid at the start of the year', FACTOR], run.map((r, i) => [String(i + 1), rupees(r), toDecimals(at(f, i), 3)]))],
       conventions: ['The price is paid at the start of year 1.', NEAREST],
       hints: ['The start of year 2 is the end of year 1. What is the factor of a sum paid now?'],
       working: [
         { title: 'Present value', text: `${rupees(c.price)} + ${run.map((r, i) => `${rupees(r)} × ${w[i]}`).join(' + ')} = ${rupees(worth)}` },
-        { title: 'Sum of the factors', text: `${w.join(' + ')} = ${sum(weights).toFixed(3)}` },
-        { title: 'Equal yearly sum', text: `${rupees(worth)} ÷ ${sum(weights).toFixed(3)} = ${rupees(answer)}` },
+        { title: 'Sum of the factors', text: `${w.join(' + ')} = ${toDecimals(sum(weights), 3)}` },
+        { title: 'Equal yearly sum', text: `${rupees(worth)} ÷ ${toDecimals(sum(weights), 3)} = ${rupees(answer)}` },
       ],
       explanation: `This is the average yearly cost with interest: the present value of all costs, divided by the sum of the factors of the dates of payment. It is ${rupees(answer)}. The number of years to keep a machine is the one that makes this figure lowest.`,
       answer,
@@ -390,10 +391,10 @@ const bestWithInterest = computedTextTemplate({
         n === 1 ? `That pays for one year only. For a year, it comes to ${say(by(1))}, against ${say(best)} in year ${y}.` : `The equal yearly cost is then ${say(by(n))}, against ${say(best)} for year ${y}.`, n === 1 ? true : undefined));
     return {
       text: `${m.a} is to be replaced again and again. The table was worked out with interest at ${pct}% a year. When should ${m.the} be replaced each time?`,
-      tables: [table(['Kept for (years)', 'Present value of all costs less resale', 'Sum of the present value factors'], shown.map((r) => [String(r.year), rupees(r.worth), r.factors.toFixed(3)]))],
+      tables: [table(['Kept for (years)', 'Present value of all costs less resale', 'Sum of the present value factors'], shown.map((r) => [String(r.year), rupees(r.worth), toDecimals(r.factors, 3)]))],
       conventions: [YEAR_END, 'Running costs are paid at the end of each year. Tax is left out.', 'Yearly costs in the solution are rounded to the nearest rupee.'],
       hints: ['A longer life always has a higher total. How do you make totals of different lives comparable?'],
-      working: shown.map((r) => ({ title: `Kept for ${r.year} ${r.year === 1 ? 'year' : 'years'}`, text: `${rupees(r.worth)} ÷ ${r.factors.toFixed(3)} = ${say(r)}` })),
+      working: shown.map((r) => ({ title: `Kept for ${r.year} ${r.year === 1 ? 'year' : 'years'}`, text: `${rupees(r.worth)} ÷ ${toDecimals(r.factors, 3)} = ${say(r)}` })),
       explanation: `The present value divided by the sum of the factors is the equal yearly cost. It is lowest, at ${say(best)}, if ${m.the} is replaced at the end of year ${y}.`,
       correct: endOf(y),
       errors: wrong,
@@ -407,7 +408,7 @@ const bestWithInterest = computedTextTemplate({
 
 // ---------------------------------------------------------------- c5: average life, and replacing one by one
 
-const MONTHS_2: OptionFormat = { dp: 2, text: (n) => n.toFixed(2), roundingNote: 'Figures in the options are rounded to two decimal places.' };
+const MONTHS_2: OptionFormat = { dp: 2, text: (n) => toDecimals(n, 2), roundingNote: 'Figures in the options are rounded to two decimal places.' };
 const PER_CENT: OptionFormat = { dp: 0, text: (n) => `${n}%`, roundingNote: 'Rates in the options are rounded to the nearest whole per cent.' };
 
 const averageLife = figureTemplate({
@@ -426,8 +427,8 @@ const averageLife = figureTemplate({
       tables: [lifeTable(lot.many, p)],
       conventions: ['Take each failure as falling at the end of its month.'],
       hints: ['Weigh each month with the share that fails in it.'],
-      working: [{ title: 'Average life', text: `${p.map((x, i) => `${i + 1} × ${short(x / 100)}`).join(' + ')} = ${life.toFixed(2)} months` }],
-      explanation: `Each month counts as often as items fail in it. The average is ${life.toFixed(2)} months.`,
+      working: [{ title: 'Average life', text: `${p.map((x, i) => `${i + 1} × ${short(x / 100)}`).join(' + ')} = ${toDecimals(life, 2)} months` }],
+      explanation: `Each month counts as often as items fail in it. The average is ${toDecimals(life, 2)} months.`,
       answer: life,
       errors: [
         err((p.length + 1) / 2, 'Averaged the months without their shares.', `Far more fail in month ${peak} than in month 1, so the months do not count alike.`, true),

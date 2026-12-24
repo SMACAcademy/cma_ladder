@@ -1,4 +1,5 @@
 /** D09 templates, second half: artificial intelligence (c5), robotic process automation (c6), and how machines learn (c7). */
+import { toDecimals } from '@/engine/math/round';
 import type { Template } from '../api';
 import {
   PLAIN_1, RUPEES, classifyTemplate, count, err, exact, fact, factTemplate, figureTemplate, item, pickTemplate, rupees, sceneTemplate, statementsTemplate, tfTemplate, twoMarks,
@@ -144,8 +145,8 @@ const payback = figureTemplate({
     return {
       text: `Setting up a software robot costs ${rupees(cost)}. It saves wages of ${rupees(saved)} a month, and its licence and upkeep cost ${rupees(fee)} a month. After how many months has it paid back its cost? Leave interest and taxes out.`,
       hints: ['What does the firm really gain each month?'],
-      working: [{ title: 'Net gain each month', text: `${rupees(saved)} - ${rupees(fee)} = ${rupees(net)}` }, { title: 'Payback', text: `${rupees(cost)} ÷ ${rupees(net)} = ${months.toFixed(1)} months` }],
-      explanation: `After licence and upkeep ${rupees(net)} is left each month, so the cost comes back in ${months.toFixed(1)} months.`,
+      working: [{ title: 'Net gain each month', text: `${rupees(saved)} - ${rupees(fee)} = ${rupees(net)}` }, { title: 'Payback', text: `${rupees(cost)} ÷ ${rupees(net)} = ${toDecimals(months, 1)} months` }],
+      explanation: `After licence and upkeep ${rupees(net)} is left each month, so the cost comes back in ${toDecimals(months, 1)} months.`,
       answer: months,
       errors: [
         err(cost / saved, 'Forgot licence and upkeep.', `They take ${rupees(fee)} from the gain of each month.`, true),

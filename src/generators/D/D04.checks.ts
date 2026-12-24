@@ -1,4 +1,5 @@
 /** D04 templates, second half: missing values (c5), checks at entry (c6), and the order and gain of cleaning (c7). */
+import { toDecimals } from '@/engine/math/round';
 import { table } from '@/content/rich';
 import type { Template } from '../api';
 import {
@@ -29,9 +30,9 @@ const complete = figureTemplate({
       working: [
         { title: 'Records with a gap', text: `${a} + ${b} - ${both} = ${bad}` },
         { title: 'Complete records', text: `${count(n)} - ${bad} = ${count(n - bad)}` },
-        { title: 'Share', text: `${count(n - bad)} ÷ ${count(n)} = ${share.toFixed(1)}%` },
+        { title: 'Share', text: `${count(n - bad)} ÷ ${count(n)} = ${toDecimals(share, 1)}%` },
       ],
-      explanation: `${bad} records have at least one gap, so ${share.toFixed(1)}% are complete.`,
+      explanation: `${bad} records have at least one gap, so ${toDecimals(share, 1)}% are complete.`,
       answer: share,
       errors: [
         err(((n - a - b) / n) * 100, 'Counted the records with two gaps twice.', `The ${both} records are in both figures, so they come off once.`, true),

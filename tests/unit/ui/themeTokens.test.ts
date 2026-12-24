@@ -1,3 +1,4 @@
+import { toDecimals } from '@/engine/math/round';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
@@ -113,7 +114,7 @@ describe('tokens.css', () => {
       };
       const check = (fg: string, fgColour: Rgba, bgName: string, bgColour: Rgba, floor: number) => {
         const ratio = contrast(fgColour, bgColour);
-        if (ratio < floor) failures.push(`${skin} ${mode}: ${fg} on ${bgName} is ${ratio.toFixed(2)}, under ${floor}`);
+        if (ratio < floor) failures.push(`${skin} ${mode}: ${fg} on ${bgName} is ${toDecimals(ratio, 2)}, under ${floor}`);
       };
 
       // Body text, secondary text and accent or danger text, wherever it sits.
@@ -153,7 +154,7 @@ describe('tokens.css', () => {
       const surface = c('surface');
       const check = (fg: string, bgName: string, bgColour: Rgba, floor: number) => {
         const ratio = contrast(c(fg), bgColour);
-        if (ratio < floor) failures.push(`${skin} ${mode}: ${fg} on ${bgName} is ${ratio.toFixed(2)}, under ${floor}`);
+        if (ratio < floor) failures.push(`${skin} ${mode}: ${fg} on ${bgName} is ${toDecimals(ratio, 2)}, under ${floor}`);
       };
       // Feedback, paper tiles and headers, mistake notes: a hue's soft fill over a card.
       // Only single fills are checked. A soft fill stacked on another (a tag inside a verdict frame) takes muted and

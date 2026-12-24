@@ -1,4 +1,5 @@
 /** C23.d3 and C23.d4: break-even of several products when the mix changes, and the points of a break-even chart with cash break-even. */
+import { toDecimals } from '@/engine/math/round';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
 import { agrees, clean, figure, inr, num, pickFirm, step, unitsFor as idsFor } from './kit';
@@ -6,7 +7,7 @@ import { grab, rupeeCheck, statement, unitCheck } from './C22.kit';
 
 const unitOf = idsFor('C23');
 const total = (xs: readonly number[]) => xs.reduce((a, b) => a + b, 0);
-const pct = (n: number) => `${Number(n.toFixed(2))}%`;
+const pct = (n: number) => `${Number(toDecimals(n, 2))}%`;
 
 // ---------------------------------------------------------------- d3
 

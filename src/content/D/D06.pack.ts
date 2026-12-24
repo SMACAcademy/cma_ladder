@@ -2,6 +2,7 @@
  * D06 Choosing and reading charts, and the tools: the topic pack, a theory topic with small tables to read. The chart that
  * suits the question; parts, courses, spreads and links; special charts; tables; honest scales; and four tools by name.
  */
+import { toDecimals } from '@/engine/math/round';
 import { cardMaker, handWritten, hwIds, lessonChecks, type WrittenQuestion } from '../C/costing.helpers';
 import { cardsLevel, definePack, lessonLevel, questionLevel } from '../pack';
 import type { Concept, LessonBlock, Question } from '../types';
@@ -118,14 +119,14 @@ const lesson: LessonBlock[] = [
       '',
       '**One line chart in ₹ lakh** shows the old shop high up and nearly flat, and the new one at the bottom. It answers “which is larger?”',
       '',
-      `**Both lines from 100** answer “which grows faster?” New shop in 2026: ${NEW[3]} ÷ ${NEW[0]} × 100 = **${index[1]?.[3]?.toFixed(0)}**. Old shop: ${OLD[3]} ÷ ${OLD[0]} × 100 = **${index[0]?.[3]?.toFixed(0)}**. This chart no longer shows that the old shop still sells more than four times as much.`,
+      `**Both lines from 100** answer “which grows faster?” New shop in 2026: ${NEW[3]} ÷ ${NEW[0]} × 100 = **${toDecimals(index[1]?.[3] ?? 0, 0)}**. Old shop: ${OLD[3]} ÷ ${OLD[0]} × 100 = **${toDecimals(index[0]?.[3] ?? 0, 0)}**. This chart no longer shows that the old shop still sells more than four times as much.`,
       '',
       `**Bars of the old shop with an axis from 195** would mislead. The bar of 2026 would be ${cut[1]} units long and that of 2023 ${cut[0]} units, so three times as long, for a growth of 5%.`,
     ].join('\n'),
     table: {
       caption: 'Sales in ₹ lakh, and as an index with 2023 = 100',
       head: ['Year', 'Old shop', 'New shop', 'Old shop, index', 'New shop, index'],
-      rows: YEARS.map((y, i) => [y, String(OLD[i]), String(NEW[i]), String(index[0]?.[i]?.toFixed(0)), String(index[1]?.[i]?.toFixed(0))]),
+      rows: YEARS.map((y, i) => [y, String(OLD[i]), String(NEW[i]), toDecimals(index[0]?.[i] ?? 0, 0), toDecimals(index[1]?.[i] ?? 0, 0)]),
     },
   },
   {

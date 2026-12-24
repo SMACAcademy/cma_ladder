@@ -2,6 +2,7 @@
  * F21 Choosing projects: the topic pack. Two rival chillers show how NPV and IRR come to disagree. Then follow short
  * budgets, unequal lives, a rate for each risk, and the value of financing.
  */
+import { toDecimals } from '@/engine/math/round';
 import { annuityFactor, equivalentAnnual, internalRate, netPresentValue, pvFactor } from '@/engine/finance/investment';
 import { formatRupees as r } from '@/engine/math/money';
 import { cardMaker, handWritten, hwIds, lessonChecks, type WrittenQuestion } from '../C/costing.helpers';
@@ -54,7 +55,7 @@ const checks: WrittenQuestion[] = [
     text: 'Bhavani Dairy’s cost of capital goes up from 10% to 14%. Which of its two chillers should it now choose?',
     conventions: ['The two chillers and their cash flows are those of the example.'],
     hints: ['On which side of the crossover rate does 14% lie?'],
-    working: `The crossover rate is ${F.crossover.toFixed(1)}%. At 14%, the factor for 4 years is 2.914. Small: 40,000 × 2.914 − 1,00,000 = ₹ 16,560. Large: 1,05,000 × 2.914 − 3,00,000 = ₹ 5,970.`,
+    working: `The crossover rate is ${toDecimals(F.crossover, 1)}%. At 14%, the factor for 4 years is 2.914. Small: 40,000 × 2.914 − 1,00,000 = ₹ 16,560. Large: 1,05,000 × 2.914 − 3,00,000 = ₹ 5,970.`,
     explanation: 'The small one. Above the crossover rate, the extra ₹ 2,00,000 no longer earns its cost.',
     choices: [
       ['The large one, as its NPV was higher', 'Kept the choice that was right at 10%.', 'The order of the two changes at the crossover rate.', 'key'],
@@ -99,14 +100,14 @@ const lesson: LessonBlock[] = [
     type: 'example',
     title: 'Worked example: two chillers for Bhavani Dairy',
     md: [
-      `The dairy needs one chiller for 4 years. The small one costs ${r(small.cost)} and brings in ${r(small.cash)} a year. The large one costs ${r(large.cost)} and brings in ${r(large.cash)} a year. The cost of capital is 10%, and the annuity factor is ${a4.toFixed(3)}.`,
+      `The dairy needs one chiller for 4 years. The small one costs ${r(small.cost)} and brings in ${r(small.cash)} a year. The large one costs ${r(large.cost)} and brings in ${r(large.cash)} a year. The cost of capital is 10%, and the annuity factor is ${toDecimals(a4, 3)}.`,
       '',
-      `**NPV:** small, ${n(small.cash)} × ${a4.toFixed(3)} − ${n(small.cost)} = ${r(F.npvSmall)}. Large, ${n(large.cash)} × ${a4.toFixed(3)} − ${n(large.cost)} = **${r(F.npvLarge)}**.`,
-      `**IRR:** small, about **${F.irrSmall.toFixed(1)}%**. Large, about ${F.irrLarge.toFixed(1)}%.`,
+      `**NPV:** small, ${n(small.cash)} × ${toDecimals(a4, 3)} − ${n(small.cost)} = ${r(F.npvSmall)}. Large, ${n(large.cash)} × ${toDecimals(a4, 3)} − ${n(large.cost)} = **${r(F.npvLarge)}**.`,
+      `**IRR:** small, about **${toDecimals(F.irrSmall, 1)}%**. Large, about ${toDecimals(F.irrLarge, 1)}%.`,
       'So the two measures disagree. Look at the extra outlay as a project of its own.',
-      `**Extra outlay:** ${r(large.cost - small.cost)} brings in ${r(large.cash - small.cash)} more a year. Its NPV is ${n(large.cash - small.cash)} × ${a4.toFixed(3)} − ${n(large.cost - small.cost)} = ${r(F.npvLarge - F.npvSmall)}. Its IRR is ${F.crossover.toFixed(1)}%, which is more than 10%.`,
+      `**Extra outlay:** ${r(large.cost - small.cost)} brings in ${r(large.cash - small.cash)} more a year. Its NPV is ${n(large.cash - small.cash)} × ${toDecimals(a4, 3)} − ${n(large.cost - small.cost)} = ${r(F.npvLarge - F.npvSmall)}. Its IRR is ${toDecimals(F.crossover, 1)}%, which is more than 10%.`,
       'The extra money earns more than it costs, so the dairy should take the **large** chiller.',
-      `The rate of ${F.crossover.toFixed(1)}% is the **crossover rate**. There the two NPVs are equal. Above it, the small chiller is better by NPV as well.`,
+      `The rate of ${toDecimals(F.crossover, 1)}% is the **crossover rate**. There the two NPVs are equal. Above it, the small chiller is better by NPV as well.`,
     ].join('\n'),
     table: {
       caption: 'NPV of the two chillers at different rates (₹, factors not rounded)',
@@ -135,8 +136,8 @@ const lesson: LessonBlock[] = [
     title: 'Comparing machines with different lives',
     steps: [
       { title: 'Ask whether the need goes on', md: 'If the work ends on a certain date, compare both machines up to that date, with a sale price for the one that lasts longer. If the need goes on and worn-out machines are replaced, use one of the two methods below.' },
-      { title: 'Equivalent annual value', md: `Divide each NPV by the annuity factor for **its own life**. At 10%, machine M (3 years, NPV ₹ 90,000) gives 90,000 ÷ ${a3.toFixed(3)} = ${r(F.yearlyM)} a year. Machine N (6 years, NPV ₹ 1,50,000) gives 1,50,000 ÷ ${a6.toFixed(3)} = ${r(F.yearlyN)} a year. M is better.` },
-      { title: 'Common life', md: `Repeat the machines until both cover the same years: 6 here. The second M is bought after 3 years, so M adds 90,000 × (1 + ${f3.toFixed(3)}) = ${r(F.chainM)}, against ₹ 1,50,000 for N. The choice is the same.` },
+      { title: 'Equivalent annual value', md: `Divide each NPV by the annuity factor for **its own life**. At 10%, machine M (3 years, NPV ₹ 90,000) gives 90,000 ÷ ${toDecimals(a3, 3)} = ${r(F.yearlyM)} a year. Machine N (6 years, NPV ₹ 1,50,000) gives 1,50,000 ÷ ${toDecimals(a6, 3)} = ${r(F.yearlyN)} a year. M is better.` },
+      { title: 'Common life', md: `Repeat the machines until both cover the same years: 6 here. The second M is bought after 3 years, so M adds 90,000 × (1 + ${toDecimals(f3, 3)}) = ${r(F.chainM)}, against ₹ 1,50,000 for N. The choice is the same.` },
       { title: 'For machines that only cost money', md: 'Do the same with the present value of costs. The result is the equivalent annual **cost**, and the lower one wins.' },
       { title: 'State what you assume', md: 'Both methods suppose that each new machine has the same price and the same cash flows as the old one. If better machines are expected soon, a short life has an extra merit.' },
     ],
@@ -161,7 +162,7 @@ const lesson: LessonBlock[] = [
     type: 'why',
     md: [
       '**Why may the project with the lower rate be the better one?**',
-      `Think of the small chiller as step one, and of the extra ${r(large.cost - small.cost)} as step two. Step one earns ${F.irrSmall.toFixed(1)}% and step two earns ${F.crossover.toFixed(1)}%. The large chiller is both steps together, so its rate of ${F.irrLarge.toFixed(1)}% lies between them.`,
+      `Think of the small chiller as step one, and of the extra ${r(large.cost - small.cost)} as step two. Step one earns ${toDecimals(F.irrSmall, 1)}% and step two earns ${toDecimals(F.crossover, 1)}%. The large chiller is both steps together, so its rate of ${toDecimals(F.irrLarge, 1)}% lies between them.`,
       'If you turn it down because of the lower average, you give up step two. But step two is a sound project: it earns more than the 10% that the money costs. What counts is not the average rate of the whole, but whether each further rupee earns its keep.',
     ].join('\n'),
   },
@@ -175,14 +176,14 @@ const cards = [
   card('c1', 'Three causes of a conflict between NPV and IRR', 'Differences in size of outlay, in timing of inflows, and in length of life.', 'A stall for ₹ 1 lakh against a hall for ₹ 15 lakh: size.', 'Expecting a conflict between independent projects.'),
   card('c1', 'Reinvestment in NPV and in IRR', 'NPV: at the cost of capital. IRR: at the project’s own rate.', 'IRR 30%, cost of capital 11%: few further projects earn 30%.', 'Taking the IRR as what the owners will end up with.'),
   card('c1', 'Mutually exclusive projects', 'Rivals: if one is chosen, the others cannot be.', 'Two buildings planned for one plot.', 'Accepting both because both have a positive NPV.'),
-  card('c2', 'NPV and IRR disagree on two rivals. Which decides?', 'NPV, if money is not short and the lives are alike.', `Small: IRR ${F.irrSmall.toFixed(1)}%. Large: NPV ${r(F.npvLarge)}. Take the large one.`, 'Choosing the higher rate.'),
-  card('c2', 'Crossover rate', 'The discount rate at which two projects have the same NPV. It is the IRR of the difference between their flows.', `${n(large.cost - small.cost)} ÷ ${n(large.cash - small.cash)} = ${((large.cost - small.cost) / (large.cash - small.cash)).toFixed(3)}, which is the factor at ${F.crossover.toFixed(1)}%.`, 'Taking it for the rate at which NPV is nil.'),
+  card('c2', 'NPV and IRR disagree on two rivals. Which decides?', 'NPV, if money is not short and the lives are alike.', `Small: IRR ${toDecimals(F.irrSmall, 1)}%. Large: NPV ${r(F.npvLarge)}. Take the large one.`, 'Choosing the higher rate.'),
+  card('c2', 'Crossover rate', 'The discount rate at which two projects have the same NPV. It is the IRR of the difference between their flows.', `${n(large.cost - small.cost)} ÷ ${n(large.cash - small.cash)} = ${toDecimals((large.cost - small.cost) / (large.cash - small.cash), 3)}, which is the factor at ${toDecimals(F.crossover, 1)}%.`, 'Taking it for the rate at which NPV is nil.'),
   card('c2', 'Test of the extra outlay', 'Larger rival less smaller rival, judged as a project of its own.', `Extra NPV ${r(F.npvLarge - F.npvSmall)}: take the larger.`, 'Testing only the larger rival as a whole.'),
   card('c3', 'Capital rationing', 'Money is too short to take up every project with a positive NPV.', 'Sound projects of ₹ 9 crore, a budget of ₹ 5 crore.', 'Using a higher number of projects as the aim.'),
   card('c3', 'Divisible projects and one short budget', 'Rank by profitability index. Take a part of the last one.', '₹ 4,80,000 + 8/10 × ₹ 3,50,000 = ₹ 7,60,000.', 'Ranking by NPV.'),
   card('c4', 'Indivisible projects', 'Taken whole or not at all. Compare the total NPV of the sets that fit.', 'Q and R together beat P alone, though P has the best index.', 'Following the order of the index to the end.'),
   card('c4', 'Soft and hard capital rationing', 'Soft: a limit set by management. Hard: the market will not lend or invest more.', 'A board’s ceiling of ₹ 5 crore a year is soft.', 'Calling a strict internal limit hard.'),
-  card('c5', 'Equivalent annual value', 'NPV ÷ annuity factor for the life of the project.', `90,000 ÷ ${a3.toFixed(3)} = ${r(F.yearlyM)} a year.`, 'Dividing the NPV by the number of years.'),
+  card('c5', 'Equivalent annual value', 'NPV ÷ annuity factor for the life of the project.', `90,000 ÷ ${toDecimals(a3, 3)} = ${r(F.yearlyM)} a year.`, 'Dividing the NPV by the number of years.'),
   card('c5', 'Equivalent annual cost', 'Present value of all costs ÷ annuity factor. The lowest is the best.', 'Used when machines do the same work and only costs differ.', 'Picking the highest, as with NPV.'),
   card('c6', 'Common life method', 'Repeat each project until both end in the same year. Discount each new start.', 'Lives of 4 and 6 years: compare over 12 years.', 'Adding the later NPVs without discounting them.'),
   card('c6', 'When not to repeat a machine', 'When the need ends on a known date, or when the next machine will differ.', 'A mine that closes in 5 years.', 'Using equal yearly values for a need that ends.'),

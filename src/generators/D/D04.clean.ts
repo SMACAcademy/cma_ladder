@@ -1,4 +1,5 @@
 /** D04 templates, first half: cleaning and transforming (c1), kinds of faults (c2), double and mislabelled entries (c3) and outliers (c4). */
+import { toDecimals } from '@/engine/math/round';
 import { table } from '@/content/rich';
 import type { Template } from '../api';
 import {
@@ -263,8 +264,8 @@ const zscore = figureTemplate({
     return {
       text: `${what} have a mean of ${s(m)} and a standard deviation of ${s(sd)}. By how many standard deviations does an entry of ${s(x)} lie above the mean?`.replace('Fuel used on a route have', 'Figures of fuel used on a route have'),
       hints: ['First find how far the entry lies from the mean.'],
-      working: [{ title: 'Distance from the mean', text: `${x} - ${m} = ${x - m}` }, { title: 'In standard deviations', text: `${x - m} ÷ ${sd} = ${z.toFixed(1)}` }],
-      explanation: `The entry lies ${z.toFixed(1)} standard deviations above the mean. ${z > 3 ? 'Many people look into entries that lie more than 3 away, so this one should be checked.' : 'Many people look into entries only if they lie more than 3 away. This one would pass that rule.'}`,
+      working: [{ title: 'Distance from the mean', text: `${x} - ${m} = ${x - m}` }, { title: 'In standard deviations', text: `${x - m} ÷ ${sd} = ${toDecimals(z, 1)}` }],
+      explanation: `The entry lies ${toDecimals(z, 1)} standard deviations above the mean. ${z > 3 ? 'Many people look into entries that lie more than 3 away, so this one should be checked.' : 'Many people look into entries only if they lie more than 3 away. This one would pass that rule.'}`,
       answer: z,
       errors: [
         err(x / sd, 'Divided the entry itself.', 'The distance from the mean is wanted, not the entry.', true),
@@ -303,9 +304,9 @@ const fence = figureTemplate({
       working: [
         { title: 'Quartiles', text: `Q1 = ${q1}, Q3 = ${q3}` },
         { title: 'Distance between them', text: `${q3} - ${q1} = ${w}` },
-        { title: 'Upper limit', text: `${q3} + 1.5 × ${w} = ${top.toFixed(1)}` },
+        { title: 'Upper limit', text: `${q3} + 1.5 × ${w} = ${toDecimals(top, 1)}` },
       ],
-      explanation: `The limit is ${top.toFixed(1)} hours. The longest time, ${xs[10]}, lies ${(xs[10] as number) > top ? 'above it and should be checked' : 'below it and need not be checked by this rule'}.`,
+      explanation: `The limit is ${toDecimals(top, 1)} hours. The longest time, ${xs[10]}, lies ${(xs[10] as number) > top ? 'above it and should be checked' : 'below it and need not be checked by this rule'}.`,
       answer: top,
       errors: [
         err(q2 + 1.5 * w, 'Started from the middle value.', 'The limit is measured from Q3.', true),

@@ -1,4 +1,5 @@
 /** M04 figure templates: fair pay by the ratio test of equity theory, and motivational force in expectancy theory. */
+import { toDecimals } from '@/engine/math/round';
 import { rich, table } from '@/content/rich';
 import type { McqQuestion } from '@/content/types';
 import { formatRupees } from '@/engine/math/money';
@@ -50,7 +51,7 @@ export const equityPayTemplate: Template<McqQuestion> = {
 
 const SCORE: OptionFormat = {
   dp: 3,
-  text: (n) => n.toFixed(3),
+  text: (n) => toDecimals(n, 3),
   roundingNote: 'Scores in the options are shown to three decimal places.',
 };
 
@@ -73,9 +74,9 @@ export const expectancyTemplate: Template<McqQuestion> = {
       hints: ['Name the three beliefs first: valence, expectancy and instrumentality. If any one is zero, there is no motivation at all.'],
       working: [
         { title: 'Beliefs', text: `Valence ${v / 10}, expectancy ${e / 10}, instrumentality ${i / 10}` },
-        { title: 'Force', text: `${v / 10} × ${e / 10} × ${i / 10} = ${force.toFixed(3)}` },
+        { title: 'Force', text: `${v / 10} × ${e / 10} × ${i / 10} = ${toDecimals(force, 3)}` },
       ],
-      explanation: `Vroom multiplies the three beliefs, which gives ${force.toFixed(3)}. A low score on any one of them pulls the whole force down.`,
+      explanation: `Vroom multiplies the three beliefs, which gives ${toDecimals(force, 3)}. A low score on any one of them pulls the whole force down.`,
       answer: force,
       errors: [
         err((v + e + i) / 30, 'Took the average of the three.', 'The theory multiplies; with an average, one zero would still leave some motivation.', true),

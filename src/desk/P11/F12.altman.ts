@@ -1,4 +1,5 @@
 /** F12.d1: Altman's score of a listed manufacturer from its balance sheet, its zone, and the market value at the limit. */
+import { toDecimals } from '@/engine/math/round';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
 import { ALTMAN, altmanScore, altmanZone } from '@/engine/finance/statements';
@@ -58,23 +59,23 @@ function build(rng: Rng): DeskSheet | null {
         caption: 'Z-score by the original model',
         head: ['Ratio', 'Value', 'Weight', 'Product'],
         rows: [
-          ['Working capital ÷ total assets', (x1 / 100).toFixed(2), '1.2', ((1.2 * x1) / 100).toFixed(3)],
-          ['Retained earnings ÷ total assets', (kept / 100).toFixed(2), '1.4', ((1.4 * kept) / 100).toFixed(3)],
-          ['Profit before interest and tax ÷ total assets', (x3 / 100).toFixed(2), '3.3', ((3.3 * x3) / 100).toFixed(3)],
-          ['Market value of equity ÷ total liabilities', (x4 / 100).toFixed(2), '0.6', ((0.6 * x4) / 100).toFixed(3)],
-          ['Sales ÷ total assets', x5.toFixed(2), '1.0', x5.toFixed(3)],
-          ['**Z-score**', '', '', `**${z.toFixed(2)}**`],
+          ['Working capital ÷ total assets', toDecimals(x1 / 100, 2), '1.2', toDecimals((1.2 * x1) / 100, 3)],
+          ['Retained earnings ÷ total assets', toDecimals(kept / 100, 2), '1.4', toDecimals((1.4 * kept) / 100, 3)],
+          ['Profit before interest and tax ÷ total assets', toDecimals(x3 / 100, 2), '3.3', toDecimals((3.3 * x3) / 100, 3)],
+          ['Market value of equity ÷ total liabilities', toDecimals(x4 / 100, 2), '0.6', toDecimals((0.6 * x4) / 100, 3)],
+          ['Sales ÷ total assets', toDecimals(x5, 2), '1.0', toDecimals(x5, 3)],
+          ['**Z-score**', '', '', `**${toDecimals(z, 2)}**`],
         ],
       }] },
-      { text: `The score is **${z.toFixed(2)}** (${z100} when multiplied by 100). ${zone === 'safe' ? 'It is above 2.99' : 'It lies between 1.81 and 2.99'}, so the company is in the **${ZONE[zone]}**.` },
-      { text: `**(b) The limit**\nThe score can fall by ${z.toFixed(2)} − 1.81 = ${(z - ALTMAN.public.distress).toFixed(2)}. The ratio can fall by ${(z - 1.81).toFixed(2)} ÷ 0.6 = ${((z100 - 181) / 60).toFixed(4)}. In rupees that is ${inr(Math.round(fall))}. So the market value can fall to ${num(market)} − ${num(Math.round(fall))} = **${inr(limit)}**, about ₹ ${(limit / shares).toFixed(2)} a share.` },
+      { text: `The score is **${toDecimals(z, 2)}** (${z100} when multiplied by 100). ${zone === 'safe' ? 'It is above 2.99' : 'It lies between 1.81 and 2.99'}, so the company is in the **${ZONE[zone]}**.` },
+      { text: `**(b) The limit**\nThe score can fall by ${toDecimals(z, 2)} − 1.81 = ${toDecimals(z - ALTMAN.public.distress, 2)}. The ratio can fall by ${toDecimals(z - 1.81, 2)} ÷ 0.6 = ${toDecimals((z100 - 181) / 60, 4)}. In rupees that is ${inr(Math.round(fall))}. So the market value can fall to ${num(market)} − ${num(Math.round(fall))} = **${inr(limit)}**, about ₹ ${toDecimals(limit / shares, 2)} a share.` },
       { text: `**(c) How far to rely on it**\nThe model fits, as the company is a listed manufacturer. The score joins five signs in one figure and is quick to use. ${zone === 'safe' ? 'A score in the safe zone makes failure in the next two years unlikely, but not impossible.' : 'The grey zone gives no clear answer, so the lender must look further.'}\nIt rests on past accounts, and it is no better than they are. It moves with the share price. It says nothing about orders, managers or security. The lender should also look at cash flows, at the trend of the score, and at firms of the same trade.` },
     ],
     guide: [
       step(1, `Working capital of ${inr(x1 * unit)} and total assets of ${inr(100 * unit)}`),
       step(1, `Market value of ${inr(market)}, set against total liabilities of ${inr(debts)}`),
       step(1, 'The three other ratios on total assets'),
-      step(1, `Z-score of ${z.toFixed(2)}, with the right weights`),
+      step(1, `Z-score of ${toDecimals(z, 2)}, with the right weights`),
       step(0.5, `Zone named: ${ZONE[zone]}`),
       step(1, `Market value at the limit, ${inr(limit)}`),
       step(1, 'Part (c): what the score is good for, and that the model fits this company'),

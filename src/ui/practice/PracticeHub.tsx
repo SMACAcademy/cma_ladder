@@ -186,7 +186,7 @@ function Hub({ learner, progress }: { learner: Learner; progress: Progress }) {
             <Tile
               title="Answer Desk" hue="learn" icon="paper"
               description="Written questions on paper, against the clock, then checked figure by figure and marked with a step guide."
-              status="Papers 6, 8, 11 and 12"
+              status="Papers 6, 8, 9, 10, 11 and 12"
               href={routes.desk}
             />
           ) : null}

@@ -1,4 +1,5 @@
 /** F31 Dividend decisions and theories: the topic pack. One company weighs its payout by each model in turn. */
+import { toDecimals } from '@/engine/math/round';
 import { gordonPrice, lintnerDividend, mmClosingPrice, mmNewMoney, walterPrice } from '@/engine/finance/capital';
 import { cardMaker, handWritten, hwIds, lessonChecks, type WrittenQuestion } from '../C/costing.helpers';
 import { cardsLevel, definePack, lessonLevel, questionLevel } from '../pack';
@@ -33,7 +34,7 @@ export const FIGURES = {
   lintner: lintnerDividend(8, 30, 40, 0.5),
 } as const;
 const F = FIGURES;
-const two = (n: number) => n.toFixed(2);
+const two = (n: number) => toDecimals(n, 2);
 /** Worth today of the old shares: (closing worth of all shares − new money + dividend) discounted for a year. */
 export const worthToday = (dividend: number): number => {
   const p1 = mmClosingPrice(EX.price, EX.k, dividend);

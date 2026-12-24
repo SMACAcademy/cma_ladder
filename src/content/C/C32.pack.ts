@@ -3,6 +3,7 @@
  * and common fixed cost, a mix that moves, fixed cost in steps, units at two rates of contribution, the
  * contribution, cash and multi-product charts, two firms on one chart, and what-if tests.
  */
+import { toDecimals } from '@/engine/math/round';
 import { breakEvensInSteps, pathBreakEven, profitPath } from '@/engine/costing/breakEven';
 import { formatRupees as r } from '@/engine/math/money';
 import { cardsLevel, definePack, lessonLevel, questionLevel } from '../pack';
@@ -52,7 +53,7 @@ export const CROSSING = pathBreakEven(lines, FIXED) as number;
 export const AVERAGE_LINE = (FIXED * sales) / contribution;
 
 const n = (x: number) => (x < 0 ? `(${r(-x).replace('₹ ', '')})` : r(x).replace('₹ ', ''));
-const p2 = (x: number) => `${Number((x * 100).toFixed(2))}%`;
+const p2 = (x: number) => `${Number(toDecimals(x * 100, 2))}%`;
 const twoMarks = (q: Question): Question => ({ ...q, marks: 2 });
 
 const checks: WrittenQuestion[] = [
@@ -89,11 +90,11 @@ const lessonQs = lessonChecks(T, checks).map(twoMarks);
 
 // ---------------------------------------------------------------- the two charts
 
-const lakh = (x: number) => String(Number((x / 100_000).toFixed(1)));
+const lakh = (x: number) => String(Number(toDecimals(x / 100_000, 1)));
 const seg = (a: readonly [number, number], b: readonly [number, number], width: number, dash = '') =>
-  `<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="currentColor" stroke-width="${width}"${dash === '' ? '' : ` stroke-dasharray="${dash}"`}/>`;
+  `<line x1="${toDecimals(a[0], 1)}" y1="${toDecimals(a[1], 1)}" x2="${toDecimals(b[0], 1)}" y2="${toDecimals(b[1], 1)}" stroke="currentColor" stroke-width="${width}"${dash === '' ? '' : ` stroke-dasharray="${dash}"`}/>`;
 const label = (x: number, y: number, text: string, anchor: 'start' | 'middle' | 'end' = 'start') => `<text x="${x}" y="${y}" text-anchor="${anchor}">${text}</text>`;
-const dot = (at: readonly [number, number]) => `<circle cx="${at[0].toFixed(1)}" cy="${at[1].toFixed(1)}" r="4"/>`;
+const dot = (at: readonly [number, number]) => `<circle cx="${toDecimals(at[0], 1)}" cy="${toDecimals(at[1], 1)}" r="4"/>`;
 
 /** Contribution against a fixed cost line with one step. */
 function stepChart(): string[] {

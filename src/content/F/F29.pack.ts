@@ -2,6 +2,7 @@
  * F29 Capital structure theories: the topic pack. Two companies that differ only in their debt are valued by each
  * theory in turn.
  */
+import { toDecimals } from '@/engine/math/round';
 import { averageCost, leveredEquityCost, valueWithDebt } from '@/engine/finance/capital';
 import { cardMaker, handWritten, hwIds, lessonChecks, type WrittenQuestion } from '../C/costing.helpers';
 import { cardsLevel, definePack, lessonLevel, questionLevel } from '../pack';
@@ -105,7 +106,7 @@ const lesson: LessonBlock[] = [
     md: [
       'Plain Ltd and Geared Ltd each earn an operating profit of ₹ 18 lakh. Plain Ltd has no debt. Its cost of equity is 15%, so it is worth 18 ÷ 15% = ₹ 120 lakh. Geared Ltd has debt of ₹ 40 lakh at 9%. There is no tax.',
       '',
-      `**Net income approach.** Shareholders of Geared Ltd still ask 15%. They get 18 − 3.6 = ₹ 14.4 lakh. Equity is worth 14.4 ÷ 15% = ₹ ${F.ni.equity} lakh. With the debt, the company is worth **₹ ${F.ni.value} lakh**. The overall cost is 18 ÷ 136 = **${F.ni.k0.toFixed(2)}%**.`,
+      `**Net income approach.** Shareholders of Geared Ltd still ask 15%. They get 18 − 3.6 = ₹ 14.4 lakh. Equity is worth 14.4 ÷ 15% = ₹ ${F.ni.equity} lakh. With the debt, the company is worth **₹ ${F.ni.value} lakh**. The overall cost is 18 ÷ 136 = **${toDecimals(F.ni.k0, 2)}%**.`,
       '',
       `**Net operating income approach.** The overall cost stays at 15%. So the company is worth **₹ ${F.noi.value} lakh**, just like Plain Ltd. Equity is what is left: 120 − 40 = ₹ ${F.noi.equity} lakh. Its cost is 14.4 ÷ 80 = **${F.noi.ke}%**.`,
     ].join('\n'),
@@ -121,7 +122,7 @@ const lesson: LessonBlock[] = [
         ['Value of debt', '40', '40'],
         ['Value of the company', String(F.ni.value), String(F.noi.value)],
         ['Cost of equity', '15%', `${F.noi.ke}%`],
-        ['Overall cost', `${F.ni.k0.toFixed(2)}%`, '15%'],
+        ['Overall cost', `${toDecimals(F.ni.k0, 2)}%`, '15%'],
       ],
     },
   },
@@ -138,7 +139,7 @@ const lesson: LessonBlock[] = [
     table: {
       caption: 'The traditional view: an example',
       head: ['Debt as a part of funds', 'Cost of debt', 'Cost of equity', 'Overall cost'],
-      rows: VIEW.map((v, i) => [`${v.debt}%`, v.debt === 0 ? '—' : `${v.kd}%`, `${v.ke}%`, `${(F.view[i] as number).toFixed(1)}%`]),
+      rows: VIEW.map((v, i) => [`${v.debt}%`, v.debt === 0 ? '—' : `${v.kd}%`, `${v.ke}%`, `${toDecimals(F.view[i] as number, 1)}%`]),
     },
   },
   {
@@ -148,7 +149,7 @@ const lesson: LessonBlock[] = [
       { title: 'Suppose the values differ', md: 'Say Geared Ltd is worth ₹ 136 lakh, with equity at ₹ 96 lakh, and Plain Ltd is worth ₹ 120 lakh. An investor owns 10% of the shares of Geared Ltd, worth ₹ 9.6 lakh. The income is 10% × 14.4 = ₹ 1.44 lakh.' },
       { title: 'Sell, and borrow in person', md: 'The investor sells the shares for ₹ 9.6 lakh, and borrows 10% of the debt of Geared Ltd, ₹ 4 lakh, at the same 9%. This personal loan is called **home-made leverage**. It keeps the risk as it was.' },
       { title: 'Buy the cheaper company', md: 'For ₹ 12 lakh the investor buys 10% of Plain Ltd. The income is 10% × 18 = ₹ 1.8 lakh, less interest of ₹ 0.36 lakh. That is ₹ 1.44 lakh, as before.' },
-      { title: 'Count the gain', md: `Money in: 9.6 + 4 = ₹ 13.6 lakh. Money out: ₹ 12 lakh. So **₹ ${F.freed.toFixed(1)} lakh** is left over, for the same income and the same risk.` },
+      { title: 'Count the gain', md: `Money in: 9.6 + 4 = ₹ 13.6 lakh. Money out: ₹ 12 lakh. So **₹ ${toDecimals(F.freed, 1)} lakh** is left over, for the same income and the same risk.` },
       { title: 'The gap closes', md: 'Others do the same. Shares of Geared Ltd fall and those of Plain Ltd rise, until both companies are worth the same. If Plain Ltd were the dearer one, investors would move the other way: they would sell it and buy both shares and debt of Geared Ltd.' },
       { title: 'What this means for the cost of equity', md: `Cost of equity = overall cost + (overall cost − cost of debt) × debt ÷ equity = 15% + (15% − 9%) × 40 ÷ 80 = **${F.mm}%**.` },
     ],

@@ -1,4 +1,5 @@
 /** D06 templates, second half: reading a plan of tasks (c4), a cloud of points and bubbles (c3), stacked parts (c2), crosstabs (c5), and honest scales (c6). */
+import { toDecimals } from '@/engine/math/round';
 import { table } from '@/content/rich';
 import type { Template } from '../api';
 import {
@@ -112,9 +113,9 @@ const bubble = figureTemplate({
       working: [
         { title: 'Profit', text: `${count(big)} ÷ ${small} = ${k * k} times` },
         { title: 'Radius', text: `√${k * k} = ${k} times` },
-        { title: 'New radius', text: `${r1} × ${k} = ${r2.toFixed(1)} mm` },
+        { title: 'New radius', text: `${r1} × ${k} = ${toDecimals(r2, 1)} mm` },
       ],
-      explanation: `The area has to be ${k * k} times as large, so the radius is only ${k} times as large: ${r2.toFixed(1)} mm.`,
+      explanation: `The area has to be ${k * k} times as large, so the radius is only ${k} times as large: ${toDecimals(r2, 1)} mm.`,
       answer: r2,
       errors: [
         err(r1 * k * k, 'Made the radius as many times larger as the profit.', `The circle would then have ${tidy(k ** 4)} times the area.`, true),
@@ -154,8 +155,8 @@ const stacked = figureTemplate({
       text: `Sales of one year are shown as a bar with three parts. In a second chart all bars have the same length, 100%. How long is the part “${names[i]}” in the second chart?`,
       tables: [table(['Part', 'Sales (₹ lakh)'], names.map((n, j) => [n, count(parts[j] as number)]))],
       hints: ['What is the whole bar in ₹ lakh?'],
-      working: [{ title: 'Whole bar', text: `${parts.map((x) => count(x)).join(' + ')} = ${count(total)}` }, { title: names[i] as string, text: `${count(me)} ÷ ${count(total)} = ${share.toFixed(1)}%` }],
-      explanation: `“${names[i]}” makes up ${share.toFixed(1)}% of the sales. Bars of 100% show shares, and no longer show which year sold more.`,
+      working: [{ title: 'Whole bar', text: `${parts.map((x) => count(x)).join(' + ')} = ${count(total)}` }, { title: names[i] as string, text: `${count(me)} ÷ ${count(total)} = ${toDecimals(share, 1)}%` }],
+      explanation: `“${names[i]}” makes up ${toDecimals(share, 1)}% of the sales. Bars of 100% show shares, and no longer show which year sold more.`,
       answer: share,
       errors: [
         err((me / (total - me)) * 100, 'Compared the part with the other two parts.', 'The whole bar includes the part itself.', true),
@@ -198,8 +199,8 @@ const share = figureTemplate({
       text: `A crosstab shows the number of bills by region and by way of payment. What percentage of the bills of ${rows[i]} was paid by ${(cols[j] as string).toLowerCase()}?`.replace('by cash', 'in cash').replace('by credit', 'on credit'),
       tables: [table(['Region', ...cols, 'Total'], [...rows.map((r, x) => [r, ...(g[x] as number[]).map((n) => count(n)), count(sum(g[x] as number[]))]), ['Total', ...cols.map((_, y) => count(sum(g.map((r) => r[y] as number)))), count(all)]])],
       hints: [`Which figure stands for all bills of ${rows[i]}?`],
-      working: [{ title: 'From the table', text: `${rows[i]}, ${cols[j]}: ${count(at(i, j))}. All bills of ${rows[i]}: ${count(rowTotal)}` }, { title: 'Share', text: `${count(at(i, j))} ÷ ${count(rowTotal)} = ${ans.toFixed(1)}%` }],
-      explanation: `The question is about the bills of ${rows[i]}, so the total of that row is the whole: ${ans.toFixed(1)}%.`,
+      working: [{ title: 'From the table', text: `${rows[i]}, ${cols[j]}: ${count(at(i, j))}. All bills of ${rows[i]}: ${count(rowTotal)}` }, { title: 'Share', text: `${count(at(i, j))} ÷ ${count(rowTotal)} = ${toDecimals(ans, 1)}%` }],
+      explanation: `The question is about the bills of ${rows[i]}, so the total of that row is the whole: ${toDecimals(ans, 1)}%.`,
       answer: ans,
       errors: [
         err((at(i, j) / colTotal) * 100, 'Divided by the total of the column.', `That tells which part of all such bills came from ${rows[i]}.`, true),
@@ -272,9 +273,9 @@ const axis = figureTemplate({
       working: [
         { title: 'Bar of last year', text: `${a} - ${start} = ${a - start}` },
         { title: 'Bar of this year', text: `${b} - ${start} = ${b - start}` },
-        { title: 'Lengths compared', text: `${b - start} ÷ ${a - start} = ${seen.toFixed(2)}` },
+        { title: 'Lengths compared', text: `${b - start} ÷ ${a - start} = ${toDecimals(seen, 2)}` },
       ],
-      explanation: `The bar is ${seen.toFixed(2)} times as long, while sales are only ${(b / a).toFixed(2)} times as high. Bars should begin at zero, since the eye compares their lengths.`,
+      explanation: `The bar is ${toDecimals(seen, 2)} times as long, while sales are only ${toDecimals(b / a, 2)} times as high. Bars should begin at zero, since the eye compares their lengths.`,
       answer: seen,
       errors: [
         err(b / a, 'Compared the sales and not the bars.', 'This would be the length only if the axis began at zero.', true),
@@ -304,8 +305,8 @@ const index = figureTemplate({
       text: `Sales of a large and a small division are to be shown in one line chart. So that growth can be compared, both lines start at 100 in 2023. Where does the line of the ${who} division stand in 2026?`,
       tables: [table(['Division', '2023 (₹ lakh)', '2026 (₹ lakh)'], [['Large', count(a0), count(a1)], ['Small', String(b0), String(tidy(b1))]])],
       hints: ['100 stands for the sales of that division in 2023.'],
-      working: [{ title: 'Index for 2026', text: `${tidy(x1)} ÷ ${x0} × 100 = ${ans.toFixed(1)}` }],
-      explanation: `The ${who} division stands at ${ans.toFixed(1)}, and the other one at ${other.toFixed(1)}. The lines show growth, and no longer show which division is larger.`,
+      working: [{ title: 'Index for 2026', text: `${tidy(x1)} ÷ ${x0} × 100 = ${toDecimals(ans, 1)}` }],
+      explanation: `The ${who} division stands at ${toDecimals(ans, 1)}, and the other one at ${toDecimals(other, 1)}. The lines show growth, and no longer show which division is larger.`,
       answer: ans,
       errors: [
         err(ans - 100, 'Gave the growth and not the level.', 'The line starts at 100, so the growth is added to it.', true),

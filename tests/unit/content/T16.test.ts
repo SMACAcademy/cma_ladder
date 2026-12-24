@@ -1,3 +1,4 @@
+import { toDecimals } from '@/engine/math/round';
 import { describe, expect, it } from 'vitest';
 import { pack } from '@/content/T/T16.pack';
 import type { McqQuestion } from '@/content/types';
@@ -58,7 +59,7 @@ describe('T16 sequencing: templates', () => {
       'T16.critical-ratio-of-a-job': (q) => {
         const left = cap(q, /due on (\d+)/) - cap(q, /Today is (\d+)/);
         const work = cap(q, /needs (\d+) more/);
-        return `${(Math.round((100 * left) / work) / 100).toFixed(2)}, and the job is ${left > work ? 'ahead of' : 'behind'} its plan`;
+        return `${toDecimals(Math.round((100 * left) / work) / 100, 2)}, and the job is ${left > work ? 'ahead of' : 'behind'} its plan`;
       },
       'T16.delay-saved-by-a-rule': (q) => total(delays(rows(q))) - total(delays(byRule(q))),
       'T16.average-finishing-time': (q) => mean(ends(inOrder(rows(q), order(q)))),

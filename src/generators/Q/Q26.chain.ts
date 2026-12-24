@@ -4,6 +4,7 @@
  * and a chain index on a later base. Each verify reads the printed series and works by a
  * different route (year-by-year ratios, or the answer put back into the series).
  */
+import { toDecimals } from '@/engine/math/round';
 import type { McqQuestion } from '@/content/types';
 import { rich, table } from '@/content/rich';
 import type { Template } from '../api';
@@ -84,9 +85,9 @@ export const pointsVsPercentTemplate: Template<McqQuestion> = {
       hints: ['A rise in index points is not a percentage rise unless the earlier index is 100.', 'Percentage rise = rise in points ÷ earlier index × 100.'],
       working: [
         { title: 'Rise in points', text: `${ic} − ${ia} = ${ic - ia}` },
-        { title: 'Percentage rise', text: `${ic - ia} ÷ ${ia} × 100 = ${answer.toFixed(2)}%` },
+        { title: 'Percentage rise', text: `${ic - ia} ÷ ${ia} × 100 = ${toDecimals(answer, 2)}%` },
       ],
-      explanation: `The rise of ${ic - ia} points is measured against the ${a} index of ${ia}: ${answer.toFixed(2)}%.`,
+      explanation: `The rise of ${ic - ia} points is measured against the ${a} index of ${ia}: ${toDecimals(answer, 2)}%.`,
       answer,
       errors: [
         err(ic - ia, 'Took the rise in index points as the percentage rise.', `Points equal percent only from the base year; from ${a} the rise is measured against ${ia}.`, true),

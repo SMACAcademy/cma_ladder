@@ -3,6 +3,7 @@
  * the change in a real wage. Each verify reads the printed figures and works back from the answer or
  * by the ratio route.
  */
+import { toDecimals } from '@/engine/math/round';
 import type { McqQuestion } from '@/content/types';
 import { rich } from '@/content/rich';
 import { formatRupees } from '@/engine/math/money';
@@ -166,9 +167,9 @@ export const realWageChangeTemplate: Template<McqQuestion> = {
       working: [
         { title: `Real wage ${y1}`, text: `${rupees(W1)} ÷ ${I1} × 100 = ${formatRupees((W1 / I1) * 100, { paise: true })}` },
         { title: `Real wage ${y2}`, text: `${rupees(W2)} ÷ ${I2} × 100 = ${formatRupees((W2 / I2) * 100, { paise: true })}` },
-        { title: 'Percentage rise', text: `(${idx((W2 / I2) * 100)} ÷ ${idx((W1 / I1) * 100)} − 1) × 100 = ${answer.toFixed(2)}%` },
+        { title: 'Percentage rise', text: `(${idx((W2 / I2) * 100)} ÷ ${idx((W1 / I1) * 100)} − 1) × 100 = ${toDecimals(answer, 2)}%` },
       ],
-      explanation: `After allowing for the rise in prices, the wage buys ${answer.toFixed(2)}% more in ${y2} than in ${y1}.`,
+      explanation: `After allowing for the rise in prices, the wage buys ${toDecimals(answer, 2)}% more in ${y2} than in ${y1}.`,
       answer,
       errors: [
         err(moneyRise - priceRise, 'Subtracted the percentage rise in prices from the percentage rise in wages.', 'The two rises compound: divide the wage ratio by the price ratio.', true),

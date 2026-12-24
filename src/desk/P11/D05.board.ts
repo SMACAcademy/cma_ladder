@@ -1,4 +1,5 @@
 /** D05.d2: a dashboard of one firm: plan to date, attainment, pace needed, a weighted score, and what the page should say. */
+import { toDecimals } from '@/engine/math/round';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
 import { grab, percentCheck, plainCheck, rupeeCheck, tidy } from './finance.kit';
@@ -39,7 +40,7 @@ function build(rng: Rng): DeskSheet | null {
       plainCheck('score', 'Weighted score, in per cent', score, 'Each percentage times its weight, added up.', (x) => tidy(((x.sales ?? 0) * w[0] + (x.calls ?? 0) * w[1] + (x.cust ?? 0) * w[2]) / 100)),
     ],
     answer: [
-      { text: `**(a) Sales against the plan to date**\nPlanned to date: ${cells(year)} × ${months}/12 = ${cells(plan)}\nReached: ${cells(sold)} ÷ ${cells(plan)} = ${s1}%\nThe plan of the year also covers ${12 - months} months that have not begun. Set against it, the firm would seem to have reached only ${((sold / year) * 100).toFixed(1)}%, which would be a false alarm.` },
+      { text: `**(a) Sales against the plan to date**\nPlanned to date: ${cells(year)} × ${months}/12 = ${cells(plan)}\nReached: ${cells(sold)} ÷ ${cells(plan)} = ${s1}%\nThe plan of the year also covers ${12 - months} months that have not begun. Set against it, the firm would seem to have reached only ${toDecimals((sold / year) * 100, 1)}%, which would be a false alarm.` },
       { text: `**(b) Pace needed**\nLeft to sell: ${cells(year)} − ${cells(sold)} = ${cells(year - sold)}\nEach month: ${cells(year - sold)} ÷ ${12 - months} = ${cells(pace)}\nSo far the average has been ${cells(Math.round(now * 100) / 100)} a month, so sales have to rise.` },
       {
         text: '**(c) Weighted score**',

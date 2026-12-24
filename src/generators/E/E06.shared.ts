@@ -6,6 +6,7 @@
  * which gives a built template its E06 id; the option builders come from the shared objective-paper
  * module.
  */
+import { toDecimals } from '@/engine/math/round';
 import type { Difficulty, McqQuestion } from '@/content/types';
 import { table } from '@/content/rich';
 import { roundTo } from '@/engine/math/money';
@@ -181,7 +182,7 @@ export const unitsFormat = (output: string): OptionFormat => ({
 
 export const units2Format = (output: string): OptionFormat => ({
   dp: 2,
-  text: (n) => `${roundTo(n, 2).toFixed(2)} ${output}`,
+  text: (n) => `${toDecimals(n, 2)} ${output}`,
   roundingNote: 'Figures in the options are rounded to two decimal places.',
 });
 

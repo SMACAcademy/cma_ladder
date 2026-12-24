@@ -3,6 +3,7 @@
  * (c5) and comparing loans that quote the same rate under different conventions (c7). Each verify
  * compounds ₹100 (or the principal) period by period, or works back from the answer to the data.
  */
+import { toDecimals } from '@/engine/math/round';
 import type { CommonError, McqQuestion } from '@/content/types';
 import { rich, table } from '@/content/rich';
 import { compoundInterest, effectiveRate, simpleInterest, type Compounding } from '@/engine/finance/interest';
@@ -47,7 +48,7 @@ import {
   type McqBody,
 } from './Q05.shared';
 
-const pct2 = (x: number) => `${roundTo(x, 2).toFixed(2)}%`;
+const pct2 = (x: number) => `${toDecimals(x, 2)}%`;
 /** 'a regional rural bank' becomes 'the regional rural bank', for later mentions. */
 const theOf = (lender: string) => lender.replace(/^an? /, 'the ');
 
