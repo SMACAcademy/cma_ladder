@@ -29,7 +29,7 @@ export const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1)
 export const inWords = (ids: readonly string[]): string => (ids.length < 2 ? ids.join('') : `${ids.slice(0, -1).join(', ')} and ${ids.at(-1)}`);
 
 export const LONGEST =
-  'Fill one station after the other. A task may be placed when all tasks that must come before it are placed. Of those that may be placed and still fit, take the longest. If none fits, open the next station.';
+  'Fill one station after the other. A task may be placed when all tasks that must come before it are placed. Of those that may be placed and still fit, take the longest. No two tasks here take the same time. If none fits, open the next station.';
 export const WHOLE_TASKS = 'A task cannot be divided between stations.';
 
 /** `n` tasks with different times. The first has no forerunner, the last closes the line, and some stand side by side. */

@@ -46,6 +46,9 @@ const IDEA: Fact[] = [
   fact('Monte Carlo simulation is used where outcomes depend on chance.', 'Monte Carlo simulation is used where every outcome is certain.', 'It draws outcomes with random numbers, in line with their chances.'),
   fact('Two runs with different random numbers usually give different averages.', 'Two runs of the same model always give the same averages.', 'Other numbers mean other days. Only a very long run settles down.'),
   fact('Simulation lets a manager change one rule and see its effect.', 'Simulation cannot compare two rules.', 'One can play through the same days with the old rule and with the new one.'),
+  fact('Before a model is used, its results are compared with what is known of the real case.', 'A model needs no test, as random numbers are always fair.', 'Honest numbers do not help if a rule of the model is wrong.'),
+  fact('A simulation can show how often rare events, such as a very long queue, come up.', 'A simulation can show only the average day.', 'Each day is played through one by one, so good and bad days can be counted.'),
+  fact('To simulate a new plan, the firm need not buy or build anything first.', 'To simulate a new plan, the firm must carry it out for a while first.', 'The plan exists only in the model until the firm decides.'),
 ];
 const trueIdea = factTemplate({
   id: 'T18.true-about-simulation',

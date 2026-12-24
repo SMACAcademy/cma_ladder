@@ -7,11 +7,22 @@ import { table } from '@/content/rich';
 import { balances, counterRun, drawn, expectedValue, freshRun, rangesOf, stockCost, stockRun } from '@/engine/operations/simulation';
 import type { Template } from '../api';
 import type { Rng } from '../rng';
+import type { OptionFormat } from '../shared/objective';
 import { COUNT, RUPEES, amounts, computedTextTemplate, err, figureTemplate, grab, rupees, sum } from '../C/costing.shared';
 import { FIGURE, SHARING, chanceTable, drawChances, drawNumbers, drawValues, lookUp, numberTable, pickShop, plain, rangeText, rangesText, readChances, readNumbers, two, twoMarks } from './T18.shared';
 
 const at = <T>(xs: readonly T[], i: number): T => xs[i] as T;
 const demandHead = (goods: string) => `Demand (${goods})`;
+/** Two decimal places, for a number of people that is mostly below one. */
+const SMALL: OptionFormat = { dp: 2, text: (n) => String(n), roundingNote: 'Figures in the options are rounded to two decimal places.' };
+const LOST = 'Demand that is not met is lost, without further cost.';
+/** Shops with goods that keep. */
+const STORES = [
+  { firm: 'Balaji Hardware', goods: 'locks', one: 'lock' }, { firm: 'Balaji Hardware', goods: 'drills', one: 'drill' },
+  { firm: 'Neer Pumps', goods: 'pumps', one: 'pump' }, { firm: 'Neer Pumps', goods: 'valves', one: 'valve' },
+  { firm: 'Kiran Electricals', goods: 'fans', one: 'fan' }, { firm: 'Kiran Electricals', goods: 'lamps', one: 'lamp' },
+  { firm: 'Ashoka Tyres', goods: 'tyres', one: 'tyre' }, { firm: 'Pallavi Stationers', goods: 'office files', one: 'file' },
+] as const;
 const joined = (xs: readonly number[]) => xs.map(plain).join(' + ');
 
 // ---------------------------------------------------------------- c2: chances and ranges
@@ -236,6 +247,7 @@ const unmet = figureTemplate({
     const days = freshRun(stock, run, { price: 0, cost: 0 });
     const [short, left] = [sum(days.map((d) => d.short)), sum(days.map((d) => d.left))];
     if (short === 0 || left === 0 || short === left) return null;
+    const slip = run.some((d) => d >= stock && d < at(values, 3)) ? at(values, 1) - at(values, 0) : 0;
     return {
       text: `${shop.firm} has ${stock} ${shop.goods} ready every morning. What is not sold by the evening is given away. Simulate five days. How many ${shop.goods} are asked for in these days and cannot be supplied?`,
       tables: [chanceTable(demandHead(shop.goods), values, chances), numberTable('Day', [['Random number', numbers]])],
@@ -249,7 +261,7 @@ const unmet = figureTemplate({
         err(Math.abs(short - left), 'Set the days with too much against the days with too little.', 'Goods left over in the evening are given away, so each day stands alone.'),
         err(days.filter((d) => d.short > 0).length, 'Counted the days with a shortage.', 'The question asks for the number of goods, not of days.'),
         err(short + left, 'Added shortage and surplus.', 'Only demand above the supply is lost.'),
-        err(Math.max(...days.map((d) => d.short)) + at(values, 1) - at(values, 0) + short, 'Read one demand a row too low.', `The demand is ${run.join(', ')}.`),
+        ...(slip > 0 ? [err(short + slip, 'Read one demand a row too low.', `The demand is ${run.join(', ')}.`)] : []),
         err(sum(run) - short, 'Gave what was sold.', 'What was asked for and not supplied is the rest.'),
       ],
     };
@@ -280,7 +292,7 @@ const freshProfit = figureTemplate({
     return {
       text: `${shop.firm} buys ${stock} ${shop.goods} every morning at ${rupees(cost)} each and sells them at ${rupees(price)}. What is left in the evening goes at ${rupees(scrap)} each. Simulate five days. What is the total profit?`,
       tables: [chanceTable(demandHead(shop.goods), values, chances), numberTable('Day', [['Random number', numbers]])],
-      conventions: [SHARING],
+      conventions: [SHARING, LOST],
       hints: ['Find the demand of each day first. How many are sold, and how many are left?'],
       working: [
         { title: 'Demand', text: run.join(', ') },
@@ -330,7 +342,7 @@ const bestOrder = computedTextTemplate({
     return {
       text: `${shop.firm} buys ${shop.goods} in the morning at ${rupees(cost)} each and sells them at ${rupees(price)}. What is left in the evening is worth nothing. The same quantity is bought every day. Which quantity brings the highest profit over the five simulated days?`,
       tables: [chanceTable(demandHead(shop.goods), values, chances), numberTable('Day', [['Random number', numbers]])],
-      conventions: [SHARING],
+      conventions: [SHARING, LOST],
       hints: ['For each quantity: sales at the price, less all goods bought at their cost.'],
       working: [
         { title: 'Demand', text: run.join(', ') },
@@ -359,8 +371,7 @@ const closingStock = figureTemplate({
   difficulty: 'medium',
   format: COUNT,
   build(rng) {
-    const shop = rng.pick(['Balaji Hardware', 'Neer Pumps', 'Kiran Electricals', 'Ashoka Tyres', 'Pallavi Stationers'] as const);
-    const goods = rng.pick(['locks', 'fans', 'lamps', 'heaters', 'drills'] as const);
+    const { firm: shop, goods } = rng.pick(STORES);
     const chances = drawChances(rng, 4);
     if (!chances) return null;
     const values = drawValues(rng, 4, [5, 10, 15, 20], [5, 10]);
@@ -407,8 +418,7 @@ const policyCost = figureTemplate({
   difficulty: 'complex',
   format: RUPEES,
   build(rng) {
-    const firm = rng.pick(['Balaji Hardware', 'Neer Pumps', 'Kiran Electricals', 'Ashoka Tyres', 'Pallavi Stationers'] as const);
-    const goods = rng.pick(['boxes', 'cartons', 'crates', 'drums'] as const);
+    const { firm, goods, one } = rng.pick(STORES);
     const demand = Array.from({ length: 6 }, () => rng.int(3, 12));
     const rule = { start: rng.int(12, 22), level: rng.int(6, 12), quantity: rng.step(15, 30, 5), lead: 1 };
     const cost = { keep: rng.int(1, 5), order: rng.step(30, 120, 10), short: rng.step(10, 40, 5) };
@@ -418,7 +428,7 @@ const policyCost = figureTemplate({
     const answer = stockCost(days, cost);
     const quick = stockCost(stockRun({ ...rule, lead: 0 }, demand), cost);
     return {
-      text: `${firm} starts with ${rule.start} ${goods}. If ${rule.level} or fewer are left in the evening and no order is on its way, ${rule.quantity} are ordered. They arrive on the morning of the day after next. An order costs ${rupees(cost.order)}. Each of the ${goods} in stock in the evening costs ${rupees(cost.keep)}, and each one asked for but not supplied costs ${rupees(cost.short)}. What do the six simulated days cost in all?`,
+      text: `${firm} starts with ${rule.start} ${goods}. If ${rule.level} or fewer are left in the evening and no order is on its way, ${rule.quantity} are ordered. They arrive on the morning of the day after next. An order costs ${rupees(cost.order)}. Each ${one} in stock in the evening costs ${rupees(cost.keep)}, and each one asked for but not supplied costs ${rupees(cost.short)}. What do the six simulated days cost in all?`,
       tables: [table(['Day', '1', '2', '3', '4', '5', '6'], [['Demand', ...demand.map(String)]])],
       conventions: ['The demand has already been found from random numbers. Demand that is not met is lost.', 'An order counts on the day on which it is given.'],
       hints: ['Make a table: delivery, stock, demand, stock in the evening, order. An order given on day 2 arrives on day 4.'],
@@ -452,6 +462,72 @@ const policyCost = figureTemplate({
       stock = Math.max(0, stock - d);
       cost += stock * keep;
       if (stock <= level && arrivals.size === 0) { arrivals.set(i + 2, quantity); cost += order; }
+    });
+    return cost;
+  },
+});
+
+/** A rule that also counts the goods already ordered, so that two orders may be on their way at once. */
+const positionRule = figureTemplate({
+  id: 'T18.rule-that-counts-goods-on-order',
+  conceptId: 'c5',
+  difficulty: 'complex',
+  format: RUPEES,
+  build(rng) {
+    const { firm, goods, one } = rng.pick(STORES);
+    const demand = Array.from({ length: 6 }, () => rng.int(2, 7));
+    const [start, level, quantity] = [rng.int(10, 18), rng.int(12, 20), rng.int(6, 14)];
+    const cost = { keep: rng.int(1, 5), order: rng.step(20, 90, 10) };
+    const play = (countOrders: boolean) => {
+      const coming = [0, 0, 0, 0, 0, 0, 0, 0];
+      const [closes, days]: [number[], number[]] = [[], []];
+      let stock = start;
+      demand.forEach((d, i) => {
+        stock += at(coming, i) - d;
+        closes.push(stock);
+        const due = countOrders ? at(coming, i + 1) : 0;
+        if (stock + due < level) { coming[i + 2] = quantity; days.push(i + 1); }
+      });
+      return { closes, days, total: sum(closes) * cost.keep + days.length * cost.order };
+    };
+    const run = play(true);
+    const blind = play(false);
+    if (Math.min(...run.closes) < 0 || run.days.length < 2 || run.days.length === blind.days.length) return null;
+    const [kept, orders] = [sum(run.closes), run.days.length];
+    // Many learners allow only one order at a time, as in the more common rule.
+    const single = stockCost(stockRun({ start, level: level - 1, quantity, lead: 1 }, demand), { ...cost, short: 0 });
+    return {
+      text: `${firm} starts with ${start} ${goods}, and nothing is on order. Every evening the stock and the goods still on their way are added up. If they come to less than ${level}, ${quantity} more are ordered. They arrive on the morning of the day after next. An order costs ${rupees(cost.order)}, and each ${one} in stock in the evening costs ${rupees(cost.keep)}. What do the six simulated days cost in all?`,
+      tables: [table(['Day', '1', '2', '3', '4', '5', '6'], [['Demand', ...demand.map(String)]])],
+      conventions: ['The demand has already been found from random numbers. All of it can be met.', 'An order counts on the day on which it is given. Two orders may be on their way at the same time.'],
+      hints: ['In each evening, write down two figures: the stock, and the stock with the goods on their way.'],
+      working: [
+        { title: 'Stock in the evening', text: `${run.closes.join(', ')}; together ${kept}, at ${rupees(cost.keep)}: ${rupees(kept * cost.keep)}` },
+        { title: 'Orders', text: `given on days ${run.days.join(', ')}: ${orders} × ${rupees(cost.order)} = ${rupees(orders * cost.order)}` },
+        { title: 'Total', text: `${rupees(kept * cost.keep)} + ${rupees(orders * cost.order)} = ${rupees(run.total)}` },
+      ],
+      explanation: `Orders are given on days ${run.days.join(', ')}. Keeping costs ${rupees(kept * cost.keep)} and ordering ${rupees(orders * cost.order)}: ${rupees(run.total)} in all.`,
+      answer: run.total,
+      errors: [
+        err(blind.total, 'Looked at the stock alone.', 'Goods on their way count too. Without them, the shop orders too often.', true),
+        err(single, 'Allowed only one order at a time.', 'This rule looks at the sum of stock and orders. It does not forbid a second order.'),
+        err(kept * cost.keep, 'Left out the cost of ordering.', `Each order costs ${rupees(cost.order)}, and there are ${orders} orders.`),
+        err(run.total + start * cost.keep, 'Counted the opening stock as one more evening.', 'Keeping is paid for the stock on the six evenings.'),
+        err(run.total - cost.order, 'Left out one order.', `Orders are given on days ${run.days.join(', ')}.`),
+      ],
+    };
+  },
+  check: (q) => {
+    const demand = readRow(q.prompt.tables?.[0]?.rows[0]);
+    const [order, keep] = amounts(q) as [number, number];
+    const [level, quantity] = [grab(q, /less than (\d+)/), grab(q, /, (\d+) more are ordered/)];
+    let [stock, cost] = [grab(q, /starts with (\d+)/), 0];
+    let way: number[] = [];
+    demand.forEach((d, i) => {
+      stock += way.filter((day) => day === i).length * quantity - d;
+      way = way.filter((day) => day > i);
+      cost += stock * keep;
+      if (stock + way.length * quantity < level) { way.push(i + 2); cost += order; }
     });
     return cost;
   },
@@ -507,6 +583,40 @@ const cashEnd = figureTemplate({
     };
   },
   check: (q) => grab(q, /balance of (\d+)/) + sum(readNumbers(q, 2, 0).map((n) => lookUp(readChances(q, 0), n))) - sum(readNumbers(q, 2, 1).map((n) => lookUp(readChances(q, 1), n))),
+});
+
+const averageBalance = figureTemplate({
+  id: 'T18.average-balance-in-a-run',
+  conceptId: 'c6',
+  difficulty: 'medium',
+  format: FIGURE,
+  build(rng) {
+    const c = cashCase(rng, 4);
+    if (!c || Math.min(...c.line) < 0) return null;
+    const [answer, high] = [sum(c.line) / 4, Math.max(...c.line)];
+    if (answer < 10 || new Set(c.line).size < 3 || answer === at(c.line, 3)) return null;
+    return {
+      text: `${rng.pick(FIRMS)} has a cash balance of ${c.open}. Simulate four weeks. What is the average balance of the four weeks, in thousands of rupees?`,
+      tables: c.tables,
+      conventions: [SHARING, THOUSANDS, 'The average is taken over the balances at the end of the four weeks. The opening balance is not one of them.'],
+      hints: ['Carry the balance from week to week, and write down all four.'],
+      working: [{ title: 'Receipts', text: c.in_.join(', ') }, { title: 'Payments', text: c.out.join(', ') }, { title: 'Balances', text: c.line.join(', ') }, { title: 'Average', text: `(${c.line.join(' + ')}) ÷ 4 = ${sum(c.line)} ÷ 4 = ${plain(answer)}` }],
+      explanation: `The balances at the end of the weeks are ${c.line.join(', ')}. On average this is ${plain(answer)}. The highest is ${high}.`,
+      answer,
+      errors: [
+        err((sum(c.line) + c.open) / 5, 'Counted the opening balance as one more week.', 'Only the four balances at the end of a week count here.', true),
+        err(at(c.line, 3), 'Gave the balance at the end of week 4.', 'The question asks for the average of the four weeks.'),
+        err(high, 'Gave the highest balance.', 'The question asks for the average of the four weeks.'),
+        err((c.open + at(c.line, 3)) / 2, 'Took the average of the first and the last balance.', 'The balances in between count too.'),
+        err(answer - c.open, 'Left out the opening balance.', `The firm begins with ${c.open}, and this is part of every later balance.`),
+      ],
+    };
+  },
+  check: (q) => {
+    const [r, p] = [readNumbers(q, 2, 0).map((n) => lookUp(readChances(q, 0), n)), readNumbers(q, 2, 1).map((n) => lookUp(readChances(q, 1), n))];
+    // The flow of week 1 is part of all four balances, that of week 4 of one only.
+    return grab(q, /balance of (\d+)/) + sum(r.map((x, i) => (x - at(p, i)) * (4 - i))) / 4;
+  },
 });
 
 const credit = figureTemplate({
@@ -663,6 +773,51 @@ const totalWait = figureTemplate({
   },
 });
 
+const averageQueue = figureTemplate({
+  id: 'T18.average-queue-in-a-run',
+  conceptId: 'c7',
+  difficulty: 'complex',
+  format: SMALL,
+  build(rng) {
+    const [place, who] = rng.pick(COUNTERS);
+    const gaps = Array.from({ length: 5 }, () => rng.int(1, 7));
+    const services = Array.from({ length: 5 }, () => rng.int(2, 8));
+    const run = counterRun(gaps, services);
+    const wait = sum(run.map((v) => v.wait));
+    const end = at(run, 4).end;
+    const answer = wait / end;
+    if (wait < 5) return null;
+    return {
+      text: `At ${place}, five ${who} have been simulated. The table gives the minutes since the arrival before, and the minutes of the service. For the first one, the minutes are counted from the opening. How many ${who} are waiting on average, from the opening to the end of the fifth service?`,
+      tables: [table(['Arrival', '1', '2', '3', '4', '5'], [['Minutes since the one before', ...gaps.map(String)], ['Minutes of service', ...services.map(String)]])],
+      conventions: [CLOCK, 'Whoever is being served is no longer waiting.'],
+      hints: ['Add up all minutes of waiting. Over how many minutes of the clock are they spread?'],
+      working: [
+        { title: 'Start', text: run.map((v) => v.start).join(', ') },
+        { title: 'Waits', text: `${run.map((v) => v.wait).join(' + ')} = ${wait} minutes` },
+        { title: 'Length of the run', text: `the fifth service ends after ${end} minutes` },
+        { title: 'Average number waiting', text: `${wait} ÷ ${end} = ${plain(Math.round(answer * 100) / 100)}` },
+      ],
+      explanation: `All minutes of waiting, divided by the length of the run: ${wait} ÷ ${end}. The average wait of one person is another figure: ${wait} ÷ 5 minutes.`,
+      answer,
+      errors: [
+        err(wait / 5, 'Gave the average wait in minutes.', 'The question asks how many are waiting, so the minutes of waiting are divided by the length of the run.', true),
+        err((wait + sum(services)) / end, 'Included those who are being served.', 'This is the average number at the place. The question asks for those who wait.'),
+        err(wait / sum(services), 'Divided by the minutes of service.', `The run also has minutes in which nobody is served. It lasts ${end} minutes.`),
+        err(wait / at(run, 4).arrive, 'Let the run end with the last arrival.', 'The run goes on to the end of the fifth service.'),
+        err(sum(services) / end, 'Gave the share of the time in which the server is busy.', 'The question asks for the number of those who wait.'),
+        err(sum(run.map((v) => v.idle)) / end, 'Gave the share of the time in which the server is idle.', 'The question asks for the number of those who wait.'),
+      ],
+    };
+  },
+  check: (q) => {
+    const [gaps, services] = [readRow(q.prompt.tables?.[0]?.rows[0]), readRow(q.prompt.tables?.[0]?.rows[1])];
+    let [come, end, wait] = [0, 0, 0];
+    gaps.forEach((g, i) => { come += g; const start = Math.max(come, end); wait += start - come; end = start + at(services, i); });
+    return wait / end;
+  },
+});
+
 const serverIdle = figureTemplate({
   id: 'T18.idle-server-in-a-run',
   conceptId: 'c7',
@@ -723,5 +878,5 @@ const serverIdle = figureTemplate({
 });
 
 export const figureTemplates: Template[] = [
-  rangeOfValue, valueOfNumber, rangeFromPast, expected, simulatedAverage, unmet, freshProfit, bestOrder, closingStock, policyCost, cashEnd, credit, supplyDemand, totalWait, serverIdle,
+  rangeOfValue, valueOfNumber, rangeFromPast, expected, simulatedAverage, unmet, freshProfit, bestOrder, closingStock, policyCost, positionRule, cashEnd, averageBalance, credit, supplyDemand, totalWait, averageQueue, serverIdle,
 ].map((t) => twoMarks(t as Template));

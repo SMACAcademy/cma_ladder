@@ -62,7 +62,16 @@ describe('T16 sequencing: templates', () => {
       },
       'T16.delay-saved-by-a-rule': (q) => total(delays(rows(q))) - total(delays(byRule(q))),
       'T16.average-finishing-time': (q) => mean(ends(inOrder(rows(q), order(q)))),
-      'T16.average-delay-under-a-rule': (q) => mean(delays(byRule(q))),
+      'T16.average-delay-under-a-rule': (q) => {
+        const key: Record<string, (r: Row) => number> = { 'shortest processing': (r) => r.x[0]!, 'longest processing': (r) => -r.x[0]!, 'due date': (r) => r.x[1]!, 'least slack': (r) => r.x[1]! - r.x[0]!, 'critical ratio': (r) => r.x[1]! / r.x[0]! };
+        if (/last come/.test(q.prompt.text)) return mean(delays(rows(q).reverse()));
+        const f = Object.entries(key).find(([k]) => q.prompt.text.includes(k))![1];
+        return mean(delays([...rows(q)].sort((a, b) => f(a) - f(b))));
+      },
+      'T16.weighted-average-finishing-time': (q) => {
+        const cost = (line: Row[]) => total(ends(line).map((x, i) => x * line[i]!.x[1]!));
+        return Math.min(...perms(rows(q)).map(cost)) / total(rows(q).map((r) => r.x[1]!));
+      },
       'T16.average-number-of-jobs-in-the-shop': (q) => {
         // Count the jobs in the shop on each single day.
         const e = ends(byRule(q));
@@ -121,6 +130,7 @@ describe('T16 sequencing: templates', () => {
       expect(count(id, re)).toBeLessThan(140);
     }
     for (const re of [/processing time/, /due date/, /slack/, /critical ratio/]) expect(count('T16.order-under-a-rule', re)).toBeGreaterThan(20);
+    for (const re of [/shortest processing/, /due date/, /slack/, /critical ratio/, /last come/, /longest processing/]) expect(count('T16.average-delay-under-a-rule', re)).toBeGreaterThan(8);
     expect(answerOf(build<McqQuestion>(templates, 'T16.first-or-last-place', 3))).toMatch(/^Job [A-E]$/);
   });
 });

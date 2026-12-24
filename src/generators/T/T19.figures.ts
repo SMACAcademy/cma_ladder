@@ -44,7 +44,6 @@ const cycle = figureTemplate({
         err((shift * 3600) / out, 'Left out the time in which the line stands still.', `Only ${hours * 60} of ${shift * 60} minutes bring output.`, true),
         err(((shift + rest / 60) * 3600) / out, 'Added the breaks to the shift.', 'The breaks are a part of the shift, so they are taken off.'),
         err(out / hours, 'Gave the output of an hour.', 'The cycle time is the time for one unit.'),
-        err(out / (hours * 60) * 10, 'Divided the output by the minutes.', 'The cycle time is the time divided by the output.'),
         err(((shift - (2 * rest) / 60) * 3600) / out, 'Took off the breaks twice.', `The line stands still for ${rest} minutes in all.`),
       ],
     };
@@ -631,8 +630,8 @@ const parallel = figureTemplate({
       errors: [
         err(n - 1, 'Rounded down.', `With ${NUMBER[n - 1]} ${n === 2 ? 'place, one is free only' : 'places, one becomes free only'} every ${String(Math.round((10 * task) / (n - 1)) / 10)} seconds.`, true),
         err(n + 1, 'Added one more place after rounding up.', `${cap(NUMBER[n] as string)} places are enough.`),
-        err(Math.ceil(task / 60) === n ? n + 2 : Math.ceil(task / 60), 'Took a cycle of 60 seconds.', `At ${hourly} an hour, a unit is due every ${sec} seconds.`),
-        err(Math.ceil(hourly / task) === n ? n + 3 : Math.ceil(hourly / task), 'Divided the output by the seconds of the task.', 'Compare the time of the task with the cycle time.'),
+        ...(sec === 60 ? [] : [err(Math.ceil(task / 60), 'Took a cycle of 60 seconds.', `At ${hourly} an hour, a unit is due every ${sec} seconds.`)]),
+        err(Math.ceil(hourly / task), 'Divided the output by the seconds of the task.', 'Compare the time of the task with the cycle time.'),
         err(n + 2, 'Left a large reserve.', 'The question asks how many are needed.'),
       ],
     };

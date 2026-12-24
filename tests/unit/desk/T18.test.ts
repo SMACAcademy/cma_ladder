@@ -18,10 +18,16 @@ const looked = (s: DeskSheet, answerTable: number, numberTable: number, row = 0)
   ranges.slice(1).forEach((r, i) => expect(r.ends[0]).toBe(ranges[i]!.ends[1]! + 1));
   const given = s.prompt.tables![answerTable]!.rows;
   ranges.forEach((r, i) => expect(r.ends[1]! - r.ends[0]! + 1).toBe(parseInt(given[i]![1]!, 10)));
-  return s.prompt.tables![numberTable]!.rows[row]!.slice(1).map((n) => ranges.find((r) => Number(n) >= r.ends[0]! && Number(n) <= r.ends[1]!)!.v);
+  const all = s.prompt.tables![numberTable]!.rows;
+  const numbers = all.length > 2 ? all.map((r) => r[row + 1]!) : all[row]!.slice(1);
+  return numbers.map((n) => ranges.find((r) => Number(n) >= r.ends[0]! && Number(n) <= r.ends[1]!)!.v);
 };
 
 describe('worked by hand from the printed figures', () => {
+  it('no table is wider than seven columns, so that it can be read on a phone', () => {
+    for (const u of units) sweep(u, (s) => { for (const t of [...(s.prompt.tables ?? []), ...tables(s)]) expect(t.head.length, u.id).toBeLessThanOrEqual(7); });
+  });
+
   it('boxes for goods, minutes and thousands do not carry the label “units” on the screen', () => {
     for (const u of units) sweep(u, (s) => { for (const c of s.checkpoints) expect(c.unit, `${u.id} ${c.id}`).not.toBe('units'); });
   });

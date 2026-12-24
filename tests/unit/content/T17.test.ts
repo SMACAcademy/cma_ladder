@@ -40,6 +40,22 @@ describe('T17 queues: templates', () => {
     figures: {
       'T17.use-of-the-server': (q) => (100 * cap(q, /takes (\d+)/)) / cap(q, /every (\d+)/),
       'T17.busy-or-idle-hours': (q) => cap(q, /open for (\d+)/) * mean(...rates(q), (k) => ((k === 0) === / without work/.test(q.prompt.text.replace('**', '')) ? 1 : 0)),
+      'T17.use-of-several-servers': (q) => {
+        const servers = ['none', 'one', 'two', 'three', 'four', 'five'].indexOf(/, (\w+) [a-z ]+ work side/.exec(q.prompt.text)![1]!);
+        const use = (100 * cap(q, /On average (\d+)/)) / ((servers * 60) / cap(q, /takes (\d+)/));
+        expect(use).toBeLessThan(100);
+        return use;
+      },
+      'T17.when-there-is-a-queue': (q) => {
+        const [a, s] = rates(q);
+        // Over the times with a queue only, or over those only who find the server busy.
+        if (/How long is the queue/.test(q.prompt.text)) return waiting(a, s) / mean(a, s, (k) => (k > 1 ? 1 : 0));
+        return wait(a, s) / mean(a, s, (k) => (k > 0 ? 1 : 0));
+      },
+      'T17.from-the-queue-to-the-system': (q) => {
+        const [come, time, queue] = [cap(q, /On average (\d+)/) / 60, cap(q, /takes (\d+)/), Number(/and ([\d.]+) \S+ wait in/.exec(q.prompt.text)![1])];
+        return /How many minutes/.test(q.prompt.text) ? queue / come + time : queue + come * time;
+      },
       'T17.average-number-in-the-system': (q) => inside(...rates(q)),
       'T17.average-number-waiting': (q) => waiting(...rates(q)),
       'T17.growth-of-the-queue': (q) => {

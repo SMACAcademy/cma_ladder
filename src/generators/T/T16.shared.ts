@@ -94,11 +94,18 @@ export const shopTable = (shop: Shop, jobs: readonly ShopJob[]): Table =>
 export const dueTable = (jobs: readonly DueJob[]): Table =>
   table(['Job', 'Work (days)', 'Promised in (days)'], jobs.map((j) => [j.id, String(j.time), String(j.due)]));
 
-/** In and out on each machine, with the waits of the machines after the first. */
+/** In and out on each machine, with the waits of the machines after the first. Three machines get one column each, so that the table fits a phone. */
 export function inOutTable(shop: Pick<Shop, 'steps' | 'unit'>, jobs: readonly ShopJob[], run: ShopRun, caption?: string): Table {
   const m = run.idle.length;
   const names = shop.steps.slice(0, m);
   const before = (i: number, k: number) => (i === 0 ? 0 : (run.rows[i - 1]?.out[k] as number));
+  if (m > 2) {
+    return table(
+      ['Job', ...names.map((s) => `${s}: in – out`), ...names.slice(1).map((s) => `${s} waits`)],
+      run.rows.map((r, i) => [r.id, ...names.map((_, k) => `${r.in[k]} – ${r.out[k]}`), ...names.slice(1).map((_, k) => String((r.in[k + 1] as number) - before(i, k + 1)))]),
+      caption,
+    );
+  }
   return table(
     ['Job', ...names.flatMap((s) => [`${s}: in`, 'out']), ...names.slice(1).map((s) => `${s} waits`)],
     run.rows.map((r, i) => [r.id, ...names.flatMap((_, k) => [String(r.in[k]), String(r.out[k])]), ...names.slice(1).map((_, k) => String((r.in[k + 1] as number) - before(i, k + 1)))]),

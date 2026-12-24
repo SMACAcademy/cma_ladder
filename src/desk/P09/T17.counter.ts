@@ -54,7 +54,7 @@ function buildCounter(rng: Rng): DeskSheet | null {
       { text: `**(b) Average numbers**\nIn the system: λ ÷ (μ − λ) = ${a} ÷ ${m - a} = **${num(L)}**\nWaiting: ${num(L)} − ρ = ${num(L)} − ${short(now.use)} = **${short(now.waiting)}**` },
       { text: `**(c) Average times**\nIn the system: 60 ÷ (μ − λ) = 60 ÷ ${m - a} = **${num(stay)} minutes**\nOne service: 60 ÷ ${m} = ${short(60 / m)} minutes\nWait: ${num(stay)} − ${short(60 / m)} = **${num(wait)} minutes**` },
       {
-        text: `**(d) and (e) Cost of a day**\nAfter the change: ${a} ÷ (${fast} − ${a}) = ${short(L2)} ${s.who} in the system`,
+        text: `**(d) and (e) Cost of a day**\nAverage number in the system after the change: ${a} ÷ (${fast} − ${a}) = ${short(L2)}`,
         tables: [{
           head: ['', 'Now (₹)', 'After the change (₹)'],
           rows: [
@@ -133,9 +133,9 @@ function buildYear(rng: Rng): DeskSheet | null {
   if (![idle, one, waits, stands, wait].every(Number.isInteger)) return null;
   return {
     prompt: {
-      text: `At ${o.firm}, a new ${o.one} arrives every ${gap} minutes on average. ${cap(o.server)} needs ${time} minutes for each of them on average. The office is open for 8 hours on ${days} days of the year. There is a seat for the ${o.one} being served and one chair for those who wait.\n\n(a) For how many hours of the year is nobody there, so that ${o.server} has time ${o.use}?\n(b) For how many hours is just one ${o.one} there?\n(c) For how many hours is at least one ${o.one} waiting?\n(d) For how many hours does somebody have to stand?\n(e) How long is the average wait before the service?\n(f) ${cap(o.server)} would like to be busy for ${pct(more)} of the time, with the same time for each ${o.one}. What would happen to the average number of ${o.who} in the office?`,
+      text: `At ${o.firm}, a new ${o.one} arrives every ${gap} minutes on average. ${cap(o.server)} needs ${time} minutes for each of them on average. The place is open for 8 hours on ${days} days of the year. There is a seat for the ${o.one} being served and one chair for those who wait.\n\n(a) For how many hours of the year is nobody there, so that ${o.server} has time ${o.use}?\n(b) For how many hours is just one ${o.one} there?\n(c) For how many hours is at least one ${o.one} waiting?\n(d) For how many hours does somebody have to stand?\n(e) How long is the average wait before the service?\n(f) ${cap(o.server)} would like to be busy for ${pct(more)} of the time, with the same time for each ${o.one}. What would happen to the average number of ${o.who} there?`,
     },
-    conventions: [SIMPLE, LONG_RUN, 'All who wait stay in the office, on the chair or standing.'],
+    conventions: [SIMPLE, LONG_RUN, 'All who wait stay, on the chair or standing.'],
     checkpoints: [
       plainCheck('idle', 'Hours of the year with nobody there', idle, 'The idle share of all open hours.'),
       plainCheck('one', `Hours with just one ${o.one}`, one, 'The hours with nobody, times the use.', (own) => (own.idle ?? 0) * rho),
@@ -159,7 +159,7 @@ function buildYear(rng: Rng): DeskSheet | null {
       },
       { text: `Check: ${num(idle)} + ${num(one)} + ${num(waits)} = ${num(year)} hours` },
       { text: `**(e) Average wait**\nTime in the system: ${time} ÷ (1 − ${short(rho)}) = ${short(60 * q.timeInSystem)} minutes\nWait: ${short(60 * q.timeInSystem)} − ${time} = **${num(wait)} minutes**` },
-      { text: `**(f) A use of ${pct(more)}**\nAverage number in the system = ρ ÷ (1 − ρ).\nNow: ${short(rho)} ÷ ${short(1 - rho)} = ${short(L)}. At ${pct(more)}: ${short(more)} ÷ ${short(1 - more)} = **${short(big)}**.\nThe office would have about ${short(Math.round((big / L) * 10) / 10)} times as many ${o.who} in it on average. Queues are worked off in idle time, and hardly any would be left. Many would give up and go elsewhere.` },
+      { text: `**(f) A use of ${pct(more)}**\nAverage number in the system = ρ ÷ (1 − ρ).\nNow: ${short(rho)} ÷ ${short(1 - rho)} = ${short(L)}. At ${pct(more)}: ${short(more)} ÷ ${short(1 - more)} = **${short(big)}**.\nOn average there would be about ${short(Math.round((big / L) * 10) / 10)} times as many ${o.who}. Queues are worked off in idle time, and hardly any would be left. Many would give up and go elsewhere.` },
     ],
     guide: [
       step(1, `Use of ${short(rho)}, and ${num(idle)} hours with nobody there`),

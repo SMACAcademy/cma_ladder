@@ -15,10 +15,17 @@ export const rangeTable = (name: string, values: readonly number[], chances: rea
 };
 
 const cells = (s: DeskSheet, t: number) => (s.prompt.tables?.[t]?.rows ?? []).map((r) => r.map((c) => Number(c.replace(/[%₹,\s]/g, ''))));
-/** What the numbers in row `r` of table `t` stand for, by a count of how many numbers each value of table `by` uses up. */
+/** Random numbers going down the page, one row for a day or an arrival. Side by side, eight days are too wide for a phone. */
+export const tallNumbers = (period: string, columns: readonly (readonly [string, readonly number[]])[]): Table => ({
+  head: [period, ...columns.map(([label]) => label)],
+  rows: (columns[0]?.[1] ?? []).map((_, i) => [String(i + 1), ...columns.map(([, xs]) => String(xs[i]).padStart(2, '0'))]),
+});
+/** What the numbers in row `r` of table `t`, or in its column `r` if they go down the page, stand for, by a count of how many numbers each value of table `by` uses up. */
 export function valuesOf(s: DeskSheet, by: number, t: number, r = 0): number[] {
   const pile = cells(s, by).flatMap(([value = NaN, chance = 0]) => Array.from({ length: chance }, () => value));
-  return (cells(s, t)[r] ?? []).slice(1).map((n) => pile[n] ?? NaN);
+  const rows = cells(s, t);
+  const numbers = rows.length > 2 ? rows.map((x) => x[r + 1] ?? NaN) : (rows[r] ?? []).slice(1);
+  return numbers.map((n) => pile[n] ?? NaN);
 }
 export const add = (xs: readonly number[]): number => xs.reduce((a, b) => a + b, 0);
 export const plus = (xs: readonly number[]): string => xs.join(' + ');

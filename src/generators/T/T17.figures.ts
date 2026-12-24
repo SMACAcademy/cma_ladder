@@ -94,6 +94,56 @@ const idleHours = figureTemplate({
   },
 });
 
+const SIDE = [
+  { at: 'the station of Morni Hills', who: 'passengers', servers: 'ticket clerks', server: 'clerk' },
+  { at: 'Chandan Bank', who: 'customers', servers: 'tellers', server: 'teller' },
+  { at: 'the service centre of Falgu Scooters', who: 'scooters', servers: 'mechanics', server: 'mechanic' },
+  { at: 'the blood bank of Karuna Hospital', who: 'donors', servers: 'nurses', server: 'nurse' },
+  { at: 'the passport desk of Mahi Travels', who: 'applicants', servers: 'officers', server: 'officer' },
+  { at: 'the food court of Reva Mall', who: 'guests', servers: 'cooks', server: 'cook' },
+] as const;
+const severalServers = figureTemplate({
+  id: 'T17.use-of-several-servers',
+  conceptId: 'c3',
+  difficulty: 'medium',
+  format: WHOLE_PERCENT,
+  build(rng) {
+    const p = rng.pick(SIDE);
+    const n = rng.int(2, 5);
+    const time = rng.pick([3, 4, 5, 6, 10, 12, 15] as const);
+    const s = 60 / time;
+    const a = rng.int(Math.ceil(0.4 * n * s), Math.floor(0.94 * n * s));
+    const use = a / (n * s);
+    const fewer = a / ((n - 1) * s);
+    if (Math.abs(100 * use - Math.round(100 * use)) > 1e-9 || Math.abs(use - 0.5) < 0.04) return null;
+    return {
+      text: `At ${p.at}, ${NUM[n]} ${p.servers} work side by side, each on one of the ${p.who}. On average ${a} ${p.who} arrive in an hour. One service takes ${time} minutes on average. For what share of the time is each ${p.server} busy?`,
+      conventions: [LONG_RUN, 'All who arrive are served, and the work is shared evenly.'],
+      hints: [`How many ${p.who} can the ${NUM[n]} ${p.servers} serve together in an hour?`],
+      working: [
+        { title: 'One server', text: `60 ÷ ${time} = ${s} an hour` },
+        { title: 'All servers', text: `${n} × ${s} = ${n * s} an hour` },
+        { title: 'Use', text: `${a} ÷ ${n * s} = ${pct(use)}` },
+      ],
+      explanation: `With M servers side by side the use is λ ÷ (M × μ) = ${a} ÷ (${n} × ${s}) = ${pct(use)}. It must be below 100%.`,
+      answer: 100 * use,
+      errors: [
+        err(100 * (1 - use), 'Gave the idle share.', `Of ${n * s} possible services in an hour, ${a} are needed.`, true),
+        err((100 * a) / (a + n * s), 'Added the arrivals to the possible services.', 'The base is the number that could be served.'),
+        err((100 * (n * s - a)) / a, 'Compared the spare services with the arrivals.', 'The base is the number that could be served.'),
+        ...(fewer < 1 ? [err(100 * fewer, 'Counted one server too few.', `There are ${NUM[n]} ${p.servers}, and all of them serve.`)] : []),
+        err((100 * n * s) / (a + n * s), 'Set the possible services against the sum of both rates.', 'The use is the arrivals divided by the possible services.'),
+        err((100 * a) / (n * s) / n, 'Divided by the number of servers twice.', `Together they can serve ${n * s} an hour. The number of servers is already in it.`),
+      ],
+    };
+  },
+  check: (q) => {
+    // Minutes of work that come in an hour, against the minutes that all servers have.
+    const n = NUM.indexOf(/, (\w+) [a-z ]+ work side by side/.exec(q.prompt.text)?.[1] as 'two');
+    return (100 * grab(q, /average (\d+)/) * grab(q, /takes (\d+) minutes/)) / (60 * n);
+  },
+});
+
 // ---------------------------------------------------------------- c4: average numbers
 
 const numberInSystem = figureTemplate({
@@ -154,6 +204,65 @@ const numberWaiting = figureTemplate({
     };
   },
   check: (q) => meanBySum(...readRates(q), waitSum),
+});
+
+const whenThereIsOne = figureTemplate({
+  id: 'T17.when-there-is-a-queue',
+  conceptId: 'c4',
+  difficulty: 'complex',
+  format: TWO,
+  build(rng) {
+    const p = pickPlace(rng);
+    const [a, s] = drawRates(rng);
+    const m = singleServer(a, s);
+    const people = rng.bool();
+    if (people) {
+      return {
+        text: `How long is the queue at ${p.at} on average, counted **only over the times at which somebody waits**? Those being served are not counted.`,
+        tables: [ratesTable(p, a, s)],
+        conventions: STEADY,
+        hints: ['The usual average contains many moments with nobody in the queue. For what share of the time does somebody wait?'],
+        working: [
+          { title: 'Waiting, over all times', text: `${a} × ${a} ÷ (${s} × ${s - a}) = ${short(m.waiting)}` },
+          { title: 'Share of the time with a queue', text: `two or more in the system: (${a} ÷ ${s})²` },
+          { title: 'Queue when there is one', text: `the first ÷ the second = ${s} ÷ ${s - a} = ${short(m.waitingIfAny)}` },
+        ],
+        explanation: `The average length of the queues that are not empty is μ ÷ (μ − λ) = ${s} ÷ (${s} − ${a}) = ${short(m.waitingIfAny)}. Over all times the average is only ${short(m.waiting)}.`,
+        answer: m.waitingIfAny,
+        errors: [
+          err(m.waiting, 'Took the average over all times.', 'The moments without a queue pull this average down. They are left out here.', true),
+          err(m.inSystem, 'Gave the average number in the system.', 'This counts those being served, and all moments with nobody there.'),
+          err(m.waiting + 1, 'Added one person to the average queue.', 'Divide the average queue by the share of the time in which there is one.'),
+          err(m.waiting / (1 - m.use), 'Divided by the idle share.', 'Divide by the share of the time in which somebody waits, ρ × ρ.'),
+        ],
+      };
+    }
+    return {
+      text: `Some ${p.who} are served at once at ${p.at}, and others must wait. How many minutes is the wait on average **for those who must wait**?`,
+      tables: [ratesTable(p, a, s)],
+      conventions: STEADY,
+      hints: ['The usual average contains those with a wait of nil. What share of all must wait?'],
+      working: [
+        { title: 'Wait, over all', text: `60 × ${a} ÷ (${s} × ${s - a}) = ${short(60 * m.timeWaiting)} minutes` },
+        { title: 'Share of those who must wait', text: `the server is busy when they come: ${a} ÷ ${s}` },
+        { title: 'Wait of those who must wait', text: `the first ÷ the second = 60 ÷ ${s - a} = ${short(60 * m.waitIfAny)} minutes` },
+      ],
+      explanation: `For those who must wait, the average is 1 ÷ (μ − λ) = 1 ÷ ${s - a} of an hour, or ${short(60 * m.waitIfAny)} minutes. The formula is the same as for the average time in the system of all who come.`,
+      answer: 60 * m.waitIfAny,
+      errors: [
+        err(60 * m.timeWaiting, 'Took the average over all who come.', 'It contains those who are served at once, with a wait of nil.', true),
+        err(60 * (m.waitIfAny + 1 / s), 'Added the service.', 'Only the wait before the service is asked for.'),
+        err((60 * m.timeWaiting) / (1 - m.use), 'Divided by the share of those who are served at once.', 'Divide by the share of those who must wait, ρ.'),
+        err(60 / s, 'Gave the time of one service.', 'Several may be before you.'),
+        err(60 / a, 'Gave the time between two arrivals.', 'This says how often somebody comes, not how long they wait.'),
+      ],
+    };
+  },
+  check: (q) => {
+    const [a, s] = readRates(q);
+    const rho = a / s;
+    return q.prompt.text.includes('How long is the queue') ? meanBySum(a, s, waitSum) / meanBySum(a, s, (n) => (n > 1 ? 1 : 0)) : (60 * meanBySum(a, s, inSum)) / s / rho;
+  },
 });
 
 const growth = figureTemplate({
@@ -289,8 +398,8 @@ const littlesLaw = figureTemplate({
     const law = 'Average number inside = arrivals in an hour × average stay in hours. This holds for every steady place, whatever the number of servers.';
     return {
       text: time
-        ? `${h.at} has many counters. On average ${a} ${h.who} arrive in an hour, and ${inside} are inside. How many minutes does one ${h.one} stay on average?`
-        : `${h.at} has many counters. On average ${a} ${h.who} arrive in an hour, and each stays for ${stay} minutes. How many are inside on average?`,
+        ? `${h.at} serves several ${h.who} at a time. On average ${a} ${h.who} arrive in an hour, and ${inside} are inside. How many minutes does one ${h.one} stay on average?`
+        : `${h.at} serves several ${h.who} at a time. On average ${a} ${h.who} arrive in an hour, and each stays for ${stay} minutes. How many are inside on average?`,
       conventions: ['The place is in a steady state. As many leave in a day as arrive.'],
       hints: ['How many arrive while one of them is inside?'],
       working: time
@@ -318,6 +427,55 @@ const littlesLaw = figureTemplate({
     const a = grab(q, /average (\d+)/);
     const gap = 60 / a;
     return q.prompt.text.includes('are inside.') ? gap * grab(q, /and (\d+) are inside/) : grab(q, /for (\d+) minutes/) / gap;
+  },
+});
+
+const fromTheQueue = figureTemplate({
+  id: 'T17.from-the-queue-to-the-system',
+  conceptId: 'c5',
+  difficulty: 'medium',
+  format: TWO,
+  build(rng) {
+    const h = rng.pick(HALLS);
+    const a = rng.pick([10, 12, 15, 20, 24, 30, 40] as const);
+    const time = rng.pick([6, 9, 12, 15] as const);
+    const waiting = rng.int(8, 60) / 10;
+    const served = (a * time) / 60;
+    const wait = (60 * waiting) / a;
+    if (served < 1.4 || served > 5 || Math.abs(100 * wait - Math.round(100 * wait)) > 1e-9 || Math.abs(100 * served - Math.round(100 * served)) > 1e-9) return null;
+    const people = rng.bool();
+    const answer = people ? waiting + served : wait + time;
+    return {
+      text: `${h.at} serves several ${h.who} at a time. On average ${a} ${h.who} arrive in an hour, one service takes ${time} minutes, and ${short(waiting)} ${h.who} wait in the queue. ${people ? `How many ${h.who} are there on average, waiting or being served?` : `How many minutes does one ${h.one} stay on average, from arrival to the end of the service?`}`,
+      conventions: ['The place is in a steady state. As many leave in a day as arrive.'],
+      hints: [people ? 'How many services are going on at the same time on average? It is not one.' : 'Little’s law turns the number in the queue into a wait. What comes after the wait?'],
+      working: people
+        ? [{ title: 'Being served', text: `arrival rate ÷ service rate = ${a} ÷ (60 ÷ ${time}) = ${short(served)}` }, { title: 'In the system', text: `${short(waiting)} + ${short(served)} = ${short(answer)}` }]
+        : [{ title: 'Wait', text: `${short(waiting)} ÷ ${a} hour = ${short(wait)} minutes` }, { title: 'Stay', text: `${short(wait)} + ${time} = ${short(answer)} minutes` }],
+      explanation: people
+        ? `The average number being served is λ ÷ μ = ${short(served)}, whatever the number of servers. With those who wait, ${short(answer)} are in the system.`
+        : `By Little’s law the average wait is the number waiting ÷ the arrival rate, ${short(wait)} minutes. With the service, the stay is ${short(answer)} minutes.`,
+      answer,
+      errors: people
+        ? [
+            err(waiting + 1, 'Added one person for the service.', `Several are served at the same time, ${short(served)} on average.`, true),
+            err(waiting, 'Counted only those who wait.', 'Those being served belong to the system too.'),
+            err(served, 'Counted only those being served.', `Another ${short(waiting)} wait.`),
+            err(waiting + 60 / time, 'Added the service rate.', 'Add the average number being served: arrival rate ÷ service rate.'),
+          ]
+        : [
+            err(wait, 'Left out the service.', `After the wait comes the service of ${time} minutes.`, true),
+            err(time, 'Left out the wait.', `On average ${short(waiting)} are waiting, so there is a wait before the service.`),
+            err((waiting + 1) * time, 'Let all who wait be served by one server.', 'Several are served at the same time. Go by the arrival rate: number waiting ÷ arrivals in an hour.'),
+            err(60 / a + time, 'Added the time between two arrivals to the service.', 'The wait is the number waiting ÷ the arrival rate.'),
+            err(Math.abs(wait - time), 'Took the service off the wait.', 'The service comes after the wait, so it is added.'),
+          ],
+    };
+  },
+  check: (q) => {
+    const [gap, time] = [60 / grab(q, /average (\d+)/), grab(q, /takes (\d+) minutes/)];
+    const stay = grab(q, /and ([\d.]+) \S+ wait in/) * gap + time;
+    return q.prompt.text.includes('How many minutes') ? stay : stay / gap;
   },
 });
 
@@ -651,5 +809,5 @@ const bestPlan = computedTextTemplate({
 });
 
 export const figureTemplates: Template[] = [
-  busyShare, idleHours, numberInSystem, numberWaiting, growth, timeInSystem, averageWait, littlesLaw, constantWait, neededRate, exactly, orMore, chairs, dayCost, quicker, bestPlan,
+  busyShare, idleHours, severalServers, numberInSystem, numberWaiting, whenThereIsOne, growth, timeInSystem, averageWait, littlesLaw, fromTheQueue, constantWait, neededRate, exactly, orMore, chairs, dayCost, quicker, bestPlan,
 ].map((t) => twoMarks(t as Template));

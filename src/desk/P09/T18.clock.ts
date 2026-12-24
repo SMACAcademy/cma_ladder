@@ -1,11 +1,11 @@
 /** T18.d3 and T18.d4: a counter worked by the clock, and two stock rules over the same eight days. */
 import { counterRun, drawn, stockCost, stockRun, type StockDay } from '@/engine/operations/simulation';
 import type { Rng } from '@/generators/rng';
-import { SHARING, chanceTable, drawChances, drawNumbers, numberTable, plain } from '@/generators/T/T18.shared';
+import { SHARING, chanceTable, drawChances, cap, drawNumbers, plain } from '@/generators/T/T18.shared';
 import type { DeskSheet } from '../types';
 import { agrees, inr, num, step, unitsFor } from './kit';
 import { grab, plainCheck, rupeeCheck } from './T16.kit';
-import { add, drawAgain, plus, rangeTable, valuesOf } from './T18.kit';
+import { add, drawAgain, plus, rangeTable, tallNumbers, valuesOf } from './T18.kit';
 
 const unitOf = unitsFor('T18');
 
@@ -36,12 +36,12 @@ function buildDesk(rng: Rng): DeskSheet | null {
   const waited = run.filter((v) => v.wait > 0).length;
   return {
     prompt: {
-      text: `${d.place} has one ${d.server}. The time from one arrival to the next, and the time for serving one ${d.one}, vary by chance. The desk opens at minute 0. The tables give the chances and random numbers for the first ${PEOPLE} ${d.who}.\n\n(a) Find the minutes between arrivals and the minutes of service for all ${PEOPLE}.\n(b) Draw up a table with arrival, start and end of each service, the wait of each ${d.one} and the idle time of the ${d.server} before each service.\n(c) Find the average wait, the average time that a ${d.one} spends there, and the share of the time in which the ${d.server} is idle, up to the end of the last service.\n(d) The manager says that somebody with this much idle time cannot have a queue. What do you answer?`,
-      tables: [chanceTable('Minutes between arrivals', v1, c1), chanceTable('Minutes of service', v2, c2), numberTable('Arrival', [['Number for the arrival', n1], ['Number for the service', n2]])],
+      text: `${d.place} has one ${d.server}. The time from one arrival to the next, and the time for serving one ${d.one}, vary by chance. The clock starts at minute 0, when the place opens. The tables give the chances and random numbers for the first ${PEOPLE} ${d.who}.\n\n(a) Find the minutes between arrivals and the minutes of service for all ${PEOPLE}.\n(b) Draw up a table with arrival, start and end of each service, the wait of each ${d.one} and the idle time of the ${d.server} before each service.\n(c) Find the average wait, the average time that a ${d.one} spends there, and the share of the time in which the ${d.server} is idle, up to the end of the last service.\n(d) The manager says that somebody with this much idle time cannot have a queue. What do you answer?`,
+      tables: [chanceTable('Minutes between arrivals', v1, c1), chanceTable('Minutes of service', v2, c2), tallNumbers(cap(d.one), [['Number for the arrival', n1], ['Number for the service', n2]])],
     },
     conventions: [SHARING, `The first arrival is counted from the opening. The ${d.who} are served in the order in which they come. Round averages and shares to one decimal place.`],
     checkpoints: [
-      plainCheck('work', 'Minutes of service in all', work, 'Use the second table and the second row of random numbers.'),
+      plainCheck('work', 'Minutes of service in all', work, 'Use the second table and the second column of random numbers.'),
       plainCheck('end', 'Minute at which the last service ends', end, 'A service starts at the arrival or at the end of the one before, whichever is later.'),
       plainCheck('idle', `Idle minutes of the ${d.server}`, idle, 'All time up to the end of the last service, less the minutes of service.', (own) => (own.end ?? 0) - (own.work ?? 0)),
       plainCheck('wait', `Minutes of waiting of all ${PEOPLE}`, wait, 'For each one, the start less the arrival.'),
@@ -140,7 +140,7 @@ function buildRules(rng: Rng): DeskSheet | null {
   return {
     prompt: {
       text: `${x.firm} sells ${x.goods}. The stock on the morning of day 1 is ${start}. Two rules are to be compared over the same ${DAYS} days:\n\n- Rule A: if ${a.level} or fewer are left in the evening, order ${a.quantity}.\n- Rule B: if ${b.level} or fewer are left in the evening, order ${b.quantity}.\n\nUnder both rules, no order is given while another is on its way. Goods ordered in the evening arrive on the morning of the day after next. Keeping one ${x.one} overnight costs ${inr(cost.keep)}, an order costs ${inr(cost.order)}, and each ${x.one} asked for but not supplied costs ${inr(cost.short)} in lost profit and goodwill.\n\n(a) Find the demand of the ${DAYS} days from the random numbers.\n(b) Simulate both rules.\n(c) Which rule costs less, and why?`,
-      tables: [chanceTable(`Demand (${x.goods})`, values, chances), numberTable('Day', [['Random number', numbers]])],
+      tables: [chanceTable(`Demand (${x.goods})`, values, chances), tallNumbers('Day', [['Random number', numbers]])],
     },
     conventions: [SHARING, 'Demand that is not met is lost. Keeping is counted on the stock of each evening. An order is counted on the day on which it is given, also if it arrives after day 8.'],
     checkpoints: [

@@ -58,6 +58,8 @@ const RULES: [string, string[]][] = [
 ];
 export const COMPARED = RULES.map(([name, order]) => ({ name, order, run: runOne(REPAIRS, order) }));
 
+const SHORT = (COMPARED[1] as (typeof COMPARED)[number]).run;
+
 const dash = (ids: readonly string[]) => ids.join(' – ');
 const picture = lanePicture(
   ['Sawing', 'Varnish'].map((name, m) => ({ name, blocks: PLAN.rows.map((r) => ({ start: r.in[m] as number, end: r.out[m] as number, label: r.id })) })),
@@ -127,6 +129,13 @@ const lesson: LessonBlock[] = [
       '- **Critical ratio.** Days left ÷ days of work. The smallest goes first. Below 1, the job is behind.',
       '',
       'Last come, first served and longest work first also occur, mostly by accident: the paper on top of the pile is taken.',
+      'All these rules assume that no new job comes in, that times and dates are fixed, and that nothing breaks down.',
+      '',
+      '**How an order is judged**',
+      '- **Flow time:** from the arrival of a job to its end. If all jobs are there at the start, it is the finishing day.',
+      '- **Tardiness:** the days after the due date. A job in time has nil, never a negative figure.',
+      `- **Average number of jobs in the shop:** total of the flow times ÷ total time. For the shortest work first in the table below, ${SHORT.flow} ÷ ${SHORT.elapsed} = ${(SHORT.flow / SHORT.elapsed).toFixed(2)}. No other order has fewer.`,
+      '- **Weighted average flow time,** if some jobs matter more: flow time × weight, added up, ÷ sum of the weights. It is lowest if the job with the lowest time ÷ weight goes first.',
     ].join('\n'),
   },
   {
@@ -311,7 +320,7 @@ const ladder = [
     handwrittenIds: hwIds(T, 2),
   }),
   questionLevel(T, 4, 'practice', 'One machine', 10, 0.7, {
-    templateIds: ['T16.order-under-a-rule', 'T16.average-finishing-time', 'T16.critical-ratio-of-a-job', 'T16.average-delay-under-a-rule', 'T16.schedule-forward-or-backward'],
+    templateIds: ['T16.order-under-a-rule', 'T16.average-finishing-time', 'T16.critical-ratio-of-a-job', 'T16.average-delay-under-a-rule', 'T16.average-number-of-jobs-in-the-shop', 'T16.schedule-forward-or-backward'],
     handwrittenIds: hwIds(T, 1),
   }),
   questionLevel(T, 5, 'guided', 'Two machines', 8, 0.7, {

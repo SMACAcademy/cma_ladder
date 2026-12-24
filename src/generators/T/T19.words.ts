@@ -45,6 +45,10 @@ const LINE: Fact[] = [
   fact('A shorter cycle time means a higher output.', 'A shorter cycle time means a lower output.', 'Units leave the line more often.'),
   fact('The cycle time cannot be shorter than the longest task, if each station has one worker.', 'The cycle time can be shorter than the longest task, if the other tasks are short.', 'The longest task needs its full time at one station, and short tasks elsewhere do not help.'),
   fact('One worker who does all tasks alone has no idle time from an uneven line.', 'One worker who does all tasks alone has the most idle time.', 'All work is at one station. But then the cycle is as long as the whole work.'),
+  fact('One finished unit leaves a full line in every cycle.', 'One finished unit leaves a full line only when all task times have passed again.', 'All stations work at the same time, each on another unit.'),
+  fact('A task may have to wait for more than one other task.', 'A task has to wait for one other task at most.', 'The case of a radio is closed only when both the board and the speaker are inside.'),
+  fact('A line can be planned well only if the task times are known and fairly steady.', 'A line can be planned well even if nobody knows the task times.', 'The tasks are shared out by their times. If these change a lot, some stations wait and others fall behind.'),
+  fact('One worker on a line repeats a few tasks on every unit.', 'One worker on a line does all tasks on every unit.', 'The unit then moves on to the next station, where the next tasks are done.'),
 ];
 const trueLine = factTemplate({
   id: 'T19.true-about-a-line',

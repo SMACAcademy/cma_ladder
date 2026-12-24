@@ -2,7 +2,7 @@
 import type { Table } from '@/content/types';
 import { assignTasks, bestPlan, efficiency, followersOf, leastStations, type LineTask, type Station } from '@/engine/operations/balancing';
 import type { Rng } from '@/generators/rng';
-import { CYCLES, NUMBER, WHOLE_TASKS, cap, drawTasks, inWords, taskTable, work } from '@/generators/T/T19.shared';
+import { CYCLES, NUMBER, WHOLE_TASKS, cap, drawTasks, inWords, stationsText, taskTable, work } from '@/generators/T/T19.shared';
 import type { DeskSheet } from '../types';
 import { agrees, clean, inr, num, step, unitsFor } from './kit';
 import { grab, plainCheck, rowsOf, rupeeCheck } from './T16.kit';
@@ -21,6 +21,8 @@ const FIRMS = [
 
 const pct = (x: number) => `${(100 * x).toFixed(1)}%`;
 const time = (tasks: readonly LineTask[], id: string) => tasks.find((t) => t.id === id)?.time ?? 0;
+/** Hours to two decimal places, marked if they are rounded. */
+const hoursText = (h: number) => { const r = Math.round(h * 100) / 100; return Math.abs(r - h) < 1e-9 ? String(r) : `about ${r}`; };
 const planTable = (tasks: readonly LineTask[], plan: readonly Station[], caption?: string): Table => ({
   ...(caption ? { caption } : {}),
   head: ['Station', 'Tasks', 'Work', 'Idle'],
@@ -80,7 +82,7 @@ function buildPlan(rng: Rng): DeskSheet | null {
       tables: [taskTable(tasks)],
     },
     conventions: [
-      'Rule: fill one station after the other. Of the tasks that may come now and still fit, take the longest. If none fits, open the next station.',
+      'Rule: fill one station after the other. Of the tasks that may come now and still fit, take the longest. No two tasks take the same time. If none fits, open the next station.',
       `${WHOLE_TASKS} Round rates to one decimal place.`,
     ],
     checkpoints: [
@@ -93,7 +95,7 @@ function buildPlan(rng: Rng): DeskSheet | null {
     answer: [
       { text: `**(a) Cycle time and lowest number of stations**\n${cycleLines(x)}\nWork on one unit: ${tasks.map((t) => t.time).join(' + ')} = ${content} seconds\nLowest number of stations: ${content} ÷ ${x.sec} = ${(content / x.sec).toFixed(2)}, so **${low}**` },
       { text: '**(b) Plan (seconds)**', tables: [planTable(tasks, plan)] },
-      { text: `**(c) Measures**\nEfficiency: ${content} ÷ (${N} × ${x.sec}) = ${content} ÷ ${N * x.sec} = **${pct(efficiency(content, N, x.sec))}**\nBalance delay: ${idle} ÷ ${N * x.sec} = **${pct(idle / (N * x.sec))}**\nIdle time in a day: ${idle} × ${num(x.units)} ÷ 3,600 = ${num(Math.round(((idle * x.units) / 3600) * 100) / 100)} hours, at ${inr(pay)}: **${inr(lost)}**` },
+      { text: `**(c) Measures**\nEfficiency: ${content} ÷ (${N} × ${x.sec}) = ${content} ÷ ${N * x.sec} = **${pct(efficiency(content, N, x.sec))}**\nBalance delay: ${idle} ÷ ${N * x.sec} = **${pct(idle / (N * x.sec))}**\nIdle time in a day: ${idle} × ${num(x.units)} ÷ 3,600 = ${hoursText((idle * x.units) / 3600)} hours, at ${inr(pay)}: **${inr(lost)}**` },
       N === low
         ? { text: `**(d) Fewer stations**\nNo. ${cap(NUMBER[N - 1] as string)} stations offer only ${N - 1} × ${x.sec} = ${(N - 1) * x.sec} seconds in a cycle, and one unit needs ${content}. The plan already has the lowest number possible.` }
         : { text: `**(d) Fewer stations**\nYes. The rule is an aid and does not always find the best plan. With ${NUMBER[low]} stations, for example:`, tables: [planTable(tasks, best)] },
@@ -153,6 +155,7 @@ function buildRules(rng: Rng): DeskSheet | null {
   const gap = Math.abs(wages(a.length) - wages(b.length));
   const [good, bad, name] = a.length < b.length ? [a, b, 'rule 1'] : [b, a, 'rule 2'];
   const low = leastStations(content, x.sec);
+  const best = bestPlan(tasks, x.sec);
   const count = (id: string) => followersOf(tasks, id);
   return {
     prompt: {
@@ -189,7 +192,7 @@ function buildRules(rng: Rng): DeskSheet | null {
           ],
         }],
       },
-      { text: `Here ${name} saves ${NUMBER[bad.length - good.length] === 'one' ? 'one station' : `${NUMBER[bad.length - good.length]} stations`} and **${inr(gap)}** of wages a day. ${good.length === low ? `Its ${NUMBER[good.length]} stations are also the lowest number possible: ${content} ÷ ${x.sec} = ${(content / x.sec).toFixed(2)}, rounded up.` : `The division ${content} ÷ ${x.sec} = ${(content / x.sec).toFixed(2)} would even allow ${NUMBER[low]} stations, so other plans may be tried.`}\nThis does not hold for every line. Both rules are only aids. With other times or another order, the other rule may do better, so it pays to try both.` },
+      { text: `Here ${name} saves ${NUMBER[bad.length - good.length] === 'one' ? 'one station' : `${NUMBER[bad.length - good.length]} stations`} and **${inr(gap)}** of wages a day. ${good.length === low ? `Its ${NUMBER[good.length]} stations are also the lowest number possible: ${content} ÷ ${x.sec} = ${(content / x.sec).toFixed(2)}, rounded up.` : `The division ${content} ÷ ${x.sec} = ${(content / x.sec).toFixed(2)} would even allow ${NUMBER[low]} stations. ${best.length < good.length ? `Neither rule finds it, but a plan with ${NUMBER[best.length]} stations exists: ${stationsText(best)}.` : `But whole tasks in this order cannot be done with fewer than ${NUMBER[good.length]}, whatever the rule.`}`}\nThis does not hold for every line. Both rules are only aids. With other times or another order, the other rule may do better, so it pays to try both.` },
     ],
     guide: [
       step(1, `Cycle time of ${x.sec} seconds`),

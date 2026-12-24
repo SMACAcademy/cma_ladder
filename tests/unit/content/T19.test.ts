@@ -85,6 +85,27 @@ describe('T19 line balancing: templates', () => {
   });
   intermediateChecks(templates, pack);
 
+  it('the rule never meets a tie, as no two tasks take the same time', () => {
+    for (const id of ['T19.task-placed-next', 'T19.tasks-of-a-station', 'T19.stations-in-the-plan', 'T19.efficiency-of-the-plan']) {
+      for (let seed = 1; seed <= 60; seed++) {
+        const q = build<McqQuestion>(templates, id, seed);
+        expect(new Set(tasks(q).map((t) => t.time)).size).toBe(tasks(q).length);
+        expect(q.conventions.join(' ')).toContain('No two tasks here take the same time');
+      }
+    }
+  });
+
+  it('a cycle of 60 seconds is called a mistake only where the cycle is another one', () => {
+    for (let seed = 1; seed <= 120; seed++) {
+      const q = build<McqQuestion>(templates, 'T19.places-side-by-side', seed);
+      const e = q.errors.find((x) => x.mistake.startsWith('Took a cycle of 60'));
+      if (e) {
+        expect(cap(q, /bring out (\d+) /)).not.toBe(60);
+        expect(n(q.options.find((o) => o.id === e.value)!.text)).toBe(Math.ceil(cap(q, /takes (\d+) seconds/) / 60));
+      }
+    }
+  });
+
   it('plans by the rule keep to the bounds, and the lowest number is not always reached', () => {
     const extra = Array.from({ length: 200 }, (_, i) => {
       const q = build<McqQuestion>(templates, 'T19.stations-in-the-plan', i + 1);

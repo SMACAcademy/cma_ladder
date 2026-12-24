@@ -147,12 +147,12 @@ const lesson: LessonBlock[] = [
     type: 'text',
     md: [
       '**Reading the table of the counter**',
-      `A service starts at the **later** of two times: the caller has come, and the one before has gone. The five wait for ${add(DESK.map((v) => v.wait))} minutes in all, ${add(DESK.map((v) => v.wait)) / 5} on average. The desk is idle for ${add(DESK.map((v) => v.idle))} minutes. Check: the last service ends at ${DESK.at(-1)?.end}, and the services take ${add(SERVICES)}.`,
+      `A service starts at the **later** of two times: the caller has come, and the one before has gone. The five wait for ${add(DESK.map((v) => v.wait))} minutes in all, ${add(DESK.map((v) => v.wait)) / 5} on average. The run lasts ${DESK.at(-1)?.end} minutes, so ${add(DESK.map((v) => v.wait))} ÷ ${DESK.at(-1)?.end} = ${Math.round((add(DESK.map((v) => v.wait)) / (DESK.at(-1)?.end ?? 1)) * 100) / 100} callers are waiting on average. The desk is idle for ${add(DESK.map((v) => v.idle))} minutes. Check: the last service ends at ${DESK.at(-1)?.end}, and the services take ${add(SERVICES)}.`,
       '',
       '**Stock that keeps**',
       '- Opening stock = closing stock of the day before + delivery.',
       '- Sales = the smaller of opening stock and demand. The rest is a shortage. The stock never falls below nil.',
-      '- An order counts when it is given, and the goods come after the **lead time**. Read the rule closely: does it allow a second order while one is on its way?',
+      '- An order counts when it is given, and the goods come after the **lead time**. Read the rule closely: does it allow a second order while one is on its way? Some rules add the goods on their way to the stock before they compare it with the level.',
       '',
       '**Two uncertain figures**',
       'Receipts and payments, supply and demand, arrivals and services: each has its own table and its own row of random numbers. For cash, carry the balance from week to week. The lowest balance shows the credit that is needed, not the last one.',
@@ -186,10 +186,12 @@ const cards = [
   card('c5', 'Opening stock of a day', 'Closing stock of the day before plus what is delivered in the morning.', '7 left, 25 delivered: 32.', 'Beginning each day with the same stock.'),
   card('c5', 'Lead time in a stock simulation', 'The time between order and delivery. Until the delivery comes, the shop lives on what it has.', 'Ordered on the evening of day 2, delivered on the morning of day 4.', 'Adding the goods on the day of the order.'),
   card('c5', 'What does a stock rule cost?', 'Keeping the stock, giving orders, and shortages. Add all three over the run.', '₹ 56 + ₹ 120 + ₹ 20 = ₹ 196.', 'Leaving out the shortages, as no bill comes for them.'),
+  card('c5', 'Stock on hand and on order', 'Some rules compare the level with the stock plus the goods on their way. Then a second order can follow before the first has come.', 'Level 15, stock 6, on its way 8: together 14, so order.', 'Looking at the stock alone and ordering too often.'),
   card('c6', 'Two uncertain figures in one simulation', 'Each has its own table of ranges and its own random numbers.', 'Receipts: 43. Payments: 07.', 'Using one number for both.'),
   card('c6', 'What does the lowest cash balance of a run show?', 'If it is below nil, the credit that the firm needs.', 'Balances 20, −30, 10: a credit of 30.', 'Looking only at the balance at the end.'),
   card('c7', 'When does a service start in a simulated queue?', 'At the later of two times: the arrival, and the end of the service before.', 'Arrives at 6, the desk is free at 9: starts at 9.', 'Starting each service at the arrival.'),
   card('c7', 'Waiting time and idle time in a simulated queue', 'Wait = start − arrival. Idle time = start − end of the service before.', 'Arrives 15, the one before ended at 13: wait 0, idle 2.', 'Taking the wait of one for the idle time of the other.'),
+  card('c7', 'Average number waiting in a run', 'All minutes of waiting ÷ length of the run in minutes.', '10 ÷ 26 = 0.38.', 'Dividing by the number of people. This gives the average wait.'),
   card('c7', 'Check on the idle time of a server', 'End of the last service − sum of all services.', '26 − 20 = 6 minutes.', 'Leaving out the wait for the first arrival.'),
 ];
 
@@ -286,11 +288,11 @@ const ladder = [
     templateIds: ['T18.customers-sent-away', 'T18.stock-after-a-run', 'T18.waiting-time-in-a-run', 'T18.tf-random-numbers'],
   }, { hintsOpen: true }),
   questionLevel(T, 6, 'medium', 'Cash, stock and queues', 10, 0.7, {
-    templateIds: ['T18.cash-after-a-run', 'T18.stock-after-a-run', 'T18.waiting-time-in-a-run', 'T18.true-about-random-numbers'],
+    templateIds: ['T18.cash-after-a-run', 'T18.average-balance-in-a-run', 'T18.stock-after-a-run', 'T18.waiting-time-in-a-run', 'T18.true-about-random-numbers'],
     handwrittenIds: hwIds(T, 3),
   }),
   questionLevel(T, 7, 'complex', 'What does the plan bring?', 10, 0.7, {
-    templateIds: ['T18.profit-of-a-run', 'T18.best-quantity-in-a-run', 'T18.cost-of-a-stock-rule', 'T18.credit-needed-in-a-run', 'T18.idle-server-in-a-run'],
+    templateIds: ['T18.profit-of-a-run', 'T18.best-quantity-in-a-run', 'T18.cost-of-a-stock-rule', 'T18.rule-that-counts-goods-on-order', 'T18.average-queue-in-a-run', 'T18.credit-needed-in-a-run', 'T18.idle-server-in-a-run'],
     handwrittenIds: hwIds(T, 4, 5),
   }),
   questionLevel(T, 8, 'complex', 'Harder questions of all kinds', 10, 0.7, { kinds: ['mcq'], difficulty: ['complex'] }),

@@ -1,5 +1,5 @@
 /** T16.d3: two priority rules for one machine compared by finishing days, delays and cost. */
-import { orderBy, runOne, slackOf, type DueJob, type OneMachineRun } from '@/engine/operations/sequencing';
+import { criticalRatio, orderBy, runOne, slackOf, type DueJob, type OneMachineRun } from '@/engine/operations/sequencing';
 import type { Rng } from '@/generators/rng';
 import { drawDue, dueTable, orderText } from '@/generators/T/T16.shared';
 import type { DeskSheet } from '../types';
@@ -18,6 +18,7 @@ const RULES = {
   short: { name: 'shortest work first', key: (j: DueJob) => j.time },
   due: { name: 'earliest due date', key: (j: DueJob) => j.due },
   slack: { name: 'least slack', key: slackOf },
+  ratio: { name: 'lowest critical ratio', key: criticalRatio },
 } as const;
 type RuleName = keyof typeof RULES;
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -26,7 +27,8 @@ function build(rng: Rng): DeskSheet | null {
   const jobs = drawDue(rng, 5, 2, 10);
   if (!jobs) return null;
   const [firm, work] = rng.pick(SHOPS);
-  const [r1, r2] = rng.pick([['short', 'due'], ['short', 'slack']] as const) as readonly [RuleName, RuleName];
+  const [r1, r2] = rng.pick([['short', 'due'], ['short', 'slack'], ['due', 'ratio']] as const) as readonly [RuleName, RuleName];
+  if (new Set(jobs.map((j) => criticalRatio(j).toFixed(2))).size < 5) return null;
   const [stay, late] = [rng.step(100, 300, 50), rng.step(400, 1500, 100)];
   const [a, b] = [r1, r2].map((r) => runOne(jobs, orderBy(jobs, RULES[r].key))) as [OneMachineRun, OneMachineRun];
   const cost = (r: OneMachineRun) => r.flow * stay + r.late * late;
@@ -46,7 +48,7 @@ function build(rng: Rng): DeskSheet | null {
       text: `${firm} has five ${work}, and one person who can do it. The table shows the days of work and the days, counted from now, for which each job is promised. A job costs ${inr(stay)} for storage and insurance for each day until it is finished. For each day after the promise the firm pays the customer ${inr(late)}.\n\n(a) Put the jobs in order by the rule “${RULES[r1].name}”. Find the day on which each is finished and the days late.\n(b) Do the same by the rule “${RULES[r2].name}”.\n(c) Find the cost of both plans. Which one should the firm choose, and how many jobs are in the shop on average under it?\n(d) A trainee expects the better rule to finish all the work sooner. What do you say?`,
       tables: [dueTable(jobs)],
     },
-    conventions: ['All jobs are in the shop now. They are done one after the other without a break, beginning at once.', 'A job finished before or on the promised day is not late. Round the average number of jobs to two decimal places.', ...(r2 === 'slack' ? ['Slack is the days until the promise less the days of work, taken once at the start.'] : [])],
+    conventions: ['All jobs are in the shop now. They are done one after the other without a break, beginning at once.', 'A job finished before or on the promised day is not late. Round the average number of jobs to two decimal places.', ...(r2 === 'slack' ? ['Slack is the days until the promise less the days of work, taken once at the start.'] : []), ...(r2 === 'ratio' ? ['The critical ratio is the days until the promise divided by the days of work, taken once at the start. Round it to two decimal places.'] : [])],
     checkpoints: [
       plainCheck('flow1', `${cap(RULES[r1].name)}: total of the finishing days`, a.flow, 'Each job ends after its own work and that of all jobs before it.'),
       plainCheck('late1', `${cap(RULES[r1].name)}: total days late`, a.late, 'Compare each finishing day with the promise. Early jobs count as nil.'),
@@ -57,7 +59,7 @@ function build(rng: Rng): DeskSheet | null {
     ],
     answer: [
       { text: '**(a) First rule**', tables: [sheetOf(a, RULES[r1].name)] },
-      { text: `**(b) Second rule**${r2 === 'slack' ? `\nSlack: ${jobs.map((j) => `${j.id} ${j.due} − ${j.time} = ${j.due - j.time}`).join('; ')}` : ''}`, tables: [sheetOf(b, RULES[r2].name)] },
+      { text: `**(b) Second rule**${r2 === 'slack' ? `\nSlack: ${jobs.map((j) => `${j.id} ${j.due} − ${j.time} = ${j.due - j.time}`).join('; ')}` : r2 === 'ratio' ? `\nCritical ratio: ${jobs.map((j) => `${j.id} ${j.due} ÷ ${j.time} = ${criticalRatio(j).toFixed(2)}`).join('; ')}` : ''}`, tables: [sheetOf(b, RULES[r2].name)] },
       {
         text: [
           '**(c) Cost and choice**',

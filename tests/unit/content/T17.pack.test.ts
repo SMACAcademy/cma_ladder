@@ -12,6 +12,6 @@ describe('T17 topic pack', () => {
     expect(round([THEN.inSystem, 60 * EQUAL.timeWaiting])).toEqual([1.5, 8]);
     expect([COST, NEW_COST]).toEqual([800, 525]);
     const table = pack.lesson.flatMap((b) => (b.type === 'example' ? (b.table?.rows ?? []) : [])).map((r) => r[2]!.split('= ').at(-1));
-    expect(table).toEqual(['4', '3.2', '20 minutes', '16 minutes', '20%', '12.8%', '51.2%']);
+    expect(table).toEqual(['4', '3.2', '20 minutes', '16 minutes', '5', '20 minutes', '20%', '12.8%', '51.2%']);
   });
 });

@@ -118,11 +118,11 @@ const lesson: LessonBlock[] = [
     type: 'steps',
     title: 'Placing the tasks',
     steps: [
-      { title: 'The rule', md: 'Look at the tasks that **may come now**, as all tasks before them are placed. Of those that still **fit** into the station, take the **longest**. If none fits, open the next station.' },
+      { title: 'The rule', md: 'Look at the tasks that **may come now**, as all tasks before them are placed. Of those that still **fit** into the station, take the **longest**. If two are equally long, take the one with more followers. If they are still equal, either will do. If none fits, open the next station.' },
       { title: 'Station 1', md: 'Only A may begin: 30 seconds, 30 are left. Now B (25) and C (20) are free. B is longer and fits. 5 seconds are left, too few for C or D.' },
       { title: 'Station 2', md: 'D (35) and C (20) are free. D comes first, then C. 5 seconds are left, and E needs 15.' },
       { title: 'Station 3', md: 'E, then F, then G: 15 + 25 + 10 = 50 seconds. All tasks have a place.' },
-      { title: 'Efficiency', md: `Three stations are paid for 60 seconds each on every lamp. ${WORK} ÷ (3 × 60) = **${share(SLOW)}**. The rest, **${lost(SLOW)}**, is the **balance delay**: 5 + 5 + 10 = 20 seconds of idle time out of 180.` },
+      { title: 'Efficiency', md: `Three stations are paid for 60 seconds each on every lamp. ${WORK} ÷ (3 × 60) = **${share(SLOW)}**. The rest, **${lost(SLOW)}**, is the **balance delay**: 5 + 5 + 10 = 20 seconds of idle time out of 180. The same efficiency comes from the lowest number **before** rounding: ${(WORK / 60).toFixed(2)} ÷ 3.` },
     ],
   },
   {
@@ -175,6 +175,7 @@ const cards = [
   card('c4', 'Rule of the longest task', 'Of the tasks that may come now and still fit, place the longest. If none fits, open the next station.', 'Free: C (20) and D (35), room for 60: D goes first.', 'Taking the longest of all tasks, free or not.'),
   card('c4', 'Rule of the most followers', 'Of the tasks that may come now and fit, place the one with the most tasks waiting for it.', 'B has three followers and C has one: B goes first.', 'Expecting the same plan from every rule.'),
   card('c5', 'Efficiency of a line', 'Work on one unit ÷ (stations × cycle time).', '160 ÷ (3 × 60) = 88.9%.', 'Dividing by the number of tasks.'),
+  card('c5', 'Efficiency from the number of stations', 'Lowest number before rounding ÷ stations of the plan. It gives the same figure as work ÷ (stations × cycle time).', '160 ÷ 60 = 2.67, and 2.67 ÷ 3 = 88.9%.', 'Rounding 2.67 up to 3 first. This would give 100%.'),
   card('c5', 'Balance delay', 'The share of the paid station time that is idle: 100% − efficiency.', '20 of 180 seconds: 11.1%.', 'Dividing the idle time by the work.'),
   card('c5', 'How does the efficiency change if a station is added and the cycle stays?', 'It falls, since more time is paid for the same work.', '160 ÷ (4 × 60) = 66.7%.', 'Thinking that more stations always help.'),
   card('c6', 'Idle time of a line for one unit', 'Stations × cycle time − work on one unit.', '3 × 60 − 160 = 20 seconds.', 'Counting only one station.'),

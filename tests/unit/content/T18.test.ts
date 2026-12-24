@@ -81,6 +81,33 @@ describe('T18 simulation: templates', () => {
         }
         return cost;
       },
+      'T18.rule-that-counts-goods-on-order': (q) => {
+        const demand = tables(q)[0]!.rows[0]!.slice(1).map(Number);
+        const [order, keep] = rs(q) as [number, number];
+        const [start, level, lot] = [cap(q, /starts with (\d+)/), cap(q, /less than (\d+)/), cap(q, /, (\d+) more/)];
+        // Stock and orders together fall by the demand and rise by a lot; the stock is what has arrived by then.
+        const given: number[] = [];
+        let cost = 0;
+        for (let day = 1; day <= 6; day++) {
+          const used = add(demand.slice(0, day));
+          const stock = start + lot * given.filter((g) => g + 2 <= day).length - used;
+          expect(stock).toBeGreaterThanOrEqual(0);
+          cost += keep * stock;
+          if (start + lot * given.length - used < level) { given.push(day); cost += order; }
+        }
+        return cost;
+      },
+      'T18.average-balance-in-a-run': (q) => {
+        const [r, p] = [numbers(q, 2, 0).map((k) => cards(q, 0)[k]!), numbers(q, 2, 1).map((k) => cards(q, 1)[k]!)];
+        const line = r.map((_, i) => cap(q, /balance of (\d+)/) + add(r.slice(0, i + 1)) - add(p.slice(0, i + 1)));
+        expect(Math.min(...line)).toBeGreaterThanOrEqual(0);
+        return add(line) / 4;
+      },
+      'T18.average-queue-in-a-run': (q) => {
+        const [gaps, services] = [tables(q)[0]!.rows[0]!.slice(1).map(Number), tables(q)[0]!.rows[1]!.slice(1).map(Number)];
+        const { wait, idle } = minutes(gaps, services);
+        return wait / (idle + add(services));
+      },
       'T18.cash-after-a-run': (q) => cap(q, /balance of (\d+)/) + add(numbers(q, 2, 0).map((k) => cards(q, 0)[k]!)) - add(numbers(q, 2, 1).map((k) => cards(q, 1)[k]!)),
       'T18.credit-needed-in-a-run': (q) => {
         const [r, p] = [numbers(q, 2, 0).map((k) => cards(q, 0)[k]!), numbers(q, 2, 1).map((k) => cards(q, 1)[k]!)];
@@ -96,6 +123,28 @@ describe('T18 simulation: templates', () => {
     },
   });
   intermediateChecks(templates, pack);
+
+  it('says what happens to demand that is not met', () => {
+    for (const id of ['T18.profit-of-a-run', 'T18.best-quantity-in-a-run', 'T18.stock-after-a-run', 'T18.cost-of-a-stock-rule']) {
+      const q = build<McqQuestion>(templates, id, 1);
+      expect([q.prompt.text, ...q.conventions].join(' '), id).toMatch(/is lost|do not come back/);
+    }
+  });
+
+  it('a demand read one row too low changes the shortage by one step only', () => {
+    let seen = 0;
+    for (let seed = 1; seed <= 200; seed++) {
+      const q = build<McqQuestion>(templates, 'T18.customers-sent-away', seed);
+      const wrong = q.errors.find((e) => e.mistake.includes('row too low'));
+      const slip = q.options.find((o) => o.id === wrong?.value);
+      if (!slip) continue;
+      seen += 1;
+      const answer = n(q.options.find((o) => o.id === q.answer)!.text);
+      const values = tables(q)[0]!.rows.map((r) => n(r[0]));
+      expect(n(slip.text) - answer).toBe(values[1]! - values[0]!);
+    }
+    expect(seen).toBeGreaterThan(20);
+  });
 
   it('numbers on the border of a range come up often, and the best quantity is not always the same row', () => {
     const many = (id: string) => Array.from({ length: 200 }, (_, i) => build<McqQuestion>(templates, id, i + 1));

@@ -17,7 +17,10 @@ describe('worked by hand from the printed figures', () => {
 
   it.each([[1, 2], [2, 3]])('unit %i: the table of times can be walked, and no neighbours can be exchanged for a shorter total', (n, machines) => sweep(unit(n), (s) => {
     const times = new Map(given(s).map((r) => [r.id, r.x]));
-    const rows = tableOf(s, /^Order [A-F]/);
+    const printed = tableOf(s, /^Order [A-F]/);
+    // Three machines share a cell for in and out, so that the table fits a phone.
+    for (const r of printed) expect(r.length).toBeLessThanOrEqual(6);
+    const rows = machines === 3 ? printed.map((r) => r.flatMap((x) => x.split(' – '))) : printed;
     expect(rows.map((r) => r[0]).sort()).toEqual([...times.keys()]);
     const waits = Array.from({ length: machines - 1 }, () => 0);
     rows.forEach((r, i) => {
@@ -43,19 +46,20 @@ describe('worked by hand from the printed figures', () => {
   }));
 
   it('two rules: columns add up, each order follows its rule, and the cheaper plan is named', () => {
-    const chosen = new Set<string>();
+    const [chosen, seen] = [new Set<string>(), new Set<string>()];
     sweep(unit(3), (s) => {
       const c = values(s);
       const [stay, late] = [...s.prompt.text.matchAll(/₹ ([\d,]+)/g)].map((m) => plain(m[1]!));
       const captions = s.answer.flatMap((p) => p.tables ?? []).map((t) => t.caption!);
       expect(captions).toHaveLength(2);
+      captions.forEach((x) => seen.add(x.split(':')[0]!));
       captions.forEach((cap, k) => {
         const rows = s.answer.flatMap((p) => p.tables ?? [])[k]!.rows;
         const jobs = rows.slice(0, -1).map((r) => r.slice(1).map((x) => (x === 'Nil' ? 0 : Number(x))));
         let day = 0;
         let [flow, delay] = [0, 0];
         for (const [work, end, due, over] of jobs) { day += work!; expect(end).toBe(day); expect(over).toBe(end! > due! ? end! - due! : 0); flow += end!; delay += over!; }
-        const key = jobs.map(([work, , due]) => (cap.startsWith('Shortest') ? work! : cap.startsWith('Earliest') ? due! : due! - work!));
+        const key = jobs.map(([work, , due]) => (cap.startsWith('Shortest') ? work! : cap.startsWith('Earliest') ? due! : cap.startsWith('Lowest') ? due! / work! : due! - work!));
         expect(key).toEqual([...key].sort((a, b) => a - b));
         expect([flow, delay]).toEqual([c[`flow${k + 1}`], c[`late${k + 1}`]]);
         expect(c[`cost${k + 1}`]).toBe(flow * stay! + delay * late!);
@@ -64,7 +68,8 @@ describe('worked by hand from the printed figures', () => {
       expect(captions[c.cost1! < c.cost2! ? 0 : 1]!.toLowerCase().startsWith(pick)).toBe(true);
       chosen.add(pick);
     });
-    expect(chosen.size).toBe(3);
+    expect(chosen.size).toBeGreaterThan(2);
+    expect([...seen].sort()).toEqual(['Earliest due date', 'Least slack', 'Lowest critical ratio', 'Shortest work first']);
   });
 
   it('theory: every second question comes up', () => {

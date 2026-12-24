@@ -242,6 +242,16 @@ const averageFinish = figureTemplate({
   },
 });
 
+/** The rules for which a delay is asked. The last two occur more by habit than by plan. */
+const DELAY_RULE = {
+  due: { say: RULE.due.say, key: RULE.due.key, figure: null },
+  short: { say: RULE.short.say, key: RULE.short.key, figure: null },
+  slack: { say: RULE.slack.say, key: slackOf, figure: 'Slack' },
+  ratio: { say: RULE.ratio.say, key: criticalRatio, figure: 'Critical ratio' },
+  last: { say: 'by the rule “last come, first served”', key: (j: DueJob) => -j.id.charCodeAt(0), figure: null },
+  long: { say: 'by the longest processing time', key: (j: DueJob) => -j.time, figure: null },
+} as const;
+type DelayRule = keyof typeof DELAY_RULE;
 const averageDelay = figureTemplate({
   id: 'T16.average-delay-under-a-rule',
   conceptId: 'c3',
@@ -250,17 +260,20 @@ const averageDelay = figureTemplate({
   build(rng) {
     const jobs = drawDue(rng, 5, 2, 9);
     if (!jobs) return null;
-    const rule = rng.pick(['due', 'short'] as const);
-    const order = orderBy(jobs, RULE[rule].key);
+    const rule = rng.pick(['due', 'due', 'short', 'short', 'slack', 'ratio', 'last', 'long'] as const);
+    const { say, key, figure } = DELAY_RULE[rule];
+    if (new Set(jobs.map((j) => key(j).toFixed(2))).size < 5) return null;
+    const order = orderBy(jobs, key);
     const r = runOne(jobs, order);
     if (r.lateJobs < 2 || r.lateJobs === 5) return null;
     const answer = r.late / 5;
     return {
-      text: `${rng.pick(WORKSHOPS)} has five jobs for one machine and does them ${RULE[rule].say}. What is the average delay of a job, in days?`,
+      text: `${rng.pick(WORKSHOPS)} has five jobs for one machine and does them ${say}. The letters show the order in which they came in. What is the average delay of a job, in days?`,
       tables: [dueTable(jobs)],
       conventions: [RIGHT_AWAY, `${EARLY_IS_NIL} The average is taken over all five jobs.`, TWO_PLACES.roundingNote],
       hints: ['Put the jobs in order, find the day on which each ends, and compare it with the promise.'],
       working: [
+        ...(figure && (rule === 'slack' || rule === 'ratio') ? [{ title: figure, text: jobs.map((j) => ruleValue(rule, j)).join('; ') }] : []),
         { title: 'Order', text: orderText(order) },
         { title: 'End and promise', text: r.rows.map((x) => `${x.id} ${x.finish} against ${x.due}`).join(', ') },
         { title: 'Delays', text: `${r.rows.map((x) => x.late).join(' + ')} = ${r.late}; ${r.late} ÷ 5 = ${answer.toFixed(2)}` },
@@ -270,7 +283,7 @@ const averageDelay = figureTemplate({
       errors: [
         err(r.late / r.lateJobs, 'Divided by the late jobs only.', 'The question asks for the average over all five jobs.', true),
         err(sum(r.rows.map((x) => x.finish - x.due)) / 5, 'Let early jobs make up for late ones.', 'A job that is early has a delay of nil, not a negative one.'),
-        err(runOne(jobs, letters(5)).late / 5, 'Took the jobs in the order of the table.', `The shop works ${RULE[rule].say}.`),
+        err(runOne(jobs, letters(5)).late / 5, 'Took the jobs in the order of the table.', `The shop works ${say}.`),
         err(r.flow / 5, 'Took the average finishing time.', 'The delay is only the time after the promised day.'),
         err(Math.max(...r.rows.map((x) => x.late)), 'Gave the longest delay.', 'The average of all delays is asked for.'),
       ],
@@ -278,8 +291,8 @@ const averageDelay = figureTemplate({
   },
   check: (q) => {
     const jobs = readDue(q);
-    const key = q.prompt.text.includes('earliest due date') ? 'due' : 'time';
-    return sum(jobs.map((j) => Math.max(0, sum(jobs.filter((x) => x[key] <= j[key]).map((x) => x.time)) - j.due))) / 5;
+    const key = DELAY_RULE[(Object.keys(DELAY_RULE) as DelayRule[]).find((k) => q.prompt.text.includes(DELAY_RULE[k].say)) as DelayRule].key;
+    return sum(jobs.map((j) => Math.max(0, sum(jobs.filter((x) => key(x) <= key(j)).map((x) => x.time)) - j.due))) / 5;
   },
 });
 
@@ -361,6 +374,55 @@ const weightedOrder = computedTextTemplate({
     const ids = best.split(' – ');
     const settled = ids.every((_, i) => i === 0 || cost(ids) < cost(ids.map((x, k) => (k === i ? at(ids, i - 1) : k === i - 1 ? at(ids, i) : x))));
     return settled ? best : '';
+  },
+});
+
+const weightedMean = figureTemplate({
+  id: 'T16.weighted-average-finishing-time',
+  conceptId: 'c3',
+  difficulty: 'complex',
+  format: TWO_PLACES,
+  build(rng) {
+    const jobs: Weighed[] = letters(4).map((id) => ({ id, time: rng.int(3, 24), weight: rng.int(1, 5) }));
+    const ratio = (j: Weighed) => j.time / j.weight;
+    const ratios = jobs.map(ratio).sort((a, b) => a - b);
+    if (ratios.some((x, i) => i > 0 && x - at(ratios, i - 1) < 0.15) || new Set(jobs.map((j) => j.weight)).size < 3 || new Set(jobs.map((j) => j.time)).size < 4) return null;
+    const ends = (ids: readonly string[]) => { let t = 0; return ids.map((id) => { const j = jobs.find((x) => x.id === id) as Weighed; t += j.time; return { ...j, end: t }; }); };
+    const points = sum(jobs.map((j) => j.weight));
+    const mean = (ids: readonly string[]) => sum(ends(ids).map((j) => j.end * j.weight)) / points;
+    const order = orderBy(jobs, ratio);
+    const rows = ends(order);
+    const total = sum(rows.map((j) => j.end * j.weight));
+    const shortest = orderBy(jobs, (j) => j.time);
+    if (order.join('') === letters(4).join('') || order.join('') === shortest.join('')) return null;
+    const answer = total / points;
+    return {
+      text: `Four jobs wait at one machine at ${rng.pick(WORKSHOPS)}. The weights show how much each matters. The shop chooses the order with the lowest weighted average finishing time. How many hours is this average?`,
+      tables: [table(['Job', 'Work (hours)', 'Weight'], jobs.map((j) => [j.id, String(j.time), String(j.weight)]))],
+      conventions: [RIGHT_AWAY, 'Weighted average: each finishing time is multiplied by the weight of its job. The sum is divided by the sum of the weights.', TWO_PLACES.roundingNote],
+      hints: ['Divide the hours of each job by its weight, and begin with the lowest result. Then find the hour at which each job ends.'],
+      working: [
+        { title: 'Hours ÷ weight', text: jobs.map((j) => `${j.id} ${j.time} ÷ ${j.weight} = ${ratio(j).toFixed(2)}`).join('; ') },
+        { title: 'Order and ends', text: rows.map((j) => `${j.id} ${j.end}`).join(', ') },
+        { title: 'Ends × weights', text: `${rows.map((j) => `${j.end} × ${j.weight}`).join(' + ')} = ${total}` },
+        { title: 'Average', text: `${total} ÷ ${points} = ${answer.toFixed(2)}` },
+      ],
+      explanation: `The lowest ratio of time to weight goes first: ${orderText(order)}. The weighted finishing times add up to ${total}, and the weights to ${points}.`,
+      answer,
+      errors: [
+        err(mean(shortest), 'Put the shortest job first and left the weights out of the order.', `The order follows time ÷ weight: ${orderText(order)}.`, true),
+        err(sum(rows.map((j) => j.end)) / 4, 'Took the plain average.', 'Each finishing time counts as often as the weight of its job says.'),
+        err(total / 4, 'Divided by the number of jobs.', `The sum is divided by the weights, ${points} in all.`),
+        err(mean(letters(4)), 'Kept the order of the table.', `The best order is ${orderText(order)}.`),
+        err(sum(jobs.map((j) => j.time * j.weight)) / points, 'Weighed the working times.', 'The finishing times are weighed. They contain the wait for the jobs before.'),
+      ],
+    };
+  },
+  check: (q) => {
+    const jobs = readWeighed(q.prompt.tables?.[0]?.rows ?? []);
+    // Each pair of jobs: the later one waits for the earlier one. The cheaper way round is taken for every pair.
+    const pairs = jobs.flatMap((a, i) => jobs.slice(i + 1).map((b) => Math.min(a.time * b.weight, b.time * a.weight)));
+    return (sum(jobs.map((j) => j.time * j.weight)) + sum(pairs)) / sum(jobs.map((j) => j.weight));
   },
 });
 
@@ -552,7 +614,7 @@ const leastTwo = figureTemplate({
       explanation: `In the order ${orderText(order)} the last job ends at ${run.elapsed}. No other order ends sooner.`,
       answer: run.elapsed,
       errors: [
-        err(time(letters(5)), 'Kept the order of the table.', `The order ${orderText(order)} saves ${time(letters(5)) - run.elapsed} ${shop.unit}.`, true),
+        err(time(letters(5)), 'Kept the order of the table.', `The order ${orderText(order)} ends ${time(letters(5)) - run.elapsed} ${time(letters(5)) - run.elapsed === 1 ? shop.unit.slice(0, -1) : shop.unit} sooner.`, true),
         err(time(orderBy(jobs, (j) => sum(j.times))), 'Put the job with the least work first.', 'Johnson’s rule compares single times and does not add them.'),
         err(time([...order].reverse()), 'Exchanged the front and the back.', 'A small time on the first machine brings a job to the front.'),
         err(Math.max(sum(col(jobs, 0)), sum(col(jobs, 1))), 'Took the longer of the two columns.', 'One machine must always wait: the second at the start, the first at the end.'),
@@ -784,6 +846,6 @@ const idleCost = figureTemplate({
 });
 
 export const figureTemplates: Template[] = [
-  startOrEnd, orderByRule, ratioOfJob, delaySaved, averageFinish, averageDelay, jobsInShop, weightedOrder,
+  startOrEnd, orderByRule, ratioOfJob, delaySaved, averageFinish, averageDelay, jobsInShop, weightedOrder, weightedMean,
   firstOrLast, johnsonOrder, elapsedInOrder, idleSecond, leastTwo, conditionMet, threeOrder, leastThree, wagesSaved, idleCost,
 ].map((t) => twoMarks(t as Template));

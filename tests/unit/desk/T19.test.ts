@@ -55,6 +55,9 @@ describe('worked by hand from the printed figures', () => {
       const content = add(tasksOf(s).map((x) => x.time));
       expect([c.sec, c.work, c.n, c.idle]).toEqual([cycleOf(s), content, n, n * cycleOf(s) - content]);
       expect(c.lost).toBeCloseTo((c.idle! * read(s, /line for ([\d,]+) /) * read(s, /at (₹ [\d,]+) an hour/)) / 3600, 6);
+      // The hours of idle time are printed exactly enough to give the wages again.
+      const hours = Number(/÷ 3,600 = (?:about )?([\d.]+) hours/.exec(s.answer.find((p) => p.text.includes('Idle time in a day'))!.text)![1]);
+      expect(Math.abs(hours - (c.idle! * read(s, /line for ([\d,]+) /)) / 3600)).toBeLessThan(0.0051);
       const fewer = s.answer.at(-1)!.text.includes('\nYes.');
       const least = bestPlan(tasksOf(s), cycleOf(s)).length;
       expect(least < n).toBe(fewer);
@@ -97,7 +100,11 @@ describe('worked by hand from the printed figures', () => {
       const day = read(s, /shift of (\d+) hours/) * read(s, /at (₹ [\d,]+) an hour/);
       expect([c.sec, c.n1, c.w1, c.n2, c.w2]).toEqual([cycleOf(s), n1, n1 * day, n2, n2 * day]);
       const best = n1 < n2 ? 'rule 1' : 'rule 2';
-      expect(s.answer.at(-1)!.text).toContain(`Here ${best} saves`);
+      const end = s.answer.at(-1)!.text;
+      expect(end).toContain(`Here ${best} saves`);
+      const least = bestPlan(list, cycleOf(s)).length;
+      if (end.includes('stations exists')) expect(least).toBeLessThan(Math.min(n1, n2));
+      else expect(least).toBe(Math.min(n1, n2));
       wins.add(best);
     });
     expect(wins.size).toBe(2);
