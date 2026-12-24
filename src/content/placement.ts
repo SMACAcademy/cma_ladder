@@ -237,6 +237,76 @@ export const PLACEMENT: Partial<Record<PaperId, Record<number, readonly PlannedT
       ['C28', 'Functional budgets and the cash budget'],
     ],
   },
+  P09: {
+    1: [
+      ['T01', 'Operations management: scope, modern features and trends'],
+    ],
+    2: [
+      ['T02', 'Demand forecasting'],
+      ['T03', 'Capacity planning'],
+      ['T04', 'Facility location and layout'],
+      ['T05', 'Aggregate planning'],
+      ['T06', 'Material requirements and manufacturing resource planning'],
+      ['T07', 'Economic batch quantity'],
+    ],
+    3: [
+      ['T08', 'Product design, product life cycle and design thinking'],
+      ['T09', 'Process design, selection and planning'],
+    ],
+    4: [
+      ['T10', 'Production planning and control'],
+      ['T11', 'Method study, time study and work measurement'],
+      ['T12', 'Linear programming by graph'],
+      ['T13', 'The simplex method and the dual'],
+      ['T14', 'The transportation problem'],
+      ['T15', 'Job evaluation, and the assignment problem'],
+      ['T16', 'Scheduling and sequencing of jobs'],
+      ['T17', 'Queues'],
+      ['T18', 'Simulation'],
+      ['T19', 'Line balancing'],
+      ['T20', 'Lean operations and just in time'],
+    ],
+    5: [
+      ['T21', 'Productivity and its measurement'],
+      ['T22', 'Total quality management and ISO standards'],
+    ],
+    6: [
+      ['T23', 'Project planning, life cycle, Gantt charts and project software'],
+      ['T24', 'Networks and the critical path'],
+      ['T25', 'Floats, and shortening a project'],
+      ['T26', 'PERT: three estimates and chances'],
+    ],
+    7: [
+      ['T27', 'Kinds of maintenance and their costs'],
+      ['T28', 'Replacement of machines'],
+      ['T29', 'Spare parts management'],
+    ],
+    8: [
+      ['S01', 'Strategy and strategic management'],
+      ['S02', 'Vision, mission, objectives and culture'],
+      ['S03', 'Organisational genomics, and goals of people and firm'],
+      ['S04', 'The balanced scorecard'],
+      ['S05', 'Responsibility accounting driven by EVA'],
+    ],
+    9: [
+      ['S06', 'The business environment and PESTEL'],
+      ['S07', 'Five forces and the value chain'],
+      ['S08', 'SWOTC analysis'],
+      ['S09', 'Portfolio analysis and the BCG matrix'],
+      ['S10', 'Stages and alternatives in strategic planning'],
+    ],
+    10: [
+      ['S11', 'Strategies for each function of the business'],
+      ['S12', 'Structure, and strategic business units'],
+      ['S13', 'Business process re-engineering'],
+      ['S14', 'Management, operational and task control, and goal congruence'],
+    ],
+    11: [
+      ['S15', 'Digital transformation for advantage'],
+      ['S16', 'Innovation and disruptive business models'],
+      ['S17', 'Digital and social marketing'],
+    ],
+  },
   P11: {
     1: [
       ['F01', 'Financial management: goals, functions and the finance head'],
