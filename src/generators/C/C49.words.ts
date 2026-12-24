@@ -9,15 +9,17 @@ import { classifyTemplate, err, fact, factTemplate, item, pickTemplate, sceneTem
 // ---------------------------------------------------------------- c1
 
 const IDEA: Fact[] = [
-  fact('Costs and revenues are reported by the person who answers for them.', 'Costs and revenues are reported by product only.', 'Product costing asks what was made. Responsibility accounting asks who decided.'),
+  fact('Responsibility accounting reports costs and revenues by the person who answers for them.', 'Responsibility accounting reports costs and revenues by product only.', 'Product costing asks what was made. Responsibility accounting asks who decided.'),
   fact('A manager needs authority over a cost before being held responsible for it.', 'A manager may be held responsible for a cost over which nobody has given that manager any say.', 'Responsibility without authority is unfair and changes nothing.'),
-  fact('The centres should follow the lines of authority in the organisation chart.', 'The centres should be drawn up without looking at the organisation chart.', 'Each report must reach the one person who can act on it.'),
-  fact('It compares planned figures with actual ones for each centre.', 'It records actual cost only and has no need of budgets.', 'Without a plan nobody can say whether a result is good.'),
+  fact('Responsibility centres should follow the lines of authority in the organisation chart.', 'Responsibility centres should be drawn up without looking at the organisation chart.', 'Each report must reach the one person who can act on it.'),
+  fact('Responsibility accounting compares planned figures with actual ones for each centre.', 'Responsibility accounting records actual cost only and has no need of budgets.', 'Without a plan nobody can say whether a result is good.'),
   fact('Authority passes down the organisation, and reports pass up.', 'Reports pass down the organisation, and authority passes up.', 'Managers delegate to those below them and then hear from them how things went.'),
-  fact('Its purpose is to help managers to control and improve, not to find somebody to blame.', 'Its purpose is to find somebody to punish for each adverse variance.', 'People hide problems from a system that is used for blame.'),
-  fact('It suits firms large enough to be split into parts with managers of their own.', 'It is of most use where the owner takes every decision.', 'With one decision maker there is nobody to delegate to.'),
+  fact('The purpose of responsibility accounting is to help managers to control and improve, not to find somebody to blame.', 'The purpose of responsibility accounting is to find somebody to punish for each adverse variance.', 'People hide problems from a system that is used for blame.'),
+  fact('Responsibility accounting suits firms large enough to be split into parts with managers of their own.', 'Responsibility accounting is of most use where the owner takes every decision.', 'With one decision maker there is nobody to delegate to.'),
   fact('Budgets work better when the managers who must meet them have helped to set them.', 'Managers should learn of their budgets only when the results are reported.', 'People try harder to reach a target that they have accepted as fair.'),
   fact('A responsibility centre may be as small as one machine or as large as a whole division.', 'A responsibility centre must be a whole department.', 'What matters is that somebody is in charge and that results can be measured.'),
+  fact('Responsibility accounting is also called activity accounting or profitability accounting.', 'Responsibility accounting is another name for absorption costing.', 'The names point to what managers do and what they earn. The cost of a unit is a different question.'),
+  fact('Of the four kinds of centre, an investment centre gives its manager the widest powers.', 'Of the four kinds of centre, a cost centre gives its manager the widest powers.', 'The head of an investment centre decides on sales, costs and capital. The head of a cost centre decides on costs only.'),
 ];
 const idea = factTemplate({ id: 'C49.true-of-responsibility-accounting', conceptId: 'c1', difficulty: 'easy', about: 'responsibility accounting', facts: IDEA, hints: ['Think of the person who takes the decision.'] });
 const ideaTf = tfTemplate({ id: 'C49.tf-responsibility-accounting', conceptId: 'c1', difficulty: 'easy', facts: IDEA, hints: ['Who decides, and who should hear about it?'] });
@@ -68,7 +70,7 @@ const measures = classifyTemplate({
   hints: ['Judge the manager on everything that is the manager’s to decide, and on nothing else.'],
   items: [
     item('The head of a bottling hall fills whatever number of bottles the plan asks for, and decides on crews and cleaning.', 'cost', 'profit', 'Output is given and nothing is sold here, so only cost for that output can be judged.'),
-    item('The matron of a hospital ward has a budget for nurses and supplies. The number of patients changes from month to month.', 'cost', 'revenue', 'The allowance should follow the number of patients, and the ward earns no revenue of its own.'),
+    item('The head nurse of a hospital ward has a budget for nurses and supplies. The number of patients changes from month to month.', 'cost', 'revenue', 'The allowance should follow the number of patients, and the ward earns no revenue of its own.'),
     item('The leader of a sales region gets goods at a price fixed by the factory and may spend a set sum on travel and samples.', 'revenue', 'profit', 'The cost of goods is not in this person’s hands. Sales and selling expenses are.'),
     item('The head of ticket sales of a theatre chooses offers and advertisements but not the plays.', 'revenue', 'cost', 'The task is to fill the seats. The cost of the plays is decided by others.'),
     item('The manager of a bakery shop sets prices, orders flour and hires staff. The ovens are chosen by head office.', 'profit', 'invest', 'Both sides of profit are controlled, but not the capital in the ovens.'),

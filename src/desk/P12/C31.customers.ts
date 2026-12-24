@@ -2,7 +2,7 @@
 import { capacityCost } from '@/engine/costing/abc';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
-import { exact, grab, search, statement, unitCheck } from './C30.kit';
+import { exact, grab, search, statement } from './C30.kit';
 import { agrees, clean, figure, inr, num, pickFirm, step, unitsFor } from './kit';
 
 const unitOf = unitsFor('C31');
@@ -179,7 +179,7 @@ function buildCapacity(rng: Rng): DeskSheet | null {
       exact('used', 'Cost of capacity used', cap.usedCost, 'What was dealt with this year × the rate.', (own) => used * (own.rate ?? 0)),
       exact('unused', 'Cost of unused capacity', cap.unusedCost, 'Unused capacity × the committed part of the rate only.', (own) => (practical - used) * ((own.rate ?? 0) - flex)),
       exact('wrong', 'Rate on the work dealt with', wrong, 'The whole cost of the year ÷ what was dealt with.'),
-      unitCheck('need', 'Staff needed next year', need, `Divide next year’s number by what one person can do, and round up.`),
+      { id: 'need', label: 'Staff needed next year', unit: 'plain', value: need, tolerance: 0, look: 'Divide next year’s number by what one person can do, and round up.' },
       exact('saving', 'Net saving in a year', saving, 'Pay of the posts freed + the cost that arises each time − the new system.', (own) => (staff - (own.need ?? 0)) * pay + (used - later) * flex - system),
     ],
     answer: [

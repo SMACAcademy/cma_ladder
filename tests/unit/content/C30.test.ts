@@ -114,6 +114,9 @@ describe('C30 activity based costing: templates', () => {
       const t = q.prompt.text;
       const want = /each refrigerator|one plate|every pressure/i.test(t) ? 'Unit' : /tank|one lot|each run|finished lot/i.test(t) ? 'Batch' : /one model|scooter|one kind/.test(t) ? 'Product' : 'Facility';
       expect(answerOf(q), t).toBe(`${want} level`);
+      // A measure is named as the measure: the customer or the product costed is not what the sentence is about.
+      const term = build<McqQuestion>(templates, 'C30.name-the-term', seed);
+      expect(/^(The (number|hours|units|floor space) .*|The hours .*)settle/.test(term.prompt.text), term.prompt.text).toBe(/cost driver$/.test(answerOf(term)));
       const k = build<McqQuestion>(templates, 'C30.kind-of-driver', seed);
       const time = /hours to reset|for each hour|minutes/.test(k.prompt.text);
       expect(answerOf(k) === 'Duration driver', k.prompt.text).toBe(time);

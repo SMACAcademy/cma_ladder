@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { pack } from '@/content/C/C49.pack';
-import type { McqQuestion } from '@/content/types';
+import type { McqQuestion, TfQuestion } from '@/content/types';
 import { templates } from '@/generators/C/C49';
 import { answerOf, at, build, cap, n, pc, rs, templateSuite } from './C01.suite';
 import { intermediateChecks } from './C22.kit';
@@ -92,6 +92,13 @@ describe('C49 responsibility centres and reports: templates', () => {
       const hits = Array.from({ length: 200 }, (_, i) => answerOf(build<McqQuestion>(templates, id, i + 1))).filter((a) => yes.test(a)).length;
       expect(hits, id).toBeGreaterThan(40);
       expect(hits, id).toBeLessThan(170);
+    }
+  });
+
+  it('a statement to be judged true or false can be read by itself', () => {
+    for (let seed = 1; seed <= 200; seed++) {
+      const text = build<TfQuestion>(templates, 'C49.tf-responsibility-accounting', seed).prompt.text;
+      expect(text.split('\n').at(-1)).not.toMatch(/^(It|Its|They|The centres) /);
     }
   });
 });

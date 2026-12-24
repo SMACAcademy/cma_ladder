@@ -4,7 +4,7 @@ import { units } from '@/desk/P12/C49';
 import { deskSuite } from './desk.suite';
 import { cells, line, sweep, values } from './C22.kit';
 
-deskSuite(units, { theory: [], noAccounts: units.map((u) => u.id) });
+deskSuite(units, { theory: ['C49.d3'], noAccounts: units.map((u) => u.id) });
 const unit = (n: number) => units[n - 1]!;
 
 describe('statements hold together', () => {
@@ -34,6 +34,32 @@ describe('statements hold together', () => {
     expect([1, 2, 3].map((c) => v(/^Net/, c)).reduce((a, b) => a + b, 0)).toBe(v(/^Net/, 4));
     expect([1, 2, 3].map((c) => v(/^Net/, c) > 0)).toEqual([true, true, false]);
   }));
+
+  it('reports: the comment says which way the original budget misleads', () => {
+    const ways = new Set<string>();
+    sweep(unit(1), (s) => {
+      const [plan, made] = [/to handle ([\d,]+) units.*in fact handled ([\d,]+)/s.exec(s.prompt.text)!].flatMap((m) => [m[1]!, m[2]!]).map((x) => Number(x.replace(/,/g, '')));
+      const way = made! > plan! ? 'little' : 'much';
+      ways.add(way);
+      expect(s.answer[2]!.text).toContain(`the original budget allows too ${way}`);
+      // Below the planned output the original budget flatters the foreman, so it is not always unfair.
+      expect(s.prompt.text).not.toMatch(/unfair/);
+    });
+    expect(ways.size).toBe(2);
+  });
+
+  it('theory: whoever decides on capital heads an investment centre; every firm and both forms come up', () => {
+    const [firms, forms] = [new Set<string>(), new Set<string>()];
+    sweep(unit(3), (s) => {
+      firms.add(s.prompt.text.split(' has these')[0]!);
+      forms.add(/Overtime cost/.test(s.prompt.text) ? 'rush' : 'terms');
+      for (const [who, does] of s.prompt.tables![0]!.rows as [string, string][]) {
+        const kind = s.answer[0]!.tables![0]!.rows.find((r) => r[0] === who)![1];
+        expect(/new plant|open, rebuild|stocks and (printing|the buying)/.test(does)).toBe(kind === 'Investment centre');
+      }
+    });
+    expect([firms.size, forms.size]).toEqual([4, 2]);
+  });
 });
 
 describe('worked by hand from the printed figures', () => {

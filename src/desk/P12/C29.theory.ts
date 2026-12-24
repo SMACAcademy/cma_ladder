@@ -1,10 +1,11 @@
-/** C29.d1 and C29.d2: theory. Management accounting beside another branch; the management accountant in a changing world. */
+/** C29.d1 to C29.d3: theory. Management accounting beside another branch; the management accountant in a changing world; the four stages and what comes next for a firm. */
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
 import { step, unitsFor } from './kit';
 
 const unitOf = unitsFor('C29');
 const low = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
+const up = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 const numbered = (xs: readonly string[]) => xs.map((x, i) => `${i + 1}. ${x}`).join('\n');
 
 // ---------------------------------------------------------------- d1
@@ -184,12 +185,12 @@ function buildRole(rng: Rng): DeskSheet {
   const tasks = rng.shuffle(Object.keys(MEANING) as Task[]).slice(0, 4);
   return {
     prompt: {
-      text: `${x.firm} ${x.what}. Its business has changed in recent years:\n${changes.map((c) => `- ${c.what.charAt(0).toUpperCase()}${c.what.slice(1)}.`).join('\n')}\n\n(a) Name the general change in the business world behind each of these, and say how the work of the management accountant should respond. (3 marks)\n(b) Explain four functions of a management accountant: ${tasks.slice(0, 3).map(low).join(', ')} and ${low(tasks[3] as string)}. Give an example from this firm for each. (4 marks)`,
+      text: `${x.firm} ${x.what}. Its business has changed in recent years:\n${changes.map((c) => `- ${up(c.what)}.`).join('\n')}\n\n(a) Name the general change in the business world behind each of these, and say how the work of the management accountant should respond. (3 marks)\n(b) Explain four functions of a management accountant: ${tasks.slice(0, 3).map(low).join(', ')} and ${low(tasks[3] as string)}. Give an example from this firm for each. (4 marks)`,
     },
     conventions: ['One or two sentences for each point are enough. No figures are needed.'],
     checkpoints: [],
     answer: [
-      { text: '**(a) Changes and responses**', tables: [{ caption: 'Three changes', head: ['In this firm', 'General change', 'The management accountant should'], rows: changes.map((c) => [`${c.what.charAt(0).toUpperCase()}${c.what.slice(1)}`, c.name, c.help]) }] },
+      { text: '**(a) Changes and responses**', tables: [{ caption: 'Three changes', head: ['In this firm', 'General change', 'What the management accountant should do'], rows: changes.map((c) => [up(c.what), c.name, up(c.help)]) }] },
       { text: `**(b) Four functions**\n${numbered(tasks.map((t) => `**${t}** means ${MEANING[t]}. Example: ${x.tasks[t]}.`))}` },
     ],
     guide: [
@@ -212,10 +213,102 @@ function verifyRole(s: DeskSheet): boolean {
   const lines = (s.answer[1]?.text ?? '').split('\n').filter((l) => /^\d\. /.test(l));
   const asked = (Object.keys(MEANING) as Task[]).filter((t) => new RegExp(`accountant: .*${low(t)}`).test(s.prompt.text));
   return (
-    x.changes.every((c) => s.prompt.text.includes(c.what.slice(1)) && rows.some((r) => low(r[0] as string) === low(c.what) && r[1] === c.name && r[2] === c.help)) &&
+    x.changes.every((c) => s.prompt.text.includes(c.what.slice(1)) && rows.some((r) => low(r[0] as string) === low(c.what) && r[1] === c.name && r[2] === up(c.help))) &&
     rows.length === 3 && lines.length === 4 && asked.length === 4 && asked.every((t) => lines.some((l) => l.includes(`**${t}**`) && l.includes(x.tasks[t])))
+  );
+}
+
+// ---------------------------------------------------------------- d3
+
+type Stage = 1 | 2 | 3 | 4;
+/** [name, period, aim] */
+const STAGES: Record<Stage, readonly [string, string, string]> = {
+  1: ['First', 'Up to 1950', 'To find the cost of products and to control money'],
+  2: ['Second', '1950 to 1965', 'To give managers information for planning and control'],
+  3: ['Third', '1965 to 1985', 'To cut the waste of resources in the work of the firm'],
+  4: ['Fourth', 'From 1985', 'To create value for customers and owners by using resources well'],
+};
+
+interface Remedy { trouble: string; tool: string; how: string }
+interface Works { firm: string; what: string; does: string; stage: 1 | 2 | 3; why: string; troubles: [Remedy, Remedy] }
+const WORKS: Works[] = [
+  {
+    firm: 'Pinaka Locks', what: 'makes door locks', stage: 2,
+    does: 'It finds the cost of each lock, sets a budget and studies variances every month. It has never asked which of its activities are needless, or what its buyers value.',
+    why: 'it plans and controls, but looks neither at waste nor at value',
+    troubles: [
+      { trouble: 'one lock in five fails the final check and is made again', tool: 'Total quality management', how: 'make everybody answer for doing the work right the first time, so that faults do not reach the final check' },
+      { trouble: 'the best firm in the trade delivers in half the time', tool: 'Benchmarking', how: 'compare each step from order to delivery with that of the best firm, and learn from the gap' },
+    ],
+  },
+  {
+    firm: 'Chilika Boats', what: 'builds fishing boats', stage: 1,
+    does: 'It works out the cost of each boat and watches its cash. It has no budgets, and its managers get no regular reports.',
+    why: 'it finds cost and controls money, and gives no information for planning',
+    troubles: [
+      { trouble: 'buyers will pay no more than a known price for a new boat, whose design is about to begin', tool: 'Target costing', how: 'take the desired profit from the price, and design the boat to the cost that is left' },
+      { trouble: 'half-built boats wait for weeks before the only paint shed', tool: 'Theory of constraints', how: 'raise the output of the paint shed first, since it limits the output of the whole yard' },
+    ],
+  },
+  {
+    firm: 'Aravalli Cycles', what: 'makes bicycles', stage: 3,
+    does: 'It has budgets and variance reports. For years it has also removed needless steps and faults from its work. Its reports do not mention customers or rivals.',
+    why: 'it has cut waste, but does not yet ask what creates value for customers',
+    troubles: [
+      { trouble: 'the board sees only money figures, while dealers complain and skilled workers leave', tool: 'Balanced scorecard', how: 'measure customers, processes and learning beside money, so that the board sees the danger in time' },
+      { trouble: 'dealers and repair shops seem to earn more from each bicycle than the firm does', tool: 'Value chain analysis', how: 'follow cost and value from the supplier to the rider, and see at which step the firm could earn more' },
+    ],
+  },
+  {
+    firm: 'Bhavani Looms', what: 'weaves towels', stage: 2,
+    does: 'It costs every towel, sets standards and reports to each manager on the costs in that manager’s charge. Waste is treated as normal, and nobody asks buyers what they want.',
+    why: 'it reports for planning and control, but accepts waste and does not look at value',
+    troubles: [
+      { trouble: 'yarn for seventy days lies in the store, although good spinners work close by', tool: 'Just in time', how: 'have the spinners deliver small lots when the looms need them, which frees money and space' },
+      { trouble: 'the towels have been the same for years, and the weavers know many small ways to save', tool: 'Kaizen', how: 'collect small improvements from the weavers and carry them out all the time' },
+    ],
+  },
+];
+
+function buildStages(rng: Rng): DeskSheet {
+  const x = rng.pick(WORKS);
+  const troubles = rng.shuffle(x.troubles);
+  const stage = STAGES[x.stage];
+  return {
+    prompt: {
+      text: `(a) Management accounting is said to have grown in four stages. Give the period and the main aim of each stage. (4 marks)\n(b) ${x.firm} ${x.what}. ${x.does} Two problems worry its owners:\n${troubles.map((t) => `- ${up(t.trouble)}.`).join('\n')}\nSay with a reason which stage its management accounting has reached. (1 mark) For each problem, name one contemporary technique that would help and say how. (2 marks)`,
+    },
+    conventions: ['Write one or two lines for each stage and each problem. No figures are needed.'],
+    checkpoints: [],
+    answer: [
+      { text: '**(a) The four stages**', tables: [{ caption: 'Growth of management accounting', head: ['Stage', 'Period', 'Main aim'], rows: Object.values(STAGES).map((s) => [...s]) }] },
+      { text: `Each stage added to the earlier ones and did not replace them.\n\n**(b) ${x.firm}**\nIt has reached the **${low(stage[0])} stage**: ${x.why}.\n${numbered(troubles.map((t) => `${up(t.trouble)}. **${t.tool}**: ${t.how}.`))}` },
+    ],
+    guide: [
+      ...Object.values(STAGES).map((s) => step(1, `Part (a): ${low(s[0])} stage, with its period and aim`)),
+      step(1, `Part (b): ${low(stage[0])} stage, since ${x.why}`),
+      ...troubles.map((t) => step(1, `Part (b): ${low(t.tool)}, or another technique that fits, and how it helps`)),
+    ],
+    watch: [
+      'The years are turning points and not exact dates. The order and the aims of the stages matter most.',
+      'A firm of today can still be at an early stage. Judge by what it does, not by the calendar.',
+      'The name of a technique alone earns half the mark. Say what it would do for this firm.',
+    ],
+  };
+}
+
+function verifyStages(s: DeskSheet): boolean {
+  const x = WORKS.find((w) => s.prompt.text.includes(`(b) ${w.firm} `));
+  if (x === undefined || s.checkpoints.length > 0) return false;
+  const rows = s.answer[0]?.tables?.[0]?.rows ?? [];
+  const said = s.answer[1]?.text ?? '';
+  return (
+    rows.length === 4 && ([1, 2, 3, 4] as const).every((k, i) => STAGES[k].every((cell, c) => rows[i]?.[c] === cell)) &&
+    said.includes(`the **${low(STAGES[x.stage][0])} stage**: ${x.why}`) &&
+    x.troubles.every((t) => s.prompt.text.includes(up(t.trouble)) && said.includes(`${up(t.trouble)}. **${t.tool}**: ${t.how}`))
   );
 }
 
 export const branchesOfAccounting = unitOf(1, 'Theory: three branches of accounting', 'Compare two branches on four points, then place three papers', { build: buildBranches, verify: verifyBranches });
 export const roleUnit = unitOf(2, 'Theory: the management accountant in a changing world', 'Three changes with a response to each, and four functions with examples', { build: buildRole, verify: verifyRole });
+export const stagesUnit = unitOf(3, 'Theory: four stages, and newer techniques', 'Periods and aims of the four stages, then the stage of one firm and a technique for each of its problems', { build: buildStages, verify: verifyStages });

@@ -111,7 +111,7 @@ const allowance = computedTextTemplate({
     const answer = flexed - actual;
     if (made < 0.7 * plan || Math.abs(answer) < 1000) return null;
     const errors = signedErrors(rng, answer, [
-      err(rate * plan + fixed - actual, 'Compared the actual cost with the budget for the planned output.', `The shop made ${count(made)} units, so its variable allowance is for that number.`, true),
+      err(rate * plan + fixed - actual, 'Compared the actual cost with the budget for the planned output.', `The shop packed ${count(made)} units, so its variable allowance is for that number.`, true),
       err(((rate * plan + fixed) * made) / plan - actual, 'Changed the fixed cost with output too.', 'Fixed cost stays the same.'),
       err((made - plan) * rate, 'Compared the two budgets.', 'The question is about what was spent.'),
       err(Math.round((rate * plan * plan) / made) + fixed - actual, 'Flexed the variable cost the wrong way.', 'More units allow more variable cost, and fewer units allow less.'),

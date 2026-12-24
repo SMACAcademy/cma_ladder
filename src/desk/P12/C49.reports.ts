@@ -62,7 +62,7 @@ function buildReports(rng: Rng): DeskSheet | null {
 
   return {
     prompt: {
-      text: `The ${names[0].toLowerCase()} of ${firm} was to handle ${num(plan)} units in ${month} and in fact handled ${num(made)}. The foreman controls the use of material, the hours of operators, power, stores and repairs. The other two costs are decided by the works manager or by head office.\n\n(a) Prepare the report to the foreman, with a budget flexed to the actual output.\n(b) Prepare the report to the works manager, who is in charge of all the shops and of the works office.\n(c) Why would a comparison with the original budget be unfair to the foreman? What should the works manager look at first?`,
+      text: `The ${names[0].toLowerCase()} of ${firm} was to handle ${num(plan)} units in ${month} and in fact handled ${num(made)}. The foreman controls the use of material, the hours of operators, power, stores and repairs. Head office decides on the other two costs.\n\n(a) Prepare the report to the foreman, with a budget flexed to the actual output.\n(b) Prepare the report to the works manager, who is in charge of all the shops and of the works office.\n(c) Why would a comparison with the original budget mislead? What should the works manager look at first?`,
       tables: [
         {
           caption: names[0],
@@ -77,7 +77,7 @@ function buildReports(rng: Rng): DeskSheet | null {
         { caption: 'Controllable cost of the other sections', head: ['Section', 'Flexed budget', 'Actual'], rows: rest.map((o) => [o.name, inr(o.allow), inr(o.allow - o.gap)]) },
       ],
     },
-    conventions: ['Variable cost moves in proportion to output.', 'Leave the salary of the foreman and the rent out of both reports.'],
+    conventions: ['Variable cost moves in proportion to output.', 'Both reports are to show controllable costs only.'],
     checkpoints: [
       exact('allowed', `Controllable cost allowed to the ${names[0].toLowerCase()}`, allowed, 'Flex the three variable lines to the actual output, and leave the repairs as they are.'),
       exact('spent', `Actual controllable cost of the ${names[0].toLowerCase()}`, spent, 'Four lines only: leave out salary and rent.'),
@@ -108,7 +108,7 @@ function buildReports(rng: Rng): DeskSheet | null {
       {
         text: [
           '**(c) Comments**',
-          `1. The original budget allows ${inr(sum(budget))} of controllable cost for ${num(plan)} units. Against it the shop would show ${said(raw)}. That figure mixes the change in output, which the plan of the works decides, with the way the shop was run. For ${num(made)} units the true figure is ${said(own)}.`,
+          `1. The original budget allows ${inr(sum(budget))} of controllable cost for ${num(plan)} units. Against it the shop would show ${said(raw)}. That figure mixes the change in output, which the plan of the works decides, with the way the shop was run. The shop handled ${made > plan ? 'more' : 'fewer'} units than planned, so the original budget allows too ${made > plan ? 'little' : 'much'}. For ${num(made)} units the true figure is ${said(own)}.`,
           `2. In the works as a whole, the largest adverse variance is that of the ${worst.name.toLowerCase()}, ${inr(-worst.gap)}. The works manager should ask there first.`,
           `3. Inside the ${names[0].toLowerCase()}, the line to look at is ${(lines[lineOver] as string).toLowerCase()}, ${inr(-(gaps[lineOver] as number))} over its allowance.${(gaps[3] as number) > 0 ? ' Repairs cost less than allowed. The foreman should be asked whether any were put off.' : ''}`,
         ].join('\n'),
@@ -120,7 +120,7 @@ function buildReports(rng: Rng): DeskSheet | null {
       step(1, `Report to the foreman with a variance for each line and ${said(own)} in total`),
       step(1, 'The total of the foreman carried as one line into the report to the works manager'),
       step(1, `Works office included; total variance ${said(total)}`),
-      step(1, 'Original budget unfair: it is for another output'),
+      step(1, `Original budget misleads: it is for another output and allows too ${made > plan ? 'little' : 'much'}`),
       step(1, `First place to look: ${worst.name.toLowerCase()}, ${inr(-worst.gap)} adverse`),
     ],
     watch: [

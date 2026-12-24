@@ -30,6 +30,10 @@ describe('statements hold together', () => {
     expect(net(/^Pay/) + net(/^Cost each/) - net(/^Less: New/)).toBe(net(/^Net saving/));
   }));
 
+  it('capacity: staff are not counted in units', () => sweep(unit(2), (s) => {
+    expect(s.checkpoints.find((c) => c.id === 'need')!.unit).toBe('plain');
+  }));
+
   it('theory: every firm and both forms of part (b) come up', () => {
     const [firms, forms] = [new Set<string>(), new Set<string>()];
     sweep(unit(3), (s) => {

@@ -12,7 +12,7 @@ const T = 'C49';
 
 const concepts: Concept[] = [
   { id: 'c1', title: 'Accounting by the person in charge', oneLiner: 'Plans and results are reported for each centre to the manager who has authority over it.', links: ['c2', 'c3'] },
-  { id: 'c2', title: 'Four kinds of centre', oneLiner: 'Cost, revenue, profit, investment: each step adds to what the manager decides.', links: ['c1', 'c6'] },
+  { id: 'c2', title: 'Four kinds of centre', oneLiner: 'Cost or revenue, then both, then capital as well: the manager decides on more at each step.', links: ['c1', 'c6'] },
   { id: 'c3', title: 'Controllable and uncontrollable cost', oneLiner: 'Ask: by whom, and within what time? A cost goes to the person whose decision caused it.', links: ['c1', 'c4'] },
   { id: 'c4', title: 'The report of a cost centre', oneLiner: 'Allowance for the actual output less actual cost, line by line, for controllable costs.', links: ['c3', 'c5'] },
   { id: 'c5', title: 'Reports that climb the levels', oneLiner: 'The total of one report is a line in the next. Detail falls and the period grows on the way up.', links: ['c4', 'c1'] },
@@ -87,7 +87,7 @@ const lesson: LessonBlock[] = [
       '**Whose cost is it?**',
       'Sona Lamps spent ₹ 40,000 more than planned in June. Knowing which **lamp** cost more does not help much. To put things right, the firm must know which **person** can act.',
       '',
-      '**Responsibility accounting** reports plans and results by the person in charge. It rests on a few conditions:',
+      '**Responsibility accounting** reports plans and results by the person in charge. It is also called activity accounting or profitability accounting. It rests on a few conditions:',
       '- The firm is split into **responsibility centres** that follow the organisation chart.',
       '- Each manager has **authority** over what the report covers. Nobody answers for the decisions of others.',
       '- Managers help to set the budgets that they must meet.',
@@ -99,7 +99,7 @@ const lesson: LessonBlock[] = [
   {
     type: 'table',
     table: {
-      caption: 'Four kinds of responsibility centre',
+      caption: 'Four kinds of responsibility centre (the investment centre has the widest powers)',
       head: ['Centre', 'The manager decides on', 'Judged by', 'Example'],
       rows: [
         ['Cost', 'Costs', 'Controllable cost against a flexed budget', 'Paint shop, payroll office'],
