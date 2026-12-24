@@ -42,7 +42,7 @@ const LIMITS: Fact[] = [
   fact('If demand can exceed capacity, average demand overstates average sales.', 'If demand can exceed capacity, average demand understates average sales.', 'Demand above capacity is lost.'),
   fact('A worst case that would end the firm needs attention even if it is unlikely.', 'A worst case may be left out if it is unlikely.', 'After ruin there is no next time in which things balance.'),
   fact('Insurance can be sensible although it costs more than the average loss.', 'Insurance is sensible only if it costs less than the average loss.', 'It takes away a loss that the firm could not bear.'),
-  fact('Many small independent ventures carry less risk together than one large one.', 'Many small independent ventures carry more risk together than one large one.', 'It is unlikely that all fail at once.'),
+  fact('Many small independent ventures carry less risk together than one large venture of the same total size.', 'Many small independent ventures carry more risk together than one large venture of the same total size.', 'It is unlikely that all fail at once.'),
   fact('Experts tend to give ranges that are too narrow.', 'Experts tend to give ranges that are too wide.', 'People are often surer than their record allows.'),
   fact('A decision can be good and still end badly.', 'A decision that ends badly was a bad one.', 'It has to be judged by what could be known at the time.'),
   fact('A joint probability of independent events is found by multiplying.', 'A joint probability of independent events is found by adding.', 'Adding would make both together likelier than each alone.'),

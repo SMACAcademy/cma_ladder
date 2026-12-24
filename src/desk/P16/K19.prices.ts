@@ -4,7 +4,7 @@ import { chanceAtLeast, combine, meanOf, type Chance } from '@/engine/strategic/
 import { PAIRS, SPLITS, VENTURES, prob, tenths } from '@/generators/K/K19.shared';
 import { wholeQuestion } from '../desk';
 import type { DeskSheet } from '../types';
-import { grab, statement } from '../P08/C22.kit';
+import { grab, percentCheck, statement } from '../P08/C22.kit';
 import { amount, near, patient } from './K16.kit';
 import { agrees, clean, inr, num, step, unitsFor } from './kit';
 
@@ -66,14 +66,14 @@ function build(rng: Rng): DeskSheet | null {
         { caption: 'Costs', head: ['Level', 'Variable cost of a unit', 'Probability', 'Fixed cost', 'Probability'], rows: ['Lower', 'Higher'].map((n, i) => [n, inr(at(cost, i).x), prob(at(cost, i).p), inr(at(fixed, i).x), prob(at(fixed, i).p)]) },
       ],
     },
-    conventions: ['The firm makes exactly as many units as it can sell.', 'Give chances in per cent, exact to one decimal place.'],
+    conventions: ['The firm makes exactly as many units as it can sell.', 'Give chances in per cent.'],
     checkpoints: [
       amount('ca', `Expected contribution at ${inr(low)}, before fixed cost`, near(a.d * (low - mc)), 'Expected demand × expected contribution of a unit. This works since the doubts are independent.'),
       amount('ea', `Expected profit at ${inr(low)}`, near(a.mean), 'Take off the expected fixed cost.', (own) => (own.ca ?? 0) - near(mf)),
       amount('eb', `Expected profit at ${inr(high)}`, near(b.mean), 'The same way, with the demand of this price.'),
       amount('gap', 'Difference between the two expected profits', near(Math.abs(a.mean - b.mean)), 'Subtract the smaller from the larger one.', (own) => Math.abs((own.ea ?? 0) - (own.eb ?? 0))),
-      { id: 'sa', label: `Chance of at least breaking even at ${inr(low)} (tenths of a per cent)`, unit: 'plain', value: near(a.safe * 10), tolerance: 0, look: 'Take the four pairs of costs one by one. How many units does each pair need, and how likely is this demand? Enter 82.5% as 825.' },
-      { id: 'sb', label: `Chance of at least breaking even at ${inr(high)} (tenths of a per cent)`, unit: 'plain', value: near(b.safe * 10), tolerance: 0, look: 'Four pairs again. Enter 82.5% as 825.' },
+      percentCheck('sa', `Chance of at least breaking even at ${inr(low)}`, near(a.safe), 'Take the four pairs of costs one by one. How many units does each pair need, and how likely is this demand?'),
+      percentCheck('sb', `Chance of at least breaking even at ${inr(high)}`, near(b.safe), 'Four pairs again, with the demand of this price.'),
     ],
     answer: [
       {
@@ -84,7 +84,7 @@ function build(rng: Rng): DeskSheet | null {
       },
       { text: `The averages may be multiplied because the doubts do not influence each other. The higher average is that of ${inr(best.price)}, by ${inr(near(best.mean - other.mean))}.` },
       { text: '**(b) Chance of at least breaking even**\nThe averages do not help here. Each pair of costs has its own break-even point.', tables: [table(a), table(b)] },
-      { text: `The chance is **${pc(a.safe)}** at ${inr(low)} and **${pc(b.safe)}** at ${inr(high)}, or ${num(near(a.safe * 10))} and ${num(near(b.safe * 10))} tenths of a per cent.` },
+      { text: `The chance is **${pc(a.safe)}** at ${inr(low)} and **${pc(b.safe)}** at ${inr(high)}.` },
       { text: `**(c) Worst case**\nLow demand with both higher costs.\nAt ${inr(low)}: ${num(at(d1, 0))} × ${num(low - at(cost, 1).x)} − ${num(at(fixed, 1).x)} = a loss of **${inr(near(-a.worst))}**.\nAt ${inr(high)}: ${num(at(d2, 0))} × ${num(high - at(cost, 1).x)} − ${num(at(fixed, 1).x)} = a loss of **${inr(near(-b.worst))}**.\nIts chance is ${pc(100 * at(split, 0) * at(cost, 1).p * at(fixed, 1).p)} and ${pc(100 * at(split2, 0) * at(cost, 1).p * at(fixed, 1).p)}.` },
       {
         text: [
@@ -134,7 +134,7 @@ function verify(s: DeskSheet): boolean {
   const [a, b] = [run(low, 0), run(high, 2)];
   const fix = rows(1).reduce((x, r) => x + (r[2] ?? NaN) * (r[3] ?? NaN), 0);
   const pick = [a, b].filter((x) => x.safe >= limit * 10).sort((x, y) => y.mean - x.mean)[0];
-  return pick !== undefined && (s.answer[5]?.text ?? '').includes(`**Choose ${inr(pick.price)}.**`) && agrees(s, { ca: near(a.mean + fix), ea: a.mean, eb: b.mean, gap: Math.abs(a.mean - b.mean), sa: a.safe, sb: b.safe });
+  return pick !== undefined && (s.answer[5]?.text ?? '').includes(`**Choose ${inr(pick.price)}.**`) && agrees(s, { ca: near(a.mean + fix), ea: a.mean, eb: b.mean, gap: Math.abs(a.mean - b.mean), sa: a.safe / 10, sb: b.safe / 10 });
 }
 
 export const pricesUnit = wholeQuestion(unitsFor('K19')(1, 'Two prices and a safety rule', 'Expected profit, chance of breaking even with three doubts, worst case, and advice under a rule of the board', { build: patient(build, 400), verify }));

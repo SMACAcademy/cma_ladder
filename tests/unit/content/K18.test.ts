@@ -143,6 +143,13 @@ describe('K18 asset life cycle costing: templates', () => {
   });
   intermediateChecks(templates, pack);
 
+  it('a longer life: the case says what follows the shorter one', () => {
+    for (let seed = 1; seed <= 60; seed++) {
+      const text = build<McqQuestion>(templates, 'K18.what-a-longer-life-is-worth', seed).prompt.text;
+      expect(text).toContain('not replaced when its life ends');
+    }
+  });
+
   it('all four dates of replacement and both models come up', () => {
     const [when, model] = [new Set<string>(), new Set<string>()];
     for (let seed = 1; seed <= 100; seed++) {

@@ -111,8 +111,8 @@ const secondTry = figureTemplate({
     if (!whole(answer, second) || answer < LAKH || Math.abs(second) < 0.4 * LAKH) return null;
     const go = second > 0;
     return {
-      text: `${u.firm} wants to ${u.act}. The first ${u.one} costs ${rupees(c1)} and ${u.win} with a chance of ${p1}%. If it does not, the firm may stop, or pay ${rupees(c2)} for ${u.again}, which ${u.win} with a chance of ${p2}%. A success brings ${rupees(win)} once. What is the plan worth at the start?`,
-      conventions: [NEUTRAL, NO_TIME],
+      text: `${u.firm} wants to ${u.act}. The first ${u.one} costs ${rupees(c1)} and ${u.win} with a chance of ${p1}%. If this first try fails, the firm may stop, or pay ${rupees(c2)} for ${u.again}, which ${u.win} with a chance of ${p2}%. A success brings ${rupees(win)} once. What is the plan worth at the start?`,
+      conventions: [NEUTRAL, NO_TIME, 'The two tries can be made only in this order.'],
       hints: ['Settle the later square first: is the second try worth its cost?'],
       working: [
         { title: 'Second try', text: `${p2 / 100} × ${rupees(win)} − ${rupees(c2)} = ${signed(second)}${go ? ', better than stopping' : ', so the firm stops'}` },
@@ -216,7 +216,7 @@ const firstStep = computedTextTemplate({
     return {
       text: `${s.firm} can build ${s.large} now, or start with ${s.small}. Year 1 will show whether demand is high (chance ${p}%) or low. A firm that has started small can then ${s.grow}, or stay small. All receipts come at the end of year 2. At ${r}% the factors are ${dec(f[0], 3)} for year 1 and ${dec(f[1], 3)} for year 2. What is the best first step, and what is it worth?`,
       tables: [table(['Branch', 'Cost', 'Paid', 'If demand is high', 'If demand is low'], [['Build large', rupees(bigC), 'now', rupees(bigH), rupees(bigL)], ['Start small, stay small', rupees(smallC), 'now', rupees(smH), rupees(smL)], ['Grow after a start with high demand', rupees(growC), 'end of year 1', rupees(grown), '—']])],
-      conventions: [NEUTRAL, 'After growing, the last line takes the place of the receipts of the small start. If demand is low, the firm stays small.'],
+      conventions: [NEUTRAL, 'After growing, the last line takes the place of the receipts of the small start. If demand is low, the firm stays small.', 'The first step has to be taken now.'],
       hints: ['Settle the later square first: grow or stay, if demand is high?', 'Then compare the two first steps in money of today.'],
       working: [
         { title: 'Build large', text: `(${p / 100} × ${rupees(bigH)} + ${(100 - p) / 100} × ${rupees(bigL)}) × ${dec(f[1], 3)} − ${rupees(bigC)} = ${signed(large)}` },

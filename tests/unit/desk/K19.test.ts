@@ -12,7 +12,8 @@ describe('worked by hand from the printed figures', () => {
     sweep(unit(1), (s) => {
       const c = values(s);
       const t = s.answer[5]!.text;
-      const limit = Number(/even is (\d+)%/.exec(s.prompt.text)![1]) * 10;
+      const limit = Number(/even is (\d+)%/.exec(s.prompt.text)![1]);
+      expect(JSON.stringify(s)).not.toContain('tenths');
       const free = t.includes('the rule costs nothing');
       seen.add(`${free} ${c.ea! > c.eb!}`);
       const better = c.ea! > c.eb! ? c.sa! : c.sb!;
@@ -20,7 +21,7 @@ describe('worked by hand from the printed figures', () => {
       // The four joint probabilities of each table add up to the printed total.
       for (const [i, total] of [[0, c.sa!], [1, c.sb!]] as const) {
         const rows = s.answer[2]!.tables![i]!.rows.slice(0, 4);
-        expect(Math.round(1e4 * rows.reduce((a, r) => a + Number(r[5]), 0)) / 10).toBeCloseTo(total, 6);
+        expect(Math.round(1e4 * rows.reduce((a, r) => a + Number(r[5]), 0)) / 100).toBeCloseTo(total, 6);
       }
     });
     expect(seen.size).toBeGreaterThanOrEqual(3);
@@ -37,6 +38,9 @@ describe('worked by hand from the printed figures', () => {
       const chances = rows.map((r) => Number(r[1]!.replace('%', '')));
       expect([...chances].sort((a, b) => a - b)).toEqual(chances);
       const today = /found \*\*(\w+)\*\*/.exec(s.prompt.text)![1]!;
+      // No faulty part may be let through on which somebody's safety hangs.
+      expect(s.prompt.text).not.toMatch(/helmet|brake|gas|valve|buckle/i);
+      expect(s.answer.map((p) => p.text).join(' ')).toContain('If a faulty piece could hurt somebody, no such rule would do');
       const row = rows[['none', 'one', 'two', 'three'].indexOf(today)]!;
       expect(row[3]).toBe(t.includes('**Check the whole lot.**') ? 'check the lot' : 'use the lot');
     });

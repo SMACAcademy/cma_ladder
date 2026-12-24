@@ -9,11 +9,11 @@ const IDEA: Fact[] = [
   fact('Target costing does most of its work before the product is made.', 'Target costing does most of its work once the product is on sale.', 'Design fixes the parts, the process and so the larger part of later costs.'),
   fact('Target costing suits markets in which a single firm has little say over the price.', 'Target costing suits a firm that can pass any cost on to its buyers.', 'If the price is given by the market, only the cost can be shaped.'),
   fact('A target cost covers design, making, selling and service.', 'A target cost covers material and labour alone.', 'The price must pay for everything that the product causes over its life.'),
-  fact('A feature that buyers do not value should be left out, even if it is cheap.', 'A feature should stay in the design as long as it is cheap to make.', 'Any cost that adds nothing in the eyes of the buyer widens the gap.'),
+  fact('A feature that neither buyers nor rules ask for should be left out, even if it is cheap.', 'A feature that neither buyers nor rules ask for should stay in, as long as it is cheap.', 'Any cost that adds nothing in the eyes of the buyer widens the gap.'),
   fact('Suppliers are drawn in while the design can still be changed.', 'Suppliers are drawn in when the drawings are final.', 'They often know a cheaper way to make a part, and this helps only as long as the part can be changed.'),
   fact('If the target cost cannot be reached, the right answer may be not to launch.', 'If the target cost cannot be reached, the right answer is to raise the price until it fits.', 'The price was set by what buyers will pay. A product that cannot earn its profit at that price should be stopped or thought through again.'),
   fact('Target costing can be used for services as well as for goods.', 'Target costing can be used for goods alone, not for services.', 'In a service, the way it is delivered takes the place of the product design.'),
-  fact('Cost-plus pricing takes the cost as given and adds a profit to it.', 'Cost-plus pricing takes the price as given and works back to the cost.', 'The second is price-led costing, on which target costing rests.'),
+  fact('Cost-plus pricing takes the cost as given and adds a profit to it.', 'Cost-plus pricing takes the price as given and works back to the cost.', 'To take the price as given and work back to the cost is price-led costing, another name for target costing.'),
   fact('A target cost is reached by designing the product again until the estimate fits.', 'A target cost is reached by moving costs to other products until the estimate fits.', 'Cost that is moved is still paid by the firm. Only a better design or process saves it.'),
   fact('The profit in a target cost follows from the plans of the firm and the return its owners want.', 'The profit in a target cost follows from the estimates of the design team.', 'The design team works towards the target. It does not set the profit.'),
 ];
@@ -287,7 +287,7 @@ const ADVICE: Scene[] = [
     why: 'A saving is worth something only if buyers still get what they pay for.',
   },
   {
-    stem: 'Two plans bring the cost of a mixer down to its target. Plan 1 needs a mould for ₹ 24 lakh and saves ₹ 60 a unit. Plan 2 needs none and saves ₹ 45 a unit, which is just enough. Sales are uncertain: 1,00,000 units in all, or perhaps only 40,000. What do you advise?',
+    stem: 'The team can take up one of two plans to bring the cost of a mixer down to its target. Plan 1 needs a mould for ₹ 24 lakh and saves ₹ 60 a unit. Plan 2 needs none and saves ₹ 45 a unit, which is just enough to close the gap. Sales are uncertain: 1,00,000 units in all, or perhaps only 40,000. What do you advise?',
     correct: 'Plan 2, which meets the target at any volume and puts no money at risk',
     wrong: [
       err('Plan 1, which saves ₹ 15 more on each unit that is sold', 'Overlooked the mould.', 'At 1,00,000 units the mould costs ₹ 24 a unit, so Plan 1 saves only ₹ 36 net.', true),

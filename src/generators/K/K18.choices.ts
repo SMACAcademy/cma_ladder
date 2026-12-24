@@ -186,7 +186,7 @@ const longer = figureTemplate({
     const gain = tidy(yearly * (sm - sn) - e1 * at(f, n - 1) + e2 * at(f, m - 1));
     const answer = Math.round(gain / sm);
     return {
-      text: `The ${a.one} of ${a.firm} is new and brings ${rupees(yearly)} a year. With ordinary care it lasts ${n} years and can then be sold for ${rupees(e1)}. Under a full service contract it would last ${m} years and could then be sold for ${rupees(e2)}. The contract is paid at the end of each of the ${m} years. What is the **most** that the firm should pay for the contract a year, on top of its ordinary care?`,
+      text: `The ${a.one} of ${a.firm} is new and brings ${rupees(yearly)} a year. With ordinary care it lasts ${n} years and can then be sold for ${rupees(e1)}. Under a full service contract it would last ${m} years and could then be sold for ${rupees(e2)}. The contract is paid at the end of each of the ${m} years. In either case, the ${a.one} is not replaced when its life ends. What is the **most** that the firm should pay for the contract a year, on top of its ordinary care?`,
       tables: [factorSheet(r, m)],
       conventions: ['Money comes in at the end of each year.', NO_TAX, 'Round to the nearest rupee.'],
       hints: [`What are the earnings of years ${n + 1} to ${m} worth today?`, 'The sale comes later and brings less. Then spread the gain over all years of the contract.'],
@@ -300,7 +300,7 @@ const energy = figureTemplate({
         err((extra / n + care) / (kw * hours), 'Spread the extra price without interest.', 'Divide by the sum of the factors.'),
         err(extra / s / (kw * hours), 'Left out the extra upkeep.', 'It has to be earned by the power saved as well.'),
         err((extra / s - care) / (kw * hours), 'Took off the extra upkeep.', 'It is a further cost of the saving make.'),
-        err((extra / s + care) / (u1 * hours), 'Divided by the power that the plain make uses.', `Only ${kw} units an hour are saved.`),
+        err((extra / s + care) / (u1 * hours), 'Divided by the power that the plain make uses.', `Of these ${u1} units an hour, only ${kw} ${kw === 1 ? 'is' : 'are'} saved.`),
         err((extra + care) / (kw * hours), 'Set the extra price of the whole life against the power of one year.', 'Bring it down to one year first.'),
       ], 2),
     };

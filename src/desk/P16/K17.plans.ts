@@ -7,10 +7,12 @@ import { wholeQuestion } from '../desk';
 import type { Checkpoint, DeskSheet } from '../types';
 import { grab, statement } from '../P08/C22.kit';
 import { patient } from './K16.kit';
-import { agrees, clean, num, step, unitsFor } from './kit';
+import { agrees, clean, inr, num, step, unitsFor } from './kit';
 
 const at = <T>(xs: readonly T[], i: number): T => xs[i] as T;
 const total = (xs: readonly number[]) => xs.reduce((a, b) => a + b, 0);
+/** A sum in ₹ '000, written out in rupees. */
+const full = (x: number) => inr(x * 1000);
 const FACTORS = { 10: [0.909, 0.826, 0.751, 0.683, 0.621], 12: [0.893, 0.797, 0.712, 0.636, 0.567], 15: [0.87, 0.756, 0.658, 0.572, 0.497] } as const;
 const k = (id: string, label: string, value: number, look: string, fromOwn?: Checkpoint['fromOwn']): Checkpoint => ({ id, label: `${label} (₹ ’000)`, unit: 'plain', value, tolerance: value > 400 ? 3 : 0, look, ...(fromOwn ? { fromOwn } : {}) });
 const sg = (x: number) => (x < 0 ? `(${num(-x)})` : num(x));
@@ -56,7 +58,7 @@ function build(rng: Rng): DeskSheet | null {
   const run = (fl: number[]) => runningTotals(fl).map(sg).join('; ');
   return {
     prompt: {
-      text: `${n.firm} has drawn up two price plans for ${n.thing}. With a **high start**, the price begins high and comes down when rivals appear. With a **low start**, it is low from the first day, sales are larger, and more plant costing ₹ ${num(low.plant)} thousand is needed now. The table shows both plans.\n\nDevelopment costs ₹ ${num(dev)} thousand now in either case. The variable cost of one ${n.one} is ₹ ${num(v)}. Fixed cost that the product causes is ₹ ${num(fixed)} thousand in each of the four years. In year 5, the firm takes back all units sold, at ₹ ${back} each. Money costs ${r}% a year. The firm can have at most ₹ ${num(limit)} thousand tied up in this product at any time.\n\n(a) Find the profit over the whole life for each plan.\n(b) Find the value today of each plan.\n(c) How much money is tied up at the deepest point of each plan? Take the running total of the cash without discounting.\n(d) Which plan do you advise? Give two reasons from the figures and two points that the figures leave out.`,
+      text: `${n.firm} has drawn up two price plans for ${n.thing}. With a **high start**, the price begins high and comes down when rivals appear. With a **low start**, it is low from the first day, sales are larger, and more plant costing ${full(low.plant)} is needed now. The table shows both plans.\n\nDevelopment costs ${full(dev)} now in either case. The variable cost of one ${n.one} is ₹ ${num(v)}. Fixed cost that the product causes is ${full(fixed)} in each of the four years. In year 5, the firm takes back all units sold, at ₹ ${back} each. Money costs ${r}% a year. The firm can have at most ${full(limit)} tied up in this product at any time.\n\n(a) Find the profit over the whole life for each plan.\n(b) Find the value today of each plan.\n(c) How much money is tied up at the deepest point of each plan? Take the running total of the cash without discounting.\n(d) Which plan do you advise? Give two reasons from the figures and two points that the figures leave out.`,
       tables: [
         {
           caption: 'Units in thousands, prices in rupees',
@@ -65,7 +67,7 @@ function build(rng: Rng): DeskSheet | null {
         },
       ],
     },
-    conventions: ['Units in thousands × rupees give thousands of rupees. Work in ₹ ’000.', 'Round the value today of each year to whole thousands.', 'Cash of a year comes at its end. Profit and cash of a year are equal. Ignore tax.'],
+    conventions: ['Units in thousands × rupees give thousands of rupees. So work in ₹ ’000 throughout: ₹ 50,00,000 is written as 5,000.', 'Round the value today of each year to whole thousands.', 'Cash of a year comes at its end. Profit and cash of a year are equal. Ignore tax.'],
     checkpoints: [
       k('pa', 'Life profit, high start', pa, 'Four years of contribution less fixed cost, less development, less taking back.'),
       k('pb', 'Life profit, low start', pb, 'As before, with the extra plant paid now.'),
@@ -86,10 +88,10 @@ function build(rng: Rng): DeskSheet | null {
         text: [
           '**(d) Advice**',
           pick === 'low'
-            ? `**Choose the low start.** It is worth ₹ ${num(best - other)} thousand more today, and the ₹ ${num(db)} thousand that it ties up is within the limit of the firm.`
+            ? `**Choose the low start.** It is worth ${full(best - other)} more today, and the ${full(db)} that it ties up is within the limit of the firm.`
             : lowBest
-              ? `**Choose the high start.** The low start would be worth ₹ ${num(vb - va)} thousand more, but it ties up ₹ ${num(db)} thousand, and the firm can raise only ₹ ${num(limit)} thousand. The high start is worth ₹ ${num(va)} thousand and can be paid for. If a partner or a loan could bring the missing ₹ ${num(db - limit)} thousand at about ${r}%, the choice should be looked at again.`
-              : `**Choose the high start.** It is worth ₹ ${num(best - other)} thousand more today and ties up ₹ ${num(db - da)} thousand less at the deepest point.`,
+              ? `**Choose the high start.** The low start would be worth ${full(vb - va)} more, but it ties up ${full(db)}, and the firm can raise only ${full(limit)}. The high start is worth ${full(va)} and can be paid for. If a partner or a loan could bring the missing ${full(db - limit)} at about ${r}%, the choice should be looked at again.`
+              : `**Choose the high start.** It is worth ${full(best - other)} more today and ties up ${full(db - da)} less at the deepest point.`,
           'Points that the figures leave out:',
           '- **Rivals.** A high price invites them sooner. If the product is easy to copy, the later years of the high start may turn out worse than planned.',
           '- **Certainty.** The low start stands or falls with its large volume, since the plant is paid for in advance. The firm should ask what happens if sales are 10% lower.',
@@ -117,7 +119,7 @@ function build(rng: Rng): DeskSheet | null {
 }
 
 function verify(s: DeskSheet): boolean {
-  const [plant, dev, v, fixed, back, r, limit] = [/costing ₹ ([\d,]+) thousand/, /Development costs ₹ ([\d,]+)/, /variable cost of one .*? is ₹ ([\d,]+)\./, /causes is ₹ ([\d,]+)/, /sold, at ₹ ([\d,]+)/, /costs (\d+)% a year/, /at most ₹ ([\d,]+)/].map((x) => grab(s, x)) as [number, number, number, number, number, number, number];
+  const [plant, dev, v, fixed, back, r, limit] = [/costing ₹ ([\d,]+) is needed/, /Development costs ₹ ([\d,]+)/, /variable cost of one .*? is ₹ ([\d,]+)\./, /causes is ₹ ([\d,]+)/, /sold, at ₹ ([\d,]+)/, /costs (\d+)% a year/, /at most ₹ ([\d,]+)/].map((x, i) => grab(s, x) / ([0, 1, 3, 6].includes(i) ? 1000 : 1)) as [number, number, number, number, number, number, number];
   const rows = s.prompt.tables?.[0]?.rows ?? [];
   const c = (i: number, j: number) => Number((rows[i]?.[j] ?? '').replace(/,/g, ''));
   const run = (uc: number, pc: number, extra: number) => {

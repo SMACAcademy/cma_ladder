@@ -17,7 +17,8 @@ describe('worked by hand from the printed figures', () => {
       expect(rows.reduce((a, r) => a + Number(r[1]), 0)).toBeCloseTo(1, 9);
       // Rounded at each step, so a few rupees apart.
       expect(Math.abs(rows.reduce((a, r) => a + Number(r[1]) * cell(r[2]!), 0) - best)).toBeLessThan(5);
-      expect(Math.round(1000 * rows.filter((r) => cell(r[2]!) < 0).reduce((a, r) => a + Number(r[1]), 0))).toBe(c.lose);
+      expect(Math.round(1000 * rows.filter((r) => cell(r[2]!) < 0).reduce((a, r) => a + Number(r[1]), 0)) / 10).toBeCloseTo(c.lose!, 9);
+      expect(JSON.stringify(s)).not.toContain('tenths');
       wins.add(/\*\*Start (small|large)\./.exec(s.answer[6]!.text)![1]!);
       const other = Math.min(c.big!, c.small!);
       const hang = best - c.right! < other;
@@ -47,9 +48,15 @@ describe('worked by hand from the printed figures', () => {
     const seen = new Set<boolean>();
     sweep(unit(3), (s) => {
       const c = values(s);
-      const p = 1000 * Number(/\(chance (0\.\d+)\)/.exec(s.prompt.text)![1]);
+      const p = 100 * Number(/\(chance (0\.\d+)\)/.exec(s.prompt.text)![1]);
       const waits = s.answer[4]!.text.includes('**Take the right.**');
       expect(p < c.turn!).toBe(waits);
+      // The turning point, once more from the printed amounts. Without the right, there is no later purchase.
+      const [cost, good, bad, fee, more] = (s.prompt.text.match(/₹ [\d,]+/g) ?? []).map(cell) as [number, number, number, number, number];
+      const f = Number(/is (0\.\d{3})/.exec((s.conventions ?? []).join(' '))![1]);
+      const [now, right] = [good - bad, (good - cost - more) * f];
+      expect(Math.abs((100 * (cost - bad - fee)) / (now - right) - c.turn!)).toBeLessThanOrEqual(0.5001);
+      expect(s.prompt.text).toContain('Without the right, the land goes to another buyer.');
       seen.add(waits);
     });
     expect(seen.size).toBe(2);

@@ -97,7 +97,7 @@ function build(rng: Rng): DeskSheet | null {
             : `**Sell the old ${c.one} now and buy make ${best}.** Another year with the old one costs ${inr(old)}, which is ${inr(old - low)} more than a year with make ${best}.`,
           `**On the first remark:** price and overhaul of make F are in the sum. ${best === 'F' ? `They are spread over ${n2} years, and each hour costs ₹ ${num(save)} less.` : `At ${num(H)} hours, its cheaper hours do not make up for them. So the owner is right about make F, but the reason is the number of hours.`}`,
           `**On the second remark:** the ${inr(book)} is what is left in the books of an old payment. No choice brings it back. What counts is the ${inr(now)} that a buyer pays today.`,
-          `**How safe is this?** The choice between the makes turns at ${num(turn)} hours, ${num(Math.abs(turn - H))} ${turn < H ? 'below' : 'above'} the plan. The owner should check the orders for the next years. ${best === 'F' ? 'If they may fall that far, make E is the safer choice.' : 'If work may grow that far, make F should be looked at again.'} Outside the figures stands ${c.soft}.`,
+          `**How safe is this?** The choice between the makes turns at ${num(turn)} hours, ${num(Math.abs(turn - H))} ${turn < H ? 'below' : 'above'} the plan. The owner should check the orders for the next years. ${best === 'F' ? 'If they may fall that far, make E is the safer choice.' : 'If work may grow that far, make F should be looked at again.'} One point has no figure: ${c.soft}.`,
         ].join('\n'),
       },
     ],

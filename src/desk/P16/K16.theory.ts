@@ -35,7 +35,7 @@ const steps = (x: Case): Part => ({
   ask: '(a) Explain in four steps how the firm should use target costing for the new product. (4 marks)',
   title: '(a) Four steps',
   points: [
-    `**Price and volume from the market.** The firm asks buyers what they want from ${x.thing} and what they would pay, and looks at rival products. In the case, ${x.first} comes first. Price and number of units are set together.`,
+    `**Price and volume from the market.** The firm asks buyers what they want from ${x.thing} and what they would pay, and looks at rival products. Here the first wish is ${x.first}. Price and number of units are set together.`,
     '**Profit, then target cost.** The profit wanted follows from the plans of the firm and the money put in. Price less profit gives the target cost. It covers design, making, selling and service.',
     `**Estimate and gap.** The first draft is costed with today’s methods. The amount above the target is the gap. The target is then shared among the parts by their value to buyers, so that each team has a target of its own. ${x.big.charAt(0).toUpperCase()}${x.big.slice(1)} deserve the closest look, as most of the money goes there.`,
     `**Closing the gap in the design.** Value engineering asks what each part must do and how this can be done for less. Things like ${x.last} go first, since buyers would hardly miss them. The draft is changed and costed again until it fits. If it never fits, the product is not launched.`,
@@ -50,7 +50,7 @@ const SECOND: Record<'team' | 'kaizen' | 'plus', (x: Case) => Part> = {
     points: [
       '**Design fixes the cost.** Once the drawing is final, parts, tools and work are settled, and most of the later cost with them. Accountants can only record it then.',
       `**Everyone knows a different part.** Sales people know that buyers want ${x.first}, buyers of parts and suppliers know the prices of ${x.big}, and the shop floor knows what is hard to make. The accountant adds what each choice costs.`,
-      `**Experience of the firm.** In the case, ${x.past}. A team that looks at price, design and cost together sees such a danger while the drawing can still be changed.`,
+      `**Experience of the firm.** The board remembers that ${x.past}. A team that looks at price, design and cost together sees such a danger while the drawing can still be changed.`,
     ],
     guide: ['Most of the cost is settled by the design', 'Sales, buying, production, suppliers and accounts each add their knowledge', 'Link to the firm’s earlier product'],
   }),
@@ -70,7 +70,7 @@ const SECOND: Record<'team' | 'kaizen' | 'plus', (x: Case) => Part> = {
     points: [
       `**Buyers do not pay for cost.** They compare the product with others. If cost plus 20% lies above what they accept, ${x.thing} stays on the shelf.`,
       `**No pressure on cost.** Each extra, even ${x.last}, raises the price and with it the profit in rupees. Nobody has a reason to ask whether it is needed.`,
-      `**Too late.** The cost is known only when the design is done. In the case, ${x.past}. A target set before the drawing gives the warning in time.`,
+      `**Too late.** The cost is known only when the design is done. The board remembers that ${x.past}. A target set before the drawing brings such questions up in time.`,
     ],
     guide: ['Price depends on the market, not on cost', `Cost plus rewards needless cost such as ${x.last}`, 'The cost comes to light too late, as with the firm’s earlier product'],
   }),
@@ -82,7 +82,7 @@ function build(rng: Rng): DeskSheet {
   const list = (p: Part) => ({ text: [`**${p.title}**`, ...p.points.map((t, i) => `${i + 1}. ${t}`)].join('\n') });
   const lower = (g: string) => `${g.charAt(0).toLowerCase()}${g.slice(1)}`;
   return {
-    prompt: { text: `${x.firm} plans ${x.thing}. In talks with buyers, ${x.first} was named first and ${x.last} last. More than half of the cost will go into ${x.big}. The board is worried, because ${x.past}. A new director suggests target costing.\n\n${a.ask}\n${b.ask}` },
+    prompt: { text: `${x.firm} plans ${x.thing}. In talks with buyers, the first wish was ${x.first}, and the last was ${x.last}. More than half of the cost will go into ${x.big}. The board is worried, because ${x.past}. A new director suggests target costing.\n\n${a.ask}\n${b.ask}` },
     conventions: ['Give each step or point two or three sentences and link it to the firm. No figures are needed.'],
     checkpoints: [],
     answer: [list(a), list(b)],

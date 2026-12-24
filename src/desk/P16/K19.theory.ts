@@ -29,6 +29,8 @@ const CASES: Case[] = [
   { firm: 'Bijli Motors', plan: 'an electric rickshaw', a: 'the price of batteries', b: 'the number of charging points', bond: 'Cheaper batteries bring more vehicles, and these bring more charging points.', trial: 'fifty rickshaws in one town', owner: 'three engineers with their savings', worst: 'a change of the rules for such vehicles' },
 ];
 interface Part { ask: string; title: string; points: string[]; guide: string[] }
+/** Owners with many plans, so that one failure can be borne. */
+const SPREAD = /large firm|twelve films/;
 const cap = (s: string) => `${s.charAt(0).toUpperCase()}${s.slice(1)}`;
 
 const ways = (x: Case): Part => ({
@@ -48,7 +50,7 @@ const SECOND: Record<'average' | 'attitude' | 'less', (x: Case) => Part> = {
     ask: '(b) Someone proposes to decide by the expected value alone. Give three objections. (3 marks)',
     title: '(b) Objections to the expected value',
     points: [
-      `**The average never happens.** The plan is carried out once. It ends well or badly, and good and bad results cannot balance as they would over many such plans.`,
+      `**The average never happens.** The plan is carried out once. It ends well or badly, never with the average. ${SPREAD.test(x.owner) ? 'Over many plans of this owner, good and bad results may balance. So this objection weighs less here, but the board should not expect the average from this plan.' : 'Good and bad results cannot balance as they would over many such plans.'}`,
       `**It hides the worst case.** Think of ${x.worst}. The average holds it with a small weight only. The question is whether ${x.owner} could bear it.`,
       `**The chances are judgements.** Nobody has counted them in many equal cases. The board should be told whether the choice changes if they are a little different.`,
     ],
@@ -59,7 +61,7 @@ const SECOND: Record<'average' | 'attitude' | 'less', (x: Case) => Part> = {
     title: '(b) Attitude to risk',
     points: [
       '**Averse or neutral.** A risk-averse person gives up some average profit for a smaller spread. A risk-neutral one looks at the average alone. Some even seek risk for the sake of a large prize. None of these is an error in the sums.',
-      `**Which fits here?** The risk is borne by ${x.owner}. ${/large firm|twelve films/.test(x.owner) ? 'One failure can be balanced by the other products, so the average is a fair guide and little needs to be paid for safety.' : 'One failure could be the end, so a careful attitude fits, even if it costs some average profit.'}`,
+      `**Which fits here?** The risk is borne by ${x.owner}. ${SPREAD.test(x.owner) ? 'One failure can be balanced by the other plans, so the average is a fair guide and little needs to be paid for safety.' : 'One failure could be the end, so a careful attitude fits, even if it costs some average profit.'}`,
       '**What follows for the board.** It should settle beforehand how much loss it is ready to bear, or which chance of a loss it accepts. Then members argue about facts and not about their nerves.',
     ],
     guide: ['Risk-averse, risk-neutral and risk-seeking explained', `Attitude that fits the owner, here ${x.owner}`, 'A limit for the risk, agreed beforehand'],

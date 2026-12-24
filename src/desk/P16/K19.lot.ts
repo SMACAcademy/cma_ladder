@@ -8,12 +8,12 @@ import { amount, near, patient } from './K16.kit';
 import { agrees, clean, inr, num, step, unitsFor } from './kit';
 
 const CASTS = [
-  { firm: 'Suraksha Helmets', part: 'buckle', many: 'buckles', harm: 'A buckle that opens in a fall can cost a life. The ₹ of the table do not hold this.' },
+  { firm: 'Lekhani Pens', part: 'clip', many: 'clips', harm: 'A buyer who is annoyed by a loose clip may choose another make next time.' },
   { firm: 'Madhur Radios', part: 'switch', many: 'switches', harm: 'Buyers who had to send back a radio tell others about it.' },
-  { firm: 'Gati Scooters', part: 'brake cable', many: 'brake cables', harm: 'A cable that breaks on the road can hurt people. The ₹ of the table do not hold this.' },
-  { firm: 'Amit Kitchens', part: 'gas valve', many: 'gas valves', harm: 'A valve that leaks is dangerous. The ₹ of the table do not hold this.' },
-  { firm: 'Nayana Lamps', part: 'socket', many: 'sockets', harm: 'Shops that get many complaints may stop ordering.' },
-  { firm: 'Vayu Fans', part: 'capacitor', many: 'capacitors', harm: 'The good name of the fan suffers with each repair.' },
+  { firm: 'Gati Scooters', part: 'seat cover', many: 'seat covers', harm: 'A dealer who sees a torn seat cover may doubt the rest of the scooter.' },
+  { firm: 'Amit Kitchens', part: 'drawer handle', many: 'drawer handles', harm: 'A handle that comes off in the first week makes the whole kitchen look poor.' },
+  { firm: 'Nayana Lamps', part: 'shade', many: 'shades', harm: 'Shops that get many complaints may stop ordering.' },
+  { firm: 'Vayu Fans', part: 'speed knob', many: 'speed knobs', harm: 'The good name of the fan suffers with each repair.' },
 ] as const;
 const at = <T>(xs: readonly T[], i: number): T => xs[i] as T;
 const P3 = (x: number) => toDecimals(x, 3);
@@ -76,7 +76,9 @@ function build(rng: Rng): DeskSheet | null {
         text: [
           `**Rule: ${from === 1 ? 'check the whole lot as soon as a single piece is faulty' : from === 2 ? 'use the lot with none or one faulty, and check it with two or more' : 'use the lot with up to two faulty, and check it with three or more'}.** The checker needs no sums, only a count.`,
           `The rule holds as long as the ${p}% and the two costs hold. If more lots turn out bad, or the supplier changes, it has to be worked out again.`,
-          c.harm,
+          `${c.harm} The rupees do not show this.`,
+          'If a faulty piece could hurt somebody, no such rule would do: every single piece would have to be checked.',
+
         ].join('\n'),
       },
     ],

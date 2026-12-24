@@ -44,7 +44,7 @@ const SECOND: Record<'gain' | 'data' | 'limits', (x: Case) => Part> = {
     ask: '(b) Give three reasons why a purchase by price alone can go wrong. Use what happened the last time. (3 marks)',
     title: '(b) Why the price alone misleads',
     points: [
-      `**The price is the smaller part.** ${x.past} Such cost comes after the purchase, and a list of prices does not show it.`,
+      `**The price is the smaller part.** ${x.past} What this cost the firm came after the purchase, and no list of prices had shown it.`,
       '**Most cost is settled by the choice.** What an asset uses and how often it fails come with its design. After the purchase, the owner can change little.',
       '**The two budgets lie apart.** The buyer is praised for a low price, while another department pays for running and repairs. A life cost figure at the time of buying brings both together.',
     ],

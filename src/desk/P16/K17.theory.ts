@@ -34,11 +34,11 @@ const phases = (x: Case): Part => ({
   title: '(a) The four phases',
   points: [
     `**Introduction.** Few people know ${x.thing}. Units are few, so each one is dear to make, and the launch costs a lot. A loss is normal. The firm should watch how many buyers come back or recommend it, and how long its cash will last.`,
-    '**Growth.** Sales rise fast, unit cost falls, and the product begins to earn. Rivals see this and enter. The firm must have enough capacity and dealers, but should not plan as if growth had no end.',
+    `**Growth.** Sales rise fast, unit cost falls, and the product begins to earn. Rivals see this. Here ${x.copy}. ${x.easy ? 'So they will enter soon, and the firm must be quick with capacity and dealers.' : 'So they will need time or another way, and the firm can use this time to build capacity and dealers.'} It should not plan as if growth had no end.`,
     `**Maturity.** Sales are high and nearly flat, and price is under pressure. Cost control matters most now. New buyers, such as ${x.fresh}, can make this phase longer.`,
     `**Decline.** Sales fall. The product stays as long as it brings more than the cost that would end with it. The firm spends little on it, and keeps money ready for ${x.after}.`,
   ],
-  guide: ['Introduction: few units, high unit cost and launch cost, a loss is normal, cash must last', 'Growth: falling unit cost, first profits, rivals, capacity with care', `Maturity: price pressure, cost control, new buyers such as ${x.fresh}`, `Decline: stay as long as it brings more than it causes, and provide for ${x.after}`],
+  guide: ['Introduction: few units, high unit cost and launch cost, a loss is normal, cash must last', `Growth: falling unit cost, first profits, ${x.easy ? 'rivals who enter soon' : 'rivals who are held off for a time'}, capacity with care`, `Maturity: price pressure, cost control, new buyers such as ${x.fresh}`, `Decline: stay as long as it brings more than it causes, and provide for ${x.after}`],
 });
 
 const SECOND: Record<'gain' | 'price' | 'limits', (x: Case) => Part> = {
@@ -47,7 +47,7 @@ const SECOND: Record<'gain' | 'price' | 'limits', (x: Case) => Part> = {
     title: '(b) What the life view adds',
     points: [
       `**Nothing is left out.** Development lies before the first sale and ${x.after} after the last ones. Neither shows up in ${x.habit}, but the product causes both and must earn them.`,
-      '**Action while it still helps.** Most of the life cost is settled by the design. A plan for the whole life, drawn up before the design is final, shows where a change on paper saves money for years.',
+      '**Action while it still helps.** Most of the life cost is settled by the design. For the next product, a plan for the whole life can be drawn up before the design is final. It then shows where a change on paper saves money for years.',
       '**Better choices.** Price, date of launch and quality can be judged by what they bring over all years. A dearer design or a low first price may look bad in one year and still be right.',
     ],
     guide: [`Costs before and after the sale are included, here ${x.after}`, 'Most cost is settled early, so it can be shaped in time', 'Price, date and quality are judged over all years'],

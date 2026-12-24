@@ -147,6 +147,11 @@ describe('K20 decision trees and the value of information: templates', () => {
     expect(Object.values(seen).filter((x) => x >= 25).length).toBe(2);
   });
 
+  it('at times neither report is worth its fee', () => {
+    const answers = Array.from({ length: 100 }, (_, i) => answerOf(build<McqQuestion>(templates, 'K20.which-of-two-reports-to-buy', i + 1)));
+    expect(answers.filter((a) => a.startsWith('Neither')).length).toBeGreaterThanOrEqual(10);
+  });
+
   it('the right to try again is worth nothing at times', () => {
     const texts = Array.from({ length: 100 }, (_, i) => build<McqQuestion>(templates, 'K20.plan-with-a-second-try', i + 1).explanation);
     expect(texts.filter((t) => t.includes('worth nothing')).length).toBeGreaterThan(10);

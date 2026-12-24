@@ -27,7 +27,7 @@ const COMPARE: Fact[] = [
   fact('The cost of one more year has to be measured at the same time of year as the yearly cost of the new machine.', 'The cost of one more year may be measured at the start of the year, and that of the new machine at its end.', 'At a rate of 15%, a sum at the start of a year is worth 15% more at its end.'),
   fact('A higher rate of interest makes a machine with a low price and high running cost look better.', 'A higher rate of interest makes a machine with a high price and low running cost look better.', 'Savings of later years count for less.'),
   fact('A saving for five years is worth less today than five times the saving.', 'A saving for five years is worth five times the saving today.', 'Later money is discounted.'),
-  fact('An old machine should be replaced when its next year costs more than a year with a new one.', 'An old machine should be replaced when its running cost is higher than in the year before.', 'Rising cost alone does not matter as long as the new machine is dearer.'),
+  fact('An old machine whose cost rises every year should be replaced when its next year costs more than a year with a new one.', 'An old machine whose cost rises every year should be replaced as soon as its running cost is higher than in the year before.', 'Rising cost alone does not matter as long as the new machine is dearer.'),
   fact('With many hours of use, a dearer machine with a low cost for each hour gains ground.', 'With many hours of use, a cheap machine with a high cost for each hour gains ground.', 'The extra price is spread over more hours.'),
   fact('If two machines cost the same over their lives, points without a figure may decide.', 'If two machines cost the same over their lives, the one with the lower price must be taken.', 'Safety, noise, service nearby and room for growth can matter.'),
   fact('An uncertain life can be dealt with by weighing each life with its probability.', 'An uncertain life can be dealt with by taking the longest life for certain.', 'A survey of similar machines gives the probabilities.'),
@@ -308,13 +308,13 @@ const ADVICE: Scene[] = [
   },
   {
     stem: 'A dairy asks for bids for a cooler. Bid 1: ₹ 18 lakh. Bid 2: ₹ 23 lakh, with the use of power guaranteed 25% lower. The rules of the dairy say “the lowest price wins”. Power for bid 1 costs ₹ 4 lakh a year, and the cooler runs ten years. The sum of the factors is 6.145. What do you advise?',
-    correct: 'Change the rule to the lowest life cost; bid 2 is then better by about ₹ 1.1 lakh',
+    correct: 'Ask both for new bids under a rule of the lowest life cost; as things stand, bid 2 is better by about ₹ 1.1 lakh',
     wrong: [
-      err('Keep the rule; bid 1 is better by ₹ 5 lakh, and all bidders know where they stand', 'Kept to the price.', 'Clear rules are good, but a clear rule for the life cost is just as fair.', true),
-      err('Change the rule to the lowest life cost; bid 2 is then better by ₹ 5 lakh', 'Did not discount.', '10 × ₹ 1 lakh − ₹ 5 lakh leaves out that the savings come later.'),
-      err('Change the rule to the lowest use of power, since power is the largest cost', 'Replaced one single point by another.', 'Then a thrifty cooler could cost any price.'),
+      err('Keep the rule; bid 1 is better by ₹ 5 lakh, and all bidders know where they stand', 'Kept to the price.', 'Clear rules are good, but a rule for the life cost is just as clear if all know it before they bid.', true),
+      err('Ask both for new bids under a rule of the lowest life cost; as things stand, bid 2 is better by ₹ 5 lakh', 'Did not discount.', '10 × ₹ 1 lakh − ₹ 5 lakh leaves out that the savings come later.'),
+      err('Ask both for new bids under a rule of the lowest use of power, since power is the largest cost', 'Replaced one single point by another.', 'Then a thrifty cooler could cost any price.'),
     ],
-    why: '25% of ₹ 4 lakh = ₹ 1 lakh a year × 6.145 = ₹ 6.145 lakh. Less the extra price of ₹ 5 lakh, about ₹ 1.1 lakh is left.',
+    why: '25% of ₹ 4 lakh = ₹ 1 lakh a year × 6.145 = ₹ 6.145 lakh. Less the extra price of ₹ 5 lakh, about ₹ 1.1 lakh is left. A rule must not be changed for bids that are already in, so both makers bid again.',
   },
 ];
 

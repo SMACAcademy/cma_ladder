@@ -234,13 +234,13 @@ const written: WrittenQuestion[] = [
   {
     conceptId: 'c5',
     difficulty: 'complex',
-    text: 'A gap of ₹ 24 on a tiffin box can be closed by one of two tools. The product will sell between 50,000 and 1,20,000 units in its life. Tool P costs ₹ 6,00,000 and saves ₹ 30 a unit. Tool Q costs ₹ 18,00,000 and saves ₹ 42 a unit. From how many units on does Q save more than P in all?',
+    text: 'A gap of ₹ 24 on a tiffin box can be closed by one of two tools. The product will sell between 30,000 and 1,60,000 units in its life. Tool P costs ₹ 6,00,000 and saves ₹ 30 a unit. Tool Q costs ₹ 18,00,000 and saves ₹ 42 a unit. From how many units on does Q save more than P in all?',
     hints: ['Q costs more once and saves more on each unit.'],
     working: 'Extra cost ₹ 12,00,000 ÷ extra saving ₹ 12 = 1,00,000 units.',
     explanation: 'From 1,00,000 units on. Below that P is better. P closes the gap of ₹ 24 net of its cost from 1,00,000 units (₹ 30 − ₹ 6), and so does Q (₹ 42 − ₹ 18). With fewer units neither does, and the plan needs further ideas.',
     choices: [
-      ['42,857 units', 'Divided the cost of Q by its own saving.', 'That is where Q pays for itself, not where it beats P.', 'key'],
-      ['60,000 units', 'Divided the extra cost by the saving of P less ₹ 10.', 'Only the difference of the two savings, ₹ 12, belongs below the line.'],
+      ['42,857 units', 'Divided the cost of Q by its own saving.', 'That is where Q pays for itself. P has already saved ₹ 6,85,710 net by then.', 'key'],
+      ['40,000 units', 'Divided the extra cost by the saving of P.', 'P saves ₹ 30 as well, so Q gains only the difference, ₹ 12, on each unit.'],
       '1,00,000 units',
       ['1,50,000 units', 'Divided the cost of Q by the extra saving.', 'P costs ₹ 6,00,000 as well, so only the extra ₹ 12,00,000 counts.'],
     ],

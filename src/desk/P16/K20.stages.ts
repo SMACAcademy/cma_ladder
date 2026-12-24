@@ -5,7 +5,7 @@ import { ONE_TWO, STAGES, pickRate } from '@/generators/K/K20.shared';
 import { prob } from '@/generators/K/K19.shared';
 import { wholeQuestion } from '../desk';
 import type { DeskSheet } from '../types';
-import { grab, statement } from '../P08/C22.kit';
+import { grab, percentCheck, statement } from '../P08/C22.kit';
 import { amount, near, patient } from './K16.kit';
 import { agrees, clean, inr, num, step, unitsFor } from './kit';
 
@@ -59,7 +59,7 @@ function build(rng: Rng): DeskSheet | null {
   // Both later squares hold a real choice: sell after a poor year, grow after a good one.
   if (x.sale - w.on.bigLow < LAKH || w.grown - w.on.smallHigh < LAKH || best < 2 * LAKH || other < 0.5 * LAKH || best - other < LAKH || x.small >= 0.6 * x.big) return null;
   if (w.ends.some((e) => Math.abs(e.x) < 20000)) return null;
-  const lose = near(1000 * w.ends.filter((e) => e.x < 0).reduce((a, e) => a + e.p, 0));
+  const lose = near(1000 * w.ends.filter((e) => e.x < 0).reduce((a, e) => a + e.p, 0)) / 10;
   if (lose === 0 || !clean(w.large, w.little, w.lowSquare, w.highSquare, lose)) return null;
   const right = small ? w.little - w.withoutGrow : w.large - w.withoutSale;
   const turns = best - right < other;
@@ -69,7 +69,7 @@ function build(rng: Rng): DeskSheet | null {
   const [B, S] = [`Large start`, `Small start`];
   return {
     prompt: {
-      text: `${s.firm} has a site for three years. It can build ${s.large} at once (large start), or begin with ${s.small} (small start). All receipts come at the end of a year, after running costs.\n\nYear 1 will be high with a chance of ${q(x.p)}, otherwise low. **Years 2 and 3 are alike:** both are high or both are low. After a high year 1, they are high with a chance of ${q(x.h)}. After a low year 1, this chance is only ${q(x.l)}.\n\nAt the end of year 1 the firm can decide again:\n- After a large start and a **low** year 1, it can sell everything for ${inr(x.sale)} at once, or go on.\n- After a small start and a **high** year 1, it can ${s.grow} for ${inr(x.grow)} at once, or stay small. After growing, it has the yearly receipts of the large start.\n\nThe firm asks for ${r}% a year. ${soft.what}\n\n(a) What should the firm do at each of the two later squares?\n(b) What is each first step worth in money of today?\n(c) List all ends of the better plan with their chances. How likely is it that the plan does not earn the ${r}%?\n(d) What is the right that the better plan makes use of (${small ? 'to grow' : 'to sell'}) worth today? Would the advice be the same without it?\n(e) Advise the firm.`,
+      text: `${s.firm} has a site for three years. It can build ${s.large} at once (large start), or begin with ${s.small} (small start). All receipts come at the end of a year, after running costs.\n\nYear 1 will be high with a chance of ${q(x.p)}, otherwise low. **Years 2 and 3 are alike:** both are high or both are low. After a high year 1, they are high with a chance of ${q(x.h)}. After a low year 1, this chance is only ${q(x.l)}.\n\nAt the end of year 1 the firm can decide again:\n- After a large start and a **low** year 1, it can sell everything for ${inr(x.sale)} at once, or go on.\n- After a small start and a **high** year 1, it can ${s.grow} for ${inr(x.grow)} at once, or stay small. After growing, it has the yearly receipts of the large start.\n\nNothing else can be changed later, and the site cannot be kept for a later start.\n\nThe firm asks for ${r}% a year. ${soft.what}\n\n(a) What should the firm do at each of the two later squares?\n(b) What is each first step worth in money of today?\n(c) List all ends of the better plan with their chances. How likely is it that the plan does not earn the ${r}%?\n(d) What is the right that the better plan makes use of (${small ? 'to grow' : 'to sell'}) worth today? Would the advice be the same without it?\n(e) Advise the firm.`,
       tables: [{ caption: 'Cost now and receipts of one year (₹)', head: ['Start', 'Cost now', 'High year', 'Low year'], rows: [['Large', num(x.big), num(x.bh), num(x.bl)], ['Small', num(x.small), num(x.sh), num(x.sl)]] }],
     },
     conventions: [
@@ -81,7 +81,7 @@ function build(rng: Rng): DeskSheet | null {
       amount('high', 'Worth of the later square after a small start and a high year 1 (at the end of year 1)', w.highSquare, 'Growing: average receipts of the large size for two years, less the cost. Compare with staying small.'),
       amount('big', 'Large start, worth today', w.large, 'Add the receipts of year 1 to the worth of each later point. Average, discount for one year, take off the cost.', (own) => near(near(x.p * (x.bh + w.on.bigHigh) + (1 - x.p) * (x.bl + (own.low ?? 0))) * f1) - x.big),
       amount('small', 'Small start, worth today', w.little, 'The same way, with the square after a high year 1.', (own) => near(near(x.p * (x.sh + (own.high ?? 0)) + (1 - x.p) * (x.sl + w.on.smallLow)) * f1) - x.small),
-      { id: 'lose', label: `Chance that the better plan does not earn the ${r}% (tenths of a per cent)`, unit: 'plain', value: lose, tolerance: 0, look: 'Work out each end in money of today. Add the chances of those below nil. Enter 22.5% as 225.' },
+      percentCheck('lose', `Chance that the better plan does not earn the ${r}%`, lose, 'Work out each end in money of today. Add the chances of those below nil.'),
       amount('right', `Worth today of the right to ${small ? 'grow' : 'sell'}`, near(right), 'Worth of the plan with this right, less its worth without it.', undefined, 0.005),
     ],
     answer: [
@@ -105,7 +105,7 @@ function build(rng: Rng): DeskSheet | null {
         text: `The **${small ? 'small' : 'large'} start** is better by ${inr(best - other)}.\n**(c) Ends of the better plan**`,
         tables: [{ caption: 'Risk profile, in money of today', head: ['End', 'Chance', 'Worth (₹)'], rows: w.ends.map((e) => [e.name, prob(e.p), minus(e.x)]) }],
       },
-      { text: `The plan does not earn the ${r}% in the ends below nil: **${toDecimals(lose / 10, 1)}%**, or ${num(lose)} tenths of a per cent. The worst end is ${inr(-worst.x)} below nil. A negative worth here means less than ${r}% a year, not always a loss of money.` },
+      { text: `The plan does not earn the ${r}% in the ends below nil: **${lose}%**. The worst end is ${inr(-worst.x)} below nil. A negative worth here means less than ${r}% a year, not always a loss of money.` },
       { text: `**(d) The right to ${small ? 'grow' : 'sell'}**\nWithout it, the ${small ? 'small' : 'large'} start would be worth ${best - right < 0 ? `minus ${inr(near(right - best))}` : inr(near(best - right))}. So the right is worth **${inr(near(right))}** today. ${turns ? `Without it, the ${small ? 'large' : 'small'} start at ${inr(other)} would be better. The advice hangs on this right.` : `The ${small ? 'small' : 'large'} start would still beat the other one at ${inr(other)}. The advice does not hang on this right.`}` },
       {
         text: [
@@ -125,7 +125,7 @@ function build(rng: Rng): DeskSheet | null {
       step(1, `Large start worth ${inr(w.large)} today, with the receipts of year 1`),
       step(1, `Small start worth ${inr(w.little)} today`),
       step(1, 'All ends of the better plan, chances multiplied along the paths'),
-      step(0.5, `Chance of ${toDecimals(lose / 10, 1)}% that the plan does not earn the ${r}%`),
+      step(0.5, `Chance of ${lose}% that the plan does not earn the ${r}%`),
       step(0.5, `Right worth ${inr(near(right))}, and whether the advice hangs on it`),
       step(0.5, 'Advice as a full plan: first step and what to do in each case'),
       step(0.5, 'A point outside the figures, or how to secure the right'),
@@ -158,7 +158,7 @@ function verify(s: DeskSheet): boolean {
     const v = S > L ? (one ? sh + y(bh, bl) - grow : sl + y(sh, sl)) * f1 - small : (one ? bh + y(bh, bl) : bl + sale) * f1 - big;
     if (v < 0) lose += q;
   }
-  return (s.answer[6]?.text ?? '').includes(S > L ? '**Start small.' : '**Start large.') && agrees(s, { low, high, big: L, small: S, lose: near(1000 * lose), right: Math.max(L, S) - plain });
+  return (s.answer[6]?.text ?? '').includes(S > L ? '**Start small.' : '**Start large.') && agrees(s, { low, high, big: L, small: S, lose: near(1000 * lose) / 10, right: Math.max(L, S) - plain });
 }
 
 export const stagesUnit = wholeQuestion(unitsFor('K20')(1, 'A large or a small start', 'Two later squares, worth of both first steps today, the ends of the plan, the worth of a right, and advice', { build: patient(build, 1500), verify }));

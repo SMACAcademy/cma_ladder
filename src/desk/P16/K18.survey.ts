@@ -34,14 +34,14 @@ function build(rng: Rng): DeskSheet | null {
   const fee = Math.round(((worth - ev) / at(s, 2)) * rng.pick([0.5, 0.7, 1.5, 2]) / 1000) * 1000;
   const sure = near((net - fee) * at(s, 2) - price);
   const found = share.map((p) => (p * seen) / 100);
-  if (!clean(...found, ev, sure, lossP, worth) || fee <= 0 || lossP === 0 || lossP > 60 || Math.abs(sure - ev) < 0.05 * ev || ev < 0.03 * price) return null;
+  if (!clean(...found, ev, sure, lossP, worth) || fee <= 0 || lossP === 0 || lossP > 60 || Math.abs(sure - ev) < 0.05 * ev || ev < 0.03 * price || sure < 0.65 * ev) return null;
   const f = factorsAt(r, 6);
   const dearer = sure < ev;
   const sg = (x: number) => (x < 0 ? `(${num(-x)})` : num(x));
   const worst = Math.min(...npv);
   return {
     prompt: {
-      text: `${c.firm}, ${c.weak}, wants to buy ${c.thing} for ${inr(price)}. After its running cost, the ${c.one} would bring ${inr(net)} at the end of each year in which it works. The trade association has asked the owners of ${num(seen)} such machines how long theirs lasted. The first table gives the replies. At the end the ${c.one} is worth nothing. Money costs ${r}% a year.\n\nThe maker offers a service contract for ${inr(fee)} a year, paid at the end of each year. It repairs or replaces the ${c.one}, so that it surely works for ${N} years, and no longer.\n\n(a) Find the net present value for each possible life, and the expected net present value without the contract.\n(b) What is the chance that the purchase loses money without the contract?\n(c) Find the net present value with the contract, and advise the firm.`,
+      text: `${c.firm}, ${c.weak}, wants to buy ${c.thing} for ${inr(price)}. After its running cost, the ${c.one} would bring ${inr(net)} at the end of each year in which it works. The trade association has asked the owners of ${num(seen)} such machines how long theirs lasted. The first table gives the replies. At the end the ${c.one} is worth nothing. Money costs ${r}% a year.\n\nThe maker offers a service contract for ${inr(fee)} a year, paid at the end of each year. It repairs or replaces the ${c.one}, so that it surely works for ${N} years, and no longer. With or without the contract, the firm would not buy a second ${c.one} afterwards.\n\n(a) Find the net present value for each possible life, and the expected net present value without the contract.\n(b) What is the chance that the purchase loses money without the contract?\n(c) Find the net present value with the contract, and advise the firm.`,
       tables: [
         { head: ['Life', 'Owners who gave this reply'], rows: lives.map((n, i) => [`${n} years`, num(at(found, i))]) },
         { caption: `Factors at ${r}%`, head: ['End of year', 'Factor', 'Sum up to this year'], rows: f.map((x, i) => [String(i + 1), f3(x), f3(sumAt(r, i + 1))]) },
@@ -74,7 +74,7 @@ function build(rng: Rng): DeskSheet | null {
         text: [
           '**Advice**',
           dearer
-            ? `**Buy the ${c.one}, and take the contract.** On average it costs ${inr(ev - sure)} more than going without. But ${sure > 0 ? 'the purchase then surely earns money' : 'the loss is then limited'}, while without it there is a chance of ${lossP}% to lose up to ${inr(-worst)}. For ${c.weak}, such a loss could be serious, and ${inr(ev - sure)} is a fair price for this safety. A large owner with many such machines could go without, since good and bad lives would balance out.`
+            ? `**Buy the ${c.one}, and take the contract.** On average it costs ${inr(ev - sure)} more than going without. But ${sure > 0 ? 'the purchase then surely earns money' : 'the loss is then limited'}, while without it there is a chance of ${lossP}% to lose up to ${inr(-worst)}. For ${c.weak}, such a loss could be serious, and ${inr(ev - sure)} is a price worth paying for this safety. A large owner with many such machines could go without, since good and bad lives would balance out.`
             : `**Buy the ${c.one}, and take the contract.** It is worth ${inr(sure - ev)} more than the expected value without it, and it takes away the chance of ${lossP}% to lose money. For ${c.weak}, both reasons point the same way.`,
           'Before signing, the firm should check:',
           '- **the maker:** a promise for five years is worth only as much as the firm that gives it;',

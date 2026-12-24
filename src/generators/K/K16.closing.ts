@@ -284,7 +284,7 @@ const easiestPrice = computedTextTemplate({
         conventions: ['Estimated cost of a unit = variable cost + fixed cost ÷ units.', 'Amounts are rounded to two decimal places.'],
         hints: ['At each price, find both the target cost and the estimated cost of a unit.', 'A higher volume brings down the fixed cost and the profit that one unit must carry.'],
         working: points.map((p) => ({ title: `Price ${rupees(p.price)}`, text: `Target ${rupees(p.price)} − ${dec(profit / p.units)} = ${dec(p.price - profit / p.units)}; estimate ${count(v)} + ${dec(fixed / p.units)} = ${dec(v + fixed / p.units)}; gap ${dec(v + fixed / p.units - p.price + profit / p.units)}` })),
-        explanation: `At ${name(best)} the design team has the least to close, ${rate(Math.round(at(gap, best) * 100) / 100)} a unit. Price and volume move the target cost and the estimated cost at the same time, so each price needs its own sum.`,
+        explanation: `At ${name(best)} the design team has the least to close, ${rate(Math.round(at(gap, best) * 100) / 100)} a unit. Price and volume move the target cost and the estimated cost at the same time, so each price needs its own sum. The price with the smallest gap for one unit need not be the one with the smallest gap for all units together, so look at the totals too before you choose.`,
         correct: name(best),
         errors: [0, 1, 2, 3].filter((i) => i !== best).map((i) =>
           i === 3 ? err(name(i), 'Went for the largest volume.', `More units spread the fixed cost, but the price has fallen faster. ${shown(i)}`, true)

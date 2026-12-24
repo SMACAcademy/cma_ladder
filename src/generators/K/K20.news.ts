@@ -274,8 +274,16 @@ const twoReports = computedTextTemplate({
     const pay: Pay = [[win, -lose], [0, 0]];
     const now = tidy(Math.max(0, (p * win - (100 - p) * lose) / 100));
     const one = (h: number, f: number, fee: number) => ({ h, f, fee, gross: tidy(withReport(pay, ps, [[h / 100, f / 100], [1 - h / 100, 1 - f / 100]])), go: (p * h * win - (100 - p) * f * lose) / 10000 });
-    const A = one(rng.pick([70, 80]), rng.pick([20, 30]), rng.step(20, 120, 10) * 1000);
-    const B = one(rng.pick([90, 95]), rng.pick([5, 10]), rng.step(90, 400, 10) * 1000);
+    // In about one case of five, both fees are higher than what the reports add.
+    const dear = rng.int(1, 5) === 1;
+    const priced = (h: number, f: number, fee: number) => {
+      const r = one(h, f, fee);
+      return dear ? { ...r, fee: Math.ceil(tidy(r.gross - now) / 10000) * 10000 + rng.step(10, 80, 10) * 1000 } : r;
+    };
+    const A = priced(rng.pick([70, 80]), rng.pick([20, 30]), rng.step(20, 120, 10) * 1000);
+    const B = priced(rng.pick([90, 95]), rng.pick([5, 10]), rng.step(90, 400, 10) * 1000);
+    if (dear !== (Math.max(A.gross - A.fee, B.gross - B.fee) <= now) || Math.min(A.gross, B.gross) - now < 30000 || B.fee <= A.fee) return null;
+
     const [na, nb] = [tidy(A.gross - A.fee - now), tidy(B.gross - B.fee - now)];
     if (!whole(now, na, nb) || [A, B].some((r) => Math.abs(r.gross - r.go) > 0.5) || Math.abs(na - nb) < 20000 || Math.min(Math.abs(na), Math.abs(nb)) < 10000) return null;
     const say = (n: string, x: number) => `${n}, which adds ${rupees(x)} after its fee`;
@@ -283,12 +291,21 @@ const twoReports = computedTextTemplate({
     const top = Math.max(na, nb);
     if (na > nb !== wanted) return null;
     const correct = top <= 0 ? none : na > nb ? say('Report A', na) : say('Report B', nb);
-    const slips = [
+    const freeA = err(say('Report A', tidy(A.gross - now)), 'Left out the fee.', `Report A costs ${rupees(A.fee)}.`);
+    const freeB = err(say('Report B', tidy(B.gross - now)), 'Left out the fee.', `Report B costs ${rupees(B.fee)}.`);
+    // “Neither” stands among the options in every case, so that its presence gives nothing away.
+    const slips = top <= 0 ? [
+      freeB,
+      freeA,
+      err('Report A, since it has the lower fee', 'Looked at the fees only.', `It adds ${rupees(tidy(A.gross - now))} and costs ${rupees(A.fee)}.`),
+    ] : [
       ...(na > 0 && correct !== say('Report A', na) ? [err(say('Report A', na), 'Took the cheaper report.', 'The dearer one errs less often, and this is worth more than the difference in the fee.')] : []),
       ...(nb > 0 && correct !== say('Report B', nb) ? [err(say('Report B', nb), 'Took the report that errs less often.', 'Its fee is higher by more than what the better news adds.')] : []),
-      err(say('Report B', tidy(B.gross - now)), 'Left out the fee.', `Report B costs ${rupees(B.fee)}.`),
-      err(say('Report A', tidy(A.gross - now)), 'Left out the fee.', `Report A costs ${rupees(A.fee)}.`),
-      ...(top > 0 ? [err(none, 'Stopped before the sums were done.', `The better report adds ${rupees(top)} after its fee.`)] : []),
+      ...(Math.min(na, nb) <= 0 ? [na > nb ? freeB : freeA] : []),
+      err(none, 'Stopped before the sums were done.', `The better report adds ${rupees(top)} after its fee.`),
+      na > nb ? freeA : freeB,
+      freeB,
+      freeA,
       ...(now > 0 ? [err(say('Report B', tidy(B.gross - B.fee)), 'Left out what the firm has without a report.', `Going ahead at once is already worth ${rupees(now)}.`)] : []),
     ].filter((e, i, xs) => e.value !== correct && !/−/.test(String(e.value)) && xs.findIndex((y) => y.value === e.value) === i).slice(0, 3);
     if (slips.length < 3) return null;
@@ -303,7 +320,7 @@ const twoReports = computedTextTemplate({
         line('Report A', A, na),
         line('Report B', B, nb),
       ],
-      explanation: top <= 0 ? 'Neither report earns its fee. The firm should decide without one.' : `${na > nb ? 'Report A' : 'Report B'} adds ${rupees(top)} after its fee. ${na > nb ? 'Better news is not always worth its higher price.' : 'The higher fee is paid back by fewer wrong decisions.'}`,
+      explanation: top <= 0 ? `Neither report earns its fee. The firm should ${now > 0 ? 'go ahead without one' : 'give the plan up'}, or ask for lower fees.` : `${na > nb ? 'Report A' : 'Report B'} adds ${rupees(top)} after its fee. ${na > nb ? 'Better news is not always worth its higher price.' : 'The higher fee is paid back by fewer wrong decisions.'}`,
       correct,
       errors: slips.map((e, i) => ({ value: e.value, mistake: e.mistake, why: e.why, ...(i === 0 ? { key: true as const } : {}) })),
     };

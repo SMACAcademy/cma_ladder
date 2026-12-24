@@ -109,7 +109,7 @@ const lesson: LessonBlock[] = [
   {
     type: 'why',
     md: [
-      '**Why is a report that is right in 75% of the cases not 75% safe?**',
+      '**75% of the good seasons get a good report. Why is a good report not 75% safe?**',
       'Count the boxes in the drawing. The weather office gave a good report on 30 of the 40 good seasons. But it also gave one on 12 of the 60 poor ones. So there are 42 good reports, and 30 of them belong to good seasons: 30 ÷ 42 = ' + p1(GOOD_REPORT.after[0] ?? 0) + '%. After a bad report it is 10 ÷ 58 = ' + p1(BAD_REPORT.after[0] ?? 0) + '%.',
       '',
       'The chance before the report, 40%, is called **prior**. The one after it is called **posterior** or revised. If good cases are rare, even a careful report is often a false alarm. The rule behind the count is **Bayes’ rule**: this kind of case with this report ÷ all cases with this report.',

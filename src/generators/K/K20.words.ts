@@ -155,10 +155,10 @@ const FAULTS: Scene[] = [
     why: 'A fresh tree starts today. Only later money belongs on it.',
   },
   {
-    stem: 'A drug must pass a test on safety (₹ 4 lakh, passed by 9 of 10) and one on effect (₹ 5 lakh, passed by 3 of 10). The laboratory always does the cheaper one first. What do you say?',
-    correct: 'The test on effect should come first, since it often saves the other one',
+    stem: 'A new glue must pass a test on smell (₹ 4 lakh, passed by 9 of 10) and one on strength (₹ 5 lakh, passed by 3 of 10). The laboratory always does the cheaper one first. What do you say?',
+    correct: 'The test on strength should come first, since it often saves the other one',
     wrong: [
-      err('The order is right, since the cheaper test should always come first', 'Used a rule of thumb.', 'Safety first costs 4 + 0.9 × 5 = ₹ 8.5 lakh, effect first 5 + 0.3 × 4 = ₹ 6.2 lakh.', true),
+      err('The order is right, since the cheaper test should always come first', 'Used a rule of thumb.', 'Smell first costs 4 + 0.9 × 5 = ₹ 8.5 lakh, strength first 5 + 0.3 × 4 = ₹ 6.2 lakh.', true),
       err('The order is of no importance, since both tests must be passed', 'Left out the saved test.', 'After a failure the second test is not done.'),
       err('Both tests should be done at once, since this gives the most news', 'Asked for news without use.', 'After one failure the other result changes nothing. This costs ₹ 9 lakh.'),
     ],

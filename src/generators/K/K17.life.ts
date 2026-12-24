@@ -211,11 +211,12 @@ const lifeMargin = figureTemplate({
       answer: share(net, s),
       errors: keyed(rng, [
         err(share(p, s), 'Left out what the reports leave out.', 'Development and the last costs belong to the life of the product.'),
-        err(share(net - before, s), 'Took development off twice.', 'It was paid once.'),
         err(share(at(profit, 2), at(sales, 2)), 'Took the best year for the whole life.', 'The other years earn less, and development is missing.'),
+        err(share(net + at(profit, 0), s), 'Took the loss of year 1 off once more.', 'The minus sign of year 1 has already brought the total down.'),
+        err(share(net - before, s), 'Took development off twice.', 'It was paid once.'),
         err(share(p - before, s), 'Left out the last costs.', 'They come after year 4, but the product causes them.'),
         err(share(net, s - at(sales, 0)), 'Left out the sales of the year with a loss.', 'All years belong to the life.'),
-      ], 3),
+      ]),
     };
   },
   check(q) {

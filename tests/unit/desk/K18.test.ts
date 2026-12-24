@@ -31,6 +31,7 @@ describe('worked by hand from the printed figures', () => {
       const parts = [/^3/, /^4/, /^5/, /^6/].map((x) => line(s, /each life/, x, 5));
       expect(Math.abs(parts.reduce((a, b) => a + b, 0) - c.ev!)).toBeLessThanOrEqual(2);
       expect(c.sure!).toBeGreaterThan(0);
+      expect(s.prompt.text).toContain('would not buy a second');
       seen.add(c.sure! > c.ev!);
     });
     expect(seen.size).toBe(2);
@@ -42,6 +43,8 @@ describe('worked by hand from the printed figures', () => {
       const c = values(s);
       const p = Number(/about \*\*(\d+)%/.exec(s.answer[3]!.text)![1]) / 100;
       expect(Math.abs(p - c.lose! / (c.lose! + c.win!))).toBeLessThanOrEqual(0.005);
+      // Waiting for the path to show is ruled out in the case.
+      expect(s.prompt.text).toContain('cannot wait');
       expect(line(s, /Thrifty make/, /^Gain/, 1)).toBe(-c.lose!);
       seen.add(/\*\*Buy the (\w+)/.exec(s.answer[4]!.text)![1]!);
     });

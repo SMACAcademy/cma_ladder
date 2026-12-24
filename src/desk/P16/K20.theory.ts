@@ -82,7 +82,7 @@ function build(rng: Rng): DeskSheet {
   const lower = (g: string) => `${g.charAt(0).toLowerCase()}${g.slice(1)}`;
   return {
     prompt: {
-      text: `${x.firm} plans ${x.plan}. It would begin with ${x.first}. After a year it would know ${x.shows}, and could then go on to ${x.second}. If things go badly, ${x.out}. It is also known that ${x.rival}.\n\nThe finance team has written this for the board:\n“We have looked at the first stage by itself. It makes a small loss, so it should not be started. For the second stage we do not know yet whether we will grow. So we have put down the average of growing and not growing. We have also charged the plan with ${x.spent}, which is paid for already. If the first stage goes badly, we lose all that was put in.”\n\n${a.ask}\n${b.ask}`,
+      text: `${x.firm} plans ${x.plan}. It would begin with ${x.first}. After a year it would know ${x.shows}, and could then go on to ${x.second}. If things go badly, ${x.out}. It is also known that ${x.rival}.\n\nThe finance team has written this for the board:\n“We have looked at the first stage by itself. It makes a small loss, so it should not be started. For the second stage we do not know yet whether we will grow. So we have put down the average of growing and not growing. We have also charged the plan with the cost of ${x.spent}, a bill that was paid last year. If the first stage goes badly, we lose all that was put in.”\n\n${a.ask}\n${b.ask}`,
     },
     conventions: ['Give each point two or three sentences and link it to the case. No figures are needed.'],
     checkpoints: [],
