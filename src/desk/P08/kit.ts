@@ -12,7 +12,8 @@ export const inr = (n: number): string => formatRupees(n);
 /** '1,20,000', for units and for the money column of an account. */
 export const num = (n: number): string => formatRupees(n).replace('₹ ', '');
 
-const FIRMS = ['Arunodaya Chemicals', 'Kesari Foods', 'Narmada Coatings', 'Sahyadri Products', 'Tapti Industries', 'Vaigai Oils', 'Ganga Polymers', 'Malwa Soaps', 'Indravati Paints', 'Kaveri Extracts'] as const;
+/** Names that say nothing of the trade, as each firm may make anything. */
+const FIRMS = ['Arunodaya Works', 'Kesari Enterprises', 'Narmada Products', 'Sahyadri Products', 'Tapti Industries', 'Vaigai Industries', 'Ganga Enterprises', 'Malwa Works', 'Indravati Industries', 'Kaveri Products'] as const;
 const MONTHS = ['April 2026', 'May 2026', 'June 2026', 'July 2026', 'August 2026', 'September 2026', 'October 2026', 'November 2026'] as const;
 export const pickFirm = (rng: Rng): string => rng.pick(FIRMS);
 export const pickMonth = (rng: Rng): string => rng.pick(MONTHS);
