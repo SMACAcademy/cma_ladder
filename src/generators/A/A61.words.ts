@@ -86,6 +86,7 @@ const OPERATIONS: Fact[] = [
   fact('On disposal of a non-integral operation, its translation reserve goes to profit and loss.', 'On disposal of a non-integral operation, its translation reserve goes to general reserve.', 'It is recognised in the same period as the gain or loss on disposal.'),
   fact('Income of a non-integral operation is translated at the rates on the transaction dates.', 'Income of a non-integral operation is translated at the opening rate.', 'An average of the period may be used in practice, if it is close to the actual rates.'),
   fact('A write-down of a foreign operation because of its losses is not a partial disposal.', 'A write-down of a foreign operation because of its losses is a partial disposal.', 'No part of the translation reserve is therefore taken to profit and loss.'),
+  fact('An ordinary dividend from a non-integral operation is not a disposal of it.', 'Every dividend from a non-integral operation is a partial disposal of it.', 'It would be part of a disposal only if it gave back some of the investment.'),
   fact('Goodwill on buying a non-integral operation is translated at the closing rate.', 'Goodwill on buying a non-integral operation keeps the rate of the day of purchase.', 'It is treated like the other assets of the operation.'),
 ];
 
@@ -129,6 +130,16 @@ const TWO_KINDS: Scene[] = [
       err('It goes to the capital reserve of the branch', 'Picked another reserve.', 'The reserve for translation differences is used.'),
     ],
     why: 'When an integral operation becomes non-integral, differences on its non-monetary assets at that date are taken to the translation reserve.',
+  },
+  {
+    stem: 'A non-integral operation abroad becomes integral from 1 April 2026. Its translation reserve has a credit balance of ₹ 6,00,000 on that day. What is done with this balance?',
+    correct: 'It stays in the reserve until the operation is disposed of',
+    wrong: [
+      err('It is taken to profit and loss on the date of the change', 'Treated a change of kind as a disposal.', 'Nothing has been sold. Only a disposal brings the balance to profit and loss.', true),
+      err('It is deducted from the book amount of the machines', 'Reworked the machines.', 'They keep their translated amounts of that day as their cost from then on.'),
+      err('It is moved to general reserve on the date of the change', 'Moved it to another reserve.', 'It has to be recognised as income on disposal, so it is kept apart until then.'),
+    ],
+    why: 'A change from non-integral to integral does not release the differences gathered so far. Later differences go to profit and loss.',
   },
   {
     stem: 'A company sells 30% of its non-integral operation abroad. The translation reserve for it has a credit balance of ₹ 10,00,000. What is done with the reserve?',
@@ -186,7 +197,7 @@ const COMPARE: Fact[] = [
 
 const TERMS: [string, string][] = [
   ['Closing rate', 'Exchange rate at the balance sheet date'],
-  ['Monetary items', 'Money held, and assets and liabilities to be received or paid in fixed sums of money'],
+  ['Monetary items', 'Money held, and claims or debts to be settled in fixed sums of money'],
   ['Reporting currency', 'Currency in which the financial statements are presented'],
   ['Integral foreign operation', 'Operation abroad whose activities are a part of those of the company itself'],
   ['Non-integral foreign operation', 'Operation abroad that largely runs its own business in its own currency'],

@@ -329,7 +329,7 @@ const premiumShare = figureTemplate({
       answer,
       errors: [
         err(x * p, 'Charged the whole premium at once.', 'It is spread over the life of the contract.', true),
-        err((x * p * b) / months, 'Took the share of the next year.', `Only ${a} month${a === 1 ? '' : 's'} of the contract fall in this year.`),
+        err((x * p * b) / months, 'Took the share of the next year.', `Only ${a} month${a === 1 ? '' : 's'} of the contract fall${a === 1 ? 's' : ''} in this year.`),
         err((x * p) / 2, 'Halved the premium between the two years.', 'It is spread by time.'),
         err((x * p) / 12 * a, 'Spread the premium over twelve months.', `The contract lasts ${months} months.`),
         err((x * p) / months / 2, 'Counted half a month only.', 'Count the whole months from the contract to 31 March.'),

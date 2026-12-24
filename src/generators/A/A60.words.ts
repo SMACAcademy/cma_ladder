@@ -10,6 +10,7 @@ const SCOPE: Fact[] = [
   fact('A machine held to be rented out to others is within property, plant and equipment.', 'A machine held to be rented out to others is outside property, plant and equipment.', 'Use in production, in administration or for rental to others all count.'),
   fact('An item is recognised when future benefits are probable and its cost can be measured reliably.', 'An item is recognised when it has been paid for in full and its owner holds the invoice.', 'Payment is not a test. Probable benefits and a reliable cost are the two tests.'),
   fact('A bearer plant, such as a tea bush, is accounted for under AS 10.', 'A bearer plant, such as a tea bush, is accounted for as stock under AS 2.', 'It bears produce for years and is hardly ever sold as produce itself. The leaves on it are outside AS 10.'),
+  fact('Dairy cows kept for their milk are within AS 10 for the present.', 'Dairy cows kept for their milk are outside AS 10, as plants alone are covered.', 'Until India has an accounting standard on agriculture, AS 10 covers livestock that meets its definition.'),
   fact('Wheat growing in a field is outside AS 10.', 'Wheat growing in a field is a bearer plant under AS 10.', 'An annual crop is harvested as produce, so it does not bear produce for more than twelve months.'),
   fact('A major spare that meets the definition of property, plant and equipment is capitalised.', 'A major spare is always stock, however long it will be used.', 'Spares, stand-by and servicing equipment are assets of this kind when they meet the definition, and stock when they do not.'),
   fact('Equipment bought to meet a pollution rule can be recognised as an asset.', 'Equipment bought to meet a pollution rule must be charged to expense.', 'Without it the other assets could not lawfully be used, so it brings benefits through them.'),
@@ -22,11 +23,13 @@ type Kind = 'ppe' | 'stock' | 'outside' | 'expense';
 const KINDS = {
   ppe: { label: 'Property, plant and equipment', means: 'These are tangible items kept for use for more than twelve months.' },
   stock: { label: 'Inventory under AS 2', means: 'Inventory is held for sale, or to be used up in making goods.' },
-  outside: { label: 'An asset that AS 10 leaves out', means: 'AS 10 leaves out wasting assets, biological assets other than bearer plants, and things that are not tangible.' },
+  outside: { label: 'An asset that AS 10 leaves out', means: 'AS 10 leaves out wasting assets, things that are not tangible, and living things other than bearer plants and livestock kept for use.' },
   expense: { label: 'An expense of the period', means: 'Day-to-day servicing keeps an asset going and creates no new one.' },
 } as const;
 const KIND_ITEMS: Item<Kind>[] = [
-  item('A dairy company owns 400 milch cows.', 'outside', 'ppe', 'Cows are biological assets, and only bearer plants among living things come under AS 10.'),
+  item('A dairy company owns 400 milch cows.', 'ppe', 'outside', 'The cows are kept for years for their milk. Until there is a standard on agriculture, AS 10 covers livestock that meets its definition.'),
+  item('An oil company carries forward what it has spent on the search for oil in a new field.', 'outside', 'ppe', 'Spending on the search for oil, gas and minerals is left out of AS 10, and so are the minerals.'),
+  item('A furniture maker buys the right to use a registered design for eight years.', 'outside', 'ppe', 'The right serves for years, but it is not tangible. AS 26 deals with it.'),
   item('A coffee grower owns bushes that will bear berries for 25 years.', 'ppe', 'outside', 'The bushes bear produce for many years and will not be sold as produce, so they are bearer plants.'),
   item('A company holds the right to extract limestone from a hill.', 'outside', 'ppe', 'Mineral rights are wasting assets, which AS 10 leaves out.'),
   item('A car dealer has 30 new cars in its showroom.', 'stock', 'ppe', 'The cars are held for sale in the ordinary course.'),
@@ -204,6 +207,7 @@ const COMPARE: Fact[] = [
   fact('A rise on revaluation goes direct to surplus under AS 10, and through other comprehensive income under Ind AS 16.', 'A rise on revaluation goes direct to surplus under Ind AS 16, and through other comprehensive income under AS 10.', 'Companies that follow AS do not present other comprehensive income.'),
   fact('AS 10 and Ind AS 16 both take the first estimate of dismantling cost into the cost of the asset.', 'Ind AS 16 takes the first estimate of dismantling cost into cost, while AS 10 forbids it.', 'The two agree on this point.'),
   fact('AS 10 and Ind AS 16 both measure an exchange with commercial substance at fair value, if it is reliable.', 'AS 10 measures every exchange at book amount, while Ind AS 16 measures it at fair value.', 'The present AS 10 has the same tests as Ind AS 16.'),
+  fact('Dairy cows come under AS 10 for the present, but under Ind AS 41 in the other set.', 'Dairy cows come under AS 10 for the present, and under Ind AS 16 in the other set.', 'Ind AS 41 deals with living animals. AS has no standard on agriculture as yet.'),
   fact('Under both sets, a new method of depreciation is a change in an estimate.', 'Under AS 10 a new method of depreciation is a change in policy, and under Ind AS 16 in an estimate.', 'Both look to the expected pattern of use and work forward.'),
   fact('Under both sets, a profit on sale of plant is not shown as revenue.', 'Under AS 10 a profit on sale of plant is shown as revenue, unlike Ind AS 16.', 'Revenue comes from ordinary activities. Assets let out and then sold as a routine are the exception.'),
 ];
@@ -304,7 +308,7 @@ const TERMS: [string, string][] = [
 ];
 
 export const wordTemplates: Template[] = [
-  classifyTemplate({ id: 'A60.what-kind-of-item', conceptId: 'c1', difficulty: 'easy', cats: KINDS, items: KIND_ITEMS, ask: 'How is this item classified under the Accounting Standards?', hints: ['Is it kept for use or for sale? Will it serve for more than twelve months?', 'Living things and minerals are mostly outside AS 10.'] }),
+  classifyTemplate({ id: 'A60.what-kind-of-item', conceptId: 'c1', difficulty: 'easy', cats: KINDS, items: KIND_ITEMS, ask: 'How is this item classified under the Accounting Standards?', hints: ['Is it kept for use or for sale? Will it serve for more than twelve months?', 'Is it tangible? If it is a living thing, is it kept for its yield or grown to be cut?'] }),
   factTemplate({ id: 'A60.true-scope', conceptId: 'c1', difficulty: 'medium', about: 'the assets that AS 10 covers', facts: SCOPE, hints: ['Think of use against sale, and of the two tests for recognition.'] }),
   classifyTemplate({ id: 'A60.part-of-cost-or-not', conceptId: 'c2', difficulty: 'easy', cats: TREATS, items: TREAT_ITEMS, ask: 'A company has bought a new machine. How is this item treated?', hints: ['Was it needed to bring the machine to its place and working condition?'] }),
   pickTemplate({

@@ -107,6 +107,34 @@ describe('A60 property, plant and equipment: templates', () => {
     }
   });
 
+  it('livestock kept for use is within AS 10, and exploration cost is not', () => {
+    // AS 10, footnote to the scope: livestock is covered until a standard on agriculture is issued.
+    const seen = new Map<string, string>();
+    for (let seed = 1; seed <= 300; seed++) {
+      const q = build<McqQuestion>(templates, 'A60.what-kind-of-item', seed);
+      for (const key of ['milch cows', 'search for oil', 'grows trees']) if (q.prompt.text.includes(key)) seen.set(key, answerOf(q));
+    }
+    expect(seen.get('milch cows')).toBe('Property, plant and equipment');
+    expect(seen.get('search for oil')).toBe('An asset that AS 10 leaves out');
+    expect(seen.get('grows trees')).toBe('An asset that AS 10 leaves out');
+    expect(JSON.stringify(pack.lesson)).toContain('Livestock kept for use, such as dairy cows, is in');
+  });
+
+  it('a second revaluation smaller than the first goes wholly to one place', () => {
+    let up = 0;
+    let down = 0;
+    for (let seed = 1; seed <= 400; seed++) {
+      const q = build<McqQuestion>(templates, 'A60.second-revaluation-of-land', seed);
+      const [cost, mid, last] = rs(q) as [number, number, number];
+      if ((mid - cost) * (last - cost) <= 0) continue;
+      expect(answerOf(q)).toBe(inr(last - mid));
+      if (mid > cost) { up++; expect(q.prompt.text).toMatch(/debited to revaluation surplus/); }
+      else { down++; expect(q.prompt.text).toMatch(/credited to the statement of profit and loss/); }
+    }
+    expect(up).toBeGreaterThan(20);
+    expect(down).toBeGreaterThan(20);
+  });
+
   it('both sides of the rules are asked', () => {
     const share = (id: string, re: RegExp) => Array.from({ length: 200 }, (_, i) => re.test(build<McqQuestion>(templates, id, i + 1).prompt.text)).filter(Boolean).length;
     for (const [id, re] of [['A60.cost-of-an-asset-taken-in-exchange', /lacks commercial/], ['A60.second-revaluation-of-land', /credited to the statement/], ['A60.second-revaluation-of-land', /charged to the statement/]] as const) {

@@ -279,14 +279,16 @@ const landTwice = figureTemplate({
     const cost = rng.step(20_00_000, 60_00_000, 1_00_000);
     const firstUp = rng.bool();
     const first = rng.step(2_00_000, 8_00_000, 50_000);
-    const second = first + rng.step(1_00_000, 7_00_000, 50_000);
+    // Now and then the second change is the smaller one, and all of it goes to the place of the first.
+    const whole = rng.int(1, 4) === 1;
+    const second = whole ? rng.step(1_00_000, 7_00_000, 50_000) : first + rng.step(1_00_000, 7_00_000, 50_000);
     const middle = cost + (firstUp ? first : -first);
     const last = middle + (firstUp ? -second : second);
     const over = second - first;
-    if (over === first || last < 5_00_000) return null;
+    if (Math.abs(over) === first || over === 0 || last < 5_00_000 || (whole && (second > first || second * 2 === first))) return null;
     // After a rise the fall uses up the surplus, then hits profit. After a fall the rise first restores profit.
-    const toPl = rng.bool();
-    const value = toPl === firstUp ? over : first;
+    const toPl = whole ? !firstUp : rng.bool();
+    const value = whole ? second : toPl === firstUp ? over : first;
     const ask = `${firstUp ? (toPl ? 'charged' : 'debited') : 'credited'} to ${toPl ? 'the statement of profit and loss' : 'revaluation surplus'}`;
     const why = firstUp ? 'A fall is set against the surplus of the same asset, and only the excess is charged to profit and loss.' : 'A rise is credited to profit and loss so far as it reverses the earlier fall, and only the excess goes to surplus.';
     return {
@@ -295,11 +297,15 @@ const landTwice = figureTemplate({
       working: [
         { title: 'Change of 2024', text: `${r(Math.max(cost, middle))} - ${r(Math.min(cost, middle))} = ${r(first)}, a ${firstUp ? 'rise credited to surplus' : 'fall charged to profit and loss'}` },
         { title: 'Change of 2027', text: `${r(Math.max(last, middle))} - ${r(Math.min(last, middle))} = ${r(second)}, a ${firstUp ? 'fall' : 'rise'}` },
-        { title: 'Split', text: `${r(first)} undoes the first change, through ${firstUp ? 'surplus' : 'profit and loss'}. The other ${r(over)} goes to ${firstUp ? 'profit and loss' : 'surplus'}.` },
+        { title: whole ? 'Place' : 'Split', text: whole ? `The change of 2027 is smaller than the first change. So all of it goes through ${firstUp ? 'surplus' : 'profit and loss'}, and ${r(-over)} of the first change is still not undone.` : `${r(first)} undoes the first change, through ${firstUp ? 'surplus' : 'profit and loss'}. The other ${r(over)} goes to ${firstUp ? 'profit and loss' : 'surplus'}.` },
       ],
       explanation: why,
       answer: value,
-      errors: [
+      errors: whole ? [
+        err(first, 'Undid the whole of the first change.', 'Only the change of 2027 is recorded in 2027, and it is the smaller one.', true),
+        err(-over, 'Took what is left of the first change.', 'That part stays where it is. The question asks what moved in 2027.'),
+        err(first + second, 'Added the two changes.', 'They run in opposite directions, and only the second is asked about.'),
+      ] : [
         err(second, 'Took the whole change of 2027 to one place.', why, true),
         err(value === over ? first : over, 'Exchanged the two parts.', why),
         err(first + second, 'Added the two changes.', 'They run in opposite directions, and only the second is asked about.'),
@@ -309,6 +315,8 @@ const landTwice = figureTemplate({
   check: (q) => {
     const [cost = NaN, middle = NaN, last = NaN] = amounts(q);
     const net = Math.abs(last - cost);
+    // The land has not come back to its cost, so the whole change has gone one way.
+    if ((last - cost) * (middle - cost) > 0) return Math.abs(last - middle);
     return /profit and loss/.test(q.prompt.text) === middle > cost ? net : Math.abs(middle - cost);
   },
 });
@@ -557,7 +565,7 @@ const gainOrLoss = computedTextTemplate({
         { title: 'Net proceeds', text: `${r(price)} - ${r(fee)} = ${r(price - fee)}` },
         { title: 'Result', text: `${r(price - fee)} against ${r(book)}: ${say(answer).toLowerCase()}` },
       ],
-      explanation: `${say(answer)} goes to profit and loss. A gain of this kind is not revenue.`,
+      explanation: `${say(answer)} goes to profit and loss.${price - fee > book ? ' A gain of this kind is not revenue.' : ''}`,
       correct: say(answer),
       errors,
     };

@@ -51,7 +51,7 @@ const checks: WrittenQuestion[] = [
   {
     conceptId: 'c5',
     difficulty: 'medium',
-    text: 'Land that cost ₹ 50,00,000 was written down to ₹ 44,00,000 in 2024. In 2027 its fair value is ₹ 53,00,000. How is the rise of ₹ 9,00,000 recorded?',
+    text: 'A company carries its land at revalued amounts. The land cost ₹ 50,00,000 and was written down to ₹ 44,00,000 in 2024. In 2027 its fair value is ₹ 53,00,000. How is the rise of ₹ 9,00,000 recorded?',
     hints: ['Where did the fall of 2024 go? Undo that first.'],
     working: 'The fall of ₹ 6,00,000 was charged to profit and loss. The rise first reverses it there. The other ₹ 3,00,000 is a rise above cost.',
     explanation: '₹ 6,00,000 is credited to profit and loss, and ₹ 3,00,000 to revaluation surplus.',
@@ -70,7 +70,7 @@ const lesson: LessonBlock[] = [
     type: 'text',
     md: [
       '**Things a company keeps and uses**',
-      'AS 10 deals with **property, plant and equipment**: tangible items held for use in production, for letting out or for administration, and expected to be used for more than twelve months. Goods for sale are stock. Investments, minerals and most living things have rules elsewhere. A **bearer plant**, such as a tea bush or a rubber tree, is in, because it yields produce year after year. The leaves on it are not.',
+      'AS 10 deals with **property, plant and equipment**: tangible items held for use in production, for letting out or for administration, and expected to be used for more than twelve months. Goods for sale are stock. Investments, minerals and growing crops are left out. A **bearer plant**, such as a tea bush or a rubber tree, is in, because it yields produce year after year. The leaves on it are not. Livestock kept for use, such as dairy cows, is in as well, until India has an accounting standard on agriculture.',
       '',
       'An item enters the books when two tests are met: benefits from it are **probable**, and its cost can be measured **reliably**. The same tests decide about later spending:',
       '- Oiling, cleaning and small repairs are **expenses**.',
@@ -136,6 +136,7 @@ const lesson: LessonBlock[] = [
       rows: [
         ['Rise on revaluation', 'Direct to revaluation surplus', 'Through other comprehensive income to surplus'],
         ['Assets held for disposal', 'In AS 10: lower of carrying amount and net realisable value', 'In Ind AS 105, for assets held for sale'],
+        ['Livestock kept for use', 'In AS 10, until there is a standard on agriculture', 'In Ind AS 41'],
         ['Significant parts', 'Depreciated separately', 'The same'],
         ['Exchange with commercial substance', 'Fair value, if reliable', 'The same'],
         ['Dismantling cost', 'Present value in cost; unwinding to profit and loss', 'The same'],

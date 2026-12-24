@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { pack } from '@/content/A/A59.pack';
 import type { McqQuestion } from '@/content/types';
 import { templates } from '@/generators/A/A59';
-import { build, n, rs, templateSuite } from './C01.suite';
+import { answerOf, build, n, rs, templateSuite } from './C01.suite';
 import { intermediateChecks } from './C22.kit';
 
 const col = (q: McqQuestion, i = 1) => (q.prompt.tables?.[0]?.rows ?? []).map((x) => n(x[i]));
@@ -46,6 +46,16 @@ describe('A59 GAAP, accounting standards and AS 1: templates', () => {
     },
   });
   intermediateChecks(templates, pack);
+
+  it('insurers have a date for Ind AS, and a listing under way counts', () => {
+    const lesson = JSON.stringify(pack.lesson);
+    expect(lesson).toContain('["Insurer","Any","1 April 2026, or a year later if the regulator has agreed"]');
+    expect(lesson).toContain('Shares or debt securities, in India or abroad, already listed or in the process of being listed');
+    expect(lesson).toContain('Not allowed by Ind AS 1');
+    const right = new Set(Array.from({ length: 300 }, (_, i) => answerOf(build<McqQuestion>(templates, 'A59.true-road-map', i + 1))));
+    expect(right).toContain('Insurers apply Ind AS from 1 April 2026, or a year later if their regulator has agreed.');
+    expect(right).toContain('Insurers do not yet have a date from which to apply Ind AS.');
+  });
 
   it('the company that applies Ind AS comes in by listing in some questions and by net worth in others', () => {
     const board = Array.from({ length: 100 }, (_, i) => rows(build<McqQuestion>(templates, 'A59.which-company-applies-ind-as', i + 1)).some((x) => x[1]?.startsWith('Main board'))).filter(Boolean).length;

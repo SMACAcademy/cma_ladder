@@ -151,7 +151,7 @@ const lesson: LessonBlock[] = [
 const card = cardMaker(T);
 
 const cards = [
-  card('c1', 'Monetary items under AS 11', 'Money held, and assets and liabilities to be received or paid in fixed or determinable sums of money.', 'Debtors, creditors, loans, bank balances in dollars.', 'Including stock because it will soon be sold.'),
+  card('c1', 'Monetary items under AS 11', 'Money held, and claims or debts to be settled in fixed or determinable sums of money.', 'Debtors, creditors, loans, bank balances in dollars.', 'Including stock because it will soon be sold.'),
   card('c1', 'Imported machine carried at cost: which rate?', 'The rate on the date of purchase, always. The closing rate is not used.', 'US$ 20,000 at ₹ 86 stays at ₹ 17,20,000.', 'Restating it as the dollar rises.'),
   card('c1', 'Imported stock at net realisable value: which rate?', 'The rate of the day on which that value was found. Compare it in rupees with cost at the purchase rate.', 'Cost ₹ 1,76,000, realisable ₹ 1,71,000: show ₹ 1,71,000.', 'Comparing the two in dollars.'),
   card('c2', 'First recording of a foreign currency purchase', 'At the rate on the date of the transaction. An average for a week or month will do if rates move little.', 'US$ 60,000 × ₹ 88 = ₹ 52,80,000.', 'Waiting for the rate on payment.'),
@@ -268,7 +268,7 @@ const ladder = [
 
 const glossary = [
   { term: 'Closing rate', definition: 'The exchange rate at the balance sheet date.' },
-  { term: 'Monetary items', definition: 'Money held, and assets and liabilities to be received or paid in fixed or determinable amounts of money.' },
+  { term: 'Monetary items', definition: 'Money held, and claims or debts to be settled in fixed or determinable amounts of money.' },
   { term: 'Exchange difference', definition: 'The change in rupees of the same number of units of foreign currency, because the rate has changed.' },
   { term: 'Forward contract', definition: 'An agreement to exchange two currencies on a future date at a rate fixed today.' },
   { term: 'Forward premium', definition: 'The excess of the forward rate over the exchange rate on the day the contract is made.' },
