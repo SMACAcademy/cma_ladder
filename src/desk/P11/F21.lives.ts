@@ -21,7 +21,7 @@ function build(rng: Rng): DeskSheet | null {
   const [ex, ey] = [rng.step(10_000, 40_000, 10_000), rng.step(10_000, 60_000, 10_000)];
   const [pvX, pvY] = [tidy(px + rx * aX - ex * f(n)), tidy(py + ry * aY - ey * f(m))];
   const [yearX, yearY] = [Math.round(pvX / aX), Math.round(pvY / aY)];
-  const chain = pvX * sum(starts.map(f));
+  const chain = tidy(pvX * sum(starts.map(f)));
   if (rx === ry || !clean(pvX, pvY, Math.round(chain)) || Math.abs(yearX - yearY) < 2500 || Math.sign(chain - pvY) !== Math.sign(yearX - yearY) || Math.abs(chain - pvY) < 5000) return null;
   const winner = yearX < yearY ? 'X' : 'Y';
   const trap = pvX < pvY && winner === 'Y';
@@ -84,7 +84,7 @@ function verify(s: DeskSheet): boolean {
   const [pvX, pvY] = [cell(0, 1) + cell(1, 1) * aX - cell(2, 1) * f(n), cell(0, 2) + cell(1, 2) * aY - cell(2, 2) * f(m)];
   let chain = pvX;
   for (let y = n; y < m; y += n) chain += pvX * f(y);
-  return agrees(s, { pvX, pvY, yearX: Math.round(pvX / aX), yearY: Math.round(pvY / aY), chain: Math.round(chain) });
+  return agrees(s, { pvX, pvY, yearX: Math.round(pvX / aX), yearY: Math.round(pvY / aY), chain: Math.round(tidy(chain)) });
 }
 
 export const livesUnit = unitsFor('F21')(3, 'A short life against a long one', 'Present value of costs, equivalent annual cost, a common life, and what they take for granted', { build, verify });
