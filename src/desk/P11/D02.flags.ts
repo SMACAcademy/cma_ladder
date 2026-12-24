@@ -57,7 +57,7 @@ function build(rng: Rng): DeskSheet | null {
         ])],
       },
       { text: `Rule ${best} is better by ${inr(Math.abs(a.gain - b.gain))}. ${why}\nThe difference between Rule ${best} and Rule ${other} holds for these costs only. If a check became dearer, the loose rule would gain ground.` },
-      { text: `**(d) Beyond the figures**\nThe figures leave out the goodwill of honest customers whose payments are held up: ${num(a.alarm)} of them under Rule A and ${num(b.alarm)} under Rule B. A flag is a reason to look, not a proof. Under both rules a part of the flags are honest payments, so nobody should be accused before the check.` },
+      { text: `**(d) Beyond the figures**\nThe figures leave out the goodwill of honest customers whose payments are held up: ${num(a.alarm)} of them under Rule A and ${num(b.alarm)} under Rule B. A flag is a reason to look, not a proof. Under both rules some of the payments flagged are honest, so nobody should be accused before the check.` },
     ],
     guide: [
       step(1, `Frauds flagged: ${num(a.hit)} and ${num(b.hit)}`),

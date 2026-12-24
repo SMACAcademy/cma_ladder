@@ -86,13 +86,13 @@ const lesson: LessonBlock[] = [
     type: 'text',
     md: [
       '**Classifying data for safety**',
-      'Not all data need the strongest lock. A firm lists what it holds, decides on a few levels, puts the data under them, protects each level, and checks from time to time whether this still fits. Common levels are **low risk** (open to the public), **moderate risk** (for use inside) and **high risk** (a leak would do grave harm). A file can be classified',
+      'Not all data need the strongest lock. A firm finds out what data it holds, where they lie and which laws apply. It then writes a policy with a few levels, puts the data under them, protects each level, and checks from time to time whether this still fits. Common levels are **low risk** (public), **moderate risk** (for use inside) and **high risk** (confidential: a leak would do grave harm). A file can be classified',
       '- by **content**: a program reads it, for example to find card numbers,',
       '- by **context**: where, when or by which program it was made,',
       '- by **user**: a person who knows the file marks it.',
       '',
       '**What finance does with processed data**',
-      'It measures risk, catches fraud and odd entries, divides customers into **segments**, fits a service to one person, estimates future figures, and trades by program (**algorithmic trading**). Such a program follows its rule fast, also when the rule is wrong. So it can lose money fast as well.',
+      'It measures risk (**risk analytics**), catches fraud and odd entries (**anomaly detection**), divides customers into **segments**, fits a service to one person, estimates future figures (**predictive analytics**), acts while a payment is still under way (**real-time analytics**), and trades by program (**algorithmic trading**). A trading program follows its rule fast, also when the rule is wrong. So it can lose money fast as well.',
     ].join('\n'),
   },
   {
@@ -142,6 +142,9 @@ const lesson: LessonBlock[] = [
   {
     type: 'text',
     md: [
+      '**Organising data**',
+      'Raw data are hard to read. Organising puts them into an order in which facts can be found and compared: by classes, in a frequency table, or in a chart.',
+      '',
       '**Reading a distribution**',
       'A **distribution** shows how often each value comes up: where the centre lies, how far the values spread, and whether one side has a long tail. A count is **discrete**, since it takes whole values only. A time or a weight is **continuous**.',
       '',
@@ -177,6 +180,8 @@ const cards = [
   card('c3', 'Three bases of classification', 'Content: what is in the file. Context: where, when or how it was made. User: a person marks it.', 'Card numbers found; payroll folder; author’s mark.', 'Calling a rule about the folder “by content”.'),
   card('c3', 'Levels of risk', 'Low: open to the public. Moderate: for use inside. High: a leak would do grave harm.', 'Price list; office phone list; customers’ PINs.', 'So many levels that nobody can tell them apart.'),
   card('c3', 'Can the class of data change?', 'Yes. It is reviewed from time to time.', 'Results are secret until announced.', 'Locking for ever what is long public.'),
+  card('c3', 'Steps in classifying data', 'Find out what is held, where, and under which laws; write a policy with levels; put the data under them; protect each level; review.', 'A bank lists its files before it writes a rule.', 'Writing rules for data that nobody has listed.'),
+  card('c4', 'Ways to organise data', 'By classes, in a frequency table, or in a chart.', 'Bills by kind of expense; a table of ages; a histogram.', 'Expecting new facts from it. It only makes facts easy to see.'),
   card('c4', 'Distribution', 'The pattern that shows how often each value, or group of values, comes up.', 'Most incomes modest, a few very high.', 'Looking at the mean alone.'),
   card('c4', 'Discrete or continuous?', 'A count takes whole values: discrete. A time or a weight can take any value in a range: continuous.', '3 defaults; a wait of 3.62 minutes.', 'Using the normal for a count without a thought.'),
   card('c5', 'Segmentation or personal service?', 'Segmentation forms groups that behave alike. A personal service fits one customer.', 'Five types of savers; a message to Meena.', 'Calling every message to customers personal.'),

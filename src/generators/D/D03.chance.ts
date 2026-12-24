@@ -355,7 +355,7 @@ const normal = figureTemplate({
 const DIST: Fact[] = [
   fact('In a normal distribution, about 68% of the values lie within one standard deviation of the mean.', 'In a normal distribution, all values lie within one standard deviation of the mean.', 'About 95% lie within two, and about 99.7% within three.'),
   fact('The normal distribution is symmetrical, so its mean and median are equal.', 'In the normal distribution the mean lies above the median.', 'Half of the area lies on each side of the centre.'),
-  fact('The chi-square distribution takes no value below zero and leans to the right.', 'The chi-square distribution is symmetrical around zero.', 'It is a sum of squares, and squares are not negative.'),
+  fact('The chi-square distribution takes no value below zero and has its long tail on the right.', 'The chi-square distribution is symmetrical around zero.', 'It is a sum of squares, and squares are not negative.'),
   fact('The binomial distribution needs the same chance in every trial.', 'In the binomial distribution the chance changes from trial to trial.', 'If items are not put back into a small group, the chance changes, and the hypergeometric fits instead.'),
   fact('In the hypergeometric distribution the chance changes, since items are not put back.', 'In the hypergeometric distribution the chance is the same at every draw.', 'Each item drawn leaves a smaller group behind.'),
   fact('In a Poisson distribution the mean and the variance are equal.', 'In a Poisson distribution the variance is always zero.', 'One figure, the average rate, settles the whole distribution.'),
@@ -365,6 +365,6 @@ const DIST: Fact[] = [
   fact('A share price that follows the lognormal distribution cannot fall below zero.', 'A lognormal variable can take any value below zero.', 'Only positive numbers have a logarithm.'),
   fact('Before a distribution is used, the data should be compared with it.', 'Financial data are normal, so there is no need to look at them first.', 'Returns on shares, for example, often have more extreme values than the normal bell allows.'),
 ];
-const dist = statementsTemplate({ id: 'D03.statements-on-distributions', conceptId: 'c7', difficulty: 'complex', about: 'distributions', facts: DIST, hints: ['Symmetrical or leaning? Same chance or changing? Below zero or not?'] });
+const dist = statementsTemplate({ id: 'D03.statements-on-distributions', conceptId: 'c7', difficulty: 'complex', about: 'distributions', facts: DIST, hints: ['Symmetrical or with a long tail? Same chance or changing? Below zero or not?'] });
 
 export const chanceTemplates: Template[] = [count, binomial, spread, geometric, poisson, hyper, measure, normal, dist].map((t) => twoMarks(t as Template) as Template);

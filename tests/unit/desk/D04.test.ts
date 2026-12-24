@@ -23,13 +23,19 @@ describe('cleaning in a case', () => {
   it('five steps, four checks asked for and answered, over all cases', () => {
     const firms = new Set<string>();
     const checks = new Set<string>();
+    const last = new Set<string>();
     sweep(units[1]!, (s) => {
+      // Part (d) asks for the raw data or for the benefits, and the answer and the guide keep to the one asked.
+      const gain = /two benefits/.test(s.prompt.text);
+      expect(/Benefits of clean data/.test(s.answer[3]!.text)).toBe(gain);
+      expect(/first benefit/.test(s.guide.at(-2)!.text)).toBe(gain);
+      last.add(String(gain));
       expect(s.answer[0]!.tables![0]!.rows).toHaveLength(5);
       const rows = s.answer[1]!.tables![0]!.rows;
       expect(rows).toHaveLength(4);
       for (const r of rows) checks.add(r[0]!);
       firms.add(s.prompt.text.split(' ')[0]!);
     });
-    expect([firms.size, checks.size]).toEqual([4, 6]);
+    expect([firms.size, checks.size, last.size]).toEqual([4, 6, 2]);
   });
 });

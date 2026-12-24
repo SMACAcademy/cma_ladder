@@ -47,4 +47,24 @@ describe('D02 doubt and ethics: templates', () => {
       }
     }
   });
+
+  it('where ownership is broken, the use is open, so transparency is not broken as well', () => {
+    const seen = new Set<string>();
+    for (let seed = 1; seed <= 300; seed++) {
+      const q = build<McqQuestion>(templates, 'D02.which-principle-is-broken', seed);
+      expect(q.prompt.text).not.toMatch(/housing society’s register|bank statements as class examples|without their leave/);
+      for (const m of q.prompt.text.match(/says openly|tells its users|puts up a notice/g) ?? []) {
+        seen.add(m);
+        expect(answerOf(q)).toMatch(/owner/i);
+      }
+    }
+    expect(seen.size).toBe(3);
+  });
+
+  it('the lesson gives the three stages of the Act, and says that the rights begin in May 2027', () => {
+    const text = JSON.stringify(pack);
+    expect(text).toMatch(/set up the Board apply since November 2025/);
+    expect(text).toMatch(/Consent Managers since November 2026/);
+    expect(text).toMatch(/main duties and rights begin in \*\*May 2027\*\*/);
+  });
 });

@@ -54,4 +54,27 @@ describe('D04 cleaning and validation: templates', () => {
     expect(mean(full)).toBeCloseTo(mean(got), 9);
     expect(sd(full)).toBeLessThan(sd(got));
   });
+
+  it('answers are entered before the averages, and the averages before the gaps are filled', () => {
+    const chain = [/^Ask the customers/, /^Enter the answers/, /^Work out the average income/, /^Put the average/, /^Mark the incomes/];
+    let seen = 0;
+    for (let seed = 1; seed <= 200; seed++) {
+      const q = build<McqQuestion>(templates, 'D04.order-of-cleaning', seed);
+      if (!/fill gaps in the incomes/.test(q.prompt.text)) continue;
+      seen++;
+      const line = Object.fromEntries([...q.prompt.text.matchAll(/^([PQRS])\. (.+)$/gm)].map((m) => [m[1], m[2]!]));
+      const places = answerOf(q).split(', ').map((l) => chain.findIndex((r) => r.test(line[l]!)));
+      expect(places).not.toContain(-1);
+      expect(places).toEqual([...places].sort((a, b) => a - b));
+    }
+    expect(seen).toBeGreaterThan(0);
+  });
+
+  it('no entry hides its fault in a letter that looks like a digit', () => {
+    for (let seed = 1; seed <= 200; seed++) {
+      const q = build<McqQuestion>(templates, 'D04.which-entry-is-refused', seed);
+      if (!/PIN code/.test(q.prompt.text)) continue;
+      for (const o of q.options) expect(o.text).not.toMatch(/[lIO]/);
+    }
+  });
 });

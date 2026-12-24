@@ -33,7 +33,7 @@ const phase = classifyTemplate({
     care: { label: 'Care of the records', means: 'This phase looks after the finished records: access rights, classification and upkeep.' },
     review: { label: 'Evaluation', means: 'This phase judges the finished project and draws lessons for the next one.' },
   },
-  conventions: ['The six phases are: justification, assessment, planning, digitisation activities, care of the records, evaluation.'],
+  conventions: ['The six phases are: justification, assessment, planning, digitisation activities, care of the records, evaluation. Assessment finds out which records to take and what they need. Planning settles the method, the standards and the dates.'],
   ask: 'To which phase of a digitisation project does this work belong?',
   hints: ['Is it before the decision, before the start, during the work, or after it?'],
   items: [
@@ -180,7 +180,7 @@ const CHAINS: Chain[] = [
   { scene: 'A factory wants fewer faulty castings.', steps: ['Record the faults found on each casting', 'Bring all names for one fault to a single name', 'Count how often each named fault occurs', 'Tell the foundry head which fault is the commonest', 'Change the mould that causes the commonest fault'], why: 'Faults can be counted only when one fault has one name, and only the count shows which mould to change.' },
   { scene: 'A bus company wants to decide on Sunday services.', steps: ['Collect ticket data from every bus', 'Fill in the route number where the machine left it blank', 'Find the passengers on each route on Sundays', 'Report routes with very few Sunday passengers to the board', 'End the Sunday buses that the board picks from the report'], why: 'A ticket without a route cannot be counted for a route, and the board chooses from the report.' },
   { scene: 'A college wants to help students before they fail.', steps: ['Gather attendance and test marks from the teachers', 'Match the names, so that each student has one record', 'Pick out from the matched records those with low marks and many absences', 'Send the names picked out to their tutors', 'Hold extra classes for the students whom the tutors confirm'], why: 'Both facts must stand in one record before students can be picked out, and the tutors can confirm only names they have been sent.' },
-  { scene: 'A courier firm wants to know why parcels come back.', steps: ['Have drivers note a reason for every parcel returned', 'Remove test parcels sent by the office itself', 'Count the returns under each reason, leaving the test parcels out', 'Present the count to the operations head', 'Ask customers for a phone number, since the count shows most were not at home'], why: 'The count must be free of test parcels, and the new rule rests on what the count shows.' },
+  { scene: 'A courier firm wants to know why parcels come back.', steps: ['Have drivers note a reason for every parcel returned', 'Strike the test parcels of the office out of the drivers’ notes', 'Count the returns under each reason, leaving the test parcels out', 'Present the count to the operations head', 'Ask customers for a phone number, since the count shows most were not at home'], why: 'The count must be free of test parcels, and the new rule rests on what the count shows.' },
 ];
 const order = orderTemplate({ id: 'D01.order-from-data-to-decision', conceptId: 'c7', difficulty: 'complex', chains: CHAINS, hints: ['Which step cannot begin before another has been finished?'] });
 

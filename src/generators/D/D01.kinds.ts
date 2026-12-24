@@ -114,7 +114,8 @@ const KINDS: Fact[] = [
   fact('Free text can give useful facts for a study of a company.', 'Text is of no use in the study of a company, since it cannot be added up.', 'The directors’ discussion of results often explains what the figures cannot.'),
   fact('A photograph of a bill is unstructured until its date and amount are read into fields.', 'A photograph of a bill is structured data, since the bill has an amount on it.', 'A computer cannot search the picture by amount before the amount is taken out of it.'),
   fact('The number of defects is discrete, and the length of a rod is continuous.', 'The number of defects is continuous, and the length of a rod is discrete.', 'Defects are counted in whole steps. A length can take any value in a range.'),
-  fact('An e-mail is partly structured: it has fields for sender and date, and a body of free text.', 'An e-mail is fully structured, down to the last word of its body.', 'The fields can be sorted like a table. The body has no fixed layout.'),
+  fact('An e-mail is semi-structured: it has fields for sender and date, and a body of free text.', 'An e-mail is fully structured, down to the last word of its body.', 'The fields can be sorted like a table. The body has no fixed layout.'),
+  fact('A file in which tags name each item, such as XML, is semi-structured.', 'A file in which tags name each item, such as XML, is unstructured.', 'The tags show what each item is, but the items need not stand in fixed rows and columns.'),
   fact('Structured data are easier to search and add up than unstructured data.', 'Unstructured data are easier to search and add up than structured data.', 'In a table every fact has a known place.'),
   fact('A chart or a map is graphic data.', 'A chart or a map cannot be counted as data.', 'Facts can be stored as pictures as well as in figures and words.'),
   fact('An amount in rupees is treated as continuous in most studies, though it moves in steps of a paisa.', 'An amount in rupees is qualitative data, since it stands for the worth of a thing.', 'It is a number that can be added and compared, and its steps are too small to matter.'),
@@ -143,7 +144,7 @@ const scale = classifyTemplate({
     item('Risk class of a loan: low, medium or high', 'ordinal', 'interval', 'The classes have an order, but nobody can say that the gaps are equal.'),
     item('Stars that guests give to a hotel, from one to five', 'ordinal', 'interval', 'More stars are better. The step from one to two need not equal that from four to five.'),
     item('Temperature of an oven in degrees Celsius', 'interval', 'ratio', 'The gaps are equal, but 0 °C does not mean that there is no heat.'),
-    item('Calendar year in which a firm was set up', 'interval', 'ratio', 'Years are equal steps, but the year 0 is not the beginning of time.'),
+    item('Calendar year in which a firm was set up', 'interval', 'ratio', 'Years are equal steps, but people only agreed on the point from which they are counted.'),
     item('Time of day at which a machine stopped, by the clock', 'interval', 'ratio', 'Hours are equal steps, but midnight is only a point from which people count.'),
     item('Yearly sales of a shop in rupees', 'ratio', 'interval', 'Zero means no sales, and ₹ 10 lakh is twice ₹ 5 lakh.'),
     item('Weight of a parcel', 'ratio', 'interval', 'Zero means no weight, so 4 kg is twice 2 kg.'),
@@ -153,7 +154,7 @@ const scale = classifyTemplate({
 
 const SCALES: Fact[] = [
   fact('30 °C is 10 degrees warmer than 20 °C, but it is not “one and a half times as hot”.', '30 °C is one and a half times as hot as 20 °C.', 'Zero on the Celsius scale is only an agreed point, so ratios have no meaning on it.'),
-  fact('A profit of ₹ 6 lakh is three times a profit of ₹ 2 lakh.', 'Nobody can say how many times one profit is of another, as money has no true zero.', 'Rupees are on a ratio scale: zero rupees means no profit at all.'),
+  fact('Sales of ₹ 6 lakh are three times sales of ₹ 2 lakh.', 'Nobody can say how many times one sales figure is of another, as money has no true zero.', 'Rupees are on a ratio scale: zero rupees means no sales at all.'),
   fact('A median can be found for ranks such as low, medium and high.', 'A median cannot be found for ranks such as low, medium and high.', 'The median needs an order and nothing more.'),
   fact('For names such as the type of payment, the mode is the only average that has a meaning.', 'For names such as the type of payment, the mean is the best average.', 'Names can be counted, so the commonest one is known. They cannot be added.'),
   fact('An average of star ratings treats the steps between stars as equal, which is an assumption.', 'An average of star ratings is exact, because the steps between stars are known to be equal.', 'Ratings are ordinal. People may see a wide gap between four and five stars, and a small one between two and three.'),
@@ -183,7 +184,7 @@ const quality = classifyTemplate({
   hints: ['Is a value wrong, missing, impossible, contradictory, late, out of reach or beside the point?'],
   items: [
     item('A clerk typed ₹ 5,400 for a bill of ₹ 4,500. Nothing else is wrong.', 'accuracy', 'valid', 'The amount is possible, but it is not the amount on the bill.'),
-    item('The register says that 240 bags came in. The weighbridge and a fresh count both show 204.', 'accuracy', 'complete', 'The recorded figure does not agree with the facts.'),
+    item('A storekeeper notes 240 bags on the only record of a delivery. The lorry brought 204.', 'accuracy', 'complete', 'The recorded figure does not agree with the facts.'),
     item('One customer in five has no phone number on file, although a number was asked for.', 'complete', 'relevant', 'Values that should be there are missing.'),
     item('The sales file for June holds 24 days. The shop was open on 30.', 'complete', 'timely', 'Six days of records are missing.'),
     item('One branch writes “Tamil Nadu”, another “TN” and a third “T. Nadu” for the same state.', 'consistent', 'accuracy', 'All three mean the same, but a computer counts three states.'),

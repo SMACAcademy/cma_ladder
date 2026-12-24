@@ -115,7 +115,7 @@ const HOUSES: House[] = [
     house: 'Vindhya Bank', what: 'has 2 lakh loan files on paper in three stores',
     reasons: ['Officers in several branches can open the same file at the same time.', 'A file is found in seconds once it is indexed by name and loan number.', 'Copies kept elsewhere bring the files back after a fire or flood.', 'The rent of three stores can be saved.'],
     does: {
-      Justification: 'compare the saving in rent and search time with the cost, and weigh the risks', Assessment: 'choose the live loans first, and leave out files that may soon be destroyed; list the scanners and staff needed', Planning: 'decide between own staff and an agency, fix the image quality and the dates', 'Digitisation activities': 'scan, check, correct, label with loan number and date, check a sample again, and store',
+      Justification: 'compare the saving in rent and search time with the cost, and weigh the risks', Assessment: 'choose the live loans first, and leave out closed loans whose papers need not be kept much longer; list the scanners and staff needed', Planning: 'decide between own staff and an agency, fix the image quality and the dates', 'Digitisation activities': 'scan, check, correct, label with loan number and date, check a sample again, and store',
       'Care of the records': 'let only loan staff open the files, and keep back-ups', Evaluation: 'compare search time and cost with what was promised, and note lessons',
     },
     risks: [['Private details of borrowers may leak', 'limit and record access, and encrypt the files'], ['Blurred scans may be found only after the paper is gone', 'keep the paper until the second check is over']],

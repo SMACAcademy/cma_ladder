@@ -34,15 +34,31 @@ const CASES: Case[] = [
   },
 ];
 const TRAITS = ['**Valid**: the data follow the rules set for them.', '**Accurate**: they agree with the facts.', '**Complete**: nothing that is needed is missing.', '**Consistent**: no part contradicts another.'];
+/** Part (d): one of two questions, with its answer and the two points marked. */
+const LAST = [
+  {
+    ask: 'Why should the raw data be kept, and the changes written down?',
+    title: 'Raw data and a log',
+    text: 'A correction may turn out to be wrong, and then the raw data are the only way back. The log shows others what was changed and why, so that they can judge the result and repeat the work.',
+    marks: ['raw data as the way back if a correction is wrong', 'the log lets others judge and repeat the work'],
+  },
+  {
+    ask: 'State two benefits that clean data will bring to the firm.',
+    title: 'Benefits of clean data',
+    text: 'Decisions rest on figures that can be trusted, and nobody loses time in arguing about them. Errors that are counted by source also show where the entry of data has to be improved.',
+    marks: ['first benefit, such as sounder and quicker decisions', 'second benefit, such as a view of where errors arise, or fewer complaints'],
+  },
+] as const;
 const KEYS = Object.keys(MEANS) as Check[];
 
 function build(rng: Rng): DeskSheet {
   const x = rng.pick(CASES);
   const out = rng.shuffle([...KEYS]).slice(0, 2);
+  const last = rng.pick(LAST);
   const chosen = KEYS.filter((k) => !out.includes(k));
   return {
     prompt: {
-      text: `${x.firm} ${x.what}. It wants to use the data to ${x.use}.\n\n(a) Describe five steps by which the data can be cleaned, and give an example from this case for each. (3 marks)\n(b) Explain these validation checks, with an example of each that suits the firm: ${chosen.map((c) => c.toLowerCase()).join(', ')}. (2 marks)\n(c) State four marks of good data. (1 mark)\n(d) Why should the raw data be kept, and the changes written down? (1 mark)`,
+      text: `${x.firm} ${x.what}. It wants to use the data to ${x.use}.\n\n(a) Describe five steps by which the data can be cleaned, and give an example from this case for each. (3 marks)\n(b) Explain these validation checks, with an example of each that suits the firm: ${chosen.map((c) => c.toLowerCase()).join(', ')}. (2 marks)\n(c) State four marks of good data. (1 mark)\n(d) ${last.ask} (1 mark)`,
     },
     conventions: ['The steps in (a) may be given in another order, if each still has what it needs.'],
     checkpoints: [],
@@ -50,15 +66,14 @@ function build(rng: Rng): DeskSheet {
       { text: '**(a) Five steps of cleaning**', tables: [{ caption: `Cleaning the data of ${x.firm}`, head: ['Step', 'In this case'], rows: STEPS.map((s, i) => [`${i + 1}. ${s}`, x.does[i as 0]]) }] },
       { text: '**(b) Validation checks**', tables: [{ caption: 'Checks at entry', head: ['Check', 'Question', 'Example'], rows: chosen.map((c) => [c, MEANS[c], x.checks[c]]) }] },
       { text: `**(c) Marks of good data**\n${numbered(TRAITS)}` },
-      { text: '**(d) Raw data and a log**\nA correction may turn out to be wrong, and then the raw data are the only way back. The log shows others what was changed and why, so that they can judge the result and repeat the work.' },
+      { text: `**(d) ${last.title}**\n${last.text}` },
     ],
     guide: [
       ...halves(STEPS.map((s) => `Part (a): ${s.charAt(0).toLowerCase()}${s.slice(1)}, with an example`)),
       step(0.5, 'Part (a): the examples come from the case and not from a list learnt by heart'),
       ...halves(chosen.map((c) => `Part (b): ${c.toLowerCase()} check explained, with an example`)),
       step(1, 'Part (c): four marks of good data, half a mark for two'),
-      step(0.5, 'Part (d): raw data as the way back if a correction is wrong'),
-      step(0.5, 'Part (d): the log lets others judge and repeat the work'),
+      ...halves(last.marks.map((m) => `Part (d): ${m}`)),
     ],
     watch: ['An outlier is looked into first. It is removed only if it is wrong or does not belong to the question.', 'A check shows that an entry is possible. It does not show that it is true.', 'Other examples earn the marks if they fit the firm.'],
   };
@@ -69,7 +84,8 @@ function verify(s: DeskSheet): boolean {
   if (x === undefined) return false;
   const [a, b] = [0, 1].map((i) => s.answer[i]?.tables?.[0]?.rows ?? []) as [string[][], string[][]];
   const asked = (/suits the firm: ([^.]+)\./.exec(s.prompt.text)?.[1] ?? '').split(', ');
-  return a.length === 5 && a.every((r, i) => r[1] === x.does[i as 0]) && asked.length === 4 && b.every((r, i) => (r[0] ?? '').toLowerCase() === asked[i] && r[2] === x.checks[r[0] as Check]) && answers(s, TRAITS);
+  const last = LAST.find((l) => s.prompt.text.includes(l.ask));
+  return last !== undefined && (s.answer[3]?.text ?? '').includes(last.text) && a.length === 5 && a.every((r, i) => r[1] === x.does[i as 0]) && asked.length === 4 && b.every((r, i) => (r[0] ?? '').toLowerCase() === asked[i] && r[2] === x.checks[r[0] as Check]) && answers(s, TRAITS);
 }
 
-export const cleaningUnit = unitsFor('D04')(2, 'Theory: cleaning the data of a firm', 'Five steps with examples, four validation checks, marks of good data, and why to keep the raw data', { build, verify });
+export const cleaningUnit = unitsFor('D04')(2, 'Theory: cleaning the data of a firm', 'Five steps with examples, four validation checks, marks of good data, and the reason or the gain', { build, verify });

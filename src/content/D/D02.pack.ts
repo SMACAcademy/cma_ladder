@@ -45,7 +45,7 @@ const checks: WrittenQuestion[] = [
       ['It rises to 95%', 'Took the share of frauds caught for the share of flags that are right.', 'The two are measured on different groups.', 'key'],
       'It falls to about 11%',
       ['It stays at about 18%', 'Took no notice of the false alarms.', 'They have doubled, while the frauds caught have hardly risen.'],
-      ['It rises to about 23%', 'Thought that a stricter rule must be right more often.', 'A stricter rule also flags more honest payments.'],
+      ['It rises to about 23%', 'Added the five more frauds to the old 18%.', 'A stricter rule also flags more honest payments, and these pull the share down.'],
     ],
   },
   {
@@ -151,12 +151,14 @@ const lesson: LessonBlock[] = [
     md: [
       '**The law in India**',
       'The **Digital Personal Data Protection Act, 2023** protects data about individuals, held in digital form. Its main terms are:',
-      '- **Data Principal**: the individual to whom the data relate. For a child, this includes the parents or the lawful guardian.',
+      '- **Data Principal**: the individual to whom the data relate. For a child, this includes the parents or the lawful guardian, and for a person with disability the lawful guardian who acts for that person.',
       '- **Data Fiduciary**: the one who decides why and how the data are processed.',
       '- **Data Processor**: one who processes them on behalf of a Data Fiduciary.',
       '- **Consent Manager**: a body registered with the Data Protection Board, through which people give, review and withdraw consent in one place.',
       '',
-      'The Act comes into force in stages, and this is the position in December 2026. The definitions and the provisions on the Board apply since November 2025, and those on registering Consent Managers since November 2026. The main duties, such as notice, consent, security and the rights of Data Principals, begin in **May 2027**.',
+      'The Act comes into force in stages, and this is the position in December 2026. The definitions and the provisions that set up the Board apply since November 2025, and those on registering Consent Managers since November 2026. The main duties and rights begin in **May 2027**:',
+      '- A **Data Fiduciary** must give notice, obtain consent, keep the data secure and report a breach.',
+      '- A **Data Principal** may ask what is held, have it corrected or erased, complain, and name somebody to act after death or incapacity.',
       '',
       'Under these provisions personal data may be processed with consent, or for certain legitimate uses that the Act lists. So consent is the main ground, but not the only one.',
     ].join('\n'),
@@ -193,6 +195,7 @@ const cards = [
   card('c6', 'De-identification', 'Taking out or replacing what points to a person, so that groups can be studied.', 'Numbers for names, years for birth dates.', 'Thinking that removing names is always enough.'),
   card('c6', 'Encryption and access rights', 'Encryption makes data unreadable without a key. Access rights let each person open only what the work needs.', 'A scrambled disk; kitchen staff see the diet list only.', 'Relying on one safeguard.'),
   card('c7', 'Data Principal, Data Fiduciary, Data Processor', 'The individual the data relate to; the one who decides why and how they are processed; one who processes on the Fiduciary’s behalf.', 'Employee; employer; payroll agency.', 'Calling the agency the Fiduciary because it holds the file.'),
+  card('c7', 'Rights of a Data Principal', 'To know what is held and how it is used, to have it corrected or erased, to have complaints dealt with, and to name somebody to act after death or incapacity.', 'A customer asks a shop to erase an old address.', 'Thinking that they apply already. They begin in May 2027.'),
   card('c7', 'Is the data protection Act fully in force?', 'In December 2026 not yet. It comes in stages, and the main duties and rights begin in May 2027.', 'Definitions and Board: since November 2025.', 'Quoting all its duties as if they applied already.'),
 ];
 

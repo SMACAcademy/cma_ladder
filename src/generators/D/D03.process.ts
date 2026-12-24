@@ -29,7 +29,7 @@ const way = classifyTemplate({
     item('Letters of a society are typed on a typewriter and copied on a hand press.', 'machine', 'hand', 'Simple machines help with writing and copying.'),
     item('A payroll program works out the wages of all 3,000 workers on the last night of the month.', 'batch', 'real', 'The entries of the month are worked through together at a set time.'),
     item('A power company collects meter readings for 30 days and prints all bills in one run.', 'batch', 'real', 'The bills are made together, not one by one as readings come in.'),
-    item('All cheques received in the day are cleared by the computer at 6 p.m.', 'batch', 'real', 'The cheques wait and are then dealt with together.'),
+    item('The receipts of the day wait in a file, and the computer posts them all to the ledger at 6 p.m.', 'batch', 'real', 'The receipts wait and are then dealt with together.'),
     item('A cash machine checks the balance and reduces it as the notes come out.', 'real', 'batch', 'The balance is up to date at every moment.'),
     item('A railway site marks a seat as taken the moment a ticket is paid for.', 'real', 'batch', 'If it waited, the same seat could be sold twice.'),
     item('The till of a shop lowers the stock figure in the system with every pack scanned.', 'real', 'batch', 'Each sale changes the record at once.'),
@@ -74,7 +74,7 @@ const job = classifyTemplate({
     item('Debtors are listed from the largest balance to the smallest.', 'sort', 'group', 'The balances are put in order of size.'),
     item('Vouchers are arranged by date.', 'sort', 'group', 'The vouchers are put in order of time.'),
     item('The 9,000 sales of a shop in May are reduced to a total and an average.', 'summary', 'aggregate', 'Many entries of one set become two figures.'),
-    item('A register of 400 loans is boiled down to five lines for the board.', 'summary', 'report', 'The detail is reduced to its main points.'),
+    item('A register of 400 loans is boiled down to five totals.', 'summary', 'aggregate', 'The detail is reduced to its main points.'),
     item('Files from 30 branches are brought together into one file for the head office.', 'aggregate', 'summary', 'Data from several places come together.'),
     item('Figures from the bank, the stores and the payroll are joined in one table.', 'aggregate', 'summary', 'Several sources are combined.'),
     item('An accountant finds that costs rise whenever a certain machine stops.', 'analyse', 'summary', 'A pattern and a likely cause are looked for.'),
@@ -108,7 +108,7 @@ const TOTALS: Scene[] = [
     why: 'Bills in the order of their due dates show at the top what has to be paid first.',
   },
   {
-    stem: 'A report shows total wages of ₹ 48 lakh, although the true figure is ₹ 42 lakh. One worker was entered with 1,000 hours in place of 100. Which function failed?',
+    stem: 'A report shows total wages of ₹ 42.9 lakh, although the true figure is ₹ 42 lakh. One worker was entered with 1,000 hours in place of 100. Which function failed?',
     correct: 'Validation',
     wrong: [
       err('Reporting', 'Blamed the last step.', 'The report shows faithfully what it was given.', true),
@@ -264,7 +264,7 @@ const CHAINS: Chain[] = [
   { scene: 'A college wants to know its unpaid fees by course.', steps: ['Take in the receipts of every counter', 'Throw out receipts that were entered twice', 'Set the receipts that remain against the fees due from each student', 'Add up the unpaid amounts by course', 'Send the totals to the heads of the courses'], why: 'Double receipts must go before amounts are compared, and the totals rest on the amounts found unpaid.' },
   { scene: 'A dairy pays its farmers by the quality of the milk.', steps: ['Test a sample of each can', 'Note the fat found in the sample beside the farmer’s name', 'Give each can a grade by the fat noted', 'Work out the pay from litres and grade', 'Pay the farmers and hand them a slip that shows the pay'], why: 'The grade follows from the test, the pay from the grade, and the slip shows the pay.' },
   { scene: 'A chain of shops wants to reward its ten best cashiers.', steps: ['Collect the records of all tills', 'Remove training entries from the records', 'Work out for each cashier the errors per 1,000 bills that remain', 'Arrange the cashiers by this rate', 'Invite the first ten on the list'], why: 'Training entries would spoil the rate, and the list can be drawn up only from the rates.' },
-  { scene: 'A society wants to print a directory of its members.', steps: ['Ask each member for name, trade and phone number', 'Correct numbers that have too few digits', 'Group the members by trade', 'Within each trade, arrange them by name', 'Print the pages and post them'], why: 'Numbers must be right before printing, and the order by name is made inside the trades, so the trades come first.' },
+  { scene: 'A society wants to print a directory of its members.', steps: ['Ask each member for name, trade and phone number', 'Give each trade one name, where members wrote it in several ways', 'Group the members by these trade names', 'Within each trade, arrange them by name', 'Print the pages and post them'], why: 'Members of one trade come together only when the trade has one name, the order by name is made inside the trades, and pages are printed when the order stands.' },
 ];
 const order = orderTemplate({ id: 'D03.order-of-processing-steps', conceptId: 'c4', difficulty: 'complex', chains: CHAINS, hints: ['Which step uses the result of another?'] });
 

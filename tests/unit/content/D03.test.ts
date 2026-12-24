@@ -62,4 +62,26 @@ describe('D03 processing and distributions: templates', () => {
       expect(new Set(Array.from({ length: 200 }, (_, i) => answerOf(build<McqQuestion>(templates, id, i + 1)))).size, id).toBe(many);
     }
   });
+
+  it('one name for each trade comes before the grouping by trade', () => {
+    let seen = 0;
+    for (let seed = 1; seed <= 200; seed++) {
+      const q = build<McqQuestion>(templates, 'D03.order-of-processing-steps', seed);
+      const line = Object.fromEntries([...q.prompt.text.matchAll(/^([PQRS])\. (.+)$/gm)].map((m) => [m[1], m[2]!]));
+      const order = answerOf(q).split(', ').map((l) => line[l]!);
+      const [name, group] = [order.findIndex((s) => /^Give each trade one name/.test(s)), order.findIndex((s) => /^Group the members/.test(s))];
+      expect(q.prompt.text).not.toMatch(/too few digits/);
+      if (name >= 0 && group >= 0) { seen++; expect(name).toBeLessThan(group); }
+    }
+    expect(seen).toBeGreaterThan(0);
+  });
+
+  it('900 hours too many explain the wages that are too high', () => {
+    const texts = templates.flatMap((t) => Array.from({ length: 60 }, (_, i) => build<McqQuestion>(templates, t.id, i + 1).prompt.text)).filter((s) => /1,000 hours in place of 100/.test(s));
+    expect(texts.length).toBeGreaterThan(0);
+    for (const s of texts) {
+      const [wrong, right] = [...s.matchAll(/₹ ([\d.]+) lakh/g)].map((m) => Number(m[1])) as [number, number];
+      expect(((wrong - right) * 100_000) / 900).toBeCloseTo(100, 6);
+    }
+  });
 });

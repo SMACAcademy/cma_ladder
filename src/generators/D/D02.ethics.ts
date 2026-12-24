@@ -27,9 +27,9 @@ const principle = classifyTemplate({
   ask: 'Which principle of data ethics is most clearly broken?',
   hints: ['Was permission missing, was something hidden, did somebody else see it, was the aim bad, or was the result bad?'],
   items: [
-    item('A firm copies phone numbers from a housing society’s register, without asking anybody, to send offers.', 'own', 'open', 'The numbers belong to the people, and nobody asked them.'),
-    item('A trainer uses clients’ bank statements as class examples. The clients were never asked.', 'own', 'private', 'The statements are the clients’, and their permission was needed first.'),
-    item('A shop puts customers’ photos in its advertisement without their leave.', 'own', 'intent', 'A photo of a person may be used only with permission.'),
+    item('A firm says openly that it saves the number of everybody who phones it, to send offers. It asks nobody whether they agree.', 'own', 'open', 'The use is no secret, but the numbers belong to the callers, and nobody asked them.'),
+    item('An app tells its users that it copies their list of contacts, but gives them no way to say no.', 'own', 'open', 'The users know of the copying, but nobody asked for their permission.'),
+    item('A shop puts up a notice that it photographs each buyer for its own files. Buyers who object are photographed all the same.', 'own', 'intent', 'A photo of a person belongs to that person, and permission was refused.'),
     item('Users agree to give their location “to improve the service”. Nobody tells them that it is also sold to advertisers.', 'open', 'own', 'Permission was asked, but the real use was hidden.'),
     item('A website follows what visitors do on other sites. It does not say so anywhere.', 'open', 'private', 'People are not told what is being collected.'),
     item('An app changes the use of its members’ data and mentions it to no one.', 'open', 'intent', 'Members agreed to the old use and do not know of the new one.'),
