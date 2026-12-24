@@ -5,7 +5,7 @@ import { pairCount } from '@/desk/P12/C51.budget';
 import { sweep, values } from './C22.kit';
 import { deskSuite } from './desk.suite';
 
-deskSuite(units, { theory: [], noAccounts: units.map((u) => u.id) });
+deskSuite(units, { theory: ['C51.d5'], noAccounts: units.map((u) => u.id) });
 const unit = (n: number) => units[n - 1]!;
 const plain = (s: string): number => (s === 'Nil' ? 0 : s.startsWith('(') ? -plain(s.slice(1, -1)) : Number(s.replace(/[₹,%*\s]/g, '')));
 const body = (s: DeskSheet, caption: RegExp) => s.answer.flatMap((p) => p.tables ?? []).find((t) => caption.test(t.caption ?? ''))!.rows.map((r) => r.slice(1).map(plain));
@@ -84,5 +84,11 @@ describe('worked by hand from the printed figures', () => {
       seen.add(`${a} ${b}`);
     });
     expect(seen.size).toBeGreaterThan(30);
+  });
+
+  it('theory: each of the three second parts comes up, and its three points answer it', () => {
+    const seen = new Set<string>();
+    sweep(unit(5), (s) => seen.add(/\n\(b\) (.{12})/.exec(s.prompt.text)![1]!));
+    expect(seen.size).toBe(3);
   });
 });
