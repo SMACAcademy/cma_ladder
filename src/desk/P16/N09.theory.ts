@@ -58,7 +58,7 @@ const mistakes = (x: Scene): Part => ({
     `**One number for two events.** ${cap(x.wrong[0])}. ${x.harm} Each event needs its own random numbers. Only if one event really causes the other may they be tied together, and then by a rule from the records.`,
     `**Different numbers for each plan.** ${cap(x.wrong[1])}. One plan may simply have met easier days, so luck and plan cannot be told apart. Both plans must be run on the same numbers.`,
     `**Far too few runs.** ${cap(x.wrong[2])}. The average of so few cases depends on luck. Some hundred or thousand are needed. The error falls only with the square root of their number, so four times the runs halve it.`,
-    `**No validation.** ${cap(x.wrong[3])}, far more than the model gives. A model that cannot repeat the present state will not foretell a new one. The rules and chances must be mended until the present plan comes out about right.`,
+    `**No validation.** ${cap(x.wrong[3])}, far more than the model gives. A model that cannot repeat the present state will not foretell a new one. The model must be mended until the present plan comes out about right.`,
   ],
   guide: ['One number used for two events, with harm and cure', 'Other random numbers for the second plan, with harm and cure', 'Too few runs, with harm and cure', 'Gap between model and records ignored, with harm and cure'],
 });

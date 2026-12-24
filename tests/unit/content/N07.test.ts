@@ -122,6 +122,14 @@ describe('N07 games with a saddle point: templates', () => {
     }
   });
 
+  it('limits of the value: the question asks for those of the best fixed choices, as wider ones hold too', () => {
+    for (const q of many('N07.limits-of-the-value')) expect(q.prompt.text).toContain('follow from these two choices');
+  });
+
+  it('a note on a wrong kind of game speaks of that kind and not of the case', () => {
+    for (const q of many('N07.kind-of-game')) expect(JSON.stringify(q)).not.toMatch(/"Here (there are|more than|only one)/);
+  });
+
   it('answers do not favour one row, one column or one verdict', () => {
     for (const [id, names] of [['N07.maximin-choice', rows], ['N07.minimax-choice', cols], ['N07.choice-of-the-side-that-pays', rows], ['N07.row-to-strike-out', rows], ['N07.column-to-strike-out', cols]] as const) {
       const places = many(id).map((q) => names(q).indexOf(answerOf(q)));

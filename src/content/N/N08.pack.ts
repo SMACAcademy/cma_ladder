@@ -92,7 +92,7 @@ const lesson: LessonBlock[] = [
     md: [
       'The table shows what **Rasila** gains from Amrit, in tens of customers a day.',
       '',
-      '**Odds.** Take the difference between the two figures of each row. Then **change them over**: the difference of one row is the odds of the **other** row. Do the same with the columns.',
+      '**Odds.** This is also called the arithmetic method. Take the difference between the two figures of each row. Then **change them over**: the difference of one row is the odds of the **other** row. Do the same with the columns.',
       '',
       '**Shares of Rasila:** mango 3 ÷ (3 + 7) = 30%, sugarcane 7 ÷ 10 = 70%.',
       '**Shares of Amrit:** lemon 4 ÷ (4 + 6) = 40%, orange 6 ÷ 10 = 60%.',
@@ -175,7 +175,7 @@ const card = cardMaker(T);
 
 const cards = [
   card('c1', 'Mixed strategy', 'Two or more choices are taken in fixed shares, and chance picks one for each play.', 'Mango juice on 30% of the days, sugarcane on 70%, by a draw each morning.', 'Taking the choices in a fixed order.'),
-  card('c1', 'When does a player mix choices in a game?', 'When there is no saddle point, so maximin and minimax differ.', 'Maximin 5, minimax 8: mix.', 'Mixing although the game has a saddle point.'),
+  card('c1', 'When does a player mix choices in a game?', 'When there is no saddle point, so maximin and minimax differ. As a rule, both sides then mix.', 'Maximin 5, minimax 8: mix.', 'Mixing although the game has a saddle point.'),
   card('c1', 'What may the rival know about a mixed strategy?', 'The shares may be known. The choice of the single play must not.', 'Amrit knows the 30%, but not today’s juice.', 'Keeping the shares secret and running a fixed order.'),
   card('c1', 'Value of a game without a saddle point', 'An average over many plays. It lies between maximin and minimax.', 'Between 5 and 8: here 6.2.', 'Expecting it from each play.'),
   card('c2', 'Method of odds', 'For a two by two game without a saddle point: take the difference in each row and change the two over. Do the same with the columns.', 'Differences 7 and 3 give odds of 3 and 7.', 'Leaving each difference in its own row.'),
@@ -303,7 +303,7 @@ const ladder = [
 const glossary = [
   { term: 'Mixed strategy', definition: 'Choices taken by chance in fixed shares.' },
   { term: 'Share of a choice', definition: 'The chance with which a player takes this choice in one play.' },
-  { term: 'Odds', definition: 'The two differences in a two by two table, changed over, from which the shares follow.' },
+  { term: 'Odds', definition: 'The two differences in a two by two table, changed over, from which the shares follow. The method of odds is also called the arithmetic method.' },
   { term: 'Expected pay-off', definition: 'The average pay-off over many plays, with the shares as weights.' },
   { term: 'Probabilistic game', definition: 'A game without a saddle point, in which chance picks the choice of each play.' },
   { term: 'Lower edge', definition: 'The lowest line at each share, for a row player with two choices. Also called the lower envelope.' },

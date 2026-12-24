@@ -73,7 +73,7 @@ describe('N09 simulation: templates', () => {
         return owed;
       },
       'N09.runs-for-a-smaller-error': (q) => { const [big, small] = rs(q) as [number, number]; return find(q, /After (\d+) runs/) * (big / small) ** 2; },
-      'N09.error-of-an-average': (q) => { const n = find(q, /of (\d+) runs/); const e = rs(q)[1]! / Math.sqrt(n); return `₹ ${e.toLocaleString('en-IN')}`; },
+      'N09.error-of-an-average': (q) => { const n = num(/of ([\d,]+) runs/.exec(q.prompt.text)![1]!); const e = rs(q)[1]! / Math.sqrt(n); return `₹ ${e.toLocaleString('en-IN')}`; },
     },
   });
   intermediateChecks(templates, pack);
@@ -88,6 +88,13 @@ describe('N09 simulation: templates', () => {
       expect(q.prompt.tables!.length - 1, t.id).toBe(last.rows.length);
       for (let k = 0; k < last.rows.length; k++) expect(pile(q, k), `${t.id} ${k}`).toHaveLength(100);
     }
+  });
+
+  it('shares of runs: whole sentences for both forms of the question', () => {
+    const text = many('N09.chance-from-many-runs').map((q) => JSON.stringify(q)).join('\n');
+    expect(text).not.toMatch(/(runs|lines|that) hits/);
+    expect(text).toContain('end in a loss, or');
+    expect(text).toContain('earn more than this mark, or');
   });
 
   it('cheapest booking: small, middle and large bookings all win', () => {

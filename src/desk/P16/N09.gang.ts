@@ -8,7 +8,7 @@ import { INDEPENDENT, SHARING, add, at, bothRuns, chanceTable, drawEvent, drawUn
 
 const YARDS = [
   { firm: 'Annadata Grain Depot', does: 'unloads trucks of grain', one: 'truck', many: 'trucks', team: 'gang', done: 'unloaded', why: 'the number of loaders who turn up', cost: 'pays the truck owner', soft: 'Truck owners who wait too often will deliver elsewhere, and rain can spoil open loads.' },
-  { firm: 'Sagarika Boat Works', does: 'repairs fishing boats', one: 'boat', many: 'boats', team: 'crew', done: 'repaired', why: 'the weather on the slip', cost: 'grants the owner a rebate', soft: 'A boat on land catches no fish. Owners talk, and a rival yard is near.' },
+  { firm: 'Sagarika Boat Works', does: 'repairs fishing boats', one: 'boat', many: 'boats', team: 'crew', done: 'repaired', why: 'the weather on the slip', cost: 'grants the owner a rebate of', soft: 'A boat on land catches no fish. Owners talk, and a rival yard is near.' },
   { firm: 'Himgiri Bus Depot', does: 'overhauls buses', one: 'bus', many: 'buses', team: 'shift', done: 'overhauled', why: 'the spare parts at hand', cost: 'hires a bus in its place for', soft: 'Hired buses are older, and passengers have complained about them.' },
   { firm: 'Vaibhav Container Yard', does: 'checks containers', one: 'container', many: 'containers', team: 'team', done: 'checked', why: 'the length of the lists', cost: 'pays the shipper', soft: 'A container that misses its ship waits a week, and this cost is not in the figures.' },
 ] as const;
@@ -62,7 +62,7 @@ function build(rng: Rng): DeskSheet | null {
       { text: `Nights of waiting: **${n2}**. Unused capacity: **${spare}**.\nThe random numbers must be the same so that both plans meet the same busy and slack days. Otherwise nobody could tell whether a gap comes from the helpers or from an easier run.` },
       {
         text: '**(d) Costs of ten days**',
-        tables: [{ head: ['Cost (₹)', 'Without helpers', 'With helpers'], rows: [[`Waiting: ${n1} and ${n2} nights at ${num(night)}`, num(cost1), num(n2 * night)], [`Hire: 10 days at ${num(hire)}`, '—', num(10 * hire)], ['**Total**', `**${num(cost1)}**`, `**${num(cost2)}**`]] }],
+        tables: [{ head: ['Cost (₹)', 'Without helpers', 'With helpers'], rows: [[`Waiting: ${n1} and ${n2} ${n2 === 1 ? 'night' : 'nights'} at ${num(night)}`, num(cost1), num(n2 * night)], [`Hire: 10 days at ${num(hire)}`, '—', num(10 * hire)], ['**Total**', `**${num(cost1)}**`, `**${num(cost2)}**`]] }],
       },
       { text: `In these ten days, the plan **${cheaper ? 'with' : 'without'}** helpers is cheaper by ${inr(Math.abs(cost1 - cost2))}. The costs of the present ${k.team} are the same in both plans and are left out.` },
       { text: `**(e) Break-even**\nThe helpers save ${n1} − ${n2} = ${n1 - n2} nights and cost ${inr(10 * hire)}.\n${inr(10 * hire)} ÷ ${n1 - n2} = **${inr(even)}** per night. The true cost is ${inr(night)}, which is ${cheaper ? 'above' : 'below'} this.` },
@@ -75,7 +75,7 @@ function build(rng: Rng): DeskSheet | null {
       step(0.5, 'Ranges for both events'),
       step(0.5, 'Capacity and arrivals of the ten days looked up'),
       step(1, `Ten days without helpers, with the waiting work carried over: ${n1} nights`),
-      step(1, `Ten days with helpers on the same arrivals: ${n2} nights`),
+      step(1, `Ten days with helpers on the same arrivals: ${n2} ${n2 === 1 ? 'night' : 'nights'}`),
       step(0.5, 'Reason for the same random numbers'),
       step(1, `Costs of ${inr(cost1)} and ${inr(cost2)}`),
       step(0.5, `Break-even of ${inr(even)} per night`),

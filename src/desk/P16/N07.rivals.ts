@@ -150,7 +150,7 @@ function buildDominance(rng: Rng): DeskSheet | null {
       { text: `**(a) Dominance**\n${p.A} wants high figures, so a lower row goes. ${p.B} pays the figures, so a higher column goes.\n${lines.join('\n')}` },
       { text: `**(b) Best plans and value**\nOne cell is left: **${R}** for ${p.A} against **${C}** for ${p.B}. The value of the game is **${sg(v)}**, in ₹ lakh a quarter for ${p.A}.\nCheck in the full table:`, tables: [solvedTable(side, m)] },
       { text: `Maximin = minimax = ${sg(v)}, at the same cell. Dominance has not changed the value.` },
-      { text: `**(c) Four quarters**\nBefore the cost: 4 × ₹ ${v} lakh = **₹ ${year} lakh**\nAfter the cost: ₹ ${year} lakh − 4 × ₹ ${cost} lakh = **₹ ${net} lakh**\nThe best plan is the same with and without the cost only if every plan of ${p.A} costs about the same. If not, the cost of each plan must first be taken off its row.` },
+      { text: `**(c) Four quarters**\nBefore the cost: 4 × ₹ ${v} lakh = **₹ ${year} lakh**\nAfter the cost: ₹ ${year} lakh − 4 × ₹ ${cost} lakh = **₹ ${net} lakh**\nThe best plan is sure to stay the best after the cost only if every plan of ${p.A} costs the same. If not, the cost of each plan must first be taken off its row.` },
     ],
     guide: [
       step(1, 'Right direction: lower rows go, higher columns go'),

@@ -2,7 +2,7 @@
 import { Fraction } from '@/engine/math/fraction';
 import { otherSide, part, reduceGame, saddles, solveTwo, solveTwoColumns, solveTwoRows, type Mixed, type PayOffs } from '@/engine/operations/games';
 import type { Rng } from '../rng';
-import { at, drawGame, noTies } from './N07.shared';
+import { at, drawGame, noTies, sg } from './N07.shared';
 
 export { Fraction };
 export const num = (f: Fraction): number => f.toNumber();
@@ -76,4 +76,6 @@ export function searchValue(m: PayOffs): number {
   if (Math.abs(low - high) > 1e-9) throw new RangeError('no mix of whole per cents solves this game');
   return Math.round(low * 100) / 100;
 }
+/** A figure after a sign of calculation: a negative one stands in brackets. */
+export const br = (n: number): string => (n < 0 ? `(${sg(n)})` : sg(n));
 export const NEXT = 'Shares are the parts of all plays in which a choice is taken, picked by chance each time.';

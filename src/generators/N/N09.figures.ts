@@ -130,7 +130,7 @@ const threeDigits = computedTextTemplate({
       tables: [table([name, 'Chance'], values.map((v, k) => [String(v), show(at(chances, k))]))],
       conventions: ['The numbers are given to the values in the order of the table, beginning with 000.'],
       hints: ['With 1,000 numbers, 1% is worth 10 numbers.'],
-      working: [{ title: 'Used up before', text: `${plus(chances.slice(0, i).map(show))} = ${show(from)}, so 000 to ${three(from - 1)}` }, { title: 'Own numbers', text: `${show(c)} of 1,000 = ${c} numbers, from ${three(from)} to ${three(from + c - 1)}` }],
+      working: [{ title: 'Used up before', text: `${i === 1 ? '' : `${plus(chances.slice(0, i).map(show))} = `}${show(from)}, so 000 to ${three(from - 1)}` }, { title: 'Own numbers', text: `${show(c)} of 1,000 = ${c} numbers, from ${three(from)} to ${three(from + c - 1)}` }],
       explanation: `${from} numbers are used up by the ${i === 1 ? 'value' : 'values'} before. The next ${c} numbers belong to ${at(values, i)}: ${range(from, from + c - 1)}.`,
       correct: range(from, from + c - 1),
       errors: [
@@ -318,15 +318,15 @@ const lossShare = computedTextTemplate({
     const pc = (n: number) => `${Math.round((n / total) * 1000) / 10}%`;
     const slips = loss
       ? [err(pc(at(parts, 1)), 'Left out the larger losses.', `A loss of more than ₹ ${by} lakh is a loss too.`, true), err(pc(total - hits), 'Gave the chance of a profit.', 'The question asks for the runs that end in a loss.'), err('40%', 'Counted lines and not runs.', 'Two of five lines show a loss, but the lines do not hold the same number of runs.')]
-      : [err(pc(at(parts, 3)), 'Left out the highest profits.', `More than ₹ ${4 * by} lakh is also more than ₹ ${2 * by} lakh.`, true), err(pc(hits + at(parts, 2)), 'Counted all runs with a profit.', `Profits of up to ₹ ${2 * by} lakh do not reach the mark.`), err('40%', 'Counted lines and not runs.', 'Two of five lines hits, but the lines do not hold the same number of runs.')];
+      : [err(pc(at(parts, 3)), 'Left out the highest profits.', `More than ₹ ${4 * by} lakh is also more than ₹ ${2 * by} lakh.`, true), err(pc(hits + at(parts, 2)), 'Counted all runs with a profit.', `Profits of up to ₹ ${2 * by} lakh do not reach the mark.`), err('40%', 'Counted lines and not runs.', 'Two of five lines lie above the mark, but the lines do not hold the same number of runs.')];
     if (uniq([pc(hits), ...slips.map((e) => e.value)]).length < 4) return null;
     return {
       text: `${who.charAt(0).toUpperCase()}${who.slice(1)} is simulated ${total} times. The table sorts the results. With which chance does the project ${loss ? 'end in a **loss**' : `earn **more than ₹ ${2 * by} lakh**`}?`,
       tables: [table(['Result', 'Runs'], labels.map((l, i) => [l, String(at(parts, i))]))],
       conventions: ['The share of the runs is taken for the chance.'],
-      hints: ['Which lines hits? What part of all runs are they?'],
-      working: [{ title: 'Runs that hits', text: `${plus(rows.map((i) => at(parts, i)))} = ${hits}` }, { title: 'Share', text: `${hits} ÷ ${total} = ${pc(hits)}` }],
-      explanation: `${hits} of ${total} runs hits, or ${pc(hits)}. An average profit alone would not show this.`,
+      hints: ['Which lines of the table count here? What part of all runs are they?'],
+      working: [{ title: 'Runs that count', text: `${plus(rows.map((i) => at(parts, i)))} = ${hits}` }, { title: 'Share', text: `${hits} ÷ ${total} = ${pc(hits)}` }],
+      explanation: `${hits} of ${total} runs ${loss ? 'end in a loss' : 'earn more than this mark'}, or ${pc(hits)}. An average profit alone would not show this.`,
       correct: pc(hits),
       errors: slips,
     };
@@ -789,6 +789,7 @@ const errorOf = computedTextTemplate({
   build(rng) {
     const root = rng.pick([10, 20, 30, 40, 50]);
     const n = root * root;
+    const shown = n.toLocaleString('en-IN');
     const e = rng.step(20, 90, 5);
     const s = e * root;
     const mean = s * rng.int(2, 4) + rng.step(0, 900, 50);
@@ -796,14 +797,14 @@ const errorOf = computedTextTemplate({
     if (new Set([e, s / n, s, mean / root, mean / n]).size < 5 || !Number.isInteger(mean / root)) return null;
     const show = (x: number) => (Number.isInteger(x) ? rupees(x) : `₹ ${toDecimals(x, 2)}`);
     return {
-      text: `A simulation of ${n} runs gives an average ${what} of ${rupees(mean)}. The single runs spread around it with a standard deviation of ${rupees(s)}. How large is the usual error (standard error) of the **average**?`,
+      text: `A simulation of ${shown} runs gives an average ${what} of ${rupees(mean)}. The single runs spread around it with a standard deviation of ${rupees(s)}. How large is the usual error (standard error) of the **average**?`,
       conventions: ['The standard error of an average is the standard deviation divided by the square root of the number of runs.'],
       hints: ['What is the square root of the number of runs?'],
-      working: [{ title: 'Square root', text: `√${n} = ${root}` }, { title: 'Standard error', text: `${rupees(s)} ÷ ${root} = ${rupees(e)}` }],
+      working: [{ title: 'Square root', text: `√${shown} = ${root}` }, { title: 'Standard error', text: `${rupees(s)} ÷ ${root} = ${rupees(e)}` }],
       explanation: `The average is known to within about ${rupees(e)}. A single run still differs from it by about ${rupees(s)}. More runs make the first figure smaller and not the second.`,
       correct: rupees(e),
       errors: [
-        err(show(s / n), 'Divided by the number of runs.', `The square root of ${n} is needed, and this is ${root}.`, true),
+        err(show(s / n), 'Divided by the number of runs.', `The square root of ${shown} is needed, and this is ${root}.`, true),
         ...rng.shuffle([
           err(rupees(s), 'Took the spread of the single runs.', 'The average of many runs is much more certain than a single run.'),
           err(rupees(mean / root), 'Divided the average itself.', 'The error comes from the spread of the runs and not from the size of the average.'),
@@ -812,7 +813,7 @@ const errorOf = computedTextTemplate({
       ],
     };
   },
-  check: (q) => rupees((amounts(q)[1] as number) / Math.sqrt(grab(q, /simulation of (\d+) runs/))),
+  check: (q) => rupees((amounts(q)[1] as number) / Math.sqrt(grab(q, /simulation of ([\d,]+) runs/))),
 });
 
 export const figureTemplates: Template[] = [

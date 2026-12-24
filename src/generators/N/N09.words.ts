@@ -10,10 +10,10 @@ const kinds = classifyTemplate({
   ask: 'What is this?',
   hints: ['Is there a model at all? If so, is it built of things or of figures, and does chance play a part?'],
   cats: {
-    analogue: { label: 'Analogue simulation', means: 'a physical model takes the place of the real thing' },
-    chance: { label: 'Monte Carlo simulation', means: 'a model in figures whose events are drawn with random numbers' },
-    fixed: { label: 'Deterministic model', means: 'a model in figures with fixed relations and no chance' },
-    real: { label: 'Real trial', means: 'the real thing itself is tried on a small scale' },
+    analogue: { label: 'Analogue simulation', means: 'In an analogue simulation, a physical model takes the place of the real thing.' },
+    chance: { label: 'Monte Carlo simulation', means: 'A Monte Carlo simulation is a model in figures whose events are drawn with random numbers.' },
+    fixed: { label: 'Deterministic model', means: 'A deterministic model is a model in figures with fixed relations and no chance.' },
+    real: { label: 'Real trial', means: 'In a real trial, the real thing itself is tried on a small scale.' },
   },
   items: [
     item('Children steer pedal cars through a park with small roads, signs and signals.', 'analogue', 'real', 'The park is a physical model of town traffic. Nobody is on a real road.'),

@@ -6,11 +6,12 @@ import { agrees, inr, num, step, unitsFor } from './kit';
 
 const best = (xs: readonly number[], f: (...x: number[]) => number) => xs.indexOf(f(...xs));
 
+/** `facts` holds one point beyond the table for each of the two middle plans, as either of them may be the choice. */
 const CASES = [
-  { firm: 'Meenakshi Agarbatti', rival: 'Gandharva Agarbatti', goods: 'boxes of incense', plans: ['No campaign', 'Temple stalls', 'Radio', 'Television'], price: [30, 50], other: 'Temple stalls also build ties with priests and shopkeepers, which a television spot does not.' },
-  { firm: 'Chitrakoot Pickles', rival: 'Amrapali Pickles', goods: 'jars of pickle', plans: ['No campaign', 'Tasting tables', 'Magazines', 'Television'], price: [60, 95], other: 'Tasting tables also bring the opinions of buyers, which help with new flavours.' },
-  { firm: 'Devgiri Pressure Stoves', rival: 'Malhar Stoves', goods: 'stoves', plans: ['No campaign', 'Village fairs', 'Radio', 'Film halls'], price: [700, 950], other: 'At village fairs the firm also repairs old stoves, and this keeps its name for good service.' },
-  { firm: 'Sarangi School Shoes', rival: 'Alankar Shoes', goods: 'pairs of shoes', plans: ['No campaign', 'School visits', 'Newspapers', 'Television'], price: [300, 480], other: 'School visits also show early which sizes and styles will be asked for.' },
+  { firm: 'Meenakshi Agarbatti', rival: 'Gandharva Agarbatti', goods: 'boxes of incense', plans: ['No campaign', 'Temple stalls', 'Radio', 'Television'], price: [30, 50], facts: ['Temple stalls also build ties with priests and shopkeepers.', 'Radio spots can also tell buyers how to know the real brand from copies.'] },
+  { firm: 'Chitrakoot Pickles', rival: 'Amrapali Pickles', goods: 'jars of pickle', plans: ['No campaign', 'Tasting tables', 'Magazines', 'Television'], price: [60, 95], facts: ['Tasting tables also bring the opinions of buyers, which help with new flavours.', 'Magazines also print recipes, which show new uses for the pickles.'] },
+  { firm: 'Devgiri Pressure Stoves', rival: 'Malhar Stoves', goods: 'stoves', plans: ['No campaign', 'Village fairs', 'Radio', 'Film halls'], price: [700, 950], facts: ['Village fairs also let the firm repair old stoves, and this keeps its name for good service.', 'Radio spots can also explain the safe use of a stove, and this lowers complaints.'] },
+  { firm: 'Sarangi School Shoes', rival: 'Alankar Shoes', goods: 'pairs of shoes', plans: ['No campaign', 'School visits', 'Newspapers', 'Television'], price: [300, 480], facts: ['School visits also show early which sizes and styles will be asked for.', 'Newspapers can also print the list of sizes and shops, which saves buyers a wasted trip.'] },
 ] as const;
 const COLUMNS = ['no campaign', 'a small campaign', 'a large campaign'] as const;
 
@@ -37,9 +38,13 @@ function buildCampaign(rng: Rng): DeskSheet | null {
   const large = profit.map((r) => at(r, 2));
   const none = profit.map((r) => at(r, 0));
   const idle = best(none, Math.max);
+  if (none.filter((v) => v === at(none, idle)).length > 1) return null;
+  // The choice is one of the two middle plans; the other one has a fact on its side too.
+  const [q, mine] = [3 - i, at(k.facts, i - 1)];
+  const [Q, short] = [at(k.plans, q), at(lows, i) - at(lows, q)];
   return {
     prompt: {
-      text: `${k.firm} and ${k.rival} share a market of ${num(market)} ${k.goods} a year. ${F} sells at ${inr(price)} each; the variable cost is ${inr(price - margin)}. The table shows the market share of **${F}** for each pair of campaigns, and what the campaign of ${F} costs a year. The rival may run no campaign, a small one or a large one. ${F} does not know which.\n\n(a) Prepare the pay-off table of ${F}: its yearly profit for each pair of campaigns.\n(b) Which campaign should a careful firm choose? Name the rule that you use.\n(c) The marketing head wants “${X}”, as it brings the largest share in every case. By how much is its lowest profit below that of your choice?\n(d) At which yearly cost would “${X}” be just as good as your choice in the worst case?\n(e) Can the table of part (a) be used to find out what the rival will do? Give a reason.\n(f) Write a short recommendation. ${k.other}`,
+      text: `${k.firm} and ${k.rival} share a market of ${num(market)} ${k.goods} a year. ${F} sells at ${inr(price)} each; the variable cost is ${inr(price - margin)}. The table shows the market share of **${F}** for each pair of campaigns, and what the campaign of ${F} costs a year. The rival may run no campaign, a small one or a large one. ${F} does not know which.\n\n(a) Prepare the pay-off table of ${F}: its yearly profit for each pair of campaigns.\n(b) Which campaign should a careful firm choose? Name the rule that you use.\n(c) The marketing head wants “${X}”, as it brings the largest share in every case. By how much is its lowest profit below that of your choice?\n(d) At which yearly cost would “${X}” be just as good as your choice in the worst case?\n(e) Can the table of part (a) be used to find out what the rival will do? Give a reason.\n(f) Write a short recommendation. Two facts are not in the table. ${k.facts.join(' ')}`,
       tables: [{ caption: `Market share of ${k.firm}, and cost of its campaign`, head: [`Campaign of ${F}`, ...COLUMNS.map((c) => `Rival: ${c}`), 'Cost a year'], rows: share.map((r, n) => [at(k.plans, n), ...r.map((s) => `${s}%`), inr(at(cost, n))]) }],
     },
     conventions: ['Profit is the contribution less the cost of the firm’s own campaign. Other fixed cost is the same in all cases and is left out.', 'The size of the market does not change with the campaigns.'],
@@ -58,8 +63,8 @@ function buildCampaign(rng: Rng): DeskSheet | null {
       { text: `**(b) Careful choice**\nThe rule is maximin: take the lowest profit of each row, then the highest of these. The highest row low is **${inr(at(lows, i))}**, so ${F} chooses **${P}**.` },
       { text: `**(c) The largest share**\n“${X}” holds at least ${at(lowShare, x)}% of the market, but it costs ${inr(at(cost, x))}. Its lowest profit is ${inr(at(at(contribution, x), 2))} − ${inr(at(cost, x))} = **${inr(at(lows, x))}**.\nThis is ${inr(at(lows, i))} − ${inr(at(lows, x))} = **${inr(gap)}** below the lowest profit of ${P}. The share is not the aim. The profit is.` },
       { text: `**(d) Cost at which the two are equal**\nContribution of “${X}” in the worst case ${inr(at(at(contribution, x), 2))} − lowest profit of ${P} ${inr(at(lows, i))} = **${inr(most)}** a year. Now it costs ${inr(at(cost, x))}, so the price of the campaign would have to fall by ${inr(gap)}.` },
-      { text: `**(e) The rival**\nNo. The table shows the profit of ${F} only. The rival does not lose what ${F} earns, as it also saves or pays for its own campaign. So this is not a zero-sum game in profits, and minimax over the columns says nothing about the rival. For that, the profit table of ${k.rival} would be needed. The table of shares is different: the two shares always add up to 100%.` },
-      { text: `**(f) Recommendation**\n${F} should choose **${P}**. It is sure of at least ${inr(at(lows, i))}, more than with any other campaign. ${k.other}${idle === i ? ' It is also the best campaign if the rival does nothing.' : ` If ${F} had good reason to expect that the rival does nothing, ${at(k.plans, idle)} would bring more (${inr(at(none, idle))}). Without such knowledge the careful choice stands.`} “${X}” is worth a new look only if its cost falls to about ${inr(most)}. The shares are estimates, so they should be checked against past campaigns before the money is spent.` },
+      { text: `**(e) The rival**\nNo. The table shows the profit of ${F} only. A buyer that ${F} wins is lost to the rival, but the profits do not balance: the rival has a margin of its own and pays for its own campaign. So this is not a zero-sum game in profits, and minimax over the columns says nothing about the rival. For that, the profit table of ${k.rival} would be needed. The table of shares is different: the two shares always add up to 100%.` },
+      { text: `**(f) Recommendation**\n${F} should choose **${P}**. It is sure of at least ${inr(at(lows, i))}, more than with any other campaign. ${mine} This speaks for the choice as well. The other fact speaks for “${Q}”. It would have to be worth more than ${inr(short)} a year to change the choice, as the lowest profit of “${Q}” is lower by this sum.${idle === i ? ` ${P} is also the best campaign if the rival does nothing.` : ` If ${F} had good reason to expect that the rival does nothing, ${at(k.plans, idle)} would bring more (${inr(at(none, idle))}). Without such knowledge the careful choice stands.`} “${X}” is worth a new look only if its cost falls to about ${inr(most)}. The shares are estimates, so they should be checked against past campaigns before the money is spent.` },
     ],
     guide: [
       step(0.5, 'Contribution from one per cent of the market, or units and contribution for each cell'),
@@ -69,13 +74,13 @@ function buildCampaign(rng: Rng): DeskSheet | null {
       step(1, `Lowest profit with “${X}”, ${inr(gap)} below that of the choice`),
       step(1, `Cost of ${inr(most)} at which both are equal`),
       step(1, 'The table shows one firm only and is not zero-sum, so it does not tell what the rival will do'),
-      step(1, 'Recommendation with a figure, a reason beyond the figures, and a word on the estimates'),
+      step(1, 'Recommendation with a figure, the fact beyond the table that speaks for it, and a word on the estimates'),
     ],
     watch: [
       'Take off the cost of the campaign in every cell of its row, also where the rival does nothing.',
       'The lowest share and the lowest profit stand in the same column here, but the best row is not the same.',
       'Use contribution per unit, not the selling price.',
-      'A recommendation needs a choice, a figure and a reason. “It depends” earns nothing.',
+      'A recommendation needs a choice, a figure and a reason that speaks for this choice. “It depends” earns nothing.',
     ],
   };
 }

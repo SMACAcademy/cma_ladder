@@ -10,10 +10,10 @@ const METHODS = classifyTemplate({
   ask: 'Which way of solving fits this game best?',
   hints: ['First ask for a saddle point. Then count the rows and columns that are left.'],
   cats: {
-    saddle: { label: 'Read off the saddle point', means: 'maximin and minimax are equal' },
-    odds: { label: 'Method of odds', means: 'two choices on each side and no saddle point' },
-    graph: { label: 'Graph', means: 'one side has two choices, the other more, and there is no saddle point' },
-    simplex: { label: 'Linear programme', means: 'at least three choices on each side, no saddle point, and dominance does not help' },
+    saddle: { label: 'Read off the saddle point', means: 'This fits where maximin and minimax are equal.' },
+    odds: { label: 'Method of odds', means: 'This fits where two choices are left on each side and there is no saddle point.' },
+    graph: { label: 'Graph', means: 'This fits where one side has two choices left, the other more, and there is no saddle point.' },
+    simplex: { label: 'Linear programme', means: 'This fits where at least three choices are left on each side after dominance, and there is no saddle point.' },
   },
   items: [
     item('Two shops have two offers each. The maximin is 3 and the minimax is 5.', 'odds', 'graph', 'There are two choices on each side and no saddle point.'),
@@ -32,10 +32,10 @@ const METHODS = classifyTemplate({
 });
 
 const MIXING: Fact[] = [
-  fact('In a game without a saddle point, each side does best to mix two or more choices.', 'In a game without a saddle point, each side does best to keep to one fixed choice.', 'A fixed choice can be foreseen, and the other side then takes its best answer to it.'),
+  fact('In a game without a saddle point, at least one side must mix its choices.', 'In a game without a saddle point, each side does best to keep to one fixed choice.', 'If both sides kept to fixed choices, one of them could always gain by a change. As a rule, both sides mix.'),
   fact('The shares of all choices of one player add up to 1.', 'The shares of the two players together add up to 1.', 'In each play, each player takes exactly one of its own choices.'),
   fact('In a mixed strategy, the choice for each play is left to chance in fixed shares.', 'In a mixed strategy, the choices follow each other in a fixed order.', 'A fixed order could be seen through, and the rival would then be one step ahead.'),
-  fact('The value of a game without a saddle point lies between maximin and minimax.', 'The value of a game without a saddle point is equal to the maximin.', 'By mixing, the row player gets more than the maximin, and the column player pays less than the minimax.'),
+  fact('The value of a game without a saddle point is never below the maximin and never above the minimax.', 'The value of a game without a saddle point is always equal to the maximin.', 'By mixing, the row player can as a rule get more than the maximin, and the column player can pay less than the minimax.'),
   fact('The value of a game with a mix is an average over many plays.', 'The value of a game with a mix is the exact result of each play.', 'A single play brings one of the figures of the table. The value need not stand in the table at all.'),
   fact('The method of odds needs a two by two game without a saddle point.', 'The method of odds works for every two by two game.', 'If there is a saddle point, the odds give shares that are not the best answer.'),
   fact('In the method of odds, the odds of a row come from the figures of the other row.', 'In the method of odds, the odds of a row come from its own figures.', 'The share of each row is chosen so that both columns cost the rival the same. This turns the differences round.'),
@@ -78,7 +78,7 @@ const terms = matchTemplate({
   difficulty: 'medium',
   intro: 'Match each term with its meaning. The table shows the gains of the row player.',
   heads: ['Term', 'Meaning'],
-  hints: ['Look for the pair that belongs to a graph first.'],
+  hints: ['Begin with the term that you know best, and strike out its meaning.'],
   pairs: [
     ['Mixed strategy', 'Two or more choices taken by chance in fixed shares'],
     ['Odds of a row', 'The difference between the two figures of the other row'],
@@ -108,7 +108,7 @@ const PRACTICE: Scene[] = [
     stem: 'A trainee applies the method of odds to a two by two table with a saddle point and gets shares of 20% and 80%. What should be done with this result?',
     correct: 'Drop it and take the saddle point',
     why: 'With a saddle point, each side has one best choice. The method of odds holds only where maximin and minimax differ.',
-    wrong: [err('Use it, as the shares add up to 100%', 'Took the sum of the shares for a proof.', 'Odds always add up to 100%, even where they are not allowed.', true), err('Use it for the rows and the saddle point for the columns', 'Mixed the two methods.', 'If one side has a fixed best choice, so has the other.'), err('Round 80% up to a fixed choice', 'Tried to mend the result.', 'The fixed choice of the saddle point may be the other row.')],
+    wrong: [err('Use it, as the shares add up to 100%', 'Took the sum of the shares for a proof.', 'Odds always add up to 100%, even where they are not allowed.', true), err('Use it for the rows and the saddle point for the columns', 'Mixed the two methods.', 'At a saddle point, both sides have a fixed best choice.'), err('Round 80% up to a fixed choice', 'Tried to mend the result.', 'The fixed choice of the saddle point may be the other row.')],
   },
   {
     stem: 'The value of a game is 4.4 thousand buyers a week for Rohini Stores. In the first week it wins only 1 thousand, though both sides used their best mix. What follows?',
@@ -162,7 +162,7 @@ const PRACTICE: Scene[] = [
     stem: 'A game is played once only: two firms hand in one sealed bid each, and there is no second round. The game has no saddle point. Does a mixed strategy make sense?',
     correct: 'Yes, it keeps the other side from guessing the bid',
     why: 'The shares are then the chances with which the one choice is drawn. The value is the expected result and not what the single play will bring.',
-    wrong: [err('No, as shares need many plays', 'Took the shares for a count of plays only.', 'A share is also a chance. One draw decides the single play.', true), err('No, as the maximin is then the value', 'Gave the fixed choice the value of the game.', 'Without a saddle point, the value lies above the maximin.'), err('Yes, and the result will be the value', 'Expected the average from one play.', 'One play brings one figure of the table.')],
+    wrong: [err('No, as shares need many plays', 'Took the shares for a count of plays only.', 'A share is also a chance. One draw decides the single play.', true), err('No, as the maximin is then the value', 'Gave the fixed choice the value of the game.', 'Without a saddle point, a mix can as a rule be sure of more than the maximin.'), err('Yes, and the result will be the value', 'Expected the average from one play.', 'One play brings one figure of the table.')],
   },
 ];
 const practice = sceneTemplate({ id: 'N08.mixing-in-practice', conceptId: 'c1', difficulty: 'medium', scenes: PRACTICE, hints: ['Why does a side mix at all?'] });

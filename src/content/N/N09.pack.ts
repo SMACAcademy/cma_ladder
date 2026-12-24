@@ -132,7 +132,7 @@ const lesson: LessonBlock[] = [
     type: 'steps',
     title: 'Comparing two policies on the same days',
     steps: [
-      { title: 'The question', md: `A bus garage can keep 5 or 6 service places. A place costs ₹ 400 a day. A bus that must wait overnight costs ₹ 300. In five drawn days, ${BUSES.join(', ')} buses come in.` },
+      { title: 'The question', md: `A bus garage can keep 5 or 6 service places. A place costs ₹ 400 a day and serves one bus a day. A bus that must wait overnight costs ₹ 300. In five drawn days, ${BUSES.join(', ')} buses come in.` },
       { title: 'Carry over what waits', md: `With 5 places, ${FIVE.map((d) => d.left).join(', ')} buses wait in the evenings. On day 3, 5 new buses meet 2 that wait, so the day has 7 to do. If you look at each day alone, you miss this.` },
       { title: 'Cost of 5 places', md: `25 × ₹ 400 + ${add(FIVE.map((d) => d.left))} × ₹ 300 = **₹ 11,500**` },
       { title: 'Cost of 6 places', md: `${SIX.map((d) => d.left).join(', ')} buses wait. 30 × ₹ 400 + ${add(SIX.map((d) => d.left))} × ₹ 300 = **₹ 12,300**` },

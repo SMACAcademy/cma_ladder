@@ -1,6 +1,6 @@
 /** N08.d5: three by three. The game set up as a linear programme, the printed answer of the program read and tested. */
 import { maximin, minimax } from '@/engine/operations/games';
-import { Fraction, val } from '@/generators/N/N08.shared';
+import { Fraction, br, val } from '@/generators/N/N08.shared';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
 import { agrees, step, unitsFor } from './kit';
@@ -66,7 +66,7 @@ function build(rng: Rng): DeskSheet | null {
       { text: `**(b) The programme**\nThe lowest pay-off is ${sg(least)}. With **${k}** added it becomes 1, and the value of the changed table is surely above nil:`, tables: [{ caption: `All pay-offs plus ${k}`, head: [side.head, ...p.cols], rows: raised.map((r, i) => [at(p.rows, i), ...r.map(String)]) }] },
       { text: `Let V be the value of this table. Each unknown is the share of a plan divided by V. The shares add up to 1, so the unknowns add up to 1 ÷ V. ${p.A} wants V as large as possible, so:\nMake x₁ + x₂ + x₃ as small as possible, where\n${[0, 1, 2].map((j) => `${line(j)} ≥ 1 (against ${at(p.cols, j)})`).join('\n')}\nx₁, x₂, x₃ ≥ 0` },
       { text: `**(c) Reading the answer**\nSum: ${xs.map((x) => x.toString()).join(' + ')} = 1/${V}, so V = **${V}**.\nShares: ${xs.map((x, i) => `${at(p.rows, i)} ${x.toString()} × ${V} = **${at(shares, i)}%**`).join('; ')}.\nValue of the original game: ${V} − ${k} = **₹ ${v} lakh** a week for ${p.A}. The added number changes the value but not the shares.` },
-      { text: `**(d) Test**\n${[0, 1, 2].map((j) => `Against ${at(p.cols, j)}: ${m.map((r, i) => `${at(shares, i)}% × ${sg(at(r, j))}`).join(' + ')} = ${val(m.reduce((t, r, i) => t + (at(r, j) * at(shares, i)) / 100, 0))}`).join('\n')}\nEach plan of ${p.B} costs it ₹ ${v} lakh. So ${p.A} is sure of this on average.` },
+      { text: `**(d) Test**\n${[0, 1, 2].map((j) => `Against ${at(p.cols, j)}: ${m.map((r, i) => `${at(shares, i)}% × ${br(at(r, j))}`).join(' + ')} = ${val(m.reduce((t, r, i) => t + (at(r, j) * at(shares, i)) / 100, 0))}`).join('\n')}\nEach plan of ${p.B} costs it ₹ ${v} lakh. So ${p.A} is sure of this on average.` },
       { text: `**(e) ${weeks} weeks**\nWith the mix: ${weeks} × ${v} = **₹ ${v * weeks} lakh**\nWith the best fixed plan at worst: ${weeks} × ${low < 0 ? `(${sg(low)})` : low} = ${low < 0 ? `a loss of ₹ ${-low * weeks} lakh` : `₹ ${low * weeks} lakh`}\nThe mix brings **₹ ${more} lakh** more on average.` },
     ],
     guide: [

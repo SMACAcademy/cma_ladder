@@ -7,7 +7,7 @@ import type { Template } from '../api';
 import type { Rng } from '../rng';
 import { COUNT, computedTextTemplate, err, figureTemplate, grab } from '../C/costing.shared';
 import { PLAY, at, colNames, drawGame, findGame, noTies, opening, payTable, pickRivals, readGame, readSigned, rivalsOf, rowNames, sg, twoMarks, uniq, type Rivals } from './N07.shared';
-import { Fraction, NEXT, drawLines, drawReduced, drawTwo, num, pct, searchMix, searchValue, val, whole } from './N08.shared';
+import { Fraction, NEXT, br, drawLines, drawReduced, drawTwo, num, pct, searchMix, searchValue, val, whole } from './N08.shared';
 
 const diff = (a: number, b: number) => Math.abs(a - b);
 const oddsText = (r: Rivals, m: PayOffs) => {
@@ -167,7 +167,7 @@ const valueTwo = computedTextTemplate({
       tables: [payTable(r, g.m)],
       conventions: [PLAY(r)],
       hints: ['Take one column and weigh its two figures with the shares of the rows.'],
-      working: [{ title: `Against ${at(r.cols, 0)}`, text: `${pct(p)} × ${sg(a)} + ${pct(q)} × ${sg(c)} = ${val(g.s.value)}` }, { title: `Against ${at(r.cols, 1)}`, text: `${pct(p)} × ${sg(b)} + ${pct(q)} × ${sg(d)} = ${val(g.s.value)}` }],
+      working: [{ title: `Against ${at(r.cols, 0)}`, text: `${pct(p)} × ${br(a)} + ${pct(q)} × ${br(c)} = ${val(g.s.value)}` }, { title: `Against ${at(r.cols, 1)}`, text: `${pct(p)} × ${br(b)} + ${pct(q)} × ${br(d)} = ${val(g.s.value)}` }],
       explanation: `Weighed with the shares, each column brings ${val(g.s.value)}. Both columns give the same, and this is a good test of the shares.`,
       correct: val(g.s.value),
       errors: [
@@ -199,7 +199,7 @@ const expected = computedTextTemplate({
       text: `${opening(r)}\n\n${r.A} draws its choice by chance: ${mix.map((f, i) => `${at(r.rows, i)} in ${pct(f)}`).join(', ')} of all plays. What does ${r.A} gain on average while ${r.B} keeps to **${at(r.cols, j)}**, in ${r.unit}?`,
       tables: [payTable(r, m)],
       hints: [`Only the column ${at(r.cols, j)} counts. Weigh its figures.`],
-      working: [{ title: at(r.cols, j), text: `${mix.map((f, i) => `${pct(f)} × ${sg(at(col, i))}`).join(' + ')} = ${right}` }],
+      working: [{ title: at(r.cols, j), text: `${mix.map((f, i) => `${pct(f)} × ${br(at(col, i))}`).join(' + ')} = ${right}` }],
       explanation: `Each figure of the column ${at(r.cols, j)} counts with the share of its row. This gives ${right} on average. A single play brings one of the three figures.`,
       correct: right,
       errors: [
@@ -238,7 +238,7 @@ const sureOf = computedTextTemplate({
       tables: [payTable(r, m)],
       conventions: [PLAY(r)],
       hints: [`Work out the average gain against each choice of ${r.B}. Which one will ${r.B} take?`],
-      working: [0, 1, 2].map((c) => ({ title: `Against ${at(r.cols, c)}`, text: `${pct(at(mix, 0))} × ${sg(at(at(m, 0), c))} + ${pct(at(mix, 1))} × ${sg(at(at(m, 1), c))} = ${val(at(all, c))}` })),
+      working: [0, 1, 2].map((c) => ({ title: `Against ${at(r.cols, c)}`, text: `${pct(at(mix, 0))} × ${br(at(at(m, 0), c))} + ${pct(at(mix, 1))} × ${br(at(at(m, 1), c))} = ${val(at(all, c))}` })),
       explanation: `Knowing the shares, ${r.B} takes ${at(r.cols, j)}, which costs it least: ${val(low)}. So this mix is sure of ${val(low)}, more than the ${sg(maximin(m))} of the best fixed row.`,
       correct: val(low),
       errors: [
@@ -276,7 +276,7 @@ const wrongMix = computedTextTemplate({
       text: `${opening(r)}\n\nThe game has no saddle point. ${r.A} has watched ${r.B} for years: ${r.B} takes ${at(r.cols, 0)} in ${pct(at(mix, 0))} and ${at(r.cols, 1)} in ${pct(at(mix, 1))} of all plays, by chance, and does not change this. What brings ${r.A} the most on average, and how much, in ${r.unit}?`,
       tables: [payTable(r, g.m)],
       hints: [`Weigh the figures of each row with the shares of ${r.B}.`],
-      working: [0, 1].map((k) => ({ title: at(r.rows, k), text: `${pct(at(mix, 0))} × ${sg(at(at(g.m, k), 0))} + ${pct(at(mix, 1))} × ${sg(at(at(g.m, k), 1))} = ${val(at(got, k))}` })),
+      working: [0, 1].map((k) => ({ title: at(r.rows, k), text: `${pct(at(mix, 0))} × ${br(at(at(g.m, k), 0))} + ${pct(at(mix, 1))} × ${br(at(at(g.m, k), 1))} = ${val(at(got, k))}` })),
       explanation: `${at(r.rows, i)} brings ${val(at(got, i))} on average and ${at(r.rows, 1 - i)} ${val(at(got, 1 - i))}. Against shares that never change, the better row is best all the time. The best mix would bring only the value, ${val(g.s.value)}. If ${r.B} begins to answer, ${r.A} must go back to its mix.`,
       correct: say2(only(i), at(got, i)),
       errors: [
@@ -313,7 +313,7 @@ const unknownCell = computedTextTemplate({
       tables: [payTable(r, [[a, 'x'], [c, d]])],
       conventions: [PLAY(r)],
       hints: ['A best mix brings the same average against both columns. One column is complete.'],
-      working: [{ title: at(r.cols, 0), text: `${pct(p)} × ${sg(a)} + ${pct(q)} × ${sg(c)} = ${val(v)}` }, { title: at(r.cols, 1), text: `${pct(p)} × x + ${pct(q)} × ${sg(d)} must also be ${val(v)}` }, { title: 'x', text: `(${val(v)} − ${pct(q)} × ${d < 0 ? `(${sg(d)})` : d}) ÷ ${pct(p)} = ${sg(b)}` }],
+      working: [{ title: at(r.cols, 0), text: `${pct(p)} × ${br(a)} + ${pct(q)} × ${br(c)} = ${val(v)}` }, { title: at(r.cols, 1), text: `${pct(p)} × x + ${pct(q)} × ${br(d)} must also be ${val(v)}` }, { title: 'x', text: `(${val(v)} − ${pct(q)} × ${br(d)}) ÷ ${pct(p)} = ${sg(b)}` }],
       explanation: `The complete column gives the value, ${val(v)}. The other column must bring the same, and this needs x = ${sg(b)}.`,
       correct: sg(b),
       errors: [
@@ -390,7 +390,7 @@ const reducedValue = computedTextTemplate({
       working: [
         { title: 'What dominance leaves', text: `${names.join(' and ')} against ${g.cols.map((i) => at(r.cols, i)).join(' and ')}: ${small.map((x) => x.map(sg).join(', ')).join(' / ')}` },
         { title: 'Shares', text: `${at(names, 0)} ${pct(at(g.s.rows, 0))}, ${at(names, 1)} ${pct(at(g.s.rows, 1))}` },
-        { title: 'Value', text: `${pct(at(g.s.rows, 0))} × ${sg(at(at(small, 0), 0))} + ${pct(at(g.s.rows, 1))} × ${sg(at(at(small, 1), 0))} = ${val(v)}` },
+        { title: 'Value', text: `${pct(at(g.s.rows, 0))} × ${br(at(at(small, 0), 0))} + ${pct(at(g.s.rows, 1))} × ${br(at(at(small, 1), 0))} = ${val(v)}` },
       ],
       explanation: `After dominance, a two by two game is left. Its odds give shares of ${pct(at(g.s.rows, 0))} and ${pct(at(g.s.rows, 1))}, and both columns then bring ${val(v)}.`,
       correct: val(v),
@@ -422,7 +422,7 @@ const linePoint = computedTextTemplate({
       text: `${opening(r)}\n\nThe game is drawn as a graph. From left to right, the share of ${at(r.rows, 0)} rises from 0% to 100%. Each choice of ${r.B} is a straight line that shows the average gain of ${r.A}. How high is the line of **${at(r.cols, j)}** where the share of ${at(r.rows, 0)} is ${k}%?`,
       tables: [payTable(r, m)],
       hints: [`At the left end, ${r.A} always takes ${at(r.rows, 1)}. At the right end, it always takes ${at(r.rows, 0)}.`],
-      working: [{ title: 'Ends of the line', text: `Left ${sg(low)}, right ${sg(top)}` }, { title: `At ${k}%`, text: `${k}% × ${sg(top)} + ${100 - k}% × ${sg(low)} = ${val(right)}` }],
+      working: [{ title: 'Ends of the line', text: `Left ${sg(low)}, right ${sg(top)}` }, { title: `At ${k}%`, text: `${k}% × ${br(top)} + ${100 - k}% × ${br(low)} = ${val(right)}` }],
       explanation: `The line runs from ${sg(low)} on the left to ${sg(top)} on the right. At ${k}% it stands at ${val(right)}.`,
       correct: val(right),
       errors: [
@@ -508,7 +508,7 @@ const graphValue = (side: 'rows' | 'cols') => computedTextTemplate({
       working: [
         { title: 'Lines that count', text: `${at(many, i)} (${line(i).map(sg).join(', ')}) and ${at(many, j)} (${line(j).map(sg).join(', ')})` },
         { title: `Shares of ${who}`, text: `${at(two, 0)} ${pct(at(mix, 0))}, ${at(two, 1)} ${pct(at(mix, 1))}` },
-        { title: 'Average pay-off', text: [0, 1, 2].map((k) => `${at(many, k)}: ${pct(at(mix, 0))} × ${sg(at(line(k), 0))} + ${pct(at(mix, 1))} × ${sg(at(line(k), 1))} = ${val(at(heights, k))}`).join('; ') },
+        { title: 'Average pay-off', text: [0, 1, 2].map((k) => `${at(many, k)}: ${pct(at(mix, 0))} × ${br(at(line(k), 0))} + ${pct(at(mix, 1))} × ${br(at(line(k), 1))} = ${val(at(heights, k))}`).join('; ') },
       ],
       explanation: `The lines of ${at(many, i)} and ${at(many, j)} meet at the ${rows ? 'highest point of the lower' : 'lowest point of the upper'} edge, at ${v}. The third line runs ${rows ? 'above' : 'below'} this point, so it does not matter.`,
       correct: v,

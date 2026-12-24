@@ -171,7 +171,7 @@ const limits = computedTextTemplate({
     if (a2 === b2) return null;
     const all = m.flat();
     return {
-      text: `${opening(r)}\n\nThe table has no saddle point. Between which limits must the value of the game lie?`,
+      text: `${opening(r)}\n\nThe table has no saddle point. Each firm looks for its best fixed choice. Which limits for the value of the game follow from these two choices?`,
       tables: [payTable(r, m)],
       conventions: [PLAY(r)],
       hints: [`What can ${r.A} be sure of with one fixed choice? What is the most that ${r.B} can lose with one?`],

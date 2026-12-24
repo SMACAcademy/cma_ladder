@@ -1,6 +1,6 @@
 /** N08.d1: two by two by odds, both plans, the test of the answer, and what a mix is worth in a season. */
 import { columnHighs, maximin, minimax, rowLows } from '@/engine/operations/games';
-import { drawTwo, num as n, pct, val, whole } from '@/generators/N/N08.shared';
+import { br, drawTwo, num as n, pct, val, whole } from '@/generators/N/N08.shared';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
 import { agrees, inr, step, unitsFor } from './kit';
@@ -27,7 +27,7 @@ function build(rng: Rng): DeskSheet | null {
   const good = rowLows(m).indexOf(low);
   const side: Side = { rows: p.rows, cols: p.cols, head: `Choice of ${p.A}`, caption: `Gain of ${p.A} (rows) from ${p.B} (columns), in ₹ thousand of contribution` };
   if (new Set([low, high, first, value, season, more]).size < 6) return null;
-  const w = (f: typeof s.value, x: number) => `${pct(f)} × ${sg(x)}`;
+  const w = (f: typeof s.value, x: number) => `${pct(f)} × ${br(x)}`;
   return {
     prompt: {
       text: `${p.a} and ${p.b} serve the same town. ${p.where} The table shows the contribution that **${p.A}** gains from ${p.B} by each pair of choices, in ₹ thousand.\n\n(a) Show that no fixed choice will do for either firm.\n(b) Find the best shares of both firms by the method of odds.\n(c) Find the value of the game. Test your answer against each choice of ${p.B}, and against each choice of ${p.A}.\n(d) A season has ${plays} plays. How often should ${p.A} take “${at(p.rows, 0)}”, and how should it pick the days?\n(e) How much more contribution can ${p.A} expect in a season than with its best fixed choice, if ${p.B} finds the best answer to that choice?`,
@@ -46,10 +46,10 @@ function build(rng: Rng): DeskSheet | null {
       { text: `**(a) No saddle point**\nRow lows: ${rowLows(m).map(sg).join(' and ')}, so the maximin is **${low}**.\nColumn highs: ${columnHighs(m).map(sg).join(' and ')}, so the minimax is **${high}**.\nThe two differ. Any fixed choice can be answered by the other firm, so both must mix.` },
       {
         text: '**(b) Shares by the method of odds**\nThe odds of a line are the difference between the two figures of the other line.',
-        tables: [{ head: ['Choice', 'Odds', 'Share'], rows: [[`${p.A}: ${at(p.rows, 0)}`, `${sg(Math.max(c, d))} − ${sg(Math.min(c, d))} = ${Math.abs(c - d)}`, `**${pct(p1)}**`], [`${p.A}: ${at(p.rows, 1)}`, `${sg(Math.max(a, b))} − ${sg(Math.min(a, b))} = ${Math.abs(a - b)}`, `**${pct(p2)}**`], [`${p.B}: ${at(p.cols, 0)}`, `${sg(Math.max(b, d))} − ${sg(Math.min(b, d))} = ${Math.abs(b - d)}`, `**${pct(q1)}**`], [`${p.B}: ${at(p.cols, 1)}`, `${sg(Math.max(a, c))} − ${sg(Math.min(a, c))} = ${Math.abs(a - c)}`, `**${pct(q2)}**`]] }],
+        tables: [{ head: ['Choice', 'Odds', 'Share'], rows: [[`${p.A}: ${at(p.rows, 0)}`, `${sg(Math.max(c, d))} − ${br(Math.min(c, d))} = ${Math.abs(c - d)}`, `**${pct(p1)}**`], [`${p.A}: ${at(p.rows, 1)}`, `${sg(Math.max(a, b))} − ${br(Math.min(a, b))} = ${Math.abs(a - b)}`, `**${pct(p2)}**`], [`${p.B}: ${at(p.cols, 0)}`, `${sg(Math.max(b, d))} − ${br(Math.min(b, d))} = ${Math.abs(b - d)}`, `**${pct(q1)}**`], [`${p.B}: ${at(p.cols, 1)}`, `${sg(Math.max(a, c))} − ${br(Math.min(a, c))} = ${Math.abs(a - c)}`, `**${pct(q2)}**`]] }],
       },
       { text: `**(c) Value and test**\nAgainst ${at(p.cols, 0)}: ${w(p1, a)} + ${w(p2, c)} = ${val(v)}\nAgainst ${at(p.cols, 1)}: ${w(p1, b)} + ${w(p2, d)} = ${val(v)}\n${at(p.rows, 0)} against the mix of ${p.B}: ${w(q1, a)} + ${w(q2, b)} = ${val(v)}\n${at(p.rows, 1)} against the mix of ${p.B}: ${w(q1, c)} + ${w(q2, d)} = ${val(v)}\nAll four are equal, so neither firm can do better. The value is **${inr(value)}** a play for ${p.A}. It lies between ₹ ${low} thousand and ₹ ${high} thousand.` },
-      { text: `**(d) Plan for the season**\n${at(p.rows, 0)}: ${pct(p1)} × ${plays} = **${first}** plays. ${at(p.rows, 1)}: ${plays - first} plays.\nThe choice of each ${p.play} must be drawn by chance, for example with ${first} and ${plays - first} slips of paper in a box. A fixed order would be seen through.` },
+      { text: `**(d) Plan for the season**\n${at(p.rows, 0)}: ${pct(p1)} × ${plays} = **${first}** plays. ${at(p.rows, 1)}: ${plays - first} plays.\nThis is an average and not a quota. The choice of each ${p.play} is drawn by chance, for example from a box with ${first} and ${plays - first} slips of paper, and each slip goes back after the draw. A fixed order would be seen through. If the slips stayed out, ${p.B} could count what is left.` },
       { text: `**(e) Worth of the mix**\nWith the mix: ${plays} × ${inr(value)} = **${inr(season)}**\nAlways ${at(p.rows, good)}, with the best answer of ${p.B}: ${plays} × ${inr(low * 1000)} = ${inr(low * 1000 * plays)}\nThe mix brings **${inr(more)}** more. This is an expected figure. One season may bring more or less.` },
     ],
     guide: [

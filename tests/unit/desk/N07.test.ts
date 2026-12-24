@@ -61,6 +61,16 @@ describe('worked by hand from the printed figures', () => {
       const top = quiet.indexOf(Math.max(...quiet));
       if (top === i) expect(s.answer.at(-1)!.text).toContain('also the best campaign if the rival does nothing');
       else expect(s.answer.at(-1)!.text).toContain(`${s.prompt.tables![0]!.rows[top]![0]} would bring more`);
+      // Only one campaign is best against a silent rival.
+      expect(quiet.filter((x) => x === quiet[top])).toHaveLength(1);
+      // The question gives one fact for each middle plan. The reason is the fact of the chosen plan, and the other is weighed.
+      const [names, advice] = [s.prompt.tables![0]!.rows.map((r) => r[0]!), s.answer.at(-1)!.text];
+      const facts = /not in the table\. (.+?\.) (.+\.)$/.exec(s.prompt.text)!.slice(1);
+      const about = (name: string) => facts.filter((f) => f.startsWith(name.split(' ')[0]!));
+      expect([about(names[1]!), about(names[2]!)]).toEqual([[facts[0]], [facts[1]]]);
+      expect(advice).toContain(`${facts[i - 1]} This speaks for the choice`);
+      expect(advice).not.toContain(facts[2 - i]!);
+      expect(advice).toContain(`speaks for “${names[3 - i]}”. It would have to be worth more than ₹ ${(lows[i]! - lows[3 - i]!).toLocaleString('en-IN')} a year`);
       chosen.add(i);
     });
     expect(chosen.size).toBeGreaterThanOrEqual(2);
@@ -108,6 +118,13 @@ describe('worked by hand from the printed figures', () => {
     expect(s.answer.at(-1)!.text).toContain(`offer **${offers[j]}**`);
     expect(Math.max(...m[j]!)).toBe(v);
   }));
+
+  it('wages: the foundry has to settle safety with any offer, and no offer is called a temptation', () => {
+    const seen = new Set<string>();
+    sweep(unit(4), (s) => { if (s.prompt.text.includes('Dakshin')) seen.add(s.answer.at(-1)!.text); });
+    expect(seen.size).toBeGreaterThan(0);
+    for (const t of seen) expect(t).toMatch(/should also settle the safety gear/);
+  });
 
   it('theory: every case comes up', () => {
     const firms = new Set<string>();

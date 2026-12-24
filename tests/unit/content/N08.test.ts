@@ -88,6 +88,24 @@ describe('N08 games with mixed strategies: templates', () => {
     }
   });
 
+  it('no saddle point does not mean that both sides must mix: a flat top leaves one side a fixed choice', () => {
+    // The first row always brings 4; the column player has to mix to hold the other two rows down to 4.
+    const m = [[4, 4], [8, 0], [1, 7]];
+    expect(saddle(m)).toEqual([]);
+    expect(Math.min(...brings(m, [1, 0, 0]))).toBe(4);
+    expect(Math.max(...brings(turn(m), [0.5, 0.5]))).toBe(4);
+    const text = ['N08.true-about-mixing', 'N08.tf-mixing'].flatMap((id) => many(id)).map((q) => JSON.stringify(q)).join('\n');
+    expect(text).toContain('at least one side must mix its choices');
+    expect(text).not.toMatch(/each side does best to mix|the row player gets more than the maximin/);
+  });
+
+  it('workings put a negative figure in brackets after a sign', () => {
+    for (const t of templates) for (let seed = 1; seed <= 40; seed++) {
+      const q = build<McqQuestion>(templates, t.id, seed);
+      for (const w of q.working) expect(w.text, `${t.id} ${seed}`).not.toMatch(/[×÷+] −\d/);
+    }
+  });
+
   it('fixed or mixed: all three verdicts come up often', () => {
     const verdicts = many('N08.fixed-or-mixed').map((q) => (answerOf(q).includes('mix') ? 'mix' : rows(q).findIndex((r) => answerOf(q).endsWith(r))));
     for (const v of ['mix', 0, 1]) expect(verdicts.filter((x) => x === v).length, String(v)).toBeGreaterThan(25);

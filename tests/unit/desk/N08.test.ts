@@ -25,6 +25,13 @@ describe('worked by hand from the printed figures', () => {
     });
   });
 
+  it('negative figures stand in brackets after a sign, and slips go back into the box', () => {
+    for (const u of units) sweep(u, (s) => {
+      for (const t of [all(s), ...tables(s).flatMap((x) => x.rows.flat())]) expect(t, u.id).not.toMatch(/[−×+÷] −\d/);
+    });
+    sweep(unit(1), (s) => expect(all(s)).toContain('each slip goes back after the draw'), 5);
+  });
+
   it('season: both mixes hold against every single answer, and the plays are whole', () => sweep(unit(1), (s) => {
     const [m, c] = [grid(s), values(s)];
     const p = prove(m);
@@ -92,6 +99,8 @@ describe('worked by hand from the printed figures', () => {
     const [m, c] = [grid(s), values(s)];
     const p = prove(m);
     expect(c.high).toBe(Math.min(...highs(m)));
+    // “The better fixed choice” is one, not two.
+    expect(highs(m)[0]).not.toBe(highs(m)[1]);
     expect(c.share! / 100).toBeCloseTo(p.cols[0]!, 9);
     expect(c.value).toBeCloseTo(p.value * 1000, 6);
     expect(c.saved).toBeCloseTo((c.high! - p.value) * 12000, 4);

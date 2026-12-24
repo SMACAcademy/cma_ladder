@@ -1,6 +1,6 @@
 /** N08.d3 and N08.d4: games read off a graph. Two rows against many columns, and many rows against two columns seen by the side that pays. */
 import { againstColumns, againstRows, maximin, minimax } from '@/engine/operations/games';
-import { drawLines, num as n, val } from '@/generators/N/N08.shared';
+import { br, drawLines, num as n, val } from '@/generators/N/N08.shared';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
 import { agrees, inr, step, unitsFor } from './kit';
@@ -53,11 +53,11 @@ function buildRows(rng: Rng): DeskSheet | null {
     answer: [
       { text: `**(a) Limits of the value**\nMaximin = **${low}**, minimax = **${high}**. They differ, so there is no saddle point. The value lies between ₹ ${low} thousand and ₹ ${high} thousand a week.` },
       {
-        text: `**(b) The four lines**\nEach plan of ${p.B} is a straight line. At 0% stands the figure of ${at(p.rows, 1)}, at 100% that of ${at(p.rows, 0)}. The last column shows the lowest line.`,
+        text: `**(b) The four lines**\nEach plan of ${p.B} is a straight line. At 0% stands the figure of ${at(p.rows, 1)}, at 100% that of ${at(p.rows, 0)}. The last column shows the lowest line.\nFor the graph, draw two upright scales, one at 0% and one at 100%. Mark the two figures of each plan on them, and join the two marks by a straight line. The lower edge is made of the parts on which no other line lies lower.`,
         tables: [{ caption: `Average gain of ${p.A} in ₹ thousand`, head: [`Share of ${at(p.rows, 0)}`, ...p.cols, 'Lowest'], rows: STEPS.map((k) => { const hs = [0, 1, 2, 3].map((q) => line(q, k)); return [`${k}%`, ...hs.map(val), `**${val(Math.min(...hs))}**`]; }) }],
       },
       { text: `**(c) The best point**\n${p.B} answers each share with the lowest line. So the **lower edge** counts for ${p.A}, and ${p.A} takes its highest point. There **${at(p.cols, i)}** and **${at(p.cols, j)}** meet.\n${gone.map((q) => at(p.cols, q)).join(' and ')} run above this point, at ${gone.map((q) => val(at(heights, q))).join(' and ')}. ${p.B} does not use them.` },
-      { text: `**(d) Shares and value**\nThe small table: ${at(p.rows, 0)} ${sg(a)} and ${sg(b)}; ${at(p.rows, 1)} ${sg(c)} and ${sg(d)}.\nOdds of ${p.A}: ${Math.abs(c - d)} to ${Math.abs(a - b)}, so ${at(p.rows, 0)} **${share}%** and ${at(p.rows, 1)} **${100 - share}%**.\nOdds of ${p.B}: ${Math.abs(b - d)} to ${Math.abs(a - c)}, so ${at(p.cols, i)} **${theirs}%** and ${at(p.cols, j)} **${100 - theirs}%**.\nValue: ${share}% × ${sg(a)} + ${100 - share}% × ${sg(c)} = ${val(v)}, or **${inr(value)}** a week. The other line gives ${share}% × ${sg(b)} + ${100 - share}% × ${sg(d)} = ${val(v)} as well.` },
+      { text: `**(d) Shares and value**\nThe small table: ${at(p.rows, 0)} ${sg(a)} and ${sg(b)}; ${at(p.rows, 1)} ${sg(c)} and ${sg(d)}.\nOdds of ${p.A}: ${Math.abs(c - d)} to ${Math.abs(a - b)}, so ${at(p.rows, 0)} **${share}%** and ${at(p.rows, 1)} **${100 - share}%**.\nOdds of ${p.B}: ${Math.abs(b - d)} to ${Math.abs(a - c)}, so ${at(p.cols, i)} **${theirs}%** and ${at(p.cols, j)} **${100 - theirs}%**.\nValue: ${share}% × ${br(a)} + ${100 - share}% × ${br(c)} = ${val(v)}, or **${inr(value)}** a week. The other line gives ${share}% × ${br(b)} + ${100 - share}% × ${br(d)} = ${val(v)} as well.` },
       { text: `**(e) ${weeks} weeks**\n${weeks} × ${inr(value)} = **${inr(year)}** on average.\nIf ${p.B} uses one of its other plans, ${p.A} gains even more: ${gone.map((q) => `${val(at(heights, q))} with ${at(p.cols, q)}`).join(' and ')}, in ₹ thousand. So ${p.A} need not fear this. It keeps its shares.` },
     ],
     guide: [
@@ -116,6 +116,8 @@ function buildColumns(rng: Rng): DeskSheet | null {
   const half = Math.max(...m.map((r) => (at(r, 0) + at(r, 1)) * 500));
   const extra = half - value;
   if (extra < 1000 || new Set([share, value, high, half, saved, extra]).size < 6) return null;
+  // “The better fixed choice” must be one.
+  if (Math.max(...m.map((r) => at(r, 0))) === Math.max(...m.map((r) => at(r, 1)))) return null;
   const at50 = m.map((r) => (at(r, 0) + at(r, 1)) * 500);
   const side: Side = { rows: p.rows, cols: p.cols, head: `Offer of ${p.R}`, caption: `Contribution that ${p.R} (rows) takes from ${p.M} (columns), in ₹ thousand a month` };
   const [[a, b], [c, d]] = [at(m, i), at(m, j)] as [[number, number], [number, number]];

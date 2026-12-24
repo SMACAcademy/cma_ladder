@@ -9,10 +9,10 @@ const kinds = classifyTemplate<Kind>({
   conceptId: 'c1',
   difficulty: 'easy',
   cats: {
-    zero: { label: 'A two-person zero-sum game', means: 'Here there are just two sides, and what one gains is exactly what the other loses.' },
-    other: { label: 'A two-person game that is not zero-sum', means: 'Here there are two sides, but their gains and losses do not add up to nil: both may win, or both may lose.' },
-    many: { label: 'An n-person game', means: 'Here more than two sides choose, and each result depends on all of them.' },
-    none: { label: 'No game, as nobody plays against the firm', means: 'Here only one side chooses. The rest is chance or a fixed fact, and no rival thinks about it.' },
+    zero: { label: 'A two-person zero-sum game', means: 'In such a game there are just two sides, and what one gains is exactly what the other loses.' },
+    other: { label: 'A two-person game that is not zero-sum', means: 'In such a game there are two sides, but their gains and losses do not add up to nil: both may win, or both may lose.' },
+    many: { label: 'An n-person game', means: 'In such a game more than two sides choose, and each result depends on all of them.' },
+    none: { label: 'No game, as nobody plays against the firm', means: 'This fits where only one side chooses. The rest is chance or a fixed fact, and no rival thinks about it.' },
   },
   ask: 'What kind of situation is this?',
   hints: ['Count the sides that choose. Then ask whether one side’s gain is exactly the other side’s loss.'],
@@ -85,7 +85,7 @@ const RULES: Fact[] = [
   fact('If two rows are equal in every column, one of them can be struck out.', 'If two rows are equal in every column, both must be struck out.', 'One of the two is enough, but one is needed.'),
   fact('A row is compared with a row and a column with a column.', 'A row may be compared with a column to find dominance.', 'Rows are choices of one player and columns those of the other.'),
   fact('A choice that is struck out has a share of nil in the final plan.', 'A choice that is struck out is used now and then to surprise the rival.', 'Another choice does as well or better in every case, so there is no reason to use it.'),
-  fact('When a dominated line equals the better one in some places, a second best plan may be lost with it.', 'When a dominated line equals the better one in some places, it must stay in the table.', 'It may go, since the value stays the same. Only an equally good plan may drop out of sight.'),
+  fact('When a dominated line equals the better one in some places, another, equally good plan may be lost with it.', 'When a dominated line equals the better one in some places, it must stay in the table.', 'It may go, since the value stays the same. Only an equally good plan may drop out of sight.'),
 ];
 const rules = statementsTemplate({ id: 'N07.three-statements-on-dominance', conceptId: 'c6', difficulty: 'complex', about: 'dominance in a table of the row player’s gains', facts: RULES, hints: ['The row player collects the figures, and the column player pays them.'] });
 

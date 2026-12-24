@@ -79,6 +79,10 @@ describe('worked by hand from the printed figures', () => {
     expect(verdicts.size).toBe(2);
   });
 
+  it('helpers: one night is a night', () => {
+    sweep(unit(2), (s) => expect([all(s), ...s.guide.map((g) => g.text), JSON.stringify(s.answer)].join('\n')).not.toMatch(/\b1 nights/));
+  });
+
   it('job: durations, penalties and the offer on the same runs', () => {
     const verdicts = new Set<boolean>();
     sweep(unit(3), (s) => {
