@@ -182,6 +182,46 @@ const contingent = figureTemplate({
   check: (q) => (q.prompt.tables?.[0]?.rows ?? []).filter((r) => /Discounted|Endorsed/.test(r[0] ?? '') && !/met/.test(r[1] ?? '')).reduce((s, r) => s + Number((r[2] ?? '').replace(/[₹ ,]/g, '')), 0),
 });
 
+const failedInSettlement = figureTemplate({
+  id: 'A35.debt-back-after-an-endorsed-bill-fails',
+  conceptId: 'c2',
+  difficulty: 'medium',
+  format: RUPEES,
+  build(rng) {
+    const [A, B] = two(rng);
+    const debt = rng.step(40_000, 90_000, 1000);
+    const cheque = rng.step(10_000, 25_000, 1000);
+    const off = rng.step(400, 1200, 100);
+    const noting = rng.step(120, 320, 20);
+    const bill = debt - cheque - off;
+    const right = debt - cheque + noting;
+    if (bill <= cheque || off === noting) return null;
+    return {
+      text: `${A} owes ${B} ${rupees(debt)} for goods. ${A} pays ${rupees(cheque)} by cheque and endorses to ${B} a bill of ${rupees(bill)}, accepted by a customer. ${B} takes both in full settlement. The customer does not pay the bill, and ${B} has it noted for ${rupees(noting)}. How much does ${A} now owe ${B}?`,
+      conventions: [`${B} gave the discount only on condition that the bill would be met.`],
+      hints: ['What had the bill settled, its own amount or more?', 'Who bears the noting charges between these two?'],
+      working: [
+        { title: 'Discount taken back', text: `${rupees(debt)} − ${rupees(cheque)} − ${rupees(bill)} = ${rupees(off)}` },
+        { title: 'Debt again', text: `${plus(bill, off, noting)} = ${rupees(right)}` },
+      ],
+      explanation: `${A} owes ${rupees(right)}. In the books of ${A} the customer is debited with the bill and the noting charges, and Discount Received with ${rupees(off)}. ${B} is credited with all three.`,
+      answer: right,
+      errors: [
+        err(bill + noting, 'Left out the discount.', 'It was given for a bill that would be met. When the bill fails, the discount is taken back.', true),
+        err(right - noting, 'Left out the noting charges.', `${B} paid them and recovers them from ${A}, who recovers them from the customer.`),
+        err(debt + noting, 'Forgot the cheque.', 'The cheque was paid. Only the bill has failed.'),
+        err(right - 2 * noting, 'Deducted the noting charges.', 'They are a further claim, so they are added.'),
+        err(right + off, 'Added the discount to the whole debt.', 'Taking the discount back only brings the old debt back. It does not raise it.'),
+        err(bill, 'Took the bill alone.', 'The discount and the noting charges are owed as well.'),
+      ],
+    };
+  },
+  check: (q) => {
+    const [debt = NaN, cheque = NaN, , noting = NaN] = nums(q);
+    return debt - cheque + noting;
+  },
+});
+
 const C = { open: 'Goods sold on credit in the year', b1: 'First bill, discounted and dishonoured', noting: 'Noting charges on the first bill, paid by the bank', b2: 'Second bill, retired under rebate', rebate: 'Rebate allowed on the second bill', b3: 'Third bill, not yet due on 31 March', cash: 'Cheques received', back: 'Goods returned' } as const;
 
 const owes = figureTemplate({
@@ -655,5 +695,5 @@ const insolventFriend = figureTemplate({
 });
 
 export const figureTemplates: Template[] = [
-  afterSight, collection, proceeds, badDebt, byDays, contingent, newBill, retired, maturity, crossed, wholeClaim, owes, instalments, rateOf, second, insolventFriend,
+  afterSight, collection, proceeds, badDebt, byDays, contingent, failedInSettlement, newBill, retired, maturity, crossed, wholeClaim, owes, instalments, rateOf, second, insolventFriend,
 ].map((t) => twoMarks(t as Template));

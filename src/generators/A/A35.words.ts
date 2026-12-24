@@ -56,6 +56,24 @@ const credited = classifyTemplate<'receivable' | 'bank' | 'supplier' | 'collecti
   ],
 });
 
+const everyParty = matchTemplate({
+  id: 'A35.match-party-and-entry-on-dishonour',
+  conceptId: 'c2',
+  difficulty: 'medium',
+  intro: 'Asha drew a bill on Dev, who accepted it. Dev does not pay, and the bill is noted. Match each case with the entry for the bill and the noting charges.',
+  heads: ['Whose books, and where the bill was', 'Entry'],
+  pairs: [
+    ['Asha, who had kept the bill', 'Dev Dr. To Bills Receivable, To Bank'],
+    ['Asha, who had discounted the bill', 'Dev Dr. To Bank'],
+    ['Asha, who had endorsed the bill to Rohan', 'Dev Dr. To Rohan'],
+    ['Asha, who had sent the bill to the bank for collection', 'Dev Dr. To Bills for Collection, To Bank'],
+    ['Rohan, who had received the bill from Asha and kept it', 'Asha Dr. To Bills Receivable, To Bank'],
+    ['Rohan, who had received the bill from Asha and discounted it', 'Asha Dr. To Bank'],
+    ['Dev, who had accepted the bill', 'Bills Payable Dr., Noting Charges Dr. To Asha'],
+  ],
+  hints: ['Each party claims from the one who gave the bill to that party. Who holds the bill, and who has paid money for it?'],
+});
+
 // ---------------------------------------------------------------- c3 and c4: renewal and retirement
 
 const EARLY_FACTS: Fact[] = [
@@ -126,4 +144,4 @@ const FAIL_FACTS: Fact[] = [
 
 const tfFail = tfTemplate({ id: 'A35.tf-insolvency', conceptId: 'c7', difficulty: 'easy', facts: FAIL_FACTS, hints: ['Who has signed the bill, and who is owed what?'] });
 
-export const wordTemplates: Template[] = [trueTime, credited, trueEarly, acceptorsBooks, threeFriend, tfFail].map((t) => twoMarks(t as Template));
+export const wordTemplates: Template[] = [trueTime, credited, everyParty, trueEarly, acceptorsBooks, threeFriend, tfFail].map((t) => twoMarks(t as Template));

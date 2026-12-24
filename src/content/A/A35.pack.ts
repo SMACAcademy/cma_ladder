@@ -103,6 +103,16 @@ const lesson: LessonBlock[] = [
       ],
     },
   },
+  {
+    type: 'text',
+    md: [
+      '**The books of the others.** Each party claims from the one who gave the bill to that party.',
+      '- The supplier who holds an endorsed bill: Drawer Dr. To Bills Receivable, To Bank (noting).',
+      '- The acceptor: Bills Payable Dr., Noting Charges Dr. To Drawer.',
+      '',
+      '**A bill given in full settlement.** Suppose a bill of ₹ 20,000 was endorsed to settle a debt of ₹ 21,000. If the bill fails, the discount of ₹ 1,000 is usually taken back, and the supplier is owed ₹ 21,000 and the noting charges. The drawer enters: Customer Dr. (bill and noting), Discount Received Dr. To Supplier.',
+    ].join('\n'),
+  },
   { type: 'check', question: lessonQs[0] as Question },
   {
     type: 'steps',
@@ -149,6 +159,7 @@ const lesson: LessonBlock[] = [
     md: [
       '**Rules for accommodation bills**',
       '- The entries for drawing, accepting and discounting are those of any other bill. The sharing of proceeds and discount is added to them.',
+      '- The due date is found as for any other bill. The Negotiable Instruments Act gives three days of grace to every bill that is not payable on demand, at sight or on presentment, and makes no exception for accommodation bills. If a problem gives another rule, follow the problem.',
       '- One bill may serve one party only. Then that party takes all the money and bears all the discount.',
       '- Two parties may draw on each other at the same time. Each discounts one bill and meets the other.',
       '- The bank does not care who had the money. Whoever has signed must pay.',
@@ -180,11 +191,14 @@ const cards = [
   card('c2', 'A bill sent for collection is dishonoured. Entry?', 'Customer Dr. To Bills for Collection. Noting charges paid by the bank: Customer Dr. To Bank.', 'The bank had paid nothing for the bill.', 'Crediting Bank with the bill, as if it had been discounted.'),
   card('c2', 'Which bills make a contingent liability?', 'Those discounted or endorsed and not yet due.', 'Discounted ₹ 30,000 and endorsed ₹ 12,000, both running: ₹ 42,000.', 'Including bills in hand or sent for collection.'),
   card('c2', 'An endorsed bill is dishonoured, and the supplier paid the noting charges. Entry of the drawer?', 'Customer Dr. To Supplier, with bill and noting charges.', 'Bill ₹ 12,000 and noting ₹ 150: ₹ 12,150.', 'Crediting Bills Receivable, which the bill left long ago.'),
+  card('c2', 'An endorsed bill had settled a larger debt, and is dishonoured. What does the drawer owe the supplier?', 'The bill, the discount that is taken back, and the noting charges.', 'Bill ₹ 20,000 for a debt of ₹ 21,000, noting ₹ 150: ₹ 21,150.', 'Crediting the supplier with the bill and noting charges only.'),
+  card('c2', 'An endorsed bill is dishonoured. Entry of the supplier who holds it?', 'Drawer Dr. To Bills Receivable, To Bank (noting charges).', 'The supplier claims from the party who gave the bill.', 'Debiting the acceptor, who owes the supplier nothing for goods.'),
   card('c3', 'Amount of the new bill on renewal', 'Old bill + noting − paid now + interest on the rest for the new term.', '40,000 + 200 − 10,200 + 900 = ₹ 30,900.', 'Charging interest on the part that is paid at once.'),
   card('c3', 'Entries of the drawer on renewal', 'Customer Dr. To Bills Receivable; Customer Dr. To Interest; Bank Dr. and Bills Receivable Dr. To Customer.', 'Three steps: old bill out, interest in, money and new bill received.', 'Changing the date on the old bill without any entry.'),
   card('c4', 'Rebate on a bill retired early', 'Amount × rate × months still to run ÷ 12.', '₹ 60,000 at 8% with 3 months left: ₹ 1,200.', 'Using the months that have passed.'),
   card('c4', 'Entry of the acceptor who retires a bill', 'Bills Payable Dr. To Bank, To Rebate Received.', 'Bill 60,000: Bank 58,800, Rebate 1,200.', 'Debiting Bills Payable with the money paid only.'),
   card('c5', 'What is an accommodation bill?', 'A bill accepted without a debt behind it, so that one or both parties can raise money from a bank.', 'Two traders share the proceeds 2 : 1.', 'Taking the acceptor for a customer.'),
+  card('c5', 'Does an accommodation bill have days of grace?', 'Yes. The Act gives them to every bill not payable on demand, at sight or on presentment.', 'Drawn 1 May for three months: due 4 August.', 'Making an exception that the Act does not make.'),
   card('c5', 'Who bears the discount on an accommodation bill?', 'Those who use the money, in the ratio in which they share it.', 'Discount ₹ 900, sharing 2 : 1: ₹ 600 and ₹ 300.', 'Leaving all of it with the drawer.'),
   card('c5', 'How much must the drawer send before the due date?', 'The drawer’s share of the full bill.', 'Bill ₹ 30,000, share two-thirds: ₹ 20,000.', 'Sending back only the money that was kept.'),
   card('c6', 'A second bill pays the first. What is sent to the party who accepted it?', 'That party’s share of the new proceeds, less that party’s share of the first bill.', '29,100 − 20,000 = ₹ 9,100.', 'Sending the whole share and forgetting the first bill.'),
@@ -280,7 +294,7 @@ const ladder = [
   }),
   questionLevel(T, 4, 'practice', 'First figures', 10, 0.7, { kinds: ['mcq'], difficulty: ['easy'] }),
   questionLevel(T, 5, 'guided', 'Entries, step by step', 8, 0.7, {
-    templateIds: ['A35.credited-when-a-bill-moves-on', 'A35.match-event-and-entry-of-the-acceptor', 'A35.contingent-liability-for-bills'],
+    templateIds: ['A35.credited-when-a-bill-moves-on', 'A35.match-party-and-entry-on-dishonour', 'A35.match-event-and-entry-of-the-acceptor', 'A35.contingent-liability-for-bills', 'A35.debt-back-after-an-endorsed-bill-fails'],
     handwrittenIds: hwIds(T, 2),
   }, { hintsOpen: true }),
   questionLevel(T, 6, 'medium', 'Discount, renewal and retirement', 10, 0.7, {

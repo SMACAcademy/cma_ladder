@@ -13,7 +13,7 @@ const near = (x: number) => Math.round(x * 100) / 100;
 
 describe('A35 bills of exchange: templates', () => {
   templateSuite(templates, {
-    atLeast: 20,
+    atLeast: 24,
     concepts: ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7'],
     figures: {
       'A35.discount-for-the-days-left': (q) => {
@@ -25,6 +25,11 @@ describe('A35 bills of exchange: templates', () => {
       'A35.contingent-liability-for-bills': (q) => {
         const of = (re: RegExp) => rows(q).filter((r) => re.test(`${r[0]} ${r[1]}`)).reduce((s, r) => s + n(r[2]), 0);
         return of(/./) - of(/met|In hand|collection/);
+      },
+      // The bill, the discount that comes back and the noting charges.
+      'A35.debt-back-after-an-endorsed-bill-fails': (q) => {
+        const [debt = NaN, cheque = NaN, bill = NaN, noting = NaN] = nums(q);
+        return bill + (debt - cheque - bill) + noting;
       },
       'A35.balance-owed-by-a-customer': (q) => at(q, 'Goods sold on credit in the year') + at(q, 'Noting charges on the first bill, paid by the bank') - ['Second bill, retired under rebate', 'Third bill, not yet due on 31 March', 'Cheques received', 'Goods returned'].reduce((s, l) => s + at(q, l), 0),
       'A35.new-bill-after-part-payment': (q) => {

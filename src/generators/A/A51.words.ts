@@ -90,7 +90,7 @@ const words = matchTemplate({
     ['Unguaranteed residual value', 'Expected residual value − the guaranteed part'],
     ['Rate implicit in the lease', 'Rate that makes the present value of the gross investment equal to the fair value'],
   ],
-  hints: ['Two of the items belong to the lessee. Which ones end with the unearned income?'],
+  hints: ['First ask whose books each item belongs to. The lessor also counts the residual value that nobody guarantees.'],
 });
 
 const LESSOR_FACTS: Fact[] = [
