@@ -99,7 +99,7 @@ const lesson: LessonBlock[] = [
       '',
       '**Families of tools** (names as of December 2026; they may change)',
       '- **Spreadsheets**, such as Microsoft Excel or Google Sheets: cells, formulas and pivot tables. Good for small and medium tasks. Weak if many people keep copies or if steps are repeated by hand. Quip, which joins sheets with documents, is on its way out: its maker renews no contract after 1 March 2027.',
-      '- **Business intelligence (BI) tools**, such as Power BI, Tableau or Domo: one source, many readers, live dashboards. They are also the usual tools for **visualisation**. Older lists also name InsightSquared, a tool for sales teams. It was bought by another firm and has a new name.',
+      '- **Business intelligence (BI) tools**, such as Power BI, Tableau or Domo: one source, many readers, live dashboards. They are also the usual tools for **visualisation**. Older lists also name InsightSquared, a tool for sales teams. Another firm bought it in 2022 and built it into its own product.',
       '- **Finance tools**, such as Jedox for planning, Zoho Analytics for reports or QuickBooks for the books of small firms. QuickBooks has not been offered in India since 2023.',
       '- **Languages**: R was made for statistics, and its packages lie in the archive CRAN. Python is a general language with libraries for data, such as pandas and NumPy. Both are free. In both, a line that begins with # is a comment. The analysis is a program that can be repeated.',
       '- **Statistics packages**: SAS works with DATA steps, which prepare data, and PROC steps, which analyse them. SPSS is used mostly through menus. EViews is made for econometrics, above all for time series.',
