@@ -52,6 +52,10 @@ describe('A39 not-for-profit organisations: templates', () => {
         const [open = NaN, close = NaN, paid = NaN, c0 = NaN, c1 = NaN, sales = NaN, wages = NaN, free = NaN] = col(q);
         return sales - (open + (paid + c1 - c0) - close - free) - wages;
       },
+      'A39.sports-goods-used-in-the-year': (q) => {
+        const [open = NaN, close = NaN, paid = NaN, c0 = NaN, c1 = NaN, old = NaN] = col(q);
+        return paid + (c1 - c0) + (open - close) - old;
+      },
       'A39.stock-missing-from-the-counter': (q) => {
         const [open = NaN, bought = NaN, sales = NaN, counted = NaN] = col(q);
         return open + bought - counted - sales / (1 + (pc(q)[0] ?? NaN) / 100);
@@ -98,5 +102,12 @@ describe('A39 not-for-profit organisations: templates', () => {
     const q = build<McqQuestion>(templates, 'A39.closing-fund-after-the-new-hall', 2);
     expect(col(q)).toEqual([3_11_000, 34_000, 40_000, 1_54_000, 1_76_000, 9000]);
     expect(answerOf(q)).toBe('₹ 4,60,000'); // 3,11,000 − 34,000 + 20,000 + 1,54,000 + 9,000
+  });
+
+  it('sports goods worked by hand: what was used, and not what was paid', () => {
+    const q = build<McqQuestion>(templates, 'A39.sports-goods-used-in-the-year', 1);
+    const [open = NaN, close = NaN, paid = NaN, c0 = NaN, c1 = NaN, old = NaN] = col(q);
+    expect([open, close, paid, c0, c1, old]).toEqual([12_000, 8500, 76_500, 9000, 5000, 2000]);
+    expect(answerOf(q)).toBe('₹ 74,000'); // 12,000 + 72,500 − 8,500 − 2,000
   });
 });

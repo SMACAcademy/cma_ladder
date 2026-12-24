@@ -82,7 +82,7 @@ function Desk({ unit, seed }: { unit: DeskUnit; seed: number }) {
     try {
       await store.appendEvents([
         { ...common, type: 'desk_marked', payload: { unitId: unit.id, version: unit.version, seed, earned, outOf: unit.marks, ms: spent, firstWrong: check?.firstWrong?.id ?? null } },
-        { ...common, type: 'xp', payload: { amount: 20, reason: 'answer' } },
+        { ...common, type: 'xp', payload: { amount: (20 * unit.marks) / 7, reason: 'answer' } },
       ]);
       setPhase('done');
     } catch (error) {

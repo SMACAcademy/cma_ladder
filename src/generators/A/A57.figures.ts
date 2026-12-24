@@ -486,7 +486,7 @@ const assetValue = figureTemplate({
     const less = (x: number) => (x * (100 - d)) / 100;
     const goods = pickGoods(rng);
     return {
-      text: `On 1 April 2026 ${pickBuyer(rng)} takes ${goods} on hire purchase. The hire purchase price is ${rupees(hp)} and the cash price ${rupees(p.cash)}. ${rupees(p.down)} is paid on delivery and ${rupees(p.pay[0]!)} on 31 March 2027. Depreciation is ${d}% a year. The asset is recorded at its full cash price. At what value does ${the(goods)} stand in the Balance Sheet on 31 March 2027?`,
+      text: `On 1 April 2026 ${pickBuyer(rng)} takes ${goods} on hire purchase. The hire purchase price is ${rupees(hp)} and the cash price ${rupees(p.cash)}. ${rupees(p.down)} is paid on delivery and ${rupees(p.pay[0]!)} on 31 March 2027. Interest is ${p.rate}% a year. Depreciation is ${d}% a year. The asset is recorded at its full cash price. At what value does ${the(goods)} stand in the Balance Sheet on 31 March 2027?`,
       hints: ['Which price is the cost of the asset?'],
       working: [{ title: 'Value', text: `${rupees(p.cash)} − ${d}% = ${rupees(less(p.cash))}` }],
       explanation: 'The cost of the asset is its cash price. Interest is the cost of borrowing and goes to Profit and Loss.',
@@ -500,7 +500,7 @@ const assetValue = figureTemplate({
       ],
     };
   },
-  check: (q) => (amounts(q)[1] as number) * (1 - (percents(q)[0] as number) / 100),
+  check: (q) => (amounts(q)[1] as number) * (1 - (percents(q)[1] as number) / 100),
 });
 
 const owedToSeller = figureTemplate({

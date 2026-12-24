@@ -47,6 +47,9 @@ export const LOSS = {
   closed: SLUMP.months * SLUMP.goes + SLUMP.once,
 } as const;
 
+/** Monthly units below which it costs less to close for the slump. */
+export const SHUT_DOWN = (SLUMP.fixed - SLUMP.goes - SLUMP.once / SLUMP.months) / SLUMP.each;
+
 const n = (x: number) => (x < 0 ? `(${r(-x).replace('₹ ', '')})` : r(x).replace('₹ ', ''));
 const twoMarks = (q: Question): Question => ({ ...q, marks: 2 });
 
@@ -74,7 +77,7 @@ const checks: WrittenQuestion[] = [
     explanation: 'The best way depends on the year. The second shift gains ₹ 18,000 more in a good year and ₹ 6,000 less in a poor one.',
     choices: [
       'The second shift gains ₹ 18,000 in a good year and loses ₹ 6,000 in a poor one, against subcontracting',
-      ['The new line is best, since it has the highest contribution on each of the boxes sold in either year', 'Looked at contribution per box only.', 'Its fixed cost needs more than 6,000 boxes to pay.', 'key'],
+      ['The new line is best, since it has the highest contribution on each of the boxes sold in either year', 'Looked at contribution per box only.', 'It earns more than the second shift only above 6,000 boxes.', 'key'],
       ['Subcontracting is best in both years, since it brings no fixed cost that has to be paid', 'Looked at fixed cost only.', 'At 5,000 boxes the second shift earns ₹ 18,000 more.'],
       ['The second shift is best in both years, since 4,000 boxes are the average of the two', 'Judged both years by their average.', 'At 3,000 boxes subcontracting earns more.'],
     ],
@@ -104,6 +107,8 @@ const lesson: LessonBlock[] = [
       `₹ 50,000 of depreciation + ₹ 50,000 of interest + ₹ 85,000 = **${r(YEAR_OF_NEW)}**.`,
       '',
       'The old oven can be sold for ₹ 60,000 today, ₹ 45,000 in one year and ₹ 35,000 in two. Its repairs grow. The fall in its sale value is a real cost of waiting. Interest on that sale value is left out here.',
+      '',
+      'A question says how interest is to be charged. For a machine or a plant that is bought for many years, it is usually charged on the full price, as here. For small tools and dies it is often left out, and the question then says so.',
       '',
       `Next year the old oven costs ${r(yearOfOld(OLD[0]))}, less than the new one. In the year after, it costs ${r(yearOfOld(OLD[1]))}, which is more. So the firm should **keep it for one year and then replace it**.`,
     ].join('\n'),
@@ -154,6 +159,8 @@ const lesson: LessonBlock[] = [
       `Working on loses **${r(LOSS.open)}**, and closing costs **${r(LOSS.closed)}**. The works should stay open.`,
       '',
       'Closing saves ₹ 55,000 − ₹ 45,000 = ₹ 10,000 in each month. It would take **six months** to win back the ₹ 60,000. The longer the slump, the stronger the case for closing.',
+      '',
+      `The **shut-down point** gives the same answer in units. Spread the cost of closing and opening over the slump: ₹ 60,000 ÷ 4 = ₹ 15,000 a month. Closing then saves a net ₹ 55,000 − ₹ 15,000 = ₹ 40,000 a month, and ₹ 40,000 ÷ ₹ 30 is about ${n(Math.round(SHUT_DOWN))} units. The works expect to sell ${n(SLUMP.units)} units, which is more, so they work on. For the point in rupees of sales, divide by the P/V ratio.`,
     ].join('\n'),
     table: {
       caption: 'Four months, open or closed (₹)',
@@ -197,6 +204,7 @@ const cards = [
   card('c6', 'How to choose among several plans', 'Extra contribution less extra fixed cost for each. Take the highest.', 'Three vans may earn more than four.', 'Taking the plan with the highest sales.'),
   card('c7', 'Total cost of closing for a time', 'Fixed cost that goes on + cost of closing + cost of opening again.', '4 × ₹ 35,000 + ₹ 60,000 = ₹ 2,00,000.', 'Taking it that a closed factory costs nothing.'),
   card('c7', 'Months of closure that pay back its cost', 'Cost of closing and opening ÷ (fixed cost saved − contribution lost) in a month.', '₹ 60,000 ÷ ₹ 10,000 = 6 months.', 'Leaving out the contribution lost.'),
+  card('c7', 'Shut-down point with a cost of closing', '(Fixed cost saved in a month − cost of closing and opening ÷ months) ÷ contribution per unit. For sales in rupees, divide by the P/V ratio.', '(₹ 55,000 − ₹ 15,000) ÷ ₹ 30 = about 1,333 units a month.', 'Adding the cost of closing to the saving.'),
   card('c8', 'Four points beyond the figures', 'Workers and skills, customers, the state of the plant, and what rivals will do.', 'Trained staff may not come back after a closure.', 'Stopping at a small difference in figures.'),
 ];
 
@@ -312,6 +320,7 @@ const glossary = [
   { term: 'Second shift', definition: 'Running the same plant for a further set of hours in the day.' },
   { term: 'Expansion', definition: 'Adding plant or space so that more can be made.' },
   { term: 'Shut-down point', definition: 'The level of sales below which it costs less to close for a time than to work on.' },
+  { term: 'Shut-down cost', definition: 'Fixed cost that goes on while the works are closed, such as rent. Some questions add the cost of closing and opening again.' },
   { term: 'Cost of closing', definition: 'What is paid only because the works close and open again, such as pay for workers sent home.' },
 ];
 

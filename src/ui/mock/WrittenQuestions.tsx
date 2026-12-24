@@ -12,14 +12,17 @@ import { useWrittenSheets, type WrittenSheet } from './useWrittenSheets';
 /** Question 1 of the exam is the multiple-choice questions, so the written ones are numbered from 2. */
 export const writtenNumber = (index: number): number => index + 2;
 
-/** One half as it is asked: "Part 1" with its marks (many questions have an (a) and (b) of their own), the question and what to assume. */
-export function WrittenPrompt({ part, no }: { part: WrittenSheet; no: number }) {
+/** What a unit is called within its question: "Part 1" of two (many have an (a) and (b) of their own), and "The question" when it stands alone. */
+export const partName = (no: number, of: number): string => (of > 1 ? `Part ${no}` : 'The question');
+
+/** One unit as it is asked, with its marks, the question and what to assume. */
+export function WrittenPrompt({ part, name }: { part: WrittenSheet; name: string }) {
   return (
-    <section aria-label={`Part ${no}`} className="flex flex-col gap-2">
+    <section aria-label={name} className="flex flex-col gap-2">
       <h3 className="font-semibold">
-        Part {no}: {part.unit.title} <span className="font-normal text-muted">· {part.unit.marks} marks</span>
+        {name}: {part.unit.title} <span className="font-normal text-muted">· {part.unit.marks} marks</span>
       </h3>
-      <RichTextView value={part.sheet.prompt} tablesOf={`Part ${no}`} />
+      <RichTextView value={part.sheet.prompt} tablesOf={name} />
       {part.sheet.conventions.length > 0 ? (
         <ul className="list-disc space-y-1 pl-5 text-sm text-muted">
           {part.sheet.conventions.map((c) => (
@@ -74,7 +77,7 @@ export default function WrittenQuestions({ written }: { written: readonly Writte
           Question {writtenNumber(index)} · {WRITTEN_PAPER.marks} marks
         </h2>
         {parts ? (
-          parts.map((part, i) => <WrittenPrompt key={part.unit.id} part={part} no={i + 1} />)
+          parts.map((part, i) => <WrittenPrompt key={part.unit.id} part={part} name={partName(i + 1, parts.length)} />)
         ) : (
           <p className="text-muted">This question has changed since the paper was set. Choose another.</p>
         )}

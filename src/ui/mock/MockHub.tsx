@@ -13,6 +13,7 @@ import { mockClock } from '@/learning/mockClock';
 import { openMock, remainingMs, type MockState } from '@/learning/mockState';
 import type { Learner } from '@/storage';
 import { Button, ButtonLink } from '@/ui/components/Button';
+import { PaperChip } from '@/ui/components/PaperChip';
 import { courseById, courseTitle, topicsOf, type OutlineTopic } from '@/ui/outline';
 import { routes } from '@/ui/routes';
 import { usePageTitle } from '@/ui/shell/TopBar';
@@ -95,18 +96,6 @@ function Hub({ learner, initial }: { learner: Learner; initial: CourseId }) {
 
       <PaperMocks key={paper} learner={learner} courseId={paper} />
     </div>
-  );
-}
-
-/** A choice of paper: a real radio button drawn as a chip, so the row is one tab stop and the arrows move the choice. */
-function PaperChip({ name, checked, onSelect, children }: { name: string; checked: boolean; onSelect: () => void; children: ReactNode }) {
-  return (
-    <label className="relative inline-flex max-w-full cursor-pointer">
-      <input type="radio" name={name} checked={checked} onChange={onSelect} className="peer sr-only" />
-      <span className="fl-chip max-w-full py-2 text-left break-words peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus">
-        {children}
-      </span>
-    </label>
   );
 }
 

@@ -3,7 +3,8 @@ import type { Rng } from '@/generators/rng';
 
 /**
  * The Answer Desk: written questions of the Intermediate and Final papers, answered on paper against the clock, then
- * checked figure by figure and marked by the learner with a step guide. A unit is worth 7 marks, half of an exam question.
+ * checked figure by figure and marked by the learner with a step guide. A unit is worth 7 marks, half of an exam
+ * question, or 14, a whole one.
  */
 export interface Checkpoint {
   id: string;
@@ -25,7 +26,7 @@ export interface Checkpoint {
 export interface GuideStep {
   /** What earns the mark, checkable by eye against one's own paper. */
   text: string;
-  marks: 0.5 | 1;
+  marks: 0.5 | 1 | 2;
 }
 
 /** One question with its figures, ready to answer. */
@@ -51,8 +52,8 @@ export interface DeskUnit {
   title: string;
   /** What the learner has to produce, in one line. */
   asks: string;
-  marks: number;
-  /** 180 minutes for 100 marks, so 7 marks have about 12½. */
+  marks: 7 | 14;
+  /** 180 minutes for 100 marks, so 7 marks have about 12½ and 14 have 25. */
   minutes: number;
   version: number;
   /** Null rejects an awkward set of numbers; the next attempt draws again. */

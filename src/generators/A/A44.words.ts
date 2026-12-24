@@ -20,14 +20,14 @@ const ENTRIES: Fact[] = [
   fact('A loss on revaluation is borne by the retiring partner too.', 'A loss on revaluation is borne only by the partners who stay.', 'The values fell while all of them were partners.'),
   fact('An unpaid balance of a retired partner is moved to a loan account.', 'An unpaid balance of a retired partner stays in the capital account.', 'The person is now a creditor of the firm and not an owner.'),
   fact('Interest on the loan of a retired partner is a charge against profit.', 'Interest on the loan of a retired partner is an appropriation of profit.', 'It is paid to an outsider, and must be met even in a year of loss.'),
-  fact('The gains of the continuing partners add up to the share of the retiring partner.', 'The gains of the continuing partners add up to their own old shares.', 'What one gives up is what the others receive.'),
+  fact('If all partners who stay gain, their gains add up to the share of the retiring partner.', 'If all partners who stay gain, their gains add up to their own old shares.', 'What one gives up is what the others receive.'),
 ];
 
 const trueLaw = factTemplate({
   id: 'A44.true-about-retirement', conceptId: 'c3', difficulty: 'easy', about: 'the retirement of a partner', facts: [...ENTRIES, ...LAW.slice(0, 3)],
   hints: ['Up to the retirement all partners share gains and losses. After it the person is a creditor.'],
 });
-const tfClaim = tfTemplate({ id: 'A44.tf-section-37', conceptId: 'c5', difficulty: 'easy', facts: [...CLAIM, ...LAW], hints: ['Think of the time between the retirement and the payment.'] });
+const tfClaim = tfTemplate({ id: 'A44.tf-section-37', conceptId: 'c5', difficulty: 'easy', facts: [...CLAIM, ...LAW], hints: ['Before the retirement the person was a partner. What is this person to the firm afterwards, and what do outsiders know of it?'] });
 const three = statementsTemplate({
   id: 'A44.three-statements-on-retirement', conceptId: 'c5', difficulty: 'complex', about: 'a partner who has retired, and the Indian Partnership Act, 1932', facts: [...CLAIM, ...LAW, ...ENTRIES.slice(2, 4)],
   hints: ['The agreement of the partners comes first. The Act fills the gaps.'],

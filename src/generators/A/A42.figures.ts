@@ -469,7 +469,7 @@ const promise = figureTemplate({
       answer: right,
       errors: [
         err(shares[0] - (gap * r[0]) / sum(r), 'Put a part of the shortfall on the partner with the guarantee.', `Only ${a} and ${b} gave the promise.`, true),
-        err(shares[0] - gap / 2, 'Halved the shortfall.', `It is borne ${r[0]}:${r[1]}.`),
+        err(shares[0] - gap / 2, 'Divided the shortfall equally.', `It is borne ${r[0]}:${r[1]}.`),
         err(shares[0], 'Left out the guarantee.', 'The share of the third partner is below the promised amount.'),
         err(shares[0] - gap, 'Put the whole shortfall on one partner.', `${a} and ${b} bear it together.`),
         err(shares[0] - (gap * r[1]) / (r[0] + r[1]), 'Used the part of the other partner.', `${a} bears ${r[0]} parts of ${r[0] + r[1]}.`),

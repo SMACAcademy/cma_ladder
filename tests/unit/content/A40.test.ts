@@ -93,6 +93,10 @@ describe('A40 profit from statements of affairs: templates', () => {
     }
   });
 
+  it('a single part of the ratio is written in the singular', () => {
+    for (let seed = 1; seed <= 200; seed++) expect(JSON.stringify(build(templates, 'A40.salary-and-share-of-a-partner', seed))).not.toMatch(/ 1 parts/);
+  });
+
   it('a question worked by hand', () => {
     const q = build<McqQuestion>(templates, 'A40.closing-capital-of-one-partner', 1);
     expect(rs(q).slice(0, 5)).toEqual([3_00_000, 1_90_000, 5_33_400, 54_000, 26_000]);

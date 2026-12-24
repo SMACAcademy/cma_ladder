@@ -60,11 +60,20 @@ test('a theory question goes straight from pens down to the answer', async ({ pa
   await expect(page.getByRole('heading', { name: 'Our answer' })).toBeVisible();
 });
 
-test('the desk lists every question; an unknown one says so', async ({ page }) => {
+test('the desk lists every question of a paper by topic; an unknown one says so', async ({ page }) => {
   await seedLearner(page, intermediate);
   await page.goto('/desk/');
-  await expect(page.getByRole('button', { name: /^Start/ })).toHaveCount((await allUnits).length);
-  await expectNoHorizontalScroll(page);
+  await expect(page.getByRole('radio', { name: /Paper 8/ })).toBeChecked();
+  for (const [paper, units] of [['8', await allUnits], ['12', await deskUnits('P12')]] as const) {
+    await page.getByRole('radio', { name: `Paper ${paper} ` }).check({ force: true });
+    const topics = page.locator('details');
+    await expect(topics).toHaveCount(new Set(units.map((u) => u.topicId)).size);
+    // Only the first topic is unfolded, so the page stays short.
+    await expect(page.getByRole('button', { name: /^Start/ })).toHaveCount(units.filter((u) => u.topicId === units[0]?.topicId).length);
+    await topics.evaluateAll((all) => all.forEach((d) => d.setAttribute('open', '')));
+    await expect(page.getByRole('button', { name: /^Start/ })).toHaveCount(units.length);
+    await expectNoHorizontalScroll(page);
+  }
   await page.goto('/desk/run/?unit=nope&seed=1');
   await expect(page.getByRole('heading', { name: 'This question could not be opened' })).toBeVisible();
 });

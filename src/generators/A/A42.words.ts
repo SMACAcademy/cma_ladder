@@ -128,6 +128,7 @@ const GUARANTEE: Fact[] = [
   fact('The shortfall of a guarantee is borne by those who gave the promise.', 'The shortfall of a guarantee is borne by all partners, the protected one included.', 'A partner cannot pay for a promise made to that same partner.'),
   fact('The firm’s total profit is not changed by a guarantee among partners.', 'The firm’s total profit falls by the shortfall of a guarantee among partners.', 'One partner receives what others give up.'),
   fact('If one partner alone gave a guarantee, the other partners keep their full shares.', 'If one partner alone gave a guarantee, the other partners still bear a part of it.', 'Only the partner who made the promise is bound by it.'),
+  fact('If the firm guarantees a share and says no more, the others bear a shortfall in their own ratio.', 'If the firm guarantees a share and says no more, the others bear a shortfall equally.', 'It lowers their shares of profit, so it follows the ratio in which they share between themselves.'),
   fact('Fees that a partner promised to earn, and did not, are charged to that partner.', 'Fees that a partner promised to earn, and did not, are written off by the firm.', 'The partner guaranteed them to the firm, so the firm’s profit is made good.'),
 ];
 const PAST: Fact[] = [

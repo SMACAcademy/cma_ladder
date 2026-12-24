@@ -1,9 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { CAPITAL, GAIN, HIDDEN, LINE, NEW, PREMIUM, pack } from '@/content/A/A43.pack';
 import { templates } from '@/generators/A/A43';
-import { packSuite } from './C01.suite';
+import { build, packSuite } from './C01.suite';
 
 describe('A43 topic pack', () => {
+  it('old goodwill is written off only if it is to leave the books, and the lesson says so', () => {
+    const lesson = JSON.stringify(pack.lesson);
+    expect(lesson).toMatch(/goodwill already in the books: write it off[^"]*state it as your assumption[^"]*keeps the old figure in the books/);
+    for (let seed = 1; seed <= 100; seed++) expect(JSON.stringify(build(templates, 'A43.true-about-premium-and-goodwill', seed))).not.toMatch(/Old goodwill in the books is written off/);
+  });
+
   packSuite(pack, templates, 14);
 
   it('the worked example agrees with a hand working', () => {

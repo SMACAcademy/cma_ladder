@@ -44,7 +44,7 @@ function build(rng: Rng): DeskSheet | null {
         },
       ],
     },
-    conventions: ['There is capacity for all the units shown.', 'After the slump, trade is the same whichever choice is made.'],
+    conventions: ['There is capacity for all the units shown.', 'The dealer’s price does not affect the other sales.', 'After the slump, trade is the same whichever choice is made.'],
     checkpoints: [
       rupeeCheck('loss', 'Loss over the slump if the works stay open', loss, 'Fixed cost less contribution, for all the months.'),
       rupeeCheck('closed', 'Cost over the slump if the works close', closed, 'What goes on each month, the guard, and what is paid once.'),

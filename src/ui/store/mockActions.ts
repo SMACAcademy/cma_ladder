@@ -11,7 +11,7 @@ import { createSession, eventsForAttempt, type SessionAttempt } from '@/play/ses
 import type { Learner, MockAnswerPayload, MockWrittenPayload, Store, StoredEvent } from '@/storage';
 import { appendWithBonus } from '@/ui/play/batchWriter';
 
-/** For a written answer of two parts: twice what one part earns at the Answer Desk. */
+/** For a written answer of 14 marks: what the same work earns at the Answer Desk. */
 const WRITTEN_XP = 40;
 
 /** What the mock actions use from outside; tests give their own. */

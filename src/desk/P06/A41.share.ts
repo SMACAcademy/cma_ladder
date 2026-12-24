@@ -3,10 +3,10 @@ import { costOfSales } from '@/engine/accounting/incompleteRecords';
 import type { Table } from '@/content/types';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
-import { check, listOf, noteFigures, notePercents, pickPerson, read, twoSided } from './A38.kit';
+import { check, listOf, noteFigures, notePercents, pickPerson, read } from './A38.kit';
 import { account, agrees, clean, inr, num, step, unitsFor } from './kit';
 
-const B = { stock: 'Stock', debtors: 'Due from customers', van: 'Van', bank: 'Bank', creditors: 'Due to suppliers' } as const;
+const B = { stock: 'Stock', debtors: 'Due from customers', van: 'Van', creditors: 'Due to suppliers' } as const;
 const M = { banked: 'Takings from cash sales, paid in', cheques: 'Cheques from customers', loan: 'Loan from a bank, 1 October 2025', paid: 'Paid to suppliers', rent: 'Rent paid', oven: 'Oven bought, 1 October 2025' } as const;
 type Bal = keyof typeof B;
 type Move = keyof typeof M;
@@ -21,7 +21,7 @@ function build(rng: Rng): DeskSheet | null {
   const cash = 60 * k(3000, 5000, 100);
   const spent = (cash * x) / y;
   const [month, wages] = [k(2000, 5000), k(18_000, 36_000)];
-  const a: Record<Bal, number> = { stock: k(50_000, 1_00_000), debtors: k(24_000, 60_000), van: k(60_000, 1_20_000, 4000), bank: k(10_000, 30_000), creditors: k(24_000, 60_000) };
+  const a: Record<Bal, number> = { stock: k(50_000, 1_00_000), debtors: k(24_000, 60_000), van: k(60_000, 1_20_000, 4000), creditors: k(24_000, 60_000) };
   const z = { debtors: k(24_000, 60_000), creditors: k(24_000, 60_000) };
   const m: Record<Move, number> = { banked: cash - spent - wages - 12 * month, cheques: k(1_20_000, 2_20_000, 1000), loan: k(40_000, 80_000, 2000), paid: k(1_40_000, 2_60_000, 1000), rent: k(14_000, 30_000), oven: k(30_000, 70_000, 2000) };
   const credit = m.cheques + z.debtors - a.debtors;
@@ -34,16 +34,13 @@ function build(rng: Rng): DeskSheet | null {
   const [wornVan, wornOven, interest] = [(a.van * dep) / 100, (m.oven * dep) / 200, (m.loan * rate) / 200];
   const worn = wornVan + wornOven;
   const profit = gross - wages - m.rent - worn - interest;
-  const bank = a.bank + m.banked + m.cheques + m.loan - m.paid - m.rent - m.oven;
-  const opening = a.stock + a.debtors + a.van + a.bank - a.creditors;
-  const total = opening + profit - 12 * month + m.loan + interest + z.creditors;
-  if (!clean(spent, cost, wornVan, wornOven, interest) || m.banked < 40_000 || stock < 30_000 || stock > 1_30_000 || bank < 6000 || profit < 20_000) return null;
+  if (!clean(spent, cost, wornVan, wornOven, interest) || m.banked < 40_000 || stock < 30_000 || stock > 1_30_000 || profit < 20_000) return null;
   const who = pickPerson(rng);
   const balances: Table = { caption: 'Balances (₹)', head: ['Particulars', '1 April 2025', '31 March 2026'], rows: (Object.keys(B) as Bal[]).map((l) => [B[l], num(a[l]), l in z ? num(z[l as keyof typeof z]) : 'To be found']) };
 
   return {
     prompt: {
-      text: `${who} runs a bakery. Takings were partly spent before they reached the bank, and nobody counted the stock on 31 March 2026. Find the cash sales, the purchases and the closing stock, and prepare the final accounts for the year ended 31 March 2026.`,
+      text: `${who} runs a bakery. Takings were partly spent before they reached the bank, and nobody counted the stock on 31 March 2026. Find the cash sales, the purchases and the closing stock, and prepare the Trading Account and the Profit and Loss Account for the year ended 31 March 2026.`,
       tables: [balances, listOf('Bank statement of the year', (Object.keys(M) as Move[]).map((l) => [M[l], m[l]]), ['₹'])],
     },
     conventions: [
@@ -56,9 +53,9 @@ function build(rng: Rng): DeskSheet | null {
     checkpoints: [
       check('cash', 'Cash sales', cash, `Add up what was left after the goods were bought. That is ${y - x === 1 ? 'one part' : `${y - x} parts`} out of ${y} of the cash sales.`),
       check('bought', 'Total purchases', bought, 'Credit purchases from the Total Creditors Account, and the goods bought out of the takings.', (o) => onCredit + ((o.cash ?? 0) * x) / y),
-      check('stock', 'Stock on 31 March 2026', stock, 'Opening stock and purchases, less the cost of the goods sold. The rate is on sales.', (o) => a.stock + (o.bought ?? 0) - (((o.cash ?? 0) + credit) * (100 - pct)) / 100),
-      check('profit', 'Net profit', profit, 'Gross profit less wages, rent, depreciation and the loan interest of six months.', (o) => (((o.cash ?? 0) + credit) * pct) / 100 - wages - m.rent - worn - interest),
-      check('total', 'Total of the balance sheet', total, 'Opening capital, your net profit less the household money, the loan with its interest, and the suppliers.', (o) => opening + (o.profit ?? 0) - 12 * month + m.loan + interest + z.creditors),
+      check('sales', 'Total sales', sales, 'Your cash sales, and the credit sales from the Total Debtors Account.', (o) => (o.cash ?? 0) + credit),
+      check('stock', 'Stock on 31 March 2026', stock, 'Opening stock and purchases, less the cost of the goods sold. The rate is on sales.', (o) => a.stock + (o.bought ?? 0) - ((o.sales ?? 0) * (100 - pct)) / 100),
+      check('profit', 'Net profit', profit, 'Gross profit less wages, rent, depreciation and the loan interest of six months.', (o) => ((o.sales ?? 0) * pct) / 100 - wages - m.rent - worn - interest),
     ],
     answer: [
       {
@@ -80,27 +77,17 @@ function build(rng: Rng): DeskSheet | null {
           account('Profit and Loss Account', ['₹'], [['To Wages', wages], ['To Rent', m.rent], [`To Depreciation, ${num(wornVan)} + ${num(wornOven)}`, worn], ['To Interest on the loan, six months', interest], ['To Net profit', profit]], [['By Gross profit b/d', gross]]),
         ],
       },
-      {
-        text: '**Bank and balance sheet**',
-        tables: [
-          account('Bank Account', ['₹'], [['To Balance b/d', a.bank], ['To Cash', m.banked], ['To Total Debtors', m.cheques], ['To Loan', m.loan]], [['By Total Creditors', m.paid], ['By Rent', m.rent], ['By Oven', m.oven], ['By Balance c/d', bank]]),
-          twoSided('Balance sheet at 31 March 2026',
-            [['Capital, 1 April 2025', opening], ['Add: Net profit', profit], ['Less: Drawings', 12 * month], ['Loan from a bank', m.loan], ['Interest due on the loan', interest], ['Creditors', z.creditors]],
-            [[`Van, ${num(a.van)} − ${num(wornVan)}`, a.van - wornVan], [`Oven, ${num(m.oven)} − ${num(wornOven)}`, m.oven - wornOven], ['Stock', stock], ['Debtors', z.debtors], ['Bank', bank]]),
-        ],
-      },
-      { text: `**Working note.** Opening capital: ${num(a.stock)} + ${num(a.debtors)} + ${num(a.van)} + ${num(a.bank)} − ${num(a.creditors)} = ${inr(opening)}.` },
+      { text: `**Working note.** Cost of the goods sold: ${num(sales)} × ${100 - pct}% = ${inr(cost)}. Closing stock: ${num(a.stock)} + ${num(bought)} − ${num(cost)} = ${inr(stock)}. The unpaid interest of ${inr(interest)} is a debt in the balance sheet.` },
     ],
     guide: [
       step(1, `Cash sales of ${inr(cash)}, from the part that was left after buying goods`),
       step(0.5, `Credit sales of ${inr(credit)}`),
       step(1, `Purchases of ${inr(bought)}, with ${inr(spent)} paid out of the takings`),
-      step(1, `Closing stock of ${inr(stock)} from the rate of gross profit`),
+      step(1, `Cost of the goods sold of ${inr(cost)}, with the rate taken on sales`),
+      step(1, `Closing stock of ${inr(stock)}`),
+      step(0.5, `Gross profit of ${inr(gross)}`),
       step(1, `Depreciation of ${inr(worn)} and interest of ${inr(interest)}, both by time`),
-      step(0.5, `Net profit of ${inr(profit)}`),
-      step(0.5, `Bank balance of ${inr(bank)}`),
-      step(0.5, `Opening capital of ${inr(opening)}`),
-      step(1, `Both sides agreeing at ${inr(total)}`),
+      step(1, `Net profit of ${inr(profit)}`),
     ],
     watch: [
       `The share is taken of all cash sales. ${share} of the money that was left would be too little.`,
@@ -120,11 +107,8 @@ function verify(s: DeskSheet): boolean {
   const bought = m('paid') + z('creditors') - a('creditors') + (cash * x) / y;
   const sales = cash + m('cheques') + z('debtors') - a('debtors');
   const stock = a('stock') + bought - sales + (sales * pct) / 100;
-  const bank = a('bank') + m('banked') + m('cheques') + m('loan') - m('paid') - m('rent') - m('oven');
-  const total = (a('van') * (100 - dep)) / 100 + (m('oven') * (200 - dep)) / 200 + stock + z('debtors') + bank;
-  const closing = total - m('loan') - (m('loan') * rate) / 200 - z('creditors');
-  const profit = closing + 12 * month - (a('stock') + a('debtors') + a('van') + a('bank') - a('creditors'));
-  return agrees(s, { cash, bought, stock, profit, total });
+  const charges = wages + m('rent') + ((2 * a('van') + m('oven')) * dep) / 200 + (m('loan') * rate) / 200;
+  return agrees(s, { cash, bought, sales, stock, profit: sales + stock - a('stock') - bought - charges });
 }
 
-export const shareUnit = unitsFor('A41')(3, 'Takings spent before they were banked', 'Cash sales, a stock that was not counted, and final accounts', { build, verify });
+export const shareUnit = unitsFor('A41')(3, 'Takings spent before they were banked', 'Cash sales, a stock that was not counted, and the profit of the year', { build, verify });

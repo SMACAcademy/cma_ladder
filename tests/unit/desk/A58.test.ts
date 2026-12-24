@@ -9,7 +9,7 @@ const values = (s: DeskSheet) => Object.fromEntries(s.checkpoints.map((c) => [c.
 const cells = (s: DeskSheet) => (s.prompt.tables ?? []).flatMap((t) => t.rows).map((r) => r.slice(1).join(' | '));
 
 describe('the written questions of A58', () => {
-  it('are numbered in order', () => expect(units.map((u) => u.id)).toEqual(['A58.d1', 'A58.d2', 'A58.d3', 'A58.d4', 'A58.d5']));
+  it('are numbered in order', () => expect(units.map((u) => u.id)).toEqual(['A58.d1', 'A58.d2', 'A58.d3', 'A58.d4', 'A58.d5', 'A58.d6']));
   deskSuite(units);
 });
 
@@ -53,5 +53,14 @@ describe('worked by hand', () => {
     expect(s.prompt.text).toMatch(/₹ 2,90,000, .* ₹ 4,10,000\. ₹ 1,10,000 .* ₹ 93,000, ₹ 88,500, ₹ 84,000 and ₹ 79,500, .*Interest is 12%/);
     // 6% of 3,00,000 and of 2,25,000 in the first year, of 1,50,000 and of 75,000 in the second.
     expect(values(s)).toEqual({ interest: 45_000, first: 31_500, later: 13_500, net: 150_000, profit: 151_500 });
+  });
+
+  it('final accounts method', () => {
+    const s = deskSheet(unit(6), 7);
+    expect(s.prompt.text).toMatch(/₹ 7,000 was due .* ₹ 15,000 was not yet due\. They were valued at ₹ 9,500/);
+    expect(cells(s)).toEqual(['35,000', '2,13,000', '26,000', '4,97,000', '5,61,000', '11,500', '72,000', '40,000']);
+    expect(s.conventions[0]).toContain('cost plus 50%');
+    // Sent 4,60,000 at cost, 6,90,000 at price. 5,82,000 + 9,500 + 72,000 + 2,04,000 against 35,000 + 1,42,000 + 4,97,000 + 11,500 + 7,000.
+    expect(values(s)).toEqual({ due: 582_000, stock: 306_000, cost: 204_000, profit: 175_000 });
   });
 });

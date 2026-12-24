@@ -4,6 +4,10 @@ import { templates } from '@/generators/A/A42';
 import { packSuite } from './C01.suite';
 
 describe('A42 topic pack', () => {
+  it('the lesson says who bears a guarantee given by the firm', () => {
+    expect(JSON.stringify(pack.lesson)).toMatch(/If \*\*the firm\*\* gave it, all the other partners bear the difference/);
+  });
+
   packSuite(pack, templates, 14);
 
   it('the worked examples agree with a hand working', () => {

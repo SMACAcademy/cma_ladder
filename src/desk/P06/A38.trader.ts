@@ -1,7 +1,7 @@
 /** A38.d1: final accounts of a trader from a trial balance, with goods that left the shop without a sale. */
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
-import { balance, check, noteFigures, notePercents, pickPerson, trialBalance, twoSided } from './A38.kit';
+import { balance, check, listOf, noteFigures, notePercents, pickPerson, trialBalance } from './A38.kit';
 import { account, agrees, clean, inr, num, step, unitsFor, type Entry } from './kit';
 
 const D = {
@@ -37,7 +37,7 @@ function build(rng: Rng): DeskSheet | null {
   const loss = burnt - claim;
   const [salaries, insurance] = [v.salaries + owing, v.insurance - ahead];
   const profit = gross - salaries - insurance - charge - worn - loss;
-  const assets = v.furniture - worn + closing + approvalCost + good - fresh + claim + ahead + v.bank;
+  const current = closing + approvalCost + good - fresh + claim + ahead + v.bank;
   if (!clean(charge, fresh, worn, claim, insurance) || profit < 15_000 || v.capital < 60_000) return null;
   const who = pickPerson(rng);
 
@@ -59,7 +59,7 @@ function build(rng: Rng): DeskSheet | null {
 
   return {
     prompt: {
-      text: `The trial balance of ${who}, a trader, at 31 March 2026 is given below. Prepare the Trading Account, the Profit and Loss Account and the balance sheet, with the adjustments listed.`,
+      text: `The trial balance of ${who}, a trader, at 31 March 2026 is given below. Prepare the Trading Account and the Profit and Loss Account for the year, with the adjustments listed, and show the current assets as they stand in the balance sheet.`,
       tables: [trialBalance('Trial balance (₹)', (Object.keys(D) as (keyof typeof D)[]).map((x) => [D[x], v[x]]), (Object.keys(C) as (keyof typeof C)[]).map((x) => [C[x], v[x]]))],
     },
     conventions: [
@@ -75,18 +75,16 @@ function build(rng: Rng): DeskSheet | null {
       check('charge', 'Charge for bad and doubtful debts', charge, 'Bad debts, plus the new provision on true debtors, less the old provision.'),
       check('profit', 'Net profit', profit, 'Gross profit less salaries, insurance, bad and doubtful debts, depreciation and the part of the fire loss that is not insured.', (o) => (o.gross ?? 0) - salaries - insurance - (o.charge ?? 0) - worn - loss),
       check('debtors', 'Debtors in the balance sheet, after the provision', good - fresh, 'The customer with goods on approval owes nothing yet.'),
-      check('total', 'Total of the balance sheet', assets, 'Capital with the profit and less both kinds of drawings, creditors and outstanding salaries. The assets must give the same total.', (o) => v.capital + (o.profit ?? 0) - v.drawings - own + v.creditors + owing),
+      check('current', 'Total of the current assets', current, 'Six items: two of stock, your debtors, two that the notes create, and the bank.', (o) => closing + approvalCost + (o.debtors ?? 0) + claim + ahead + v.bank),
     ],
     answer: [
       { text: `**Trading and Profit and Loss Account of ${who} for the year ended 31 March 2026**`, tables: [account('Trading Account', ['₹'], ...trading), account('Profit and Loss Account', ['₹'], ...second)] },
       {
-        text: '**Balance sheet**',
+        text: '**Current assets in the balance sheet**',
         tables: [
-          twoSided(
-            'Balance sheet at 31 March 2026',
-            [['Capital', v.capital], ['Add: Net profit', profit], [`Less: Drawings, ${num(v.drawings)} + ${num(own)}`, v.drawings + own], ['Creditors', v.creditors], ['Outstanding salaries', owing]],
-            [[`Furniture, ${num(v.furniture)} − ${num(worn)}`, v.furniture - worn], ['Stock in the shop', closing], ['Stock with a customer on approval', approvalCost], [`Debtors, ${num(good)} − ${num(fresh)}`, good - fresh], ['Claim on the insurer', claim], ['Prepaid insurance', ahead], ['Bank', v.bank]],
-          ),
+          listOf('Current assets at 31 March 2026', [
+            ['Stock in the shop', closing], ['Stock with a customer on approval', approvalCost], [`Debtors, ${num(good)} − ${num(fresh)}`, good - fresh], ['Claim on the insurer', claim], ['Prepaid insurance', ahead], ['Bank', v.bank], ['**Total**', current],
+          ]),
         ],
       },
       {
@@ -100,20 +98,21 @@ function build(rng: Rng): DeskSheet | null {
       },
     ],
     guide: [
-      step(1, 'Goods taken home deducted from purchases, and shown in drawings'),
+      step(0.5, 'Goods taken home deducted from purchases'),
       step(1, 'Goods on approval taken out of sales and debtors, and put into stock at cost'),
       step(1, `Fire: ${inr(burnt)} credited to Trading, and ${inr(loss)} charged to profit`),
-      step(0.5, `Gross profit of ${inr(gross)}`),
+      step(1, `Gross profit of ${inr(gross)}`),
       step(1, `Bad and doubtful debts of ${inr(charge)}, with the old provision used`),
-      step(0.5, 'Salaries and insurance adjusted'),
+      step(0.5, 'Salaries outstanding added, and prepaid insurance deducted'),
       step(0.5, `Net profit of ${inr(profit)}, after depreciation`),
-      step(0.5, 'The claim, the prepaid insurance and the outstanding salaries in the balance sheet'),
-      step(1, `Both sides agreeing at ${inr(assets)}`),
+      step(0.5, 'The claim and the prepaid insurance shown as assets'),
+      step(1, `Current assets of ${inr(current)}, with both stocks at cost`),
     ],
     watch: [
       'Goods on approval touch four places: sales, debtors, closing stock and the base of the provision.',
       'The Trading Account is credited with the full cost of the burnt goods, whatever the insurer pays.',
       'Bad debts in the trial balance have been taken off debtors already.',
+      'The goods taken home reduce purchases here, and are added to the drawings in the balance sheet.',
     ],
   };
 }
@@ -127,8 +126,10 @@ function verify(s: DeskSheet): boolean {
   const charge = v('bad') - v('provision') + (v('debtors') - sold - net);
   const gross = v('sales') - sold + closing + onTrial + burnt - (v('stock') + v('purchases') - own + v('wages'));
   const profit = gross - (v('salaries') + owing) - (v('insurance') - ahead) - charge - (v('furniture') * dep) / 100 - (burnt - claim);
-  const total = (v('furniture') * (100 - dep)) / 100 + closing + onTrial + net + claim + ahead + v('bank');
-  return total === v('capital') + profit - v('drawings') - own + v('creditors') + owing && agrees(s, { gross, charge, profit, debtors: net, total });
+  const current = closing + onTrial + net + claim + ahead + v('bank');
+  // The whole balance sheet has to agree with these figures, though only a part of it is asked for.
+  const total = (v('furniture') * (100 - dep)) / 100 + current;
+  return total === v('capital') + profit - v('drawings') - own + v('creditors') + owing && agrees(s, { gross, charge, profit, debtors: net, current });
 }
 
-export const traderUnit = unitsFor('A38')(1, 'Final accounts with goods on approval, fire and own use', 'A Trading Account, a Profit and Loss Account and a balance sheet', { build, verify });
+export const traderUnit = unitsFor('A38')(1, 'Final accounts with goods on approval, fire and own use', 'A Trading Account, a Profit and Loss Account and the current assets', { build, verify });

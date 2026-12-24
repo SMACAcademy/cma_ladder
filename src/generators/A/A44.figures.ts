@@ -804,7 +804,7 @@ const swap = figureTemplate({
         err(newShare, 'Gave the share in the goodwill after the change.', 'Only the difference between the old and the new share is adjusted.'),
         err(oldShare, 'Gave the share in the goodwill before the change.', 'Only the difference between the old and the new share is adjusted.'),
         err(Math.abs(at(move, 1)), `Gave the amount of ${b}.`, `The question asks about ${a}.`),
-        err(Math.abs(at(move, 3)) / 2, `Halved the payment of ${d}.`, 'Compare the old and the new share of each partner.'),
+        err(Math.abs(at(move, 3)) / 2, `Divided the payment of ${d} equally between two partners.`, 'Compare the old and the new share of each partner.'),
       ],
     };
   },

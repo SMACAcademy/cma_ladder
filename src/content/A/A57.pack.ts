@@ -110,6 +110,7 @@ const lesson: LessonBlock[] = [
     title: 'Other ways to the cash price and the interest',
     steps: [
       { title: 'Equal instalments and an annuity factor', md: 'If the instalments are equal and the present value of ₹ 1 a year is given, multiply. Four instalments of ₹ 50,000 with a factor of 3.1699 are worth ₹ 1,58,495. Add the down payment.' },
+      { title: 'Instalments in round sums', md: 'Instalments are often rounded, so the debt would not come out at exactly nil. Then work the interest of the last year as a **balancing figure**: last instalment less cash price still owed. If ₹ 94,940 is owed at 10% and the last instalment is ₹ 1,04,600, its interest is ₹ 9,660, not ₹ 9,494.' },
       { title: 'A deposit in per cent', md: 'If 20% of the cash price is paid on delivery, the instalments pay off 80% of it. Work back to the balance after delivery and divide by 80%. A balance of ₹ 2,40,000 means a cash price of ₹ 3,00,000.' },
       { title: 'No rate: share by what is outstanding', md: `Total interest is known, as both prices are given, but the rate is not. Share it in the ratio of the hire purchase price still outstanding before each instalment. For instalments of ₹ 30,000, ₹ 20,000 and ₹ 10,000 that is 60,000 : 30,000 : 10,000, or 6 : 3 : 1. Interest of ${r(NO_RATE.total)} falls ${shares.map((x) => r(x)).join(', ')}.` },
       { title: 'No rate, equal instalments', md: 'The same rule gives the **sum of the digits**. For four equal instalments the ratio is 4 : 3 : 2 : 1, and the total is 10.' },
@@ -176,6 +177,7 @@ const cards = [
   card('c1', 'Hire purchase and AS 19', 'AS 19 counts it as a lease. In a finance lease, the asset and the debt are both recorded at the start, and depreciation and interest are charged.', 'Machine ₹ 3,60,000 against a debt.', 'Recording no asset because it is not owned.'),
   card('c2', 'Interest in an instalment', 'Rate × cash price owed since the last payment.', '10% of ₹ 3,00,000 = ₹ 30,000.', 'Charging interest on the down payment.'),
   card('c2', 'Cash price in an instalment', 'Instalment − interest in it.', '1,30,000 − 30,000 = 1,00,000.', 'Deducting the whole instalment from the debt.'),
+  card('c2', 'Interest in the last instalment', 'Last instalment − cash price still owed. With rounded instalments it differs a little from the rate.', '1,04,600 − 94,940 = 9,660.', 'Leaving a small balance in the seller’s account.'),
   card('c3', 'Working back to the cash price', 'From the last instalment: (instalment + later balance) × 100 ÷ (100 + rate). At the end add the down payment.', '1,10,000 × 100 ÷ 110 = 1,00,000.', 'Taking the rate off the instalment.'),
   card('c3', 'Cash price from an annuity factor', 'Equal instalment × factor + down payment.', '50,000 × 3.1699 = 1,58,495, then add the down payment.', 'Applying the factor to the down payment.'),
   card('c3', 'Deposit given as a percentage of the cash price', 'Cash price = balance after delivery ÷ (100% − deposit %).', '₹ 2,40,000 ÷ 80% = ₹ 3,00,000.', 'Adding 20% of the balance.'),
@@ -264,6 +266,20 @@ const written: WrittenQuestion[] = [
       ['₹ 15,000', 'Worked interest on the full cash price.', '₹ 1,00,000 was received on the first day.'],
     ],
   },
+  {
+    conceptId: 'c2',
+    difficulty: 'complex',
+    text: 'A machine has a cash price of ₹ 3,20,000. The buyer pays ₹ 60,000 on delivery and ₹ 1,04,600 at the end of each of the next three years. Interest is 10% a year on the cash price still owed. The instalments are in round sums, and the last one clears the debt. How much interest is recorded in the third year?',
+    hints: ['Find the cash price still owed before the last instalment.'],
+    working: 'Owed after one year: ₹ 2,60,000 + ₹ 26,000 − ₹ 1,04,600 = ₹ 1,81,400. After two: ₹ 1,81,400 + ₹ 18,140 − ₹ 1,04,600 = ₹ 94,940. Third year: ₹ 1,04,600 − ₹ 94,940 = ₹ 9,660.',
+    explanation: 'The last instalment must bring the seller’s account to nil, so its interest is the balancing figure.',
+    choices: [
+      ['₹ 9,494', 'Took 10% of the last balance.', 'That leaves ₹ 166 in an account that is closed. The rounding goes into the last interest.', 'key'],
+      ['₹ 18,140', 'Gave the interest of the second year.', 'By the third year less is owed.'],
+      '₹ 9,660',
+      ['₹ 17,933', 'Shared the total interest equally.', 'Interest falls as the debt falls.'],
+    ],
+  },
 ];
 const handwritten = handWritten(T, written).map(twoMarks);
 
@@ -277,7 +293,7 @@ const ladder = [
   questionLevel(T, 5, 'guided', 'From year to year', 8, 0.7, { templateIds: ['A57.interest-in-the-second-instalment', 'A57.last-instalment', 'A57.cash-price-worked-back', 'A57.interest-by-the-sum-of-the-digits'] }, { hintsOpen: true }),
   questionLevel(T, 6, 'medium', 'Cash price and interest', 10, 0.7, { templateIds: ['A57.true-interest', 'A57.cash-price-worked-back', 'A57.interest-in-the-ratio-of-what-is-outstanding', 'A57.interest-by-the-sum-of-the-digits', 'A57.cash-price-from-falling-instalments'], handwrittenIds: hwIds(T, 2) }),
   questionLevel(T, 7, 'medium', 'Books of both parties', 10, 0.7, { templateIds: ['A57.charge-to-profit-and-loss', 'A57.interest-suspense-balance', 'A57.asset-account-under-the-accrual-method', 'A57.statements-on-the-methods', 'A57.seller-profit-of-the-first-year', 'A57.true-the-sellers-books'], handwrittenIds: hwIds(T, 4) }),
-  questionLevel(T, 8, 'complex', 'Harder questions', 10, 0.7, { kinds: ['mcq'], difficulty: ['complex'], handwrittenIds: hwIds(T, 3, 5) }),
+  questionLevel(T, 8, 'complex', 'Harder questions', 10, 0.7, { kinds: ['mcq'], difficulty: ['complex'], handwrittenIds: hwIds(T, 3, 5, 6) }),
   questionLevel(T, 9, 'mixed', 'Mixed review', 12, 0.7, { kinds: ['mcq', 'tf'], difficulty: ['easy', 'medium', 'complex'] }),
   questionLevel(T, 10, 'challenge', 'Challenge: fifteen at exam pace', 15, 0.6, { kinds: ['mcq'], difficulty: ['medium', 'complex'] }, { timerSeconds: 180 }),
 ];

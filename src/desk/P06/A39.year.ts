@@ -1,4 +1,4 @@
-/** A39.d1: Income and Expenditure Account and balance sheet of a club from its cash summary, with a Prize Fund and life members. */
+/** One year of a club with a Prize Fund and life members. A39.d1 asks for the income side of it, and A39.d4 for the capital fund and the balance sheet. */
 import { lifeFeeLeft } from '@/engine/accounting/clubAccounts';
 import { pickClub } from '@/generators/A/A39.shared';
 import type { Rng } from '@/generators/rng';
@@ -13,7 +13,7 @@ const L = {
 } as const;
 type Key = keyof typeof L;
 
-function build(rng: Rng): DeskSheet | null {
+function drawYear(rng: Rng) {
   const k = (a: number, b: number, by = 500) => rng.step(a, b, by);
   const pct = rng.pick([6, 8]);
   const fee = rng.step(1200, 2000, 200);
@@ -44,8 +44,20 @@ function build(rng: Rng): DeskSheet | null {
   const furniture1 = v.furniture + v.bought - worn;
   const total = furniture1 + invested + (interest - v.interest) + dueNow + prepaid + bank1;
   if (!clean(worn, v.interest, surplus) || surplus < 10_000 || bank1 < 15_000 || fund0 < 40_000 || Math.abs(next - v.ahead) < 1000) return null;
-  const club = pickClub(rng);
-  const rows = (keys: Key[]): [string, number][] => keys.map((x) => [L[x], v[x]]);
+  return { v, pct, fee, members, income, lost, arrears, next, owed, prepaid, dueNow, interest, fund0, bank1, worn, salaries, rent, share, half, dinner, totalIncome, surplus, fund1, prize1, furniture1, total, club: pickClub(rng) };
+}
+
+const rowsOf = (v: Record<Key, number>, keys: readonly Key[]): [string, number][] => keys.map((x) => [L[x], v[x]]);
+const GOT = ['subs', 'entrance', 'life', 'interest', 'legacy', 'dinner'] as const;
+const PAID = ['salaries', 'rent', 'dinnerCost', 'prizes', 'bought', 'sundry'] as const;
+
+// ---------------------------------------------------------------- d1: the income of the year
+
+function build(rng: Rng): DeskSheet | null {
+  const y = drawYear(rng);
+  if (!y) return null;
+  const { v, pct, fee, members, income, lost, arrears, next, owed, prepaid, dueNow, interest, worn, salaries, rent, share, half, dinner, surplus, prize1, club } = y;
+  const spent = salaries + rent + v.sundry + lost + worn;
 
   const accountSides: [Entry[], Entry[]] = [
     [
@@ -66,11 +78,11 @@ function build(rng: Rng): DeskSheet | null {
 
   return {
     prompt: {
-      text: `The tables below come from the books of ${club}. Prepare its Income and Expenditure Account for the year ended 31 March 2026 and the balance sheet on that date. Show how the opening capital fund is found.`,
+      text: `The tables below come from the books of ${club}. Prepare its Income and Expenditure Account for the year ended 31 March 2026, and show the Subscriptions Account and the Prize Fund Account of the year.`,
       tables: [
-        listOf('Balances on 1 April 2025', rows(['furniture', 'invested', 'due', 'bank', 'prize', 'ahead', 'owing'])),
-        listOf('Received in the year', rows(['subs', 'entrance', 'life', 'interest', 'legacy', 'dinner'])),
-        listOf('Paid in the year', rows(['salaries', 'rent', 'dinnerCost', 'prizes', 'bought', 'sundry'])),
+        listOf('Balances on 1 April 2025', rowsOf(v, ['furniture', 'invested', 'due', 'prize', 'ahead', 'owing'])),
+        listOf('Received in the year', rowsOf(v, GOT)),
+        listOf('Paid in the year', rowsOf(v, PAID)),
       ],
     },
     conventions: [
@@ -82,33 +94,23 @@ function build(rng: Rng): DeskSheet | null {
       'Furniture is depreciated by 10% a year, counted from the date of purchase.',
     ],
     checkpoints: [
-      check('fund0', 'Capital fund on 1 April 2025', fund0, 'All assets on that date, less the Prize Fund and the two amounts owed.'),
-      check('surplus', 'Surplus of the year', surplus, 'Members × fee, half of the entrance fees, one-tenth of the life fees and the dinner, less the expenses of the year.'),
+      check('due', 'Subscriptions due on 31 March 2026', dueNow, 'Members × fee, less what was paid for this year, both now and in advance last year.'),
       check('prize', 'Prize Fund on 31 March 2026', prize1, 'A full year of interest goes in, and the prizes come out.'),
-      check('fund1', 'Capital fund on 31 March 2026', fund1, 'The opening fund, the surplus, and what the rules add to the capital fund directly.', (o) => (o.fund0 ?? 0) + (o.surplus ?? 0) + half + v.legacy),
-      check('total', 'Total of the balance sheet', total, 'Capital fund, Prize Fund, Life Membership Fund, advance subscriptions and outstanding salaries. The assets must agree.', (o) => (o.fund1 ?? 0) + (o.prize ?? 0) + v.life - share + next + owed),
+      check('worn', 'Depreciation of furniture', worn, 'Twelve months for the old furniture, and six for the new.'),
+      check('spent', 'Total expenditure', spent, 'Salaries and rent of this year, sundry expenses, the arrears given up, and your depreciation.', (o) => salaries + rent + v.sundry + lost + (o.worn ?? 0)),
+      check('surplus', 'Surplus of the year', surplus, 'Subscriptions, half of the entrance fees, one-tenth of the life fees and the dinner, less your expenditure.', (o) => y.totalIncome - (o.spent ?? 0)),
     ],
     answer: [
-      {
-        text: '**Capital fund on 1 April 2025**',
-        tables: [
-          twoSided(
-            'Statement of affairs on 1 April 2025',
-            [['Prize Fund', v.prize], ['Subscriptions received in advance', v.ahead], ['Outstanding salaries', v.owing], ['Capital fund (balancing figure)', fund0]],
-            [['Furniture', v.furniture], ['Investments of the Prize Fund', invested], ['Subscriptions due', v.due], ['Bank', v.bank]],
-            ['Liabilities', 'Assets'],
-          ),
-        ],
-      },
       { text: `**Income and Expenditure Account of ${club}**`, tables: [account('Income and Expenditure Account for the year ended 31 March 2026', ['₹'], ...accountSides)] },
       {
-        text: '**Balance sheet**',
+        text: '**Subscriptions and the Prize Fund**',
         tables: [
-          twoSided(
-            'Balance sheet on 31 March 2026',
-            [['Capital fund, 1 April 2025', fund0], ['Add: Surplus', surplus], ['Add: Entrance fees, one half', half], ['Add: Legacy', v.legacy], [`Prize Fund, ${num(v.prize)} + ${num(interest)} − ${num(v.prizes)}`, prize1], [`Life Membership Fund, ${num(v.life)} − ${num(share)}`, v.life - share], ['Subscriptions received in advance', next], ['Outstanding salaries', owed]],
-            [[`Furniture, ${num(v.furniture)} + ${num(v.bought)} − ${num(worn)}`, furniture1], ['Investments of the Prize Fund', invested], ['Interest due on them', interest - v.interest], ['Subscriptions due', dueNow], ['Prepaid rent', prepaid], ['Bank', bank1]],
-          ),
+          account('Subscriptions Account', ['₹'],
+            [['To Balance b/d (due)', arrears], ['To Income and Expenditure', income], ['To Balance c/d (in advance)', next]],
+            [['By Balance b/d (in advance)', v.ahead], ['By Bank', v.subs], ['By Subscriptions written off', lost], ['By Balance c/d (due)', dueNow]]),
+          account('Prize Fund Account', ['₹'],
+            [['To Bank, prizes', v.prizes], ['To Balance c/d', prize1]],
+            [['By Balance b/d', v.prize], ['By Bank, interest', v.interest], ['By Interest due', interest - v.interest]]),
         ],
       },
       {
@@ -116,27 +118,26 @@ function build(rng: Rng): DeskSheet | null {
           '**Working notes**',
           `1. Subscriptions: ${members} × ${inr(fee)} = ${inr(income)}. Received for this year: ${inr(v.subs)} − ${inr(arrears - lost)} − ${inr(next)} = ${inr(v.subs - (arrears - lost) - next)}. With ${inr(v.ahead)} received last year, ${inr(dueNow)} is due.`,
           `2. Arrears of 2024-25: ${inr(arrears)} − ${inr(arrears - lost)} = ${inr(lost)}, written off.`,
-          `3. Interest of the Prize Fund: ${inr(invested)} × ${pct}% = ${inr(interest)}, of which ${inr(interest - v.interest)} is still due.`,
+          `3. Interest of the Prize Fund: ${inr(v.invested)} × ${pct}% = ${inr(interest)}, of which ${inr(interest - v.interest)} is still due.`,
           `4. Depreciation: 10% of ${inr(v.furniture)} for a year and of ${inr(v.bought)} for six months, together ${inr(worn)}.`,
-          `5. Bank: ${inr(v.bank)} at the start, with all receipts added and all payments deducted, is ${inr(bank1)}.`,
-          `6. Capital fund on 31 March 2026: ${num(fund0)} + ${num(surplus)} + ${num(half)} + ${num(v.legacy)} = ${inr(fund1)}.`,
+          `5. Total expenditure: ${num(salaries)} + ${num(rent)} + ${num(v.sundry)} + ${num(lost)} + ${num(worn)} = ${inr(spent)}.`,
         ].join('\n'),
       },
     ],
     guide: [
-      step(1, `Opening capital fund of ${inr(fund0)}, after deducting the Prize Fund`),
-      step(1, `Subscriptions of ${inr(income)}, with arrears of ${inr(lost)} written off as an expense`),
+      step(1, `Subscriptions of ${inr(income)} from the number of members`),
+      step(1, `Subscriptions Account with all four balances, ${inr(dueNow)} due at the end`),
+      step(0.5, `Arrears of ${inr(lost)} written off as an expense`),
       step(0.5, 'Entrance fees and the legacy treated as the rules of the club say'),
       step(1, `Life membership: ${inr(share)} to income, and the rest kept in its fund`),
-      step(0.5, 'The dinner shown net, and salaries and rent adjusted'),
-      step(1, `Surplus of ${inr(surplus)}, after depreciation of ${inr(worn)}`),
+      step(1, 'The dinner shown net, and salaries and rent adjusted'),
       step(1, `Prize Fund of ${inr(prize1)}, with the interest still due`),
-      step(1, `Both sides of the balance sheet agreeing at ${inr(total)}`),
+      step(1, `Surplus of ${inr(surplus)}, after depreciation of ${inr(worn)}`),
     ],
     watch: [
       'Interest and prizes belong to the Prize Fund. Neither goes to the Income and Expenditure Account.',
-      'Arrears written off are an expense of this year. They do not change the opening capital fund.',
-      'The bank balance on 31 March is not given. It comes from the receipts and payments.',
+      'Arrears written off are an expense of this year. They do not reduce the income from subscriptions.',
+      'The legacy and the other half of the entrance fees go to the capital fund, so they do not appear in this account.',
     ],
   };
 }
@@ -146,16 +147,117 @@ function verify(s: DeskSheet): boolean {
   const [fee = NaN, old = NaN, next = NaN, owed = NaN, prepaid = NaN] = noteFigures(s);
   const pct = notePercents(s)[0] ?? NaN;
   const members = Number(/has (\d+) members/.exec(s.conventions[0] ?? '')?.[1]);
-  const fund0 = v('furniture') + v('invested') + v('due') + v('bank') - (v('prize') + v('ahead') + v('owing'));
   const worn = (2 * v('furniture') + v('bought')) / 20;
-  const surplus = members * fee + v('entrance') / 2 + v('life') / 10 + v('dinner') - v('dinnerCost') - (v('salaries') + owed - v('owing')) - (v('rent') - prepaid) - v('sundry') - (v('due') - old) - worn;
-  const interest = (v('invested') * pct) / 100;
-  const prize = v('prize') + interest - v('prizes');
-  const fund1 = fund0 + surplus + v('entrance') / 2 + v('legacy');
-  const bank = v('bank') + (['subs', 'entrance', 'life', 'interest', 'legacy', 'dinner'] as Key[]).reduce((a, x) => a + v(x), 0) - (['salaries', 'rent', 'dinnerCost', 'prizes', 'bought', 'sundry'] as Key[]).reduce((a, x) => a + v(x), 0);
-  const due = members * fee - v('ahead') - (v('subs') - old - next);
-  const total = v('furniture') + v('bought') - worn + v('invested') + interest - v('interest') + due + prepaid + bank;
-  return total === fund1 + prize + (v('life') * 9) / 10 + next + owed && agrees(s, { fund0, surplus, prize, fund1, total });
+  const spent = v('salaries') + owed - v('owing') + (v('rent') - prepaid) + v('sundry') + (v('due') - old) + worn;
+  const surplus = members * fee + v('entrance') / 2 + v('life') / 10 + v('dinner') - v('dinnerCost') - spent;
+  const prize = v('prize') + (v('invested') * pct) / 100 - v('prizes');
+  return agrees(s, { due: members * fee - v('ahead') - (v('subs') - old - next), prize, worn, spent, surplus });
 }
 
-export const yearUnit = unitsFor('A39')(1, 'Income and Expenditure Account and balance sheet with special funds', 'A statement of affairs, an Income and Expenditure Account and a balance sheet', { build, verify });
+const unitOf = unitsFor('A39');
+export const yearUnit = unitOf(1, 'Income and Expenditure Account of a club with special funds', 'An Income and Expenditure Account, with the accounts of subscriptions and of a fund', { build, verify });
+
+// ---------------------------------------------------------------- d4: the capital fund and the balance sheet
+
+const surplusOf = (x: number) => `It shows a surplus of ${inr(x)}`;
+
+function buildSheet(rng: Rng): DeskSheet | null {
+  const y = drawYear(rng);
+  if (!y) return null;
+  const { v, pct, next, owed, prepaid, dueNow, interest, fund0, bank1, worn, share, half, surplus, fund1, prize1, furniture1, total, club } = y;
+  const [received, paid] = [GOT, PAID].map((keys) => keys.reduce((sum, x) => sum + v[x], 0)) as [number, number];
+
+  return {
+    prompt: {
+      text: `The Income and Expenditure Account of ${club} for the year ended 31 March 2026 is ready. ${surplusOf(surplus)}. Find the capital fund on 1 April 2025, show the Prize Fund Account, and prepare the balance sheet on 31 March 2026.`,
+      tables: [
+        listOf('Balances on 1 April 2025', rowsOf(v, ['furniture', 'invested', 'due', 'bank', 'prize', 'ahead', 'owing'])),
+        listOf('Received in the year', rowsOf(v, GOT)),
+        listOf('Paid in the year', rowsOf(v, PAID)),
+      ],
+    },
+    conventions: [
+      `On 31 March 2026 subscriptions of ${inr(dueNow)} are due and ${inr(next)} is held in advance. Salaries of ${inr(owed)} are outstanding, and rent of ${inr(prepaid)} is prepaid.`,
+      'One half of the entrance fees was taken to income. The other half and the whole legacy belong to the capital fund.',
+      'The life members joined on 1 April 2025. One-tenth of their fees was transferred to income for this year.',
+      `The investments of the Prize Fund carry interest at ${pct}% a year and were held all year. Prizes are paid out of the fund.`,
+      `Depreciation of furniture, ${inr(worn)}, has been charged in the finished account.`,
+    ],
+    checkpoints: [
+      check('fund0', 'Capital fund on 1 April 2025', fund0, 'All assets on that date, less the Prize Fund and the two amounts owed.'),
+      check('bank', 'Bank balance on 31 March 2026', bank1, 'The opening balance with everything received, less everything paid. Capital items count too.'),
+      check('prize', 'Prize Fund on 31 March 2026', prize1, 'A full year of interest goes in, and the prizes come out.'),
+      check('fund1', 'Capital fund on 31 March 2026', fund1, 'The opening fund, the surplus, and what the rules add to the capital fund directly.', (o) => (o.fund0 ?? 0) + surplus + half + v.legacy),
+      check('total', 'Total of the balance sheet', total, 'Capital fund, Prize Fund, Life Membership Fund, advance subscriptions and outstanding salaries. The assets must agree.', (o) => (o.fund1 ?? 0) + (o.prize ?? 0) + v.life - share + next + owed),
+    ],
+    answer: [
+      {
+        text: '**Capital fund on 1 April 2025**',
+        tables: [
+          twoSided(
+            'Statement of affairs on 1 April 2025',
+            [['Prize Fund', v.prize], ['Subscriptions received in advance', v.ahead], ['Outstanding salaries', v.owing], ['Capital fund (balancing figure)', fund0]],
+            [['Furniture', v.furniture], ['Investments of the Prize Fund', v.invested], ['Subscriptions due', v.due], ['Bank', v.bank]],
+            ['Liabilities', 'Assets'],
+          ),
+        ],
+      },
+      {
+        text: '**Prize Fund**',
+        tables: [
+          account('Prize Fund Account', ['₹'],
+            [['To Bank, prizes', v.prizes], ['To Balance c/d', prize1]],
+            [['By Balance b/d', v.prize], ['By Bank, interest', v.interest], ['By Interest due', interest - v.interest]]),
+        ],
+      },
+      {
+        text: '**Balance sheet**',
+        tables: [
+          twoSided(
+            'Balance sheet on 31 March 2026',
+            [['Capital fund, 1 April 2025', fund0], ['Add: Surplus', surplus], ['Add: Entrance fees, one half', half], ['Add: Legacy', v.legacy], ['Prize Fund', prize1], [`Life Membership Fund, ${num(v.life)} − ${num(share)}`, v.life - share], ['Subscriptions received in advance', next], ['Outstanding salaries', owed]],
+            [[`Furniture, ${num(v.furniture)} + ${num(v.bought)} − ${num(worn)}`, furniture1], ['Investments of the Prize Fund', v.invested], ['Interest due on them', interest - v.interest], ['Subscriptions due', dueNow], ['Prepaid rent', prepaid], ['Bank', bank1]],
+          ),
+        ],
+      },
+      {
+        text: [
+          '**Working notes**',
+          `1. Bank: ${inr(v.bank)} at the start + receipts of ${inr(received)} − payments of ${inr(paid)} = ${inr(bank1)}.`,
+          `2. Interest of the Prize Fund: ${inr(v.invested)} × ${pct}% = ${inr(interest)}, of which ${inr(interest - v.interest)} is still due.`,
+          `3. Capital fund on 31 March 2026: ${num(fund0)} + ${num(surplus)} + ${num(half)} + ${num(v.legacy)} = ${inr(fund1)}.`,
+        ].join('\n'),
+      },
+    ],
+    guide: [
+      step(1, `Opening capital fund of ${inr(fund0)}, after deducting the Prize Fund`),
+      step(1, `Bank balance of ${inr(bank1)}`),
+      step(1, `Prize Fund of ${inr(prize1)}, with interest for the full year`),
+      step(0.5, `Interest of ${inr(interest - v.interest)} shown as due`),
+      step(1, `Closing capital fund of ${inr(fund1)}, with half of the entrance fees and the legacy`),
+      step(1, `Life Membership Fund of ${inr(v.life - share)}`),
+      step(0.5, `Furniture of ${inr(furniture1)}, with the new purchase and after depreciation`),
+      step(1, `Both sides of the balance sheet agreeing at ${inr(total)}`),
+    ],
+    watch: [
+      'The surplus is only a part of the growth of the capital fund. Capital receipts are added beside it.',
+      'Subscriptions due and in advance belong to two dates: take those of 31 March here, and those of 1 April in the opening statement.',
+      'The bank balance on 31 March is not given. It comes from the receipts and payments.',
+    ],
+  };
+}
+
+function verifySheet(s: DeskSheet): boolean {
+  const v = (x: Key) => read(s, L[x]);
+  const [due = NaN, next = NaN, owed = NaN, prepaid = NaN, worn = NaN] = noteFigures(s);
+  const interest = (v('invested') * (notePercents(s)[0] ?? NaN)) / 100;
+  const surplus = Number((/surplus of ₹ ([\d,]*\d)/.exec(s.prompt.text)?.[1] ?? '').replace(/,/g, ''));
+  const fund0 = v('furniture') + v('invested') + v('due') + v('bank') - (v('prize') + v('ahead') + v('owing'));
+  const prize = v('prize') + interest - v('prizes');
+  const fund1 = fund0 + surplus + v('entrance') / 2 + v('legacy');
+  const bank = v('bank') + GOT.reduce((a, x) => a + v(x), 0) - PAID.reduce((a, x) => a + v(x), 0);
+  const total = v('furniture') + v('bought') - worn + v('invested') + interest - v('interest') + due + prepaid + bank;
+  return total === fund1 + prize + (v('life') * 9) / 10 + next + owed && agrees(s, { fund0, bank, prize, fund1, total });
+}
+
+export const sheetUnit = unitOf(4, 'Capital fund and balance sheet of a club', 'A statement of affairs, a fund account and a balance sheet', { build: buildSheet, verify: verifySheet });

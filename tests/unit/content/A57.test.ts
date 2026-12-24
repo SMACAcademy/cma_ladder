@@ -1,4 +1,4 @@
-import { describe } from 'vitest';
+import { describe, expect } from 'vitest';
 import { pack } from '@/content/A/A57.pack';
 import type { McqQuestion } from '@/content/types';
 import { templates } from '@/generators/A/A57';
@@ -79,8 +79,10 @@ describe('A57 hire purchase: templates', () => {
         return (100 * ((xs[0] as number) - cash / xs.length)) / cash;
       },
       'A57.asset-in-the-balance-sheet': (q) => {
+        // The first rate is the interest: a wrong option rests on it, so it has to be stated.
+        expect(q.prompt.text).toMatch(/Interest is \d+% a year\. Depreciation is/);
         const cash = rs(q)[1] as number;
-        return cash - (cash * (pc(q)[0] as number)) / 100;
+        return cash - (cash * (pc(q)[1] as number)) / 100;
       },
       'A57.owed-to-the-seller': (q) => {
         const [cash, down, x] = rs(q) as [number, number, number];

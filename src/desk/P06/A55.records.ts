@@ -84,7 +84,7 @@ function buildRecords(rng: Rng): DeskSheet | null {
           simple('Total Creditors Account', [['To Cash or Bank', v.paid], ['To Discount Received', v.discount], ['To Balance c/d', v.creditors2]], [['By Balance b/d', v.creditors], ['By Purchases (balancing figure)', bought]]),
         ],
       },
-      { text: '**(b)**', tables: [simple(`Memorandum Trading Account, 1 April to ${fire}`, [['To Opening Stock', v.stock], ['To Purchases', bought], ['Less: Goods for own use', taken], ['Less: Samples', samples], ['To Gross Profit', gross]], [['By Sales', sold], ['By Stock owned (balancing figure)', owned]])] },
+      { text: '**(b)**', tables: [simple(`Memorandum Trading Account, 1 April to ${fire}`, [['To Opening Stock', v.stock], ['To Purchases, less own use and samples (note 3)', net], ['To Gross Profit', gross]], [['By Sales', sold], ['By Stock owned (balancing figure)', owned]])] },
       {
         text: `**(c)** The godown held goods of ${inr(burnt)}, insured for ${inr(insured)}. Under the average clause: ${inr(loss)} × ${num(insured)} ÷ ${num(burnt)} = ${inr(claim)}.`,
         tables: [statement('Statement of claim for loss of stock', [['Stock owned on the date of the fire', owned], ['Less: Goods with customers on approval, at cost', -cost(approval)], ['**Stock in the godown**', burnt], ['Less: Goods saved', -saved], ['**Loss of stock**', loss], ['Less: Share of the loss not insured', -(loss - claim)], ['**Claim to be made**', claim]])],

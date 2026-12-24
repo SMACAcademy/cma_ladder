@@ -149,7 +149,7 @@ const lesson: LessonBlock[] = [
       '- **A rate that has changed.** If the margin has gone up or down since last year, the rate is adjusted too. A rise of 3 percentage points takes 25% to 28%.',
       '- **The indemnity period.** Count from the day of the fire. Stop when sales are normal again or when the period of the policy ends, whichever comes first.',
       '- **Months that are cut in two.** If the fire falls inside a quarter, take only the matching days of last year’s quarter.',
-      '- **Something is not stated.** If a question names no uninsured charges, take all of them as insured. If it does not say how much was sold because of the extra cost, state what you assume.',
+      '- **Something is not stated.** If a question names no uninsured charges, take all of them as insured. If it does not say how much was sold because of the extra cost, the usual assumption is that all the sales after the fire are due to it. Write the assumption down.',
     ].join('\n'),
   },
   {

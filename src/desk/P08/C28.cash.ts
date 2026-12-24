@@ -145,13 +145,14 @@ function buildOverdraft(rng: Rng): DeskSheet | null {
   wanted[2] = wanted[1]! - 1000 * rng.int(15, 90);
   wanted[3] = least + 1000 * rng.int(8, 70);
   const paid = receipts.map((r, i) => 1000 * Math.round((r + wanted[i]! - wanted[i + 1]!) / 1000)) as Three;
+  if (paid.some((x) => x < 60_000)) return null;
   const flow = receipts.map((r, i) => r - paid[i]!) as Three;
   // The balance if nothing were borrowed; the overdraft tops it up to the least balance.
   const bare = cashBalances(open, receipts.map((r, i) => ({ receipts: r, payments: paid[i]! }))) as Three;
   const owed = bare.map((b) => Math.max(0, least - b)) as Three;
   const close = bare.map((b, i) => b + owed[i]!) as Three;
   if (!clean(...parts.flat(), ...receipts, ...paid) || new Set(sales).size < 5) return null;
-  if (owed[0] < 10_000 || owed[1] < owed[0] + 10_000 || owed[2] !== 0 || close[2] < least + 5000 || paid.some((x) => x < 60_000)) return null;
+  if (owed[0] < 10_000 || owed[1] < owed[0] + 10_000 || owed[2] !== 0 || close[2] < least + 5000) return null;
   const change = [owed[0], owed[1] - owed[0], -owed[1]] as Three;
   const opens = [open, close[0], close[1]];
   return {

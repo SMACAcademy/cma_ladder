@@ -182,6 +182,52 @@ const gifts = computedTextTemplate({
   },
 });
 
+// The share of the newcomer comes from two of three partners, in stated parts.
+const sources = computedTextTemplate({
+  id: 'A43.new-ratio-when-the-sources-are-stated',
+  conceptId: 'c1',
+  difficulty: 'medium',
+  build(rng) {
+    const [a, b, c, d] = people(rng, 4) as [string, string, string, string];
+    const old = rng.pick(RATIOS3) as readonly number[];
+    const s = f(1, rng.int(4, 10));
+    const [p, q] = rng.pick([[1, 3], [2, 3], [1, 4], [3, 4], [2, 5], [3, 5]] as const);
+    const now = (given: readonly number[]) => ratioAfterAdmission(old, s, given);
+    const right = now([0, p, q - p]);
+    const all = [right, now(old), now([0, q - p, p]), now([0, 1, 1])];
+    const options = all.map(ratioText);
+    if (!differ(...options) || all.some((r) => r.some((x) => x <= 0)) || Math.max(...right) > 30) return null;
+    const shares = old.map((x) => f(x, sum(old))) as [Fraction, Fraction, Fraction];
+    const gift = [s.mul(f(p, q)), s.mul(f(q - p, q))] as [Fraction, Fraction];
+    return {
+      text: `${listed([a, b, c])} share profits ${ratioText(old)}. ${d} is admitted for a ${s} share of the profits. ${p}/${q} of this share comes from ${b} and ${q - p}/${q} of it from ${c}. What is the new ratio of ${listed([a, b, c, d])}?`,
+      hints: ['How much of the whole profit does each of the two give?', `The question names two givers. What happens to the share of ${a}?`],
+      working: [
+        { title: a, text: `${shares[0]}, as before` },
+        { title: b, text: `${shares[1]} − ${s} × ${p}/${q} = ${shares[1].sub(gift[0])}` },
+        { title: c, text: `${shares[2]} − ${s} × ${q - p}/${q} = ${shares[2].sub(gift[1])}` },
+        { title: d, text: `${s}` },
+        { title: 'Ratio', text: ratioText(right) },
+      ],
+      explanation: `The new ratio is ${ratioText(right)}. ${b} and ${c} give up shares ${p}:${q - p}, and a premium for goodwill is credited to them in this ratio.`,
+      correct: ratioText(right),
+      errors: [
+        err(options[1] as string, 'Took the new share from all three in their old ratio.', `That is done only when nothing is said. Here ${b} and ${c} give the whole of it.`, true),
+        err(options[2] as string, 'Exchanged the two parts.', `${b} gives ${p}/${q} of the new share, and ${c} gives ${q - p}/${q}.`),
+        err(options[3] as string, `Took the new share from ${b} and ${c} equally.`, `They give it in the parts ${p}:${q - p}.`),
+      ],
+    };
+  },
+  check: (q) => {
+    const [o = []] = ratiosIn(q);
+    const [s, p, r] = fractions(q.prompt.text) as [Fraction, Fraction, Fraction];
+    // Everything over old parts × parts of the newcomer × parts of the gift.
+    const all = sum(o) * s.denominator * p.denominator;
+    const give = (part: Fraction) => sum(o) * part.numerator;
+    return ratioText(lowest([(o[0] ?? NaN) * (all / sum(o)), (o[1] ?? NaN) * (all / sum(o)) - give(p), (o[2] ?? NaN) * (all / sum(o)) - give(r), all / s.denominator]));
+  },
+});
+
 // ---------------------------------------------------------------- c3: the premium
 
 const premium = figureTemplate({
@@ -448,4 +494,4 @@ const hiddenShare = figureTemplate({
   },
 });
 
-export const ratioTemplates: Template[] = [newRatio, sacrifice, changed, gifts, premium, bySacrifice, inBooks, oneEntry, hidden, hiddenShare].map((t) => twoMarks(t));
+export const ratioTemplates: Template[] = [newRatio, sacrifice, changed, gifts, sources, premium, bySacrifice, inBooks, oneEntry, hidden, hiddenShare].map((t) => twoMarks(t));

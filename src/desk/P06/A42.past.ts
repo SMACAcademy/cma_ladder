@@ -9,7 +9,7 @@ const L = { capital: 'Fixed capital', current: 'Current account, 1 April 2026 (C
 
 function build(rng: Rng): DeskSheet | null {
   const names = people(rng, 3) as [string, string, string];
-  const [a, b, c] = names;
+  const [a, , c] = names;
   const ratio = rng.pick([[3, 2, 1], [5, 3, 2], [2, 2, 1], [4, 3, 2], [3, 1, 1], [1, 2, 2]] as const) as readonly number[];
   const cap = [rng.step(2_00_000, 5_00_000, 50_000), rng.step(1_00_000, 3_00_000, 50_000), rng.step(50_000, 2_00_000, 50_000)];
   const [right, wrong] = rng.pick([[10, 6], [8, 5], [10, 12], [6, 9], [12, 8]] as const);
@@ -90,7 +90,7 @@ function build(rng: Rng): DeskSheet | null {
     watch: [
       'Both the statement of what is due and that of what was given must add up to the total profit of the two years.',
       'Interest and salary are for two years.',
-      `The accounts of ${a} and ${b} are adjusted through the current accounts, as the capitals are fixed.`,
+      'All adjustments go through the current accounts, as the capitals are fixed. With fluctuating capitals they would go through the capital accounts.',
     ],
   };
 }

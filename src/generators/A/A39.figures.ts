@@ -381,6 +381,50 @@ const restaurant = figureTemplate({
   },
 });
 
+const GOODS = {
+  open: 'Stock of balls and nets, 1 April 2025', close: 'Stock of balls and nets, 31 March 2026', paid: 'Paid to the dealer in the year', credStart: 'Due to the dealer, 1 April 2025', credEnd: 'Due to the dealer, 31 March 2026',
+  old: 'Received for used balls and nets',
+} as const;
+
+const goodsUsed = figureTemplate({
+  id: 'A39.sports-goods-used-in-the-year',
+  conceptId: 'c5',
+  difficulty: 'medium',
+  format: RUPEES,
+  build(rng) {
+    const k = (a: number, b: number) => rng.step(a, b, 500);
+    const p = { open: k(6000, 20_000), close: k(6000, 20_000), paid: k(40_000, 90_000), credStart: k(4000, 16_000), credEnd: k(4000, 16_000), old: k(1000, 5000) };
+    const bought = p.paid - p.credStart + p.credEnd;
+    const right = p.open + bought - p.close - p.old;
+    if (Math.abs(p.open - p.close) < 1500 || Math.abs(p.credStart - p.credEnd) < 1500) return null;
+    return {
+      text: `${pickClub(rng)} buys all its balls and nets on credit from one dealer. What amount for them is charged in the Income and Expenditure Account for ${YEAR}?`,
+      tables: [lines(GOODS, p)],
+      conventions: ['The amount received for used balls and nets is deducted from their cost.'],
+      hints: ['First find what was bought. Then ask how much of it is still in the store.'],
+      working: [
+        { title: 'Bought', text: `${r(p.paid)} − ${r(p.credStart)} + ${r(p.credEnd)} = ${r(bought)}` },
+        { title: 'Used up', text: `${r(p.open)} + ${r(bought)} − ${r(p.close)} = ${r(right + p.old)}` },
+        { title: 'Charged', text: `${r(right + p.old)} − ${r(p.old)} = ${r(right)}` },
+      ],
+      explanation: `The expense of the year is ${r(right)}. The stock of ${r(p.close)} is an asset, and the ${r(p.credEnd)} due to the dealer is a liability.`,
+      answer: right,
+      errors: [
+        err(p.open + p.paid - p.close - p.old, 'Took the payments to the dealer as the purchases.', 'The amounts due at both ends of the year have to be brought in.', true),
+        err(bought - p.old, 'Charged all that was bought, and left out the stocks.', 'The opening stock was used too, and the closing stock is still there.'),
+        err(right + 2 * (p.close - p.open), 'Exchanged the two stocks.', 'The opening stock was there to be used. The closing stock has not been used yet.'),
+        err(right + 2 * (p.credStart - p.credEnd), 'Exchanged the two amounts due to the dealer.', 'What was due at the start belongs to purchases of last year.'),
+        err(right + p.old, 'Left out the money for the used balls and nets.', 'The club deducts it from their cost.'),
+        err(p.paid, 'Took the payment as the expense.', 'It belongs to the Receipts and Payments Account.'),
+      ].filter((e) => e.value > 0),
+    };
+  },
+  check: (q) => {
+    const v = (k: keyof typeof GOODS) => val(q, GOODS[k]);
+    return v('open') - v('close') + v('paid') + v('credEnd') - v('credStart') - v('old');
+  },
+});
+
 const BAR = { open: 'Stock on 1 April 2025, at cost', bought: 'Purchases of the year', sales: 'Sales of the year', counted: 'Stock counted on 31 March 2026, at cost' } as const;
 
 const missingStock = figureTemplate({
@@ -659,5 +703,5 @@ const closingFund = figureTemplate({
 });
 
 export const figureTemplates: Template[] = [
-  twoClasses, stillDue, cashFromMembers, incomePart, lifeFund, prizeFund, fundWithSale, dinner, restaurant, missingStock, paidSalaries, equipment, closingBank, openingFund, surplusFromFunds, closingFund,
+  twoClasses, stillDue, cashFromMembers, incomePart, lifeFund, prizeFund, fundWithSale, dinner, restaurant, goodsUsed, missingStock, paidSalaries, equipment, closingBank, openingFund, surplusFromFunds, closingFund,
 ].map((t) => twoMarks(t));

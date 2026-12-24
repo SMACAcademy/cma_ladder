@@ -6,7 +6,7 @@ import { deskSuite } from './desk.suite';
 
 describe('the written questions of A40', () => {
   it('are numbered in order', () => expect(units.map((u) => u.id)).toEqual(['A40.d1', 'A40.d2', 'A40.d3']));
-  deskSuite(units, { noAccounts: ['A40.d3'] });
+  deskSuite(units, { noAccounts: ['A40.d1', 'A40.d3'] });
   sheetsAgree(units, ['A40.d1', 'A40.d2']);
 });
 

@@ -530,7 +530,7 @@ const partnerShare = figureTemplate({
         err(salary + (profit * y) / (x + y), 'Shared the whole profit, and gave the salary on top.', 'The salary is taken out of the profit first. Only the rest is shared.', true),
         err(part, 'Gave the share only.', 'The salary is credited as well.'),
         err((profit * y) / (x + y), 'Left out the salary altogether.', `${b} is entitled to it before the profit is shared.`),
-        err(salary + rest - part, 'Used the wrong part of the ratio.', `${b} has ${y} parts of ${x + y}.`),
+        err(salary + rest - part, 'Used the wrong part of the ratio.', `${b} has ${y} ${y === 1 ? 'part' : 'parts'} of ${x + y}.`),
         err(right - dB, `Deducted the drawings of ${b}.`, 'The question asks what is credited. Drawings are on the other side of the account.'),
       ],
     };
