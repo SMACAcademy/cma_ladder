@@ -576,7 +576,7 @@ const projects = computedTextTemplate({
       conventions: ['Take the projects in order of return, the highest first. A project is accepted whole or not at all.'],
       hints: ['Add up the outlays from the best project down. What does the money for each one cost?'],
       working: [0, 1, 2, 3].map((i) => ({ title: `${letters[i]}: ${pct(at(irr, i))}`, text: `Total raised with it: ${rupees(sum(outlay.slice(0, i + 1)))}. Its money costs ${pct(costOf(i))}. ${at(irr, i) > costOf(i) ? 'Accept.' : 'Reject.'}` })),
-      explanation: `Money at ${pct(low)} is enough for ${set(k)}. Anything more costs ${pct(high)}. The projects that earn more than their money costs are ${set(right).replace(' only', '')}.`,
+      explanation: `Money at ${pct(low)} is enough for ${set(k)}. Anything more costs ${pct(high)}. ${right === 1 ? `Only ${letters[0]} earns more than its money costs.` : `The projects that earn more than their money costs are ${set(right)}.`}`,
       correct: set(right),
       errors: wrongs.map(slip),
     };

@@ -22,6 +22,11 @@ describe('F16 topic pack', () => {
     expect(COSTS.retained).toBeCloseTo(10.976, 9);
   });
 
+  it('names the realised yield, and works it with a dividend and a gain', () => {
+    expect(JSON.stringify(pack.lesson)).toMatch(/Realised yield.*\(6 \+ 8\) ÷ 100 = 14%/);
+    expect(((6 + 108 - 100) / 100) * 100).toBeCloseTo(14, 9);
+  });
+
   it('the figures of the cards and questions hold', () => {
     expect(10 * 1.08 ** 3).toBeCloseTo(12.6, 2);
     expect((11 * 0.7) / 0.97).toBeCloseTo(7.94, 2);

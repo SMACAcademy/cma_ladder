@@ -48,6 +48,28 @@ describe('answers hold together over many seeds', () => {
   });
 });
 
+describe('from terms to one hurdle rate', () => {
+  it('the printed terms give the costs, and the decision follows the market average', () => {
+    const seen = new Set<string>();
+    sweep(unit(4), (s) => {
+      const v = values(s) as Record<string, number>;
+      const t = s.prompt.tables![1]!.rows;
+      // The preference shares are never issued below face value: the law forbids it.
+      expect(t.find((r) => r[0] === 'Discount on issue')![1]).toBe('None');
+      expect(v.kd! < v.kp! && v.kp! < v.ke!).toBe(true);
+      const hurdle = (100 * v.ym!) / v.mv!;
+      const earns = percent(s.prompt.text, /to earn ([\d.]+)% a year after tax/);
+      const last = s.answer.at(-1)!.text;
+      expect(/should \*\*accept\*\*/.test(last)).toBe(earns > hurdle);
+      expect(Math.abs(earns - hurdle)).toBeGreaterThan(0.29);
+      const book = percent(s.answer[3]!.text, /\*\*([\d.]+)%/);
+      expect(/wrong decision/.test(last)).toBe(earns > book !== earns > hurdle);
+      seen.add(String(earns > hurdle));
+    });
+    expect(seen.size).toBe(2);
+  });
+});
+
 describe('worked by hand from the printed figures', () => {
   it('two averages', () => {
     const s = deskSheet(unit(1), 11);

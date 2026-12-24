@@ -1,8 +1,8 @@
-import { describe, expect } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { pack } from '@/content/F/F29.pack';
 import type { McqQuestion } from '@/content/types';
 import { templates } from '@/generators/F/F29';
-import { answerOf, cap, n, pc, rs, templateSuite } from './C01.suite';
+import { answerOf, build, cap, n, pc, rs, templateSuite } from './C01.suite';
 import { financeChecks } from './finance.kit';
 
 const rows = (q: McqQuestion) => q.prompt.tables![0]!.rows;
@@ -94,4 +94,24 @@ describe('F29 capital structure theories: templates', () => {
     },
   });
   financeChecks(templates, pack);
+
+  it('traditional view: the overall cost falls to the best mix and rises beyond it, and the best mix varies', () => {
+    const best = new Set<number>();
+    for (let seed = 1; seed <= 200; seed++) {
+      const q = build<McqQuestion>(templates, 'F29.best-mix-by-the-traditional-view', seed);
+      const k = rows(q).map((r) => (n(r[0]) * (r[1] === '—' ? 0 : n(r[1])) + (100 - n(r[0])) * n(r[2])) / 100);
+      const low = k.indexOf(Math.min(...k));
+      k.forEach((x, i) => i > 0 && (i <= low ? expect(x, `seed ${seed}`).toBeLessThan(k[i - 1]!) : expect(x, `seed ${seed}`).toBeGreaterThan(k[i - 1]!)));
+      best.add(low);
+    }
+    expect(best.has(0)).toBe(false);
+    expect(best.size).toBeGreaterThanOrEqual(2);
+  });
+
+  it('pecking order: the new shares never equal what profit and debt give', () => {
+    for (let seed = 1; seed <= 200; seed++) {
+      const q = build<McqQuestion>(templates, 'F29.new-shares-by-the-pecking-order', seed);
+      expect(2 * n(answerOf(q)), `seed ${seed}`).not.toBe(cap(q, /needs ₹ (\d+)/));
+    }
+  });
 });

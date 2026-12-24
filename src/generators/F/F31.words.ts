@@ -33,6 +33,7 @@ const THEORY_FACTS: Fact[] = [
   fact('In Gordon’s model, growth = part of profit kept × return on investment.', 'In Gordon’s model, growth = part of profit paid out × return on investment.', 'Only money that stays in the company can make it grow.'),
   fact('The “bird in the hand” argument says that investors rate a dividend now above a gain that may come later.', 'The “bird in the hand” argument says that investors rate a gain that may come later above a dividend now.', 'A distant gain is less sure, so shareholders ask for a higher return if the company pays little.'),
   fact('Walter and Gordon both take it that the company has no outside finance.', 'Walter and Gordon both take it that the company borrows for its new projects.', 'In these models each rupee of dividend means a rupee less for investment.'),
+  fact('Walter and Gordon both take the return on kept profit as the same, however much is kept.', 'Walter and Gordon both take it that the return on kept profit falls as more is kept.', 'In real life the best projects are used up first, so the next rupee may earn less.'),
   fact('Modigliani and Miller hold that value depends on what the company earns, and not on what it pays out.', 'Modigliani and Miller hold that value depends on what the company pays out, and not on what it earns.', 'A dividend is made good by new shares, and the investments are carried out in any case.'),
   fact('Taxes and issue costs weaken the result of Modigliani and Miller on dividends.', 'Taxes and issue costs do not affect the result of Modigliani and Miller on dividends.', 'With such costs it is no longer the same whether money is kept, or paid out and raised again.'),
 ];
@@ -110,7 +111,7 @@ const ADVICE: Scene[] = [
     why: 'Profit gives the right to declare a dividend, and cash the power to pay it. Once declared, it must be paid within a short time that the law sets.',
   },
   {
-    stem: 'A share sells at ₹ 9,000, and small investors find it hard to buy. The company has plenty of cash needs, and wants its reserves to stay as they are. What suits it best?',
+    stem: 'A share sells at ₹ 9,000, and small investors find it hard to buy. The company needs its cash for new projects, and wants its reserves to stay as they are. What suits it best?',
     correct: 'A share split',
     wrong: [w('A bonus issue', 'Chose a step that uses reserves.', 'A bonus issue lowers the price too, but it moves reserves into capital.', true), w('A cash dividend', 'Chose a step that costs cash.', 'The company needs its cash, and the price would hardly move.'), w('A reverse split', 'Turned the effect round.', 'It would make the price even higher.')],
     why: 'A split lowers the price of each share, uses no cash and leaves share capital and reserves unchanged.',

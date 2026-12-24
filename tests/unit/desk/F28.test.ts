@@ -28,6 +28,7 @@ describe('answers hold together over many seeds', () => {
       const calls = /If another lender calls back/.test(s.prompt.text);
       kinds.add(calls);
       expect(/cannot act on this clause yet/.test(s.answer[2]!.text)).toBe(calls);
+      expect(/cross acceleration/.test(s.answer[2]!.text)).toBe(calls);
     });
     expect(kinds.size).toBe(2);
   });

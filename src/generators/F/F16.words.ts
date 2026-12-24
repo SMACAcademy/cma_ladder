@@ -11,6 +11,7 @@ const COST_FACTS: Fact[] = [
   fact('The after-tax cost of debt falls when the rate of income tax rises, if the company has profits to tax.', 'The after-tax cost of debt rises when the rate of income tax rises, if the company has profits to tax.', 'Each rupee of interest then saves more tax.'),
   fact('An explicit cost comes from payments that the company makes to those who supplied the money.', 'An explicit cost comes from the return that shareholders give up when profit is kept.', 'What is given up is an implicit cost. Nobody is paid, but something is lost.'),
   fact('A company that has no tax to pay, now or later, bears the whole of its interest.', 'A company that has no tax to pay, now or later, bears only a part of its interest.', 'Interest saves tax only where there is a taxable profit for it to reduce.'),
+  fact('The cost of capital holds a riskless rate, a premium for business risk and a premium for financial risk.', 'The cost of capital holds a riskless rate and nothing more, as risk is the concern of shareholders alone.', 'Those who supply money ask for more when operating profit is unsteady, and more again when the company has borrowed much.'),
   fact('The specific cost of a source is the cost of that source alone.', 'The specific cost of a source is the average cost of all sources.', 'The average of all sources is the overall, or weighted average, cost.'),
 ];
 
@@ -21,6 +22,7 @@ const SOURCE_FACTS: Fact[] = [
   fact('The dividend growth approach holds only if the cost of equity is above the rate of growth.', 'The dividend growth approach holds only if the rate of growth is above the cost of equity.', 'With growth as high as the cost, the sum of all future dividends would have no limit.'),
   fact('The asset pricing model counts only the risk that cannot be spread away.', 'The asset pricing model counts all the risk of a share, spread or not.', 'Holders of many shares are not troubled by events that hit one company alone.'),
   fact('A share with a beta of 1 is expected to give the return of the market.', 'A share with a beta of 1 is expected to give the risk-free rate.', 'It moves with the market, so it earns the whole market premium. A beta of nil gives the risk-free rate.'),
+  fact('The realised yield approach takes the return that shareholders in fact earned in past years as the cost of equity.', 'The realised yield approach takes the return that directors plan for the coming years as the cost of equity.', 'It looks back at the dividends received and the change in the share price, and so it suits only a company whose risk and returns stay much the same.'),
   fact('The dividend and price approach assumes that dividends stay the same.', 'The dividend and price approach assumes that dividends grow at a steady rate.', 'It has no term for growth. The dividend growth approach adds one.'),
   fact('The gap between redemption value and net proceeds is a part of the cost of debt that is repaid.', 'The gap between redemption value and net proceeds is left out of the cost of debt that is repaid.', 'The company gives back more, or less, than it received.'),
   fact('For debentures that are already in the market, the present cost is worked on their market price.', 'For debentures that are already in the market, the present cost is worked on their issue price.', 'The market price shows what lenders ask for today.'),
@@ -71,7 +73,7 @@ const whichApproach = classifyTemplate<Way>({
   hints: ['Look at what is known about the share, and at what is expected of its dividend.'],
   items: [
     item('A company pays ₹ 8 a share every year and is expected to go on doing so. The share sells at ₹ 64.', 'yield', 'growth', 'The dividend is level, so dividend ÷ price is enough.'),
-    item('An old utility pays out all it earns. Nobody expects its dividend to change. The market price is known.', 'yield', 'growth', 'A level dividend for ever is just what this approach assumes.'),
+    item('An old utility keeps a part of its profit only to replace worn plant. Its earnings are not given. Nobody expects its dividend to change, and the market price is known.', 'yield', 'growth', 'A level dividend for ever is just what this approach assumes.'),
     item('For twenty years a tea company has paid the same dividend, and it plans no change. The price of the share is quoted daily.', 'yield', 'capm', 'Only a level dividend and a price are given.'),
     item('The next dividend will be ₹ 6, and dividends rise by 7% each year. The share sells at ₹ 150.', 'growth', 'yield', 'A steady rise has to be added to the yield.'),
     item('A company keeps 40% of its earnings and puts them to work at 15%, year after year. The next dividend and the price are known.', 'growth', 'earnings', 'Keeping 40% at 15% makes the dividend grow by 6% a year.'),

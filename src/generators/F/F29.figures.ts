@@ -204,6 +204,8 @@ const traditional = computedTextTemplate({
     const best = overall.indexOf(Math.min(...overall));
     const sorted = [...overall].sort((a, b) => a - b);
     if (at(sorted, 1) - at(sorted, 0) < 0.15) return null;
+    // The view speaks of a saucer: some debt helps, and once the overall cost has begun to rise it does not fall again.
+    if (best === 0 || overall.some((k, i) => i > 0 && (i <= best ? k >= at(overall, i - 1) : k <= at(overall, i - 1)))) return null;
     const name = (d: number) => (d === 0 ? 'No debt at all' : `${d}% debt`);
     const why = (i: number) => `The overall cost there is ${pct(at(overall, i))}, against ${pct(at(overall, best))} at the best mix.`;
     const nearest = [0, 1, 2, 3].filter((i) => i !== best).sort((a, b) => at(overall, a) - at(overall, b))[0] as number;
@@ -571,7 +573,7 @@ const tradeOff = computedTextTemplate({
     const near = [0, 1, 2, 3].filter((i) => i !== best).sort((a, b) => at(net, b) - at(net, a))[0] as number;
     const crore = (n: number) => `₹ ${Math.round(n * 100) / 100} crore`;
     return {
-      text: `${pickCompany(rng)} pays tax at ${tax}%. It has estimated the present value of the costs of financial distress at four levels of permanent debt. By the trade-off theory, how much debt should it have?`,
+      text: `${pickCompany(rng)} pays tax at ${tax}%. It has estimated the present value of the costs of financial distress at four levels of permanent debt. By the trade-off theory, which of these four levels is best?`,
       tables: [{ head: ['Debt', 'Present value of distress costs'], rows: levels.map((d, i) => [crore(d), at(cost, i) === 0 ? 'Nil' : crore(at(cost, i))]) }],
       conventions: ['The present value of the tax saved is tax rate × debt.'],
       hints: ['For each level, set what is gained against what is risked.'],
@@ -601,6 +603,7 @@ const pecking = figureTemplate({
     const safe = rng.int(15, 60);
     const answer = rng.int(8, 45);
     const need = profit - payout + safe + answer;
+    if (answer === profit - payout + safe) return null;
     const c = (n: number) => `₹ ${n} crore`;
     return {
       text: `${pickCompany(rng)} needs ${c(need)} for new projects. Its profit after tax is ${c(profit)}, and it will pay a dividend of ${c(payout)}. It can borrow up to ${c(safe)} without strain. If it follows the pecking order, what sum will it raise by new shares?`,
@@ -611,7 +614,7 @@ const pecking = figureTemplate({
         { title: 'Then debt', text: c(safe) },
         { title: 'New shares last', text: `${c(need)} − ${c(profit - payout)} − ${c(safe)} = ${c(answer)}` },
       ],
-      explanation: `Kept profit and debt give ${c(profit - payout + safe)}. Only the last ${c(answer)} comes from new shares, which investors tend to see as a sign that the shares are dear.`,
+      explanation: `Kept profit and debt give ${c(profit - payout + safe)}. The remaining ${c(answer)} has to come from new shares, which investors tend to see as a sign that the shares are dear.`,
       answer,
       errors: [
         err(need - (profit - payout), 'Left out the debt.', 'By the pecking order, debt comes before new shares.', true),

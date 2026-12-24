@@ -32,6 +32,9 @@ const REAL_FACTS: Fact[] = [
   fact('By the signalling view, an issue of new shares is often read as bad news.', 'By the signalling view, an issue of new shares is always read as good news.', 'Managers know more than investors, and would rather sell shares when the price is high.'),
   fact('By the signalling view, a company that takes on debt shows trust in its future cash flows.', 'By the signalling view, a company that takes on debt admits that its cash flows are weak.', 'Interest must be paid in good and bad years, so a weak company would find the signal costly to copy.'),
   fact('A company with safe, solid assets can carry more debt than one whose value lies in ideas and people.', 'A company whose value lies in ideas and people can carry more debt than one with safe, solid assets.', 'Solid assets keep most of their value if things go wrong, so the cost of distress is lower.'),
+  fact('A company with uneven sales should keep its fixed charges low.', 'A company with uneven sales should take on high fixed charges.', 'Interest is due in weak years too, and a sound mix leaves room to pay it.'),
+  fact('A sound mix of funds leaves some room to borrow later.', 'A sound mix of funds uses up all power to borrow at once.', 'A good project or a bad year may come without warning. This is called flexibility.'),
+  fact('Owners who do not want to share control will lean towards debt.', 'Owners who do not want to share control will lean towards new equity shares.', 'Lenders have no votes, while each new shareholder brings some.'),
   fact('A company with no taxable profit gains little from interest being allowed for tax.', 'A company with no taxable profit gains the most from interest being allowed for tax.', 'There is no tax to save, at least until it earns a profit.'),
 ];
 

@@ -169,6 +169,14 @@ const lesson: LessonBlock[] = [
       '- **Trade-off theory.** Debt saves tax, but it also brings the danger of **financial distress**: lost customers, forced sales, legal costs. The best level is where one more loan costs as much as it saves. Companies with safe, solid assets can carry more.',
       '- **Pecking order theory.** Companies use kept profit first, then debt, and new shares last. They have no target mix. This explains why many very profitable companies owe little.',
       '- **Signalling.** Managers know more than investors. New shares make investors suspect that the price is high. A promise to pay interest shows trust in future cash flows.',
+      '',
+      '**What a board looks for in a sound mix**',
+      '- **Return**: use debt as long as it adds to what the shareholders earn.',
+      '- **Safety**: interest and repayments must be met even in a weak year.',
+      '- **Flexibility**: keep some power to borrow for a later need.',
+      '- **Control**: lenders have no votes, and new shareholders have.',
+      '- **Timing and cost of issue**: shares sell well in a strong market, and small issues are dear.',
+      '- **The need and the law**: a lasting need calls for lasting funds, and limits set by law or by lenders must be kept.',
     ].join('\n'),
   },
   { type: 'check', question: lessonQs[1] as Question },
@@ -202,6 +210,7 @@ const cards = [
   card('c7', 'Cost of equity with tax', 'All-equity cost + (all-equity cost − cost of debt) × debt ÷ equity × (1 − tax rate).', '15% + 6% × 40 ÷ 60 × 75% = 18%.', 'Leaving out the tax factor.'),
   card('c8', 'Trade-off theory', 'Borrow until the added cost of distress equals the added saving of tax.', 'A power company can carry much debt, and a software company little.', 'Counting only the tax.'),
   card('c8', 'Pecking order', 'Kept profit, then debt, and new shares last. There is no target mix.', 'Needs ₹ 90 crore, keeps ₹ 40 crore: it borrows before it issues shares.', 'Putting shares before debt.'),
+  card('c8', 'What makes a mix of funds sound?', 'It adds to return, leaves the company safe in weak years, keeps room to borrow, and does not upset control.', 'Steady sales allow more debt than uneven sales.', 'Looking at the lowest cost alone.'),
   card('c8', 'What does an issue of new shares signal?', 'Often that managers find the price high, so the price tends to fall.', 'A drop of a few per cent on the day of the news.', 'Reading every issue as a sign of growth.'),
 ];
 

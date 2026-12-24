@@ -1,7 +1,7 @@
-import { describe, expect } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { pack } from '@/content/F/F16.pack';
 import { templates } from '@/generators/F/F16';
-import { at, cap, n, pc, rs, templateSuite } from './C01.suite';
+import { at, build, cap, n, pc, rs, templateSuite } from './C01.suite';
 import { financeChecks } from './finance.kit';
 import type { McqQuestion } from '@/content/types';
 
@@ -106,4 +106,11 @@ describe('F16 cost of each source: templates', () => {
     },
   });
   financeChecks(templates, pack);
+
+  it('a level dividend is never described so that earnings ÷ price would give the same cost', () => {
+    for (let seed = 1; seed <= 200; seed++) {
+      const q = build<McqQuestion>(templates, 'F16.approach-that-fits-the-facts', seed);
+      expect(q.prompt.text, `seed ${seed}`).not.toMatch(/pays out all it earns/);
+    }
+  });
 });

@@ -42,7 +42,7 @@ const CASES: ((f: Firm) => Case)[] = [
   (f) => ({
     clause: 'If another lender calls back a debt of more than ₹ 2 crore, this loan shall fall due at once.',
     event: `Two years later ${f.name} breaks a covenant on a second loan of ₹ 6 crore. That lender has not called the loan back, and is ready to talk.`,
-    effect: `The clause works only once the other lender **calls back** its loan. So the bank cannot act on this clause yet. If the talks fail and the ₹ 6 crore is called back, the limit of ₹ 2 crore is passed, and both loans fall due.`,
+    effect: `The clause works only once the other lender **calls back** its loan. So the bank cannot act on this clause yet. This narrower form is also called **cross acceleration**. If the talks fail and the ₹ 6 crore is called back, the limit of ₹ 2 crore is passed, and both loans fall due.`,
     ask: 'It should get a written waiver from the second lender quickly, and tell the bank of the talks before it hears of them from others.',
     mark: 'nothing falls due until the other loan is called back, and then both do',
   }),
@@ -54,7 +54,7 @@ function build(rng: Rng): DeskSheet {
   const cover = rng.pick([2, 2.5, 3]);
   return {
     prompt: {
-      text: `${f.name} ${f.what}. A bank offers it a loan on these terms:\n- a fixed charge on the ${f.fixed}, and a floating charge on the stock of ${f.stock};\n- the company shall insure all buildings and send in its accounts every quarter;\n- the company shall not sell the ${f.fixed} or pledge it to another lender;\n- profit before interest and tax shall be at least ${cover} times the interest;\n- “${c.clause}”\n\n(a) Explain the two kinds of charge, and why the bank wants one of each. (3 marks)\n(b) Name the kind of each of the three covenants, and say what each does for the bank. (2 marks)\n(c) ${c.event} What does the last clause mean for the company, and what should it have asked for or do now? (2 marks)`,
+      text: `${f.name} ${f.what}. A bank offers it a loan on these terms:\n- a fixed charge on the ${f.fixed}, and a floating charge on the stock of ${f.stock};\n- the company shall insure all buildings and send in its accounts every quarter;\n- the company shall not sell the ${f.fixed} or pledge it to another lender;\n- profit before interest and tax shall be at least ${cover} times the interest;\n- “${c.clause}”\n\n(a) Explain the two kinds of charge, and why the bank wants one of each. (3 marks)\n(b) Name the kind of each of the three covenants, and say what each does for the bank. (2 marks)\n(c) ${c.event} What does the last clause mean for the company? Say also what it should have asked for at the start, or what it should do now. (2 marks)`,
     },
     conventions: ['No figures are needed. Another sound point, with its reason, earns the mark as well.'],
     checkpoints: [],
