@@ -170,39 +170,41 @@ const pettyRefund = figureTemplate({
   check: (q) => (amounts(q)[0] as number) - (amounts(q)[1] as number) - sum((q.prompt.tables?.[0]?.rows ?? []).map((x) => val(q, x[0] ?? ''))),
 });
 
-const newFloat = figureTemplate({
-  id: 'A31.cheque-for-a-higher-float',
+const behindCheque = figureTemplate({
+  id: 'A31.payments-behind-the-cheque',
   conceptId: 'c2',
   difficulty: 'medium',
   format: RUPEES,
   build(rng) {
     const float = rng.step(4000, 9000, 500);
     const next = float + rng.step(1000, 4000, 500);
-    const spent = rng.step(1800, float - 700, 50);
-    const personal = rng.step(200, 900, 50);
-    if (personal > spent / 2) return null;
-    const answer = next - (float - spent);
+    const put = rng.step(150, 600, 50);
+    const answer = rng.step(1800, float - 700, 50);
+    const left = float + put - answer;
+    const cheque = next - left;
+    if (cheque < 1000 || left < 500) return null;
     return {
-      text: `Petty cash is kept on the imprest system with a float of ${r(float)}. In March the petty cashier paid ${r(spent)} in all, ${r(personal)} of it for a private bill of the owner. From 1 April the float is raised to ${r(next)}. What cheque does the chief cashier draw on 1 April?`,
-      hints: ['How much is left, and how much should be there?'],
+      text: `Petty cash had a float of ${r(float)} in March 2026. During the month a worker put ${r(put)} into the box for private telephone calls. On 31 March the chief cashier cashed a cheque of ${r(cheque)}, which brought the money in the box to a new and higher float of ${r(next)}. How much had the petty cashier paid out in March?`,
+      conventions: ['No advances were open, and the box agreed with the petty cash book.'],
+      hints: ['How much was in the box just before the cheque?'],
       working: [
-        { title: 'Left in the box', text: `${r(float)} − ${r(spent)} = ${r(float - spent)}` },
-        { title: 'Cheque', text: `${r(next)} − ${r(float - spent)} = ${r(answer)}` },
+        { title: 'In the box before the cheque', text: `${r(next)} − ${r(cheque)} = ${r(left)}` },
+        { title: 'Money that was there to spend', text: `${r(float)} + ${r(put)} = ${r(float + put)}` },
+        { title: 'Paid out', text: `${r(float + put)} − ${r(left)} = ${r(answer)}` },
       ],
-      explanation: `The cheque replaces what was paid and adds the rise of ${r(next - float)}. The private bill is debited to Drawings, but the cash has left the box all the same.`,
+      explanation: `The cheque covers the payments and the rise of ${r(next - float)}, less the ${r(put)} that the worker put in.`,
       answer,
       errors: onlyWhole([
-        err(spent, 'Refunded the payments only.', 'The float is raised as well.', true),
-        err(answer - personal, 'Did not refund the private bill.', 'It was paid from the box. It changes the account debited and not the cheque.'),
-        err(next, 'Gave the whole new float.', `There is still ${r(float - spent)} in the box.`),
-        err(next - float, 'Gave the rise only.', 'The payments of March have to be refunded too.'),
-        err(answer + personal, 'Refunded the private bill twice.', 'It is already included in the payments.'),
+        err(cheque - (next - float), 'Left out the money of the worker.', 'It went into the box and was spent like the rest.', true),
+        err(cheque, 'Took the cheque for the payments.', 'A part of the cheque raises the float.'),
+        err(cheque - (next - float) - put, 'Deducted the money of the worker.', 'More money in the box means that more was paid out for the same balance.'),
+        err(cheque + put, 'Overlooked the rise of the float.', `The cheque includes ${r(next - float)} for the higher float.`),
       ]),
     };
   },
   check(q) {
-    const [float, spent, , next] = amounts(q) as [number, number, number, number];
-    return next - float + spent;
+    const [float, put, cheque, next] = amounts(q) as [number, number, number, number];
+    return cheque - next + float + put;
   },
 });
 
@@ -291,40 +293,39 @@ const overdrawn = computedTextTemplate({
 
 // ---------------------------------------------------------------- c4: the reconciliation
 
-const fromAmended = figureTemplate({
-  id: 'A31.pass-book-from-the-amended-balance',
+const roomLeft = figureTemplate({
+  id: 'A31.room-under-the-overdraft-limit',
   conceptId: 'c4',
   difficulty: 'easy',
   format: RUPEES,
   build(rng) {
-    const start = rng.step(35_000, 90_000, 500);
-    const [issued, paid] = [rng.step(24_000, 50_000, 500), rng.step(8000, 22_000, 500)];
-    const [inn, credited] = [rng.step(24_000, 50_000, 500), rng.step(8000, 22_000, 500)];
-    const [out, wait] = [issued - paid, inn - credited];
-    if (Math.abs(out - wait) < 1000) return null;
-    const answer = start + out - wait;
+    const limit = rng.step(80_000, 1_50_000, 10_000);
+    const used = rng.step(20_000, 45_000, 500);
+    const [out, wait] = [rng.step(6000, 18_000, 500), rng.step(5000, 20_000, 500)];
+    if (out === wait || Math.abs(out - wait) < 1000) return null;
+    const answer = limit - used - out;
     return {
-      text: `The amended cash book shows a debit bank balance of ${r(start)} on 31 March 2026. Cheques of ${r(issued)} were issued in the last week, and ${r(paid)} of them have been paid by the bank. Cheques of ${r(inn)} were paid in, and ${r(credited)} of them have been credited. What balance does the pass book show?`,
-      hints: ['The bank knows only the cheques that it has paid or credited.'],
+      text: `A bank lets a firm overdraw its account up to ${r(limit)}. On 31 March 2026 the pass book shows an overdraft of ${r(used)}. Cheques of ${r(out)} that the firm has issued are not yet presented. Cheques of ${r(wait)} that it has paid in are not yet credited. For what amount can the firm still issue cheques, if none of its cheques may come back unpaid?`,
+      conventions: ['The bank counts a cheque paid in only when it is credited. All cheques issued may be presented before that.'],
+      hints: ['What will the bank have to pay soon, and what can the firm not count on yet?'],
       working: [
-        { title: 'Not yet presented', text: `${r(issued)} − ${r(paid)} = ${r(out)}: add` },
-        { title: 'Not yet credited', text: `${r(inn)} − ${r(credited)} = ${r(wait)}: deduct` },
-        { title: 'Pass book', text: chain(start, [out, -wait], answer) },
+        { title: 'Overdraft once the cheques issued are paid', text: `${r(used)} + ${r(out)} = ${r(used + out)}` },
+        { title: 'Room left', text: `${r(limit)} − ${r(used + out)} = ${r(answer)}` },
       ],
-      explanation: 'The bank still holds the money for cheques not presented, and has not yet added the cheques not collected.',
+      explanation: `The cheques not presented will use up a part of the limit. The ${r(wait)} not credited is no help until the bank has collected it.`,
       answer,
       errors: onlyWhole([
-        err(start - out + wait, 'Moved both the wrong way.', 'Cheques not presented make the pass book higher than the cash book.', true),
-        err(start + paid - credited, 'Used the cheques that the bank has already dealt with.', 'These stand in both books and make no difference.'),
-        err(start + out + wait, 'Added both.', 'Cheques not yet credited are missing in the pass book.'),
-        err(start - out - wait, 'Deducted both.', 'Cheques not yet presented are still included in the pass book balance.'),
-        err(start + issued - inn, 'Took all cheques of the week.', 'Only those still on their way make a difference.'),
+        err(limit - used, 'Read the room from the pass book alone.', 'The cheques already issued will still be charged to the account.', true),
+        err(limit - used - out + wait, 'Counted on the cheques not yet credited.', 'The bank does not count them until it has collected the money.'),
+        err(limit - used + out, 'Added the cheques issued.', 'They make the overdraft larger when they are presented.'),
+        err(limit - used - out - wait, 'Deducted the cheques paid in as well.', 'They will make the overdraft smaller. Until then they change nothing.'),
+        err(limit - used - 2 * out, 'Deducted the cheques issued twice.', 'The pass book does not include them yet, so they count once.'),
       ]),
     };
   },
   check(q) {
-    const [start, issued, paid, inn, credited] = amounts(q) as [number, number, number, number, number];
-    return start + issued - paid - inn + credited;
+    const [limit, used, out] = amounts(q) as [number, number, number];
+    return limit - (used + out);
   },
 });
 
@@ -638,5 +639,5 @@ const together = computedTextTemplate({
 });
 
 export const figureTemplates: Template[] = [
-  cashColumn, bankColumn, mixedUp, pettyRefund, newFloat, amended, overdrawn, fromAmended, fullRoute, backwards, carried, twoAccounts, unexplained, discountedBill, retired, together,
+  cashColumn, bankColumn, mixedUp, pettyRefund, behindCheque, amended, overdrawn, roomLeft, fullRoute, backwards, carried, twoAccounts, unexplained, discountedBill, retired, together,
 ].map((t) => twoMarks(t as Template));

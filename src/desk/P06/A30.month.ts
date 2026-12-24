@@ -57,7 +57,7 @@ function build(rng: Rng): DeskSheet | null {
         ],
       },
       {
-        text: '**2. Ledger**',
+        text: `**2. Ledger**\n\nOn 1 April the balances are brought down on the other side: Bank ${inr(bank)} and ${customer} ${inr(due)} as debits, ${supplier} ${inr(owe)} as a credit.`,
         tables: [
           account('Bank Account', ['₹'], [['1 March To Balance b/d', bank0], [`12 March To ${customer} A/c`, got], ['24 March To Sales A/c', cashSales]], [[`18 March By ${supplier} A/c`, paid], ['28 March By Wages A/c', wages], ['30 March By Drawings A/c', own], ['31 March By Balance c/d', bank]]),
           account(`${customer} Account`, ['₹'], [['1 March To Balance b/d', due0], ['4 March To Sales A/c', sold]], [['12 March By Bank A/c', got], ['12 March By Discount Allowed A/c', given], ['31 March By Balance c/d', due]]),

@@ -83,7 +83,7 @@ const lesson: LessonBlock[] = [
     type: 'steps',
     title: 'How much provision is needed?',
     steps: [
-      { title: 'Correct the debtors', md: 'Write off further bad debts. Bring back cheques that were returned. Take out returns and amounts set off.' },
+      { title: 'Correct the debtors', md: 'Write off further bad debts. If the debtors are given before the bad debts and discounts of the year, deduct these too. Bring back cheques that were returned. Take out returns and amounts set off.' },
       { title: 'Provide by name', md: 'If you know that one customer will pay only a part, provide for the expected loss on that debt.' },
       { title: 'Provide for the rest', md: 'Apply the general rate, or a rate for each age group, to all **other** debtors.' },
       { title: 'Then the discount', md: 'Work out the provision for discount on the good debtors that can still take a discount.' },

@@ -29,7 +29,7 @@ const where = classifyTemplate({
     item('The bank credited the firm with a deposit made by another customer.', 'plus', 'debit', 'The mistake is one of the bank, and the bank will reverse it.'),
     item('Cheques paid in on 31 March will be credited by the bank on 2 April.', 'minus', 'credit', 'The cash book is right. The bank is only late.'),
     item('The bank charged a cheque of another customer to the account of the firm.', 'minus', 'credit', 'The firm has paid nothing. The bank has to put this right.'),
-    item('A cheque from a customer was entered in the bank column on 30 March and taken to the bank on 1 April.', 'minus', 'credit', 'The bank could not know of it on 31 March. The difference clears without an entry.'),
+    item('A cheque from a customer was entered in the bank column on 30 March and taken to the bank on 1 April. The firm lets the entry stand.', 'minus', 'credit', 'The bank could not know of it on 31 March. The difference clears without an entry.'),
   ],
 });
 
@@ -75,7 +75,7 @@ const cash = factTemplate({ id: 'A31.true-cash-book', conceptId: 'c1', difficult
 
 const PETTY: Fact[] = [
   fact('On the imprest system, the chief cashier refunds the amount spent.', 'On the imprest system, the chief cashier gives an equal amount each month.', 'So the petty cashier starts every period with the same float.'),
-  fact('On the imprest system, cash and vouchers together always equal the float.', 'On the imprest system, cash alone always equals the float.', 'Each payment takes cash out of the box and puts a voucher in.'),
+  fact('On the imprest system, cash, vouchers and unsettled advances together equal the float.', 'On the imprest system, cash and unsettled advances together equal the float.', 'Each payment takes cash out of the box and puts a voucher or a signed slip in.'),
   fact('Payments in the petty cash book are posted to the ledger as column totals.', 'Payments in the petty cash book are posted to the ledger one by one.', 'The analysis columns collect all small payments of one kind.'),
   fact('The total column of an analytical petty cash book equals the sum of its expense columns.', 'The total column of an analytical petty cash book equals the float.', 'Every payment is entered twice across: once in the total column and once in its expense column.'),
   fact('A petty cash book has a column for postings to single ledger accounts.', 'A petty cash book has no place for a payment to a supplier.', 'Such a payment is entered in the ledger column with the name of the account.'),

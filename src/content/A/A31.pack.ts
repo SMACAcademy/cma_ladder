@@ -69,6 +69,7 @@ const lesson: LessonBlock[] = [
       '- **Contra entry.** Cash paid into the bank is a payment in the cash column and a receipt in the bank column. Mark both with C.',
       '- **Discount columns** are totalled and posted: the debit side to Discount Allowed, the credit side to Discount Received. They are never balanced against each other.',
       '- **Cheque in hand.** A cheque enters the bank column on the day it is paid in. Until then it can stand in a Cheques in Hand Account.',
+      '- **Entered too early.** A cheque may stand in the bank column although it is still in the office. In most exam answers the entry stands, and the cheque is deducted in the statement like one not yet credited. A firm can also take it back to Cheques in Hand in the amended cash book. The pass book is the same either way. Say which way you choose.',
       '- **Cheque returned unpaid.** Enter a payment in the bank column. Cancel the discount through the journal, since the debt was not settled.',
       '',
       '**Petty cash.** On the imprest system the petty cashier starts with a fixed float. At any moment, cash + vouchers + unsettled advances = float. The chief cashier refunds what was spent. An **analytical** petty cash book has one total column and a column for each kind of payment. Only the column totals are posted. Payments for a supplier or for the owner go one by one to their own accounts.',
@@ -81,6 +82,7 @@ const lesson: LessonBlock[] = [
       { title: 'Ask who has to act', md: 'If the bank has entered an item correctly and the firm has not, the **cash book** has to follow. If the firm is right and the bank is late or wrong, the item waits for the **statement**.' },
       { title: 'Amend the cash book', md: 'Enter charges, interest, dividends, direct receipts, standing orders, returned cheques and dishonoured bills. Correct the firm’s own mistakes.' },
       { title: 'Prepare the statement', md: 'Start from the amended balance. Take in cheques not presented, cheques not credited and mistakes of the bank. The result must be the balance of the pass book.' },
+      { title: 'If you start from the pass book', md: 'Go back the same way with every sign turned round. Remove the items of the bank first, and you reach the amended cash book. Then take back the entries that the firm had left out.' },
       { title: 'Use the right figure', md: 'The balance sheet shows the **amended** balance of the cash book.' },
     ],
   },
@@ -234,6 +236,20 @@ const written: WrittenQuestion[] = [
       ['Suspense Dr. To Bank', 'Used suspense.', 'The reason for the payment is known.'],
     ],
   },
+  {
+    conceptId: 'c4',
+    difficulty: 'complex',
+    text: 'The pass book shows an **overdraft** of ₹ 40,000 on 31 March. Cheques of ₹ 6,000 have not been presented, and cheques of ₹ 9,000 paid in have not been credited. Bank charges of ₹ 500 are not in the cash book. What does the cash book show **before** any correction?',
+    hints: ['Go back to the amended cash book first. Then take the charges out.'],
+    working: 'Amended cash book: ₹ 40,000 + ₹ 6,000 − ₹ 9,000 = overdraft of ₹ 37,000. Without the charges: ₹ 37,000 − ₹ 500 = ₹ 36,500.',
+    explanation: 'An overdraft of ₹ 36,500. The cash book does not yet know of the charges, so its overdraft is smaller by ₹ 500.',
+    choices: [
+      ['An overdraft of ₹ 42,500', 'Used the signs that lead from the cash book to the pass book.', 'You go the other way, so cheques not presented are added to the overdraft, and cheques not credited are deducted.', 'key'],
+      ['An overdraft of ₹ 37,000', 'Stopped at the amended cash book.', 'The charges are not entered before the correction.'],
+      'An overdraft of ₹ 36,500',
+      ['An overdraft of ₹ 37,500', 'Added the charges.', 'They make the overdraft larger only once they are entered.'],
+    ],
+  },
 ];
 const handwritten = handWritten(T, written).map(twoMarks);
 
@@ -248,16 +264,16 @@ const ladder = [
   }),
   questionLevel(T, 4, 'practice', 'First balances', 10, 0.7, { kinds: ['mcq'], difficulty: ['easy'] }),
   questionLevel(T, 5, 'guided', 'Amend, step by step', 8, 0.7, {
-    templateIds: ['A31.amended-cash-book-balance', 'A31.pass-book-from-the-amended-balance', 'A31.bank-column-with-a-returned-cheque', 'A31.rebate-on-a-bill-paid-early'],
+    templateIds: ['A31.amended-cash-book-balance', 'A31.room-under-the-overdraft-limit', 'A31.bank-column-with-a-returned-cheque', 'A31.rebate-on-a-bill-paid-early'],
   }, { hintsOpen: true }),
   questionLevel(T, 6, 'medium', 'Columns, float and two accounts', 10, 0.7, {
-    templateIds: ['A31.bank-column-with-a-returned-cheque', 'A31.cheque-for-a-higher-float', 'A31.current-and-savings-account', 'A31.unpresented-cheques-next-month'],
+    templateIds: ['A31.bank-column-with-a-returned-cheque', 'A31.payments-behind-the-cheque', 'A31.current-and-savings-account', 'A31.unpresented-cheques-next-month'],
     handwrittenIds: hwIds(T, 2, 3),
   }),
   questionLevel(T, 7, 'medium', 'Overdrafts and decisions', 10, 0.7, {
     templateIds: ['A31.amended-overdraft', 'A31.amended-cash-book-balance', 'A31.what-to-do-about-it', 'A31.rebate-on-a-bill-paid-early'],
   }),
-  questionLevel(T, 8, 'complex', 'Harder questions', 10, 0.7, { kinds: ['mcq'], difficulty: ['complex'], handwrittenIds: hwIds(T, 1, 4) }),
+  questionLevel(T, 8, 'complex', 'Harder questions', 10, 0.7, { kinds: ['mcq'], difficulty: ['complex'], handwrittenIds: hwIds(T, 1, 4, 6) }),
   questionLevel(T, 9, 'mixed', 'Mixed review', 12, 0.7, { kinds: ['mcq', 'tf'], difficulty: ['easy', 'medium', 'complex'] }),
   questionLevel(T, 10, 'challenge', 'Challenge: fifteen at exam pace', 15, 0.6, { kinds: ['mcq'], difficulty: ['medium', 'complex'] }, { timerSeconds: 180 }),
 ];

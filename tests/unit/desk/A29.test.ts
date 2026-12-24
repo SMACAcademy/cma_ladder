@@ -30,4 +30,13 @@ describe('the written questions of A29', () => {
     const text = Array.from({ length: 200 }, (_, i) => deskSheet(unit(2), i + 1).prompt.text).join('\n');
     for (const x of [...CASES, ...SOURCES, ...REPLIES]) expect(text).toContain(x.says);
   });
+
+  it('d2: the company is one that may follow the Accounting Standards', () => {
+    // Other listed companies must follow Ind AS.
+    expect(deskSheet(unit(2), 1).prompt.text).toMatch(/listed on an SME exchange .*not required to follow Ind AS/s);
+  });
+
+  it('d2: consistency of policies is not argued with a new method of depreciation, which is an estimate', () => {
+    expect(REPLIES.map((x) => x.says).join(' ')).not.toMatch(/depreciation/);
+  });
 });

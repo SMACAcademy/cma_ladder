@@ -71,16 +71,16 @@ describe('A31 cash book and bank reconciliation: templates', () => {
         const [float, slip] = rs(q) as [number, number];
         return float - (slip + cells(q).reduce((a, c) => a + n(c), 0));
       },
-      'A31.cheque-for-a-higher-float': (q) => {
-        const [float, spent, , next] = rs(q) as [number, number, number, number];
-        return spent + (next - float);
+      'A31.payments-behind-the-cheque': (q) => {
+        const [float, put, cheque, next] = rs(q) as [number, number, number, number];
+        // What came into the box, less what is there at the end.
+        return float + put + cheque - next;
       },
       'A31.amended-cash-book-balance': (q) => (rs(q)[0] as number) + correction(q),
       'A31.amended-overdraft': (q) => fav(correction(q) - (rs(q)[0] as number)),
-      'A31.pass-book-from-the-amended-balance': (q) => {
-        const [start, issued, paid, inn, credited] = rs(q) as [number, number, number, number, number];
-        // Take the firm's entries out and put the bank's entries in.
-        return start + issued - inn - paid + credited;
+      'A31.room-under-the-overdraft-limit': (q) => {
+        const [limit, used, out] = rs(q) as [number, number, number];
+        return limit - out - used;
       },
       'A31.pass-book-from-an-overdraft': (q) => fav(toBank(q) - (rs(q)[0] as number)),
       'A31.cash-book-from-the-pass-book': (q) => (rs(q)[0] as number) - toBank(q),

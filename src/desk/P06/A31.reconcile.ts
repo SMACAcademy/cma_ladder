@@ -78,7 +78,7 @@ function build(rng: Rng, overdraft: boolean): DeskSheet | null {
       {
         text: overdraft
           ? `**4. Balance sheet.** The amended cash book gives the amount: ${say(mid)}, shown among the current liabilities. The pass book shows ${sayPass(end)}, but this includes items that the bank has still to clear.`
-          : `**3. Why the facts are divided**\n- ${names([...ups, ...downs])}: the bank is right and the cash book is not, so the cash book is amended.\n- ${names([...adds, ...lesses])}: the cash book is right. The bank will clear these items, so they stand only in the statement.\n\nThe balance sheet shows ${inr(mid)}, the balance of the amended cash book.`,
+          : `**3. Why the facts are divided**\n- ${names([...ups, ...downs])}: the bank is right and the cash book is not, so the cash book is amended.\n- ${names([...adds, ...lesses])}: the entries of the cash book stand as they are. These items clear when the bank acts, so they appear only in the statement.\n\nThe balance sheet shows ${inr(mid)}, the balance of the amended cash book.`,
       },
     ],
     guide: [

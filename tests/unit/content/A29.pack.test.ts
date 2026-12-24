@@ -12,4 +12,11 @@ describe('A29 topic pack', () => {
     expect(depreciation).toBe(32_000);
     expect(paid - charge).toBe(cost - depreciation);
   });
+
+  it('says what an exam answer states on deferred revenue expenditure', () => {
+    const text = pack.lesson.map((b) => ('md' in b ? b.md : '')).join('\n');
+    expect(text).toMatch(/exam answer.*Give the present rule and name the standard.*older view/s);
+    expect(text).toContain('**deferred revenue expenditure**');
+    expect(pack.glossary.some((g) => g.term === 'Deferred revenue expenditure')).toBe(true);
+  });
 });

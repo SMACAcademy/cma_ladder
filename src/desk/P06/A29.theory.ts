@@ -36,7 +36,7 @@ export const REPLIES: { says: string; points: { point: string; guide: string }[]
     ],
   },
   {
-    says: 'Consistency only gets in the way. We should be free to change our method of depreciation or of valuing stock each year, as it suits the result.',
+    says: 'Consistency only gets in the way. We should be free to change our method of valuing stock each year, as it suits the result.',
     points: [
       { point: '**Without consistency, years cannot be compared.** A higher profit might come from better trade or only from the new method. The reader could not tell which.', guide: 'the years could no longer be compared, as trade and method would be mixed' },
       { point: '**A change needs a reason and a note.** Consistency does not forbid a change. A law, a standard or a better presentation can justify it, and a material effect has to be disclosed. A wish for a certain result is no reason.', guide: 'a change is possible for a proper reason, and its material effect is disclosed' },
@@ -51,7 +51,7 @@ function build(rng: Rng): DeskSheet {
   return {
     prompt: {
       text: [
-        'A listed company prepares its accounts for the year to 31 March 2026. It follows the Companies Act and the Accounting Standards.',
+        'A company whose shares are listed on an SME exchange prepares its accounts for the year to 31 March 2026. It is not required to follow Ind AS. It follows the Companies Act and the Accounting Standards.',
         `(a) State how each of these facts is treated, and name the principle behind it. (3 marks)\n${cases.map((c, i) => `${i + 1}. ${c.says}`).join('\n')}`,
         `(b) The company asks where to find the rule on two questions: ${sources[0]?.says}, and ${sources[1]?.says}. Name the framework of accounting that answers each question, and explain it. (2 marks)`,
         `(c) A director says: “${reply.says}” Reply in two points. (2 marks)`,

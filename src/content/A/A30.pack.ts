@@ -128,7 +128,7 @@ const lesson: LessonBlock[] = [
       '',
       `**Go line by line.** Opening Stock is a part of Cost of Goods Sold, so it has no place here. Closing Stock is an asset and belongs in the debit column. Rent Payable is a debt and belongs in the credit column.`,
       `**Correct total:** ${n(draftDebit)} − ${n(EX.opening)} − ${n(EX.rentPayable)} + ${n(EX.closing)} = **${r(rightTotal)}**.`,
-      `**Why did it agree?** The opening stock of ${n(EX.opening)} made the debit column too long. The two misplaced lines made it 2 × (${n(EX.closing)} − ${n(EX.rentPayable)}) = ${n(2 * (EX.closing - EX.rentPayable))} too short. The errors hide each other.`,
+      `**Why did it agree?** The opening stock of ${n(EX.opening)} made the debit column too long. The two misplaced lines made it 2 × (${n(EX.closing)} − ${n(EX.rentPayable)}) = ${n(2 * (EX.closing - EX.rentPayable))} shorter than the credit column. The errors hide each other.`,
     ].join('\n'),
     table: {
       caption: 'The draft of the trainee (₹)',

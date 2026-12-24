@@ -49,10 +49,14 @@ describe('A33 depreciation and amortisation: templates', () => {
         const f = rate(q) / 100;
         return near((a * (1 - f) + b * (1 + (f * second) / 12)) * (1 - f) + c * (1 - f * (1 - third / 12)));
       },
-      'A33.sale-of-a-machine-in-a-block': (q) => {
-        const [, cost, install, price] = rs(q) as [number, number, number, number];
+      'A33.balance-after-a-sale': (q) => {
+        const [all, cost, install, price] = rs(q) as [number, number, number, number];
         const f = rate(q) / 100;
-        return result(near(price - (cost + install) * (1 - f) ** 2 * (1 - (f * (months(q)[2] as number)) / 12)));
+        // The ledger account, line by line.
+        const old = (cost + install) * (1 - f) ** 2;
+        const part = (old * f * (months(q)[2] as number)) / 12;
+        const loss = old - part - price;
+        return near(all - price - part - loss - (all - old) * f);
       },
       'A33.old-machine-in-exchange': (q) => {
         const [cash, price, cost, gone] = rs(q) as [number, number, number, number];

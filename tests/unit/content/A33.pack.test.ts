@@ -13,4 +13,10 @@ describe('A33 topic pack', () => {
     // The annuity card: cost 66,200 for three years at 10%, charge 26,620.
     expect((((66_200 * 1.1 - 26_620) * 1.1 - 26_620) * 1.1 - 26_620)).toBeCloseTo(0, 6);
   });
+
+  it('says which life or rate an answer uses, and which rule for a new method', () => {
+    const text = pack.lesson.map((b) => ('md' in b ? b.md : '')).join('\n');
+    expect(text).toContain('Schedule II');
+    expect(text).toContain('name AS 10 and work from now on');
+  });
 });

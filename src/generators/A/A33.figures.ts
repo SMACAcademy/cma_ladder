@@ -226,10 +226,11 @@ const twoYears = figureTemplate({
 const outcome = (n: number) => `${n > 0 ? 'Profit' : 'Loss'} of ${r(Math.abs(n))}`;
 const FLIP = { mistake: 'Took a profit for a loss, or the reverse.', why: 'There is a profit if the machine brings in more than its book value, and a loss if it brings in less.' };
 
-const partOfBlock = computedTextTemplate({
-  id: 'A33.sale-of-a-machine-in-a-block',
+const partOfBlock = figureTemplate({
+  id: 'A33.balance-after-a-sale',
   conceptId: 'c3',
   difficulty: 'complex',
+  format: RUPEES,
   build(rng) {
     const rate = rng.pick([10, 20]);
     const f = rate / 100;
@@ -238,40 +239,39 @@ const partOfBlock = computedTextTemplate({
     const cost = rng.step(50_000, 1_50_000, 5000) - install;
     const total = cost + install;
     const wdv = total * (1 - f) ** 2;
-    const dep = (wdv * f * months) / 12;
-    const book = wdv - dep;
-    const answer = rng.pick([-1, 1]) * rng.step(2000, 14_000, 250);
-    const price = Math.round(book + answer);
-    const block = Math.round(wdv) + rng.step(1_00_000, 3_00_000, 10_000);
-    if (!whole(wdv, dep, book) || price < 8000) return null;
-    const errors = signedErrors(rng, answer, [
-      err(price - wdv, 'Charged no depreciation for the year of the sale.', `The machine was in use for ${months} months of the year.`, true),
-      err(price - total * (1 - 2 * f) + (total * f * months) / 12, 'Charged depreciation on cost.', 'The rate applies to the written down value.'),
-      err(price - cost * (1 - f) ** 2 * (1 - (f * months) / 12), 'Left out the cost of installing.', 'It was part of the cost of the machine.'),
-      err(price - wdv * (1 - f), 'Charged the whole year of the sale.', `Only ${months} months had passed.`),
-    ], outcome, FLIP);
-    if (errors === null) return null;
+    const book = wdv - (wdv * f * months) / 12;
+    const rest = rng.step(1_00_000, 3_00_000, 10_000);
+    const answer = rest * (1 - f);
+    const price = Math.round(book / 500) * 500 + rng.pick([-1, 1]) * rng.step(3000, 12_000, 500);
+    if (!whole(wdv, book, answer) || price < 8000) return null;
+    const block = rest + wdv;
     return {
-      text: `The Machinery Account of ${pickTrader(rng)} shows a written down value of ${r(block)} on 1 April 2025. It includes a machine bought on 1 April 2023 for ${r(cost)}, plus ${r(install)} to install it. This machine was sold on ${lastDay(months, 2025)} for ${r(price)}. What is the result of the sale?`,
+      text: `The Machinery Account of ${pickTrader(rng)} has a balance of ${r(block)} on 1 April 2025. Depreciation is credited to this account. The balance includes a machine bought on 1 April 2023 for ${r(cost)}, plus ${r(install)} to install it. This machine is sold on ${lastDay(months, 2025)} for ${r(price)}. No machine is bought in the year. What is the balance of the account on ${YEAR_END}?`,
       conventions: [`Depreciation is ${rate}% a year on the written down value, for the months in use.`],
-      hints: ['Trace the one machine from its cost to its book value on the day of the sale.'],
+      hints: ['At what amount did the machine sold stand in the opening balance?'],
       working: [
-        { title: 'Cost', text: `${r(cost)} + ${r(install)} = ${r(total)}` },
-        { title: 'Value on 1 April 2025', text: `${r(total)} → ${r(total * (1 - f))} → ${r(wdv)}` },
-        { title: 'Value on the day of the sale', text: `${r(wdv)} − ${r(dep)} for ${months} months = ${r(book)}` },
-        { title: 'Result', text: `${r(price)} − ${r(book)}: ${outcome(answer).toLowerCase()}` },
+        { title: 'Machine sold, value on 1 April 2025', text: `${r(total)} → ${r(total * (1 - f))} → ${r(wdv)}` },
+        { title: 'Machines kept, value on 1 April 2025', text: `${r(block)} − ${r(wdv)} = ${r(rest)}` },
+        { title: 'Balance at the year end', text: `${r(rest)} − ${rate}% = ${r(answer)}` },
       ],
-      explanation: `The machine brought in ${r(Math.abs(answer))} ${answer > 0 ? 'more' : 'less'} than its book value. The balance of the whole account is not needed.`,
-      correct: outcome(answer),
-      errors,
+      explanation: `The price, the depreciation until the sale and the profit or loss together take out exactly ${r(wdv)}. Only the machines kept are left.`,
+      answer,
+      errors: onlyWhole([
+        err((block - total) * (1 - f), 'Took the machine out at its cost.', 'Two years of depreciation have left the account already.', true),
+        err((block - price) * (1 - f), 'Took the machine out at its price.', 'The profit or loss and the depreciation until the sale also pass through the account.'),
+        err((block - book) * (1 - f), 'Took the machine out at its value on the day of the sale.', 'The depreciation until the sale leaves the account too.'),
+        err(rest - block * f, 'Charged a full year on the machine sold as well.', 'It is not there at the year end. Its depreciation until the sale is a part of what leaves the account.'),
+        err(rest, 'Charged no depreciation on the machines kept.', 'They were used for the whole year.'),
+        err((block - cost * (1 - f) ** 2) * (1 - f), 'Left out the cost of installing.', 'It was part of the cost of the machine.'),
+      ]),
     };
   },
   check(q) {
-    const [, cost, install, price] = amounts(q) as [number, number, number, number];
+    const [block, cost, install] = amounts(q) as [number, number, number];
     const rate = Number(/(\d+)%/.exec(q.conventions[0] ?? '')?.[1]) / 100;
-    let book = cost + install;
-    for (let i = 0; i < 2; i++) book -= book * rate;
-    return outcome(price - book + (book * rate * fromStart(dates(q)[2] as string)) / 12);
+    let gone = cost + install;
+    for (let i = 0; i < 2; i++) gone -= gone * rate;
+    return (block - gone) * (1 - rate);
   },
 });
 

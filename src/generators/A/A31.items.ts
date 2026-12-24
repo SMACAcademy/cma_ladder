@@ -50,7 +50,7 @@ export const BANK_HIGH: readonly Make[] = [
 export const BANK_LOW: readonly Make[] = [
   (rng) => { const [c, u] = [round(rng, 14_000, 40_000, 500), round(rng, 5000, 22_000, 500)]; return bank('uncollected', `Cheques of ${r(c + u)} were paid in during the last week. By 31 March the bank had credited ${r(c)} of them.`, u, 'Cheques not yet credited'); },
   (rng) => { const x = round(rng, 3000, 13_000); return bank('debited', `The bank charged this account with a cheque of ${r(x)} drawn by another customer.`, x, 'Wrong debit by the bank'); },
-  (rng) => { const x = round(rng, 2000, 12_000); return bank('box', `A cheque of ${r(x)} from ${pickPerson(rng)} was entered in the bank column, but it was still in the office on 31 March.`, x, 'Cheque not yet sent to the bank'); },
+  (rng) => { const x = round(rng, 2000, 12_000); return bank('box', `A cheque of ${r(x)} from ${pickPerson(rng)} was entered in the bank column, but it was still in the office on 31 March. The firm lets the entry stand.`, x, 'Cheque not yet sent to the bank'); },
 ];
 
 export const ALL_KINDS = { OWN_DOWN, OWN_UP, BANK_HIGH, BANK_LOW };
