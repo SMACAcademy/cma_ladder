@@ -203,7 +203,7 @@ const written: WrittenQuestion[] = [
     working: 'Budgets are to be drafted by those who carry them out. The officer supplies forms, dates and past figures and puts the drafts together.',
     explanation: 'The heads know the work, and they will not feel bound by figures on which they had no say.',
     choices: [
-      ['Nothing, as writing budgets is the task of the officer', 'Took the officer for the author.', 'The officer runs the process and does not write the plans.', 'key'],
+      ['Nothing, as writing budgets is the task of the officer', 'Took the officer for the writer of the budgets.', 'The officer runs the process and does not write the plans.', 'key'],
       ['Budgets should be written by the board', 'Moved the task to the top.', 'The board sets the aims and approves the plan.'],
       'The heads know the work and will not feel bound',
       ['A week is too short for the sums', 'Saw only the time.', 'With more time the plans would still be those of an outsider.'],

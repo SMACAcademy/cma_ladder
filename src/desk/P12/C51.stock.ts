@@ -57,7 +57,7 @@ function buildOrder(rng: Rng): DeskSheet | null {
     conventions: ['Only these three numbers come into question, for demand and for the order.', 'A sale that is lost costs nothing more than its profit.'],
     checkpoints: [
       rupeeCheck('best', 'Highest expected profit of a day', ev[right]!, 'Weigh the three results of each order by the probabilities.', undefined, 0.4),
-      unitCheck('mean', `Expected demand of a day (${x.many})`, mean, 'Weigh the three demands by their probabilities.'),
+      unitCheck('mean', 'Expected daily demand', mean, 'Weigh the three demands by their probabilities.'),
       rupeeCheck('known', 'Average daily profit if demand were known', known, 'Exactly the number asked for would be bought, and every piece sold.', (own) => (own.mean ?? 0) * gain, 0.4),
       rupeeCheck('worth', 'Worth of knowing the demand, for each day', worth, 'Compare the average profit with and without the knowledge.', (own) => (own.known ?? 0) - (own.best ?? 0), 0.4),
     ],

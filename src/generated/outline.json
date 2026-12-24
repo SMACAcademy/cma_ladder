@@ -1,5 +1,5 @@
 {
-  "generatedAt": "content-56294c12f1c7",
+  "generatedAt": "content-a2565ec818fc",
   "courses": [
     {
       "id": "P01",
@@ -10769,7 +10769,2356 @@
     {
       "id": "P12",
       "title": "Management Accounting",
-      "units": []
+      "units": [
+        {
+          "id": "P12-M1",
+          "title": "Introduction to management accounting",
+          "topics": [
+            {
+              "id": "C29",
+              "title": "Management accounting and the management accountant",
+              "summary": "What management accounting is, its scope and limits, how it differs from financial and cost accounting, four stages of its history, traditional and contemporary techniques, and the functions and changing role of the management accountant.",
+              "order": 1,
+              "levels": [
+                {
+                  "id": "C29.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: figures for the people in charge"
+                },
+                {
+                  "id": "C29.L02",
+                  "kind": "cards",
+                  "title": "Cards: nature, history and role"
+                },
+                {
+                  "id": "C29.L03",
+                  "kind": "recognition",
+                  "title": "Know the ideas"
+                },
+                {
+                  "id": "C29.L04",
+                  "kind": "practice",
+                  "title": "Areas, stages and tools"
+                },
+                {
+                  "id": "C29.L05",
+                  "kind": "guided",
+                  "title": "Three branches side by side"
+                },
+                {
+                  "id": "C29.L06",
+                  "kind": "medium",
+                  "title": "The accountant at work"
+                },
+                {
+                  "id": "C29.L07",
+                  "kind": "medium",
+                  "title": "History and techniques"
+                },
+                {
+                  "id": "C29.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "C29.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "C29.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "What management accounting is"
+                },
+                {
+                  "id": "c2",
+                  "title": "Scope and useful information"
+                },
+                {
+                  "id": "c3",
+                  "title": "Beside financial accounting"
+                },
+                {
+                  "id": "c4",
+                  "title": "Beside cost accounting"
+                },
+                {
+                  "id": "c5",
+                  "title": "Four stages of its history"
+                },
+                {
+                  "id": "c6",
+                  "title": "Older and newer techniques"
+                },
+                {
+                  "id": "c7",
+                  "title": "What the management accountant does"
+                },
+                {
+                  "id": "c8",
+                  "title": "How the role is changing"
+                }
+              ],
+              "counts": {
+                "concepts": 8,
+                "cards": 17,
+                "handwritten": 5,
+                "templates": 19
+              }
+            }
+          ]
+        },
+        {
+          "id": "P12-M2",
+          "title": "Activity based costing",
+          "topics": [
+            {
+              "id": "C30",
+              "title": "Activity based costing: pools, drivers and product cost",
+              "summary": "Why one overhead rate misleads, activities, cost pools and drivers, the four levels of activity, driver rates and cost per unit, drivers counted from run and order sizes, the comparison with a single rate, and where activity based costing is worth its cost.",
+              "order": 1,
+              "levels": [
+                {
+                  "id": "C30.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: two umbrellas and one rate"
+                },
+                {
+                  "id": "C30.L02",
+                  "kind": "cards",
+                  "title": "Cards: pools, drivers and levels"
+                },
+                {
+                  "id": "C30.L03",
+                  "kind": "recognition",
+                  "title": "Know the terms"
+                },
+                {
+                  "id": "C30.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "C30.L05",
+                  "kind": "guided",
+                  "title": "Rates and overhead per unit"
+                },
+                {
+                  "id": "C30.L06",
+                  "kind": "medium",
+                  "title": "Drivers and levels"
+                },
+                {
+                  "id": "C30.L07",
+                  "kind": "medium",
+                  "title": "Cost by activity"
+                },
+                {
+                  "id": "C30.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "C30.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "C30.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "What a single rate gets wrong"
+                },
+                {
+                  "id": "c2",
+                  "title": "Activities, pools and drivers"
+                },
+                {
+                  "id": "c3",
+                  "title": "Four levels of activity"
+                },
+                {
+                  "id": "c4",
+                  "title": "Driver rates and product cost"
+                },
+                {
+                  "id": "c5",
+                  "title": "Counting runs, orders and inspections"
+                },
+                {
+                  "id": "c6",
+                  "title": "Comparing the two methods"
+                },
+                {
+                  "id": "c7",
+                  "title": "When the method is worth its cost"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 16,
+                "handwritten": 5,
+                "templates": 25
+              }
+            },
+            {
+              "id": "C31",
+              "title": "Activity based costing in decisions",
+              "summary": "Activity costs in prices and in dropping a product, customer and channel profitability, value-added and non-value-added work, activity based management, the cost of used and unused capacity, and activity based budgeting.",
+              "order": 2,
+              "levels": [
+                {
+                  "id": "C31.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: same sales, different customers"
+                },
+                {
+                  "id": "C31.L02",
+                  "kind": "cards",
+                  "title": "Cards: customers, value and capacity"
+                },
+                {
+                  "id": "C31.L03",
+                  "kind": "recognition",
+                  "title": "Know the ideas"
+                },
+                {
+                  "id": "C31.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "C31.L05",
+                  "kind": "guided",
+                  "title": "Customers, orders and prices"
+                },
+                {
+                  "id": "C31.L06",
+                  "kind": "medium",
+                  "title": "Managing activities"
+                },
+                {
+                  "id": "C31.L07",
+                  "kind": "medium",
+                  "title": "Figures for decisions"
+                },
+                {
+                  "id": "C31.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "C31.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "C31.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Product decisions with activity costs"
+                },
+                {
+                  "id": "c2",
+                  "title": "What a customer earns for the firm"
+                },
+                {
+                  "id": "c3",
+                  "title": "Acting on customers and channels"
+                },
+                {
+                  "id": "c4",
+                  "title": "Work that adds value and work that does not"
+                },
+                {
+                  "id": "c5",
+                  "title": "Managing activities"
+                },
+                {
+                  "id": "c6",
+                  "title": "Capacity used and unused"
+                },
+                {
+                  "id": "c7",
+                  "title": "Budgets built from activities"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 15,
+                "handwritten": 5,
+                "templates": 24
+              }
+            }
+          ]
+        },
+        {
+          "id": "P12-M3",
+          "title": "Marginal costing",
+          "topics": [
+            {
+              "id": "C32",
+              "title": "Break-even with several products, stepped costs and charts",
+              "summary": "Break-even for a mix of products with fixed cost of their own and in common, what happens when the mix moves, fixed cost in steps and units that contribute less, the contribution, cash and multi-product charts, two firms with different cost structures, and how far a budget can slip before the profit is gone.",
+              "order": 1,
+              "levels": [
+                {
+                  "id": "C32.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: three toys and one rent"
+                },
+                {
+                  "id": "C32.L02",
+                  "kind": "cards",
+                  "title": "Cards: batches, steps, charts and tests"
+                },
+                {
+                  "id": "C32.L03",
+                  "kind": "recognition",
+                  "title": "Know the shapes"
+                },
+                {
+                  "id": "C32.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "C32.L05",
+                  "kind": "guided",
+                  "title": "Batches, own cost and a moving mix"
+                },
+                {
+                  "id": "C32.L06",
+                  "kind": "medium",
+                  "title": "Steps and dearer units"
+                },
+                {
+                  "id": "C32.L07",
+                  "kind": "medium",
+                  "title": "Charts, two firms and what-if tests"
+                },
+                {
+                  "id": "C32.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "C32.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "C32.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "The mix as one product"
+                },
+                {
+                  "id": "c2",
+                  "title": "Own and common fixed cost"
+                },
+                {
+                  "id": "c3",
+                  "title": "When the mix moves"
+                },
+                {
+                  "id": "c4",
+                  "title": "Fixed cost that rises in steps"
+                },
+                {
+                  "id": "c5",
+                  "title": "Units that contribute less"
+                },
+                {
+                  "id": "c6",
+                  "title": "Contribution, cash and P/V charts"
+                },
+                {
+                  "id": "c7",
+                  "title": "Two firms, two cost structures"
+                },
+                {
+                  "id": "c8",
+                  "title": "Relevant range and what-if tests"
+                }
+              ],
+              "counts": {
+                "concepts": 8,
+                "cards": 17,
+                "handwritten": 5,
+                "templates": 25
+              }
+            },
+            {
+              "id": "C33",
+              "title": "Differential cost; marginal and absorption costing in depth",
+              "summary": "Differential cost and how it differs from marginal cost, extra revenue against extra cost at each level of output, rework and a change of material, marginal and absorption costing over several years, opening stock at old rates, goods made for stock, and which system serves which purpose.",
+              "order": 2,
+              "levels": [
+                {
+                  "id": "C33.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: what difference does it make?"
+                },
+                {
+                  "id": "C33.L02",
+                  "kind": "cards",
+                  "title": "Cards: differential cost and two systems"
+                },
+                {
+                  "id": "C33.L03",
+                  "kind": "recognition",
+                  "title": "Tell the costs apart"
+                },
+                {
+                  "id": "C33.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "C33.L05",
+                  "kind": "guided",
+                  "title": "What changes, and by how much"
+                },
+                {
+                  "id": "C33.L06",
+                  "kind": "medium",
+                  "title": "Rework, materials and steps"
+                },
+                {
+                  "id": "C33.L07",
+                  "kind": "medium",
+                  "title": "Two systems over the years"
+                },
+                {
+                  "id": "C33.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "C33.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "C33.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Differential cost"
+                },
+                {
+                  "id": "c2",
+                  "title": "Differential and marginal cost"
+                },
+                {
+                  "id": "c3",
+                  "title": "Extra revenue against extra cost"
+                },
+                {
+                  "id": "c4",
+                  "title": "Rework and a change of material"
+                },
+                {
+                  "id": "c5",
+                  "title": "Two systems over several years"
+                },
+                {
+                  "id": "c6",
+                  "title": "Rates that change, and old stock"
+                },
+                {
+                  "id": "c7",
+                  "title": "Which system for which purpose"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 16,
+                "handwritten": 5,
+                "templates": 23
+              }
+            }
+          ]
+        },
+        {
+          "id": "P12-M4",
+          "title": "Marginal costing in short-term decisions",
+          "topics": [
+            {
+              "id": "C34",
+              "title": "Pricing decisions and special orders",
+              "summary": "The floor and ceiling of a price, cost-plus and return-on-capital prices, overhead bases in quotations, the best price from a table of demand, special orders with lost sales or overtime, a choice among offers, export prices with agents and incentives, and how low a price may go in a slump.",
+              "order": 1,
+              "levels": [
+                {
+                  "id": "C34.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: where a price comes from"
+                },
+                {
+                  "id": "C34.L02",
+                  "kind": "cards",
+                  "title": "Cards: prices, orders and offers"
+                },
+                {
+                  "id": "C34.L03",
+                  "kind": "recognition",
+                  "title": "Know the basis and the danger"
+                },
+                {
+                  "id": "C34.L04",
+                  "kind": "practice",
+                  "title": "First prices"
+                },
+                {
+                  "id": "C34.L05",
+                  "kind": "guided",
+                  "title": "From cost to price"
+                },
+                {
+                  "id": "C34.L06",
+                  "kind": "medium",
+                  "title": "Orders and export prices"
+                },
+                {
+                  "id": "C34.L07",
+                  "kind": "medium",
+                  "title": "Demand and hard times"
+                },
+                {
+                  "id": "C34.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "C34.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "C34.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "The floor and the ceiling of a price"
+                },
+                {
+                  "id": "c2",
+                  "title": "Cost-plus prices"
+                },
+                {
+                  "id": "c3",
+                  "title": "A price for a return on capital"
+                },
+                {
+                  "id": "c4",
+                  "title": "Price and demand"
+                },
+                {
+                  "id": "c5",
+                  "title": "Special orders"
+                },
+                {
+                  "id": "c6",
+                  "title": "Lost sales, overtime and rival offers"
+                },
+                {
+                  "id": "c7",
+                  "title": "Export and separate markets"
+                },
+                {
+                  "id": "c8",
+                  "title": "Prices in hard times"
+                }
+              ],
+              "counts": {
+                "concepts": 8,
+                "cards": 17,
+                "handwritten": 5,
+                "templates": 22
+              }
+            },
+            {
+              "id": "C35",
+              "title": "Make or buy, and subcontracting",
+              "summary": "What buying a part saves and what it brings, the most to pay when machines are busy, which of several parts to buy when hours are short, price steps, faulty parts, overtime against a subcontractor or one more machine, ancillary units, and the risks that the figures leave out.",
+              "order": 2,
+              "levels": [
+                {
+                  "id": "C35.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: what buying really saves"
+                },
+                {
+                  "id": "C35.L02",
+                  "kind": "cards",
+                  "title": "Cards: make, buy or send out"
+                },
+                {
+                  "id": "C35.L03",
+                  "kind": "recognition",
+                  "title": "Know the cost and the supplier"
+                },
+                {
+                  "id": "C35.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "C35.L05",
+                  "kind": "guided",
+                  "title": "What a part costs"
+                },
+                {
+                  "id": "C35.L06",
+                  "kind": "medium",
+                  "title": "Suppliers and scarce hours"
+                },
+                {
+                  "id": "C35.L07",
+                  "kind": "medium",
+                  "title": "Work sent outside"
+                },
+                {
+                  "id": "C35.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "C35.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "C35.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "What buying saves and what it brings"
+                },
+                {
+                  "id": "c2",
+                  "title": "Busy machines and freed hours"
+                },
+                {
+                  "id": "c3",
+                  "title": "Several parts and too few hours"
+                },
+                {
+                  "id": "c4",
+                  "title": "Price steps and quantity"
+                },
+                {
+                  "id": "c5",
+                  "title": "Faulty parts and two suppliers"
+                },
+                {
+                  "id": "c6",
+                  "title": "Extra output: inside or outside"
+                },
+                {
+                  "id": "c7",
+                  "title": "Subcontractors and ancillary units"
+                },
+                {
+                  "id": "c8",
+                  "title": "Beyond the figures"
+                }
+              ],
+              "counts": {
+                "concepts": 8,
+                "cards": 19,
+                "handwritten": 5,
+                "templates": 23
+              }
+            },
+            {
+              "id": "C36",
+              "title": "Limiting factors and the best product mix",
+              "summary": "Finding which resource holds output back, building the best mix with promises and own fixed costs, working out what one more hour is worth, buying in when hours are short, testing a new product, and choosing a plan when two resources are short at once.",
+              "order": 3,
+              "levels": [
+                {
+                  "id": "C36.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: what is short, and what is it worth?"
+                },
+                {
+                  "id": "C36.L02",
+                  "kind": "cards",
+                  "title": "Cards: limits, hours and corners"
+                },
+                {
+                  "id": "C36.L03",
+                  "kind": "recognition",
+                  "title": "Spot the limit"
+                },
+                {
+                  "id": "C36.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "C36.L05",
+                  "kind": "guided",
+                  "title": "Rankings, promises and hours"
+                },
+                {
+                  "id": "C36.L06",
+                  "kind": "medium",
+                  "title": "Buying in, and new products"
+                },
+                {
+                  "id": "C36.L07",
+                  "kind": "medium",
+                  "title": "Two limits at once"
+                },
+                {
+                  "id": "C36.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "C36.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "C36.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Finding the limit that binds"
+                },
+                {
+                  "id": "c2",
+                  "title": "The ranking turns with the limit"
+                },
+                {
+                  "id": "c3",
+                  "title": "Promises and own fixed costs"
+                },
+                {
+                  "id": "c4",
+                  "title": "What one more hour is worth"
+                },
+                {
+                  "id": "c5",
+                  "title": "Buying in when hours are short"
+                },
+                {
+                  "id": "c6",
+                  "title": "Two limits at once"
+                },
+                {
+                  "id": "c7",
+                  "title": "A new product for scarce hours"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 15,
+                "handwritten": 5,
+                "templates": 21
+              }
+            },
+            {
+              "id": "C37",
+              "title": "Replace, expand, shut down: choosing between plans",
+              "summary": "Finding the right year to replace a machine, the range of output that suits each method, whether to subcontract, run a second shift or build, what an expansion must earn, how a plan stands up if sales disappoint, and when it pays to close for a time.",
+              "order": 4,
+              "levels": [
+                {
+                  "id": "C37.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: one method for three questions"
+                },
+                {
+                  "id": "C37.L02",
+                  "kind": "cards",
+                  "title": "Cards: replace, expand, close"
+                },
+                {
+                  "id": "C37.L03",
+                  "kind": "recognition",
+                  "title": "What changes with the plan?"
+                },
+                {
+                  "id": "C37.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "C37.L05",
+                  "kind": "guided",
+                  "title": "Machines and extra units"
+                },
+                {
+                  "id": "C37.L06",
+                  "kind": "medium",
+                  "title": "Expand, or choose among plans"
+                },
+                {
+                  "id": "C37.L07",
+                  "kind": "medium",
+                  "title": "Close or carry on"
+                },
+                {
+                  "id": "C37.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "C37.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "C37.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "What changes from plan to plan"
+                },
+                {
+                  "id": "c2",
+                  "title": "Replace now, later or not at all"
+                },
+                {
+                  "id": "c3",
+                  "title": "Ranges of several methods"
+                },
+                {
+                  "id": "c4",
+                  "title": "Three ways to raise output"
+                },
+                {
+                  "id": "c5",
+                  "title": "What an expansion must earn"
+                },
+                {
+                  "id": "c6",
+                  "title": "Several plans, and what may go wrong"
+                },
+                {
+                  "id": "c7",
+                  "title": "Closing for a time"
+                },
+                {
+                  "id": "c8",
+                  "title": "Beyond the figures"
+                }
+              ],
+              "counts": {
+                "concepts": 8,
+                "cards": 17,
+                "handwritten": 5,
+                "templates": 22
+              }
+            }
+          ]
+        },
+        {
+          "id": "P12-M5",
+          "title": "Transfer pricing",
+          "topics": [
+            {
+              "id": "C38",
+              "title": "Transfer prices: methods and goal congruence",
+              "summary": "What a transfer price does to the profit of each division and of the company, prices built on variable, full and standard cost, on the market and on negotiation, dual prices and two-part charges, and how a price can lead managers towards or away from what is best for the company.",
+              "order": 1,
+              "levels": [
+                {
+                  "id": "C38.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: a price inside the company"
+                },
+                {
+                  "id": "C38.L02",
+                  "kind": "cards",
+                  "title": "Cards: methods and aims"
+                },
+                {
+                  "id": "C38.L03",
+                  "kind": "recognition",
+                  "title": "Know the methods"
+                },
+                {
+                  "id": "C38.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "C38.L05",
+                  "kind": "guided",
+                  "title": "Building a price"
+                },
+                {
+                  "id": "C38.L06",
+                  "kind": "medium",
+                  "title": "Which method, and why"
+                },
+                {
+                  "id": "C38.L07",
+                  "kind": "medium",
+                  "title": "What the managers will do"
+                },
+                {
+                  "id": "C38.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "C38.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "C38.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "What a transfer price does"
+                },
+                {
+                  "id": "c2",
+                  "title": "Prices built on cost"
+                },
+                {
+                  "id": "c3",
+                  "title": "Prices taken from the market"
+                },
+                {
+                  "id": "c4",
+                  "title": "Prices agreed by the managers"
+                },
+                {
+                  "id": "c5",
+                  "title": "Two prices, or a price and a fee"
+                },
+                {
+                  "id": "c6",
+                  "title": "Goal congruence"
+                },
+                {
+                  "id": "c7",
+                  "title": "Freedom and a fair measure"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 15,
+                "handwritten": 5,
+                "templates": 26
+              }
+            },
+            {
+              "id": "C39",
+              "title": "Setting a transfer price, at home and abroad",
+              "summary": "Finding the least price a supplying division can accept and the most a buying division can pay, with idle, full and partly idle capacity and with scarce hours; choosing the best plan for the whole company; and prices between companies in two countries, with tax, import duty and the arm’s length test.",
+              "order": 2,
+              "levels": [
+                {
+                  "id": "C39.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: from the floor to the ceiling"
+                },
+                {
+                  "id": "C39.L02",
+                  "kind": "cards",
+                  "title": "Cards: limits, plans and borders"
+                },
+                {
+                  "id": "C39.L03",
+                  "kind": "recognition",
+                  "title": "Know what is given up"
+                },
+                {
+                  "id": "C39.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "C39.L05",
+                  "kind": "guided",
+                  "title": "The least and the most"
+                },
+                {
+                  "id": "C39.L06",
+                  "kind": "medium",
+                  "title": "Hours, plans and other divisions"
+                },
+                {
+                  "id": "C39.L07",
+                  "kind": "medium",
+                  "title": "Across a border"
+                },
+                {
+                  "id": "C39.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "C39.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "C39.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "The least price: cost plus what is given up"
+                },
+                {
+                  "id": "c2",
+                  "title": "Idle, full and partly idle capacity"
+                },
+                {
+                  "id": "c3",
+                  "title": "The most a buyer can pay"
+                },
+                {
+                  "id": "c4",
+                  "title": "The range and the gain"
+                },
+                {
+                  "id": "c5",
+                  "title": "When hours are short"
+                },
+                {
+                  "id": "c6",
+                  "title": "The best plan for the whole company"
+                },
+                {
+                  "id": "c7",
+                  "title": "Two countries: tax and duty"
+                },
+                {
+                  "id": "c8",
+                  "title": "The arm’s length price and other aims"
+                }
+              ],
+              "counts": {
+                "concepts": 8,
+                "cards": 17,
+                "handwritten": 5,
+                "templates": 24
+              }
+            }
+          ]
+        },
+        {
+          "id": "P12-M6",
+          "title": "Standard costing and variance analysis",
+          "topics": [
+            {
+              "id": "C40",
+              "title": "Variable overhead variances",
+              "summary": "Why variable overheads differ from what the output should have cost: the standard rate, the cost, expenditure and efficiency variances, units against hours as a basis, idle time, unfinished work and mixed overheads, the link with labour hours, figures worked back, and causes.",
+              "order": 1,
+              "levels": [
+                {
+                  "id": "C40.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: overheads that follow the work"
+                },
+                {
+                  "id": "C40.L02",
+                  "kind": "cards",
+                  "title": "Cards: variable overhead variances"
+                },
+                {
+                  "id": "C40.L03",
+                  "kind": "recognition",
+                  "title": "Know the two variances"
+                },
+                {
+                  "id": "C40.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "C40.L05",
+                  "kind": "guided",
+                  "title": "Hours and ratios"
+                },
+                {
+                  "id": "C40.L06",
+                  "kind": "medium",
+                  "title": "Basis and products"
+                },
+                {
+                  "id": "C40.L07",
+                  "kind": "medium",
+                  "title": "Labour hours and causes"
+                },
+                {
+                  "id": "C40.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "C40.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "C40.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Standard rate and overhead allowed"
+                },
+                {
+                  "id": "c2",
+                  "title": "Variable overhead cost variance"
+                },
+                {
+                  "id": "c3",
+                  "title": "Expenditure variance"
+                },
+                {
+                  "id": "c4",
+                  "title": "Efficiency variance"
+                },
+                {
+                  "id": "c5",
+                  "title": "Units, labour hours or machine hours"
+                },
+                {
+                  "id": "c6",
+                  "title": "The link with labour hours"
+                },
+                {
+                  "id": "c7",
+                  "title": "Causes and responsibility"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 14,
+                "handwritten": 5,
+                "templates": 20
+              }
+            },
+            {
+              "id": "C41",
+              "title": "Fixed overhead variances",
+              "summary": "Why fixed overheads are over- or under-absorbed: the standard rate, the cost, expenditure and volume variances, volume split into efficiency, capacity and calendar, hours against units as a basis, the control ratios, figures worked back, and causes.",
+              "order": 2,
+              "levels": [
+                {
+                  "id": "C41.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: a fixed sum behind a rate"
+                },
+                {
+                  "id": "C41.L02",
+                  "kind": "cards",
+                  "title": "Cards: fixed overhead variances"
+                },
+                {
+                  "id": "C41.L03",
+                  "kind": "recognition",
+                  "title": "Which variance is it?"
+                },
+                {
+                  "id": "C41.L04",
+                  "kind": "practice",
+                  "title": "Six variances, one at a time"
+                },
+                {
+                  "id": "C41.L05",
+                  "kind": "guided",
+                  "title": "Capacity and the calendar"
+                },
+                {
+                  "id": "C41.L06",
+                  "kind": "medium",
+                  "title": "Volume and its parts"
+                },
+                {
+                  "id": "C41.L07",
+                  "kind": "medium",
+                  "title": "Units, ratios and causes"
+                },
+                {
+                  "id": "C41.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "C41.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "C41.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Standard rate, budgeted and absorbed"
+                },
+                {
+                  "id": "c2",
+                  "title": "Expenditure variance"
+                },
+                {
+                  "id": "c3",
+                  "title": "Volume variance"
+                },
+                {
+                  "id": "c4",
+                  "title": "Efficiency variance"
+                },
+                {
+                  "id": "c5",
+                  "title": "Capacity variance"
+                },
+                {
+                  "id": "c6",
+                  "title": "Calendar variance and revised hours"
+                },
+                {
+                  "id": "c7",
+                  "title": "Units or hours, ratios and names"
+                },
+                {
+                  "id": "c8",
+                  "title": "Causes and what they mean"
+                }
+              ],
+              "counts": {
+                "concepts": 8,
+                "cards": 15,
+                "handwritten": 5,
+                "templates": 23
+              }
+            },
+            {
+              "id": "C42",
+              "title": "Sales variances: value and margin",
+              "summary": "Why sales and the profit on them differ from the budget: the price variance, volume by value and by margin, mix and quantity, a mix in units or in rupees, contribution in place of profit, market size and market share, figures worked back, and causes.",
+              "order": 3,
+              "levels": [
+                {
+                  "id": "C42.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: turnover and profit"
+                },
+                {
+                  "id": "C42.L02",
+                  "kind": "cards",
+                  "title": "Cards: sales variances"
+                },
+                {
+                  "id": "C42.L03",
+                  "kind": "recognition",
+                  "title": "Know the variances"
+                },
+                {
+                  "id": "C42.L04",
+                  "kind": "practice",
+                  "title": "One product"
+                },
+                {
+                  "id": "C42.L05",
+                  "kind": "guided",
+                  "title": "Mix and quantity"
+                },
+                {
+                  "id": "C42.L06",
+                  "kind": "medium",
+                  "title": "Discounts, contribution and mix"
+                },
+                {
+                  "id": "C42.L07",
+                  "kind": "medium",
+                  "title": "The market and the mix"
+                },
+                {
+                  "id": "C42.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "C42.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "C42.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Two methods: value and margin"
+                },
+                {
+                  "id": "c2",
+                  "title": "Sales price variance"
+                },
+                {
+                  "id": "c3",
+                  "title": "Sales volume variance by value"
+                },
+                {
+                  "id": "c4",
+                  "title": "Mix and quantity"
+                },
+                {
+                  "id": "c5",
+                  "title": "Margin volume variance"
+                },
+                {
+                  "id": "c6",
+                  "title": "Margin mix and margin quantity"
+                },
+                {
+                  "id": "c7",
+                  "title": "A mix in units or in rupees"
+                },
+                {
+                  "id": "c8",
+                  "title": "Market size, market share and causes"
+                }
+              ],
+              "counts": {
+                "concepts": 8,
+                "cards": 15,
+                "handwritten": 5,
+                "templates": 22
+              }
+            },
+            {
+              "id": "C43",
+              "title": "Reconciling profit, working back and reading variances",
+              "summary": "Why the actual profit differs from the budget: the operating statement under absorption and marginal costing, each variance once, missing figures worked back, one decision behind several variances, responsibility, and the choice of variances to look into.",
+              "order": 4,
+              "levels": [
+                {
+                  "id": "C43.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: one table for the whole month"
+                },
+                {
+                  "id": "C43.L02",
+                  "kind": "cards",
+                  "title": "Cards: profit and its variances"
+                },
+                {
+                  "id": "C43.L03",
+                  "kind": "recognition",
+                  "title": "Read the statement"
+                },
+                {
+                  "id": "C43.L04",
+                  "kind": "practice",
+                  "title": "From budget to actual"
+                },
+                {
+                  "id": "C43.L05",
+                  "kind": "guided",
+                  "title": "Two systems and a missing line"
+                },
+                {
+                  "id": "C43.L06",
+                  "kind": "medium",
+                  "title": "Totals, parts and gaps"
+                },
+                {
+                  "id": "C43.L07",
+                  "kind": "medium",
+                  "title": "What lies behind the figures"
+                },
+                {
+                  "id": "C43.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "C43.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "C43.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "From budgeted to actual profit"
+                },
+                {
+                  "id": "c2",
+                  "title": "The statement under marginal costing"
+                },
+                {
+                  "id": "c3",
+                  "title": "Each variance once: totals and parts"
+                },
+                {
+                  "id": "c4",
+                  "title": "The operating statement"
+                },
+                {
+                  "id": "c5",
+                  "title": "Working back to missing figures"
+                },
+                {
+                  "id": "c6",
+                  "title": "Linked variances and responsibility"
+                },
+                {
+                  "id": "c7",
+                  "title": "Which variances to look into"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 14,
+                "handwritten": 5,
+                "templates": 20
+              }
+            }
+          ]
+        },
+        {
+          "id": "P12-M7",
+          "title": "Forecasting, budgeting and budgetary control",
+          "topics": [
+            {
+              "id": "C44",
+              "title": "Forecasts, budgets and the budget process",
+              "summary": "How a forecast becomes a budget: reasons for budgeting, ways to forecast sales, the gap up to a target, the key factor and its changes, people and stages of the process, the budget period, conditions of success, and how people behave when they are judged by a budget.",
+              "order": 1,
+              "levels": [
+                {
+                  "id": "C44.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: from a guess to a promise"
+                },
+                {
+                  "id": "C44.L02",
+                  "kind": "cards",
+                  "title": "Cards: words of the budget process"
+                },
+                {
+                  "id": "C44.L03",
+                  "kind": "recognition",
+                  "title": "Name it"
+                },
+                {
+                  "id": "C44.L04",
+                  "kind": "practice",
+                  "title": "First steps"
+                },
+                {
+                  "id": "C44.L05",
+                  "kind": "guided",
+                  "title": "Forecasts in figures"
+                },
+                {
+                  "id": "C44.L06",
+                  "kind": "medium",
+                  "title": "Methods, people and period"
+                },
+                {
+                  "id": "C44.L07",
+                  "kind": "medium",
+                  "title": "What makes it work"
+                },
+                {
+                  "id": "C44.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "C44.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "C44.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Forecast, budget and budgetary control"
+                },
+                {
+                  "id": "c2",
+                  "title": "Why firms make budgets"
+                },
+                {
+                  "id": "c3",
+                  "title": "Forecasting sales"
+                },
+                {
+                  "id": "c4",
+                  "title": "The key factor and the level of activity"
+                },
+                {
+                  "id": "c5",
+                  "title": "People, papers and stages"
+                },
+                {
+                  "id": "c6",
+                  "title": "The budget period"
+                },
+                {
+                  "id": "c7",
+                  "title": "What makes budgeting work"
+                },
+                {
+                  "id": "c8",
+                  "title": "How people behave under budgets"
+                }
+              ],
+              "counts": {
+                "concepts": 8,
+                "cards": 21,
+                "handwritten": 6,
+                "templates": 21
+              }
+            },
+            {
+              "id": "C45",
+              "title": "Flexible, functional and master budgets",
+              "summary": "Flexible budgets with costs that jump, a change in profit split between activity and the rest, the chain from sales to production, purchases, labour and plant, the cash budget by months, the master budget with its balance sheet, and activity-based, rolling, zero-based, performance, programme and outcome budgets.",
+              "order": 2,
+              "levels": [
+                {
+                  "id": "C45.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: from sales to the balance sheet"
+                },
+                {
+                  "id": "C45.L02",
+                  "kind": "cards",
+                  "title": "Cards: flexible, functional, master"
+                },
+                {
+                  "id": "C45.L03",
+                  "kind": "recognition",
+                  "title": "Name it"
+                },
+                {
+                  "id": "C45.L04",
+                  "kind": "practice",
+                  "title": "First sums"
+                },
+                {
+                  "id": "C45.L05",
+                  "kind": "guided",
+                  "title": "Down the chain"
+                },
+                {
+                  "id": "C45.L06",
+                  "kind": "medium",
+                  "title": "Three columns and steps"
+                },
+                {
+                  "id": "C45.L07",
+                  "kind": "medium",
+                  "title": "Budgets that hang together"
+                },
+                {
+                  "id": "C45.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "C45.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "C45.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Flexible budgets with steps"
+                },
+                {
+                  "id": "c2",
+                  "title": "Budget, flexed budget and result"
+                },
+                {
+                  "id": "c3",
+                  "title": "Sales and selling cost budgets"
+                },
+                {
+                  "id": "c4",
+                  "title": "From production to purchases"
+                },
+                {
+                  "id": "c5",
+                  "title": "Labour, plant and overhead budgets"
+                },
+                {
+                  "id": "c6",
+                  "title": "The master budget"
+                },
+                {
+                  "id": "c7",
+                  "title": "Activity-based budgets"
+                },
+                {
+                  "id": "c8",
+                  "title": "Other ways of budgeting"
+                }
+              ],
+              "counts": {
+                "concepts": 8,
+                "cards": 21,
+                "handwritten": 5,
+                "templates": 25
+              }
+            }
+          ]
+        },
+        {
+          "id": "P12-M8",
+          "title": "Divisional performance measurement",
+          "topics": [
+            {
+              "id": "C46",
+              "title": "Divisions: DuPont analysis, ROI and residual income",
+              "summary": "Why companies work in divisions, and what this gains and costs; return on equity in three and in five factors, and how to read them; return on investment as margin × turnover, and the choice of profit and assets; residual income; and how each measure steers a manager’s choice of projects, for or against the company.",
+              "order": 1,
+              "levels": [
+                {
+                  "id": "C46.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: which division did better?"
+                },
+                {
+                  "id": "C46.L02",
+                  "kind": "cards",
+                  "title": "Cards: divisions and their returns"
+                },
+                {
+                  "id": "C46.L03",
+                  "kind": "recognition",
+                  "title": "Know the measures"
+                },
+                {
+                  "id": "C46.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "C46.L05",
+                  "kind": "guided",
+                  "title": "Three and five factors, step by step"
+                },
+                {
+                  "id": "C46.L06",
+                  "kind": "medium",
+                  "title": "Return on investment and its base"
+                },
+                {
+                  "id": "C46.L07",
+                  "kind": "medium",
+                  "title": "Residual income and the manager"
+                },
+                {
+                  "id": "C46.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "C46.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "C46.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Running a firm in divisions"
+                },
+                {
+                  "id": "c2",
+                  "title": "Return on equity in three factors"
+                },
+                {
+                  "id": "c3",
+                  "title": "Five factors: interest and tax apart"
+                },
+                {
+                  "id": "c4",
+                  "title": "Return on investment"
+                },
+                {
+                  "id": "c5",
+                  "title": "Which profit, which assets?"
+                },
+                {
+                  "id": "c6",
+                  "title": "Residual income"
+                },
+                {
+                  "id": "c7",
+                  "title": "What each measure makes managers do"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 17,
+                "handwritten": 5,
+                "templates": 26
+              }
+            },
+            {
+              "id": "C47",
+              "title": "Economic value added and the balanced scorecard",
+              "summary": "Why a profit may still destroy value; the cost of equity and loans and their weighted average; economic value added from operating or from net profit, with research treated as an investment; the roads to a higher figure; the balanced scorecard with its four perspectives, its chain of causes and its lead and lag measures; and bonus plans built on such results.",
+              "order": 2,
+              "levels": [
+                {
+                  "id": "C47.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: profit after paying for all capital"
+                },
+                {
+                  "id": "C47.L02",
+                  "kind": "cards",
+                  "title": "Cards: value, capital and the four views"
+                },
+                {
+                  "id": "C47.L03",
+                  "kind": "recognition",
+                  "title": "Know the ideas"
+                },
+                {
+                  "id": "C47.L04",
+                  "kind": "practice",
+                  "title": "First steps"
+                },
+                {
+                  "id": "C47.L05",
+                  "kind": "guided",
+                  "title": "The cost of capital and EVA, step by step"
+                },
+                {
+                  "id": "C47.L06",
+                  "kind": "medium",
+                  "title": "Economic value added"
+                },
+                {
+                  "id": "C47.L07",
+                  "kind": "medium",
+                  "title": "Scorecards and bonuses"
+                },
+                {
+                  "id": "C47.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "C47.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "C47.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "What economic value added says"
+                },
+                {
+                  "id": "c2",
+                  "title": "What the capital costs"
+                },
+                {
+                  "id": "c3",
+                  "title": "Working out the figure"
+                },
+                {
+                  "id": "c4",
+                  "title": "Adjusting and raising it"
+                },
+                {
+                  "id": "c5",
+                  "title": "The balanced scorecard"
+                },
+                {
+                  "id": "c6",
+                  "title": "A chain of causes"
+                },
+                {
+                  "id": "c7",
+                  "title": "Pay that depends on results"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 18,
+                "handwritten": 5,
+                "templates": 25
+              }
+            },
+            {
+              "id": "C48",
+              "title": "The learning curve",
+              "summary": "Why labour time falls when a new job is repeated; the cumulative average time model by doubling and by formula, with its index; the hours and cost of a repeat order; the learning rate from past records; and the work for which the curve holds or fails.",
+              "order": 3,
+              "levels": [
+                {
+                  "id": "C48.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: why the second boat is quicker"
+                },
+                {
+                  "id": "C48.L02",
+                  "kind": "cards",
+                  "title": "Cards: rates, averages and totals"
+                },
+                {
+                  "id": "C48.L03",
+                  "kind": "recognition",
+                  "title": "Know the curve"
+                },
+                {
+                  "id": "C48.L04",
+                  "kind": "practice",
+                  "title": "First steps down the curve"
+                },
+                {
+                  "id": "C48.L05",
+                  "kind": "guided",
+                  "title": "Repeat orders, step by step"
+                },
+                {
+                  "id": "C48.L06",
+                  "kind": "medium",
+                  "title": "Hours, index and rate"
+                },
+                {
+                  "id": "C48.L07",
+                  "kind": "medium",
+                  "title": "Costs, uses and limits"
+                },
+                {
+                  "id": "C48.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "C48.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "C48.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "What the learning curve says"
+                },
+                {
+                  "id": "c2",
+                  "title": "Average and total time by doubling"
+                },
+                {
+                  "id": "c3",
+                  "title": "Hours for the units that come next"
+                },
+                {
+                  "id": "c4",
+                  "title": "The formula and its index"
+                },
+                {
+                  "id": "c5",
+                  "title": "Costs and prices"
+                },
+                {
+                  "id": "c6",
+                  "title": "Finding the rate, planning ahead"
+                },
+                {
+                  "id": "c7",
+                  "title": "Where the curve holds"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 18,
+                "handwritten": 5,
+                "templates": 21
+              }
+            }
+          ]
+        },
+        {
+          "id": "P12-M9",
+          "title": "Responsibility accounting",
+          "topics": [
+            {
+              "id": "C49",
+              "title": "Responsibility centres and reports",
+              "summary": "Responsibility accounting and its conditions, cost, revenue, profit and investment centres, controllable cost, the report of a cost centre against a flexed budget, reports for each level of management, controllable contribution and segment margin, and how managers respond.",
+              "order": 1,
+              "levels": [
+                {
+                  "id": "C49.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: whose cost is it?"
+                },
+                {
+                  "id": "C49.L02",
+                  "kind": "cards",
+                  "title": "Cards: centres, control and reports"
+                },
+                {
+                  "id": "C49.L03",
+                  "kind": "recognition",
+                  "title": "Know the ideas"
+                },
+                {
+                  "id": "C49.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "C49.L05",
+                  "kind": "guided",
+                  "title": "Reports with a flexed budget"
+                },
+                {
+                  "id": "C49.L06",
+                  "kind": "medium",
+                  "title": "Managers and their measures"
+                },
+                {
+                  "id": "C49.L07",
+                  "kind": "medium",
+                  "title": "Figures for centres and segments"
+                },
+                {
+                  "id": "C49.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "C49.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "C49.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Accounting by the person in charge"
+                },
+                {
+                  "id": "c2",
+                  "title": "Four kinds of centre"
+                },
+                {
+                  "id": "c3",
+                  "title": "Controllable and uncontrollable cost"
+                },
+                {
+                  "id": "c4",
+                  "title": "The report of a cost centre"
+                },
+                {
+                  "id": "c5",
+                  "title": "Reports that climb the levels"
+                },
+                {
+                  "id": "c6",
+                  "title": "Judging the manager and the segment"
+                },
+                {
+                  "id": "c7",
+                  "title": "How managers respond"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 15,
+                "handwritten": 5,
+                "templates": 22
+              }
+            }
+          ]
+        },
+        {
+          "id": "P12-M10",
+          "title": "Decision theory",
+          "topics": [
+            {
+              "id": "C50",
+              "title": "Decisions under certainty and uncertainty",
+              "summary": "How a decision is laid out in choices, events and payoffs; certainty, risk and uncertainty; the maximin, maximax, Laplace, Hurwicz and minimax regret rules, for profits and for costs; and what each rule leaves out.",
+              "order": 1,
+              "levels": [
+                {
+                  "id": "C50.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: choosing when nobody knows"
+                },
+                {
+                  "id": "C50.L02",
+                  "kind": "cards",
+                  "title": "Cards: tables, rules and regret"
+                },
+                {
+                  "id": "C50.L03",
+                  "kind": "recognition",
+                  "title": "Know the rules"
+                },
+                {
+                  "id": "C50.L04",
+                  "kind": "practice",
+                  "title": "First choices"
+                },
+                {
+                  "id": "C50.L05",
+                  "kind": "guided",
+                  "title": "Weights and regret, step by step"
+                },
+                {
+                  "id": "C50.L06",
+                  "kind": "medium",
+                  "title": "Payoffs, costs and weights"
+                },
+                {
+                  "id": "C50.L07",
+                  "kind": "medium",
+                  "title": "Regret and the choice of a rule"
+                },
+                {
+                  "id": "C50.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "C50.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "C50.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Certainty, risk and uncertainty"
+                },
+                {
+                  "id": "c2",
+                  "title": "Building a payoff table"
+                },
+                {
+                  "id": "c3",
+                  "title": "The careful and the bold rule"
+                },
+                {
+                  "id": "c4",
+                  "title": "Equal weights, or a weight for hope"
+                },
+                {
+                  "id": "c5",
+                  "title": "Regret: what might be missed"
+                },
+                {
+                  "id": "c6",
+                  "title": "Choosing among the rules"
+                }
+              ],
+              "counts": {
+                "concepts": 6,
+                "cards": 16,
+                "handwritten": 5,
+                "templates": 19
+              }
+            },
+            {
+              "id": "C51",
+              "title": "Decisions under risk: expected values",
+              "summary": "Where probabilities come from and how they are combined; expected profit and expected regret; the value of perfect information; how much to buy before demand is known; and the spread and the attitudes that an average hides.",
+              "order": 2,
+              "levels": [
+                {
+                  "id": "C51.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: averages that guide decisions"
+                },
+                {
+                  "id": "C51.L02",
+                  "kind": "cards",
+                  "title": "Cards: chance, average and spread"
+                },
+                {
+                  "id": "C51.L03",
+                  "kind": "recognition",
+                  "title": "Know the measures"
+                },
+                {
+                  "id": "C51.L04",
+                  "kind": "practice",
+                  "title": "First averages"
+                },
+                {
+                  "id": "C51.L05",
+                  "kind": "guided",
+                  "title": "Expected values, step by step"
+                },
+                {
+                  "id": "C51.L06",
+                  "kind": "medium",
+                  "title": "Regret and information"
+                },
+                {
+                  "id": "C51.L07",
+                  "kind": "medium",
+                  "title": "Stock and spread"
+                },
+                {
+                  "id": "C51.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "C51.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "C51.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Probabilities and their sources"
+                },
+                {
+                  "id": "c2",
+                  "title": "Expected value"
+                },
+                {
+                  "id": "c3",
+                  "title": "Expected regret"
+                },
+                {
+                  "id": "c4",
+                  "title": "The value of perfect information"
+                },
+                {
+                  "id": "c5",
+                  "title": "Stock before demand is known"
+                },
+                {
+                  "id": "c6",
+                  "title": "Spread, attitude and limits"
+                }
+              ],
+              "counts": {
+                "concepts": 6,
+                "cards": 18,
+                "handwritten": 5,
+                "templates": 24
+              }
+            },
+            {
+              "id": "C52",
+              "title": "Decision trees",
+              "summary": "Drawing choices and events in the order of time; working back from the payoffs to the first decision; the probability of each path; trees with a second decision after a test; the most to pay for a test; the point at which the choice turns; and what an expected value leaves out.",
+              "order": 3,
+              "levels": [
+                {
+                  "id": "C52.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: first try, then decide"
+                },
+                {
+                  "id": "C52.L02",
+                  "kind": "cards",
+                  "title": "Cards: squares, circles and paths"
+                },
+                {
+                  "id": "C52.L03",
+                  "kind": "recognition",
+                  "title": "Know the tree"
+                },
+                {
+                  "id": "C52.L04",
+                  "kind": "practice",
+                  "title": "First branches"
+                },
+                {
+                  "id": "C52.L05",
+                  "kind": "guided",
+                  "title": "Work back, step by step"
+                },
+                {
+                  "id": "C52.L06",
+                  "kind": "medium",
+                  "title": "Paths, chances and missing figures"
+                },
+                {
+                  "id": "C52.L07",
+                  "kind": "medium",
+                  "title": "Tests, second thoughts and limits"
+                },
+                {
+                  "id": "C52.L08",
+                  "kind": "complex",
+                  "title": "Whole trees"
+                },
+                {
+                  "id": "C52.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "C52.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "The parts of a tree"
+                },
+                {
+                  "id": "c2",
+                  "title": "Working back from the right"
+                },
+                {
+                  "id": "c3",
+                  "title": "Paths and their probabilities"
+                },
+                {
+                  "id": "c4",
+                  "title": "Trees with a later decision"
+                },
+                {
+                  "id": "c5",
+                  "title": "What a test or survey is worth"
+                },
+                {
+                  "id": "c6",
+                  "title": "Where the choice turns"
+                },
+                {
+                  "id": "c7",
+                  "title": "Risk, time and other limits"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 19,
+                "handwritten": 5,
+                "templates": 25
+              }
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "P13",
