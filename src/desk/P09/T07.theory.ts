@@ -66,7 +66,7 @@ function build(rng: Rng): DeskSheet {
     prompt: {
       text: `${x.firm} ${x.does}. The planner wants to work with economic batches. Two facts are known: ${breaks[0]![0]}; and ${breaks[1]![0]}.\n\n(a) Which costs of this firm belong to a set-up, and which to holding stock? (2 marks)\n(b) Explain why the total is lowest where the two costs of the year are equal. (1 mark)\n(c) Which assumption of the simple formula does each of the two facts break, and what should the planner do about it? (2 marks)\n(d) Somebody in the firm says: “${x.claim}.” Give your view. (1 mark)\n(e) How could this firm shorten its set-ups, and what would that do to the batch and to the stock? (1 mark)`,
     },
-    conventions: ['Give each point two or three sentences. No figures are needed.'],
+    conventions: ['Give each point two or three sentences. No calculation is asked for.'],
     checkpoints: [],
     answer: [
       { text: `**(a) and (b) Two costs and their balance**\n1. **Set-up cost** comes once for each batch, whatever its size. Here it is ${x.setUp}.\n2. **Holding cost** grows with the units in stock and with the time that they wait. Here it is ${x.hold}.\n3. **Balance.** Larger batches cut the set-up cost of the year and raise the holding cost. As long as set-ups cost more than stock, a somewhat larger batch saves more than it adds. Once stock costs more, it is the other way round. So the total is lowest where both are equal.` },

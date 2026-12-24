@@ -1,4 +1,4 @@
-/** T06.d1: the planning table over eight weeks, for a sub-assembly lot for lot and for its part in fixed packs. */
+/** T06.d1: the planning tables over nine weeks, for a sub-assembly lot for lot and for its part in fixed packs. */
 import { planItem, type PlanRows } from '@/engine/operations/mrp';
 import type { Table } from '@/content/types';
 import type { Rng } from '@/generators/rng';
@@ -9,18 +9,22 @@ import { agrees, step, unitsFor } from './kit';
 
 const WEEKS = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
 
-/** The planning table: a line for each step, a column for each week. Nil is printed as a dash. */
+/** The planning table: a row for each week, so that it fits a phone. The first row holds the stock at hand. Nil is printed as a dash. */
 export function planningTable(caption: string, gross: readonly number[], p: PlanRows, onHand: number, scheduled?: readonly number[]): Table {
-  const lines: [string, readonly number[]][] = [
-    ['Gross requirement', gross],
-    ...(scheduled ? ([['On order, coming in', scheduled]] as [string, readonly number[]][]) : []),
-    ['Stock at the start', [onHand, ...p.stock.slice(0, -1)]],
-    ['Net requirement', p.net],
+  const cols: [string, readonly number[]][] = [
+    ['Gross need', gross],
+    ...(scheduled ? ([['On order', scheduled]] as [string, readonly number[]][]) : []),
+    ['Net need', p.net],
     ['Planned receipt', p.receipts],
-    ['Stock at the end', p.stock],
-    ['**Planned order**', p.releases],
+    ['Stock at end', p.stock],
+    ['Planned order', p.releases],
   ];
-  return { caption, head: ['Week', ...gross.map((_, i) => String(i + 1))], rows: lines.map(([h, xs]) => [h, ...xs.map((x) => (x === 0 ? '–' : h.startsWith('**') ? `**${count(x)}**` : count(x)))]) };
+  const cell = (h: string, x: number) => (x === 0 ? '–' : h === 'Planned order' ? `**${count(x)}**` : count(x));
+  return {
+    caption,
+    head: ['Week', ...cols.map(([h]) => h)],
+    rows: [['Start', ...cols.map(([h]) => (h === 'Stock at end' ? count(onHand) : '–'))], ...gross.map((_, i) => [String(i + 1), ...cols.map(([h, xs]) => cell(h, xs[i] as number))])],
+  };
 }
 
 function build(rng: Rng): DeskSheet | null {
@@ -63,7 +67,7 @@ function build(rng: Rng): DeskSheet | null {
       unitCheck('left', `${cap1(w.part)}: stock at the end of week 9`, part.stock.at(-1) as number, 'Stock + on order + packs − all needs.', (o) => stockPart + coming + (o.ordered ?? 0) - (o.need ?? 0)),
     ],
     answer: [
-      { text: `**(a) ${cap1(w.sub)}**\nThe lots of ${w.goods} are finished in weeks 5, 7 and 9, so assembly starts in weeks 4, 6 and 8. Needs: ${due.map((d) => `${count(d)} × ${a} = ${count(d * a)}`).join('; ')}.`, tables: [planningTable(`${cap1(w.sub)}: lead time ${leadSub} weeks, lot for lot`, grossSub, sub, stockSub)] },
+      { text: `**(a) ${cap1(w.sub)}**\nThe lots of ${w.goods} are finished in weeks 5, 7 and 9, so assembly starts in weeks 4, 6 and 8. Needs: ${due.map((d) => `${count(d)} × ${a} = ${count(d * a)}`).join('; ')}.\nEach row is a week here. You may as well let the weeks run across the top, with a line for each kind of figure.`, tables: [planningTable(`${cap1(w.sub)}: lead time ${leadSub} weeks, lot for lot`, grossSub, sub, stockSub)] },
       { text: `Planned orders together: ${sub.releases.filter((x) => x > 0).map(count).join(' + ')} = **${count(add(sub.releases))}**.` },
       { text: `**(b) ${cap1(w.part)}**\nThe planned orders of the ${w.sub}, × ${b}, are the gross requirement in the same weeks.`, tables: [planningTable(`${cap1(w.part)}: lead time one week, packs of ${count(pack)}`, grossPart, part, stockPart, scheduled)] },
       { text: `Gross requirement together: ${count(add(sub.releases))} × ${b} = **${count(add(grossPart))}**. At the end of week 9, **${count(part.stock.at(-1) as number)}** are left.` },

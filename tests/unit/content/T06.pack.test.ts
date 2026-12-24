@@ -26,4 +26,16 @@ describe('T06 topic pack', () => {
     // 1 + 2 + 4 over the gas spring; 1 + 3 over the armrests.
     expect(WAY).toBe(7);
   });
+
+  it('the planning tables run down the page: a row for each week, and at most seven columns', () => {
+    const tables = pack.lesson.flatMap((b) => ('table' in b && b.table ? [b.table] : []));
+    expect(tables).toHaveLength(2);
+    for (const t of tables) {
+      expect(t.head.length).toBeLessThanOrEqual(7);
+      expect(t.rows.map((r) => r[0])).toEqual(['Start', '1', '2', '3', '4', '5', '6', '7', '8']);
+    }
+    // Week 3 of the bases: 60 needed, 40 left, 20 missing, and the order for them two weeks before.
+    expect(tables[0]!.rows[3]).toEqual(['3', '60', '20', '20', '–', '80'].map((x, i) => (i === 5 ? `**${x}**` : x)));
+    expect(tables[0]!.rows[1]!.at(-1)).toBe('**20**');
+  });
 });

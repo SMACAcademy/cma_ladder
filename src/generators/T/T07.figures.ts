@@ -582,7 +582,7 @@ const setUpHours = figureTemplate({
     if (!got) return null;
     const { demand, batch, hours, rate, runs, work, set, make, room, missing } = got;
     return {
-      text: `${m.firm} makes three kinds of ${m.goods} on one machine, each in its economic batch. The machine is there for ${count(room)} hours a year. How many **hours are missing**, if all set-ups are counted?`,
+      text: `${m.firm} makes three kinds of ${m.goods} on one machine, each in batches of its own. The machine is there for ${count(room)} hours a year. How many **hours are missing**, if all set-ups are counted?`,
       tables: [table(['Kind', 'Demand a year', 'Batch', 'Set-up (hours)', 'Units an hour'], ['A', 'B', 'C'].map((k, i) => [k, count(at(demand, i)), count(at(batch, i)), String(at(hours, i)), String(at(rate, i))]))],
       hints: ['The machine needs hours for making and hours for set-ups.'],
       working: [
@@ -590,7 +590,7 @@ const setUpHours = figureTemplate({
         { title: 'Set-ups', text: `${runs.map((r, i) => `${count(r)} × ${at(hours, i)}`).join(' + ')} = ${count(set)} hours` },
         { title: 'Missing', text: `${count(make)} + ${count(set)} − ${count(room)} = ${count(missing)} hours` },
       ],
-      explanation: `Each batch is the best one by itself, but together they do not fit on the machine. Larger batches would save set-up hours, at the price of more stock.`,
+      explanation: `Each batch may suit its own product, but together they do not fit on the machine. Larger batches would save set-up hours, at the price of more stock.`,
       answer: missing,
       errors: [
         err(make + sum(hours) - room > 0 ? make + sum(hours) - room : set + make, make + sum(hours) - room > 0 ? 'Counted one set-up for each kind.' : 'Gave the whole need of hours.', make + sum(hours) - room > 0 ? `Each kind is set up many times a year, ${count(sum(runs))} times in all.` : `The machine has ${count(room)} hours.`, true),

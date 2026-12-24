@@ -34,7 +34,7 @@ const CASES: Case[] = [
   {
     firm: 'Dhanush Crackers', does: 'makes fireworks, nine tenths of which are sold in the four weeks before one festival', unit: 'Hours of filling', why: 'A rocket and a sparkler are very different pieces, but both need the hours of trained hands.',
     ways: [['Stock', 'Work goes on evenly from January, and the store fills up.', 'Stores for fireworks must be licensed and far from houses, so space is dear.'], ['Hiring', 'Helpers for packing can come for the last three months.', 'They may not do dangerous work without training.'], ['Shifting demand', 'Shows for weddings and sports events bring orders in other months.', 'These orders are few, compared with the festival.']],
-    fact: 'the law forbids night work and long shifts in filling sheds', out: 'Overtime in the filling sheds. Safety comes before the plan.',
+    fact: 'the licence of the works allows neither night work nor long shifts in the filling sheds', out: 'Overtime in the filling sheds. Safety comes before the plan.',
   },
   {
     firm: 'Vaigai Notebooks', does: 'makes 80 kinds of exercise books, with a peak in May before schools open', unit: 'Tonnes of paper', why: 'Thick and thin books use the same machines, and their weight shows the work better than their number.',

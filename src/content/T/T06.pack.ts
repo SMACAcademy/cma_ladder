@@ -41,18 +41,18 @@ export const BASES = planItem({ gross: FINAL.releases, onHand: STOCK.base, lead:
 export const CASTOR_NEED = BASES.releases.map((x) => x * 5);
 export const CASTORS = planItem({ gross: CASTOR_NEED, onHand: STOCK.castor, lead: LEAD.castor, lot: 200 });
 
-const planTable = (gross: readonly number[], p: ReturnType<typeof planItem>, onHand: number, caption: string) => ({
-  caption,
-  head: ['Week', ...WEEKS.map(String)],
-  rows: ([
-    ['Gross requirement', gross],
-    ['Stock at the start', [onHand, ...p.stock.slice(0, -1)]],
-    ['Net requirement', p.net],
-    ['Planned receipt', p.receipts],
-    ['Stock at the end', p.stock],
-    ['**Planned order**', p.releases],
-  ] as [string, readonly number[]][]).map(([h, xs]) => [h, ...xs.map((x) => (x === 0 ? '–' : h.startsWith('**') ? `**${n(x)}**` : n(x)))]),
-});
+/** One row for each week, so that the table fits a phone. The first row holds the stock at hand. */
+const planTable = (gross: readonly number[], p: ReturnType<typeof planItem>, onHand: number, caption: string) => {
+  const cell = (x: number | undefined) => (x ? n(x) : '–');
+  return {
+    caption,
+    head: ['Week', 'Gross need', 'Net need', 'Planned receipt', 'Stock at end', 'Planned order'],
+    rows: [
+      ['Start', '–', '–', '–', n(onHand), '–'],
+      ...WEEKS.map((w, i) => [String(w), cell(gross[i]), cell(p.net[i]), cell(p.receipts[i]), cell(p.stock[i]), p.releases[i] ? `**${n(p.releases[i])}**` : '–']),
+    ],
+  };
+};
 
 const drawing = productTree([
   { x: 150, level: 0, name: 'Chair' },
@@ -134,10 +134,11 @@ const lesson: LessonBlock[] = [
     type: 'example',
     title: 'Worked example: the planning table for bases',
     md: [
-      'The 180 chairs are due in three lots: 60 in week 4, 80 in week 6 and 40 in week 8. Assembly takes one week, so it starts in weeks 3, 5 and 7. **The bases must be there at that time.** This gives the first line of the table. Making bases takes two weeks.',
+      'The 180 chairs are due in three lots: 60 in week 4, 80 in week 6 and 40 in week 8. Assembly takes one week, so it starts in weeks 3, 5 and 7. **The bases must be there at that time.** This gives the gross requirement, in the first column of figures. Making bases takes two weeks.',
       '',
-      '**Read a column from top to bottom.** Week 3: 60 bases are needed, 40 are in stock, so 20 are missing. They must come in week 3.',
-      '**Then step back by the lead time.** For a receipt in week 3, the order goes out in week 3 − 2 = 1. This is the last line of the table.',
+      '**Read a row from left to right.** Week 3: 60 bases are needed, 40 are left from week 2, so 20 are missing. They must come in week 3.',
+      '**Then step back by the lead time.** For a receipt in week 3, the order goes out in week 3 − 2 = 1. It stands in the last column of row 1.',
+      'In books and in the exam, the weeks mostly run across the top, with one line for each kind of figure. The figures are the same.',
       '',
       `Together, ${BASES.releases.filter((x) => x > 0).join(' + ')} = ${n(BASES.releases.reduce((a, b) => a + b, 0))} bases are ordered. This is the net requirement found before, now with its dates. All figures are for the start of the week, and orders are made **lot for lot**: just what is missing.`,
     ].join('\n'),
@@ -148,7 +149,7 @@ const lesson: LessonBlock[] = [
     type: 'example',
     title: 'One level down, with lots of a fixed size',
     md: [
-      'The last line of the table for bases feeds the first line of the table for castors: 20 bases in week 1 need 100 castors in week 1, and so on. The supplier sends castors in packs of 200 and takes one week.',
+      'The planned orders of the bases are the need for castors: 20 bases in week 1 need 100 castors in week 1, and so on. The supplier sends castors in packs of 200 and takes one week.',
       '',
       'Week 3 needs 400, and 50 are left. **350 are missing, so two packs come: 400.** The 50 left over wait for the next lot. Whole packs keep some stock in the store, but they save orders.',
       '',
@@ -195,9 +196,9 @@ const cards = [
   card('c4', 'Why is stock taken off at each level?', 'A finished unit in stock already holds all its parts. So it saves them all.', '20 chairs hold 100 castors.', 'Taking off all stocks at the end, piece by piece.'),
   card('c5', 'Week of the planned order', 'Week of need − lead time.', 'Need in week 3, two weeks of work: order in week 1.', 'Counting forward.'),
   card('c5', 'Time from the first order to the finished product', 'The longest way through the tree, with the times along it added up.', `Chair 1 + base 2 + gas spring 4 = ${WAY} weeks.`, 'Adding the times of all parts.'),
-  card('c6', 'Lines of a planning table', 'Gross requirement, receipts on order, stock, net requirement, planned receipts, planned orders.', 'One column for each week.', 'Entering the order in the week of its receipt.'),
+  card('c6', 'Lines of a planning table', 'Gross requirement, receipts on order, stock, net requirement, planned receipts, planned orders.', 'On paper, weeks run across the top. On a phone, each week is a row.', 'Entering the order in the week of its receipt.'),
   card('c6', 'Lot for lot', 'Each order is for just what is missing. No stock is left, but each lot needs a set-up.', '20, 80 and 40 bases.', 'Using it when a set-up costs far more than some weeks of stock.'),
-  card('c6', 'What does the order line of a parent do?', 'Its planned orders, times the number for one unit, are the gross requirement of the part in the same week.', '20 bases started in week 1 need 100 castors in week 1.', 'Taking the week in which the parent is finished.'),
+  card('c6', 'What do the planned orders of a parent do?', 'Multiplied by the number for one unit, they are the gross requirement of the part in the same week.', '20 bases started in week 1 need 100 castors in week 1.', 'Taking the week in which the parent is finished.'),
   card('c7', 'Closed-loop MRP', 'MRP with a check of capacity and with feedback from the shop floor.', 'The press is short of 25 hours, so a lot moves to week 11.', 'Thinking that MRP checks hours by itself.'),
   card('c7', 'MRP II', 'Manufacturing resource planning: one plan for production, sales, purchasing, capacity and finance.', 'Cash for material in May, taken from the planned orders.', 'Taking it for a second run of MRP.'),
 ];
@@ -250,7 +251,7 @@ const written: WrittenQuestion[] = [
   {
     conceptId: 'c6',
     difficulty: 'complex',
-    text: 'Needs of the next three weeks: 100, 20 and 150 units. A set-up costs ₹ 600, and holding a unit costs ₹ 4 a week. The planner makes 120 units for weeks 1 and 2 together, and 150 in week 3. Is this better than lot for lot?',
+    text: 'Needs of the next three weeks: 100, 20 and 150 units. A set-up costs ₹ 600, and each unit carried over to the next week costs ₹ 4. The planner makes 120 units for weeks 1 and 2 together, and 150 in week 3. Is this better than lot for lot?',
     hints: ['What does one set-up less save, and what does the stock cost?'],
     working: 'One set-up less: ₹ 600. Stock: 20 units for one week = ₹ 80.',
     explanation: 'Yes, by ₹ 520. It pays to join a small need to the lot before it. To put week 3 into the same lot would cost 150 × 2 weeks × ₹ 4 = ₹ 1,200 and save only ₹ 600.',

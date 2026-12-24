@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { pack } from '@/content/T/T05.pack';
-import type { McqQuestion } from '@/content/types';
+import type { McqQuestion, TfQuestion } from '@/content/types';
 import { templates } from '@/generators/T/T05';
 import { build, cap, n, rs, templateSuite } from './C01.suite';
 import { intermediateChecks } from './C22.kit';
@@ -77,6 +77,25 @@ describe('T05 aggregate planning: templates', () => {
     }
     expect(level).toBeGreaterThan(40);
     expect(level).toBeLessThan(160);
+  });
+
+  it('a plan with one way is called pure, also when a subcontractor is that way', () => {
+    const facts: string[] = [];
+    for (let seed = 1; seed <= 200; seed++) {
+      const q = build<TfQuestion>(templates, 'T05.tf-pure-and-mixed', seed);
+      facts.push(`${q.prompt.text} ${q.answer}`);
+      expect(q.prompt.text).not.toMatch(/bought units on top/);
+    }
+    expect(facts.some((x) => /some stock and some bought units is a mixed plan.* true/s.test(x))).toBe(true);
+    expect(facts.some((x) => /some stock and some bought units is a pure plan.* false/s.test(x))).toBe(true);
+    const q = build<McqQuestion>(templates, 'T05.steady-floor-and-subcontractor', 1);
+    expect(q.prompt.text).not.toMatch(/mix/);
+    const cards = pack.cards.map((c) => JSON.stringify(c)).join('\n');
+    expect(cards).toMatch(/stock alone, changes of staff alone, overtime alone or a subcontractor alone/);
+  });
+
+  it('level or follow: each wrong option names the step that was left out', () => {
+    for (let seed = 1; seed <= 100; seed++) expect(JSON.stringify(build<McqQuestion>(templates, 'T05.level-or-follow', seed))).not.toMatch(/Did not carry all costs/);
   });
 
   it('level output in the stock questions meets the demand of the year', () => {

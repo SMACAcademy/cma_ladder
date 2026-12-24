@@ -111,7 +111,7 @@ const lesson: LessonBlock[] = [
       '**The plain formula**',
       '**EBQ = √(2 × demand of a year × cost of a set-up ÷ cost of holding a unit for a year)**',
       '',
-      'It supposes even demand and a batch that comes into the store all at once. It is the sister of the economic order quantity: the set-up takes the place of the order.',
+      'It supposes even demand and a batch that comes into the store all at once. It is the sister of the economic order quantity: the set-up takes the place of the order. Other books call it economic lot size, economic production quantity or economic run length.',
     ].join('\n'),
   },
   {
@@ -122,7 +122,7 @@ const lesson: LessonBlock[] = [
       '',
       `EBQ = √(2 × ${n(YEAR)} × ${n(PLAIN.setUp)} ÷ ${PLAIN.hold}) = √${n(FIRST * FIRST)} = **${n(FIRST)} mugs**.`,
       '',
-      `The table proves it. On average, half a batch is in stock. At ${n(FIRST)} mugs, both costs are **equal**. Half and twice this size cost a quarter more.`,
+      `The table shows it. On average, half a batch is in stock. At ${n(FIRST)} mugs, both costs are **equal**. Half and twice this size cost a quarter more.`,
     ].join('\n'),
     table: {
       head: ['Batch', 'Runs a year', 'Set-ups', 'Stock', 'Together'],
@@ -263,7 +263,7 @@ const written: WrittenQuestion[] = [
   {
     conceptId: 'c7',
     difficulty: 'complex',
-    text: 'The EBQ is 1,000 units. Set-ups and stock then cost ₹ 20,000 a year. For lots of 2,000, the supplier of the material gives a rebate of ₹ 0.40 a unit. Yearly demand is 15,000 units. Should the batch be doubled?',
+    text: 'The EBQ is 1,000 units. Set-ups and stock then cost ₹ 20,000 a year. For lots of 2,000, the supplier of the material gives a rebate of ₹ 0.40 a unit. Holding a unit costs the same as before. Yearly demand is 15,000 units. Should the batch be doubled?',
     hints: ['What do set-ups and stock cost at twice the best size?'],
     working: 'At 2,000: ₹ 10,000 × ½ + ₹ 10,000 × 2 = ₹ 25,000, so ₹ 5,000 more. Rebate: 15,000 × ₹ 0.40 = ₹ 6,000.',
     explanation: 'Yes, it saves ₹ 1,000 a year. The rebate is a third cost that changes with the batch, and the formula alone does not see it.',
@@ -300,7 +300,7 @@ const ladder = [
 
 const glossary = [
   { term: 'Batch', definition: 'A number of equal units made in one go after a single set-up; also called a lot.' },
-  { term: 'Economic batch quantity', definition: 'The batch at which set-ups and stock together cost least; EBQ for short.' },
+  { term: 'Economic batch quantity', definition: 'The batch at which set-ups and stock together cost least; EBQ for short. Other names: economic lot size, economic manufacturing or production quantity, economic run length.' },
   { term: 'Set-up', definition: 'Getting a machine ready for another product: tools, cleaning, trial pieces.' },
   { term: 'Holding cost', definition: 'What it costs to keep a unit in stock for a span of time; also called carrying cost.' },
   { term: 'Gradual receipt', definition: 'Goods that go into the store day by day while the batch is being made.' },

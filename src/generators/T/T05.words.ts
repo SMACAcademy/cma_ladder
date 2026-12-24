@@ -128,12 +128,12 @@ const MIX_FACTS: Fact[] = [
   fact('Services often have to follow demand.', 'Services can easily follow a level plan with stock.', 'A bus seat or a hospital bed that is empty today cannot be kept for tomorrow.'),
   fact('A mixed plan is often cheaper than a pure one.', 'A mixed plan is dearer than any pure plan, as it adds up the costs of both.', 'It can use the first and cheapest units of each way and leave the dear ones.'),
   fact('Under a level plan, workers have steady employment.', 'Under a level plan, workers are hired and laid off each quarter.', 'The same output in each period needs the same people.'),
-  fact('A pure plan changes only one thing to meet the swings of demand.', 'A pure plan is a plan for pure goods such as chemicals.', 'Either stock alone or output alone takes up the swings.'),
+  fact('A pure plan uses only one way to meet the swings of demand.', 'A pure plan is a plan for pure goods such as chemicals.', 'Stock alone, changes of staff alone or a subcontractor alone takes up the swings.'),
   fact('With high storage cost and cheap hiring, following demand tends to win.', 'With high storage cost and cheap hiring, level output tends to win.', 'Level output needs much stock, which is dear in this case.'),
   fact('With dear changes of output and cheap storage, level output tends to win.', 'With dear changes of output and cheap storage, following demand tends to win.', 'The level plan changes output once at most and leans on the store.'),
   fact('Even demand makes the level plan and the plan that follows demand alike.', 'Even demand makes the level plan far dearer than the plan that follows demand.', 'If demand is the same in each period, both plans make the same quantity.'),
   fact('Level output of 10 units a day gives different totals in months of different length.', 'Level output of 10 units a day gives the same total in each month.', 'A month of 22 working days turns out 220 units, and one of 18 days 180.'),
-  fact('A steady floor of own output with bought units on top is a mixed plan.', 'A steady floor of own output with bought units on top is a pure level plan.', 'Two ways are used: even output of the works, and a subcontractor for the swings.'),
+  fact('A plan that meets one peak with some stock and some bought units is a mixed plan.', 'A plan that meets one peak with some stock and some bought units is a pure plan.', 'Two ways share the swing: the store and a subcontractor.'),
 ];
 
 const ADVICE: Scene[] = [
@@ -144,13 +144,13 @@ const ADVICE: Scene[] = [
     why: 'Stock works only for goods that keep. Longer hours, helpers for some weeks or other kitchens are the ways left here.',
   },
   {
-    stem: 'Two plans make the same 40,000 units in a year with the same staff costs for each unit. One adds the material cost of ₹ 60 a unit to the comparison, the other leaves it out. Does this change the choice?',
+    stem: 'Two plans make the same 40,000 units in a year. Material costs ₹ 60 a unit in both. The planner has compared the plans without this cost and now wonders whether to add it. Would that change the choice?',
     correct: 'No, as it adds the same ₹ 24 lakh to both plans',
     wrong: [err('Yes, material is by far the largest cost', 'Went by size.', 'Only a difference between the plans can change the choice.', true), err('Yes, as the plans hold different amounts of stock', 'Mixed up material cost and holding cost.', 'The cost of holding stock is counted apart, at its own rate.'), err('No, as material is a fixed cost', 'Gave a wrong reason.', 'Material varies with output. It is the same here because output is.')],
     why: 'Costs that are equal in all plans cancel out. Changes of output, stock, shortages and extra prices decide.',
   },
   {
-    stem: 'Overtime costs ₹ 40 more for a unit. Making the unit in the month before and storing it costs ₹ 15 a month. Overtime is needed in June, and April has free hours. May has none. What is cheaper?',
+    stem: 'Overtime costs ₹ 40 more for a unit. Storing a unit costs ₹ 15 a month. Overtime is needed in June, and April has free hours. May has none. What is cheaper?',
     correct: 'To make it in April, as two months of storing cost ₹ 30',
     wrong: [err('Overtime, as goods made in April cost money for storing', 'Stopped before comparing.', 'Storing costs ₹ 30 and overtime ₹ 40.', true), err('Overtime, as three months of storing cost ₹ 45', 'Counted April, May and June.', 'From April to June, the unit waits for two months.'), err('Both cost the same', 'Did not work out the cost of storing.', 'It is ₹ 30 against ₹ 40.')],
     why: 'A unit may be made early as long as storing costs less than the extra price of overtime: here for up to two months.',
@@ -169,7 +169,7 @@ const ADVICE: Scene[] = [
   },
   {
     stem: 'A plan says that the works needs 7.4 workers in one month and 8.3 in the next, with 7 people employed now. Hiring is dear. What is the sensible reading?',
-    correct: 'One or two hires, with some overtime for the rest',
+    correct: 'One hire, with some overtime for the rest',
     wrong: [err('Hire 0.4 of a worker now and 0.9 next month', 'Read the figures by the letter.', 'People come whole, unless part-time staff can be found.', true), err('Hire 8 workers, as each figure is rounded up', 'Added needs instead of comparing them with the staff.', 'Seven people are there already.'), err('Hire nobody, as decimals show that the plan is wrong', 'Took a decimal for a mistake.', 'Hours needed divided by hours a worker gives seldom comes out even.')],
     why: 'The figure shows the work to be done. Whole people and some extra hours are fitted to it. This is a mixed plan.',
   },

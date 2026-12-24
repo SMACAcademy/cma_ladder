@@ -49,7 +49,7 @@ const inputs = classifyTemplate<Source>({
   items: [
     item('“250 tricycles are to be ready in week 18.”', 'master', 'output', 'A finished product, its number and its week.'),
     item('“Model A: 80 in week 5, none in week 6, 120 in week 7.”', 'master', 'stock', 'Finished products are listed week by week.'),
-    item('“The order of the school board for 400 desks is to be delivered in week 30.”', 'master', 'bill', 'What customers are to get, and when, starts the whole planning.'),
+    item('“Week 30: 400 desks for the school board are to be ready.”', 'master', 'bill', 'It names the finished product, the number and the week. The whole planning starts from there.'),
     item('“Each table takes 4 legs, 1 top and 16 screws.”', 'bill', 'stock', 'What goes into one unit is told.'),
     item('“A wheel set stands one level below the tricycle and holds 20 spokes.”', 'bill', 'master', 'Levels and quantities make up the product tree.'),
     item('“A litre of paint takes 0.4 kg of pigment.”', 'bill', 'output', 'A recipe is a bill of materials as well.'),
@@ -58,7 +58,7 @@ const inputs = classifyTemplate<Source>({
     item('“500 washers were ordered last week and will come on Monday.”', 'stock', 'output', 'Units on order from earlier weeks belong to the records.'),
     item('“Order 760 spokes in week 9, for use in week 12.”', 'output', 'stock', 'What to order, how much and when: this is what the plan is for.'),
     item('“Move the order for coils forward by a week.”', 'output', 'master', 'When something changes, the plan proposes new dates.'),
-    item('“Start a lot of 180 drawers in week 4.”', 'output', 'bill', 'An order to the works’ own shop is a result of the plan.'),
+    item('“Start a lot of 180 drawers for the desks in week 4.”', 'output', 'bill', 'An order to the works’ own shop is a result of the plan.'),
   ],
 });
 
@@ -99,7 +99,7 @@ const USE_FACTS: Fact[] = [
   fact('MRP helps to give notice to suppliers of what will be needed in later weeks.', 'MRP keeps later needs secret from everybody, suppliers included.', 'The planned orders of coming weeks can be shown to them in good time.'),
   fact('Too frequent changes of the plan make work in the shop restless.', 'Frequent changes of the plan have no effect on the shop.', 'Many firms keep the next few weeks frozen for this reason.'),
   fact('Long lead times put in “to be safe” raise the stock.', 'Long lead times put in “to be safe” lower the stock.', 'Orders go out too early, and the parts wait in the store.'),
-  fact('Safety stock is kept mostly for finished goods and spare parts.', 'Safety stock is kept mostly for sub-assemblies whose need can be worked out.', 'Uncertain is what customers will ask for. The need for parts follows from the plan.'),
+  fact('With MRP, safety stock is needed mainly for finished goods and spare parts.', 'With MRP, safety stock is needed mainly for sub-assemblies whose need can be worked out.', 'Uncertain is what customers will ask for. The need for parts follows from the plan.'),
   fact('MRP supposes that the lead times in its records are right.', 'MRP finds out the true lead times by itself.', 'If a supplier takes four weeks instead of two, the parts come too late, although the plan looks fine.'),
   fact('MRP shows early which orders have to be hurried or put off.', 'MRP tells about a missing part only when the machine stands still.', 'The planning table looks weeks ahead, so there is time to act.'),
   fact('MRP can plan both parts that are bought and parts that are made.', 'MRP can plan only parts that are bought.', 'For the plan, both have a need, a stock and a lead time.'),
@@ -175,7 +175,7 @@ const ADVICE: Scene[] = [
     why: 'The order is put in as a trial. The system works out parts, dates and hours, and turns them into rupees for each month.',
   },
   {
-    stem: 'A works planned 100 units of a part in each week and got 80 a week from the machine, for a month. The plan was never told. What is the state of the plan?',
+    stem: 'A works planned 100 units of a part in each week and got 80 a week from the machine, for four weeks. The plan was never told. What is the state of the plan?',
     correct: 'It counts on 80 units that do not exist',
     wrong: [err('It is right, as a plan shows what should be', 'Took the wish for the fact.', 'Next month’s orders are worked out from a stock that is not there.', true), err('It is wrong by 20 units', 'Counted one week only.', 'The gap of 20 a week has gone on for four weeks.'), err('It has put itself right by now', 'Expected the loop to close without a report.', 'Someone has to report what was made.')],
     why: 'Four weeks × 20 units = 80. In a closed loop, actual output is reported, and the plan is corrected each week.',

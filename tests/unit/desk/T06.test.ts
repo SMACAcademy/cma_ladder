@@ -12,20 +12,31 @@ describe('answers hold together over many seeds', () => {
   it('weeks: each printed table balances, week by week, and orders stand a lead time before their receipts', () => {
     sweep(unit(1), (s) => {
       for (const [part, lead] of [[0, 2], [2, 1]] as const) {
-        const t = Object.fromEntries(s.answer[part]!.tables![0]!.rows.map((r) => [r[0]!.replace(/\*/g, ''), r.slice(1).map(num)]));
-        const line = (k: string) => t[k] ?? Array.from({ length: 9 }, () => 0);
-        for (let i = 0; i < 9; i++) {
-          const before = line('Stock at the start')[i]! + line('On order, coming in')[i]! - line('Gross requirement')[i]!;
-          expect(line('Net requirement')[i]!).toBe(Math.max(0, -before));
-          expect(line('Stock at the end')[i]!).toBe(before + line('Planned receipt')[i]!);
-          expect(line('Stock at the end')[i]!).toBeGreaterThanOrEqual(0);
-          if (i >= lead) expect(line('Planned order')[i - lead]!).toBe(line('Planned receipt')[i]!);
-          else expect(line('Planned receipt')[i]!).toBe(0);
-          if (i > 0) expect(line('Stock at the start')[i]!).toBe(line('Stock at the end')[i - 1]!);
+        const t = s.answer[part]!.tables![0]!;
+        expect(t.rows.map((r) => r[0])).toEqual(['Start', '1', '2', '3', '4', '5', '6', '7', '8', '9']);
+        // Row 0 is the stock at hand, row i is week i.
+        const at = (k: string, i: number) => (t.head.includes(k) ? num(t.rows[i]![t.head.indexOf(k)]!) : 0);
+        for (let i = 1; i <= 9; i++) {
+          const before = at('Stock at end', i - 1) + at('On order', i) - at('Gross need', i);
+          expect(at('Net need', i)).toBe(Math.max(0, -before));
+          expect(at('Stock at end', i)).toBe(before + at('Planned receipt', i));
+          expect(at('Stock at end', i)).toBeGreaterThanOrEqual(0);
+          if (i > lead) expect(at('Planned order', i - lead)).toBe(at('Planned receipt', i));
+          else expect(at('Planned receipt', i)).toBe(0);
         }
+        if (part === 2) expect(values(s).left!).toBe(at('Stock at end', 9));
       }
-      expect(values(s).left!).toBe(num(s.answer[2]!.tables![0]!.rows.at(-2)!.at(-1)!));
     });
+  });
+
+  it('no table has more than seven columns, so each one can be read on a phone', () => {
+    for (const u of units) sweep(u, (s) => {
+      for (const t of [...(s.prompt.tables ?? []), ...s.answer.flatMap((p) => p.tables ?? [])]) expect(t.head.length).toBeLessThanOrEqual(7);
+    });
+  });
+
+  it('two planning tables over nine weeks are the work of a whole question', () => {
+    expect(units.map((u) => u.marks)).toEqual([14, 7, 7, 7]);
   });
 
   it('tree: the earlier of the two orders is the one that is late, and both kinds occur', () => {

@@ -109,6 +109,7 @@ const safeStart = figureTemplate({
     return {
       text: `${m.firm} wants to make its ${m.goods} at an even rate of ${count(r)} units a quarter, all year. What is the **smallest opening stock** with which no customer has to wait?`,
       tables: [demandTable(QUARTERS, demand)],
+      conventions: ['Output and demand are compared at the end of each quarter.'],
       hints: ['Start with no stock and add up output less demand, quarter by quarter.'],
       working: [
         { title: 'Stock without an opening stock', text: bare.map((s, i) => `${QUARTERS[i]} ${minus(s)}`).join(', ') },
@@ -372,7 +373,7 @@ const floorAndBuy = figureTemplate({
     if (!distinct(demand) || bought < 800) return null;
     const answer = (before - low) * down + bought * extra;
     return {
-      text: `${m.firm} mixes two ways of planning. In each quarter it makes only as many ${m.goods} as the **weakest quarter** needs, and buys the rest from a subcontractor. This year it made ${count(before)} units a quarter. Cutting output costs ${rupees(down)} once for each unit less in a quarter. A bought unit costs ${rupees(extra)} more than one made in the works. What does this plan cost in a year **beyond the regular cost** of the goods?`,
+      text: `${m.firm} lets a subcontractor take all the swings of demand. In each quarter the firm makes only as many ${m.goods} as the **weakest quarter** needs, and buys the rest. This year it made ${count(before)} units a quarter. Cutting output costs ${rupees(down)} once for each unit less in a quarter. A bought unit costs ${rupees(extra)} more than one made in the works. What does this plan cost in a year **beyond the regular cost** of the goods?`,
       tables: [demandTable(QUARTERS, demand)],
       conventions: ['No stock is held.'],
       hints: ['How often is output changed?', 'How many units are bought in the year?'],
@@ -388,7 +389,7 @@ const floorAndBuy = figureTemplate({
         err((before - low) * down * 4 + bought * extra, 'Charged the cut in each of the four quarters.', 'After the first quarter, output stays where it is.'),
         err(sum(demand) * extra + (before - low) * down, 'Charged the extra price on all units.', `Only the ${count(bought)} bought units cost more.`),
         err((Math.max(...demand) - low) * extra + (before - low) * down, 'Bought for the strongest quarter only.', 'All quarters above the weakest one need bought units.'),
-        err((before - low) * down, 'Left out the extra price of the bought units.', 'They are the larger part of the cost.'),
+        err((before - low) * down, 'Left out the extra price of the bought units.', `Each of them costs ${rupees(extra)} more than an own one.`),
       ],
     };
   },
@@ -424,7 +425,14 @@ const levelOrChase = computedTextTemplate({
     const stocks = closingStocks(level(r), demand);
     const c = changes(demand, before);
     const [right, other] = [say(lev.total, fol.total), say(fol.total, lev.total)];
-    const slips = [say(lev.hold, short), say(lev.hold, fol.total), say(lev.total, fol.total + sum(stocks))].filter((x, i, xs) => x !== right && x !== other && xs.indexOf(x) === i);
+    const turned = { ...rates, up: rates.down, down: rates.up };
+    const outOf = `Output has to leave the ${count(before)} units of this year in either plan.`;
+    const slips = ([
+      [say(lev.hold, short), 'Left out the change of output at the start of the year, in both plans.', outOf],
+      [say(lev.hold, fol.total), 'Left out the change of output at the start of the level plan.', outOf],
+      [say(lev.total, short), 'Began the plan that follows demand with the first quarter.', outOf],
+      [say(planCost(level(r), demand, turned, before).total, planCost(demand, demand, turned, before).total), 'Exchanged the costs of a rise and of a cut.', `A rise costs ${rupees(rates.up)} a unit and a cut ${rupees(rates.down)}.`],
+    ] as [string, string, string][]).filter(([x], i, xs) => x !== right && x !== other && xs.findIndex(([y]) => y === x) === i);
     if (slips.length < 2) return null;
     const firstStep = r > before ? `${count(r - before)} × ${rupees(rates.up)}` : `${count(before - r)} × ${rupees(rates.down)}`;
     return {
@@ -440,9 +448,9 @@ const levelOrChase = computedTextTemplate({
       explanation: `Level output costs ${rupees(lev.total)} beyond the regular cost, and following demand ${rupees(fol.total)}.`,
       correct: right,
       errors: [
-        err(at(slips, 0), slips[0] === say(lev.hold, short) ? 'Left out the change of output at the start of the year, in both plans.' : 'Left out the change of output at the start of the level plan.', `Output has to leave the ${count(before)} units of this year in either plan.`, true),
+        err(...at(slips, 0), true),
         err(other, 'Mixed up the two totals.', 'The plan with the lower total is the better one.'),
-        err(at(slips, 1), 'Did not carry all costs of both plans.', 'Changes of output and stock have to be counted in full.'),
+        err(...at(slips, 1)),
       ],
     };
   },

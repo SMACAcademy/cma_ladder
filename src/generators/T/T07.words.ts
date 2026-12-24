@@ -52,9 +52,9 @@ const assumptions = classifyTemplate<Broken>({
   items: [
     item('Three quarters of all woollen caps are sold from November to January.', 'even', 'keep', 'Demand comes in a season.'),
     item('A maker of face masks never knows whether next month brings 500 orders or 50,000.', 'even', 'room', 'Demand can hardly be foreseen.'),
-    item('Orders for exam booklets come twice a year, all in one week.', 'even', 'once', 'Demand comes in two lumps.'),
+    item('Orders for exam booklets come twice a year, each time within one week.', 'even', 'once', 'Demand comes in two lumps.'),
     item('Paneer turns sour after eight days, but the economic batch would last for twenty.', 'keep', 'even', 'The goods spoil long before the batch is sold.'),
-    item('Phone covers for a model are worthless as soon as the next model is out.', 'keep', 'even', 'Goods that go out of fashion lose their value in the store.'),
+    item('Rubber seals turn hard after a year on the shelf, but the batch of the formula would last for three.', 'keep', 'even', 'Two thirds of the batch would be useless before they are sold.'),
     item('A vaccine may be used for only six months after it has been filled.', 'keep', 'room', 'Shelf life sets a limit to the batch.'),
     item('A glue loses its strength after ten weeks on the shelf.', 'keep', 'once', 'The goods age while they wait.'),
     item('A press turns out 600 lids a day for a lot of 9,000, and each evening the lids go into the store.', 'once', 'room', 'The lot comes in over 15 days, and some of it is sold in the meantime.'),
@@ -150,7 +150,7 @@ const ADVICE: Scene[] = [
   },
   {
     stem: 'A maker of heaters sells 900 a month in winter and 100 in summer. The yearly figure goes into the formula and gives 1,200. What is the danger?',
-    correct: 'In summer, a batch would last for a year',
+    correct: 'At the pace of summer, a batch would last for a year',
     wrong: [err('In winter, the batch would be far too large', 'Looked at the wrong season.', 'In winter, 1,200 units are sold in little more than a month.', true), err('None, as the yearly figure is right', 'Trusted an average.', 'No month sells the average.'), err('The set-up cost is counted twice', 'Looked for an error in the formula.', 'The formula is right for even demand. Here demand is not even.')],
     why: '1,200 ÷ 100 = 12 months. For demand with a season, batches are planned month by month, or worked out for each season.',
   },
