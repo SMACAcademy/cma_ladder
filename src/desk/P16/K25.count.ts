@@ -6,9 +6,9 @@ import { agrees, allText, at, grab, inr, num, patient, pickFirm, plainCheck, rat
 
 const CASES = [
   { goods: 'school bags', one: 'bag', parts: [['Cloth', 'metres', 'metre'], ['Zips', 'pieces', 'piece']] },
-  { goods: 'garden chairs', one: 'chair', parts: [['Steel tube', 'metres', 'metre'], ['Rubber feet', 'pieces', 'piece']] },
-  { goods: 'table lamps', one: 'lamp', parts: [['Cable', 'metres', 'metre'], ['Switches', 'pieces', 'piece']] },
-  { goods: 'door locks', one: 'lock', parts: [['Brass', 'kg', 'kg'], ['Springs', 'pieces', 'piece']] },
+  { goods: 'garden chairs', one: 'chair', parts: [['Steel tube', 'metres', 'metre'], ['End caps', 'pieces', 'piece']] },
+  { goods: 'table lamps', one: 'lamp', parts: [['Cable', 'metres', 'metre'], ['Rubber feet', 'pieces', 'piece']] },
+  { goods: 'picture frames', one: 'frame', parts: [['Wooden strip', 'metres', 'metre'], ['Hooks', 'pieces', 'piece']] },
   { goods: 'raincoats', one: 'coat', parts: [['Fabric', 'metres', 'metre'], ['Buttons', 'pieces', 'piece']] },
 ] as const;
 
@@ -105,7 +105,7 @@ function build(rng: Rng): DeskSheet | null {
       {
         text: [
           '**(d) Answers**',
-          '1. **To the storekeeper:** gaps do not even out here. The books only take out what the bill says, and nothing in them brings missing material back. Each month adds to the gap until a count stops it.',
+          `1. **To the storekeeper:** gaps do not even out here. The books only take out what the bill says, and nothing in them brings missing material back. ${p.steady || q.steady ? `The gap in ${lower((p.steady ? p : q).name)}${p.steady && q.steady ? ` and in ${lower(q.name)}` : ''} grows with each unit until the bill is right.` : 'What was lost in July would stay in the books as stock until a count takes it out.'}`,
           p.steady && q.steady
             ? '2. **To the accountant:** this is right here, as both gaps go with the output. But it needs proof each time. A sudden gap must never be put into the bill.'
             : p.steady || q.steady

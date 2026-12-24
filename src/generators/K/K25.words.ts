@@ -94,12 +94,12 @@ const terms = matchTemplate({
 
 const POINTS: Fact[] = [
   fact('Backflush accounting keeps no work in progress account.', 'Backflush accounting keeps a work in progress account for each department.', 'Units on the line are not followed. Their material stays in the material account or is not booked at all.'),
-  fact('The later the trigger point, the fewer accounts the books need.', 'The later the trigger point, the more accounts the books need.', 'With the sale as the only point, no stock account is left.'),
+  fact('Of all choices, the sale as the only trigger point needs the fewest accounts.', 'Of all choices, the sale as the only trigger point needs the most accounts.', 'With the sale as the only point, no stock account is left.'),
   fact('With the sale as the only trigger point, finished goods in the warehouse do not appear in the books.', 'With the sale as the only trigger point, finished goods in the warehouse appear at material cost.', 'Not even their material has been booked.'),
   fact('With purchase and sale as trigger points, unsold finished units stand at material cost.', 'With purchase and sale as trigger points, unsold finished units stand at full standard cost.', 'Conversion cost joins the goods only when they are sold.'),
   fact('With purchase and completion as trigger points, finished units stand at full standard cost.', 'With purchase and completion as trigger points, finished units stand at material cost.', 'Labour and overhead are charged to them when they are finished.'),
   fact('If completion is the only trigger point, a delivery of parts makes no entry in the cost books.', 'If completion is the only trigger point, a delivery of parts is debited to a material account.', 'Suppliers are credited when the units that hold the parts are finished.'),
-  fact('If no stock of any kind is left at the end, all choices of trigger points give the same cost of goods sold.', 'Even if no stock is left at the end, each choice of trigger points gives another cost of goods sold.', 'The choices differ only in what they keep in stock.'),
+  fact('If there is no stock at the start and none at the end, all choices of trigger points give the same cost of goods sold.', 'Even if there is no stock at the start and none at the end, each choice of trigger points gives another cost of goods sold.', 'The choices differ only in what they keep in stock.'),
   fact('With the sale as the point for conversion cost, making more units for the warehouse does not raise the profit.', 'With the sale as the point for conversion cost, making more units for the warehouse raises the profit.', 'No labour or overhead can be parked in unsold units.'),
   fact('With completion as a trigger point, making more units for the warehouse can still raise the profit.', 'With completion as a trigger point, making more units for the warehouse can never raise the profit.', 'Finished units take a share of the overhead with them into the stock.'),
   fact('Actual labour and overhead are booked as they arise, in every choice of trigger points.', 'Actual labour and overhead are booked only at the last trigger point.', 'Wages and bills are paid through the month. What waits is the charge to the goods.'),
@@ -111,8 +111,8 @@ const pointThree = statementsTemplate({ id: 'K25.three-statements-trigger-points
 
 const HIDDEN: Fact[] = [
   fact('Backflush books do not tell at which stage of the work a unit is.', 'Backflush books tell at which stage of the work each unit is.', 'No entry is made between the store and the end of the line.'),
-  fact('If parts are stolen and nobody reports it, backflush books show too much stock.', 'If parts are stolen, backflush books show it at once.', 'The books take out only what the good output calls for.'),
-  fact('Scrap that nobody reports leaves the stock in the books too high.', 'Scrap that nobody reports leaves the stock in the books too low.', 'The material was used up, but no finished unit called for it.'),
+  fact('If parts are stolen and nobody reports it, the material account shows too much stock.', 'If parts are stolen and nobody reports it, the material account still shows the right stock.', 'The books take out only what the good output calls for.'),
+  fact('Scrap that nobody reports leaves the balance of the material account too high.', 'Scrap that nobody reports leaves the balance of the material account too low.', 'The material was used up, but no finished unit called for it.'),
   fact('A wrong bill of materials puts an error into every unit that is finished.', 'A wrong bill of materials evens out as more units are finished.', 'The same wrong quantity is taken out again and again.'),
   fact('A wrong count of finished units makes the use of material wrong as well.', 'A wrong count of finished units leaves the use of material right.', 'The use is worked out as units × quantity in the bill.'),
   fact('With backflush accounting, regular counts of the stock become more important.', 'With backflush accounting, counts of the stock are no longer needed.', 'They are the only sight of real use that is left.'),
@@ -128,7 +128,7 @@ const hidden = factTemplate({ id: 'K25.true-what-the-books-hide', conceptId: 'c6
 const SCENES: Scene[] = [
   {
     stem: 'A maker of heaters changed to backflush accounting with the sale as its only trigger point. All year it sold what it made in the same week. Now it builds heaters for the winter, and 30,000 of them wait in the warehouse. The bank asks for a list of the stock. What should the accountant do?',
-    correct: 'Count the heaters, value them at full cost for the bank, and make completion a trigger point again',
+    correct: 'Count the heaters, value them at full cost for the bank, and make completion a trigger point',
     wrong: [
       err('Tell the bank that there is no stock, since the books have no account for it', 'Took the books for the warehouse.', 'The heaters are there. Only the entry is missing.', true),
       err('Send the bank a list at selling price, since these heaters will be sold in winter', 'Showed profit that is not yet earned.', 'Stock is valued at cost, unless it would bring less.'),
@@ -181,7 +181,7 @@ const SCENES: Scene[] = [
     correct: 'The simple books came before the small stocks on which they rest',
     wrong: [
       err('Nothing, as the books show no stock of parts any more', 'Mistook an empty account for an empty store.', 'The parts and the debts to suppliers are there and are not shown.', true),
-      err('The suppliers deliver too seldom for a works with such simple books', 'Blamed the suppliers for the choice of books.', 'Books should follow the flow of goods, not the other way round.'),
+      err('The standard cost must be out of date, since the stock of parts did not fall', 'Looked for the fault in a figure that nobody questioned.', 'A better standard would not bring the parts into the books.'),
       err('The firm should have made the sale its trigger point from the start', 'Went still further in the wrong direction.', 'Then even less of the stock would be seen.'),
     ],
     why: 'Backflush accounting is a result of quick flow, not a way to it. Until deliveries are frequent, the purchase should be a trigger point.',

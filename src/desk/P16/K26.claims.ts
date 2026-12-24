@@ -44,7 +44,7 @@ function build(rng: Rng): DeskSheet | null {
 
   return {
     prompt: {
-      text: `${pickFirm(rng)} in a large city ${w.doing}, ${num(n)} a year. It compares itself with a benchmarking partner in a small town, whose work is as good. Both work out their costs by the same rules.\n\nTwo offers are on the table. They can be taken alone or together:\n- **Learn from the partner.** Training and a new program cost ${inr(ka)} a year. The team is sure that ${s}% of the extra minutes that come from the way of working would then be saved, for each kind of ${w.one}.\n- **Move the desk to the small town.** A minute would then cost as much as at the partner’s. Rent, travel and the line to the head office cost ${inr(kb)} a year more.\n\nThe director says: “The partner is ${rate(gap)} cheaper for ${an} ${w.one}. If we copy it, we save ${rate(gap)} on each of our ${w.many}.”\n\n(a) Split the gap for ${an} ${w.one} into the parts that come from the mix of cases, from pay, and from the way of working.\n(b) What would each offer bring in a year, and what both together?\n(c) Advise the firm, and answer the director.`,
+      text: `${pickFirm(rng)} in a large city ${w.doing}, ${num(n)} a year. It compares itself with a benchmarking partner in a small town, whose work is as good. Both work out their costs by the same rules.\n\nTwo offers are on the table. They can be taken alone or together:\n- **Learn from the partner.** Training and a new program cost ${inr(ka)} a year. The team is sure that ${s}% of the extra minutes that come from the way of working would then be saved, for each kind of ${w.one}.\n- **Move this work to the small town.** A minute would then cost as much as at the partner’s. Rent, travel and the line to the head office cost ${inr(kb)} a year more.\n\nThe director says: “The partner is ${rate(gap)} cheaper for ${an} ${w.one}. If we copy it, we save ${rate(gap)} on each of our ${w.many}.”\n\n(a) Split the gap for ${an} ${w.one} into the parts that come from the mix of cases, from pay, and from the way of working.\n(b) What would each offer bring in a year, and what both together?\n(c) Advise the firm, and answer the director.`,
       tables: [
         {
           head: ['Particulars', 'Firm', 'Partner'],
@@ -117,7 +117,7 @@ function build(rng: Rng): DeskSheet | null {
             : which === 1
               ? `1. **Learn from the partner, and stay in the city.** This brings ${say(gA)} a year. Moving alone would bring ${say(gB)}, and both together ${say(gBoth)}.`
               : which === 2
-                ? `1. **Move the desk, and leave the program.** This brings ${say(gB)} a year. Learning alone would bring ${say(gA)}, and both together ${say(gBoth)}.`
+                ? `1. **Move the work, and leave the program.** This brings ${say(gB)} a year. Learning alone would bring ${say(gA)}, and both together ${say(gBoth)}.`
                 : `1. **Take both offers.** Together they bring ${say(gBoth)} a year, against ${say(gA)} by learning alone and ${say(gB)} by moving alone.`,
           `2. **To the director:** ${rate(parts.mix)} of the ${rate(gap)} comes from the mix. The firm gets more ${w.hard.toLowerCase()} cases, and nobody can copy the partner’s customers. ${rate(parts.pay)} comes from pay in the small town. Only ${rate(parts.way)} comes from the way of working, and of this the team expects to win ${s}%.`,
           which === 2 || which === 3
@@ -160,7 +160,7 @@ function verify(s: DeskSheet): boolean {
   const gBoth = today - learned * r2 - ka - kb;
   const text = allText(s);
   const best = Math.max(0, gA, gB, gBoth);
-  const said = /\*\*Take neither/.test(text) ? 0 : /\*\*Learn from the partner, and stay/.test(text) ? gA : /\*\*Move the desk, and leave/.test(text) ? gB : gBoth;
+  const said = /\*\*Take neither/.test(text) ? 0 : /\*\*Learn from the partner, and stay/.test(text) ? gA : /\*\*Move the work, and leave/.test(text) ? gB : gBoth;
   return Math.abs(said - best) < 1e-6 && agrees(s, {
     mix: total((x) => (x.cases - x.his) * x.partner) * r2,
     way: total((x) => x.cases * (x.own - x.partner)) * r1,

@@ -121,7 +121,7 @@ const lesson: LessonBlock[] = [
       '- Sale: debit cost of goods sold 1,900 × ₹ 500 = ₹ 9,50,000, credit finished goods.',
       '- Month’s end: ₹ 4,15,000 − ₹ 4,00,000 = **₹ 15,000 under-allocated**. Debit cost of goods sold, credit conversion cost.',
       '',
-      'Some writers count the sale here as a third trigger point. So always say which events you mean.',
+      'Exam papers often call choice A **variant 1** and choice C **variant 2**. Some writers count the sale in choice A as a third trigger point. So always say which events you mean.',
     ].join('\n'),
     table: {
       caption: 'The same month in all books (₹)',
@@ -158,7 +158,7 @@ const lesson: LessonBlock[] = [
       'Because of what the profit then rewards. In choice A each unsold unit takes overhead with it into the stock, so a manager can raise the profit by filling the warehouse. If conversion cost waits for the sale, only a sale helps. For this effect a firm accepts that its stock stands at material cost, or not at all.',
       '',
       '**Is it allowed in the published accounts?**',
-      'Within the firm, books may be as simple as the managers like. In published accounts stock carries its material and a fair share of conversion cost. If the sum matters, one entry at the year’s end adds it. If hardly any stock is there, nothing needs to be added.',
+      'Backflush figures as they stand do not meet the accounting standards, and this is the usual answer in an exam. In published accounts stock carries its material and a fair share of conversion cost, at normal output. So the stock is counted at the year’s end, and what the books leave out is added if the sum matters: conversion cost, and in choices C and D also material and the debts for it. If hardly any stock is there, there is nothing to add. Figures for tax need the same care.',
       '',
       '**When should a firm stay away?**',
       'When units are in process for weeks or months, when each order is different, when yield jumps up and down, or when parts lists are never up to date. The books should follow the flow. They cannot create it.',
@@ -179,6 +179,7 @@ const cards = [
   card('c3', 'Backflush entry at completion, purchases booked', 'Debit finished goods. Credit raw and in process with material, and conversion cost with labour and overhead, all at standard.', '₹ 10,00,000 = ₹ 6,00,000 + ₹ 4,00,000.', 'Crediting suppliers a second time.'),
   card('c3', 'Backflush entry at completion, purchases not booked', 'Debit finished goods. Credit suppliers with standard material, and conversion cost.', 'A bolt enters the books inside a finished machine.', 'Crediting an account for raw material that does not exist.'),
   card('c3', 'Backflush entry at the sale', 'Debit cost of goods sold. Credit material stock (or suppliers) and conversion cost, for the units sold.', '1,900 × ₹ 500.', 'Using the units finished.'),
+  card('c3', 'Entries that backflush accounting saves', 'Material issued to work in progress, wages and overhead charged to work in progress, and work in progress moved to finished goods.', 'Three entries for each lot become one at completion.', 'Thinking that wages and overhead themselves are not booked.'),
   card('c4', 'Under-allocated conversion cost', 'Spent − charged to goods, if above zero. It is added to cost of goods sold.', '4,15,000 − 4,00,000 = ₹ 15,000.', 'Taking it off the cost.'),
   card('c4', 'Conversion cost with the sale as trigger point', 'All that was spent in the month ends in cost of goods sold, in one entry or the other.', '3,80,000 + 35,000 = 4,15,000.', 'Reading the under-allocated sum as waste.'),
   card('c4', 'Sharing out conversion cost that is left over', 'In proportion to the conversion cost charged to stock and to goods sold.', '₹ 60,000 with 1 part in 10 in stock: ₹ 6,000 to stock.', 'Sharing the material as well.'),
@@ -314,6 +315,7 @@ const ladder = [
 const glossary = [
   { term: 'Backflush accounting', definition: 'Booking cost late and working it back from finished or sold units at standard cost. Also called backflush costing.' },
   { term: 'Trigger point', definition: 'An event, such as purchase, completion or sale, at which the books make an entry.' },
+  { term: 'Variant 1 and variant 2', definition: 'Names used in exam papers. Variant 1 has the trigger points purchase and completion, variant 2 completion only.' },
   { term: 'Sequential tracking', definition: 'Usual cost books, in which entries follow the goods at each step.' },
   { term: 'Raw and in process account', definition: 'A stock account for material that is not yet in a finished unit. Also written RIP account.' },
   { term: 'Conversion cost', definition: 'Labour and overhead together: the cost of turning material into goods.' },

@@ -41,6 +41,8 @@ function build(rng: Rng): DeskSheet | null {
   const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
   const left = list.filter((p) => !chosen.includes(p));
   const top = [...list].sort((x, y) => y.save - x.save)[0] as Process;
+  // The plan can bring less for a week than the study that the manager wants.
+  const quicker = !inPlan && widest[0].save / widest[0].weeks > best.save / best.weeks;
   const [i1, i2, i3] = list as [Process, Process, Process];
 
   return {
@@ -105,7 +107,7 @@ function build(rng: Rng): DeskSheet | null {
           '**(c) Answer to the office manager**',
           inPlan
             ? `1. **The ${widest[0].name.toLowerCase()} are in the plan, but not because of their ${Math.round(widest[0].wide)}%.** They are in it because of the ${inr(widest[0].save)} that ${widest[0].weeks} weeks bring. The per cent says nothing of the number of cases, nor of what can be closed.`
-            : `1. **The widest gap is not the best place to begin.** The ${widest[0].name.toLowerCase()} would save ${inr(widest[0].save)} for ${widest[0].weeks} weeks of work. ${widest[0] === top ? 'This is the most for a single study, but it takes weeks in which the chosen studies save more together.' : `The ${top.name.toLowerCase()} alone would save ${inr(top.save)}.`} The per cent says nothing of the number of cases, nor of what can be closed.`,
+            : `1. **The widest gap is not the best place to begin.** The ${widest[0].name.toLowerCase()} would save ${inr(widest[0].save)} for ${widest[0].weeks} weeks of work. ${widest[0] === top ? 'This is the most for a single study, but it takes weeks in which the chosen studies save more together.' : `The ${top.name.toLowerCase()} alone would save ${inr(top.save)}.`} ${quicker ? `For each week the ${widest[0].name.toLowerCase()} would even bring more than the plan. But no choice that holds them brings as much in the ${have} weeks. ` : ''}The per cent says nothing of the number of cases, nor of what can be closed.`,
           `2. **Settle the exchange.** What will ${(chosen[0] as Process).partner} be asked, and what does it get to see in return? The questions go out before the visit.`,
           '3. **Settle secrecy.** Who may read the answers, and for what may they be used? Without this no partner will show figures that help.',
         ].join('\n'),

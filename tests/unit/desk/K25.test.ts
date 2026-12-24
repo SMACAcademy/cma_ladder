@@ -38,6 +38,18 @@ describe('K25 written units', () => {
     expect(Object.keys(seen)).toHaveLength(4);
   });
 
+  it('the storekeeper hears of growing gaps only where a gap is steady', () => {
+    const seen = new Set<string>();
+    sweep(unit(2), (s) => {
+      const t = text(s);
+      const steady = (t.match(/: a steady gap/g) ?? []).length;
+      seen.add(`${steady}`);
+      expect(/grows with each unit until the bill is right/.test(t)).toBe(steady > 0);
+      expect(/What was lost in July would stay in the books/.test(t)).toBe(steady === 0);
+    });
+    expect(seen.size).toBe(3);
+  });
+
   it('the advice for the two works comes out differently', () => {
     const { seen, all } = counts(3, /works: (keep|change|make)/g);
     expect(Object.keys(seen).length).toBeGreaterThanOrEqual(5);

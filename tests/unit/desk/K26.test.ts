@@ -20,7 +20,7 @@ describe('K26 written units', () => {
   });
 
   it('each way with the two offers wins in some cases', () => {
-    const { seen, all } = counts(1, /1\. \*\*(Take neither|Learn from|Move the desk|Take both)/);
+    const { seen, all } = counts(1, /1\. \*\*(Take neither|Learn from|Move the work|Take both)/);
     expect(Object.keys(seen)).toHaveLength(4);
     for (const n of Object.values(seen)) expect(n / all).toBeGreaterThan(0.08);
   });
@@ -43,6 +43,22 @@ describe('K26 written units', () => {
     const { seen, all } = counts(2, /\*\*Choose [a-z ]+?( and [a-z ]+)?\.\*\*/);
     expect((seen.none ?? 0) / all).toBeGreaterThan(0.08);
     expect((seen.none ?? 0) / all).toBeLessThan(0.6);
+  });
+
+  it('says so where the widest gap would save more for a week than the plan', () => {
+    const n = (x: string) => Number(x.replace(/[^0-9]/g, ''));
+    const seen = new Set<boolean>();
+    sweep(unit(2), (s) => {
+      const [saved, ways] = [s.answer[0]!.tables![0]!, s.answer.flatMap((p) => p.tables ?? []).find((t) => t.caption?.startsWith('All ways'))!];
+      const rates = [1, 2, 3].map((c) => ({ gap: parseInt(saved.rows[1]![c]!, 10), name: saved.head[c]!, week: n(saved.rows[3]![c]!.split(': ')[1]!) / n(saved.rows[4]![c]!) }));
+      const wide = [...rates].sort((a, b) => b.gap - a.gap)[0]!;
+      const plan = ways.rows.find((r) => r[0]!.startsWith('**'))!;
+      const left = !plan[0]!.toLowerCase().includes(wide.name.toLowerCase());
+      const quicker = left && wide.week > n(plan[3]!) / n(plan[1]!);
+      expect(/For each week the .* would even bring more than the plan/.test(text(s))).toBe(quicker);
+      seen.add(quicker);
+    });
+    expect(seen.size).toBe(2);
   });
 
   it('every story and every second part of the case turns up', () => {
