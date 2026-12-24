@@ -33,7 +33,7 @@ const whichEstimate = classifyTemplate<Est>({
 const TIME_FACTS: Fact[] = [
   fact('In the expected time, the most likely time has four times the weight of each of the other two.', 'In the expected time, all three estimates have the same weight.', 'The weights are 1, 4 and 1.'),
   fact('The expected time can lie above the most likely time.', 'The expected time is always the same as the most likely time.', 'If the pessimistic time is far off, it pulls the average up.'),
-  fact('The pessimistic time leaves out disasters such as an earthquake.', 'The pessimistic time reckons with the end of the firm.', 'It is meant for bad luck of the usual kind: bad weather, late deliveries, breakdowns.'),
+  fact('The pessimistic time leaves out disasters such as an earthquake.', 'The pessimistic time allows for a disaster such as an earthquake.', 'It is meant for bad luck of the usual kind: bad weather, late deliveries, breakdowns.'),
   fact('PERT describes the possible times of an activity by a beta curve, which may lean to one side.', 'PERT describes the possible times of an activity by a straight line.', 'With such a curve, the worst case can be further from the peak than the best case.'),
   fact('The standard deviation of an activity is a sixth of the distance between its two extreme estimates.', 'The standard deviation of an activity is a third of the distance between its two extreme estimates.', 'The extremes are taken to lie three standard deviations on each side.'),
   fact('An activity with equal optimistic and pessimistic times has a variance of zero.', 'An activity with equal optimistic and pessimistic times has the highest variance.', 'Its time is certain, so there is no spread.'),
@@ -144,6 +144,46 @@ const SCENES: Scene[] = [
       err('No, the three chances add up to 240% and must be shared out', 'Added the chances.', 'For “all of them”, chances are multiplied.'),
     ],
     why: 'PERT looks at one path. Where several paths are close, the real chance is lower than the reported one.',
+  },
+  {
+    stem: 'A trainee reads in a table: “chance 95%, z = 1.65”. The critical path has an expected length of 60 days and a standard deviation of 4 days. The trainee promises day 62, “with the reserve of 1.65 days, rounded up”. What is wrong?',
+    correct: 'z counts standard deviations, so the reserve must be 1.65 × 4 = 6.6 days',
+    wrong: [
+      err('Nothing, as the table gives the reserve for a chance of 95%', 'Read z as a number of days.', 'Then every project would need the same reserve, whether its times are certain or not.', true),
+      err('The reserve must be 1.65 × 16 = 26.4 days, as variances are used', 'Multiplied by the variance.', 'The variance is needed only to find the standard deviation.'),
+      err('The reserve must be 95% of 60 days, that is, 57 days', 'Took a chance for a share of the time.', 'A chance says how often a date is kept, not how much time is needed.'),
+    ],
+    why: 'Expected length + z × standard deviation: 60 + 6.6 = 66.6, so day 67.',
+  },
+  {
+    stem: 'To be left in peace, a foreman answers each request for three estimates with one figure: “8, 8 and 8 days”. Most of the critical path is the work of this team. What does this do to the PERT figures?',
+    correct: 'The spread comes out far too small, and dates look safer than they are',
+    wrong: [
+      err('Nothing, as the expected time of 8 days is still right', 'Looked at the average only.', 'The variance of these activities is now zero, though their times are not certain.', true),
+      err('The formula cannot be used, as the three estimates have to differ', 'Took equal figures for a fault of the formula.', 'It works, and it says that the time is certain. The estimate is at fault.'),
+      err('The spread comes out too large, as every estimate counts in full', 'Turned the effect round.', 'Spread comes from the distance between the extremes, and here there is none.'),
+    ],
+    why: 'PERT cannot see that an estimate was given without thought. No distance between the extremes means no spread.',
+  },
+  {
+    stem: 'By most likely times, path X takes 40 days and path Y 42. By expected times, X takes 44 days and Y 42. Which path is critical in PERT?',
+    correct: 'X, since PERT adds up the expected times, and there X is longer',
+    wrong: [
+      err('Y, since the most likely times come true most often', 'Used the most likely times.', 'On X, bad luck can cost much more than good luck saves. The average shows that.', true),
+      err('Both, since each of them is the longest by one of the measures', 'Mixed two measures.', 'PERT uses one time for each activity in the network: the expected one.'),
+      err('Neither, since the two measures contradict each other', 'Expected the two measures to agree.', 'They differ whenever the extremes lie at unequal distances from the most likely time.'),
+    ],
+    why: 'The network of PERT is worked out with expected times. The critical path can be another one than with the most likely times.',
+  },
+  {
+    stem: 'Before the start, PERT gave a chance of 90% to meet the date. Now the first critical activity is over. It took six days more than its expected time. The manager still reports “90%”. What is right?',
+    correct: 'The chance has to be worked out again, with the time gone and the work that is left',
+    wrong: [
+      err('The 90% still hold, as PERT has already allowed for bad luck', 'Took a chance for a promise.', 'Part of the bad luck has now happened, and part of the reserve is used up.', true),
+      err('The chance is now zero, as a critical activity was late', 'Took any delay for the end of all hope.', 'There was a reserve, and the later activities may go well.'),
+      err('The chance has gone up, as one uncertain activity is out of the way', 'Counted only what is certain now.', 'The spread is smaller, but the expected end has moved by six days.'),
+    ],
+    why: 'What is finished has no spread any more, but its actual time counts. Both the expected end and the variance have changed.',
   },
 ];
 

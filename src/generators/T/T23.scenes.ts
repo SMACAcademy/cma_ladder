@@ -102,6 +102,36 @@ export const MANAGER_SCENES: Scene[] = [
     ],
     why: 'Assurance gives confidence in the process. Control looks at what comes out of it.',
   },
+  {
+    stem: 'A builder offers to put up a school “with everything that belongs to it”. After the handover, the school expects a fence, and the builder says that a fence was never meant. Which document should have settled this?',
+    correct: 'The statement of work, which says in detail what is delivered and what is not',
+    wrong: [
+      err('The charter, which names the goals and the budget in outline', 'Expected details from the paper that starts the project.', 'The charter speaks of a school. It does not go down to fences.', true),
+      err('The baseline, which keeps the dates that were agreed on', 'Took the measure of progress for the list of deliveries.', 'Nobody quarrels about a date here.'),
+      err('The risk plan, which lists what may go wrong on the site', 'Took a quarrel for a risk of the building work.', 'A clear list of deliveries would have left nothing to quarrel about.'),
+    ],
+    why: 'The limits of the scope have to be written down before the work begins, including what is left out.',
+  },
+  {
+    stem: 'The firm runs a call centre and is also building a new one. The same manager leads both, refines the shifts of the old centre every month, and wants to plan the new building in the same way, “a little better each month”. What has been overlooked?',
+    correct: 'The building is done only once, so most of it has to be thought through beforehand',
+    wrong: [
+      err('Nothing, as good management follows the same rules everywhere', 'Treated a project like operations.', 'Shifts come back each month and can be refined. A wall is built once.', true),
+      err('The call centre is a project too, and also needs a charter', 'Took routine work for a project.', 'Answering calls goes on without an end.'),
+      err('A building cannot be planned, so only the shifts are worth improving', 'Gave up on planning.', 'Building work is planned in detail, by phases and tasks.'),
+    ],
+    why: 'Operations can be improved from one round to the next. A project has no next round, so planning weighs more.',
+  },
+  {
+    stem: 'At the end of the planning phase, the team finds that the new harbour crane would cost twice as much as the charter says. The benefits have not changed. What should happen now?',
+    correct: 'The sponsor decides again whether the project is still worth its money',
+    wrong: [
+      err('The work begins as planned, since the charter has already been signed', 'Took the first approval for the last word.', 'It was given for half the cost. The ground for it has gone.', true),
+      err('The team cuts the tests, so that the cost comes back to the old figure', 'Paid with quality, and told nobody.', 'A crane without tests is a danger, and the sponsor would not know.'),
+      err('The manager keeps the figure quiet until the first bill comes in', 'Hid bad news.', 'By then money has been spent that could still be saved now.'),
+    ],
+    why: 'Whether the project makes sense is asked in the initiation, and again when its costs or benefits turn out quite different.',
+  },
 ];
 
 export const CHART_SCENES: Scene[] = [
@@ -166,7 +196,7 @@ export const CHART_SCENES: Scene[] = [
     why: 'The great strength of a Gantt chart is that everybody can read it.',
   },
   {
-    stem: 'A task of 40 hours is done by one person in five days. The software shows 2.5 days when a second person is added. The two would have to share one microscope. What should the planner think?',
+    stem: 'A task of 40 hours is done by one person in five days. The work is to stay at 40 hours. When a second person is added, the software shows 2.5 days. The two would have to share one microscope. What should the planner think?',
     correct: 'The software divides the hours by the people. It does not know that the microscope is the bottleneck',
     wrong: [
       err('The software is right, since twice the people always need half the time', 'Took a rule of thumb for a law.', 'If they wait for the same microscope, the second person hardly helps.', true),
@@ -204,5 +234,35 @@ export const CHART_SCENES: Scene[] = [
       err('The outline of the tasks, which tells the software to which phase the walls belong', 'Chose the order of the list.', 'A phase adds up its subtasks. It does not know the free days.'),
     ],
     why: 'Dates follow from times, links and calendars. Each resource can have a calendar of its own.',
+  },
+  {
+    stem: 'In project software, “install the oven” is linked to “deliver the oven” from finish to start. The delivery is moved back by a week, but the installation keeps its old date. The task is marked as manually scheduled. What explains this?',
+    correct: 'With manual scheduling, a date that was typed in stays, whatever the link says',
+    wrong: [
+      err('The link must be missing, as a linked task always moves by itself', 'Overlooked the mode of scheduling.', 'The link is there. It moves only tasks that are scheduled automatically.', true),
+      err('The software moves tasks only when they are critical', 'Mixed up critical and automatic.', 'Tasks with automatic scheduling move, critical or not.'),
+      err('Finish to start ties the two starts, so the delay does not count', 'Mixed up two kinds of link.', 'Finish to start ties the start of the second task to the end of the first.'),
+    ],
+    why: 'Links and calendars set the dates only of tasks with automatic scheduling. For the others, the planner must look after the dates.',
+  },
+  {
+    stem: 'At the end of week 5, the bars of all tasks in a chart are filled exactly up to the line of today. The manager says: “So we have spent just what we planned.” Is that right?',
+    correct: 'No, the bars show that the work is on time. What it has cost, they do not show',
+    wrong: [
+      err('Yes, since work that is on time has also cost what was planned', 'Took progress for cost.', 'The team may have worked nights to be on time, and nights are dear.', true),
+      err('No, since bars that end at today mean that the project is late', 'Misread the line of today.', 'Work up to today was due, and it is done.'),
+      err('No, since a chart can show only the plan and never the progress', 'Limited the chart too much.', 'The filled part of each bar is the progress.'),
+    ],
+    why: 'The scale of a Gantt chart is time. Costs have to be followed separately.',
+  },
+  {
+    stem: 'A plan has a bar for “paint the shop”, five days long. The planner learns that painting may take four days or nine, depending on the damp. What does the bar tell the reader about this?',
+    correct: 'Nothing, as a bar has one length and does not show how uncertain it is',
+    wrong: [
+      err('It shows the average, as planners always draw the average', 'Read something into the bar.', 'The chart does not say how the five days were found.', true),
+      err('It shows the longest time, as a bar always includes a reserve', 'Took the bar for a safe estimate.', 'Nine days are possible, and the bar has five.'),
+      err('It shows that the painting is not critical, as its time may change', 'Mixed up uncertain and not critical.', 'A critical task may be uncertain as well.'),
+    ],
+    why: 'Uncertain times need more than one estimate for each task. A plain bar has room for one only.',
   },
 ];

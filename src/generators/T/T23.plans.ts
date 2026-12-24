@@ -17,22 +17,25 @@ export interface Bar {
   to: number;
   done?: number;
 }
-const [DONE, OPEN, NONE] = ['■', '□', '·'];
+/** The letters in the cells: plain letters are read out well, and one letter leaves room for eight weeks on a phone. */
+export const MARKS = { planned: 'W', done: 'D', open: 'T', none: '–' } as const;
+export const WEEKS = 8;
 
+/** A chart of the plan alone, or of plan and progress if the bars tell what is done. */
 export const chart = (bars: readonly Bar[], weeks: number, caption: string): Table =>
   table(
-    ['Activity', ...Array.from({ length: weeks }, (_, i) => String(i + 1))],
-    bars.map((b) => [b.id, ...Array.from({ length: weeks }, (_, i) => (i + 1 < b.from || i + 1 > b.to ? NONE : i + 1 < b.from + (b.done ?? 0) ? DONE : OPEN) as string)]),
+    ['Week', ...Array.from({ length: weeks }, (_, i) => String(i + 1))],
+    bars.map((b) => [b.id, ...Array.from({ length: weeks }, (_, i) => (i + 1 < b.from || i + 1 > b.to ? MARKS.none : b.done === undefined ? MARKS.planned : i + 1 < b.from + b.done ? MARKS.done : MARKS.open) as string)]),
     caption,
   );
-export const PLAIN = 'Each column is a week. □ marks a week for which work on the activity is planned.';
-export const FILLED = 'Each column is a week. A bar is made of the signs ■ and □, one for each planned week. ■ stands for a week’s work that is done, □ for work that is still to be done.';
+export const PLAIN = 'Each line is an activity, each column a week. W: work is planned in this week. –: none is planned.';
+export const FILLED = 'Each line is an activity, each column a week. D and T mark the weeks for which work is planned. D: this week’s work is done. T: it is still to be done. –: no work is planned.';
 
 export const readChart = (q: Asked): Required<Bar>[] =>
   (q.prompt.tables?.[0]?.rows ?? []).map((r) => {
     const cells = r.slice(1);
-    const on = cells.flatMap((c, i) => (c === NONE ? [] : [i + 1]));
-    return { id: r[0] as string, from: Math.min(...on), to: Math.max(...on), done: cells.filter((c) => c === DONE).length };
+    const on = cells.flatMap((c, i) => (c === MARKS.none ? [] : [i + 1]));
+    return { id: r[0] as string, from: Math.min(...on), to: Math.max(...on), done: cells.filter((c) => c === MARKS.done).length };
   });
 
 // ---------------------------------------------------------------- tasks with links
@@ -83,7 +86,7 @@ export function startWorking(t: Task, at: Record<string, Dated>): string {
   const sum = t.link.lag > 0 ? `${base} + ${t.link.lag} = ${base + t.link.lag}` : String(base);
   return t.link.type[1] === 'S' ? `start ${sum}, end ${own.start} + ${t.days} = ${own.finish}` : `end ${sum}, start ${own.finish} − ${t.days} = ${own.start}`;
 }
-export const LINKS = 'FS: the task starts when the other is finished. SS: it starts when the other starts. FF: it ends when the other is finished. “+ 2” means two days later than that. “B FS” is a link that comes from B.';
+export const LINKS = 'All tasks are scheduled automatically, each as early as its link allows. FS: the task starts when the other is finished. SS: it starts when the other starts. FF: it ends when the other is finished. “+ 2” means two days later than that. “B FS” is a link that comes from B.';
 export const FROM_ZERO = 'The project starts at time 0. A task that starts at 4 begins after four days. All days are working days.';
 
 /** Four or five tasks in a row, each linked to the one before; no start before 0, and the last task ends last. */

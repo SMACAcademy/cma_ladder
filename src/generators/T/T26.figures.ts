@@ -126,9 +126,9 @@ const changed = figureTemplate({
       explanation: `The ${ask.toLowerCase()} time has ${weight} of the 6 parts of the weight. So the expected time goes up by ${weight === 1 ? 'a sixth' : 'four sixths'} of the rise.`,
       answer,
       errors: [
-        err(te + rise, 'Added the whole rise to the expected time.', `Only ${weight} ${weight === 1 ? 'part' : 'parts'} in 6 of it count.`, true),
+        err(te + rise, 'Added the whole rise to the expected time.', `Only ${weight === 1 ? 'one part in 6 of it counts' : '4 parts in 6 of it count'}.`, true),
         err(te, 'Gave the old expected time.', 'Each of the three estimates has some weight.'),
-        err(te + rise / 3, 'Worked with a plain average.', 'The weights are 1, 4 and 1.'),
+        err(te + rise / 3, 'Counted a third of the rise.', 'The three estimates do not have the same weight. The weights are 1, 4 and 1.'),
         err(te + ((5 - weight) * rise) / 6, 'Exchanged the weights.', 'The most likely time counts four times, and each of the others once.'),
       ],
     };
@@ -306,7 +306,7 @@ const zValue = figureTemplate({
     const late = rng.next() < 0.6;
     const date = late ? mean + gap : mean - gap;
     return {
-      text: `The critical path of a project to ${pickProject(rng)} has an expected length of ${span(mean, u)} and a variance of ${sd * sd}. The client wants the work to be finished after ${span(date, u)}. How many standard deviations does this date lie ${late ? 'after' : 'before'} the expected end?`,
+      text: `The critical path of a project to ${pickProject(rng)} has an expected length of ${span(mean, u)} and a variance of ${sd * sd}. The client wants the work to be finished within ${span(date, u)}. How many standard deviations does this date lie ${late ? 'after' : 'before'} the expected end?`,
       hints: ['The variance is a square. What is its root?'],
       working: [
         { title: 'Standard deviation', text: `√${sd * sd} = ${sd}` },
@@ -323,7 +323,7 @@ const zValue = figureTemplate({
       ],
     };
   },
-  check: (q) => Math.abs(grab(q, /finished after (\d+)/) - grab(q, /length of (\d+)/)) / Math.sqrt(grab(q, /variance of (\d+)/)),
+  check: (q) => Math.abs(grab(q, /finished within (\d+)/) - grab(q, /length of (\d+)/)) / Math.sqrt(grab(q, /variance of (\d+)/)),
 });
 
 const Z_SET = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2] as const;

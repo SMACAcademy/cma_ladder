@@ -56,9 +56,43 @@ describe('answers hold together over many seeds', () => {
     expect(v.cure!).toBeGreaterThan(v.plan!);
     expect(v.end! - v.cure!).toBeLessThan(Number(/by (\d+) (?:days|weeks)\. When would/.exec(s.prompt.text)![1]));
   }));
+
+  it('from a list to a network: the arrows printed say just what the list says, with no dummy too many', () => {
+    const counts = new Set<number>();
+    sweep(unit(4), (s) => {
+      const ws = works(s);
+      const arrows = s.answer[0]!.tables![0]!.rows.map((r) => ({ id: r[0]!, from: Number(r[1]), to: Number(r[2]), dummy: r[0]!.includes('dashed') }));
+      const waits = (list: typeof arrows, e: number): string[] => list.filter((a) => a.to === e).flatMap((a) => (a.dummy ? waits(list, a.from) : [a.id]));
+      const right = (list: typeof arrows) => ws.every((w) => [...new Set(waits(list, list.find((a) => a.id === w.id)!.from))].sort().join() === w.before.join());
+      expect(right(arrows)).toBe(true);
+      expect(arrows.every((a) => a.from < a.to)).toBe(true);
+      expect(new Set(arrows.map((a) => `${a.from}-${a.to}`)).size).toBe(arrows.length);
+      const events = [...new Set(arrows.flatMap((a) => [a.from, a.to]))];
+      expect(events.filter((e) => !arrows.some((a) => a.to === e))).toEqual([1]);
+      expect(events.filter((e) => !arrows.some((a) => a.from === e))).toEqual([Math.max(...events)]);
+      const dummies = arrows.filter((a) => a.dummy);
+      for (const d of dummies) expect(right(arrows.filter((a) => a !== d))).toBe(false);
+      const v = values(s);
+      expect(v.dummies).toBe(dummies.length);
+      counts.add(dummies.length);
+      const [, m, x] = /can activity ([A-J]) start at the earliest, and when must activity ([A-J])/.exec(s.prompt.text)!;
+      expect(v.early).toBe(starts(ws)[m!]);
+      expect(v.length).toBe(length(ws));
+      expect([v.spare, v.late]).toEqual([spare(ws, x!), starts(ws)[x!]! + spare(ws, x!)]);
+      expect(v.boxes).toBe(ws.reduce((n, w) => n + w.before.length, 0));
+    });
+    expect([...counts].sort()).toEqual([1, 2]);
+  });
 });
 
 describe('worked by hand from the printed figures', () => {
+  it('from a list to a network', () => {
+    const s = deskSheet(unit(4), 7);
+    expect(cells(s)).toEqual(['None | 7', 'A | 4', 'A | 12', 'B | 7', 'B, C | 8', 'D | 4', 'E | 9']);
+    // A-C-E-G 7 + 12 + 8 + 9 = 36, A-B-E-G 28, A-B-D-F 22. E waits for C, over at 19. B: 36 − 9 − 8 − 4 = 15, possible from 7.
+    expect(values(s)).toEqual({ dummies: 1, early: 19, length: 36, late: 15, spare: 8, boxes: 7 });
+  });
+
   it('paths', () => {
     const s = deskSheet(unit(1), 11);
     expect(cells(s)).toEqual(['None | 7', 'None | 3', 'None | 5', 'A | 9', 'B | 6', 'C | 8', 'D, E | 7', 'F, G | 6']);

@@ -6,7 +6,7 @@ import { criticalPaths, eventPathTime, eventPaths, eventTimes, schedule, toJobs,
 import { cardMaker, handWritten, hwIds, lessonChecks, type WrittenQuestion } from '../C/costing.helpers';
 import { cardsLevel, definePack, lessonLevel, questionLevel } from '../pack';
 import type { Concept, LessonBlock, Question } from '../types';
-import { networkPicture, type DrawnArrow, type DrawnEvent } from './T24.drawing';
+import { boxPicture, networkPicture, type DrawnArrow, type DrawnBox, type DrawnEvent } from './T24.drawing';
 
 const T = 'T24';
 
@@ -43,6 +43,10 @@ const PLACES: Record<number, [number, number]> = { 1: [22, 115], 2: [92, 115], 3
 const events: DrawnEvent[] = TIMES.map((e) => ({ event: e.event, x: (PLACES[e.event] as [number, number])[0], y: (PLACES[e.event] as [number, number])[1], earliest: e.earliest, latest: e.latest }));
 const arrows: DrawnArrow[] = CANTEEN.map((a) => ({ from: a.from, to: a.to, label: a.dummy ? '' : `${a.id} ${a.time}`, critical: CRITICAL.includes(a.id), dummy: a.dummy === true, side: a.id === 'C' || a.id === 'G' || a.id === 'E' ? -1 : 1 }));
 const picture = networkPicture(368, 215, events, arrows);
+
+const BOX_PLACES: Record<string, [number, number]> = { A: [34, 90], B: [134, 34], C: [134, 146], D: [234, 34], E: [234, 146], F: [334, 34], G: [334, 146] };
+const boxes: DrawnBox[] = PLAN.rows.map((x) => ({ id: x.id, time: x.time, x: (BOX_PLACES[x.id] as [number, number])[0], y: (BOX_PLACES[x.id] as [number, number])[1], es: x.es, ef: x.ef, ls: x.ls, lf: x.lf, after: JOBS.find((j) => j.id === x.id)?.after ?? [], critical: CRITICAL.includes(x.id) }));
+const boxed = boxPicture(368, 180, boxes);
 
 const twoMarks = (q: Question): Question => ({ ...q, marks: 2 });
 const days = (n: number) => `${n} days`;
@@ -107,14 +111,25 @@ const lesson: LessonBlock[] = [
       'A college opens a canteen. For each activity ask three questions. What must be finished before it? What can go on beside it? What comes right after it?',
       '',
       'The table answers the first one. Look at D and E. D waits for B only, but E waits for B **and** C. They cannot start from the same event. So a dashed arrow, a **dummy**, leads from the end of B to the end of C. It says “E waits for B too”. It takes no time and no money.',
-      '',
-      'A dummy is also used when two activities would run between the same two events. One of them then gets an event of its own, and a dummy joins it on.',
     ].join('\n'),
     table: {
       caption: 'Activities of the canteen project',
       head: ['Activity', 'Work', 'Comes right after', 'Days'],
       rows: JOBS.map((j) => [j.id, WORK[j.id] as string, j.after.length === 0 ? 'None' : j.after.join(', '), String(j.time)]),
     },
+  },
+  {
+    type: 'steps',
+    title: 'From the list to the drawing',
+    steps: [
+      { title: 'Begin with the work that waits for nothing', md: 'Draw the first event at the left. All activities with “None” in the table leave from it. Here that is A alone.' },
+      { title: 'Go down the list', md: 'Let each activity start where the work it waits for has ended. B and C both wait for A alone, so both leave from the end of A. D waits for B alone, so it leaves from the end of B.' },
+      { title: 'Look for conditions that are shared in part', md: 'E waits for B and C. If B and C ended in one event, D would have to wait for C as well. So B and C end in **two** events. E leaves from the end of C, and a dummy runs from the end of B to the end of C.' },
+      { title: 'Look for twins', md: 'If P and Q start together and end together, two arrows would have the same two event numbers. Give P an end of its own, and lead a dummy from there to the end of Q: P 1–2, Q 1–3, dummy 2–3. The canteen has no twins.' },
+      { title: 'Close the drawing', md: 'Nothing waits for F and G. Both run into the last event.' },
+      { title: 'Number the events last', md: 'Give 1 to the event with no arrow coming in. Then take, one after another, an event whose incoming arrows **all** come from events with a number. The dummy counts too: the end of B must get its number before the end of C. So they are 3 and 4.' },
+      { title: 'Check against the list', md: 'Go to the start of each arrow and look back. What ends there, or reaches it by a dummy, must be just what the table names. For E: C ends at event 4, and B reaches it by the dummy.' },
+    ],
   },
   {
     type: 'diagram',
@@ -124,22 +139,29 @@ const lesson: LessonBlock[] = [
   { type: 'check', question: lessonQs[0] as Question },
   {
     type: 'steps',
-    title: 'Finding the critical path in two ways',
+    title: 'From the drawing to the critical path',
     steps: [
       { title: 'Way 1: list the paths', md: `${PATHS.map((x) => `${x.p.join('–')}: ${days(x.t)}`).join('. ')}. The longest is **1–2–4–6–7**, that is, A – C – E – G. This is the **critical path**. The project takes ${days(PLAN.duration)}.` },
       { title: 'Way 2, forward: earliest times', md: 'Event 1 is at 0. Add the times along the arrows. Event 2: 3. Event 3: 3 + 4 = 7. At event 4 two arrows meet: 7 + 0 = 7, and 3 + 6 = 9. The next work waits for the last, so take the **highest**: 9. Then 12, 13 and, at event 7, the higher of 16 and 20: **20**.' },
       { title: 'Way 2, back: latest times', md: 'Event 7 is at 20. Take the times off. Event 6: 20 − 7 = 13. Event 5: 20 − 4 = 16. Event 4: 13 − 4 = 9. From event 3 two arrows leave: 16 − 5 = 11, and 9 − 0 = 9. The event must be ready for the first, so take the **lowest**: 9. Event 2: the lower of 9 − 4 = 5 and 9 − 6 = 3, so 3. Event 1: 0.' },
       { title: 'Read the result', md: 'Where the two times agree, there is nothing to spare: events 1, 2, 4, 6 and 7. The critical path runs through them. Event 3 may be reached on day 7, or as late as day 9.' },
       { title: 'From events to activities', md: 'Earliest start: earliest time of the first event. Earliest finish: add the time of the activity. Latest finish: latest time of the last event. Latest start: take off the time of the activity. For D: 7, 12, 16 and 11.' },
+      {
+        title: 'The other form: activities in boxes',
+        md: [
+          'Activities on the arrows: that is called **activity on arrow**. In **activity on node**, each activity is a box with its time inside, and the arrows only show the order.',
+          '- Lead an arrow to each box from every activity that it comes right after. Two lead to E, from B and from C.',
+          '- No dummies are needed. If several activities start or end the project, many people add a box of no time for the start or the end.',
+          '',
+          'The picture below shows the canteen in this form. The upper pair of figures in a box is the earliest start and finish, the lower pair the latest start and finish. Project software mostly draws boxes. The times are the same in both forms.',
+        ].join('\n'),
+      },
     ],
   },
   {
-    type: 'table',
-    table: {
-      caption: 'Times of all activities (days from the start)',
-      head: ['Activity', 'Time', 'Earliest start', 'Earliest finish', 'Latest start', 'Latest finish', 'Critical?'],
-      rows: PLAN.rows.map((x) => [x.id, String(x.time), String(x.es), String(x.ef), String(x.ls), String(x.lf), x.total === 0 ? '**Yes**' : 'No']),
-    },
+    type: 'diagram',
+    svg: boxed,
+    alt: `The canteen project once more, with the activities in boxes. Each box has the name and the time on top, the earliest start and finish in the middle, and the latest start and finish below. ${boxes.map((b) => `${b.id}, ${b.time} days: ${b.es} to ${b.ef} at the earliest, ${b.ls} to ${b.lf} at the latest`).join('; ')}. Arrows run ${boxes.filter((b) => b.after.length > 0).map((b) => `to ${b.id} from ${b.after.join(' and ')}`).join(', ')}. There is no dummy. The boxes A, C, E and G and the arrows between them are thick: they are the critical path.`,
   },
   {
     type: 'why',
@@ -149,20 +171,18 @@ const lesson: LessonBlock[] = [
       'That is why a manager watches the critical path first. A day lost there is a day lost for the project. Money spent to hurry other work brings nothing.',
     ].join('\n'),
   },
+  { type: 'check', question: lessonQs[1] as Question },
   {
-    type: 'text',
+    type: 'why',
     md: [
-      '**When a time changes**',
-      'A plan is made once, but it is used every week. If an activity takes longer, find the longest path **again**. A small delay off the critical path does no harm. A large one makes a new path critical. In the same way, a cut on the critical path helps only until another path is the longest.',
+      '**Why go back to the network every week?**',
+      'Because times change. If an activity takes longer, find the longest path **again**. A small delay off the critical path does no harm. A large one makes a new path critical. In the same way, a cut on the critical path helps only until another path is the longest.',
       '',
       '**Part-way through,** strike out what is finished. Find the longest path through the rest and add it to the time already gone.',
       '',
-      '**Two ways of drawing.** Here the activities are on the arrows. They can also be put into the circles or boxes, with arrows that only show the order. Then no dummies are needed to show it. Project software mostly draws boxes. The times come out the same.',
-      '',
-      '**What a network does not do.** It is as good as its times, and it does not show at a glance what is going on today. For that, firms draw a bar chart from it. It also takes for granted that people and machines are there when an activity could start.',
+      '**What a network does not do.** It is only as good as its times, and it does not show at a glance what is going on today. For that, firms draw a bar chart from it. It also takes for granted that people and machines are there when an activity could start.',
     ].join('\n'),
   },
-  { type: 'check', question: lessonQs[1] as Question },
 ];
 
 // ---------------------------------------------------------------- cards
@@ -175,6 +195,8 @@ const cards = [
   card('c1', 'Predecessor and successor', 'A predecessor must be finished right before an activity can start. A successor comes right after it.', 'Walls before paint: the walls are the predecessor.', 'Listing all earlier work and not only what comes right before.'),
   card('c2', 'Rules for drawing a network with arrows', 'One first and one last event, one arrow for each activity, numbers that rise along each arrow, no loop and no dead end.', 'An arrow 5–3 breaks the rules.', 'Drawing the arrows to scale.'),
   card('c2', 'Loop in a network', 'A ring of arrows in which each activity waits for the others. None of them could ever start.', '2–3, 3–4 and 4–2.', 'Using a loop for work that is done twice.'),
+  card('c2', 'How are events numbered?', '1 for the event with no arrow coming in. Then always an event whose incoming arrows all come from numbered events.', 'With a dummy from the end of B to the end of C, the end of B gets the lower number.', 'Numbering down the page.'),
+  card('c2', 'Activity on arrow, activity on node', 'On arrow: the arrow is the work, the circle a moment. On node: the box is the work, and arrows only show the order.', 'Project software mostly draws boxes.', 'Giving a time to an arrow between boxes.'),
   card('c3', 'Dummy activity', 'A dashed arrow with no time and no cost. It shows only that one thing waits for another.', 'From the end of B to the start of E, if E also waits for B.', 'Giving it a time.'),
   card('c3', 'When does a network with arrows need a dummy?', 'When two activities share only a part of what they wait for, or when two activities would have the same start and the same end.', 'D after B; E after B and C.', 'Adding dummies wherever arrows meet.'),
   card('c4', 'Critical path', 'The longest path through the network. Its time is the shortest time in which the project can be finished.', 'Paths of 16, 18 and 20 days: the project takes 20.', 'Taking the shortest path, or the sum of all activities.'),
@@ -280,7 +302,7 @@ const ladder = [
     templateIds: ['T24.critical-path-of-a-project', 'T24.earliest-start-of-an-activity', 'T24.latest-start-of-an-activity', 'T24.true-two-passes'],
   }, { hintsOpen: true }),
   questionLevel(T, 6, 'medium', 'Drawings: faults and dummies', 10, 0.7, {
-    templateIds: ['T24.fault-in-a-drawing', 'T24.project-that-needs-a-dummy', 'T24.true-dummies', 'T24.true-rules-of-drawing'],
+    templateIds: ['T24.fault-in-a-drawing', 'T24.project-that-needs-a-dummy', 'T24.dummy-that-is-missing', 'T24.true-dummies', 'T24.true-rules-of-drawing'],
     handwrittenIds: hwIds(T, 2),
   }),
   questionLevel(T, 7, 'medium', 'Times and paths', 10, 0.7, { kinds: ['mcq', 'tf'], difficulty: ['medium'], handwrittenIds: hwIds(T, 4) }),
@@ -296,6 +318,8 @@ const glossary = [
   { term: 'Merge event', definition: 'An event at which two or more activities end.' },
   { term: 'Burst event', definition: 'An event from which two or more activities start.' },
   { term: 'Dummy activity', definition: 'A dashed arrow of no time and no cost that only shows who waits for whom.' },
+  { term: 'Activity on arrow (AOA)', definition: 'A way of drawing networks in which each arrow is an activity and each circle an event.' },
+  { term: 'Activity on node (AON)', definition: 'A way of drawing networks in which each box or circle is an activity and the arrows only show the order.' },
   { term: 'Path', definition: 'A chain of activities from the first event to the last.' },
   { term: 'Critical path', definition: 'The longest path; its time is the shortest possible time of the project.' },
   { term: 'Forward pass', definition: 'The work from start to end that gives the earliest times.' },

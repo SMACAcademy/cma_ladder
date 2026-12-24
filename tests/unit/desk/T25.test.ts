@@ -73,7 +73,20 @@ describe('answers hold together over many seeds', () => {
     const days = s.answer.flatMap((a) => a.tables ?? []).filter((t) => t.head[0] === 'Days');
     // Both tables of days hold the same worker-days as the activities.
     expect(days).toHaveLength(2);
-    for (const t of days) {
+    for (const [i, t] of days.entries()) {
+      // Each row names exactly the activities under way, on every one of its days, and the rows follow each other to the end.
+      let day = 0;
+      for (const r of t.rows) {
+        const [from, to] = r[0]!.match(/\d+/g)!.map(Number);
+        expect(from).toBe(day + 1);
+        for (day = from!; day <= (to ?? from!); day += 1) {
+          const on = (i === 0 ? bars : at(v.start!)).filter((b) => b.start < day && day <= b.start + b.time);
+          expect(r[1], `day ${day}`).toBe(on.map((b) => `${b.id} ${b.need}`).join(' + '));
+          expect(Number(r[2])).toBe(on.reduce((a, b) => a + b.need, 0));
+        }
+        day -= 1;
+      }
+      expect(day).toBe(length(ws));
       const work = t.rows.reduce((a, r) => { const [from, to] = r[0]!.match(/\d+/g)!.map(Number); return a + ((to ?? from!) - from! + 1) * Number(r[2]); }, 0);
       expect(work).toBe(bars.reduce((a, b) => a + b.time * b.need, 0));
     }

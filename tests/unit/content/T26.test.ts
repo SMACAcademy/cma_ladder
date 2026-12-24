@@ -66,7 +66,7 @@ describe('T26 PERT: templates', () => {
       'T26.expected-length-of-a-project': (q) => project(q).length,
       'T26.standard-deviation-of-the-critical-path': (q) => Math.sqrt(guesses(q).reduce((s, g) => s + ((g.p - g.o) / 6) ** 2, 0)),
       'T26.distance-of-a-date-in-deviations': (q) => {
-        const [m, v, d] = [cap(q, /length of (\d+)/), cap(q, /variance of (\d+)/), cap(q, /finished after (\d+)/)];
+        const [m, v, d] = [cap(q, /length of (\d+)/), cap(q, /variance of (\d+)/), cap(q, /finished within (\d+)/)];
         expect(d > m).toBe(/deviations does this date lie after/.test(q.prompt.text));
         return Math.abs(d - m) / Math.sqrt(v);
       },
@@ -98,6 +98,26 @@ describe('T26 PERT: templates', () => {
     },
   });
   intermediateChecks(templates, pack);
+
+  it('each question on a chance says that only the critical path is looked at, or which path to take, and prints its z', () => {
+    for (const id of ['chance-of-meeting-a-date', 'chance-from-the-whole-network', 'chance-of-ending-between-two-dates', 'penalty-to-be-expected', 'date-for-a-wanted-chance', 'time-to-be-cut-for-a-wanted-chance']) for (const q of many(`T26.${id}`, 40)) {
+      expect(q.conventions!.join(' '), id).toMatch(/Only the critical path is looked at/);
+      expect(q.prompt.tables!.some((t) => t.head.includes('z')), id).toBe(true);
+    }
+    for (const q of many('T26.careful-chance-with-two-critical-paths', 40)) expect(q.prompt.text).toMatch(/the path that gives the lower chance/);
+  });
+
+  it('no feedback calls a figure a plain average when it is not one', () => {
+    for (const q of many('T26.when-one-estimate-changes')) {
+      const e = alone(q);
+      const plain = (e.o + e.m + e.p + cap(q, /raised by (\d+)/)) / 3;
+      for (const o of q.options) if (JSON.stringify(o).includes('plain average')) expect(Number(o.text)).toBeCloseTo(plain, 1);
+    }
+  });
+
+  it('advice does not repeat before twelve cases', () => {
+    expect(new Set(many('T26.what-a-chance-tells', 400).map((q) => q.prompt.text)).size).toBeGreaterThanOrEqual(12);
+  });
 
   it('every table of the normal curve is right', () => {
     let seen = 0;

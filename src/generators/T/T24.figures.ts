@@ -9,6 +9,7 @@ import type { Template } from '../api';
 import { twoMarks } from '../C/C10.shared';
 import { computedTextTemplate, err, figureTemplate, grab, sum, val } from '../C/costing.shared';
 import type { OptionFormat } from '../shared/objective';
+import { missingDummy } from './T24.drawn';
 import { FINISH_START, NO_DUMMY, SHAPES, START_ZERO, arrowTable, draw, eventPath, jobPath, jobTable, lateAndEarly, oneOf, pickProject, pickUnit, readArrows, readJobs, rowOf, schedule, span } from './T24.networks';
 
 /** Whole numbers of days or weeks that may stand one apart. A wrong option that needs a half shows it. */
@@ -708,6 +709,6 @@ export { ancestors, listed };
 
 export const figureTemplates: Template[] = [
   mergeBurst, allBefore, durationByPaths, waitsForThree, threeThatFollow,
-  faultInDrawing, dummyNeeded, criticalPath, earliestStart, latestStart,
+  faultInDrawing, dummyNeeded, missingDummy, criticalPath, earliestStart, latestStart,
   shorterActivity, missingTime, latestOrder, longerActivity, partWay,
 ].map(twoMarks) as unknown as Template[];

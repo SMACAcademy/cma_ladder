@@ -56,6 +56,48 @@ export function networkPicture(width: number, height: number, events: readonly D
   return wrap(width, height, body, 11);
 }
 
+export interface DrawnBox {
+  id: string;
+  time: number;
+  /** Middle of the box. */
+  x: number;
+  y: number;
+  /** Earliest start and finish, latest start and finish. */
+  es: number;
+  ef: number;
+  ls: number;
+  lf: number;
+  after: readonly string[];
+  critical: boolean;
+}
+const BOX = { wide: 64, high: 60 };
+
+/** Activities as boxes: name and time on top, earliest start and finish in the middle, latest start and finish below. */
+export function boxPicture(width: number, height: number, boxes: readonly DrawnBox[]): string {
+  const body: string[] = [];
+  for (const b of boxes) {
+    for (const id of b.after) {
+      const a = boxes.find((x) => x.id === id) as DrawnBox;
+      const thick = a.critical && b.critical;
+      // Where several arrows come in, one from above ends higher at the side of the box, so that the tips stay apart.
+      const shift = b.after.length > 1 ? Math.sign(a.y - b.y) * 18 : 0;
+      const [sx, sy, tx, ty] = [a.x + BOX.wide / 2, a.y, b.x - BOX.wide / 2 - 1, b.y + shift];
+      const long = Math.hypot(tx - sx, ty - sy);
+      const [ux, uy] = [(tx - sx) / long, (ty - sy) / long];
+      const [bx, by] = [tx - ux * 8, ty - uy * 8];
+      body.push(line(sx, sy, bx, by, thick ? 'stroke-width="3.5"' : ''));
+      body.push(`<polygon points="${r(tx)},${r(ty)} ${r(bx - uy * 5)},${r(by + ux * 5)} ${r(bx + uy * 5)},${r(by - ux * 5)}"/>`);
+    }
+    const [left, top] = [b.x - BOX.wide / 2, b.y - BOX.high / 2];
+    body.push(`<rect x="${r(left)}" y="${r(top)}" width="${BOX.wide}" height="${BOX.high}" fill="none" stroke="currentColor" stroke-width="${b.critical ? 3 : 1.5}"/>`);
+    body.push(line(left, top + 20, left + BOX.wide, top + 20, 'stroke-width="1"'), line(left, top + 40, left + BOX.wide, top + 40, 'stroke-width="1"'), line(b.x, top + 20, b.x, top + BOX.high, 'stroke-width="1"'));
+    body.push(text(b.x, top + 15, `${b.id} ${b.time}`, 'middle', true));
+    const cell = BOX.wide / 4;
+    body.push(text(b.x - cell, top + 35, String(b.es)), text(b.x + cell, top + 35, String(b.ef)), text(b.x - cell, top + 55, String(b.ls)), text(b.x + cell, top + 55, String(b.lf)));
+  }
+  return wrap(width, height, body, 13);
+}
+
 export interface Bar {
   name: string;
   start: number;

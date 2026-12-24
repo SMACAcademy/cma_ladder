@@ -28,6 +28,18 @@ describe('T24 networks: templates', () => {
         const before = ws.filter((w) => w.id !== target(q) && starts(change(ws, w.id, 1000))[target(q)]! >= 1000).map((w) => w.id);
         return before.length === 1 ? `Only ${before[0]}` : before.join(', ').replace(/, ([A-J])$/, ' and $1');
       },
+      'T24.dummy-that-is-missing': (q) => {
+        // Every dummy is tried. It fits if what ends at the start of each arrow, or reaches it by the dummy, is what the list names.
+        const rows = q.prompt.tables![0]!.rows;
+        const events = [...new Set(rows.flatMap((r) => [r[2]!, r[3]!]))].sort();
+        const last = events.at(-1)!;
+        const into = (e: string, d: [string, string]): string[] => [...rows.filter((r) => r[3] === e).map((r) => r[0]!), ...(d[1] === e ? rows.filter((r) => r[3] === d[0]).map((r) => r[0]!) : [])];
+        const fits = events.flatMap((a) => events.filter((b) => b !== a).map((b): [string, string] => [a, b])).filter((d) =>
+          rows.every((r) => (into(r[2]!, d).sort().join(', ') || 'None') === r[1]) && events.every((e) => e === last || e === d[0] || rows.some((r) => r[2] === e)));
+        expect(fits, q.id).toHaveLength(1);
+        expect(Number(fits[0]![0])).toBeLessThan(Number(fits[0]![1]));
+        return `From event ${fits[0]![0]} to event ${fits[0]![1]}`;
+      },
       'T24.duration-from-the-paths': (q) => length(links(q)),
       'T24.critical-path-of-a-project': (q) => {
         const ws = works(q);
@@ -126,6 +138,33 @@ describe('T24 networks: templates', () => {
       for (const o of q.options) expect(drawable(o.text) === needs, `${q.id}: ${o.text}`).toBe(o.id !== q.answer);
     }
     expect(asks.size).toBe(2);
+  });
+
+  it('the lesson draws the project in both forms, in the colour of the text and no wider than a phone', () => {
+    const pictures = pack.lesson.flatMap((b) => (b.type === 'diagram' ? [b] : []));
+    expect(pictures).toHaveLength(2);
+    for (const p of pictures) {
+      expect(Number(/viewBox="0 0 (\d+)/.exec(p.svg)![1])).toBeLessThanOrEqual(370);
+      expect(Number(/font-size="(\d+)"/.exec(p.svg)![1])).toBeGreaterThanOrEqual(11);
+      expect(p.svg).not.toMatch(/#[0-9a-f]{3}|rgb|NaN|undefined/i);
+    }
+    // In the boxes: earliest and latest times of all seven activities, and no dashed arrow.
+    const boxes = pictures[1]!;
+    expect(boxes.svg.match(/<rect/g)).toHaveLength(7);
+    expect(boxes.svg).not.toContain('dasharray');
+    expect(boxes.svg.match(/<polygon/g)).toHaveLength(7);
+    for (const s of ['A, 3 days: 0 to 3 at the earliest, 0 to 3', 'B, 4 days: 3 to 7 at the earliest, 5 to 9', 'D, 5 days: 7 to 12 at the earliest, 11 to 16', 'F, 4 days: 12 to 16 at the earliest, 16 to 20', 'G, 7 days: 13 to 20 at the earliest, 13 to 20']) expect(boxes.alt).toContain(s);
+  });
+
+  it('the lesson teaches the shared condition, twins, numbering and both forms, with no two long texts in a row', () => {
+    const steps = pack.lesson.flatMap((b) => (b.type === 'steps' ? b.steps.map((x) => `${x.title} ${x.md}`) : [])).join(' ');
+    for (const word of ['shared in part', 'twins', 'Number the events last', 'activity on arrow', 'activity on node', 'No dummies are needed']) expect(steps).toContain(word);
+    const long = pack.lesson.map((b) => b.type === 'text' || b.type === 'why');
+    expect(long.some((x, i) => x && long[i + 1])).toBe(false);
+  });
+
+  it('advice does not repeat before twelve cases', () => {
+    expect(new Set(many('T24.advice-on-a-plan', 400).map((q) => q.prompt.text)).size).toBeGreaterThanOrEqual(12);
   });
 
   it('the longest activity does not always settle where three meet', () => {

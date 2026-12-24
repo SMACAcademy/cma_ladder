@@ -77,14 +77,17 @@ export const readTeams = (q: Asked): Team[] =>
 /** Workers needed on each day; the first entry is day 1. */
 export const needByDay = (xs: readonly Team[]): number[] => dailyNeed(xs, Object.fromEntries(xs.map((x) => [x.id, x.start])));
 
-/** Days that follow each other with the same need, taken together. */
-export function stretches(need: readonly number[]): { from: number; to: number; need: number }[] {
-  const out: { from: number; to: number; need: number }[] = [];
-  need.forEach((n, i) => {
+/** Days that follow each other with the same activities under way, taken together. Equal totals of different teams stay apart. */
+export function stretches(xs: readonly Team[]): { from: number; to: number; need: number; ids: string[] }[] {
+  const out: { from: number; to: number; need: number; ids: string[] }[] = [];
+  needByDay(xs).forEach((need, i) => {
+    const ids = xs.filter((x) => x.start <= i && i < x.start + x.time).map((x) => x.id);
     const last = out.at(-1);
-    if (last && last.need === n) last.to = i + 1;
-    else out.push({ from: i + 1, to: i + 1, need: n });
+    if (last && last.ids.join() === ids.join()) last.to = i + 1;
+    else out.push({ from: i + 1, to: i + 1, need, ids });
   });
   return out;
 }
+/** 'B 4 + C 3' */
+export const teamsText = (xs: readonly Team[], ids: readonly string[]): string => xs.filter((x) => ids.includes(x.id)).map((x) => `${x.id} ${x.need}`).join(' + ');
 export const dayText = (x: { from: number; to: number }): string => (x.from === x.to ? `day ${x.from}` : `days ${x.from} to ${x.to}`);

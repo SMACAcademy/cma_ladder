@@ -40,7 +40,7 @@ function build(rng: Rng): DeskSheet | null {
     },
     conventions: ['Event 1 takes place at time 0.', 'In (a), the latest time of the last event is the shortest time of the project.'],
     checkpoints: [
-      timeCheck('merge', `Earliest time of event ${merge.event} (${u})`, merge.earliest, 'Two arrows and more come in here, and one of them is the dummy. Take the highest figure.'),
+      timeCheck('merge', `Earliest time of event ${merge.event} (${u})`, merge.earliest, 'Two or more arrows come in here, and one of them is the dummy. Take the highest figure.'),
       timeCheck('length', `Time of the project (${u})`, duration, 'Carry the earliest times on to the last event.'),
       timeCheck('late', `Latest time of event ${y.event} (${u})`, y.latest, 'Work back from the last event. Take the lowest figure where arrows part.'),
       timeCheck('spare', `Latest time less earliest time of event ${y.event} (${u})`, y.slack, `Compare the two times of event ${y.event}.`, (o) => (o.late ?? 0) - y.earliest),

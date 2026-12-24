@@ -97,6 +97,10 @@ const LEVEL_FACTS: Fact[] = [
   fact('If a firm has fewer workers than even the best plan needs, the project may have to take longer.', 'If a firm has fewer workers than even the best plan needs, the project can still keep its time by using float.', 'Float helps only as far as there is work to be moved.'),
   fact('A plan with every activity at its earliest start may need many workers on some days and few on others.', 'A plan with every activity at its earliest start needs the same number of workers on every day.', 'What can go on side by side then does so, whether or not there are enough people.'),
   fact('Moving an activity within its float does not change the number of worker-days in the plan.', 'Moving an activity within its float reduces the number of worker-days in the plan.', 'The same work is done on other days.'),
+  fact('If the number of workers cannot go up, the end of the project may have to move.', 'If the number of workers cannot go up, the end of the project cannot move either.', 'Work for which there is nobody has to wait, even if it is critical.'),
+  fact('An activity that is moved to its latest start has no float left.', 'An activity that is moved to its latest start keeps its whole float.', 'From there on, any delay in it moves the end of the project.'),
+  fact('An even need for workers can save the cost of hiring people for a few days.', 'An even need for workers makes the critical path shorter.', 'The work and the end stay the same. Only the busy days become less busy.'),
+  fact('The need on one day is the sum of the workers of all activities that go on that day.', 'The need on one day is the sum of the workers of all activities of the project.', 'Work that is over, or has not begun, needs nobody on that day.'),
 ];
 
 const SCENES: Scene[] = [
@@ -179,6 +183,56 @@ const SCENES: Scene[] = [
       err('Work more slowly than normal, since a day more saves ₹ 950', 'Turned the cost slope round.', 'Normal cost is the lowest already. Going slower only adds ₹ 700 a day.'),
     ],
     why: 'Shorten only while a day costs less than it saves. Here that is not so even for the first day.',
+  },
+  {
+    stem: 'A shipyard has eight welders and cannot get more. All float has been used, and there are still days on which the plan needs ten. What follows?',
+    correct: 'Some work has to wait, and the project will end later than the critical path says',
+    wrong: [
+      err('The end stays as it is, since the critical path gives the time of the project', 'Overlooked what the critical path takes for granted.', 'It takes for granted that there are enough people for all work that could start.', true),
+      err('The float has to be worked out again, as it was too low', 'Looked for the fault in the sums.', 'Float depends on times and order. More of it cannot be made by reckoning.'),
+      err('The activities have to be cut to their crash time', 'Took faster work for less work.', 'Faster work usually needs more people on a day, and not fewer.'),
+    ],
+    why: 'With a fixed number of people, the people and not the network may set the end.',
+  },
+  {
+    stem: 'To even out the need for workers, a planner has moved the fencing to its latest start. The project still ends on the same day. What has changed for the manager?',
+    correct: 'The fencing has no time to spare any more, so a delay in it now moves the end',
+    wrong: [
+      err('Nothing, as the fencing was never on the critical path', 'Took the float as still there.', 'The float has been used up by the later start.', true),
+      err('The fencing needs fewer worker-days than before', 'Took a later start for less work.', 'The same work is done, only on other days.'),
+      err('The project now has more float than before', 'Turned the effect round.', 'Float has been given away for a more even need.'),
+    ],
+    why: 'Evening out the need has a price: the plan has less room for bad luck.',
+  },
+  {
+    stem: 'Two critical paths share activity K. A day saved on K costs ₹ 1,900. A day saved on L, which is only on the first path, costs ₹ 800, and on M, which is only on the second, ₹ 900. A day less saves ₹ 2,000. What is best?',
+    correct: 'Cut L and M by a day each, for ₹ 1,700 together',
+    wrong: [
+      err('Cut K by a day, as one cut is cheaper than two', 'Counted the cuts and not the money.', 'K costs ₹ 1,900, and L and M together ₹ 1,700.', true),
+      err('Cut L by a day, as it has the lowest cost of all', 'Cut only one of two critical paths.', 'The path with M would still take the old time.'),
+      err('Cut nothing, as three activities would have to be paid for', 'Added all three costs.', 'Either K alone will do, or L with M.'),
+    ],
+    why: 'Compare every way of shortening both paths: one activity on both, or one on each.',
+  },
+  {
+    stem: 'A critical activity can be cut by up to four days, for ₹ 500 a day. The next longest path is two days shorter and does not contain it. A day less saves ₹ 1,200. What do the four days bring?',
+    correct: 'Only two days, since the other path is then as long as this one',
+    wrong: [
+      err('Four days, since the activity is critical and cheap to cut', 'Kept to the old critical path.', 'After two days, the other path is critical too and holds up the end.', true),
+      err('No day at all, since the other path does not contain the activity', 'Took the other path as critical from the start.', 'For the first two days, only the path with this activity is the longest.'),
+      err('Three days, since the cut is shared between the paths', 'Took an average.', 'A cut on one path does nothing for the other.'),
+    ],
+    why: 'Before cutting several days at once, look how far the next longest path is away.',
+  },
+  {
+    stem: 'A project will end five days after the agreed date, with a penalty of ₹ 3,000 a day. No other cost depends on the time. The first two days can be saved for ₹ 2,000 each, any further day for ₹ 3,800. How many days should be saved?',
+    correct: 'Two days, and the penalty for the other three is paid',
+    wrong: [
+      err('Five days, since a penalty should always be avoided', 'Gave a rule that does not hold.', 'The third day would cost ₹ 3,800 to avoid ₹ 3,000.', true),
+      err('None, since the firm cannot reach the agreed date cheaply', 'Took it for all or nothing.', 'Each of the first two days brings ₹ 1,000 more than it costs.'),
+      err('Three days, since the average cost is then below ₹ 3,000', 'Worked with an average.', 'The third day by itself costs more than it saves.'),
+    ],
+    why: 'Judge each day by itself: what it costs, and what it saves.',
   },
 ];
 

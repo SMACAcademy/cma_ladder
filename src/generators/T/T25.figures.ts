@@ -4,14 +4,14 @@
  * of days for the costs.
  */
 import { table } from '@/content/rich';
-import { jobPaths, pathTime, toJobs } from '@/engine/operations/network';
+import { criticalPaths, jobPaths, pathTime, toJobs } from '@/engine/operations/network';
 import { cheapestPlans, costSlope } from '@/engine/operations/crashing';
 import type { Template } from '../api';
 import { twoMarks } from '../C/C10.shared';
 import { RUPEES, cell, computedTextTemplate, err, figureTemplate, grab, rupees, sum, val } from '../C/costing.shared';
 import { TIMES, ancestors, listed } from './T24.figures';
 import { FINISH_START, draw, jobPath, jobTable, lateAndEarly, pickProject, pickUnit, readJobs, rowOf, schedule, span } from './T24.networks';
-import { cleanSteps, crashTable, dayText, drawCrash, leastExtra, needByDay, readCrash, readTeams, stepText, stretches, teamTable, type Team } from './T25.plans';
+import { cleanSteps, crashTable, dayText, drawCrash, leastExtra, needByDay, readCrash, readTeams, stepText, stretches, teamTable, teamsText, type Team } from './T25.plans';
 
 const at = <T>(xs: readonly T[], i: number): T => xs[i] as T;
 const target = (q: { prompt: { text: string } }) => /activity \*\*([A-J])\*\*/.exec(q.prompt.text)?.[1] ?? '';
@@ -344,9 +344,10 @@ const peak = figureTemplate({
     const xs = drawTeams(rng);
     const need = needByDay(xs);
     const top = Math.max(...need);
-    const parts = stretches(need);
-    const high = at(parts.filter((p) => p.need === top), 0);
-    const busy = xs.filter((x) => x.start < high.from && high.from <= x.start + x.time);
+    const parts = stretches(xs);
+    const highs = parts.filter((p) => p.need === top);
+    const high = at(highs, 0);
+    const busy = high.ids;
     const touch = Math.max(...Array.from({ length: need.length + 1 }, (_, d) => sum(xs.filter((x) => x.start <= d && d <= x.start + x.time).map((x) => x.need))));
     if (busy.length < 2 || parts.length > 5) return null;
     return {
@@ -354,8 +355,8 @@ const peak = figureTemplate({
       tables: [teamTable(xs)],
       conventions: ['“Start (after day) 4” means that the work begins on day 5.', 'All workers can do all the work.'],
       hints: ['Draw a bar for each activity, and add up the bars that lie above each other.'],
-      working: parts.map((p) => ({ title: dayText(p).replace('d', 'D'), text: `${xs.filter((x) => x.start < p.from && p.from <= x.start + x.time).map((x) => `${x.id} ${x.need}`).join(' + ')} = ${p.need}` })),
-      explanation: `The peak is on ${dayText(high)}, when ${listed(busy.map((x) => x.id))} go on side by side.`,
+      working: parts.map((p) => ({ title: dayText(p).replace('d', 'D'), text: `${teamsText(xs, p.ids)}${p.ids.length > 1 ? ` = ${p.need}` : ''}` })),
+      explanation: `The peak is ${highs.length > 1 ? 'first reached ' : ''}on ${dayText(high)}, when ${listed(busy)} go on side by side.`,
       answer: top,
       errors: [
         err(sum(xs.map((x) => x.need)), 'Added the workers of all activities.', 'They are not all at work on the same day.', true),
@@ -390,7 +391,7 @@ const levelled = figureTemplate({
     const by = peaks.indexOf(best);
     if (best >= top || by === 0) return null;
     const now = shifted(xs, 'D', by);
-    const parts = stretches(needByDay(now));
+    const parts = stretches(now);
     const last = at(peaks, free);
     return {
       text: `The table shows a plan to ${pickProject(rng)}, with every activity at its earliest start. The project takes ${end} days. Only activity **D** may be moved to a later start, and the project must not get longer. No other activity follows D. To what number can the highest daily need of workers be brought down?`,
@@ -399,7 +400,7 @@ const levelled = figureTemplate({
       hints: [`D has a float of ${free} days. Try each start.`],
       working: [
         { title: 'Highest need by the plan', text: String(top) },
-        { title: `D started ${by} ${by === 1 ? 'day' : 'days'} later`, text: parts.map((p) => `${dayText(p)}: ${p.need}`).join('; ') },
+        { title: `D started ${by} ${by === 1 ? 'day' : 'days'} later`, text: parts.map((p) => `${dayText(p)}: ${teamsText(now, p.ids)}${p.ids.length > 1 ? ` = ${p.need}` : ''}`).join('; ') },
         { title: 'All starts of D', text: peaks.map((p, i) => `${i} later: ${p}`).join('; ') },
       ],
       explanation: `With D on ${dayText({ from: d.start + by + 1, to: d.start + by + d.time })}, no day needs more than ${best}. No other start of D gives less.`,
@@ -665,6 +666,9 @@ const bestDuration = figureTemplate({
     // The slip: comparing single activities with the saving, though two have to be cut together.
     const lone = steps.filter((x) => Math.min(...x.ids.map((id) => at(jobs.filter((j) => j.id === id), 0).slope)) < day).length;
     const next = steps[n];
+    // Without a further step, the slips must stay among durations that can be reached.
+    const first = at(criticalPaths(jobs), 0);
+    const alone = sum(jobs.filter((j) => first.includes(j.id)).map((j) => j.time - j.most));
     return {
       text: `A firm plans to ${pickProject(rng)}. At normal speed the project takes ${s.duration} days. Indirect costs are ${rupees(day)} for each day of the project. In how many days should it be finished for the total cost to be lowest?`,
       tables: [crashTable(jobs)],
@@ -679,10 +683,11 @@ const bestDuration = figureTemplate({
       errors: [
         err(most, 'Went on until nothing can be cut any more.', 'The shortest project need not be the cheapest one.', (most !== answer) || undefined),
         err(s.duration, 'Kept to the normal time.', `The first day saved costs ${rupees(at(steps, 0).cost)} and saves ${rupees(day)}.`, (most === answer) || undefined),
-        err(answer - 1, 'Went one day too far.', next ? `That day costs ${rupees(next.cost)}.` : 'No further day can be saved.'),
+        next ? err(answer - 1, 'Went one day too far.', `That day costs ${rupees(next.cost)}.`) : err(alone, 'Cut all of the first critical path as far as it goes.', 'By then another path is longer.'),
         err(answer + 1, 'Stopped one day too soon.', `The day from ${answer + 1} to ${answer} costs ${rupees(at(steps, n - 1).cost)} and saves ${rupees(day)}.`),
+        err(s.duration - sum(steps.slice(0, n).map((x) => x.ids.length)), 'Counted two cuts on two paths as two days.', 'Cut together, they save one day.'),
         err(s.duration - lone, 'Compared the cost of one activity, though two had to be cut together.', 'With two critical paths, add the costs of both cuts.'),
-        err(answer - 2, 'Went two days too far.', next ? 'The next day already costs more than it saves.' : 'No further day can be saved.'),
+        next ? err(answer - 2, 'Went two days too far.', 'The next day already costs more than it saves.') : err(answer + 2, 'Stopped two days too soon.', 'Both of these days cost less than they save.'),
       ].filter((e, i, all) => e.value !== answer && all.findIndex((x) => x.value === e.value) === i),
     };
   },

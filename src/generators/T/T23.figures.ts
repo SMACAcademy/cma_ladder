@@ -8,7 +8,7 @@ import { twoMarks } from '../C/C10.shared';
 import { COUNT, RUPEES, computedTextTemplate, err, figureTemplate, grab, readNumber, rupees, sum } from '../C/costing.shared';
 import { TIMES, listed } from './T24.figures';
 import { pickProject } from './T24.networks';
-import { FILLED, FROM_ZERO, LINKS, PLAIN, chart, dates, drawTasks, endOf, readChart, readTasks, startWorking, taskTable, type Bar, type Dated, type Task } from './T23.plans';
+import { FILLED, FROM_ZERO, LINKS, MARKS, PLAIN, WEEKS, chart, dates, drawTasks, endOf, readChart, readTasks, startWorking, taskTable, type Bar, type Dated, type Task } from './T23.plans';
 
 const names = (bars: readonly { id: string }[]) => listed(bars.map((b) => b.id));
 
@@ -19,7 +19,7 @@ const barsInAWeek = computedTextTemplate({
   conceptId: 'c6',
   difficulty: 'medium',
   build(rng) {
-    const weeks = rng.int(9, 11);
+    const weeks = WEEKS;
     const bars: Bar[] = Array.from({ length: 6 }, (_, i) => {
       const from = i === 0 ? 1 : rng.int(1, weeks - 1);
       return { id: 'ABCDEF'.charAt(i), from, to: Math.min(weeks, from + rng.int(1, 4)) };
@@ -47,7 +47,7 @@ const barsInAWeek = computedTextTemplate({
       tables: [chart(bars, weeks, 'Bar chart by weeks')],
       conventions: [PLAIN],
       hints: [`Go down the column of week ${k}.`],
-      working: [{ title: `Column ${k}`, text: `Marks for ${names(on)}. ${bars.filter((b) => b.to < k).length > 0 ? `Already over: ${names(bars.filter((b) => b.to < k))}. ` : ''}${bars.some((b) => b.from > k) ? `Not yet begun: ${names(bars.filter((b) => b.from > k))}.` : ''}`.trim() }],
+      working: [{ title: `Column ${k}`, text: `W stands in the lines of ${names(on)}. ${bars.filter((b) => b.to < k).length > 0 ? `Already over: ${names(bars.filter((b) => b.to < k))}. ` : ''}${bars.some((b) => b.from > k) ? `Not yet begun: ${names(bars.filter((b) => b.from > k))}.` : ''}`.trim() }],
       explanation: `In week ${k}, the bars of ${names(on)} have begun and not yet ended.`,
       correct: names(on),
       errors: usable.slice(0, 3),
@@ -55,7 +55,7 @@ const barsInAWeek = computedTextTemplate({
   },
   check: (q) => {
     const k = grab(q, /\*\*week (\d+)\*\*/);
-    return listed((q.prompt.tables?.[0]?.rows ?? []).filter((r) => r[k] !== '·').map((r) => r[0] as string));
+    return listed((q.prompt.tables?.[0]?.rows ?? []).filter((r) => r[k] !== MARKS.none).map((r) => r[0] as string));
   },
 });
 
@@ -66,8 +66,8 @@ const furthestBehind = computedTextTemplate({
   conceptId: 'c6',
   difficulty: 'complex',
   build(rng) {
-    const [weeks, k] = [12, rng.int(5, 8)];
-    const long = (from: number, atLeast: number) => Math.min(weeks, from + rng.int(atLeast, 6));
+    const [weeks, k] = [WEEKS, rng.int(4, 6)];
+    const long = (from: number, atLeast: number) => Math.min(weeks, from + rng.int(atLeast, 5));
     const [p, r, s, t] = [rng.int(1, 3), rng.int(1, 3), rng.int(2, 4), rng.int(k, k + 1)];
     const plan = [
       { from: p, to: long(p, 3) },
@@ -77,8 +77,8 @@ const furthestBehind = computedTextTemplate({
     ];
     const due = plan.map((b) => Math.max(0, Math.min(b.to, k) - b.from + 1));
     const behind = [rng.int(2, 3), 1, rng.pick([0, 0, -1]), 0];
-    const bars = rng.shuffle(plan.map((b, i) => ({ ...b, id: '', done: (due[i] as number) - (behind[i] as number), main: i === 0 }))).map((b, i) => ({ ...b, id: 'PQRS'.charAt(i) }));
-    if (bars.some((b) => b.done < 0 || b.done > b.to - b.from + 1) || !bars.some((b) => b.to > 9)) return null;
+    const bars = rng.shuffle(plan.map((b, i) => ({ ...b, id: '', done: (due[i] as number) - (behind[i] as number), main: i === 0 }))).map((b, i) => ({ ...b, id: 'KLMN'.charAt(i) }));
+    if (bars.some((b) => b.done < 0 || b.done > b.to - b.from + 1) || !bars.some((b) => b.to === weeks)) return null;
     const main = bars.find((b) => b.main) as (typeof bars)[number];
     const left = (b: Bar) => b.to - b.from + 1 - (b.done ?? 0);
     const others = bars.filter((b) => !b.main);
@@ -101,7 +101,7 @@ const furthestBehind = computedTextTemplate({
       text: `The bar chart shows a project to ${pickProject(rng)}, with the progress reported at the **end of week ${k}**. Which activity is furthest behind its plan, and by how much?`,
       tables: [chart(bars, weeks, 'Plan and progress')],
       conventions: [FILLED],
-      hints: [`How many ■ should each bar have by the end of week ${k}?`],
+      hints: [`Up to week ${k}, every planned week should show a D. Where does a T stand instead?`],
       working: bars.map((b) => {
         const d = Math.max(0, Math.min(b.to, k) - b.from + 1);
         const l = late(b, k);
@@ -147,7 +147,7 @@ const overCapacity = figureTemplate({
       explanation: `Only the cells above the capacity count, each by its excess: ${over.join(' + ')} = ${answer} hours.`,
       answer,
       errors: [
-        err(Math.abs(answer - room), 'Set free hours off against the excess.', 'The question asks for the excess alone. A free hour in week 1 does not help in week 3 by itself.', true),
+        err(Math.abs(answer - room), 'Gave the difference between the excess and the free hours.', 'The question asks for the excess alone. A free hour in week 1 does not help in week 3 by itself.', true),
         err(byCentre, 'Compared the four weeks together with the capacity of four weeks.', 'A full week is not made better by an empty one, unless the work is moved.'),
         err(Math.max(...over), 'Took the fullest cell only.', 'Other cells are too full as well.'),
         err(room, 'Added up the free hours.', 'These are the hours that could still be filled.'),
@@ -181,7 +181,7 @@ const startFromLink = figureTemplate({
       FF: err(link('FF', lag), 'Read the link as finish to finish.', 'The second letter of the link is S: it gives the start of the second task.'),
     };
     return {
-      text: `In project software, the first task “${first}” starts after ${s} days and takes ${a} days. The second task “${second}” takes ${b} days. The link from the first to the second is **${type} + ${lag} days** (${words[type]}, ${lag} days later). After how many days does the second task start?`,
+      text: `In project software, the first task “${first}” starts after ${s} days and takes ${a} days. The second task “${second}” takes ${b} days. The link from the first to the second is **${type} + ${lag} days** (${words[type]}, ${lag} days later). After how many days does the second task start, if it starts as early as the link allows?`,
       conventions: [FROM_ZERO],
       hints: ['Which point of the first task counts, and which point of the second does the link give?'],
       working: [

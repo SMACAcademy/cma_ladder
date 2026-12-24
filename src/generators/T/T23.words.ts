@@ -261,6 +261,7 @@ const SOFTWARE_FACTS: Fact[] = [
   fact('The costs of the subtasks are added up in their summary task.', 'The cost of a summary task is that of its dearest subtask.', 'Costs roll up from the tasks to the phases, and from there to the project.'),
   fact('Each resource may have its own calendar of working days.', 'All resources must have the same calendar of working days.', 'A guard may work on Sunday while the office is closed.'),
   fact('With manual scheduling, the user sets the dates of a task.', 'With manual scheduling, the software moves the dates of a task by itself.', 'Moving dates by links and calendars is automatic scheduling.'),
+  fact('To let links move the dates, tasks must be scheduled automatically.', 'Links move the dates of all tasks, whichever way they are scheduled.', 'A date typed in for a manually scheduled task stays where it is.'),
   fact('A schedule is one part of a project plan.', 'A schedule and a project plan are the same thing.', 'The plan also covers scope, cost, quality, risk and people. The schedule is about dates.'),
   fact('Software can mark the critical tasks in the bar chart.', 'Software cannot find the critical tasks of a plan.', 'It works through the links just as one does by hand.'),
   fact('Tracking needs reports of the progress that was really made.', 'Tracking works without any reports, as the software knows how far the work has come.', 'The software compares only what someone has typed in.'),

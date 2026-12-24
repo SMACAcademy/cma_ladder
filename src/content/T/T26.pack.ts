@@ -124,7 +124,7 @@ const lesson: LessonBlock[] = [
       { title: 'Spread of this path', md: `**Add the variances, never the standard deviations:** 4 + 4 + 1 = ${CRITICAL.variance}. The standard deviation of the path is √${CRITICAL.variance} = ${CRITICAL.sd} days. (Adding 2 + 2 + 1 = 5 would be wrong. A slow activity is often made up for by a fast one.)` },
       { title: 'Distance of the date', md: 'z = (date − expected length) ÷ standard deviation = (28 − 25) ÷ 3 = **1**. Day 28 lies one standard deviation after the expected end.' },
       { title: 'Chance from the table', md: `For z = 1, the table of the normal curve gives an area of ${AREA} between the middle and z. The half before the middle comes on top: 0.5 + ${AREA} = **${(0.5 + AREA).toFixed(4)}**. So the chance is about 84%.` },
-      { title: 'The other way round', md: 'Which date can the college promise with a chance of 95%? That needs z = 1.65. Date = 25 + 1.65 × 3 = 29.95, so **day 30**.' },
+      { title: 'The other way round', md: 'Which date can the college promise with a chance of 95%? For that, we use z = 1.65. (Some tables give 1.64 or 1.645. In the exam, use the figure of the question.) Date = 25 + 1.65 × 3 = 29.95, so **day 30**.' },
     ],
   },
   {

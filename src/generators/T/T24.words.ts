@@ -44,6 +44,9 @@ const RULE_FACTS: Fact[] = [
   fact('An event is reached only when all activities that lead to it are finished.', 'An event is reached as soon as the first activity that leads to it is finished.', 'What follows needs all of them, and so it waits for the last.'),
   fact('Arrows may start from the same event if their activities wait for the same things.', 'Arrows may start from the same event only if their activities take the same time.', 'What counts is what an activity waits for, and not how long it takes.'),
   fact('An event other than the last must have an arrow going out.', 'An event other than the last may be left without an arrow going out if its activity is short.', 'Without one, the drawing has a dead end, and it is not clear how that work belongs to the project.'),
+  fact('An event gets its number only when all arrows coming into it start from events that have theirs.', 'Events are numbered from the top of the page to the bottom, wherever the arrows run.', 'Done in this order, the numbers rise along every arrow.'),
+  fact('In a network with activities in boxes, an arrow shows only which work comes first.', 'In a network with activities in boxes, an arrow stands for a piece of work and carries its time.', 'The work and its time are written in the box.'),
+  fact('A project comes out with the same length, whether its activities are drawn on arrows or in boxes.', 'A project comes out shorter if its activities are drawn in boxes, as there are no dummies.', 'Dummies take no time, and the order of the work is the same in both drawings.'),
   fact('Work is broken down into activities before the network is drawn.', 'The network is drawn first, and its activities are found from it.', 'The drawing needs a list of activities, what each waits for, and how long it takes.'),
 ];
 
@@ -63,7 +66,7 @@ const PASS_FACTS: Fact[] = [
   fact('In the forward pass, the highest figure is taken where several arrows come in.', 'In the forward pass, the lowest figure is taken where several arrows come in.', 'The next activity waits for the last of those before it.'),
   fact('In the backward pass, the lowest figure is taken where several arrows go out.', 'In the backward pass, the highest figure is taken where several arrows go out.', 'The event must be reached in time for the activity that has to start first.'),
   fact('The earliest finish of an activity is its earliest start plus its time.', 'The earliest finish of an activity is its latest finish less its time.', 'Work back from the latest finish, and you get the latest start.'),
-  fact('The latest start of an activity is its latest finish less its time.', 'The latest start of an activity is its earliest start plus its time.', 'The earliest start plus the time gives the earliest finish.'),
+  fact('The latest start of an activity is its latest finish less its time.', 'The latest start of an activity is its earliest start plus its time.', 'Add the time to the earliest start, and you get the earliest finish instead.'),
   fact('The time of the project is the earliest time of the last event.', 'The time of the project is the sum of the times of all activities.', 'Activities on different paths run side by side.'),
   fact('An event on the critical path has the same earliest and latest time.', 'An event on the critical path has a latest time of zero.', 'There is no time to spare there, so the two figures agree.'),
   fact('The backward pass starts from the time of the last event.', 'The backward pass starts from the time of the first event.', 'It works from the end to the start, taking off the times of the activities.'),
@@ -183,6 +186,36 @@ const SCENES: Scene[] = [
       err('Nothing, as each activity must have events of its own', 'Took shared events as a fault.', 'Activities may share one of their events, but not both.'),
     ],
     why: 'A network has a single start, and all work that waits for nothing leaves from there.',
+  },
+  {
+    stem: 'A consultant draws a project with its activities in boxes. The firm has drawn the same project with arrows and four dummies. A director says: “The consultant has forgotten the dummies.” What is the right answer?',
+    correct: 'Nothing is missing, as each condition has an arrow of its own from box to box',
+    wrong: [
+      err('Four dummy boxes must be added, or the project will come out too short', 'Carried the dummies over to the other kind of drawing.', 'A dummy has no time, and in a drawing with boxes it has no task either.', true),
+      err('The drawing with boxes can be used only if no activity waits for two others', 'Limited the drawing with boxes.', 'Any number of arrows may lead to a box.'),
+      err('The two drawings will give different critical paths, so one must be dropped', 'Took two drawings for two projects.', 'Activities, times and order are the same, and so are the paths.'),
+    ],
+    why: 'Dummies are a device of the drawing with arrows. Boxes are joined directly by the conditions.',
+  },
+  {
+    stem: 'A planner finds two critical paths in a project. The manager says: “Then we have two activities at each moment to choose from, so a delay in one of them does no harm.” Is that right?',
+    correct: 'No, a delay on either of the two paths delays the project',
+    wrong: [
+      err('Yes, as long as the other critical path is on time', 'Took the second path for a reserve.', 'The project waits for both. If one of them is late, so is the project.', true),
+      err('Yes, since each of the two paths has the other one to spare', 'Counted one path as the float of the other.', 'Neither of them has any time to spare.'),
+      err('No, since a project cannot have more than one critical path', 'Denied that two paths can be equally long.', 'It can, if the longest time comes up twice.'),
+    ],
+    why: 'More critical paths mean more work that must not be late. The plan is then more at risk, not less.',
+  },
+  {
+    stem: 'In a plan, “order the lift” has a latest start of day 5. On day 9, nobody has ordered it. All other work is on time. What does this mean, if nothing is done faster?',
+    correct: 'The project will end four days late, or later if the order waits any longer',
+    wrong: [
+      err('The project is safe, as ordering a lift is only a small task', 'Judged by the size of the task.', 'What counts is the chain of work that waits for it.', true),
+      err('Nothing can be said before the critical path has been drawn again from the start', 'Asked for more work than is needed.', 'The latest start already holds the answer: it is the last moment that does no harm.'),
+      err('The project will end nine days late, as nine days have passed', 'Counted from the start of the project.', 'Up to day 5 there was no harm in waiting.'),
+    ],
+    why: 'Each day after the latest start is a day by which the project gets longer.',
   },
 ];
 

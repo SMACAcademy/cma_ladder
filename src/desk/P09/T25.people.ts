@@ -2,7 +2,7 @@
 import { toJobs } from '@/engine/operations/network';
 import type { Table } from '@/content/types';
 import type { Rng } from '@/generators/rng';
-import { dayText, needByDay, stretches, type Team } from '@/generators/T/T25.plans';
+import { dayText, needByDay, stretches, teamsText, type Team } from '@/generators/T/T25.plans';
 import type { DeskSheet } from '../types';
 import { NO_DUMMY, after, draw, grab, jobPath, lateAndEarly, longestFirst, pickProject, readJobs, rupeeCheck, schedule, timeCheck } from './T24.kit';
 import { agrees, inr, pickFirm, step, unitsFor } from './kit';
@@ -25,20 +25,19 @@ function build(rng: Rng): DeskSheet | null {
   const peaks = Array.from({ length: x.free + 1 }, (_, by) => Math.max(...move(by)));
   const low = Math.min(...peaks);
   const by = peaks.indexOf(low);
-  if (by === 0 || top - low < 2 || stretches(need).length > 8) return null;
+  if (by === 0 || top - low < 2 || stretches(teams).length > 8) return null;
   const own = low;
   const hired = over(need, own);
   const rate = rng.int(12, 24) * 50;
   const team = teams.find((t) => t.id === x.id) as Team;
   const now = teams.map((t) => (t.id === x.id ? { ...t, start: t.start + by } : t));
   const work = sum(teams.map((t) => t.time * t.need));
-  const busy = (list: readonly Team[], day: number) => list.filter((t) => t.start < day && day <= t.start + t.time).map((t) => `${t.id} ${t.need}`).join(' + ');
   const needTable = (list: readonly Team[], caption: string): Table => ({
     caption,
     head: ['Days', 'Activities and workers', 'Workers each day'],
-    rows: stretches(needByDay(list)).map((p) => [cap(dayText(p)), busy(list, p.from), String(p.need)]),
+    rows: stretches(list).map((p) => [cap(dayText(p)), teamsText(list, p.ids), String(p.need)]),
   });
-  const parts = stretches(need).filter((p) => p.need > own);
+  const parts = stretches(teams).filter((p) => p.need > own);
   return {
     prompt: {
       text: `${pickFirm(rng)} plans to ${pickProject(rng)}. The table shows the activities and the workers each of them needs on every day it goes on. The firm has ${own} workers of its own. On days on which more are needed, it hires the missing ones for ${inr(rate)} each a day.\n\n(a) Find the critical path. How long does the project take?\n(b) Every activity starts as early as it can. Work out how many workers are needed on each day, and prove your figures by the worker-days of all activities.\n(c) What do the hired workers cost in this plan?\n(d) Show how a later start of activity ${x.id} alone makes hiring needless, without delaying the project. Which start is the earliest that does it?`,

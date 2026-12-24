@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { pack } from '@/content/T/T25.pack';
+import { PLAYGROUND, WORKERS, pack } from '@/content/T/T25.pack';
 import type { McqQuestion } from '@/content/types';
 import { arrowFloats } from '@/engine/operations/network';
 import { SHAPES, arrowsOf } from '@/generators/T/T24.networks';
 import { schedule, toJobs } from '@/engine/operations/network';
 import { templates } from '@/generators/T/T25';
 import { makeRng } from '@/generators/rng';
-import { at, build, cap, n, templateSuite } from './C01.suite';
+import { answerOf, at, build, cap, n, templateSuite } from './C01.suite';
 import { intermediateChecks } from './C22.kit';
 import { change, length, spare, starts, target, works } from './T24.kit';
 import { bars, fast, plans, top } from './T25.kit';
@@ -93,6 +93,49 @@ describe('T25 floats and crashing: templates', () => {
         expect([f.total, f.free], `${i} ${seed} ${f.id}`).toEqual([r.total, r.free]);
       }
     }
+  });
+
+  it('the working of a daily need names exactly the activities under way on each day', () => {
+    for (const q of many('T25.most-workers-on-one-day')) {
+      const bs = bars(q);
+      for (const w of q.working) {
+        const [from, to] = w.title!.match(/\d+/g)!.map(Number);
+        for (let day = from!; day <= (to ?? from!); day += 1) {
+          const on = bs.filter((b) => b.start < day && day <= b.start + b.time);
+          expect(w.text).toBe(`${on.map((b) => `${b.id} ${b.need}`).join(' + ')}${on.length > 1 ? ` = ${on.reduce((a, b) => a + b.need, 0)}` : ''}`);
+        }
+      }
+    }
+  });
+
+  it('a wrong duration can be reached, or its feedback says why not', () => {
+    for (const q of many('T25.best-duration-of-a-project')) expect(JSON.stringify(q.options)).not.toMatch(/No further day can be saved/);
+  });
+
+  it('an independent float in a question of choice is never below zero, so no rule for that is needed', () => {
+    for (const q of many('T25.independent-float-from-event-times')) expect(Number(answerOf(q))).toBeGreaterThanOrEqual(0);
+    for (const q of many('T25.three-floats-of-an-activity')) for (const o of q.options) expect(o.text).not.toMatch(/−/);
+  });
+
+  it('advice does not repeat before twelve cases', () => {
+    expect(new Set(many('T25.advice-on-time-and-money', 400).map((q) => q.prompt.text)).size).toBeGreaterThanOrEqual(12);
+  });
+
+  it('with 8 workers the playground of the lesson takes 19 days, and with 9 it takes 16', () => {
+    // Every plan is tried, one activity after another.
+    const ids = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
+    const before: Record<string, string> = { A: '', B: '', C: 'A', D: 'B', E: 'B', F: 'CD', G: 'E' };
+    const time = Object.fromEntries(PLAYGROUND.map((a) => [a.id, a.time]));
+    const possible = (cap: number, end: number, i = 0, at: Record<string, number> = {}): boolean => {
+      const x = ids[i];
+      if (!x) return true;
+      for (let s = Math.max(0, ...[...before[x]!].map((b) => at[b]! + time[b]!)); s + time[x]! <= end; s += 1) {
+        const fits = Array.from({ length: time[x]! }, (_, d) => s + d).every((d) => WORKERS[x]! + Object.keys(at).filter((y) => at[y]! <= d && d < at[y]! + time[y]!).reduce((n, y) => n + WORKERS[y]!, 0) <= cap);
+        if (fits && possible(cap, end, i + 1, { ...at, [x]: s })) return true;
+      }
+      return false;
+    };
+    expect([possible(8, 18), possible(8, 19), possible(9, 16), possible(8, 16)]).toEqual([false, true, true, false]);
   });
 
   it('the best duration is now the shortest one, now an earlier stop', () => {

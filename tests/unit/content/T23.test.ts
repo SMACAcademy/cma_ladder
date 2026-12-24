@@ -31,13 +31,13 @@ describe('T23 project planning: templates', () => {
     figures: {
       'T23.bars-in-a-week': (q) => {
         const k = cap(q, /\*\*week (\d+)\*\*/);
-        return together(rows(q).filter((r) => r[k] === '□').map((r) => r[0]!));
+        return together(rows(q).filter((r) => r[k] === 'W').map((r) => r[0]!));
       },
       'T23.furthest-behind': (q) => {
         const k = cap(q, /end of week (\d+)/);
         const gaps = rows(q).map((r) => {
-          const due = r.slice(1, k + 1).filter((c) => c !== '·').length;
-          return { id: r[0]!, gap: due - r.filter((c) => c === '■').length };
+          const due = r.slice(1, k + 1).filter((c) => c !== '–').length;
+          return { id: r[0]!, gap: due - r.filter((c) => c === 'D').length };
         }).sort((a, b) => b.gap - a.gap);
         expect(gaps[0]!.gap).toBeGreaterThan(gaps[1]!.gap);
         return `${gaps[0]!.id}, by ${gaps[0]!.gap} weeks`;
@@ -68,8 +68,20 @@ describe('T23 project planning: templates', () => {
   intermediateChecks(templates, pack);
 
   it('bars are whole: one stretch, with the finished part in front', () => {
-    for (const id of ['T23.bars-in-a-week', 'T23.furthest-behind']) for (const q of many(id)) for (const r of rows(q)) expect(r.slice(1).join('')).toMatch(/^·*■*□*·*$/);
+    for (const q of many('T23.bars-in-a-week')) for (const r of rows(q)) expect(r.slice(1).join('')).toMatch(/^–*W+–*$/);
+    for (const q of many('T23.furthest-behind')) for (const r of rows(q)) expect(r.slice(1).join('')).toMatch(/^–*D*T*–*$/);
   });
+
+  it('a bar chart fits a phone, uses letters only, and has a key for each of them', () => {
+    for (const id of ['T23.bars-in-a-week', 'T23.furthest-behind']) for (const q of many(id)) {
+      expect(q.prompt.tables![0]!.head.length).toBeLessThanOrEqual(9);
+      for (const mark of new Set(rows(q).flatMap((r) => r.slice(1)))) expect(q.conventions!.join(' ')).toMatch(new RegExp(`(^| )${mark}(:| and T mark)`));
+      expect(rows(q).map((r) => r[0]).filter((x) => ['D', 'T', 'W'].includes(x!) && id.endsWith('behind'))).toEqual([]);
+    }
+  });
+
+  it('a plan with links says that the tasks are scheduled automatically', () => {
+    for (const q of many('T23.end-of-a-linked-plan', 40)) expect(q.conventions!.join(' ')).toMatch(/scheduled automatically, each as early as/);  });
 
   it('all three kinds of links come up', () => {
     const seen = many('T23.start-from-a-link').map((q) => /\*\*([A-Z]{2})/.exec(q.prompt.text)![1]!);
@@ -78,7 +90,7 @@ describe('T23 project planning: templates', () => {
 
   it('word banks are wide enough', () => {
     for (const id of ['which-is-a-project', 'which-constraint', 'which-phase', 'which-document', 'which-quality-process', 'which-link', 'manager-decides', 'what-the-chart-tells']) {
-      expect(new Set(many(`T23.${id}`, 300).map((q) => `${q.prompt.text}${answerOf(q)}`)).size, id).toBeGreaterThanOrEqual(10);
+      expect(new Set(many(`T23.${id}`, 300).map((q) => `${q.prompt.text}${answerOf(q)}`)).size, id).toBeGreaterThanOrEqual(12);
     }
   });
 });
