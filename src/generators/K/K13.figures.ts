@@ -233,13 +233,13 @@ const twoPrices = figureTemplate({
   format: RUPEES,
   build(rng) {
     const f = pickFirm(rng);
-    const [place, first, second] = rng.pick([
-      ['a boat ride', 'Tourists', 'Residents'],
-      ['a planetarium', 'Adults', 'Students'],
-      ['a cable car', 'Tourists', 'Pilgrims'],
-      ['a swimming hall', 'Evening guests', 'Morning guests'],
-      ['an open-air theatre', 'Weekend guests', 'Weekday guests'],
-      ['a mountain train', 'Holiday guests', 'Residents'],
+    const [place, first, second, fence] = rng.pick([
+      ['a boat ride', 'Tourists', 'Residents', 'by a card'],
+      ['a planetarium', 'Adults', 'Students', 'by a card'],
+      ['a cable car', 'Tourists', 'Pilgrims', 'by a pilgrim pass'],
+      ['a swimming hall', 'Evening guests', 'Morning guests', 'by the hour'],
+      ['an open-air theatre', 'Weekend guests', 'Weekday guests', 'by the day'],
+      ['a mountain train', 'Holiday guests', 'Residents', 'by a card'],
     ] as const);
     const v = rng.step(20, 100, 20);
     const [ka, kb] = [rng.pick([20, 40, 50]), rng.pick([50, 60, 80, 100])];
@@ -252,9 +252,9 @@ const twoPrices = figureTemplate({
     const answer = then - now;
     if (!whole(answer) || one >= b.top - 20 || pa - one < 20 || one - pb < 20) return null;
     return {
-      text: `${f} runs ${place}. All pay ${rupees(one)} now. A guest costs ${rupees(v)}. Demand differs between two groups, as the table shows. The firm can tell them apart by a card. How much more contribution would it earn in a season with the best price for each group?`,
+      text: `${f} runs ${place}. All pay ${rupees(one)} now. A guest costs ${rupees(v)}. Demand differs between two groups, as the table shows. The firm can tell them apart ${fence}. How much more contribution would it earn in a season with the best price for each group?`,
       tables: [table(['Group', 'Demand'], [[first, `P = ${count(a.top)} − Q ÷ ${ka}`], [second, `P = ${count(b.top)} − Q ÷ ${kb}`]])],
-      conventions: ['P is the price in rupees and Q the guests of a season. There is room for all, and cards cannot be passed on.'],
+      conventions: ['P is the price in rupees and Q the guests of a season. There is room for all, and nobody can use a ticket meant for the other group.'],
       hints: ['Find the best price for each group by itself.', 'Compare contribution with that at the present price.'],
       working: [
         { title: 'Best prices', text: `${first}: halfway between ${rupees(v)} and ${rupees(a.top)}, ${rupees(pa)}. ${second}: ${rupees(pb)}` },

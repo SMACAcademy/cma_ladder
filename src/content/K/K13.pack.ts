@@ -148,7 +148,7 @@ const lesson: LessonBlock[] = [
       '',
       '**Keep a berth only while chance × ₹ 1,400 is above ₹ 800**, that is, while the chance is above 57.1%. This is **Littlewood’s rule**. The five blocks of 5 berths have chances of 95%, 85%, 70%, 55% and 30% of being wanted late. So keep 15 berths and sell 25 early.',
       '',
-      '**Overbooking.** Some who book never come. Say that nobody, 1, 2 or 3 people stay away with chances of 20%, 30%, 30% and 20%. An empty berth loses ₹ 1,400. A person refused costs ₹ 2,100 for a taxi and a gift.',
+      '**Overbooking.** Some who book never come. Say that nobody, 1, 2 or 3 people stay away with chances of 20%, 30%, 30% and 20%. People pay when they board, and a berth that is free in time can still go to a late passenger. So an empty berth loses ₹ 1,400. A person refused costs ₹ 2,100 for a taxi and a gift.',
       `With no further ticket, the expected cost is ₹ 1,400 × (30% × 1 + 30% × 2 + 20% × 3) = ${r(OVER[0] as number)} a trip. With one, two and three further tickets it is ${r(OVER[1] as number)}, ${r(OVER[2] as number)} and ${r(OVER[3] as number)}. So sell **one** more ticket than there are berths, though 1.5 people stay away on average.`,
     ].join('\n'),
     table: {

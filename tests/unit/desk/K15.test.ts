@@ -134,3 +134,40 @@ describe('worked by hand from the printed figures (seed 11)', () => {
     expect(values(deskSheet(unit(4), 11))).toEqual({ n0: 1_621_000, n1: 1_773_000, saved: 152_000, n2: 1_584_000, lost: 189_000 });
   });
 });
+
+describe('K15: advice that both managers would accept', () => {
+  it('output: the fee leaves each manager better off than matching the offer', () => {
+    sweep(unit(3), (s) => {
+      const v = values(s) as Record<string, number>;
+      const matched = line(s, /^Contribution of a year/, /^Offer matched/, 4);
+      const [, low, high] = /yearly fee between ₹ ([\d,]+) and ₹ ([\d,]+)/.exec(all(s))!;
+      const middle = num(/about ₹ ([\d,]+), leaves both/.exec(all(s))?.[1]);
+      expect([num(low), num(high)]).toEqual([matched, v.fee]);
+      expect(middle).toBeGreaterThan(matched);
+      expect(v.best! - middle).toBeGreaterThan(line(s, /^Contribution of a year/, /^Offer matched/, 5));
+    });
+  });
+  it('tax: a lower formal price keeps the weaker market and saves a part of the tax only', () => {
+    sweep(unit(4), (s) => {
+      const v = values(s) as Record<string, number>;
+      const part = num(/the tax saved would then be ₹ ([\d,]+) instead/.exec(all(s))?.[1]);
+      const formal = num(/A formal price of only ₹ ([\d,]+)/.exec(all(s))?.[1]);
+      const [from, to] = [read(s, /is ₹ ([\d,]+)\. The group/), read(s, /raise it to ₹ ([\d,]+)/)];
+      expect(part).toBeCloseTo((v.saved! * (formal - from)) / (to - from), 6);
+      expect(part).toBeLessThan(v.saved!);
+    });
+  });
+  it('hours: warns of lost outside orders only when the plan cuts them', () => {
+    const kinds = new Set<boolean>();
+    sweep(unit(1), (s) => {
+      const names = s.prompt.tables![0]!.rows.map((r) => [r[0]!, num(r[1])] as const);
+      const cut = names.some(([name, units]) => {
+        const row = s.answer.flatMap((p) => p.tables ?? []).find((t) => /^Hours given/.test(t.caption ?? ''))!.rows.find((r) => r[0] === name);
+        return num(row?.[2]) < units;
+      });
+      expect(all(s).includes('Before orders of outside customers are cut')).toBe(cut);
+      kinds.add(cut);
+    });
+    expect(kinds.size).toBeGreaterThan(0);
+  });
+});

@@ -125,7 +125,7 @@ const lesson: LessonBlock[] = [
       '**Step 1: the line.** ₹ 200 off the price brings 1,000 more mixers, so each rupee brings 5. At ₹ 2,400 there are 6,000 buyers. All of them are gone when the price is 6,000 ÷ 5 = ₹ 1,200 higher, at ₹ 3,600. So **P = 3,600 − Q ÷ 5**.',
       '**Step 2: marginal revenue.** It falls twice as fast as the price: 3,600 − 2Q ÷ 5.',
       '**Step 3: the best output.** 3,600 − 2Q ÷ 5 = 1,400 gives Q = 5,500.',
-      '**Step 4: the price.** 3,600 − 5,500 ÷ 5 = **₹ 2,500**. It lies halfway between ₹ 1,400 and ₹ 3,600.',
+      '**Step 4: the price.** 3,600 − 5,500 ÷ 5 = **₹ 2,500**. It lies halfway between ₹ 1,400 and ₹ 3,600. But only ₹ 2,200 and ₹ 2,400 have been seen in practice, so try ₹ 2,500 in one region first.',
       '',
       'Profit goes up by ₹ 50,000. Note how flat the top is: ₹ 100 more or less costs only ₹ 50,000. A small error in the line does little harm. Fixed cost is on every row, so it does not move the best price.',
     ].join('\n'),

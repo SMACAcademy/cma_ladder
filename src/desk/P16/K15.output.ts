@@ -22,14 +22,16 @@ function build(rng: Rng): DeskSheet | null {
   const left = user(w);
   const match = user(w) + (w - v) * qw;
   const fee = best - left;
-  if (!clean(q1, qw, q2, now, best, left, match, fee) || w - v < 40 || left >= now || now - left < 0.02 * now) return null;
+  /** What the maker earns when it matches the offer: it will not take a smaller fee. */
+  const least = (w - v) * qw;
+  if (!clean(q1, qw, q2, now, best, left, match, fee) || w - v < 40 || fee - least < 10_000 || left >= now || now - left < 0.02 * now) return null;
   const price = (q: number) => a - q / b;
   const row = (name: string, cost: number, q: number, maker: number): [string, ...(string | number)[]] => [name, cost, num(q), price(q), maker, user(cost), maker + user(cost)];
-  const middle = Math.round(fee / 2 / 1000) * 1000;
+  const middle = Math.round((least + fee) / 2 / 1000) * 1000;
 
   return {
     prompt: {
-      text: `The ${d.maker} of ${firm} supplies the ${d.user} with ${d.parts}, one for each ${d.product}. It has idle capacity and sells them to nobody else. The transfer price is ${inr(t)}. To sell more ${d.products}, the ${d.user} has to lower its price. If it sells Q a year, the price it can get is P = ${num(a)} − Q ÷ ${b}, in rupees.\n\n(a) How many ${d.products} will the manager of the ${d.user} choose to sell? What contribution do the two divisions earn together?\n(b) Which output would be best for the company, and what contribution would it bring?\n(c) An outside firm now offers the ${d.user} the same ${d.part} at ${inr(w)}. The ${d.maker} has nothing else to do with its capacity. What contribution would the company earn if the ${d.user} bought outside?\n(d) The manager of the ${d.maker} wants to match the offer of ${inr(w)}. The accountant proposes marginal cost for each ${d.part} and a yearly fee. Compare the two proposals, find the highest fee that the ${d.user} would pay now that it has the outside offer, and recommend one of them.`,
+      text: `The ${d.maker} of ${firm} supplies the ${d.user} with ${d.parts}, one for each ${d.product}. It has idle capacity and sells them to nobody else. The transfer price is ${inr(t)}. To sell more ${d.products}, the ${d.user} has to lower its price. If it sells Q a year, the price it can get is P = ${num(a)} − Q ÷ ${b}, in rupees.\n\n(a) How many ${d.products} will the manager of the ${d.user} choose to sell? What contribution do the two divisions earn together?\n(b) Which output would be best for the company, and what contribution would it bring?\n(c) An outside firm now offers the ${d.user} the same ${d.part} at ${inr(w)}. The ${d.maker} has nothing else to do with its capacity. What contribution would the company earn if the ${d.user} bought outside?\n(d) The manager of the ${d.maker} wants to match the offer of ${inr(w)}. The accountant proposes marginal cost for each ${d.part} and a yearly fee. Compare the two proposals, find the highest fee that the ${d.user} would pay now that it has the outside offer, and recommend one of them. Name a fee that suits both managers.`,
       tables: [{ caption: 'Cost per unit', head: ['Item', 'Amount'], rows: [[`Marginal cost of a ${d.part} in the ${d.maker}`, inr(v)], [`Further marginal cost of a ${d.product} in the ${d.user}`, inr(own)]] }],
     },
     conventions: [`Marginal revenue is ${num(a)} − 2Q ÷ ${b}.`, `Each manager looks only at the profit of the own division. Fixed cost does not change.`],
@@ -55,12 +57,12 @@ function build(rng: Rng): DeskSheet | null {
         text: '**(d) Comparison**',
         tables: [
           {
-            ...statement('Contribution of a year (₹)', ['Cost of a part', 'Units', 'Selling price', d.maker, d.user, 'Company'], [row('Present price', t, q1, over * q1), row('Outside', w, qw, 0), row('Offer matched', w, qw, (w - v) * qw), row('Marginal cost, before the fee', v, q2, 0)]),
+            ...statement('Contribution of a year (₹)', ['Cost of a part', 'Units', 'Selling price', d.maker, d.user, 'Company'], [row('Present price', t, q1, over * q1), row('Outside', w, qw, 0), row('Offer matched', w, qw, least), row('Marginal cost, before the fee', v, q2, 0)]),
           },
         ],
       },
       {
-        text: `Matching keeps the parts inside and brings the company ${inr(match)}. That is ${inr(best - match)} less than the best, for the ${d.user} would still stop too early.\n**Fee.** At marginal cost the ${d.user} earns ${inr(best)}. Outside it could earn ${inr(left)}. So it would pay at most ${inr(best)} − ${inr(left)} = **${inr(fee)}** a year.\n**Recommendation.** Charge ${inr(v)} for each ${d.part} and agree on a yearly fee below ${inr(fee)}. A fee near the middle, about ${inr(middle)}, leaves both better off than if the ${d.user} went outside. The manager of the ${d.maker} may point to the ${inr(over * q1)} that the division earns today. But that sum is gone with the outside offer: the choice is now between a fee and nothing.\nFix the fee for a year, so that it does not move with units. Check too how long the outside price will hold. If the ${d.maker} finds other work for its capacity, the whole comparison has to be made again.`,
+        text: `Matching keeps the parts inside and brings the company ${inr(match)}. That is ${inr(best - match)} less than the best, for the ${d.user} would still stop too early.\n**Fee.** At marginal cost the ${d.user} earns ${inr(best)}. Outside it could earn ${inr(left)}. So it would pay at most ${inr(best)} − ${inr(left)} = **${inr(fee)}** a year.\n**Recommendation.** Charge ${inr(v)} for each ${d.part} and agree on a yearly fee between ${inr(least)} and ${inr(fee)}. The ${d.maker} can earn ${inr(least)} by matching the offer, so it will not take less. A fee near the middle, about ${inr(middle)}, leaves both managers better off than matching does. The manager of the ${d.maker} may point to the ${inr(over * q1)} that the division earns today. But with the outside offer nobody will go on paying ${inr(t)}, so that sum is no longer the one to compare with.\nFix the fee for a year, so that it does not move with units. Check too how long the outside price will hold. If the ${d.maker} finds other work for its capacity, the whole comparison has to be made again.`,
       },
     ],
     guide: [
@@ -70,7 +72,7 @@ function build(rng: Rng): DeskSheet | null {
       step(1, `Contribution of ${inr(left)} if the ${d.user} buys outside, at a new output`),
       step(1, `Matching the offer: ${inr(match)}, still below the best`),
       step(1, `Highest fee of ${inr(fee)}, measured against the outside offer`),
-      step(1, 'Recommends marginal cost with a fee, and shows why both managers would agree'),
+      step(1, `Recommends marginal cost with a fee between ${inr(least)} and ${inr(fee)}, which both managers prefer to matching`),
     ],
     watch: [
       'Marginal revenue falls twice as fast as the selling price. Do not set the price equal to cost.',

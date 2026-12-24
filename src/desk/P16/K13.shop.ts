@@ -24,7 +24,7 @@ function build(rng: Rng): DeskSheet | null {
   const moved = (sold * move) / 100;
   const gain = sold * cw - moved * cs - fixed;
   const least = Math.ceil(fixed / (cw - (move / 100) * cs) - 1e-9);
-  if (!clean(toShop, maker, cs, web, cw, moved, sold * cw, Math.abs(gain)) || cs < 80 || cw <= cs + 40 || moved > units / 2 || Math.abs(gain) < 0.08 * fixed || Math.abs(least - sold) < 50) return null;
+  if (!clean(toShop, maker, cs, web, cw, moved, sold * cw, Math.abs(gain)) || cs < 80 || cw <= cs + 40 || moved > units / 2 || sold >= units - moved || Math.abs(gain) < 0.08 * fixed || Math.abs(least - sold) < 50) return null;
   const good = gain > 0;
   const quit = Math.floor(gain / cs);
 
@@ -59,7 +59,7 @@ function build(rng: Rng): DeskSheet | null {
         text: `The page brings **${good ? 'a gain' : 'a loss'} of ${inr(Math.abs(gain))}** a year.\nOn average a web sale adds ${inr(cw)} − ${move}% of ${inr(cs)} = ${inr(Math.round((cw - (move / 100) * cs) * 100) / 100)}. The page pays from ${inr(fixed)} ÷ this = **${num(least)}** web sales a year.`,
       },
       {
-        text: `**(d) Advice**\n${good ? `On these figures the page pays, with ${num(sold - least)} sales to spare.` : `On these figures the page does not pay. It would need ${num(least - sold)} more sales a year.`} It should not be judged by the ${inr(cw - cs)} that a web sale brings more than a sale in a shop, since most of its cost is fixed and ${move}% of its buyers are old ones.\n**The traders** will see their own product ${less}% cheaper on the maker’s page. Some may ask for better terms, hide the ${g.one} on the back shelf, or stop selling it. ${good && quit > 0 ? `If ${num(quit + 1)} units a year were lost in this way, the gain would be gone.` : 'Each unit lost in this way makes the result worse.'}\n${good ? 'The maker could start' : 'If the maker still wants to try, it could start'} with a model that shops do not carry, or sell at the shop price and offer something else, such as a longer warranty. Then the two ways to the buyer do not fight each other.`,
+        text: `**(d) Advice**\n${good ? `On these figures the page pays, with ${num(sold - least)} sales to spare.` : `On these figures the page does not pay. It would need ${num(least - sold)} more sales a year.`} It should not be judged by the ${inr(cw - cs)} that a web sale brings more than a sale in a shop, since most of its cost is fixed and ${move}% of its buyers are old ones.\n**The traders** will see their own product ${less}% cheaper on the maker’s page. Some may ask for better terms, hide the ${g.one} on the back shelf, or stop selling it. ${!good || quit <= 0 ? 'Each unit lost in this way makes the result worse.' : quit < units - moved ? `If ${num(quit + 1)} units a year were lost in this way, the gain would be gone.` : `Each unit lost costs ${inr(cs)}. Even if the shops stopped altogether, the ${num(units - moved)} units that they still sell would cost less than the gain, but the maker would then rest on the page alone.`}\n${good ? 'The maker could start' : 'If the maker still wants to try, it could start'} with a model that shops do not carry, or sell at the shop price and offer something else, such as a longer warranty. Then the two ways to the buyer do not fight each other.`,
       },
     ],
     guide: [

@@ -87,7 +87,7 @@ function build(rng: Rng): DeskSheet | null {
         text: `The bid of ${inr(bid)} has the highest, **${inr(w1)}**.\n**(d) Next year**\nAll ${num(team)} hours of the team would come from usual work. Lowest bid: ${inr(low)} + ${num(idle)} × ${inr(hour)} = **${inr(next)}**.\n**Recommendation.** Bid ${inr(bid)}. ${
           bid > next
             ? `Even next year this price would leave ${inr(bid - next)}, so the firm can safely let the buyer hope for the same price again.`
-            : `But next year this price would lose ${inr(next - bid)} compared with usual work. So the bid should say that it holds for this job only, as the team happens to be free. A bid above ${inr(next)} would be safe for both years, but it has a lower expected contribution now.`
+            : `But next year this price would lose ${inr(next - bid)} compared with usual work. So the bid should say that it holds for this job only, as the team happens to be free. A bid above ${inr(next)} would be safe for both years, but on the chances above it is likely to have a lower expected contribution now.`
         }\nThe chances are judgements from earlier bids. If this buyer or the rivals are new, they may be far off. And one bid either wins or loses: the expected figure is an average over many.`,
       },
     ],

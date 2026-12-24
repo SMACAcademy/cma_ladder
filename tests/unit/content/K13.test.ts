@@ -123,3 +123,18 @@ describe('K13 pricing strategies: templates', () => {
     expect(seen.size).toBe(4);
   });
 });
+
+describe('K13: the wall between two groups fits the place', () => {
+  it('names a fence that the place can use, and shuts out tickets of the other group', () => {
+    const fences = new Set<string>();
+    for (let seed = 1; seed <= 150; seed++) {
+      const q = build<McqQuestion>(templates, 'K13.gain-from-two-prices', seed);
+      const fence = /tell them apart (by [a-z ]+)\./.exec(q.prompt.text)![1]!;
+      const names = rows(q).map((r) => r[0]).join(' ');
+      expect(fence).toBe(/Morning/.test(names) ? 'by the hour' : /Weekday/.test(names) ? 'by the day' : /Pilgrims/.test(names) ? 'by a pilgrim pass' : 'by a card');
+      expect(q.conventions.join(' ')).toContain('nobody can use a ticket meant for the other group');
+      fences.add(fence);
+    }
+    expect(fences.size).toBe(4);
+  });
+});

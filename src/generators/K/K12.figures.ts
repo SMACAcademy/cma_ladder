@@ -162,11 +162,13 @@ const bestFromTwo = figureTemplate({
     const room = rng.step(240, 640, 20);
     const top = v + room;
     const p1 = top - rng.step(Math.ceil((room * 0.3) / 10) * 10, Math.floor((room * 0.8) / 10) * 10, 10);
-    const p2 = p1 - rng.pick([10, 20, 30, 40]);
+    const gap = rng.pick([20, 30, 40, 50, 60]);
+    const p2 = p1 - gap;
     const answer = v + room / 2;
     const [q1, q2] = [k * (top - p1), k * (top - p2)];
     const fixedEach = rng.step(20, 60, 10);
-    if (Math.abs(p1 - answer) < 10 || Math.abs(p2 - answer) < 10 || p2 <= v) return null;
+    // A line through two prices says little about a price that lies far outside them.
+    if (Math.abs(p1 - answer) < 10 || Math.abs(p2 - answer) < 10 || p2 <= v || answer > p1 + 2 * gap || answer < p2 - 2 * gap) return null;
     const fixed = Math.round((q1 * fixedEach) / 10_000) * 10_000;
     return {
       text: `${f} sells ${count(q1)} ${g.many} a year at ${rupees(p1)}. A test in one region shows that ${count(q2)} a year would be sold in all if the price were ${rupees(p2)}. The variable cost is ${rupees(v)} a unit, and fixed cost is ${rupees(fixed)} a year. Which price gives the highest profit?`,
@@ -177,7 +179,7 @@ const bestFromTwo = figureTemplate({
         { title: 'Best output', text: `${count(top)} − 2Q ÷ ${count(k)} = ${count(v)}, so Q = ${count((k * room) / 2)}` },
         { title: 'Price', text: `${count(top)} − ${count((k * room) / 2)} ÷ ${count(k)} = ${rupees(answer)}` },
       ],
-      explanation: `The best price lies halfway between the variable cost of ${rupees(v)} and ${rupees(top)}, the price at which nobody buys. Fixed cost plays no role.`,
+      explanation: `The best price lies halfway between the variable cost of ${rupees(v)} and ${rupees(top)}, the price at which nobody buys. Fixed cost plays no role.${answer > p1 || answer < p2 ? ' This price lies outside the two that were seen, so it should be tried in one region first.' : ''}`,
       answer,
       errors: [
         err(top / 2, 'Found the price with the highest sales value.', 'Each further unit also costs money to make, so stop earlier and charge more.', true),
@@ -304,7 +306,7 @@ const hireOrNot = figureTemplate({
     if (!whole(cap, answer, other) || hire <= 0 || Math.abs(hire - extra) < 5000) return null;
     return {
       text: `${f} can make ${count(cap)} ${g.many} a year at a variable cost of ${rupees(v)}. One more machine can be hired for ${rupees(hire)} a year. It would double the capacity. Demand follows P = ${count(top)} − Q ÷ ${k}. Which price gives the highest profit?`,
-      conventions: ['P is the price in rupees and Q the units sold in a year. Other fixed cost does not change.'],
+      conventions: ['P is the price in rupees and Q the units sold in a year. The machine can be hired only for whole years. Other fixed cost does not change.'],
       hints: ['Find the best output without any limit.', 'Does the contribution of the further units cover the hire?'],
       working: [
         { title: 'Without a limit', text: `${count(top)} − 2Q ÷ ${k} = ${count(v)}, so Q = ${count(free)}, above the capacity of ${count(cap)}` },
@@ -563,15 +565,17 @@ const bidWithChance = figureTemplate({
   },
 });
 
+/** Goods that go through metal-working departments. */
+const metalGoods = goods.filter((x) => ['table fan', 'pressure cooker', 'rice cooker', 'folding chair', 'steel almirah'].includes(x.one));
 const departments = figureTemplate({
   id: 'K12.lowest-price-from-departmental-hours',
   conceptId: 'c6',
   difficulty: 'complex',
   format: RUPEES,
   build(rng) {
-    const [f, g] = [pickFirm(rng), rng.pick(goods)];
+    const [f, g] = [pickFirm(rng), rng.pick(metalGoods)];
     const units = rng.pick([2000, 4000, 5000, 8000, 10_000]);
-    const names = rng.pick([['Cutting', 'Welding', 'Finishing'], ['Forming', 'Machining', 'Painting'], ['Casting', 'Grinding', 'Assembly']]);
+    const names = rng.pick([['Cutting', 'Welding', 'Finishing'], ['Forming', 'Machining', 'Painting'], ['Pressing', 'Grinding', 'Assembly']]);
     const hours = [rng.pick([0.2, 0.3, 0.4, 0.5]), rng.pick([0.5, 0.6, 0.8, 1]), rng.pick([0.2, 0.25, 0.4, 0.5])];
     const wages = [rng.step(80, 140, 10), rng.step(90, 160, 10), rng.step(70, 120, 10)];
     const over = [rng.step(20, 60, 10), rng.step(30, 80, 10), rng.step(10, 40, 10)];

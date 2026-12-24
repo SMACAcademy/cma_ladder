@@ -133,3 +133,23 @@ describe('K12 pricing decisions: templates', () => {
     expect(yes).toBeLessThan(160);
   });
 });
+
+describe('K12: questions that leave no better plan open', () => {
+  it('a best price is not taken far outside the two prices that were seen, and a new price is tried first', () => {
+    for (let seed = 1; seed <= 200; seed++) {
+      const q = build<McqQuestion>(templates, 'K12.best-price-from-two-years', seed);
+      const [p1, p2] = rs(q) as [number, number];
+      const answer = n(answerOf(q));
+      const [low, high] = [Math.min(p1, p2), Math.max(p1, p2)];
+      expect(answer).toBeGreaterThanOrEqual(low - 2 * (high - low));
+      expect(answer).toBeLessThanOrEqual(high + 2 * (high - low));
+      expect(q.explanation.includes('tried in one region first')).toBe(answer < low || answer > high);
+    }
+  });
+  it('the machine is hired for whole years, and castings are not asked of goods without metal', () => {
+    for (let seed = 1; seed <= 100; seed++) {
+      expect(build<McqQuestion>(templates, 'K12.best-price-with-a-capacity-step', seed).conventions.join(' ')).toContain('only for whole years');
+      expect(build<McqQuestion>(templates, 'K12.lowest-price-from-departmental-hours', seed).prompt.text).toMatch(/fan|cooker|folding chair|almirah/);
+    }
+  });
+});

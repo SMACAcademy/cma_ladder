@@ -125,7 +125,7 @@ const lesson: LessonBlock[] = [
     type: 'example',
     title: 'Worked example: the price decides the output',
     md: [
-      'The Fan Division also makes a tower fan. To sell more it must lower the price: P = 2,000 − Q ÷ 5. Its own marginal cost is ₹ 400 a fan. The Motor Division has idle capacity for these motors, at ₹ 800 each, and charges ₹ 1,000.',
+      'The Fan Division also makes a tower fan. To sell more it must lower the price: P = 2,000 − Q ÷ 5. Its own marginal cost is ₹ 400 a fan. Its motors come from another line of the Motor Division, which has idle capacity. They cost ₹ 800 each there, and the charge is ₹ 1,000.',
       '',
       '**What the manager does.** One more fan costs the division ₹ 1,000 + ₹ 400 = ₹ 1,400. Marginal revenue is 2,000 − 2Q ÷ 5: it falls twice as fast as the price. The two are equal at **1,500 fans**.',
       '**What the group wants.** One more fan costs the group ₹ 800 + ₹ 400 = ₹ 1,200. Marginal revenue equals that at **2,000 fans**.',
@@ -247,11 +247,11 @@ const written: WrittenQuestion[] = [
   {
     conceptId: 'c3',
     difficulty: 'complex',
-    text: 'A buyer needs 6,000 parts. An outside firm charges ₹ 100 each on orders of 5,000 or more and ₹ 104 on smaller ones. A sister division can make 2,000 parts at a marginal cost of ₹ 90 from idle capacity. Should the group use this capacity?',
+    text: 'A buyer needs 6,000 parts. An outside firm charges ₹ 100 each on orders of 5,000 or more and ₹ 104 on smaller ones. A sister division can make 2,000 parts at a marginal cost of ₹ 90 from idle capacity, in one run of 2,000 or not at all. Should the group use this capacity?',
     conventions: ['The rest of the need would be bought outside. The idle capacity has no other use.'],
     hints: ['Compare the total cost of the two plans to the group.'],
     working: 'All outside: ₹ 6,00,000. With 2,000 inside: 2,000 × ₹ 90 + 4,000 × ₹ 104 = ₹ 1,80,000 + ₹ 4,16,000 = ₹ 5,96,000.',
-    explanation: 'Yes, but the gain is only ₹ 4,000. The lost discount takes ₹ 16,000 of the ₹ 20,000 saved.',
+    explanation: 'Yes, but the gain is only ₹ 4,000. The lost discount takes ₹ 16,000 of the ₹ 20,000 saved. If a run of 1,000 were possible, the outside order would stay at 5,000 and the gain would be ₹ 10,000.',
     choices: [
       ['Yes, and it gains ₹ 20,000', 'Left out the lost discount.', 'The other 4,000 parts become ₹ 4 dearer each.', 'key'],
       ['No, as it would lose ₹ 4,000', 'Charged the ₹ 4 on all 6,000 parts.', 'Only the 4,000 parts bought outside cost more.'],
@@ -276,15 +276,16 @@ const written: WrittenQuestion[] = [
   {
     conceptId: 'c7',
     difficulty: 'medium',
-    text: 'A division taxed at 20% sells 4,000 units to a sister division taxed at 32%. The price goes up by ₹ 25, within what the law allows, and quantities stay the same. What does the group save in tax?',
-    hints: ['How much profit moves, and between which rates?'],
-    working: '4,000 × ₹ 25 = ₹ 1,00,000 moves. ₹ 1,00,000 × (32% − 20%) = ₹ 12,000.',
-    explanation: '₹ 12,000. Profit before tax is the same for the group.',
+    text: 'A division bought 5,000 parts from a sister division abroad at 10 dollars each. The budget took a dollar at ₹ 84. The parts were paid for at ₹ 90. The division reports a profit of ₹ 12,00,000. Which profit should its manager be judged on?',
+    conventions: ['Quantities were as planned. The group carries the risk of exchange rates.'],
+    hints: ['What did the change in the rate cost the division?'],
+    working: '5,000 × 10 dollars × (₹ 90 − ₹ 84) = ₹ 3,00,000. ₹ 12,00,000 + ₹ 3,00,000 = ₹ 15,00,000.',
+    explanation: '₹ 15,00,000. The dearer dollar is shown apart, since the manager could not change it.',
     choices: [
-      ['₹ 32,000', 'Counted only the tax that the buyer saves.', 'The seller pays 20% on the same profit.', 'key'],
-      ['₹ 20,000', 'Gave the extra tax of the seller.', 'It has to be taken off the ₹ 32,000 that the buyer saves.'],
-      ['₹ 52,000', 'Added the two rates.', 'One division saves tax and the other pays more.'],
-      '₹ 12,000',
+      ['₹ 12,00,000', 'Judged the manager on the exchange rate.', 'The dearer dollar took ₹ 3,00,000 of profit, and the group carries that risk.', 'key'],
+      ['₹ 9,00,000', 'Took the cost of the dearer dollar off a second time.', 'The reported profit has already borne it, so it is added back.'],
+      ['₹ 12,30,000', 'Counted the difference once for each part.', 'A part costs 10 dollars, so ₹ 6 a dollar is ₹ 60 a part.'],
+      '₹ 15,00,000',
     ],
   },
 ];

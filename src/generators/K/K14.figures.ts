@@ -270,9 +270,9 @@ const demandTable = figureTemplate({
     const pushed = Math.max(0, (units[a] as number) - left);
     if (!whole(add) || pushed === 0) return null;
     return {
-      text: `The ${p.maker} of ${f} can make ${count(cap)} ${p.parts} a year at a marginal cost of ${rupees(v)}. The table shows what outsiders buy at each price. The ${p.user} now wants ${count(wanted)} a year, all or none. The ${p.maker} would then set the outside price that suits it best for the units left. What is the least transfer price it can accept?`,
+      text: `The ${p.maker} of ${f} can make ${count(cap)} ${p.parts} a year at a marginal cost of ${rupees(v)}. The table shows what outsiders buy at each of the four prices of its list. The ${p.user} now wants ${count(wanted)} a year, all or none. The ${p.maker} would then set the outside price that suits it best for the units left. What is the least transfer price it can accept?`,
       tables: [table(['Outside price', 'Units outsiders buy in a year'], prices.map((x, i) => [rupees(x), count(units[i] as number)]))],
-      conventions: ['One price is charged to all outside buyers. If fewer units are left than outsiders want at a price, all that are left are sold at that price. Transfers and outside sales have the same marginal cost, and fixed cost does not change.'],
+      conventions: ['One of the four prices is charged to all outside buyers. If fewer units are left than outsiders want at a price, all that are left are sold at that price. Transfers and outside sales have the same marginal cost, and fixed cost does not change.'],
       hints: ['Find the best contribution from outside sales alone, without any transfer.', 'Then find the best contribution from outside sales with the units left.'],
       working: [
         { title: 'Best without a transfer', text: `At ${rupees(prices[a] as number)}: ${count(units[a] as number)} × ${rupees(now)} = ${rupees(most)}` },

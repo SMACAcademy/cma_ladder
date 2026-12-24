@@ -118,3 +118,23 @@ describe('answers hold together over many seeds', () => {
     expect(firms.size).toBe(3);
   });
 });
+
+describe('K13.d3: sales that the traders may drop', () => {
+  it('never lets the shops lose more units than they still sell', () => {
+    const kinds = new Set<string>();
+    sweep(unit(3), (s) => {
+      const left = num(/the ([\d,]+) units that they still sell/.exec(all(s))?.[1]);
+      const lost = num(/If ([\d,]+) units a year were lost/.exec(all(s))?.[1]);
+      const v = values(s) as Record<string, number>;
+      if (Number.isFinite(left)) {
+        expect(left * v.cs!).toBeLessThan(v.gain!);
+        kinds.add('all');
+      }
+      if (Number.isFinite(lost)) {
+        expect(lost * v.cs!).toBeGreaterThan(v.gain!);
+        kinds.add('some');
+      }
+    });
+    expect(kinds.size).toBeGreaterThan(0);
+  });
+});

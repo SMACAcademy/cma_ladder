@@ -115,3 +115,10 @@ describe('answers hold together over many seeds', () => {
     expect(firms.size).toBe(3);
   });
 });
+
+describe('K12.d2: the plans against today', () => {
+  it('never speaks of ₹ 0 more or less than now', () => {
+    sweep(unit(2), (s) => expect(all(s)).not.toMatch(/₹ 0 (more|less)/));
+    sweep(unit(3), (s) => expect(all(s)).not.toMatch(/₹ 0 (more|less)/));
+  });
+});

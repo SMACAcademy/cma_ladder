@@ -146,3 +146,18 @@ describe('K15 transfer pricing, capacity and conflicts: templates', () => {
     }
   });
 });
+
+describe('K15: a lost discount on small orders', () => {
+  it('2,000 inside gains ₹ 4,000, and only a smaller run, which is ruled out, would gain more', () => {
+    const q = pack.handwritten.find((x) => x.prompt.text.includes('in one run of 2,000')) as McqQuestion;
+    const cost = (inside: number) => inside * 90 + (6000 - inside) * (6000 - inside >= 5000 ? 100 : 104);
+    let best = 0;
+    for (let x = 0; x <= 2000; x += 100) if (cost(x) < cost(best)) best = x;
+    expect([cost(0) - cost(2000), best, cost(0) - cost(best)]).toEqual([4000, 1000, 10_000]);
+    expect(answerOf(q)).toContain('₹ 4,000');
+    expect(q.explanation).toContain('₹ 10,000');
+  });
+  it('part supply of an offer below a minimum order is all or none', () => {
+    for (let seed = 1; seed <= 30; seed++) expect(build<McqQuestion>(templates, 'K15.most-for-a-part-of-the-need', seed).prompt.text).toContain('all or none');
+  });
+});

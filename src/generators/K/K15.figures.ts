@@ -289,7 +289,7 @@ const partOfNeed = figureTemplate({
     const answer = price - (more * (need - inside)) / inside;
     if (!whole(answer) || answer < 0.4 * price || inside >= need / 2 + 1 || (least - need + inside) * price <= (need - inside) * more) return null;
     return {
-      text: `The ${p.user} of ${f} buys ${count(need)} ${p.parts} a year outside at ${rupees(price)}. The outside firm gives this price only on orders of ${count(least)} or more a year. Below that it charges ${rupees(price + more)}. The ${p.maker} of the same company offers ${count(inside)} a year. What is the most that the ${p.user} can pay for each of these?`,
+      text: `The ${p.user} of ${f} buys ${count(need)} ${p.parts} a year outside at ${rupees(price)}. The outside firm gives this price only on orders of ${count(least)} or more a year. Below that it charges ${rupees(price + more)}. The ${p.maker} of the same company offers ${count(inside)} a year, all or none. What is the most that the ${p.user} can pay for each of these?`,
       conventions: ['Parts from both sources are alike. The rest of the need, and no more, would still be bought outside.'],
       hints: ['What does the whole need cost now?', 'What will the rest cost once the outside order is smaller?'],
       working: [

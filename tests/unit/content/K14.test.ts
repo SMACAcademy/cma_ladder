@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { pack } from '@/content/K/K14.pack';
+import { CABINET, contribution, MC, MOST, pack } from '@/content/K/K14.pack';
 import type { McqQuestion, Question } from '@/content/types';
 import { templates } from '@/generators/K/K14';
 import { answerOf, at, build, cap, cellOf, n, pc, rs, templateSuite } from './C01.suite';
@@ -130,5 +130,21 @@ describe('K14 transfer pricing, methods and the general rule: templates', () => 
       expect(q.working[0]!.text.split(':')[0]).not.toBe(q.working[1]!.text.split(':')[0]);
       expect(cellOf(q, q.prompt.tables![0]!.rows[0]![0]!)).toBeDefined();
     }
+  });
+});
+
+describe('K14: no better plan is left open', () => {
+  it('outside, only the listed prices may be charged', () => {
+    for (let seed = 1; seed <= 50; seed++) {
+      expect(build<McqQuestion>(templates, 'K14.least-price-when-the-outside-price-moves', seed).conventions.join(' ')).toContain('One of the four prices');
+    }
+  });
+  it('lesson: 3,000 cabinets inside gain more than the full order, and no other number gains more', () => {
+    const best = (room: number) => Math.max(...contribution(room));
+    const gain = (sent: number) => sent * (MOST - MC) - (best(CABINET.capacity) - best(CABINET.capacity - sent));
+    let top = 0;
+    for (let sent = 0; sent <= CABINET.wanted; sent += 100) if (gain(sent) > gain(top)) top = sent;
+    expect([gain(CABINET.wanted), top, gain(top)]).toEqual([560_000, 3000, 700_000]);
+    expect(JSON.stringify(pack.lesson)).toContain('= ₹ 7,00,000, more than the ₹ 5,60,000 of the full order');
   });
 });

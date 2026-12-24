@@ -100,3 +100,16 @@ describe('worked by hand from the printed figures (seed 11)', () => {
     expect(values(deskSheet(unit(4), 11))).toEqual({ one: 932_000, two: 1_120_000, use: 168_000, waste: 20_000, bill: 1_100_000 });
   });
 });
+
+describe('K14.d2: reasons that fit the figures', () => {
+  it('allows the five listed prices only, and blames outside sales only when a smaller transfer beats the plan', () => {
+    const kinds = new Set<boolean>();
+    sweep(unit(2), (s) => {
+      expect(s.conventions.join(' ')).toContain('One of the five prices');
+      const none = /No other part supply does better/.test(all(s));
+      expect(all(s).includes('it sells units outside that would save the company more')).toBe(!none);
+      kinds.add(none);
+    });
+    expect(kinds.size).toBe(2);
+  });
+});

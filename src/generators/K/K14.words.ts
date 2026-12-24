@@ -50,7 +50,7 @@ const RULE = [
 ];
 
 const TWO_PRICES = [
-  fact('Under a two-part charge at marginal cost, one more unit costs the buyer what it costs the company.', 'Under a two-part charge at marginal cost, one more unit costs the buyer its share of the fee as well.', 'The fee is fixed for the year, so it does not grow with the units taken.'),
+  fact('Under a two-part charge at marginal cost, one more unit from idle capacity costs the buyer what it costs the company.', 'Under a two-part charge at marginal cost, one more unit from idle capacity costs the buyer a share of the fee as well.', 'The fee is fixed for the year, so it does not grow with the units taken.'),
   fact('A fixed fee does not change which output suits the buyer best, as long as it goes on buying.', 'A fixed fee leads the buyer to choose a smaller output, since the fee must be earned back first.', 'The fee is the same at every output, so it cancels when two outputs are compared.'),
   fact('A yearly fee above the buyer’s whole gain would drive the buyer away.', 'A yearly fee can be set as high as the seller likes without any effect.', 'The buyer compares the total charge with its other choices, and leaves if they are better.'),
   fact('A fee shared on capacity booked gives each user a reason to book only what it needs.', 'A fee shared on units used gives each user a reason to book only the capacity it needs.', 'Only a user who pays for its booking gains by booking less.'),
@@ -89,7 +89,7 @@ const flaw = classifyTemplate<Flaw>({
     item('A division says that inside and outside parts cost the same, ₹ 640. Outside parts must be tested for ₹ 15 each. Inside parts come tested.', 'saved', 'whole', 'The transfer saves the test, so the outside part is ₹ 15 dearer.'),
     item('A manager buys a part outside for ₹ 95, as the idle sister plant asks ₹ 100. The marginal cost there is ₹ 70. “We save ₹ 5 on each,” says the report.', 'whole', 'fixed', 'The division saves ₹ 5, while the company pays ₹ 95 for what it could make for ₹ 70.'),
     item('The transfer price goes up by ₹ 20 and the quantity stays the same. The selling division reports: “We have raised the group’s profit.”', 'whole', 'saved', 'The buying division pays the same ₹ 20, so the total has not moved.'),
-    item('A buying division drops the group’s own idle plant for a cheaper outsider and wins a prize for “the best saving of the year”. Nobody asked what the plant lost.', 'whole', 'saved', 'The plant’s contribution on the transfers is gone, and that may be more than the saving.'),
+    item('A division leaves the group’s own idle plant for an outsider that asks ₹ 6 less a unit. Its manager says: “My division pays ₹ 6 less, so the group is ₹ 6 richer.”', 'whole', 'fixed', 'The plant loses the whole transfer price and saves only its marginal cost. The division’s ₹ 6 says nothing about the group.'),
   ],
 });
 

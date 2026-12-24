@@ -34,7 +34,7 @@ const OFFERS = [
 ];
 
 const OUTPUT = [
-  fact('A manager who pays more than marginal cost for a part chooses an output that is too small for the group.', 'A manager who pays more than marginal cost for a part chooses an output that is too large for the group.', 'Each further unit looks dearer to the manager than it is for the group, so the last useful units are not made.'),
+  fact('A manager who pays an idle sister division more than its marginal cost chooses an output that is too small for the group.', 'A manager who pays an idle sister division more than its marginal cost chooses an output that is too large for the group.', 'Each further unit looks dearer to the manager than it is for the group, so the last useful units are not made.'),
   fact('With an idle seller, a transfer price equal to its marginal cost makes the buyer choose the group’s best output.', 'With an idle seller, a transfer price equal to its full cost makes the buyer choose the group’s best output.', 'The buyer then sees just the cost that one more unit brings to the group.'),
   fact('A division’s best output is where its marginal revenue equals what one more unit costs it.', 'A division’s best output is where its selling price equals what one more unit costs it.', 'A lower price applies to all units, so one more unit adds less than its own price.'),
   fact('A yearly fee does not change the output that suits the buying division best.', 'A yearly fee makes the buying division sell less, so as to save a part of the fee.', 'The fee is the same at every output.'),
@@ -53,7 +53,7 @@ const TAX = [
   fact('Moving profit for tax reasons can make a good manager’s results look poor.', 'Moving profit for tax reasons leaves the results of every manager as they were.', 'The division that gives up profit shows less, though its manager did nothing worse.'),
   fact('A group can keep one price for its accounts and another set of figures for judging managers.', 'A group has to judge its managers on the same price that it uses for tax.', 'Tax law governs the accounts. How managers are measured is for the group to decide.'),
   fact('Two sets of figures cost time and may lead tax officers to ask questions.', 'Two sets of figures cost nothing, as the second follows from the first by itself.', 'Both have to be kept, explained and defended.'),
-  fact('A high price on imports from a sister division also raises import duty that is charged on value.', 'A high price on imports from a sister division lowers import duty that is charged on value.', 'Duty is a part of the declared value, so the saving in tax must be set against it.'),
+  fact('A high price on imports from a sister division also raises import duty that is charged on value.', 'A high price on imports from a sister division lowers import duty that is charged on value.', 'Duty is worked out on the declared value, so it must be set against any saving in tax.'),
   fact('A change in the exchange rate can move profit between divisions although nobody works differently.', 'A change in the exchange rate leaves the profit of each division as it was if the price is fixed.', 'A price fixed in one currency buys a different sum in the other.'),
   fact('Group profit before tax stays the same when only the price between two countries changes.', 'Group profit before tax rises when the price between two countries is moved to save tax.', 'Income of one division is cost of the other. Only the tax on it differs.'),
   fact('A rule that limits money sent out of a country can make a high price on supplies to it attractive.', 'A rule that limits money sent out of a country can make a low price on supplies to it attractive.', 'Payment for goods may leave where dividends may not, so more money comes home.'),
@@ -81,13 +81,13 @@ const clash = classifyTemplate<Clash>({
     item('A biscuit plant buys flour outside at ₹ 34 a kg. The group’s own mill, half empty, could make it for ₹ 27 but charges ₹ 36.', 'price', 'freedom', 'The charge of ₹ 36 sends the buyer away from the cheaper source.'),
     item('A division cuts its output, since each further unit bears a transfer price far above what the part costs the group.', 'price', 'tax', 'The manager sees a cost that the group does not have.'),
     item('A tool room supplies all sister divisions at marginal cost, as it should. Each year its report shows a loss, and its head gets no bonus.', 'measure', 'price', 'The quantities are right. Only the report on the tool room is poor.'),
-    item('A power house works at full load for its sister plants and is paid marginal cost. Its manager asks why it is called “the group’s worst division”.', 'measure', 'freedom', 'The low result comes from the rule for the price, not from the work.'),
+    item('A power house makes all the power that its sister plants need, with room to spare, and is paid marginal cost. Its manager asks why it is called “the group’s worst division”.', 'measure', 'freedom', 'The low result comes from the rule for the price, not from the work.'),
     item('Two divisions agree on the right quantity. The price lets one of them show the whole gain, and the other manager feels cheated.', 'measure', 'price', 'The group earns all it can. The quarrel is about who shows the profit.'),
     item('The head office tells a yarn division each month how much to send to its sister, at what price and on which day.', 'freedom', 'measure', 'The manager has nothing left to decide.'),
     item('Every quarrel over a price goes to the managing director, who fixes it. Managers no longer talk to each other about prices.', 'freedom', 'price', 'The decision has moved upwards, and the managers have stopped deciding.'),
     item('A division may not buy outside, even when a sister division is late for weeks. Its manager still has to answer for the delay.', 'freedom', 'tax', 'The manager is bound to one source and yet is held responsible.'),
     item('To save tax, a unit abroad is paid a very high price. The buying unit at home now orders less than the group would like.', 'tax', 'price', 'The price was set for tax, and it misleads the manager who buys.'),
-    item('A division sells to its sister in a low-tax country at a very low price. Its profit has halved, and good people are leaving it.', 'tax', 'measure', 'The price saves tax and makes the seller look weak.'),
+    item('To save tax, a division sells at a very low price to its sister in a low-tax country. Its profit has halved, and good people are leaving it.', 'tax', 'measure', 'The price saves tax and makes the seller look weak.'),
     item('A group sets its price to please two tax offices. The unit in the low-tax country looks excellent, though it is run badly.', 'tax', 'freedom', 'The price moves profit there, so nobody sees how poor the work is.'),
   ],
 });
@@ -144,7 +144,7 @@ const SCENES: Scene[] = [
     why: 'Scarce units should go where they earn the most. A transfer price just above ₹ 700 would bring this about without an order.',
   },
   {
-    stem: 'A chemicals division in a low-tax state sells to a sister in a high-tax state. The group raises the price to save tax. The buying manager’s bonus vanishes, and orders to a cheaper outsider begin. What should the group do?',
+    stem: 'A chemicals division in a low-tax country sells to a sister in a high-tax country. The group raises the price to save tax. The buying manager’s bonus vanishes, and orders to a cheaper outsider begin. What should the group do?',
     correct: 'Keep the price within the tax rules, and work out the bonus on other figures',
     wrong: [
       w('Go back to the old price, as a tax saving is never worth a quarrel', 'Gave up the saving too soon.', 'The saving is real. It is the measure of the manager that has to change.', true),
@@ -184,10 +184,10 @@ const SCENES: Scene[] = [
     why: 'A lost customer may be lost for good. The least price for a lasting change should count the contribution of later years as well.',
   },
   {
-    stem: 'A group’s glass plant quotes ₹ 95 for a pane to its window division. An outside firm offers ₹ 88, but only if the window division signs for five years. The glass plant is idle now, and expects large orders in the second year. What does this suggest?',
+    stem: 'A group’s glass plant quotes ₹ 95 for a pane to its window division. An outside firm offers ₹ 88, but only if the window division signs for five years. The marginal cost of a pane is ₹ 70. The glass plant is idle now, and expects large orders in the second year. What does this suggest?',
     correct: 'Buy inside now, and look again when the plant fills up',
     wrong: [
-      w('Sign for five years, as ₹ 88 is below the quotation of ₹ 95', 'Compared the two prices alone.', 'While the plant is idle, a pane costs the group only its marginal cost.', true),
+      w('Sign for five years, as ₹ 88 is below the quotation of ₹ 95', 'Compared the two prices alone.', 'While the plant is idle, a pane from it costs the group only ₹ 70.', true),
       w('Never buy outside, as the group owns a glass plant', 'Turned a choice into a rule.', 'Once the plant is full, an outside pane may cost the group less than a lost sale.'),
       w('Close the glass plant, since an outsider is cheaper', 'Went far beyond the facts.', 'The plant expects large orders and is cheap for the group while it is idle.'),
     ],

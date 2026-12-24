@@ -32,9 +32,9 @@ function build(rng: Rng): DeskSheet | null {
   const names = ['Price cut', 'Better packing', 'Campaign'];
   const who = ['the sales head', 'the production head', 'the marketing head'];
   const why = (i: number) => {
-    const capped = pick(ask, i) > cap ? `Buyers would take ${num(pick(ask, i))}, but the plant makes only ${num(cap)}. ` : '';
+    const capped = pick(ask, i) > cap ? `Buyers would take ${num(pick(ask, i))}, but the plant makes only ${num(cap)}. ${i === 0 ? 'A smaller cut might fill it just as well. ' : ''}` : '';
     const more = pick(profit, i) - now;
-    return `**${names[i]}:** ${num(pick(need, i))} needed, ${num(pick(sold, i))} likely. ${capped}Profit would be ${pick(profit, i) < 0 ? `a loss of ${inr(-pick(profit, i))}` : inr(pick(profit, i))}, ${more < 0 ? `${inr(-more)} less` : `${inr(more)} more`} than now.`;
+    return `**${names[i]}:** ${num(pick(need, i))} needed, ${num(pick(sold, i))} likely. ${capped}Profit would be ${pick(profit, i) < 0 ? `a loss of ${inr(-pick(profit, i))}` : inr(pick(profit, i))}, ${more === 0 ? 'the same as now' : `${inr(Math.abs(more))} ${more < 0 ? 'less' : 'more'} than now`}.`;
   };
   const reached = first >= target;
   const over = need.filter((x) => x > cap).length;

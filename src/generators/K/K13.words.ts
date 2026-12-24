@@ -79,7 +79,7 @@ const ways = classifyTemplate<Way>({
   items: [
     item('A snack maker runs few recipes on fast machines, buys flour by the shipload, and undercuts everyone.', 'low', 'follow', 'Everything is built to make the cost of a packet the lowest.'),
     item('A chain of plain rooms for travellers has no lobby, no restaurant and one kind of bed. Its rates are the lowest in town all year.', 'low', 'yield', 'It has taken cost out of every part of the service, and the rates do not move with demand.'),
-    item('A cement maker spends each year on saving power, and earns more than others at the same market price.', 'low', 'apart', 'The product and the price are like those of others. Its low cost makes the difference.'),
+    item('A cement maker spends each year on saving power. It sells a little below all others and still earns more on each bag.', 'low', 'apart', 'The cement is like that of others. Its low cost makes the difference.'),
     item('A watch maker offers repairs for life and asks a third more than others.', 'apart', 'follow', 'Buyers pay for something they do not get elsewhere.'),
     item('A shoe firm makes a sole that nobody else has, and runners pay twice the usual price.', 'apart', 'low', 'The special sole is the reason for the higher price.'),
     item('A tea garden sells single-garden tea in signed tins to people who collect it.', 'apart', 'yield', 'Buyers pay for origin and for the pride of owning it.'),
@@ -116,8 +116,8 @@ const canSplit = classifyTemplate<Can>({
     item('A battery maker wants to sell cheaply in one state and dearly in the next. Traders cross the border daily.', 'resale', 'mixed', 'Traders would buy where it is cheap and sell where it is dear.'),
     item('A publisher wants to sell the same printed book to students at half price, any number of copies.', 'resale', 'alike', 'Students could buy copies for others and sell them on.'),
     item('A cement firm wants a low price for small builders and a high one for large builders in the same town.', 'resale', 'alike', 'Small builders could buy more than they need and pass it on.'),
-    item('A bus line wants a lower fare for blue tickets than for red ones. The same kind of people buy both, by chance.', 'alike', 'mixed', 'The two groups do not differ in what they will pay.'),
-    item('A tea stall wants to charge less on its left counter. A survey shows the same demand on both sides.', 'alike', 'yes', 'With the same demand, the best price is the same on both sides.'),
+    item('A swimming hall wants to charge less to guests born in the first half of the year. It checks the date on an identity card.', 'alike', 'mixed', 'The card tells the groups apart, but a month of birth does not change what people will pay.'),
+    item('A dentist wants to charge less to people from the east of a town than to those from the west, and checks addresses. A survey shows the same demand in both parts.', 'alike', 'yes', 'With the same demand, the best price is the same in both parts.'),
   ],
 });
 

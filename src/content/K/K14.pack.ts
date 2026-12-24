@@ -108,7 +108,7 @@ const lesson: LessonBlock[] = [
     md: [
       `At Himadri Chillers the Cabinet Division can make ${n(CABINET.capacity)} cabinets a year. One costs ₹ 400 of material, ₹ 200 of labour (60% variable) and ₹ 300 of overhead (40% variable). So marginal cost is ₹ 400 + ₹ 120 + ₹ 120 = ${r(MC)}, full cost is ${r(FULL)}, and fixed cost is ${r(FIXED)} a year.`,
       '',
-      `The Freezer Division wants ${n(CABINET.wanted)} cabinets a year. It adds cost of ${r(FREEZER.own)} to each and sells the freezer at ${r(FREEZER.price)}. Suppose first that the Cabinet Division has idle capacity for the whole order.`,
+      `The Freezer Division wants ${n(CABINET.wanted)} cabinets a year, all from one maker. It adds cost of ${r(FREEZER.own)} to each and sells the freezer at ${r(FREEZER.price)}. Suppose first that the Cabinet Division has idle capacity for the whole order.`,
       '',
       `**The return.** 20% on capital of ${r(CABINET.capital)} is ₹ 13,00,000, or ₹ 130 a cabinet at full output: ₹ 900 + ₹ 130 = ${r(FOR_RETURN)}.`,
       `**The shared profit.** A freezer leaves ₹ 3,000 − ₹ 900 − ₹ 1,600 = ₹ 500. The cabinet’s share is ₹ 500 × 900/2,500 = ₹ 180: ₹ 900 + ₹ 180 = ${r(SHARED)}.`,
@@ -128,7 +128,7 @@ const lesson: LessonBlock[] = [
     md: [
       '**Least price** = marginal cost + contribution given up, per unit transferred. **Most price** = the lower of the buyer’s outside cost and what its product can bear.',
       '',
-      'In practice a seller can sell more outside only at a lower price. The table shows what outsiders buy. Alone, the Cabinet Division would sell 8,000 at ₹ 1,000. If 4,000 go inside, 6,000 are left. The seller then **chooses again**: 6,000 at ₹ 1,040 is now best.',
+      'In practice a seller can sell more outside only at a lower price. The table shows what outsiders buy at the four prices of its list. No other price is charged. Alone, the Cabinet Division would sell 8,000 at ₹ 1,000. If 4,000 go inside, 6,000 are left. The seller then **chooses again**: 6,000 at ₹ 1,040 is now best.',
       '',
       `Contribution given up: ₹ 28,80,000 − ₹ 24,00,000 = ${r(GIVEN_UP)}, or ₹ 120 on each cabinet sent inside. The least price is ₹ 640 + ₹ 120 = **${r(LEAST)}**. The most is **${r(MOST)}**.`,
       '',
@@ -150,8 +150,8 @@ const lesson: LessonBlock[] = [
     steps: [
       { title: 'Put both offers on like terms', md: 'An outside price of ₹ 800 with two months of credit is worth less than ₹ 800. At 1% a month, the credit is worth ₹ 16. Add freight and testing, take off credit and discounts, and allow for any work the inside part still needs.' },
       { title: 'Give the rule a review date', md: 'If the market falls to ₹ 940 in September and the inside price stays at the April figure, the buyer’s results suffer for seven months, and it may turn good orders away.' },
-      { title: 'Two-part charge', md: `Charge ${r(MC)} a cabinet and a yearly fee. The seller needs a fee of at least ${r(GIVEN_UP)}, what it gives up outside. The buyer can pay at most 4,000 × (₹ 900 − ₹ 640) = ₹ 10,40,000. Each further cabinet costs the buyer what it costs the group. If several divisions share the seller’s capacity, share the fee on capacity **booked**, at budgeted cost.` },
-      { title: 'Dual prices', md: `Credit the seller with ₹ 900 and charge the buyer ₹ 640. Both decide well, but 4,000 × ₹ 260 = ₹ 10,40,000 is in the divisions’ profits and not in the group’s. The head office takes it out, for every cabinet sent, even those the buyer still has in stock.` },
+      { title: 'Two-part charge', md: `Charge ${r(MC)} a cabinet and a yearly fee. The seller needs a fee of at least ${r(GIVEN_UP)}, what it gives up outside. The buyer can pay at most 4,000 × (₹ 900 − ₹ 640) = ₹ 10,40,000. As long as capacity is idle, each further cabinet then costs the buyer what it costs the group. If several divisions share the seller’s capacity, share the fee on capacity **booked**, at budgeted cost.` },
+      { title: 'Dual prices', md: `Credit the seller with ₹ 900 and charge the buyer ₹ 640. With idle capacity both decide well, but 4,000 × ₹ 260 = ₹ 10,40,000 is in the divisions’ profits and not in the group’s. The head office takes it out, for every cabinet sent, even those the buyer still has in stock.` },
       { title: 'A price for a return', md: `The price of ${r(FOR_RETURN)} earns 20% only at 10,000 cabinets. If 8,000 are taken, the Cabinet Division earns 8,000 × ₹ 390 − ₹ 26,00,000 = ₹ 5,20,000, which is ${RETURN_AT_8000}% on capital. A fall of 20% in units cuts the return by more than half.` },
       { title: 'Keeping residual income', md: 'Residual income is profit less a charge for capital. If an order needs a new tool, the least price must also cover its depreciation and the capital charge on it, besides any outside contribution lost.' },
     ],
@@ -180,6 +180,8 @@ const lesson: LessonBlock[] = [
       '**Why does the seller’s own choice of outside price matter?**',
       'A common slip is to say: “2,000 outside sales are lost, at ₹ 360 each. That is ₹ 7,20,000, or ₹ 180 on each cabinet.” It makes the least price ₹ 820. But with fewer cabinets to sell, the division can ask outsiders for more. It gets back a part of what it lost, and really gives up only ₹ 4,80,000.',
       'The rule is always the same: compare the **best** the seller can do without the transfer with the **best** it can do with it. A least price that is too high can stop a transfer that would pay the group.',
+      '',
+      '**What if the order could be split?** Then look at each quantity. With 3,000 cabinets sent inside, 7,000 are left to sell at ₹ 1,040. The division gives up only ₹ 80,000. The group gains 3,000 × ₹ 260 − ₹ 80,000 = ₹ 7,00,000, more than the ₹ 5,60,000 of the full order. So always ask whether part supply is possible.',
     ].join('\n'),
   },
 ];
