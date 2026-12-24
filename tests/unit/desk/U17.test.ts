@@ -16,4 +16,30 @@ describe('the written questions of U17', () => {
       expect(answerTextOf(s)).toContain(`would have been ₹ ${right.toLocaleString('en-IN')} instead of`);
     });
   });
+
+  it('a draft puts the opinion before its basis', () => {
+    for (const unit of [units[2]!, units[3]!]) {
+      sweep(unit, (s) => {
+        const text = answerTextOf(s);
+        const basis = text.search(/\*\*Basis for (Qualified|Adverse|Disclaimer of) Opinion\*\*/);
+        const opinion = text.search(/\*\*(Qualified|Adverse|Disclaimer of) Opinion\*\*/);
+        expect(opinion).toBeGreaterThan(-1);
+        expect(basis).toBeGreaterThan(opinion);
+      });
+    }
+  });
+
+  it('the words of the draft fit the case: missing evidence in one item, a wrong basis, or missing evidence for most assets', () => {
+    const seen = new Set<string>();
+    sweep(units[3]!, (s) => {
+      const text = answerTextOf(s);
+      const kind = /foreign company/.test(s.prompt.text) ? 'shares' : /wound up/.test(s.prompt.text) ? 'closing' : 'fire';
+      seen.add(kind);
+      expect(text.includes('except for the possible effects of')).toBe(kind === 'shares');
+      expect(text.includes('do not give a true and fair view')).toBe(kind === 'closing');
+      expect(text.includes('We were engaged to audit')).toBe(kind === 'fire');
+      expect(text.includes('We have audited')).toBe(kind !== 'fire');
+    });
+    expect(seen.size).toBe(3);
+  });
 });

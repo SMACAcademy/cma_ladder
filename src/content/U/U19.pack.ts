@@ -56,7 +56,7 @@ const lesson: LessonBlock[] = [
       '- It speaks **as at the balance sheet date**.',
       '- It belongs to the yearly accounts, also to the consolidated ones. Quarterly results do not need it.',
       '- It may stand in an annexure to the audit report.',
-      '- **Exempt** are a one person company, a small company, and a private company with a turnover below ₹ 50 crore and borrowings below ₹ 25 crore at any time in the year. A default in filing the accounts or the annual return takes the exemption away.',
+      '- **Exempt** are a one person company, a small company, and a private company with a turnover below ₹ 50 crore by the latest audited accounts **and** borrowings from banks, financial institutions or other companies below ₹ 25 crore all through the year. For all three, a default in filing the accounts or the annual return takes the exemption away.',
       '',
       '**Two tests.** First the **design**: could this control prevent or find a material error? A walk-through of one transaction shows it. Then the **operation**: was it really followed, by the right person, long enough? A sample shows it.',
       '',
@@ -89,7 +89,7 @@ const lesson: LessonBlock[] = [
       '- **Land records** are kept by one person. An error of ₹ 2 crore can be imagined, but no land was bought or sold and the title deeds were seen: the chance is remote.',
       '- **Credit notes** need no approval. ₹ 45 lakh could be hidden, this is reasonably possible, and nothing else would find it: a **material weakness**.',
       '',
-      'The weakness is confined to one area. The opinion on the controls is **qualified**. If tests of all large credit notes show that the accounts are right, the opinion on the accounts stays **unmodified**.',
+      'The guidance asks for a **qualified or adverse** opinion if there is a material weakness. The line between the two is the one that SA 705 draws for the accounts: confined, or pervasive. Here the weakness is confined to one area, and the opinion on the controls is **qualified**. If tests of all large credit notes show that the accounts are right, the opinion on the accounts stays **unmodified**.',
     ].join('\n'),
   },
   {

@@ -12,7 +12,7 @@ describe('U15 inventory and property, plant and equipment: templates', () => {
   theorySuite(templates, pack, {
     'U15.stock-worked-back': (q) => of(q, 'counted on') - of(q, 'received') + ((of(q, 'sent to') - of(q, 'returned')) * (100 - of(q, 'Gross profit'))) / 100,
     // Too high: a purchase left out, goods already sold, a sale of April. Too low: own goods left out, a sale left out.
-    'U15.profit-after-cut-off-errors': (q) => add(q, (name) => (/purchase recorded in April|held for a customer|March sale, not counted/.test(name) ? -1 : 1)),
+    'U15.profit-after-cut-off-errors': (q) => add(q, (name) => (/purchase recorded in April|kept at the customer’s request|March sale, not counted/.test(name) ? -1 : 1)),
     'U15.lower-of-cost-and-nrv': (q) => rows(q).reduce((s, r) => { const [units, cost, price, sell] = r.slice(1).map((x) => n(x)); return s + units! * Math.min(cost!, price! - sell!); }, 0),
     'U15.cost-of-a-machine': (q) => add(q, (name) => (/^Price|Freight|installation|testing/.test(name) ? 1 : 0)),
     'U15.depreciation-tested': (q) => {

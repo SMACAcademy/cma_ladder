@@ -38,4 +38,13 @@ describe('U18 reporting under the Companies Act and CARO: templates', () => {
       for (const r of rows(q)) expect(answerOf(q).toLowerCase().includes(r[0]!.toLowerCase())).toBe(Math.abs(n(r[1]) - n(r[2])) / n(r[1]) >= 0.1);
     }
   });
+
+  it('rule 11 on dividend rests on section 123: the separate bank account within five days, not the day of payment', () => {
+    const seen = Array.from({ length: 200 }, (_, i) => build<McqQuestion>(templates, 'U18.rule-11-cases', i + 1)).filter((q) => /dividend on 5 August/.test(q.prompt.text));
+    expect(seen.length).toBeGreaterThan(0);
+    for (const q of seen) {
+      expect(answerOf(q)).toContain('section 123');
+      expect(q.explanation).toContain('within five days');
+    }
+  });
 });
