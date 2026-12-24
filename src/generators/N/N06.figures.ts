@@ -196,9 +196,9 @@ const dummies = figureTemplate({
   check(q) { const [m, n] = [grab(q, /has (\d+) \S+ for/), grab(q, /for (\d+) \S+\. Each/)]; return Math.abs(m - n) * Math.max(m, n); },
 });
 
-interface Fees { t: number[][]; fee: number[]; total: number; plan: Plan; out: number; cheap: number; naive: number; blind: number }
-/** Four people, five tasks; the fifth goes to an outside firm at a fee. The lowest fee is the wrong choice. */
-function drawFees(rng: Rng): Fees | null {
+interface Fees { t: number[][]; fee: number[]; total: number; plan: Plan; out: number; cheap: number; naive: number; left: number; blind: number }
+/** Four people, five tasks; the fifth goes to an outside firm at a fee. The lowest fee is the wrong choice, unless `lowest` asks for the right one. */
+function drawFees(rng: Rng, lowest = false): Fees | null {
   const t = draw(rng, 4, 5, 200, 600, 10);
   const fee = draw(rng, 1, 5, 400, 800, 10)[0] as number[];
   const b = best(squared(t, fee));
@@ -207,10 +207,10 @@ function drawFees(rng: Rng): Fees | null {
   const out = at(plan, 4);
   const cheap = fee.indexOf(Math.min(...fee));
   const zero = best(squared(t));
-  if (cheap === out || zero.plans.length !== 1 || fee.filter((x) => x === at(fee, cheap)).length > 1) return null;
+  if ((cheap === out) !== lowest || zero.plans.length !== 1 || fee.filter((x) => x === at(fee, cheap)).length > 1) return null;
   const left = at(at(zero.plans, 0), 4);
   if (left === out) return null;
-  return { t, fee, total: b.total, plan, out, cheap, naive: best(squared(t.map((r) => r.map((x, j) => (j === cheap ? 9_999 : x))))).total + at(fee, cheap), blind: zero.total + at(fee, left) };
+  return { t, fee, total: b.total, plan, out, cheap, naive: best(squared(t.map((r) => r.map((x, j) => (j === cheap ? 9_999 : x))))).total + at(fee, cheap), left, blind: zero.total + at(fee, left) };
 }
 const feeText = (s: ReturnType<typeof pickTeam>) => `${s.firm} has four ${s.whos}, A to D, and five ${s.whats} to serve this week. No ${s.who} can take two. The ${s.what} that is left goes to an outside firm at a fee. The table shows all costs in rupees.`;
 const feeTable = (s: ReturnType<typeof pickTeam>, d: Fees) => grid(upper(s.who), labels(s.what, 5), [...d.t, d.fee], 'Cost (₹)', ['Fee outside']);
@@ -253,27 +253,29 @@ const whoGoesOut = computedTextTemplate({
   id: 'N06.task-that-goes-outside',
   conceptId: 'c3',
   difficulty: 'complex',
-  build: again(400, (rng) => {
+  // Picked before the search: in one case of three the task with the lowest fee is the right one.
+  build: (seeded) => { const lowest = seeded.int(0, 2) === 0; return again(1500, (rng) => {
     const s = pickTeam(rng);
-    const d = drawFees(rng);
+    const d = drawFees(rng, lowest);
     if (!d) return null;
     const say = (j: number) => `${upper(s.what)} ${j + 1}`;
     const dear = d.fee.indexOf(Math.max(...d.fee));
-    const others = rng.shuffle([0, 1, 2, 3, 4].filter((j) => j !== d.out && j !== d.cheap && j !== dear));
+    const others = rng.shuffle([0, 1, 2, 3, 4].filter((j) => j !== d.out && j !== d.cheap && j !== dear && j !== d.left));
     return {
       text: `${feeText(s)}\n\nThe total cost is to be as low as possible. Which ${s.what} goes to the outside firm?`,
       tables: [feeTable(s, d)],
       hints: ['The outside firm can be treated like a fifth person.', `A ${s.what} with a low fee may be cheap for the firm’s own people as well.`],
-      working: [...feeWork(s, d), { title: `If ${s.what} ${d.cheap + 1} went out, with the lowest fee`, text: `at best ${rupees(d.naive)}` }],
-      explanation: `${say(d.out)}. Its fee of ${rupees(at(d.fee, d.out))} is not the lowest. But with this choice the four ${s.whos} get cheaper work, and the total is lowest.`,
+      working: [...feeWork(s, d), lowest ? { title: `If ${s.what} ${d.left + 1} went out, as a fifth row of zeros would say`, text: rupees(d.blind) } : { title: `If ${s.what} ${d.cheap + 1} went out, with the lowest fee`, text: `at best ${rupees(d.naive)}` }],
+      explanation: `${say(d.out)}. Its fee of ${rupees(at(d.fee, d.out))} is ${lowest ? 'the lowest, but that alone does not decide. The costs of the other four count too, and here the total is lowest with this choice.' : `not the lowest. But with this choice the four ${s.whos} get cheaper work, and the total is lowest.`}`,
       correct: say(d.out),
       errors: uniqueBy([
-        err(say(d.cheap), 'Looked for the lowest fee.', `With this choice the total is ${rupees(d.naive)}, not ${rupees(d.total)}.`, true),
+        ...(lowest ? [] : [err(say(d.cheap), 'Looked for the lowest fee.', `With this choice the total is ${rupees(d.naive)}, not ${rupees(d.total)}.`, true)]),
+        err(say(d.left), 'Solved the table with zeros in the fifth row.', `Then the fees play no part in the choice. The total would be ${rupees(d.blind)}, not ${rupees(d.total)}.`, lowest ? true : undefined),
         ...(dear === d.out ? [] : [err(say(dear), 'Looked at the highest fee.', 'A high fee is a reason to keep the work inside.')]),
         ...others.map((j) => err(say(j), 'Chose without solving the whole table.', 'Only a table with five rows compares all choices.')),
       ], say(d.out)),
     };
-  }),
+  })(seeded); },
   check(q) {
     const plan = at(best(readGrid(q)).plans, 0);
     return `${upper(/Which (\S+) goes/.exec(q.prompt.text)?.[1] ?? '')} ${at(plan, 4) + 1}`;
@@ -306,7 +308,7 @@ const pairGain = figureTemplate({
         { title: 'Earned on them', text: `${rupees(sales)} × ${margin}% = ${rupees(gain)}` },
         { title: 'Less travel', text: `${rupees(gain)} − ${rupees(trip)} = ${rupees(gain - trip)}` },
       ],
-      explanation: `${rupees(gain - trip)}. The salary is the same in every plan, so it plays no part in the choice. The travel depends on the pair and belongs into the cell.`,
+      explanation: `${rupees(gain - trip)}. The salary is the same in every plan, so it plays no part in the choice. The travel depends on the pair and belongs in the cell.`,
       answer: gain - trip,
       errors: [
         err(gain, 'Left out the travel.', 'It differs from pair to pair, so it changes the choice.', true),
@@ -429,7 +431,7 @@ const second = figureTemplate({
         rng.bool() ? err(last.km, 'Took the first best plan that turned up.', `Another plan with ${b.total} hours has fewer kilometres.`, true) : err(least.total, 'Looked for the fewest kilometres of all.', `That plan takes ${totalOf(t, at(least.plans, 0))} hours of work, not ${b.total}.`, true),
         ...rng.shuffle([
           err(low.km + b.total, 'Added the hours of work to the kilometres.', 'These are two different measures. Hours choose the plans, kilometres decide between them.'),
-          err(next.km, 'Compared the plans carelessly.', `The plan ${pairs(low.p)} has fewer kilometres.`),
+          err(next.km, 'Compared only some of the plans with the lowest hours.', `The plan ${pairs(low.p)} has fewer kilometres.`),
           err(rowDream(km), 'Added the lowest kilometres of each row.', 'This is no plan: a column may be used twice.'),
           err(worth(km, hasty(km)), 'Took the shortest free way each time.', 'The hours come first. Kilometres only decide between equal plans.'),
           err(least.total === last.km ? 0 : last.km, 'Took the first best plan that turned up.', `Another plan with ${b.total} hours has fewer kilometres.`),
@@ -503,15 +505,15 @@ const whichGoes = computedTextTemplate({
   id: 'N06.machine-that-is-replaced',
   conceptId: 'c6',
   difficulty: 'complex',
-  build: again(800, (rng) => {
+  // Picked before the search: in one case of three the machine whose job is taken over is the one that goes.
+  build: (seeded) => { const same = seeded.int(0, 2) === 0; return again(800, (rng) => {
     const firm = rng.pick(MACHINE_FIRMS);
     const d = drawMachine(rng);
     if (!d || d.leaves === 4) return null;
     const fresh = at(d.old, d.now.indexOf(4));
     const worst = [0, 1, 2, 3].map((c) => sum(d.t.map((r) => at(r, c))));
     const dear = worst.indexOf(Math.max(...worst));
-    // The machine whose job the new one takes over is not the one that goes.
-    if (fresh === d.leaves) return null;
+    if ((fresh === d.leaves) !== same || (same && dear === d.leaves)) return null;
     const say = (c: number) => `Machine ${c + 1}`;
     return {
       text: `${firm} ${machineText}\n\nThe firm takes the new machine. Which old machine should it give up, if all four bring the same price?`,
@@ -522,15 +524,15 @@ const whichGoes = computedTextTemplate({
         { title: 'Best plan', text: `${machinePlan(d.now)}: ${rupees(d.after)}` },
         { title: 'No job', text: say(d.leaves) },
       ],
-      explanation: `${say(d.leaves)}. The new machine takes over job ${at(NAMES, d.now.indexOf(4))}, which machine ${fresh + 1} did before. But machine ${fresh + 1} gets another job then, and machine ${d.leaves + 1} is not needed.`,
+      explanation: `${say(d.leaves)}. The new machine takes over job ${at(NAMES, d.now.indexOf(4))}, which machine ${fresh + 1} did before. ${same ? 'The other three machines keep their jobs, as no exchange among them would make the total lower.' : `But machine ${fresh + 1} gets another job then, and machine ${d.leaves + 1} is not needed.`}`,
       correct: say(d.leaves),
       errors: uniqueBy([
-        err(say(fresh), 'Gave up the machine whose job the new one takes over.', 'This machine is still good for another job.', true),
-        ...(dear === d.leaves ? [] : [err(say(dear), 'Gave up the machine with the highest costs in all.', 'A machine has to do only one job. Its other costs do not matter.')]),
+        ...(same ? [] : [err(say(fresh), 'Gave up the machine whose job the new one takes over.', 'This machine is still good for another job.', true)]),
+        ...(dear === d.leaves ? [] : [err(say(dear), 'Gave up the machine with the highest costs in all.', 'A machine has to do only one job. Its other costs do not matter.', same ? true : undefined)]),
         ...rng.shuffle([0, 1, 2, 3].filter((c) => c !== d.leaves && c !== fresh && c !== dear)).map((c) => err(say(c), 'Chose without solving the table with the new machine.', 'A dummy job shows which machine is not needed.')),
       ], say(d.leaves)),
     };
-  }),
+  })(seeded); },
   check(q) { const t = readGrid(q); return `Machine ${at(at(best([...t, [0, 0, 0, 0, 0]]).plans, 0), 4) + 1}`; },
 });
 

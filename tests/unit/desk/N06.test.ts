@@ -100,6 +100,14 @@ describe('N06 written units, by a list of all plans', () => {
     expect(p).toHaveLength(1);
     const moves = p[0]!.p.filter((j, i) => x[i]![j]! < y[i]![j]!).length;
     expect(c.month).toBe((c.today! - c.total!) * n(ask(s, /waiting costs ₹ ([\d,]+)/)[0]) * 30);
-    expect(c.year).toBe(Math.abs(c.month! * 12 - moves * n(ask(s, /pays ₹ ([\d,]+) once/)[0])));
+    const [pay, once] = [n(ask(s, /waiting costs ₹ ([\d,]+)/)[0]), n(ask(s, /pays ₹ ([\d,]+) once/)[0])];
+    const year = c.month! * 12 - moves * once;
+    expect(c.year).toBe(Math.abs(year));
+    // Fewer moves with other pairs: nothing beats the advice in the first year.
+    for (const o of orders([0, 1, 2, 3])) for (let m = 0; m < 16; m++) {
+      const goes = o.map((_, i) => (m >> i) % 2 === 1);
+      const hours = add(o.map((j, i) => (goes[i] ? x : y)[i]![j]!));
+      expect((c.today! - hours) * pay * 360 - goes.filter(Boolean).length * once).toBeLessThanOrEqual(Math.max(0, year));
+    }
   }, 80));
 });

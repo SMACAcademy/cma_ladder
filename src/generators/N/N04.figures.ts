@@ -596,7 +596,7 @@ const equalFall = computedTextTemplate({
         ...(gone === 1 ? [err(carry(need + 1, 0), 'Added the new route and forgot the one that is emptied.', 'The lowest load that falls goes down to nil.', true)] : [err(carry(need, 0), 'Thought that one route always leaves for one that comes.', `Two loads of ${count(move.moved)} fall to nil here.`, true)]),
         err(carry(need - 1, 1), 'Found two loads that fall to nil.', `Only one load on the loop is as low as ${count(move.moved)}.`),
         err(carry(need + 1, 0), 'Forgot the routes that are emptied.', 'The lowest load that falls goes down to nil.'),
-        err(carry(need - 2, 2), 'Counted one emptied route too many.', `Of the loads that fall, ${gone === 1 ? 'one' : 'two'} reach nil, and a new route comes in.`),
+        err(carry(need - 2, 2), 'Counted one emptied route too many.', `Of the loads that fall, ${gone === 1 ? 'one reaches' : 'two reach'} nil, and a new route comes in.`),
       ], right),
     };
   })(seeded); },

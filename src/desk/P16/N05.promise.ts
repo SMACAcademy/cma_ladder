@@ -4,7 +4,7 @@ import { improveAll, leastCostByRule } from '@/engine/operations/freightCases';
 import { potentials, type Freight, type Loads } from '@/engine/operations/transport';
 import type { DeskSheet } from '../types';
 import { agrees, inr, num, step, unitsFor } from './kit';
-import { TIES_LEAST, drawProblem, drawUntil, grab, planTable, rupeeCheck, signed, type Names } from './N04.kit';
+import { TIES_LEAST, drawProblem, drawUntil, grab, listAnd, planTable, rupeeCheck, signed, type Names } from './N04.kit';
 import { M, at, costTable, figures, highest, pickMaker, plan, planCost, priced, sum, testLines, usesBarred } from './N05.kit';
 
 const NAMES: Names = { rows: ['A', 'B', 'C', 'Dummy'], cols: ['P', 'Q', 'R'] };
@@ -57,7 +57,7 @@ function build(rng: Rng): DeskSheet | null {
   const gap = sum(c.want) - sum(c.have);
   const [r, s] = c.ban;
   const top = highest(gain.map((x, i) => x.filter((_, j) => !(i === r && j === s))));
-  const shorts = (x: Loads) => at(x, 3).flatMap((v, j) => (v ? [`${at(NAMES.cols, j)} by ${num(v)}`] : [])).join(' and ');
+  const shorts = (x: Loads) => listAnd(at(x, 3).flatMap((v, j) => (v ? [`${at(NAMES.cols, j)} by ${num(v)}`] : [])));
   const one = at(a.plans, 0);
   const moved = a.plans.length === 2;
   return {
@@ -80,9 +80,9 @@ function build(rng: Rng): DeskSheet | null {
     answer: [
       { text: `**(a) Profit on each route**\nPrice − making − freight. For example, ${at(NAMES.rows, cell[0])}–${must}: ${at(c.price, c.must)} − ${at(c.make, cell[0])} − ${at(at(c.freight, cell[0]), c.must)} = **${inr(at(at(gain, cell[0]), c.must))}**.`, tables: [{ caption: 'Profit on one unit (₹)', head: ['From', ...NAMES.cols], rows: gain.map((x, i) => [at(NAMES.rows, i), ...x.map((v, j) => (i === r && j === s ? 'barred' : signed(v)))]) }] },
       { text: `**(b) Table of relative losses**\n- **Missing goods:** ${num(sum(c.want))} − ${num(sum(c.have))} = ${num(gap)} go into a dummy row with a profit of nil.\n- **Turning:** each profit is taken from the highest one, ${top}. The dummy becomes ${top} − 0 = ${top}.\n- **Permit:** the cell ${at(NAMES.rows, r)}–${at(NAMES.cols, s)} gets M, a cost far above all others.\n- **Contract:** ${must} may not go short, so the cell Dummy–${must} gets M too.`, tables: [costTable('Relative losses for one unit (₹)', 'From', a.q, NAMES)] },
-      { text: `**(c) Best plan**\nLeast cost method: ${plan(one, NAMES)}.${moved ? ' The test of this plan shows one cell below nil, and one improvement leads to the plan below.' : ' The test shows at once that this plan is the best.'}`, tables: [planTable('Best plan (load × relative loss)', a.q, a.loads, NAMES)] },
+      { text: `**(c) Best plan**\nLeast cost method: ${plan(one, NAMES)}.${moved ? ' The test of this plan shows at least one cell below nil, and one improvement leads to the plan below.' : ' The test shows at once that this plan is the best.'}`, tables: [planTable('Best plan (load × relative loss)', a.q, a.loads, NAMES)] },
       { text: `**Proof**\n${figures(m, NAMES)}\nRelative loss − u − v on the empty cells:\n${testLines(a.q, a.loads, m, NAMES)}\n\nNo figure is below nil, so no plan earns more.\nProfit: ${priced(gain, a.loads.slice(0, 3))} = **${inr(a.profit)}**. Going short: ${shorts(a.loads)}.` },
-      { text: `**(d) The promise**\nWithout it, the best plan is ${plan(b.loads, NAMES)}. It earns ${inr(b.profit)}. Going short: ${shorts(b.loads)}.\nThe promise costs ${num(b.profit)} − ${num(a.profit)} = **${inr(cost)}** a week.\nThe extra price brings ${num(want)} × ${extra} = **${inr(extra * want)}** a week.\n\n**Advice:** ${net > 0 ? `renew the promise. The firm gains ${inr(net)} a week by it. It should also keep the right to end the promise when plant capacity falls, as the price of the promise rises with every missing unit.` : `do not renew the promise on these terms. The firm would lose ${inr(-net)} a week. It should ask for at least ${inr(Math.ceil(cost / want))} more on each ${g.one}, or promise only a part of the order.`}\nOther points count as well. A firm promise keeps ${must} from looking for another maker. But the customers who go short instead may leave. More capacity or a second shift would help all of them, and its cost should be compared with the profits that are lost now.` },
+      { text: `**(d) The promise**\nWithout it, the best plan is ${plan(b.loads, NAMES)}. It earns ${inr(b.profit)}. Going short: ${shorts(b.loads)}.\nThe promise costs ${num(b.profit)} − ${num(a.profit)} = **${inr(cost)}** a week.\nThe extra price brings ${num(want)} × ${extra} = **${inr(extra * want)}** a week.\n\n**Advice:** ${net > 0 ? `renew the promise. The firm gains ${inr(net)} a week by it. It should also keep the right to end the promise when plant capacity falls, as the promise can cost more when more goods are missing.` : `do not renew the promise on these terms. The firm would lose ${inr(-net)} a week. It should ask for at least ${inr(Math.ceil(cost / want))} more on each ${g.one}, or promise only a part of the order.`}\nOther points count as well. A firm promise keeps ${must} from looking for another maker. But the customers who go short instead may leave. More capacity or a second shift would help all of them, and its cost should be compared with the profits that are lost now.` },
     ],
     guide: [
       step(1, 'Nine profits worked out with price, making and freight'),
@@ -94,7 +94,7 @@ function build(rng: Rng): DeskSheet | null {
       step(1, `Promise priced at ${inr(cost)}, compared with ${inr(extra * want)}, and clear advice`),
     ],
     watch: [
-      'The dummy row must be turned too. Its cells do not stay at nil.',
+      'Turn the dummy row like the others. Only then does the total of the relative losses fit the profit.',
       'Take the highest profit from the routes that may be used.',
       'Give the profit from the first table. The total of the relative losses is only a help.',
     ],

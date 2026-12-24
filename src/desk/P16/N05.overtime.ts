@@ -49,11 +49,16 @@ function build(rng: Rng): DeskSheet | null {
   const j = worth.indexOf(top);
   if (worth.filter((x) => x === top).length > 1) return null;
   const n = rng.pick([20, 30]);
-  const price = top - rng.int(5, 15);
+  const price = top + rng.pick([-9, -7, -6, -5, -4, -4, 5, 9]);
+  const gain = n * (top - price);
   const next = solve(withOffer(q, price, n));
-  if (!next || next.cost !== z - n * (top - price) || worth.some((x, k) => k !== j && x > price)) return null;
+  if (!next || next.cost !== z - Math.max(0, gain) || worth.some((x, k) => k !== j && x > price)) return null;
   // Both plants work overtime, or part (c) would have nothing to explain.
   if ([1, 3].some((i) => sum(at(best, i).slice(0, 3).map((x) => x ?? 0)) === 0)) return null;
+  // The cheaper overtime is not used up, so the question why it is not used first has an answer.
+  const low = at(c.more, 0) < at(c.more, 1) ? 0 : 1;
+  const idle = best[2 * low + 1]?.[3] ?? 0;
+  if (c.more[0] === c.more[1] || idle <= 0) return null;
   const over = total - sum(c.normal);
   const shop = at(NAMES.cols, j);
   const cell = rng.int(0, 2);
@@ -76,16 +81,16 @@ function build(rng: Rng): DeskSheet | null {
       rupeeCheck('z', 'Lowest cost of the month', z, 'Index of the empty cell × units moved round the loop. Take this from the first cost.', (o) => (o.first ?? 0) - per * move.moved),
       plainCheck('over', `${g.goods.charAt(0).toUpperCase()}${g.goods.slice(1)} made in overtime`, over, 'All orders less the normal time of both plants.'),
       rupeeCheck('top', `Most that a ${g.one} from outside is worth`, top, 'For each shop: column figure less the column figure of the dummy. Take the highest.'),
-      rupeeCheck('save', 'Saving of a month if the offer is accepted', n * (top - price), 'Worth less price, for each unit of the offer.', (o) => n * ((o.top ?? 0) - price)),
+      rupeeCheck('save', `Difference between this worth and the price, for all ${n} ${g.goods}`, Math.abs(gain), 'Worth and price of one, compared, × units of the offer.', (o) => n * Math.abs((o.top ?? 0) - price)),
     ],
     answer: [
       { text: `**(a) One table**\nEach plant has two sources: normal time and overtime. They have limits and costs of their own. A cell holds the whole cost up to the shop: making + overtime + freight. For example, A overtime–${at(NAMES.cols, cell)}: ${at(c.make, 0)} + ${at(c.more, 0)} + ${at(at(c.freight, 0), cell)} = **${inr(at(over1, cell))}**.\nThe plants can make ${num(sum(p.supply))}, and the shops want ${num(total)}. The dummy column takes the ${num(sum(p.supply) - total)} that are not made. It costs nothing.`, tables: [costTable('Making and freight for one unit (₹)', 'Made in', q, NAMES, 'Can make', 'Wanted')] },
       { text: '**(b) First plan by Vogel’s method**\nThe highest penalty is in bold.', tables: [vogelTable(start.steps, start.loads, NAMES), planTable('First plan (load × ₹)', q, start.loads, NAMES)] },
       { text: `Cost: ${priced(q.cost, start.loads)} = **${inr(first)}**.\n\n**Test**\n${figures(m1, NAMES)}\nCost − u − v on the empty cells:\n${testLines(q, start.loads, m1, NAMES)}\n\nThe cell ${route(NAMES, w.cell)} shows ${signed(w.value)}. Loop: ${loopText(move.path, NAMES)}. The loads that fall are ${listAnd(falls(move.path).map((e) => num(loadAt(start.loads, e))))}, so ${num(move.moved)} are moved. Saving: ${num(move.moved)} × ${per} = ${inr(per * move.moved)}.` },
       { text: '**Best plan**', tables: [planTable('Best plan (load × ₹)', q, best, NAMES)] },
-      { text: `Cost: ${num(first)} − ${num(per * move.moved)} = **${inr(z)}**.\n\n**Second test**\n${figures(m2, NAMES)}\nCost − u − v on the empty cells:\n${testLines(q, best, m2, NAMES)}\n\nNo figure is below nil, so no plan is cheaper.${nil ? ' A figure of nil shows that another plan costs the same. This is common here, as the two rows of a plant differ by the same amount in every column.' : ''}` },
-      { text: `**(c) Overtime**\nOrders ${num(total)} − normal time ${num(sum(c.normal))} = **${num(over)} ${g.goods}** in overtime. In this plan A works ${num(sum(at(best, 1).slice(0, 3).map((x) => x ?? 0)))} and B ${num(sum(at(best, 3).slice(0, 3).map((x) => x ?? 0)))} of them.\nThe extra cost of overtime is ${inr(at(c.more, 0))} at A and ${inr(at(c.more, 1))} at B. But making and freight differ too. Only the whole cost up to the shop can decide.` },
-      { text: `**(d) The offer**\nOne more unit at a shop is worth its column figure less that of the dummy, as a unit from outside lets one unit of capacity go idle.\n${[0, 1, 2].map((k) => `- ${at(NAMES.cols, k)}: ${signed(at(m2.v, k))} − ${at(m2.v, 3) < 0 ? `(${signed(at(m2.v, 3))})` : at(m2.v, 3)} = ${inr(at(worth, k))}`).join('\n')}\nThe highest worth is **${inr(top)}**, at shop ${shop}. The offer costs ${inr(price)}, so each ${g.one} saves ${inr(top - price)} there. At the other two shops it would save nothing.\nSaving: ${n} × ${top - price} = **${inr(n * (top - price))}** a month. Solved with the offer as a fifth source, the table gives ${plan(next.loads, { rows: [...NAMES.rows, 'Outside'], cols: NAMES.cols })}, at ${inr(next.cost)}.\n\n**Recommendation:** accept all ${n} for shop ${shop}, as long as the price stays below ${inr(top)}. The gain is ${n * (top - price) * 100 < z ? 'small, less than 1% of the cost of the month' : 'clear'}. So other points weigh heavily: is the quality the same, does the maker deliver on time, and may the maker win the shop as a customer of its own? A trial for a month with a check of the goods is wise. The workers also lose part of their overtime pay, and they should hear the reason early.` },
+      { text: `Cost: ${num(first)} − ${num(per * move.moved)} = **${inr(z)}**.\n\n**Second test**\n${figures(m2, NAMES)}\nCost − u − v on the empty cells:\n${testLines(q, best, m2, NAMES)}\n\nNo figure is below nil, so no plan is cheaper.${nil ? ' A figure of nil shows that another plan costs the same. This is common here, as the two rows of a plant differ by the same amount in every shop column.' : ''}` },
+      { text: `**(c) Overtime**\nOrders ${num(total)} − normal time ${num(sum(c.normal))} = **${num(over)} ${g.goods}** in overtime. In this plan A works ${num(sum(at(best, 1).slice(0, 3).map((x) => x ?? 0)))} and B ${num(sum(at(best, 3).slice(0, 3).map((x) => x ?? 0)))} of them.\nThe extra cost of overtime is ${inr(at(c.more, 0))} at A and ${inr(at(c.more, 1))} at B. So the cheaper overtime is at ${at(['A', 'B'], low)}, and ${num(idle)} units of it stay unused. But making and freight differ too. Only the whole cost up to the shop can decide.` },
+      { text: `**(d) The offer**\nOne more unit at a shop is worth its column figure less that of the dummy, as a unit from outside lets one unit of capacity go idle.\n${[0, 1, 2].map((k) => `- ${at(NAMES.cols, k)}: ${signed(at(m2.v, k))} − ${at(m2.v, 3) < 0 ? `(${signed(at(m2.v, 3))})` : at(m2.v, 3)} = ${inr(at(worth, k))}`).join('\n')}\nThe highest worth is **${inr(top)}**, at shop ${shop}. The offer costs ${inr(price)}${gain > 0 ? `, so each ${g.one} saves ${inr(top - price)} there. At the other two shops it would save nothing.\nSaving: ${n} × ${top - price} = **${inr(gain)}** a month. Solved with the offer as a fifth source, the table gives ${plan(next.loads, { rows: [...NAMES.rows, 'Outside'], cols: NAMES.cols })}, at ${inr(next.cost)}.` : `, so each ${g.one} would cost ${inr(price - top)} more than it is worth even there. For all of them: ${n} × ${price - top} = **${inr(-gain)}** a month. Solved with the offer as a fifth source, the table leaves the outside maker without an order, and the cost stays at ${inr(next.cost)}.`}\n\n**Recommendation:** ${gain < 0 ? `do not accept at this price. Taking all ${n} would add at least ${inr(-gain)} to the cost of the month. The firm can offer a price below ${inr(top)} for shop ${shop}. Other points can still speak for a second maker: it could step in when a machine breaks down, and the workers would be spared some overtime. The firm should then know that this safety costs ${inr(price - top)} for each ${g.one}, and ask for a sample to check the quality first.` : `accept all ${n} for shop ${shop}, as long as the price stays below ${inr(top)}. The gain is ${gain * 100 < z ? 'small, less than 1% of the cost of the month' : 'clear'}. So other points weigh heavily: is the quality the same, does the maker deliver on time, and may the maker win the shop as a customer of its own? A trial for a month with a check of the goods is wise. The workers also lose part of their overtime pay, and they should hear the reason early.`}` },
     ],
     guide: [
       step(1, 'Four sources, a dummy column, and whole costs in the cells'),
@@ -93,7 +98,7 @@ function build(rng: Rng): DeskSheet | null {
       step(1, `Test made, and the cell ${route(NAMES, w.cell)} found with its loop`),
       step(1, `Best plan at ${inr(z)}, proved by a second test`),
       step(1, `Overtime of ${num(over)} found, and its place explained by the whole cost`),
-      step(1, `Worth of ${inr(top)} at shop ${shop}, and a saving of ${inr(n * (top - price))}`),
+      step(1, `Worth of ${inr(top)} at shop ${shop}, compared with the price of ${inr(price)}`),
       step(1, 'Clear recommendation with a limit for the price and a point beyond cost'),
     ],
     watch: [
@@ -115,7 +120,10 @@ function verify(s: DeskSheet): boolean {
   const [units, price] = [grab(s, /offers up to (\d+)/), grab(s, /a month at ₹ ([\d,]+) each/)];
   const z = solve(q)?.cost ?? NaN;
   const j = ['P', 'Q', 'R'].indexOf(/A overtime – ([PQR])/.exec(s.checkpoints[0]?.label ?? '')?.[1] ?? '');
-  const saved = z - (solve(withOffer(q, price, units))?.cost ?? NaN);
-  return agrees(s, { cell: at(at(q.cost, 1), j), first: planCost(q.cost, vogelByRule(q).loads), z, over: sum(c.want) - sum(c.normal), top: price + saved / units, save: saved });
+  const saved = (at0: number, k: number) => z - (solve(withOffer(q, at0, k))?.cost ?? NaN);
+  // One unit given away saves its full worth.
+  const top = saved(0, 1);
+  if (saved(price, units) !== Math.max(0, units * (top - price))) return false;
+  return agrees(s, { cell: at(at(q.cost, 1), j), first: planCost(q.cost, vogelByRule(q).loads), z, over: sum(c.want) - sum(c.normal), top, save: units * Math.abs(top - price) });
 }
 export const overtimeUnit = unitsFor('N05')(1, 'Two plants, overtime and an offer', 'One table for making, overtime and freight, the best plan with its proof, and a reasoned answer to an outside maker', { build: drawUntil(build, 6000), verify });

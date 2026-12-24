@@ -182,7 +182,7 @@ const cards = [
   card('c3', 'Added column', 'A task is missing. The person in this column stays free.', 'Six singers, five concerts.', 'Adding a row for a person who is there already.'),
   card('c3', 'Restricted assignment', 'A pair is barred. It gets no figure, or a cost far above all others.', 'Nurse C has no licence for ward 3.', 'Writing zero for a barred pair.'),
   card('c3', 'Price of a ban', 'Best result without the ban less best result with it. It is never below nil.', '2,02,000 − 2,00,000 = ₹ 2,000 for a permit.', 'Taking the profit of the barred pair.'),
-  card('c4', 'Opportunity loss matrix', 'Highest profit of the whole table less each profit. The lowest total loss gives the highest profit.', '60 − 32 = 28.', 'Taking the highest profit of each row.'),
+  card('c4', 'Opportunity loss matrix', 'Highest profit of the whole table less each profit. The lowest total loss gives the highest profit.', '60 − 32 = 28.', 'Taking the highest profit of each row. Then order × highest figure does not test the profit.'),
   card('c4', 'Test of the highest profit', 'Order × highest figure − lowest total loss = profit.', '5 × 60 − 100 = 200.', 'Giving the total loss as the answer.'),
   card('c4', 'Profit of a pair', 'Sales of the pair × margin − travel and other costs of this pair. Fixed salaries stay out.', '2,25,000 × 20% − 6,000 = ₹ 39,000.', 'Using sales when travel differs.'),
   card('c5', 'Multiple optimum solutions', 'More than one full choice of zeros in the last table. All have the same total in the first table.', 'B has zeros at 1 and 4, and both fit.', 'Reporting only the first plan.'),

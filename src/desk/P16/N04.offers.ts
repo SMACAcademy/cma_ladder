@@ -39,9 +39,13 @@ function build(rng: Rng): DeskSheet | null {
   const mq = potentials(q, move.loads);
   if (!mq) return null;
   const [a, b, c] = [route(names, yes), route(names, no), route(names, used0)];
+  // The letter that wins its route may come first or second.
+  const ahead = rng.bool();
+  const inOrder = <X>(x: X[], y: X[]): X[] => (ahead ? [...x, ...y] : [...y, ...x]);
+  const nth = (one: boolean) => (one === ahead ? '**(b) First letter' : '**Second letter');
   return {
     prompt: {
-      text: `${intro(w, p)} The second table shows the plan of the firm.\n\n(a) Prove that this plan has the lowest freight, and find its cost.\n(b) Three carriers write to the firm:\n- On route ${a}, which is not used, the rate can come down from ${inr(rateOf(p, yes))} to ${inr(cut)}.\n- On route ${b}, which is not used either, the rate can come down from ${inr(k2)} to ${inr(offer2)}.\n- On route ${c}, the rate goes up by ${inr(rise)}.\nJudge each letter by itself, against the present plan. Should the plan change, and what would that do to the weekly cost?\n(c) What should the firm reply to each carrier? Name one point that the table does not show.`,
+      text: `${intro(w, p)} The second table shows the plan of the firm.\n\n(a) Prove that this plan has the lowest freight, and find its cost.\n(b) Three carriers write to the firm:\n${inOrder([[a, rateOf(p, yes), cut] as const], [[b, k2, offer2] as const]).map(([x, from, to], i) => `- On route ${x}, which is not used${i === 1 ? ' either' : ''}, the rate can come down from ${inr(from)} to ${inr(to)}.\n`).join('')}- On route ${c}, the rate goes up by ${inr(rise)}.\nJudge each letter by itself, against the present plan. Should the plan change, and what would that do to the weekly cost?\n(c) What should the firm reply to each carrier? Name one point that the table does not show.`,
       tables: [freightTable(p), { caption: 'Plan now', head: ['From', 'P', 'Q', 'R'], rows: now.loads.map((r, i) => [at(names.rows, i), ...r.map((x) => (x === null ? '—' : num(x)))]) }],
     },
     conventions: [START, `Rates are for one ${w.one}. In (b), all other rates stay as they are in the table.`],
@@ -55,18 +59,17 @@ function build(rng: Rng): DeskSheet | null {
     answer: [
       planPart('**(a) Proof and cost**', 'Plan now (load × ₹)', p, now.loads, names),
       { text: `Cost: ${costText(p, now.loads)} = **${inr(now.cost)}**.\n\n${testPart(p, now.loads, m, names)}\n\nAll indices are above nil. So no other plan is as cheap.` },
-      planPart(`**(b) First letter, route ${a}**\nThe present plan pays ${signed(at(m.u, yes[0]))} + ${signed(at(m.v, yes[1]))} = **${inr(limit)}** for this pair, by a detour. The new rate of ${inr(cut)} is lower, so the plan **should change**. Each ${w.one} saves ${num(limit)} − ${num(cut)} = ${inr(limit - cut)}.\n${loopPart(move.path, now.loads, names, w, move.moved)}\nSaving: ${num(move.moved)} × ${limit - cut} = **${inr(saving)}** a week. New cost: ${num(now.cost)} − ${num(saving)} = **${inr(now.cost - saving)}**.`, 'Plan with the new rate (load × ₹)', q, move.loads, names),
-      { text: `The test of this plan has only indices above nil, so nothing more can be saved.\n${testPart(q, move.loads, mq, names)}` },
-      { text: `**Second letter, route ${b}**\nThe present plan pays ${signed(at(m.u, no[0]))} + ${signed(at(m.v, no[1]))} = ${inr(limit2)} for this pair. The offer of ${inr(offer2)} is still ${inr(offer2 - limit2)} too dear. The plan **does not change**, though the discount of ${inr(k2 - offer2)} looks generous.` },
+      ...inOrder([planPart(`${nth(true)}, route ${a}**\nThe present plan pays ${signed(at(m.u, yes[0]))} + ${signed(at(m.v, yes[1]))} = **${inr(limit)}** for this pair, by a detour. The new rate of ${inr(cut)} is lower, so the plan **should change**. Each ${w.one} saves ${num(limit)} − ${num(cut)} = ${inr(limit - cut)}.\n${loopPart(move.path, now.loads, names, w, move.moved)}\nSaving: ${num(move.moved)} × ${limit - cut} = **${inr(saving)}** a week. New cost: ${num(now.cost)} − ${num(saving)} = **${inr(now.cost - saving)}**.`, 'Plan with the new rate (load × ₹)', q, move.loads, names),
+      { text: `The test of this plan has only indices above nil, so nothing more can be saved.\n${testPart(q, move.loads, mq, names)}` }], [{ text: `${nth(false)}, route ${b}**\nThe present plan pays ${signed(at(m.u, no[0]))} + ${signed(at(m.v, no[1]))} = ${inr(limit2)} for this pair. The offer of ${inr(offer2)} is still ${inr(offer2 - limit2)} too dear. The plan **does not change**, though the discount of ${inr(k2 - offer2)} looks generous.` }]),
       { text: `**Third letter, route ${c}**\nThe loops on which this route loses goods have indices of ${inr(room)} or more. A rise of ${inr(rise)} stays below that. The plan **stays the best**, but it becomes dearer by ${num(load)} × ${rise} = **${inr(rise * load)}** a week.` },
-      { text: `**(c) Replies**\n- ${a}: accept, and send ${num(move.moved)} ${w.goods} a week this way.\n- ${b}: decline. The firm can say that it would use the route below ${inr(limit2)}.\n- ${c}: the firm has no cheaper way at present. It can ask for a smaller rise, but its threat to leave holds only above ${inr(room)}.\nThe table does not show how reliable the new carrier is, how long the low rate will last, or whether the goods arrive undamaged. A trial of a few weeks is wise.` },
+      { text: `**(c) Replies**\n${inOrder([`- ${a}: accept, and send ${num(move.moved)} ${w.goods} a week this way.\n`], [`- ${b}: decline. The firm can say that it would use the route below ${inr(limit2)}.\n`]).join('')}- ${c}: the firm has no cheaper way at present. It can ask for a smaller rise, but it would give up the route only after a rise of more than ${inr(room)}.\nThe table does not show how reliable the new carrier is, how long the low rate will last, or whether the goods arrive undamaged. A trial of a few weeks is wise.` },
     ],
     guide: [
       step(1, `Present plan costed at ${inr(now.cost)}`),
       step(1, 'Row and column figures found, with all indices above nil'),
-      step(1, `Limit of ${inr(limit)} compared with the first offer`),
+      step(1, `Limit of ${inr(limit)} compared with the offer for ${a}`),
       step(1, `Loop drawn, and ${inr(saving)} a week saved`),
-      step(1, `Second offer declined, as it is above ${inr(limit2)}`),
+      step(1, `Offer for ${b} declined, as it is above ${inr(limit2)}`),
       step(1, `Third letter: plan kept, with ${inr(rise * load)} more to pay`),
       step(1, 'Clear replies to all three, with a point beyond the table'),
     ],
@@ -80,10 +83,12 @@ function build(rng: Rng): DeskSheet | null {
 
 function verify(s: DeskSheet): boolean {
   const [p, x] = [readSheet(s), readPlan(s)];
-  const [a, b, c] = [...s.prompt.text.matchAll(/On route (\S+),/g)].map((r) => readRoute(r[1]));
+  const [first, second, c] = [...s.prompt.text.matchAll(/On route (\S+),/g)].map((r) => readRoute(r[1]));
   const m = /to ₹ (\d+)\.\n[^\n]+to ₹ (\d+)\.\n[^\n]+up by ₹ (\d+)\./.exec(s.prompt.text);
-  if (!a || !b || !c || !m) return false;
-  const [cut, offer, rise] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  if (!first || !second || !c || !m) return false;
+  const ahead = s.checkpoints[1]?.label.includes(route(namesOf(p, 3, 3), first)) ?? false;
+  const [a, b] = ahead ? [first, second] : [second, first];
+  const [cut, offer, rise] = [Number(ahead ? m[1] : m[2]), Number(ahead ? m[2] : m[1]), Number(m[3])];
   const [now, one, two, three] = [p, withRate(p, a, cut), withRate(p, b, offer), withRate(p, c, rateOf(p, c) + rise)].map((q) => bestPlan(q)?.cost ?? NaN) as [number, number, number, number];
   const fig = potentials(p, x);
   if (!fig || costOf(p, x) !== now || two !== now || Number.isNaN(grab(s, /up by ₹ (\d+)/))) return false;

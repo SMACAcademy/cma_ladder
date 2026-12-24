@@ -126,6 +126,38 @@ describe('N05 transportation, special cases: templates', () => {
     expect(change(cost(q), x, cellAt(ask(q, /does route (\S+) show/)[0]!)).path.some(([i, j]) => x[i]![j] === 0)).toBe(true);
   }));
 
+  it('the place with the lowest penalty is right in some cases and wrong in most', () => {
+    let right = 0;
+    each('N05.who-goes-short', (q) => { const fine = fines(q); if (answerOf(q).includes(` ${'PQR'[fine.indexOf(Math.min(...fine))]},`)) right++; });
+    expect(right).toBeGreaterThan(40);
+    expect(right).toBeLessThan(100);
+  });
+
+  it('no first plan in the options is cheaper than the best plan', () => {
+    for (const id of ['N05.customer-who-must-be-served', 'N05.lowest-cost-with-overtime']) each(id, (q) => {
+      const worth = (o: string) => n(q.options.find((x) => x.id === o)!.text.replace('₹ ', ''));
+      for (const e of q.errors) if (/did no test/.test(e.mistake)) expect(worth(e.value), `${id} ${q.id}`).toBeGreaterThan(worth(q.answer));
+    });
+  });
+
+  it('the storage named beside the lowest cost is the same in every best plan', () => each('N05.lowest-cost-over-three-months', (q) => {
+    const rows = q.prompt.tables![0]!.rows.map((r) => r.slice(1).map((c) => n(c)));
+    const hold = Number(ask(q, /costs ₹ (\d+) for storage/)[0]);
+    const total = n(answerOf(q).replace('₹ ', ''));
+    // A hair more or less for storage: the cost must move by the same sum in both directions.
+    const at = (h: number) => flow(rows.map((r, i) => rows.map((_, j) => (j < i ? 9_999_000 : 1000 * r[2]! + h * (j - i)))), rows.map((r) => r[1]!), rows.map((r) => r[0]!), 9_000_000).cost;
+    const [up, down] = [at(1000 * hold + 1) - 1000 * total, 1000 * total - at(1000 * hold - 1)];
+    expect(up).toBe(down);
+    expect(n(/holds ₹ ([\d,]+) for storage/.exec(q.explanation)![1])).toBe(up * hold);
+  }));
+
+  it('a dummy column left at nil gives the same best plan, as the lesson says', () => {
+    const gain = [[30, 42, 18], [24, 35, -4], [28, 33, 12]];
+    const [turned, left] = [42, 0].map((d) => flow(gain.map((r) => [...r.map((x) => 42 - x), d]), [60, 50, 70], [50, 60, 40, 30]));
+    expect(left!.loads).toEqual(turned!.loads);
+    expect([42 * 180 - turned!.cost, turned!.cost - left!.cost]).toEqual([4380, 42 * 30]);
+  });
+
   it('written scenes are many enough not to come back soon', () => {
     const seen = new Set<string>();
     each('N05.judge-the-decision', (q) => seen.add(q.prompt.text));

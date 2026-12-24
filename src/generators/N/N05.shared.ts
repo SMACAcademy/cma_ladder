@@ -68,6 +68,17 @@ export const worth = (x: Loads, k: readonly (readonly number[])[]): string =>
   x.flatMap((r, i) => r.flatMap((v, j) => { const c = at(at(k, i), j); return v && c !== 0 ? [`${count(v)} × ${c < 0 ? `(${sg(c)})` : c}`] : []; })).join(' + ');
 export const rowsOf = (m: number): string[] => [...ROWS.slice(0, m), 'Dummy'];
 export const colsOf = (n: number): string[] => [...COLS.slice(0, n), 'Dummy'];
+/** A plan without a test: the cheapest open cells of the group `first`, then the cheapest of all others. */
+export function inTurn(p: Freight, first: (cell: readonly [number, number]) => boolean): number {
+  const [s, d] = [[...p.supply], [...p.demand]];
+  const cells = p.cost.flatMap((r, i) => r.map((k, j) => ({ i, j, k, late: first([i, j]) ? 0 : 1 }))).sort((a, b) => a.late - b.late || a.k - b.k);
+  let z = 0;
+  for (const { i, j, k } of cells) {
+    const v = Math.min(at(s, i), at(d, j));
+    z += v * k; s[i] = at(s, i) - v; d[j] = at(d, j) - v;
+  }
+  return z;
+}
 /** The plan that always takes the best open route of the table and never looks back; `up` for profits. */
 export function hasty(p: Freight, up = false): number {
   const [s, d] = [[...p.supply], [...p.demand]];

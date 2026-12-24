@@ -3,7 +3,7 @@ import type { Rng } from '@/generators/rng';
 import type { Costs } from '@/engine/operations/assignment';
 import type { DeskSheet } from '../types';
 import { agrees, inr, step, unitsFor } from './kit';
-import { NAMES, adding, at, draw, drawUntil, gainOf, grab, only, plainCheck, richest, rupeeCheck, sheet, squared, top, turned, without, work, type Names } from './N06.kit';
+import { NAMES, adding, at, draw, drawUntil, gainOf, grab, listAnd, only, plainCheck, richest, rupeeCheck, sheet, squared, top, turned, without, work, type Names } from './N06.kit';
 
 const FIRMS = [
   { firm: 'Varada Interiors', permit: 'has no permit for the building of' },
@@ -65,7 +65,7 @@ function build(rng: Rng): DeskSheet | null {
       { text: '**(b) Solving**' },
       ...w.parts,
       { text: `**Plan:** ${plan(p1)}.\nProfit: ${adding(t, p1, 4)} = ${b.total}, so **${zeros(b.total)}**. Test: 5 × ${h} − ${w.off} = ${b.total}.` },
-      { text: `**(c) A second best plan**\nThe zeros of the last table allow one more full choice: ${plan(p2)}. Its profit is ${adding(t, p2, 4)} = ${b.total} as well.\nIn the first plan contract **${left1 + 1}** is turned down, in the second contract **${left2 + 1}**. ${same.length > 0 ? `The work of team${same.length > 1 ? 's' : ''} ${same.join(' and ')} is the same in both. ` : ''}The firm can choose freely, for example by the customer it wants to keep or by the terms of payment.` },
+      { text: `**(c) A second best plan**\nThe zeros of the last table allow one more full choice: ${plan(p2)}. Its profit is ${adding(t, p2, 4)} = ${b.total} as well.\nIn the first plan contract **${left1 + 1}** is turned down, in the second contract **${left2 + 1}**. ${same.length > 0 ? `The work of team${same.length > 1 ? 's' : ''} ${listAnd(same)} is the same in both. ` : ''}The firm can choose freely, for example by the customer it wants to keep or by the terms of payment.` },
       { text: `**(d) The outside team**\nThe outside team takes the place of the dummy row. Now there are five teams for five contracts. Solved again, the best plan is ${plan(q, ['A', 'B', 'C', 'D', 'Outside'])}.\nProfit: ${adding(five, q)} = ${best.total}, so **${zeros(best.total)}** before the fixed sum.\n\n**The manager is wrong.** If the outside team only took the contract that is left, the firm would earn ${b.total} + ${at(hired, left1)} = ${b.total + at(hired, left1)} from the first plan, or ${b.total} + ${at(hired, left2)} = ${b.total + at(hired, left2)} from the second. Solving all five rows together gives ${best.total}, as the own teams change their contracts too.\n\nGain from hiring: ${best.total} − ${b.total} = ${more}, so ${zeros(more)}. The fixed sum is ${zeros(fee)}. Difference: **${zeros(Math.abs(net))}** ${net > 0 ? 'in favour of hiring' : 'against hiring'}.\n\n**Recommendation:** ${net > 0 ? `hire the outside team for this month. The firm earns ${zeros(net)} more and does not have to turn any customer away. Before it signs, it should see earlier work of the team, as a poor job would harm its own name. The fixed sum should not go above ${zeros(more)}.` : `do not hire the team on these terms. The firm would lose ${zeros(-net)}. It can offer a fixed sum of up to ${zeros(more)}. If the contract that is turned down comes from an important customer, the loss of ${zeros(-net)} may still be a fair price for keeping this customer. That is a decision for the managers, and they should name it as such.`}` },
     ],
     guide: [
@@ -78,7 +78,7 @@ function build(rng: Rng): DeskSheet | null {
       step(1, `Clear recommendation with the difference of ${zeros(Math.abs(net))} and a point beyond the figures`),
     ],
     watch: [
-      'The dummy row has to be turned like the others. It does not stay at 0.',
+      'Turn the dummy row like the others. Otherwise 5 × highest profit − total loss does not give the profit.',
       'Read the profit from the first table, not from the reduced one.',
       'Do not add the outside team to the old plan. Solve the table again.',
     ],

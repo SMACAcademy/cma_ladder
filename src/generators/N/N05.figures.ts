@@ -11,7 +11,7 @@ import {
   COLS, ROWS, again, allCells, at, cap, costLine, count, drawProblem, emptyCells, freightTable, intro, kAt, loadAt, pathLine, pickWorld, planTable, readFreight, readPlan, readRoute, routeText,
   rupees, sameCell, sg, sum, table, twoMarks, type World,
 } from './N04.shared';
-import { M, bestProfit, caseTable, colsOf, fill, hasty, highest, loadsLine, pickMaker, readCase, rowsOf, solve, swapCell, worth } from './N05.shared';
+import { M, bestProfit, caseTable, colsOf, fill, hasty, highest, inTurn, loadsLine, pickMaker, readCase, rowsOf, solve, swapCell, worth } from './N05.shared';
 
 type E<V> = ReturnType<typeof err<V>>;
 const uniqueBy = <V>(es: E<V>[], not: V) => es.filter((e, i) => e.value !== not && es.findIndex((x) => x.value === e.value) === i);
@@ -39,7 +39,7 @@ const dummyFigures = computedTextTemplate({
     const right = spareText(figures);
     const freight = kinds.map(() => rng.int(8, 20));
     return {
-      text: `${w.firm} has more supply than demand in all this week. The table of its ${w.froms} A, B and C gets a dummy column for the spare ${w.goods}.\n- ${kinds.map((k, i) => say[k](at(ROWS, i))).join('\n- ')}\n\nThe lowest freight on a real route is ${rupees(at(freight, 0))} from A, ${rupees(at(freight, 1))} from B and ${rupees(at(freight, 2))} from C. Which figures belong into the dummy column?`,
+      text: `${w.firm} has more supply than demand in all this week. The table of its ${w.froms} A, B and C gets a dummy column for the spare ${w.goods}.\n- ${kinds.map((k, i) => say[k](at(ROWS, i))).join('\n- ')}\n\nThe lowest freight on a real route is ${rupees(at(freight, 0))} from A, ${rupees(at(freight, 1))} from B and ${rupees(at(freight, 2))} from C. Which figures belong in the dummy column?`,
       hints: [`What does a spare ${w.one} really cost at each place?`],
       working: kinds.map((k, i) => ({ title: at(ROWS, i), text: k === 'store' ? `${store} × ${days} = ${cost.store}` : k === 'free' ? 'no cost: 0' : `charge of the dealer: ${wash}` })),
       explanation: `A dummy cell holds what one spare ${w.one} costs: ${right}. Zero is right only where nothing has to be paid.`,
@@ -66,7 +66,7 @@ const dummyFigures = computedTextTemplate({
 
 const penaltyLine = (short: readonly number[], w: World) => short.map((k, j) => `${rupees(k)} at ${w.to} ${at(COLS, j)}`).join(', ').replace(/, ([^,]+)$/, ' and $1');
 const readPenalties = (text: string) => COLS.slice(0, 3).map((c) => Number(new RegExp(`₹ (\\d+) at \\S+ ${c}\\b`).exec(text)?.[1]));
-function drawShort(rng: Rng, naiveWrong: boolean) {
+function drawShort(rng: Rng, naive?: 'right' | 'wrong') {
   const w = pickWorld(rng);
   const p = drawProblem(rng, 3, 3, { low: 5, high: 26, gap: -rng.step(10, 30, 5) });
   if (!p) return null;
@@ -77,9 +77,9 @@ function drawShort(rng: Rng, naiveWrong: boolean) {
   if (!b || !onlyBest(q, b.loads)) return null;
   const row = at(b.loads, 3);
   const places = [0, 1, 2].filter((j) => (at(row, j) ?? 0) > 0);
-  const naive = short.indexOf(Math.min(...short));
-  if (places.length !== 1 || (naiveWrong && places[0] === naive)) return null;
-  return { w, p, short, q, ...b, place: at(places, 0), naive, gap: sum(p.demand) - sum(p.supply) };
+  const lowest = short.indexOf(Math.min(...short));
+  if (places.length !== 1 || (naive && (places[0] === lowest) !== (naive === 'right'))) return null;
+  return { w, p, short, q, ...b, place: at(places, 0), naive: lowest, gap: sum(p.demand) - sum(p.supply) };
 }
 const shortIntro = (d: NonNullable<ReturnType<typeof drawShort>>) =>
   `${intro(d.w, d.p)}\n\nThe ${d.w.froms} cannot fill all orders. For each ${d.w.one} not delivered, the firm pays a penalty: ${penaltyLine(d.short, d.w)}.`;
@@ -92,14 +92,17 @@ const whoIsShort = computedTextTemplate({
   id: 'N05.who-goes-short',
   conceptId: 'c2',
   difficulty: 'complex',
-  build: again(500, (rng) => {
-    const d = drawShort(rng, true);
+  // Picked before the search: in one case of three the lowest penalty points to the right place.
+  build: (seeded) => { const kind = seeded.int(0, 2) === 0 ? 'right' : 'wrong'; return again(500, (rng) => {
+    const d = drawShort(rng, kind);
     if (!d) return null;
     const { w, gap } = d;
     const say = (j: number) => `${cap(w.to)} ${at(COLS, j)}, by ${count(gap)} ${w.goods}`;
-    const third = [0, 1, 2].filter((j) => j !== d.place && j !== d.naive);
-    const alt = ifShort(d, d.naive);
-    if (alt === null || alt <= d.cost) return null;
+    const others = [0, 1, 2].filter((j) => j !== d.place).map((j) => ({ j, cost: ifShort(d, j) ?? 0 })).sort((a, c) => a.cost - c.cost);
+    if (others.some((o) => o.cost <= d.cost)) return null;
+    // The slip that comes first to mind: the lowest penalty, or else the place that is dearest to reach.
+    const near = (j: number) => Math.min(...d.p.cost.map((r) => at(r, j)));
+    const lure = kind === 'wrong' ? d.naive : at([...others].sort((a, c) => near(c.j) - near(a.j)), 0).j;
     return {
       text: `${shortIntro(d)}\n\nFreight and penalties together are to be as low as possible. Who goes short?`,
       tables: [freightTable(d.p)],
@@ -107,17 +110,16 @@ const whoIsShort = computedTextTemplate({
       working: [
         { title: 'Dummy row', text: `supply ${count(gap)}, costs ${d.short.join(', ')}` },
         { title: 'Best plan', text: `${loadsLine(d.loads, rowsOf(3), COLS)}: ${rupees(d.cost)}` },
-        { title: `If ${at(COLS, d.naive)} went short, at the lowest penalty`, text: `at best ${rupees(alt)}` },
+        ...others.map((o) => ({ title: `If ${at(COLS, o.j)} alone went short`, text: `at best ${rupees(o.cost)}` })),
       ],
-      explanation: `${say(d.place)}. The penalty there is ${rupees(at(d.short, d.place))}, not the lowest. But this place is dear to serve, and leaving it out saves more freight.`,
+      explanation: `${say(d.place)}. ${kind === 'wrong' ? `The penalty there is ${rupees(at(d.short, d.place))}, not the lowest. But leaving this place out saves so much freight that the total is lowest.` : `The penalty there is the lowest, ${rupees(at(d.short, d.place))}. At the other places more freight might be saved, but not enough to make up for the higher penalty.`}`,
       correct: say(d.place),
       errors: [
-        err(say(d.naive), 'Looked at the penalties alone.', `With the lowest penalty at ${at(COLS, d.naive)}, freight and penalties come to ${rupees(alt)}, not ${rupees(d.cost)}.`, true),
-        ...third.map((j) => err(say(j), 'Chose without costing the plan.', `Freight and penalties together would be higher than ${rupees(d.cost)}.`)),
+        ...others.map((o) => err(say(o.j), o.j !== lure ? 'Chose without costing the plan.' : kind === 'wrong' ? 'Looked at the penalties alone.' : 'Looked at the freight alone.', `Freight and penalties would come to ${rupees(o.cost)}, not ${rupees(d.cost)}.`, o.j === lure ? true : undefined)),
         err(`All three, by an equal share of ${count(gap)}`, 'Shared the gap out.', 'Equal shares may be fair, but the plan would cost more.'),
       ],
     };
-  }),
+  })(seeded); },
   check(q) {
     const p = readFreight(q);
     const b = solve(fill(p, { short: readPenalties(q.prompt.text) }));
@@ -133,7 +135,7 @@ const costWhenShort = figureTemplate({
   difficulty: 'complex',
   format: RUPEES,
   build: again(400, (rng) => {
-    const d = drawShort(rng, false);
+    const d = drawShort(rng);
     if (!d) return null;
     const free = solve(fill(d.p));
     const alt = d.place === d.naive ? null : ifShort(d, d.naive);
@@ -159,7 +161,7 @@ const costWhenShort = figureTemplate({
         ...(alt ? [err(alt, 'Let the place with the lowest penalty go short.', 'The freight that is saved counts too.')] : []),
         err(free.cost, 'Put zero into the dummy row.', 'A missing delivery costs a penalty here. Zero would pretend that it is free.'),
         err(d.cost - fine, 'Left out the penalty.', `For ${count(d.gap)} ${d.w.goods} the firm pays ${rupees(at(d.short, d.place))} each.`),
-        err(free.cost + d.gap * low, 'Solved with zeros, and added the lowest penalty at the end.', 'The penalties belong into the table from the start. They help to decide who goes short.'),
+        err(free.cost + d.gap * low, 'Solved with zeros, and added the lowest penalty at the end.', 'The penalties belong in the table from the start. They help to decide who goes short.'),
         err(hasty(d.q), 'Loaded the cheapest open route each time and did no test.', 'A first plan is not always the best.'),
         err(d.cost + d.gap * sum(d.short), 'Paid the penalty at all places.', 'Only the place that goes short is paid.'),
       ],
@@ -203,7 +205,7 @@ const priority = figureTemplate({
       errors: [
         err(free.cost, 'Left the contract out.', `In that plan ${at(COLS, j)} goes short by ${count(gap)} ${w.goods}.`, true),
         err(free.cost + gap * low, `Kept the plan and sent the missing goods to ${at(COLS, j)} as well.`, 'There are no more goods. Another place has to give them up.'),
-        err(hasty(fill(p, { short: p.demand.map((_, i) => (i === j ? M : M - 1)) })) - gap * (M - 1), 'Loaded the cheapest open route each time and did no test.', 'A first plan is not always the best.'),
+        err(inTurn(p, ([, a]) => a === j), `Served ${at(COLS, j)} first from the cheapest sources, then loaded the cheapest open route each time, and did no test.`, 'A first plan is not always the best.'),
         err(b.cost + gap * low, 'Counted the missing goods too.', 'The load of the dummy row does not travel.'),
         err(b.cost + (b.cost - free.cost), 'Added the price of the promise twice.', 'The plan already holds it.'),
         err(sum(p.demand.map((x, i) => x * Math.min(...p.cost.map((r) => at(r, i))))), 'Took the lowest rate of each column for its whole demand.', 'A source cannot send more than it has.'),
@@ -248,7 +250,7 @@ const banPrice = figureTemplate({
         { title: 'Its freight', text: `${costLine(p, b.loads)} = ${rupees(b.cost)}` },
         { title: 'Rise', text: `${count(b.cost)} − ${count(now.cost)} = ${rupees(rise)}` },
       ],
-      explanation: `The freight rises by ${rupees(rise)}. That is what the route is worth to the firm in this week, and the most it should pay to get over the river in some other way.`,
+      explanation: `The freight rises by ${rupees(rise)}. That is what the route is worth to the firm in this week, and the most it should pay, on top of the usual freight, to get over the river in some other way.`,
       answer: rise,
       errors: [
         ...(near > kAt(p, cell) ? [err(x * (near - kAt(p, cell)), 'Moved the load to the next cheapest source of this place only.', 'That source has no goods to spare. Its other loads have to move too.', true)] : [err(x * least, 'Multiplied the load by the lowest index of the table.', 'The detour round this route may be another one, and it may not carry the whole load.', true)]),
@@ -304,7 +306,7 @@ const dummyProfit = figureTemplate({
       explanation: `${rupees(right)}. A unit that is not sold misses the highest profit of ${rupees(top)}${idle === 0 ? '' : ` and costs ${rupees(idle)} on top`}. The dummy is turned like every other column.`,
       answer: right,
       errors: uniqueBy([
-        ...(idle > 0 ? [err(idle, 'Left the dummy column as it was.', 'The dummy column has to be turned too. Otherwise it looks as cheap as the best route.', true), err(top, 'Left out the storage.', `An unsold unit loses ${rupees(idle)}, so it lies ${rupees(top + idle)} below the best route.`), err(top - idle, 'Got the sign of the storage wrong.', 'Taking off −' + String(idle) + ' adds ' + String(idle) + '.')]
+        ...(idle > 0 ? [err(idle, 'Left the dummy column as it was.', `An unsold unit brings −${idle}. What counts is how far this lies below the highest profit.`, true), err(top, 'Left out the storage.', `An unsold unit loses ${rupees(idle)}, so it lies ${rupees(top + idle)} below the best route.`), err(top - idle, 'Got the sign of the storage wrong.', 'Taking off −' + String(idle) + ' adds ' + String(idle) + '.')]
           : [err(own, `Took the highest profit of row ${at(ROWS, i)}.`, 'The highest profit of the whole table is the measure for every row.', true)]),
         err(own + idle, `Took the highest profit of row ${at(ROWS, i)}.`, 'The highest profit of the whole table is the measure for every row.'),
         err(top - Math.min(...at(p.cost, i)), 'Turned the lowest profit of the row.', 'The dummy column has a figure of its own.'),
@@ -438,8 +440,9 @@ const nilNeeded = computedTextTemplate({
         err(nilText(m + 3 - 1 - real), 'Left the dummy column out.', 'The dummy is a column like the others, and its loads are used cells.', m + 2 - real !== want && m + 2 - real >= 0 ? true : undefined),
         err(nilText(m + 4 - have), 'Asked for as many routes as rows and columns.', `One less is enough: ${need}.`, !(m + 2 - real !== want && m + 2 - real >= 0) ? true : undefined),
         err(nilText(need - real), 'Did not count the loads of the dummy column.', 'Goods that stay behind are a load of the plan.'),
-        err(nilText(want + 2), 'Counted wrongly.', `${have} cells are in use, and ${need} are needed.`),
-        err(nilText(want + 3), 'Counted wrongly.', `${have} cells are in use, and ${need} are needed.`),
+        err(nilText(0), 'Took the plan for complete, as it keeps all totals.', `The totals say nothing about the test. It needs ${need} used cells.`),
+        err(nilText(m * 4 - have), 'Put a nil load into every empty cell.', `The test needs ${need} used cells, not all of them.`),
+        err(nilText(m), 'Gave each row a nil load.', `Nil loads only make up the number of used cells to ${need}.`),
       ].filter((e) => !e.value.startsWith('-')), nilText(want)),
     };
   })(seeded); },
@@ -708,9 +711,6 @@ const planOvertime = figureTemplate({
     if (!b) return null;
     const ot = sum([1, 3].map((i) => at(more, (i - 1) / 2) * sum(at(b.loads, i).slice(0, 3).map((x) => x ?? 0))));
     if (ot === 0) return null;
-    // The freight alone decides; whole figures, so that the test of the plan has no rounding.
-    const blind = solve(fill({ ...p, cost: [0, 0, 1, 1].map((i, k) => at(freight, i).map((f) => 100 * f + (k % 2))) }));
-    const byFreight = blind ? sum(blind.loads.flatMap((r, i) => r.slice(0, 3).map((x, j) => (x ?? 0) * at(at(p.cost, i), j)))) : NaN;
     const spare = sum(b.loads.map((r, i) => (r[3] ?? 0) * (i % 2 === 1 ? at(more, (i - 1) / 2) : 0)));
     return {
       text: `${g.firm} makes ${g.goods} in the plants A and B, in normal time and in overtime, for the depots P, Q and R. The table shows the cost of making and sending one ${g.one}, and the units of a month. Units that are not made cost nothing.\n\nWhat is the lowest cost of filling all orders?`,
@@ -726,7 +726,7 @@ const planOvertime = figureTemplate({
       errors: [
         err(b.cost - ot, 'Charged the overtime at the normal cost.', 'The rows for overtime have higher costs.', true),
         err(hasty(p), 'Loaded the cheapest open cell each time and did no test.', 'A first plan is not always the best.'),
-        err(byFreight, 'Planned by freight alone.', 'The plants make at different costs. These belong into the cells.'),
+        err(inTurn(p, ([a]) => a % 2 === 0), 'Loaded the cheapest cells of normal time first, then those of overtime, and did no test.', 'Overtime in one plant can be cheaper than a long way from the other. Only the test shows the best plan.'),
         err(b.cost + spare, 'Paid for overtime that is not worked.', 'Units in the dummy column are not made.'),
         err(b.cost + sum([1, 3].map((i) => at(more, (i - 1) / 2) * at(p.supply, i))), 'Added the extra cost of all overtime again.', 'The cells of the overtime rows already hold it.'),
         err(sum(p.demand.map((x, j) => x * Math.min(...p.cost.map((r) => at(r, j))))), 'Took the lowest cost of each column for its whole demand.', 'A source cannot make more than it can.'),
@@ -795,7 +795,8 @@ const stockPlan = figureTemplate({
     const { p } = overPeriods(ps, hold);
     if (sum(p.supply) <= sum(p.demand)) return null;
     const b = solve(fill(p));
-    if (!b) return null;
+    // With a second best plan, the sum for storage would not be certain.
+    if (!b || !onlyBest(fill(p), b.loads)) return null;
     const late = b.loads.flatMap((r, i) => r.slice(0, 3).map((x, j) => ({ x: x ?? 0, wait: j - i }))).filter((l) => l.x > 0 && l.wait > 0);
     const store = sum(late.map((l) => l.x * l.wait * hold));
     if (store === 0) return null;
@@ -804,10 +805,11 @@ const stockPlan = figureTemplate({
     let lazy = 0;
     for (let j = 2; j >= 0; j--) { let need = at(ps, j).want; for (let i = j; i >= 0 && need > 0; i--) { const v = Math.min(need, at(spare, i)); spare[i] = at(spare, i) - v; need -= v; lazy += v * (at(ps, i).cost + hold * (j - i)); } }
     const once = sum(late.map((l) => l.x * hold));
+    const late1 = lazy > b.cost && rng.int(0, 3) > 0;
     const free = sum(ps.map((x, j) => x.want * Math.min(...p.cost.map((r) => at(r, j)))));
-    const waits = late.map((l) => `${count(l.x)} for ${l.wait} month${l.wait > 1 ? 's' : ''}`).join(', ');
+    const waits = [1, 2].map((k) => ({ k, x: sum(late.filter((l) => l.wait === k).map((l) => l.x)) })).filter((l) => l.x > 0).map((l) => `${count(l.x)} ${g.goods} wait for ${l.k === 1 ? 'one month' : 'two months'}`).join(', and ');
     return {
-      text: `${g.firm} plans its output of ${g.goods} for three months. The table shows the orders, the most that can be made, and the cost of making one ${g.one}. A ${g.one} made for a later month costs ${rupees(hold)} for storage for each month that it waits. No order may be late, and there is no stock at the start or at the end.\n\nWhat is the lowest cost of making and storage?`,
+      text: `${g.firm} plans its output of ${g.goods} for three months. The table shows the orders, the most that can be made, and the cost of making one ${g.one}. A ${g.one} made for a later month costs ${rupees(hold)} for storage for each month that it waits. No order may be late, and there is no stock at the start or at the end. Capacity that is not used costs nothing.\n\nWhat is the lowest cost of making and storage?`,
       tables: [table(['Month', 'Orders', 'Can make', 'Cost of one (₹)'], monthRows(ps), 'Plan for three months')],
       hints: ['The months of making are the sources, the months of sale the places. Which cells are barred?', 'Compare making early and storing with making later at another cost.'],
       working: [
@@ -818,10 +820,11 @@ const stockPlan = figureTemplate({
       explanation: `The lowest cost is ${rupees(b.cost)}. It holds ${rupees(store)} for storage: ${waits}.`,
       answer: b.cost,
       errors: [
-        err(b.cost - store, 'Left out the storage.', `Some ${g.goods} are made before the month in which they are sold.`, true),
+        ...(late1 ? [err(lazy, 'Made every order as late as possible.', 'If making gets dearer later, early making with storage can be cheaper.', true)] : [err(b.cost - store, 'Left out the storage.', `Some ${g.goods} are made before the month in which they are sold.`, true)]),
         ...rng.shuffle([
+        ...(late1 ? [err(b.cost - store, 'Left out the storage.', `Some ${g.goods} are made before the month in which they are sold.`)] : []),
         err(free, 'Gave each month its cheapest way for all its orders.', 'Each month of making has a limit.'),
-        err(lazy, 'Made every order as late as possible.', 'If making gets dearer later, early making with storage can be cheaper.'),
+        ...(late1 ? [] : [err(lazy, 'Made every order as late as possible.', 'If making gets dearer later, early making with storage can be cheaper.')]),
         err(b.cost - store + once, 'Charged storage for one month only.', 'Storage is paid for each month that the goods wait.'),
         err(sum(ps.map((x) => x.want * x.cost)), 'Charged each month’s orders at the cost of that month.', 'In one month or more, the plant cannot make all orders of the month.'),
         err(b.cost + store, 'Charged storage twice.', 'The cost table already holds it.'),

@@ -27,7 +27,7 @@ describe('N05 written units, by a second method', () => {
     }, 40);
   });
 
-  it('overtime: a flow without any dummy finds the same cost, and the offer the same saving', () => sweep(unit(1), (s) => {
+  it('overtime: a flow without any dummy finds the same cost, and the offer the same worth', () => { const advice = new Set<boolean>(); sweep(unit(1), (s) => {
     const c = values(s);
     const g = grid(s);
     const more = ask(s, /adds ₹ (\d+) to the cost .+? at A and ₹ (\d+) at B/).map(Number);
@@ -40,11 +40,21 @@ describe('N05 written units, by a second method', () => {
     expect(c.first! - c.z!).toBeGreaterThan(0);
     expect(c.over).toBe(add(want) - g[0]![4]! - g[1]![4]!);
     const [units0, pays] = ask(s, /offers up to (\d+) .+? at ₹ (\d+) each/).map(Number);
-    expect(c.z! - flow([...k, [pays!, pays!, pays!]], [...can, units0!], want).cost).toBe(c.save);
+    const good = pays! < c.top!;
+    advice.add(good);
+    expect(c.z! - flow([...k, [pays!, pays!, pays!]], [...can, units0!], want).cost).toBe(good ? c.save : 0);
+    expect(c.save).toBe(units0! * Math.abs(c.top! - pays!));
+    expect(all(s)).toContain(good ? '**Recommendation:** accept all' : '**Recommendation:** do not accept');
+    // Part (c) asks why the cheaper overtime is not used first: it must be cheaper, and some of it must be left.
+    const cheap = more[0]! < more[1]! ? 0 : 1;
+    expect(more[0]).not.toBe(more[1]);
+    const used0 = Number(new RegExp(cheap === 0 ? 'A works (\\d+)' : 'and B (\\d+) of them').exec(all(s))![1]);
+    expect(g[cheap]![5]! - used0).toBe(Number(/and (\d+) units of it stay unused/.exec(all(s))![1]));
+    expect(used0).toBeLessThan(g[cheap]![5]!);
     // At its full worth the offer saves nothing, and one rupee below it saves something.
     const at = (p: number) => c.z! - flow([...k, [p, p, p]], [...can, units0!], want).cost;
     expect([at(c.top!), at(c.top! - 1) > 0]).toEqual([0, true]);
-  }, 80));
+  }, 80); expect(advice.size).toBe(2); });
 
   it('promise: the profit with and without it, from flows over the real routes', () => sweep(unit(2), (s) => {
     const c = values(s);
@@ -106,15 +116,23 @@ describe('N05 written units, by a second method', () => {
     const left = src.map((x) => x.can);
     const need = g.map((r) => r[0]!);
     let spent = 0;
+    let stored = 0;
     for (const back of [0, 1, 2]) for (const j of [0, 1, 2]) src.forEach((x, y) => {
       if (x.i !== j - back) return;
       const v = Math.min(left[y]!, need[j]!);
-      left[y]! -= v; need[j]! -= v; spent += v * (x.k + hold * back);
+      left[y]! -= v; need[j]! -= v; spent += v * (x.k + hold * back); stored += v * hold * back;
     });
     expect(add(need)).toBe(0);
     expect(spent).toBe(c.old);
     expect(planTables(s)).toEqual([c.old, c.z]);
     expect(c.save).toBe(c.old! - c.z!);
     expect(c.save! % c.per!).toBe(0);
+    // Storage of both plans, as told to the foreman: the better plan pays more of it and less for making.
+    const table = s.answer.flatMap((a) => a.tables ?? []).find((x) => x.caption?.startsWith('Best plan'))!;
+    const wait = add(table.rows.slice(0, -1).flatMap((r) => r.slice(1, 4).map((v, j) => (v === '—' ? 0 : n(v.split(' × ')[0]) * Math.max(0, j - ['July', 'August', 'September'].indexOf(r[0]!.split(' ')[0]!))))));
+    const [more, less, making, before] = /pays ₹ ([\d,]+) for storage, against ₹ ([\d,]+) under the rule\. But its making costs ₹ ([\d,]+), against ₹ ([\d,]+)\./.exec(all(s))!.slice(1).map(n);
+    expect([less, before]).toEqual([stored, c.old! - stored]);
+    expect([more, more! + making!]).toEqual([wait * hold, c.z]);
+    expect(more!).toBeGreaterThan(less!);
   }, 80));
 });

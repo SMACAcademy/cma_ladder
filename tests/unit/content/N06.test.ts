@@ -124,4 +124,23 @@ describe('N06 assignment and the travelling salesman: templates', () => {
     each('N06.what-the-branches-prove', (q) => { ends[/split/.test(answerOf(q)) ? 'split' : 'done']++; });
     expect(Math.min(ends.split, ends.done), JSON.stringify(ends)).toBeGreaterThan(60);
   });
+
+  it('the first guess is right in some cases and wrong in most: lowest fee outside, and the machine whose job is taken over', () => {
+    const right = { fee: 0, machine: 0 };
+    each('N06.task-that-goes-outside', (q) => { const fee = read(q)[4]!.map((x) => x!); if (answerOf(q).endsWith(` ${fee.indexOf(Math.min(...fee)) + 1}`)) right.fee++; });
+    each('N06.machine-that-is-replaced', (q) => {
+      const t = read(q);
+      const old = every(t.map((r) => r.slice(0, 4))).sort((a, b) => a.total - b.total)[0]!.p;
+      const now = every([...t, [0, 0, 0, 0, 0]]).sort((a, b) => a.total - b.total)[0]!.p;
+      if (answerOf(q) === `Machine ${old[now.indexOf(4)]! + 1}`) right.machine++;
+    });
+    for (const k of [right.fee, right.machine]) { expect(k).toBeGreaterThan(40); expect(k).toBeLessThan(100); }
+  });
+
+  it('a dummy row left at nil gives the same best plans, as every plan uses it once', () => each('N06.best-profit-with-a-barred-pair', (q) => {
+    const t = read(q);
+    const top = Math.max(...t.flat().map((x) => x ?? 0));
+    const best = (d: number) => { const all = every([...t.map((r) => r.map((x) => (x === null ? null : top - x))), t[0]!.map(() => d)]); const z = Math.min(...all.map((x) => x.total)); return all.filter((x) => x.total === z).map((x) => x.p.join()).sort(); };
+    expect(best(0)).toEqual(best(top));
+  }, 60));
 });

@@ -10,10 +10,10 @@ const MODEL_FACTS: Fact[] = [
   fact('The figures taken off rows and columns add up to the lowest total, once the plan stands on zeros.', 'The figures taken off rows and columns say nothing about the lowest total.', 'Every plan loses this same sum. A plan on zeros has nothing left above it.'),
   fact('The fewest lines that cover all zeros equal the largest number of zeros with no two in one line.', 'The fewest lines that cover all zeros equal the number of all zeros.', 'So as many lines as rows mean that a full plan on zeros exists.'),
   fact('The order of the matrix is the number of its rows, when it is square.', 'The order of the matrix is the number of its cells.', 'Five rows and five columns: order 5. The number of lines is compared with it.'),
-  fact('A dummy row stands for a task that stays undone or goes outside.', 'A dummy row stands for a person who stays free.', 'Rows are people here. A missing person means a task without a person.'),
-  fact('If tasks go outside at different fees, the fees belong into the added row.', 'If tasks go outside at different fees, the cheapest fee is added at the end.', 'The fees must take part in the choice of the task.'),
+  fact('If the rows are people, a dummy row stands for a task that stays undone or goes outside.', 'If the rows are people, a dummy row stands for a person who stays free.', 'The row adds a person who is missing. The task beside it has nobody to do it.'),
+  fact('If tasks go outside at different fees, the fees belong in the added row.', 'If tasks go outside at different fees, the cheapest fee is added at the end.', 'The fees must take part in the choice of the task.'),
   fact('A cost that is the same for all pairs of a row does not change the best plan.', 'A cost that is the same for all pairs of a row can change the best plan.', 'Each plan uses the row once, so each plan rises by the same amount.'),
-  fact('In a table of profits, all figures are taken from one highest figure, the dummy too.', 'In a table of profits, the dummy keeps its zeros after the table is turned.', 'A task that brings nothing lies the full highest profit below the best pair.'),
+  fact('In a table of opportunity losses, a dummy cell that brings nothing holds the full highest profit.', 'In a table of opportunity losses, a 0 stands for a pair that brings nothing.', 'The loss is the highest profit less the profit of the pair. So 0 stands for the best pair of all.'),
   fact('A person with the lowest figure for a task may still get another task in the best plan.', 'In the best plan, each task goes to the person with the lowest figure for it.', 'One person can have the lowest figure in several columns.'),
   fact('With a barred pair, the lowest total stays the same or rises.', 'With a barred pair, the lowest total can fall.', 'A ban only takes plans away. It never adds one.'),
 ];
@@ -123,7 +123,7 @@ const SCENES: Scene[] = [
       wrong('Solve for the lowest travel costs', 'Went to the other extreme.', 'Then the sales play no part at all.'),
       wrong('Solve both tables and take the average plan', 'Mixed two plans.', 'There is no average of two assignments. One table must hold the whole gain.'),
     ],
-    why: 'The firm wants profit. All that differs between the pairs belongs into one figure: margin on sales less travel.',
+    why: 'The firm wants profit. All that differs between the pairs belongs in one figure: margin on sales less travel.',
   },
   {
     stem: 'After row and column operations a student needs four lines for a table of order 5. The student stops, as “each row and each column has a zero”. What is wrong?',

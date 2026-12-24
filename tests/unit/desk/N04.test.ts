@@ -55,22 +55,29 @@ describe('N04 written units, by a second method', () => {
     }
   }, 80));
 
-  it('offers: each letter alone, solved afresh', () => sweep(unit(3), (s) => {
+  it('offers: each letter alone, solved afresh, and the winning one comes first or second', () => { const place = new Set<number>(); sweep(unit(3), (s) => {
     const c = values(s);
     const letters = [...s.prompt.text.matchAll(/On route (\S+),[^\n]+/g)].map((m) => ({ cell: cellAt(m[1]!), text: m[0] }));
     const at = (i: number, k: (old: number) => number) => { const [a, b] = letters[i]!.cell; return flow(cost(s).map((r, y) => r.map((v, x) => (y === a && x === b ? k(v) : v))), supply(s), demand(s)).cost; };
     const last = (i: number) => n(/₹ (\d+)\.$/.exec(letters[i]!.text)![1]!);
     expect(price(cost(s), loads(s))).toBe(c.now);
     expect(lowest(s)).toBe(c.now);
-    expect(at(0, () => last(0))).toBe(c.after);
-    expect(at(1, () => last(1))).toBe(c.now);
+    const win = letters.findIndex((l) => l.text.startsWith(`On route ${/route (\S+) is worth/.exec(s.checkpoints[1]!.label)![1]},`));
+    place.add(win);
+    expect(at(win, () => last(win))).toBe(c.after);
+    expect(at(1 - win, () => last(1 - win))).toBe(c.now);
     expect(at(2, (k) => k + last(2)) - c.now!).toBe(c.rise);
     // At the limit the route is as good as the plan, and one rupee below it is better.
-    expect([at(0, () => c.limit!), at(0, () => c.limit! - 1) < c.now!]).toEqual([c.now, true]);
+    expect([at(win, () => c.limit!), at(win, () => c.limit! - 1) < c.now!]).toEqual([c.now, true]);
     expect(planTables(s)).toEqual([c.now, c.after]);
-  }, 80));
+    // The rise after which the route would be given up, from the reply to the third carrier.
+    const room = n(/only after a rise of more than ₹ ([\d,]+)\./.exec(all(s))![1]!);
+    const [i, j] = letters[2]!.cell;
+    const load = loads(s)[i]![j]!;
+    expect([at(2, (k) => k + room), at(2, (k) => k + room + 1) < c.now! + load * (room + 1)]).toEqual([c.now! + load * room, true]);
+  }, 80); expect([...place].sort()).toEqual([0, 1]); });
 
-  it('an extra order: both sources solved afresh, and the direct rates point to the wrong one', () => sweep(unit(4), (s) => {
+  it('an extra order: both sources solved afresh, and the direct rates point to the wrong one', () => { const advice = new Set<boolean>(); sweep(unit(4), (s) => {
     const c = values(s);
     const [place, more, pays] = ask(s, / ([PQR]) asks for (\d+) .+? pays ₹ ([\d,]+)/);
     const [r1, m1, r2, m2] = ask(s, / ([ABC]) could make them at ₹ (\d+) each, \S+ ([ABC]) at ₹ (\d+) each/);
@@ -82,8 +89,11 @@ describe('N04 written units, by a second method', () => {
     });
     expect(costs.map((x) => x.real)).toEqual([c.t1, c.t2]);
     expect(costs[0]!.real < costs[1]!.real).toBe(costs[0]!.direct > costs[1]!.direct);
-    expect(c.profit).toBe((n(pays!) - Math.min(c.t1!, c.t2!)) * n(more!));
-    expect(all(s)).toContain(`make the order at **${c.t1! < c.t2! ? r1 : r2}**`);
+    const gain = (n(pays!) - Math.min(c.t1!, c.t2!)) * n(more!);
+    expect(c.profit).toBe(Math.abs(gain));
+    expect(all(s)).toContain(`the right place for the order is **${c.t1! < c.t2! ? r1 : r2}**`);
+    expect(all(s)).toContain(gain > 0 ? 'so the firm should accept' : 'It should not accept at this price');
+    advice.add(gain > 0);
     expect(planTables(s)).toEqual([c.z]);
-  }, 80));
+  }, 80); expect(advice.size).toBe(2); });
 });

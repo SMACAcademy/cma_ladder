@@ -5,11 +5,11 @@ import { twoMarks } from './N04.shared';
 
 const CASE_FACTS: Fact[] = [
   fact('A dummy place takes the goods or the capacity that nobody needs.', 'A dummy place is a real customer who takes goods at a low price.', 'It stands for goods that stay behind or are never made. Nothing travels to it.'),
-  fact('The cells of a dummy row may hold a penalty for goods that are not delivered.', 'The cells of a dummy row always hold zero.', 'Zero is right only if a missing delivery costs nothing. A penalty or a lost margin belongs into the cell.'),
+  fact('The cells of a dummy row may hold a penalty for goods that are not delivered.', 'The cells of a dummy row always hold zero.', 'Zero is right only if a missing delivery costs nothing. A penalty or a lost margin belongs in the cell.'),
   fact('If every place has the same penalty, the penalty does not change who goes short.', 'If every place has the same penalty, the place with the largest demand goes short.', 'The total penalty is then the same in every plan. Freight alone decides.'),
   fact('A barred route gets a cost that is far higher than all others.', 'A barred route gets the cost zero, as nothing is sent on it.', 'The method seeks low costs. A zero would draw goods onto the barred route.'),
   fact('An agreed quantity can be taken out of supply and demand before the rest is planned.', 'An agreed quantity makes a table impossible to solve.', 'Send it first, make the totals smaller by it, and find the best plan for what is left.'),
-  fact('In a problem of highest profit, a dummy cell has a profit of nil and is turned like all others.', 'In a problem of highest profit, a dummy cell stays at zero after the table is turned.', 'Its relative loss is the highest profit less nil. A zero would look like the best route.'),
+  fact('In a table of relative losses, a dummy cell that brings nothing holds the full highest profit.', 'In a table of relative losses, a cell with the figure 0 stands for a unit that brings nothing.', 'A relative loss is the highest profit less the profit of the cell. So 0 stands for the best route, and a unit that brings nothing lies the full highest profit below it.'),
   fact('A route that brings a loss can belong to a plan of highest profit.', 'A plan of highest profit never uses a route that brings a loss.', 'If all orders must be filled, the way round such a route may cost even more.'),
   fact('A nil load may only stand where no loop can be drawn from it over used routes.', 'A nil load may stand on any empty route.', 'Inside a loop it would tie no new line, and a figure u or v would still be missing.'),
   fact('A plan with too few used routes can be the best plan.', 'A plan with too few used routes cannot be carried out.', 'It keeps all totals. Only the test needs a nil load.'),
@@ -59,7 +59,7 @@ const entry = classifyTemplate<How>({
     item('Plant B can work on Saturdays at a wage that is one half higher.', 'source', 'first', 'The Saturday output has its own limit and its own cost.'),
     item('Another maker offers up to 80 coolers a month at a fixed price, sent to any depot.', 'source', 'row', 'The offer is a source with a supply of 80.'),
     item('A plant has 70 finished units from last month in its store.', 'source', 'column', 'The stock can be sent out like new goods, at a cost of its own.'),
-    item('One customer must get all it has ordered, though supply does not cover all orders.', 'bar', 'first', 'In the dummy row, the cell of this customer may not be used.'),
+    item('One customer must get all it has ordered, though supply does not cover all orders.', 'bar', 'first', 'It is open which plants serve this customer, so nothing can be sent first. But the customer’s cell in the dummy row may not be used.'),
   ],
 });
 
@@ -151,7 +151,7 @@ const SCENES: Scene[] = [
     wrong: [
       wrong('None, as the making costs are the same in every plan', 'Overlooked the spare capacity.', 'That would be true only if both plants made a fixed quantity.', true),
       wrong('The planner should use the average making cost of ₹ 87.50', 'Smoothed out the difference.', 'An average for both plants changes nothing in the plan. The difference is what matters.'),
-      wrong('Freight must not stand in a table with making costs', 'Kept the two costs apart.', 'Both change with the plan, so both belong into the cell.'),
+      wrong('Freight must not stand in a table with making costs', 'Kept the two costs apart.', 'Both change with the plan, so both belong in the cell.'),
     ],
     why: 'With spare capacity, one unit more from A means one less from B. This saves ₹ 15 of making cost, which can pay for a longer way.',
   },

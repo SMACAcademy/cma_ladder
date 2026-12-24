@@ -227,7 +227,7 @@ const written: WrittenQuestion[] = [
       ['The route saves ₹ 8 a unit', 'Took the row figure off with the wrong sign.', '11 − 4 − 15 = −8 is wrong: taking off −4 adds 4.', 'key'],
       ['The plan is not the best yet', 'Took nil for below nil.', 'Only a figure below nil lowers the cost.'],
       'The route can be used without a change in cost',
-      ['The route costs ₹ 30 a unit more than the plan', 'Added all three figures.', 'The test compares the freight with u + v = 11.'],
+      ['The route costs ₹ 22 a unit more than the plan', 'Added all three figures.', 'The test compares the freight with u + v = 11.'],
     ],
   },
   {

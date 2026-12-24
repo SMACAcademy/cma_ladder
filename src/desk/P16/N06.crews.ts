@@ -9,6 +9,18 @@ import { adding, at, brief, drawUntil, grab, listAnd, only, plainCheck, rupeeChe
 const N: Names = { corner: 'Flight', rows: ['1', '2', '3', '4'], cols: ['A', 'B', 'C', 'D'] };
 const pairName = (i: number, j: number) => `${i + 1}–${at(NAMES, j)}`;
 
+const ORDERS = [0, 1, 2, 3].flatMap((a) => [0, 1, 2, 3].flatMap((b) => [0, 1, 2, 3].flatMap((c) => (new Set([a, b, c]).size === 3 ? [[a, b, c, 6 - a - b - c]] : []))));
+/** Lowest waits of a day if just k of the four pairs move, for k from 0 to 4, over all pairings and all choices of homes. */
+export function byMoves(inY: number[][], inX: number[][]): number[] {
+  const low = [0, 1, 2, 3, 4].map(() => Infinity);
+  for (const o of ORDERS) for (let m = 0; m < 16; m++) {
+    const goes = [0, 1, 2, 3].map((i) => (m >> i) % 2 === 1);
+    const k = goes.filter(Boolean).length;
+    low[k] = Math.min(at(low, k), o.reduce((z, j, i) => z + at(at(goes[i] ? inX : inY, i), j), 0));
+  }
+  return low;
+}
+
 function build(rng: Rng): DeskSheet | null {
   const l = pickLine(rng);
   const rest = rng.int(4, 6);
@@ -29,6 +41,8 @@ function build(rng: Rng): DeskSheet | null {
   const move = each * moves.length;
   const year = month * 12 - move;
   if (each < 100_000 || Math.abs(year) < 10_000) return null;
+  // No plan in which fewer pairs move does better in the first year than the advice.
+  if (byMoves(w.inY, w.inX).some((h, k) => (today - h) * pay * 360 - k * each > Math.max(0, year))) return null;
   const [i, j] = [rng.int(0, 3), rng.int(0, 3)];
   const [f, b] = [at(out, i), at(back, j)];
   const [a1, a2] = [at(at(w.inY, i), j), at(at(w.inX, i), j)];

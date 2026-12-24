@@ -58,7 +58,11 @@ function build(rng: Rng): DeskSheet | null {
   const far = at(at(q.cost, 0), 2);
   const extraRows = ps.flatMap((x, i) => (x.extra > 0 ? [i] : []));
   const added = tied.put.length > 0 ? `\nThe plan uses fewer than ${q.supply.length} + 4 − 1 cells, so ${listAnd(tied.put.map((y) => route(names, y)))} ${tied.put.length > 1 ? 'get nil loads' : 'gets a nil load'} for the test.` : '';
-  const early = (x: Loads) => sum(x.flatMap((r, i) => r.slice(0, 3).map((v, j) => { const mm = MONTH.indexOf((at(names.rows, i)).split(' ')[0] ?? ''); return j > mm ? (v ?? 0) : 0; })));
+  /** What the storage of a plan costs; the rest of its cost is making. */
+  const stored = (x: Loads) => hold * sum(x.flatMap((r, i) => r.slice(0, 3).map((v, j) => (v ?? 0) * Math.max(0, j - MONTH.indexOf(at(names.rows, i).split(' ')[0] ?? '')))));
+  const [s1, s2] = [stored(start), stored(best)];
+  // The rule must really save storage and lose more on making.
+  if (s2 <= s1) return null;
   const lines = `${at(names.rows, 0)}`;
   return {
     prompt: {
@@ -83,7 +87,7 @@ function build(rng: Rng): DeskSheet | null {
       { text: `**(c) Test**${added}\n${figures(m1, names)}\nCost − u − v on the empty cells:\n${testLines(q, tied.loads, m1, names)}\n\nThe cell ${route(names, w.cell)} shows ${signed(w.value)}, so each unit moved there saves **${inr(per)}**.\nLoop: ${loopText(move.path, names)}. The loads that fall are ${listAnd(falls(move.path).map((y) => num(loadAt(tied.loads, y))))}, so ${num(move.moved)} are moved. Saving: ${num(move.moved)} × ${per} = **${inr(old - z)}**.` },
       { text: '**Best plan**', tables: [planTable('Best plan (load × ₹)', q, best, names)] },
       { text: `Cost: ${num(old)} − ${num(old - z)} = **${inr(z)}**.\n\n**Second test**\n${figures(m2, names)}\nCost − u − v on the empty cells:\n${testLines(q, best, m2, names)}\n\nNo figure is below nil, so no plan is cheaper.` },
-      { text: `**(d) To the foreman**\nThe rule saves storage at any price. But a ${g.one} made earlier in cheap normal time can cost less than one made later, even with ${inr(hold)} a month for storage. So each way has to be compared by its whole cost: making and storage. The better plan makes ${num(early(best))} ${g.goods} for a later month, against ${num(early(start))} under the rule.\n**Risk:** these ${g.goods} are made before the orders are certain. If a customer cancels, they stay in the store. The firm should make first what is ordered firmly, and check that the store has room.` },
+      { text: `**(d) To the foreman**\nThe rule saves storage at any price. But a ${g.one} made earlier in cheap normal time can cost less than one made later, even with ${inr(hold)} a month for storage. So each way has to be compared by its whole cost: making and storage. The better plan pays ${inr(s2)} for storage, against ${inr(s1)} under the rule. But its making costs ${inr(z - s2)}, against ${inr(old - s1)}.\n**Risk:** the ${g.goods} for later months are made before the orders are certain. If a customer cancels, they stay in the store. The firm should make first what is ordered firmly, and check that the store has room.` },
     ],
     guide: [
       step(1, 'Table with overtime rows, storage in the cells and a dummy column'),
