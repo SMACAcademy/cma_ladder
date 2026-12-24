@@ -9,6 +9,7 @@ const values = (s: DeskSheet) => Object.fromEntries(s.checkpoints.map((c) => [c.
 
 describe('the written questions of A72', () => {
   it('are numbered in order', () => expect(units.map((u) => u.id)).toEqual(['A72.d1', 'A72.d2', 'A72.d3', 'A72.d4']));
+  it('has one full question', () => expect(units.map((u) => u.marks)).toEqual([14, 7, 7, 7]));
   deskSuite(units, { theory: ['A72.d4'], noAccounts: ['A72.d1', 'A72.d2'] });
 
   it('joint underwriters: worked by hand at seed 7', () => {

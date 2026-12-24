@@ -1,6 +1,7 @@
 /** A72.d1: three underwriters of a whole issue, one of them with an excess: liability, commission, journal and settlement. */
 import type { Rng } from '@/generators/rng';
 import { underwrite, underwritingCommission } from '@/engine/accounting/underwriting';
+import { wholeQuestion } from '../desk';
 import type { DeskSheet } from '../types';
 import { BY_GROSS, EXCESS, grab, journal, jointTable, money, perUnderwriter, pickCompany, pickJoint, shares, whole } from './A72.kit';
 import { agrees, inr, num, step, unitsFor } from './kit';
@@ -117,4 +118,4 @@ function verify(s: DeskSheet): boolean {
   );
 }
 
-export const jointUnit = unitsFor('A72')(1, 'Joint underwriters, one with an excess', 'A statement of liability, the settlement and the journal', { build, verify });
+export const jointUnit = wholeQuestion(unitsFor('A72')(1, 'Joint underwriters, one with an excess', 'A statement of liability, the settlement and the journal', { build, verify }));

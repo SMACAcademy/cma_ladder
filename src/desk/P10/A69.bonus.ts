@@ -1,5 +1,6 @@
 /** A69.d3: unpaid calls, holders who are not found, and a bonus issue out of Capital Redemption Reserve. */
 import type { Rng } from '@/generators/rng';
+import { wholeQuestion } from '../desk';
 import type { DeskSheet } from '../types';
 import { simple } from '../P06/A55.kit';
 import { grab, journal, money, pickCompany } from './company.kit';
@@ -96,4 +97,4 @@ function verify(s: DeskSheet): boolean {
   return agrees(s, { face, crr, paid: face * (1 + b / 100) - lost * (100 + b), open: lost * (100 + b), left: crr - ((old + fresh) / k) * 10 });
 }
 
-export const bonusUnit = unitsFor('A69')(3, 'Unpaid calls, missing holders and bonus shares', 'Journal, Preference Shareholders Account and Capital Redemption Reserve Account', { build, verify });
+export const bonusUnit = wholeQuestion(unitsFor('A69')(3, 'Unpaid calls, missing holders and bonus shares', 'Journal, Preference Shareholders Account and Capital Redemption Reserve Account', { build, verify }));

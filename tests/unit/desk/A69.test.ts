@@ -10,7 +10,7 @@ describe('the written questions of A69', () => {
   const values = (n: number) => Object.fromEntries(deskSheet(units[n - 1]!, 7).checkpoints.map((c) => [c.id, c.value]));
 
   it('redemption and Balance Sheet: worked by hand at seed 7', () => {
-    expect(units[0]!.marks).toBe(14);
+    expect(units.map((u) => u.marks)).toEqual([14, 7, 14, 7]);
     expect(values(1)).toEqual({ paid: 1_272_000, crr: 1_200_000 - 710_000, sp: 4000 + 355_000 - 72_000, pl: 275_000 + 10_000 - 170_000, bank: 104_000, total: 2_138_000 + 175_000 + 156_000 + 104_000 });
   });
 
