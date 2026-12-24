@@ -116,7 +116,7 @@ function build(rng: Rng): DeskSheet | null {
 
 function verify(s: DeskSheet): boolean {
   const [r, z, f] = ['Running cost (₹)', 'Sale price at the end (₹)', s.prompt.tables?.[0]?.head[3] ?? ''].map((h) => yearColumn(s, h)) as [number[], number[], number[]];
-  const [price, habit, k, s0, s1, s2, w1, w2] = [/new one costs ₹ ([\d,]+)/, /replaced it every (\d) year/, /capital is (\d+)%/, /sold for ₹ ([\d,]+) today/, /for ₹ ([\d,]+) in one year/, /for ₹ ([\d,]+) in two/, /would cost ₹ ([\d,]+) to run/, /and ₹ ([\d,]+) in the year after/].map((x) => grab(s, x)) as [number, number, number, number, number, number, number, number];
+  const [price, habit, k, s0, s1, s2, w1, w2] = [/new one costs ₹ ([\d,]+)/, /replaced it every (\d )?year/, /capital is (\d+)%/, /sold for ₹ ([\d,]+) today/, /for ₹ ([\d,]+) in one year/, /for ₹ ([\d,]+) in two/, /would cost ₹ ([\d,]+) to run/, /and ₹ ([\d,]+) in the year after/].map((x, i) => grab(s, x) || (i === 1 ? 1 : NaN)) as [number, number, number, number, number, number, number, number];
   const each = [1, 2, 3, 4].map((n) => {
     let [v, a] = [price, 0];
     for (let i = 0; i < n; i++) { v += (at(r, i) - (i === n - 1 ? at(z, i) : 0)) * at(f, i); a += at(f, i); }

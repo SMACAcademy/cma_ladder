@@ -61,6 +61,8 @@ function build(rng: Rng): DeskSheet | null {
   const rateBest = leadRate > 0 ? a : b;
   const npv = (p: typeof a) => ({ sure: tidy(p.pvSure - outlay), rate: tidy(p.pvRate - outlay) });
   const verdict = (x: number) => (x > 0 ? 'accept' : 'reject');
+/** 'accept both plans', or what becomes of each. */
+const both = (a: number, b: number) => (verdict(a) === verdict(b) ? `${verdict(a)} both plans` : `${verdict(a)} Plan A and ${verdict(b)} Plan B`);
   return {
     prompt: {
       text: `${c.firm} has money for one of two plans. Each costs ${inr(outlay)} now and runs for four years.\n- **Plan A:** ${c.a}.\n- **Plan B:** ${c.b}. Here ${c.deal}. How the plan will do in years 1 and 2 is open.\n\nThe expected flow is the same in each year: ${inr(a.flow)} for Plan A and ${inr(b.flow)} for Plan B. The standard deviation of a yearly flow, taken over all years, is ${inr(a.sd)} for Plan A and ${inr(b.sd)} for Plan B.\n\nThe board has set certainty equivalent coefficients. The risk-free rate is ${rf}%. The finance team would rather use a scale of rates: ${ks[0]}% for a coefficient of variation up to 0.25, ${ks[1]}% above 0.25 and up to 0.50, and ${ks[2]}% above 0.50.\n\n(a) Find the NPV of both plans by certainty equivalents.\n(b) Find the rate of each plan from the scale, and its NPV at this rate.\n(c) Which coefficients would match the rate of Plan B? Compare them with those of the board.\n(d) Advise the board, with reasons.`,
@@ -95,7 +97,7 @@ function build(rng: Rng): DeskSheet | null {
         text: `**(b) Rates from the scale**\nPlan A: ${num(a.sd)} ÷ ${num(a.flow)} = ${d2(a.cv)}, so ${a.k}%. Plan B: ${num(b.sd)} ÷ ${num(b.flow)} = ${d2(b.cv)}, so ${b.k}%.`,
         tables: [statement('Full expected flows (₹)', ['Plan A', 'Plan B'], [['Expected flow of a year', a.flow, b.flow], ['Sum of the factors', d3(a.sum), d3(b.sum)], ['**Present value**', a.pvRate, b.pvRate], ['Less: Outlay', outlay, outlay], ['**NPV**', npv(a).rate, npv(b).rate]])],
       },
-      { text: `By this method ${name(rateBest)} leads by ${inr(Math.abs(leadRate))}. ${differ ? '**The two methods put the plans in a different order.**' : 'Both methods put the plans in the same order.'}\nBy the sign of the NPV alone, certainty equivalents would ${verdict(npv(a).sure)} Plan A and ${verdict(npv(b).sure)} Plan B. The rates of the scale would ${verdict(npv(a).rate)} Plan A and ${verdict(npv(b).rate)} Plan B.` },
+      { text: `By this method ${name(rateBest)} leads by ${inr(Math.abs(leadRate))}. ${differ ? '**The two methods put the plans in a different order.**' : 'Both methods put the plans in the same order.'}\nBy the sign of the NPV alone, certainty equivalents would ${both(npv(a).sure, npv(b).sure)}. The rates of the scale would ${both(npv(a).rate, npv(b).rate)}.` },
       {
         text: `**(c) Matching coefficients for Plan B**\nFactor at ${b.k}% ÷ factor at ${rf}%.`,
         tables: [{ caption: `What ${b.k}% says, and what the board says`, head: ['Year', 'Matching', 'Board'], rows: YEARS.map((n, i) => [String(n), `${d3(at(risky(b.k), i))} ÷ ${d3(at(free, i))} = ${d2(at(match, i))}`, d2(at(b.cs, i))]) }],
