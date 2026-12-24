@@ -32,5 +32,7 @@ describe('F18 topic pack', () => {
     expect(200_000 * 3.605 - 600_000).toBeCloseTo(121_000, 6);
     expect(200_000 * 3.605 - 900_000).toBeCloseTo(-179_000, 6);
     expect(100_000 - (100_000 - 160_000) * 0.3).toBe(118_000);
+    // The old machine by itself: value for tax 2,60,000, sold for 2,00,000.
+    expect(1_000_000 - 200_000 - (260_000 - 200_000) * 0.3).toBe(782_000);
   });
 });

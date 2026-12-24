@@ -596,7 +596,57 @@ const modifiedRate = figureTemplate({
   },
 });
 
+const modifiedLater = figureTemplate({
+  id: 'F20.modified-irr-with-a-later-outlay',
+  conceptId: 'c7',
+  difficulty: 'complex',
+  format: PERCENT,
+  build(rng) {
+    // The later outlay is a round sum today at the rate at which it is financed.
+    const [fund, unit] = rng.pick([[8, 27_000], [10, 11_000], [12, 28_000]] as const);
+    const invest = rng.pick([10, 12, 15].filter((x) => x !== fund));
+    const later = unit * rng.int(Math.ceil(50_000 / unit), Math.floor(140_000 / unit));
+    const today = Math.round(later / (1 + fund / 100));
+    const flows = unevenFlows(rng, 3, 90_000, 220_000);
+    const g = 1 + invest / 100;
+    const end = Math.round(terminalValue(flows, invest) * 100) / 100;
+    const now = 5000 * Math.round((end / (1 + rng.int(9, 24) / 100) ** 4 - today) / 5000);
+    const root = (x: number, y = 4) => (x ** (1 / y) - 1) * 100;
+    const ratio = end / (now + today);
+    const answer = root(ratio);
+    if (now < 120_000 || Math.abs(end - Math.round(end)) > 1e-6 || new Set(flows).size < 3 || Math.abs(answer - invest) < 1 || Math.abs(answer - fund) < 1) return null;
+    const [a, b, c] = flows as [number, number, number];
+    return {
+      text: `${pickCompany(rng)} pays ${rupees(now)} for a project now, and ${rupees(later)} more at the end of year 1. The table gives the inflows of the later years. The company finances its outlays at ${fund}% a year. It can reinvest the inflows at ${invest}% a year until the project ends. What is the modified internal rate of return?`,
+      tables: [yearsTable([['Cash inflow', flows]], 2)],
+      conventions: ['The inflows come at the end of each year.', 'The later outlay is discounted at the rate at which the company finances it.', 'Do not round until the end.'],
+      hints: ['Bring both outlays to today, and carry all inflows to the end of year 4.', 'The fourth root is the square root taken twice.'],
+      working: [
+        { title: 'Outlays today', text: `${rupees(now)} + ${rupees(later)} ÷ ${(1 + fund / 100).toFixed(2)} = ${rupees(now + today)}` },
+        { title: 'Inflows at the end of year 4', text: `${rupees(a)} × ${Number((g * g).toFixed(6))} + ${rupees(b)} × ${Number(g.toFixed(2))} + ${rupees(c)} = ${rupees(end)}` },
+        { title: 'Growth of each rupee', text: `${rupees(end)} ÷ ${rupees(now + today)} = ${ratio.toFixed(4)}` },
+        { title: 'For one year', text: `The fourth root of ${ratio.toFixed(4)} is ${(1 + answer / 100).toFixed(4)}, a rate of ${answer.toFixed(2)}%` },
+      ],
+      explanation: `Outlays worth ${rupees(now + today)} today would grow to ${rupees(end)} in 4 years at ${answer.toFixed(2)}% a year.`,
+      answer,
+      errors: [
+        err(root(end / (now + later)), 'Did not discount the later outlay.', 'It is paid a year from now, so it is worth less today.', true),
+        err(root(end / now), 'Left out the later outlay.', 'It is a part of what the project costs.'),
+        err(root(ratio, 3), 'Took the growth over 3 years.', 'The first outlay is made now, and the project ends in 4 years.'),
+        err(root(sum(flows) / (now + today)), 'Did not reinvest the inflows.', `Until the project ends, each inflow earns ${invest}% a year.`),
+        err(((ratio - 1) / 4) * 100, 'Divided the total growth by the years.', 'The growth is compounded, so a root is needed.'),
+      ],
+    };
+  },
+  check: (q) => {
+    const [fund, invest] = percents(q) as [number, number];
+    const [now, later] = amounts(q) as [number, number];
+    const end = yearColumn(q, 'Cash inflow').reduce((s, x) => s * (1 + invest / 100) + x, 0);
+    return (Math.sqrt(Math.sqrt(end / (now + later / (1 + fund / 100)))) - 1) * 100;
+  },
+});
+
 export const figureTemplates: Template[] = [
   npvUneven, npvLevel, yearlyNeeded, changingRates, indexFromNpv, outlayFromIndex, indexLater, irrFromFactor, irrBetween, irrTwoTrials,
-  outlayRecovered, discountedYears, modifiedValue, modifiedRate,
+  outlayRecovered, discountedYears, modifiedValue, modifiedRate, modifiedLater,
 ].map((t) => twoMarks(t));

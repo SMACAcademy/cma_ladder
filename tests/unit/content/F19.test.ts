@@ -1,7 +1,8 @@
-import { describe, expect } from 'vitest';
+import { describe, expect, it } from 'vitest';
+import type { McqQuestion } from '@/content/types';
 import { pack } from '@/content/F/F19.pack';
 import { templates } from '@/generators/F/F19';
-import { answerOf, cap, n, pc, rs, templateSuite } from './C01.suite';
+import { answerOf, build, cap, n, pc, rs, templateSuite } from './C01.suite';
 import { add, col, financeChecks, yearsToRecover } from './finance.kit';
 
 describe('F19 payback and accounting rate of return: templates', () => {
@@ -77,4 +78,15 @@ describe('F19 payback and accounting rate of return: templates', () => {
     },
   });
   financeChecks(templates, pack);
+
+  it('every question that asks for a rate on the average investment says what that average is', () => {
+    let asked = 0;
+    for (const t of templates.filter((x) => x.kind === 'mcq')) {
+      const q = build<McqQuestion>(templates, t.id, 7);
+      if (!q.conventions?.length || !/on the average investment|average investment in|average investment, /.test(q.prompt.text) || !rs(q).length || t.difficulty === 'easy') continue;
+      asked += 1;
+      expect(q.conventions.join(' '), t.id).toContain('the middle of its first and its last value');
+    }
+    expect(asked).toBeGreaterThanOrEqual(3);
+  });
 });

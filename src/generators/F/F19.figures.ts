@@ -18,6 +18,7 @@ const uneven = (rng: Rng, n: number, low: number, high: number, by = 10_000) => 
 const one = (x: number) => `${x.toFixed(1)}%`;
 const EQUAL_DEPRECIATION = 'Depreciation is by equal amounts over the life, and it is the same for tax.';
 const FULL_RECOVERY = 'All the working capital stays in the project until the end and is then recovered.';
+const MIDDLE = 'The average investment in the machine is the middle of its first and its last value.';
 
 // ---------------------------------------------------------------- c1 and c2: payback
 
@@ -422,7 +423,7 @@ const onAverage = figureTemplate({
     const answer = (profit / base) * 100;
     return {
       text: `${pickCompany(rng)} expects an average profit of ${rupees(profit)} a year, after depreciation and tax, from a new plant. The plant costs ${rupees(cost)} and will be sold for ${rupees(scrap)} at the end of its life. Working capital of ${rupees(wc)} is needed throughout. What is the accounting rate of return on the average investment?`,
-      conventions: [EQUAL_DEPRECIATION, FULL_RECOVERY],
+      conventions: [EQUAL_DEPRECIATION, FULL_RECOVERY, MIDDLE],
       hints: ['The value of the plant falls from one figure to another. Take the middle.', 'Does working capital wear out?'],
       working: [
         { title: 'Average in the plant', text: `(${rupees(cost)} + ${rupees(scrap)}) ÷ 2 = ${rupees((cost + scrap) / 2)}` },
@@ -463,7 +464,7 @@ const fromFlows = figureTemplate({
     return {
       text: `A machine costs ${pickCompany(rng)} ${rupees(cost)} and will be sold for ${rupees(scrap)} after 5 years. The table shows its cash flows after tax. They do not include the sale. What is the accounting rate of return, after tax, on the average investment?`,
       tables: [yearsTable([['Cash flow after tax', flows]])],
-      conventions: [EQUAL_DEPRECIATION, 'The sale brings neither gain nor loss.'],
+      conventions: [EQUAL_DEPRECIATION, 'The sale brings neither gain nor loss.', MIDDLE],
       hints: ['How do you get from cash flow after tax to profit after tax?'],
       working: [
         { title: 'Average cash flow', text: `${rupees(sum(flows))} ÷ 5 = ${rupees(mean)}` },
@@ -504,7 +505,7 @@ const otherBase = figureTemplate({
     if (!whole(scrap, profit)) return null;
     return {
       text: `A machine costs ${pickCompany(rng)} ${rupees(cost)} and has an end value of ${rupees(scrap)}. Its accounting rate of return, after tax, is ${given}% on the average investment. The board’s target is set on the initial investment. What is the rate on that base?`,
-      conventions: [EQUAL_DEPRECIATION, 'No working capital is needed.'],
+      conventions: [EQUAL_DEPRECIATION, 'No working capital is needed.', MIDDLE],
       hints: ['The profit is the same under both. Find it first.'],
       working: [
         { title: 'Average investment', text: `(${rupees(cost)} + ${rupees(scrap)}) ÷ 2 = ${rupees(base)}` },
@@ -547,7 +548,7 @@ const cashForReturn = figureTemplate({
     if (!whole(base, profit, answer, pctOf(cost, target) / kept, profit / kept)) return null;
     return {
       text: `${pickCompany(rng)} wants an accounting rate of return of ${target}% after tax on the average investment. A machine costs ${rupees(cost)} and will be sold for ${rupees(scrap)} after ${years} years. The tax rate is ${tax}%. What average cash profit must it bring in each year, before depreciation and tax?`,
-      conventions: [EQUAL_DEPRECIATION, 'No working capital is needed.'],
+      conventions: [EQUAL_DEPRECIATION, 'No working capital is needed.', MIDDLE],
       hints: ['Work backwards: profit after tax, profit before tax, cash profit.'],
       working: [
         { title: 'Average investment', text: `(${rupees(cost)} + ${rupees(scrap)}) ÷ 2 = ${rupees(base)}` },

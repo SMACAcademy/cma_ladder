@@ -141,6 +141,8 @@ const lesson: LessonBlock[] = [
       '- A sale takes the **sale price** out of the block. While other assets remain, there is usually no gain or loss.',
       '- When the block is **empty** at the end of the year, no depreciation is allowed for that year. What the price does not cover is a short-term capital loss. A price above the block’s value is a short-term capital gain.',
       '- If a sale price is higher than the whole value of a block that goes on, the excess is a gain as well.',
+      '',
+      'Many sums make this simpler. They look at one machine by itself, write it off by equal amounts, and allow the charge of its last year too. Follow what the question says, and state it in your answer.',
     ].join('\n'),
   },
   {
@@ -153,6 +155,8 @@ const lesson: LessonBlock[] = [
       '**Year 1:** saving after tax ₹ 2,10,000. Extra depreciation is 20% of ₹ 8,00,000 = ₹ 1,60,000, which saves ₹ 48,000 of tax. Extra cash: **₹ 2,58,000**.',
       '**Year 2:** extra depreciation is 20% of ₹ 6,40,000 = ₹ 1,28,000. Extra cash: ₹ 2,10,000 + ₹ 38,400 = **₹ 2,48,400**.',
       'What the old machine cost when it was new plays no part. If the old machine could also be sold later, that later price is given up, so take it off the end flows.',
+      '',
+      '**If the question looks at each machine by itself**, the old one has a value for tax of its own. Say that it is ₹ 2,60,000. The sale at ₹ 2,00,000 is then a loss of ₹ 60,000, which saves ₹ 18,000 of tax. The net outlay is 10,00,000 − 2,18,000 = **₹ 7,82,000**. The tax on a gain would raise the outlay in the same way. The extra depreciation is that of the new machine less that of the old one.',
     ].join('\n'),
   },
   {
@@ -188,6 +192,7 @@ const cards = [
   card('c7', 'Half rate in the first year', 'An asset bought and used for less than 180 days in the year gets half the rate for that year.', 'Rate 20%, used for 100 days: 10%.', 'Counting the days ÷ 365.'),
   card('c7', 'When a block becomes empty', 'No depreciation for that year. The value not covered by the price is a short-term capital loss.', 'Value ₹ 6,40,000, price ₹ 5,00,000: loss ₹ 1,40,000.', 'Charging depreciation in the year of the last sale.'),
   card('c8', 'Outlay for a replacement', 'New asset in place − sale of the old one ± change in working capital.', '10,00,000 − 2,00,000 = ₹ 8,00,000.', 'Taking off the book value in place of the sale price.'),
+  card('c8', 'Old machine that is not part of a block going on', 'Its sale gives a gain or a loss for tax. The tax on a gain adds to the net outlay, and the tax saved by a loss lowers it.', '10,00,000 − 2,00,000 − 30% of 60,000 = ₹ 7,82,000.', 'Leaving the tax on the sale out of the outlay.'),
   card('c8', 'Extra yearly cash of a replacement', 'Saving in cost × (1 − tax rate) + extra depreciation × tax rate.', '2,10,000 + 30% of 1,60,000 = ₹ 2,58,000.', 'Taking depreciation on the new machine without allowing for the old one.'),
 ];
 
@@ -288,7 +293,7 @@ const ladder = [
     handwrittenIds: hwIds(T, 2, 3),
   }),
   questionLevel(T, 7, 'medium', 'Blocks and replacements', 8, 0.7, {
-    templateIds: ['F18.depreciation-on-a-block', 'F18.tax-saved-on-falling-value', 'F18.outlay-for-a-replacement', 'F18.cash-of-the-last-day'],
+    templateIds: ['F18.depreciation-on-a-block', 'F18.tax-saved-on-falling-value', 'F18.outlay-for-a-replacement', 'F18.outlay-when-tax-sees-one-machine', 'F18.cash-of-the-last-day'],
   }),
   questionLevel(T, 8, 'complex', 'Harder questions', 10, 0.7, { kinds: ['mcq'], difficulty: ['complex'], handwrittenIds: hwIds(T, 4, 5) }),
   questionLevel(T, 9, 'mixed', 'Mixed review', 12, 0.7, { kinds: ['mcq', 'tf'], difficulty: ['easy', 'medium', 'complex'] }),

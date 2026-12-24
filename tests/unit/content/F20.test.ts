@@ -89,6 +89,13 @@ describe('F20 NPV, IRR and index: templates', () => {
         const end = add(flows.map((x, i) => x * (1 + r) ** (flows.length - 1 - i)));
         return (Math.exp(Math.log(end / rs(q)[0]!) / flows.length) - 1) * 100;
       },
+      'F20.modified-irr-with-a-later-outlay': (q) => {
+        const [fund, invest] = pc(q) as [number, number];
+        const flows = col(q, 'Cash inflow');
+        const end = flows[0]! * (1 + invest / 100) ** 2 + flows[1]! * (1 + invest / 100) + flows[2]!;
+        const start = rs(q)[0]! + rs(q)[1]! / (1 + fund / 100);
+        return (Math.exp(Math.log(end / start) / 4) - 1) * 100;
+      },
     },
   });
   financeChecks(templates, pack);

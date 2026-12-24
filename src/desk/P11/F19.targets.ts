@@ -60,7 +60,7 @@ function build(rng: Rng): DeskSheet | null {
           ['**Cash flow after tax**', (need - dep) * kept + dep],
         ]),
       ] },
-      { text: `**(d) The two rules**\nThe ${binding === 'payback' ? 'rule on return' : 'payback rule'} alone would be satisfied by ${inr(short)}, so it adds nothing here. ${binding === 'payback' ? 'A short limit asks for fast cash, even from a machine that goes on earning for years after it.' : 'The machine gives its cost back in time long before its profit reaches the target.'} Neither rule discounts, and neither shows what the machine adds in today’s money. Net present value at the cost of capital should decide.` },
+      { text: `**(d) The two rules**\nThe ${binding === 'payback' ? 'rule on return' : 'payback rule'} alone would be satisfied by ${inr(short)}, so it adds nothing here. ${binding === 'payback' ? 'A short limit asks for fast cash, even from a machine that goes on earning for years after it.' : 'The machine gives its cost back in time before its profit reaches the target.'} Neither rule discounts, and neither shows what the machine adds in today’s money. Net present value at the cost of capital should decide.` },
     ],
     guide: [
       step(0.5, `Depreciation of ${inr(dep)}`),

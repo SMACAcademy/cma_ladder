@@ -90,7 +90,7 @@ const lesson: LessonBlock[] = [
       '',
       'The rate is the return that lenders and owners expect for a project of this risk. It is often the company’s weighted average cost of capital. Then four measures can be read from the same figures:',
       '- **Net present value (NPV)**: value of the inflows today, less the outlay. Accept if it is above nil.',
-      '- **Profitability index**: value of the inflows today ÷ the outlay. Accept if it is above 1.',
+      '- **Profitability index**: value of the inflows today ÷ the outlay. Accept if it is above 1. (If someone gives you NPV ÷ the outlay, that is the index less 1, and its test is nil.)',
       '- **Internal rate of return (IRR)**: the rate that brings NPV to nil. Accept if it is above the cost of capital.',
       '- **Discounted payback**: the years needed to recover the outlay in today’s money. Accept if it is within the limit the company has set.',
       '',
@@ -148,6 +148,7 @@ const lesson: LessonBlock[] = [
       '',
       `**Step 1.** Carry each inflow to the end of the last year at the reinvestment rate. This is the **terminal value**. The inflow of year 1 grows for 3 years and not for 4. At ${rate}%, the table gives ${r(F.end)}.`,
       `**Step 2, modified IRR.** At what rate does ${r(outlay)} grow to ${r(F.end)} in 4 years? The ratio is ${(F.end / outlay).toFixed(4)}. Its fourth root (take the square root twice) is ${(1 + F.mirr / 100).toFixed(4)}, so the rate is **${F.mirr.toFixed(2)}%**. It lies between the cost of capital and the IRR.`,
+      'If more money goes out in later years, first bring those outlays to today, at the rate at which they are financed. The ratio is then the terminal value of the inflows ÷ the present value of all outlays.',
       `**Step 2, modified NPV.** Bring the terminal value back at the cost of capital and take off the outlay. If inflows can earn only ${reinvest}%, the terminal value is ${r(terminalValue(flows, reinvest))}. Then modified NPV = ${r(terminalValue(flows, reinvest))} × ${(low3[3] as number).toFixed(3)} − ${r(outlay)} = **${r(F.mnpv)}**.`,
     ].join('\n'),
     table: {
@@ -187,6 +188,7 @@ const cards = [
   card('c6', 'Discounted payback', 'Add up present values until they reach the outlay. Take a part of the last year in proportion.', `3 + ${n(outlay - (running[2] as number))} ÷ ${n(pvs[3] as number)} = ${F.discounted.toFixed(2)} years.`, 'Dividing by the undiscounted inflow of that year.'),
   card('c6', 'What discounted payback leaves out', 'All cash that comes after the outlay is recovered.', 'A project that pays late but well looks poor.', 'Treating the shortest payback as the highest NPV.'),
   card('c7', 'Modified IRR', '(Terminal value of the reinvested inflows ÷ outlay), to the power 1/n, less 1.', `${n(F.end)} ÷ ${n(outlay)}: fourth root ${(1 + F.mirr / 100).toFixed(4)}, or ${F.mirr.toFixed(2)}%.`, 'Letting the inflow of year 1 grow for n years. It grows for n − 1.'),
+  card('c7', 'Modified IRR when money goes out in more than one year', '(Value of all inflows at the end ÷ value of all outlays today), to the power 1/n, less 1.', 'Outlays: at the financing rate. Inflows: at the reinvestment rate.', 'Taking a later outlay off the inflows of its year. Outlays and inflows have a rate each.'),
   card('c7', 'Modified NPV', 'Terminal value at the reinvestment rate × factor at the cost of capital − outlay.', `${n(terminalValue(flows, reinvest))} × 0.683 − ${n(outlay)} = ${n(F.mnpv)}.`, 'Using one rate for both jobs when two are given.'),
 ];
 
@@ -288,7 +290,7 @@ const ladder = [
     handwrittenIds: hwIds(T, 2),
   }),
   questionLevel(T, 7, 'medium', 'Reinvested inflows', 8, 0.7, {
-    templateIds: ['F20.modified-npv', 'F20.modified-irr', 'F20.reading-npv-at-many-rates'],
+    templateIds: ['F20.modified-npv', 'F20.modified-irr', 'F20.modified-irr-with-a-later-outlay', 'F20.reading-npv-at-many-rates'],
     handwrittenIds: hwIds(T, 3),
   }),
   questionLevel(T, 8, 'complex', 'Harder questions', 10, 0.7, { kinds: ['mcq'], difficulty: ['complex'], handwrittenIds: hwIds(T, 4, 5) }),

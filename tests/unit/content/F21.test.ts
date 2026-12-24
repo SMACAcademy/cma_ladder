@@ -1,8 +1,8 @@
-import { describe, expect } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { pack } from '@/content/F/F21.pack';
-import type { Question } from '@/content/types';
+import type { McqQuestion, Question } from '@/content/types';
 import { templates } from '@/generators/F/F21';
-import { cap, n, pc, rs, templateSuite } from './C01.suite';
+import { build, cap, n, pc, rs, templateSuite } from './C01.suite';
 import { add, financeChecks } from './finance.kit';
 
 interface P { name: string; cost: number; npv: number }
@@ -114,4 +114,14 @@ describe('F21 choosing projects: templates', () => {
     },
   });
   financeChecks(templates, pack);
+
+  it('the order of the index is never said to leave money idle when it uses the whole budget', () => {
+    let seen = 0;
+    for (let seed = 1; seed <= 400; seed++) {
+      const text = JSON.stringify(build<McqQuestion>(templates, 'F21.best-use-of-a-budget-with-conditions', seed));
+      expect(text).not.toContain('leaves money idle');
+      if (text.includes('in order of the profitability index')) seen += 1;
+    }
+    expect(seen).toBeGreaterThan(20);
+  });
 });

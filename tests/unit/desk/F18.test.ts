@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { deskSheet } from '@/desk/desk';
 import { units } from '@/desk/P11/F18';
 import type { DeskSheet } from '@/desk/types';
-import { cells, sweep, values } from './C22.kit';
+import { cells, line, sweep, values } from './C22.kit';
 import { deskSuite } from './desk.suite';
 
 deskSuite(units, { theory: [], noAccounts: units.map((u) => u.id) });
@@ -52,6 +52,30 @@ describe('answers hold together over many seeds', () => {
     });
     expect(Math.min(gain, loss)).toBeGreaterThan(5);
   });
+
+  it('old machine alone: tax on its sale moves the outlay the right way, and either verdict may come', () => {
+    const seen = { gain: 0, loss: 0, go: 0, stay: 0 };
+    sweep(unit(4), (s) => {
+      const v = values(s);
+      const [sale, price, wc] = [said(s, /sold today for ₹ ([\d,]+)/), said(s, /costs ₹ ([\d,]+) in place/), said(s, /needs ₹ ([\d,]+) more/)];
+      const gain = sale > v.book!;
+      seen[gain ? 'gain' : 'loss'] += 1;
+      expect(v.net! > price + wc - sale).toBe(gain);
+      expect(line(s, /^Net outlay/, gain ? /^Add: tax on the gain/ : /^Less: tax saved by the loss/)).toBeCloseTo(v.net! - (price + wc - sale), 6);
+      const go = v.pv! > v.net!;
+      seen[go ? 'go' : 'stay'] += 1;
+      expect(all(s)).toContain(go ? '**Advice:** replace' : '**Advice:** keep');
+    });
+    expect(Math.min(...Object.values(seen))).toBeGreaterThan(5);
+  });
+
+  it('new product: an equal charge in every year of use is allowed for, and no emptied block is claimed', () => {
+    // In the year in which a block ends, it gets no depreciation. The question must not say both.
+    sweep(unit(1), (s) => {
+      expect(s.conventions.join(' ')).toContain('allows the charge for all 4 years');
+      expect(s.conventions.join(' ')).not.toContain('only asset in its');
+    });
+  });
 });
 
 describe('worked by hand from the printed figures', () => {
@@ -78,5 +102,13 @@ describe('worked by hand from the printed figures', () => {
     expect(s.prompt.text).toMatch(/₹ 24,00,000 at.*₹ 9,00,000 and used for 88 days.*₹ 4,00,000\..*₹ 9,30,000\..*30% a year.*rate is 30%.*at 12%/s);
     // Old machines 16,80,000 and the new one 7,65,000 after year 1. Less 4,00,000: 20,45,000. After 30%: 14,31,500.
     expect(values(s)).toEqual({ dep1: 855_000, dep2: 613_500, close2: 1_431_500, gap: 501_500, pv: 482_863 });
+  });
+
+  it('old machine alone', () => {
+    const s = deskSheet(unit(4), 11);
+    expect(s.prompt.text).toMatch(/5 years ago for ₹ 6,00,000.*over 10 years.*today for ₹ 2,50,000.*save ₹ 3,90,000.*₹ 15,50,000 in place.*to ₹ 50,000.*₹ 20,000 more.*40%.*15%.*3\.352.*0\.497/s);
+    // Loss 50,000, tax saved 20,000. Extra charge 3,00,000 − 60,000. 3,90,000 − 40% of 1,50,000. 11,06,160 + 34,790.
+    expect(values(s)).toEqual({ book: 300_000, net: 1_300_000, more: 240_000, flow: 330_000, pv: 1_140_950, size: 159_050 });
+    expect(all(s)).toContain('−₹ 1,59,050');
   });
 });

@@ -48,6 +48,42 @@ describe('answers hold together over many seeds', () => {
   });
 });
 
+describe('the whole exam question', () => {
+  it('is set for 14 marks, and the other units for 7', () => {
+    expect(units.map((u) => u.marks)).toEqual([7, 7, 7, 14]);
+  });
+
+  it('verdict follows NPV, and may go against a good-looking accounting rate', () => {
+    let [buy, leave] = [0, 0];
+    sweep(unit(4), (s) => {
+      const v = values(s);
+      const outlay = Number(/for ₹ ([\d,]+)\. It will/.exec(s.prompt.text)![1]!.replace(/,/g, ''));
+      const [k, low, high] = [/capital is (\d+)%/, /Use (\d+)% and/, /Use \d+% and (\d+)%/].map((re) => Number(re.exec(s.prompt.text)![1])) as [number, number, number];
+      expect([low, high]).toContain(k);
+      const sound = (k === low ? v.low! : v.high!) > outlay;
+      expect(sound).toBe(k === low);
+      if (sound) buy += 1;
+      else leave += 1;
+      expect(all(s)).toContain(sound ? '\nBuy it.' : '\nDo not buy it.');
+      const irr = said(s, /× \d+ = \*\*(\d+\.\d\d)%/);
+      expect(irr > k).toBe(sound);
+      const rate = said(s, /Accounting rate of return = .* = \*\*(\d+\.\d\d)%/);
+      expect(rate).toBeCloseTo((v.mean! / outlay) * 200, 1);
+      if (!sound) expect(rate).toBeGreaterThan(k);
+      // The payback again, from the cash profits as printed.
+      const tax = Number(/tax rate is (\d+)%/.exec(s.prompt.text)![1]) / 100;
+      let [left, years] = [outlay, 0];
+      for (const r of s.prompt.tables![0]!.rows) {
+        const flow = Number(r[1]!.replace(/,/g, '')) * (1 - tax) + v.dep! * tax;
+        years += Math.min(1, left / flow);
+        left = Math.max(0, left - flow);
+      }
+      expect(said(s, /Payback = .* = \*\*(\d\.\d\d) years/)).toBeCloseTo(years, 1);
+    });
+    expect(Math.min(buy, leave)).toBeGreaterThan(20);
+  });
+});
+
 describe('worked by hand from the printed figures', () => {
   it('appraisal', () => {
     const s = deskSheet(unit(1), 11);
@@ -77,5 +113,15 @@ describe('worked by hand from the printed figures', () => {
     // 1,92,995 + 2,48,050 + 1,37,500 + 95,000 = 6,73,545, × 0.592 = 3,98,738.6.
     expect(values(s)).toEqual({ pv: 425_425, npv: 55_425, end: 673_545, today: 398_739, mnpv: 28_739 });
     expect(all(s)).toContain('**16.16%**');
+  });
+
+  it('whole question', () => {
+    const s = deskSheet(unit(4), 11);
+    expect(cells(s)).toEqual(['3,70,000 | 0.877 | 0.847', '3,90,000 | 0.769 | 0.718', '2,60,000 | 0.675 | 0.609', '3,00,000 | 0.592 | 0.516', '3,20,000 | 0.519 | 0.437']);
+    expect(s.prompt.text).toMatch(/₹ 9,50,000.*rate is 25% .* is 18%.*Use 14% and 18%/s);
+    // Flows: ¾ of the cash profit + 47,500: 3,25,000; 3,40,000; 2,42,500; 2,72,500; 2,87,500. Together 14,67,500, so profit 5,17,500.
+    expect(values(s)).toEqual({ dep: 190_000, flow1: 325_000, mean: 103_500, low: 1_020_705, high: 933_325, size: 16_675 });
+    // Back after 3 years: 9,07,500. 42,500 ÷ 2,72,500; 1,03,500 ÷ 4,75,000; 14 + 70,705 ÷ 87,380 × 4.
+    for (const x of ['3.16 years', '21.79%', '17.24%', '0.98', '−₹ 16,675']) expect(all(s)).toContain(`**${x}**`);
   });
 });

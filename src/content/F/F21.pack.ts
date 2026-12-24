@@ -91,6 +91,8 @@ const lesson: LessonBlock[] = [
       '- **Life**: a short project may earn a high rate, but only for a few years.',
       '',
       '**Go by NPV.** It shows in rupees how much the owners gain. A rate is not a sum of money. There is a second reason. NPV treats the inflows as reinvested at the cost of capital, which a company can really earn. IRR treats them as reinvested at the project’s own rate, which may be far above that.',
+      '',
+      'You may meet other advice: that the IRR is the sounder guide for unequal lives, or the index for unequal outlays. Neither holds when money is not short. If a question asks you to rank by IRR or by index, do so. Then add which project gives the owners more, by NPV or by its equal yearly value.',
     ].join('\n'),
   },
   {

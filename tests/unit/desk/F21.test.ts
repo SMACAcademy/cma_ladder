@@ -63,6 +63,38 @@ describe('answers hold together over many seeds', () => {
   });
 });
 
+describe('the whole exam question on timing', () => {
+  it('is set for 14 marks, and the other units for 7', () => {
+    expect(units.map((u) => u.marks)).toEqual([7, 7, 7, 7, 14]);
+  });
+
+  it('the two measures disagree, and the crossover lies between the cost of capital and both rates of return', () => {
+    sweep(unit(5), (s) => {
+      const v = values(s);
+      const k = Number(/cost of capital is (\d+)%/.exec(s.prompt.text)![1]);
+      const [e, l, cross] = [...all(s).matchAll(/× \d+ = \*\*(\d+\.\d\d)%/g)].map((m) => Number(m[1])) as [number, number, number];
+      expect(v.l1!).toBeGreaterThan(v.e1!);
+      expect(e).toBeGreaterThan(l);
+      expect(cross).toBeGreaterThan(k);
+      expect(cross).toBeLessThan(l);
+      // Exact rates, by halving, rank the two in the same way as the interpolated ones.
+      const outlay = n(/costs ₹ ([\d,]+) now/.exec(s.prompt.text)![1]);
+      const exact = (c: number) => {
+        let [a, b] = [0, 60];
+        for (let i = 0; i < 60; i += 1) {
+          const m = (a + b) / 2;
+          if (s.prompt.tables![0]!.rows.reduce((pv, r, y) => pv + n(r[c]) / (1 + m / 100) ** (y + 1), 0) > outlay) a = m;
+          else b = m;
+        }
+        return a;
+      };
+      expect(exact(1)).toBeGreaterThan(exact(2));
+      expect(Math.abs(exact(1) - e)).toBeLessThan(1);
+      expect(Math.abs(exact(2) - l)).toBeLessThan(1);
+    });
+  });
+});
+
 describe('worked by hand from the printed figures', () => {
   it('rivals', () => {
     const s = deskSheet(unit(1), 11);
@@ -96,5 +128,15 @@ describe('worked by hand from the printed figures', () => {
     expect(printedTable(s).slice(0, 3)).toEqual(['8% | 3.993 | 3.312', '14% | 3.433 | 2.914', '16% | 3.274 | 2.798']);
     // (14 − 2) ÷ 0.75 = 16. 7,58,670 − 7,10,000; 7,10,000 − 6,52,270; 10,20,000 − 10,07,280.
     expect(values(s)).toEqual({ rate: 16, gain: 48_670, out: 57_730, loss: 12_720, cost: 61_390 });
+  });
+
+  it('timing', () => {
+    const s = deskSheet(unit(5), 11);
+    expect(s.prompt.text).toMatch(/costs ₹ 10,00,000 now.*is 8%.*Use 8% and 18%/s);
+    expect(printedTable(s)).toEqual(['1 | 5,60,000 | 90,000 | 0.926 | 0.847', '2 | 3,70,000 | 1,90,000 | 0.857 | 0.718', '3 | 1,70,000 | 2,30,000 | 0.794 | 0.609', '4 | 1,20,000 | 4,10,000 | 0.735 | 0.516', '5 | 90,000 | 6,20,000 | 0.681 | 0.437']);
+    // At 8%: 11,20,120 and 11,52,360. At 18%: 9,44,760 and 8,35,220.
+    expect(values(s)).toEqual({ e1: 120_120, l1: 152_360, e2: 55_240, l2: 164_780, gapLow: 32_240, gapHigh: 109_540 });
+    // 8 + 10 × 1,20,120 ÷ 1,75,360; 1,52,360 ÷ 3,17,140; 32,240 ÷ 1,41,780.
+    for (const x of ['14.85%', '12.80%', '10.27%']) expect(all(s)).toContain(`**${x}**`);
   });
 });

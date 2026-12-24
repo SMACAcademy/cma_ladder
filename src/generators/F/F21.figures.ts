@@ -265,7 +265,7 @@ const rivalsInBudget = figureTemplate({
       explanation: `No other programme that keeps to the budget, the land and the law adds more than ${names(best.picks)} with E.`,
       answer,
       errors: [
-        err(npvOf(free, greedy) + duty.npv, 'Filled the budget in order of the profitability index.', `That gives ${names(greedy)} and leaves money idle. Whole projects need a comparison of sets.`, byRank || undefined),
+        err(npvOf(free, greedy) + duty.npv, 'Filled the budget in order of the profitability index.', `That gives ${names(greedy)} with E. Another set that fits adds more, so whole projects need a comparison of sets.`, byRank || undefined),
         err(best.npv, 'Left out the NPV of project E.', 'It lowers the total, and it cannot be avoided.', !byRank || undefined),
         err(second.npv + duty.npv, 'Stopped the search too early.', `That is the total for ${names(second.picks)} with E. Another set adds more.`),
         err(clash.npv + duty.npv, 'Took both A and B.', 'They need the same land, so a set with both is not possible.'),

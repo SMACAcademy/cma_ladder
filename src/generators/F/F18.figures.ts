@@ -15,6 +15,8 @@ const pctOf = (x: number, p: number) => (x * p) / 100;
 const whole = (...xs: number[]) => xs.every((x) => Math.abs(x - Math.round(x)) < 1e-6);
 const PROFIT_ELSEWHERE = 'The company has enough other profit for every tax saving to be used in the same year.';
 const ONLY_ASSET = 'For tax, the machine is the only asset in its block. A loss can be set against other gains taxed at the same rate.';
+/** For a machine written off by equal amounts: a block that ends would lose the charge of its last year, so the question has to allow it. */
+const LAST_CHARGE = 'Tax looks at this machine by itself, and allows the charge for the year of the sale too. A loss can be set against other gains taxed at the same rate.';
 
 // ---------------------------------------------------------------- c4: cash at the start
 
@@ -95,6 +97,52 @@ const replacementOutlay = figureTemplate({
   check: (q) => {
     const [price, fixing, sale, , wc] = amounts(q) as [number, number, number, number, number];
     return price + fixing - (sale + wc);
+  },
+});
+
+const outlayWithTax = figureTemplate({
+  id: 'F18.outlay-when-tax-sees-one-machine',
+  conceptId: 'c8',
+  difficulty: 'complex',
+  format: RUPEES,
+  build(rng) {
+    const life = rng.pick([8, 10]);
+    const used = rng.pick([3, 4, 5]);
+    const yearly = rng.step(40_000, 90_000, 10_000);
+    const book = yearly * (life - used);
+    const gap = rng.pick([1, -1]) * rng.step(30_000, 120_000, 10_000);
+    const sale = book + gap;
+    const price = rng.step(900_000, 2_000_000, 50_000);
+    const wc = rng.step(20_000, 80_000, 10_000);
+    const tax = rng.pick(TAX);
+    const due = pctOf(gap, tax);
+    if (sale < 80_000 || sale > 0.5 * price || !whole(due)) return null;
+    const answer = price + wc - sale + due;
+    return {
+      text: `${pickCompany(rng)} bought a machine ${used} years ago for ${rupees(yearly * life)}. For tax, it is written off to nil by equal amounts over ${life} years. It can be sold today for ${rupees(sale)}. A new machine would cost ${rupees(price)} in place, and it needs ${rupees(wc)} more working capital. The tax rate on gains and losses is ${tax}%. What is the net outlay of the replacement?`,
+      conventions: ['Tax looks at each machine by itself, and not at a block that goes on. A loss can be set against other gains taxed at the same rate.', 'The tax on the sale counts as cash of today.'],
+      hints: ['What is the old machine’s value for tax today?', 'Does its sale cause tax, or save it?'],
+      working: [
+        { title: 'Value for tax of the old one', text: `${rupees(yearly * life)} × ${life - used}/${life} = ${rupees(book)}` },
+        { title: gap > 0 ? 'Tax on the gain' : 'Tax saved by the loss', text: `${tax}% of ${rupees(Math.abs(gap))} = ${rupees(Math.abs(due))}` },
+        { title: 'Cash from the old one', text: `${rupees(sale)} ${gap > 0 ? '−' : '+'} ${rupees(Math.abs(due))} = ${rupees(sale - due)}` },
+        { title: 'Net outlay', text: `${rupees(price)} + ${rupees(wc)} − ${rupees(sale - due)} = ${rupees(answer)}` },
+      ],
+      explanation: gap > 0 ? 'The old machine brings in its price less the tax on the gain. In a block that goes on, there would be no such tax today.' : 'The old machine brings in its price and a tax saving on the loss. In a block that goes on, there would be no such saving today.',
+      answer,
+      errors: [
+        err(answer - due, 'Left out the tax on the sale.', `The price differs from the value for tax of ${rupees(book)}, so tax changes.`, true),
+        err(answer - 2 * due, gap > 0 ? 'Took the tax on the gain for a saving.' : 'Took the tax saved for a payment.', gap > 0 ? 'A gain costs tax, so the outlay goes up.' : 'A loss saves tax, so the outlay goes down.'),
+        err(price + wc - book, 'Took off the value for tax in place of the price.', 'Cash comes from the buyer. The value for tax only decides the tax.'),
+        err(answer - wc, 'Left out the working capital.', 'The extra stock has to be paid for at the start as well.'),
+        err(price + wc - sale + pctOf(sale, tax), 'Taxed the whole price of the old machine.', 'Only the difference from its value for tax is a gain or a loss.'),
+      ],
+    };
+  },
+  check: (q) => {
+    const [cost, sale, price, wc] = amounts(q) as [number, number, number, number];
+    const [used, life] = [grab(q, /machine (\d+) years ago/), grab(q, /over (\d+) years/)];
+    return price + wc - saleAfterTax(sale, cost - used * straightLine(cost, 0, life), percents(q)[0] as number);
   },
 });
 
@@ -294,14 +342,14 @@ const saleOfOne = figureTemplate({
         { title: gap > 0 ? 'Tax on it' : 'Tax saved by it', text: `${tax}% of ${rupees(Math.abs(gap))} = ${rupees(pctOf(Math.abs(gap), tax))}` },
         { title: 'Cash kept', text: `${rupees(price)} ${gap > 0 ? '−' : '+'} ${rupees(pctOf(Math.abs(gap), tax))} = ${rupees(answer)}` },
       ],
-      explanation: gap > 0 ? 'Only the gain over the value for tax is taxed, and not the whole price.' : 'The loss lowers the company’s tax, so the sale is worth a little more than its price.',
+      explanation: gap > 0 ? 'Only the gain over the value for tax is taxed, and not the whole price.' : 'The loss lowers the company’s tax, so the sale is worth more than its price.',
       answer,
       errors: [
         err(price + pctOf(gap, tax), gap > 0 ? 'Added the tax on the gain.' : 'Took off the tax saved by the loss.', gap > 0 ? 'Tax on a gain has to be paid.' : 'A loss lowers the tax bill, so the saving is added.', true),
-        err(price - pctOf(price, tax), 'Taxed the whole price.', 'Most of the price only gives back value that has not been written off yet.'),
+        err(price - pctOf(price, tax), 'Taxed the whole price.', gap > 0 ? `Of the price, ${rupees(book)} only gives back value that has not been written off yet.` : 'The price does not even give back the value that is not written off yet, so no part of it is a gain.'),
         err(price, 'Left out the tax.', 'The price differs from the value for tax, so tax changes.'),
         err(book, 'Took the value for tax as the cash.', 'Cash comes from the buyer, at the price agreed.'),
-        err(book + pctOf(gap, tax), 'Added the tax to the value in the books.', 'Start from the price that the buyer pays.'),
+        err(book + pctOf(gap, tax), gap > 0 ? 'Added the tax to the value for tax.' : 'Took the tax saved off the value for tax.', 'Start from the price that the buyer pays.'),
       ],
     };
   },
@@ -332,7 +380,7 @@ const endFlow = figureTemplate({
     if (price < 60_000 || price === wc || !whole(fixed)) return null;
     return {
       text: `${pickCompany(rng)} bought a machine for ${rupees(cost)} and put ${rupees(wc)} into working capital. For tax, the machine is written off to nil by equal amounts over ${life} years. The project is stopped at the end of year ${used}, and the machine is sold for ${rupees(price)}. The working capital is recovered in full. The tax rate is ${tax}%. How much cash do the sale and the release bring in, after tax?`,
-      conventions: [ONLY_ASSET, 'Leave out the ordinary flows of that year.'],
+      conventions: [LAST_CHARGE, 'Leave out the ordinary flows of that year.'],
       hints: [`How much of the cost is left after ${used} of ${life} years?`, 'Working capital that comes back is not income.'],
       working: [
         { title: 'Value for tax', text: `${rupees(cost)} × ${life - used}/${life} = ${rupees(book)}` },
@@ -635,5 +683,5 @@ const wholeProject = computedTextTemplate({
 });
 
 export const figureTemplates: Template[] = [
-  outlayAtStart, yearlyFlow, saleOfOne, replacementOutlay, fromNetProfit, shieldToday, endFlow, costOfWorkingCapital, shieldOfYear, blockOfYear, sideEffects, emptyBlock, replacementYear, wholeProject,
+  outlayAtStart, yearlyFlow, saleOfOne, replacementOutlay, outlayWithTax, fromNetProfit, shieldToday, endFlow, costOfWorkingCapital, shieldOfYear, blockOfYear, sideEffects, emptyBlock, replacementYear, wholeProject,
 ].map((t) => twoMarks(t));

@@ -1,7 +1,8 @@
-import { describe, expect } from 'vitest';
+import { describe, expect, it } from 'vitest';
+import type { McqQuestion } from '@/content/types';
 import { pack } from '@/content/F/F18.pack';
 import { templates } from '@/generators/F/F18';
-import { cap, n, pc, rs, templateSuite } from './C01.suite';
+import { build, cap, n, pc, rs, templateSuite } from './C01.suite';
 import { financeChecks } from './finance.kit';
 
 const say = (x: number) => `${x > 0 ? 'Accept' : 'Reject'}, as NPV is ${x < 0 ? '−' : ''}₹ ${Math.abs(x).toLocaleString('en-IN')}`;
@@ -24,6 +25,12 @@ describe('F18 capital budgeting, process and cash flows: templates', () => {
       'F18.outlay-for-a-replacement': (q) => {
         const [price, fixing, sale, , wc] = rs(q) as [number, number, number, number, number];
         return price + fixing - sale - wc;
+      },
+      'F18.outlay-when-tax-sees-one-machine': (q) => {
+        const [cost, sale, price, wc] = rs(q) as [number, number, number, number];
+        const [used, life] = [cap(q, /machine (\d) years ago/), cap(q, /over (\d+) years/)];
+        const book = (cost * (life - used)) / life;
+        return price + wc - sale + ((sale - book) * pc(q)[0]!) / 100;
       },
       'F18.cash-from-net-profit': (q) => {
         const [net, dep, interest] = rs(q) as [number, number, number];
@@ -89,4 +96,25 @@ describe('F18 capital budgeting, process and cash flows: templates', () => {
     },
   });
   financeChecks(templates, pack);
+
+  it('a question that allows the charge of the last year does not say that the block ends in that year', () => {
+    // The Income-tax Act gives no depreciation for a year at the end of which the block is empty.
+    for (let seed = 1; seed <= 100; seed++) {
+      const said = build<McqQuestion>(templates, 'F18.cash-of-the-last-day', seed).conventions!.join(' ');
+      expect(said).toContain('allows the charge for the year of the sale');
+      expect(said).not.toContain('only asset in its block');
+    }
+  });
+
+  it('after a sale at a loss, no wrong option speaks of tax that was added', () => {
+    let losses = 0;
+    for (let seed = 1; seed <= 200; seed++) {
+      const q = build<McqQuestion>(templates, 'F18.sale-after-tax', seed);
+      const [price, book] = rs(q) as [number, number];
+      if (price > book) continue;
+      losses += 1;
+      expect(JSON.stringify(q)).not.toMatch(/Added the tax|Most of the price/);
+    }
+    expect(losses).toBeGreaterThan(50);
+  });
 });
