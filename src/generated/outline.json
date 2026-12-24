@@ -1,5 +1,5 @@
 {
-  "generatedAt": "content-66c7b3d7042d",
+  "generatedAt": "content-08a1ad59b630",
   "courses": [
     {
       "id": "P01",
@@ -14146,7 +14146,4404 @@
     {
       "id": "P10",
       "title": "Corporate Accounting and Auditing",
-      "units": []
+      "units": [
+        {
+          "id": "P10-M1",
+          "title": "Accounting for shares and debentures",
+          "topics": [
+            {
+              "id": "A65",
+              "title": "Issue of shares: applications, calls, forfeiture and reissue",
+              "summary": "How a company records an issue of shares, from the applications to the last call. What happens when too many people apply, when a shareholder pays late or early, and when shares are forfeited and sold again. Also what the law allows a company to do with the premium.",
+              "order": 1,
+              "levels": [
+                {
+                  "id": "A65.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: from application to reissue"
+                },
+                {
+                  "id": "A65.L02",
+                  "kind": "cards",
+                  "title": "Cards: capital, premium, calls and forfeiture"
+                },
+                {
+                  "id": "A65.L03",
+                  "kind": "recognition",
+                  "title": "Know the ideas"
+                },
+                {
+                  "id": "A65.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "A65.L05",
+                  "kind": "guided",
+                  "title": "Allotment and forfeiture, step by step"
+                },
+                {
+                  "id": "A65.L06",
+                  "kind": "medium",
+                  "title": "Premium, calls and capital"
+                },
+                {
+                  "id": "A65.L07",
+                  "kind": "medium",
+                  "title": "Forfeiture and reissue"
+                },
+                {
+                  "id": "A65.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "A65.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "A65.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Kinds of capital and the issue price"
+                },
+                {
+                  "id": "c2",
+                  "title": "Securities premium and its uses"
+                },
+                {
+                  "id": "c3",
+                  "title": "Over-subscription and pro-rata allotment"
+                },
+                {
+                  "id": "c4",
+                  "title": "Calls in arrears and in advance"
+                },
+                {
+                  "id": "c5",
+                  "title": "Forfeiture of shares"
+                },
+                {
+                  "id": "c6",
+                  "title": "Reissue and capital reserve"
+                },
+                {
+                  "id": "c7",
+                  "title": "Shares issued for assets or services"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 18,
+                "handwritten": 6,
+                "templates": 26
+              }
+            },
+            {
+              "id": "A66",
+              "title": "Rights issue, bonus issue and sweat equity",
+              "summary": "Three ways to issue shares that are not a sale to the public. A rights issue offers new shares to present holders for a price. A bonus issue turns reserves into shares. Sweat equity shares reward know-how. What each needs under the law, what a right is worth, which reserves may be used, and the entries.",
+              "order": 2,
+              "levels": [
+                {
+                  "id": "A66.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: three ways to issue more shares"
+                },
+                {
+                  "id": "A66.L02",
+                  "kind": "cards",
+                  "title": "Cards: rights, bonus and sweat equity"
+                },
+                {
+                  "id": "A66.L03",
+                  "kind": "recognition",
+                  "title": "Know the ideas"
+                },
+                {
+                  "id": "A66.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "A66.L05",
+                  "kind": "guided",
+                  "title": "Rights and reserves, step by step"
+                },
+                {
+                  "id": "A66.L06",
+                  "kind": "medium",
+                  "title": "Rights and bonus issues"
+                },
+                {
+                  "id": "A66.L07",
+                  "kind": "medium",
+                  "title": "Sweat equity shares"
+                },
+                {
+                  "id": "A66.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "A66.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "A66.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Rights issue: who is offered what"
+                },
+                {
+                  "id": "c2",
+                  "title": "Value of a right"
+                },
+                {
+                  "id": "c3",
+                  "title": "Bonus issue and its conditions"
+                },
+                {
+                  "id": "c4",
+                  "title": "Reserves for a bonus, and their order"
+                },
+                {
+                  "id": "c5",
+                  "title": "Partly paid shares made fully paid"
+                },
+                {
+                  "id": "c6",
+                  "title": "Sweat equity shares: the rules"
+                },
+                {
+                  "id": "c7",
+                  "title": "Sweat equity shares in the accounts"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 18,
+                "handwritten": 5,
+                "templates": 23
+              }
+            },
+            {
+              "id": "A67",
+              "title": "Employee stock options and stock purchase schemes",
+              "summary": "How a company pays employees with rights to its shares. What an option is worth on the day it is given, and how the cost is spread when people leave. The entries when options are used, expire or vest in lots, and when employees buy shares at a low price.",
+              "order": 3,
+              "levels": [
+                {
+                  "id": "A67.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: options as pay"
+                },
+                {
+                  "id": "A67.L02",
+                  "kind": "cards",
+                  "title": "Cards: terms, values and entries"
+                },
+                {
+                  "id": "A67.L03",
+                  "kind": "recognition",
+                  "title": "Know the terms and entries"
+                },
+                {
+                  "id": "A67.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "A67.L05",
+                  "kind": "guided",
+                  "title": "Lapses, exercise and lots, step by step"
+                },
+                {
+                  "id": "A67.L06",
+                  "kind": "medium",
+                  "title": "Rules and the cost of each year"
+                },
+                {
+                  "id": "A67.L07",
+                  "kind": "medium",
+                  "title": "Exercise, balances and purchase schemes"
+                },
+                {
+                  "id": "A67.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "A67.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "A67.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Terms and rules of an option scheme"
+                },
+                {
+                  "id": "c2",
+                  "title": "Intrinsic value and fair value"
+                },
+                {
+                  "id": "c3",
+                  "title": "Spreading the cost"
+                },
+                {
+                  "id": "c4",
+                  "title": "Lapses and new estimates"
+                },
+                {
+                  "id": "c5",
+                  "title": "Exercise of options"
+                },
+                {
+                  "id": "c6",
+                  "title": "Options outstanding and expiry"
+                },
+                {
+                  "id": "c7",
+                  "title": "Vesting in lots"
+                },
+                {
+                  "id": "c8",
+                  "title": "Stock purchase schemes"
+                }
+              ],
+              "counts": {
+                "concepts": 8,
+                "cards": 19,
+                "handwritten": 6,
+                "templates": 21
+              }
+            },
+            {
+              "id": "A68",
+              "title": "Buy-back of shares",
+              "summary": "When a company may buy its own shares, and with what money. How to work out the largest number of shares from the three limits of section 68. The entries, the premium, and the reserve that protects lenders. What the Balance Sheet looks like afterwards.",
+              "order": 4,
+              "levels": [
+                {
+                  "id": "A68.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: buying back shares"
+                },
+                {
+                  "id": "A68.L02",
+                  "kind": "cards",
+                  "title": "Cards: sources, limits and entries"
+                },
+                {
+                  "id": "A68.L03",
+                  "kind": "recognition",
+                  "title": "Know the rules"
+                },
+                {
+                  "id": "A68.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "A68.L05",
+                  "kind": "guided",
+                  "title": "Limits and reserves, step by step"
+                },
+                {
+                  "id": "A68.L06",
+                  "kind": "medium",
+                  "title": "Conditions and limits"
+                },
+                {
+                  "id": "A68.L07",
+                  "kind": "medium",
+                  "title": "Entries and what is left"
+                },
+                {
+                  "id": "A68.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "A68.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "A68.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Why buy back, and with what money"
+                },
+                {
+                  "id": "c2",
+                  "title": "Conditions and times"
+                },
+                {
+                  "id": "c3",
+                  "title": "The two limits of 25%"
+                },
+                {
+                  "id": "c4",
+                  "title": "The limit on debts"
+                },
+                {
+                  "id": "c5",
+                  "title": "Entries and the premium"
+                },
+                {
+                  "id": "c6",
+                  "title": "Capital Redemption Reserve"
+                },
+                {
+                  "id": "c7",
+                  "title": "The company after a buy-back"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 17,
+                "handwritten": 5,
+                "templates": 20
+              }
+            },
+            {
+              "id": "A69",
+              "title": "Redemption of preference shares",
+              "summary": "The conditions of section 55, the transfer to Capital Redemption Reserve, and who bears the premium on redemption. Then the least new issue of shares, the entries and the bank balance, bonus shares afterwards, unpaid calls and holders who cannot be found.",
+              "order": 5,
+              "levels": [
+                {
+                  "id": "A69.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: capital out, capital in"
+                },
+                {
+                  "id": "A69.L02",
+                  "kind": "cards",
+                  "title": "Cards: conditions, sums, entries"
+                },
+                {
+                  "id": "A69.L03",
+                  "kind": "recognition",
+                  "title": "What the law asks for"
+                },
+                {
+                  "id": "A69.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "A69.L05",
+                  "kind": "guided",
+                  "title": "Reserves and entries, step by step"
+                },
+                {
+                  "id": "A69.L06",
+                  "kind": "medium",
+                  "title": "Premium and new shares"
+                },
+                {
+                  "id": "A69.L07",
+                  "kind": "medium",
+                  "title": "Bonus shares and missing holders"
+                },
+                {
+                  "id": "A69.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "A69.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "A69.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Conditions of section 55"
+                },
+                {
+                  "id": "c2",
+                  "title": "Capital Redemption Reserve"
+                },
+                {
+                  "id": "c3",
+                  "title": "Who bears the premium on redemption"
+                },
+                {
+                  "id": "c4",
+                  "title": "The least new issue of shares"
+                },
+                {
+                  "id": "c5",
+                  "title": "Entries and the bank balance"
+                },
+                {
+                  "id": "c6",
+                  "title": "Bonus shares after the redemption"
+                },
+                {
+                  "id": "c7",
+                  "title": "Unpaid calls and holders not found"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 16,
+                "handwritten": 6,
+                "templates": 22
+              }
+            },
+            {
+              "id": "A70",
+              "title": "Debentures: every kind of issue, interest and discount",
+              "summary": "What a debenture is and what the law asks for. The entry for an issue at par, premium or discount with every kind of redemption, debentures given for assets or as security for a loan, interest with tax, and how the loss on issue is spread over the years.",
+              "order": 6,
+              "levels": [
+                {
+                  "id": "A70.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: a loan cut into pieces"
+                },
+                {
+                  "id": "A70.L02",
+                  "kind": "cards",
+                  "title": "Cards: kinds, entries, interest, loss"
+                },
+                {
+                  "id": "A70.L03",
+                  "kind": "recognition",
+                  "title": "Know a debenture"
+                },
+                {
+                  "id": "A70.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "A70.L05",
+                  "kind": "guided",
+                  "title": "The entry for each kind of issue"
+                },
+                {
+                  "id": "A70.L06",
+                  "kind": "medium",
+                  "title": "Law, business purchase and security"
+                },
+                {
+                  "id": "A70.L07",
+                  "kind": "medium",
+                  "title": "Interest of the year, and the loss on issue"
+                },
+                {
+                  "id": "A70.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "A70.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "A70.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "What a debenture is"
+                },
+                {
+                  "id": "c2",
+                  "title": "Issue for cash"
+                },
+                {
+                  "id": "c3",
+                  "title": "Terms of redemption and loss on issue"
+                },
+                {
+                  "id": "c4",
+                  "title": "Issue for assets or a business"
+                },
+                {
+                  "id": "c5",
+                  "title": "Issue as collateral security"
+                },
+                {
+                  "id": "c6",
+                  "title": "Interest and tax"
+                },
+                {
+                  "id": "c7",
+                  "title": "Writing off the loss on issue"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 19,
+                "handwritten": 6,
+                "templates": 23
+              }
+            },
+            {
+              "id": "A71",
+              "title": "Redemption of debentures",
+              "summary": "Which companies must keep a reserve or make a deposit before debentures mature, and how much. Then every way to end the debt: lump sum, drawings, purchase in the market with interest in or out of the price, own debentures, conversion, and a sinking fund.",
+              "order": 7,
+              "levels": [
+                {
+                  "id": "A71.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: from the reserve to the last payment"
+                },
+                {
+                  "id": "A71.L02",
+                  "kind": "cards",
+                  "title": "Cards: percentages, prices, entries"
+                },
+                {
+                  "id": "A71.L03",
+                  "kind": "recognition",
+                  "title": "Ways to end the debt"
+                },
+                {
+                  "id": "A71.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "A71.L05",
+                  "kind": "guided",
+                  "title": "Reserve and deposit, step by step"
+                },
+                {
+                  "id": "A71.L06",
+                  "kind": "medium",
+                  "title": "Buying back in the market"
+                },
+                {
+                  "id": "A71.L07",
+                  "kind": "medium",
+                  "title": "Conversion and sinking fund"
+                },
+                {
+                  "id": "A71.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "A71.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "A71.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Debenture Redemption Reserve"
+                },
+                {
+                  "id": "c2",
+                  "title": "The deposit before 30 April"
+                },
+                {
+                  "id": "c3",
+                  "title": "Lump sum and drawings"
+                },
+                {
+                  "id": "c4",
+                  "title": "Purchase in the open market"
+                },
+                {
+                  "id": "c5",
+                  "title": "Own debentures as an investment"
+                },
+                {
+                  "id": "c6",
+                  "title": "Conversion"
+                },
+                {
+                  "id": "c7",
+                  "title": "Sinking fund"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 18,
+                "handwritten": 6,
+                "templates": 23
+              }
+            },
+            {
+              "id": "A72",
+              "title": "Underwriting of shares and debentures",
+              "summary": "What an underwriter promises, and how many shares it must take up when an issue is covered in full or in part, by one firm or several, with marked and unmarked applications and shares taken firm. Then the commission, its limits in law, and the entries that settle the account.",
+              "order": 8,
+              "levels": [
+                {
+                  "id": "A72.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: who takes what the public leaves"
+                },
+                {
+                  "id": "A72.L02",
+                  "kind": "cards",
+                  "title": "Cards: stamps, credits, firm shares, commission"
+                },
+                {
+                  "id": "A72.L03",
+                  "kind": "recognition",
+                  "title": "Know the ideas"
+                },
+                {
+                  "id": "A72.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "A72.L05",
+                  "kind": "guided",
+                  "title": "Joint underwriters, step by step"
+                },
+                {
+                  "id": "A72.L06",
+                  "kind": "medium",
+                  "title": "A part of the issue, and firm shares"
+                },
+                {
+                  "id": "A72.L07",
+                  "kind": "medium",
+                  "title": "Commission, entries and settlement"
+                },
+                {
+                  "id": "A72.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "A72.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "A72.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "The promise of an underwriter"
+                },
+                {
+                  "id": "c2",
+                  "title": "Marked and unmarked applications"
+                },
+                {
+                  "id": "c3",
+                  "title": "Joint underwriters"
+                },
+                {
+                  "id": "c4",
+                  "title": "Underwriting of a part"
+                },
+                {
+                  "id": "c5",
+                  "title": "Firm underwriting"
+                },
+                {
+                  "id": "c6",
+                  "title": "Commission and its limits"
+                },
+                {
+                  "id": "c7",
+                  "title": "Entries and settlement"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 18,
+                "handwritten": 6,
+                "templates": 23
+              }
+            }
+          ]
+        },
+        {
+          "id": "P10-M2",
+          "title": "Statement of profit and loss and balance sheet (Schedule III)",
+          "topics": [
+            {
+              "id": "A73",
+              "title": "Statement of Profit and Loss under Schedule III",
+              "summary": "The prescribed form for companies that follow the Accounting Standards: what belongs to each line, how materials, staff and finance costs are found, which items are shown apart, what the notes disclose, how tax is charged, and how much a public company may pay its directors.",
+              "order": 1,
+              "levels": [
+                {
+                  "id": "A73.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: from revenue to profit"
+                },
+                {
+                  "id": "A73.L02",
+                  "kind": "cards",
+                  "title": "Cards: lines, limits and tax"
+                },
+                {
+                  "id": "A73.L03",
+                  "kind": "recognition",
+                  "title": "Know the form"
+                },
+                {
+                  "id": "A73.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "A73.L05",
+                  "kind": "guided",
+                  "title": "Lines of the statement, step by step"
+                },
+                {
+                  "id": "A73.L06",
+                  "kind": "medium",
+                  "title": "Items shown apart, and tax"
+                },
+                {
+                  "id": "A73.L07",
+                  "kind": "medium",
+                  "title": "Directors, staff and finance"
+                },
+                {
+                  "id": "A73.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "A73.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "A73.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "The form of the statement"
+                },
+                {
+                  "id": "c2",
+                  "title": "Revenue and other income"
+                },
+                {
+                  "id": "c3",
+                  "title": "Materials and changes in inventories"
+                },
+                {
+                  "id": "c4",
+                  "title": "Staff, finance and other expenses"
+                },
+                {
+                  "id": "c5",
+                  "title": "Items shown apart, and the notes"
+                },
+                {
+                  "id": "c6",
+                  "title": "Tax and the use of profit"
+                },
+                {
+                  "id": "c7",
+                  "title": "Managerial remuneration"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 18,
+                "handwritten": 5,
+                "templates": 27
+              }
+            },
+            {
+              "id": "A74",
+              "title": "Balance Sheet under Schedule III, with its notes",
+              "summary": "The prescribed Balance Sheet for companies that follow the Accounting Standards: the order of heads, the operating cycle test, where loans, advances, deposits and accrued items go, what the notes on capital, reserves and assets show, the ageing and ratio disclosures, and what is told only in the notes.",
+              "order": 2,
+              "levels": [
+                {
+                  "id": "A74.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: every balance in its place"
+                },
+                {
+                  "id": "A74.L02",
+                  "kind": "cards",
+                  "title": "Cards: heads, cut-offs and notes"
+                },
+                {
+                  "id": "A74.L03",
+                  "kind": "recognition",
+                  "title": "Know the form"
+                },
+                {
+                  "id": "A74.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "A74.L05",
+                  "kind": "guided",
+                  "title": "Capital, reserves and liabilities, step by step"
+                },
+                {
+                  "id": "A74.L06",
+                  "kind": "medium",
+                  "title": "The right head"
+                },
+                {
+                  "id": "A74.L07",
+                  "kind": "medium",
+                  "title": "Notes, ageing and ratios"
+                },
+                {
+                  "id": "A74.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "A74.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "A74.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "The form of the Balance Sheet"
+                },
+                {
+                  "id": "c2",
+                  "title": "Current or non-current"
+                },
+                {
+                  "id": "c3",
+                  "title": "Share capital, reserves and surplus"
+                },
+                {
+                  "id": "c4",
+                  "title": "Borrowings and other liabilities"
+                },
+                {
+                  "id": "c5",
+                  "title": "The heads of assets"
+                },
+                {
+                  "id": "c6",
+                  "title": "Ageing, ratios and other information"
+                },
+                {
+                  "id": "c7",
+                  "title": "Contingencies, commitments, dividends"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 17,
+                "handwritten": 5,
+                "templates": 26
+              }
+            },
+            {
+              "id": "A75",
+              "title": "Division II of Schedule III, for companies on Ind AS",
+              "summary": "The form for companies that apply Ind AS: assets first, financial items on lines of their own, borrowings by substance, profit and other comprehensive income with its two groups, the Statement of Changes in Equity, and where the form differs from Division I.",
+              "order": 3,
+              "levels": [
+                {
+                  "id": "A75.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: the form for companies on Ind AS"
+                },
+                {
+                  "id": "A75.L02",
+                  "kind": "cards",
+                  "title": "Cards: lines, tests and groups"
+                },
+                {
+                  "id": "A75.L03",
+                  "kind": "recognition",
+                  "title": "Know the form"
+                },
+                {
+                  "id": "A75.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "A75.L05",
+                  "kind": "guided",
+                  "title": "Lists and columns, step by step"
+                },
+                {
+                  "id": "A75.L06",
+                  "kind": "medium",
+                  "title": "Profit, or other comprehensive income?"
+                },
+                {
+                  "id": "A75.L07",
+                  "kind": "medium",
+                  "title": "Equity, debt and the two Divisions"
+                },
+                {
+                  "id": "A75.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "A75.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "A75.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "The statements of Division II"
+                },
+                {
+                  "id": "c2",
+                  "title": "Financial or not"
+                },
+                {
+                  "id": "c3",
+                  "title": "Borrowings under Ind AS"
+                },
+                {
+                  "id": "c4",
+                  "title": "Profit and total comprehensive income"
+                },
+                {
+                  "id": "c5",
+                  "title": "Reclassified later, or never"
+                },
+                {
+                  "id": "c6",
+                  "title": "Statement of Changes in Equity"
+                },
+                {
+                  "id": "c7",
+                  "title": "Division I and Division II compared"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 16,
+                "handwritten": 5,
+                "templates": 25
+              }
+            }
+          ]
+        },
+        {
+          "id": "P10-M3",
+          "title": "Cash flow statement",
+          "topics": [
+            {
+              "id": "A76",
+              "title": "Cash flows under AS 3 and Ind AS 7: what goes where",
+              "summary": "The place of every flow: who prepares the statement, what counts as cash, how the main business decides the group, interest, dividends and tax, deals with two parts, deals without cash, businesses bought and sold, foreign currency, and where Ind AS 7 goes beyond AS 3.",
+              "order": 1,
+              "levels": [
+                {
+                  "id": "A76.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: one cash book, two standards"
+                },
+                {
+                  "id": "A76.L02",
+                  "kind": "cards",
+                  "title": "Cards: places and exceptions"
+                },
+                {
+                  "id": "A76.L03",
+                  "kind": "recognition",
+                  "title": "Cash, groups and deals outside"
+                },
+                {
+                  "id": "A76.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "A76.L05",
+                  "kind": "guided",
+                  "title": "Interest, tax and leases, step by step"
+                },
+                {
+                  "id": "A76.L06",
+                  "kind": "medium",
+                  "title": "What goes where"
+                },
+                {
+                  "id": "A76.L07",
+                  "kind": "medium",
+                  "title": "Foreign currency and the two standards"
+                },
+                {
+                  "id": "A76.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "A76.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "A76.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Who prepares it, and what is cash"
+                },
+                {
+                  "id": "c2",
+                  "title": "The group follows the business"
+                },
+                {
+                  "id": "c3",
+                  "title": "Interest, dividends and tax"
+                },
+                {
+                  "id": "c4",
+                  "title": "Deals with two parts"
+                },
+                {
+                  "id": "c5",
+                  "title": "Deals without cash, and whole businesses"
+                },
+                {
+                  "id": "c6",
+                  "title": "Foreign currency"
+                },
+                {
+                  "id": "c7",
+                  "title": "AS 3 beside Ind AS 7"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 18,
+                "handwritten": 5,
+                "templates": 25
+              }
+            },
+            {
+              "id": "A77",
+              "title": "Cash flow statement of a company",
+              "summary": "A company’s cash flow statement from two balance sheets and notes: profit rebuilt from the reserves and adjusted, working capital chosen from the heads of Schedule III, accounts for plant, investments, tax, shares and debentures, deals without cash left out, both methods for operating cash, and closing cash agreed with the Balance Sheet.",
+              "order": 2,
+              "levels": [
+                {
+                  "id": "A77.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: two balance sheets and one statement"
+                },
+                {
+                  "id": "A77.L02",
+                  "kind": "cards",
+                  "title": "Cards: accounts and adjustments"
+                },
+                {
+                  "id": "A77.L03",
+                  "kind": "recognition",
+                  "title": "Know the way"
+                },
+                {
+                  "id": "A77.L04",
+                  "kind": "practice",
+                  "title": "One account, one figure"
+                },
+                {
+                  "id": "A77.L05",
+                  "kind": "guided",
+                  "title": "Two accounts together, step by step"
+                },
+                {
+                  "id": "A77.L06",
+                  "kind": "medium",
+                  "title": "From profit to operating cash"
+                },
+                {
+                  "id": "A77.L07",
+                  "kind": "medium",
+                  "title": "Investing, financing and the final check"
+                },
+                {
+                  "id": "A77.L08",
+                  "kind": "complex",
+                  "title": "Company cases"
+                },
+                {
+                  "id": "A77.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "A77.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "From two balance sheets to one statement"
+                },
+                {
+                  "id": "c2",
+                  "title": "From profit to operating profit"
+                },
+                {
+                  "id": "c3",
+                  "title": "Working capital under Schedule III"
+                },
+                {
+                  "id": "c4",
+                  "title": "Plant and investments"
+                },
+                {
+                  "id": "c5",
+                  "title": "Shares, debentures and dividends"
+                },
+                {
+                  "id": "c6",
+                  "title": "Direct method and final check"
+                }
+              ],
+              "counts": {
+                "concepts": 6,
+                "cards": 18,
+                "handwritten": 6,
+                "templates": 26
+              }
+            }
+          ]
+        },
+        {
+          "id": "P10-M4",
+          "title": "Accounts of banking, electricity and insurance companies",
+          "topics": [
+            {
+              "id": "A78",
+              "title": "Final accounts of a banking company",
+              "summary": "How a bank keeps its books and publishes its accounts in Forms A and B. Which schedule holds what, how much of the discount on bills is income, what goes into provisions and into Statutory Reserve, and what stays outside the Balance Sheet.",
+              "order": 1,
+              "levels": [
+                {
+                  "id": "A78.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: the accounts of a bank"
+                },
+                {
+                  "id": "A78.L02",
+                  "kind": "cards",
+                  "title": "Cards: schedules and rebate"
+                },
+                {
+                  "id": "A78.L03",
+                  "kind": "recognition",
+                  "title": "Find the right schedule"
+                },
+                {
+                  "id": "A78.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "A78.L05",
+                  "kind": "guided",
+                  "title": "Schedules, step by step"
+                },
+                {
+                  "id": "A78.L06",
+                  "kind": "medium",
+                  "title": "Rules and places"
+                },
+                {
+                  "id": "A78.L07",
+                  "kind": "medium",
+                  "title": "Deposits, promises and rebates"
+                },
+                {
+                  "id": "A78.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "A78.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "A78.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Books and forms of a bank"
+                },
+                {
+                  "id": "c2",
+                  "title": "Interest earned and other income"
+                },
+                {
+                  "id": "c3",
+                  "title": "Rebate on bills discounted"
+                },
+                {
+                  "id": "c4",
+                  "title": "Expenses, provisions and net profit"
+                },
+                {
+                  "id": "c5",
+                  "title": "What happens to the profit"
+                },
+                {
+                  "id": "c6",
+                  "title": "Capital, deposits and other liabilities"
+                },
+                {
+                  "id": "c7",
+                  "title": "Cash, investments and advances"
+                },
+                {
+                  "id": "c8",
+                  "title": "Outside the Balance Sheet"
+                }
+              ],
+              "counts": {
+                "concepts": 8,
+                "cards": 20,
+                "handwritten": 5,
+                "templates": 26
+              }
+            },
+            {
+              "id": "A79",
+              "title": "Bank assets: income recognition, provisions and capital",
+              "summary": "When a loan becomes non-performing and what then happens to its interest. The four classes of advances and the provision for each, with security and guarantees. The charge for the year, net bad loans, and how much capital a bank needs for the risks it takes.",
+              "order": 2,
+              "levels": [
+                {
+                  "id": "A79.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: when a loan goes bad"
+                },
+                {
+                  "id": "A79.L02",
+                  "kind": "cards",
+                  "title": "Cards: classes, rates and capital"
+                },
+                {
+                  "id": "A79.L03",
+                  "kind": "recognition",
+                  "title": "Know the classes"
+                },
+                {
+                  "id": "A79.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "A79.L05",
+                  "kind": "guided",
+                  "title": "Provisions, step by step"
+                },
+                {
+                  "id": "A79.L06",
+                  "kind": "medium",
+                  "title": "Rules on income and classes"
+                },
+                {
+                  "id": "A79.L07",
+                  "kind": "medium",
+                  "title": "Provisions and capital"
+                },
+                {
+                  "id": "A79.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "A79.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "A79.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "When an advance stops performing"
+                },
+                {
+                  "id": "c2",
+                  "title": "Interest: accrual or cash"
+                },
+                {
+                  "id": "c3",
+                  "title": "Sub-standard, doubtful and loss"
+                },
+                {
+                  "id": "c4",
+                  "title": "Provisions on bad loans"
+                },
+                {
+                  "id": "c5",
+                  "title": "Security first, then the guarantee"
+                },
+                {
+                  "id": "c6",
+                  "title": "Standard assets, net bad loans, charge"
+                },
+                {
+                  "id": "c7",
+                  "title": "Capital against risk"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 20,
+                "handwritten": 5,
+                "templates": 30
+              }
+            },
+            {
+              "id": "A80",
+              "title": "Accounts of an electricity company",
+              "summary": "What is special in the accounts of companies that make or supply electricity. The law and the regulators, security deposits and contributions of consumers, depreciation, equity and loan for the tariff, the annual fixed cost, and the lines to watch in the Balance Sheet.",
+              "order": 3,
+              "levels": [
+                {
+                  "id": "A80.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: the accounts of an electricity company"
+                },
+                {
+                  "id": "A80.L02",
+                  "kind": "cards",
+                  "title": "Cards: deposits, contributions and tariff"
+                },
+                {
+                  "id": "A80.L03",
+                  "kind": "recognition",
+                  "title": "Know the terms"
+                },
+                {
+                  "id": "A80.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "A80.L05",
+                  "kind": "guided",
+                  "title": "Tariff figures, step by step"
+                },
+                {
+                  "id": "A80.L06",
+                  "kind": "medium",
+                  "title": "Law and rules"
+                },
+                {
+                  "id": "A80.L07",
+                  "kind": "medium",
+                  "title": "Deposits, assets and charges"
+                },
+                {
+                  "id": "A80.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "A80.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "A80.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "The law and the regulators"
+                },
+                {
+                  "id": "c2",
+                  "title": "Security deposits of consumers"
+                },
+                {
+                  "id": "c3",
+                  "title": "Contributions and grants"
+                },
+                {
+                  "id": "c4",
+                  "title": "Depreciation for the tariff"
+                },
+                {
+                  "id": "c5",
+                  "title": "Equity and loan at 70 : 30"
+                },
+                {
+                  "id": "c6",
+                  "title": "Fixed cost, fuel and incentive"
+                },
+                {
+                  "id": "c7",
+                  "title": "Financial statements"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 19,
+                "handwritten": 5,
+                "templates": 23
+              }
+            },
+            {
+              "id": "A81",
+              "title": "Accounts of a general insurance company",
+              "summary": "How an insurer finds the premium and the losses that belong to a year. Reinsurance, the reserve for unexpired risk, claims incurred, commission, the Revenue Accounts for fire, marine and miscellaneous business, and the way from there to the Profit and Loss Account and the Balance Sheet.",
+              "order": 4,
+              "levels": [
+                {
+                  "id": "A81.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: the accounts of a general insurer"
+                },
+                {
+                  "id": "A81.L02",
+                  "kind": "cards",
+                  "title": "Cards: premium, reserve and claims"
+                },
+                {
+                  "id": "A81.L03",
+                  "kind": "recognition",
+                  "title": "Know the terms"
+                },
+                {
+                  "id": "A81.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "A81.L05",
+                  "kind": "guided",
+                  "title": "Premium and claims, step by step"
+                },
+                {
+                  "id": "A81.L06",
+                  "kind": "medium",
+                  "title": "Rules and places"
+                },
+                {
+                  "id": "A81.L07",
+                  "kind": "medium",
+                  "title": "From premium to profit"
+                },
+                {
+                  "id": "A81.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "A81.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "A81.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "The business and its accounts"
+                },
+                {
+                  "id": "c2",
+                  "title": "Net premium and reinsurance"
+                },
+                {
+                  "id": "c3",
+                  "title": "Reserve for unexpired risk"
+                },
+                {
+                  "id": "c4",
+                  "title": "Claims incurred"
+                },
+                {
+                  "id": "c5",
+                  "title": "Commission and expenses"
+                },
+                {
+                  "id": "c6",
+                  "title": "Revenue Account and operating profit"
+                },
+                {
+                  "id": "c7",
+                  "title": "Profit and Loss Account, Balance Sheet"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 20,
+                "handwritten": 5,
+                "templates": 25
+              }
+            },
+            {
+              "id": "A82",
+              "title": "Accounts of a life insurance company",
+              "summary": "How the money of policyholders is kept and shared. Kinds of policies, premium and bonus set against it, benefits paid, the life fund and its correction, the valuation by an actuary, and the split of the surplus between policyholders and shareholders.",
+              "order": 5,
+              "levels": [
+                {
+                  "id": "A82.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: the accounts of a life insurer"
+                },
+                {
+                  "id": "A82.L02",
+                  "kind": "cards",
+                  "title": "Cards: fund, valuation and bonus"
+                },
+                {
+                  "id": "A82.L03",
+                  "kind": "recognition",
+                  "title": "Know the terms"
+                },
+                {
+                  "id": "A82.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "A82.L05",
+                  "kind": "guided",
+                  "title": "The life fund, step by step"
+                },
+                {
+                  "id": "A82.L06",
+                  "kind": "medium",
+                  "title": "Rules and places"
+                },
+                {
+                  "id": "A82.L07",
+                  "kind": "medium",
+                  "title": "Fund and surplus"
+                },
+                {
+                  "id": "A82.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "A82.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "A82.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Life business and its policies"
+                },
+                {
+                  "id": "c2",
+                  "title": "Premium of the year"
+                },
+                {
+                  "id": "c3",
+                  "title": "Benefits paid"
+                },
+                {
+                  "id": "c4",
+                  "title": "Revenue Account and the life fund"
+                },
+                {
+                  "id": "c5",
+                  "title": "Correcting the life fund"
+                },
+                {
+                  "id": "c6",
+                  "title": "Valuation and surplus"
+                },
+                {
+                  "id": "c7",
+                  "title": "Bonus and the split of the surplus"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 17,
+                "handwritten": 5,
+                "templates": 23
+              }
+            }
+          ]
+        },
+        {
+          "id": "P10-M5",
+          "title": "Accounting standards",
+          "topics": [
+            {
+              "id": "A83",
+              "title": "Conceptual framework, and presentation under Ind AS 1",
+              "summary": "The ideas behind the Ind AS: whom accounts are for, what makes information useful, what assets and liabilities are, how they are measured, and when there is a profit. Then the set of statements under Ind AS 1, its general features, current and non-current items, and what the notes have to tell.",
+              "order": 1,
+              "levels": [
+                {
+                  "id": "A83.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: ideas behind the accounts"
+                },
+                {
+                  "id": "A83.L02",
+                  "kind": "cards",
+                  "title": "Cards: qualities, elements, statements"
+                },
+                {
+                  "id": "A83.L03",
+                  "kind": "recognition",
+                  "title": "The Framework and its terms"
+                },
+                {
+                  "id": "A83.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "A83.L05",
+                  "kind": "guided",
+                  "title": "Income, measures and capital, step by step"
+                },
+                {
+                  "id": "A83.L06",
+                  "kind": "medium",
+                  "title": "Qualities and measures"
+                },
+                {
+                  "id": "A83.L07",
+                  "kind": "medium",
+                  "title": "Accounts under Ind AS 1"
+                },
+                {
+                  "id": "A83.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "A83.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "A83.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "What the Conceptual Framework is for"
+                },
+                {
+                  "id": "c2",
+                  "title": "Qualities of useful information"
+                },
+                {
+                  "id": "c3",
+                  "title": "Assets, liabilities, equity, income, expenses"
+                },
+                {
+                  "id": "c4",
+                  "title": "Four ways to measure"
+                },
+                {
+                  "id": "c5",
+                  "title": "Capital maintenance"
+                },
+                {
+                  "id": "c6",
+                  "title": "The set of statements and its features"
+                },
+                {
+                  "id": "c7",
+                  "title": "Minimum items, current and non-current"
+                },
+                {
+                  "id": "c8",
+                  "title": "Material policies, judgements, estimates"
+                }
+              ],
+              "counts": {
+                "concepts": 8,
+                "cards": 19,
+                "handwritten": 5,
+                "templates": 22
+              }
+            },
+            {
+              "id": "A84",
+              "title": "Inventories: Ind AS 2 and AS 2",
+              "summary": "What counts as inventory, and which costs belong to it. Fixed overheads at normal capacity, joint products and waste, and the cost formulas. Net realisable value item by item, materials held for use and firm contracts. Where Ind AS 2 and AS 2 differ.",
+              "order": 2,
+              "levels": [
+                {
+                  "id": "A84.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: what stock is worth"
+                },
+                {
+                  "id": "A84.L02",
+                  "kind": "cards",
+                  "title": "Cards: cost, capacity and value"
+                },
+                {
+                  "id": "A84.L03",
+                  "kind": "recognition",
+                  "title": "Know the terms and costs"
+                },
+                {
+                  "id": "A84.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "A84.L05",
+                  "kind": "guided",
+                  "title": "Overheads and values, step by step"
+                },
+                {
+                  "id": "A84.L06",
+                  "kind": "medium",
+                  "title": "Cost of stock"
+                },
+                {
+                  "id": "A84.L07",
+                  "kind": "medium",
+                  "title": "Value, and the two standards"
+                },
+                {
+                  "id": "A84.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "A84.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "A84.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "What counts as inventory"
+                },
+                {
+                  "id": "c2",
+                  "title": "Cost of purchase"
+                },
+                {
+                  "id": "c3",
+                  "title": "Conversion and normal capacity"
+                },
+                {
+                  "id": "c4",
+                  "title": "Joint products, by-products and waste"
+                },
+                {
+                  "id": "c5",
+                  "title": "Cost formulas"
+                },
+                {
+                  "id": "c6",
+                  "title": "Net realisable value"
+                },
+                {
+                  "id": "c7",
+                  "title": "Materials for use, and firm contracts"
+                },
+                {
+                  "id": "c8",
+                  "title": "Reversals, and Ind AS 2 against AS 2"
+                }
+              ],
+              "counts": {
+                "concepts": 8,
+                "cards": 19,
+                "handwritten": 5,
+                "templates": 24
+              }
+            },
+            {
+              "id": "A85",
+              "title": "Events after the reporting period: Ind AS 10 and AS 4",
+              "summary": "What a company learns between the year-end and the approval of its accounts. Events that change the figures, and events that are only disclosed. Dividends, going concern, and a loan whose covenant was broken. Where Ind AS 10 and AS 4 differ.",
+              "order": 3,
+              "levels": [
+                {
+                  "id": "A85.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: from year-end to approval"
+                },
+                {
+                  "id": "A85.L02",
+                  "kind": "cards",
+                  "title": "Cards: events, dividends, covenants"
+                },
+                {
+                  "id": "A85.L03",
+                  "kind": "recognition",
+                  "title": "Adjust, disclose, or leave"
+                },
+                {
+                  "id": "A85.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "A85.L05",
+                  "kind": "guided",
+                  "title": "Dates and dividends, step by step"
+                },
+                {
+                  "id": "A85.L06",
+                  "kind": "medium",
+                  "title": "Several events at once"
+                },
+                {
+                  "id": "A85.L07",
+                  "kind": "medium",
+                  "title": "Going concern, notes, and AS 4"
+                },
+                {
+                  "id": "A85.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "A85.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "A85.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "The time that is looked at"
+                },
+                {
+                  "id": "c2",
+                  "title": "Adjusting events"
+                },
+                {
+                  "id": "c3",
+                  "title": "Non-adjusting events"
+                },
+                {
+                  "id": "c4",
+                  "title": "Dividends after the year-end"
+                },
+                {
+                  "id": "c5",
+                  "title": "Going concern"
+                },
+                {
+                  "id": "c6",
+                  "title": "A broken loan covenant"
+                },
+                {
+                  "id": "c7",
+                  "title": "What is disclosed"
+                },
+                {
+                  "id": "c8",
+                  "title": "Ind AS 10 and AS 4 compared"
+                }
+              ],
+              "counts": {
+                "concepts": 8,
+                "cards": 18,
+                "handwritten": 5,
+                "templates": 23
+              }
+            },
+            {
+              "id": "A86",
+              "title": "Employee benefits: Ind AS 19 and AS 15",
+              "summary": "What a company owes its staff for work already done. Leave, bonus and contributions. Gratuity and pensions with the projected unit credit method, plan assets, net interest and remeasurement. Past service cost and gratuity under the Labour Codes. Where Ind AS 19 and AS 15 differ.",
+              "order": 4,
+              "levels": [
+                {
+                  "id": "A86.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: work now, pay later"
+                },
+                {
+                  "id": "A86.L02",
+                  "kind": "cards",
+                  "title": "Cards: benefits, plans, costs"
+                },
+                {
+                  "id": "A86.L03",
+                  "kind": "recognition",
+                  "title": "Kinds of benefits and plans"
+                },
+                {
+                  "id": "A86.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "A86.L05",
+                  "kind": "guided",
+                  "title": "A plan, step by step"
+                },
+                {
+                  "id": "A86.L06",
+                  "kind": "medium",
+                  "title": "Returns, better plans and wages"
+                },
+                {
+                  "id": "A86.L07",
+                  "kind": "medium",
+                  "title": "Rules, and AS 15 compared"
+                },
+                {
+                  "id": "A86.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "A86.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "A86.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Four kinds of employee benefits"
+                },
+                {
+                  "id": "c2",
+                  "title": "Short-term benefits, leave and bonus"
+                },
+                {
+                  "id": "c3",
+                  "title": "Defined contribution, defined benefit"
+                },
+                {
+                  "id": "c4",
+                  "title": "Projected unit credit"
+                },
+                {
+                  "id": "c5",
+                  "title": "Net liability and net interest"
+                },
+                {
+                  "id": "c6",
+                  "title": "Remeasurement"
+                },
+                {
+                  "id": "c7",
+                  "title": "Past service cost, and gratuity"
+                },
+                {
+                  "id": "c8",
+                  "title": "Ind AS 19 and AS 15 compared"
+                }
+              ],
+              "counts": {
+                "concepts": 8,
+                "cards": 19,
+                "handwritten": 5,
+                "templates": 24
+              }
+            },
+            {
+              "id": "A87",
+              "title": "Earnings per share: Ind AS 33 and AS 20",
+              "summary": "Earnings for equity holders and the weighted average number of shares. Issues, buy-backs and partly paid shares. Bonus and rights issues, with the earlier year restated. Diluted figures with options and convertibles, and the order of testing. Where Ind AS 33 and AS 20 differ.",
+              "order": 5,
+              "levels": [
+                {
+                  "id": "A87.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: basic and diluted"
+                },
+                {
+                  "id": "A87.L02",
+                  "kind": "cards",
+                  "title": "Cards: earnings, shares, dilution"
+                },
+                {
+                  "id": "A87.L03",
+                  "kind": "recognition",
+                  "title": "Know the terms and dates"
+                },
+                {
+                  "id": "A87.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "A87.L05",
+                  "kind": "guided",
+                  "title": "Earnings and shares, step by step"
+                },
+                {
+                  "id": "A87.L06",
+                  "kind": "medium",
+                  "title": "Bonus, split and rights"
+                },
+                {
+                  "id": "A87.L07",
+                  "kind": "medium",
+                  "title": "Diluted figures"
+                },
+                {
+                  "id": "A87.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "A87.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "A87.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Two figures, two standards"
+                },
+                {
+                  "id": "c2",
+                  "title": "Earnings for equity holders"
+                },
+                {
+                  "id": "c3",
+                  "title": "Weighted average number of shares"
+                },
+                {
+                  "id": "c4",
+                  "title": "Bonus issues and splits"
+                },
+                {
+                  "id": "c5",
+                  "title": "Rights issues"
+                },
+                {
+                  "id": "c6",
+                  "title": "Options and warrants"
+                },
+                {
+                  "id": "c7",
+                  "title": "Convertible debentures and shares"
+                },
+                {
+                  "id": "c8",
+                  "title": "The order of testing"
+                }
+              ],
+              "counts": {
+                "concepts": 8,
+                "cards": 19,
+                "handwritten": 5,
+                "templates": 26
+              }
+            },
+            {
+              "id": "A88",
+              "title": "Provisions and contingencies: Ind AS 37 and AS 29",
+              "summary": "When a cost is provided for, when it is only disclosed, and when nothing is done. Best estimate, expected value and present value. Money to be got back, onerous contracts and restructuring. Contingent liabilities and contingent assets. Where Ind AS 37 and AS 29 differ.",
+              "order": 6,
+              "levels": [
+                {
+                  "id": "A88.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: what is owed at the year-end"
+                },
+                {
+                  "id": "A88.L02",
+                  "kind": "cards",
+                  "title": "Cards: duties, estimates, contracts"
+                },
+                {
+                  "id": "A88.L03",
+                  "kind": "recognition",
+                  "title": "Provide, disclose, or do nothing"
+                },
+                {
+                  "id": "A88.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "A88.L05",
+                  "kind": "guided",
+                  "title": "Provisions, step by step"
+                },
+                {
+                  "id": "A88.L06",
+                  "kind": "medium",
+                  "title": "Present value and the charge of a year"
+                },
+                {
+                  "id": "A88.L07",
+                  "kind": "medium",
+                  "title": "Rules, and AS 29 compared"
+                },
+                {
+                  "id": "A88.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "A88.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "A88.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Provide, disclose, or do nothing"
+                },
+                {
+                  "id": "c2",
+                  "title": "Legal and constructive obligations"
+                },
+                {
+                  "id": "c3",
+                  "title": "Best estimate and expected value"
+                },
+                {
+                  "id": "c4",
+                  "title": "Discounting and unwinding"
+                },
+                {
+                  "id": "c5",
+                  "title": "Reimbursement, and the charge of a year"
+                },
+                {
+                  "id": "c6",
+                  "title": "Onerous contracts"
+                },
+                {
+                  "id": "c7",
+                  "title": "Restructuring and future losses"
+                },
+                {
+                  "id": "c8",
+                  "title": "Contingent items, and AS 29 compared"
+                }
+              ],
+              "counts": {
+                "concepts": 8,
+                "cards": 18,
+                "handwritten": 5,
+                "templates": 23
+              }
+            }
+          ]
+        },
+        {
+          "id": "P10-M6",
+          "title": "Basic concepts of auditing",
+          "topics": [
+            {
+              "id": "U01",
+              "title": "Auditing: nature, scope, aims and kinds",
+              "summary": "What an audit is, how it differs from accounting and investigation, its aims, the principles that guide the auditor, what an audit can and cannot do, and the kinds of audit by law, time, scope and subject.",
+              "order": 1,
+              "levels": [
+                {
+                  "id": "U01.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: why somebody else must look"
+                },
+                {
+                  "id": "U01.L02",
+                  "kind": "cards",
+                  "title": "Cards: aims, limits and kinds"
+                },
+                {
+                  "id": "U01.L03",
+                  "kind": "recognition",
+                  "title": "Know what an audit is"
+                },
+                {
+                  "id": "U01.L04",
+                  "kind": "practice",
+                  "title": "Principles, limits and times"
+                },
+                {
+                  "id": "U01.L05",
+                  "kind": "guided",
+                  "title": "Aims and what is material"
+                },
+                {
+                  "id": "U01.L06",
+                  "kind": "medium",
+                  "title": "An audit among its neighbours"
+                },
+                {
+                  "id": "U01.L07",
+                  "kind": "medium",
+                  "title": "Kinds of audit"
+                },
+                {
+                  "id": "U01.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "U01.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "U01.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "What an audit is"
+                },
+                {
+                  "id": "c2",
+                  "title": "Beside accounting and investigation"
+                },
+                {
+                  "id": "c3",
+                  "title": "Aims of an audit"
+                },
+                {
+                  "id": "c4",
+                  "title": "Principles that guide the auditor"
+                },
+                {
+                  "id": "c5",
+                  "title": "Worth and limits of an audit"
+                },
+                {
+                  "id": "c6",
+                  "title": "Kinds by law and by time"
+                },
+                {
+                  "id": "c7",
+                  "title": "Kinds by scope and subject"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 18,
+                "handwritten": 5,
+                "templates": 19
+              }
+            },
+            {
+              "id": "U02",
+              "title": "Standards on Auditing",
+              "summary": "Who issues the Standards on Auditing and why every company auditor must follow them, how they are made, how SAs differ from standards on reviews and other services, and what each standard asks.",
+              "order": 2,
+              "levels": [
+                {
+                  "id": "U02.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: a common minimum for every audit"
+                },
+                {
+                  "id": "U02.L02",
+                  "kind": "cards",
+                  "title": "Cards: numbers in pairs"
+                },
+                {
+                  "id": "U02.L03",
+                  "kind": "recognition",
+                  "title": "Who issues them, and for what"
+                },
+                {
+                  "id": "U02.L04",
+                  "kind": "practice",
+                  "title": "What each standard is about"
+                },
+                {
+                  "id": "U02.L05",
+                  "kind": "guided",
+                  "title": "Force, purpose and family"
+                },
+                {
+                  "id": "U02.L06",
+                  "kind": "medium",
+                  "title": "Which standard guides you here?"
+                },
+                {
+                  "id": "U02.L07",
+                  "kind": "medium",
+                  "title": "Match numbers and duties"
+                },
+                {
+                  "id": "U02.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "U02.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "U02.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Who issues them, and their force"
+                },
+                {
+                  "id": "c2",
+                  "title": "The family of pronouncements"
+                },
+                {
+                  "id": "c3",
+                  "title": "How and why a standard is made"
+                },
+                {
+                  "id": "c4",
+                  "title": "Duties, risk and planning: SA 200 to 450"
+                },
+                {
+                  "id": "c5",
+                  "title": "Evidence: SA 500 to 580"
+                },
+                {
+                  "id": "c6",
+                  "title": "Work of others and reports: SA 600 to 810"
+                }
+              ],
+              "counts": {
+                "concepts": 6,
+                "cards": 20,
+                "handwritten": 5,
+                "templates": 21
+              }
+            },
+            {
+              "id": "U03",
+              "title": "Engagement, audit programme, documents and evidence",
+              "summary": "The letter that opens an audit, its strategy and programme, working papers with their owner and the time they are kept, what makes evidence sufficient and reliable, the ways to get it, and the assertions that it supports.",
+              "order": 3,
+              "levels": [
+                {
+                  "id": "U03.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: from the first letter to the last voucher"
+                },
+                {
+                  "id": "U03.L02",
+                  "kind": "cards",
+                  "title": "Cards: papers, evidence, assertions"
+                },
+                {
+                  "id": "U03.L03",
+                  "kind": "recognition",
+                  "title": "The papers of an audit"
+                },
+                {
+                  "id": "U03.L04",
+                  "kind": "practice",
+                  "title": "Know good evidence"
+                },
+                {
+                  "id": "U03.L05",
+                  "kind": "guided",
+                  "title": "Running an audit in good order"
+                },
+                {
+                  "id": "U03.L06",
+                  "kind": "medium",
+                  "title": "Which evidence, which claim?"
+                },
+                {
+                  "id": "U03.L07",
+                  "kind": "medium",
+                  "title": "Procedures: purpose and weak points"
+                },
+                {
+                  "id": "U03.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "U03.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "U03.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Engagement and its letter"
+                },
+                {
+                  "id": "c2",
+                  "title": "Audit strategy and programme"
+                },
+                {
+                  "id": "c3",
+                  "title": "Note book, working papers and files"
+                },
+                {
+                  "id": "c4",
+                  "title": "Owner, secrecy and keeping of papers"
+                },
+                {
+                  "id": "c5",
+                  "title": "Enough evidence, and good evidence"
+                },
+                {
+                  "id": "c6",
+                  "title": "Ways to get evidence"
+                },
+                {
+                  "id": "c7",
+                  "title": "Assertions: what evidence must support"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 18,
+                "handwritten": 5,
+                "templates": 20
+              }
+            },
+            {
+              "id": "U04",
+              "title": "Audit risk, internal control and internal check",
+              "summary": "Inherent, control and detection risk and the model that joins them, the parts and limits of internal control, how the auditor judges controls, and how work is divided so that it checks itself.",
+              "order": 4,
+              "levels": [
+                {
+                  "id": "U04.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: three sieves"
+                },
+                {
+                  "id": "U04.L02",
+                  "kind": "cards",
+                  "title": "Cards: risks, controls, duties"
+                },
+                {
+                  "id": "U04.L03",
+                  "kind": "recognition",
+                  "title": "Name the risk and the control"
+                },
+                {
+                  "id": "U04.L04",
+                  "kind": "practice",
+                  "title": "Limits, checks and audits"
+                },
+                {
+                  "id": "U04.L05",
+                  "kind": "guided",
+                  "title": "Duties and controls at work"
+                },
+                {
+                  "id": "U04.L06",
+                  "kind": "medium",
+                  "title": "The risk model in figures"
+                },
+                {
+                  "id": "U04.L07",
+                  "kind": "medium",
+                  "title": "Judging the client’s system"
+                },
+                {
+                  "id": "U04.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "U04.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "U04.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Audit risk and its three parts"
+                },
+                {
+                  "id": "c2",
+                  "title": "The risk model in figures"
+                },
+                {
+                  "id": "c3",
+                  "title": "Internal control and its parts"
+                },
+                {
+                  "id": "c4",
+                  "title": "Limits of internal control"
+                },
+                {
+                  "id": "c5",
+                  "title": "How the auditor judges controls"
+                },
+                {
+                  "id": "c6",
+                  "title": "Internal check"
+                },
+                {
+                  "id": "c7",
+                  "title": "Check, control and audit side by side"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 18,
+                "handwritten": 5,
+                "templates": 19
+              }
+            },
+            {
+              "id": "U05",
+              "title": "Internal audit, and internal financial controls",
+              "summary": "What internal audit is, which companies must have it and who may do it, how it differs from the statutory audit and serves it, what internal financial controls are, who reports on them and who is exempt, and how a risk-based audit is run.",
+              "order": 5,
+              "levels": [
+                {
+                  "id": "U05.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: the board’s own eyes"
+                },
+                {
+                  "id": "U05.L02",
+                  "kind": "cards",
+                  "title": "Cards: limits, offices, controls"
+                },
+                {
+                  "id": "U05.L03",
+                  "kind": "recognition",
+                  "title": "Know internal audit"
+                },
+                {
+                  "id": "U05.L04",
+                  "kind": "practice",
+                  "title": "Controls, duties and stages"
+                },
+                {
+                  "id": "U05.L05",
+                  "kind": "guided",
+                  "title": "People, places and risks"
+                },
+                {
+                  "id": "U05.L06",
+                  "kind": "medium",
+                  "title": "The limits of the law"
+                },
+                {
+                  "id": "U05.L07",
+                  "kind": "medium",
+                  "title": "Two auditors and the controls"
+                },
+                {
+                  "id": "U05.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "U05.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "U05.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "What internal audit is"
+                },
+                {
+                  "id": "c2",
+                  "title": "Companies that must have it"
+                },
+                {
+                  "id": "c3",
+                  "title": "Who does it, and who directs it"
+                },
+                {
+                  "id": "c4",
+                  "title": "Beside the statutory auditor"
+                },
+                {
+                  "id": "c5",
+                  "title": "Internal financial controls"
+                },
+                {
+                  "id": "c6",
+                  "title": "Who reports on the controls"
+                },
+                {
+                  "id": "c7",
+                  "title": "Risk-based internal audit"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 18,
+                "handwritten": 5,
+                "templates": 18
+              }
+            },
+            {
+              "id": "U06",
+              "title": "Sampling, techniques and analytical procedures",
+              "summary": "Methods of audit sampling and the risks that go with it, projecting an error to the whole, the common audit techniques, analytical procedures with expected figures set against the books, and the trial balance with its groupings.",
+              "order": 6,
+              "levels": [
+                {
+                  "id": "U06.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: a spoonful of soup"
+                },
+                {
+                  "id": "U06.L02",
+                  "kind": "cards",
+                  "title": "Cards: samples, techniques, expected figures"
+                },
+                {
+                  "id": "U06.L03",
+                  "kind": "recognition",
+                  "title": "Methods and techniques"
+                },
+                {
+                  "id": "U06.L04",
+                  "kind": "practice",
+                  "title": "Risks, comparisons, balances"
+                },
+                {
+                  "id": "U06.L05",
+                  "kind": "guided",
+                  "title": "Sampling and techniques at work"
+                },
+                {
+                  "id": "U06.L06",
+                  "kind": "medium",
+                  "title": "Small sums: expected figures"
+                },
+                {
+                  "id": "U06.L07",
+                  "kind": "medium",
+                  "title": "Which comparison, which error?"
+                },
+                {
+                  "id": "U06.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "U06.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "U06.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Audit sampling and its methods"
+                },
+                {
+                  "id": "c2",
+                  "title": "Sampling and non-sampling risk"
+                },
+                {
+                  "id": "c3",
+                  "title": "Sampling in figures"
+                },
+                {
+                  "id": "c4",
+                  "title": "Audit techniques"
+                },
+                {
+                  "id": "c5",
+                  "title": "Analytical procedures"
+                },
+                {
+                  "id": "c6",
+                  "title": "Expected figures against the books"
+                },
+                {
+                  "id": "c7",
+                  "title": "Trial balance and grouping"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 21,
+                "handwritten": 5,
+                "templates": 19
+              }
+            },
+            {
+              "id": "U07",
+              "title": "Technology in audit, and the audit trail",
+              "summary": "Auditing books kept by computer: general and application controls, checks on input, computer tools and tests of controls, and the audit trail that companies must have in their accounting software, with the auditor’s report on it.",
+              "order": 7,
+              "levels": [
+                {
+                  "id": "U07.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: the clerk who never sleeps"
+                },
+                {
+                  "id": "U07.L02",
+                  "kind": "cards",
+                  "title": "Cards: controls, tools, audit trail"
+                },
+                {
+                  "id": "U07.L03",
+                  "kind": "recognition",
+                  "title": "System, checks and tests"
+                },
+                {
+                  "id": "U07.L04",
+                  "kind": "practice",
+                  "title": "Computer books and their trail"
+                },
+                {
+                  "id": "U07.L05",
+                  "kind": "guided",
+                  "title": "Which control, which tool?"
+                },
+                {
+                  "id": "U07.L06",
+                  "kind": "medium",
+                  "title": "The audit trail and its report"
+                },
+                {
+                  "id": "U07.L07",
+                  "kind": "medium",
+                  "title": "Gaps, rights and tests"
+                },
+                {
+                  "id": "U07.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "U07.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "U07.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Books kept by computer"
+                },
+                {
+                  "id": "c2",
+                  "title": "General and application controls"
+                },
+                {
+                  "id": "c3",
+                  "title": "Checks on input"
+                },
+                {
+                  "id": "c4",
+                  "title": "Computer tools of the auditor"
+                },
+                {
+                  "id": "c5",
+                  "title": "Testing the controls"
+                },
+                {
+                  "id": "c6",
+                  "title": "The audit trail"
+                },
+                {
+                  "id": "c7",
+                  "title": "The auditor’s report on the trail"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 20,
+                "handwritten": 5,
+                "templates": 18
+              }
+            }
+          ]
+        },
+        {
+          "id": "P10-M7",
+          "title": "Audit under the Companies Act, 2013",
+          "topics": [
+            {
+              "id": "U08",
+              "title": "Who may be an auditor: eligibility and disqualification",
+              "summary": "Who is qualified to audit a company, the ties of person, money and business that stand in the way, the services an auditor may not give, the ceiling of twenty audits, and what happens when a bar arises later.",
+              "order": 1,
+              "levels": [
+                {
+                  "id": "U08.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: qualified, and free of ties"
+                },
+                {
+                  "id": "U08.L02",
+                  "kind": "cards",
+                  "title": "Cards: bars and limits"
+                },
+                {
+                  "id": "U08.L03",
+                  "kind": "recognition",
+                  "title": "Name the bar"
+                },
+                {
+                  "id": "U08.L04",
+                  "kind": "practice",
+                  "title": "Services, jobs and relatives"
+                },
+                {
+                  "id": "U08.L05",
+                  "kind": "guided",
+                  "title": "Limits in rupees and in audits"
+                },
+                {
+                  "id": "U08.L06",
+                  "kind": "medium",
+                  "title": "Business ties and later bars"
+                },
+                {
+                  "id": "U08.L07",
+                  "kind": "medium",
+                  "title": "Firms and the ceiling"
+                },
+                {
+                  "id": "U08.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "U08.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "U08.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Who is qualified, and who signs"
+                },
+                {
+                  "id": "c2",
+                  "title": "Ties of person"
+                },
+                {
+                  "id": "c3",
+                  "title": "Ties of money"
+                },
+                {
+                  "id": "c4",
+                  "title": "Business ties and barred services"
+                },
+                {
+                  "id": "c5",
+                  "title": "The ceiling on audits"
+                },
+                {
+                  "id": "c6",
+                  "title": "Job elsewhere and conviction"
+                },
+                {
+                  "id": "c7",
+                  "title": "A bar that arises later"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 18,
+                "handwritten": 5,
+                "templates": 23
+              }
+            },
+            {
+              "id": "U09",
+              "title": "Appointing, rotating, paying and removing the auditor",
+              "summary": "The first auditor and the usual term of five years, rotation and the break that follows, vacancies and resignation, removal and special notice, Government companies, the auditor’s pay, and the forms and days for each step.",
+              "order": 2,
+              "levels": [
+                {
+                  "id": "U09.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: the life of an audit"
+                },
+                {
+                  "id": "U09.L02",
+                  "kind": "cards",
+                  "title": "Cards: who, when, how long"
+                },
+                {
+                  "id": "U09.L03",
+                  "kind": "recognition",
+                  "title": "Who appoints, and how"
+                },
+                {
+                  "id": "U09.L04",
+                  "kind": "practice",
+                  "title": "Forms, resolutions and pay"
+                },
+                {
+                  "id": "U09.L05",
+                  "kind": "guided",
+                  "title": "Counting days and meetings"
+                },
+                {
+                  "id": "U09.L06",
+                  "kind": "medium",
+                  "title": "Appointment and vacancy"
+                },
+                {
+                  "id": "U09.L07",
+                  "kind": "medium",
+                  "title": "Pay, times and the Tribunal"
+                },
+                {
+                  "id": "U09.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "U09.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "U09.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "The first auditor"
+                },
+                {
+                  "id": "c2",
+                  "title": "Appointment by the members"
+                },
+                {
+                  "id": "c3",
+                  "title": "Rotation of auditors"
+                },
+                {
+                  "id": "c4",
+                  "title": "Vacancy and resignation"
+                },
+                {
+                  "id": "c5",
+                  "title": "Removal and special notice"
+                },
+                {
+                  "id": "c6",
+                  "title": "Government companies"
+                },
+                {
+                  "id": "c7",
+                  "title": "Pay, and change by the Tribunal"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 18,
+                "handwritten": 5,
+                "templates": 22
+              }
+            },
+            {
+              "id": "U10",
+              "title": "Rights, duties and liabilities of the auditor",
+              "summary": "Access to books and answers, the six matters to look into, the signature and the general meeting, the report of a fraud with its days, and what an auditor at fault has to answer for: fines, prison, damages, class action and professional action.",
+              "order": 3,
+              "levels": [
+                {
+                  "id": "U10.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: papers, answers and a voice"
+                },
+                {
+                  "id": "U10.L02",
+                  "kind": "cards",
+                  "title": "Cards: rights, frauds, fines"
+                },
+                {
+                  "id": "U10.L03",
+                  "kind": "recognition",
+                  "title": "Name the right and the matter"
+                },
+                {
+                  "id": "U10.L04",
+                  "kind": "practice",
+                  "title": "Signature, fraud and liability"
+                },
+                {
+                  "id": "U10.L05",
+                  "kind": "guided",
+                  "title": "A fraud and its calendar"
+                },
+                {
+                  "id": "U10.L06",
+                  "kind": "medium",
+                  "title": "Rights at work"
+                },
+                {
+                  "id": "U10.L07",
+                  "kind": "medium",
+                  "title": "Contract, secrecy and sections"
+                },
+                {
+                  "id": "U10.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "U10.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "U10.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Access to books and answers"
+                },
+                {
+                  "id": "c2",
+                  "title": "Six matters to look into"
+                },
+                {
+                  "id": "c3",
+                  "title": "Signature and general meeting"
+                },
+                {
+                  "id": "c4",
+                  "title": "Reporting a fraud"
+                },
+                {
+                  "id": "c5",
+                  "title": "Fines and prison"
+                },
+                {
+                  "id": "c6",
+                  "title": "Damages and class action"
+                },
+                {
+                  "id": "c7",
+                  "title": "Contract, secrecy and conduct"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 17,
+                "handwritten": 5,
+                "templates": 21
+              }
+            },
+            {
+              "id": "U11",
+              "title": "Branch audit, joint audit and the audit committee",
+              "summary": "Who may audit a branch and where the branch report goes, how joint auditors plan, divide and answer for their work under SA 299 (Revised), and which companies need an audit committee, who sits in it and what it does.",
+              "order": 4,
+              "levels": [
+                {
+                  "id": "U11.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: branches, joint auditors, the committee"
+                },
+                {
+                  "id": "U11.L02",
+                  "kind": "cards",
+                  "title": "Cards: who reports, who answers"
+                },
+                {
+                  "id": "U11.L03",
+                  "kind": "recognition",
+                  "title": "Name the auditor and the task"
+                },
+                {
+                  "id": "U11.L04",
+                  "kind": "practice",
+                  "title": "Joint audits and members"
+                },
+                {
+                  "id": "U11.L05",
+                  "kind": "guided",
+                  "title": "Several auditors at work"
+                },
+                {
+                  "id": "U11.L06",
+                  "kind": "medium",
+                  "title": "Which company needs a committee?"
+                },
+                {
+                  "id": "U11.L07",
+                  "kind": "medium",
+                  "title": "Dates, duties and cases"
+                },
+                {
+                  "id": "U11.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "U11.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "U11.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Who may audit a branch"
+                },
+                {
+                  "id": "c2",
+                  "title": "Branch report and company’s auditor"
+                },
+                {
+                  "id": "c3",
+                  "title": "Joint audit: planning together"
+                },
+                {
+                  "id": "c4",
+                  "title": "Who answers, and separate opinions"
+                },
+                {
+                  "id": "c5",
+                  "title": "Which companies need a committee"
+                },
+                {
+                  "id": "c6",
+                  "title": "Members of the audit committee"
+                },
+                {
+                  "id": "c7",
+                  "title": "Work of the audit committee"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 18,
+                "handwritten": 5,
+                "templates": 18
+              }
+            },
+            {
+              "id": "U12",
+              "title": "Cost audit",
+              "summary": "Which companies keep cost records and which need a cost audit, who may be cost auditor, how the board appoints and removes one, and the forms and dates of notice, report and filing.",
+              "order": 5,
+              "levels": [
+                {
+                  "id": "U12.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: records first, then the audit"
+                },
+                {
+                  "id": "U12.L02",
+                  "kind": "cards",
+                  "title": "Cards: lists, limits, forms"
+                },
+                {
+                  "id": "U12.L03",
+                  "kind": "recognition",
+                  "title": "Name the audit, the list, the form"
+                },
+                {
+                  "id": "U12.L04",
+                  "kind": "practice",
+                  "title": "Who does what?"
+                },
+                {
+                  "id": "U12.L05",
+                  "kind": "guided",
+                  "title": "Records, exports and persons"
+                },
+                {
+                  "id": "U12.L06",
+                  "kind": "medium",
+                  "title": "Dates, fee and removal"
+                },
+                {
+                  "id": "U12.L07",
+                  "kind": "medium",
+                  "title": "Rights and duties at work"
+                },
+                {
+                  "id": "U12.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "U12.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "U12.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "What a cost audit is for"
+                },
+                {
+                  "id": "c2",
+                  "title": "Who has to keep cost records"
+                },
+                {
+                  "id": "c3",
+                  "title": "When the audit is due"
+                },
+                {
+                  "id": "c4",
+                  "title": "Who may be cost auditor"
+                },
+                {
+                  "id": "c5",
+                  "title": "Appointment, fee and removal"
+                },
+                {
+                  "id": "c6",
+                  "title": "The report and its dates"
+                },
+                {
+                  "id": "c7",
+                  "title": "Rights, frauds and fines"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 18,
+                "handwritten": 5,
+                "templates": 19
+              }
+            },
+            {
+              "id": "U13",
+              "title": "Secretarial audit",
+              "summary": "What an audit of compliance looks at, which companies need it, who may do it and for how long, the report in Form MR-3 and what the board has to do with it, and the added SEBI rules for listed companies.",
+              "order": 6,
+              "levels": [
+                {
+                  "id": "U13.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: has the law been followed?"
+                },
+                {
+                  "id": "U13.L02",
+                  "kind": "cards",
+                  "title": "Cards: limits, persons, reports"
+                },
+                {
+                  "id": "U13.L03",
+                  "kind": "recognition",
+                  "title": "Name the rule and the report"
+                },
+                {
+                  "id": "U13.L04",
+                  "kind": "practice",
+                  "title": "Who acts, and which report?"
+                },
+                {
+                  "id": "U13.L05",
+                  "kind": "guided",
+                  "title": "Companies and persons"
+                },
+                {
+                  "id": "U13.L06",
+                  "kind": "medium",
+                  "title": "After the report"
+                },
+                {
+                  "id": "U13.L07",
+                  "kind": "medium",
+                  "title": "More cases to decide"
+                },
+                {
+                  "id": "U13.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "U13.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "U13.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "An audit of compliance"
+                },
+                {
+                  "id": "c2",
+                  "title": "Which companies need it"
+                },
+                {
+                  "id": "c3",
+                  "title": "Who may do it"
+                },
+                {
+                  "id": "c4",
+                  "title": "Appointment and terms"
+                },
+                {
+                  "id": "c5",
+                  "title": "The report in Form MR-3"
+                },
+                {
+                  "id": "c6",
+                  "title": "After the report"
+                },
+                {
+                  "id": "c7",
+                  "title": "More rules for listed companies"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 18,
+                "handwritten": 5,
+                "templates": 18
+              }
+            },
+            {
+              "id": "U14",
+              "title": "Audit of income and expenses",
+              "summary": "What an entry of income or expense claims, in which direction each claim is tested, the presumed risk of fraud in revenue, the right year for a sale under AS 9, tests of purchases, payroll and other expenses, analytical checks under SA 520 with small sums, and the headings of Schedule III.",
+              "order": 7,
+              "levels": [
+                {
+                  "id": "U14.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: what an entry claims"
+                },
+                {
+                  "id": "U14.L02",
+                  "kind": "cards",
+                  "title": "Cards: tests and traps"
+                },
+                {
+                  "id": "U14.L03",
+                  "kind": "recognition",
+                  "title": "Know the claims"
+                },
+                {
+                  "id": "U14.L04",
+                  "kind": "practice",
+                  "title": "The right year and heading"
+                },
+                {
+                  "id": "U14.L05",
+                  "kind": "guided",
+                  "title": "Which claim is tested?"
+                },
+                {
+                  "id": "U14.L06",
+                  "kind": "medium",
+                  "title": "Revenue and expenses: cases"
+                },
+                {
+                  "id": "U14.L07",
+                  "kind": "medium",
+                  "title": "Payroll and comparisons"
+                },
+                {
+                  "id": "U14.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "U14.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "U14.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Five claims, two directions"
+                },
+                {
+                  "id": "c2",
+                  "title": "Revenue"
+                },
+                {
+                  "id": "c3",
+                  "title": "The right year for a sale"
+                },
+                {
+                  "id": "c4",
+                  "title": "Purchases and other expenses"
+                },
+                {
+                  "id": "c5",
+                  "title": "Payroll"
+                },
+                {
+                  "id": "c6",
+                  "title": "Analytical checks (SA 520)"
+                },
+                {
+                  "id": "c7",
+                  "title": "The right amount and heading"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 19,
+                "handwritten": 5,
+                "templates": 20
+              }
+            },
+            {
+              "id": "U15",
+              "title": "Audit of inventory and of property, plant and equipment",
+              "summary": "Which claim each audit test proves, how an auditor attends a stock count under SA 501 and works it back to the balance sheet date, whose goods belong in stock, how value and cut-off are tested, and how cost, depreciation, revaluation, disposal and ownership of plant are audited.",
+              "order": 8,
+              "levels": [
+                {
+                  "id": "U15.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: a figure is a bundle of claims"
+                },
+                {
+                  "id": "U15.L02",
+                  "kind": "cards",
+                  "title": "Cards: count, value, plant"
+                },
+                {
+                  "id": "U15.L03",
+                  "kind": "recognition",
+                  "title": "Know the claims"
+                },
+                {
+                  "id": "U15.L04",
+                  "kind": "practice",
+                  "title": "Plant: first tests"
+                },
+                {
+                  "id": "U15.L05",
+                  "kind": "guided",
+                  "title": "Which assertion?"
+                },
+                {
+                  "id": "U15.L06",
+                  "kind": "medium",
+                  "title": "Count, ownership and value"
+                },
+                {
+                  "id": "U15.L07",
+                  "kind": "medium",
+                  "title": "Plant in practice"
+                },
+                {
+                  "id": "U15.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "U15.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "U15.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Which claim does a test prove?"
+                },
+                {
+                  "id": "c2",
+                  "title": "Attending the stock count"
+                },
+                {
+                  "id": "c3",
+                  "title": "Whose goods, and in which year?"
+                },
+                {
+                  "id": "c4",
+                  "title": "The value of the stock"
+                },
+                {
+                  "id": "c5",
+                  "title": "Plant: title, additions, cost"
+                },
+                {
+                  "id": "c6",
+                  "title": "Plant: wear, new value, sale"
+                },
+                {
+                  "id": "c7",
+                  "title": "Plant: physical check and ownership"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 18,
+                "handwritten": 5,
+                "templates": 21
+              }
+            },
+            {
+              "id": "U16",
+              "title": "Audit of other assets, liabilities and equity",
+              "summary": "How customers, banks and lenders are asked for confirmations under SA 505, how the value of debts is tested, how cash and bank balances are proved, what matters in investments and loans, how missing liabilities are found, when to provide or to disclose, and how share capital, reserves and dividend are audited.",
+              "order": 9,
+              "levels": [
+                {
+                  "id": "U16.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: two opposite dangers"
+                },
+                {
+                  "id": "U16.L02",
+                  "kind": "cards",
+                  "title": "Cards: evidence, item by item"
+                },
+                {
+                  "id": "U16.L03",
+                  "kind": "recognition",
+                  "title": "Know the evidence"
+                },
+                {
+                  "id": "U16.L04",
+                  "kind": "practice",
+                  "title": "Investments and equity"
+                },
+                {
+                  "id": "U16.L05",
+                  "kind": "guided",
+                  "title": "Provide or disclose?"
+                },
+                {
+                  "id": "U16.L06",
+                  "kind": "medium",
+                  "title": "Debtors, cash and bank"
+                },
+                {
+                  "id": "U16.L07",
+                  "kind": "medium",
+                  "title": "Loans, investments and capital"
+                },
+                {
+                  "id": "U16.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "U16.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "U16.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Asking the customers (SA 505)"
+                },
+                {
+                  "id": "c2",
+                  "title": "What a debt is worth"
+                },
+                {
+                  "id": "c3",
+                  "title": "Cash and bank"
+                },
+                {
+                  "id": "c4",
+                  "title": "Investments and loans given"
+                },
+                {
+                  "id": "c5",
+                  "title": "Payables and borrowings"
+                },
+                {
+                  "id": "c6",
+                  "title": "Provisions and open claims"
+                },
+                {
+                  "id": "c7",
+                  "title": "Share capital, reserves and dividend"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 19,
+                "handwritten": 5,
+                "templates": 21
+              }
+            },
+            {
+              "id": "U17",
+              "title": "The audit report, and modified opinions",
+              "summary": "How an audit report differs from a certificate, what its parts hold and in what order, how to choose between a clean, a qualified, an adverse and a disclaimed opinion, how a modified report is worded, and what emphasis of matter, other matter, key audit matters and going concern do to the report.",
+              "order": 10,
+              "levels": [
+                {
+                  "id": "U17.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: one page that people read"
+                },
+                {
+                  "id": "U17.L02",
+                  "kind": "cards",
+                  "title": "Cards: opinions, paragraphs, signature"
+                },
+                {
+                  "id": "U17.L03",
+                  "kind": "recognition",
+                  "title": "Know the report"
+                },
+                {
+                  "id": "U17.L04",
+                  "kind": "practice",
+                  "title": "Sections and terms"
+                },
+                {
+                  "id": "U17.L05",
+                  "kind": "guided",
+                  "title": "Which opinion?"
+                },
+                {
+                  "id": "U17.L06",
+                  "kind": "medium",
+                  "title": "Added paragraphs and going concern"
+                },
+                {
+                  "id": "U17.L07",
+                  "kind": "medium",
+                  "title": "Opinions, wording and dates"
+                },
+                {
+                  "id": "U17.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "U17.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "U17.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Report and certificate"
+                },
+                {
+                  "id": "c2",
+                  "title": "The parts of the report"
+                },
+                {
+                  "id": "c3",
+                  "title": "Choosing the opinion"
+                },
+                {
+                  "id": "c4",
+                  "title": "Writing a modified report"
+                },
+                {
+                  "id": "c5",
+                  "title": "Emphasis, other matter, key audit matters"
+                },
+                {
+                  "id": "c6",
+                  "title": "Going concern, last year, annual report"
+                },
+                {
+                  "id": "c7",
+                  "title": "Signature, place, date and UDIN"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 20,
+                "handwritten": 5,
+                "templates": 20
+              }
+            },
+            {
+              "id": "U18",
+              "title": "Reporting under the Companies Act, and CARO",
+              "summary": "The questions that section 143 and rule 11 put to the auditor of every company, the companies to which CARO 2020 applies, what its clauses ask about assets, dues, loans, conduct and survival, and when such an answer changes the opinion on the accounts.",
+              "order": 11,
+              "levels": [
+                {
+                  "id": "U18.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: more than an opinion"
+                },
+                {
+                  "id": "U18.L02",
+                  "kind": "cards",
+                  "title": "Cards: section 143, rule 11, CARO"
+                },
+                {
+                  "id": "U18.L03",
+                  "kind": "recognition",
+                  "title": "Know the questions"
+                },
+                {
+                  "id": "U18.L04",
+                  "kind": "practice",
+                  "title": "Clauses of the Order"
+                },
+                {
+                  "id": "U18.L05",
+                  "kind": "guided",
+                  "title": "Which rule asks?"
+                },
+                {
+                  "id": "U18.L06",
+                  "kind": "medium",
+                  "title": "Cases under rule 11 and CARO"
+                },
+                {
+                  "id": "U18.L07",
+                  "kind": "medium",
+                  "title": "Conduct, survival, limits"
+                },
+                {
+                  "id": "U18.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "U18.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "U18.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "What section 143 asks"
+                },
+                {
+                  "id": "c2",
+                  "title": "What rule 11 adds"
+                },
+                {
+                  "id": "c3",
+                  "title": "To whom CARO 2020 applies"
+                },
+                {
+                  "id": "c4",
+                  "title": "CARO: assets and loans given"
+                },
+                {
+                  "id": "c5",
+                  "title": "CARO: dues and money raised"
+                },
+                {
+                  "id": "c6",
+                  "title": "CARO: conduct and survival"
+                },
+                {
+                  "id": "c7",
+                  "title": "What the answers mean for the report"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 18,
+                "handwritten": 5,
+                "templates": 21
+              }
+            },
+            {
+              "id": "U19",
+              "title": "Reporting on internal financial controls, and the NFRA",
+              "summary": "What the auditor says about internal financial controls under section 143(3)(i) and as at which date, how design and operation are tested, when a gap is a material weakness, which opinion follows, and what the National Financial Reporting Authority does: its tasks, the companies it covers, its penalties and appeals.",
+              "order": 12,
+              "levels": [
+                {
+                  "id": "U19.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: a second opinion, and a supervisor"
+                },
+                {
+                  "id": "U19.L02",
+                  "kind": "cards",
+                  "title": "Cards: controls and the NFRA"
+                },
+                {
+                  "id": "U19.L03",
+                  "kind": "recognition",
+                  "title": "Know the report and the terms"
+                },
+                {
+                  "id": "U19.L04",
+                  "kind": "practice",
+                  "title": "Controls, tasks and figures"
+                },
+                {
+                  "id": "U19.L05",
+                  "kind": "guided",
+                  "title": "Which opinion? Covered or not?"
+                },
+                {
+                  "id": "U19.L06",
+                  "kind": "medium",
+                  "title": "Testing and judging controls"
+                },
+                {
+                  "id": "U19.L07",
+                  "kind": "medium",
+                  "title": "The NFRA in practice"
+                },
+                {
+                  "id": "U19.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "U19.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "U19.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "The report on controls"
+                },
+                {
+                  "id": "c2",
+                  "title": "Design and operation"
+                },
+                {
+                  "id": "c3",
+                  "title": "Deficiency and material weakness"
+                },
+                {
+                  "id": "c4",
+                  "title": "Which opinion on controls"
+                },
+                {
+                  "id": "c5",
+                  "title": "What the NFRA is"
+                },
+                {
+                  "id": "c6",
+                  "title": "Whom the NFRA covers"
+                },
+                {
+                  "id": "c7",
+                  "title": "Investigation, penalty, appeal"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 20,
+                "handwritten": 5,
+                "templates": 19
+              }
+            }
+          ]
+        },
+        {
+          "id": "P10-M8",
+          "title": "Auditing of different types of undertakings",
+          "topics": [
+            {
+              "id": "U20",
+              "title": "Audit of schools, hospitals and hotels",
+              "summary": "How to test the income of a house that sells services: fees from the roll, ward and pharmacy income from registers and stocks, room income from occupancy. Then tied funds, grants and deposits, salaries and other expenses, assets, and what to report.",
+              "order": 1,
+              "levels": [
+                {
+                  "id": "U20.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: income that leaves no goods behind"
+                },
+                {
+                  "id": "U20.L02",
+                  "kind": "cards",
+                  "title": "Cards: school, hospital, hotel"
+                },
+                {
+                  "id": "U20.L03",
+                  "kind": "recognition",
+                  "title": "Papers, funds and tests"
+                },
+                {
+                  "id": "U20.L04",
+                  "kind": "practice",
+                  "title": "Registers and dangers"
+                },
+                {
+                  "id": "U20.L05",
+                  "kind": "guided",
+                  "title": "What should the income be?"
+                },
+                {
+                  "id": "U20.L06",
+                  "kind": "medium",
+                  "title": "Fees, spending and the front desk"
+                },
+                {
+                  "id": "U20.L07",
+                  "kind": "medium",
+                  "title": "Pharmacy and kitchen"
+                },
+                {
+                  "id": "U20.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "U20.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "U20.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Where the audit of an institution starts"
+                },
+                {
+                  "id": "c2",
+                  "title": "School fees, tested from the roll"
+                },
+                {
+                  "id": "c3",
+                  "title": "Funds, grants and deposits"
+                },
+                {
+                  "id": "c4",
+                  "title": "Expenses and assets"
+                },
+                {
+                  "id": "c5",
+                  "title": "Income of a hospital"
+                },
+                {
+                  "id": "c6",
+                  "title": "The rooms of a hotel"
+                },
+                {
+                  "id": "c7",
+                  "title": "Kitchen, banquets, staff and tickets"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 19,
+                "handwritten": 5,
+                "templates": 20
+              }
+            },
+            {
+              "id": "U21",
+              "title": "Audit of banks",
+              "summary": "The control system of a bank and its four kinds of audit, the approval of its auditors by the Reserve Bank, the main and the long form report, the examination of loans, their class, interest and provisions, and the balances with banks, branches and customers.",
+              "order": 2,
+              "levels": [
+                {
+                  "id": "U21.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: auditing a house full of money"
+                },
+                {
+                  "id": "U21.L02",
+                  "kind": "cards",
+                  "title": "Cards: auditors, loans, balances"
+                },
+                {
+                  "id": "U21.L03",
+                  "kind": "recognition",
+                  "title": "Controls, auditors and heads"
+                },
+                {
+                  "id": "U21.L04",
+                  "kind": "practice",
+                  "title": "Loans and their papers"
+                },
+                {
+                  "id": "U21.L05",
+                  "kind": "guided",
+                  "title": "Through a loan file"
+                },
+                {
+                  "id": "U21.L06",
+                  "kind": "medium",
+                  "title": "Firms, reports and evidence"
+                },
+                {
+                  "id": "U21.L07",
+                  "kind": "medium",
+                  "title": "Interest and open entries"
+                },
+                {
+                  "id": "U21.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "U21.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "U21.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Control in a bank and its many audits"
+                },
+                {
+                  "id": "c2",
+                  "title": "Who appoints the auditors"
+                },
+                {
+                  "id": "c3",
+                  "title": "Reports of the bank auditor"
+                },
+                {
+                  "id": "c4",
+                  "title": "Advances: what to examine"
+                },
+                {
+                  "id": "c5",
+                  "title": "Does the loan perform?"
+                },
+                {
+                  "id": "c6",
+                  "title": "Interest and provisions"
+                },
+                {
+                  "id": "c7",
+                  "title": "Balances, branches and bills"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 22,
+                "handwritten": 5,
+                "templates": 19
+              }
+            },
+            {
+              "id": "U22",
+              "title": "Audit of co-operative societies and local bodies",
+              "summary": "Which law applies to a society and who audits it, its special rules on shares, loans and investments, overdue debts, reserves and surplus. Then panchayats and municipalities: who audits them, regularity, propriety and performance, and the audit of taxes, grants and works.",
+              "order": 3,
+              "levels": [
+                {
+                  "id": "U22.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: the money of many"
+                },
+                {
+                  "id": "U22.L02",
+                  "kind": "cards",
+                  "title": "Cards: societies and towns"
+                },
+                {
+                  "id": "U22.L03",
+                  "kind": "recognition",
+                  "title": "Laws, levels and rules"
+                },
+                {
+                  "id": "U22.L04",
+                  "kind": "practice",
+                  "title": "Kinds of audit and checks"
+                },
+                {
+                  "id": "U22.L05",
+                  "kind": "guided",
+                  "title": "Limits and provisions"
+                },
+                {
+                  "id": "U22.L06",
+                  "kind": "medium",
+                  "title": "Surplus and the three Es"
+                },
+                {
+                  "id": "U22.L07",
+                  "kind": "medium",
+                  "title": "Tax and overdue loans"
+                },
+                {
+                  "id": "U22.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "U22.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "U22.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "A society, its law and its auditor"
+                },
+                {
+                  "id": "c2",
+                  "title": "Special rules of a society"
+                },
+                {
+                  "id": "c3",
+                  "title": "Overdue debts and values"
+                },
+                {
+                  "id": "c4",
+                  "title": "Surplus and reserves"
+                },
+                {
+                  "id": "c5",
+                  "title": "Local bodies and who audits them"
+                },
+                {
+                  "id": "c6",
+                  "title": "Kinds of public audit"
+                },
+                {
+                  "id": "c7",
+                  "title": "Taxes, grants and works of a town"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 22,
+                "handwritten": 5,
+                "templates": 18
+              }
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "P11",

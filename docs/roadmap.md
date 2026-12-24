@@ -27,7 +27,8 @@ Order of work, not promised dates. A box is ticked when the work is on `main` an
 - [x] Mock for an Intermediate paper: 15 multiple-choice questions, then five of seven written questions, in three hours
 
 ## Phase 4: Intermediate complete
-- [ ] Papers 10 and 9
+- [x] Paper 10 Corporate Accounting and Auditing: 46 topics, each with written questions for the Answer Desk
+- [ ] Paper 9 Operations Management and Strategic Management
 - [ ] Papers 5 and 7, after the institute's June 2027 circular
 
 ## Phase 5: Final
