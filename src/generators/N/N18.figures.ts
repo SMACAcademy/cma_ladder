@@ -467,6 +467,10 @@ const mix = computedTextTemplate({
     const d = Math.round((m1 - m0) * 10) / 10;
     if (Math.abs(d) < 1) return null;
     const say = (x: number) => `${x > 0 ? 'Up' : 'Down'} by ${toDecimals(Math.abs(x), 1)} points`;
+    // What the better margins bring with the old shares, and what the new shares bring on top.
+    const better = of(high + upH, low + upL, s0) - m0;
+    const shift = m1 - m0 - better;
+    const moved = `from ${s0}% to ${s1}% of sales`;
     const amount = (size: number, share: number) => count((size * share) / 100);
     return {
       text: `${firm} sells own brands and other brands. The report is proud: “The margin has risen in both lines.” How has the margin of the whole firm changed, in percentage points?`,
@@ -474,7 +478,7 @@ const mix = computedTextTemplate({
       conventions: ['One decimal place.'],
       hints: ['Work out the profit of the whole firm in both years.'],
       working: [{ title: 'Last year', text: `(${amount(sizes[0], s0)} × ${high}% + ${amount(sizes[0], 100 - s0)} × ${low}%) ÷ ${count(sizes[0])} = ${plain(m0)}%` }, { title: 'This year', text: `(${amount(sizes[1], s1)} × ${high + upH}% + ${amount(sizes[1], 100 - s1)} × ${low + upL}%) ÷ ${count(sizes[1])} = ${plain(m1)}%` }],
-      explanation: `${say(d)}: from ${plain(m0)}% to ${plain(m1)}%. ${d < 0 ? `Both lines are better, and yet the firm is worse, as the share of own brands with their high margin fell from ${s0}% to ${s1}% of sales.` : `Most of the rise does not come from better margins but from the mix: own brands went from ${s0}% to ${s1}% of sales.`} Look at the parts and at their weights.`,
+      explanation: `${say(d)}: from ${plain(m0)}% to ${plain(m1)}%. ${d < 0 ? `Both lines are better, and yet the firm is worse, as the share of own brands with their high margin fell ${moved}.` : shift < 0 ? `The better margins count for more than the mix here: the share of own brands with their high margin fell ${moved}, and this took ${toDecimals(-shift, 1)} points away.` : `The better margins alone would have brought ${toDecimals(better, 1)} points. The other ${toDecimals(shift, 1)} come from the mix: own brands with their high margin went ${moved}.`} Look at the parts and at their weights.`,
       correct: say(d),
       errors: [
         err(say((upH + upL) / 2), 'Took the average of both rises.', 'The weights of the two lines have changed as well.', true),

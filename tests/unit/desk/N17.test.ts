@@ -40,6 +40,9 @@ describe('worked by hand from the printed figures', () => {
       const worst = Math.max(...left.map(Math.abs));
       expect(said).toBe(offer < c.worth! ? 'Leave P' : offer / rate - c.hours! > worst ? 'Take P' : 'Take P, but the gain is not safe');
       seen.add(said);
+      // At the tie, P is worth just as much as other work, so it pays only below it.
+      if (said === 'Leave P') expect(all(s)).toContain(`At ${offer / rate} hours, both would bring the same. P is worth taking only if it takes fewer`);
+      expect(s.prompt.text).not.toMatch(/ 1 (rooms|floors|walls|doors|trees|hedges|costumes|masks)/);
       const [, far = '', near = ''] = /\*\*Q:\*\* .+ with (\d+) \D+ and (\d+) /.exec(s.prompt.text)!;
       expect(Number(far)).toBeGreaterThan(2 * Math.max(...x));
       expect(Number(near) >= Math.min(...z) && Number(near) <= Math.max(...z)).toBe(true);
@@ -132,5 +135,7 @@ describe('worked by hand from the printed figures', () => {
       for (const f of facts) expect(told).toContain(f);
     });
     expect(kinds.size).toBe(12);
+    // A series that turns two weeks earlier cannot forecast a whole year.
+    sweep(unit(5), (s) => expect(s.prompt.text).not.toContain('in the coming year'));
   });
 });

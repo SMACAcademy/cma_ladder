@@ -55,6 +55,25 @@ describe('N18 tools for data analytics: templates', () => {
     for (const id of ['mix', 'line']) expect(seen[id]!.size).toBe(2);
   });
 
+  it('both better: the explanation says truly what the margins and what the mix have done', () => {
+    const kinds = new Set<string>();
+    for (let seed = 1; seed <= 300; seed++) {
+      const q = build<McqQuestion>(templates, 'N18.both-better-and-all-worse', seed);
+      const [a, m, b, n] = [1, 2, 3, 4].map((i) => col(q, i)) as [number[], number[], number[], number[]];
+      const of = (s: number[], g: number[]) => (s[0]! * g[0]! + s[1]! * g[1]!) / sum(s);
+      const margins = of(a, n) - of(a, m);
+      const mix = of(b, n) - of(a, n);
+      const said = q.explanation;
+      const kind = said.includes('the firm is worse') ? 'worse' : said.includes('points away') ? 'against' : 'with';
+      kinds.add(kind);
+      expect(kind).toBe(margins + mix < 0 ? 'worse' : mix < 0 ? 'against' : 'with');
+      if (kind === 'with') expect(said).toContain(`alone would have brought ${toDecimals(margins, 1)} points. The other ${toDecimals(mix, 1)} come`);
+      if (kind === 'against') expect(said).toContain(`took ${toDecimals(-mix, 1)} points away`);
+    }
+    // The mix seldom loses against the margins, so this case need not come up.
+    expect(kinds.size).toBeGreaterThanOrEqual(2);
+  });
+
   it('a question that names programs says of when', () => {
     for (let seed = 1; seed <= 50; seed++) expect(build(templates, 'N18.match-the-programs', seed).prompt.text).toContain('December 2026');
   });

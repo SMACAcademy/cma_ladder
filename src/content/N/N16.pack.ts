@@ -213,7 +213,7 @@ const cards = [
   card('c5', 'Weak point of simple averages for the season', 'Growth within the year stays in the indices, so the last quarters look too strong.', '88, 96, 104, 112 for table salt.', 'Using them for a firm that grows fast.'),
   card('c6', 'Taking the season out', 'Multiplicative: divide by the index. Additive: take the amount off with its sign.', '188 − (−50) = 238.', 'Multiplying by the index.'),
   card('c6', 'Real growth between two quarters', 'Take out the season first, then the rise in prices. What is left is quantity.', 'Without the season + 15.5%, prices + 5%: quantity + 10%.', 'Taking 5% off 15.5%.'),
-  card('c7', 'Mean absolute percentage error', 'Average of |actual − forecast| ÷ actual.', '20%, 12%, 4%, 20%: 14%.', 'Dividing by the forecast.'),
+  card('c7', 'Mean absolute percentage error', 'Average of |actual − forecast| ÷ actual. It cannot be found if an actual figure is nil.', '20%, 12%, 4%, 20%: 14%.', 'Dividing by the forecast.'),
   card('c7', 'Errors that all point one way', 'The method leans. A reserve does not cure it: look for a new trend or season.', '− 6%, − 9%, − 13%.', 'Calling three equal signs bad luck.'),
 ];
 
@@ -272,7 +272,7 @@ const written: WrittenQuestion[] = [
     choices: [
       'Business grew by 12.5%',
       ['Business fell by 44%, as reported', 'Compared two months with different seasons.', 'August usually brings half as many guests as May. Here it brought more than half.', 'key'],
-      ['Business fell by 6%', 'Took 50% off for the season instead of dividing.', 'The two indices are factors. Each month is divided by its own.'],
+      ['Business grew by 6%', 'Took a fall of 50% for the season off the fall of 44%.', 'The two indices are factors. Each month is divided by its own.'],
       ['Business did not change', 'Expected the season to explain all of the fall.', 'With the season alone, August would have had 320 guests. It had 360.'],
     ],
   },

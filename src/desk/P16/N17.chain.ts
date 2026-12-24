@@ -9,8 +9,8 @@ import { at, column, drawUntil, grab, plainCheck } from './N17.kit';
 const GROUPS = [
   { firm: 'Ketan Group', a: 'power station', b: 'steelworks', A: 'Power', B: 'Steel' },
   { firm: 'Damini Group', a: 'coal mine', b: 'cement works', A: 'Coal', B: 'Cement' },
-  { firm: 'Chandana Group', a: 'gas plant', b: 'glassworks', A: 'Gas', B: 'Glass' },
-  { firm: 'Radhika Group', a: 'dye works', b: 'cloth mill', A: 'Dyes', B: 'Cloth' },
+  { firm: 'Chandana Group', a: 'gas plant', b: 'chemical works', A: 'Gas', B: 'Chemicals' },
+  { firm: 'Radhika Group', a: 'oil refinery', b: 'machine works', A: 'Fuel', B: 'Machines' },
 ] as const;
 const ten = (tenths: number) => toDecimals(tenths / 10, 1);
 const whole = (...xs: number[]) => xs.every((x) => Math.abs(x - Math.round(x)) < 1e-7);

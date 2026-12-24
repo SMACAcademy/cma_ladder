@@ -52,6 +52,10 @@ describe('worked by hand from the printed figures', () => {
       const [, word = '', shown = ''] = /shows a (profit|loss) of ₹ ([\d,]+)/.exec(s.prompt.text)!;
       const says = dash[b]! * (1 - goods[1]) - shared;
       expect(Math.abs((word === 'profit' ? 1 : -1) * num(shown) - says)).toBeLessThan(1.01);
+      // The answer rebuilds the figure of the dashboard step by step.
+      const [, g = '', h = '', f = ''] = /of this is ₹ [\d,]+\. ([\d,]+) − ([\d,]+) = (−?[\d,]+), which is the/.exec(all(s))!;
+      expect(num(g) - num(h)).toBe(num(f));
+      expect(num(f)).toBe((word === 'profit' ? 1 : -1) * num(shown));
       const keep = left[1] > 0;
       expect(all(s).includes(`**Keep ${b}.**`)).toBe(keep);
       expect(all(s).includes('the opposite decision')).toBe(says > 0 !== keep);
@@ -114,5 +118,6 @@ describe('worked by hand from the printed figures', () => {
     expect([(500 - 200) / 200, (12360 - 12000) / 12000]).toEqual([1.5, 0.03]);
     expect(sum([92]) / 500).toBeCloseTo(0.184, 9);
     expect((1 + 5) / 2).toBe(3);
+    expect([2 / (5 * 2), Math.round((100 * 40) / (60 * 12)) / 100]).toEqual([0.2, 0.06]);
   });
 });

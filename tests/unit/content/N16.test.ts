@@ -78,4 +78,12 @@ describe('N16 forecasting and time series: templates', () => {
     expect(new Set(seeds.map((s) => answerOf(build(templates, 'N16.adding-or-multiplying', s)).slice(0, 8))).size).toBe(2);
     expect(new Set(seeds.map((s) => answerOf(build(templates, 'N16.which-curve-for-the-trend', s)))).size).toBe(4);
   });
+
+  it('resort: the wrong option that sets the season off in points has the right sign', () => {
+    const q = pack.handwritten.find((h) => h.prompt.text.includes('Guests down by 44%')) as McqQuestion;
+    const fall = (100 * (360 - 640)) / 640;
+    const season = (100 * (80 - 160)) / 160;
+    expect(Math.round(fall - season)).toBe(6);
+    expect(q.options.map((o) => o.text)).toContain('Business grew by 6%');
+  });
 });

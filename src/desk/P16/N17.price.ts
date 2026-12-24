@@ -55,7 +55,8 @@ function build(rng: Rng): DeskSheet | null {
   const offer = even * rate;
   const worth = hours * rate;
   const far = rng.step(Math.max(...x1) * 3, Math.max(...x1) * 5, 5);
-  const inside = rng.int(Math.min(...x2), Math.max(...x2));
+  // At least two, for the plural in the request.
+  const inside = rng.int(Math.max(2, Math.min(...x2)), Math.max(...x2));
   const farHours = b0 + b1 * far + b2 * inside;
   const verdict = gap < 0 ? 'no' : gap > worst ? 'yes' : 'thin';
   const d1 = x1.map((x) => x - m1);
@@ -96,7 +97,7 @@ function build(rng: Rng): DeskSheet | null {
         ].join('\n'),
       },
       {
-        text: `**(b) In words**\nEach ${k.job} takes ${b0} hours for things like ${k.fixed}, whatever its size. One more ${k.one[0]} takes ${b1} hours, if the ${k.many[1]} stay the same. One more ${k.one[1]} takes ${b2} hours, if the ${k.many[0]} stay the same.\nThe line on the ${k.many[0]} alone gives ${toDecimals(alone, 2)} hours, because in these six ${k.jobs}, ${together ? `more ${k.many[0]} went with more ${k.many[1]}. The ${k.many[0]} are charged with a part of the work for the ${k.many[1]}` : `more ${k.many[0]} went with fewer ${k.many[1]}. The work that was saved on the ${k.many[1]} is credited to the ${k.many[0]}`}.`,
+        text: `**(b) In words**\nThe ${b0} hours are the part that does not depend on the two causes. They may stand for ${k.fixed}, but the table has no ${k.job} without any ${k.many[0]}, so this is not proved. One more ${k.one[0]} takes ${b1} hours, if the ${k.many[1]} stay the same. One more ${k.one[1]} takes ${b2} hours, if the ${k.many[0]} stay the same.\nThe line on the ${k.many[0]} alone gives ${toDecimals(alone, 2)} hours, because in these six ${k.jobs}, ${together ? `more ${k.many[0]} went with more ${k.many[1]}. The ${k.many[0]} are charged with a part of the work for the ${k.many[1]}` : `more ${k.many[0]} went with fewer ${k.many[1]}. The work that was saved on the ${k.many[1]} is credited to the ${k.many[0]}`}.`,
       },
       {
         text: '**(c) Fit**',
@@ -104,10 +105,10 @@ function build(rng: Rng): DeskSheet | null {
       },
       { text: `The squared deviations of the hours add up to ${num(fit.total)}. r² = 1 − ${fit.left} ÷ ${num(fit.total)} = **${toDecimals(100 * fit.share, 1)}%**. The two causes explain this share of the variation in the six ${k.jobs}. The worst residual is ${worst} hours.` },
       {
-        text: `**(d) Request P**\nHours: ${b0} + ${b1} × ${p1} + ${b2} × ${p2} = **${hours}**. Other customers would pay ${hours} × ${inr(rate)} = **${inr(worth)}** for them. The offer is ${inr(offer)}, which pays for ${inr(offer)} ÷ ${inr(rate)} = **${even} hours**.\n${
-          verdict === 'yes' ? `**Take P.** It brings ${inr(offer - worth)} more than the same hours elsewhere. The answer changes only if P takes more than ${even} hours, ${gap} above the forecast. In the six old ${k.jobs}, the equation was never wrong by more than ${worst} hours, so there is room.`
+        text: `**(d) Request P**\nHours: ${b0} + ${b1} × ${p1} + ${b2} × ${p2} = **${hours}**. Both causes lie inside the data. Other customers would pay ${hours} × ${inr(rate)} = **${inr(worth)}** for them. The offer is ${inr(offer)}, which pays for ${inr(offer)} ÷ ${inr(rate)} = **${even} hours**.\n${
+          verdict === 'yes' ? `**Take P.** It brings ${inr(offer - worth)} more than the same hours elsewhere. The answer changes only if P takes more than ${even} hours, ${gap} above the forecast. In the six old ${k.jobs}, the equation was never wrong by more than ${worst} hours, so there is room. A new ${k.job} can still miss by more than the six from which the equation was made.`
           : verdict === 'thin' ? `**Take P, but the gain is not safe.** By the forecast, it brings ${inr(offer - worth)} more than the same hours elsewhere. If P takes more than ${even} hours, ${gap} above the forecast, it is worse than other work. The equation has been wrong by up to ${worst} hours before, so the firm should look at the place first if it can.`
-          : `**Leave P.** The same hours bring ${inr(worth - offer)} more elsewhere. P would be worth taking only if it took ${even} hours or fewer, that is ${-gap} below the forecast. ${-gap > worst ? `In the six old ${k.jobs}, the equation was never wrong by more than ${worst} hours` : `The equation has been wrong by up to ${worst} hours before, so this can happen, but nothing speaks for it`}.`}`,
+          : `**Leave P.** The same hours bring ${inr(worth - offer)} more elsewhere. At ${even} hours, both would bring the same. P is worth taking only if it takes fewer, that is, more than ${-gap} below the forecast. ${-gap >= worst ? `In the six old ${k.jobs}, the equation was never wrong by more than ${worst} hours` : `The equation has been wrong by up to ${worst} hours before, so this can happen, but nothing speaks for it`}.`}`,
       },
       {
         text: `**(e) Request Q**\nThe equation gives ${b0} + ${b1} × ${far} + ${b2} × ${inside} = ${num(farHours)} hours, or ${num(farHours)} × ${inr(rate)} = **${inr(farHours * rate)}**.\nThis price has no ground under it. The six ${k.jobs} had ${Math.min(...x1)} to ${Math.max(...x1)} ${k.many[0]}, and Q has ${far}. The number of ${k.many[1]} is within the data, but one cause outside is enough. In work of this size, people may get quicker, or they may stand in each other’s way. The equation cannot know. **The firm should not promise a fixed price for Q.** It can offer to bill the hours at ${inr(rate)}, or do a first part of the work, measure its hours and then name a price for the rest.`,

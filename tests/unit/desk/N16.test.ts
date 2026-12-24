@@ -45,8 +45,18 @@ describe('worked by hand from the printed figures', () => {
       const costs = Array.from({ length: short + 1 }, (_, n) => (n > 0 ? rent + n * keep : 0) + (short - n) * over);
       expect([c.extra, c.store]).toEqual([costs[0], costs[short]]);
       expect(Math.min(...costs)).toBe(Math.min(c.extra!, c.store!));
-      const even = num(/= \*\*([\d,]+)\*\* [^*]+\. With more than this/.exec(all(s))![1]!);
+      const [, tie = '', first = ''] = /= \*\*([\d,]+)\*\* [^*]+\. At this number, both plans cost the same\. From \*\*([\d,]+)\*\* on/.exec(all(s))!;
+      const even = num(tie);
       expect(rent + even * keep).toBe(even * over);
+      // The store is cheaper from the next whole number on, not at the tie itself.
+      expect(num(first)).toBe(even + 1);
+      expect(rent + num(first) * keep).toBeLessThan(num(first) * over);
+      // Nobody can look back at a quarter of the new year before April.
+      const renting = c.store! < c.extra!;
+      const advice = s.answer.at(-1)!.text;
+      expect(advice.includes('before any quarter of')).toBe(renting && p === 1);
+      if (renting && p > 1) expect(advice).toContain('and correct it before the store is rented');
+      if (!renting) expect(advice).toMatch(/sales from April on with the forecast and correct it before \D+ begins/);
       seen.add(c.store! < c.extra!);
       expect(all(s).includes('Rent the store and make')).toBe(c.store! < c.extra!);
     });
@@ -72,7 +82,7 @@ describe('worked by hand from the printed figures', () => {
       expect(c.need! * each).toBeGreaterThanOrEqual(c.next!);
       const extra = Math.max(0, c.need! - staff);
       more.push(extra);
-      expect(all(s).includes('**Nobody more is needed**')).toBe(extra === 0);
+      expect(all(s).includes(`**The ${staff} `)).toBe(extra === 0);
       if (extra > 0) expect(all(s)).toContain(`needs **${extra} more**`);
       // The real change, once the season is out.
       const real = Math.round((100 * y[7]!) / idx[3]!) - Math.round((100 * y[6]!) / idx[2]!);
@@ -124,6 +134,7 @@ describe('worked by hand from the printed figures', () => {
       expect(Math.abs(n2 - n1)).toBe(read(s, /(?:rose|fell) by ([\d,]+) units/));
       const note = /A note in the file says: (“[^”]+”)/.exec(s.prompt.text)![1]!;
       expect(all(s)).toContain(note);
+      if (n2 < n1) expect(all(s).includes('weaker as well')).toBe(w2 / s2 < w1 / s1);
     });
     expect(seen.size).toBe(2);
   });

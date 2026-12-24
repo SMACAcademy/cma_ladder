@@ -63,4 +63,24 @@ describe('N17 regression and other models: templates', () => {
     }
     expect(seen.size).toBe(4);
   });
+
+  it('a week has seven days, and the two clerks begin with sizes that go together', () => {
+    for (let seed = 1; seed <= 200; seed++) {
+      const q = build<McqQuestion>(templates, 'N17.which-plan-lies-outside-the-data', seed);
+      expect(q.prompt.text).toContain('certainly');
+      if (rows(q)[1]![0]!.includes('rainy days')) for (const o of q.options) expect(Number(/x₂ = (\d+)/.exec(o.text)![1])).toBeLessThanOrEqual(7);
+      const c = build<McqQuestion>(templates, 'N17.two-clerks-two-starts', seed);
+      expect(find(c, /other with ([\d,]+)/) / find(c, /forecast of ([\d,]+)/)).toBeLessThan(2.5);
+    }
+  });
+
+  it('two measures: in a split, the model with the smaller sum has the worst week', () => {
+    for (let seed = 1; seed <= 300; seed++) {
+      const q = build<McqQuestion>(templates, 'N17.two-measures-two-models', seed);
+      const m = /Model ([AB]) has no miss of that size/.exec(q.explanation);
+      if (!m) continue;
+      const top = [1, 2].map((i) => Math.max(...col(q, i).map(Math.abs))) as [number, number];
+      expect(top[m[1] === 'A' ? 0 : 1]).toBeLessThan(top[m[1] === 'A' ? 1 : 0]);
+    }
+  });
 });

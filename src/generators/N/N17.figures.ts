@@ -211,20 +211,30 @@ const slope = figureTemplate({
 
 // ---------------------------------------------------------------- c3 and c4: how good, and how far
 
+/** Twelve cases each, with sums of squares that fit the size of the result. */
+const SPREADS: readonly { firm: string; x: string; y: string; all: [number, number, number] }[] = [
+  { firm: 'Tejal Couriers', x: 'parcels', y: 'minutes of a delivery tour', all: [600, 4000, 20] },
+  { firm: 'Rutuja Rentals', x: 'bookings', y: 'hours of cleaning in a week', all: [200, 1500, 10] },
+  { firm: 'Vihaan Bakers', x: 'trays of bread', y: 'kilograms of flour used in a day', all: [300, 2400, 20] },
+  { firm: 'Mokshada Dairy', x: 'cows', y: 'litres of milk in a day', all: [800, 5000, 20] },
+  { firm: 'Harshita Prints', x: 'colours', y: 'sheets of waste paper for an order', all: [400, 3000, 20] },
+  { firm: 'Ishanya Lifts', x: 'stops', y: 'hours of a repair', all: [100, 900, 10] },
+];
+
 const share = figureTemplate({
   id: 'N17.share-that-is-explained',
   conceptId: 'c3',
   difficulty: 'medium',
   format: PERCENT,
   build(rng) {
-    const k = rng.pick(LINES);
-    const all = rng.step(400, 5000, 20);
+    const k = rng.pick(SPREADS);
+    const all = rng.step(...k.all);
     const pc = rng.int(28, 94);
     const left = Math.round((all * (100 - pc)) / 100);
     const r2 = 100 * (1 - left / all);
     if (Math.abs(r2 - 50) < 3) return null;
     return {
-      text: `${k.firm} explains the ${k.y} by the number of ${k.x}. The squared distances of all cases from their average add up to ${count(all)}. The squared residuals of the fitted line add up to ${count(left)}. Which share of the variation does the line explain?`,
+      text: `${k.firm} explains the ${k.y} by the number of ${k.x}. The squared distances of its twelve cases from their average add up to ${count(all)}. The squared residuals of the fitted line add up to ${count(left)}. Which share of the variation does the line explain?`,
       hints: ['What do the residuals stand for: the part that is explained, or the part that is left?'],
       working: [{ title: 'Left over', text: `${count(left)} ÷ ${count(all)} = ${toDecimals((100 * left) / all, 2)}%` }, { title: 'Explained', text: `100% − ${toDecimals((100 * left) / all, 2)}% = ${toDecimals(r2, 2)}%` }],
       explanation: `The line leaves ${toDecimals((100 * left) / all, 2)}% of the variation unexplained, so it explains ${toDecimals(r2, 2)}%. This is r², the coefficient of determination.`,
@@ -251,13 +261,14 @@ const outside = computedTextTemplate({
     const first = rng.bool();
     const pct = c2.name === 'discount in per cent';
     const over1 = c1.high + Math.max(1, Math.round(w1 * 0.15));
-    const over2 = Math.min(c2.high + Math.max(1, Math.round(w2 * 0.25)), 100);
+    // A week has only seven days.
+    const over2 = Math.min(c2.high + Math.max(1, Math.round(w2 * 0.25)), c2.name === 'rainy days' ? 7 : 100);
     const mid1 = c1.low + Math.round(w1 * (rng.int(35, 65) / 100));
     const mid2 = c2.low + Math.round(w2 * (rng.int(35, 65) / 100));
     const show = (a: number, b: number) => `x₁ = ${a} and x₂ = ${b}`;
     const right = first ? show(over1, mid2) : show(mid1, over2);
     return {
-      text: `${f.s.firm} has fitted this equation to the ${f.s.result}: ${planeText(f)}. The table shows which values the two causes had in the data. For which plan would the forecast be an extrapolation?`,
+      text: `${f.s.firm} has fitted this equation to the ${f.s.result}: ${planeText(f)}. The table shows which values the two causes had in the data. For which plan would the forecast certainly be an extrapolation?`,
       tables: [table(['Cause', 'Lowest', 'Highest'], [[`x₁: ${c1.name}`, String(c1.low), String(c1.high)], [`x₂: ${c2.name}`, String(c2.low), String(c2.high)]])],
       hints: ['Test each of the two causes on its own range.'],
       working: [{ title: 'Ranges', text: `x₁ from ${c1.low} to ${c1.high}, x₂ from ${c2.low} to ${c2.high}` }, { title: 'Outside', text: first ? `x₁ = ${over1} is above ${c1.high}` : `x₂ = ${over2} is above ${c2.high}` }],
@@ -285,7 +296,7 @@ const nil = figureTemplate({
   difficulty: 'medium',
   format: RUPEES,
   build(rng) {
-    const goods = rng.pick([['Kanaka Combs', 'combs'], ['Mihika Mats', 'floor mats'], ['Shailaja Shoes', 'pairs of sandals'], ['Ratnadeep Torches', 'torches']] as const);
+    const goods = rng.pick([['Kanaka Combs', 'sandalwood combs'], ['Mihika Mats', 'floor mats'], ['Shailaja Shoes', 'pairs of sandals'], ['Ratnadeep Torches', 'torches']] as const);
     const [b, zero] = [rng.int(4, 15), rng.step(240, 600, 10)];
     const a = b * zero;
     const [low, high] = [Math.round((zero * 0.4) / 10) * 10, Math.round((zero * 0.65) / 10) * 10];
@@ -356,7 +367,8 @@ const start = figureTemplate({
     const [a, n] = [rng.pick([0.2, 0.3, 0.4, 0.5]), rng.int(2, 4)];
     const gap = rng.step(200, 1000, 100) * (a === 0.3 ? 10 : n === 4 ? 5 : 1);
     const answer = gap * (1 - a) ** n;
-    const low = rng.step(1000, 4000, 100);
+    // The two starts must be sizes that two people could both have in mind.
+    const low = 1000 + Math.round((gap * rng.int(8, 25)) / 1000) * 100;
     if (Math.abs(answer - Math.round(answer)) > 1e-9 || answer < 10) return null;
     const months = ['', '', 'two', 'three', 'four'][n];
     return {
@@ -472,7 +484,9 @@ const measures = computedTextTemplate({
   difficulty: 'complex',
   build(rng) {
     const want = rng.pick([0, 1, 2, 2, 3, 3]);
-    const x = pairOfModels(rng, (a, b) => verdict(a, b) === want && Math.abs(abs(a) - abs(b)) >= 5 && Math.abs(sq(a) - sq(b)) >= 40);
+    // In a split, the model with the smaller sum has the worst single week. The explanation rests on this.
+    const top = (e: readonly number[]) => Math.max(...e.map(Math.abs));
+    const x = pairOfModels(rng, (a, b) => verdict(a, b) === want && (want < 2 || (want === 2 ? top(a) > top(b) : top(b) > top(a))) && Math.abs(abs(a) - abs(b)) >= 5 && Math.abs(sq(a) - sq(b)) >= 40);
     if (!x) return null;
     const { a, b } = x;
     const split = want >= 2;
@@ -587,14 +601,21 @@ const tested = computedTextTemplate({
 // ---------------------------------------------------------------- c7: input and output
 
 const TAKES = 'Each figure in the table stays the same at any level of output.';
+/** Goods, and industries that really use much of them. */
+const NEEDED = [
+  ['coal', ['Power', 'Steel', 'Cement', 'Paper']],
+  ['power', ['Railways', 'Chemicals', 'Aluminium', 'Textiles']],
+  ['steel', ['Ship building', 'Vehicles', 'House building', 'Machines']],
+  ['cement', ['House building', 'Road building', 'Dams and canals', 'Concrete pipes']],
+] as const;
 const needs = figureTemplate({
   id: 'N17.output-that-others-need',
   conceptId: 'c7',
   difficulty: 'easy',
   format: COUNT,
   build(rng) {
-    const good = rng.pick(['coal', 'steel', 'power', 'cement']);
-    const users = rng.shuffle(['Railways', 'Paper', 'Ship building', 'Chemicals', 'House building']).slice(0, 3);
+    const [good, takers] = rng.pick(NEEDED);
+    const users = rng.shuffle([...takers]).slice(0, 3);
     const k = users.map(() => rng.step(5, 35, 5));
     const out = users.map(() => rng.step(200, 900, 20));
     const home = rng.step(40, 240, 10);
@@ -602,15 +623,15 @@ const needs = figureTemplate({
     const answer = total(used) + home;
     if (new Set(k).size < 3) return null;
     return {
-      text: `An input–output model of a region shows how much ${good} three industries need for each ₹ 100 of their own output. Households buy ${good} for ₹ ${home} crore. How much ${good} must be produced in all, in ₹ crore?`,
+      text: `An input–output model of a region shows how much ${good} three industries need for each ₹ 100 of their own output. Buyers outside these industries take ${good} for ₹ ${home} crore. How much ${good} must be produced in all, in ₹ crore?`,
       tables: [table(['Industry', `${cap(good)} for ₹ 100 of output (₹)`, 'Planned output (₹ crore)'], users.map((u, i) => [u, String(at(k, i)), count(at(out, i))]))],
-      conventions: [TAKES],
+      conventions: [TAKES, `Nobody else needs ${good}, and making it takes none of it.`],
       hints: ['How much does each industry take? Who else wants some?'],
       working: [{ title: 'Taken by the industries', text: used.map((u, i) => `${at(k, i)}% × ${count(at(out, i))} = ${plain(u)}`).join('; ') }, { title: 'In all', text: `${used.map((u) => plain(u)).join(' + ')} + ${home} = ${plain(answer)}` }],
-      explanation: `The industries take ₹ ${plain(total(used))} crore as an input, and households want ₹ ${home} crore as final demand. Together, this is ₹ ${plain(answer)} crore.`,
+      explanation: `The industries take ₹ ${plain(total(used))} crore as an input, and the other buyers want ₹ ${home} crore as final demand. Together, this is ₹ ${plain(answer)} crore.`,
       answer,
       errors: [
-        err(total(used), 'Left out the households.', 'Final demand comes on top of what other industries use up.', true),
+        err(total(used), 'Left out the other buyers.', 'Final demand comes on top of what other industries use up.', true),
         err(home, 'Counted the final demand only.', `Most of the ${good} goes into other goods.`),
         err((total(k) * total(out)) / 300 + home, 'Used average figures for all three industries.', 'Each industry has its own need. The larger ones count for more.'),
         err(total(out) + home, 'Added the outputs of the users.', `Only a part of each output is ${good}.`),

@@ -9,8 +9,8 @@ import { at, column, drawUntil, grab, plainCheck, rupeeCheck, sg, total } from '
 const SHOPS = [
   { firm: 'Hansika Flowers', goods: 'bunches of roses', short: 'bunches', one: 'bunch', left: 'A bunch that is not sold by Saturday is thrown away.' },
   { firm: 'Kuhu Bakes', goods: 'plum cakes', short: 'cakes', one: 'cake', left: 'A cake that is not sold by Saturday is given away.' },
-  { firm: 'Basanti Sweets', goods: 'boxes of milk sweets', short: 'boxes', one: 'box', left: 'A box that is not sold by Saturday is thrown away.' },
-  { firm: 'Rupali Fish Counter', goods: 'trays of fresh fish', short: 'trays', one: 'tray', left: 'A tray that is not sold by Saturday is thrown away.' },
+  { firm: 'Basanti Sweets', goods: 'boxes of sweets', short: 'boxes', one: 'box', left: 'A box that is not sold by Saturday is thrown away.' },
+  { firm: 'Rupali Fish Counter', goods: 'trays of smoked fish', short: 'trays', one: 'tray', left: 'A tray that is not sold by Saturday is thrown away.' },
 ] as const;
 const plus = (n: number) => Math.max(0, n);
 
@@ -83,7 +83,7 @@ function build(rng: Rng): DeskSheet | null {
       },
       {
         text: `**(e) Advice**\nUse constant **${name}** ${add ? `and follow the assistant` : `and order without the extra ${k.short}`}. ${add
-          ? (margin > cost ? `A missing ${k.one} costs more than one left over, so it pays to order more than the forecast.` : `The forecasts of ${name} were too low on the whole in these weeks, so the extra ${k.short} were sold often enough, although each one left over costs more than a lost margin.`)
+          ? (margin > cost ? `A missing ${k.one} costs more than one left over, and in these weeks, it would have paid to order more than the forecast.` : `The forecasts of ${name} were too low on the whole in these weeks, so the extra ${k.short} were sold often enough, although each one left over costs more than a lost margin.`)
           : (margin > cost ? `A missing ${k.one} does cost more than one left over, but ${extra} more were too many in these weeks.` : `One ${k.one} left over costs more than a missing one, so more waste is the wrong way.`)} The order for week 7 is ${add ? `${num(next)} + ${extra} = ` : ''}**${num(order)}** ${k.short}. Other constants and other numbers on top can be tested in the same way.\n${quick ? `A follows changes quickly. ${kind === 'chance' ? 'In these six weeks, this helped.' : 'The number asked for moved to a new level in these weeks, and A was there sooner.'}` : 'B stays calm. In these six weeks, it paid not to run after each single week.'} Six weeks are a short test, and the constant was chosen on the same weeks on which it was judged. The shop should go on noting both forecasts for some weeks. It should also write down how many ${k.short} were **asked for** and not only how many were sold. Otherwise, the missing ones are never seen.`,
       },
     ],

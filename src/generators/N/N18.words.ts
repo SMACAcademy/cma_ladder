@@ -218,12 +218,12 @@ const programs = matchTemplate({
     ['R', 'Free language made for statistics, with packages from the archive CRAN'],
     ['Python', 'Free general language, with libraries such as pandas for data'],
     ['SAS', 'Statistics system whose programs consist of DATA steps and PROC steps'],
-    ['SPSS', 'Statistics package with menus, common in the social sciences'],
+    ['SPSS', 'Statistics package used mostly through menus, common in the social sciences'],
     ['EViews', 'Program for econometrics, above all for time series'],
     ['Tableau', 'Business intelligence tool, known above all for its charts'],
     ['Microsoft Excel', 'Spreadsheet with formulas and pivot tables'],
     ['AWS Glue', 'Cloud service that extracts, transforms and loads data'],
-    ['QuickBooks', 'Bookkeeping program for small firms, with financial reports'],
+    ['QuickBooks', 'Bookkeeping program for small firms, no longer offered in India'],
   ],
 });
 
@@ -332,8 +332,8 @@ const WRONG: Scene[] = [
   },
   {
     stem: 'Holders of a store card spend twice as much as other customers. The manager wants to hand a card to everybody and expects sales to double. What is the flaw?',
-    correct: 'Those who bought much were the ones who took a card',
-    why: 'The heavy buyers chose the card. It did not make them heavy buyers.',
+    correct: 'Those who buy much may be the ones who take a card',
+    why: 'If the heavy buyers chose the card, it did not make them heavy buyers. Handing it to others then changes little.',
     wrong: [err('The card costs money to print', 'Raised a side issue.', 'The cost is small. The expected doubling is what fails.', true), err('Twice as much is too little to act on', 'Judged by size only.', 'It would be plenty if the card were the cause.'), err('Card holders were counted twice', 'Added a fault that is not in the case.', 'Nothing points to it.')],
   },
   {

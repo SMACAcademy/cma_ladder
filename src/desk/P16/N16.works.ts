@@ -55,7 +55,7 @@ function build(rng: Rng): DeskSheet | null {
   const missBy = Math.abs(short - even);
   return {
     prompt: {
-      text: `The table shows how many ${k.goods} ${k.firm} has sold. The firm grows, but its season has kept about the same size in units.\n\nThe works can make ${num(can)} ${k.goods} in a quarter. For ${year}, the owner has two plans for the quarter in which this is not enough:\n- **Overtime** in that quarter. It costs ${inr(over)} more for each ${k.one}.\n- **A rented store.** The missing ${k.goods} are made in the quarter before, in normal hours. The rent is ${inr(rent)} for the season, whatever is stored. Keeping one ${k.one} costs ${inr(keep)} on top.\n\nBoth plans can cover any number that is missing, and no customer is to be turned away. All quarters begin without stock, apart from what the second plan stores.\n\nThe sales head warns: “${k.watch}”\n\n(a) Find the trend by centred four-quarter moving averages.\n(b) Find the seasonal amount of each quarter.\n(c) Forecast the four quarters of ${year}.\n(d) In which quarter is the works too small, and by how much? Compare the costs of the two plans.\n(e) From how many missing ${k.goods} is the store the cheaper plan?\n(f) Advise the owner. Say also how far the forecast of this quarter may be wrong before your advice changes.`,
+      text: `The table shows how many ${k.goods} ${k.firm} has sold. The firm grows, but its season has kept about the same size in units.\n\nThe works can make ${num(can)} ${k.goods} in a quarter. For ${year}, the owner has two plans for the quarter in which this is not enough:\n- **Overtime** in that quarter. It costs ${inr(over)} more for each ${k.one}.\n- **A rented store.** The missing ${k.goods} are made in the quarter before, in normal hours. The rent is ${inr(rent)} for the season, whatever is stored. Keeping one ${k.one} costs ${inr(keep)} on top.\n\nBoth plans can cover any number that is missing, and no customer is to be turned away. All quarters begin without stock, apart from what the second plan stores.\n\nThe sales head warns: “${k.watch}”\n\n(a) Find the trend by centred four-quarter moving averages.\n(b) Find the seasonal amount of each quarter.\n(c) Forecast the four quarters of ${year}.\n(d) In which quarter is the works too small, and by how much? Compare the costs of the two plans.\n(e) At how many missing ${k.goods} do both plans cost the same, and from which number on is the store cheaper?\n(f) Advise the owner. Say also how far the forecast of this quarter may be wrong before your advice changes.`,
       tables: [seriesTable(sales, FROM)],
     },
     conventions: ['The parts are added: sales = trend + season + irregular part. The four seasonal amounts must add up to nil.', 'The trend goes on by its average rise between the first and the last centred average.'],
@@ -87,11 +87,15 @@ function build(rng: Rng): DeskSheet | null {
         tables: [{ head: ['Cost (₹)', 'Overtime', 'Store'], rows: [['Rent', '—', num(rent)], [`${num(short)} ${k.goods} at ${over} or ${keep}`, num(extra), num(short * keep)], ['**Total**', `**${num(extra)}**`, `**${num(store)}**`]] }],
       },
       { text: `The ${renting ? 'store' : 'overtime'} plan is cheaper by ${inr(Math.abs(store - extra))}. A mixture of both cannot be cheaper: once the rent is paid, each stored ${k.one} costs less than one made in overtime, and without a store there is no rent.` },
-      { text: `**(e) Break-even**\nThe store saves ${inr(over)} − ${inr(keep)} = ${inr(saves)} on each ${k.one}. ${inr(rent)} ÷ ${inr(saves)} = **${num(even)}** ${k.goods}. With more than this, the store is cheaper.` },
+      { text: `**(e) Break-even**\nThe store saves ${inr(over)} − ${inr(keep)} = ${inr(saves)} on each ${k.one}. ${inr(rent)} ÷ ${inr(saves)} = **${num(even)}** ${k.goods}. At this number, both plans cost the same. From **${num(even + 1)}** on, the store is cheaper.` },
       {
         text: `**(f) Advice**\n${renting
-          ? `Rent the store and make the ${num(short)} missing ${k.goods} from ${beforeName}. This saves ${inr(extra - store)}. The advice holds as long as at least ${num(even)} are missing, so the forecast of ${num(peak)} may be up to ${num(missBy)} too high. But this money is spent before the season begins.`
-          : `Work overtime from ${peakName} and rent nothing. This saves ${inr(store - extra)}. The advice changes only if more than ${num(even)} are missing, that is, if the forecast of ${num(peak)} is more than ${num(missBy)} too low. Overtime also lets the owner wait and see how the season begins.`}\n${renting ? 'The warning of the sales head speaks for storing no more than the forecast asks for.' : 'The warning of the sales head speaks for waiting too: what is made late is not left over.'} The forecast takes it for granted that trend and season go on as in the last three years. The owner should compare the sales of the first quarters of ${year} with the forecast and correct it before ${beforeName} ${renting ? 'begins' : 'ends'}.`,
+          ? `Rent the store and make the ${num(short)} missing ${k.goods} from ${beforeName}. This saves ${inr(extra - store)}. The store stays the cheaper plan as long as more than ${num(even)} are missing. If the forecast of ${num(peak)} is ${num(missBy)} too high, both plans cost the same, and beyond that, overtime would have been cheaper. But this money is spent before the season begins.`
+          : `Work overtime from ${peakName} and rent nothing. This saves ${inr(store - extra)}. The advice changes only if more than ${num(even)} are missing, that is, if the forecast of ${num(peak)} is more than ${num(missBy)} too low. Overtime also lets the owner wait and see how the season begins.`}\n${renting ? 'The warning of the sales head speaks for storing no more than the forecast asks for.' : 'The warning of the sales head speaks for waiting too: what is made late is not left over.'} The forecast takes it for granted that trend and season go on as in the last three years. ${!renting
+          ? `The owner should compare the sales from April on with the forecast and correct it before ${peakName} begins.`
+          : p === 1
+            ? `The store is needed from April on, before any quarter of ${year} can be checked. So the owner should first ask the dealers what they are going to order.`
+            : `The owner should compare the sales of the quarters before ${beforeName} with the forecast and correct it before the store is rented.`}`,
       },
     ],
     guide: [
@@ -101,7 +105,7 @@ function build(rng: Rng): DeskSheet | null {
       step(0.5, `Rise of the trend: ${step7} a quarter over seven steps`),
       step(1, `Four forecasts, with ${num(peak)} for the peak`),
       step(1, `Shortage of ${num(short)} and costs of ${inr(extra)} and ${inr(store)}`),
-      step(0.5, `Break-even at ${num(even)} ${k.goods}`),
+      step(0.5, `Same cost at ${num(even)} ${k.goods}, store cheaper from ${num(even + 1)} on`),
       step(0.5, `Advice for ${renting ? 'the store' : 'overtime'}, tied to the figures`),
       step(1, 'How far the forecast may be wrong, and what else to watch'),
     ],

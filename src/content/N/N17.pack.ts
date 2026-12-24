@@ -152,7 +152,7 @@ const lesson: LessonBlock[] = [
       { title: 'Many steps', md: `With the constant 0.4, the latest month has a weight of 40%. Each older one has 60% of the next: ${WEIGHTS.weights.map((w) => `${toDecimals(100 * w, 2)}%`).join(', ')}. In general: **constant × (1 − constant)ᵏ** for a month that lies k months further back.` },
       { title: 'The first forecast', md: `After four months, it still has 0.6⁴ = ${toDecimals(100 * WEIGHTS.start, 2)}% of the weight. With a small constant, a poor start is felt for long.` },
       { title: 'Quick or calm', md: 'The picture shows a real jump. A large constant follows quickly, but it also follows every accident. A small one stays calm, but it comes late.' },
-      { title: 'A steady rise', md: 'If sales rise by 12 units each month, simple smoothing is always too low. The gap settles at rise ÷ constant: with 0.4, 12 ÷ 0.4 = **30 units**. It needs a correction for the trend.' },
+      { title: 'A steady rise', md: 'If sales rise by 12 units each month, simple smoothing ends up too low in every month. The gap settles at rise ÷ constant: with 0.4, 12 ÷ 0.4 = **30 units**. It needs a correction for the trend.' },
       { title: 'Choosing the constant', md: 'Try several values on past months and take the one with the smallest errors. Then test it on months that were not used for the choice.' },
     ],
   },
@@ -291,7 +291,7 @@ const written: WrittenQuestion[] = [
       ['Take A, as its errors cancel out', 'Judged by the average with signs.', 'A surplus of one week does not help a patient in another week.', 'key'],
       'Take B, or add a reserve of about 12 units to A',
       ['Take neither, and order last week’s use again', 'Gave up both models without a reason.', 'Last week’s use can be too low by any amount.'],
-      ['Take the average of A and B each week', 'Mixed two models to be on the safe side.', 'The mean would still be short by several units in some weeks.'],
+      ['Take the average of A and B each week', 'Mixed two models to be on the safe side.', 'The mean could still be short by several units in some weeks.'],
     ],
   },
   {
