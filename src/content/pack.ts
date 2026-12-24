@@ -7,10 +7,10 @@ export const COURSES: readonly { id: CourseId; title: string }[] = PAPERS.map(({
 export const COURSE_ORDER: readonly CourseId[] = COURSES.map((c) => c.id);
 
 /** The subject letter of a topic id: 'A' of 'A09'. Topic files live in a folder named by it. */
-export const SUBJECTS = ['A', 'B', 'C', 'D', 'E', 'F', 'L', 'M', 'Q', 'S', 'T'] as const;
+export const SUBJECTS = ['A', 'B', 'C', 'D', 'E', 'F', 'L', 'M', 'Q', 'S', 'T', 'U'] as const;
 
 /** Subjects that are mostly words to remember, so their topics need more cards. */
-export const THEORY_SUBJECTS: readonly string[] = ['B', 'D', 'L', 'M', 'S'];
+export const THEORY_SUBJECTS: readonly string[] = ['B', 'D', 'L', 'M', 'S', 'U'];
 
 /** Pack rule limits, shared by the schema and the authoring helpers. */
 export const PACK_RULES = {
