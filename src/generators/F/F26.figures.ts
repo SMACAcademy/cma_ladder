@@ -615,7 +615,7 @@ const bestLevel = figureTemplate({
     const levels = [0, 1, 2, 3].map((i) => (first + i) * unit);
     const start = rng.pick([30, 40, 50]);
     const chance = [start, start - rng.pick([12, 16, 20]), rng.pick([6, 8, 10]), rng.pick([2, 3, 4])];
-    const loss = rng.step(1000, 6000, 500);
+    const loss = rng.step(2, 14, 1) * (unit / 100);
     const k = rng.pick([10, 12, 15]);
     const hold = levels.map((x) => (x * k) / 100);
     const short = chance.map((c) => (12 * c * loss) / 100);

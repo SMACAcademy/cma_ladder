@@ -1,6 +1,7 @@
-import { describe } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { pack } from '@/content/F/F22.pack';
 import type { Question } from '@/content/types';
+import { buildQuestion } from '@/generators/api';
 import { templates } from '@/generators/F/F22';
 import { at, cap, n, pc, rs, templateSuite } from './C01.suite';
 import { financeChecks } from './finance.kit';
@@ -89,4 +90,13 @@ describe('F22 policy, operating cycle and cash cycle: templates', () => {
     },
   });
   financeChecks(templates, pack);
+
+  it('“left out the credit given to customers” is offered only where that slip gives a real figure', () => {
+    const t = templates.find((x) => x.id === 'F22.supplier-credit-for-a-target')!;
+    for (let seed = 1; seed <= 200; seed++) {
+      const { question } = buildQuestion(t, seed);
+      const [stock, goal] = [cap(question, /for (\d+) days in all/), cap(question, /cycle of (\d+)/)];
+      if (stock <= goal) expect(JSON.stringify(question)).not.toContain('Left out the credit given to customers');
+    }
+  });
 });

@@ -1,6 +1,7 @@
-import { describe } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { pack } from '@/content/F/F24.pack';
 import type { Question } from '@/content/types';
+import { buildQuestion } from '@/generators/api';
 import { templates } from '@/generators/F/F24';
 import { at, cap, cellOf, n, pc, rs, templateSuite } from './C01.suite';
 import { financeChecks } from './finance.kit';
@@ -39,6 +40,14 @@ describe('F24 receivables and payables: templates', () => {
         const c = (l: string, i: number) => n(cellOf(q, l, i));
         const funds = ((s1 * c('Proposed', 2) - s0 * c('Present', 2)) * v * k) / 3_600_000;
         return ((s1 - s0) * (100 - v)) / 100 - (s1 * c('Proposed', 3) - s0 * c('Present', 3)) / 100 - funds;
+      },
+      'F24.return-on-extra-investment': (q) => {
+        const [s0, s1, bad] = rs(q) as [number, number, number];
+        const v = pc(q)[0]! / 100;
+        const [d0, d1] = [cap(q, /credit of (\d+)/), cap(q, /With (\d+)/)];
+        // Old sales wait for the extra days, new sales for all their days.
+        const money = (v * (s0 * (d1 - d0) + (s1 - s0) * d1)) / 360;
+        return (100 * ((s1 - s0) * (1 - v) - bad)) / money;
       },
       'F24.new-class-of-customers': (q) => {
         const [b, m, v, k] = pc(q).map((x) => x / 100) as [number, number, number, number];
@@ -106,4 +115,9 @@ describe('F24 receivables and payables: templates', () => {
     },
   });
   financeChecks(templates, pack);
+
+  it('money with paise is printed with two decimals', () => {
+    const t = templates.find((x) => x.id === 'F24.cost-of-a-discount-not-taken')!;
+    for (let seed = 1; seed <= 60; seed++) expect(JSON.stringify(buildQuestion(t, seed).question)).not.toMatch(/₹ [\d,]+\.\d(?!\d)/);
+  });
 });

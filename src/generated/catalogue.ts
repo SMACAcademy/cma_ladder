@@ -367,6 +367,186 @@ export const catalogue: Record<string, CatalogueEntry> = {
     pack: () => import('./topics/M06'),
     templates: () => import('./topics/M06'),
   },
+  A29: {
+    pack: () => import('./topics/A29'),
+    templates: () => import('./topics/A29'),
+    desk: () => import('./topics/A29.desk'),
+  },
+  A30: {
+    pack: () => import('./topics/A30'),
+    templates: () => import('./topics/A30'),
+    desk: () => import('./topics/A30.desk'),
+  },
+  A31: {
+    pack: () => import('./topics/A31'),
+    templates: () => import('./topics/A31'),
+    desk: () => import('./topics/A31.desk'),
+  },
+  A32: {
+    pack: () => import('./topics/A32'),
+    templates: () => import('./topics/A32'),
+    desk: () => import('./topics/A32.desk'),
+  },
+  A33: {
+    pack: () => import('./topics/A33'),
+    templates: () => import('./topics/A33'),
+    desk: () => import('./topics/A33.desk'),
+  },
+  A34: {
+    pack: () => import('./topics/A34'),
+    templates: () => import('./topics/A34'),
+    desk: () => import('./topics/A34.desk'),
+  },
+  A35: {
+    pack: () => import('./topics/A35'),
+    templates: () => import('./topics/A35'),
+    desk: () => import('./topics/A35.desk'),
+  },
+  A36: {
+    pack: () => import('./topics/A36'),
+    templates: () => import('./topics/A36'),
+    desk: () => import('./topics/A36.desk'),
+  },
+  A37: {
+    pack: () => import('./topics/A37'),
+    templates: () => import('./topics/A37'),
+    desk: () => import('./topics/A37.desk'),
+  },
+  A38: {
+    pack: () => import('./topics/A38'),
+    templates: () => import('./topics/A38'),
+    desk: () => import('./topics/A38.desk'),
+  },
+  A39: {
+    pack: () => import('./topics/A39'),
+    templates: () => import('./topics/A39'),
+    desk: () => import('./topics/A39.desk'),
+  },
+  A40: {
+    pack: () => import('./topics/A40'),
+    templates: () => import('./topics/A40'),
+    desk: () => import('./topics/A40.desk'),
+  },
+  A41: {
+    pack: () => import('./topics/A41'),
+    templates: () => import('./topics/A41'),
+    desk: () => import('./topics/A41.desk'),
+  },
+  A42: {
+    pack: () => import('./topics/A42'),
+    templates: () => import('./topics/A42'),
+    desk: () => import('./topics/A42.desk'),
+  },
+  A43: {
+    pack: () => import('./topics/A43'),
+    templates: () => import('./topics/A43'),
+    desk: () => import('./topics/A43.desk'),
+  },
+  A44: {
+    pack: () => import('./topics/A44'),
+    templates: () => import('./topics/A44'),
+    desk: () => import('./topics/A44.desk'),
+  },
+  A45: {
+    pack: () => import('./topics/A45'),
+    templates: () => import('./topics/A45'),
+    desk: () => import('./topics/A45.desk'),
+  },
+  A46: {
+    pack: () => import('./topics/A46'),
+    templates: () => import('./topics/A46'),
+    desk: () => import('./topics/A46.desk'),
+  },
+  A47: {
+    pack: () => import('./topics/A47'),
+    templates: () => import('./topics/A47'),
+    desk: () => import('./topics/A47.desk'),
+  },
+  A48: {
+    pack: () => import('./topics/A48'),
+    templates: () => import('./topics/A48'),
+    desk: () => import('./topics/A48.desk'),
+  },
+  A49: {
+    pack: () => import('./topics/A49'),
+    templates: () => import('./topics/A49'),
+    desk: () => import('./topics/A49.desk'),
+  },
+  A50: {
+    pack: () => import('./topics/A50'),
+    templates: () => import('./topics/A50'),
+    desk: () => import('./topics/A50.desk'),
+  },
+  A51: {
+    pack: () => import('./topics/A51'),
+    templates: () => import('./topics/A51'),
+    desk: () => import('./topics/A51.desk'),
+  },
+  A52: {
+    pack: () => import('./topics/A52'),
+    templates: () => import('./topics/A52'),
+    desk: () => import('./topics/A52.desk'),
+  },
+  A53: {
+    pack: () => import('./topics/A53'),
+    templates: () => import('./topics/A53'),
+    desk: () => import('./topics/A53.desk'),
+  },
+  A54: {
+    pack: () => import('./topics/A54'),
+    templates: () => import('./topics/A54'),
+    desk: () => import('./topics/A54.desk'),
+  },
+  A55: {
+    pack: () => import('./topics/A55'),
+    templates: () => import('./topics/A55'),
+    desk: () => import('./topics/A55.desk'),
+  },
+  A56: {
+    pack: () => import('./topics/A56'),
+    templates: () => import('./topics/A56'),
+    desk: () => import('./topics/A56.desk'),
+  },
+  A57: {
+    pack: () => import('./topics/A57'),
+    templates: () => import('./topics/A57'),
+    desk: () => import('./topics/A57.desk'),
+  },
+  A58: {
+    pack: () => import('./topics/A58'),
+    templates: () => import('./topics/A58'),
+    desk: () => import('./topics/A58.desk'),
+  },
+  A59: {
+    pack: () => import('./topics/A59'),
+    templates: () => import('./topics/A59'),
+    desk: () => import('./topics/A59.desk'),
+  },
+  A60: {
+    pack: () => import('./topics/A60'),
+    templates: () => import('./topics/A60'),
+    desk: () => import('./topics/A60.desk'),
+  },
+  A61: {
+    pack: () => import('./topics/A61'),
+    templates: () => import('./topics/A61'),
+    desk: () => import('./topics/A61.desk'),
+  },
+  A62: {
+    pack: () => import('./topics/A62'),
+    templates: () => import('./topics/A62'),
+    desk: () => import('./topics/A62.desk'),
+  },
+  A63: {
+    pack: () => import('./topics/A63'),
+    templates: () => import('./topics/A63'),
+    desk: () => import('./topics/A63.desk'),
+  },
+  A64: {
+    pack: () => import('./topics/A64'),
+    templates: () => import('./topics/A64'),
+    desk: () => import('./topics/A64.desk'),
+  },
   C06: {
     pack: () => import('./topics/C06'),
     templates: () => import('./topics/C06'),
@@ -481,6 +661,206 @@ export const catalogue: Record<string, CatalogueEntry> = {
     pack: () => import('./topics/C28'),
     templates: () => import('./topics/C28'),
     desk: () => import('./topics/C28.desk'),
+  },
+  F01: {
+    pack: () => import('./topics/F01'),
+    templates: () => import('./topics/F01'),
+    desk: () => import('./topics/F01.desk'),
+  },
+  F02: {
+    pack: () => import('./topics/F02'),
+    templates: () => import('./topics/F02'),
+    desk: () => import('./topics/F02.desk'),
+  },
+  F03: {
+    pack: () => import('./topics/F03'),
+    templates: () => import('./topics/F03'),
+    desk: () => import('./topics/F03.desk'),
+  },
+  F04: {
+    pack: () => import('./topics/F04'),
+    templates: () => import('./topics/F04'),
+    desk: () => import('./topics/F04.desk'),
+  },
+  F05: {
+    pack: () => import('./topics/F05'),
+    templates: () => import('./topics/F05'),
+    desk: () => import('./topics/F05.desk'),
+  },
+  F06: {
+    pack: () => import('./topics/F06'),
+    templates: () => import('./topics/F06'),
+    desk: () => import('./topics/F06.desk'),
+  },
+  F07: {
+    pack: () => import('./topics/F07'),
+    templates: () => import('./topics/F07'),
+    desk: () => import('./topics/F07.desk'),
+  },
+  F08: {
+    pack: () => import('./topics/F08'),
+    templates: () => import('./topics/F08'),
+    desk: () => import('./topics/F08.desk'),
+  },
+  F09: {
+    pack: () => import('./topics/F09'),
+    templates: () => import('./topics/F09'),
+    desk: () => import('./topics/F09.desk'),
+  },
+  F10: {
+    pack: () => import('./topics/F10'),
+    templates: () => import('./topics/F10'),
+    desk: () => import('./topics/F10.desk'),
+  },
+  F11: {
+    pack: () => import('./topics/F11'),
+    templates: () => import('./topics/F11'),
+    desk: () => import('./topics/F11.desk'),
+  },
+  F12: {
+    pack: () => import('./topics/F12'),
+    templates: () => import('./topics/F12'),
+    desk: () => import('./topics/F12.desk'),
+  },
+  F13: {
+    pack: () => import('./topics/F13'),
+    templates: () => import('./topics/F13'),
+    desk: () => import('./topics/F13.desk'),
+  },
+  F14: {
+    pack: () => import('./topics/F14'),
+    templates: () => import('./topics/F14'),
+    desk: () => import('./topics/F14.desk'),
+  },
+  F15: {
+    pack: () => import('./topics/F15'),
+    templates: () => import('./topics/F15'),
+    desk: () => import('./topics/F15.desk'),
+  },
+  F16: {
+    pack: () => import('./topics/F16'),
+    templates: () => import('./topics/F16'),
+    desk: () => import('./topics/F16.desk'),
+  },
+  F17: {
+    pack: () => import('./topics/F17'),
+    templates: () => import('./topics/F17'),
+    desk: () => import('./topics/F17.desk'),
+  },
+  F18: {
+    pack: () => import('./topics/F18'),
+    templates: () => import('./topics/F18'),
+    desk: () => import('./topics/F18.desk'),
+  },
+  F19: {
+    pack: () => import('./topics/F19'),
+    templates: () => import('./topics/F19'),
+    desk: () => import('./topics/F19.desk'),
+  },
+  F20: {
+    pack: () => import('./topics/F20'),
+    templates: () => import('./topics/F20'),
+    desk: () => import('./topics/F20.desk'),
+  },
+  F21: {
+    pack: () => import('./topics/F21'),
+    templates: () => import('./topics/F21'),
+    desk: () => import('./topics/F21.desk'),
+  },
+  F22: {
+    pack: () => import('./topics/F22'),
+    templates: () => import('./topics/F22'),
+    desk: () => import('./topics/F22.desk'),
+  },
+  F23: {
+    pack: () => import('./topics/F23'),
+    templates: () => import('./topics/F23'),
+    desk: () => import('./topics/F23.desk'),
+  },
+  F24: {
+    pack: () => import('./topics/F24'),
+    templates: () => import('./topics/F24'),
+    desk: () => import('./topics/F24.desk'),
+  },
+  F25: {
+    pack: () => import('./topics/F25'),
+    templates: () => import('./topics/F25'),
+    desk: () => import('./topics/F25.desk'),
+  },
+  F26: {
+    pack: () => import('./topics/F26'),
+    templates: () => import('./topics/F26'),
+    desk: () => import('./topics/F26.desk'),
+  },
+  F27: {
+    pack: () => import('./topics/F27'),
+    templates: () => import('./topics/F27'),
+    desk: () => import('./topics/F27.desk'),
+  },
+  F28: {
+    pack: () => import('./topics/F28'),
+    templates: () => import('./topics/F28'),
+    desk: () => import('./topics/F28.desk'),
+  },
+  F29: {
+    pack: () => import('./topics/F29'),
+    templates: () => import('./topics/F29'),
+    desk: () => import('./topics/F29.desk'),
+  },
+  F30: {
+    pack: () => import('./topics/F30'),
+    templates: () => import('./topics/F30'),
+    desk: () => import('./topics/F30.desk'),
+  },
+  F31: {
+    pack: () => import('./topics/F31'),
+    templates: () => import('./topics/F31'),
+    desk: () => import('./topics/F31.desk'),
+  },
+  D01: {
+    pack: () => import('./topics/D01'),
+    templates: () => import('./topics/D01'),
+    desk: () => import('./topics/D01.desk'),
+  },
+  D02: {
+    pack: () => import('./topics/D02'),
+    templates: () => import('./topics/D02'),
+    desk: () => import('./topics/D02.desk'),
+  },
+  D03: {
+    pack: () => import('./topics/D03'),
+    templates: () => import('./topics/D03'),
+    desk: () => import('./topics/D03.desk'),
+  },
+  D04: {
+    pack: () => import('./topics/D04'),
+    templates: () => import('./topics/D04'),
+    desk: () => import('./topics/D04.desk'),
+  },
+  D05: {
+    pack: () => import('./topics/D05'),
+    templates: () => import('./topics/D05'),
+    desk: () => import('./topics/D05.desk'),
+  },
+  D06: {
+    pack: () => import('./topics/D06'),
+    templates: () => import('./topics/D06'),
+    desk: () => import('./topics/D06.desk'),
+  },
+  D07: {
+    pack: () => import('./topics/D07'),
+    templates: () => import('./topics/D07'),
+    desk: () => import('./topics/D07.desk'),
+  },
+  D08: {
+    pack: () => import('./topics/D08'),
+    templates: () => import('./topics/D08'),
+    desk: () => import('./topics/D08.desk'),
+  },
+  D09: {
+    pack: () => import('./topics/D09'),
+    templates: () => import('./topics/D09'),
+    desk: () => import('./topics/D09.desk'),
   },
   C29: {
     pack: () => import('./topics/C29'),
@@ -604,7 +984,7 @@ export const catalogue: Record<string, CatalogueEntry> = {
   },
 };
 
-export const allTopicIds: string[] = ['L01', 'L21', 'L22', 'L02', 'L03', 'L04', 'L05', 'L06', 'L07', 'L08', 'L09', 'L10', 'L23', 'L11', 'L12', 'L13', 'L14', 'L20', 'L24', 'L25', 'B01', 'B02', 'B03', 'B04', 'B05', 'A25', 'A01', 'A02', 'A03', 'A04', 'A05', 'A07', 'A06', 'A09', 'A26', 'A27', 'A28', 'A10', 'A11', 'A13', 'C01', 'C02', 'C03', 'C04', 'C05', 'Q01', 'Q05', 'Q06', 'Q10', 'Q27', 'Q11', 'Q02', 'Q08', 'Q09', 'Q03', 'Q13', 'Q19', 'Q20', 'Q21', 'Q28', 'Q24', 'Q25', 'Q22', 'Q26', 'Q29', 'E01', 'E02', 'E03', 'E24', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E17', 'E25', 'E26', 'E18', 'E27', 'E28', 'M01', 'M02', 'M03', 'M04', 'M05', 'M06', 'C06', 'C07', 'C08', 'C09', 'C11', 'C12', 'C13', 'C14', 'C15', 'C16', 'C17', 'C18', 'C19', 'C10', 'C20', 'C21', 'C22', 'C23', 'C24', 'C25', 'C26', 'C27', 'C28', 'C29', 'C30', 'C31', 'C32', 'C33', 'C34', 'C35', 'C36', 'C37', 'C38', 'C39', 'C40', 'C41', 'C42', 'C43', 'C44', 'C45', 'C46', 'C47', 'C48', 'C49', 'C50', 'C51', 'C52'];
+export const allTopicIds: string[] = ['L01', 'L21', 'L22', 'L02', 'L03', 'L04', 'L05', 'L06', 'L07', 'L08', 'L09', 'L10', 'L23', 'L11', 'L12', 'L13', 'L14', 'L20', 'L24', 'L25', 'B01', 'B02', 'B03', 'B04', 'B05', 'A25', 'A01', 'A02', 'A03', 'A04', 'A05', 'A07', 'A06', 'A09', 'A26', 'A27', 'A28', 'A10', 'A11', 'A13', 'C01', 'C02', 'C03', 'C04', 'C05', 'Q01', 'Q05', 'Q06', 'Q10', 'Q27', 'Q11', 'Q02', 'Q08', 'Q09', 'Q03', 'Q13', 'Q19', 'Q20', 'Q21', 'Q28', 'Q24', 'Q25', 'Q22', 'Q26', 'Q29', 'E01', 'E02', 'E03', 'E24', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E17', 'E25', 'E26', 'E18', 'E27', 'E28', 'M01', 'M02', 'M03', 'M04', 'M05', 'M06', 'A29', 'A30', 'A31', 'A32', 'A33', 'A34', 'A35', 'A36', 'A37', 'A38', 'A39', 'A40', 'A41', 'A42', 'A43', 'A44', 'A45', 'A46', 'A47', 'A48', 'A49', 'A50', 'A51', 'A52', 'A53', 'A54', 'A55', 'A56', 'A57', 'A58', 'A59', 'A60', 'A61', 'A62', 'A63', 'A64', 'C06', 'C07', 'C08', 'C09', 'C11', 'C12', 'C13', 'C14', 'C15', 'C16', 'C17', 'C18', 'C19', 'C10', 'C20', 'C21', 'C22', 'C23', 'C24', 'C25', 'C26', 'C27', 'C28', 'F01', 'F02', 'F03', 'F04', 'F05', 'F06', 'F07', 'F08', 'F09', 'F10', 'F11', 'F12', 'F13', 'F14', 'F15', 'F16', 'F17', 'F18', 'F19', 'F20', 'F21', 'F22', 'F23', 'F24', 'F25', 'F26', 'F27', 'F28', 'F29', 'F30', 'F31', 'D01', 'D02', 'D03', 'D04', 'D05', 'D06', 'D07', 'D08', 'D09', 'C29', 'C30', 'C31', 'C32', 'C33', 'C34', 'C35', 'C36', 'C37', 'C38', 'C39', 'C40', 'C41', 'C42', 'C43', 'C44', 'C45', 'C46', 'C47', 'C48', 'C49', 'C50', 'C51', 'C52'];
 
 /** The topics with written units, by paper, in course order. */
-export const deskTopics: Partial<Record<CourseId, string[]>> = { P08: ['C06', 'C07', 'C08', 'C09', 'C11', 'C12', 'C13', 'C14', 'C15', 'C16', 'C17', 'C18', 'C19', 'C10', 'C20', 'C21', 'C22', 'C23', 'C24', 'C25', 'C26', 'C27', 'C28'], P12: ['C29', 'C30', 'C31', 'C32', 'C33', 'C34', 'C35', 'C36', 'C37', 'C38', 'C39', 'C40', 'C41', 'C42', 'C43', 'C44', 'C45', 'C46', 'C47', 'C48', 'C49', 'C50', 'C51', 'C52'] };
+export const deskTopics: Partial<Record<CourseId, string[]>> = { P06: ['A29', 'A30', 'A31', 'A32', 'A33', 'A34', 'A35', 'A36', 'A37', 'A38', 'A39', 'A40', 'A41', 'A42', 'A43', 'A44', 'A45', 'A46', 'A47', 'A48', 'A49', 'A50', 'A51', 'A52', 'A53', 'A54', 'A55', 'A56', 'A57', 'A58', 'A59', 'A60', 'A61', 'A62', 'A63', 'A64'], P08: ['C06', 'C07', 'C08', 'C09', 'C11', 'C12', 'C13', 'C14', 'C15', 'C16', 'C17', 'C18', 'C19', 'C10', 'C20', 'C21', 'C22', 'C23', 'C24', 'C25', 'C26', 'C27', 'C28'], P11: ['F01', 'F02', 'F03', 'F04', 'F05', 'F06', 'F07', 'F08', 'F09', 'F10', 'F11', 'F12', 'F13', 'F14', 'F15', 'F16', 'F17', 'F18', 'F19', 'F20', 'F21', 'F22', 'F23', 'F24', 'F25', 'F26', 'F27', 'F28', 'F29', 'F30', 'F31', 'D01', 'D02', 'D03', 'D04', 'D05', 'D06', 'D07', 'D08', 'D09'], P12: ['C29', 'C30', 'C31', 'C32', 'C33', 'C34', 'C35', 'C36', 'C37', 'C38', 'C39', 'C40', 'C41', 'C42', 'C43', 'C44', 'C45', 'C46', 'C47', 'C48', 'C49', 'C50', 'C51', 'C52'] };

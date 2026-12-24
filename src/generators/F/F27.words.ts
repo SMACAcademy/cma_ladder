@@ -69,6 +69,7 @@ const BANK: Fact[] = [
   fact('Of the three Tandon methods, the first allows the most bank finance.', 'Of the three Tandon methods, the first allows the least bank finance.', 'It asks long-term funds for only a quarter of the gap.'),
   fact('With all of the finance of the second Tandon method used, the current ratio is about 1.33.', 'With all of the finance of the second Tandon method used, the current ratio is about 2.', 'Long-term funds cover 25% of current assets, so current liabilities are 75% of them.'),
   fact('Banks today set their own policy on how to assess working capital needs.', 'Banks today must assess every working capital need by the Tandon methods.', 'The Reserve Bank no longer prescribes one method for all.'),
+  fact('As in December 2026, borrowers with fund-based working capital limits of ₹ 150 crore or more have to take at least 60% of them as a loan.', 'As in December 2026, borrowers with fund-based working capital limits of ₹ 150 crore or more may take all of them as cash credit.', 'The loan part makes the use of bank money steadier. Export credit and limits for bills on home sales are left out of the count.'),
   fact('Drawing power may be lower than the limit that the bank has granted.', 'Drawing power is the same as the limit that the bank has granted.', 'It follows the stocks and debtors of the month.'),
   fact('The turnover method starts from the sales that the borrower expects.', 'The turnover method starts from the fixed assets that the borrower owns.', 'A share of those sales is taken as the need for working capital.'),
   fact('A margin on stocks means that the bank lends less than their value.', 'A margin on stocks means that the bank lends more than their value.', 'The margin protects the bank if the stocks have to be sold cheaply.'),
@@ -85,6 +86,8 @@ const PAPER: Fact[] = [
   fact('Money from commercial paper is normally meant for current assets and running costs.', 'Money from commercial paper is normally meant for land and buildings.', 'It has to be repaid within a year, long before a building pays for itself.'),
   fact('Commercial paper adds a source of funds, but does not lower the need to repay on the date.', 'Commercial paper may be left unpaid on its date without any harm.', 'A default is known in the market at once, and closes this source.'),
   fact('For a very short paper, issue costs raise the yearly cost more than for a longer one.', 'For a very short paper, issue costs raise the yearly cost less than for a longer one.', 'The same costs are spread over fewer days.'),
+  fact('As in December 2026, commercial paper has to run for at least seven days.', 'As in December 2026, commercial paper has to run for at least six months.', 'The Reserve Bank allows any life from seven days to one year.'),
+  fact('As in December 2026, commercial paper is issued in units of ₹ 5 lakh or its multiples.', 'As in December 2026, commercial paper is issued in units of ₹ 1,000 or its multiples.', 'It is a market for large investors.'),
   fact('Commercial paper falls due within a year.', 'Commercial paper runs for five years or more.', 'It belongs to the money market, where only short money is raised.'),
   fact('Buyers of commercial paper may sell it to others before it falls due.', 'Buyers of commercial paper have to keep it until it falls due.', 'It can be transferred, though the market is thin at times.'),
 ];
@@ -115,6 +118,16 @@ const CHOICES: Scene[] = [
     ['It no longer has to look at stocks and debtors', 'Mixed up form and security.', 'The bank still watches the business.'],
     ['It turns the loan into shares after a year', 'Mixed it up with a convertible loan.', 'A working capital loan is repaid or renewed.'],
   ], 'With cash credit, the borrower decides each day how much is drawn, and the bank must keep money ready. A loan part ends that for a share of the limit.'),
+  scene('Goods are shipped to Egypt on 10 November 2026 and invoiced in dollars. By the rules as in December 2026, by when must the money be in India, unless the bank gives more time?', 'By 10 August 2027', [
+    ['By 10 February 2028', 'Used the fifteen months of an earlier rule.', 'From 1 October 2026 the period is nine months.'],
+    ['By 10 November 2027', 'Used the period for sales in rupees.', 'Twelve months are allowed if the export is invoiced or settled in rupees.'],
+    ['By 10 May 2027', 'Took six months.', 'The period is longer than that.'],
+  ], 'The exporter has nine months from the date of shipment. The bank may extend the time if it accepts the reason for a delay.'),
+  scene('All the working capital that banks lend to a steel company is a cash credit limit of ₹ 200 crore. By the rules as in December 2026, how much of it, at the least, has to be a loan?', '₹ 120 crore', [
+    ['₹ 80 crore', 'Gave the part that may stay as cash credit.', 'At least 60% has to be a loan, and up to 40% may be cash credit.'],
+    ['₹ 30 crore', 'Took 60% of the part above ₹ 150 crore.', 'Once the limit is ₹ 150 crore or more, the share is taken on all of it.'],
+    ['Nothing', 'Left out the rule for large borrowers.', 'It applies from ₹ 150 crore of fund-based working capital limits.'],
+  ], 'From ₹ 150 crore of such limits, at least 60% is a loan: 60% of ₹ 200 crore.'),
   scene('A company takes packing credit for an export order, but sells the goods in its own country. What is the likely result?', 'It loses the terms meant for exporters', [
     ['Nothing changes, as the goods have been sold', 'Looked at the sale and not at its place.', 'The credit was given for an export.'],
     ['The credit turns into a gift of the government', 'Mixed up a loan and a grant.', 'A loan has to be repaid in any case.'],

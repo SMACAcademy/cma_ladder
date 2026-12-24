@@ -75,7 +75,7 @@ function build(rng: Rng): DeskSheet | null {
       step(1, `What is left: ${inr(p.left)}, ${inr(a.left)} and ${inr(b.left)}`),
       step(1, `Advice that follows from the figures, with a reason`),
     ],
-    watch: ['Sales and profit are not the test. What is left after all costs of credit is.', 'The investment is at total cost here, not at the selling price.', 'Take the return on the investment for a full year, not for the collection period.'],
+    watch: ['Higher sales or a higher contribution are not the test. Look at what is left after all costs of credit.', 'The investment is at total cost here, not at the selling price.', 'Take the return on the investment for a full year, not for the collection period.'],
   };
 }
 

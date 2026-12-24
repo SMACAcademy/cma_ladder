@@ -1,7 +1,7 @@
 /**
  * F27 Financing working capital: the topic pack. Forms of bank credit, the working capital gap, the three Tandon methods,
  * the turnover method, how banks set limits today, commercial paper with its cost, and credit for exporters.
- * Sizes, shares, ratings and days that the Reserve Bank may change are described, not quoted.
+ * Sizes, shares, ratings and days that the Reserve Bank may change are printed with their date (December 2026).
  */
 import { paperCost, tandon } from '@/engine/finance/workingCapital';
 import { formatRupees as r } from '@/engine/math/money';
@@ -88,6 +88,7 @@ const lesson: LessonBlock[] = [
       '**Gap = current assets − current liabilities other than bank borrowing**',
       'Bank borrowing is not taken off, as the question is how much of it there should be. Some current assets are there in every month of the year: these are **core current assets**. They need long-term money.',
       'In the 1970s, a committee led by P. L. Tandon proposed three ways to share the gap between the bank and long-term funds. The most that the bank may lend is called **maximum permissible bank finance**.',
+      'Two other committees belong to the story. The Dehejia committee of 1968 found that cash credit was often used to pay for fixed assets. The Chore committee of 1979 asked for the second Tandon method, and for separate limits for the busy and the quiet season. Borrowing above the ceiling became a **working capital term loan**, repaid in instalments.',
     ].join('\n'),
   },
   {
@@ -117,9 +118,9 @@ const lesson: LessonBlock[] = [
     type: 'text',
     md: [
       '**The turnover method, and lending today**',
-      'A small firm may not have good records of stocks and debtors. For such firms the need is taken as a quarter of **expected sales**. The firm brings at least a twentieth of those sales itself, and the bank the rest, which is a fifth. The Reserve Bank asks banks to give small units at least this much, up to a limit that it sets. If the firm’s cycle is longer than the method assumes, the bank may study the case and lend more.',
+      'A small firm may not have good records of stocks and debtors. For such firms the need is taken as a quarter of **expected sales**. The firm brings at least a twentieth of those sales itself, and the bank the rest, which is a fifth. The Reserve Bank’s guidance gives small units at least this fifth, up to a credit limit of **₹ 5 crore** (its published answers of July 2025). The method comes from a committee led by P. R. Nayak. If the firm’s cycle is longer than the method assumes, the bank may study the case and lend more.',
       'For other borrowers, the Reserve Bank **no longer prescribes a method**. Each bank follows a policy approved by its own board. It may use the Tandon methods, the turnover method, or a cash budget. But the ideas remain: the gap, a fair share of long-term funds, and care that a bank does not finance a permanent need with short money.',
-      'Large borrowers must take a part of their limit as a **loan**, and only the rest as cash credit. The Reserve Bank fixes the share, and the size from which the rule applies. So look up the present figures before you advise anyone.',
+      'Large borrowers must take a part of their limit as a **loan**, and only the rest as cash credit. As in December 2026, the rule applies to fund-based working capital limits of **₹ 150 crore** or more, and the loan has to be at least **60%**. Export credit and limits for bills on home sales are left out before the split. Such figures change, so look them up before you advise anyone.',
     ].join('\n'),
   },
   {
@@ -127,7 +128,7 @@ const lesson: LessonBlock[] = [
     title: 'Commercial paper: borrowing without a bank',
     steps: [
       { title: 'What it is', md: 'An unsecured promise to repay a fixed sum within a year at most, sold to investors **at a discount**. Banks, mutual funds and companies with spare cash buy it.' },
-      { title: 'Who may issue it', md: 'Companies, finance companies and some other bodies, as long as their bank loans are in good order. Some types of issuer need a minimum net worth. The paper needs a **credit rating** of at least the grade that the Reserve Bank sets. The rules also fix the shortest life, the smallest amount and its multiples. A bank acts as **issuing and paying agent**. Nobody may underwrite the issue.' },
+      { title: 'Who may issue it', md: 'Companies, finance companies, and trusts that hold property or infrastructure. Co-operative societies, limited liability partnerships and other bodies need a net worth of at least ₹ 100 crore. Bank loans of the issuer must be in good order. The rules as in December 2026: a **credit rating** of at least A3, a life of **7 days to 1 year**, and units of **₹ 5 lakh** or its multiples. A bank acts as **issuing and paying agent**. Nobody may underwrite the issue.' },
       { title: 'What comes in', md: `Rangit Looms Ltd sells paper with a face value of ${r(FACE)} for 120 days at ₹ 98 for every ₹ 100. That brings ₹ 1,96,00,000. Rating, agent and stamp duty cost ₹ 1,00,000. Net receipt: **${r(NET)}**.` },
       { title: 'What it costs', md: `(200 − 195) ÷ 195 = 2.564% for 120 days. For a year: 2.564% × 360 ÷ 120 = **${PAPER.toFixed(1)}%**. Divide by the net receipt, as this is the money that the company can use.` },
       { title: 'What to weigh', md: 'It is often cheaper than a bank and needs no security. But it is open only to strong names, it dries up when markets are nervous, and it has to be repaid on its date. A sound issuer keeps an unused bank limit behind it.' },
@@ -142,7 +143,7 @@ const lesson: LessonBlock[] = [
       '- **Before shipment: packing credit.** A loan against a firm order or a letter of credit, to buy and make the goods. It is meant to be repaid from the export bill, not from local sales.',
       '- **After shipment: money against the bill.** The bank **buys** a bill payable at sight, **discounts** a bill due later, or only **collects** it and lends a part meanwhile. It may also lend against duty drawback and other sums due from the government.',
       '',
-      'Such credit may be in rupees or in a foreign currency. The exporter has to bring the money home within the period that the Reserve Bank allows. That period has been changed several times, so check it for each case. Insurance against buyers who do not pay is available too.',
+      'Such credit may be in rupees or in a foreign currency. The exporter has to bring the money home within **nine months** of shipment, or **twelve months** if the sale is invoiced or settled in rupees (rules in force from 1 October 2026, as in December 2026). The bank may give more time for a good reason. The period has been changed several times, so check it for each case. Insurance against buyers who do not pay is available too.',
     ].join('\n'),
   },
   {
@@ -166,10 +167,13 @@ const cards = [
   card('c3', 'Third Tandon method', '75% × (current assets − core) − other current liabilities.', '75% × 320 − 120 = ₹ 120 lakh.', 'Taking off the core after the 75%.'),
   card('c4', 'Turnover method', 'Need: a quarter of expected sales. The firm brings at least a twentieth of sales, the bank up to a fifth.', 'Sales of ₹ 200 lakh: need ₹ 50 lakh, bank ₹ 40 lakh.', 'Using last year’s sales.'),
   card('c4', 'Does a bank still have to use the Tandon methods?', 'No. Each bank follows its own approved policy. The ideas are still in use.', 'A bank may work from the borrower’s cash budget.', 'Quoting the ceiling as a rule of law today.'),
+  card('c4', 'Loan part for large borrowers', 'With fund-based working capital limits of ₹ 150 crore or more, at least 60% has to be a loan (as in December 2026).', 'Limits of ₹ 200 crore: a loan of ₹ 120 crore or more.', 'Taking 60% only of the part above ₹ 150 crore.'),
   card('c5', 'Yearly cost of commercial paper', '(Face value − net receipt) ÷ net receipt × days of the year ÷ days of the paper.', '5 ÷ 195 × 360 ÷ 120 = 7.7%.', 'Dividing by the face value, or leaving out the issue costs.'),
   card('c6', 'Commercial paper', 'An unsecured promise to repay within a year at most, sold at a discount by a sound, rated borrower.', 'A company raises ₹ 50 crore for 90 days.', 'Taking it for a bond with a coupon.'),
+  card('c6', 'Limits set for commercial paper', 'Life of 7 days to 1 year, units of ₹ 5 lakh or multiples, a rating of A3 or better, no underwriting (as in December 2026).', 'A paper of ₹ 25 lakh for 91 days.', 'Quoting old figures of 15 or 91 days as the least.'),
   card('c6', 'Issuing and paying agent', 'A bank that checks the papers of an issue and makes the payments.', 'It repays the investors on the due date with the issuer’s money.', 'Thinking that the agent guarantees the paper.'),
   card('c7', 'Packing credit', 'A loan before shipment, against an export order or a letter of credit.', 'Buying yarn for cloth ordered from Oman.', 'Repaying it from local sales. It is tied to the export.'),
+  card('c7', 'When must export money come home?', 'Within nine months of shipment, or twelve if invoiced or settled in rupees (as in December 2026). The bank may extend the time.', 'Shipped on 10 November 2026 in dollars: by 10 August 2027.', 'Quoting the 15 months of an earlier rule.'),
   card('c7', 'Credit after shipment', 'The bank buys, discounts or collects the export bill, or lends against sums due from the government.', 'A 90-day bill discounted on the day the ship sails.', 'Calling it packing credit.'),
 ];
 
@@ -273,6 +277,7 @@ const glossary = [
   { term: 'Working capital gap', definition: 'Current assets less current liabilities other than bank borrowing.' },
   { term: 'Core current assets', definition: 'The level of current assets that a business holds all year round.' },
   { term: 'Maximum permissible bank finance', definition: 'The most that a bank may lend for working capital by one of the Tandon methods.' },
+  { term: 'Working capital term loan', definition: 'A loan, repaid in instalments, into which borrowing above the permitted ceiling is turned.' },
   { term: 'Turnover method', definition: 'A way to set the limit of a small borrower as a share of expected sales.' },
   { term: 'Commercial paper', definition: 'An unsecured short-term promise to pay, issued at a discount by a rated borrower.' },
   { term: 'Issuing and paying agent', definition: 'The bank that checks an issue of commercial paper and handles its payments.' },

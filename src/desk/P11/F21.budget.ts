@@ -2,7 +2,7 @@
 import { annuityFactor, shareOutBudget, wholeSets } from '@/engine/finance/investment';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
-import { at, factorText, grab, inColumn, rupeeCheck, signed, sum } from './finance.kit';
+import { at, factorText, grab, inColumn, rupeeCheck, signed, sum, tidy } from './finance.kit';
 import { agrees, clean, inr, num, pickFirm, step, unitsFor } from './kit';
 
 const NAMES = ['A', 'B', 'C', 'D', 'E'] as const;
@@ -34,7 +34,7 @@ function build(rng: Rng): DeskSheet | null {
   const full = order.filter((i) => at(shares, i) === 1);
   if (cut < 0 || full.length === 0) return null;
   const left = budget - sum(full.map((i) => at(outlay, i)));
-  const part = Math.round((left / at(outlay, cut)) * npv(cut));
+  const part = Math.round(tidy((left / at(outlay, cut)) * npv(cut)));
   const split = sum(full.map(npv)) + part;
   const sets = wholeSets(ps, budget);
   const [best, second] = [sets[0], sets[1]];
@@ -104,7 +104,7 @@ function verify(s: DeskSheet): boolean {
   const all = sum(sound.map((p) => p.npv));
   // Split: hand out the money in steps of ₹ 10,000, each to the best project with room left.
   const room = [...sound].sort((x, y) => y.npv / y.cost - x.npv / x.cost).flatMap((p) => Array.from({ length: p.cost / 10_000 }, () => (p.npv / p.cost) * 10_000));
-  const split = Math.round(sum(room.slice(0, budget / 10_000)));
+  const split = Math.round(tidy(sum(room.slice(0, budget / 10_000))));
   const best = (i: number, left: number): number => {
     const p = sound[i];
     if (!p) return 0;

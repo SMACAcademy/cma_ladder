@@ -136,7 +136,7 @@ function buildSuppliers(rng: Rng): DeskSheet | null {
       step(1, 'A decision that agrees with the two rates'),
       step(1, 'Late payment refused, with the harm to supplies, prices and goodwill'),
     ],
-    watch: [`The extra days run from day ${by} to day ${net}. The first ${by} days are free in any case.`, 'If the discount is taken, less is owed at any time for two reasons: fewer days, and a lower price.', 'The answers to (a) and (c) must point the same way. If they do not, look for a slip.'],
+    watch: [`The extra days run from day ${by} to day ${net}. The first ${by} days are free in any case.`, 'If the discount is taken, less is owed at any time for two reasons: fewer days, and a lower price.', 'The answers to (a) and (c) should point the same way here. They could differ only if the two rates were almost equal.'],
   };
 }
 

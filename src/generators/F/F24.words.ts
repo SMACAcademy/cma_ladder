@@ -10,7 +10,7 @@ const costs = classifyTemplate<Cost>({
   cats: {
     capital: cat('Capital cost', 'This is the cost of the money tied up until customers pay.'),
     office: cat('Administration cost', 'This is the cost of checking customers and keeping their accounts.'),
-    chase: cat('Delinquency cost', 'This is the cost of getting money from customers who are late.'),
+    chase: cat('Delinquency cost', 'This is the extra cost of customers who pay late: reminders, visits and extra interest.'),
     default: cat('Default cost', 'This is the loss when a debt is never paid.'),
   },
   ask: 'Which cost of giving credit is this?',
@@ -77,7 +77,7 @@ const FACTOR: Fact[] = [
   fact('Under factoring without recourse, the factor bears the loss when a customer cannot pay.', 'Under factoring without recourse, the seller bears the loss when a customer cannot pay.', 'Without recourse means that the factor cannot turn back to the seller for such a loss.'),
   fact('Under factoring with recourse, a debt that a customer fails to pay comes back to the seller.', 'Under factoring with recourse, a debt that a customer fails to pay stays with the factor.', 'Recourse is the right to turn back to the seller.'),
   fact('The commission is usually higher without recourse than with it.', 'The commission is usually lower without recourse than with it.', 'The factor is paid for the extra risk.'),
-  fact('A factor can keep the ledger of customers and collect the money.', 'A factor lends money and may take no part in keeping or collecting debts.', 'These services are what sets factoring apart from a plain loan.'),
+  fact('A factor can keep the ledger of customers and collect the money.', 'A factor lends money but never keeps the ledger or collects debts.', 'These services are what sets factoring apart from a plain loan.'),
   fact('The factor’s reserve is paid over when customers have paid.', 'The factor’s reserve is a part of the commission.', 'It covers returns and disputes until then.'),
   fact('In maturity factoring, no advance is paid before the date fixed for payment.', 'In maturity factoring, the full sum is advanced on the day of sale.', 'The factor collects and keeps the accounts, but does not lend.'),
   fact('Money raised by factoring does not come from a long-term loan.', 'Money raised by factoring is a kind of long-term loan.', 'It comes from sales that have been made already.'),
@@ -122,6 +122,11 @@ const DECISIONS: Scene[] = [
     ['Small shops are not allowed to have credit', 'Invented a rule.', 'They may get credit from the wholesalers.'],
     ['Sales to wholesalers need no money at all', 'Took a smaller cost for none.', 'Their bills are unpaid for a time as well.'],
   ], 'Checking and collecting cost money for each account, large or small. The wholesalers take over the credit to small shops.'),
+  scene('A maker of air coolers sends goods to dealers in January and asks for payment only in May, when dealers have sold them. What is this arrangement called?', 'Seasonal dating', [
+    ['Factoring', 'Took longer credit for a sale of debts.', 'No factor is there. The maker itself waits for the money.'],
+    ['Cash discount', 'Took any favour to a buyer for a discount.', 'The price is the same. It is the date of payment that has moved.'],
+    ['Cash on delivery', 'Turned the terms round.', 'Dealers pay long after delivery, not at the door.'],
+  ], 'The maker clears its store early and can produce evenly. The dealers hold stock before the season without paying for it.'),
   scene('A company sells through an agent who takes the risk of bad debts in return for an extra commission. What is this extra commission called?', 'Del credere commission', [
     ['Factoring commission', 'Took the agent for a factor.', 'A factor takes over the debts themselves. This agent only guarantees them.'],
     ['Underwriting commission', 'Chose the commission on an issue of shares.', 'It is paid for a promise to take up securities that are not sold.'],
@@ -145,6 +150,11 @@ const SUPPLIERS: Scene[] = [
     ['Discounts lost on invoices paid late', 'Chose a cost that can be read from invoices.', 'Lost discounts can be counted.'],
     ['Fees for cheques that are returned unpaid', 'Chose a bank charge.', 'It appears on the bank statement.'],
   ], 'A supplier who waits too often may deliver late, raise prices or serve others first. No ledger shows that as the cost of late payment.'),
+  scene('A supplier wants to give 60 days’ credit and still have cash at once from its bank. Which form of trade credit suits it best?', 'A bill that the buyer accepts', [
+    ['An open account in its ledger', 'Chose the usual form without looking at the need.', 'The buyer has signed nothing that a bank could discount.'],
+    ['A cash discount of 2% for all buyers', 'Mixed up credit and a price cut.', 'It may bring some cash early, but the supplier wants to give 60 days.'],
+    ['Cash before delivery on each order', 'Chose terms with no credit in them.', 'The buyer would get no credit at all.'],
+  ], 'The buyer accepts the bill and pays on day 60. The supplier can discount the bill with its bank in the meantime.'),
   scene('What makes credit from suppliers grow by itself when a business grows?', 'It rises with purchases, on the same terms', [
     ['Suppliers must by law give more each year', 'Invented a rule.', 'Credit is given by agreement.'],
     ['The bank adds it to the overdraft limit', 'Mixed up two sources.', 'Suppliers’ credit does not pass through the bank.'],

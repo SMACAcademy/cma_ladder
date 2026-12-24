@@ -5,6 +5,7 @@ import { line, sweep, values } from './C22.kit';
 import { deskSuite } from './desk.suite';
 
 deskSuite(units, { noAccounts: units.map((u) => u.id) });
+it('one shift against two is a whole exam question', () => expect(units.map((u) => u.marks ?? 7)).toEqual([7, 7, 14]));
 const unit = (n: number) => units[n - 1]!;
 
 describe('worked by hand from the printed figures', () => {
