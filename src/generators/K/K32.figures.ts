@@ -365,12 +365,12 @@ const unfinished = figureTemplate({
     const [price, use] = [signOf(rng) * rng.step(1000, 9000, 500), signOf(rng) * rng.step(1000, 9000, 500)];
     const spent = units * material - price - use;
     const full = material + labour + overhead;
-    const sales = Math.round((units * full * rng.pick([1.15, 1.2, 1.25, 1.3])) / 1000) * 1000;
-    const answer = sales - units * full;
+    const answer = units * rng.step(15, 80, 5);
+    const sales = units * full + answer;
     if (price + use === 0 || Math.abs(price + use) < 1500) return null;
     return {
-      text: `The accountant of ${pickMaker(rng)} fell ill before the statement for ${pickMonth(rng)} was finished. It says so far: sales ${rupees(sales)}; actual cost of materials ${rupees(spent)}; material price variance ${way(price)}; material usage variance ${way(use)}. The standard cost card of a unit shows ${rupees(material)} for materials, ${rupees(labour)} for labour and ${rupees(overhead)} for overheads. What is the **standard profit on the actual sales**?`,
-      conventions: [NO_STOCK, 'The sales are those of the month, at the prices really charged.'],
+      text: `The accountant of ${pickMaker(rng)} fell ill before the statement for ${pickMonth(rng)} was finished. It says so far: sales ${rupees(sales)}; actual cost of materials ${rupees(spent)}; material price variance ${way(price)}; material usage variance ${way(use)}. The standard cost card of a unit shows ${rupees(material)} for materials, ${rupees(labour)} for labour and ${rupees(overhead)} for overheads. What is the **standard profit of the units sold**?`,
+      conventions: [NO_STOCK, 'All units were sold at the standard price.'],
       hints: ['Which figure of the statement leads to the number of units?', 'What did these units cost at standard?'],
       working: [
         { title: 'Standard cost of the materials', text: `${rupees(spent)} and the two variances: ${rupees(units * material)}` },
@@ -378,7 +378,7 @@ const unfinished = figureTemplate({
         { title: 'Standard cost of the output', text: `${count(units)} × (${rupees(material)} + ${rupees(labour)} + ${rupees(overhead)}) = ${rupees(units * full)}` },
         { title: 'Standard profit', text: `${rupees(sales)} − ${rupees(units * full)} = ${rupees(answer)}` },
       ],
-      explanation: `The materials lead to ${count(units)} units, and the units to every other standard figure. The standard profit on the actual sales is ${rupees(answer)}. Labour and overhead variances can be worked out in the same way.`,
+      explanation: `The materials lead to ${count(units)} units, and the units to every other standard figure. The standard profit of the units sold is ${rupees(answer)}. Labour and overhead variances can be worked out in the same way.`,
       answer,
       errors: anyKey(rng, [
         err(sales - (spent * full) / material, 'Took the actual cost of the materials for the standard cost.', 'First take the two variances out of it.'),

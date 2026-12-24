@@ -68,6 +68,17 @@ describe('K32 reconciling profits: templates', () => {
   });
   intermediateChecks(templates, pack);
 
+  it('the unfinished statement sells every unit at one whole standard price', () => {
+    for (let seed = 1; seed <= 200; seed++) {
+      const q = build<McqQuestion>(templates, 'K32.standard-profit-of-an-unfinished-statement', seed);
+      expect(q.conventions).toContain('All units were sold at the standard price.');
+      const [sales, spent] = rs(q) as [number, number];
+      const [price, use] = signed(q) as [number, number];
+      const units = (spent + price + use) / rs(q).at(-3)!;
+      expect(sales % units).toBe(0);
+    }
+  });
+
   it('the line on the wrong side: moving it closes the gap, and no other line does', () => {
     for (let seed = 1; seed <= 200; seed++) {
       const q = build<McqQuestion>(templates, 'K32.the-line-on-the-wrong-side', seed);

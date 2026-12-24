@@ -268,7 +268,7 @@ const stockAtActual = figureTemplate({
       errors: anyKey(rng, [
         err((stock * (200 - ratio)) / 100, 'Moved the value the wrong way.', 'An adverse variance means that the actual cost is higher than the standard, and a favourable one that it is lower.'),
         err(stock, 'Left the stock at standard cost.', 'This is right only if there are no variances.'),
-        err(stock - variance, 'Put all the variances on the stock.', 'Most of the output has been sold and bears its own share.'),
+        err(stock - variance, 'Put all the variances on the stock.', 'The goods that were sold bear their own share.'),
       ]),
     };
   },
@@ -412,26 +412,34 @@ const pastTheLimit = figureTemplate({
     const contribution = rng.step(40, 120, 10);
     const planned = rng.step(8000, 20_000, 500);
     const top = planned + rng.step(500, 2000, 500);
-    const units = top + rng.step(600, 3000, 100);
+    // Not in every plan is the further machine needed.
+    const beyond = rng.int(1, 3) <= 2;
+    const units = beyond ? top + rng.step(600, 3000, 100) : top - rng.step(0, 400, 100);
     const hire = rng.step(20_000, 1_20_000, 10_000);
     const fixed = Math.round((planned * contribution * rng.pick([0.5, 0.6, 0.7])) / 10_000) * 10_000;
-    const wish = units * contribution - fixed - hire;
+    const wish = units * contribution - fixed - (beyond ? hire : 0);
     const plan = { price: variable + contribution, variable, fixed };
-    // Without the hire the goal must lie beyond the limit as well, so that the machine is really needed.
-    if (wish % 1000 !== 0 || (fixed + wish) / contribution <= top + 50 || unitsForGoal(plan, wish, { limit: top, extra: hire }) !== units) return null;
+    // Beyond the limit, the goal must lie there without the hire as well, so that the machine is really needed.
+    if (wish % 1000 !== 0 || units <= planned || (beyond && (fixed + wish) / contribution <= top + 50) || unitsForGoal(plan, wish, { limit: top, extra: hire }) !== units) return null;
     return {
       text: `${pickMaker(rng)} plans to sell ${count(planned)} units next year at ${rupees(plan.price)}. The variable cost is ${rupees(variable)} a unit, and fixed cost ${rupees(fixed)}. The board wants a profit of ${rupees(wish)}. The present machines can make ${count(top)} units. For more, one further machine has to be hired for ${rupees(hire)} a year. How many units **in all** must be made and sold to reach the board’s goal?`,
       conventions: ['Price and variable cost a unit stay the same. One hired machine is enough.'],
       hints: ['Can the present machines reach the goal?', 'If not, the hire is one more fixed cost.'],
       working: [
         { title: 'Contribution a unit', text: `${rupees(plan.price)} − ${rupees(variable)} = ${rupees(contribution)}` },
-        { title: 'With the present machines', text: `${count(top)} × ${rupees(contribution)} − ${rupees(fixed)} = ${rupees(top * contribution - fixed)}, below the goal` },
-        { title: 'With the hire', text: `(${rupees(fixed)} + ${rupees(hire)} + ${rupees(wish)}) ÷ ${rupees(contribution)} = ${count(units)}` },
+        { title: 'With the present machines', text: `${count(top)} × ${rupees(contribution)} − ${rupees(fixed)} = ${rupees(top * contribution - fixed)}, ${beyond ? 'below the goal' : top === units ? 'just the goal' : 'above the goal'}` },
+        beyond
+          ? { title: 'With the hire', text: `(${rupees(fixed)} + ${rupees(hire)} + ${rupees(wish)}) ÷ ${rupees(contribution)} = ${count(units)}` }
+          : { title: 'Units for the goal, without the hire', text: `(${rupees(fixed)} + ${rupees(wish)}) ÷ ${rupees(contribution)} = ${count(units)}` },
       ],
-      explanation: `${count(units)} units are needed. The first ${count(roundTo(hire / contribution, 0))} or so of the additional units only pay for the hired machine.`,
+      explanation: beyond
+        ? `${count(units)} units are needed. The first ${count(roundTo(hire / contribution, 0))} or so of the units above the limit only pay for the hired machine.`
+        : `${count(units)} units are needed. The present machines can make them, so no machine is hired and its cost stays out of the plan.`,
       answer: units,
       errors: anyKey(rng, [
-        err((fixed + wish) / contribution, 'Left out the hire of the machine.', `More than ${count(top)} units need it.`),
+        beyond
+          ? err((fixed + wish) / contribution, 'Left out the hire of the machine.', `More than ${count(top)} units need it.`)
+          : err((fixed + hire + wish) / contribution, 'Counted the hire of the machine.', `The present machines can make ${count(top)} units, and this is enough.`),
         err((fixed + hire) / contribution, 'Worked the units that cover the fixed cost.', 'At this point there is no profit yet.'),
         err(units - planned, 'Gave the units above the plan.', 'The question asks for the units in all.'),
         err(planned + wish / contribution, 'Added the units for the goal to the plan.', 'The planned units bring a profit already.'),
@@ -442,8 +450,8 @@ const pastTheLimit = figureTemplate({
   check: (q) => {
     const [price = NaN, variable = NaN, fixed = NaN, wish = NaN, hire = NaN] = amounts(q);
     const top = grab(q, /machines can make ([\d,]+) units/);
-    const more = wish - (top * (price - variable) - fixed) + hire;
-    return top + more / (price - variable);
+    const missing = wish - (top * (price - variable) - fixed);
+    return top + (missing > 0 ? missing + hire : missing) / (price - variable);
   },
 });
 

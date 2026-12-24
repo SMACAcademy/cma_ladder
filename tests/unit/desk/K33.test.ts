@@ -20,6 +20,7 @@ describe('K33 written units', () => {
 
   it('three firms: every line worked again, and the first step is the larger gain', () => {
     const first = new Set<string>();
+    const places: Record<string, number> = {};
     sweep(unit(1), (s) => {
       const v = values(s);
       const [u, kg, material, wages, over, use] = [row(s, 0), row(s, 1), row(s, 2), row(s, 3), row(s, 4), row(s, 5)];
@@ -36,9 +37,19 @@ describe('K33 written units', () => {
       expect(v.idle).toBeCloseTo(idle, 4);
       const stuff = (kg[0] - kg[1]) * price;
       const looks = /\*\*Do first:\*\* (look into|find orders)/.exec(all(s))![1]!;
-      if (Math.abs(stuff - idle) > 1e-6) expect(looks).toBe(stuff > idle ? 'look into' : 'find orders');
+      expect(looks).toBe(stuff > idle ? 'look into' : 'find orders');
       first.add(looks);
+      // The books always flatter Firm P. By the rules it may be the cheapest, in the middle or the dearest.
+      const r = (material[2] + wages[2] + over[2]) / u[2];
+      const books = [0, 1, 2].map((i) => (material[i]! + wages[i]! + over[i]!) / u[i]!);
+      expect(books[0]!).toBeLessThan(Math.min(books[1]!, books[2]!));
+      const place = [q, r].filter((x) => x < v.p!).length;
+      const said = ['Firm P is the cheapest of the three, but by less', `Firm ${q < r ? 'Q' : 'R'} is.**`, 'but the dearest'][place]!;
+      expect(all(s)).toContain(said);
+      places[said] = (places[said] ?? 0) + 1;
     });
+    expect(Object.keys(places)).toHaveLength(4);
+    for (const k of Object.values(places)) expect(k).toBeGreaterThan(20);
     expect(first.size).toBe(2);
   });
 

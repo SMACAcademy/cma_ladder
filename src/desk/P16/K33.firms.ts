@@ -18,12 +18,14 @@ function build(rng: Rng): DeskSheet | null {
   const wear = depreciationOf(units[0] * machines, 20, 2);
   const gapWear = (wear.straight - wear.falling) / units[0];
   const material = [kg[0] * price, kg[1] * price, kg[2] * (price + far)] as const;
-  // Overheads by the rules. By them Firm P is the dearest and Firm Q the cheapest; in the books Firm P is the cheapest.
+  // In the books Firm P is always the cheapest. By the rules none, one or both of the others are cheaper.
   const own = [rng.step(40, 60, 1), rng.step(38, 72, 1)] as const;
-  const third = Math.floor(material[0] + own[0] + own[1] - rng.int(7, Math.max(8, rent + salary)));
-  const second = third - rng.int(2, 6);
-  const wages = [own[0], rng.step(40, 60, 1), rng.step(40, 60, 1)] as const;
-  const over = [own[1], Math.round(second - material[1] - wages[1]), Math.round(third - material[2] - wages[2])] as const;
+  const mine = material[0] + own[0] + own[1];
+  const cheaper = rng.int(0, 2);
+  const [second, third] = rng.shuffle([0, 1].map((i) => Math.round(mine + (i < cheaper ? -1 : 1) * rng.int(3, 12)))) as [number, number];
+  // The larger firms have the lower overheads a unit. What is left of their cost is wages.
+  const over = [own[1], own[1] - rng.int(1, 9), own[1] - rng.int(1, 9)] as const;
+  const wages = [own[0], Math.round(second - material[1] - over[1]), Math.round(third - material[2] - over[2])] as const;
   const bookedOver = [over[0] - rent - salary - gapWear, over[1] + interest, over[2]] as const;
   const books = [0, 1, 2].map((i) => material[i]! + wages[i]! + bookedOver[i]!) as [number, number, number];
   const firm = [
@@ -35,15 +37,25 @@ function build(rng: Rng): DeskSheet | null {
   const saving = units[0] * (kg[0] - kg[1]) * price;
   const r2 = (x: number) => Math.round(x * 100) / 100;
   const unit = firm.map((f) => r2(f.unit)) as [number, number, number];
-  if (bookedOver[0] < 10 || over[1] < 24 || over[2] < 24 || !clean(idle, r2(saving), wear.falling) || !material.every((x) => clean(r2(x)))) return null;
-  // The books show Firm P as the cheapest, and one footing shows it as the dearest.
-  if (books[0] >= Math.min(books[1], books[2]) - 2 || unit[0] <= Math.max(unit[1], unit[2]) + 6 || unit[1] >= unit[2] || over[1] >= over[0]) return null;
+  if (bookedOver[0] < 10 || over[1] < 24 || over[2] < 24 || Math.min(...wages) < 36 || Math.max(...wages) > 76 || !clean(idle, r2(saving), wear.falling) || !material.every((x) => clean(r2(x)))) return null;
+  if (books[0] >= Math.min(books[1], books[2]) - 2 ) return null;
+  // No two firms stand level, and the better first step is clear.
+  if (Math.min(Math.abs(unit[0] - unit[1]), Math.abs(unit[0] - unit[2]), Math.abs(unit[1] - unit[2])) < 1.5 || Math.abs(material[0] - material[1] - idle) < 0.5) return null;
   const m = (x: number) => money(r2(x));
   const total = (i: 0 | 1 | 2, x: number) => num(Math.round(units[i] * x));
   const gap = r2(unit[0] - unit[1]);
   const [byStuff, byWages, byOver] = [r2(material[0] - material[1]), wages[0] - wages[1], over[0] - over[1]];
   const ahead = (x: number) => (x > 0 ? `${m(x)} dearer` : x < 0 ? `${m(-x)} cheaper` : 'the same');
   const more = [['material', byStuff] as const, ['idle plant', idle] as const].sort((x, y) => y[1] - x[1]);
+
+  const [bestOther, bestBooked] = [Math.min(unit[1], unit[2]), Math.min(books[1], books[2])];
+  const costs = `It makes a ${one} for ${m(unit[0])}, against ${m(unit[1])} in Firm Q and ${m(unit[2])} in Firm R.`;
+  const verdict = [
+    `**Firm P is the cheapest of the three, but by less than its owner thinks. And it can still learn something.** ${costs}`,
+    `**Firm P is not the cheapest of the three. Firm ${unit[1] < unit[2] ? 'Q' : 'R'} is.** ${costs}`,
+    `**Firm P is not the cheapest of the three, but the dearest.** ${costs}`,
+  ][cheaper]!;
+  const missing = 'the building and the owner’s work are not in its books, and because its depreciation is lower in this year';
 
   return {
     prompt: {
@@ -96,18 +108,20 @@ function build(rng: Rng): DeskSheet | null {
           },
         ],
       },
-      { text: `**(b) Firm P against Firm Q**\nMaterial: ${ahead(byStuff)}. Wages: ${ahead(byWages)}. Overheads: ${ahead(byOver)}. In all, Firm P is ${m(gap)} dearer for each ${one}.` },
+      { text: `**(b) Firm P against Firm Q**\nMaterial: ${ahead(byStuff)}. Wages: ${ahead(byWages)}. Overheads: ${ahead(byOver)}. In all, Firm P is ${ahead(gap)} for each ${one}.` },
       {
         text: `**(c) Idle plant and ${stuff}**\nAt ${use[1]}% use, the overheads of Firm P would be ${inr(over[0])} × ${use[0]} ÷ ${use[1]} = ${inr(over[0] - idle)} a ${one}. So ${inr(idle)} come from idle plant.\n${stuff.charAt(0).toUpperCase()}${stuff.slice(1)}: (${kg[0]} − ${kg[1]}) kg × ${num(units[0])} × ${inr(price)} = ${inr(r2(saving))} a year.`,
       },
       {
         text: [
           '**(d) Answer to the owner of Firm P**',
-          `**Firm P is not the cheapest of the three, but the dearest.** It makes a ${one} for ${m(unit[0])}, against ${m(unit[1])} in Firm Q and ${m(unit[2])} in Firm R.`,
-          `- It looked cheap at ${m(books[0])} only because the building and the owner’s work are not in its books, and because its depreciation is lower in this year. Firm Q looked dear because it counts interest.`,
+          verdict,
+          cheaper === 0
+            ? `- By the books its lead was ${m(bestBooked - books[0])} a ${one}. By the rules it is ${m(bestOther - unit[0])}. The books showed too much because ${missing}. Firm Q looked dearer than it is because it counts interest.`
+            : `- It looked cheapest at ${m(books[0])} only because ${missing}. Firm Q looked dearer than it is because it counts interest.`,
           `- **Do first:** ${more[0]![0] === 'material' ? `look into ${stuff}. It loses ${m(byStuff)} a ${one} here, more than through idle plant (${inr(idle)}).` : `find orders for the idle plant. This is worth ${inr(idle)} a ${one}, more than ${stuff} (${m(byStuff)}).`} Then take up the other of the two.`,
           `- **What it can learn from Firm Q:** how to cut and store ${stuff}. Both pay the same price, so the whole gap lies in the use.`,
-          byWages < 0 ? `- **What others can learn from Firm P:** it needs ${m(-byWages)} less in wages than Firm Q.` : `- Wages ${byWages === 0 ? 'show no gap to Firm Q' : `are ${m(byWages)} higher than in Firm Q. Rate and hours have to be compared before anything is said about the pace`}.`,
+          byWages < 0 ? `- **What others can ask Firm P:** it needs ${m(-byWages)} less in wages than Firm Q. Does this come from the rate of pay or from the pace?` : `- Wages ${byWages === 0 ? 'show no gap to Firm Q' : `are ${m(byWages)} higher than in Firm Q. Rate and hours have to be compared before anything is said about the pace`}.`,
           `- **Not a matter of better work:** Firm R pays ${inr(far)} more a kg because of freight. This follows from its place. And Firm P is small: some of its overheads, such as the manager, are spread over ${num(units[0])} units only.`,
         ].join('\n'),
       },
@@ -122,7 +136,7 @@ function build(rng: Rng): DeskSheet | null {
       step(1, 'Firm P and Firm Q compared line by line'),
       step(0.5, `${inr(idle)} a ${one} from idle plant`),
       step(0.5, `${inr(r2(saving))} a year from less ${stuff}`),
-      step(0.5, 'The owner is told why the books misled'),
+      step(0.5, `The owner is told that Firm P is really ${['the cheapest, but by less', 'in the middle', 'the dearest'][cheaper]!}, and why the books misled`),
       step(0.5, 'First step chosen by comparing the two gains'),
       step(0.5, 'Freight and size named as gaps that better work cannot close'),
     ],
@@ -146,7 +160,10 @@ function verify(s: DeskSheet): boolean {
   const q = (cell(2, 1) + cell(3, 1) + cell(4, 1) - grab(s, /Firm Q has ₹ ([\d,]+) of interest/)) / cell(0, 1);
   const r = (cell(2, 2) + cell(3, 2) + cell(4, 2)) / cell(0, 2);
   const booked = [0, 1, 2].map((f) => (cell(2, f) + cell(3, f) + cell(4, f)) / cell(0, f)) as [number, number, number];
-  if (!(p > r && r > q) || booked[0] >= Math.min(booked[1], booked[2])) return false;
+  if (booked[0] >= Math.min(booked[1], booked[2])) return false;
+  // The answer places Firm P where the rules put it.
+  const cheaper = [q, r].filter((x) => x < p).length;
+  if (!s.answer.some((a) => a.text.includes(['Firm P is the cheapest of the three, but by less', `three. Firm ${q < r ? 'Q' : 'R'} is.`, 'three, but the dearest'][cheaper]!))) return false;
   return agrees(s, {
     over: r2(over), p: r2(p), q: r2(q), idle: r2((over / units) * (1 - cell(5, 0) / cell(5, 1))),
     saving: r2(units * (kilo(0) - kilo(1)) * grab(s, /material: ₹ ([\d,]+) a kg/)),

@@ -90,7 +90,7 @@ function build(rng: Rng): DeskSheet | null {
           ]),
         ],
       },
-      { text: `The gains of (b) cannot just be added. C saves ${inr(saved)} on each unit, so it brings ${lost}% less if A has cut the units, and ${more}% more on the units of B.` },
+      { text: `The gains of (b) cannot just be added. C saves ${inr(saved)} on each unit. In all it saves ${lost}% less in wages if A has cut the units, and ${more}% more on the units of B.` },
       {
         text: [
           '**(d) Recommendation**',

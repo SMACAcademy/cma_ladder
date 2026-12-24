@@ -34,7 +34,8 @@ describe('K33 uniform costing: templates', () => {
         const p = pc(q)[0]! / 100;
         let left = cost - cost * p;
         if (q.prompt.text.includes('third year')) left -= left * p;
-        return rupee(unit + (cost - left) * p * (1 / cap(q, /made ([\d,]+) units/)));
+        const sign = q.prompt.text.includes('agreed on depreciation by the straight line') ? 1 : -1;
+        return rupee(unit + sign * (cost - left) * p * (1 / cap(q, /made ([\d,]+) units/)));
       },
       'K33.return-without-the-building': (q) => {
         const [profit, capital, building, rent] = rs(q) as [number, number, number, number];
@@ -59,15 +60,33 @@ describe('K33 uniform costing: templates', () => {
   });
   intermediateChecks(templates, pack);
 
-  it('the firm that looks cheaper is the dearer one', () => {
-    for (let seed = 1; seed <= 200; seed++) {
+  it('either firm can be the cheaper one, and the order of the books stands or turns round', () => {
+    const seen: Record<string, number> = {};
+    for (let seed = 1; seed <= 300; seed++) {
       const q = build<McqQuestion>(templates, 'K33.which-firm-is-really-cheaper', seed);
       const [ta, tb, rent, interest] = rs(q) as [number, number, number, number];
       const [ua, ub] = [cap(q, /for ([\d,]+) units, and/), cap(q, /for ([\d,]+) units of/)];
-      expect(ta / ua).toBeLessThan(tb / ub);
-      const gap = (ta + rent) / ua - (tb - interest) / ub;
-      expect(gap).toBeGreaterThan(0);
-      expect(answerOf(q)).toBe(`Firm Q, by ${rupee(gap)} a unit`);
+      const [owner, borrower] = [/Firm (.) owns/, /Firm (.) counts/].map((re) => re.exec(q.prompt.text)![1]);
+      const fair = (name: string, total: number, u: number) => (total + (owner === name ? rent : 0) - (borrower === name ? interest : 0)) / u;
+      const gap = fair('P', ta, ua) - fair('Q', tb, ub);
+      expect(answerOf(q)).toBe(`Firm ${gap > 0 ? 'Q' : 'P'}, by ${rupee(Math.abs(gap))} a unit`);
+      const turned = gap > 0 !== ta / ua > tb / ub;
+      expect(q.explanation.includes('order turns round')).toBe(turned);
+      for (const key of [`cheaper ${gap > 0 ? 'Q' : 'P'}`, `turned ${turned}`, `owner cheaper ${(gap > 0 ? 'Q' : 'P') === owner}`, `borrower cheaper ${(gap > 0 ? 'Q' : 'P') === borrower}`]) seen[key] = (seen[key] ?? 0) + 1;
     }
+    expect(Object.keys(seen)).toHaveLength(8);
+    // No feature of the story gives the answer away.
+    for (const k of Object.values(seen)) expect(k).toBeGreaterThan(60);
+  });
+
+  it('the common method of depreciation raises the cost in some groups and lowers it in others', () => {
+    const ways = Array.from({ length: 200 }, (_, i) => {
+      const q = build<McqQuestion>(templates, 'K33.depreciation-by-the-common-method', i + 1);
+      const up = n(answerOf(q)) > rs(q)[1]!;
+      expect(q.prompt.text.includes('still uses the straight line')).toBe(!up);
+      return up;
+    }).filter(Boolean).length;
+    expect(ways).toBeGreaterThan(60);
+    expect(ways).toBeLessThan(140);
   });
 });

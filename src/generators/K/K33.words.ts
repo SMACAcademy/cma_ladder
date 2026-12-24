@@ -184,6 +184,30 @@ const COMPARE: Scene[] = [
     wrong: [err('The cut is right, as the rate is the highest of all', 'Looked at the rate only.', 'For the firm the wages in a unit count, and they are the lowest.', true), err('The cut is right, if the number of workers is raised as well', 'Went on from the same mistake.', 'More people at a slower pace would raise the cost of a unit.'), err('The figures must be wrong, as high pay always means high cost', 'Did not think of the pace.', 'Quick work can more than make up for a high rate.')],
     why: 'Wages a unit = rate × hours a unit. The best people may leave if the rate is cut, and with them the pace.',
   },
+  {
+    stem: 'Firm A hires all its machines by the year. The other members own theirs. Firm A shows a return on capital of 30%, and the group average is 18%. What has to be done before Firm A is called the best?',
+    correct: 'Treat hired and owned machines alike in all firms',
+    wrong: [err('Nothing, as 30% is far above the average of 18%', 'Compared two different kinds of capital.', 'The machines of Firm A are missing in its capital, and those of the others are in it.', true), err('Take the hire out of the costs of Firm A, and leave its capital as it is', 'Changed the profit and not the capital.', 'Then Firm A would use its machines for nothing.'), err('Leave Firm A out of the scheme, as it has too little capital', 'Gave up the comparison.', 'Its figures can be put on one footing.')],
+    why: 'Hire lowers the profit, and machines that are owned raise the capital. Both have to be shown in one way before the returns are compared.',
+  },
+  {
+    stem: 'All members use the same carriers at the same rates. Firm A shows freight on material of ₹ 9 a unit, and the group ₹ 4. Firm A lies far from the suppliers. How should its manager read this line?',
+    correct: 'As a cost of its place, shown apart from the use and the price of material',
+    wrong: [err('As a sign that the buyer of Firm A works badly', 'Blamed a person for a distance.', 'The rates are the same for all. Only the way is longer.', true), err('As a fault in the rules, so that freight should be left out for all', 'Removed a real cost.', 'The freight is paid. It only has another cause than poor work.'), err('As a saving of ₹ 5 a unit that Firm A can reach next year', 'Took each gap for a possible saving.', 'The firm cannot move nearer to the suppliers within a year.')],
+    why: 'A gap from the place of a firm is real, but better work does not close it. In a line of its own it does not hide the other gaps.',
+  },
+  {
+    stem: 'The output a worker is 40 units a day in Firm A and 80 in the group. Firm A makes all parts itself, and the other members buy them ready made. What does the ratio show?',
+    correct: 'Little, until only the steps that all firms do are counted',
+    wrong: [err('That workers of Firm A are half as quick as the others', 'Read the ratio as pace.', 'A part of the workers of Firm A makes parts, which the others buy.', true), err('That Firm A should buy its parts, as making them is too slow', 'Went from the ratio to a decision.', 'This needs the cost of making against the price of buying.'), err('That Firm A has too few workers for its output', 'Turned the ratio round.', 'It has more workers for each unit than the others.')],
+    why: 'The workers in the two figures do different work. Counted on the same steps, the ratio can say something about the pace.',
+  },
+  {
+    stem: 'Two years ago Firm A made a unit for ₹ 100, against ₹ 92 in the group. Now it is ₹ 104 against ₹ 101. The rules did not change, and prices of inputs rose alike for all. The owner says that the scheme has brought nothing, as the cost went up. What is right?',
+    correct: 'The gap fell from ₹ 8 to ₹ 3, so Firm A has caught up',
+    wrong: [err('The owner is right, as the cost rose by ₹ 4 a unit', 'Looked at one firm alone.', 'Dearer inputs raised the cost of every member.', true), err('Firm A is now the best member, as its cost rose the least', 'Took the change for the level.', 'Its cost still lies above the average.'), err('Nothing can be said, as both figures went up', 'Gave up too soon.', 'The gap between the two can be followed from year to year.')],
+    why: 'What moves all members alike cancels out in the gap. This is the use of a yardstick from outside.',
+  },
 ];
 const scenes = sceneTemplate({
   id: 'K33.what-the-comparison-tells',
@@ -204,7 +228,7 @@ const LIMITS: Fact[] = [
   fact('A uniform cost basis helps a trade to put its case before the government.', 'A uniform cost basis is forbidden in talks with the government.', 'Costs worked out by one set of rules are easier to believe.'),
   fact('Too much uniformity can keep a firm from finding a better way of costing.', 'The more uniform all firms are, the more new ideas they have.', 'Rules made for all are slow to change.'),
   fact('The scheme costs money for staff and reports, and must earn it back.', 'The scheme costs nothing, as each firm keeps accounts anyway.', 'Figures have to be changed to the common footing, checked and compared.'),
-  fact('Rival firms may compare costs, but may not agree on their selling prices.', 'Rival firms that compare costs may also agree on their selling prices.', 'The Competition Act, 2002 forbids such agreements, in section 3.'),
+  fact('Rival firms may compare costs, but may not agree on their selling prices.', 'Rival firms that compare costs may also agree on their selling prices.', 'Section 3 of the Competition Act, 2002 forbids such agreements (December 2026).'),
   fact('A price for a whole trade can be fixed by a public body that has the power to do so.', 'A price for a whole trade can be fixed by its members if they all agree.', 'An agreement of rivals on prices is a cartel.'),
   fact('With a uniform price at the average cost, a firm with a lower cost earns more.', 'With a uniform price at the average cost, all firms earn the same.', 'The price is the same, and the costs are not.'),
   fact('A uniform price based on the average cost pushes dear firms to lower their costs.', 'A uniform price based on the average cost protects dear firms from any change.', 'They earn less than the promised return, or even lose.'),
@@ -243,6 +267,8 @@ const tf = tfTemplate({
     fact('If one member changes its rules without a word, the comparison misleads all.', 'If one member changes its rules, only its own figures lose their use.', 'Its figures are also in the average of the group.'),
     fact('Products must be alike, or be turned into a common unit, before costs a unit are compared.', 'Costs a unit can be compared for any products, as a unit is a unit.', 'A small and a large pump do not cost the same to make.'),
     fact('Some costs should differ between firms, and the comparison does not try to make them equal.', 'The comparison has done its work only when all firms have the same costs.', 'Its aim is to explain gaps, and to close those that can be closed.'),
+    fact('Larger members must be ready to share what they know with smaller ones.', 'Larger members need not share anything, as a scheme works without them.', 'Small firms gain most from the methods of large ones, and the averages need the figures of all.'),
+    fact('Members must agree on terms and cost period before the first comparison.', 'Members can agree on terms and cost period after the first comparison.', 'Figures that were worked out in different ways cannot be compared.'),
   ],
 });
 

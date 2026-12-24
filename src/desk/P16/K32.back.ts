@@ -29,8 +29,12 @@ function build(rng: Rng): DeskSheet | null {
   // What a unit costs if experienced people work at the standard: only the dearer material and the overheads are left.
   const settled = (units * cost + units * kg * dearer - v.spending - v.fixedVolume) / units;
   const now = total / units;
-  const fixedPrice = Math.ceil(settled + (now - settled) * rng.pick([0.4, 0.5, 0.6]));
-  if (profit < 10_000 || now - settled < 6 || fixedPrice >= now - 1.5 || fixedPrice <= settled + 0.5 || !apart(v.price, v.usage, v.rate, v.pace, v.spending) || -v.pace <= v.rate) return null;
+  // Either a well-run month would bring the cost below the fixed price, or not even that is enough, and the dearer material is the reason.
+  const enough = rng.bool();
+  const extra = kg * dearer;
+  const fixedPrice = enough ? Math.ceil(settled + (now - settled) * rng.pick([0.4, 0.5, 0.6])) : Math.floor(settled - extra * rng.pick([0.3, 0.5, 0.7]));
+  const short = Math.abs(settled - fixedPrice);
+  if (profit < 10_000 || now - settled < 6 || fixedPrice >= now - 1.5 || short < 0.5 || (!enough && short > extra - 0.5) || fixedPrice <= kg * (kgRate + dearer) + h * wage + 5 || !apart(v.price, v.usage, v.rate, v.pace, v.spending) || -v.pace <= v.rate) return null;
   const lost = -(v.usage + v.pace + v.rate);
   const x = (n: number) => money(n);
 
@@ -81,12 +85,15 @@ function build(rng: Rng): DeskSheet | null {
       {
         text: [
           '**(d) The fixed price**',
-          `**At this month’s cost, no. If the new operators reach the standard, yes, but narrowly.**`,
+          enough ? '**At this month’s cost, no. If the new operators reach the standard, yes, but narrowly.**' : '**No. At this price even a well-run month would end with a loss, although a small one.**',
           `- A ${one} cost ${inr(total)} ÷ ${num(units)} = ${x(now)} in this month. At ${inr(fixedPrice)} the firm would lose ${x(now - fixedPrice)} on each.`,
           `- The new operators were cheaper by ${inr(v.rate)}. But waste of ${inr(-v.usage)} and slow work of ${inr(-v.pace)} may well come from them. The net cost is ${inr(lost)}, or ${x(lost / units)} a ${one}.`,
-          `- With operators who work at the standard and are paid the standard rate, a ${one} would cost about ${x(settled)}, even with the dearer material. This leaves ${x(fixedPrice - settled)} at the fixed price.`,
+          `- With operators who work at the standard and are paid the standard rate, a ${one} would cost about ${x(settled)}, even with the dearer material. ${enough ? `This leaves ${x(short)} at the fixed price` : `This is still ${x(short)} more than the fixed price`}.`,
           `- **So:** train the new operators, or put experienced ones beside them, before anything else. Then ask the buyer for better offers, and look into the fixed overheads, which were ${inr(-v.spending)} above the budget.`,
-          `- Show the state the cost of a well-run month, and not of this one. Waste is no reason for a higher price, but dearer material is.`,
+          enough
+            ? '- If the state is asked for a better price, show it the cost of a well-run month, and not of this one. Waste is no reason for a higher price, but dearer material is.'
+            : `- **Ask the state for a higher price as well.** Show it the cost of a well-run month, and not of this one. Waste is no reason, but dearer material is: ${kg} kg × ${inr(dearer)} = ${inr(extra)} a ${one}, more than the ${x(short)} that are missing.`,
+          ...(enough ? [] : [`- **Do not stop at once.** In a well-run month the price still covers material and wages, ${inr(kg * (kgRate + dearer) + h * wage)} a ${one}, and a part of the fixed overheads.`]),
         ].join('\n'),
       },
     ],
@@ -98,7 +105,7 @@ function build(rng: Rng): DeskSheet | null {
       step(1, `Account with a profit of ${inr(profit)}`),
       step(0.5, `Cost of ${x(now)} a ${one} against the price of ${inr(fixedPrice)}`),
       step(0.5, 'The new operators linked with rate, usage and efficiency'),
-      step(1, 'Clear advice: the price can be borne only if usage and pace reach the standard'),
+      step(1, enough ? 'Clear advice: the price can be borne only if usage and pace reach the standard' : 'Clear advice: the price is too low even if usage and pace reach the standard, because of the dearer material'),
     ],
     watch: [
       'Find the units first. No actual cost can be worked back without them.',
@@ -122,6 +129,10 @@ function verify(s: DeskSheet): boolean {
   const state = grab(s, /fixes the price at ₹ ([\d,]+) a/);
   // The fixed price lies below this month's cost
   if (state >= (units * price - profit) / units) return false;
+  // The advice follows from the cost of a well-run month: standard use and pace, the material price and the overheads as they are.
+  const dear = -v[1] / (units * kg - v[2] / kgRate);
+  const well = kg * (kgRate + dear) + h * wage + (planned * fixed - v[5]) / units;
+  if (s.answer.some((a) => a.text.includes('**No. At this price even a well-run month')) !== well > state) return false;
   return agrees(s, { units, material, wages, fixed: planned * fixed - v[5], profit });
 }
 export const backUnit = unitOf(3, 'Lost accounts, and a price fixed by the state', 'Units, costs and profit worked back from seven variances, and advice on a price below this month’s cost', { build, verify });

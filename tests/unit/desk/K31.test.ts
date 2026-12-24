@@ -16,6 +16,7 @@ describe('K31 written units', () => {
   });
 
   it('three months: every sheet worked again from units, days and hours', () => {
+    const orders = new Set<string>();
     sweep(unit(1), (s) => {
       const t = s.prompt.text;
       const people = num(/(\d+) operators/.exec(t)?.[1]);
@@ -24,21 +25,29 @@ describe('K31 written units', () => {
       const rows = s.prompt.tables![0]!.rows.map((r) => r.slice(1).map((x) => num(x)));
       const v = values(s);
       for (const r of rows) expect(r[2]! * hl + r[3]! * hs).toBeCloseTo(v.standard!, 6);
-      const [april, may, june] = rows as [number[], number[], number[]];
-      expect(april[1]).toBe(april[0]! * people * 8);
-      expect(v.calendar).toBe((200 - 8 * april[0]!) * people * f);
-      expect(v.capacity).toBe((200 * people - may[1]!) * f);
-      expect(v.mayPace).toBeCloseTo((v.standard! - may[1]!) * f, 6);
-      expect(v.junePace).toBeCloseTo((june[1]! - v.standard!) * f, 6);
+      // The month of each cause is read from the story, and not from its place.
+      const told = [/stayed closed/, /orders were short/, /orders came back/].map((re) => ['April', 'May', 'June'].findIndex((m) => re.test(new RegExp(`- ${m}: (.+)`).exec(t)![1]!)));
+      orders.add(told.join(''));
+      const [closed, slack, rush] = told.map((i) => rows[i]!) as [number[], number[], number[]];
+      expect(closed[1]).toBe(closed[0]! * people * 8);
+      expect([slack[0], rush[0]]).toEqual([25, 25]);
+      expect(v.calendar).toBe((200 - 8 * closed[0]!) * people * f);
+      expect(v.capacity).toBe((200 * people - slack[1]!) * f);
+      expect(v.slackPace).toBeCloseTo((v.standard! - slack[1]!) * f, 6);
+      expect(v.rushPace).toBeCloseTo((rush[1]! - v.standard!) * f, 6);
       // The parts of each month lead to the same volume variance.
-      expect(v.capacity! - v.mayPace!).toBeCloseTo(v.calendar!, 6);
-      expect(v.junePace! - (june[1]! - 200 * people) * f).toBeCloseTo(v.calendar!, 6);
-      // The story: a good pace in May, a poor one and overtime in June, which the standard pace would not have needed.
-      expect(v.standard!).toBeGreaterThan(may[1]!);
-      expect(june[1]!).toBeGreaterThan(200 * people);
+      expect(v.capacity! - v.slackPace!).toBeCloseTo(v.calendar!, 6);
+      expect(v.rushPace! - (rush[1]! - 200 * people) * f).toBeCloseTo(v.calendar!, 6);
+      // The story: a good pace in the slack month, a poor one and overtime in the rush, which the standard pace would not have needed.
+      expect(v.standard!).toBeGreaterThan(slack[1]!);
+      expect(rush[1]!).toBeGreaterThan(200 * people);
       expect(v.standard!).toBeLessThan(200 * people);
-      expect(v.overtime).toBe((june[1]! - 200 * people) * 1.5 * num(/the usual ₹ ([\d,]+)/.exec(t)?.[1]));
+      expect(v.overtime).toBe((rush[1]! - 200 * people) * 1.5 * num(/the usual ₹ ([\d,]+)/.exec(t)?.[1]));
+      const month = (i: number) => ['April', 'May', 'June'][i]!;
+      expect(all(s)).toContain(`- **${month(told[0]!)}:** only days were missing`);
+      expect(all(s)).toContain(`- **${month(told[2]!)}:** here the pace is the problem`);
     });
+    expect(orders.size).toBe(3);
   });
 
   it('a plan with a gap: the recommended pair reaches the goal, and the other does not', () => {
@@ -70,18 +79,24 @@ describe('K31 written units', () => {
     expect(picks.size).toBe(2);
   });
 
-  it('two shops: worked by hand in every sheet', () => {
+  it('two shops: worked by hand in every sheet, and the manager is wrong in both directions', () => {
+    const ways = new Set<number>();
     sweep(unit(3), (s) => {
       const r = s.prompt.tables![0]!.rows.map((x) => x.slice(1).map((y) => num(y))) as [number, number][];
       const v = values(s);
       const ratio = r.map(([h, o]) => o / h);
-      expect(ratio[2]!).toBeGreaterThan(ratio[0]!);
-      expect(ratio[3]!).toBeGreaterThan(ratio[1]!);
+      const way = ratio[2]! > ratio[0]! ? 1 : -1;
+      ways.add(way);
+      expect(way * (ratio[3]! - ratio[1]!)).toBeGreaterThan(0);
+      expect(s.prompt.text.includes('bonus will be cut')).toBe(way === 1);
+      expect(all(s).includes('Both shops became quicker')).toBe(way === 1);
+      expect(all(s).includes('higher bonus has not been earned')).toBe(way === -1);
       expect(v.expected).toBeCloseTo(r[2]![0] * ratio[0]! + r[3]![0] * ratio[1]!, 6);
-      expect(v.gained! - v.lost!).toBe(r[2]![1] + r[3]![1] - r[0]![1] - r[1]![1]);
-      // Moving the hours: each moved hour loses the gap between the ratios.
-      expect(v.lost).toBeCloseTo((r[0]![0] - r[2]![0]) * (ratio[0]! - ratio[1]!), 6);
+      expect(way * (v.pace! - v.moved!)).toBe(r[2]![1] + r[3]![1] - r[0]![1] - r[1]![1]);
+      // Moving the hours: each moved hour loses or gains the gap between the ratios.
+      expect(v.moved).toBeCloseTo(Math.abs(r[0]![0] - r[2]![0]) * (ratio[0]! - ratio[1]!), 6);
     });
+    expect(ways.size).toBe(2);
   });
 
   it('prints whole cells and every case', () => {

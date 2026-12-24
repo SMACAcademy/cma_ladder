@@ -21,7 +21,7 @@ const CASES: readonly Case[] = [
       ['A small unit: “My rivals will see what a saree costs me.”', 'Nobody need see it. A neutral office of the association collects the figures and shows them under code numbers. With only two mills, even “large mill” would give the name away, so their figures should be shown as one average.'],
       ['Another small unit: “I have nobody who can keep such books.”', 'The rules for small units must be few and simple, with a ready form for yarn, hours and output. The office can visit and help. The cost of this is shared by all, and the mills can bear a larger part.'],
       ['A large mill: “What can we learn from families with four looms?”', 'Not much from their overheads, but perhaps from their use of yarn and their faults for each metre. The mill can be set beside the other mill for the rest. A wider group also gives the trade a stronger voice before the government.'],
-      ['A member of the board: “When all have the same rules, we can all charge the same price.”', 'No. The scheme makes the rules of costing the same, and not the prices. Rivals who agree on a price break the Competition Act, 2002 (section 3). Prices must stay out of the scheme.'],
+      ['A member of the board: “When all have the same rules, we can all charge the same price.”', 'No. The scheme makes the rules of costing the same, and not the prices. Rivals who agree on a price break the Competition Act, 2002 (section 3, as it stands in December 2026). Prices must stay out of the scheme.'],
     ],
     rules: [
       ['Rent of the own house.', 'Each unit charges a notional rent for the part of the house in which it works, at the rent usual in the village. If not, families look cheaper than the mills.'],
@@ -55,7 +55,7 @@ const CASES: readonly Case[] = [
       ['A member: “The state will take the lowest figure and ruin us.”', 'As long as each firm counts in its own way, the state can doubt every figure. With common rules, the union can show an average that counts each firm with its kilometres, and prove each part of it.'],
       ['The largest firm: “My cost is the lowest. Why should I help the others?”', 'A rate based on the average leaves the firm with the lowest cost the largest gain. It also sees where a smaller firm is better, for example in tyres or repairs.'],
       ['A firm with three lorries: “We cannot be compared with a firm that has sixty.”', 'Diesel for each kilometre can be compared at once. Office cost cannot, and should be shown by classes of size. The kind of road must be noted too, as hill roads take more diesel.'],
-      ['Several members: “Once we have a common cost, let us agree on rates for private customers as well.”', 'This is forbidden. The state may fix a rate, if it has the power. Rivals who agree on rates break the Competition Act, 2002 (section 3), even if the rate is fair.'],
+      ['Several members: “Once we have a common cost, let us agree on rates for private customers as well.”', 'This is forbidden. The state may fix a rate, if it has the power. Rivals who agree on rates break the Competition Act, 2002 (section 3, as it stands in December 2026), even if the rate is fair.'],
     ],
     rules: [
       ['The cost unit.', 'All costs are shown for a tonne-kilometre, and the share of empty kilometres is reported beside it. If one firm divides by all kilometres and another by loaded ones, the figures say nothing.'],

@@ -52,7 +52,8 @@ describe('K32 written units', () => {
     expect(verdicts.size).toBeGreaterThanOrEqual(8);
   });
 
-  it('three columns: the steps add up, and the chairman is wrong on materials and wages', () => {
+  it('three columns: the steps add up, and the chairman is wrong on materials and wages in both directions', () => {
+    const ways = new Set<boolean>();
     sweep(unit(2), (s) => {
       const v = values(s);
       const [planned, sold] = [g(s, /make and sell ([\d,]+)/), g(s, /made and sold ([\d,]+)\./)];
@@ -61,15 +62,23 @@ describe('K32 written units', () => {
       const profit = (x: number[]) => x[0]! - x[1]! - x[2]! - x[3]!;
       const steps = [a[0]! - b[0]! * share, ...[1, 2, 3].map((i) => b[i]! * share - a[i]!)];
       expect(profit(b) * share + steps.reduce((x, y) => x + y, 0)).toBeCloseTo(profit(a), 6);
-      expect(v.standard! + v.first!).toBeCloseTo(profit(b), 6);
+      const dir = sold < planned ? 1 : -1;
+      ways.add(sold < planned);
+      expect(v.standard! + dir * v.first!).toBeCloseTo(profit(b), 6);
       const sign = /Overhead expenditure variance, (\w+)/.exec(s.checkpoints.find((c) => c.id === 'spending')!.label)![1] === 'favourable' ? 1 : -1;
-      expect(sign * v.spending! - v.absorbed!).toBeCloseTo(steps[3]!, 6);
-      expect(steps[1]).toBeLessThan(0);
-      expect(steps[2]).toBeLessThan(0);
+      expect(sign * v.spending! - dir * v.absorbed!).toBeCloseTo(steps[3]!, 6);
+      expect(s.prompt.text.includes('all below the budget')).toBe(dir === 1);
+      for (const i of [1, 2]) {
+        expect(dir * steps[i]!).toBeLessThan(0);
+        expect(dir * (b[i]! - a[i]!)).toBeGreaterThan(0);
+      }
+      expect(all(s).includes('The costs are lower because less was made')).toBe(dir === 1);
     });
+    expect(ways.size).toBe(2);
   });
 
-  it('lost accounts: the actual account leads back to every variance', () => {
+  it('lost accounts: the actual account leads back to every variance, and the advice to the cost of a well-run month', () => {
+    const verdicts: boolean[] = [];
     sweep(unit(3), (s) => {
       const v = values(s);
       const [kg, kr] = list(cell(s, 0, 0, 1)) as [number, number];
@@ -82,18 +91,33 @@ describe('K32 written units', () => {
       expect(v.units! * num(cell(s, 0, 4, 2)) - v.material! - v.wages! - v.fixed!).toBe(v.profit);
       const state = g(s, /price at ₹ ([\d,]+) a/);
       expect((v.material! + v.wages! + v.fixed!) / v.units!).toBeGreaterThan(state);
+      // Standard use and pace at the standard wage. The dearer material and the overheads stay.
+      const used = v.units! * kg - amounts[2]! / kr;
+      const well = kg * (v.material! / used) + h * wr + v.fixed! / v.units!;
+      expect(all(s).includes('If the new operators reach the standard, yes')).toBe(well < state);
+      expect(all(s).includes('Ask the state for a higher price as well')).toBe(well > state);
+      verdicts.push(well < state);
     });
+    expect(verdicts.filter(Boolean).length).toBeGreaterThan(60);
+    expect(verdicts.filter((x) => !x).length).toBeGreaterThan(60);
   });
 
-  it('the statement that will not agree: corrected lines lead to the books', () => {
+  it('the statement that will not agree: corrected lines lead to the books, whichever way the errors point', () => {
+    const ways = new Set<string>();
     sweep(unit(4), (s) => {
       const v = values(s);
       const used = g(s, /([\d,]+) kg were used/);
       const std = g(s, /standard price of ₹ ([\d,]+)\./);
-      expect(v.usage).toBe((used - g(s, /used for ([\d,]+) units/) * g(s, /standard of (\d) kg/)) * std);
-      expect(v.right).toBe(num(cell(s, 0, 8, 1)) - 2 * v.usage! - v.idle!);
+      const usage = (g(s, /used for ([\d,]+) units/) * g(s, /standard of (\d) kg/) - used) * std;
+      expect(v.usage).toBe(Math.abs(usage));
+      expect(cell(s, 0, 4, 1).includes('favourable')).toBe(usage < 0);
+      expect(v.right).toBe(num(cell(s, 0, 8, 1)) + 2 * usage - v.idle!);
+      const later = (g(s, /- ([\d,]+) kg of/) - used) * (g(s, /bought at ₹ ([\d,]+),/) - std);
+      expect(v.later).toBe(Math.abs(later));
+      ways.add(`${usage > 0} ${later > 0}`);
       expect(v.books).toBe(g(s, /show a profit of ₹ ([\d,]+)\./));
-      expect(v.right! + v.later! + g(s, /hold ₹ ([\d,]+)/)).toBe(v.books);
+      expect(v.right! + later + g(s, /hold ₹ ([\d,]+)/)).toBe(v.books);
     });
+    expect(ways.size).toBe(4);
   });
 });

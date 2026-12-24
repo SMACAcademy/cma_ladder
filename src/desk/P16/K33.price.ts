@@ -79,7 +79,7 @@ function build(rng: Rng): DeskSheet | null {
             ? `- Still, Firm P would lose ${inr(-profit[0])} a year and might close. If its units are needed, help it for a fixed time and only to get its cost down. This is much cheaper than a higher price for all.`
             : `- Firm P does not make a loss. It earns ${inr(profit[0])}, or ${own[0]}% on its capital in place of ${pct}%. It can live with this for a time, and has a good reason to work on its cost.`,
           `- The common manual makes it easy to see where Firm P is dearer than the other two. The state should ask for this comparison first. If the reason lies in its place, for example high freight, that is another case than poor work.`,
-          '- **The proposal of Firm Q must be refused.** Rivals may not agree on a price. The Competition Act, 2002 forbids it in section 3, even if the price were the same as that of the state. Only the public body with the power may fix it.',
+          '- **The proposal of Firm Q must be refused.** Rivals may not agree on a price. Section 3 of the Competition Act, 2002 forbids it (as it stands in December 2026), even if the price were the same as that of the state. Only the public body with the power may fix it.',
         ].join('\n'),
       },
     ],

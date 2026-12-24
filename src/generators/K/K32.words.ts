@@ -129,6 +129,8 @@ const AGREE: Fact[] = [
   fact('Mix and yield variances may stand in the statement only in place of the usage variance.', 'Mix and yield variances stand in the statement beside the usage variance.', 'They are its two parts.'),
   fact('If stock is valued at standard cost, all variances reach the profit of the month.', 'If stock is valued at actual cost, all variances reach the profit of the month.', 'At actual cost, a part of the variances waits in the stock.'),
   fact('A price variance on receipt is known earlier than one on issue.', 'A price variance on issue is known earlier than one on receipt.', 'The buyer can be asked as soon as the goods arrive.'),
+  fact('If a favourable and an adverse variance of the same amount are both left out, the end is still right.', 'If a favourable and an adverse variance of the same amount are both left out, the end is wrong by twice the amount.', 'They cancel each other. So a right end does not prove that all lines are there.'),
+  fact('If idle time has a line of its own, labour efficiency is worked on the hours worked.', 'If idle time has a line of its own, labour efficiency is worked on the hours paid.', 'With the hours paid, the idle hours would stand in both lines.'),
 ];
 const three = statementsTemplate({
   id: 'K32.three-statements-reconciling',
@@ -144,7 +146,7 @@ const three = statementsTemplate({
 const READING: Scene[] = [
   {
     stem: 'The profit of a firm rose by ₹ 4 lakh against last year. Led back to its causes: selling prices ₹ 9 lakh favourable, prices of inputs ₹ 3 lakh adverse, volume ₹ 1 lakh favourable, usage and efficiency ₹ 3 lakh adverse. The works manager asks for a bonus “for the better profit”. What is the best answer?',
-    correct: 'No, as the works used more than last year for the same output',
+    correct: 'No, as the works used more for its output than last year’s pace allows',
     wrong: [err('Yes, as the profit is ₹ 4 lakh higher than last year', 'Looked at the end of the statement only.', 'The rise came from selling prices.', true), err('Yes, as the volume went up by ₹ 1 lakh as well', 'Gave the works the credit for sales.', 'The line of the works is usage and efficiency, and it is adverse.'), err('No, as the prices of inputs went up by ₹ 3 lakh', 'Named a reason that the works cannot answer for.', 'Prices of inputs are set in the market. Usage is what the works decides.')],
     why: 'The line that the works answers for is ₹ 3 lakh adverse. Better selling prices covered it.',
   },
@@ -190,6 +192,30 @@ const READING: Scene[] = [
     wrong: [err('Nothing of weight, as the profit is the same as last year', 'Took a steady profit for a steady year.', 'Two effects have cancelled each other.', true), err('The price rise of 4% covered the dearer inputs in full', 'Did not work the two percentages on their bases.', '4% of ₹ 100 lakh is ₹ 4 lakh, but 9% of ₹ 80 lakh is ₹ 7.20 lakh.'), err('More units were sold than last year at the higher price', 'Named a cause that the case rules out.', 'The volume was the same.')],
     why: 'Price: ₹ 4 lakh favourable. Dearer inputs: ₹ 7.20 lakh adverse at last year’s use. As the profit did not fall, less must have been used or spent.',
   },
+  {
+    stem: 'Against last year, the sales value of a firm fell by 6%. Its selling prices are 6% lower as well, and it makes one product. The sales manager reports “that customers were lost”. What does the comparison show?',
+    correct: 'As many units as last year, at lower prices',
+    wrong: [err('Fewer units than last year, as the sales value fell by 6%', 'Took sales value for volume.', 'The lower prices explain the whole fall.', true), err('More units than last year, as lower prices bring in buyers', 'Expected what often happens.', 'Then the sales value would have fallen by less than the prices.'), err('About 12% fewer units, as both changes work together', 'Added two figures that show the same thing.', 'The fall in prices is the reason for the fall in value.')],
+    why: 'Volume: 94 ÷ 94 = 100% of last year. The effect on profit stands in the line for selling prices.',
+  },
+  {
+    stem: 'Fixed costs were ₹ 20 lakh last year and are ₹ 23 lakh this year. All that is bought for them became 5% dearer, and the volume rose by 10%. A clerk allows ₹ 23.10 lakh and finds the spending in order. How much is really allowed?',
+    correct: '₹ 21 lakh, as fixed costs do not follow the volume',
+    wrong: [err('₹ 23.10 lakh, as both prices and volume went up', 'Let the fixed costs grow with the volume.', 'Only the dearer prices are a reason.', true), err('₹ 22 lakh, as the volume went up by 10%', 'Took the volume and left the prices out.', 'It should be the other way round.'), err('₹ 20 lakh, as fixed costs stay the same for ever', 'Read fixed as never changing.', 'They do not follow the volume, but dearer prices raise them.')],
+    why: '₹ 20 lakh × 105% = ₹ 21 lakh. So ₹ 2 lakh more were used than last year, and this needs a reason.',
+  },
+  {
+    stem: 'The profit fell by ₹ 5 lakh against last year: volume ₹ 7 lakh adverse, usage and efficiency ₹ 2 lakh favourable, all other lines nil. The works could have made as much as last year, but orders were missing. Who should be asked first?',
+    correct: 'The sales office, about the orders that did not come',
+    wrong: [err('The works manager, as the profit went down', 'Took the end of the statement for the work of one manager.', 'The line of the works is favourable.', true), err('The buyer, as a smaller volume needs less material', 'Asked a person whose line is nil.', 'Prices of inputs did not change the profit.'), err('Nobody, as a loss of volume is a matter of chance', 'Gave up on the largest line.', 'Lost orders have causes, such as price, service or a rival.')],
+    why: 'The whole fall lies in the volume, and the works had room for more. The market or the sales work must explain it.',
+  },
+  {
+    stem: 'Last year a fire stopped the works for two months, while the workers were still paid. Against that year, labour efficiency is ₹ 6 lakh favourable. The board praises its new training for this. What is the weak point?',
+    correct: 'Last year is a poor measure, as it holds two months without output',
+    wrong: [err('There is none, as last year is always a fair measure', 'Trusted the yardstick without a look at it.', 'Faults and accidents of last year are in it.', true), err('The gain is too small, as two months were won back', 'Compared the gain with nothing that is known.', 'The question is where the gain comes from.'), err('The gain belongs to the buyer, as wages are an input', 'Mixed up efficiency and price.', 'Efficiency is about hours and not about what is paid for them.')],
+    why: 'Pay without output made last year’s hours for a unit too high. A year without a fire beats them even if nobody works better.',
+  },
 ];
 const scenes = sceneTemplate({
   id: 'K32.what-the-yearly-statement-says',
@@ -211,10 +237,12 @@ const tf = tfTemplate({
     fact('In a table of budget, standard and actual, the first gap is for the sales side and the second mainly for prices and costs.', 'In a table of budget, standard and actual, the first gap is for costs and the second for the volume sold.', 'From budget to standard only the units change.'),
     fact('A cost that is partly fixed is moved to the actual output only in its variable part.', 'A cost that is partly fixed is moved to the actual output in full.', 'The fixed part is allowed as budgeted.'),
     fact('The sales price variance lies between the standard and the actual profit.', 'The sales price variance lies between the budgeted and the standard profit.', 'The standard profit is worked at standard prices.'),
-    fact('If fewer units are sold than planned, the standard profit is lower than the budgeted one.', 'If fewer units are sold than planned, the standard profit is higher than the budgeted one.', 'Each unit that is not sold takes its standard profit with it, if all units are alike.'),
+    fact('With one product, the standard profit falls below the budgeted one if fewer units are sold.', 'With one product, the standard profit rises above the budgeted one if fewer units are sold.', 'Each unit that is not sold takes its standard profit with it.'),
     fact('A three-way statement shows sales and each cost for budget, standard and actual side by side.', 'A three-way statement shows the accounts of three months side by side.', 'So the reader sees at which step each line changed.'),
     fact('Losses on the sale of old machines are kept apart from the variances.', 'Losses on the sale of old machines are a part of the overhead expenditure variance.', 'No standard of the month covers them.'),
     fact('With marginal costing, the step from budget to standard is taken at contribution.', 'With marginal costing, the step from budget to standard is taken at sales value.', 'Each further unit brings its price less its variable cost.'),
+    fact('With absorption costing, fixed overheads that no unit absorbed lie between the standard and the actual profit.', 'With absorption costing, fixed overheads that no unit absorbed lie between the budgeted and the standard profit.', 'The standard profit charges each unit sold with its full standard cost. What no unit has borne comes after it.'),
+    fact('With several products, the standard profit can fall although more units were sold.', 'With several products, the standard profit always rises if more units were sold.', 'Buyers may have moved to products that bring less profit a unit.'),
   ],
 });
 

@@ -50,7 +50,7 @@ const average = figureTemplate({
         { title: 'Total cost', text: units.map((u, i) => `${count(u)} × ${rupees(cost[i]!)}`).join(' + ') + ` = ${rupees(sum(units.map((u, i) => u * cost[i]!)))}` },
         { title: 'Average', text: `${rupees(sum(units.map((u, i) => u * cost[i]!)))} ÷ ${count(total)} = ${rupees(answer)}` },
       ],
-      explanation: `Each firm counts with its units, so the average is ${rupees(answer)}. It lies near the cost of the largest firm.`,
+      explanation: `Each firm counts with its units, so the average is ${rupees(answer)}. The largest firm weighs most in it.`,
       answer,
       errors: anyKey(rng, [
         err(plain, 'Took the plain average of the three costs.', 'The firms do not make the same number of units.'),
@@ -156,25 +156,30 @@ const depreciation = figureTemplate({
     const cost = units * rng.step(100, 300, 50);
     const d = depreciationOf(cost, pct, year);
     const unit = rng.step(80, 200, 5);
-    const step = Math.round(((d.straight - d.falling) * 100) / units) / 100;
+    // The group may have chosen either method, and the firm still uses the other one.
+    const line = rng.bool();
+    const [old, common] = line ? [d.falling, d.straight] : [d.straight, d.falling];
+    const [names, group] = [{ straight: 'the straight line', falling: 'the falling balance' }, line ? 'straight' : 'falling'] as const;
+    const step = Math.round(((common - old) * 100) / units) / 100;
     const answer = unit + step;
+    const straight = { title: 'Straight line', text: `${pct}% of ${rupees(cost)} = ${rupees(d.straight)}` };
+    const falling = { title: 'Falling balance', text: `${pct}% of ${rupees((d.falling * 100) / pct)} = ${rupees(d.falling)}` };
     return {
-      text: `A group of ${rng.pick(TRADE)} has agreed on straight-line depreciation at ${pct}% a year. One firm still uses the falling balance (written down value) method at ${pct}%. Its machines cost ${rupees(cost)} and are in their ${year === 2 ? 'second' : 'third'} year. It made ${count(units)} units and reports a cost of ${rupees(unit)} a unit. What is its cost a unit **by the rules of the group**?`,
+      text: `A group of ${rng.pick(TRADE)} has agreed on depreciation by ${line ? 'the straight line' : 'the falling balance (written down value) method'} at ${pct}% a year. One firm still uses ${line ? 'the falling balance (written down value) method' : 'the straight line'} at ${pct}%. Its machines cost ${rupees(cost)} and are in their ${year === 2 ? 'second' : 'third'} year. It made ${count(units)} units and reports a cost of ${rupees(unit)} a unit. What is its cost a unit **by the rules of the group**?`,
       conventions: ['The machines have no scrap value.'],
-      hints: ['What did the firm charge in this year?', 'What would the straight line have charged?'],
+      hints: ['What did the firm charge in this year?', `What would ${names[group]} have charged?`],
       working: [
         { title: 'Balance at the start of this year', text: `${rupees(cost)} × ${year === 3 ? `${100 - pct}% × ` : ''}${100 - pct}% = ${rupees((d.falling * 100) / pct)}` },
-        { title: 'Charged by the firm', text: `${pct}% of ${rupees((d.falling * 100) / pct)} = ${rupees(d.falling)}` },
-        { title: 'Straight line', text: `${pct}% of ${rupees(cost)} = ${rupees(d.straight)}` },
-        { title: 'Cost a unit', text: `${rupees(unit)} + (${rupees(d.straight)} − ${rupees(d.falling)}) ÷ ${count(units)} = ${money(answer)}` },
+        ...(line ? [falling, straight] : [straight, falling]).map((x, i) => ({ ...x, title: `${x.title}, ${i ? 'by the rules of the group' : 'charged by the firm'}` })),
+        { title: 'Cost a unit', text: `${rupees(unit)} − ${rupees(old)} ÷ ${count(units)} + ${rupees(common)} ÷ ${count(units)} = ${money(answer)}` },
       ],
-      explanation: `From the second year on, the falling balance charges less than the straight line at the same rate. So the firm looked ${money(step)} a unit cheaper than it is by the rules of the group.`,
+      explanation: `From the second year on, the falling balance charges less than the straight line at the same rate. So the firm looked ${money(Math.abs(step))} a unit ${line ? 'cheaper' : 'dearer'} than it is by the rules of the group.`,
       answer,
       errors: anyKey(rng, [
-        err(unit - step, 'Changed the cost the wrong way.', 'The straight line charges more in this year, so the cost rises.'),
-        err(unit + d.straight / units, 'Added the straight-line charge on top.', 'The charge of the firm must be taken out first.'),
-        err(unit, 'Saw no difference, as the rate is the same.', 'The rate works on another sum: the cost, and not the balance left.'),
-        err(unit - d.falling / units, 'Took the old charge out and put nothing in.', 'The straight-line charge takes its place.'),
+        err(unit - step, 'Changed the cost the wrong way.', line ? 'The straight line charges more in this year, so the cost rises.' : 'The falling balance charges less in this year, so the cost falls.'),
+        err(unit + common / units, 'Added the charge of the common method on top.', 'The charge of the firm must be taken out first.'),
+        err(unit, 'Saw no difference, as the rate is the same.', 'The straight line takes the rate on the cost, and the falling balance on what is left of it.'),
+        err(unit - old / units, 'Took the old charge out and put nothing in.', 'The charge by the common method takes its place.'),
       ]),
     };
   },
@@ -182,7 +187,8 @@ const depreciation = figureTemplate({
     const [cost = NaN, unit = NaN] = amounts(q);
     const p = (percents(q)[0] ?? NaN) / 100;
     const years = q.prompt.text.includes('third year') ? 2 : 1;
-    return unit + (cost * p - cost * (1 - p) ** years * p) / grab(q, /made ([\d,]+) units/);
+    const way = q.prompt.text.includes('One firm still uses the straight line') ? -1 : 1;
+    return unit + (way * (cost * p - cost * (1 - p) ** years * p)) / grab(q, /made ([\d,]+) units/);
   },
 });
 
@@ -348,36 +354,43 @@ const cheapest = computedTextTemplate({
   difficulty: 'complex',
   build(rng) {
     const units = [rng.step(5000, 12_000, 1000), rng.step(5000, 12_000, 1000)] as const;
-    // By its books Firm P is cheaper, and on one footing it is not.
-    const [byBooks, really, rent] = [rng.int(3, 9), rng.int(2, 8), rng.int(4, 10)];
-    const interest = byBooks + really - rent;
-    if (interest < 2) return null;
-    const a = rng.step(80, 160, 1);
-    const [b, a1] = [a + byBooks, a + rent];
-    const b1 = b - interest;
-    const half = (x: number, y: number) => (x < y ? `Firm P, by ${rupees(y - x)} a unit` : `Firm Q, by ${rupees(x - y)} a unit`);
-    if (a1 === b || a === b1 || new Set([half(a1, b1), half(a, b), half(a1, b), half(a, b1)]).size < 4) return null;
+    // Either firm may own its building, either may have the loan, and the order of the books may stand or turn round.
+    const [owner, borrower] = [rng.int(0, 1), rng.int(0, 1)];
+    const [rent, interest] = [rng.int(3, 10), rng.int(2, 9)];
+    const gap = signOf(rng) * rng.int(2, 9);
+    const books = [rng.step(80, 160, 1), 0];
+    books[1] = books[0]! + gap;
+    const rented = books.map((x, i) => (i === owner ? x + rent : x));
+    const freed = books.map((x, i) => (i === borrower ? x - interest : x));
+    const fair = rented.map((x, i) => (i === borrower ? x - interest : x));
+    const name = (i: number) => `Firm ${'PQ'[i]!}`;
+    const half = ([x, y]: number[]) => (x! < y! ? `Firm P, by ${rupees(y! - x!)} a unit` : `Firm Q, by ${rupees(x! - y!)} a unit`);
+    const turned = (fair[0]! < fair[1]!) !== (books[0]! < books[1]!);
+    // The order turns round in about half of the cases, whichever firm owns the building.
+    if (turned !== rng.bool() || [books, rented, freed, fair].some(([x, y]) => x === y) || new Set([books, rented, freed, fair].map(half)).size < 4) return null;
+    const work = (i: number) => {
+      const parts = [rupees(units[i]! * books[i]!), i === owner ? `+ ${rupees(units[i]! * rent)}` : '', i === borrower ? `− ${rupees(units[i]! * interest)}` : ''].filter(Boolean);
+      return { title: name(i), text: `${parts.length > 1 ? `(${parts.join(' ')})` : parts[0]} ÷ ${count(units[i]!)} = ${rupees(fair[i]!)}` };
+    };
     return {
-      text: `Firm P reports total costs of ${rupees(units[0] * a)} for ${count(units[0])} units, and Firm Q ${rupees(units[1] * b)} for ${count(units[1])} units of the same product. Firm P owns its building and charges nothing for it. Such a building is let for ${rupees(units[0] * rent)} a year. Firm Q rents its building, and the rent is in its costs. It also counts ${rupees(units[1] * interest)} of interest on a loan as a cost. Firm P has no loan. Which firm works at the lower cost, **on one footing**?`,
+      text: `Firm P reports total costs of ${rupees(units[0] * books[0]!)} for ${count(units[0])} units, and Firm Q ${rupees(units[1] * books[1]!)} for ${count(units[1])} units of the same product. ${name(owner)} owns its building and charges nothing for it. Such a building is let for ${rupees(units[owner]! * rent)} a year. ${name(1 - owner)} rents its building, and the rent is in its costs. ${name(borrower)} counts ${rupees(units[borrower]! * interest)} of interest on a loan as a cost. ${name(1 - borrower)} has no loan. Which firm works at the lower cost, **on one footing**?`,
       conventions: ['The footing: rent for every building, and no interest.'],
-      hints: ['What is missing in the costs of one firm?', 'What is too much in those of the other?'],
-      working: [
-        { title: 'Firm P', text: `(${rupees(units[0] * a)} + ${rupees(units[0] * rent)}) ÷ ${count(units[0])} = ${rupees(a1)}` },
-        { title: 'Firm Q', text: `(${rupees(units[1] * b)} − ${rupees(units[1] * interest)}) ÷ ${count(units[1])} = ${rupees(b1)}` },
-      ],
-      explanation: `On one footing Firm Q makes a unit for ${rupees(b1)}, and Firm P for ${rupees(a1)}. By the books it had looked the other way round, as ${rupees(a)} stood against ${rupees(b)}.`,
-      correct: half(a1, b1),
+      hints: ['Which cost is missing in the books of one firm?', 'Which cost does not belong in the comparison, and in whose books is it?'],
+      working: [work(0), work(1)],
+      explanation: `On one footing Firm P makes a unit for ${rupees(fair[0]!)}, and Firm Q for ${rupees(fair[1]!)}. The books showed ${rupees(books[0]!)} against ${rupees(books[1]!)}. ${turned ? 'So the order turns round.' : 'The order stays the same, but the gap is another one.'}`,
+      correct: half(fair),
       errors: [
-        err(half(a, b), 'Compared the costs as reported.', 'One firm has no charge for its building, and the other counts interest.', true),
-        err(half(a1, b), 'Charged the rent and left the interest in.', 'Interest depends on how a firm is financed, and the footing leaves it out.'),
-        err(half(a, b1), 'Took the interest out and charged no rent.', 'Firm P uses a building as well.'),
+        err(half(books), 'Compared the costs as reported.', 'One firm has no charge for its building, and one counts interest.', true),
+        err(half(rented), 'Charged the rent and left the interest in.', 'Interest depends on how a firm is financed, and the footing leaves it out.'),
+        err(half(freed), 'Took the interest out and charged no rent.', `${name(owner)} uses a building as well.`),
       ],
     };
   },
   check: (q) => {
     const [ta = NaN, tb = NaN, rent = NaN, interest = NaN] = amounts(q);
-    const [ua, ub] = [grab(q, /for ([\d,]+) units, and Firm Q/), grab(q, /for ([\d,]+) units of the same/)];
-    const [p, r] = [(ta + rent) / ua, (tb - interest) / ub];
+    const units = [grab(q, /for ([\d,]+) units, and Firm Q/), grab(q, /for ([\d,]+) units of the same/)];
+    const has = (i: number, words: string) => q.prompt.text.includes(`Firm ${'PQ'[i]!} ${words}`);
+    const [p, r] = [ta, tb].map((t, i) => (t + (has(i, 'owns its building') ? rent : 0) - (has(i, 'counts') ? interest : 0)) / units[i]!) as [number, number];
     return p < r ? `Firm P, by ${rupees(r - p)} a unit` : `Firm Q, by ${rupees(p - r)} a unit`;
   },
 });

@@ -139,7 +139,7 @@ const lesson: LessonBlock[] = [
       { title: 'Capital behind a unit', md: `(₹ 4,00,000 + ₹ 10,00,000) ÷ 40,000 = ${r(TILE.capital)}.` },
       { title: 'Add the return', md: `20% of ${r(TILE.capital)} = ₹ 7. Uniform price: **${r(TILE.price)}**.` },
       { title: 'See what each firm earns', md: 'Firm P: ₹ 4.75 × 10,000 = ₹ 47,500, or 11.88% on its capital. Firm Q: ₹ 7.75 × 30,000 = ₹ 2,32,500, or 23.25%. The dearer firm feels a push to lower its cost.' },
-      { title: 'Ask who may fix it', md: 'A public body with the power to do so may fix such a price. **Rivals may not agree on prices among themselves.** The Competition Act, 2002 forbids such agreements in section 3. Comparing past costs through a neutral body is another matter.' },
+      { title: 'Ask who may fix it', md: 'A public body with the power to do so may fix such a price. **Rivals may not agree on prices among themselves.** As it stands in December 2026, section 3 of the Competition Act, 2002 forbids such agreements. An association that takes part in one is caught as well. Comparing past costs through a neutral body is another matter.' },
     ],
   },
   {
@@ -164,6 +164,8 @@ const lesson: LessonBlock[] = [
       'Not for lack of rules, but for lack of trust. A firm asks: will my rivals see my costs? Will I get something back? So a **neutral body** collects the figures, uses **code numbers**, and sends the tables only to those who took part, and soon.',
       '',
       'And a comparison has limits. It shows **where** a firm differs, and not **why**. An average of a poor trade is a poor target. One good ratio can hide a bad one: low repairs and many breakdowns belong together.',
+      '',
+      'A scheme also has its price. It needs staff, and detailed rules weigh most on **small firms**. Larger members must be willing to share what they know. And members who meet often may be tempted to **act together on prices**, which harms the buyers.',
     ].join('\n'),
   },
 ];
@@ -189,7 +191,7 @@ const cards = [
   card('c6', 'Four sources of a gap in cost', 'Rules, way of working, place, size or use of the plant. The second is the one to learn from.', 'Freight from the mines: place.', 'Calling each gap poor work.'),
   card('c6', 'Gap from idle plant', 'Own fixed cost a unit − own fixed cost a unit × own use ÷ use of the other firm.', '₹ 28 − ₹ 28 × 70 ÷ 80 = ₹ 3.50.', 'Taking the whole gap in fixed cost.'),
   card('c7', 'Why members send good figures', 'A neutral body, code numbers, prompt reports, and a gain for each member.', 'Table by the tenth of the next month.', 'Letting the largest rival collect the figures.'),
-  card('c7', 'May rivals agree on a uniform price?', 'No. The Competition Act, 2002 forbids it in section 3. A public body with the power may fix a price.', 'A price order of a state for a medicine.', 'Seeing price agreements as a gain of uniform costing.'),
+  card('c7', 'May rivals agree on a uniform price?', 'No. Section 3 of the Competition Act, 2002 forbids it (December 2026). A public body with the power may fix a price.', 'The price order of the central government for some medicines.', 'Seeing price agreements as a gain of uniform costing.'),
 ];
 
 // ---------------------------------------------------------------- hand-written questions
@@ -243,7 +245,7 @@ const written: WrittenQuestion[] = [
     text: 'Eight cement makers run a scheme of uniform costing. At a meeting one of them says: “We now know our costs. Let us all sell at ₹ 380 a bag, so that nobody loses.” What should the association answer?',
     hints: ['Who fixes the price here?'],
     working: 'The price would be fixed by eight rivals, and not by a public body.',
-    explanation: 'It must refuse, and keep prices off the agenda. An agreement of rivals on a price is forbidden by section 3 of the Competition Act, 2002, whatever the costs are. The scheme should stay with past costs and ratios.',
+    explanation: 'It must refuse, and keep prices off the agenda. An agreement of rivals on a price is forbidden by section 3 of the Competition Act, 2002 (as it stands in December 2026), whatever the costs are. An association that takes part is caught too. The scheme should stay with past costs and ratios.',
     choices: [
       ['Agree, as the price rests on costs worked out by common rules', 'Took a well-founded price for a lawful one.', 'The law looks at the agreement, and not at the working.', 'key'],
       'Refuse, as rivals may not agree on prices, and keep prices out of the scheme',

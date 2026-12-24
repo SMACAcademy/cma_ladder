@@ -59,9 +59,8 @@ describe('K31 ratios, budgets and profit planning: templates', () => {
       },
       'K31.units-for-the-goal-beyond-a-limit': (q) => {
         const [price, variable, fixed, wish, hire] = rs(q) as [number, number, number, number, number];
-        // Without the hire the goal lies beyond the limit too.
-        expect((fixed + wish) / (price - variable)).toBeGreaterThan(cap(q, /machines can make ([\d,]+) units/));
-        return (fixed + wish + hire) / (price - variable);
+        const without = (fixed + wish) / (price - variable);
+        return without <= cap(q, /machines can make ([\d,]+) units/) ? without : without + hire / (price - variable);
       },
       'K31.price-that-reaches-the-goal': (q) => {
         const [, variable, fixed, wish] = rs(q) as [number, number, number, number];
@@ -75,6 +74,17 @@ describe('K31 ratios, budgets and profit planning: templates', () => {
     },
   });
   intermediateChecks(templates, pack);
+
+  it('the further machine is needed in some plans and not in others', () => {
+    const hired = Array.from({ length: 200 }, (_, i) => {
+      const q = build<McqQuestion>(templates, 'K31.units-for-the-goal-beyond-a-limit', i + 1);
+      const over = n(q.options.find((o) => o.id === q.answer)!.text) > cap(q, /machines can make ([\d,]+) units/);
+      expect(q.explanation.includes('no machine is hired')).toBe(!over);
+      return over;
+    }).filter(Boolean).length;
+    expect(hired).toBeGreaterThan(60);
+    expect(hired).toBeLessThan(170);
+  });
 
   it('praise and blame in the first template fit the activity ratio in every seed', () => {
     const ends = new Set<string>();
