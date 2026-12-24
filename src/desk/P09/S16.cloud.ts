@@ -79,7 +79,7 @@ const chain = (u: User): Part => ({
   points: [
     `**Distributed ledger.** All members of the network share one record, and each deal is entered only once. Here ${u.share}. Benefit: separate books no longer have to be compared, which saves time.`,
     `**Immutable records.** What has been entered is never altered or deleted. Here ${u.error}. Benefit: security and trust, as nobody can change the past in secret.`,
-    `**Smart contracts.** Rules are stored on the chain and carry themselves out when their condition is met. Here ${u.rule}. Benefit: speed, as nobody has to ask or to remind.`,
+    `**Smart contracts.** Rules are stored on the chain and carry themselves out when their condition is met. Here ${u.rule}. Benefit: speed, as nobody has to ask or to remind. The smart contract is the rule that carries itself out, and not the record itself.`,
   ],
   guide: ['Shared ledger, with a use; no matching of separate books', 'Entries that stay and are corrected by new ones; trust or security', 'Rules that carry themselves out, with a use; speed'],
 });
@@ -116,7 +116,6 @@ export const cloudUnit = sceneUnit<User>('S16', 3, {
   own: (u) => [u.machines, u.workshop, u.program],
   watch: [
     'Ask who looks after what: with IaaS the user sets up the programs, with SaaS the provider does everything.',
-    'A smart contract is a rule that carries itself out and not the record itself.',
     'Take an example from the case for each point.',
   ],
 });
