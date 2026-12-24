@@ -30,6 +30,15 @@ describe('C35 topic pack', () => {
     expect(72_000 + 35 * 6200).toBe(2000 * 50 + 4200 * 45);
   });
 
+  it('overtime is never the cheapest way in the example, so no card says that each way wins somewhere', () => {
+    for (let q = 50; q <= 3000; q += 50) expect(OVERTIME(q)).toBeGreaterThan(Math.min(OUTSIDE(q), MACHINE(q)));
+    expect(pack.concepts.map((c) => c.oneLiner).join(' ')).not.toMatch(/each win/);
+  });
+
+  it('says that interest on the dies is left out', () => {
+    expect(JSON.stringify(pack.lesson)).toContain('Interest on the money put into the dies is left out here');
+  });
+
   it('the two lines cross at the dot', () => {
     const block = pack.lesson.find((b) => b.type === 'diagram');
     const svg = block?.type === 'diagram' ? block.svg : '';

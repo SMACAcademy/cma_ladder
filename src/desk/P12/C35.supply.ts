@@ -158,7 +158,7 @@ function buildSuppliers(rng: Rng): DeskSheet | null {
       { text: `Price paid to B: ${num(first)} × ${inr(low + drop)} + ${num(units - first)} × ${inr(low)} = ${inr(first * (low + drop) + (units - first) * low)}.\nFaulty valves: ${num((units * fa) / 100)} from A and ${num((units * fb) / 100)} from B, at ${inr(repair)} each.\n**Supplier B** is the cheapest. The next best way, ${make < yearA ? 'making the valves' : 'buying from supplier A'}, costs ${inr(Math.min(make, yearA) - yearB)} more. The factory rent is left out, as it is paid in any case.` },
       { text: `**(b) Price for A**\nA costs ${inr(yearA)} − ${inr(yearB)} = ${inr(yearA - yearB)} more, or ${inr(gap)} a valve. Its price must fall to ${inr(priceA)} − ${inr(gap)} = ${inr(topA)}.` },
       { text: `**(c) A second source**\nEach valve moved from B to A saves B’s **lower** price, because B would still supply more than ${num(first)}. From A a valve costs ${inr(priceA)} + ${inr(ca)} = ${inr(priceA + ca)} with faults, and from B ${inr(low)} + ${inr(cb)} = ${inr(low + cb)}. Extra cost: ${num(second)} × ${inr(-saved)} = ${inr(safety)} a year.` },
-      { text: `**(d) Days of stoppage**\n${inr(safety)} ÷ ${inr(daily)} = ${daysText} days. If B is likely to cause a longer stoppage than this in a year, the second source is worth having.` },
+      { text: `**(d) Days of stoppage**\n${inr(safety)} ÷ ${inr(daily)} = ${daysText} days. If the second source is likely to prevent more days of stoppage than this in a year, it is worth its cost.` },
       {
         text: [
           '**(e) Other points**',

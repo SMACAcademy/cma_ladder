@@ -38,7 +38,7 @@ function buildUnit(rng: Rng): DeskSheet | null {
         rows: [['Direct material', inr(m)], ['Direct wages', inr(w)], ['Variable overhead', inr(o)], ['Fixed overhead, shared', inr(f)], ['Total', inr(m + w + o + f)]],
       }],
     },
-    conventions: ['Total fixed overhead of the works does not change.', 'The dies have no value after use.'],
+    conventions: ['Total fixed overhead of the works does not change.', 'The dies have no value after use. Interest on the money put into them is left out.'],
     checkpoints: [
       rupeeCheck('stops', 'Cost of a bracket that would stop', stops, 'Leave out what goes on: shared overhead, and part of the wages.', undefined, 0.05),
       rupeeCheck('cost', 'Cost of a bracket from the workshop', cost, 'The price, and the help given to the workshop for each bracket.', undefined, 0.05),

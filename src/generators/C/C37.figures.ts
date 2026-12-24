@@ -126,7 +126,7 @@ const largerMachine = computedTextTemplate({
     ], PROFIT, turned('Set the saving and the new contribution against the extra fixed cost.'));
     if (options === null) return null;
     return {
-      text: `${pickFirm(rng)} makes and sells ${count(units)} units a year at ${rupees(price)}, with a variable cost of ${rupees(old)}. It cannot make more. A new machine would cut the variable cost to ${rupees(old - cut)}, and ${count(more)} more units a year could be made and sold at the same price. Fixed cost, with depreciation and interest, would rise by ${rupees(fixed)} a year. What is the effect of the new machine?`,
+      text: `${pickFirm(rng)} makes and sells ${count(units)} units a year at ${rupees(price)}, with a variable cost of ${rupees(old)}. It cannot make more. A new machine would cut the variable cost to ${rupees(old - cut)}, and ${count(more)} more units a year could be made and sold at the same price. The new machine would add ${rupees(fixed)} a year to fixed cost, for its own depreciation and interest. The old machine could not be sold for anything. What is the effect of the new machine?`,
       hints: ['There are two gains: one on the present units, and one on the extra units.'],
       working: [
         { title: 'Saving on present units', text: `${count(units)} × ${rupees(cut)} = ${rupees(units * cut)}` },
@@ -343,6 +343,7 @@ const salesNeeded = figureTemplate({
     if (!whole(answer) || fixed === wanted) return null;
     return {
       text: `${pickFirm(rng)} plans to put ${rupees(invest)} into a larger plant. Fixed cost would rise by ${rupees(fixed)} a year, and variable cost would stay at ${100 - ratio}% of sales. The owner wants the plant to earn ${pct}% a year on the money put in. What extra sales a year are needed?`,
+      conventions: ['The rise in fixed cost has depreciation in it, but no interest or profit on the money put in.'],
       hints: ['The extra contribution must cover two things.'],
       working: [
         { title: 'Profit wanted', text: `${pct}% of ${rupees(invest)} = ${rupees(wanted)}` },
@@ -472,7 +473,7 @@ const halfOnly = computedTextTemplate({
         { title: 'Price cut on present units', text: `${count(units)} × ${rupees(cut)} = ${rupees(units * cut)}` },
         { title: 'Net effect', text: `${rupees((more / 2) * (each - cut))} against ${rupees(units * cut)} + ${rupees(fixed)}: ${rupees(Math.abs(half))}, a ${half > 0 ? 'gain' : 'loss'}` },
       ],
-      explanation: `${PROFIT(half)}. With all the extra sales, profit would rise by ${rupees(net(more))}. ${half > 0 ? 'The plan pays even at half the sales.' : 'The plan depends on nearly all of those sales.'}`,
+      explanation: `${PROFIT(half)}. With all the extra sales, profit would rise by ${rupees(net(more))}. ${half > 0 ? 'The plan pays even at half the sales.' : `The plan pays only if at least ${count(Math.floor((units * cut + fixed) / (each - cut)) + 1)} of the ${count(more)} extra units are sold.`}`,
       correct: PROFIT(half),
       errors: options,
     };
@@ -579,8 +580,14 @@ const smallestLoss = figureTemplate({
     const closed = 10_000 * rng.int(5, 30);
     const losses = [fixed - 2 * half * low, fixed - halfSaved - half * good, closed];
     if (Math.min(...losses) < 10_000 || new Set(losses).size < 3 || good <= low || closed >= fixed) return null;
+    // A smaller figure is needed among the slips, or the lowest option would nearly always be right.
+    const mixed = fixed - 2 * half * good;
+    const lower = mixed > 0 && mixed < Math.min(...losses) && rng.next() < 0.5;
+    if (mixed <= 0 && rng.next() < 0.6) return null;
     const answer = Math.min(...losses);
     const top = losses.indexOf(answer);
+    // Each of the three choices should come up often enough.
+    if (top !== 0 && rng.next() < 0.5) return null;
     const names = ['Chose to work at full capacity.', 'Chose to work at half capacity.', 'Chose to close.'];
     const rest = [0, 1, 2].filter((i) => i !== top).sort((a, b) => at(losses, a) - at(losses, b)) as [number, number];
     const why = `The three losses are ${losses.map(rupees).join(', ')}. Take the lowest.`;
@@ -601,10 +608,11 @@ const smallestLoss = figureTemplate({
       explanation: `${['Working at full capacity', 'Working at half capacity', 'Closing'][top]} loses the least, ${rupees(answer)}.`,
       answer,
       errors: [
-        err(at(losses, rest[0]), names[rest[0]] as string, why, true),
+        err(at(losses, rest[0]), names[rest[0]] as string, why, lower ? undefined : true),
         err(at(losses, rest[1]), names[rest[1]] as string, why),
         err(fixed - halfSaved, 'Gave the fixed cost of working at half capacity.', 'The units sold bring a contribution towards it.'),
-        err(Math.abs(fixed - 2 * half * good), 'Took the higher price for all the units.', 'The full output can be sold only at the lower price.'),
+        err(mixed, 'Took the higher price for all the units.', 'The full output can be sold only at the lower price.', lower ? true : undefined),
+        err(fixed - halfSaved - 2 * half * low, 'Took the fixed cost of half capacity for the full output.', 'Working at full capacity brings the full fixed cost.'),
       ].filter((e) => e.value > 0),
     };
   },

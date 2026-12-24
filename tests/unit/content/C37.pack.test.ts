@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LOSS, OLD, SLUMP, WAYS, YEAR_OF_NEW, gain, pack, yearOfOld } from '@/content/C/C37.pack';
+import { LOSS, OLD, SHUT_DOWN, SLUMP, WAYS, YEAR_OF_NEW, gain, pack, yearOfOld } from '@/content/C/C37.pack';
 import { templates } from '@/generators/C/C37';
 import { packSuite } from './C01.suite';
 
@@ -20,6 +20,13 @@ describe('C37 topic pack', () => {
     expect(at(6000)[1]).toBe(at(6000)[2]);
     expect(at(5000).slice(0, 2)).toEqual([100_000, 118_000]);
     expect(at(3000).slice(0, 2)).toEqual([60_000, 54_000]);
+  });
+
+  it('the shut-down point of the slump counts the cost of closing', () => {
+    // (55,000 − 60,000 ÷ 4) ÷ 30. At that output both choices cost the same.
+    expect(SHUT_DOWN).toBeCloseTo(40_000 / 30, 6);
+    expect(SLUMP.months * (SLUMP.fixed - SHUT_DOWN * SLUMP.each)).toBeCloseTo(LOSS.closed, 6);
+    expect(JSON.stringify(pack.lesson)).toContain('about 1,333 units');
   });
 
   it('the figures of the slump and of the steps hold', () => {

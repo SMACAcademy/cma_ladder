@@ -58,6 +58,11 @@ describe('tables hold together', () => {
   }));
 });
 
+describe('what the answer depends on is said', () => {
+  it('workshop: interest on the dies is left out', () => sweep(unit(3), (s) => expect((s.conventions ?? []).join(' ')).toMatch(/Interest on the money put into them is left out/)));
+  it('suppliers: the second source is judged by the days it prevents', () => sweep(unit(2), (s) => expect(text(s)).toContain('likely to prevent more days of stoppage')));
+});
+
 describe('worked by hand from the printed figures', () => {
   it('taps to be polished', () => {
     const s = deskSheet(unit(1), 11);

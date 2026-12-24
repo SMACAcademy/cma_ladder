@@ -106,6 +106,17 @@ describe('C35 make or buy, and subcontracting: templates', () => {
   });
   intermediateChecks(templates, pack);
 
+  it('says what is left out or does not change, wherever the answer depends on it', () => {
+    const said = (id: string, re: RegExp) => {
+      for (let seed = 1; seed <= 40; seed++) expect((build<McqQuestion>(templates, id, seed).conventions ?? []).join(' '), id).toMatch(re);
+    };
+    // C37 charges interest on a machine, so a question on dies has to say that it does not.
+    said('C35.part-from-an-ancillary-unit', /Interest on the money put into them is left out/);
+    said('C35.part-from-an-ancillary-unit', /works overhead of the firm does not change/);
+    said('C35.most-to-pay-when-machines-are-full', /fixed overhead is the same whether/);
+    said('C35.buying-more-for-a-lower-price', /No other cost changes/);
+  });
+
   it('every kind of answer comes up', () => {
     const spread = (id: string, of: (s: string) => string, least: number, kinds: number) => {
       const got = Array.from({ length: 200 }, (_, i) => of(answerOf(build<McqQuestion>(templates, id, i + 1))));

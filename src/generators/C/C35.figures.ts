@@ -128,6 +128,7 @@ const fullMachine = figureTemplate({
     if (errors === null) return null;
     return {
       text: `${f} makes a part for its own use. Its variable cost is ${rupees(variable)}, its share of fixed overhead is ${rupees(share)}, and it takes ${h} machine hours. The machines are busy all the time. They could make more ${p.many} instead, each with a contribution of ${rupees(each)} and ${big} machine hours, and all of them would be sold. What is the most the firm should pay for the part?`,
+      conventions: ['Total fixed overhead is the same whether the part is made or bought.'],
       hints: ['What does a machine hour earn in the other work?'],
       working: [
         { title: 'A machine hour earns', text: `${rupees(each)} ÷ ${big} = ${rupees(hour)}` },
@@ -338,6 +339,7 @@ const bulkPrice = computedTextTemplate({
     if (errors === null) return null;
     return {
       text: `${f} needs ${count(need)} parts a year and buys them at ${rupees(price)} each. The supplier offers a price of ${rupees(low)} on every part if the firm takes at least ${count(need + over)} a year. Parts that are not needed could be sold at ${rupees(resale)} each. How does the cost of the year change if the firm takes ${count(need + over)} parts?`,
+      conventions: ['No other cost changes. Storing the extra parts costs nothing.'],
       hints: ['Work out what is paid in all, and then what comes back.'],
       working: [
         { title: 'Paid to the supplier', text: `${count(need + over)} × ${rupees(low)} = ${rupees((need + over) * low)}` },
@@ -586,7 +588,7 @@ const topCharge = figureTemplate({
     ]);
     if (errors === null) return null;
     return {
-      text: `The works of ${f} are full. A buyer wants ${count(units)} ${p.many} at ${rupees(price)} each, and the firm can have them made by a subcontractor. The firm would supply material at ${rupees(m)} each, pay carriage of ${rupees(carriage)} each and buy tools for ${rupees(units * tool)}, which will have no use later. In its own works each would also take ${rupees(w)} of wages and ${rupees(g)} of fixed overhead. What is the highest charge for each that still leaves the firm ${rupees(units * want)} better off?`,
+      text: `${f} has no spare capacity. A buyer wants ${count(units)} ${p.many} at ${rupees(price)} each, and the firm can have them made by a subcontractor. The firm would supply material at ${rupees(m)} each, pay carriage of ${rupees(carriage)} each and buy tools for ${rupees(units * tool)}, which will have no use later. In its own works each would also take ${rupees(w)} of wages and ${rupees(g)} of fixed overhead. What is the highest charge for each that still leaves the firm ${rupees(units * want)} better off?`,
       hints: ['Start from the price and take off everything else that this order costs.'],
       working: [
         { title: 'Tools and profit wanted, each', text: `(${rupees(units * tool)} + ${rupees(units * want)}) ÷ ${count(units)} = ${rupees(tool + want)}` },
@@ -676,7 +678,7 @@ const ancillary = figureTemplate({
     if (errors === null) return null;
     return {
       text: `${f} helps a small unit nearby to make a part for it. The unit sells the part to the firm at ${rupees(price)}. The firm lends the unit dies that cost ${rupees(die * units * years)} and can make ${count(units * years)} parts, and appoints an inspector for the unit at ${rupees((units * visit) / 12)} a **month**. It takes ${count(units)} parts a year. The firm’s own works overhead is ${rupees(share)} for each part it uses. What does a part from this unit cost the firm?`,
-      conventions: ['The dies will have no value at the end.'],
+      conventions: ['The dies will have no value at the end. Interest on the money put into them is left out.', 'Total works overhead of the firm does not change.'],
       hints: ['What does the firm pay besides the price?', 'Over how many parts does each sum run?'],
       working: [
         { title: 'Dies', text: `${rupees(die * units * years)} ÷ ${count(units * years)} = ${rupees(die)}` },

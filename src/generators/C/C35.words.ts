@@ -58,7 +58,7 @@ const formOf = classifyTemplate<Form>({
     item('A plating shop plates one lot of handles while the firm’s own bath is under repair.', 'sub', 'ancillary', 'The job is done outside for a time and ends with the repair.'),
     item('For the festival season only, an outside works paints a quarter of the fans.', 'sub', 'own', 'The work goes out for one season, and there is no lasting tie.'),
     item('A former foreman runs a small workshop that sells nearly all its castings to the firm, which lent the dies and trains the workers.', 'ancillary', 'sub', 'The workshop is separate, but it lives on the firm’s orders and gets lasting help.'),
-    item('Next to a tractor plant, small units owned by others make seats and hoods mainly for that plant, on long agreements.', 'ancillary', 'ready', 'They were set up to serve the large plant.'),
+    item('Next to a tractor plant, small units owned by others make seats and hoods mainly for that plant, on long agreements.', 'ancillary', 'ready', 'They are separate units, but they live on the lasting orders of one large plant.'),
     item('A women’s cooperative makes wiring sets for one car maker, which has guided it for years and takes most of its output.', 'ancillary', 'sub', 'One large buyer takes most of the output and gives steady help.'),
   ],
 });
