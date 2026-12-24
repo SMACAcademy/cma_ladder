@@ -58,7 +58,7 @@ const FIRMS: Firm[] = [
 const inr = (n: number) => `₹ ${Math.round(n).toLocaleString('en-IN')}`;
 
 const why = (f: Firm): Part => ({
-  ask: `(a) Explain the idea of business process re-engineering with the ${f.process} at ${f.name}: rethinking from the purpose, new design of a whole process, and a leap in results. Which reason for re-engineering applies here? (4 marks)`,
+  ask: `(a) Explain the idea of business process re-engineering, as described by Hammer and Champy, with the ${f.process} at ${f.name}: rethinking from the purpose, new design of a whole process, and a leap in results. Which reason for re-engineering applies here? (4 marks)`,
   title: '(a) The idea, applied to the case',
   points: [
     `**Fundamental rethinking.** The first question is what the process is there for and not how each desk could be quicker. Here the customer needs ${f.need}. Whatever does not serve this, or a duty of law, is open to question.`,
@@ -92,7 +92,7 @@ const steps = (f: Firm): Part => ({
 });
 
 const check = (f: Firm): Part => ({
-  ask: `(b) ${f.name} also checks every ${f.paper} at a cost of ${inr(f.cost)}. In ${f.faulty}% of the papers the amount is too high, on average by ${f.over}% of it, and a check finds every such excess. Both shares are the same for small and large amounts. From which amount upwards does a check pay on average? What do you recommend? (3 marks)`,
+  ask: `(b) ${f.name} also checks every ${f.paper} at a cost of ${inr(f.cost)}. In ${f.faulty}% of the papers the amount is too high, on average by ${f.over}% of it, and a check finds every such excess. Both shares are the same for small and large amounts. The average saving is the amount × the one share × the other. From which amount upwards does a check save at least what it costs? What do you recommend? (3 marks)`,
   title: '(b) A check that has to pay',
   points: [
     `**Saving for each rupee.** On average a check saves ${f.faulty}% × ${f.over}% = ${(f.faulty * f.over) / 100}% of the amount, since only ${f.faulty} papers in 100 are too high, and only the excess is saved.`,

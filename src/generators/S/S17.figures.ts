@@ -122,11 +122,11 @@ const people = figureTemplate({
       conventions: ['Click-through rate = clicks ÷ impressions. Conversion rate = buyers ÷ clicks.'],
       hints: ['Go backwards: buyers, clicks, impressions, people.'],
       working: [
-        { title: 'Clicks needed', text: `${wanted} ÷ ${conv}% = ${count(clicks)}` },
-        { title: 'Impressions needed', text: `${count(clicks)} ÷ ${ctr}% = ${count(shown)}` },
-        { title: 'People', text: `${count(shown)} ÷ ${times} = ${count(answer)}` },
+        { title: 'Clicks needed', text: `${conv} in 100 of those who click buy, so ${wanted} ÷ ${conv} × 100 = ${count(clicks)}` },
+        { title: 'Impressions needed', text: `${ctr} in 100 showings lead to a click, so ${count(clicks)} ÷ ${ctr} × 100 = ${count(shown)}` },
+        { title: 'People', text: `Each person takes up ${times} showings, so ${count(shown)} ÷ ${times} = ${count(answer)}` },
       ],
-      explanation: 'The funnel is gone through from the bottom to the top. At each step one divides by the rate.',
+      explanation: `The funnel is gone through from the bottom to the top. A rate of ${conv}% means that it takes ${Number((100 / conv).toFixed(1))} clicks on average for one buyer, so the number of clicks must be that many times as large. The rates come from the past. The real result can be somewhat higher or lower.`,
       answer,
       errors: [
         err(shown, 'Gave the impressions.', `Each person sees the ad ${times} times, so fewer people are needed.`, true),
@@ -200,7 +200,7 @@ export const LEAK: Scene[] = [
     ['Hide the price until the end of the order', 'Put off the disappointment.', 'It would come at the last step.']),
   scene('A mailing to 10,000 addresses: 9,000 did not open it. Of the 1,000 who did, 300 clicked and 60 bought. Which change promises the most?',
     'A better subject line and time of sending', 'Nine in ten never see the offer. Those who open the letter click and buy often.',
-    ['A new order form with fewer fields on it', 'Improved the step that works best.', 'One visitor in five buys.'],
+    ['A new order form with fewer fields on it', 'Improved a step that already works well.', 'One in five of those who click buys. Nine in ten do not even open the letter.'],
     ['A longer letter with many more pictures', 'Improved what 9,000 do not see.', 'They do not even open it.'],
     ['The same letter to them again each morning', 'Pressed instead of improving.', 'People would leave the list.']),
 ];
@@ -234,7 +234,7 @@ const perCustomer = figureTemplate({
         { title: 'Cost of the campaign', text: `${count(clicks)} × ${rupees(fee)} + ${rupees(fixed)} = ${rupees(total)}` },
         { title: 'For one customer', text: `${rupees(total)} ÷ ${count(buyers)} = ${rupees(answer)}` },
       ],
-      explanation: `A click cost only ${rupees(fee)}, but it takes ${Number((100 / conv).toFixed(1))} clicks for one buyer.`,
+      explanation: `A click cost only ${rupees(fee)}, but it takes ${Number((100 / conv).toFixed(1))} clicks on average for one buyer.`,
       answer,
       errors: [
         err(Math.round((clicks * fee) / buyers), 'Left out the pictures and the text.', `The ${rupees(fixed)} are part of the campaign.`, true),

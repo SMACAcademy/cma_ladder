@@ -36,7 +36,7 @@ const steps = classifyTemplate<Step>({
     item('The scales of the dough machine are adjusted.', 'correct', 'deviation', 'Something is changed to close the gap.'),
     item('Two more people are put on the phones between nine and eleven.', 'correct', 'standard', 'An action follows from the finding.'),
     item('New drivers get a week of training because their trips take too long.', 'correct', 'deviation', 'A remedy is applied to the cause.'),
-    item('As the new machine makes more, the standard is raised from 500 to 620 pieces.', 'correct', 'measure', 'To revise a standard after a review is also a corrective action.'),
+    item('Results had missed the limit for weeks because of a blunt cutter. It is replaced today.', 'correct', 'deviation', 'The cause is known, and now something is changed.'),
   ],
 });
 
@@ -179,7 +179,7 @@ export const KEYS: Fact[] = [
   fact('Key result areas name the few fields in which results are vital.', 'Key result areas list every task of a post down to the last detail.', 'A few fields bring most of the value, and attention should go there.'),
   fact('A post should have only a handful of key result areas.', 'A post should have as many key result areas as possible.', 'If everything is key, nothing is. Three to five are often advised, and seven at the most.'),
   fact('A key performance indicator measures how far an aim has been met.', 'A key performance indicator is the name of a department.', 'It is a figure, such as the share of orders delivered on time.'),
-  fact('Key performance areas describe broad fields of responsibility.', 'Key performance areas are exact figures for each day.', 'Safety or good use of resources are examples. They need not be tied to a measured result.'),
+  fact('Key performance areas describe broad fields of responsibility.', 'Key performance areas are exact figures for each day.', 'Safety or good use of resources are examples. Unlike result areas, they need not be tied to a measured result.'),
   fact('Staff should have a say in their key result areas.', 'Staff should learn of their key result areas only at the yearly judgement.', 'Areas that are simply imposed often fail, as nobody feels bound by them.'),
   fact('People can be held only to results that they are able to influence.', 'People should be held to results over which they have no influence.', 'Nobody can answer for what others decide.'),
   fact('Key result areas should be put in writing.', 'Key result areas should be kept in the head of the superior.', 'Both sides then know what was agreed and can look it up.'),
@@ -290,7 +290,7 @@ const options = figureTemplate({
     return {
       text: `${rng.pick(FIRMS)} gave a manager options on its shares three years ago. The manager now uses all of them and sells the shares at once. What is the manager’s gain?`,
       tables: [table(['Item', 'Figure'], [['Number of options', n.toLocaleString('en-IN')], ['Market price on the day of the grant', rupees(grant)], ['Fixed price at which shares may be bought', rupees(fixed)], ['Market price today', rupees(now)]])],
-      conventions: ['One option gives the right to buy one share.', 'Tax and fees are left out.'],
+      conventions: ['One option gives the right to buy one share at the fixed price. Gain = what the sale brings − what the shares cost.', 'Tax and fees are left out.'],
       hints: ['What does the manager pay for a share, and what does the market pay?'],
       working: [
         { title: 'Gain on each share', text: `${rupees(now)} − ${rupees(fixed)} = ${rupees(now - fixed)}` },

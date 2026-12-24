@@ -78,7 +78,7 @@ const average = (o: Office) => (o.plain * o.quick + (100 - o.plain) * o.slow) / 
 const short = (n: number) => String(Number(n.toFixed(2)));
 
 const design = (o: Office): Part => ({
-  ask: `(a) Work out what share of the total time the ${o.thing} is being worked on, say what follows from it, and apply three rules of process design to ${o.name}. (4 marks)`,
+  ask: `(a) Work out what share of the total time the ${o.thing} is being worked on (working time ÷ total time), say what follows from it, and apply three rules of process design to ${o.name}. (4 marks)`,
   title: '(a) Working time and a new design',
   points: [
     `**Share of working time.** ${o.steps.map(([, m]) => m).join(' + ')} = ${work(o)} minutes. Total: ${o.days} × 8 × 60 = ${total(o).toLocaleString('en-IN')} minutes. Share: ${work(o)} ÷ ${total(o).toLocaleString('en-IN')} = ${pct(o)}%. Nearly all the time is waiting between desks, so faster desks would hardly help.`,
@@ -117,7 +117,7 @@ const compare = (o: Office): Part => ({
   points: [
     '**What the suggestion is.** It is continuous improvement and not re-engineering. The present process stays as it is, and one step in it becomes a little better.',
     '**Two differences.** Improvement starts from the present way and brings small gains at low risk. Re-engineering starts from a clean sheet, looks at the whole way to the customer, and seeks a leap at a higher risk.',
-    `**What suits here.** A ${o.thing} is worked on for only ${work(o)} minutes in ${o.days} days. A small step cannot remove the waits, so a new design is called for. Small steps can follow once the new way is running.`,
+    `**What suits here.** ${/^[aeiou]/.test(o.thing) ? 'An' : 'A'} ${o.thing} is worked on for only ${work(o)} minutes in ${o.days} days. A small step cannot remove the waits, so a new design is called for. Small steps can follow once the new way is running.`,
   ],
   guide: ['Named as continuous improvement, with a reason', 'Two differences, such as starting point, size of the gain, reach or risk', 'Judgement for the case, with a reason from its figures'],
 });

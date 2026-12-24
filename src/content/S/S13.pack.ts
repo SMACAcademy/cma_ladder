@@ -57,7 +57,7 @@ const lesson: LessonBlock[] = [
       '**Why does a loan need six days?**',
       'Follow one application through the office. It is picked up, typed in, checked, priced and written out. The people work on it for 90 minutes. For the rest of six days it lies in trays.',
       '',
-      '**Business process re-engineering (BPR)** asks: If we opened tomorrow and had no desks yet, how would we do it? Four words hold the idea together.',
+      '**Business process re-engineering (BPR)** asks: If we opened tomorrow and had no desks yet, how would we do it? The idea was made known by Michael Hammer and James Champy. Four words hold it together.',
       '- **Fundamental**: Why do we do this at all?',
       '- **Radical**: Do not mend the old way. Draw a new one.',
       '- **Dramatic**: Aim at a leap in cost, quality, service or speed, and not at three per cent.',
@@ -138,7 +138,7 @@ const lesson: LessonBlock[] = [
 const card = cardMaker(T);
 const cards = [
   card('c1', 'Business process re-engineering (BPR)', 'Rethinking a process from its purpose and designing it anew, for a leap in results.', 'A loan in hours instead of days.', 'Using the word for any change in the office.'),
-  card('c1', 'Four words of BPR', 'Fundamental, radical, dramatic, process.', 'Why at all? New design. A leap. The whole way.', 'Thinking of one department only.'),
+  card('c1', 'Four words of BPR (Hammer and Champy)', 'Fundamental, radical, dramatic, process.', 'Why at all? New design. A leap. The whole way.', 'Thinking of one department only.'),
   card('c1', 'Business process', 'A chain of steps that ends in something of value to a customer.', 'From the first call to the money in the account.', 'Mixing it up with a department.'),
   card('c1', 'Aims of BPR', 'A leap in cost, quality, service and speed.', 'Repairs in 2 days instead of 20.', 'Aiming at a gain of 3%.'),
   card('c2', 'BPR and continuous improvement', 'One replaces the old way in a leap; the other polishes it in many small steps.', 'New way of claims; then a second saved each week.', 'Thinking that one rules out the other.'),
@@ -202,15 +202,15 @@ const written: WrittenQuestion[] = [
   {
     conceptId: 'c5',
     difficulty: 'complex',
-    text: 'An office checks every refund at a cost of ₹ 90. Four per cent of the refunds are too high, and then by 30% of their amount. A check finds every excess. From which amount upwards does a check pay for itself on average?',
+    text: 'An office checks every refund at a cost of ₹ 90. Four per cent of the refunds are too high, and then by 30% of their amount. A check finds every excess, which is then saved. A check saves on average: amount × share of refunds too high × share of excess. From which amount upwards does it save at least what it costs?',
     hints: ['What does a check save on average per rupee?'],
-    working: '4% × 30% = 1.2%. ₹ 90 ÷ 0.012 = ₹ 7,500',
+    working: 'Of each rupee checked, 4% × 30% = 1.2% is saved on average. ₹ 90 ÷ 1.2% = ₹ 7,500',
     explanation: 'Refunds below ₹ 7,500 are better paid at once, with a check of a small sample only.',
     choices: [
       ['₹ 300', 'Took every refund to be too high.', '₹ 90 ÷ 30% = ₹ 300. Only 4 of 100 are too high.', 'key'],
       ['₹ 2,250', 'Took the whole refund as saved.', '₹ 90 ÷ 4% = ₹ 2,250. Only the excess of 30% is saved.'],
       '₹ 7,500',
-      ['₹ 10,714', 'Took the share without excess.', '₹ 90 ÷ (4% × 21%) would be right for another excess. Here 30% counts.'],
+      ['₹ 3,214', 'Took the sound part of the refund for the excess.', '₹ 90 ÷ (4% × 70%). What is saved is the 30% that are too much and not the rest.'],
     ],
   },
   {

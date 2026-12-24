@@ -26,7 +26,8 @@ interface Campaign {
   keep: string;
 }
 
-const inr = (n: number) => `₹ ${n.toLocaleString('en-IN')}`;
+/** Rupees; if there are paise, always two digits. */
+const inr = (n: number) => `₹ ${n.toLocaleString('en-IN', Number.isInteger(n) ? {} : { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const num = (n: number) => n.toLocaleString('en-IN');
 const times = (n: number) => (n === 2 ? 'twice' : `${n} times`);
 const pct = (n: number) => `${Number(n.toFixed(2))}%`;
@@ -69,7 +70,7 @@ export const CAMPAIGNS: Campaign[] = [
   }),
   make({
     firm: 'Madhur Sweets', goods: 'sweets', lead: 'Madhur Sweets sends sweets to people who live far from home.',
-    a: { name: 'Network ad', cost: 30_000, shown: 300_000, clicks: 6000, buyers: 120 }, b: { name: 'Text messages', cost: 21_000, shown: 30_000, clicks: 1500, buyers: 150 },
+    a: { name: 'Network ad', cost: 30_000, shown: 300_000, clicks: 6000, buyers: 120 }, b: { name: 'Notice in a partner’s app', cost: 21_000, shown: 30_000, clicks: 1500, buyers: 150 },
     margin: 220, picture: 'a picture of the festival table at home, shown to people from that region', page: 'a page that says how long the sweets keep and when they arrive', back: 5, orders: 5, keep: 'a message ten days before each festival',
   }),
 ];
@@ -102,7 +103,7 @@ const dear = (c: Campaign): Part => ({
   title: '(b) What may a click cost?',
   points: [
     `**Orders that are kept.** Of 100 clicks, ${Number(conv(c.b).toFixed(1))} lead to an order. After returns, ${Number(conv(c.b).toFixed(1))} × ${100 - c.back}% = ${Number(((conv(c.b) * (100 - c.back)) / 100).toFixed(2))} orders remain.`,
-    `**Highest price.** These bring in ${Number(((conv(c.b) * (100 - c.back)) / 100).toFixed(2))} × ${inr(c.margin)} = ${inr(Number(((conv(c.b) * (100 - c.back) * c.margin) / 100).toFixed(2)))}. For one click, this is ${inr(Number(((conv(c.b) * (100 - c.back) * c.margin) / 10_000).toFixed(2)))}, against ${inr(perClick(c.b))} today.`,
+    `**Highest price.** These bring in ${Number(((conv(c.b) * (100 - c.back)) / 100).toFixed(2))} × ${inr(c.margin)} = ${inr(Number(((conv(c.b) * (100 - c.back) * c.margin) / 100).toFixed(2)))}. Divided by the 100 clicks, one click is worth ${inr(Number(((conv(c.b) * (100 - c.back) * c.margin) / 10_000).toFixed(2)))}, against a price of ${inr(perClick(c.b))} today.`,
     '**Meaning.** At this price, the ad earns nothing and loses nothing. Below it there is a gain. The limit rises if more visitors buy, if fewer orders come back, or if buyers order again.',
   ],
   guide: ['Orders kept out of 100 clicks', 'Contribution divided by 100 clicks, compared with the price today', 'Break-even explained, and what moves the limit'],
@@ -126,7 +127,7 @@ export const campaignUnit = sceneUnit<Campaign>('S17', 1, {
   opening: (c) => c.opening,
   first: compare,
   seconds: [leaks, dear, loyal],
-  convention: 'Click-through rate = clicks ÷ impressions. Conversion rate = buyers ÷ clicks. Show your working and round to two decimal places where needed.',
+  convention: 'Click-through rate = clicks ÷ impressions. Conversion rate = buyers ÷ clicks. Cost per new customer = cost ÷ buyers. Show your working and round to two decimal places where needed.',
   own: (c) => [inr(perBuyer(c.a)), inr(perBuyer(c.b)), inr(c.a.cost)],
   watch: [
     'Say by what you divide: click-through rate by impressions, conversion rate by clicks.',

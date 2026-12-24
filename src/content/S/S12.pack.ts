@@ -59,7 +59,7 @@ const lesson: LessonBlock[] = [
       'Every firm has an answer, and it stands in its **structure**: who answers for what, and who reports to whom. A structure does more than the chart shows.',
       '- It shapes **who talks to whom**. People seldom talk past their own line.',
       '- It shows **which experience counts**. Where heads of special fields sit at the top, one rises by special knowledge.',
-      '- It helps or hinders the **strategy**. So first comes the way to win and then the structure that fits it.',
+      '- It helps or hinders the **strategy**. So first comes the way to win and then the structure that fits it: “structure follows strategy”, as Alfred Chandler put it.',
       '',
       'There are five basic types: functional, multidivisional, matrix, transnational and project-based. None of them is the best for all, and many firms blend them.',
     ].join('\n'),
@@ -107,7 +107,7 @@ const lesson: LessonBlock[] = [
   { type: 'check', question: lessonQs[1] as Question },
   {
     type: 'steps',
-    title: 'Is the new chart any good? Nine tests',
+    title: 'Is the new chart any good? The nine tests of Goold and Campbell',
     steps: [
       { title: 'Four tests of fit', md: '**Market advantage**: does it serve the way we want to win? **Parenting advantage**: does it help the centre to add value? **People**: do we have the people for it? **Feasibility**: do law, owners and unions allow it?' },
       { title: 'Two tests on working together', md: '**Specialised cultures**: do experts who need one another stay together? **Difficult links**: which vital contacts will be strained, and what is the remedy?' },
@@ -128,7 +128,7 @@ const lesson: LessonBlock[] = [
 const card = cardMaker(T);
 const cards = [
   card('c1', 'Formal structure', 'Posts, levels and reporting lines of an organisation.', 'A chart with a director and four departments.', 'Thinking that the chart has no effect on daily talk.'),
-  card('c1', 'Structure follows strategy', 'First choose the way to win, then the structure that supports it.', 'Speed as the aim: design and sampling in one department.', 'Copying the chart of a rival with another strategy.'),
+  card('c1', 'Structure follows strategy (Alfred Chandler)', 'First choose the way to win, then the structure that supports it.', 'Speed as the aim: design and sampling in one department.', 'Copying the chart of a rival with another strategy.'),
   card('c2', 'Functional structure', 'Departments by kind of work, such as buying, works, sales and accounts.', 'A small firm that makes only ladders.', 'Using it for ten quite different products.'),
   card('c2', 'Functional silo', 'A department that sees only its own task.', 'Marketing and works each blame the other for a late order.', 'Thinking that experts under one roof will also talk to other departments.'),
   card('c2', 'Weak points of a functional structure', 'The top is overloaded with routine and quarrels; it copes poorly with variety; it reacts slowly.', 'Each clash of sales and works lands with the director.', 'Seeing only the expert knowledge.'),
@@ -142,8 +142,8 @@ const cards = [
   card('c6', 'Strategic business unit (SBU)', 'A part of a firm with an outside market of its own, for which a strategy of its own is made.', 'School shoes for the state; hand-made shoes for weddings.', 'Taking it for a company in law.'),
   card('c6', 'Criteria for business units', 'Market: customers, channels, rivals. Capability: the strengths that are needed.', 'Own brand and house label: same shoppers, different strengths.', 'Making a unit of each product.'),
   card('c6', 'Too many business units', 'Corporate strategy becomes unwieldy, as the centre must weigh each unit.', '48 hotels, 48 plans, most of them alike.', 'Thinking that finer splits are always better.'),
-  card('c7', 'Four tests of fit for a structure', 'Market advantage, parenting advantage, people, feasibility.', 'Eight divisions need eight general managers.', 'Testing only against the chart of a rival.'),
-  card('c7', 'Five tests of good design', 'Specialised cultures, difficult links, redundant hierarchy, accountability, flexibility.', 'What does the regional head add?', 'Mixing up a needless level with a strained contact.'),
+  card('c7', 'Four tests of fit (Goold and Campbell)', 'Market advantage, parenting advantage, people, feasibility.', 'Eight divisions need eight general managers.', 'Testing only against the chart of a rival.'),
+  card('c7', 'Five tests of good design (Goold and Campbell)', 'Specialised cultures, difficult links, redundant hierarchy, accountability, flexibility.', 'What does the regional head add?', 'Mixing up a needless level with a strained contact.'),
 ];
 
 const written: WrittenQuestion[] = [
@@ -208,7 +208,7 @@ const written: WrittenQuestion[] = [
     difficulty: 'complex',
     text: 'A company has divisions for fertiliser and for paint. Both divisions are paid by their own yearly profit. The fertiliser division has found a way to cut the cost of a chemical by a third. The paint division uses the same chemical and hears of it two years later by chance. What would have prevented this best, with the divisions kept?',
     hints: ['Why did the fertiliser division have no reason to speak?'],
-    working: 'The pay rewards only the own profit. Sharing costs time and brings nothing. So the reward has to be changed and a place for exchange created.',
+    working: 'The pay rewards only the division’s own profit. Sharing costs time and brings nothing. So the reward has to be changed and a place for exchange created.',
     explanation: 'If a part of the pay depends on the result of the whole company, and the engineers meet, sharing becomes worthwhile.',
     choices: [
       ['Higher bonuses on the yearly profit of each division', 'Strengthened the cause.', 'Each division would think even more of itself.', 'key'],

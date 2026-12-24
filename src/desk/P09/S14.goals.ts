@@ -42,7 +42,7 @@ const surplus = (d: Division) => d.gain - (d.invest * d.cost) / 100;
 const short = (n: number) => String(Number(n.toFixed(2)));
 
 const story = (d: Division) =>
-  `${d.opening} The division earns ${lakh(d.profit)} a year on a capital of ${lakh(d.capital)}. Now there is a project that needs ${lakh(d.invest)} and would earn ${lakh(d.gain)} a year. Capital costs the firm ${d.cost}%. ${d.head} turns the project down.`;
+  `${d.opening} The division earns ${lakh(d.profit)} a year on a capital of ${lakh(d.capital)}. Now there is a project that needs ${lakh(d.invest)} and would earn ${lakh(d.gain)} a year. Capital costs the firm ${d.cost}% a year. ${d.head} turns the project down.`;
 
 const conflict = (d: Division): Part => ({
   ask: `(a) Show by calculation why ${d.head} turns the project down and what the firm loses by it. Explain what goal congruence means and how the bonus should be changed. (4 marks)`,
@@ -96,7 +96,7 @@ export const goalsUnit = sceneUnit<Division>('S14', 2, {
   opening: story,
   first: conflict,
   seconds: [agency, pay, keys],
-  convention: 'Give percentages to two decimal places at most and show your working. Give each other point two or three sentences.',
+  convention: 'Return = profit ÷ capital × 100. Give percentages to two decimal places at most and show your working. Give each other point two or three sentences.',
   own: (d) => [pct(now(d)), pct(after(d)), pct(own(d)), lakh(Number(surplus(d).toFixed(2)))],
   watch: [
     'For the firm, compare the project with the cost of capital and not with the present return.',

@@ -110,6 +110,7 @@ export const strategyUnit = sceneUnit<Plan>('S14', 1, {
   opening: (p) => p.opening,
   first: four,
   seconds: [feedback, cycle, kinds],
+  convention: 'Give each point two or three sentences. Where the question gives figures, use them. No others are needed.',
   own: (p) => [p.premise, p.watch, p.shock, p.milestone],
   watch: [
     'Keep premise control and surveillance apart: the first has a named question, the second has none.',

@@ -139,7 +139,7 @@ const payback = figureTemplate({
     return {
       text: `A software bot is to take over ${rng.pick(OFFICES)}. After how many months has it earned back its cost?`,
       tables: [table(['Item', 'Figure'], [['Cost of setting up the bot', rupees(cost)], ['Fee for the bot, a month', rupees(fee)], ['Cases a month', cases.toLocaleString('en-IN')], ['Share of cases that the bot can do', `${share}%`], ['Working time of a clerk for a case', `${minutes} minutes`], ['Cost of a clerk for an hour', rupees(wage)]])],
-      conventions: ['The time saved is fully used for other paid work.', 'The remaining cases are done by clerks as before.'],
+      conventions: ['The time saved is fully used for other paid work.', 'The remaining cases are done by clerks as before.', 'Months = cost of setting up ÷ net saving a month. The net saving is the saving on clerks less the fee.'],
       hints: ['How many hours of work does the bot take over in a month?', 'Do not forget the monthly fee.'],
       working: [
         { title: 'Hours saved a month', text: `${cases.toLocaleString('en-IN')} × ${share}% × ${minutes} ÷ 60 = ${Number((((cases * share) / 100) * (minutes / 60)).toFixed(2)).toLocaleString('en-IN')}` },

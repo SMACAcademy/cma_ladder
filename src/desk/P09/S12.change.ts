@@ -88,7 +88,7 @@ const price = (f: Firm): Part => ({
 });
 
 const tests = (f: Firm): Part => ({
-  ask: `(b) Before the change, the new structure is to be tested. Apply three tests to ${f.name}: market advantage, people and feasibility. (3 marks)`,
+  ask: `(b) Before the change, the new structure is to be tested. Apply three of the nine tests of Goold and Campbell to ${f.name}: market advantage, people and feasibility. (3 marks)`,
   title: '(b) Three tests of the new structure',
   points: [
     `**Market advantage test.** The structure must serve the way in which the firm wants to win. Here ${f.win}. Divisions make this possible.`,

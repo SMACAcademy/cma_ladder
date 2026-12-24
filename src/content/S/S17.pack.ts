@@ -125,7 +125,7 @@ const lesson: LessonBlock[] = [
 
 const card = cardMaker(T);
 const cards = [
-  card('c1', 'Paid and organic', 'Paid: the firm pays for the space or the click. Organic: it pays nothing for the space.', 'An ad in the feed; a post on the own page.', 'Thinking that organic costs nothing at all. It costs working time.'),
+  card('c1', 'Paid and organic', 'Paid: the firm pays for the space or the click. Organic: it pays nothing for the space.', 'An ad in the feed; a post on the firm’s own page.', 'Thinking that organic costs nothing at all. It costs working time.'),
   card('c1', 'Influencer marketing', 'A person whom many follow and trust speaks for the product.', 'A cook uses the pan in a film.', 'Going by the number of followers alone.'),
   card('c2', 'Email marketing', 'Letters and offers to people on the firm’s own list.', 'Sowing tips for buyers of seeds.', 'Sending everyone the same letter.'),
   card('c2', 'Mobile marketing', 'Text messages, push notices, apps and pages made for the phone.', '“Tea is ready” when a user walks past.', 'So many notices that people remove the app.'),
@@ -154,7 +154,7 @@ const written: WrittenQuestion[] = [
     explanation: 'It is affiliate marketing.',
     choices: [
       ['Pay-per-click', 'Overlooked what is paid for.', 'There the fee is due for the click, even if nobody buys.', 'key'],
-      ['Search engine optimisation', 'Thought of being found.', 'That improves the own pages for the unpaid results.'],
+      ['Search engine optimisation', 'Thought of being found.', 'That improves the firm’s own pages for the unpaid results.'],
       ['Email marketing', 'Thought of letters.', 'No letter is sent here.'],
       'Affiliate marketing',
     ],
@@ -176,9 +176,9 @@ const written: WrittenQuestion[] = [
   {
     conceptId: 'c6',
     difficulty: 'medium',
-    text: 'A shop wants 90 new buyers. The click-through rate is 2%, the conversion rate 3%. How often must the ad be shown?',
+    text: 'A shop wants 90 new buyers. In the past, 2% of the showings led to a click (click-through rate), and 3% of those who clicked bought (conversion rate). How often must the ad be shown?',
     hints: ['First the clicks, then the impressions.'],
-    working: '90 ÷ 3% = 3,000 clicks. 3,000 ÷ 2% = 1,50,000 impressions',
+    working: '3 in 100 clicks lead to a purchase: 90 ÷ 3 × 100 = 3,000 clicks. 2 in 100 showings lead to a click: 3,000 ÷ 2 × 100 = 1,50,000 impressions',
     explanation: 'Of 10,000 showings, 200 lead to a click and 6 to a purchase. For 90 buyers, 15 times as many are needed.',
     choices: [
       ['3,000 times', 'Stopped at the clicks.', 'Only one showing in fifty leads to a click.', 'key'],
@@ -204,10 +204,10 @@ const written: WrittenQuestion[] = [
   {
     conceptId: 'c7',
     difficulty: 'complex',
-    text: 'An ad costs ₹ 50,000 and brings sales of ₹ 1,50,000. The goods sold and their delivery cost 70% of the sales. The manager says: “Return on ad spend 3, a splendid result.” What is right?',
+    text: 'An ad costs ₹ 50,000 and brings sales of ₹ 1,50,000. The goods sold and their delivery cost 70% of the sales. The manager says: “Return on ad spend (sales ÷ cost of the ad) is 3, a splendid result.” What is right?',
     hints: ['What remains of the sales before the ad is paid for?'],
     working: '1,50,000 × 30% = ₹ 45,000 contribution. 45,000 − 50,000 = −₹ 5,000',
-    explanation: 'The return of 3 is worked out correctly, but at a margin of 30% it would have to be above 1 ÷ 0.3 = 3.33 to bring a gain.',
+    explanation: 'The return of 3 is worked out correctly. But only 30 paise of each rupee of sales are left to pay for the ad. So one rupee of advertising must bring sales of more than 1 ÷ 0.3 = ₹ 3.33 before there is a gain.',
     choices: [
       ['The ad has brought a gain of ₹ 1,00,000', 'Forgot the cost of the goods.', '1,50,000 − 50,000 leaves out the ₹ 1,05,000 for goods and delivery.', 'key'],
       ['The return is not 3 but 0.33', 'Turned the fraction round.', 'Sales ÷ cost of the ad = 3.'],

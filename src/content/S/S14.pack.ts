@@ -61,6 +61,8 @@ const lesson: LessonBlock[] = [
       '- **Operational control**: Do the results of a day, week or month meet the standards?',
       '- **Task control**: Is this one task done properly? Example: stock falls below 40 bags, so an order goes out.',
       '',
+      'Keep management control apart from its neighbours. **Strategic planning** sets the aims and the strategy, is done seldom and looks years ahead. **Management control** takes this strategy as given and sees that the heads of divisions and departments carry it out with their people and money. **Operational and task control** watch the daily work itself.',
+      '',
       'Within these levels, there are **three kinds** of control. **Personal control** works face to face, through a superior or a team. **Output control** sets a target for the result. **Behaviour control** lays down the way of working by budgets, standard steps and rules.',
       '',
       'Whatever its kind, a control system must be **flexible, accurate and timely**. It should show few figures, look at the long term as well, and reward success rather than punish failure.',
@@ -93,7 +95,7 @@ const lesson: LessonBlock[] = [
       '',
       '**What the firm sees:** profit 1,80,000 − cost of capital 1,20,000 = **₹ 60,000** gain a year. The firm would say yes.',
       '',
-      'Tara is not a bad person. Tara does exactly what is paid for. There is no **goal congruence**: the own aim and the aim of the firm point in different directions.',
+      'Tara is not a bad person. Tara does exactly what is paid for. There is no **goal congruence**: Tara’s own aim and the aim of the firm point in different directions.',
     ].join('\n'),
   },
   { type: 'check', question: lessonQs[1] as Question },
@@ -101,7 +103,7 @@ const lesson: LessonBlock[] = [
     type: 'steps',
     title: 'From the goal to the measure',
     steps: [
-      { title: 'KPA: field of duty', md: 'A **key performance area** is a broad field for which someone is responsible, such as safety or good use of resources.' },
+      { title: 'KPA: field of duty', md: 'A **key performance area** is a broad field for which someone is responsible, such as safety or good use of resources. Four matter to every business: **money**, **content customers**, the **view of the market** on the firm, and **productivity**.' },
       { title: 'KRA: field of results', md: 'A **key result area** is one of the few fields in which results are vital. The 80/20 rule of thumb stands behind this: a fifth of the work often brings four fifths of the value. Three to five areas are enough. They are agreed on together, put in writing, and concern only what the person can influence.' },
       { title: 'KPI: figure', md: 'A **key performance indicator** measures how things stand. Field: “punctual supply”. Figure: “share of trips on time”.' },
       { title: 'Reward', md: 'Goal, measure and reward belong together. If the reward is for something else, people work for something else.' },
@@ -134,7 +136,7 @@ const lesson: LessonBlock[] = [
 const card = cardMaker(T);
 const cards = [
   card('c1', 'Strategic control', 'Checks whether strategy and structure work and whether the direction is still right.', 'Will anyone buy cable television in ten years?', 'Taking it for a check of cash and stock.'),
-  card('c1', 'Management control', 'Makes sure that heads of divisions and departments use their means for the strategy.', 'The budget of a division for the year.', 'Mixing it up with the weekly check of scrap.'),
+  card('c1', 'Management control', 'Makes sure that heads of divisions and departments use their means for the strategy.', 'The budget of a division for the year.', 'Mixing it up with strategic planning, which sets the strategy, or with the weekly check of scrap.'),
   card('c1', 'Three qualities of a control system', 'Flexible, accurate, timely.', 'Figures on faults that come after ten weeks are of no use.', 'Thinking that exact but late figures will do.'),
   card('c1', 'Rules for good control', 'Few figures; long and short term; exceptions only; accepted by users; reward rather than punish.', 'A 64-page report that no one reads.', 'Measuring what is easy instead of what matters.'),
   card('c2', 'Personal control', 'One person, or a team, guides others face to face.', 'The head of the ward asks each nurse about the night.', 'Forgetting that colleagues control one another too.'),
@@ -148,8 +150,10 @@ const cards = [
   card('c4', 'Three kinds of corrective action', 'Improve the work, revise the standard, or (seldom) rethink the strategy.', 'A new machine makes the old standard senseless.', 'Always blaming the workers.'),
   card('c4', 'Task control', 'Makes sure that one single task is done properly, often by a simple rule.', 'Stock below 40 bags: order 100.', 'Taking it for the control of a department.'),
   card('c5', 'KRA and KPI', 'KRA: a vital field of results. KPI: a figure that measures it.', '“Safe work” and “accidents per lakh hours”.', 'Naming a figure when a field is asked for.'),
+  card('c5', 'Four important KPAs', 'Financials, customer satisfaction, market perception, productivity.', 'Profit; complaints; what buyers think of the brand; output for each person.', 'Looking at the money alone.'),
   card('c5', 'Problems with KRAs', 'They are unclear, daily trifles distract, or they are imposed from above.', 'Seventeen “key” areas for one post.', 'Making everything key.'),
   card('c6', 'Goal congruence', 'Own aims and the aims of the firm lead the same way.', 'A bonus for what helps the firm.', 'Thinking that people should have no aims of their own.'),
+  card('c6', 'Five aspects of goal congruence', 'Communication and understanding, direction, motivation, incentives, connection of goal, measure and reward.', 'Crews know the goal, want it, and are paid for it.', 'Relying on money alone.'),
   card('c6', 'Adverse selection and moral hazard', 'Before the contract: hidden facts lead to a poor choice. After it: hidden conduct at the cost of others.', 'Hidden failures of an applicant; careless use of company cars.', 'Mixing up before and after.'),
   card('c6', 'Gain from share options', 'Number × (market price − fixed price)', '1,000 × (₹ 260 − ₹ 200) = ₹ 60,000', 'Counting from the price on the day of the grant.'),
 ];
