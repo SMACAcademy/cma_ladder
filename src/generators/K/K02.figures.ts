@@ -293,7 +293,7 @@ const months = figureTemplate({
       errors: anyKey(rng, [
         err(run, 'Counted from the first saving.', `The first ${start} months count as well.`),
         err(once / saving + start, 'Left out the pay of the adviser.', 'It is a part of the cost.'),
-        err((once + answer * fee) / saving + start, 'Paid the adviser until the end.', `The adviser is paid for ${start} months only.`),
+        err((once + saving * start) / (saving - fee), 'Paid the adviser until the end.', `The adviser is paid for ${start} months only.`),
         err(run + 2 * start, 'Counted the first months twice.', 'They come once before the savings.'),
       ]),
     };
@@ -426,7 +426,7 @@ const undone = figureTemplate({
         err((100 * saving) / price, 'Gave the saving as a percentage of the price.', 'The variable cost of a lost unit is not spent. Only its contribution is gone.'),
         err((100 * c) / total, 'Gave the share of units that must remain.', 'The question asks for the share that may be lost.'),
         err((100 * 2 * saving) / (c + saving), 'Counted the saving twice.', 'It raises the contribution of a unit once.'),
-      ]),
+      ], 2),
     };
   },
   check: (q) => {

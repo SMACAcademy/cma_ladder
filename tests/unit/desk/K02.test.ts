@@ -18,6 +18,7 @@ describe('K02 written units', () => {
   });
 
   it('four proposals: the two rejected ones lose money, and the good ones are worth less together than one by one', () => {
+    const pairs = new Set<string>();
     sweep(unit(1), (s) => {
       const v = values(s);
       const [u, c, q0, k, q1] = [g(s, /makes ([\d,]+) /), g(s, /contribution of ₹ ([\d,]+)/), g(s, /takes ([\d.]+) /), g(s, /at ₹ ([\d,]+) a (?:sq ft|m|kg)/), g(s, /needs ([\d.]+) /)];
@@ -31,7 +32,18 @@ describe('K02 written units', () => {
       expect(v.both).toBeCloseTo(old - now, 2);
       expect(v.both!).toBeLessThan(v.p2! + v.p4!);
       expect(all(s)).toContain(`This is ₹ ${(v.p2! + v.p4! - v.both!).toLocaleString('en-IN')} less than the sum`);
+      // The good ones may stand at any place of the list, and the reply names them.
+      const good = [g(s, /\*\*(\d)\. A new way/), g(s, /\*\*(\d)\. Cash to/)].sort().join(' and ');
+      expect(all(s)).toContain(`**Carry out proposals ${good} only.**`);
+      expect(all(s)).toContain(`**(c) Proposals ${good} together**`);
+      pairs.add(good);
+      // The five sums in the reply make up all that the head cannot count on.
+      const reply = all(s).split('go in this way:')[1]!.split('\n\n')[0]!;
+      const sums = [...reply.matchAll(/₹ ([\d,.]+\d)/g)].map((m) => num(m[1]));
+      expect(sums).toHaveLength(5);
+      expect(sums.reduce((a, b) => a + b, 0)).toBeCloseTo(v.gap!, 1);
     });
+    expect(pairs.size).toBe(6);
   });
 
   it('did it work? The head is told that luck helped, or that the programme did not fail', () => {

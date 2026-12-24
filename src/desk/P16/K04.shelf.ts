@@ -40,6 +40,8 @@ function build(rng: Rng): DeskSheet | null {
   if (hold > 0.6 * c || b0 === 0 || b0 === 3 || b1 <= b0 || !unique(all0) || !unique(all1) || Math.abs(net) < 15_000 || !clean(...all0, ...all1, ...real, Math.abs(net))) return null;
   if ([...real, ...stocks, ...often.map((l) => l.stock)].some((x) => !Number.isInteger(x)) || real.some((x, i) => i > 0 && x >= real[i - 1]!)) return null;
   const top = (cost0 - cost1) / sold1;
+  // The higher price also makes each sale worth less. The level found without it must stay the best one, up to the highest price.
+  if ([dearer, top].some((x) => x >= c || bestLevel(often, hold, c - x) !== b1)) return null;
   const paise = (x: number) => `₹ ${(Math.floor(x * 100 + 1e-6) / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}`;
   const go = net > 0;
 
@@ -75,13 +77,13 @@ function build(rng: Rng): DeskSheet | null {
           '**(c) The offer**',
           `Sold at level ${b1 + 1}: ${num(demand)} − ${num(real[b1]!)} = ${num(sold1)} ${g.units}. Higher price: ${num(sold1)} × ${inr(dearer)} = ${inr(extra)}.`,
           `${inr(cost0)} − ${inr(cost1)} − ${inr(extra)} = ${go ? '' : '−'}${inr(Math.abs(net))}: **${go ? `accept, for a gain of ${inr(net)} a year` : `do not accept, as it would lose ${inr(-net)} a year`}**.`,
-          `The offer pays up to ${inr(cost0 - cost1)} ÷ ${num(sold1)} = about **${paise(top)}** a ${g.one}. ${go ? 'So there is some room, but a further rise would soon use it up.' : 'The firm should offer the supplier a price below this. Fewer hurried trips and steady orders may be worth something to the supplier as well.'}`,
+          `The offer pays up to ${inr(cost0 - cost1)} ÷ ${num(sold1)} = about **${paise(top)}** a ${g.one}. ${go ? `The supplier asks ${inr(dearer)}, so ${top >= 2 * dearer ? 'the offer would pay even at twice this price.' : `only about ${paise(Math.floor(top * 100 + 1e-6) / 100 - dearer)} of room is left. A further rise could soon use it up.`}` : 'The firm should offer the supplier a price below this. Steady weekly orders may be worth something to the supplier as well.'}`,
         ].join('\n'),
       },
       {
         text: [
           '**(d) To the sales head**',
-          `The last step, from level 3 to level 4, saves ${num(real[2]! - real[3]!)} sales a year, or ${inr((real[2]! - real[3]!) * c)}. Today it costs ${inr((stocks[3]! - stocks[2]!) * hold)} of holding. ${(real[2]! - real[3]!) * c < (stocks[3]! - stocks[2]!) * hold ? `So it does not pay.${b1 === 3 ? ' With a delivery each week the step would pay, so here too it depends on what the supplier asks.' : ''}` : 'So this step would still pay, but the next one hardly will.'} Even level 4 leaves ${num(missed[3]!)} buyers before an empty shelf. To serve the very last of them, the firm would need stock that hardly ever moves. **The aim is the lowest sum of both costs, and not a full shelf at any price.**`,
+          `The last step, from level 3 to level 4, saves ${num(real[2]! - real[3]!)} sales a year, or ${inr((real[2]! - real[3]!) * c)}. Today it costs ${inr((stocks[3]! - stocks[2]!) * hold)} of holding. So it does not pay.${b1 === 3 ? ' With a delivery each week the step would pay, so here too it depends on what the supplier asks.' : ''} Even level 4 leaves ${num(missed[3]!)} buyers before an empty shelf. To serve the very last of them, the firm would need stock that hardly ever moves. **The aim is the lowest sum of both costs, and not a full shelf at any price.**`,
           'What the figures leave out: a buyer who is sent away may not come back for other goods either, and tells others. If this happens often, a lost sale costs more than one contribution, and a higher level can be right.',
         ].join('\n'),
       },

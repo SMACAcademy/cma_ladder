@@ -19,7 +19,7 @@ describe('K04 written units', () => {
   });
 
   it('a process: rounds added one by one, and more people free than posts, so that the head promises too much', () => {
-    const seen = new Set<boolean>();
+    const seen = new Set<string>();
     sweep(unit(1), (s) => {
       const v = values(s);
       const minutes = cells(s).reduce((t, r) => t + r[3]!, 0);
@@ -37,10 +37,22 @@ describe('K04 written units', () => {
       const pay = 1800 * g(s, /hour of work costs ₹ ([\d,]+)/);
       expect(g(s, /we save ₹ ([\d,]+) a year/)).toBe(freeB * pay);
       expect(all(s)).toContain(`The other ${freeB - posts} are still paid`);
-      expect(v.cashB!).toBeGreaterThan(v.cashA!);
-      seen.add(all(s).includes('Even without a single new'));
+      // The plan with more cash is recommended. Where it is the faster computers, the posts named are the fewest that turn the choice.
+      expect(all(s).includes('**Plan B.** It brings')).toBe(v.cashB! > v.cashA!);
+      expect(all(s).includes('**Plan A, on these figures.**')).toBe(v.cashA! > v.cashB!);
+      const further = /With (\d+) more posts?, plan B would be ahead/.exec(all(s));
+      expect(further === null).toBe(v.cashB! > v.cashA!);
+      if (further) {
+        const extra = num(further[1]);
+        expect(extra).toBeLessThan(freeB - posts);
+        expect(v.cashB! + extra * pay).toBeGreaterThan(v.cashA!);
+        expect(v.cashB! + (extra - 1) * pay).toBeLessThan(v.cashA!);
+      }
+      // The new work fits into the time of those who are free and not placed.
+      expect(g(s, /expects ([\d,]+) more/) * (v.hoursB! / g(s, /handles ([\d,]+) /))).toBeLessThan((freeB - posts) * 1800);
+      seen.add(further ? 'plan A' : all(s).includes('Even without a single new') ? 'B, safe' : 'B, by the estimate');
     });
-    expect(seen.size).toBe(2);
+    expect(seen.size).toBe(3);
   });
 
   it('the shelf: the best level moves up when stock gets cheaper, and the offer is right in some cases only', () => {
@@ -59,6 +71,14 @@ describe('K04 written units', () => {
       expect(v.net).toBeCloseTo(Math.abs(net), 2);
       expect(all(s).includes('do not accept')).toBe(net < 0);
       seen.add(net > 0);
+      // With the higher price taken off each sale, the same level stays the best, so no better plan is left open.
+      const dearer = g(s, /for ₹ ([\d,]+) more/);
+      const paid = cells(s).map((r, k) => weekly[k]! + (g(s, /ask for ([\d,]+) /) - r[2]! * lost) * dearer);
+      expect(paid.indexOf(Math.min(...paid))).toBe(j);
+      // The remark on the room fits the figures.
+      const top = (now[i]! - weekly[j]!) / v.sold!;
+      expect(all(s).includes('would pay even at twice this price')).toBe(top >= 2 * dearer);
+      expect(all(s).includes('could soon use it up')).toBe(net > 0 && top < 2 * dearer);
     });
     expect(seen.size).toBe(2);
   });

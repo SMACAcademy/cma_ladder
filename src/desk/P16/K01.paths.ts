@@ -31,12 +31,16 @@ function build(rng: Rng): DeskSheet | null {
   const low = unitsL * cL - fixed - costL;
   const special = unitsS * cS - fixed - costS;
   const best = Math.max(low, special);
+  // The same change without the lower price must not beat the way of low cost, or a better plan would be left open.
+  const priceKept = units * (c + saved) - fixed - costL;
   const even = (low + fixed + costS) / cS;
-  if (!clean(now, low, special, unitsL, unitsS) || cL <= c * 0.8 || up <= extra || Math.min(low, special) <= now || Math.abs(low - special) < 0.05 * best || best > 2.2 * now) return null;
+  if (!clean(now, low, special, unitsL, unitsS) || cL <= c * 0.8 || up <= extra || Math.min(low, special) <= now || Math.abs(low - special) < 0.05 * best || best > 2.2 * now || priceKept > low) return null;
   if (Math.abs(even - Math.round(even)) > 1e-6 || even < 0.6 * units || even > 1.05 * units) return null;
   const wins = special > low;
   const need = Math.round(even);
   const room = Math.abs(unitsS - need);
+  // On the way of low cost: units that may be missing before the special way is as good.
+  const roomL = Math.floor((low - special) / cL);
   const roomPct = Math.round((room * 1000) / unitsS) / 10;
   return {
     prompt: {
@@ -84,7 +88,7 @@ function build(rng: Rng): DeskSheet | null {
           `**Take the ${wins ? 'special way' : 'way of low cost'}.** It earns ${inr(best)} a year. This is ${inr(Math.abs(special - low))} more than the other way and ${inr(best - now)} more than today.`,
           wins
             ? `- **What could turn it round:** the firm expects to sell ${num(unitsS)} units, and ${num(need)} would do. If ${num(room)} units fewer than expected were sold (${roomPct}%), low cost would be just as good. So the firm should first test with some buyers whether they really pay ${inr(up)} more for ${t.offer}.`
-            : `- **What could turn it round:** the special way would need ${num(need)} units, ${num(room)} more than expected (${roomPct}%). And the way of low cost lives from its larger sales. If buyers do not answer the lower price with ${more}% more units, the lead melts. Rivals may lower their prices as well.`,
+            : `- **What could turn it round:** the special way would need ${num(need)} units, ${num(room)} more than expected (${roomPct}%). And the way of low cost lives from its larger sales. If about ${num(roomL)} units fewer than the ${num(unitsL)} were sold, its lead would be gone. Rivals may lower their prices as well.`,
           wins
             ? `- **What to watch:** the extra price against the extra cost of a ${t.one}, today ${inr(up)} against ${inr(extra)}. Buyers’ praise and complaints count as much. The cost has to stay low wherever buyers see no difference.`
             : `- **What to watch:** the whole unit cost against that of the cheapest rival, use of the plant, and the number of variants. The saving of ${inr(saved)} a ${t.one} lasts only if no new variants creep in.`,

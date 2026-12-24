@@ -34,14 +34,14 @@ export const CASES: readonly Case[] = [
     ],
     execution: [
       { driver: 'Management of quality', says: 'Of every 100 tubs of curd, 7 are sour before they reach the shops.', why: 'Milk, work and tubs of the spoilt curd are lost. Others may use the same machines and lose less.', todo: 'Find out at which step the curd turns sour, and check the cold there.' },
-      { driver: 'Layout of the plant', says: 'Empty tubs are stored on the upper floor. Two men carry them down all day.', why: 'The place of the store makes the work, and not the product.', todo: 'Move the tubs beside the filling line. The two men can do other work.' },
+      { driver: 'Layout of the plant', says: 'Empty tubs are stored on the upper floor. Two workers carry them down all day.', why: 'The place of the store makes the work, and not the product.', todo: 'Move the tubs beside the filling line. The two can then do other work.' },
       { driver: 'Links with suppliers', says: 'All farmers bring their milk between six and seven in the morning. Until noon, nobody has anything to test.', why: 'The work of the farmers and that of the dairy do not fit together.', todo: 'Agree on hours with the farmers, village by village.' },
-      { driver: 'Involvement of the work force', says: 'The women at the filling line know why it stops each hour. Nobody has ever asked them.', why: 'Knowledge that is there is not used.', todo: 'Hold a short talk with the filling line each week, and carry out what it proposes.' },
+      { driver: 'Involvement of the work force', says: 'The workers at the filling line know why it stops each hour. Nobody has ever asked them.', why: 'Knowledge that is there is not used.', todo: 'Hold a short talk with the filling line each week, and carry out what it proposes.' },
     ],
     pillars: [
       'Should the dairy win by cheap milk or by its curd? The city dairies are ₹ 3 a litre cheaper, so the lowest price is out of reach. The curd, praised by the families, could be something special with a price of its own.',
       'The budget shows that costs are as planned. It does not show what causes them. The five notes do, and each asks for another cure.',
-      'From the farmer to the family: what does each step cost, and which one do buyers pay for? It would show, for example, how much of the price of the curd is due to the milk, and how much to delivery to small shops.',
+      'From the farmer to the family: what does each step cost, and which one do buyers pay for? It would show, for example, how much of the price of the curd is due to the milk, and how much to each step after it.',
     ],
     facts: ['curd', 'farmers', 'city', 'families'],
   },
@@ -63,7 +63,7 @@ export const CASES: readonly Case[] = [
     pillars: [
       'The firm cannot win by price, as plastic toys cost half as much. It can win by toys that last. The schools value this and do not ask for the price first, so the firm should put them first.',
       'Small variances show that the firm works as planned. The plan itself holds all five notes: they are built into the standards and so never show as a variance.',
-      'From the tree to the school: which steps make a toy last, and which add cost only? Schools pay for sound wood and firm joints. They do not pay for the way across the yard or the second coat.',
+      'From the tree to the school: which steps make a toy last, and which add cost only? Schools pay for sound wood and firm joints. Work that a toy does not need adds cost and no value.',
     ],
     facts: ['schools', 'plastic', 'standards', 'last'],
   },

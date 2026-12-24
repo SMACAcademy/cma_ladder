@@ -37,13 +37,15 @@ function build(rng: Rng): DeskSheet | null {
   const gap = add(mine) - add(rival);
   const raw = mine[1]! - rival[1]!;
 
-  // A: units for a chain of stores.
+  // A: units for a chain of stores. A or B may cost more than it brings, but never both.
   const variable = add(mine) - fixed - rng.step(40, 70, 5);
   const extra = rng.pick([0.15, 0.2, 0.25]) * capacity;
-  const storePrice = variable + rng.step(12, 40, 2);
+  const [takeA, takeB] = rng.pick([[true, true], [true, false], [false, true]] as const);
+  const storePrice = variable + (takeA ? rng.step(12, 40, 2) : -rng.step(6, 20, 2));
   const gainA = extra * (storePrice - variable);
   // B: a better part that spares repairs.
-  const [dearer, spared] = [rng.int(3, 7), rng.int(9, own[4] - 3)];
+  const saves = rng.int(9, own[4] - 3);
+  const [dearer, spared] = takeB ? [rng.int(3, 7), saves] : [saves, saves - rng.int(3, 6)];
   const gainB = units * (spared - dearer);
   // C: 10% off marketing and service.
   const cut = 0.1 * units * (mine[3]! + mine[4]!);
@@ -51,12 +53,15 @@ function build(rng: Rng): DeskSheet | null {
   const contribution = fixed + rng.step(30, 90, 10);
   const lost = (units * lostPct * contribution) / 100;
   const lossC = lost - cut;
-  if (!clean(idle, own[1], extra, gainA, gainB, cut, lost, lossC) || gap < 25 || spared <= dearer + 3 || variable < 0.5 * add(mine) || storePrice >= add(mine) || lossC < 0.2 * cut || (units * lostPct) % 100 !== 0) return null;
+  if (!clean(idle, own[1], extra, Math.abs(gainA), Math.abs(gainB), cut, lost, lossC) || gap < 25 || (takeB && spared <= dearer + 3) || variable < 0.5 * add(mine) || storePrice >= add(mine) || lossC < 0.2 * cut || (units * lostPct) % 100 !== 0) return null;
   const filled = ((units + extra) / capacity) * 100;
   const s = (x: number) => (x < 0 ? `(${num(-x)})` : num(x));
   const partGap = pm + pw - price;
   const firm = pickFirm(rng);
   const cheaper = [2, 3, 0].filter((i) => gaps[i as 0] < 0).map((i) => SHORT[i as 0].toLowerCase());
+  const good = (takeA ? gainA : 0) + (takeB ? gainB : 0);
+  const change = (x: number) => (x > 0 ? `a gain of ${inr(x)}` : `a loss of ${inr(-x)}`);
+  const advice = takeA && takeB ? 'Take up A and B, and reject C' : takeA ? 'Take up A, and reject B and C' : 'Take up B, and reject A and C';
   const models = [rng.step(24, 40, 2), rng.int(6, 10)] as const;
 
   return {
@@ -77,8 +82,8 @@ function build(rng: Rng): DeskSheet | null {
       amount('gap', 'Gap in operations on one footing', gaps[1], 'Take off what the rival spends on the same work.', (o) => (o.ops ?? 0) - other[1]),
       amount('idle', `Part of this gap that comes from idle plant, for each ${one}`, idle, 'What would the fixed cost of a unit be at the use of the rival?'),
       amount('range', `Part of this gap that comes from the range, for each ${one}`, rest, 'It is what is left of the gap.', (o) => (o.gap ?? 0) - (o.idle ?? 0)),
-      amount('a', 'Yearly gain from proposal A', gainA, 'Only the costs that arise through the order count.'),
-      amount('both', 'Yearly gain from the proposals that the firm should take up', gainA + gainB, 'Which proposals bring a gain, and can they go together?', (o) => (o.a ?? 0) + gainB),
+      amount('a', 'Proposal A: by how much would the profit of a year change?', Math.abs(gainA), 'Only the costs that arise through the order count.'),
+      amount('both', 'Yearly gain from all that the firm should take up', good, 'Which proposals bring a gain, and can they go together?', takeA ? (o) => (o.a ?? 0) + (takeB ? gainB : 0) : undefined),
     ],
     answer: [
       {
@@ -97,22 +102,28 @@ function build(rng: Rng): DeskSheet | null {
       {
         text: [
           '**(c) The proposals**',
-          `**A:** ${num(extra)} × (${inr(storePrice)} − ${inr(variable)}) = a gain of ${inr(gainA)}. The plant has room: ${num(units)} + ${num(extra)} = ${num(units + extra)}, or ${num(filled)}% of its capacity.`,
-          `**B:** ${num(units)} × (${inr(spared)} − ${inr(dearer)}) = a gain of ${inr(gainB)}.`,
+          `**A:** ${num(extra)} × (${inr(storePrice)} − ${inr(variable)}) = ${change(gainA)}. The plant ${takeA ? 'has room' : 'would have room, but room is not enough'}: ${num(units)} + ${num(extra)} = ${num(units + extra)}, or ${num(filled)}% of its capacity.`,
+          `**B:** ${num(units)} × (${inr(spared)} − ${inr(dearer)}) = ${change(gainB)}.`,
           `**C:** saved: 10% of (${inr(mine[3]! * units)} + ${inr(mine[4]! * units)}) = ${inr(cut)}. Lost: ${num((units * lostPct) / 100)} units × ${inr(contribution)} = ${inr(lost)}. The profit falls by ${inr(lossC)}.`,
-          `A and B do not disturb each other. Together they add ${inr(gainA)} + ${inr(gainB)} = **${inr(gainA + gainB)}** a year.`,
+          takeA && takeB
+            ? `A and B do not disturb each other. Together they add ${inr(gainA)} + ${inr(gainB)} = **${inr(good)}** a year.`
+            : `Only ${takeA ? 'A' : 'B'} adds to the profit: **${inr(good)}** a year.`,
         ].join('\n'),
       },
       {
         text: [
           '**(d) Answer to the head**',
           `**The workers are not shown to be slow.** Of the ${inr(raw)}, ${inr(pw)} is work on the ${part}, which the rival buys ready-made. Idle plant causes ${inr(idle)}, and the range ${inr(rest)}. Nothing is left for the pace of work.`,
-          `**Take up A and B, and reject C.**`,
-          `- **A** fills idle plant. Use of capacity is a driver of **execution**. The price of ${inr(storePrice)} lies below the full unit cost of ${inr(add(mine))}, but the fixed costs are there already. The firm should not let the stores’ price become known to its own dealers as the price of its brand.`,
-          `- **B** uses a link in the chain: ${inr(dearer)} more in buying saves ${inr(spared)} in service, where the firm is ${inr(gaps[4])} dearer than its rival. Quality and links are drivers of **execution**.`,
+          `**${advice}.**`,
+          takeA
+            ? `- **A** fills idle plant. Use of capacity is a driver of **execution**. The price of ${inr(storePrice)} lies below the full unit cost of ${inr(add(mine))}, but the fixed costs are there already. The firm should not let the stores’ price become known to its own dealers as the price of its brand.`
+            : `- **A** would fill idle plant, and use of capacity is a driver of **execution**. But each ${one} for the stores costs ${inr(variable)} and brings ${inr(storePrice)}. An order that does not even cover its variable cost makes idle plant dearer still. The firm should look for orders above ${inr(variable)}.`,
+          takeB
+            ? `- **B** uses a link in the chain: ${inr(dearer)} more in buying saves ${inr(spared)} in service, where the firm is ${inr(gaps[4])} dearer than its rival. Quality and links are drivers of **execution**.`
+            : `- **B** uses a link in the chain, and links and quality are drivers of **execution**. But ${inr(dearer)} more in buying saves only ${inr(spared)} in service. Service is still ${inr(gaps[4])} dearer than at the rival, so the firm should look for a cheaper cure for the ${weak}.`,
           `- **C** cuts each of the two costs alike and loses more than it saves. ${cheaper.length > 0 ? `An equal cut in all lines would be no better: in ${cheaper.join(' and ')} the firm is the cheaper one already.` : 'An equal cut in all lines would be no better, as it does not touch the causes of the gap.'}`,
           `- **The range** is a matter of complexity, a driver of **structure**. The contracts fix it for two years. The firm should use this time to find out which models are worth their set-ups.`,
-          `- The ${part} is no reason to worry: the firm makes it for ${inr(-partGap)} less than the rival pays.`,
+          `- **The ${part}** is a matter of scope, a driver of **structure**: the firm makes what its rival buys. It is no reason to worry, as the firm makes it for ${inr(-partGap)} less than the rival pays.`,
         ].join('\n'),
       },
     ],
@@ -122,13 +133,13 @@ function build(rng: Rng): DeskSheet | null {
       step(1, `Gap by activity, adding up to ${inr(gap)}`),
       step(0.5, `${inr(idle)} from idle plant`),
       step(0.5, `${inr(rest)} from the range`),
-      step(0.5, `Proposal A: a gain of ${inr(gainA)}, with the capacity checked`),
-      step(0.5, `Proposal B: a gain of ${inr(gainB)}`),
+      step(0.5, `Proposal A: ${change(gainA)}, with the capacity checked`),
+      step(0.5, `Proposal B: ${change(gainB)}`),
       step(0.5, `Proposal C: a loss of ${inr(lossC)}`),
       step(1, 'The head is told where the gap in operations comes from'),
-      step(0.5, `A and B taken up together, for ${inr(gainA + gainB)} a year`),
+      step(0.5, `${advice}: ${inr(good)} a year`),
       step(0.5, 'The equal cut rejected with a reason from the case'),
-      step(0.5, 'Drivers named: use and quality as execution, the range as structure'),
+      step(0.5, `Drivers named: use and quality as execution, the range and the own ${part} as structure`),
     ],
     watch: [
       `Do not compare the lines as they stand. The rival’s ${part} is part of its material.`,
@@ -152,7 +163,8 @@ function verify(s: DeskSheet): boolean {
   const b = units * (grab(s, /would cost ₹ ([\d,]+) less/) - grab(s, /costs ₹ ([\d,]+) more for each \w+ of/));
   const c = 0.1 * units * (cell(4, 0) + cell(5, 0)) - (units * grab(s, /to lose (\d+)%/) * grab(s, /with a contribution of ₹ ([\d,]+)/)) / 100;
   const text = s.answer.map((p) => p.text).join('\n');
-  if (!(a > 0 && b > 0 && c < 0) || units + extra > grab(s, /capacity of ([\d,]+) a year/) || !text.includes('Take up A and B, and reject C')) return false;
-  return agrees(s, { ops, gap, idle, range: gap - idle, a, both: a + b });
+  const advice = a > 0 && b > 0 ? 'Take up A and B, and reject C.' : a > 0 ? 'Take up A, and reject B and C.' : 'Take up B, and reject A and C.';
+  if (!(Math.max(a, b) > 0 && c < 0) || units + extra > grab(s, /capacity of ([\d,]+) a year/) || !text.includes(advice)) return false;
+  return agrees(s, { ops, gap, idle, range: gap - idle, a: Math.abs(a), both: Math.max(0, a) + Math.max(0, b) });
 }
 export const chainsUnit = unitsFor('K01')(1, 'Two chains side by side', 'Costs of a firm and its rival put on one footing, a gap split into idle plant and range, three proposals judged, and a reply to the head', { build: patient(build), verify });

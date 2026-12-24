@@ -43,7 +43,7 @@ const dearer = figureTemplate({
         err(((own - rival) * 100) / price, 'Divided the gap by the price.', 'The gap is asked for as a share of the rival’s cost.'),
         err((own * 100) / (price / (1 + margin / 100)) - 100, 'Took the profit as a percentage of cost.', 'The accounts give it as a percentage of sales.'),
         err(margin, 'Gave the profit margin of the rival.', 'The margin leads to its cost. The gap comes after that.'),
-      ]),
+      ], 2),
     };
   },
   check: (q) => {
@@ -257,7 +257,7 @@ const useOfPlant = figureTemplate({
         err((100 * fixed) / target / capacity, 'Divided the fixed costs by the whole unit cost of the rival.', `Only ${rupees(room)} of it is left for fixed cost.`),
         err(want - now, 'Gave the increase.', 'The question asks for the use that is reached, and not for the change.'),
         err((want * 100) / now, 'Took the present output as 100%.', 'The base is the capacity of the plant.'),
-      ].filter((e) => e.value <= 100 || e.value === (want * 100) / now)),
+      ].filter((e) => e.value <= 100 || e.value === (want * 100) / now), 2),
     };
   },
   check: (q) => {
@@ -294,7 +294,7 @@ const betterInput = figureTemplate({
         { title: 'Repairs saved', text: `${g0 - g1}% of ${rupees(repair)} = ₹ ${dec(b)} a unit` },
         { title: 'Net gain', text: `₹ ${dec(a)} + ₹ ${dec(b)} − ₹ ${dec(extra)} = ₹ ${dec(net)} a unit, × ${count(units)} = ${rupees(answer)}` },
       ],
-      explanation: `${a < extra ? 'Seen from the plant alone, the better input does not pay. With the repairs after the sale it does.' : 'The larger part of the gain lies outside the plant.'} The gain of ${rupees(answer)} shows only when the activities are looked at together.`,
+      explanation: `${a < extra ? 'Seen from the plant alone, the better input does not pay. With the repairs after the sale it does.' : `After the higher price is paid, the plant itself keeps ${a === extra ? 'nothing' : `only ₹ ${dec(a - extra)} a unit`}. The repairs saved after the sale add ₹ ${dec(b)}.`} The gain of ${rupees(answer)} shows only when the activities are looked at together.`,
       answer,
       errors: anyKey(rng, [
         err(units * (a + b), 'Left out the extra price of the input.', 'It has to be paid for every unit.'),
@@ -321,7 +321,8 @@ const sharing = figureTemplate({
     const part = rng.pick(['a bracket', 'a cover plate', 'a handle', 'a bearing seat', 'a hinge']);
     const units = rng.step(10_000, 50_000, 5000);
     const price = rng.step(80, 300, 10);
-    const [run, tool] = [rng.int(3, 12), rng.int(2, 8)];
+    // Even figures, so that no half of them ends in 50 paise.
+    const [run, tool] = [2 * rng.int(2, 6), 2 * rng.int(1, 4)];
     const extra = run + tool;
     const saved = extra + 2 * rng.int(3, 12);
     const answer = sharedPrice(price, extra, saved);
@@ -342,6 +343,7 @@ const sharing = figureTemplate({
         err(price + (saved - extra) / 2, 'Left out the extra cost of the supplier.', 'Its cost has to be paid as well as its share.'),
         err(price + run + (saved - run) / 2, 'Left out the tool.', 'The supplier also has to earn the tool back.'),
         err(price + saved, 'Gave the whole saving to the supplier.', 'Then nothing would be left for the firm.'),
+        err(price + extra + saved / 2, 'Paid the extra cost and half of the whole saving.', 'Only what is left of the saving after the extra cost is shared.'),
       ]),
     };
   },

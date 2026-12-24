@@ -18,6 +18,7 @@ describe('K01 written units', () => {
   });
 
   it('two chains: the gap of the head falls apart into the part, idle plant and the range', () => {
+    const advice = new Set<string>();
     sweep(unit(1), (s) => {
       const v = values(s);
       const row = (r: number) => s.prompt.tables![0]!.rows[r]!.slice(1).map((x) => num(x)) as [number, number];
@@ -32,8 +33,18 @@ describe('K01 written units', () => {
       const lost = (u[0] * g(s, /to lose (\d+)%/) * g(s, /with a contribution of ₹ ([\d,]+)/)) / 100;
       expect(lost).toBeGreaterThan((sell[0] + service[0]) / 10);
       expect(all(s)).toContain(`The profit falls by ₹ ${(lost - (sell[0] + service[0]) / 10).toLocaleString('en-IN')}`);
-      expect(v.both! - v.a!).toBeCloseTo(u[0] * (g(s, /would cost ₹ ([\d,]+) less/) - g(s, /better .* costs ₹ ([\d,]+) more/)), 4);
+      // Each proposal is taken up only if it brings more than it costs, and the total holds the good ones only.
+      const a = g(s, /would take ([\d,]+) plain/) * (g(s, /own name at ₹ ([\d,]+) each/) - g(s, /variable cost is ₹ ([\d,]+) each/));
+      const b = u[0] * (g(s, /would cost ₹ ([\d,]+) less/) - g(s, /better .* costs ₹ ([\d,]+) more/));
+      expect(v.a).toBeCloseTo(Math.abs(a), 4);
+      expect(v.both).toBeCloseTo(Math.max(a, 0) + Math.max(b, 0), 4);
+      const said = /\*\*Take up ([AB](?: and B)?), and reject ([^*]+)\.\*\*/.exec(all(s))!;
+      expect(said[1]).toBe([a > 0 ? 'A' : '', b > 0 ? 'B' : ''].filter(Boolean).join(' and '));
+      expect(all(s)).toContain(`= a ${a > 0 ? 'gain' : 'loss'} of ₹ ${Math.abs(a).toLocaleString('en-IN')}`);
+      expect(all(s)).toMatch(/is a matter of scope, a driver of \*\*structure\*\*/);
+      advice.add(said[1]!);
     });
+    expect([...advice].sort()).toEqual(['A', 'A and B', 'B']);
   });
 
   it('cheap or special: either way can win, and at the units found both earn the same', () => {
@@ -46,6 +57,15 @@ describe('K01 written units', () => {
       expect(v.even! * (price + c(0, 2) - variable - c(1, 2)) - fixed - c(2, 2)).toBeCloseTo(v.low!, 4);
       const expected = units0 * (1 - c(3, 2) / 100);
       expect(v.special! > v.low!).toBe(expected > v.even!);
+      // No better plan is left open: the cheaper design without the lower price earns no more than the way of low cost.
+      const saved = c(1, 1);
+      expect(units0 * (price - variable + saved) - fixed - c(2, 1)).toBeLessThanOrEqual(v.low! + 0.01);
+      const lead = /If about ([\d,]+) units fewer than the ([\d,]+) were sold/.exec(all(s));
+      if (lead) {
+        const cL = price - c(0, 1) - variable + saved;
+        expect((num(lead[2]) - num(lead[1])) * cL - fixed - c(2, 1)).toBeGreaterThanOrEqual(v.special! - 0.01);
+        expect((num(lead[2]) - num(lead[1]) - 1) * cL - fixed - c(2, 1)).toBeLessThan(v.special!);
+      }
       const way = /Take the (special way|way of low cost)/.exec(all(s))![1]!;
       expect(way).toBe(v.special! > v.low! ? 'special way' : 'way of low cost');
       won.add(way);
@@ -56,6 +76,8 @@ describe('K01 written units', () => {
   it('five notes: two on structure, three on execution, and no driver twice', () => {
     const starts = new Set<string>();
     sweep(unit(3), (s) => {
+      // The answer names a trouble only if the notes of this sheet hold it.
+      for (const word of ['second coat', 'across the yard', 'small shops']) if (all(s).includes(word)) expect(s.prompt.text).toContain(word);
       const named = [...all(s).matchAll(/\*\*([^*]+)\*\*, a driver of (structure|execution)/g)];
       expect(named.filter((m) => m[2] === 'structure')).toHaveLength(2);
       expect(new Set(named.map((m) => m[1])).size).toBe(5);

@@ -5,8 +5,8 @@ import { amount, patient } from './K16.kit';
 import { agrees, at, clean, grab, inr, num, pickFirm, step, unitsFor } from './K27.kit';
 
 const TRADES = [
-  { goods: 'groundnut oil', one: 'bottle', many: 'bottles', stages: ['Farmers', 'Oil mill', 'Bottler', 'Shops'], stuff: 'oil', plant: 'an oil mill', work: 'pressing' },
-  { goods: 'turmeric powder', one: 'packet', many: 'packets', stages: ['Farmers', 'Spice mill', 'Packer', 'Shops'], stuff: 'powder', plant: 'a spice mill', work: 'grinding' },
+  { goods: 'bottles of groundnut oil', one: 'bottle', many: 'bottles', stages: ['Farmers', 'Oil mill', 'Bottler', 'Shops'], stuff: 'oil', plant: 'an oil mill', work: 'pressing' },
+  { goods: 'packets of turmeric powder', one: 'packet', many: 'packets', stages: ['Farmers', 'Spice mill', 'Packer', 'Shops'], stuff: 'powder', plant: 'a spice mill', work: 'grinding' },
   { goods: 'cotton shirts', one: 'shirt', many: 'shirts', stages: ['Spinners', 'Weaving mill', 'Shirt maker', 'Shops'], stuff: 'cloth', plant: 'a weaving mill', work: 'weaving' },
   { goods: 'wooden toys', one: 'toy', many: 'toys', stages: ['Tree growers', 'Sawmill', 'Toy maker', 'Shops'], stuff: 'wood', plant: 'a sawmill', work: 'sawing' },
 ] as const;
@@ -51,7 +51,7 @@ function build(rng: Rng): DeskSheet | null {
 
   return {
     prompt: {
-      text: `${pickFirm(rng)} is a ${firm.toLowerCase()} and sells ${num(units)} ${t.many} of ${t.goods} a year. The table shows the chain from ${first.toLowerCase()} to shops, for one ${t.one}. Each stage buys from the one before it.\n\nThe firm can raise the money for **one** of two plans:\n- **Plan A: shops of its own.** They would sell ${part}% of the ${t.many}, at the price of the other shops, which would sell as many less. The capital for each ${t.one} would be the same as in other shops. But the firm is new to this trade. Its costs of selling would be ${inr(dearA)} a ${t.one} higher than theirs. And some of the other shops would not like the new rival. They would buy a further ${num(lost)} ${t.many} less. On each of these, the firm loses a contribution of ${inr(contribution)}.\n- **Plan B: ${t.plant} of its own.** It would supply all the ${t.stuff} that the firm needs. The capital for each ${t.one} would be the same as in the mill of today. The own mill would run for one buyer only, so ${t.work} would cost ${inr(dearB)} a ${t.one} more.\n\nThe firm wants a return of ${want}% a year on new capital. The head says: “Capital earns the most in the shops. So plan A is the right one.”\n\n(a) What does each stage earn on a ${t.one}, and what is its return on capital?\n(b) What does each plan add to the yearly profit of the firm, after the return that it wants on the new capital?\n(c) Which plan do you recommend? Answer the head.\n(d) By how much could one estimate of the better plan be wrong before the other plan is as good? Name two things that the figures do not show.`,
+      text: `${pickFirm(rng)} is a ${firm.toLowerCase()} and sells ${num(units)} ${t.goods} a year. The table shows the chain from ${first.toLowerCase()} to shops, for one ${t.one}. Each stage buys from the one before it.\n\nThe firm can raise the money for **one** of two plans:\n- **Plan A: shops of its own.** They would sell ${part}% of the ${t.many}, at the price of the other shops, which would sell as many less. The capital for each ${t.one} would be the same as in other shops. But the firm is new to this trade. Its costs of selling would be ${inr(dearA)} a ${t.one} higher than theirs. And some of the other shops would not like the new rival. They would buy a further ${num(lost)} ${t.many} less. On each of these, the firm loses a contribution of ${inr(contribution)}.\n- **Plan B: ${t.plant} of its own.** It would supply all the ${t.stuff} that the firm needs. The capital for each ${t.one} would be the same as in the mill of today. The firm has never run such a mill. It would work for one buyer only, so ${t.work} would cost ${inr(dearB)} a ${t.one} more.\n\nThe firm wants a return of ${want}% a year on new capital. The head says: “Capital earns the most in the shops. So plan A is the right one.”\n\n(a) What does each stage earn on a ${t.one}, and what is its return on capital?\n(b) What does each plan add to the yearly profit of the firm, after the return that it wants on the new capital?\n(c) Which plan do you recommend? Answer the head.\n(d) By how much could one estimate of the better plan be wrong before the other plan is as good? Name two things that the figures do not show.`,
       tables: [{
         caption: `The chain for one ${t.one} (₹)`,
         head: ['Stage', 'Buys at', 'Own costs', 'Sells at', 'Capital tied up'],
@@ -100,8 +100,8 @@ function build(rng: Rng): DeskSheet | null {
             : `The lead of plan A is ${inr(gainA - gainB)}. ÷ ${inr(contribution)} = about ${roomText} ${t.many}. If the other shops bought this many fewer again, plan B would be as good.`,
           'What the figures do not show:',
           mill
-            ? `- With its own mill the firm is tied to it. If the market price of ${t.stuff} falls, others can buy cheaper.\n- The firm must learn a new trade. Nobody in its works has run a mill.`
-            : '- The other shops still sell most of the output. If they turn to another supplier, the loss grows beyond the estimate.\n- The firm must learn a new trade. Nobody in its works has run a shop.',
+            ? `- With its own mill the firm is tied to it. If the market price of ${t.stuff} falls, others can buy cheaper.\n- The firm must learn a new trade. It buys its ${t.stuff} today and has never run ${t.plant}.`
+            : '- The other shops still sell most of the output. If they turn to another supplier, the loss grows beyond the estimate.\n- The firm must learn a new trade, as it has never sold to the user itself.',
         ].join('\n'),
       },
     ],

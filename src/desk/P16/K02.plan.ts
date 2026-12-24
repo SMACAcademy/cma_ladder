@@ -41,21 +41,27 @@ function build(rng: Rng): DeskSheet | null {
   const both = gain2 + add4;
   const claimed = units * s1 + (b0 - b1) + skipped + (b0 * d) / 100;
   const gap = claimed - both;
-  if (!clean(loss1, gain2, loss3, gain4, add4, both, claimed, gap, (b1 * d) / 100, (b1 * (100 - d) * j) / 10_000, (b0 * (100 - d) * j) / 10_000, b1, b0, kept)) return null;
+  if (!clean(loss1, gain2, loss3, gain4, add4, both, claimed, gap, (b1 * d) / 100, ((b0 - b1) * d) / 100, (b1 * (100 - d) * j) / 10_000, (b0 * (100 - d) * j) / 10_000, b1, b0, kept)) return null;
   if (loss1 < 0.2 * units * s1 || loss3 < 0.2 * skipped || gain2 < 1.5 * (tool / years) || c + s1 - harmUnit < 20 || !Number.isInteger(harmUnit)) return null;
-  const per = (x: number) => inr(x);
+  // The four stand on the list in any order: a cheaper part, less material, no overhaul, cash to the supplier.
+  const [part, way, skip, pay] = rng.shuffle([1, 2, 3, 4]) as [number, number, number, number];
+  const listed = <T>(entries: readonly (readonly [no: number, entry: T])[]): T[] => [...entries].sort((a, b) => a[0] - b[0]).map((e) => e[1]);
+  const two = (a: number, b: number) => `${Math.min(a, b)} and ${Math.max(a, b)}`;
+  const [good, bad] = [two(way, pay), two(part, skip)];
   const firm = pickFirm(rng);
 
   return {
     prompt: {
-      text: `${firm} makes ${num(units)} ${t.one === 'pair' ? 'pairs of ' : ''}${t.goods} a year and sells them all. ${t.one === 'pair' ? 'A pair' : `Each ${t.one}`} has a contribution of ${inr(c)}. It takes ${q0} ${t.unit} of ${t.stuff} at ${inr(k)} a ${t.unit}. Buyers choose the firm because its goods last.\n\nThe head has collected four proposals for the coming year and writes: “Together they save ${inr(claimed)}. We do all four.”\n\n- **1. ${t.cheap.charAt(0).toUpperCase()}${t.cheap.slice(1)}.** It saves ${inr(s1)} a ${t.one}. But some ${t.harm}. The share of goods sent back would rise from ${r0}% to ${r1}% of those sold, at ${inr(each)} for each of them. The sales head expects to sell ${gone}% fewer.\n- **2. ${t.way.charAt(0).toUpperCase()}${t.way.slice(1)}.** It needs ${q1} ${t.unit} of ${t.stuff} a ${t.one}. The goods are just as strong. Tools for ${inr(tool)} are bought once and serve for ${years} years.\n- **3. No overhaul of the machines this year.** This saves ${inr(skipped)}. The engineer expects ${num(hours)} more hours of breakdown next year, and each of them costs ${inr(hour)}.\n- **4. Cash to the supplier.** Whoever pays on delivery gets ${d}% off the price of ${t.stuff}. The firm pays after three months today. It would need a loan. The interest of a year would come to ${j}% of the lower bill.\n\n(a) What does each proposal, taken alone, add to the profit or take from it? For proposal 3, take both years together.\n(b) Which proposals are true cost reductions? Say for each of the others which test it fails.\n(c) What is the yearly gain if the firm carries out the good proposals together? Why is it not the sum of their gains in part (a)?\n(d) Reply to the head: how much of the promised sum can the firm count on, where does the rest go, and what must follow once the changes are made?`,
+      text: `${firm} makes ${num(units)} ${t.one === 'pair' ? 'pairs of ' : ''}${t.goods} a year and sells them all. ${t.one === 'pair' ? 'A pair' : `Each ${t.one}`} has a contribution of ${inr(c)}. It takes ${q0} ${t.unit} of ${t.stuff} at ${inr(k)} a ${t.unit}. Buyers choose the firm because its goods last.\n\nThe head has collected four proposals for the coming year and writes: “Together they save ${inr(claimed)}. We do all four.”\n\n${listed([[part, `- **${part}. ${t.cheap.charAt(0).toUpperCase()}${t.cheap.slice(1)}.** It saves ${inr(s1)} a ${t.one}. But some ${t.harm}. The share of goods sent back would rise from ${r0}% to ${r1}% of those sold, at ${inr(each)} for each of them. The sales head expects to sell ${gone}% fewer.`], [way, `- **${way}. ${t.way.charAt(0).toUpperCase()}${t.way.slice(1)}.** It needs ${q1} ${t.unit} of ${t.stuff} a ${t.one}. The goods are just as strong. Tools for ${inr(tool)} are bought once and serve for ${years} years.`], [skip, `- **${skip}. No overhaul of the machines this year.** This saves ${inr(skipped)}. The engineer expects ${num(hours)} more hours of breakdown next year, and each of them costs ${inr(hour)}.`], [pay, `- **${pay}. Cash to the supplier.** Whoever pays on delivery gets ${d}% off the price of ${t.stuff}. The firm pays after three months today. It would need a loan. The interest of a year would come to ${j}% of the lower bill.`]]).join('\n')}\n\n(a) What does each proposal, taken alone, add to the profit or take from it? For proposal ${skip}, take both years together.\n(b) Which proposals are true cost reductions? Say for each of the others which test it fails.\n(c) What is the yearly gain if the firm carries out the good proposals together? Why is it not the sum of their gains in part (a)?\n(d) Reply to the head: how much of the promised sum can the firm count on, where does the rest go, and what must follow once the changes are made?`,
     },
-    conventions: ['The tools are spread evenly over their years. All other costs stay as they are.', 'The price at which the goods are sold does not change with any proposal.'],
+    conventions: ['The tools are spread evenly over their years. All other costs stay as they are.', `The contribution of ${inr(c)} is what is left today, after the cost of the goods sent back now.`, 'The price at which the goods are sold does not change with any proposal.'],
     checkpoints: [
-      amount('p1', 'Proposal 1: yearly fall in profit', loss1, 'Compare the total contribution before and after, with fewer units and more goods sent back.'),
-      amount('p2', 'Proposal 2: yearly gain', gain2, `Less ${t.stuff} for all units, less the tools of a year.`),
-      amount('p3', 'Proposal 3: loss over both years', loss3, 'What do the breakdowns cost, and what was saved?'),
-      amount('p4', 'Proposal 4: yearly gain, taken alone', gain4, 'Discount on the bill of today, less interest on the lower bill.'),
+      ...listed([
+        [part, amount('p1', `Proposal ${part}: yearly fall in profit`, loss1, 'Compare the total contribution before and after, with fewer units and more goods sent back.')],
+        [way, amount('p2', `Proposal ${way}: yearly gain`, gain2, `Less ${t.stuff} for all units, less the tools of a year.`)],
+        [skip, amount('p3', `Proposal ${skip}: loss over both years`, loss3, 'What do the breakdowns cost, and what was saved?')],
+        [pay, amount('p4', `Proposal ${pay}: yearly gain, taken alone`, gain4, 'Discount on the bill of today, less interest on the lower bill.')],
+      ]),
       amount('both', 'Yearly gain from the good proposals together', both, 'How large is the bill on which the discount is given now?', (o) => (o.p2 ?? 0) + ((o.p4 ?? 0) * q1) / q0),
       amount('gap', 'Part of the promised sum that the firm cannot count on', gap, 'Compare the sum of the head with your own.', (o) => claimed - (o.both ?? 0)),
     ],
@@ -63,25 +69,23 @@ function build(rng: Rng): DeskSheet | null {
       {
         text: [
           '**(a) Each proposal alone**',
-          `**1.** Units sold: ${num(units)} less ${gone}% = ${num(kept)}. More goods sent back: ${r1 - r0}% × ${inr(each)} = ${inr(harmUnit)} a ${t.one}. New contribution: ${inr(c)} + ${inr(s1)} − ${inr(harmUnit)} = ${inr(c + s1 - harmUnit)}.`,
-          `${num(units)} × ${inr(c)} − ${num(kept)} × ${inr(c + s1 - harmUnit)} = ${inr(units * c)} − ${inr(kept * (c + s1 - harmUnit))} = **a fall of ${inr(loss1)}**.`,
-          `**2.** ${t.stuff.charAt(0).toUpperCase()}${t.stuff.slice(1)} today: ${num(units)} × ${q0} × ${inr(k)} = ${inr(b0)}. Then: ${num(units)} × ${q1} × ${inr(k)} = ${inr(b1)}. Saved: ${inr(b0 - b1)}. Less tools of ${inr(tool)} ÷ ${years} = ${inr(tool / years)}: **a gain of ${inr(gain2)}**.`,
-          `**3.** ${num(hours)} × ${inr(hour)} = ${inr(hours * hour)}. Less ${inr(skipped)} saved this year: **a loss of ${inr(loss3)}**.`,
-          `**4.** ${d}% of ${inr(b0)} = ${inr((b0 * d) / 100)}. Interest: ${j}% of ${inr((b0 * (100 - d)) / 100)} = ${inr((b0 * (100 - d) * j) / 10_000)}. **A gain of ${inr(gain4)}**.`,
+          ...listed([[part, `**${part}.** Units sold: ${num(units)} less ${gone}% = ${num(kept)}. More goods sent back: ${r1 - r0}% × ${inr(each)} = ${inr(harmUnit)} a ${t.one}. New contribution: ${inr(c)} + ${inr(s1)} − ${inr(harmUnit)} = ${inr(c + s1 - harmUnit)}.\n${num(units)} × ${inr(c)} − ${num(kept)} × ${inr(c + s1 - harmUnit)} = ${inr(units * c)} − ${inr(kept * (c + s1 - harmUnit))} = **a fall of ${inr(loss1)}**.`], [way, `**${way}.** ${t.stuff.charAt(0).toUpperCase()}${t.stuff.slice(1)} today: ${num(units)} × ${q0} × ${inr(k)} = ${inr(b0)}. Then: ${num(units)} × ${q1} × ${inr(k)} = ${inr(b1)}. Saved: ${inr(b0 - b1)}. Less tools of ${inr(tool)} ÷ ${years} = ${inr(tool / years)}: **a gain of ${inr(gain2)}**.`], [skip, `**${skip}.** ${num(hours)} × ${inr(hour)} = ${inr(hours * hour)}. Less ${inr(skipped)} saved this year: **a loss of ${inr(loss3)}**.`], [pay, `**${pay}.** ${d}% of ${inr(b0)} = ${inr((b0 * d) / 100)}. Interest: ${j}% of ${inr((b0 * (100 - d)) / 100)} = ${inr((b0 * (100 - d) * j) / 10_000)}. **A gain of ${inr(gain4)}**.`]]),
         ].join('\n'),
       },
       {
         text: [
           '**(b) The three tests: real, lasting, without harm**',
-          '- **Proposal 1 fails the test of harm.** The goods no longer last, and this is why buyers come. It does not even pay in rupees.',
-          '- **Proposal 2 passes.** The firm has found a better way, it stays, and the goods are as strong as before.',
-          '- **Proposal 3 does not last.** The cost comes back next year, and larger.',
-          '- **Proposal 4 passes**, as long as the supplier gives the discount and the loan does not become dearer. The goods are not touched by it.',
+          ...listed([
+            [part, `- **Proposal ${part} fails the test of harm.** The goods no longer last, and this is why buyers come. It does not even pay in rupees.`],
+            [way, `- **Proposal ${way} passes.** The firm has found a better way, it stays, and the goods are as strong as before.`],
+            [skip, `- **Proposal ${skip} does not last.** The cost comes back next year, and larger.`],
+            [pay, `- **Proposal ${pay} passes**, as long as the supplier gives the discount and the loan does not become dearer. The goods are not touched by it.`],
+          ]),
         ].join('\n'),
       },
       {
         text: [
-          '**(c) Proposals 2 and 4 together**',
+          `**(c) Proposals ${good} together**`,
           `The bill on which the discount is given is now ${inr(b1)}. Discount: ${inr((b1 * d) / 100)}. Interest: ${j}% of ${inr((b1 * (100 - d)) / 100)} = ${inr((b1 * (100 - d) * j) / 10_000)}. Left: ${inr(add4)}.`,
           `${inr(gain2)} + ${inr(add4)} = **${inr(both)}** a year.`,
           `This is ${inr(gain4 - add4)} less than the sum of the two gains. With less ${t.stuff} bought, there is less on which to get a discount.`,
@@ -90,9 +94,9 @@ function build(rng: Rng): DeskSheet | null {
       {
         text: [
           '**(d) Reply to the head**',
-          `**Carry out proposals 2 and 4 only.** The firm can count on ${per(both)} a year, and not on ${per(claimed)}. The other ${per(gap)} are lost in this way:`,
-          `- ${inr(units * s1)} for proposal 1 and ${inr(skipped)} for proposal 3 fall away. Both would cost more than they save.`,
-          `- The sum left out the tools (${inr(tool / years)} a year) and the interest, and counted the discount on ${t.stuff} that will not be bought.`,
+          `**Carry out proposals ${good} only.** The firm can count on ${inr(both)} a year, and not on ${inr(claimed)}. The other ${inr(gap)} go in this way:`,
+          `- ${inr(units * s1)} for proposal ${part} and ${inr(skipped)} for proposal ${skip} fall away. Both would cost more than they save.`,
+          `- The sum left out ${inr(tool / years)} a year for the tools and ${inr((b1 * (100 - d) * j) / 10_000)} of interest. It also counted a discount of ${inr(((b0 - b1) * d) / 100)} on ${t.stuff} that will not be bought.`,
           '',
           `**The buyers come because the goods last.** So the parts that make them last, and the care of the machines, are good costs. They are to be spared.`,
           `**What must follow:** lower the standard to ${q1} ${t.unit} a ${t.one}, tell the workers, and report the use each week. Without such control the old use comes back. The loan and the discount should be looked at again each year.`,
@@ -100,19 +104,21 @@ function build(rng: Rng): DeskSheet | null {
       },
     ],
     guide: [
-      step(1, `Proposal 1: a fall of ${inr(loss1)}, with fewer sales and more goods sent back`),
-      step(1, `Proposal 2: a gain of ${inr(gain2)} after the tools`),
-      step(0.5, `Proposal 3: a loss of ${inr(loss3)} over two years`),
-      step(1, `Proposal 4: a gain of ${inr(gain4)} after interest`),
-      step(1, 'Proposals 1 and 3 rejected, each with the test that it fails'),
-      step(1, `Proposals 2 and 4 together: ${inr(both)}, worked on the smaller bill`),
+      ...listed([
+        [part, step(1, `Proposal ${part}: a fall of ${inr(loss1)}, with fewer sales and more goods sent back`)],
+        [way, step(1, `Proposal ${way}: a gain of ${inr(gain2)} after the tools`)],
+        [skip, step(0.5, `Proposal ${skip}: a loss of ${inr(loss3)} over two years`)],
+        [pay, step(1, `Proposal ${pay}: a gain of ${inr(gain4)} after interest`)],
+      ]),
+      step(1, `Proposals ${bad} rejected, each with the test that it fails`),
+      step(1, `Proposals ${good} together: ${inr(both)}, worked on the smaller bill`),
       step(0.5, `${inr(gap)} of the promised sum explained`),
       step(0.5, 'The reason why buyers come used in the reply'),
       step(0.5, 'A lower standard, and control that holds it'),
     ],
     watch: [
-      'In proposal 1, the units that are lost take their old contribution with them.',
-      'Do not add the gains of proposals 2 and 4. They touch the same bill.',
+      `In proposal ${part}, the units that are lost take their old contribution with them.`,
+      `Do not add the gains of proposals ${good}. They touch the same bill.`,
       'A proposal that saves money this year and costs more next year is no reduction.',
       'The reply must name which proposals to carry out. A list of figures does not decide anything.',
     ],
@@ -134,8 +140,9 @@ function verify(s: DeskSheet): boolean {
   const p4 = net(units * q0 * k);
   const both = p2 + net(units * q1 * k);
   const claimed = g(/they save ₹ ([\d,]+)\./);
+  const good = [g(/\*\*(\d)\. A new way/), g(/\*\*(\d)\. Cash to/)].sort((a, b) => a - b).join(' and ');
   const whole = units * s1 + units * (q0 - q1) * k + skipped + units * q0 * k * d;
-  if (!(p1 > 0 && p2 > 0 && p3 > 0 && p4 > 0) || Math.abs(claimed - whole) > 0.01 || !s.answer.some((p) => p.text.includes('Carry out proposals 2 and 4 only'))) return false;
+  if (!(p1 > 0 && p2 > 0 && p3 > 0 && p4 > 0) || Math.abs(claimed - whole) > 0.01 || !s.answer.some((p) => p.text.includes(`Carry out proposals ${good} only`))) return false;
   const r = (x: number) => Math.round(x * 1000) / 1000;
   return agrees(s, { p1: r(p1), p2: r(p2), p3, p4: r(p4), both: r(both), gap: r(claimed - both) });
 }

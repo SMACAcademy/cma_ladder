@@ -20,5 +20,9 @@ describe('K01 topic pack', () => {
     expect([90 - (90 * 60) / 80, 48 - (48 * 60) / 80]).toEqual([22.5, 12]);
     expect([0.2 * 900, 0.24 * 700, 500 * 0.9]).toEqual([180, 168, 450]);
     expect([50 + 4 + 3, 900 * 50, 5000 * 600, 4000 * 750]).toEqual([57, 45_000, 3_000_000, 3_000_000]);
+    // The oiled top: ₹ 8,00,000 more only for a reader who leaves out its extra cost of ₹ 200.
+    expect(4000 * (600 + 350) - 5000 * 600).toBe(800_000);
+    expect(4000 * (600 + 350 - 200)).toBe(5000 * 600);
+    expect(JSON.stringify(pack)).toContain('Offer it, as the total contribution rises by ₹ 8,00,000');
   });
 });

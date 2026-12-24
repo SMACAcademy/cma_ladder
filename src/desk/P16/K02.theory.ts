@@ -124,7 +124,7 @@ export const CASES: readonly Case[] = [
       '**Begin with the strategy.** The firm lives from its sound and not from a low price. The reeds and the tuning are not to be touched.',
       '**Set a high aim.** The rival is 30% cheaper. The firm need not match this price, but a target of 10% on all that singers do not hear would leave it money for its reeds.',
       '**Lead from the top.** The dinners for suppliers are given by the head. They should go first.',
-      '**Win the craftsmen.** Ask each bench for ideas, and promise that time saved goes into the sound and not into dismissals.',
+      '**Win the workers.** Ask each bench for ideas, and promise that time saved goes into the sound and not into dismissals.',
       '**Choose tools and hold the gains.** Fewer colours, value analysis of the case, work study at the benches. Then lower the standards and watch them.',
     ],
     good: 'Reeds filed by hand, and the last tuning. For these singers pay more.',

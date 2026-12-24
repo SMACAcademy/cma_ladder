@@ -91,6 +91,21 @@ describe('K02 cost control and cost reduction: templates', () => {
   });
   intermediateChecks(templates, pack);
 
+  it('an adviser who is paid to the end: the wrong option is the month in which that programme would be even', () => {
+    let seen = 0;
+    for (let seed = 1; seed <= 80; seed++) {
+      const q = build<McqQuestion>(templates, 'K02.month-in-which-the-programme-has-paid', seed);
+      const slip = q.errors?.find((e) => e.mistake.startsWith('Paid the adviser'));
+      if (!slip) continue;
+      seen += 1;
+      const [once, fee, saving] = rs(q) as [number, number, number];
+      const x = Number(q.options.find((o) => o.id === slip.value)!.text.replace(/,/g, ''));
+      const left = (month: number) => once + fee * month - saving * (month - cap(q, /first (\d+) months/));
+      expect(Math.abs(left(x))).toBeLessThan((saving - fee) / 2);
+    }
+    expect(seen).toBeGreaterThan(5);
+  });
+
   it('each level of control can be the best one', () => {
     const seen = new Set<number>();
     for (let seed = 1; seed <= 80; seed++) {

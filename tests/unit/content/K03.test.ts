@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { pack } from '@/content/K/K03.pack';
 import type { McqQuestion } from '@/content/types';
 import { templates } from '@/generators/K/K03';
+import { anyKey, isTie } from '@/generators/K/K01.shared';
+import { makeRng } from '@/generators/rng';
 import { answerOf, build, cap, n, pc, rs, templateSuite } from './C01.suite';
 import { intermediateChecks } from './C22.kit';
 
@@ -79,6 +81,16 @@ describe('K03 value chain analysis and value engineering: templates', () => {
     },
   });
   intermediateChecks(templates, pack);
+
+  it('a slip that ends exactly between two printed figures is never offered', () => {
+    expect([isTie(122.5), isTie(122.4), isTie(-7.5), isTie(12.345, 2), isTie(12.34, 2)]).toEqual([true, false, true, true, false]);
+    const slip = (value: number) => ({ value, mistake: 'm', why: 'w' });
+    for (let seed = 1; seed <= 20; seed++) {
+      const kept = anyKey(makeRng(String(seed)), [slip(122.5), slip(120), slip(97)]);
+      expect(kept.map((e) => e.value).sort((a, b) => a - b)).toEqual([97, 120]);
+      expect(kept.filter((e) => e.key)).toHaveLength(1);
+    }
+  });
 
   it('the lure of the cheapest way always fails a test', () => {
     for (let seed = 1; seed <= 60; seed++) {

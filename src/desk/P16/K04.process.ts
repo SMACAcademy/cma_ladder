@@ -23,6 +23,8 @@ const HOURS = 1800;
 
 function build(rng: Rng): DeskSheet | null {
   const p = rng.pick(PROCESSES);
+  // Plan B is ahead in some cases. In the others its system costs more than the few posts and the new work bring.
+  const newWay = rng.pick([true, false, false, false]);
   const units = rng.step(18_000, 60_000, 3000);
   const work = [rng.step(4, 10, 1), rng.step(4, 10, 1), rng.step(6, 14, 1), rng.step(4, 12, 1), rng.step(4, 10, 1), rng.step(2, 5, 1)];
   const wait = [rng.int(1, 4), rng.int(5, 14), rng.int(8, 20), rng.int(5, 14), rng.int(3, 8), rng.int(8, 20)];
@@ -40,21 +42,24 @@ function build(rng: Rng): DeskSheet | null {
   const mB = work[0]! + joined + work[4]!;
   const wB = wait[0]! + joinedWait + wait[4]!;
   const years = rng.pick([4, 5]);
-  const once = years * rng.step(1, 6, 1) * 1_00_000;
-  const care = rng.step(1, 5, 1) * 1_00_000;
+  const once = years * (newWay ? rng.int(1, 6) : rng.int(4, 9)) * 1_00_000;
+  const care = (newWay ? rng.int(1, 5) : rng.int(4, 9)) * 1_00_000;
   const hours = (m: number, r: number) => Math.round(((units * m) / 60) * passes(r) * 1000) / 1000;
   const [h0, hA, hB] = [hours(m0, r0), hours(mA, r0), hours(mB, r1)];
   const [freeA, freeB] = [Math.floor((h0 - hA) / HOURS + 1e-9), Math.floor((h0 - hB) / HOURS + 1e-9)];
   const posts = rng.int(3, 8);
   const [putA, putB] = [Math.min(posts, freeA), Math.min(posts, freeB)];
-  const [more, c] = [rng.step(300, 1500, 100), rng.step(200, 900, 100)];
+  const [more, c] = newWay ? [rng.step(300, 1500, 100), rng.step(200, 900, 100)] : [rng.step(300, 800, 100), rng.step(200, 500, 100)];
   const gainA = putA * pay - costA;
   const system = once / years + care;
   const gainB = putB * pay + more * c - system;
   if (!clean(h0, hA, hB, mA, h0 * rate) || !Number.isInteger(h0) || !Number.isInteger(hA) || !Number.isInteger(hB) || !Number.isInteger(mA)) return null;
-  if (freeA < 1 || freeB < posts + 2 || freeB < freeA + 2 || gainA < 50_000 || gainB < gainA + 2_00_000 || w0 < 3 * wB) return null;
+  if (freeA < 1 || freeB < posts + 2 || freeB < freeA + 2 || gainA < 50_000 || w0 < 3 * wB) return null;
   const paper = freeB * pay;
   const idle = freeB - putB;
+  if (newWay ? gainB < gainA + 2_00_000 : gainB < 50_000 || gainA < gainB + 1_00_000 || freeA > posts) return null;
+  const further = Math.ceil((gainA - gainB) / pay);
+  if (!newWay && (further >= idle || (gainA - gainB) % pay === 0)) return null;
   const safe = (gainB - gainA) / c;
   const without = gainB - more * c;
   const time = (w: number) => `${num(w)} hours`;
@@ -62,7 +67,7 @@ function build(rng: Rng): DeskSheet | null {
 
   return {
     prompt: {
-      text: `${pickFirm(rng)} ${p.trade}. It handles ${num(units)} ${p.many} a year. The table shows the six steps, which follow one another. Waiting is the time before a step begins.\n\nOf all ${p.many} worked on, ${r0}% come back with a mistake and go through all steps again, and of these, too, ${r0}%, and so on. An hour of work costs ${inr(rate)}. A clerk works ${num(HOURS)} hours a year on ${p.many}.\n\nTwo plans are on the table:\n- **Plan A: faster computers.** All steps stay. The minutes of work fall by ${faster}%. Waiting and mistakes stay as they are. The computers cost ${inr(costA)} a year.\n- **Plan B: a new way.** Steps 2, 3 and 4 become one: ${p.merged}. This takes ${joined} minutes of work after ${joinedWait} hours of waiting. Step 6 is dropped: ${p.useless}. As data are entered only once, just ${r1}% come back each time. The system costs ${inr(once)} once, serves for ${years} years, and needs ${inr(care)} a year for its care. The sales head expects ${num(more)} more ${p.many} a year from ${p.buyers} who find the firm too slow today, with a contribution of ${inr(c)} each. The work on them is already taken off this figure.\n\nThe clerks are permanent. In other departments, ${posts} posts will be free this year, and the firm would have to hire people for them at the same pay. There is no other work, and nobody else leaves.\n\nThe head says: “Plan B sets free ${freeB} people. So we save ${inr(paper)} a year.”\n\n(a) How long does one ${p.case} take from start to end today, if it does not come back? How many hours of work does the firm need in a year, and what do they cost?\n(b) Find the time of one ${p.case}, the yearly hours of work and the number of people who become free under each plan.\n(c) What does each plan bring in cash in a year? Spread the price of the system evenly.\n(d) Which plan do you recommend? Correct the head, say which principles of re-engineering plan B follows, and name two dangers and what to do about them.`,
+      text: `${pickFirm(rng)} ${p.trade}. It handles ${num(units)} ${p.many} a year. The table shows the six steps, which follow one another. Waiting is the time before a step begins.\n\nOf all ${p.many} worked on, ${r0}% come back with a mistake and go through all steps again, and of these, too, ${r0}%, and so on. An hour of work costs ${inr(rate)}. A clerk works ${num(HOURS)} hours a year on ${p.many}.\n\nTwo plans are on the table:\n- **Plan A: faster computers.** All steps stay. The minutes of work fall by ${faster}%. Waiting and mistakes stay as they are. The computers cost ${inr(costA)} a year.\n- **Plan B: a new way.** Steps 2, 3 and 4 become one: ${p.merged}. This takes ${joined} minutes of work after ${joinedWait} hours of waiting. Step 6 is dropped: ${p.useless}. As data are entered only once, just ${r1}% come back each time. The system costs ${inr(once)} once, serves for ${years} years, and needs ${inr(care)} a year for its care. The sales head expects ${num(more)} more ${p.many} a year from ${p.buyers} who find the firm too slow today, with a contribution of ${inr(c)} each. Clerks who become free have the time to handle them, so no further pay arises.\n\nThe clerks are permanent. In other departments, ${posts} posts will be free this year, and the firm would have to hire people for them at the same pay. Apart from this there is no other work, and nobody else leaves.\n\nThe head says: “Plan B sets free ${freeB} people. So we save ${inr(paper)} a year.”\n\n(a) How long does one ${p.case} take from start to end today, if it does not come back? How many hours of work does the firm need in a year, and what do they cost?\n(b) Find the time of one ${p.case}, the yearly hours of work and the number of people who become free under each plan.\n(c) What does each plan bring in cash in a year? Spread the price of the system evenly.\n(d) Which plan do you recommend? Correct the head, say which principles of re-engineering plan B follows, and name two dangers of plan B and what to do about them.`,
       tables: [{
         caption: `The way of one ${p.case} today`,
         head: ['Step', 'What is done', 'Waiting (hours)', 'Work (minutes)'],
@@ -112,10 +117,13 @@ function build(rng: Rng): DeskSheet | null {
       {
         text: [
           '**(d) Recommendation**',
-          `**Plan B.** It brings ${inr(gainB - gainA)} a year more than plan A, and only plan B makes the firm faster: ${wB} hours of waiting in place of ${w0}. ${p.why} Plan A makes ${m0} minutes of work faster and leaves ${w0} hours of waiting untouched.`,
+          ...(newWay ? [`**Plan B.** It brings ${inr(gainB - gainA)} a year more than plan A, and only plan B makes the firm faster: ${wB} hours of waiting in place of ${w0}. ${p.why} Plan A makes ${m0} minutes of work faster and leaves ${w0} hours of waiting untouched.`,
           without > gainA
             ? `Even without a single new ${p.case}, plan B would bring ${inr(without)} and stay ahead. So the choice does not hang on the estimate of the sales head.`
-            : `Without the new ${p.many}, plan B would bring ${without < 0 ? `a loss of ${inr(-without)}` : `only ${inr(without)}`}. It needs about ${num(more - Math.floor(safe))} of the ${num(more)} to be as good as plan A. The firm should ask some ${p.buyers} before it signs.`,
+            : `Without the new ${p.many}, plan B would bring ${without < 0 ? `a loss of ${inr(-without)}` : `only ${inr(without)}`}. It needs about ${num(more - Math.floor(safe))} of the ${num(more)} to be as good as plan A. The firm should ask some ${p.buyers} before it signs.`] : [
+            `**Plan A, on these figures.** It brings ${inr(gainA - gainB)} a year more than plan B. The system of plan B costs ${inr(system)} a year, and only ${putB} of ${freeB} free people stop costing money.`,
+            `But plan B is the better way of working: ${wB} hours of waiting in place of ${w0}. ${p.why} Plan A leaves all this waiting untouched. **What would turn the choice:** each further clerk who finds a post is worth ${inr(pay)} a year. With ${further} more ${further === 1 ? 'post' : 'posts'}, plan B would be ahead. The firm should look for such posts before it decides, and keep plan B ready.`,
+          ]),
           `**To the head:** ${freeB} people are free, but only ${putB} find a post. The other ${idle} are still paid. So the wages saved are ${inr(putB * pay)}, and not ${inr(paper)}. The rest comes when these ${idle} find work that the firm needs.`,
           '**Principles that plan B follows:** it is organised around the result and not around single checks, one clerk does the work and decides, data are entered once, and a step that serves nobody is dropped.',
           '**Dangers:**',
@@ -131,7 +139,7 @@ function build(rng: Rng): DeskSheet | null {
       step(1, `Plan B: ${num(hB)} hours, with ${freeB} free and ${wB} hours of waiting`),
       step(0.5, `Cash of plan A: ${inr(gainA)}`),
       step(1, `Cash of plan B: ${inr(gainB)}, with the system and the new contribution`),
-      step(1, 'Plan B recommended, and the estimate of new work looked at'),
+      step(1, newWay ? 'Plan B recommended, and the estimate of new work looked at' : `Plan A recommended on these figures, and what would turn the choice: ${further} more ${further === 1 ? 'post' : 'posts'}`),
       step(0.5, `The head corrected: ${idle} people are still paid`),
       step(0.5, 'Principles of re-engineering found in plan B'),
       step(0.5, 'Two dangers, each with a remedy'),
@@ -163,7 +171,7 @@ function verify(s: DeskSheet): boolean {
   const cashB = Math.min(posts, fB) * HOURS * rate + g(/expects ([\d,]+) more/) * g(/contribution of ₹ ([\d,]+) each/) - g(/system costs ₹ ([\d,]+) once/) / g(/serves for (\d) years/) - g(/needs ₹ ([\d,]+) a year/);
   const waitB = wait[0]! + g(/work after (\d+) hours/) + wait[4]!;
   const text = s.answer.map((a) => a.text).join('\n');
-  if (g(/sets free (\d+) people/) !== fB || g(/we save ₹ ([\d,]+) a year/) !== fB * HOURS * rate || !(cashB > cashA && cashA > 0) || !text.includes(`${waitB} hours of waiting in place of`)) return false;
+  if (g(/sets free (\d+) people/) !== fB || g(/we save ₹ ([\d,]+) a year/) !== fB * HOURS * rate || !(cashB > 0 && cashA > 0) || text.includes('**Plan B.** It brings') !== cashB > cashA || text.includes('**Plan A, on these figures.**') !== cashA > cashB || !text.includes(`${waitB} hours of waiting in place of`)) return false;
   return agrees(s, { hours: h0, cost: h0 * rate, hoursB: hB, free: r(h0 - hB), cashA, cashB });
 }
 export const processUnit = unitsFor('K04')(1, 'Faster computers, or a new way?', 'A process measured in waiting, work and rounds, two plans turned into free people and then into cash, and a reply to a head who counts free people as money', { build: patient(build, 1500), verify });

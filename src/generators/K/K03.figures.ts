@@ -7,7 +7,7 @@ import { table } from '@/content/rich';
 import { cheapestThatServes, equalPrice, functionCosts, valueRise, yearlyOwning } from '@/engine/strategic/functionValue';
 import type { Template } from '../api';
 import { COUNT, PERCENT, RUPEES, amounts, computedTextTemplate, count, err, figureTemplate, grab, percents, rupees, sum, val } from '../C/costing.shared';
-import { anyKey, at, dec, often, pickGoods, pickMaker, twoMarks, whole } from './K01.shared';
+import { anyKey, at, dec, isTie, often, pickGoods, pickMaker, twoMarks, whole } from './K01.shared';
 
 // ---------------------------------------------------------------- c5: value in figures
 
@@ -21,7 +21,7 @@ const rise = figureTemplate({
     const cut = rng.int(5, 40);
     const old = now + cut;
     const pctOff = (100 * cut) / old;
-    if (pctOff < 8 || pctOff > 32) return null;
+    if (pctOff < 8 || pctOff > 32 || isTie((100 * cut) / now, 2) || isTie(pctOff, 2)) return null;
     const units = rng.step(20_000, 90_000, 10_000);
     return {
       text: `A value analysis lowers the cost of a part from ${rupees(old)} to ${rupees(now)}. The part does exactly what it did before. ${pickMaker(rng)} uses ${count(units)} of them a year. By what percentage has the **value** of the part risen?`,
@@ -40,7 +40,7 @@ const rise = figureTemplate({
         err((100 * old) / now, 'Gave the new value as a percentage of the old.', 'The rise is what goes beyond 100%.'),
         err((200 * cut) / (old + now), 'Took the average of both costs as the base.', 'The rise is measured from the old value.'),
         err((200 * cut) / now, 'Doubled the saving.', 'It counts once.'),
-      ]),
+      ], 2),
     };
   },
   check: (q) => {
@@ -59,7 +59,7 @@ const both = figureTemplate({
     const [c0, c1] = [rng.step(100, 400, 20), rng.step(100, 480, 10)];
     const [df, dc] = [(100 * (f1 - f0)) / f0, (100 * (c1 - c0)) / c0];
     const answer = valueRise(df, dc);
-    if (df < 10 || dc < 4 || dc > df - 4 || answer < 3 || Math.abs(df - dc - answer) < 0.4) return null;
+    if (df < 10 || dc < 4 || dc > df - 4 || answer < 3 || Math.abs(df - dc - answer) < 0.4 || [df, dc, answer].some((x) => isTie(x, 2))) return null;
     return {
       text: `A panel of users gives the ${pickGoods(rng).one} of ${pickMaker(rng)} ${f0} points of 100 for what it does. A new design gets ${f1} points. The unit cost rises from ${rupees(c0)} to ${rupees(c1)}. By what percentage does the **value** rise?`,
       conventions: ['Value = function ÷ cost. The points measure the function.'],
@@ -77,7 +77,7 @@ const both = figureTemplate({
         err(dc, 'Gave the rise in cost.', 'The question asks for value.'),
         err(100 * (((100 + df) / 100) * ((100 + dc) / 100) - 1), 'Multiplied by the rise in cost.', 'A higher cost lowers the value.'),
         err(Math.abs(answer - (100 * dc) / (100 + dc)), 'Took off the higher cost twice.', 'It is in the ratio once.'),
-      ]),
+      ], 2),
     };
   }),
   check: (q) => {

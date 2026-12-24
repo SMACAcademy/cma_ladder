@@ -50,7 +50,7 @@ const checks: WrittenQuestion[] = [
     working: 'Flowers: cost ₹ 90, bring nothing. Locks: cost ₹ 40, bring ₹ 100.',
     explanation: 'Keep the locks, and leave out the flowers. What counts is not how much an activity costs, but what buyers give for it.',
     choices: [
-      ['Keep both, as they bring ₹ 100 and cost less in sum than a room', 'Threw the two together.', 'Each activity must be judged by itself. The flowers bring nothing.', 'key'],
+      ['Leave out both, as they cost ₹ 130 in sum and bring ₹ 100', 'Threw the two together.', 'Each activity must be judged by itself. The locks bring more than they cost.', 'key'],
       ['Leave out the locks, as guests do not see them', 'Took visible for valuable.', 'Guests pay ₹ 100 more for the quiet that the locks give.'],
       ['Buy cheaper flowers for ₹ 50', 'Improved a cost that brings nothing.', 'The guests pay no more for flowers at all.'],
       'Keep the quiet locks and leave out the flowers',

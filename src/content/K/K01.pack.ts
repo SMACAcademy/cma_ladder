@@ -235,7 +235,7 @@ const written: WrittenQuestion[] = [
       ['Offer it, as each table earns ₹ 150 more', 'Forgot the tables that are no longer sold.', '1,000 tables fewer cost ₹ 6,00,000 of contribution, as much as the others gain.', 'key'],
       'Not offer it: it gains nothing and carries a risk',
       ['Not offer it, as each table earns ₹ 200 less', 'Left out the higher price.', 'The price rises by ₹ 350, more than the extra cost.'],
-      ['Offer it, as the total contribution rises by ₹ 5,00,000', 'Multiplied the higher price by the lost tables.', 'The total contribution is ₹ 30,00,000 before and after.'],
+      ['Offer it, as the total contribution rises by ₹ 8,00,000', 'Left out the extra cost of the oiled top.', 'With it, the total contribution is ₹ 30,00,000 before and after.'],
     ],
   },
   {

@@ -20,6 +20,7 @@ describe('K03 written units', () => {
 
   it('functions: only the looks cost too much, the unsafe idea would earn money and is still rejected, and the parts add up', () => {
     const seen = new Set<string>();
+    const chosen = new Set<string>();
     sweep(unit(1), (s) => {
       const v = values(s);
       const t = cells(s);
@@ -36,8 +37,22 @@ describe('K03 written units', () => {
       expect(idea2).toBeGreaterThan(0);
       expect(all(s)).toContain(`= ₹ ${idea2.toLocaleString('en-IN')}. But in the test`);
       seen.add(all(s).includes('used here too') ? 'both models' : 'one model');
+      // The unsafe idea is refused in each case. The one that does more is taken only if buyers give more than it costs.
+      const lines = s.prompt.text.split('\n').filter((l) => l.startsWith('- **Idea '));
+      const no = (l: string) => /Idea (\d)/.exec(l)![1]!;
+      const [unsafe, more] = [lines.find((l) => l.includes('needs no tools'))!, lines.find((l) => l.includes('more for it.'))!];
+      const plain = lines.find((l) => l !== unsafe && l !== more)!;
+      const reply = /\*\*(Ideas? .+ carried out.+|Only idea .+)/.exec(all(s))![1]!.split('Value is function')[0]!;
+      expect(all(s)).toMatch(new RegExp(`Idea ${no(unsafe)}\\.\\*\\* In rupees .+Reject it, whatever it saves`));
+      const years = num(/serve for (\d) years/.exec(s.conventions[0]!)![1]);
+      const gain = u * (g(s, /would pay ₹ ([\d,]+) more/) - g(s, /It costs ₹ ([\d,]+) a/)) - num(/tools cost ₹ ([\d,]+)/.exec(more)![1]) / years;
+      expect(v.gainC).toBeCloseTo(Math.abs(gain), 4);
+      const good = [no(plain), ...(gain > 0 ? [no(more)] : [])].sort();
+      expect(reply.startsWith(gain > 0 ? `Ideas ${good.join(' and ')} are carried out, and idea ${no(unsafe)} is not.` : `Only idea ${good[0]} is carried out.`)).toBe(true);
+      chosen.add(good.join(' and '));
     });
     expect(seen.size).toBe(2);
+    expect(chosen.size).toBe(6);
   });
 
   it('two plans: each of them can win, and the shops always have the higher return', () => {
