@@ -57,8 +57,8 @@ export function WelcomePage({ stats }: { stats: LandingStats }) {
             </h1>
             <p className={s.lede}>
               A clear path from registration to membership, with short lessons, fresh questions on every attempt and
-              mocks in the exam pattern. Foundation and Intermediate Paper 8, Cost Accounting, are ready; the
-              other papers are being written. Free, no sign-in, and it works offline.
+              mocks in the exam pattern. Foundation is ready, and so are Intermediate Papers 8, Cost Accounting, and 12,
+              Management Accounting. The other papers are being written. Free, no sign-in, and it works offline.
             </p>
             <div className={s.ctas}>
               <EntryLink className={s.primary} firstVisit="Start climbing" />

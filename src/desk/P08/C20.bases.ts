@@ -118,7 +118,8 @@ function verify(s: DeskSheet): boolean {
   const [a, b] = [q[0] * price[0], q[1] * price[1]];
   const nrv = a + b - later[0] - later[1];
   const total = nrv - joint;
-  return agrees(s, { total, q: Math.round((joint / (q[0] + q[1])) * q[0]), nrv, n: Math.round((joint / nrv) * (a - later[0])), m: Math.round(a * (1 - total / (a + b)) - later[0]) });
+  // Multiply before dividing, so that an exact half rupee rounds up here as it does in the answer.
+  return agrees(s, { total, q: Math.round((joint * q[0]) / (q[0] + q[1])), nrv, n: Math.round((joint * (a - later[0])) / nrv), m: Math.round(a - (a * total) / (a + b) - later[0]) });
 }
 
 export const basesUnit = unitOf(3, 'One joint cost shared on three bases', 'Joint cost and profit by quantity, net realisable value and constant margin, with advice', { build, verify });

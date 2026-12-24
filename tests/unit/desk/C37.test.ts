@@ -54,6 +54,10 @@ describe('answers hold together over many seeds', () => {
     expect(kind.close, JSON.stringify(kind)).toBeGreaterThan(5);
   });
 
+  it('closing: the dealer’s lower price is said to leave other sales alone', () => sweep(unit(3), (s) => {
+    expect((s.conventions ?? []).join(' ')).toContain('does not affect the other sales');
+  }));
+
   it('theory: both forms', () => {
     const asked = new Set<boolean>();
     sweep(unit(4), (s) => asked.add(s.prompt.text.includes('Trade is poor')));

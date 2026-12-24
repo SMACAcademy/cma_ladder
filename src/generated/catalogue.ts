@@ -482,9 +482,129 @@ export const catalogue: Record<string, CatalogueEntry> = {
     templates: () => import('./topics/C28'),
     desk: () => import('./topics/C28.desk'),
   },
+  C29: {
+    pack: () => import('./topics/C29'),
+    templates: () => import('./topics/C29'),
+    desk: () => import('./topics/C29.desk'),
+  },
+  C30: {
+    pack: () => import('./topics/C30'),
+    templates: () => import('./topics/C30'),
+    desk: () => import('./topics/C30.desk'),
+  },
+  C31: {
+    pack: () => import('./topics/C31'),
+    templates: () => import('./topics/C31'),
+    desk: () => import('./topics/C31.desk'),
+  },
+  C32: {
+    pack: () => import('./topics/C32'),
+    templates: () => import('./topics/C32'),
+    desk: () => import('./topics/C32.desk'),
+  },
+  C33: {
+    pack: () => import('./topics/C33'),
+    templates: () => import('./topics/C33'),
+    desk: () => import('./topics/C33.desk'),
+  },
+  C34: {
+    pack: () => import('./topics/C34'),
+    templates: () => import('./topics/C34'),
+    desk: () => import('./topics/C34.desk'),
+  },
+  C35: {
+    pack: () => import('./topics/C35'),
+    templates: () => import('./topics/C35'),
+    desk: () => import('./topics/C35.desk'),
+  },
+  C36: {
+    pack: () => import('./topics/C36'),
+    templates: () => import('./topics/C36'),
+    desk: () => import('./topics/C36.desk'),
+  },
+  C37: {
+    pack: () => import('./topics/C37'),
+    templates: () => import('./topics/C37'),
+    desk: () => import('./topics/C37.desk'),
+  },
+  C38: {
+    pack: () => import('./topics/C38'),
+    templates: () => import('./topics/C38'),
+    desk: () => import('./topics/C38.desk'),
+  },
+  C39: {
+    pack: () => import('./topics/C39'),
+    templates: () => import('./topics/C39'),
+    desk: () => import('./topics/C39.desk'),
+  },
+  C40: {
+    pack: () => import('./topics/C40'),
+    templates: () => import('./topics/C40'),
+    desk: () => import('./topics/C40.desk'),
+  },
+  C41: {
+    pack: () => import('./topics/C41'),
+    templates: () => import('./topics/C41'),
+    desk: () => import('./topics/C41.desk'),
+  },
+  C42: {
+    pack: () => import('./topics/C42'),
+    templates: () => import('./topics/C42'),
+    desk: () => import('./topics/C42.desk'),
+  },
+  C43: {
+    pack: () => import('./topics/C43'),
+    templates: () => import('./topics/C43'),
+    desk: () => import('./topics/C43.desk'),
+  },
+  C44: {
+    pack: () => import('./topics/C44'),
+    templates: () => import('./topics/C44'),
+    desk: () => import('./topics/C44.desk'),
+  },
+  C45: {
+    pack: () => import('./topics/C45'),
+    templates: () => import('./topics/C45'),
+    desk: () => import('./topics/C45.desk'),
+  },
+  C46: {
+    pack: () => import('./topics/C46'),
+    templates: () => import('./topics/C46'),
+    desk: () => import('./topics/C46.desk'),
+  },
+  C47: {
+    pack: () => import('./topics/C47'),
+    templates: () => import('./topics/C47'),
+    desk: () => import('./topics/C47.desk'),
+  },
+  C48: {
+    pack: () => import('./topics/C48'),
+    templates: () => import('./topics/C48'),
+    desk: () => import('./topics/C48.desk'),
+  },
+  C49: {
+    pack: () => import('./topics/C49'),
+    templates: () => import('./topics/C49'),
+    desk: () => import('./topics/C49.desk'),
+  },
+  C50: {
+    pack: () => import('./topics/C50'),
+    templates: () => import('./topics/C50'),
+    desk: () => import('./topics/C50.desk'),
+  },
+  C51: {
+    pack: () => import('./topics/C51'),
+    templates: () => import('./topics/C51'),
+    desk: () => import('./topics/C51.desk'),
+  },
+  C52: {
+    pack: () => import('./topics/C52'),
+    templates: () => import('./topics/C52'),
+    desk: () => import('./topics/C52.desk'),
+  },
 };
 
-export const allTopicIds: string[] = ['L01', 'L21', 'L22', 'L02', 'L03', 'L04', 'L05', 'L06', 'L07', 'L08', 'L09', 'L10', 'L23', 'L11', 'L12', 'L13', 'L14', 'L20', 'L24', 'L25', 'B01', 'B02', 'B03', 'B04', 'B05', 'A25', 'A01', 'A02', 'A03', 'A04', 'A05', 'A07', 'A06', 'A09', 'A26', 'A27', 'A28', 'A10', 'A11', 'A13', 'C01', 'C02', 'C03', 'C04', 'C05', 'Q01', 'Q05', 'Q06', 'Q10', 'Q27', 'Q11', 'Q02', 'Q08', 'Q09', 'Q03', 'Q13', 'Q19', 'Q20', 'Q21', 'Q28', 'Q24', 'Q25', 'Q22', 'Q26', 'Q29', 'E01', 'E02', 'E03', 'E24', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E17', 'E25', 'E26', 'E18', 'E27', 'E28', 'M01', 'M02', 'M03', 'M04', 'M05', 'M06', 'C06', 'C07', 'C08', 'C09', 'C11', 'C12', 'C13', 'C14', 'C15', 'C16', 'C17', 'C18', 'C19', 'C10', 'C20', 'C21', 'C22', 'C23', 'C24', 'C25', 'C26', 'C27', 'C28'];
+export const allTopicIds: string[] = ['L01', 'L21', 'L22', 'L02', 'L03', 'L04', 'L05', 'L06', 'L07', 'L08', 'L09', 'L10', 'L23', 'L11', 'L12', 'L13', 'L14', 'L20', 'L24', 'L25', 'B01', 'B02', 'B03', 'B04', 'B05', 'A25', 'A01', 'A02', 'A03', 'A04', 'A05', 'A07', 'A06', 'A09', 'A26', 'A27', 'A28', 'A10', 'A11', 'A13', 'C01', 'C02', 'C03', 'C04', 'C05', 'Q01', 'Q05', 'Q06', 'Q10', 'Q27', 'Q11', 'Q02', 'Q08', 'Q09', 'Q03', 'Q13', 'Q19', 'Q20', 'Q21', 'Q28', 'Q24', 'Q25', 'Q22', 'Q26', 'Q29', 'E01', 'E02', 'E03', 'E24', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E17', 'E25', 'E26', 'E18', 'E27', 'E28', 'M01', 'M02', 'M03', 'M04', 'M05', 'M06', 'C06', 'C07', 'C08', 'C09', 'C11', 'C12', 'C13', 'C14', 'C15', 'C16', 'C17', 'C18', 'C19', 'C10', 'C20', 'C21', 'C22', 'C23', 'C24', 'C25', 'C26', 'C27', 'C28', 'C29', 'C30', 'C31', 'C32', 'C33', 'C34', 'C35', 'C36', 'C37', 'C38', 'C39', 'C40', 'C41', 'C42', 'C43', 'C44', 'C45', 'C46', 'C47', 'C48', 'C49', 'C50', 'C51', 'C52'];
 
 /** The topics with written units, by paper, in course order. */
-export const deskTopics: Partial<Record<CourseId, string[]>> = { P08: ['C06', 'C07', 'C08', 'C09', 'C11', 'C12', 'C13', 'C14', 'C15', 'C16', 'C17', 'C18', 'C19', 'C10', 'C20', 'C21', 'C22', 'C23', 'C24', 'C25', 'C26', 'C27', 'C28'] };
+export const deskTopics: Partial<Record<CourseId, string[]>> = { P08: ['C06', 'C07', 'C08', 'C09', 'C11', 'C12', 'C13', 'C14', 'C15', 'C16', 'C17', 'C18', 'C19', 'C10', 'C20', 'C21', 'C22', 'C23', 'C24', 'C25', 'C26', 'C27', 'C28'], P12: ['C29', 'C30', 'C31', 'C32', 'C33', 'C34', 'C35', 'C36', 'C37', 'C38', 'C39', 'C40', 'C41', 'C42', 'C43', 'C44', 'C45', 'C46', 'C47', 'C48', 'C49', 'C50', 'C51', 'C52'] };

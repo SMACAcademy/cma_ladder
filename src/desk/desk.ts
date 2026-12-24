@@ -2,7 +2,8 @@ import { makeRng } from '@/generators/rng';
 import type { StoredEvent } from '@/storage';
 import type { Checkpoint, DeskSheet, DeskUnit } from './types';
 
-const MAX_TRIES = 40;
+/** A unit that turns down six tries in seven would run out of 40 for one seed in 500; 400 leaves no such seed. */
+const MAX_TRIES = 400;
 
 /** The unit's question for `seed`; the same seed always gives the same figures. */
 export function deskSheet(unit: DeskUnit, seed: number): DeskSheet {

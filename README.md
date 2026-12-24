@@ -39,7 +39,7 @@ We say what is not written yet, so you can plan around it. For those papers, use
 | Intermediate | 9 | Operations Management and Strategic Management | Not written yet |  |
 | Intermediate | 10 | Corporate Accounting and Auditing | Not written yet |  |
 | Intermediate | 11 | Financial Management and Business Data Analytics | Not written yet |  |
-| Intermediate | 12 | Management Accounting | Not written yet |  |
+| Intermediate | 12 | Management Accounting | **Complete**: 24 topics | 547 |
 | Final | 13 | Corporate and Economic Laws | Not written yet |  |
 | Final | 14 | Strategic Financial Management | Not written yet |  |
 | Final | 15 | Direct Tax Laws and International Taxation | Not written yet |  |

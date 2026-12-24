@@ -106,18 +106,18 @@ const SCENES: Scene[] = [
     why: 'Only the ₹ 1,00,000 that can be had today, the price of the new machine and the future savings differ between the choices.',
   },
   {
-    stem: 'A firm needs 2,000 extra units for one festival season. A subcontractor asks ₹ 20 a unit more than it would cost the firm to make them on a new machine. The machine would cost ₹ 1,50,000 a year for five years. What is the best advice?',
-    correct: 'Use the subcontractor, at ₹ 40,000 more for the season',
+    stem: 'A firm needs 2,000 extra units for one festival season. A subcontractor asks ₹ 20 a unit more than the variable cost of making them on a new machine. The machine itself would cost ₹ 1,50,000 a year for five years, used or not. What is the best advice?',
+    correct: 'Use the subcontractor, and save ₹ 1,10,000 this season',
     wrong: [
       wrong('Buy the machine, since each unit then costs ₹ 20 less', 'Looked at the cost per unit only.', 'It saves ₹ 40,000 in the season and costs ₹ 1,50,000 a year.', true),
       wrong('Buy the machine, since it will be useful in later years', 'Counted on work that nobody has asked for.', 'The need given is for one season.'),
       wrong('Refuse the orders, since both ways cost more than now', 'Compared with the present cost of making.', 'What counts is whether the extra units leave a contribution.'),
     ],
-    why: 'For 2,000 units the subcontractor costs ₹ 40,000 more than making. The machine alone would cost ₹ 1,50,000 a year.',
+    why: 'For 2,000 units the subcontractor costs ₹ 40,000 more than the variable cost of making. The machine would cost ₹ 1,50,000, or ₹ 1,10,000 more than that, and it has to be paid for in later years too.',
   },
   {
     stem: 'A plan to double a plant shows a rise in profit of ₹ 8,00,000 if all the new output is sold. If three quarters of it is sold, profit falls by ₹ 1,00,000. Two rivals are also building. What should the board be told?',
-    correct: 'The plan pays only if nearly all the output is sold, which is doubtful',
+    correct: 'The plan needs more than three quarters of the output sold, which is doubtful',
     wrong: [
       wrong('The plan adds ₹ 8,00,000 to profit and should be started without delay', 'Used only the hopeful figure.', 'With rivals building too, full sales are far from sure.', true),
       wrong('The plan loses ₹ 1,00,000 and should be dropped without further study', 'Used only the poor figure.', 'It is one possible result, and a smaller plan may still pay.'),

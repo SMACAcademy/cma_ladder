@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { averages, best, costs, evpi, expected, greatestRegret, hurwicz, lowest, regrets, stockPayoff, winner, withPerfectInformation, worst } from '@/engine/costing/decisions';
+import { averages, best, costs, evpi, expected, greatestRegret, hurwicz, lowest, regrets, spread, stockPayoff, winner, withPerfectInformation, worst } from '@/engine/costing/decisions';
 
 /** A: 50, 20, −10. B: 30, 25, 15. C: 80, 5, −30. */
 const T = [[50, 20, -10], [30, 25, 15], [80, 5, -30]];
@@ -47,5 +47,12 @@ describe('choices from a payoff table', () => {
     expect(stockPayoff({ price: 50, cost: 30, stock: 20, demand: 15 })).toBe(150);
     expect(stockPayoff({ price: 50, cost: 30, salvage: 10, stock: 20, demand: 15 })).toBe(200);
     expect(stockPayoff({ price: 50, cost: 30, salvage: -5, stock: 20, demand: 25 })).toBe(400);
+  });
+
+  it('measures how far results spread around their expected value', () => {
+    // Mean 0.2 x 60 + 0.8 x 110 = 100; distances 40 and 10; variance 0.2 x 1,600 + 0.8 x 100 = 400.
+    const r = spread([60, 110], [0.2, 0.8]);
+    expect([r.mean, r.variance, r.deviation, r.variation].map((x) => Math.round(x * 1e6) / 1e6)).toEqual([100, 400, 20, 20]);
+    expect(() => spread([60, 110], [0.2, 0.7])).toThrow(RangeError);
   });
 });

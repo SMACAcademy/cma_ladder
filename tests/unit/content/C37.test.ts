@@ -101,6 +101,61 @@ describe('C37 replace, expand, shut down: templates', () => {
   });
   intermediateChecks(templates, pack);
 
+  it('half the sales: names the extra units at which the plan begins to pay', () => {
+    let losses = 0;
+    for (let seed = 1; seed <= 200; seed++) {
+      const q = build<McqQuestion>(templates, 'C37.if-only-half-the-sales-come', seed);
+      if (!/falls/.test(answerOf(q))) continue;
+      losses += 1;
+      const [price, variable, cut, fixed] = rs(q) as [number, number, number, number];
+      const [units, more] = [cap(q, /sells ([\d,]+) units/), cap(q, /sell ([\d,]+) more/)];
+      const need = n(/at least ([\d,]+) of/.exec(q.explanation)![1]!);
+      const gain = (x: number) => x * (price - variable - cut) - units * cut - fixed;
+      expect(gain(need)).toBeGreaterThan(0);
+      expect(gain(need - 1)).toBeLessThanOrEqual(0);
+      expect(need).toBeGreaterThan(more / 2);
+      expect(need).toBeLessThanOrEqual(more);
+    }
+    expect(losses).toBeGreaterThan(50);
+  });
+
+  it('smallest loss: never offers a profit as if it were a loss', () => {
+    for (let seed = 1; seed <= 200; seed++) {
+      const q = build<McqQuestion>(templates, 'C37.smallest-loss-of-three-choices', seed);
+      const v = rs(q)[0] as number;
+      const mixed = at(q, 'Fixed cost for the season', 1) - at(q, 'Units sold', 1) * (at(q, 'Selling price', 2) - v);
+      const slip = q.errors!.find((e) => /higher price for all/.test(e.mistake));
+      if (slip) expect(n(q.options.find((o) => o.id === slip.value)!.text)).toBe(mixed);
+    }
+  });
+
+  it('says how interest and an old machine are treated, wherever the answer depends on it', () => {
+    for (let seed = 1; seed <= 40; seed++) {
+      const q = (id: string) => build<McqQuestion>(templates, `C37.${id}`, seed);
+      for (const id of ['yearly-cost-of-a-machine', 'units-at-which-own-plant-pays', 'second-shift-or-new-machine']) expect((q(id).conventions ?? []).join(' '), id).toMatch(/Interest is \d+% a year on the full price/);
+      expect(q('extra-sales-an-expansion-needs').conventions!.join(' ')).toMatch(/no interest or profit/);
+      expect(q('machine-that-also-makes-more').prompt.text).toMatch(/for its own depreciation and interest\. The old machine could not be sold/);
+    }
+  });
+
+  it('advice: the subcontractor for one season and the doubled plant are worked out rightly', () => {
+    const seen = new Set<string>();
+    for (let seed = 1; seed <= 200; seed++) {
+      const q = build<McqQuestion>(templates, 'C37.advice-on-a-plan', seed);
+      if (/festival season/.test(q.prompt.text)) {
+        seen.add('season');
+        // 1,50,000 for the machine, less 2,000 × 20.
+        expect(answerOf(q)).toContain('save ₹ 1,10,000');
+      }
+      if (/double a plant/.test(q.prompt.text)) {
+        seen.add('plant');
+        // −1 lakh at 75% and +8 lakh at 100%: nil at about 78%, which is not “nearly all”.
+        expect(answerOf(q)).toMatch(/more than three quarters/);
+      }
+    }
+    expect(seen.size).toBe(2);
+  });
+
   it('every kind of result comes up, and none too often', () => {
     for (const [id, re, lo, hi] of [
       ['C37.keep-a-machine-one-more-year', /less/, 50, 150],

@@ -42,7 +42,7 @@ const FIRMS: Firm[] = [
       cost: { who: 'Head of the binding shop', does: 'decides on overtime, glue and repairs', why: 'the shop binds what others have sold, so only cost is under control' },
       revenue: { who: 'Head of the advertising office', does: 'sells space in the magazines and decides on samples and travel', why: 'the task is to bring in revenue; writing and printing are decided on by others' },
       profit: { who: 'Editor of a weekly magazine', does: 'decides on its price, its writers and its printing contract, but not on its offices', why: 'revenue and cost both depend on this manager, but the capital does not' },
-      invest: { who: 'Head of the book division', does: 'decides on titles, prices, stocks and printing machines', why: 'stocks and machines are investments, and profit has to be judged against them' },
+      invest: { who: 'Head of the books division', does: 'decides on titles, prices, stocks and printing machines', why: 'stocks and machines are investments, and profit has to be judged against them' },
     },
   },
   {

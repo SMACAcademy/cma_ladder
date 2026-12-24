@@ -2,28 +2,28 @@
 
 import { useEffect, useState } from 'react';
 import type { CourseId } from '@/content/types';
-import { DESK_PAPERS, deskUnit, deskUnits } from '@/desk';
+import { deskUnit, deskUnits } from '@/desk';
 import type { DeskUnit } from '@/desk/types';
 
-export type DeskLoad = { status: 'loading' } | { status: 'error' } | { status: 'ready'; papers: { paperId: CourseId; units: readonly DeskUnit[] }[] };
+export type DeskLoad = { status: 'loading' } | { status: 'error' } | { status: 'ready'; units: readonly DeskUnit[] };
 
-/** Every paper with written questions, and its questions. */
-export function useDeskUnits(): DeskLoad {
-  const [load, setLoad] = useState<DeskLoad>({ status: 'loading' });
+/** The written questions of one paper. Only that paper's are loaded, so a paper downloaded for offline use opens alone. */
+export function useDeskUnits(paperId: CourseId): DeskLoad {
+  const [found, setFound] = useState<{ paperId: CourseId; load: DeskLoad } | null>(null);
   useEffect(() => {
     let live = true;
-    Promise.all(DESK_PAPERS.map(async (paperId) => ({ paperId, units: await deskUnits(paperId) }))).then(
-      (papers) => live && setLoad({ status: 'ready', papers }),
+    deskUnits(paperId).then(
+      (units) => live && setFound({ paperId, load: { status: 'ready', units } }),
       (error: unknown) => {
         console.error('Could not load the written questions.', error);
-        if (live) setLoad({ status: 'error' });
+        if (live) setFound({ paperId, load: { status: 'error' } });
       },
     );
     return () => {
       live = false;
     };
-  }, []);
-  return load;
+  }, [paperId]);
+  return found?.paperId === paperId ? found.load : { status: 'loading' };
 }
 
 export type UnitLoad = { status: 'loading' } | { status: 'error' } | { status: 'ready'; unit: DeskUnit | undefined };
