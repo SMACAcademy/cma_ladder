@@ -25,7 +25,8 @@ const takt = figureTemplate({
     const demand = (minutes * 60) / seconds;
     if (!whole(demand)) return null;
     return {
-      text: `${pickFirm(rng)} works ${shifts === 1 ? 'one shift' : `${shifts} shifts`} of ${hours} hours a day, each with ${pause} minutes of breaks. Customers need ${count(demand)} ${rng.pick(GOODS)} a day. What is the **takt time**?`,
+      text: `${pickFirm(rng)} runs ${shifts === 1 ? 'one shift' : `${shifts} shifts`} of ${hours} hours a day, each with ${pause} minutes of breaks. Customers need ${count(demand)} ${rng.pick(GOODS)} a day. What is the **takt time**?`,
+      conventions: ['Takt time = time of work in a day ÷ units needed a day.'],
       hints: ['How many seconds of work does a day have?'],
       working: [
         { title: 'Time available', text: `${shifts} × (${hours * 60} − ${pause}) = ${count(minutes)} minutes = ${count(minutes * 60)} seconds` },
@@ -43,7 +44,7 @@ const takt = figureTemplate({
   },
   check: (q) => {
     const s = q.prompt.text ?? '';
-    const shifts = s.includes('one shift') ? 1 : grab(q, /works (\d) shifts/);
+    const shifts = s.includes('one shift') ? 1 : grab(q, /runs (\d) shifts/);
     return (shifts * (grab(q, /of (\d+) hours a day/) * 3600 - grab(q, /with (\d+) minutes/) * 60)) / grab(q, /need ([\d,]+) /);
   },
 });
@@ -183,7 +184,7 @@ const cards = figureTemplate({
     const up = (x: number) => Math.ceil(x - 1e-9);
     return {
       text: `A station of ${pickFirm(rng)} uses ${perHour} ${rng.pick(PARTS)} an hour. After a card comes back, filling a box takes ${plain(make)} ${make === 1 ? 'hour' : 'hours'}, and waiting and moving take ${plain(wait)} ${wait === 1 ? 'hour' : 'hours'} more. A box holds ${box} parts. A safety margin of ${safety}% is added to the parts needed. How many **kanban cards** does the loop need?`,
-      conventions: ['One card for each box. Parts of a box are rounded up.'],
+      conventions: ['Cards = (parts used in one round of a card + margin) ÷ parts in a box, rounded up.'],
       hints: ['How many parts are used up in one round of a card?'],
       working: [
         { title: 'One round', text: `${plain(make)} + ${plain(wait)} = ${plain(make + wait)} hours, in which ${perHour} × ${plain(make + wait)} = ${count(need)} parts are used` },

@@ -141,18 +141,19 @@ const features = matchTemplate({
   id: 'T09.types-and-examples',
   conceptId: 'c2',
   difficulty: 'easy',
-  intro: 'Match each kind of work with the place where it is usual.',
-  heads: ['Kind of work', 'Example'],
-  hints: ['Begin with the largest and the most uniform.'],
+  intro: 'Match each kind of work with what marks it.',
+  heads: ['Kind of work', 'Mark'],
+  hints: ['Ask what lies ready before the order comes, or how the goods pass through the works.'],
   pairs: [
-    ['Continuous process', 'Petrol refinery'],
-    ['Assembly line', 'Television sets, 4,000 a day'],
-    ['Batch process', 'Jam in kettles, one fruit after another'],
-    ['Job shop', 'Tool and die workshop'],
-    ['Project', 'New bridge over a river'],
-    ['Make to stock', 'Matches and soap'],
-    ['Assemble to order', 'Computer built from ready parts of the buyer’s choice'],
-    ['Engineer to order', 'Turbine designed for one power plant'],
+    ['Continuous process', 'One product flows day and night, without single units'],
+    ['Assembly line', 'Many like units pass fixed stations one after another'],
+    ['Batch process', 'Lots of several kinds follow one another on the same equipment'],
+    ['Job shop', 'Many small orders, each on a path of its own'],
+    ['Project', 'One large task, done once, with a start and an end'],
+    ['Make to stock', 'Goods are finished before anybody orders them'],
+    ['Assemble to order', 'Ready parts are joined once the order has come'],
+    ['Make to order', 'The design is ready, and making begins with the order'],
+    ['Engineer to order', 'Even the design begins with the order'],
   ],
 });
 
@@ -245,7 +246,7 @@ const FOCUS_FACTS: Fact[] = [
   fact('With a process focus, goods in process wait longer than with a product focus.', 'With a product focus, goods in process wait longer than with a process focus.', 'Orders queue before the departments. In a stream, they move on at once.'),
   fact('Use of the equipment is usually higher with a product focus.', 'Use of the equipment is usually higher with a process focus.', 'A plant for one product runs steadily. General machines wait for jobs.'),
   fact('Ships are usually built in a fixed position.', 'Ships are usually built on a moving line.', 'What is too large to move stays where it is.'),
-  fact('A cell brings the machines for a family of like parts together.', 'A cell brings all machines of one kind together.', 'The second describes a process layout. A cell joins different machines for one family.'),
+  fact('A cell brings the machines for a family of like parts together.', 'A cell brings all machines of one kind together.', 'Grouping all machines of one kind gives a process layout. A cell joins different machines for one family.'),
   fact('The product-volume and layout-flow matrix looks at products, volume, layout and flow together.', 'The product-volume and layout-flow matrix looks at prices, wages, taxes and profit.', 'It shows which layout and flow suit which mix of products and volume.'),
 ];
 const trueFocus = factTemplate({ id: 'T09.true-focus', conceptId: 'c4', difficulty: 'medium', about: 'the focus and layout of plants', facts: FOCUS_FACTS, hints: ['Compare a hospital, a paper mill, a scooter works and a dockyard.'] });
@@ -258,7 +259,7 @@ const COST_FACTS: Fact[] = [
   fact('A cost that is the same for both processes can be left out of the comparison.', 'A cost that is the same for both processes decides the comparison.', 'It does not change the difference between them.'),
   fact('The volume of equal cost says nothing about whether the product makes a profit.', 'The volume of equal cost is the volume at which the product begins to make a profit.', 'It compares two costs. Profit also needs the price.'),
   fact('Buying a part is like a process without fixed cost of its own.', 'Buying a part is like a process with the highest fixed cost.', 'The firm pays for each part and has no machine to pay for.'),
-  fact('The more the saving a unit, the sooner an automatic process pays.', 'The more the saving a unit, the later an automatic process pays.', 'The extra fixed cost is divided by the saving.'),
+  fact('The larger the saving on each unit, the fewer units an automatic process needs to pay.', 'The larger the saving on each unit, the more units an automatic process needs to pay.', 'The extra fixed cost is divided by the saving.'),
   fact('Quality and flexibility may outweigh a small difference in cost.', 'Cost is the only point in the choice of a process.', 'A cheaper process that cannot follow the market may be dearer in the end.'),
 ];
 const trueChoice = factTemplate({ id: 'T09.true-choice-by-cost', conceptId: 'c6', difficulty: 'medium', about: 'the choice between processes', facts: COST_FACTS, hints: ['Draw two rising lines that cross. What differs on the left and on the right?'] });

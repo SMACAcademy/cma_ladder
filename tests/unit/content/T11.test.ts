@@ -101,6 +101,13 @@ describe('T11 work study: templates', () => {
   });
   intermediateChecks(templates, pack);
 
+  it('each question with an allowance says of what it is a share', () => {
+    for (const t of templates) for (let seed = 1; seed <= 40; seed++) {
+      const q = build<McqQuestion>(templates, t.id, seed);
+      if (/allowance of \d+%|allowance is \d+%/.test(q.prompt.text)) expect(q.prompt.text, `${t.id} ${seed}`).toMatch(/\d+% of (the )?normal time/);
+    }
+  });
+
   it('word banks are wide enough', () => {
     for (const id of ['name-the-study', 'stage-of-method-study', 'way-of-improving', 'symbol-of-a-step', 'name-the-chart', 'which-technique', 'advice-on-method-study', 'advice-on-a-time-study']) {
       expect(new Set(many(`T11.${id}`).map((q) => `${q.prompt.text}${answerOf(q)}`)).size, id).toBeGreaterThanOrEqual(12);

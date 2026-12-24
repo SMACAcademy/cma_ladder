@@ -38,7 +38,7 @@ const normal = figureTemplate({
     const n = normalTime(seen, rating);
     if (!whole(n * 10)) return null;
     return {
-      text: `A worker at ${pickFirm(rng)} ${does} in ${seen} seconds, on the average of many readings. The observer rates the pace of the worker at ${rating}%. Rest and personal needs get an allowance of ${rest}%. How long is the **normal time**, in seconds?`,
+      text: `A worker at ${pickFirm(rng)} ${does} in ${seen} seconds, on the average of many readings. The observer rates the pace of the worker at ${rating}%. Rest and personal needs get an allowance of ${rest}% of normal time. How long is the **normal time**, in seconds?`,
       conventions: [HUNDRED],
       hints: ['Would a worker of normal pace need more or less time than this one?'],
       working: [{ title: 'Normal time', text: `${seen} × ${rating} ÷ 100 = ${plain(n)} seconds` }],
@@ -82,7 +82,7 @@ const cycle = figureTemplate({
         { title: rare, text: `${rareSeen} ÷ ${every} = ${plain(rareSeen / every)}` },
         { title: 'Normal time', text: `${plain(regular)} + ${plain(rareSeen / every)} = ${plain(s.normal)} seconds` },
       ],
-      explanation: `Each element is multiplied by its own rating. The last one serves ${every} units, so each unit bears ${plain(rareSeen / every)} seconds of it. In all ${plain(s.normal)} seconds.`,
+      explanation: `Each element is multiplied by its own rating. The last one serves ${every} units, so each unit bears ${plain(rareSeen / every)} ${rareSeen === every ? 'second' : 'seconds'} of it. In all ${plain(s.normal)} seconds.`,
       answer: s.normal,
       errors: [
         err(regular + rareSeen, `Charged one unit with the whole of the last element.`, `It serves ${every} units.`, true),

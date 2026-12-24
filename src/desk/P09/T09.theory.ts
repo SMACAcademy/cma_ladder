@@ -55,11 +55,11 @@ const ENDS: Record<'order' | 'focus' | 'buy', () => Part> = {
     guide: ['Process focus with an example', 'Product focus with an example', 'Repetitive focus with an example'],
   }),
   buy: () => ({
-    ask: '(b) A supplier offers one of the parts at a price below the firm’s own cost. Name three points to be looked at before the firm decides to buy. (3 marks)',
+    ask: '(b) A supplier offers to take over one step of the work at a price below the firm’s own cost. Name three points to be looked at before the firm decides to buy. (3 marks)',
     title: '(b) Make or buy',
     points: [
       '**Which costs really change?** Rent and salaries that go on in any case are not saved by buying. Only costs that fall away count.',
-      '**Quality and delivery.** Can the supplier keep the measures and the dates, also when demand rises? A missing part may stop all work.',
+      '**Quality and delivery.** Can the supplier keep the measures and the dates, also when demand rises? If this step is late, all later work may stop.',
       '**What becomes of the own capacity and knowledge?** Free machines are worth something only if there is other work for them. And a skill that is given up is hard to win back. Secrets of the firm would be another good point.',
     ],
     guide: ['Only costs that change count', 'Quality and safe delivery of the supplier', 'Use of the free capacity, own knowledge or secrets'],

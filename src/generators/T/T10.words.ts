@@ -281,7 +281,7 @@ const principle = classifyTemplate<Principle>({
     item('A printing job of 60 hours is cut into five parts, so that other orders can slip in between.', 'size', 'even', 'The long task is broken up into smaller ones.'),
     item('Lots of 2,000 and of 50 used to queue together. Now each large lot is split into lots of about 100.', 'size', 'same', 'The tasks become small and alike in size.'),
     item('One operation of 9 hours held up all others of 1 hour. It is divided into steps of about an hour.', 'size', 'even', 'Tasks of like size flow better.'),
-    item('Instead of welding a whole month’s gates in one go, the shop now welds a week’s gates each week.', 'size', 'even', 'The lots are smaller, and other work need not wait so long.'),
+    item('Gates for a whole month were one job at the welder. Now they are split into four jobs, and other orders can come in between.', 'size', 'even', 'The jobs are smaller, and other work need not wait so long.'),
     item('Lathe 1 has 70 hours of work, and lathe 2 has 30. The planner moves 20 hours over.', 'even', 'size', 'Both lathes now have 50 hours.'),
     item('Orders are released day by day, so that no week has twice the work of the next.', 'even', 'same', 'The load is spread evenly over time.'),
     item('The cheap machine was always full while the other stood idle. Now both get work.', 'even', 'size', 'Queues and idle time fall when the load is shared.'),
@@ -365,6 +365,7 @@ const OR_FACTS: Fact[] = [
   fact('Simulation helps where chance plays a part and no formula fits.', 'Simulation helps only where all figures are certain.', 'It imitates the process and watches what happens.'),
   fact('A model is a simplified picture of the real problem.', 'A model holds each detail of the real problem.', 'What does not matter for the decision is left out, or nobody could work with it.'),
   fact('A solution has to be worked out again when its data change much.', 'A solution stays the best one whatever happens to its data.', 'It was the best one for the prices, times and limits of its day.'),
+  fact('Points that cannot be put into figures stay outside a model of operations research.', 'A model of operations research covers all points, even those that cannot be put into figures.', 'Trust, habits and good will have to be weighed by managers.'),
   fact('Queuing theory deals with waiting lines.', 'Queuing theory deals with the best place for a new works.', 'It weighs the cost of waiting against the cost of service.'),
   fact('Linear programming can find the best product mix under limits.', 'Linear programming can find the average waiting time in a queue.', 'It works with an aim and limits that are straight lines.'),
 ];

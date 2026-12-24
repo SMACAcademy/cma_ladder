@@ -241,7 +241,7 @@ const NUMBER_FACTS: Fact[] = [
   fact('The number that the formula gives is rounded up.', 'The number that the formula gives is rounded down.', 'One observation fewer would miss the limits that were asked for.'),
   fact('If the pilot study has 20 readings and 64 are needed, 44 more have to be taken.', 'If the pilot study has 20 readings and 64 are needed, 64 more have to be taken.', 'The first readings count too, as long as the method has not changed.'),
   fact('In work sampling, a share near 50% needs more observations than one near 10%, for the same error in points.', 'In work sampling, a share near 10% needs more observations than one near 50%, for the same error in points.', 'The product of the share and the rest is largest at 50 × 50.'),
-  fact('A limit of ±3 percentage points round a share of 20% means 17% to 23%.', 'A limit of ±3 percentage points round a share of 20% means 19.4% to 20.6%.', 'Points are added to and taken off the share itself. The second pair of figures is 3% of 20%.'),
+  fact('A limit of ±3 percentage points round a share of 20% means 17% to 23%.', 'A limit of ±3 percentage points round a share of 20% means 19.4% to 20.6%.', 'Points are added to and taken off the share itself. Taking 3% of the 20% instead would give only 0.6 points.'),
   fact('Moments for work sampling have to be picked at random.', 'Moments for work sampling have to be one hour apart, on the hour.', 'With a fixed rhythm, things that happen at certain times are seen too often or never.'),
   fact('Results of work sampling always carry some error of chance.', 'Results of work sampling are free of error if the observer is careful.', 'Only a part of all moments is seen, so the true share can differ a little.'),
 ];

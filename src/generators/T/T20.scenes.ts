@@ -4,7 +4,7 @@ import { scene } from './T11.shared';
 
 export const WASTE_SCENES: Scene[] = [
   scene(
-    'At Lotus Lamps, the press makes 5,000 shades a day because “it must not stand still”. The next step uses 3,000. What is the first thing to change?',
+    'At Lotus Lamps, the press makes 5,000 shades a day because “it must not stand still”. The next step uses 3,000, and just as many lamps are sold. What is the first thing to change?',
     'Let the press make 3,000, even if it then stands still for some hours',
     ['Add workers to the next step until it can take all 5,000 shades', 'Fed the pile further.', 'Then 5,000 lamps leave the works, but customers buy 3,000.'],
     ['Rent another store, so that the shades do not lie in the way', 'Gave the waste a roof.', 'The store costs money and hides the trouble.'],
@@ -12,7 +12,7 @@ export const WASTE_SCENES: Scene[] = [
     'Making too much is the worst waste, because it causes others: stock, moving, searching and hidden faults.',
   ),
   scene(
-    'A works cuts its stock of parts in process by half. In the next week, two machines stop the whole line, which nobody had noticed before. The head wants the stock back. What do you say?',
+    'A works cuts its stock of parts in process by half. In the next week, breakdowns of two machines stop the whole line. Before, nobody had noticed how often they broke down. The head wants the stock back. What do you say?',
     'Keep the stock low and mend the machines, whose faults it had hidden',
     ['Bring the stock back, as it had obviously prevented the breakdowns', 'Took cover for cure.', 'The machines broke down before as well. The stock only hid it.'],
     ['Bring the stock back, and double it for these two machines to be safe', 'Added to the waste.', 'The faults would stay, under a still higher pile.'],
@@ -78,7 +78,7 @@ export const WASTE_SCENES: Scene[] = [
   scene(
     'Everest Labs has tidied up: tape on the floor, labels on all shelves. Three months later, all is as before. What was missing?',
     'A standard and the habit of keeping it, day after day',
-    ['Better tape, as cheap tape comes off after a few weeks', 'Looked at the tape.', 'The labels held. The habit did not.'],
+    ['Better tape, as cheap tape comes off after a few weeks', 'Looked at the tape.', 'Tape does not put anything back. People have to do it.'],
     ['A second large day of tidying, once in every three years', 'Relied on one great effort.', 'Order comes from small daily steps.'],
     ['Fewer shelves, as labels are of no use on so many of them', 'Changed the furniture.', 'Without a rule and a habit, fewer shelves become untidy too.'],
     'Sorting and cleaning are the easy part. To standardise and to sustain is what makes the difference.',
@@ -175,7 +175,7 @@ export const JIT_SCENES: Scene[] = [
     'A stop shows a fault while its cause can still be seen. The number of stops falls when causes are removed.',
   ),
   scene(
-    'Jamuna Jeans makes 4,000 blue pairs in week 1, 2,000 black in week 2 and 2,000 grey in weeks 3 and 4. A shop that needs grey waits up to four weeks. What does levelling mean here?',
+    'Jamuna Jeans makes 4,000 blue pairs in weeks 1 and 2, 2,000 black in week 3 and 2,000 grey in week 4. A shop that needs grey may wait three weeks. What does levelling mean here?',
     'Making some of each colour every week, or even every day',
     ['Making the same number of blue, black and grey pairs', 'Mixed up level and equal.', 'Blue sells twice as well. Its share stays larger.'],
     ['Making blue only, as it sells better than the others', 'Dropped the customers.', 'The shops ask for black and grey as well.'],

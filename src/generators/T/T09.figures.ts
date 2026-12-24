@@ -141,7 +141,7 @@ const makeOrBuy = figureTemplate({
     const shared = rng.step(60_000, 240_000, 10_000);
     if (gain < 5 || !whole(shared / gain)) return null;
     return {
-      text: `${pickFirm(rng)} buys the clasps for its ${rng.pick(PRODUCTS)} at ${rupees(price)} each. It could make them itself. Material would cost ${rupees(material)} and labour ${rupees(labour)} a clasp. A machine would be rented for ${rupees(machine)} a year. ${rupees(shared)} of the rent of the building, which is paid anyway, would be charged to the clasps. From how many clasps a year does making **pay**?`,
+      text: `${pickFirm(rng)} buys the clasps for its ${rng.pick(PRODUCTS)} at ${rupees(price)} each. It could make them itself. Material would cost ${rupees(material)} and labour ${rupees(labour)} a clasp. A machine would be rented for ${rupees(machine)} a year. ${rupees(shared)} of the rent of the building, which is paid anyway, would be charged to the clasps. Above how many clasps a year does making **pay**?`,
       conventions: ['The space would otherwise stand empty.'],
       hints: ['Which costs change if the firm makes the clasps?'],
       working: [
@@ -149,7 +149,7 @@ const makeOrBuy = figureTemplate({
         { title: 'Extra cost of a year', text: `${rupees(machine)} for the machine. The rent of the building stays the same.` },
         { title: 'Clasps', text: `${rupees(machine)} ÷ ${rupees(gain)} = ${count(volume)}` },
       ],
-      explanation: `Each own clasp saves ${rupees(gain)}. The machine costs ${rupees(machine)} more a year, so making pays above ${count(volume)} clasps. The rent of the building is paid in both cases.`,
+      explanation: `Each own clasp saves ${rupees(gain)}. The machine costs ${rupees(machine)} more a year, so making pays above ${count(volume)} clasps. At exactly this number, both ways cost the same. The rent of the building is paid in both cases.`,
       answer: volume,
       errors: [
         err((machine + shared) / gain, 'Counted the rent of the building as an extra cost.', 'It is paid anyway. Charging it to the clasps does not change what the firm pays.', true),

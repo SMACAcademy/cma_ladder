@@ -191,7 +191,7 @@ const moving = figureTemplate({
         { title: 'Going out', text: `${last.map(count).join(' + ')} = ${count(sum(last))}` },
         { title: 'New total', text: `${count(total)} + ${count(sum(now))} − ${count(sum(last))} = ${count(end)}` },
       ],
-      explanation: `The three months of this year go in, and the same months of last year go out: ${count(end)}. The line ${end > total ? 'rises, as these months were better than a year ago' : 'falls, as these months were weaker than a year ago'}.`,
+      explanation: `The three months of this year go in, and the same months of last year go out: ${count(end)}. The line ${end > total ? 'rises, as these months together were better than a year ago' : 'falls, as these months together were weaker than a year ago'}.`,
       answer: end,
       errors: [
         err(total + sum(now), 'Added the new months without taking the old ones out.', 'The total would then cover fifteen months.', true),

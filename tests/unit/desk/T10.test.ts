@@ -5,7 +5,7 @@ import type { DeskSheet } from '@/desk/types';
 import { sweep, values } from './C22.kit';
 import { deskSuite } from './desk.suite';
 
-deskSuite(units, { theory: ['T10.d1'], noAccounts: units.map((u) => u.id) });
+deskSuite(units, { theory: ['T10.d1', 'T10.d3'], noAccounts: units.map((u) => u.id) });
 const [theory, progress] = units as [(typeof units)[number], (typeof units)[number]];
 const get = (s: DeskSheet, re: RegExp) => Number(re.exec(s.prompt.text)![1]!.replace(/,/g, ''));
 
@@ -27,5 +27,11 @@ describe('answers hold together over many seeds', () => {
     const texts = Array.from({ length: 120 }, (_, i) => deskSheet(theory, i + 1).prompt.text);
     expect(new Set(texts.map((t) => t.split('. ')[0])).size).toBe(5);
     expect(new Set(texts.map((t) => t.split('\n').at(-1))).size).toBe(4);
+  });
+
+  it('the third unit: all five cases and all three second questions come up', () => {
+    const texts = Array.from({ length: 120 }, (_, i) => deskSheet(units[2]!, i + 1).prompt.text);
+    expect(new Set(texts.map((t) => t.split('\n')[0])).size).toBe(5);
+    expect(new Set(texts.map((t) => t.split('\n').at(-1))).size).toBe(3);
   });
 });

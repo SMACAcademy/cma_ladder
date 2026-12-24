@@ -67,6 +67,13 @@ describe('T09 process design: templates', () => {
     }
   });
 
+  it('states what holds at the volume of equal cost', () => {
+    for (const q of many('T09.when-making-pays', 40)) {
+      expect(q.prompt.text).toContain('Above how many clasps');
+      expect(q.explanation).toContain('both ways cost the same');
+    }
+  });
+
   it('each of the three ways is the cheapest in some seeds', () => {
     const best = many('T09.lowest-cost-of-three').map((q) => /units, “([^”]+)”/.exec(q.explanation)![1]);
     for (const way of ['Job shop', 'Batches', 'Line']) expect(best.filter((x) => x === way).length, way).toBeGreaterThan(60);

@@ -47,7 +47,7 @@ function build(rng: Rng): DeskSheet | null {
     ],
     answer: [
       { text: `**(a) Volumes of equal cost**\nBy hand and half automatic: (${inr(f1)} − ${inr(f0)}) ÷ (${inr(v[0])} − ${inr(v[1])}) = ${inr(f1 - f0)} ÷ ${inr(v[0] - v[1])} = **${num(x1)} units**.\nHalf automatic and automatic: (${inr(f2)} − ${inr(f1)}) ÷ (${inr(v[1])} − ${inr(v[2])}) = ${inr(f2 - f1)} ÷ ${inr(v[1] - v[2])} = **${num(x2)} units**.` },
-      { text: `**(b) Ranges**\n- Up to ${num(x1)} units: by hand.\n- From ${num(x1)} to ${num(x2)} units: half automatic.\n- Above ${num(x2)} units: automatic.` },
+      { text: `**(b) Ranges**\n- Up to ${num(x1)} units: by hand.\n- From ${num(x1)} to ${num(x2)} units: half automatic.\n- Above ${num(x2)} units: automatic.\nAt ${num(x1)} and at ${num(x2)} units themselves, two processes cost the same, and either will do.` },
       {
         text: `**(c) Choice for ${num(volume)} units**`,
         tables: [table(['Process', 'Fixed cost', 'Cost of the units', 'Total'], NAMES.map((n, i) => {

@@ -33,7 +33,7 @@ export const FIT_SCENES: Scene[] = [
     ['No: a plant that can make a million can surely make 500', 'Took size for flexibility.', 'A continuous plant is made for one thing.'],
     ['No: the customer is always right, whatever it may cost', 'Left out the cost.', 'Hours of standstill for 500 bottles would cost more than they bring.'],
     ['Yes: special shapes can never be made at a profit', 'Went too far.', 'A batch shop with general machines may do well with them.'],
-    'A process focus on one product gives low cost and little flexibility. Special lots belong in another shop.',
+    'A plant built for one product gives low cost and little flexibility. Special lots belong in another shop.',
   ),
   scene(
     'Three out of four sofas at Komal Homes differ only in cloth and legs. Each is built from the bare wood after the order. Customers wait nine weeks. What do you propose?',
@@ -145,7 +145,7 @@ export const CHOICE_SCENES: Scene[] = [
   scene(
     'Sales of Akash Drones may be 5,000 or 50,000 next year. Nobody knows. The special line pays above 20,000. What is a careful way to start?',
     'Start with general machines, and buy the line once sales are clear',
-    ['Buy the line, as the average of both figures is 27,500', 'Averaged two different worlds.', 'Sales will be one or the other. At 5,000 the line would be a heavy loss.'],
+    ['Buy the line, as the average of both figures is 27,500', 'Averaged without knowing the chances.', 'Nobody can say how likely each figure is, so the average means nothing. At 5,000, the line would bring a heavy loss.'],
     ['Buy the line, and lower the price until sales reach 20,000', 'Bent the market to the machine.', 'A lower price also cuts what each drone earns.'],
     ['Do not make drones, as nobody can know the sales in advance', 'Gave up at the first doubt.', 'A small start costs little and shows the market.'],
     'Low fixed cost first, volume later. The process can follow the life cycle of the product.',

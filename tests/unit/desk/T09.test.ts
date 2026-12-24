@@ -5,7 +5,7 @@ import type { DeskSheet } from '@/desk/types';
 import { sweep, values } from './C22.kit';
 import { deskSuite } from './desk.suite';
 
-deskSuite(units, { theory: ['T09.d1'], noAccounts: units.map((u) => u.id) });
+deskSuite(units, { theory: ['T09.d1', 'T09.d3'], noAccounts: units.map((u) => u.id) });
 const [theory, choice] = units as [(typeof units)[number], (typeof units)[number]];
 const digits = (t: string) => Number(t.replace(/[^\d]/g, ''));
 const get = (s: DeskSheet, re: RegExp) => digits(re.exec(s.prompt.text)![1]!);
@@ -16,6 +16,8 @@ describe('answers hold together over many seeds', () => {
     const ways = s.prompt.tables![0]!.rows.map((r) => (units: number) => digits(r[1]!) + units * digits(r[2]!));
     expect(ways[0]!(v.first!)).toBe(ways[1]!(v.first!));
     expect(ways[1]!(v.second!)).toBe(ways[2]!(v.second!));
+    // The answer says what holds at the two volumes themselves.
+    expect(s.answer.some((a) => a.text.includes('units themselves, two processes cost the same'))).toBe(true);
     const volume = get(s, /Next year, ([\d,]+) /);
     expect(v.total).toBe(Math.min(...ways.map((w) => w(volume))));
     expect(v.profit).toBe(volume * get(s, /sold at ₹ ([\d,]+) each/) - v.total!);
@@ -35,6 +37,13 @@ describe('answers hold together over many seeds', () => {
   it('theory: all five firms and all three second questions come up', () => {
     const texts = Array.from({ length: 120 }, (_, i) => deskSheet(theory, i + 1).prompt.text);
     expect(new Set(texts.map((t) => t.split('. ')[0])).size).toBe(5);
+    expect(new Set(texts.map((t) => t.split('\n').at(-1))).size).toBe(3);
+  });
+
+  it('the third unit: all five cases and all three second questions come up', () => {
+    const texts = Array.from({ length: 120 }, (_, i) => deskSheet(units[2]!, i + 1).prompt.text);
+    expect(new Set(texts.map((t) => t.split('\n')[0])).size).toBe(5);
+    expect(texts.every((t) => !/\ba [aeiou]/.test(t))).toBe(true);
     expect(new Set(texts.map((t) => t.split('\n').at(-1))).size).toBe(3);
   });
 });

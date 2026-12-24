@@ -3,7 +3,7 @@ import { deskSheet } from '@/desk/desk';
 import { units } from '@/desk/P09/T08';
 import { deskSuite } from './desk.suite';
 
-deskSuite(units, { theory: ['T08.d1', 'T08.d2'], noAccounts: units.map((u) => u.id) });
+deskSuite(units, { theory: ['T08.d1', 'T08.d2', 'T08.d3'], noAccounts: units.map((u) => u.id) });
 
 describe('the banks are used in full', () => {
   it.each(units.map((u) => [u.id, u] as const))('%s: five cases and three second questions', (_id, unit) => {

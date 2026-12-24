@@ -175,7 +175,7 @@ export const TIMING_SCENES: Scene[] = [
     'A standard is valid for one method. New tools call for a new study.',
   ),
   scene(
-    'Foundry work in great heat and work at a desk in the same firm both get an allowance of 10%. The foundry workers cannot reach their standard output in the afternoon. What should be done?',
+    'Foundry work in great heat and work at a desk in the same firm both get an allowance of 10% of normal time. The foundry workers cannot reach their standard output in the afternoon. What should be done?',
     'Give the foundry a larger allowance, as heat and heavy loads need more rest',
     ['Give the desk work no allowance, so that the difference becomes clear', 'Punished the others.', 'People at a desk need breaks too, and the foundry would not be helped.'],
     ['Rate the foundry workers lower, so that their time becomes longer', 'Used the wrong lever.', 'A lower rating makes normal time shorter. And the pace is not the point.'],

@@ -142,6 +142,8 @@ const lesson: LessonBlock[] = [
       '',
       '**When planning needs a model**',
       'What mix, which road, how many counters? **Operations research** answers such questions in six steps: **formulate** the problem, build a **model**, **solve** it, **validate** the model against facts, set **controls** in case the data change, and **implement** it with the people on the spot. It solves by a formula or graph (analytical), step by step (iterative) or by playing it through (simulation). It advises. Managers decide.',
+      '- **Main tools:** linear programming for the best mix under limits, the transport method for the cheapest roads, queuing theory for waiting lines, inventory models for stock.',
+      '- **Limits:** what cannot be put into figures is left out. Most models follow a single aim. And managers may distrust a result that nobody has explained to them.',
     ].join('\n'),
   },
   {
@@ -155,7 +157,7 @@ const lesson: LessonBlock[] = [
       `**3. What is needed now?** 600 − 180 = 420 stools in the 12 days left: **${STOOLS.rate} a day**.`,
       `**4. Can the paint shop do that?** 6 days × 35 = 210 stools a week. With two other orders, it has ${PAINT_MINUTES.toLocaleString('en-IN')} minutes of work, or ${PAINT_MINUTES / 60} hours. Its week has ${PAINT.hours} hours, so the load is ${(100 * PAINT_MINUTES) / 60 / PAINT.hours}%.`,
       '',
-      'So 35 a day cannot be painted. Seven hours have to go into overtime, to another week or to another shop. A rate is only a wish until the load has been checked.',
+      `So 35 a day cannot be painted. The ${PAINT_MINUTES / 60 - PAINT.hours} hours too many have to go into overtime, to another week or to another shop. A rate is only a wish until the load has been checked.`,
     ].join('\n'),
     table: {
       caption: 'The paint shop next week',
@@ -200,10 +202,11 @@ const cards = [
   card('c5', 'Block, load and batch control', 'Block: lots kept apart. Load: hours of a bottleneck. Batch: one lot by recipe after another.', 'Dye lots – the only press – kettles of sauce.', 'Taking block and batch for the same.'),
   card('c5', 'Special project control', 'A few people in close contact with one large piece of work.', 'A bridge.', 'Using the forms of a job shop.'),
   card('c6', 'Three principles of scheduling', 'Small and equal tasks, an even load, the same sequence of work centres.', 'A job of 60 hours becomes five of 12.', 'Filling the cheapest machine first.'),
-  card('c6', 'Load of a work centre', 'Hours of work with set-ups ÷ hours of capacity.', '47 ÷ 40 hours = 117.5%.', 'Leaving out the set-ups.'),
+  card('c6', 'Load of a work centre', 'Hours of work with set-ups ÷ hours of capacity.', '48 ÷ 40 hours = 120%.', 'Leaving out the set-ups.'),
   card('c7', 'Rate to catch up', 'Units still missing ÷ days left.', '420 ÷ 12 = 35 a day.', 'Dividing by all days of the plan.'),
   card('c7', 'Three lines of a Z chart', 'The month, the year so far, and the last twelve months.', 'In December, the last two lines meet.', 'Reading a falling total as a poor month compared with the month before.'),
   card('c8', 'Six steps of operations research', 'Formulate, model, solve, validate, set controls, implement.', 'Aim and limits first, training of the people last.', 'Starting with the formulas.'),
+  card('c8', 'Limits of operations research', 'It leaves out what cannot be put into figures, mostly follows one aim, and needs trust between experts and managers.', 'The cheapest route, but the drivers refuse it.', 'Taking the result for the decision.'),
   card('c8', 'Three ways to solve a model', 'Analytical: formula or graph. Iterative: better plans step by step. Simulation: playing it through.', 'Order quantity – simplex – waiting line.', 'Using simulation where a formula fits.'),
 ];
 

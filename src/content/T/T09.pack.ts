@@ -126,7 +126,7 @@ const lesson: LessonBlock[] = [
     md: [
       'By hand: fixed cost ₹ 60,000 a year and ₹ 14 a lamp. On a line: ₹ 4,20,000 a year and ₹ 5 a lamp. The firm expects to sell 50,000 lamps.',
       '',
-      `**1. Volume of equal cost:** (₹ 4,20,000 − ₹ 60,000) ÷ (₹ 14 − ₹ 5) = **${EQUAL.toLocaleString('en-IN')} lamps**. Below it, hand work is cheaper. Above it, the line is.`,
+      `**1. Volume of equal cost:** (₹ 4,20,000 − ₹ 60,000) ÷ (₹ 14 − ₹ 5) = **${EQUAL.toLocaleString('en-IN')} lamps**. Below it, hand work is cheaper. Above it, the line is. At exactly this volume, both cost the same, and other points decide.`,
       `**2. Total cost at 50,000 lamps:** by hand ₹ 60,000 + 50,000 × ₹ 14 = ₹ 7,60,000. Line ₹ 4,20,000 + 50,000 × ₹ 5 = ₹ 6,70,000. The line saves **₹ 90,000**.`,
       `**3. Cost of one lamp:** by hand ₹ ${unitCost(HAND, PLAN).toFixed(2)}, on the line ₹ ${unitCost(LINE, PLAN).toFixed(2)}. These figures hold for 50,000 lamps only.`,
       `**4. How safe is it?** Demand may fall by (50,000 − 40,000) ÷ 50,000 = **${ROOM}%** before the line loses its advantage.`,
@@ -171,7 +171,7 @@ const cards = [
   card('c3', 'Engineer to order', 'Even the design begins only with the order.', 'A cooling plant drawn for one dairy.', 'Promising a short wait.'),
   card('c4', 'Process focus and product focus', 'Process: like machines together, many products. Product: all steps for one product.', 'Hospital – paper mill.', 'Expecting low cost and full flexibility from one plant.'),
   card('c4', 'Repetitive focus', 'Ready modules are joined on a line, which gives many variants.', '3 engines × 2 frames × 5 panels = 30 scooters.', 'Calling each variant a new product.'),
-  card('c5', 'Volume of equal cost', 'Difference of fixed costs ÷ difference of costs for each unit.', '3,60,000 ÷ 9 = 40,000 lamps.', 'Dividing the whole fixed cost of the line.'),
+  card('c5', 'Volume of equal cost', 'Difference of fixed costs ÷ difference of costs for each unit. At this volume, either process will do.', '3,60,000 ÷ 9 = 40,000 lamps.', 'Dividing the whole fixed cost of the line.'),
   card('c5', 'Cost of a unit', 'Fixed cost ÷ units made + cost for each unit. It holds for one volume only.', '4,20,000 ÷ 50,000 + 5 = ₹ 13.40.', 'Dividing by the capacity.'),
   card('c6', 'When does making pay against buying?', 'Extra fixed cost ÷ (price − own cost for each unit).', '5 lakh ÷ (1.20 − 0.70) = 10 lakh caps.', 'Counting rent that is paid anyway.'),
   card('c6', 'What does a cost table not show?', 'Risk, flexibility, quality, safety, secrets and delivery.', 'A new supplier for brake parts.', 'Deciding by 8% alone.'),
@@ -201,7 +201,7 @@ const written: WrittenQuestion[] = [
     text: 'Three processes: A costs ₹ 50,000 a year and ₹ 20 a unit, B ₹ 1,50,000 and ₹ 10, C ₹ 4,00,000 and ₹ 5. In which range is B the cheapest?',
     hints: ['Where do A and B cross, and where do B and C?'],
     working: 'A and B: 1,00,000 ÷ 10 = 10,000. B and C: 2,50,000 ÷ 5 = 50,000.',
-    explanation: 'From 10,000 to 50,000 units. Below, A is cheaper. Above, C is.',
+    explanation: 'From 10,000 to 50,000 units. Below, A is cheaper. Above, C is. At the two limits themselves, B costs just as much as its neighbour.',
     choices: [
       'From 10,000 to 50,000 units',
       ['Above 10,000 units, without an upper limit', 'Forgot the third process.', 'Above 50,000 units, C is cheaper than B.', 'key'],
@@ -263,7 +263,7 @@ const ladder = [
     templateIds: ['T09.type-of-process', 'T09.to-stock-or-to-order', 'T09.question-of-process-design', 'T09.true-process-design'],
     handwrittenIds: hwIds(T, 1),
   }),
-  questionLevel(T, 4, 'practice', 'Examples and the cost of a unit', 10, 0.7, {
+  questionLevel(T, 4, 'practice', 'Types and the cost of a unit', 10, 0.7, {
     templateIds: ['T09.types-and-examples', 'T09.cost-of-a-unit', 'T09.type-of-process', 'T09.to-stock-or-to-order'],
   }),
   questionLevel(T, 5, 'guided', 'Types, focus and equal cost', 10, 0.7, {

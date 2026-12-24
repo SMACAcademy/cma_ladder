@@ -54,13 +54,13 @@ const ENDS: Record<'functions' | 'horizon' | 'schedule' | 'late', (x: Scene) => 
     ],
     guide: ['Long range: period, subject and an example', 'Middle range: period, subject and an example', 'Short range: period, subject and an example'],
   }),
-  schedule: (x) => ({
+  schedule: () => ({
     ask: '(b) State three principles of good scheduling, and say what each of them is good for. (3 marks)',
     title: '(b) Three principles of scheduling',
     points: [
       '**Task size.** Tasks should be small and of about equal length. A long task blocks all that comes after it, so it is split.',
       '**Even load.** Work is spread so that all work centres have about the same load for their capacity. Otherwise there are queues at one and idle hours at another.',
-      `**Same sequence.** Work centres are used in the same order as far as possible, and like jobs follow one another. This saves set-ups. ${x.firm} gains from it wherever something has to be changed over or cleaned.`,
+      `**Same sequence.** Work centres are used in the same order as far as possible, and like jobs follow one another. This saves set-ups, and everybody knows what comes next.`,
     ],
     guide: ['Small and equal tasks, with the reason', 'Even load on all centres, with the reason', 'Same sequence of centres and like jobs together, with the reason'],
   }),

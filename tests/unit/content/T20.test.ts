@@ -15,7 +15,7 @@ describe('T20 lean operations: templates', () => {
     figures: {
       'T20.takt-time': (q) => {
         // Units at this pace fill the working time exactly.
-        const shifts = q.prompt.text.includes('one shift') ? 1 : cap(q, /works (\d) shifts/);
+        const shifts = q.prompt.text.includes('one shift') ? 1 : cap(q, /runs (\d) shifts/);
         const seconds = shifts * (cap(q, /of (\d+) hours/) * 60 - cap(q, /with (\d+) minutes/)) * 60;
         expect(n(answerOf(q)) * cap(q, /need ([\d,]+) /)).toBeCloseTo(seconds, 4);
         return n(answerOf(q));
@@ -64,6 +64,12 @@ describe('T20 lean operations: templates', () => {
     },
   });
   intermediateChecks(templates, pack);
+
+  it('gives the formula of takt time and of the number of cards with the question', () => {
+    for (const [id, start] of [['T20.takt-time', 'Takt time = '], ['T20.number-of-cards', 'Cards = ']] as const) {
+      for (const q of many(id, 40)) expect(q.conventions?.some((c) => c.startsWith(start)), id).toBe(true);
+    }
+  });
 
   it('word banks are wide enough', () => {
     for (const id of ['principle-of-lean', 'kind-of-waste', 'tool-of-lean', 'which-of-the-five', 'advice-on-waste', 'advice-on-just-in-time']) {

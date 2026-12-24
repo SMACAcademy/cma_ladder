@@ -10,6 +10,10 @@ describe('T10 topic pack', () => {
     expect(STOOLS).toEqual({ due: 240, behind: 60, daysBehind: 2, rate: 35 });
     expect(210 * 6 + 60 + (150 * 8 + 40) + (60 * 5 + 20)).toBe(PAINT_MINUTES);
     expect([PAINT_MINUTES / 60, (100 * PAINT_MINUTES) / 60 / PAINT.hours]).toEqual([48, 120]);
+    // 48 hours of work against 40 of capacity: eight are too many, as the lesson has to say.
+    const example = pack.lesson.flatMap((b) => (b.type === 'example' ? [b.md] : [])).join('\n');
+    expect(example).toContain('The 8 hours too many');
+    expect(pack.cards.some((c) => JSON.stringify(c).includes('48 ÷ 40 hours = 120%'))).toBe(true);
   });
 
   it('the Z chart closes in December', () => {
