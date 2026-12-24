@@ -1,5 +1,5 @@
 {
-  "generatedAt": "content-a2565ec818fc",
+  "generatedAt": "content-1605f4613f67",
   "courses": [
     {
       "id": "P01",
@@ -8484,7 +8484,3394 @@
     {
       "id": "P06",
       "title": "Financial Accounting",
-      "units": []
+      "units": [
+        {
+          "id": "P06-M1",
+          "title": "Accounting fundamentals",
+          "topics": [
+            {
+              "id": "A29",
+              "title": "Accounting frameworks, principles, and capital against revenue",
+              "summary": "How law, standards, regulators and the conceptual framework fit together; concepts and conventions applied to hard cases; a change of policy, a change of estimate and a prior period item; capital and revenue expenditure under AS 10 and AS 26; receipts, profits and losses; the effect of a wrong class on the profits of two years.",
+              "order": 1,
+              "levels": [
+                {
+                  "id": "A29.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: rules, principles and the line between asset and expense"
+                },
+                {
+                  "id": "A29.L02",
+                  "kind": "cards",
+                  "title": "Cards: concepts, conventions and classes"
+                },
+                {
+                  "id": "A29.L03",
+                  "kind": "recognition",
+                  "title": "Recognise the principle and the class"
+                },
+                {
+                  "id": "A29.L04",
+                  "kind": "practice",
+                  "title": "First practice"
+                },
+                {
+                  "id": "A29.L05",
+                  "kind": "guided",
+                  "title": "Figures, step by step"
+                },
+                {
+                  "id": "A29.L06",
+                  "kind": "medium",
+                  "title": "Asset or expense"
+                },
+                {
+                  "id": "A29.L07",
+                  "kind": "medium",
+                  "title": "Judgement with principles"
+                },
+                {
+                  "id": "A29.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "A29.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "A29.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Where the rules come from"
+                },
+                {
+                  "id": "c2",
+                  "title": "Concepts in hard cases"
+                },
+                {
+                  "id": "c3",
+                  "title": "Conventions, policies and estimates"
+                },
+                {
+                  "id": "c4",
+                  "title": "Capital or revenue expenditure"
+                },
+                {
+                  "id": "c5",
+                  "title": "Receipts, profits and losses"
+                },
+                {
+                  "id": "c6",
+                  "title": "What a wrong class does to two years"
+                }
+              ],
+              "counts": {
+                "concepts": 6,
+                "cards": 19,
+                "handwritten": 5,
+                "templates": 25
+              }
+            },
+            {
+              "id": "A30",
+              "title": "Accounting cycle, codes of accounts, journal, ledger and trial balance",
+              "summary": "The steps of the cycle and the papers behind the entries; a chart of accounts and what a wrong code does; opening, adjusting, closing and rectifying entries; ledgers for customers, suppliers and all other accounts; adjusted purchases and the adjusted trial balance; the scrutiny of a trial balance that agrees.",
+              "order": 2,
+              "levels": [
+                {
+                  "id": "A30.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: from the paper to a list that makes sense"
+                },
+                {
+                  "id": "A30.L02",
+                  "kind": "cards",
+                  "title": "Cards: codes, entries and columns"
+                },
+                {
+                  "id": "A30.L03",
+                  "kind": "recognition",
+                  "title": "Papers, codes and entries"
+                },
+                {
+                  "id": "A30.L04",
+                  "kind": "practice",
+                  "title": "Ledgers and their balances"
+                },
+                {
+                  "id": "A30.L05",
+                  "kind": "guided",
+                  "title": "Accounts, step by step"
+                },
+                {
+                  "id": "A30.L06",
+                  "kind": "medium",
+                  "title": "Codes, stock and year end"
+                },
+                {
+                  "id": "A30.L07",
+                  "kind": "medium",
+                  "title": "Judgement in the books"
+                },
+                {
+                  "id": "A30.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "A30.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "A30.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "The cycle and its papers"
+                },
+                {
+                  "id": "c2",
+                  "title": "Codes of accounts"
+                },
+                {
+                  "id": "c3",
+                  "title": "Kinds of journal entries"
+                },
+                {
+                  "id": "c4",
+                  "title": "Ledgers and their accounts"
+                },
+                {
+                  "id": "c5",
+                  "title": "Stock and adjustments in the trial balance"
+                },
+                {
+                  "id": "c6",
+                  "title": "Scrutiny of a trial balance"
+                }
+              ],
+              "counts": {
+                "concepts": 6,
+                "cards": 17,
+                "handwritten": 5,
+                "templates": 22
+              }
+            },
+            {
+              "id": "A31",
+              "title": "Cash book, and bank reconciliation with an amended cash book",
+              "summary": "Cash books with discount, cash and bank columns; contra entries and cheques returned unpaid; analytical petty cash on the imprest system; the amended cash book; reconciliation from a balance and from an overdraft; mistakes of the firm and of the bank; dishonoured bills, rebates and standing orders.",
+              "order": 3,
+              "levels": [
+                {
+                  "id": "A31.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: first the cash book, then the statement"
+                },
+                {
+                  "id": "A31.L02",
+                  "kind": "cards",
+                  "title": "Cards: columns, float and signs"
+                },
+                {
+                  "id": "A31.L03",
+                  "kind": "recognition",
+                  "title": "Cash book or statement?"
+                },
+                {
+                  "id": "A31.L04",
+                  "kind": "practice",
+                  "title": "First balances"
+                },
+                {
+                  "id": "A31.L05",
+                  "kind": "guided",
+                  "title": "Amend, step by step"
+                },
+                {
+                  "id": "A31.L06",
+                  "kind": "medium",
+                  "title": "Columns, float and two accounts"
+                },
+                {
+                  "id": "A31.L07",
+                  "kind": "medium",
+                  "title": "Overdrafts and decisions"
+                },
+                {
+                  "id": "A31.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "A31.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "A31.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Cash books with several columns"
+                },
+                {
+                  "id": "c2",
+                  "title": "Petty cash"
+                },
+                {
+                  "id": "c3",
+                  "title": "The amended cash book"
+                },
+                {
+                  "id": "c4",
+                  "title": "Reconciliation and overdrafts"
+                },
+                {
+                  "id": "c5",
+                  "title": "Whose mistake is it?"
+                },
+                {
+                  "id": "c6",
+                  "title": "Bills, rebates and standing orders"
+                }
+              ],
+              "counts": {
+                "concepts": 6,
+                "cards": 15,
+                "handwritten": 6,
+                "templates": 23
+              }
+            },
+            {
+              "id": "A32",
+              "title": "Rectification of errors: suspense account and effect on profit",
+              "summary": "Errors found before the trial balance, after it and in a later year; compound errors in several accounts; a Suspense Account that does not close and the clue it gives; the effect on gross profit, net profit, depreciation and commission; the Profit and Loss Adjustment Account and prior period items; and the effect on the balance sheet.",
+              "order": 4,
+              "levels": [
+                {
+                  "id": "A32.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: one method for every error"
+                },
+                {
+                  "id": "A32.L02",
+                  "kind": "cards",
+                  "title": "Cards: stages, suspense and profit"
+                },
+                {
+                  "id": "A32.L03",
+                  "kind": "recognition",
+                  "title": "Which kind of error is it?"
+                },
+                {
+                  "id": "A32.L04",
+                  "kind": "practice",
+                  "title": "First corrections"
+                },
+                {
+                  "id": "A32.L05",
+                  "kind": "guided",
+                  "title": "Entries step by step"
+                },
+                {
+                  "id": "A32.L06",
+                  "kind": "medium",
+                  "title": "Clues, stock and depreciation"
+                },
+                {
+                  "id": "A32.L07",
+                  "kind": "medium",
+                  "title": "Closed years and the balance sheet"
+                },
+                {
+                  "id": "A32.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "A32.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "A32.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "When the error is found"
+                },
+                {
+                  "id": "c2",
+                  "title": "What should be, less what was"
+                },
+                {
+                  "id": "c3",
+                  "title": "Suspense, and what is still hidden"
+                },
+                {
+                  "id": "c4",
+                  "title": "Effect on gross and net profit"
+                },
+                {
+                  "id": "c5",
+                  "title": "Errors of a closed year"
+                },
+                {
+                  "id": "c6",
+                  "title": "Effect on the balance sheet"
+                }
+              ],
+              "counts": {
+                "concepts": 6,
+                "cards": 17,
+                "handwritten": 5,
+                "templates": 23
+              }
+            },
+            {
+              "id": "A33",
+              "title": "Depreciation and amortisation: changes, disposals and part years",
+              "summary": "Years’ digits, machine-hour, units and depletion methods; purchases, sales, exchange and accidents within a year; changes of method and life under AS 10, applied from now on; sinking fund, annuity, insurance policy and revaluation methods; revalued assets; and the amortisation of intangible assets under AS 26.",
+              "order": 5,
+              "levels": [
+                {
+                  "id": "A33.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: assets that come, change and go"
+                },
+                {
+                  "id": "A33.L02",
+                  "kind": "cards",
+                  "title": "Cards: methods, disposals and changes"
+                },
+                {
+                  "id": "A33.L03",
+                  "kind": "recognition",
+                  "title": "Which method, which entry?"
+                },
+                {
+                  "id": "A33.L04",
+                  "kind": "practice",
+                  "title": "First charges"
+                },
+                {
+                  "id": "A33.L05",
+                  "kind": "guided",
+                  "title": "Month by month"
+                },
+                {
+                  "id": "A33.L06",
+                  "kind": "medium",
+                  "title": "Disposals and estimates"
+                },
+                {
+                  "id": "A33.L07",
+                  "kind": "medium",
+                  "title": "Funds, values and rights"
+                },
+                {
+                  "id": "A33.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "A33.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "A33.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Charges that follow the use"
+                },
+                {
+                  "id": "c2",
+                  "title": "Part years, purchases and sales"
+                },
+                {
+                  "id": "c3",
+                  "title": "Sale, exchange and accident"
+                },
+                {
+                  "id": "c4",
+                  "title": "A new method or a new life"
+                },
+                {
+                  "id": "c5",
+                  "title": "Money for the replacement"
+                },
+                {
+                  "id": "c6",
+                  "title": "Revaluation"
+                },
+                {
+                  "id": "c7",
+                  "title": "Intangible assets"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 18,
+                "handwritten": 5,
+                "templates": 29
+              }
+            },
+            {
+              "id": "A34",
+              "title": "Bad debts and provisions, with discount on debtors and creditors",
+              "summary": "Provision accounts with a balance brought forward; provisions by age, by name and at a general rate; discount on debtors and on creditors; recoveries and news after the year end; missing figures from the debtors’ accounts; effect on profit and presentation in the Balance Sheet.",
+              "order": 6,
+              "levels": [
+                {
+                  "id": "A34.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: the provision that runs from year to year"
+                },
+                {
+                  "id": "A34.L02",
+                  "kind": "cards",
+                  "title": "Cards: charge, base and side"
+                },
+                {
+                  "id": "A34.L03",
+                  "kind": "recognition",
+                  "title": "What enters the account?"
+                },
+                {
+                  "id": "A34.L04",
+                  "kind": "practice",
+                  "title": "First provisions"
+                },
+                {
+                  "id": "A34.L05",
+                  "kind": "guided",
+                  "title": "The charge, step by step"
+                },
+                {
+                  "id": "A34.L06",
+                  "kind": "medium",
+                  "title": "Names, rates and discounts"
+                },
+                {
+                  "id": "A34.L07",
+                  "kind": "medium",
+                  "title": "Recoveries and late facts"
+                },
+                {
+                  "id": "A34.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "A34.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "A34.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "The provision account from year to year"
+                },
+                {
+                  "id": "c2",
+                  "title": "Discount on debtors"
+                },
+                {
+                  "id": "c3",
+                  "title": "Recoveries and late news"
+                },
+                {
+                  "id": "c4",
+                  "title": "Discount on creditors"
+                },
+                {
+                  "id": "c5",
+                  "title": "Working back to a missing figure"
+                },
+                {
+                  "id": "c6",
+                  "title": "Profit and Balance Sheet"
+                }
+              ],
+              "counts": {
+                "concepts": 6,
+                "cards": 15,
+                "handwritten": 5,
+                "templates": 24
+              }
+            }
+          ]
+        },
+        {
+          "id": "P06-M2",
+          "title": "Bills of exchange, consignment and joint venture",
+          "topics": [
+            {
+              "id": "A35",
+              "title": "Bills of exchange: renewal, retirement, accommodation and insolvency",
+              "summary": "Due dates after date and after sight, holidays, and discount by days; bills held, discounted, endorsed and sent for collection, and what happens on dishonour; contingent liability; renewal after a part payment with interest; retirement under rebate; accommodation bills with shared proceeds and discount; a second bill that pays the first; and the insolvency of an acceptor.",
+              "order": 1,
+              "levels": [
+                {
+                  "id": "A35.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: a bill that does not go to plan"
+                },
+                {
+                  "id": "A35.L02",
+                  "kind": "cards",
+                  "title": "Cards: time, entries and sharing"
+                },
+                {
+                  "id": "A35.L03",
+                  "kind": "recognition",
+                  "title": "Know the rules"
+                },
+                {
+                  "id": "A35.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "A35.L05",
+                  "kind": "guided",
+                  "title": "Entries, step by step"
+                },
+                {
+                  "id": "A35.L06",
+                  "kind": "medium",
+                  "title": "Discount, renewal and retirement"
+                },
+                {
+                  "id": "A35.L07",
+                  "kind": "medium",
+                  "title": "Accommodation and insolvency"
+                },
+                {
+                  "id": "A35.L08",
+                  "kind": "complex",
+                  "title": "Long stories"
+                },
+                {
+                  "id": "A35.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "A35.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Due dates and days of discount"
+                },
+                {
+                  "id": "c2",
+                  "title": "Held, discounted, endorsed or sent"
+                },
+                {
+                  "id": "c3",
+                  "title": "Renewal after a part payment"
+                },
+                {
+                  "id": "c4",
+                  "title": "Retirement under rebate"
+                },
+                {
+                  "id": "c5",
+                  "title": "Accommodation bills"
+                },
+                {
+                  "id": "c6",
+                  "title": "Two bills between two parties"
+                },
+                {
+                  "id": "c7",
+                  "title": "Insolvency of a party"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 20,
+                "handwritten": 5,
+                "templates": 24
+              }
+            },
+            {
+              "id": "A36",
+              "title": "Consignment: invoice price, losses and commission",
+              "summary": "Consignment accounts of both parties, goods sent at invoice price and the loading in stock, goods sent and losses, normal and abnormal loss together, goods in transit and net realisable value, ordinary, del credere and over-riding commission, bad debts under each, advances, bills and deposits, and working back from the account sales.",
+              "order": 2,
+              "levels": [
+                {
+                  "id": "A36.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: consignment in full"
+                },
+                {
+                  "id": "A36.L02",
+                  "kind": "cards",
+                  "title": "Cards: entries, losses and values"
+                },
+                {
+                  "id": "A36.L03",
+                  "kind": "recognition",
+                  "title": "Know the accounts"
+                },
+                {
+                  "id": "A36.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "A36.L05",
+                  "kind": "guided",
+                  "title": "Entries, step by step"
+                },
+                {
+                  "id": "A36.L06",
+                  "kind": "medium",
+                  "title": "Losses and unsold goods"
+                },
+                {
+                  "id": "A36.L07",
+                  "kind": "medium",
+                  "title": "Loading and commission"
+                },
+                {
+                  "id": "A36.L08",
+                  "kind": "complex",
+                  "title": "Whole accounts and missing figures"
+                },
+                {
+                  "id": "A36.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "A36.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Documents and accounts of both parties"
+                },
+                {
+                  "id": "c2",
+                  "title": "Taking out the loading"
+                },
+                {
+                  "id": "c3",
+                  "title": "Normal and abnormal loss together"
+                },
+                {
+                  "id": "c4",
+                  "title": "Unsold goods and goods in transit"
+                },
+                {
+                  "id": "c5",
+                  "title": "Commission and bad debts"
+                },
+                {
+                  "id": "c6",
+                  "title": "Advances, bills and the final draft"
+                },
+                {
+                  "id": "c7",
+                  "title": "The full account, and working back"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 19,
+                "handwritten": 5,
+                "templates": 23
+              }
+            },
+            {
+              "id": "A37",
+              "title": "Joint venture: every method of keeping the accounts",
+              "summary": "Joint venture accounts in a separate set of books, in the books of each party with every dealing, and with own dealings only and a memorandum account; credit customers and bills, interest between the parties, commission, goods taken over, unsold goods at a year end and interim settlement, a selling agent, an underwriting venture, and a consignment that becomes a joint venture.",
+              "order": 3,
+              "levels": [
+                {
+                  "id": "A37.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: one deal, three records"
+                },
+                {
+                  "id": "A37.L02",
+                  "kind": "cards",
+                  "title": "Cards: methods and entries"
+                },
+                {
+                  "id": "A37.L03",
+                  "kind": "recognition",
+                  "title": "Know the methods"
+                },
+                {
+                  "id": "A37.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "A37.L05",
+                  "kind": "guided",
+                  "title": "Entries, step by step"
+                },
+                {
+                  "id": "A37.L06",
+                  "kind": "medium",
+                  "title": "Own dealings, interest and commission"
+                },
+                {
+                  "id": "A37.L07",
+                  "kind": "medium",
+                  "title": "Unsold goods, agents and changes"
+                },
+                {
+                  "id": "A37.L08",
+                  "kind": "complex",
+                  "title": "Whole ventures"
+                },
+                {
+                  "id": "A37.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "A37.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Choosing and knowing the method"
+                },
+                {
+                  "id": "c2",
+                  "title": "Separate books in harder cases"
+                },
+                {
+                  "id": "c3",
+                  "title": "Every dealing in one’s own books"
+                },
+                {
+                  "id": "c4",
+                  "title": "Own dealings, debtors and bills"
+                },
+                {
+                  "id": "c5",
+                  "title": "Interest, commission and discount"
+                },
+                {
+                  "id": "c6",
+                  "title": "Unsold goods and a year end"
+                },
+                {
+                  "id": "c7",
+                  "title": "Agents, and a consignment that changes"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 17,
+                "handwritten": 5,
+                "templates": 20
+              }
+            }
+          ]
+        },
+        {
+          "id": "P06-M3",
+          "title": "Final accounts: commercial, not-for-profit and incomplete records",
+          "topics": [
+            {
+              "id": "A38",
+              "title": "Final accounts of a trader or manufacturer with adjustments",
+              "summary": "Adjustments that touch two, three or four places: goods for own use, samples, fire and insurance, goods on approval and in transit; prepaid and outstanding items at both ends of the year; debtors, set-off and provisions brought forward; managers’ commission before and after charging it; the manufacturing account, transfer above cost and unrealised profit in stock; drafts put right; and the final accounts of a partnership firm.",
+              "order": 1,
+              "levels": [
+                {
+                  "id": "A38.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: notes with more than one effect"
+                },
+                {
+                  "id": "A38.L02",
+                  "kind": "cards",
+                  "title": "Cards: treatments and formulas"
+                },
+                {
+                  "id": "A38.L03",
+                  "kind": "recognition",
+                  "title": "Where does it go?"
+                },
+                {
+                  "id": "A38.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "A38.L05",
+                  "kind": "guided",
+                  "title": "Step by step: goods, debtors, factory"
+                },
+                {
+                  "id": "A38.L06",
+                  "kind": "medium",
+                  "title": "Commission, stock and exchange"
+                },
+                {
+                  "id": "A38.L07",
+                  "kind": "complex",
+                  "title": "Hidden adjustments"
+                },
+                {
+                  "id": "A38.L08",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "A38.L09",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "One effect or two"
+                },
+                {
+                  "id": "c2",
+                  "title": "Goods that leave without a sale"
+                },
+                {
+                  "id": "c3",
+                  "title": "Expenses and incomes of the year"
+                },
+                {
+                  "id": "c4",
+                  "title": "Debtors and their provisions"
+                },
+                {
+                  "id": "c5",
+                  "title": "Commission on the profit"
+                },
+                {
+                  "id": "c6",
+                  "title": "Manufacturing Account"
+                },
+                {
+                  "id": "c7",
+                  "title": "Factory profit inside the stock"
+                },
+                {
+                  "id": "c8",
+                  "title": "Putting a draft right"
+                }
+              ],
+              "counts": {
+                "concepts": 8,
+                "cards": 18,
+                "handwritten": 5,
+                "templates": 24
+              }
+            },
+            {
+              "id": "A39",
+              "title": "Not-for-profit organisations: all three statements",
+              "summary": "Clubs and societies in full: subscriptions with arrears, advances and write-offs; entrance fees, legacies, donations and life membership under the rules of the club; special funds with investments of their own and a building fund put to use; a restaurant, events and goods used up; receipts and payments worked back from income; and the capital fund at both ends of the year.",
+              "order": 2,
+              "levels": [
+                {
+                  "id": "A39.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: a club from cash to balance sheet, and back"
+                },
+                {
+                  "id": "A39.L02",
+                  "kind": "cards",
+                  "title": "Cards: treatments and formulas"
+                },
+                {
+                  "id": "A39.L03",
+                  "kind": "recognition",
+                  "title": "Which statement, which fund?"
+                },
+                {
+                  "id": "A39.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "A39.L05",
+                  "kind": "guided",
+                  "title": "Step by step: members, funds, restaurant"
+                },
+                {
+                  "id": "A39.L06",
+                  "kind": "medium",
+                  "title": "Working back, and the capital fund"
+                },
+                {
+                  "id": "A39.L07",
+                  "kind": "complex",
+                  "title": "Several rules at once"
+                },
+                {
+                  "id": "A39.L08",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "A39.L09",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Three statements, one story"
+                },
+                {
+                  "id": "c2",
+                  "title": "Subscriptions in full"
+                },
+                {
+                  "id": "c3",
+                  "title": "Receipts that need a rule"
+                },
+                {
+                  "id": "c4",
+                  "title": "Special funds and their investments"
+                },
+                {
+                  "id": "c5",
+                  "title": "Restaurant, events and goods used up"
+                },
+                {
+                  "id": "c6",
+                  "title": "From income back to cash"
+                },
+                {
+                  "id": "c7",
+                  "title": "Capital fund at both ends"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 17,
+                "handwritten": 5,
+                "templates": 25
+              }
+            },
+            {
+              "id": "A40",
+              "title": "Incomplete records: profit from statements of affairs",
+              "summary": "What incomplete records are, and how a profit is found without sales or expenses: statements of affairs at both ends of the year, adjustments made once only, drawings and fresh capital that nobody noted, interest, commission, partners with combined capitals, the final statement of affairs, and income that was not declared.",
+              "order": 3,
+              "levels": [
+                {
+                  "id": "A40.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: a profit from two lists"
+                },
+                {
+                  "id": "A40.L02",
+                  "kind": "cards",
+                  "title": "Cards: comparison and adjustments"
+                },
+                {
+                  "id": "A40.L03",
+                  "kind": "recognition",
+                  "title": "What do the records tell?"
+                },
+                {
+                  "id": "A40.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "A40.L05",
+                  "kind": "guided",
+                  "title": "Step by step: adjust, collect, compare"
+                },
+                {
+                  "id": "A40.L06",
+                  "kind": "medium",
+                  "title": "Missing figures, interest and partners"
+                },
+                {
+                  "id": "A40.L07",
+                  "kind": "complex",
+                  "title": "Hidden steps"
+                },
+                {
+                  "id": "A40.L08",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "A40.L09",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "What incomplete records are"
+                },
+                {
+                  "id": "c2",
+                  "title": "Statement of affairs"
+                },
+                {
+                  "id": "c3",
+                  "title": "Profit by comparing capitals"
+                },
+                {
+                  "id": "c4",
+                  "title": "Adjustments, each made once"
+                },
+                {
+                  "id": "c5",
+                  "title": "Drawings and capital nobody noted"
+                },
+                {
+                  "id": "c6",
+                  "title": "Interest and commission"
+                },
+                {
+                  "id": "c7",
+                  "title": "Partners with combined capitals"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 15,
+                "handwritten": 5,
+                "templates": 22
+              }
+            },
+            {
+              "id": "A41",
+              "title": "Incomplete records: building the final accounts",
+              "summary": "How full final accounts are built when the books have gaps: opening capital, total debtors and total creditors with bills, missing figures of the till and the bank, stolen cash, takings spent before they were banked, rates of gross profit on cost and on sales, stock turnover, depreciation from an asset’s account, and the balance sheet as a test.",
+              "order": 4,
+              "levels": [
+                {
+                  "id": "A41.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: closing the gaps one by one"
+                },
+                {
+                  "id": "A41.L02",
+                  "kind": "cards",
+                  "title": "Cards: total accounts, till and rates"
+                },
+                {
+                  "id": "A41.L03",
+                  "kind": "recognition",
+                  "title": "Which account gives the figure?"
+                },
+                {
+                  "id": "A41.L04",
+                  "kind": "practice",
+                  "title": "First missing figures"
+                },
+                {
+                  "id": "A41.L05",
+                  "kind": "guided",
+                  "title": "Step by step: suppliers, till and purchases"
+                },
+                {
+                  "id": "A41.L06",
+                  "kind": "medium",
+                  "title": "Stocks, opening capital and the last gap"
+                },
+                {
+                  "id": "A41.L07",
+                  "kind": "complex",
+                  "title": "Two gaps at once"
+                },
+                {
+                  "id": "A41.L08",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "A41.L09",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Order of work"
+                },
+                {
+                  "id": "c2",
+                  "title": "Total debtors and bills receivable"
+                },
+                {
+                  "id": "c3",
+                  "title": "Total creditors and bills payable"
+                },
+                {
+                  "id": "c4",
+                  "title": "Missing figures in cash and bank"
+                },
+                {
+                  "id": "c5",
+                  "title": "Rates of gross profit and turnover"
+                },
+                {
+                  "id": "c6",
+                  "title": "Opening capital and assets"
+                },
+                {
+                  "id": "c7",
+                  "title": "Completing and checking"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 16,
+                "handwritten": 5,
+                "templates": 22
+              }
+            }
+          ]
+        },
+        {
+          "id": "P06-M4",
+          "title": "Partnership accounting",
+          "topics": [
+            {
+              "id": "A42",
+              "title": "Partnership: appropriation, capitals, guarantee and past adjustments",
+              "summary": "What the deed and the Indian Partnership Act, 1932 decide; charges against profit and appropriations of it; fixed and fluctuating capitals; interest on capital and drawings; commission and salary of partners; guarantees of profit; and the correction of past years by one entry.",
+              "order": 1,
+              "levels": [
+                {
+                  "id": "A42.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: how partners divide a profit"
+                },
+                {
+                  "id": "A42.L02",
+                  "kind": "cards",
+                  "title": "Cards: rules and terms"
+                },
+                {
+                  "id": "A42.L03",
+                  "kind": "recognition",
+                  "title": "Know the rules"
+                },
+                {
+                  "id": "A42.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "A42.L05",
+                  "kind": "guided",
+                  "title": "Interest and shares, step by step"
+                },
+                {
+                  "id": "A42.L06",
+                  "kind": "medium",
+                  "title": "Accounts and guarantees"
+                },
+                {
+                  "id": "A42.L07",
+                  "kind": "medium",
+                  "title": "Putting past years right"
+                },
+                {
+                  "id": "A42.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "A42.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "A42.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "The deed, and the Act without one"
+                },
+                {
+                  "id": "c2",
+                  "title": "Charge or appropriation"
+                },
+                {
+                  "id": "c3",
+                  "title": "Fixed and fluctuating capitals"
+                },
+                {
+                  "id": "c4",
+                  "title": "Interest on capital and drawings"
+                },
+                {
+                  "id": "c5",
+                  "title": "Guarantee of profit"
+                },
+                {
+                  "id": "c6",
+                  "title": "Past adjustments"
+                }
+              ],
+              "counts": {
+                "concepts": 6,
+                "cards": 15,
+                "handwritten": 5,
+                "templates": 23
+              }
+            },
+            {
+              "id": "A43",
+              "title": "Goodwill, and admission of a partner",
+              "summary": "The new ratio and the sacrificing ratio; goodwill by average profit, super profit, capitalisation and annuity; the premium in cash, paid privately, drawn out or not brought; goodwill already in the books; hidden goodwill; revaluation and memorandum revaluation; reserves; and capitals adjusted to the new ratio.",
+              "order": 2,
+              "levels": [
+                {
+                  "id": "A43.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: a partner joins the firm"
+                },
+                {
+                  "id": "A43.L02",
+                  "kind": "cards",
+                  "title": "Cards: ratios, goodwill, entries"
+                },
+                {
+                  "id": "A43.L03",
+                  "kind": "recognition",
+                  "title": "Know the terms and places"
+                },
+                {
+                  "id": "A43.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "A43.L05",
+                  "kind": "guided",
+                  "title": "Ratios and goodwill, step by step"
+                },
+                {
+                  "id": "A43.L06",
+                  "kind": "medium",
+                  "title": "Premium and hidden goodwill"
+                },
+                {
+                  "id": "A43.L07",
+                  "kind": "medium",
+                  "title": "Capital of the newcomer"
+                },
+                {
+                  "id": "A43.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "A43.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "A43.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "New ratio and sacrificing ratio"
+                },
+                {
+                  "id": "c2",
+                  "title": "Valuing goodwill"
+                },
+                {
+                  "id": "c3",
+                  "title": "The premium and its entries"
+                },
+                {
+                  "id": "c4",
+                  "title": "Hidden goodwill"
+                },
+                {
+                  "id": "c5",
+                  "title": "Revaluation and old reserves"
+                },
+                {
+                  "id": "c6",
+                  "title": "Capitals in the new ratio"
+                }
+              ],
+              "counts": {
+                "concepts": 6,
+                "cards": 14,
+                "handwritten": 5,
+                "templates": 27
+              }
+            },
+            {
+              "id": "A44",
+              "title": "Retirement of a partner",
+              "summary": "How a partner may retire; the new ratio and the gaining ratio; goodwill in the books, outside them and hidden in a settlement; the amount due after reserves and revaluation; payment at once, in assets or through a loan account; the choice under section 37 of the Indian Partnership Act, 1932; and the capitals of the partners who go on.",
+              "order": 3,
+              "levels": [
+                {
+                  "id": "A44.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: a partner retires"
+                },
+                {
+                  "id": "A44.L02",
+                  "kind": "cards",
+                  "title": "Cards: gains, claims, payment"
+                },
+                {
+                  "id": "A44.L03",
+                  "kind": "recognition",
+                  "title": "Know the rules"
+                },
+                {
+                  "id": "A44.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "A44.L05",
+                  "kind": "guided",
+                  "title": "Gain and goodwill, step by step"
+                },
+                {
+                  "id": "A44.L06",
+                  "kind": "medium",
+                  "title": "Paying the claim"
+                },
+                {
+                  "id": "A44.L07",
+                  "kind": "medium",
+                  "title": "The partners who go on"
+                },
+                {
+                  "id": "A44.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "A44.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "A44.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "New ratio and gaining ratio"
+                },
+                {
+                  "id": "c2",
+                  "title": "Goodwill of the one who leaves"
+                },
+                {
+                  "id": "c3",
+                  "title": "The amount due"
+                },
+                {
+                  "id": "c4",
+                  "title": "Paying the claim"
+                },
+                {
+                  "id": "c5",
+                  "title": "Section 37: interest or profit"
+                },
+                {
+                  "id": "c6",
+                  "title": "The firm goes on"
+                }
+              ],
+              "counts": {
+                "concepts": 6,
+                "cards": 14,
+                "handwritten": 5,
+                "templates": 23
+              }
+            },
+            {
+              "id": "A45",
+              "title": "Death of a partner, and joint life policy",
+              "summary": "What is due to the estate of a partner; the profit up to the death by time and by sales, through a suspense account; the executor’s account with interest and payment in parts; sections 35, 37 and 42 of the Indian Partnership Act, 1932; and the joint life policy as a cost, at surrender value and with a reserve, on a death and on other changes.",
+              "order": 4,
+              "levels": [
+                {
+                  "id": "A45.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: the claim of the estate"
+                },
+                {
+                  "id": "A45.L02",
+                  "kind": "cards",
+                  "title": "Cards: estate, profit, policy"
+                },
+                {
+                  "id": "A45.L03",
+                  "kind": "recognition",
+                  "title": "Know the rules"
+                },
+                {
+                  "id": "A45.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "A45.L05",
+                  "kind": "guided",
+                  "title": "Profit up to the death, step by step"
+                },
+                {
+                  "id": "A45.L06",
+                  "kind": "medium",
+                  "title": "The executor’s account"
+                },
+                {
+                  "id": "A45.L07",
+                  "kind": "medium",
+                  "title": "The joint life policy"
+                },
+                {
+                  "id": "A45.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "A45.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "A45.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "What is due to the estate"
+                },
+                {
+                  "id": "c2",
+                  "title": "Profit up to the death, by time"
+                },
+                {
+                  "id": "c3",
+                  "title": "Profit up to the death, by sales"
+                },
+                {
+                  "id": "c4",
+                  "title": "The executor’s account"
+                },
+                {
+                  "id": "c5",
+                  "title": "Joint life policy: whose money?"
+                },
+                {
+                  "id": "c6",
+                  "title": "Three ways to record the policy"
+                },
+                {
+                  "id": "c7",
+                  "title": "When nobody dies; separate policies"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 16,
+                "handwritten": 5,
+                "templates": 23
+              }
+            },
+            {
+              "id": "A46",
+              "title": "Dissolution of a firm, and insolvency of partners",
+              "summary": "How a firm ends; the order of payment under section 48; the Realisation Account with provisions, unrecorded items, and assets and debts taken over by partners; expenses for a fixed sum; return of premium; the insolvency of one partner under Garner v Murray or the deed, with fixed and fluctuating capitals; and the insolvency of all partners.",
+              "order": 5,
+              "levels": [
+                {
+                  "id": "A46.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: closing a firm"
+                },
+                {
+                  "id": "A46.L02",
+                  "kind": "cards",
+                  "title": "Cards: realisation and insolvency"
+                },
+                {
+                  "id": "A46.L03",
+                  "kind": "recognition",
+                  "title": "Know the rules and the places"
+                },
+                {
+                  "id": "A46.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "A46.L05",
+                  "kind": "guided",
+                  "title": "The Realisation Account, step by step"
+                },
+                {
+                  "id": "A46.L06",
+                  "kind": "medium",
+                  "title": "Partners, assets and debts"
+                },
+                {
+                  "id": "A46.L07",
+                  "kind": "medium",
+                  "title": "An insolvent partner"
+                },
+                {
+                  "id": "A46.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "A46.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "A46.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "How a firm ends, and who is paid first"
+                },
+                {
+                  "id": "c2",
+                  "title": "The Realisation Account"
+                },
+                {
+                  "id": "c3",
+                  "title": "Items settled with partners"
+                },
+                {
+                  "id": "c4",
+                  "title": "One partner is insolvent"
+                },
+                {
+                  "id": "c5",
+                  "title": "Which capitals count"
+                },
+                {
+                  "id": "c6",
+                  "title": "All partners are insolvent"
+                }
+              ],
+              "counts": {
+                "concepts": 6,
+                "cards": 15,
+                "handwritten": 5,
+                "templates": 20
+              }
+            },
+            {
+              "id": "A47",
+              "title": "Piecemeal distribution of cash",
+              "summary": "Paying out the cash of a dissolved firm as it comes in: the order of payment with secured and preferential debts and partners’ loans; the surplus capital (highest relative capital) method; the maximum loss method with debit balances under Garner v Murray or in the profit ratio; and money held back for expenses, discounted bills and claims, with assets taken over by partners.",
+              "order": 6,
+              "levels": [
+                {
+                  "id": "A47.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: paying out step by step"
+                },
+                {
+                  "id": "A47.L02",
+                  "kind": "cards",
+                  "title": "Cards: order, surplus and maximum loss"
+                },
+                {
+                  "id": "A47.L03",
+                  "kind": "recognition",
+                  "title": "Who is paid, and when"
+                },
+                {
+                  "id": "A47.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "A47.L05",
+                  "kind": "guided",
+                  "title": "Surplus capital, step by step"
+                },
+                {
+                  "id": "A47.L06",
+                  "kind": "medium",
+                  "title": "The maximum loss"
+                },
+                {
+                  "id": "A47.L07",
+                  "kind": "medium",
+                  "title": "Creditors, bills and provisions"
+                },
+                {
+                  "id": "A47.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "A47.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "A47.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Who is paid, and in what order"
+                },
+                {
+                  "id": "c2",
+                  "title": "Surplus capital"
+                },
+                {
+                  "id": "c3",
+                  "title": "Paying out by surplus capitals"
+                },
+                {
+                  "id": "c4",
+                  "title": "The maximum loss"
+                },
+                {
+                  "id": "c5",
+                  "title": "Later instalments and debit balances"
+                },
+                {
+                  "id": "c6",
+                  "title": "Money held back, and assets taken over"
+                }
+              ],
+              "counts": {
+                "concepts": 6,
+                "cards": 15,
+                "handwritten": 5,
+                "templates": 19
+              }
+            },
+            {
+              "id": "A48",
+              "title": "Amalgamation of firms",
+              "summary": "Sole traders and firms that become one firm: forms of merger, the consideration at agreed values, closing the old books, goodwill and new values in each firm, goodwill written off in the new ratio, goodwill or capital reserve in the new books, capitals in the new ratio, debts and goods between the firms, and the opening balance sheet.",
+              "order": 7,
+              "levels": [
+                {
+                  "id": "A48.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: two firms become one"
+                },
+                {
+                  "id": "A48.L02",
+                  "kind": "cards",
+                  "title": "Cards: consideration, goodwill, capitals"
+                },
+                {
+                  "id": "A48.L03",
+                  "kind": "recognition",
+                  "title": "Whose books, whose ratio"
+                },
+                {
+                  "id": "A48.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "A48.L05",
+                  "kind": "guided",
+                  "title": "From the price to the result, step by step"
+                },
+                {
+                  "id": "A48.L06",
+                  "kind": "medium",
+                  "title": "Entries on both sides"
+                },
+                {
+                  "id": "A48.L07",
+                  "kind": "medium",
+                  "title": "Capitals and stock of the new firm"
+                },
+                {
+                  "id": "A48.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "A48.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "A48.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Forms of merger, and whose books close"
+                },
+                {
+                  "id": "c2",
+                  "title": "What each business is worth"
+                },
+                {
+                  "id": "c3",
+                  "title": "Closing the old books"
+                },
+                {
+                  "id": "c4",
+                  "title": "Goodwill of the merging firms"
+                },
+                {
+                  "id": "c5",
+                  "title": "Capitals in the new firm"
+                },
+                {
+                  "id": "c6",
+                  "title": "Mutual debts, and the first balance sheet"
+                }
+              ],
+              "counts": {
+                "concepts": 6,
+                "cards": 14,
+                "handwritten": 5,
+                "templates": 19
+              }
+            },
+            {
+              "id": "A49",
+              "title": "Conversion or sale of a firm to a company",
+              "summary": "A firm sells its business to a company or turns into one: purchase consideration by net assets and by payments; shares at their issue price; closing the books of the firm; dividing shares, debentures and cash among the partners; the company’s entries with goodwill or capital reserve and securities premium; and papers that keep the old position of the partners.",
+              "order": 8,
+              "levels": [
+                {
+                  "id": "A49.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: from firm to company"
+                },
+                {
+                  "id": "A49.L02",
+                  "kind": "cards",
+                  "title": "Cards: price, shares and entries"
+                },
+                {
+                  "id": "A49.L03",
+                  "kind": "recognition",
+                  "title": "Firm or company, debit or credit"
+                },
+                {
+                  "id": "A49.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "A49.L05",
+                  "kind": "guided",
+                  "title": "The books of the firm, step by step"
+                },
+                {
+                  "id": "A49.L06",
+                  "kind": "medium",
+                  "title": "The books of the company"
+                },
+                {
+                  "id": "A49.L07",
+                  "kind": "medium",
+                  "title": "Entries, partners and debts"
+                },
+                {
+                  "id": "A49.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "A49.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "A49.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Sale and conversion"
+                },
+                {
+                  "id": "c2",
+                  "title": "The purchase consideration"
+                },
+                {
+                  "id": "c3",
+                  "title": "Shares, debentures and cash"
+                },
+                {
+                  "id": "c4",
+                  "title": "Closing the books of the firm"
+                },
+                {
+                  "id": "c5",
+                  "title": "The books of the company"
+                },
+                {
+                  "id": "c6",
+                  "title": "Keeping the old position"
+                }
+              ],
+              "counts": {
+                "concepts": 6,
+                "cards": 14,
+                "handwritten": 5,
+                "templates": 19
+              }
+            },
+            {
+              "id": "A50",
+              "title": "Accounts of a limited liability partnership",
+              "summary": "The limited liability partnership under the Act of 2008: how it differs from a firm; contributions, shares and current accounts; books, Form 11 and Form 8 with their dates; audit limits and penalties as in force in December 2026; the Statement of Income and Expenditure and the Statement of Assets and Liabilities; and what a partner receives who leaves.",
+              "order": 9,
+              "levels": [
+                {
+                  "id": "A50.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: a partnership with limits"
+                },
+                {
+                  "id": "A50.L02",
+                  "kind": "cards",
+                  "title": "Cards: rules, dates and limits"
+                },
+                {
+                  "id": "A50.L03",
+                  "kind": "recognition",
+                  "title": "LLP or firm, and the right place"
+                },
+                {
+                  "id": "A50.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "A50.L05",
+                  "kind": "guided",
+                  "title": "Contributions, shares and current accounts"
+                },
+                {
+                  "id": "A50.L06",
+                  "kind": "medium",
+                  "title": "Dates, audit and penalties"
+                },
+                {
+                  "id": "A50.L07",
+                  "kind": "medium",
+                  "title": "Profit, partners’ funds and leaving"
+                },
+                {
+                  "id": "A50.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "A50.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "A50.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "LLP and firm"
+                },
+                {
+                  "id": "c2",
+                  "title": "Contributions and current accounts"
+                },
+                {
+                  "id": "c3",
+                  "title": "Books, statements and dates"
+                },
+                {
+                  "id": "c4",
+                  "title": "Audit and penalties"
+                },
+                {
+                  "id": "c5",
+                  "title": "The two statements"
+                },
+                {
+                  "id": "c6",
+                  "title": "A partner leaves"
+                }
+              ],
+              "counts": {
+                "concepts": 6,
+                "cards": 14,
+                "handwritten": 5,
+                "templates": 20
+              }
+            }
+          ]
+        },
+        {
+          "id": "P06-M5",
+          "title": "Lease accounting",
+          "topics": [
+            {
+              "id": "A51",
+              "title": "Lease accounting under AS 19, compared with Ind AS 116",
+              "summary": "Finance and operating leases and their signs; minimum lease payments with guaranteed and unguaranteed residual value; the rate implicit in the lease; the first record of the lessee; finance charge, principal and depreciation; gross and net investment and unearned finance income of the lessor; operating rents spread evenly; sale and leaseback in every case; and the right-of-use asset and lease liability of Ind AS 116.",
+              "order": 1,
+              "levels": [
+                {
+                  "id": "A51.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: rent or purchase?"
+                },
+                {
+                  "id": "A51.L02",
+                  "kind": "cards",
+                  "title": "Cards: words and rules"
+                },
+                {
+                  "id": "A51.L03",
+                  "kind": "recognition",
+                  "title": "Know the rules"
+                },
+                {
+                  "id": "A51.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "A51.L05",
+                  "kind": "guided",
+                  "title": "Signs and amounts, step by step"
+                },
+                {
+                  "id": "A51.L06",
+                  "kind": "medium",
+                  "title": "The lessee’s books"
+                },
+                {
+                  "id": "A51.L07",
+                  "kind": "medium",
+                  "title": "Lessor, leaseback and Ind AS 116"
+                },
+                {
+                  "id": "A51.L08",
+                  "kind": "complex",
+                  "title": "Rates, income and splits"
+                },
+                {
+                  "id": "A51.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "A51.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Finance lease or operating lease"
+                },
+                {
+                  "id": "c2",
+                  "title": "Minimum lease payments"
+                },
+                {
+                  "id": "c3",
+                  "title": "Implicit rate and first record"
+                },
+                {
+                  "id": "c4",
+                  "title": "Finance charge and depreciation"
+                },
+                {
+                  "id": "c5",
+                  "title": "The lessor’s net investment"
+                },
+                {
+                  "id": "c6",
+                  "title": "Operating lease rents"
+                },
+                {
+                  "id": "c7",
+                  "title": "Sale and leaseback"
+                },
+                {
+                  "id": "c8",
+                  "title": "What Ind AS 116 changes"
+                }
+              ],
+              "counts": {
+                "concepts": 8,
+                "cards": 19,
+                "handwritten": 5,
+                "templates": 23
+              }
+            }
+          ]
+        },
+        {
+          "id": "P06-M6",
+          "title": "Branch (including foreign branch) and departmental accounts",
+          "topics": [
+            {
+              "id": "A52",
+              "title": "Dependent branches: debtors, stock and debtors, and final accounts systems",
+              "summary": "How a head office keeps the books of a branch: one Branch Account at cost or at invoice price, separate accounts for stock, debtors and loads, losses and surpluses of goods, a final account at cost, goods charged at the wholesale price, and petty cash on imprest.",
+              "order": 1,
+              "levels": [
+                {
+                  "id": "A52.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: the books of a dependent branch"
+                },
+                {
+                  "id": "A52.L02",
+                  "kind": "cards",
+                  "title": "Cards: branch accounts, loads and losses"
+                },
+                {
+                  "id": "A52.L03",
+                  "kind": "recognition",
+                  "title": "Know the systems"
+                },
+                {
+                  "id": "A52.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "A52.L05",
+                  "kind": "guided",
+                  "title": "Branch profit, step by step"
+                },
+                {
+                  "id": "A52.L06",
+                  "kind": "medium",
+                  "title": "Stock and debtors system"
+                },
+                {
+                  "id": "A52.L07",
+                  "kind": "medium",
+                  "title": "Branch Account and final accounts"
+                },
+                {
+                  "id": "A52.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "A52.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "A52.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Dependent branches and four systems"
+                },
+                {
+                  "id": "c2",
+                  "title": "Debtors system"
+                },
+                {
+                  "id": "c3",
+                  "title": "Goods at invoice price"
+                },
+                {
+                  "id": "c4",
+                  "title": "Stock and debtors system"
+                },
+                {
+                  "id": "c5",
+                  "title": "Losses, shortages and surpluses"
+                },
+                {
+                  "id": "c6",
+                  "title": "Final accounts at cost"
+                },
+                {
+                  "id": "c7",
+                  "title": "Wholesale and retail profit"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 18,
+                "handwritten": 6,
+                "templates": 25
+              }
+            },
+            {
+              "id": "A53",
+              "title": "Independent branches and foreign branches",
+              "summary": "Branches that keep their own books: the Branch Account and the Head Office Account, goods and cash in transit, dealings between branches, incorporation of the branch trial balance, combined final accounts, and branches abroad as integral and non-integral operations under AS 11.",
+              "order": 2,
+              "levels": [
+                {
+                  "id": "A53.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: branches with their own books, at home and abroad"
+                },
+                {
+                  "id": "A53.L02",
+                  "kind": "cards",
+                  "title": "Cards: current accounts, transit and rates"
+                },
+                {
+                  "id": "A53.L03",
+                  "kind": "recognition",
+                  "title": "Two sets of books"
+                },
+                {
+                  "id": "A53.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "A53.L05",
+                  "kind": "guided",
+                  "title": "Agree and incorporate, step by step"
+                },
+                {
+                  "id": "A53.L06",
+                  "kind": "medium",
+                  "title": "Entries and adjustments"
+                },
+                {
+                  "id": "A53.L07",
+                  "kind": "medium",
+                  "title": "Combined accounts and branches abroad"
+                },
+                {
+                  "id": "A53.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "A53.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "A53.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Two sets of books"
+                },
+                {
+                  "id": "c2",
+                  "title": "Items that touch both sides"
+                },
+                {
+                  "id": "c3",
+                  "title": "Agreeing the two accounts"
+                },
+                {
+                  "id": "c4",
+                  "title": "Dealings between branches"
+                },
+                {
+                  "id": "c5",
+                  "title": "Incorporating the trial balance"
+                },
+                {
+                  "id": "c6",
+                  "title": "Combined final accounts"
+                },
+                {
+                  "id": "c7",
+                  "title": "Integral branch abroad"
+                },
+                {
+                  "id": "c8",
+                  "title": "Non-integral branch abroad"
+                }
+              ],
+              "counts": {
+                "concepts": 8,
+                "cards": 18,
+                "handwritten": 5,
+                "templates": 27
+              }
+            },
+            {
+              "id": "A54",
+              "title": "Departmental accounts and transfers between departments",
+              "summary": "Accounts in columns for the parts of one business: sensible bases for sharing expenses, transfers at cost and at selling price, profit not yet earned in closing stock, one rate of gross profit for all departments, managers’ commission before and after the reserve, and partners in charge.",
+              "order": 3,
+              "levels": [
+                {
+                  "id": "A54.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: results of each department"
+                },
+                {
+                  "id": "A54.L02",
+                  "kind": "cards",
+                  "title": "Cards: bases, transfers and reserves"
+                },
+                {
+                  "id": "A54.L03",
+                  "kind": "recognition",
+                  "title": "Know the bases"
+                },
+                {
+                  "id": "A54.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "A54.L05",
+                  "kind": "guided",
+                  "title": "Shares and reserves, step by step"
+                },
+                {
+                  "id": "A54.L06",
+                  "kind": "medium",
+                  "title": "Expenses and departmental results"
+                },
+                {
+                  "id": "A54.L07",
+                  "kind": "medium",
+                  "title": "Transfers and commission"
+                },
+                {
+                  "id": "A54.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "A54.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "A54.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Departments and the general account"
+                },
+                {
+                  "id": "c2",
+                  "title": "Sharing common expenses"
+                },
+                {
+                  "id": "c3",
+                  "title": "Trading and Profit and Loss in columns"
+                },
+                {
+                  "id": "c4",
+                  "title": "Transfers between departments"
+                },
+                {
+                  "id": "c5",
+                  "title": "Profit not yet earned"
+                },
+                {
+                  "id": "c6",
+                  "title": "One rate for all departments"
+                },
+                {
+                  "id": "c7",
+                  "title": "Commission and partners in charge"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 18,
+                "handwritten": 5,
+                "templates": 25
+              }
+            }
+          ]
+        },
+        {
+          "id": "P06-M7",
+          "title": "Insurance claim for loss of stock and loss of profit",
+          "topics": [
+            {
+              "id": "A55",
+              "title": "Insurance claim for loss of stock",
+              "summary": "Estimating the stock on the date of a fire through a Memorandum Trading Account: the usual rate of gross profit, purchases and sales put right, stock valued away from cost, slow-moving goods and changed prices. Then salvage, the average clause and a second fire under one policy.",
+              "order": 1,
+              "levels": [
+                {
+                  "id": "A55.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: what was in the godown?"
+                },
+                {
+                  "id": "A55.L02",
+                  "kind": "cards",
+                  "title": "Cards: steps and rules"
+                },
+                {
+                  "id": "A55.L03",
+                  "kind": "recognition",
+                  "title": "Know the steps"
+                },
+                {
+                  "id": "A55.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "A55.L05",
+                  "kind": "guided",
+                  "title": "Putting the figures right"
+                },
+                {
+                  "id": "A55.L06",
+                  "kind": "medium",
+                  "title": "Policy and average"
+                },
+                {
+                  "id": "A55.L07",
+                  "kind": "medium",
+                  "title": "Rates, slow goods and prices"
+                },
+                {
+                  "id": "A55.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "A55.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "A55.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "What a stock claim needs"
+                },
+                {
+                  "id": "c2",
+                  "title": "The usual rate of gross profit"
+                },
+                {
+                  "id": "c3",
+                  "title": "The Memorandum Trading Account"
+                },
+                {
+                  "id": "c4",
+                  "title": "Purchases and sales put right"
+                },
+                {
+                  "id": "c5",
+                  "title": "Stock valued above or below cost"
+                },
+                {
+                  "id": "c6",
+                  "title": "Slow-moving and abnormal goods"
+                },
+                {
+                  "id": "c7",
+                  "title": "Prices that have changed"
+                },
+                {
+                  "id": "c8",
+                  "title": "Salvage, policy and average"
+                }
+              ],
+              "counts": {
+                "concepts": 8,
+                "cards": 16,
+                "handwritten": 5,
+                "templates": 27
+              }
+            },
+            {
+              "id": "A56",
+              "title": "Insurance claim for loss of profit",
+              "summary": "What a business loses while a fire keeps it from selling: the rate of gross profit from net profit and insured standing charges, standard turnover with its trend, short sales within the indemnity period, the three tests of extra running cost, savings, and the average clause.",
+              "order": 2,
+              "levels": [
+                {
+                  "id": "A56.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: the shop is shut, the rent goes on"
+                },
+                {
+                  "id": "A56.L02",
+                  "kind": "cards",
+                  "title": "Cards: terms and formulas"
+                },
+                {
+                  "id": "A56.L03",
+                  "kind": "recognition",
+                  "title": "What is covered?"
+                },
+                {
+                  "id": "A56.L04",
+                  "kind": "practice",
+                  "title": "Rate, short sales and loss"
+                },
+                {
+                  "id": "A56.L05",
+                  "kind": "guided",
+                  "title": "Trend, net loss and period"
+                },
+                {
+                  "id": "A56.L06",
+                  "kind": "medium",
+                  "title": "Which months count?"
+                },
+                {
+                  "id": "A56.L07",
+                  "kind": "medium",
+                  "title": "Extra cost, savings and average"
+                },
+                {
+                  "id": "A56.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "A56.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "A56.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "What a loss of profit policy covers"
+                },
+                {
+                  "id": "c2",
+                  "title": "The rate of gross profit"
+                },
+                {
+                  "id": "c3",
+                  "title": "Standard turnover and short sales"
+                },
+                {
+                  "id": "c4",
+                  "title": "The indemnity period"
+                },
+                {
+                  "id": "c5",
+                  "title": "Increased cost of working"
+                },
+                {
+                  "id": "c6",
+                  "title": "Savings and the claim before average"
+                },
+                {
+                  "id": "c7",
+                  "title": "Annual turnover and average"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 16,
+                "handwritten": 5,
+                "templates": 24
+              }
+            }
+          ]
+        },
+        {
+          "id": "P06-M8",
+          "title": "Hire purchase and instalment sale",
+          "topics": [
+            {
+              "id": "A57",
+              "title": "Hire purchase: cash price, interest and the accounts of both parties",
+              "summary": "Splitting each instalment into interest and cash price, working back to a cash price that is not stated, and sharing interest when no rate is known. Then the entries: credit purchase, interest suspense and asset accrual in the buyer’s books, and sale and interest in the seller’s.",
+              "order": 1,
+              "levels": [
+                {
+                  "id": "A57.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: use it now, own it later"
+                },
+                {
+                  "id": "A57.L02",
+                  "kind": "cards",
+                  "title": "Cards: prices, interest and methods"
+                },
+                {
+                  "id": "A57.L03",
+                  "kind": "recognition",
+                  "title": "Know the agreement"
+                },
+                {
+                  "id": "A57.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "A57.L05",
+                  "kind": "guided",
+                  "title": "From year to year"
+                },
+                {
+                  "id": "A57.L06",
+                  "kind": "medium",
+                  "title": "Cash price and interest"
+                },
+                {
+                  "id": "A57.L07",
+                  "kind": "medium",
+                  "title": "Books of both parties"
+                },
+                {
+                  "id": "A57.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "A57.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "A57.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "The hire purchase agreement"
+                },
+                {
+                  "id": "c2",
+                  "title": "Interest in each instalment"
+                },
+                {
+                  "id": "c3",
+                  "title": "Cash price worked back"
+                },
+                {
+                  "id": "c4",
+                  "title": "Interest when no rate is given"
+                },
+                {
+                  "id": "c5",
+                  "title": "Buyer: credit purchase and suspense"
+                },
+                {
+                  "id": "c6",
+                  "title": "Buyer: asset accrual method"
+                },
+                {
+                  "id": "c7",
+                  "title": "The seller’s books"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 17,
+                "handwritten": 6,
+                "templates": 28
+              }
+            },
+            {
+              "id": "A58",
+              "title": "Repossession, hire purchase trading, and instalment sales",
+              "summary": "What both parties record when the buyer stops paying and the goods are taken back, in full or in part. Then the profit of a shop that sells many small articles on hire purchase, by the debtors system, the stock and debtors system and the final accounts method, and how an instalment sale differs.",
+              "order": 2,
+              "levels": [
+                {
+                  "id": "A58.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: when payments stop"
+                },
+                {
+                  "id": "A58.L02",
+                  "kind": "cards",
+                  "title": "Cards: goods taken back, loads and reserves"
+                },
+                {
+                  "id": "A58.L03",
+                  "kind": "recognition",
+                  "title": "Know the ideas"
+                },
+                {
+                  "id": "A58.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "A58.L05",
+                  "kind": "guided",
+                  "title": "Goods taken back, step by step"
+                },
+                {
+                  "id": "A58.L06",
+                  "kind": "medium",
+                  "title": "Trading on hire purchase"
+                },
+                {
+                  "id": "A58.L07",
+                  "kind": "medium",
+                  "title": "Repossession and instalment sales"
+                },
+                {
+                  "id": "A58.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "A58.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "A58.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Default and full repossession"
+                },
+                {
+                  "id": "c2",
+                  "title": "Goods repossessed in the seller’s books"
+                },
+                {
+                  "id": "c3",
+                  "title": "Partial repossession"
+                },
+                {
+                  "id": "c4",
+                  "title": "Hire purchase trading: debtors system"
+                },
+                {
+                  "id": "c5",
+                  "title": "Stock and debtors system"
+                },
+                {
+                  "id": "c6",
+                  "title": "Goods taken back in trading"
+                },
+                {
+                  "id": "c7",
+                  "title": "Instalment sale"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 18,
+                "handwritten": 6,
+                "templates": 26
+              }
+            }
+          ]
+        },
+        {
+          "id": "P06-M9",
+          "title": "Accounting standards",
+          "topics": [
+            {
+              "id": "A59",
+              "title": "GAAP, accounting standards and Ind AS; AS 1 on accounting policies",
+              "summary": "What GAAP and accounting standards are and who sets them in India, relief for small companies and other entities, convergence with IFRS, who applies Ind AS and since when, the three fundamental assumptions, how policies are chosen, disclosed and changed under AS 1 and AS 5, and the comparison with Ind AS.",
+              "order": 1,
+              "levels": [
+                {
+                  "id": "A59.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: the rules behind the figures"
+                },
+                {
+                  "id": "A59.L02",
+                  "kind": "cards",
+                  "title": "Cards: standards, Ind AS and AS 1"
+                },
+                {
+                  "id": "A59.L03",
+                  "kind": "recognition",
+                  "title": "Who, and which assumption?"
+                },
+                {
+                  "id": "A59.L04",
+                  "kind": "practice",
+                  "title": "First questions"
+                },
+                {
+                  "id": "A59.L05",
+                  "kind": "guided",
+                  "title": "Tests of size, and accrual, step by step"
+                },
+                {
+                  "id": "A59.L06",
+                  "kind": "medium",
+                  "title": "Choosing and changing policies"
+                },
+                {
+                  "id": "A59.L07",
+                  "kind": "medium",
+                  "title": "Which set of standards?"
+                },
+                {
+                  "id": "A59.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "A59.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "A59.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "GAAP, and who sets the standards"
+                },
+                {
+                  "id": "c2",
+                  "title": "Relief for small companies and entities"
+                },
+                {
+                  "id": "c3",
+                  "title": "Ind AS: convergence, not adoption"
+                },
+                {
+                  "id": "c4",
+                  "title": "Who applies Ind AS, and since when"
+                },
+                {
+                  "id": "c5",
+                  "title": "The three fundamental assumptions"
+                },
+                {
+                  "id": "c6",
+                  "title": "Choosing accounting policies"
+                },
+                {
+                  "id": "c7",
+                  "title": "Disclosing and changing policies"
+                },
+                {
+                  "id": "c8",
+                  "title": "Compared with Ind AS"
+                }
+              ],
+              "counts": {
+                "concepts": 8,
+                "cards": 19,
+                "handwritten": 5,
+                "templates": 22
+              }
+            },
+            {
+              "id": "A60",
+              "title": "AS 10: property, plant and equipment",
+              "summary": "What AS 10 covers and when an item is recognised, what goes into cost and what stays out, deferred payment and exchange, depreciation by parts, revaluation up and down through reserve and profit, the cost of dismantling and its changes, retirement and disposal, and the comparison with Ind AS 16.",
+              "order": 2,
+              "levels": [
+                {
+                  "id": "A60.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: from purchase to disposal"
+                },
+                {
+                  "id": "A60.L02",
+                  "kind": "cards",
+                  "title": "Cards: AS 10 point by point"
+                },
+                {
+                  "id": "A60.L03",
+                  "kind": "recognition",
+                  "title": "What is it, and is it cost?"
+                },
+                {
+                  "id": "A60.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "A60.L05",
+                  "kind": "guided",
+                  "title": "Cost step by step"
+                },
+                {
+                  "id": "A60.L06",
+                  "kind": "medium",
+                  "title": "Parts, estimates and disposal"
+                },
+                {
+                  "id": "A60.L07",
+                  "kind": "medium",
+                  "title": "Revaluation"
+                },
+                {
+                  "id": "A60.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "A60.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "A60.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "What AS 10 covers"
+                },
+                {
+                  "id": "c2",
+                  "title": "What goes into cost"
+                },
+                {
+                  "id": "c3",
+                  "title": "Deferred payment and exchange"
+                },
+                {
+                  "id": "c4",
+                  "title": "Parts and depreciation"
+                },
+                {
+                  "id": "c5",
+                  "title": "Revaluation up and down"
+                },
+                {
+                  "id": "c6",
+                  "title": "Dismantling and restoring the site"
+                },
+                {
+                  "id": "c7",
+                  "title": "Leaving the books, and Ind AS 16"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 18,
+                "handwritten": 5,
+                "templates": 25
+              }
+            },
+            {
+              "id": "A61",
+              "title": "AS 11: changes in foreign exchange rates",
+              "summary": "Which rate each item takes, exchange differences on debts within a year and across two, the option for long-term items under paragraph 46A, forward contracts that cover a debt and those held for trading, integral and non-integral foreign operations, and the comparison with Ind AS 21.",
+              "order": 3,
+              "levels": [
+                {
+                  "id": "A61.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: which rate, and where the difference goes"
+                },
+                {
+                  "id": "A61.L02",
+                  "kind": "cards",
+                  "title": "Cards: AS 11 point by point"
+                },
+                {
+                  "id": "A61.L03",
+                  "kind": "recognition",
+                  "title": "Which rate for which item?"
+                },
+                {
+                  "id": "A61.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "A61.L05",
+                  "kind": "guided",
+                  "title": "Debts and premiums step by step"
+                },
+                {
+                  "id": "A61.L06",
+                  "kind": "medium",
+                  "title": "Forward contracts"
+                },
+                {
+                  "id": "A61.L07",
+                  "kind": "medium",
+                  "title": "Stock, long-term loans and operations abroad"
+                },
+                {
+                  "id": "A61.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "A61.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "A61.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Monetary items and others"
+                },
+                {
+                  "id": "c2",
+                  "title": "Exchange differences on debts"
+                },
+                {
+                  "id": "c3",
+                  "title": "The option for long-term items"
+                },
+                {
+                  "id": "c4",
+                  "title": "Forward contracts that cover a debt"
+                },
+                {
+                  "id": "c5",
+                  "title": "Forward contracts for trading"
+                },
+                {
+                  "id": "c6",
+                  "title": "Foreign operations"
+                },
+                {
+                  "id": "c7",
+                  "title": "AS 11 beside Ind AS 21"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 17,
+                "handwritten": 5,
+                "templates": 24
+              }
+            },
+            {
+              "id": "A62",
+              "title": "AS 12: government grants",
+              "summary": "What a government grant is and when it is recorded, grants for depreciable assets by deduction and as deferred income, grants for expenses, for land and in kind, promoters’ contribution in capital reserve, the refund of a grant under each method, and the comparison with Ind AS 20.",
+              "order": 4,
+              "levels": [
+                {
+                  "id": "A62.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: from assurance to refund"
+                },
+                {
+                  "id": "A62.L02",
+                  "kind": "cards",
+                  "title": "Cards: AS 12 point by point"
+                },
+                {
+                  "id": "A62.L03",
+                  "kind": "recognition",
+                  "title": "What kind of grant is it?"
+                },
+                {
+                  "id": "A62.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "A62.L05",
+                  "kind": "guided",
+                  "title": "Two methods, step by step"
+                },
+                {
+                  "id": "A62.L06",
+                  "kind": "medium",
+                  "title": "Expenses and capital reserve"
+                },
+                {
+                  "id": "A62.L07",
+                  "kind": "medium",
+                  "title": "Assets and refunds"
+                },
+                {
+                  "id": "A62.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "A62.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "A62.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "What a grant is, and when to record it"
+                },
+                {
+                  "id": "c2",
+                  "title": "Asset grants: deduct from cost"
+                },
+                {
+                  "id": "c3",
+                  "title": "Asset grants: deferred income"
+                },
+                {
+                  "id": "c4",
+                  "title": "Grants for expenses, and gifts in kind"
+                },
+                {
+                  "id": "c5",
+                  "title": "Capital reserve"
+                },
+                {
+                  "id": "c6",
+                  "title": "When a grant has to be refunded"
+                },
+                {
+                  "id": "c7",
+                  "title": "AS 12 beside Ind AS 20"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 19,
+                "handwritten": 5,
+                "templates": 23
+              }
+            },
+            {
+              "id": "A63",
+              "title": "AS 16: borrowing costs",
+              "summary": "What borrowing costs are and which assets qualify, loans taken for one asset and income from idle money, general loans with the capitalisation rate and its limit, when capitalising starts, pauses and stops, the exchange loss that counts as borrowing cost, disclosure, and the comparison with Ind AS 23.",
+              "order": 5,
+              "levels": [
+                {
+                  "id": "A63.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: when interest joins the asset"
+                },
+                {
+                  "id": "A63.L02",
+                  "kind": "cards",
+                  "title": "Cards: AS 16 point by point"
+                },
+                {
+                  "id": "A63.L03",
+                  "kind": "recognition",
+                  "title": "Does it qualify?"
+                },
+                {
+                  "id": "A63.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "A63.L05",
+                  "kind": "guided",
+                  "title": "Loans and rates step by step"
+                },
+                {
+                  "id": "A63.L06",
+                  "kind": "medium",
+                  "title": "Start, pause and stop"
+                },
+                {
+                  "id": "A63.L07",
+                  "kind": "medium",
+                  "title": "How much to capitalise"
+                },
+                {
+                  "id": "A63.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "A63.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "A63.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Borrowing costs and qualifying assets"
+                },
+                {
+                  "id": "c2",
+                  "title": "A loan taken for one asset"
+                },
+                {
+                  "id": "c3",
+                  "title": "General loans and the rate"
+                },
+                {
+                  "id": "c4",
+                  "title": "When to start, pause and stop"
+                },
+                {
+                  "id": "c5",
+                  "title": "Exchange loss as borrowing cost"
+                },
+                {
+                  "id": "c6",
+                  "title": "Disclosure, and Ind AS 23"
+                }
+              ],
+              "counts": {
+                "concepts": 6,
+                "cards": 16,
+                "handwritten": 5,
+                "templates": 21
+              }
+            },
+            {
+              "id": "A64",
+              "title": "AS 22: taxes on income",
+              "summary": "Timing and permanent differences, current tax, deferred tax liabilities and assets, reasonable and virtual certainty, a changed rate, minimum tax and tax holidays, the exception for Pillar Two taxes notified in March 2026 with its disclosures, and the comparison with Ind AS 12.",
+              "order": 6,
+              "levels": [
+                {
+                  "id": "A64.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: the tax of this year and of later years"
+                },
+                {
+                  "id": "A64.L02",
+                  "kind": "cards",
+                  "title": "Cards: AS 22 point by point"
+                },
+                {
+                  "id": "A64.L03",
+                  "kind": "recognition",
+                  "title": "What kind of difference?"
+                },
+                {
+                  "id": "A64.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "A64.L05",
+                  "kind": "guided",
+                  "title": "Current and deferred tax step by step"
+                },
+                {
+                  "id": "A64.L06",
+                  "kind": "medium",
+                  "title": "Certainty, rates and balances"
+                },
+                {
+                  "id": "A64.L07",
+                  "kind": "medium",
+                  "title": "Tax expense and Pillar Two"
+                },
+                {
+                  "id": "A64.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "A64.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "A64.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Timing and permanent differences"
+                },
+                {
+                  "id": "c2",
+                  "title": "Current tax and tax expense"
+                },
+                {
+                  "id": "c3",
+                  "title": "Deferred tax liability and asset"
+                },
+                {
+                  "id": "c4",
+                  "title": "How sure future income must be"
+                },
+                {
+                  "id": "c5",
+                  "title": "Which rate, and a changed rate"
+                },
+                {
+                  "id": "c6",
+                  "title": "Minimum tax, tax holiday, presentation"
+                },
+                {
+                  "id": "c7",
+                  "title": "The Pillar Two exception"
+                },
+                {
+                  "id": "c8",
+                  "title": "Compared with Ind AS 12"
+                }
+              ],
+              "counts": {
+                "concepts": 8,
+                "cards": 19,
+                "handwritten": 5,
+                "templates": 22
+              }
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "P07",
