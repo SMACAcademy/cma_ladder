@@ -46,7 +46,7 @@ const checks: WrittenQuestion[] = [
       ['50,000', 'Took the limit on debts or on the number of shares.', 'The limit on money allows only 40,000.', 'key'],
       ['70,000', 'Left out the transfer to Capital Redemption Reserve and the other limits.', 'All three limits have to be met.'],
       '40,000',
-      ['47,500', 'Added shares to the old limit at the full price.', 'The three limits have to be worked again.'],
+      ['33,000', 'Took the repayment out of capital and free reserves.', 'Paying a debt lowers cash and debts. Capital and free reserves stay at ₹ 40,00,000.'],
     ],
   },
   {
@@ -84,7 +84,7 @@ const lesson: LessonBlock[] = [
       '- It is complete within a year of the resolution, and a new offer may follow only a year after the last one closed.',
       '- The shares are destroyed within 7 days of completion, and a return is filed within 30 days.',
       '- For 6 months the company issues no more shares of the same kind, except bonus shares and shares due under existing obligations such as options.',
-      'Section 70 bars a buy-back through a subsidiary, and during a default on deposits, debentures, preference shares, dividends or term loans. After the default is made good, three years have to pass.',
+      'Section 70 bars a buy-back through a subsidiary, and during a default on deposits, debentures, preference shares, dividends or term loans. After the default is made good, three years have to pass. The bar also covers a company that has not complied with the law on its annual return, on dividends or on its financial statements (sections 92, 123, 127 and 129).',
     ].join('\n'),
   },
   {
@@ -145,10 +145,10 @@ const lesson: LessonBlock[] = [
       '**After the buy-back**',
       'Share capital, cash, and premium or free reserves are lower. The new reserve appears in the note on Reserves and Surplus. If investments were sold to raise the cash, their profit or loss goes to the Statement of Profit and Loss and so changes the free reserves. The buy-back itself makes no profit or loss.',
       '',
-      'Capital Redemption Reserve may be used for one thing only: to pay up fully paid bonus shares.',
+      'Capital Redemption Reserve may be used for one thing only: to pay up fully paid bonus shares. If debentures are issued to pay for a buy-back, they bring in cash but no share capital. On the usual reading the whole face value is still transferred.',
       '',
       '**Tax**',
-      'The company pays no tax of its own on a buy-back. From 1 April 2026 a shareholder is taxed on the gain, as on a sale of the shares. So the entries above are complete.',
+      'The company pays no tax of its own on a buy-back. From 1 April 2026 a shareholder is taxed on the gain, as on a sale of the shares, and promoters pay an additional tax. So the entries above are complete.',
     ].join('\n'),
   },
   {
@@ -235,6 +235,7 @@ const written: WrittenQuestion[] = [
     conceptId: 'c6',
     difficulty: 'medium',
     text: 'A company buys back equity shares with a face value of ₹ 6,00,000 for ₹ 15,00,000. It issues debentures of ₹ 5,00,000 and preference shares of ₹ 2,00,000 at par for the purpose. The rest comes from free reserves. What goes to Capital Redemption Reserve?',
+    conventions: ['Only new share capital counts as replacing the capital paid back.'],
     hints: ['Which of the two issues adds to share capital?'],
     working: '₹ 6,00,000 − ₹ 2,00,000 = ₹ 4,00,000.',
     explanation: 'Preference shares are share capital. Debentures are debt, so they do not replace what has been paid back.',

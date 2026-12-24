@@ -13,6 +13,15 @@ describe('A68 topic pack', () => {
     expect(P.after).toEqual({ capital: 1_600_000, sp: 0, gr: 1_000_000 });
     expect(5_200_000 / (P.after.capital + P.after.sp + P.after.gr)).toBe(2);
     expect((4_000_000 - 4_500_000 / 2) / 35).toBe(50_000);
+    // The slip in the first question: the repayment of ₹ 7,00,000 taken out of the reserves.
+    expect(((4_000_000 - 700_000) * 0.25) / 25).toBe(33_000);
+    expect(JSON.stringify(P.pack.lesson)).toContain('33,000');
+  });
+
+  it('gives the basis for debentures, and names all the bars of section 70', () => {
+    const all = JSON.stringify(P.pack);
+    expect(all).toContain('Only new share capital counts as replacing the capital paid back.');
+    expect(all).toContain('sections 92, 123, 127 and 129');
   });
 
   it('the questions of the pack hold by hand', () => {

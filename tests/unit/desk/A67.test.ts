@@ -8,8 +8,8 @@ const unit = (n: number) => units.find((u) => u.id === `A67.d${n}`)!;
 const values = (s: DeskSheet) => Object.fromEntries(s.checkpoints.map((c) => [c.id, c.value]));
 
 describe('the written questions of A67', () => {
-  it('are numbered in order', () => expect(units.map((u) => u.id)).toEqual(['A67.d1', 'A67.d2', 'A67.d3', 'A67.d4']));
-  deskSuite(units, { noAccounts: ['A67.d3', 'A67.d4'] });
+  it('are numbered in order', () => expect(units.map((u) => u.id)).toEqual(['A67.d1', 'A67.d2', 'A67.d3', 'A67.d4', 'A67.d5', 'A67.d6']));
+  deskSuite(units, { theory: ['A67.d6'], noAccounts: ['A67.d3', 'A67.d4'] });
 });
 
 /** One question of each kind worked by hand from its printed figures, which are repeated in the first lines. */
@@ -34,6 +34,16 @@ describe('worked by hand', () => {
     expect(s.prompt.tables!.map((t) => t.rows.map((r) => r.slice(1)))).toEqual([[['4,200', '59'], ['5,400', '64'], ['2,400', '71']], [['200'], ['145']]]);
     // 2,47,800 + 1,72,800 + 56,800; total 7,63,800 against 12,000 × 55.
     expect(values(s)).toEqual({ first: 477_400, second: 229_600, balance: 707_000, third: 56_800, lower: 103_800 });
+  });
+
+  it('from grant to expiry, with a cost taken back', () => {
+    const s = deskSheet(unit(5), 7);
+    expect(unit(5).marks).toBe(14);
+    expect(s.prompt.text).toMatch(/1 September 2025, 9,300 options were used/);
+    expect(s.prompt.tables!.map((t) => t.rows.map((r) => r[1]))).toEqual([['210', '150', '234'], ['25,900 expected to vest', '24,600 expected to vest', '12,800 vested']]);
+    // ₹ 60 an option; 25,900 × 60 ÷ 5; 24,600 × 36; 12,800 × 60 = 7,68,000; 9,300 × 200; 3,500 × 60.
+    expect(values(s)).toEqual({ first: 310_800, toDate: 885_600, second: 574_800, third: 117_600, premium: 1_860_000, expired: 210_000 });
+    expect(JSON.stringify(s.answer)).toContain('is taken back');
   });
 
   it('a purchase scheme', () => {

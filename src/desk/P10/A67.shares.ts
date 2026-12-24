@@ -34,7 +34,7 @@ function buildExercise(rng: Rng): DeskSheet | null {
   });
   return {
     prompt: {
-      text: `${company} had granted ${each} stock options to each of ${people} employees, with a fair value of ${inr(value)} an option on the grant date. The exercise price is ${inr(price)} for an equity share of ₹ 10. ${lost} employees left before the vesting date. The options of all the others vested on 31 March 2025, and their full cost had been charged by then.\n\nThe options could be used up to 31 March 2026. On 1 August 2025 ${firstPeople} employees used all their options, when the share price was ${inr(later)}. On 1 February 2026 another ${secondPeople} did so. The rest let their options expire.\n\nPass the journal entries for the year ended 31 March 2026, and prepare the Share Options Outstanding Account for that year.`,
+      text: `${company} had granted ${each} stock options to each of ${people} employees, with a fair value of ${inr(value)} an option on the grant date. The exercise price is ${inr(price)} for an equity share of ₹ 10. ${lost} employees left before the vesting date. The options of all the others vested on 31 March 2025, and their full cost had been charged by then.\n\nThe options could be used up to 31 March 2026. On 1 August 2025, ${firstPeople} employees used all their options, when the share price was ${inr(later)}. On 1 February 2026 another ${secondPeople} did so. The rest let their options expire.\n\nPass the journal entries for the year ended 31 March 2026, and prepare the Share Options Outstanding Account for that year.`,
     },
     conventions: ['The value of vested options that expire is moved to General Reserve.', 'Leave out tax.'],
     checkpoints: [
@@ -112,7 +112,7 @@ export const exerciseUnit = unitOf(2, 'Options used and options expired', 'Journ
     const each = grab(s, /granted (\d+) stock options/);
     const [value = NaN, price = NaN, face = NaN] = inText(s);
     const vested = (grab(s, /each of (\d+) employees/) - grab(s, /(\d+) employees left/)) * each;
-    const used = (grab(s, /2025 (\d+) employees used/) + grab(s, /another (\d+) did/)) * each;
+    const used = (grab(s, /2025, (\d+) employees used/) + grab(s, /another (\d+) did/)) * each;
     return agrees(s, { opening: vested * value, used, bank: used * price, premium: used * price + used * value - used * face, reserve: (vested - used) * value });
   },
 });

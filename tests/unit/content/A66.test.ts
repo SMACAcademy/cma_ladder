@@ -1,8 +1,8 @@
-import { describe } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { pack } from '@/content/A/A66.pack';
 import type { McqQuestion } from '@/content/types';
 import { templates } from '@/generators/A/A66';
-import { at, cap, rs, templateSuite } from './C01.suite';
+import { at, build, cap, rs, templateSuite } from './C01.suite';
 import { intermediateChecks } from './C22.kit';
 
 const WORDS = ['none', 'one', 'two', 'three', 'four', 'five', 'six'];
@@ -81,4 +81,19 @@ describe('A66 rights issue, bonus issue and sweat equity: templates', () => {
     },
   });
   intermediateChecks(templates, pack);
+
+  it('says that the company is unlisted, as listed ones follow other limits on sweat equity', () => {
+    for (let seed = 1; seed <= 30; seed++) expect(build<McqQuestion>(templates, 'A66.sweat-equity-allowed-in-a-year', seed).prompt.text).toContain('an unlisted company');
+  });
+
+  it('states the basis whenever a capital profit is among the reserves', () => {
+    let seen = 0;
+    for (let seed = 1; seed <= 100; seed++) {
+      const q = build<McqQuestion>(templates, 'A66.reserves-open-to-a-bonus', seed);
+      const listed = q.prompt.tables![0]!.rows.some((r) => r[0]!.startsWith('Capital Reserve'));
+      expect(q.conventions.some((c) => c.includes('capital profit'))).toBe(listed);
+      seen += Number(listed);
+    }
+    expect(seen).toBeGreaterThan(10);
+  });
 });

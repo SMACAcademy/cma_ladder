@@ -266,12 +266,14 @@ const RESERVES = [
   { label: 'General Reserve', use: 'free' },
   { label: 'Surplus in the Statement of Profit and Loss', use: 'free' },
   { label: 'Dividend Equalisation Reserve, not needed for any other purpose', use: 'free' },
+  { label: 'Capital Reserve, a profit received in cash', use: 'free' },
   { label: 'Securities Premium, received in cash', use: 'bonus' },
   { label: 'Capital Redemption Reserve', use: 'bonus' },
   { label: 'Revaluation Reserve', use: 'none' },
   { label: 'Debenture Redemption Reserve, for debentures not yet redeemed', use: 'none' },
 ] as const;
 const FULL_BONUS = 'fully paid bonus shares';
+const CAPITAL_PROFIT = 'A capital profit that has been received in cash is treated as a free reserve.';
 const largest = figureTemplate({
   id: 'A66.reserves-open-to-a-bonus',
   conceptId: 'c4',
@@ -288,6 +290,7 @@ const largest = figureTemplate({
     return {
       text: `${pickCompany(rng)} has these reserves. The articles and the members allow the largest use that the law permits. How much of the reserves can be used ${full ? `to pay up ${FULL_BONUS}` : 'to make its partly paid equity shares fully paid, without a payment by the holders'}?`,
       tables: [money(rng.shuffle(chosen).map((r) => [r.label, r.x] as const), ['Reserve', 'Amount'])],
+      ...(chosen.some((r) => r.label.startsWith('Capital Reserve')) ? { conventions: [CAPITAL_PROFIT] } : {}),
       hints: [full ? 'Section 63 names three sources.' : 'Two of the reserves may be used for fully paid bonus shares only.'],
       working: chosen.map((r) => ({ title: low(r.label), text: `${rupees(r.x)}: ${r.use === 'free' ? 'free, so it can be used' : r.use === 'none' ? 'not a free reserve' : full ? 'can be used' : 'only for fully paid bonus shares'}` })),
       explanation: full ? 'Free reserves, securities premium and capital redemption reserve may pay up new shares. A revaluation gain has not been realised, and a reserve tied to debentures is not free.' : 'Securities premium and capital redemption reserve may be used for new, fully paid bonus shares. For calls on shares already issued only free reserves are left.',
@@ -537,7 +540,7 @@ const yearly = figureTemplate({
     const answer = sweatEquityLimit(capital, 10, price);
     if (!whole(byCapital, (0.25 * capital) / 10)) return null;
     return {
-      text: `${pickCompany(rng)} has a paid-up equity capital of ${rupees(capital)} in shares of ${rupees(10)} each. It has never issued sweat equity shares. It wants to issue some this year at ${rupees(price)} a share. What is the largest number that the rules allow for the year?`,
+      text: `${pickCompany(rng)}, an unlisted company, has a paid-up equity capital of ${rupees(capital)} in shares of ${rupees(10)} each. It has never issued sweat equity shares. It wants to issue some this year at ${rupees(price)} a share. What is the largest number that the rules allow for the year?`,
       conventions: ['One crore is 1,00,00,000. The overall limit on all sweat equity shares is not reached.'],
       hints: ['The rules have two limits for a year and take the higher one.'],
       working: [

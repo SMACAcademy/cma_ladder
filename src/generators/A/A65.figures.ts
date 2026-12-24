@@ -742,8 +742,8 @@ const chargeable = figureTemplate({
         narrow
           ? err(of('every', 'wide'), 'Used the wider list.', 'This company may not charge preliminary expenses, or the costs and premium of debentures.', true)
           : err(of('every'), 'Used the narrower list.', 'This company may also charge preliminary expenses, and the costs and premium of debentures.', true),
-        err(all, 'Charged every item.', 'Dividends, trading losses and calls on partly paid shares are not on either list.'),
-        err(of('every', 'none'), 'Allowed an item that is on neither list.', 'Dividends, trading losses and calls on partly paid shares may not be met from it.'),
+        err(all, 'Charged every item.', 'Dividends, losses and calls on partly paid shares are not on either list.'),
+        err(of('every', 'none'), narrow ? 'Allowed an item that is on neither list.' : 'Used the narrower list, and allowed an item that is on neither list.', 'Dividends, losses and calls on partly paid shares may not be met from it.'),
         err(of('wide'), 'Left out the uses open to every company.', 'Both lists have them.'),
         err(answer - small.x, `Left out this item: ${small.label.charAt(0).toLowerCase()}${small.label.slice(1)}.`, 'It is on both lists.'),
       ],

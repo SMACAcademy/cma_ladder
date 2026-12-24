@@ -98,7 +98,7 @@ const ENTRY_FACTS: Fact[] = [
   fact('No Capital Redemption Reserve is needed for the part paid from the proceeds of new shares.', 'Capital Redemption Reserve is needed for the full face value even if new shares pay for all of it.', 'New share capital takes the place of the old, so the capital is kept whole.'),
   fact('The transfer to Capital Redemption Reserve equals the face value of shares bought back out of free reserves or securities premium.', 'The transfer to Capital Redemption Reserve equals the premium paid on shares bought back out of free reserves or securities premium.', 'The reserve takes the place of the share capital that is gone.'),
   fact('A transfer to Capital Redemption Reserve leaves the total of reserves unchanged.', 'A transfer to Capital Redemption Reserve lowers the total of reserves.', 'One reserve falls and another rises by the same sum.'),
-  fact('Money from debentures issued for a buy-back does not lower the transfer to Capital Redemption Reserve.', 'Money from debentures issued for a buy-back lowers the transfer to Capital Redemption Reserve.', 'Debentures are debt. They bring no share capital to replace what is gone.'),
+  fact('Money from debentures issued for a buy-back does not lower the transfer to Capital Redemption Reserve.', 'Money from debentures issued for a buy-back lowers the transfer to Capital Redemption Reserve.', 'On the usual reading only new share capital replaces what is gone. Debentures are debt.'),
   fact('A buy-back does not give rise to a profit or loss of the company.', 'A buy-back at a price above face value gives rise to a loss of the company for the year.', 'It is a dealing with owners. The premium is taken from reserves.'),
 ];
 const entryFacts = factTemplate({ id: 'A68.true-on-the-entries', conceptId: 'c6', difficulty: 'medium', about: 'the entries for a buy-back', facts: ENTRY_FACTS, hints: ['Lenders look to the capital. What keeps it whole after some of it has been paid back?'] });
@@ -116,7 +116,7 @@ const SCENES: Scene[] = [
     why: 'The Board alone may decide up to 10% of paid-up equity capital and free reserves: ₹ 10 lakh. Up to 25% the members decide.',
   },
   {
-    stem: 'A company bought back 20,000 equity shares of ₹ 10 each at ₹ 30. It paid ₹ 2,00,000 of the price from an issue of debentures and the rest from General Reserve. The accountant plans no transfer to Capital Redemption Reserve, as the debentures cover the face value. What is right?',
+    stem: 'A company bought back 20,000 equity shares of ₹ 10 each at ₹ 30. It paid ₹ 2,00,000 of the price from an issue of debentures and the rest from General Reserve. The accountant plans no transfer to Capital Redemption Reserve, as the debentures cover the face value. On the usual view that the reserve makes up for share capital paid back, what is right?',
     correct: '₹ 2,00,000 has to go to Capital Redemption Reserve',
     wrong: [
       err('No transfer is needed, as the debentures cover the face value', 'Took debt for new share capital.', 'Only new shares can replace share capital.', true),

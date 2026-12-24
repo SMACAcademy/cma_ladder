@@ -25,6 +25,13 @@ describe('A67 employee stock options: templates', () => {
         return (n * at(q, 'Fair value of an option on the grant date')) / y - (n * intrinsic) / y;
       },
       'A67.yearly-cost-without-changes': (q) => (perHead(q) / cap(q, /after (\d) years/)) * cap(q, /its (\d+) managers/),
+      'A67.first-year-cost-of-a-grant-within-the-year': (q) => {
+        const [day, month, year] = /On (\d+) (\w+) (\d{4})/.exec(q.prompt.text)!.slice(1) as [string, string, string];
+        const from = new Date(`${day} ${month} ${year} UTC`);
+        // Whole months from the grant to 1 April of a year.
+        const until = (y: number) => (y - from.getUTCFullYear()) * 12 + 3 - from.getUTCMonth();
+        return ((cap(q, /grants ([\d,]+) options/) - cap(q, /expects ([\d,]+) of the/)) * rs(q)[0]! * until(2025)) / until(2027);
+      },
       'A67.first-year-cost-with-expected-lapses': (q) => ((cap(q, /its (\d+) employees/) - cap(q, /year (\d+) employees leave/) - cap(q, /and (\d+) more/)) * perHead(q)) / 3,
       'A67.second-year-cost-after-a-new-estimate': (q) => {
         const [before, now] = [cap(q, /as (\d+) employees were/), cap(q, /expects (\d+) employees/)];

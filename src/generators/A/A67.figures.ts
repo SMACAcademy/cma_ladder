@@ -128,6 +128,50 @@ const perYear = figureTemplate({
   check: (q) => (grab(q, /grants ([\d,]+) options/) * grab(q, /each of its (\d+) managers/) * (amounts(q)[0] as number)) / grab(q, /after (\d) years/),
 });
 
+/** Grants within the year to 31 March 2025 that vest on 31 March 2027: months of this year, and months in all. */
+const STARTS = [
+  { on: '1 July 2024', months: 9, all: 33 },
+  { on: '1 October 2024', months: 6, all: 30 },
+  { on: '1 January 2025', months: 3, all: 27 },
+] as const;
+const midYear = figureTemplate({
+  id: 'A67.first-year-cost-of-a-grant-within-the-year',
+  conceptId: 'c3',
+  difficulty: 'medium',
+  format: RUPEES,
+  build(rng) {
+    const { on, months, all } = rng.pick(STARTS);
+    const lost = 20 * all * rng.int(1, 3);
+    const n = 20 * all * rng.int(8, 24);
+    const value = rng.int(15, 60);
+    const part = (options: number, m: number, of: number) => (options * value * m) / of;
+    const answer = part(n - lost, months, all);
+    return {
+      text: `On ${on} ${pickCompany(rng)} grants ${nos(n)} options to its staff. They vest on 31 March 2027 for those who are still in service. The fair value of an option on the grant date is ${rupees(value)}. The company expects ${nos(lost)} of the options to lapse before they vest. What is the employee cost of the year ended 31 March 2025?`,
+      conventions: [FAIR, 'The cost is spread evenly over the months of the vesting period.'],
+      hints: ['How many months are there from the grant to the vesting date?', 'How many of them fall into this year?'],
+      working: [
+        { title: 'Cost of the grant', text: `(${nos(n)} − ${nos(lost)}) × ${rupees(value)} = ${rupees((n - lost) * value)}` },
+        { title: 'Months', text: `${months} of ${all}` },
+        { title: 'This year', text: `${rupees((n - lost) * value)} × ${months} ÷ ${all} = ${rupees(answer)}` },
+      ],
+      explanation: `The staff began to earn the options on ${on}. By 31 March 2025 they had worked ${months} of the ${all} months.`,
+      answer,
+      errors: [
+        err(part(n - lost, 12, all), 'Charged a full year.', `Only ${months} months of this year come after the grant.`, true),
+        err(part(n - lost, months, 36), 'Counted the vesting period from the start of the year.', `It runs from the grant date, which makes ${all} months.`),
+        err(part(n - lost, 1, 3), 'Shared the cost equally between three years.', `The first of them has only ${months} months of the vesting period.`),
+        err(part(n, months, all), 'Counted the options that are expected to lapse.', 'Only options expected to vest are a cost.'),
+        err(part(n - 2 * lost, months, all), 'Deducted the expected lapses twice.', `${nos(lost)} is the number for the whole vesting period.`),
+      ],
+    };
+  },
+  check: (q) => {
+    const start = STARTS.find((s) => q.prompt.text.includes(s.on))!;
+    return ((grab(q, /grants ([\d,]+) options/) - grab(q, /expects ([\d,]+) of the/)) * (amounts(q)[0] as number) * start.months) / start.all;
+  },
+});
+
 /** A grant to `people`, `each` options, three years; how many left and are expected to leave as seen at each year end. */
 function pickGrant(rng: Rng) {
   const people = 20 * rng.int(6, 25);
@@ -556,6 +600,6 @@ const schemePremium = figureTemplate({
 
 export const figureTemplates: Template[] = [
   intrinsic, perYear, expired, scheme,
-  firstYear, secondYear, onExercise, afterFirst, gradedFirst, schemePremium,
+  midYear, firstYear, secondYear, onExercise, afterFirst, gradedFirst, schemePremium,
   twoBases, lastYear, wholeLife, gradedSecond,
 ].map(twoMarks);

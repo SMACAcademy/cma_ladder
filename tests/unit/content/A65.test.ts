@@ -1,8 +1,8 @@
-import { describe } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { pack } from '@/content/A/A65.pack';
 import type { McqQuestion } from '@/content/types';
 import { templates } from '@/generators/A/A65';
-import { at, cap, pc, rs, templateSuite } from './C01.suite';
+import { at, build, cap, pc, rs, templateSuite } from './C01.suite';
 import { intermediateChecks } from './C22.kit';
 
 /** The numbers of shares in the text, in order. */
@@ -96,4 +96,23 @@ describe('A65 issue of shares: templates', () => {
     },
   });
   intermediateChecks(templates, pack);
+
+  it('names both slips when the narrower list is used with an item that is on neither', () => {
+    const x = (t: string | undefined) => Number((t ?? '').replace(/[₹, ]/g, ''));
+    let seen = 0;
+    for (let seed = 1; seed <= 100; seed++) {
+      const q = build<McqQuestion>(templates, 'A65.charges-that-the-premium-can-bear', seed);
+      const wide = q.prompt.text.includes('does not belong');
+      const barred = q.prompt.tables![0]!.rows.filter((r) => /Dividend|sale of a machine|Final call/.test(r[0]!)).reduce((sum, r) => sum + x(r[1]), 0);
+      const figure = (id: string) => x(q.options.find((o) => o.id === id)!.text);
+      for (const e of q.errors) {
+        if (e.mistake === 'Allowed an item that is on neither list.') expect(figure(e.value)).toBe(figure(q.answer) + barred);
+        if (e.mistake.startsWith('Used the narrower list, and')) {
+          expect(wide).toBe(true);
+          seen += 1;
+        }
+      }
+    }
+    expect(seen).toBeGreaterThan(5);
+  });
 });

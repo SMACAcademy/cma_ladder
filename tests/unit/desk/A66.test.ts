@@ -8,8 +8,8 @@ const unit = (n: number) => units.find((u) => u.id === `A66.d${n}`)!;
 const values = (s: DeskSheet) => Object.fromEntries(s.checkpoints.map((c) => [c.id, c.value]));
 
 describe('the written questions of A66', () => {
-  it('are numbered in order', () => expect(units.map((u) => u.id)).toEqual(['A66.d1', 'A66.d2', 'A66.d3', 'A66.d4']));
-  deskSuite(units, { noAccounts: ['A66.d1', 'A66.d2', 'A66.d3', 'A66.d4'] });
+  it('are numbered in order', () => expect(units.map((u) => u.id)).toEqual(['A66.d1', 'A66.d2', 'A66.d3', 'A66.d4', 'A66.d5']));
+  deskSuite(units, { theory: ['A66.d5'], noAccounts: ['A66.d1', 'A66.d2', 'A66.d3', 'A66.d4'] });
 });
 
 /** One question of each kind worked by hand from its printed figures, which are repeated in the first lines. */
