@@ -2,8 +2,8 @@
 import type { Rng } from '../rng';
 
 const PLANTS = [
-  'Sagarika Mills', 'Hemavati Refiners', 'Devgiri Chemicals', 'Tilak Agro Works', 'Amrit Processors', 'Vindhya Extracts',
-  'Kalindi Naturals', 'Shiprav Industries', 'Panchganga Foods', 'Manas Oils', 'Raigad Minerals', 'Bhairavi Works',
+  'Sagarika Works', 'Hemavati Industries', 'Devgiri Industries', 'Tilak Works', 'Amrit Processors', 'Vindhya Products',
+  'Kalindi Enterprises', 'Shiprav Industries', 'Panchganga Products', 'Manas Processors', 'Raigad Enterprises', 'Bhairavi Works',
 ] as const;
 export const pickPlant = (rng: Rng): string => rng.pick(PLANTS);
 

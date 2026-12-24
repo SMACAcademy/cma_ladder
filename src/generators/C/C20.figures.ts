@@ -17,7 +17,7 @@ const whole = (...xs: number[]) => xs.every((x) => Number.isInteger(x) && x > 0)
 // ---------------------------------------------------------------- c2: physical measure
 
 const byWeight = figureTemplate({
-  id: 'C20.joint-cost-by-quantity',
+  id: 'C20.joint-cost-by-quantity', version: 2,
   conceptId: 'c2',
   difficulty: 'easy',
   format: RUPEES,
@@ -52,7 +52,7 @@ const byWeight = figureTemplate({
 });
 
 const byPoints = figureTemplate({
-  id: 'C20.joint-cost-by-points',
+  id: 'C20.joint-cost-by-points', version: 2,
   conceptId: 'c2',
   difficulty: 'medium',
   format: RUPEES,
@@ -93,7 +93,7 @@ const byPoints = figureTemplate({
 
 /** Two joint products sold at split-off, with the variable and the fixed part of the joint cost given apart. */
 const byContribution = figureTemplate({
-  id: 'C20.fixed-joint-cost-by-contribution',
+  id: 'C20.fixed-joint-cost-by-contribution', version: 2,
   conceptId: 'c2',
   difficulty: 'complex',
   format: RUPEES,
@@ -157,7 +157,7 @@ function twoSales(rng: Rng) {
 }
 
 const bySales = figureTemplate({
-  id: 'C20.joint-cost-by-sales-value',
+  id: 'C20.joint-cost-by-sales-value', version: 2,
   conceptId: 'c3',
   difficulty: 'easy',
   format: RUPEES,
@@ -193,7 +193,7 @@ const bySales = figureTemplate({
 });
 
 const closingStock = figureTemplate({
-  id: 'C20.closing-stock-of-a-joint-product',
+  id: 'C20.closing-stock-of-a-joint-product', version: 2,
   conceptId: 'c3',
   difficulty: 'complex',
   format: RUPEES,
@@ -241,7 +241,7 @@ const closingStock = figureTemplate({
 // ---------------------------------------------------------------- c4: net realisable value
 
 const nrvOne = figureTemplate({
-  id: 'C20.net-realisable-value',
+  id: 'C20.net-realisable-value', version: 2,
   conceptId: 'c4',
   difficulty: 'easy',
   format: RUPEES,
@@ -303,7 +303,7 @@ const readProducts = (q: Parameters<typeof val>[0]) => [1, 2, 3].map((c) => {
 });
 
 const nrvShare = figureTemplate({
-  id: 'C20.joint-cost-by-net-realisable-value',
+  id: 'C20.joint-cost-by-net-realisable-value', version: 2,
   conceptId: 'c4',
   difficulty: 'medium',
   format: RUPEES,
@@ -336,7 +336,7 @@ const nrvShare = figureTemplate({
 });
 
 const unitCost = figureTemplate({
-  id: 'C20.unit-cost-with-later-processing',
+  id: 'C20.unit-cost-with-later-processing', version: 2,
   conceptId: 'c4',
   difficulty: 'complex',
   format: RUPEES,
@@ -395,7 +395,7 @@ function evenMargin(rng: Rng) {
 }
 
 const marginRate = figureTemplate({
-  id: 'C20.constant-gross-margin-rate',
+  id: 'C20.constant-gross-margin-rate', version: 2,
   conceptId: 'c5',
   difficulty: 'medium',
   format: PERCENT,
@@ -434,7 +434,7 @@ const marginRate = figureTemplate({
 });
 
 const marginShare = figureTemplate({
-  id: 'C20.joint-cost-by-constant-margin',
+  id: 'C20.joint-cost-by-constant-margin', version: 2,
   conceptId: 'c5',
   difficulty: 'complex',
   format: RUPEES,
@@ -471,7 +471,7 @@ const marginShare = figureTemplate({
 // ---------------------------------------------------------------- c6: by-products
 
 const netJoint = figureTemplate({
-  id: 'C20.joint-cost-after-by-product',
+  id: 'C20.joint-cost-after-by-product', version: 2,
   conceptId: 'c6',
   difficulty: 'easy',
   format: RUPEES,
@@ -507,7 +507,7 @@ const netJoint = figureTemplate({
 });
 
 const afterByProduct = figureTemplate({
-  id: 'C20.joint-cost-share-after-by-product',
+  id: 'C20.joint-cost-share-after-by-product', version: 2,
   conceptId: 'c6',
   difficulty: 'medium',
   format: RUPEES,
@@ -546,7 +546,7 @@ const afterByProduct = figureTemplate({
 // ---------------------------------------------------------------- c7: reverse cost
 
 const reverse = figureTemplate({
-  id: 'C20.by-product-by-reverse-cost',
+  id: 'C20.by-product-by-reverse-cost', version: 2,
   conceptId: 'c7',
   difficulty: 'medium',
   format: RUPEES,
@@ -583,7 +583,7 @@ const reverse = figureTemplate({
 });
 
 const reverseMain = figureTemplate({
-  id: 'C20.main-product-after-reverse-cost',
+  id: 'C20.main-product-after-reverse-cost', version: 2,
   conceptId: 'c7',
   difficulty: 'complex',
   format: RUPEES,
@@ -637,7 +637,7 @@ const reverseMain = figureTemplate({
 // ---------------------------------------------------------------- c8: sell now or process further
 
 const furtherOne = figureTemplate({
-  id: 'C20.gain-from-further-processing',
+  id: 'C20.gain-from-further-processing', version: 2,
   conceptId: 'c8',
   difficulty: 'easy',
   format: RUPEES,
@@ -676,7 +676,7 @@ const furtherOne = figureTemplate({
 });
 
 const leastPrice = figureTemplate({
-  id: 'C20.least-price-after-processing',
+  id: 'C20.least-price-after-processing', version: 2,
   conceptId: 'c8',
   difficulty: 'medium',
   format: RUPEES,
@@ -715,7 +715,7 @@ const leastPrice = figureTemplate({
 });
 
 const bestPlan = figureTemplate({
-  id: 'C20.profit-from-the-best-plan',
+  id: 'C20.profit-from-the-best-plan', version: 2,
   conceptId: 'c8',
   difficulty: 'complex',
   format: RUPEES,
@@ -764,7 +764,7 @@ const bestPlan = figureTemplate({
 });
 
 const jointFromProfit = figureTemplate({
-  id: 'C20.joint-cost-from-overall-profit',
+  id: 'C20.joint-cost-from-overall-profit', version: 2,
   conceptId: 'c7',
   difficulty: 'medium',
   format: RUPEES,
