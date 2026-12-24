@@ -1,6 +1,6 @@
 import { Fragment } from 'react';
 import type { RichText, Table } from '@/content/types';
-import { boldRuns } from './inline';
+import { boldRuns, keepRupees } from './inline';
 
 /** One line of learner text: `**bold**` only, rendered as React text (never as HTML). */
 export function InlineText({ text }: { text: string }) {
@@ -9,10 +9,10 @@ export function InlineText({ text }: { text: string }) {
       {boldRuns(text).map((run, i) =>
         run.bold ? (
           <strong key={i} className="font-semibold">
-            {run.text}
+            {keepRupees(run.text)}
           </strong>
         ) : (
-          <Fragment key={i}>{run.text}</Fragment>
+          <Fragment key={i}>{keepRupees(run.text)}</Fragment>
         ),
       )}
     </>

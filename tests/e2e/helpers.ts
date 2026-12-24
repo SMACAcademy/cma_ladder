@@ -23,6 +23,9 @@ export function outlineTopicIds(courseId: string): string[] {
   return (outline().courses.find((c) => c.id === courseId)?.units ?? []).flatMap((u) => u.topics.map((t) => t.id));
 }
 
+/** How many papers have at least one written topic. */
+export const papersWithTopics = (): number => outline().courses.filter((c) => c.units.some((u) => u.topics.length > 0)).length;
+
 /** A paper's title, as the syllabus names it. */
 export function courseTitle(courseId: string): string {
   const course = outline().courses.find((c) => c.id === courseId);
