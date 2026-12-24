@@ -73,8 +73,8 @@ function build(rng: Rng): DeskSheet | null {
       rupeeCheck('film', 'Relevant cost of the film', film, 'Two other uses are open. Which one is worth more to the firm?'),
       rupeeCheck('welders', 'Relevant cost of the welders', welders, 'Only the hours taken from gates cost anything. Look at what those hours would earn.'),
       rupeeCheck('cost', 'Relevant cost of the contract', cost, 'Add the eight lines, each put right by its fact.', (o) => cost - film - welders + (o.film ?? 0) + (o.welders ?? 0)),
-      rupeeCheck('gain', 'Change in profit (size only)', gain, 'Set the price offered against the relevant cost.', (o) => Math.abs(price - (o.cost ?? 0))),
-      rupeeCheck('after', 'Change in profit with the longer hours (size only)', Math.abs(after), 'Each further hour is lost to gates.', (o) => Math.abs(price - (o.cost ?? 0) - over * earn)),
+      rupeeCheck('gain', 'Rise or fall in profit: the amount, without a sign', gain, 'Set the price offered against the relevant cost.', (o) => Math.abs(price - (o.cost ?? 0))),
+      rupeeCheck('after', 'Rise or fall in profit with the longer hours: the amount, without a sign', Math.abs(after), 'Each further hour is lost to gates.', (o) => Math.abs(price - (o.cost ?? 0) - over * earn)),
       rupeeCheck('safe', 'Lowest price with the longer hours', safe, 'Relevant cost, with the further hours in it.', (o) => (o.cost ?? 0) + over * earn),
     ],
     answer: [

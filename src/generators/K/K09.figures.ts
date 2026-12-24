@@ -201,6 +201,8 @@ const moved = figureTemplate({
     const [t, wage] = [rng.int(2, 5), 10 * rng.int(8, 20)];
     const [need, idle] = [rng.step(300, 700, 20), rng.step(60, 200, 20)];
     const rest = need - idle;
+    // The hours moved are those of whole units of the product.
+    if (rest % t !== 0) return null;
     const net = 10 * rng.int(4, 16);
     const before = wage + net;
     const [material, other] = [10 * rng.int(15, 50), 10 * rng.int(3, 12)];
@@ -636,8 +638,8 @@ const moreHours = figureTemplate({
     const errors = mix(rng, answer, [
       err(more, 'Gave the extra hours, not all the hours of the job.', 'The question asks how many hours the job may take in all.'),
       err(taken + more, 'Forgot the idle hours.', 'The first hours of the job are idle ones, and they cost nothing.'),
-      err(spare + Math.floor((price - other) / wage), 'Valued an hour at the wage.', 'The wage is paid in any case. An hour moved loses what it would earn.'),
-      err(spare + Math.floor((price - other) / (earn + wage)), 'Added the wage to the earnings lost.', 'The earnings are before wages, so the wage is in them already.'),
+      err(spare + Math.round((price - other) / wage), 'Valued an hour at the wage.', 'The wage is paid in any case. An hour moved loses what it would earn.'),
+      err(spare + Math.round((price - other) / (earn + wage)), 'Added the wage to the earnings lost.', 'The earnings are before wages, so the wage is in them already.'),
       err(taken + more - spare, 'Took the idle hours off twice.', 'They are added to the hours that the gain can pay for.'),
     ]);
     if (errors === null) return null;

@@ -72,6 +72,15 @@ describe('the written questions of K09 hold together', () => {
       const spare = seats * v(s).buses! - near(s, /bring ([\d,]+)/);
       expect(asked).toBeGreaterThan(spare);
       expect(asked).toBeLessThanOrEqual(seats + spare);
+      // Filling the free seats alone would be better still, so the question rules it out.
+      expect(spare).toBeGreaterThanOrEqual(2);
+      expect(s.prompt.text).toContain('all of them travel or none');
+      const least = /ask for at least ₹ ([\d,]+) a head/.exec(text(s))?.[1];
+      if (least !== undefined) {
+        const head = Number(least.replace(/,/g, ''));
+        expect(head * asked).toBeGreaterThanOrEqual(v(s).one!);
+        expect((head - 1) * asked).toBeLessThan(v(s).one!);
+      }
       source.add(/(Take the bus|Hire the bus)/.exec(text(s))![1]!);
       agree.add(String(asked >= v(s).heads!));
       // The manager's sum is above the offer.

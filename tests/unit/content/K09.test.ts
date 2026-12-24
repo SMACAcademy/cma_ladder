@@ -40,6 +40,7 @@ describe('K09 relevant costs: templates', () => {
       'K09.hours-taken-from-other-work': (q) => {
         const row = q.prompt.tables![0]!.rows.find((r) => r[0]!.startsWith('Skilled'))!;
         const [t, wage] = [...row[0]!.matchAll(/[\d,]+/g)].slice(-2).map((m) => n(m[0])) as [number, number];
+        expect((cap(q, /needs ([\d,]+) hours/) - cap(q, /Only ([\d,]+)/)) % t).toBe(0);
         const net = at(q, 'Selling price') - at(q, 'Material') - at(q, 'Other variable cost') - n(row[1]);
         // Contribution after wages, with the wages put back.
         return (cap(q, /needs ([\d,]+) hours/) - cap(q, /Only ([\d,]+)/)) * (net / t + wage);

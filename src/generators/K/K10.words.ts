@@ -73,7 +73,7 @@ const OUTSIDE: Fact[] = [
   fact('A contract for a service should say what quality is due and what happens if it is not met.', 'A contract for a service need only state the fee, as quality is the contractor’s affair.', 'The firm’s own customers feel a poor service, so the standard and the penalty must be fixed.'),
   fact('Watching the contractor costs money, and this cost belongs in the comparison.', 'Watching the contractor costs the firm nothing, as the fee covers it.', 'Checking bills and quality is the firm’s own work and has to be paid for.'),
   fact('Handing over a service can turn a fixed cost into one that moves with use.', 'Handing over a service always turns a variable cost into a fixed one.', 'A fee for each delivery or each test falls when there is less work.'),
-  fact('Space or staff set free by outsourcing has a value only if there is another use for it.', 'Space or staff set free by outsourcing always counts as a saving.', 'An empty room for which the rent goes on saves nothing.'),
+  fact('Space set free by outsourcing has a value only if it can be put to use or given up.', 'Space set free by outsourcing always counts as a saving.', 'An empty room for which the rent goes on saves nothing.'),
   fact('A contract that can be ended early without a charge is worth more to the firm than a rigid one.', 'A contract that can be ended early without a charge is worth no more to the firm than a rigid one.', 'If the work falls away or is done badly, the firm can change its mind.'),
   fact('An own unit in another country is not outsourcing, since the firm still does the work.', 'An own unit in another country is outsourcing, since the work leaves the country.', 'Outsourcing is about who does the work, not where.'),
   fact('Insourcing pays if the contractor’s charge is above all the cost that own work would add.', 'Insourcing pays if the contractor’s charge is above the variable cost of own work.', 'Own work may also need machines, supervision and space, and they count too.'),
@@ -91,7 +91,7 @@ const ORDERS: Fact[] = [
   fact('Commission that is not paid on a special order is left out of its cost.', 'Commission is charged to a special order at the usual rate, paid or not.', 'Only a cost that the order causes belongs to it.'),
   fact('The lowest price for an order depends on how full the factory is when it arrives.', 'The lowest price for an order is the same in a busy and in a quiet month.', 'In a busy month it has to make good the work that is pushed out.'),
   fact('A buyer who may give more orders later can be a reason to accept a small gain today.', 'A buyer who may give more orders later is no reason to accept a small gain today.', 'Later orders have a value, though it should be stated as a hope and not as a figure.'),
-  fact('Overtime for an order is worth paying if it costs less than the work that would be pushed out.', 'Overtime for an order is not worth paying, as the hourly rate is higher.', 'What counts is the cheaper way of finding the hours.'),
+  fact('Overtime is the better way to find hours for an order if it costs less than the work that would be pushed out.', 'Overtime is never the better way to find hours for an order, as its hourly rate is higher.', 'What counts is what an hour costs in each way.'),
 ];
 
 const advice: Scene[] = [
@@ -136,7 +136,7 @@ const advice: Scene[] = [
     why: 'The order adds little for each unit. A few usual sales lost, at the full contribution, would undo it.',
   },
   {
-    stem: 'A firm is short of 600 press hours. It can buy part G at ₹ 12 more than its variable cost, and G takes 3 hours. Or it can give up a product that earns ₹ 5 an hour. The manager picks the product, “because ₹ 5 is less than ₹ 12”. What is right?',
+    stem: 'A firm is short of 600 press hours. It can buy part G at ₹ 12 more than its variable cost, and G takes 3 hours. It needs 400 of part G a month. Or it can give up a product that earns ₹ 5 an hour. The manager picks the product, “because ₹ 5 is less than ₹ 12”. What is right?',
     correct: 'Buy part G, as an hour then costs only ₹ 4',
     wrong: [
       err('Give up the product, as ₹ 5 is less than ₹ 12', 'Compared a figure for an hour with one for a unit.', 'The ₹ 12 frees three hours, so an hour costs ₹ 4.', true),

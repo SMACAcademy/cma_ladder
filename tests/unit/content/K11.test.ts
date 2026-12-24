@@ -43,9 +43,9 @@ describe('K11 shut down, sell or process further, and product mix: templates', (
         return stay > go ? `Close for the season: better by ${inr(stay - go)}` : `Close for good: better by ${inr(go - stay)}`;
       },
       'K11.price-below-which-closing-is-cheaper': (q) => {
-        const [v, fixed, saved, once] = rs(q) as [number, number, number, number];
+        const [v, fixed, saved, once, later] = rs(q) as [number, number, number, number, number];
         const [u, p] = [cap(q, /sell ([\d,]+) units/), n(answerOf(q))];
-        expect(u * (p - v) - fixed).toBe(-(fixed - saved) - once);
+        expect(u * (p - v) - fixed).toBe(-(fixed - saved) - once - later);
         return p;
       },
       'K11.months-after-which-closing-pays': (q) => {
@@ -131,6 +131,7 @@ describe('K11 shut down, sell or process further, and product mix: templates', (
       'K11.lost-sales-that-undo-a-closure': (q) => {
         const [c, own, rent, , , other] = rs(q) as [number, number, number, number, number, number];
         const share = Number.parseFloat(answerOf(q));
+        for (const o of q.options) expect(o.text).toMatch(/^\d+%$/);
         expect((other * (100 - share)) / 100 + rent).toBeCloseTo(other + c - own, 4);
         return share;
       },

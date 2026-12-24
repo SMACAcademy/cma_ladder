@@ -37,7 +37,7 @@ function build(rng: Rng): DeskSheet | null {
         `- The lamp holder, which goes into all lamps of the firm, can be bought. It takes ${t} machine hours, costs ${inr(part)} in variable cost to make and ${inr(part + t * rateBuy)} to buy. The supplier can send up to ${num(limit)} in the month.`,
         `- Fewer table lamps can be made. The firm sells ${num(usual)} of them a month. Each takes ${u} hours and earns a contribution of ${inr(u * rateUse)}.`,
         '',
-        `The hotels would also accept a smaller lot of ${num(lot)} lamps at the same price.`,
+        `The hotels would also accept a smaller lot of ${num(lot)} lamps at the same price, but no other number.`,
         '',
         '(a) What does it cost to find the hours for the whole order in the cheapest way? How many table lamps are given up?',
         '(b) What does the whole order add to profit, and what does the smaller lot add? Advise the firm.',

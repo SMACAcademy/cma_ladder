@@ -24,13 +24,20 @@ function build(rng: Rng): DeskSheet | null {
   const least = Math.min(work, close);
   const months = 6 * rng.int(4, 8);
   const [leave, need] = [10 * K * rng.int(6, 20), 500 * rng.int(24, 60)];
-  const earn = need + 500 * rng.pick([-1, 1]) * rng.int(2, 9);
+  // Holding on needs a wide lead: the builder pays now, and the works earns years later.
+  const earn = need + (rng.bool() ? 500 * rng.int(10, 32) : -500 * rng.int(2, 9));
   const [hold, end] = [months * earn - least, months * need - least];
   const sale = end + leave;
   if (hold <= 0 || end < 60 * K || Math.abs(hold - end) < 20 * K) return null;
   const wait = work < close;
   const stay = hold > end;
   const best = wait ? 'work on' : 'close until trade is better';
+  // Interest is left out of the sums, so the answer must be the same with it, at 1% a month.
+  const today = (month: number) => 1 / 1.01 ** month;
+  const row = (n: number) => (1 - today(n)) / 0.01;
+  const [workNow, closeNow] = [open * row(slump), closed * row(slump) + shut + start * today(slump)];
+  const holdNow = earn * row(months) * today(slump) - Math.min(workNow, closeNow);
+  if (workNow < closeNow !== wait || holdNow > end !== stay) return null;
 
   return {
     prompt: {
@@ -41,17 +48,17 @@ function build(rng: Rng): DeskSheet | null {
         '',
         '1. Work on through the slump.',
         `2. Close until trade is better. Fixed cost falls to ${inr(goes)} a month, but guards cost ${inr(guard)} a month. It costs ${inr(shut)} to close the kiln and ${inr(start)} to heat it again.`,
-        `3. Close for good now. A builder would pay ${inr(sale)} for the land rights and the plant. The workers would be paid ${inr(leave)} for leaving. All other cost would end.`,
+        `3. Close for good now. A builder would pay ${inr(sale)} for the land rights and the plant. The workers would be paid ${inr(leave)} for leaving. All other cost would end. The offer holds only now.`,
         '',
         `After the slump the works should earn ${inr(earn)} a month, after all its cost.`,
         '',
         '(a) What does the firm lose over the slump if it works on, and if it closes until trade is better?',
         '(b) After how many months of slump do these two cost the same? What does that say about the choice?',
-        '(c) Compare the better of the two with closing for good. Advise the owner.',
+        '(c) Compare the better of the two with closing for good. Advise the owner. Which way would interest move the answer?',
         '(d) How much must the works earn in a month after the slump for it to be right to hold on? Name one point about the workers or the kiln that bears on the choice.',
       ].join('\n'),
     },
-    conventions: ['Interest is left out.', 'No pay for leaving is due when the lease ends.'],
+    conventions: ['Leave interest out of the sums.', 'No pay for leaving is due when the lease ends.'],
     checkpoints: [
       rupeeCheck('work', 'Loss over the slump if the works stays open', work, 'Fixed cost of a month, less contribution, times the months.'),
       rupeeCheck('close', 'Loss over the slump if it closes for the time', close, 'Cost that goes on, guards, and the two sums for the kiln.'),
@@ -71,7 +78,7 @@ function build(rng: Rng): DeskSheet | null {
         ])],
       },
       { text: `**(b) Months at which both are equal**\nA closed month saves ${inr(open)} − ${inr(closed)} = ${inr(save)}. ${inr(shut + start)} ÷ ${inr(save)} = **${turn} months**.\nThe owner expects ${slump}. ${wait ? `The slump is too short to earn back the cost of closing, so the works should **work on**.` : `The slump is long enough, so the works should **close until trade is better**.`} If the slump lasted ${wait ? 'longer' : 'less'} than ${turn} months, the answer would change.` },
-      { text: `**(c) Hold on or close for good**\nHold on: ${months} × ${inr(earn)} − ${inr(least)} = **${inr(hold)}**.\nClose for good: ${inr(sale)} − ${inr(leave)} = **${inr(end)}**.\n${stay ? `The owner should hold on and ${best}. This is better by ${inr(hold - end)}.` : `The owner should close for good. This is better by ${inr(end - hold)}.`}` },
+      { text: `**(c) Hold on or close for good**\nHold on: ${months} × ${inr(earn)} − ${inr(least)} = **${inr(hold)}**.\nClose for good: ${inr(sale)} − ${inr(leave)} = **${inr(end)}**.\n${stay ? `The owner should hold on and ${best}. This is better by ${inr(hold - end)}. Interest speaks for closing, as the builder pays now and the works earns years later. It makes the lead smaller, but at 1% a month the owner should still hold on.` : `The owner should close for good. This is better by ${inr(end - hold)}. Interest also speaks for closing, as the builder pays now and the works earns years later. It makes the lead larger.`}` },
       { text: `**(d) Earnings needed**\n(${inr(end)} + ${inr(least)}) ÷ ${months} = **${inr(need)}** a month. The forecast is ${inr(earn)}. ${stay ? `The works can bear a fall of ${inr(earn - need)} a month in this forecast.` : `The forecast would have to rise by ${inr(need - earn)} a month.`}\nA kiln that stands cold can crack, and trained burners may find other work, so a closed works may not open again on the day that trade picks up. ${stay && !wait ? 'The owner should keep a few skilled burners on, so that the works can start again quickly.' : 'This speaks against closing for a time.'}` },
     ],
     guide: [
@@ -79,7 +86,7 @@ function build(rng: Rng): DeskSheet | null {
       step(1, `Closing for the time costs ${inr(close)}, with guards and kiln`),
       step(1, `Equal at ${turn} months, set against the ${slump} expected`),
       step(1, `Holding on brings ${inr(hold)} to the end of the lease`),
-      step(1, `Closing for good brings ${inr(end)}, and advice that follows`),
+      step(1, `Closing for good brings ${inr(end)}, advice that follows, and interest that speaks for closing`),
       step(1, `Earnings of ${inr(need)} a month needed`),
       step(1, 'A point about workers or kiln that fits the case'),
     ],

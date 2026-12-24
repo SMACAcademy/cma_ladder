@@ -123,14 +123,14 @@ const lesson: LessonBlock[] = [
     type: 'example',
     title: 'Worked example: all year, for the season, or never again',
     md: [
-      `Himkan Kulfi earns a contribution of ${r(KULFI.good)} in each of 7 good months and ${r(KULFI.slack)} in each of 5 slack ones. Fixed cost is ${r(KULFI.fixedAll)} a year. If the works closes in the slack months it is ${r(KULFI.fixedSeason)}, and starting again costs ${r(KULFI.restart)}. The owner will retire in ${KULFI.years} years. The plant would then bring ${r(KULFI.saleLater)}. Today it would bring ${r(KULFI.saleNow)}, but the workers would have to be paid ${r(KULFI.leave)} for leaving.`,
+      `Himkan Kulfi earns a contribution of ${r(KULFI.good)} in each of 7 good months and ${r(KULFI.slack)} in each of 5 slack ones. Fixed cost is ${r(KULFI.fixedAll)} a year. If the works closes in the slack months it is ${r(KULFI.fixedSeason)}, and starting again costs ${r(KULFI.restart)}. The owner will retire in ${KULFI.years} years. The plant would then bring ${r(KULFI.saleLater)}. Today it would bring ${r(KULFI.saleNow)}, but the workers would have to be paid ${r(KULFI.leave)} for leaving. At the end of ${KULFI.years} years nothing is due to them. Interest is left out.`,
       '',
       `- **Open all year:** ${r(ALL_YEAR)} a year.`,
       `- **Closed in the slack months:** 7 × ${r(KULFI.good)} − ${r(KULFI.fixedSeason)} − ${r(KULFI.restart)} = ${r(SEASON)} a year. This is the better way to run it.`,
       `- Over ${KULFI.years} years, with the plant sold at the end: ${KULFI.years} × ${r(SEASON)} + ${r(KULFI.saleLater)} = **${r(SEASON_TOTAL)}**.`,
       `- **Closed for good today:** ${r(KULFI.saleNow)} − ${r(KULFI.leave)} = **${r(FOR_GOOD)}**.`,
       '',
-      `Work the seasons. The lead is ${r(SEASON_TOTAL - FOR_GOOD)}, spread over 21 good months: ${r(MONTH_MAY_FALL)} a month. If a good month brought 10% less than expected, the two would be equal. That is not much, so the forecast for the summer needs care.`,
+      `Work the seasons. The lead is ${r(SEASON_TOTAL - FOR_GOOD)}, spread over 21 good months: ${r(MONTH_MAY_FALL)} a month. If a good month brought 10% less than expected, the two would be equal. That is not much, so the forecast for the summer needs care. Interest would also make the lead smaller, because the sale today brings its money at once.`,
     ].join('\n'),
   },
   {

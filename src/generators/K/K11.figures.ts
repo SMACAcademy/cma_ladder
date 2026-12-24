@@ -5,9 +5,9 @@
  */
 import { table } from '@/content/rich';
 import type { Template } from '../api';
-import { COUNT, PERCENT, RUPEES, amounts, computedTextTemplate, count, err, figureTemplate, grab, percents, rupees, sum, val } from '../C/costing.shared';
+import { COUNT, RUPEES, amounts, computedTextTemplate, count, err, figureTemplate, grab, percents, rupees, sum, val } from '../C/costing.shared';
 import { signedErrors, twoMarks } from '../C/C22.shared';
-import { PROFIT_FLIP, mix, pickFirm, profitMoves } from './K09.shared';
+import { PROFIT_FLIP, WHOLE_PERCENT, mix, pickFirm, profitMoves } from './K09.shared';
 
 const digits = (s: string) => Number(s.replace(/[^\d]/g, ''));
 const K = 1000;
@@ -192,24 +192,26 @@ const floor = figureTemplate({
   build(rng) {
     const f = pickFirm(rng);
     const [units, months] = [rng.step(2, 9, 1) * 1000, rng.int(3, 6)];
-    const [v, a, b] = [rng.int(30, 90), rng.int(5, 18), rng.int(4, 15)];
-    const c = rng.int(1, a - 2);
-    const answer = v + a - c;
+    const [v, a, b] = [rng.int(30, 90), rng.int(8, 20), rng.int(4, 15)];
+    const [c, d] = [rng.int(1, a - 5), rng.int(2, 5)];
+    if (a - c - d < 1 || c === d) return null;
+    const answer = v + a - c - d;
     const errors = mix(rng, answer, [
       err(v, 'Took the variable cost alone.', 'Working on also costs the fixed sums that closing would save.'),
-      err(v + a, 'Left out the cost of closing and starting again.', 'It lowers what closing saves.'),
+      err(v + a - d, 'Left out the cost of closing and starting again.', 'It lowers what closing saves.'),
+      err(v + a - c, 'Left out the contribution lost after the slump.', 'It is lost only if the works closes, so it lowers what closing saves.'),
       err(v + a + b, 'Took the full cost.', 'Fixed cost that goes on is paid whether the works is open or closed.'),
       err(v + b, 'Counted the fixed cost that goes on.', 'Only the part that closing saves counts.'),
-      err(v + a + c, 'Added the cost of closing and starting again.', 'It is a cost of closing, so it speaks for working on.'),
+      err(v + a + c - d, 'Added the cost of closing and starting again.', 'It is a cost of closing, so it speaks for working on.'),
     ]);
     if (errors === null) return null;
     return {
-      text: `In a slump of ${months} months ${f} can sell ${count(units)} units in all. The variable cost is ${rupees(v)} a unit. Fixed cost for these months is ${rupees(units * (a + b))}, of which ${rupees(units * a)} would be saved by closing. To close and start again would cost ${rupees(units * c)}. Below what price a unit is it cheaper to close?`,
-      hints: ['What does closing save, after the cost of closing itself? Spread it over the units.'],
+      text: `In a slump of ${months} months ${f} can sell ${count(units)} units in all. The variable cost is ${rupees(v)} a unit. Fixed cost for these months is ${rupees(units * (a + b))}, of which ${rupees(units * a)} would be saved by closing. To close and start again would cost ${rupees(units * c)}. Some buyers would not come back after a closure, and a contribution of ${rupees(units * d)} would be lost in later months. Below what price a unit is it cheaper to close?`,
+      hints: ['What does closing save, after all that a closure costs, now and later? Spread it over the units.'],
       working: [
-        { title: 'Saved by closing, besides variable cost', text: `${rupees(units * a)} − ${rupees(units * c)} = ${rupees(units * (a - c))}` },
-        { title: 'For a unit', text: `${rupees(units * (a - c))} ÷ ${count(units)} = ${rupees(a - c)}` },
-        { title: 'Shut-down price', text: `${rupees(v)} + ${rupees(a - c)} = ${rupees(answer)}` },
+        { title: 'Saved by closing, besides variable cost', text: `${rupees(units * a)} − ${rupees(units * c)} − ${rupees(units * d)} = ${rupees(units * (a - c - d))}` },
+        { title: 'For a unit', text: `${rupees(units * (a - c - d))} ÷ ${count(units)} = ${rupees(a - c - d)}` },
+        { title: 'Shut-down price', text: `${rupees(v)} + ${rupees(a - c - d)} = ${rupees(answer)}` },
       ],
       explanation: `Below ${rupees(answer)} it is cheaper to close. Above it, working on loses less, even if the price does not cover full cost.`,
       answer,
@@ -217,8 +219,8 @@ const floor = figureTemplate({
     };
   },
   check(q) {
-    const [v, , saved, once] = amounts(q) as [number, number, number, number];
-    return v + (saved - once) / grab(q, /sell ([\d,]+) units/);
+    const [v, , saved, once, later] = amounts(q) as [number, number, number, number, number];
+    return v + (saved - once - later) / grab(q, /sell ([\d,]+) units/);
   },
 });
 
@@ -567,7 +569,7 @@ const oneOnly = figureTemplate({
     ]);
     if (errors === null) return null;
     return {
-      text: `A batch in the joint process of ${f} gives ${count(a)} kg of A and ${count(b)} kg of B, at a variable cost of ${rupees(variable)} and with ${rupees(fixed)} of fixed cost charged to it. A new buyer wants ${count(kg)} kg of A, once, after a further step that costs ${rupees(further)} a kg. The firm has time for the batches, but no A in stock. The usual market for B, at ${rupees(usual)} a kg, is full. A dealer would take up to ${count(room)} kg of B at ${rupees(low)} a kg. Any B beyond that must be carted away for ${rupees(dump)} a kg. What is the lowest price a kg for this order of A?`,
+      text: `A batch in the joint process of ${f} gives ${count(a)} kg of A and ${count(b)} kg of B, at a variable cost of ${rupees(variable)} and with ${rupees(fixed)} of fixed cost charged to it. A new buyer wants ${count(kg)} kg of A, once, after a further step that costs ${rupees(further)} a kg. The firm has time for the batches, but no A in stock, and none to spare from its usual output. The usual market for B, at ${rupees(usual)} a kg, is full. A dealer would take up to ${count(room)} kg of B at ${rupees(low)} a kg. Any B beyond that must be carted away for ${rupees(dump)} a kg. What is the lowest price a kg for this order of A?`,
       hints: ['How many batches does the order need? What happens to all the B that comes with them?'],
       working: [
         { title: 'Batches', text: `${count(kg)} ÷ ${count(a)} = ${batches}, at ${rupees(batches * variable)}` },
@@ -710,7 +712,7 @@ const lostShare = figureTemplate({
   id: 'K11.lost-sales-that-undo-a-closure',
   conceptId: 'c8',
   difficulty: 'medium',
-  format: PERCENT,
+  format: WHOLE_PERCENT,
   build(rng) {
     const f = pickFirm(rng);
     const answer = rng.int(3, 30);
@@ -730,7 +732,7 @@ const lostShare = figureTemplate({
     if (errors === null) return null;
     return {
       text: `A shop of ${f} may close its repair counter. The counter brings a contribution of ${rupees(c)} a year. Its own fixed cost of ${rupees(own)} would stop, and the space could be let for ${rupees(rent)}. The counter also bears ${rupees(share)} of general cost, which goes on. The rest of the shop has sales of ${rupees(sales)} a year and a contribution of ${rupees(other)}. Some customers come only because of the repairs. What share of the other sales could be lost before closing the counter stops paying?`,
-      conventions: ['The other products keep the same contribution for each rupee of sales.'],
+      conventions: ['The other products keep the same contribution for each rupee of sales.', WHOLE_PERCENT.roundingNote],
       hints: ['What does the closure gain by itself? Set it against the contribution of the rest of the shop.'],
       working: [
         { title: 'Gain by itself', text: `${rupees(own)} + ${rupees(rent)} − ${rupees(c)} = ${rupees(gain)}` },

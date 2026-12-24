@@ -149,6 +149,7 @@ describe('K10 make or buy, outsourcing and special orders: templates', () => {
         const [normal, v, , price, tool] = rs(q) as [number, number, number, number, number];
         const [usual, order] = [cap(q, /sells ([\d,]+)/), cap(q, /for ([\d,]+) units, once/)];
         const share = Number.parseFloat(answerOf(q));
+        for (const o of q.options) expect(o.text).toMatch(/^\d+%$/);
         const after = (usual * (100 - share) * (normal - v)) / 100 + (usual * share * (price - v)) / 100 + order * (price - v) - tool;
         expect(after).toBeCloseTo(usual * (normal - v), 4);
         return share;

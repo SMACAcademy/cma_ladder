@@ -53,6 +53,8 @@ describe('the written questions of K11 hold together', () => {
       expect(v(s).worth).toBe(Math.min(per[0]!, per[1]!));
       expect(per[2]).toBeLessThan(0);
       const batch = v(s).floor! * rows[0]![1]! + rows[1]![1]! * near(s, /sold only at ₹ ([\d,]+)/) - rows[2]![1]! * near(s, /away for ₹ ([\d,]+)/);
+      // Oil diverted from the usual batches could be cheaper, so it is promised to others.
+      expect(s.prompt.text).toContain('is promised to other buyers');
       expect(batch).toBe(near(s, /batch costs ₹ ([\d,]+) in grass/));
       // Not all of the second product is finished.
       const second = per[0]! > per[1]! ? 1 : 0;
@@ -72,6 +74,14 @@ describe('the written questions of K11 hold together', () => {
       const end = near(s, /would pay ₹ ([\d,]+)/) - near(s, /paid ₹ ([\d,]+) for leaving/);
       const stay = v(s).hold! > end;
       expect(stay).toBe(v(s).need! < near(s, /should earn ₹ ([\d,]+)/));
+      // The advice is the same with interest at 1% a month, worked month by month.
+      const at = (m: number) => 1.01 ** -m;
+      const run = (n: number, from: number) => Array.from({ length: n }, (_, i) => at(from + i + 1)).reduce((a, b) => a + b, 0);
+      const single = near(s, /costs ₹ ([\d,]+) to close/) + near(s, /and ₹ ([\d,]+) to heat/) * at(slump);
+      const shutMonth = (v(s).close! - near(s, /costs ₹ ([\d,]+) to close/) - near(s, /and ₹ ([\d,]+) to heat/)) / slump;
+      const least = Math.min((v(s).work! / slump) * run(slump, 0), shutMonth * run(slump, 0) + single);
+      const now = near(s, /should earn ₹ ([\d,]+)/) * run(near(s, /runs for (\d+) months after/), slump) - least;
+      expect(now > end).toBe(stay);
       seen.add(!stay ? 'good' : v(s).work! < v(s).close! ? 'work' : 'wait');
       expect(text(s)).toContain(stay ? 'The owner should hold on' : 'The owner should close for good.');
     });

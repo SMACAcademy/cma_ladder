@@ -41,6 +41,8 @@ describe('the written questions of K10 hold together', () => {
   it('two departments: each plan may win, and the turning price does what it says', () => {
     const best = new Set<string>();
     sweep(unit(2), (s) => {
+      // Straps with sewing sent out can be cheaper than all three, so mixtures are ruled out.
+      expect(s.prompt.text).toContain('no two can be mixed');
       const c = [v(s).one!, v(s).two!, v(s).three!];
       const k = c.indexOf(Math.min(...c));
       best.add(String(k));
@@ -80,6 +82,7 @@ describe('the written questions of K10 hold together', () => {
       const [units4, cost, lot] = [near(s, /for ([\d,]+) brass/), near(s, /cost of a lamp is ₹ ([\d,]+)/), near(s, /smaller lot of ([\d,]+)/)];
       expect(units4 * (v(s).level! - cost) - v(s).cost!).toBe(v(s).small);
       expect(lot).toBeLessThan(units4);
+      expect(s.prompt.text).toContain('but no other number');
       const whole = v(s).whole! > v(s).small!;
       better.add(whole);
       expect(text(s)).toContain(whole ? 'Take the whole order.' : 'Offer the smaller lot.');

@@ -5,9 +5,9 @@
  */
 import { table } from '@/content/rich';
 import type { Template } from '../api';
-import { COUNT, PERCENT, RUPEES, amounts, computedTextTemplate, count, err, figureTemplate, grab, rupees, sum, val } from '../C/costing.shared';
+import { COUNT, RUPEES, amounts, computedTextTemplate, count, err, figureTemplate, grab, rupees, sum, val } from '../C/costing.shared';
 import { signedErrors, twoMarks } from '../C/C22.shared';
-import { PROFIT_FLIP, mix, pickFirm, profitMoves, word } from './K09.shared';
+import { PROFIT_FLIP, WHOLE_PERCENT, mix, pickFirm, profitMoves, word } from './K09.shared';
 
 const digits = (s: string) => Number(s.replace(/[^\d]/g, ''));
 
@@ -411,6 +411,7 @@ const gapWays = figureTemplate({
     if (errors === null) return null;
     return {
       text: `Next year ${f} needs ${count(gap)} units of a part more than its machines can make. There are three ways to get them:\n\n- buy them at ${rupees(p)} each;\n- hire a small machine at ${rupees(f1)} a year. It makes up to ${count(small)} units at a variable cost of ${rupees(v)} each. The rest are bought;\n- hire a large machine at ${rupees(f2)} a year. It can make all the units at the same variable cost.\n\nWhat is the lowest total cost of these units?`,
+      conventions: ['Only one machine can be hired.'],
       hints: ['Work out all three totals. Mind the units that the small machine cannot make.'],
       working: [
         { title: 'Buy', text: `${count(gap)} × ${rupees(p)} = ${rupees(ways[0] as number)}` },
@@ -804,7 +805,7 @@ const share = figureTemplate({
   id: 'K10.usual-customers-who-ask-for-less',
   conceptId: 'c8',
   difficulty: 'complex',
-  format: PERCENT,
+  format: WHOLE_PERCENT,
   build(rng) {
     const f = pickFirm(rng);
     const answer = rng.int(5, 40);
@@ -826,6 +827,7 @@ const share = figureTemplate({
     if (errors === null) return null;
     return {
       text: `${f} sells ${count(usual)} units a year at ${rupees(normal)}. The variable cost is ${rupees(v)}, and fixed cost comes to ${rupees(fixed)} a unit. A new buyer offers ${rupees(normal - less)} a unit for ${count(order)} units, once. A tool for ${rupees(tool)} would be needed. There are ${count(spare)} units of spare capacity. The risk is that usual customers hear of the price and ask for it too. What share of the usual sales could go over to the lower price before the order stops paying?`,
+      conventions: [WHOLE_PERCENT.roundingNote],
       hints: ['What does the order add by itself? What does each usual unit lose if its price is cut?'],
       working: [
         { title: 'The order by itself', text: `${count(order)} × (${rupees(normal - less)} − ${rupees(v)}) − ${rupees(tool)} = ${rupees(gain)}` },

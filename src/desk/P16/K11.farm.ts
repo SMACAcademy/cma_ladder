@@ -57,7 +57,7 @@ function build(rng: Rng): DeskSheet | null {
       rupeeCheck('max', 'Contribution of the best plan', max, 'Contracts first, then the best crop on each kind of land.', (v) => max + ((v.acres ?? 0) - best[top as 0]) * c[top as 0]),
       rupeeCheck('better', 'Best plan: better by', max - now, 'Compare the two contributions.', (v) => (v.max ?? 0) - (v.now ?? 0)),
       rupeeCheck('promise', `Cost of the contract for ${l(weak)}`, promise, 'What would these acres earn without the contract?'),
-      rupeeCheck('pump', 'Pump: change in profit (size only)', Math.abs(net), 'Each acre moves from the best dry crop to the best wet crop.'),
+      rupeeCheck('pump', 'Pump, rise or fall in profit: the amount, without a sign', Math.abs(net), 'Each acre moves from the best dry crop to the best wet crop.'),
     ],
     answer: [
       { text: `**(a) The manager’s plan**\n${NAMES.map((x, i) => `${x}: ${num(manager[i as 0])} × ${inr(c[i as 0])} = ${inr(manager[i as 0] * c[i as 0])}`).join('\n')}\nTotal **${inr(now)}**.` },

@@ -55,7 +55,7 @@ const checks: WrittenQuestion[] = [
     difficulty: 'complex',
     text: 'The supplier of fans puts the price up to ₹ 320. Tanks and pumps cost what they did. What is the least extra cost a month of finding the 1,500 missing hours now?',
     hints: ['Work out again what an hour costs through each part.'],
-    working: 'Fan: (₹ 320 − ₹ 260) ÷ 2 = ₹ 30 an hour. Pump: ₹ 25. So 650 pumps free 650 hours for ₹ 16,250, and 425 fans free 850 hours for ₹ 25,500. In all ₹ 41,750.',
+    working: 'Fan: (₹ 320 − ₹ 260) ÷ 2 = ₹ 30 an hour. Pump: ₹ 25. A tank also costs ₹ 30 an hour, so it does no better than a fan. So 650 pumps free 650 hours for ₹ 16,250, and 425 fans free 850 hours for ₹ 25,500. In all ₹ 41,750.',
     explanation: '₹ 41,750. The pump now ranks first, so the plan changes and not only its cost.',
     choices: [
       ['₹ 44,000', 'Kept the old plan of 650 fans and 200 pumps.', 'At ₹ 30 an hour the fan is now dearer than the pump at ₹ 25.', 'key'],
@@ -250,10 +250,10 @@ const written: WrittenQuestion[] = [
     working: 'The saving shrinks by ₹ 25,000 a year: ₹ 60,000, ₹ 35,000, ₹ 10,000, then −₹ 15,000.',
     explanation: 'In the fourth year. A contract for three years would still pay in each of its years.',
     choices: [
-      ['In the second year', 'Set the rise in the fee against the first saving in one step.', 'After a rise of ₹ 35,000 in the fee and ₹ 10,000 in own cost, ₹ 35,000 is still saved.'],
+      ['In the second year', 'Took the first year in which the fee rises by more than own cost.', 'After a rise of ₹ 35,000 in the fee and ₹ 10,000 in own cost, ₹ 35,000 is still saved.'],
       ['In the third year', 'Left out the rise in own cost.', 'Own guards would become dearer too, by ₹ 10,000 a year.', 'key'],
       'In the fourth year',
-      ['In the seventh year', 'Counted the rise in own cost alone.', 'The fee rises faster.'],
+      ['In the eighth year', 'Took only ₹ 10,000 a year off the saving.', 'The fee rises by ₹ 35,000 a year, so the saving shrinks by ₹ 25,000.'],
     ],
   },
   {

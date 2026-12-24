@@ -11,7 +11,7 @@ function build(rng: Rng): DeskSheet | null {
   const firm = rng.pick(['Palash Coaches', 'Champak Travels', 'Mogra Coach Lines', 'Kadamba Travels']);
   const [seats, buses] = [rng.pick([40, 45, 50]), rng.int(6, 9)];
   const free = rng.int(1, 3);
-  const staff = seats * buses - rng.int(0, 8);
+  const staff = seats * buses - rng.int(2, 8);
   const idleBuses = rng.int(3, 4);
   const idleDrivers = rng.int(1, idleBuses - 1);
   const need = buses - idleBuses;
@@ -50,7 +50,7 @@ function build(rng: Rng): DeskSheet | null {
         '(a) How many buses are needed? Where should those beyond the spare ones come from?',
         '(b) Find the relevant cost of the work for a month, and its effect on profit.',
         '(c) What is wrong with the manager’s sum?',
-        `(d) The factory now wants to send ${asked} more people, and offers ${inr(pay)} a month for each. Should the firm agree? How many more people would make one more bus worth while?`,
+        `(d) The factory now wants to send ${asked} more people, and offers ${inr(pay)} a month for each. They work as one team, so all of them travel or none. Should the firm agree? How large must such a team be to make one more bus worth while?`,
         '(e) Advise the firm in a few lines. Name two points beyond the figures.',
       ].join('\n'),
     },
@@ -58,9 +58,9 @@ function build(rng: Rng): DeskSheet | null {
     checkpoints: [
       unitCheck('buses', 'Buses needed', buses, 'Divide the staff by the seats. A part of a bus means a whole bus.'),
       rupeeCheck('cost', 'Relevant cost of a month', cost, 'Fuel for all buses, casual drivers for the spare buses without one, and the cheaper source for the rest.', undefined, 1),
-      rupeeCheck('gain', 'Change in profit in a month (size only)', change, 'Set the offer against the relevant cost.', (o) => Math.abs(offer - (o.cost ?? 0))),
+      rupeeCheck('gain', 'Rise or fall in profit in a month: the amount, without a sign', change, 'Set the offer against the relevant cost.', (o) => Math.abs(offer - (o.cost ?? 0))),
       rupeeCheck('one', 'Relevant cost of one more bus for a month', one, 'Fuel, and one more bus from the source chosen in (a).'),
-      unitCheck('heads', 'People who make one more bus worth while', heads, 'Divide the cost of one more bus by what a person pays. Think which way to round.', (o) => Math.ceil((o.one ?? 0) / pay)),
+      unitCheck('heads', 'Smallest team that makes one more bus worth while', heads, 'Divide the cost of one more bus by what a person pays. Think which way to round.', (o) => Math.ceil((o.one ?? 0) / pay)),
     ],
     answer: [
       { text: `**(a) Buses**\n${num(staff)} ÷ ${seats} = ${toDecimals(Math.round((staff / seats) * 100) / 100, 2)}, so **${buses} buses** are needed. ${word(idleBuses).replace(/^./, (c) => c.toUpperCase())} are spare, and ${need} must be found.\nHire: ${inr(hire)} + casual driver ${inr(driver)} = ${inr(rented)} a day. Town route: ${inr(town)} a day lost, and the driver comes with the bus.\n${useTown ? `Take the ${need === 1 ? 'bus' : 'buses'} off the town routes. That is ${inr(rented - town)} a day cheaper for each.` : `Hire the ${need === 1 ? 'bus' : 'buses'}. That is ${inr(town - rented)} a day cheaper for each than losing a town route.`}` },
@@ -77,11 +77,11 @@ function build(rng: Rng): DeskSheet | null {
       },
       { text: `The work raises profit by **${inr(change)}** a month.` },
       { text: `**(c) The manager’s sum**\nThe average of ${inr(average)} holds depreciation, insurance, garage rent and permanent drivers. These are paid with or without the factory’s work, so they do not belong in this choice. The average also hides the two things that do matter: spare buses cost only their fuel and a driver, and ${useTown ? 'buses from the town routes cost what they earn there' : 'hired buses cost their hire'}.` },
-      { text: `**(d) More people**\nOnly ${spare} seats are free, so ${asked} more people need one more bus. It costs ${DAYS} × (${inr(run)} + ${inr(pick)}) = ${inr(one)} a month.\nIt brings ${asked} × ${inr(pay)} = ${inr(asked * pay)}. Profit ${moves(worth)}, so the firm should ${worth > 0 ? 'agree' : 'not agree at this price'}.\nPeople needed: ${inr(one)} ÷ ${inr(pay)} = ${toDecimals(Math.round((one / pay) * 100) / 100, 2)}, so **${heads}**.` },
+      { text: `**(d) More people**\nOnly ${spare} seats are free, so ${asked} more people need one more bus. It costs ${DAYS} × (${inr(run)} + ${inr(pick)}) = ${inr(one)} a month.\nIt brings ${asked} × ${inr(pay)} = ${inr(asked * pay)}. Profit ${moves(worth)}, so the firm should ${worth > 0 ? 'agree' : 'not agree at this price'}.\nTo fill only the ${spare} free seats would cost nothing and bring ${spare} × ${inr(pay)} = ${inr(spare * pay)}, but the team does not split up.\nPeople needed: ${inr(one)} ÷ ${inr(pay)} = ${toDecimals(Math.round((one / pay) * 100) / 100, 2)}, so **${heads}**.` },
       {
         text: [
           '**(e) Advice**',
-          `Take the factory’s work for ${num(staff)} staff at ${inr(offer)}. It adds ${inr(change)} a month. ${worth > 0 ? `Agree to the ${asked} further people as well, as long as at least ${heads} of them travel.` : `For the further people, ask for a price a head of more than ${inr(Math.floor(one / asked))}, or wait until ${heads} want to travel.`}`,
+          `Take the factory’s work for ${num(staff)} staff at ${inr(offer)}. It adds ${inr(change)} a month. ${worth > 0 ? `Agree to the ${asked} further people as well, as long as at least ${heads} of them travel.` : `For the further people, ask for at least ${inr(Math.ceil(one / asked))} a head, or wait until ${heads} want to travel.`}`,
           'Points beyond the figures:',
           `1. All ${word(idleBuses)} spare buses will be on this work. If one breaks down, the firm has nothing in reserve, and late staff would stop the factory’s line.`,
           `2. The price fits a time when buses are spare. For a contract of several years the firm must also pay for new buses, so the term should be short or the price open to review.`,
@@ -104,7 +104,7 @@ function build(rng: Rng): DeskSheet | null {
       'Start with the resources that are free. A bus without a driver is only half free.',
       'A bus on a town route brings its own driver. A hired bus does not.',
       'Work out the cost of the **next** bus in (d). The average for all buses is lower.',
-      'People come one by one, and buses do not. Round up.',
+      'A bus cannot be divided. Round the number of people up.',
     ],
   };
 }

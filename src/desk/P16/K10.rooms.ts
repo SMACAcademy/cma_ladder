@@ -28,7 +28,7 @@ function build(rng: Rng): DeskSheet | null {
   return {
     prompt: {
       text: [
-        `${firm} has promised a lot of trunks and backpacks for the opening of schools. The month’s plan is short of ${num(cut)} cutting hours and ${num(sew)} sewing hours. Both must be found. The production head has three plans:`,
+        `${firm} has promised a lot of trunks and backpacks for the opening of schools. The month’s plan is short of ${num(cut)} cutting hours and ${num(sew)} sewing hours. Both must be found. The month starts tomorrow, so only three plans can still be arranged. Each has to be taken as it stands, and no two can be mixed:`,
         '',
         `- **Plan 1.** Buy straps, as many as are needed to end both shortages. A strap set takes ${k1} cutting ${k1 === 1 ? 'hour' : 'hours'} and ${k2} sewing hours. It costs ${inr(kv)} to make, in variable cost, and ${inr(kv + ke)} to buy.`,
         `- **Plan 2.** Buy just enough linings to end the shortage in cutting. A lining takes ${s1} cutting hours and ${s2} sewing hour, costs ${inr(sv)} to make and ${inr(sv + se)} to buy. Send the sewing work that is still too much to a tailoring unit.`,

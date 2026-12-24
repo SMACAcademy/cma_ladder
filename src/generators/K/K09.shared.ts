@@ -2,7 +2,8 @@
 import type { CommonError } from '@/content/types';
 import { isWhole } from '@/engine/math/money';
 import type { Rng } from '../rng';
-import { err, rupees } from '../C/costing.shared';
+import { count, err, rupees } from '../C/costing.shared';
+import type { OptionFormat } from '../shared/objective';
 
 const FIRMS = [
   'Betwa Works', 'Luni Makers', 'Girnar Products', 'Kalindi Industries', 'Palar Works', 'Manjira Makers',
@@ -27,6 +28,9 @@ export const lower = (s: string): string => s.charAt(0).toLowerCase() + s.slice(
 
 export const PROFIT_FLIP = { mistake: 'Took a fall in profit for a rise, or a rise for a fall.', why: 'Profit rises only if the change brings in more than it costs or gives up.' };
 export const COST_FLIP = { mistake: 'Took a saving for an extra cost, or an extra cost for a saving.', why: 'Cost falls only if what stops is more than what begins.' };
+
+/** A share of sales: the answer is a whole per cent, and so are the slips. */
+export const WHOLE_PERCENT: OptionFormat = { dp: 0, text: (n) => `${count(n)}%`, roundingNote: 'Percentages in the options are rounded to the nearest whole number.' };
 
 /** 'one', 'two' … for small counts in a sentence. */
 export const word = (n: number): string => ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][n] ?? String(n);

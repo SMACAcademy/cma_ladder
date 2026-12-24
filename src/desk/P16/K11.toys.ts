@@ -51,7 +51,7 @@ function build(rng: Rng): DeskSheet | null {
         '',
         '(a) What do toys really bring to the store? Is the accountant right?',
         '(b) Find the change in yearly profit under each proposal, compared with today. Which one is best?',
-        `(c) At what yearly rent from the café would Proposal 2 be just as good as the better of today, Proposal 1 and Proposal 3?`,
+        `(c) At what yearly rent from the café would Proposal 2 be just as good as the best of the other choices: today’s plan, Proposal 1 and Proposal 3?`,
         '(d) Write a short recommendation. Say which figure in it is least certain, and name two points beyond the figures.',
       ].join('\n'),
       tables: [{
@@ -69,10 +69,10 @@ function build(rng: Rng): DeskSheet | null {
     conventions: ['Variable cost of a toy does not change with its price.', 'Leave out interest and the cost of moving goods about.'],
     checkpoints: [
       rupeeCheck('margin', 'What toys bring after their own cost', margin, 'Contribution, less the cost that would stop with the department.'),
-      rupeeCheck('one', 'Proposal 1: change in profit (size only)', Math.abs(one), 'Toys and a part of shoes are lost. Clothes gain, and a seller is paid.', (o) => Math.abs(-(o.margin ?? 0) - lost + (earn[0] * more) / 100 - seller)),
-      rupeeCheck('two', 'Proposal 2: change in profit (size only)', Math.abs(two), 'Toys and a part of shoes are lost. Rent comes in, and books gain.', (o) => Math.abs(-(o.margin ?? 0) - lost + rent + (earn[3] * books) / 100)),
-      rupeeCheck('three', 'Proposal 3: change in profit (size only)', Math.abs(three), 'Sales at the new price and number, less variable cost for the new number, against the contribution of today.'),
-      rupeeCheck('turn', 'Rent at which Proposal 2 is as good', turn, 'Move the rent by the gap between Proposal 2 and the better of the others.'),
+      rupeeCheck('one', 'Proposal 1, rise or fall in profit: the amount, without a sign', Math.abs(one), 'Toys and a part of shoes are lost. Clothes gain, and a seller is paid.', (o) => Math.abs(-(o.margin ?? 0) - lost + (earn[0] * more) / 100 - seller)),
+      rupeeCheck('two', 'Proposal 2, rise or fall in profit: the amount, without a sign', Math.abs(two), 'Toys and a part of shoes are lost. Rent comes in, and books gain.', (o) => Math.abs(-(o.margin ?? 0) - lost + rent + (earn[3] * books) / 100)),
+      rupeeCheck('three', 'Proposal 3, rise or fall in profit: the amount, without a sign', Math.abs(three), 'Sales at the new price and number, less variable cost for the new number, against the contribution of today.'),
+      rupeeCheck('turn', 'Rent at which Proposal 2 is as good', turn, 'Move the rent by the gap between Proposal 2 and the best of the other choices. Today’s plan is one of them.'),
     ],
     answer: [
       { text: `**(a) What toys bring**\n${inr(earn[2])} − ${inr(own[2])} = **${inr(margin)}** a year towards general cost. The share of ${inr(general[2] as number)} would go on without toys.\nThe accountant is wrong. With the department closed and nothing else done, the store would lose this ${inr(margin)} and ${down}% of the contribution of shoes, ${inr(lost)}. Its profit would **fall by ${inr(-closed)}**.` },
@@ -95,7 +95,7 @@ function build(rng: Rng): DeskSheet | null {
           `**Proposal ${best + 1} is best.**`,
         ].join('\n'),
       },
-      { text: `**(c) Rent that makes Proposal 2 as good**\nThe better of the others is ${rival === 0 ? 'today’s plan, with no change' : `Proposal ${one > three ? 1 : 3}, with a gain of ${inr(rival)}`}. Proposal 2 ${two > 0 ? `gains ${inr(two)}` : `loses ${inr(-two)}`}, so the rent may ${turn < rent ? 'fall' : 'have to rise'} by ${inr(Math.abs(turn - rent))}, from ${inr(rent)} to **${inr(turn)}** a year.` },
+      { text: `**(c) Rent that makes Proposal 2 as good**\nThe best of the other choices is ${rival === 0 ? 'today’s plan, with no change' : `Proposal ${one > three ? 1 : 3}, with a gain of ${inr(rival)}`}. Proposal 2 ${two > 0 ? `gains ${inr(two)}` : `loses ${inr(-two)}`}, so the rent may ${turn < rent ? 'fall' : 'have to rise'} by ${inr(Math.abs(turn - rent))}, from ${inr(rent)} to **${inr(turn)}** a year.` },
       {
         text: [
           '**(d) Recommendation**',

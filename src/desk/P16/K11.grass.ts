@@ -45,9 +45,9 @@ function build(rng: Rng): DeskSheet | null {
         `The production head writes: “A batch costs ${inr(share)} for each of its ${num(weight)} kg. We sell dry cake at ${inr(now[2])}, so we lose on every kg. Let us stop selling it as it is. Finished cake brings ${inr(later[2])}.”`,
         '',
         '(a) Which products are worth finishing at all? Which should be finished with the hours there are, and how much?',
-        '(b) What does finishing add to the month’s profit? Find the best profit for the month.',
+        `(b) What does finishing add to the month’s profit? Find the best profit from the ${batches} batches of the month.`,
         '(c) Comment on the production head’s note.',
-        `(d) A soap maker wants ${num(more * kg[0])} kg more oil, unfinished, once. The firm has time for further batches. Further herbal water could be sold only at ${inr(low)} a kg, and further cake would have to be carted away for ${inr(dump)} a kg. What is the lowest price a kg for this oil?`,
+        `(d) A soap maker wants ${num(more * kg[0])} kg more oil, unfinished, once. All the oil of the usual batches is promised to other buyers, so the order needs further batches, and there is time for them. Their herbal water could not be finished and could be sold only at ${inr(low)} a kg, and their cake would have to be carted away for ${inr(dump)} a kg. What is the lowest price a kg for this oil?`,
         '(e) What is one more hour in the finishing room worth? Advise the firm on what to do next, with one point beyond the figures.',
       ].join('\n'),
       tables: [{
@@ -84,7 +84,7 @@ function build(rng: Rng): DeskSheet | null {
         ])],
       },
       { text: `**(c) The note**\n1. The ${inr(share)} is a share of joint cost by weight. The batch costs the same with or without the cake, so the cake cannot be made to “lose” by such a share. Each kg sold adds ${inr(now[2])}.\n2. Finished cake brings ${inr(later[2] - now[2])} more and costs ${inr(cost[2])} more, so finishing loses ${inr(-gain[2])} a kg.\n3. It would also take hours from oil and herbal water.\nThe firm should go on selling the cake as it is.` },
-      { text: `**(d) Lowest price for the further oil**\nThe order needs ${more} batches. For one batch: ${inr(variable)} − ${num(kg[1])} × ${inr(low)} + ${num(kg[2])} × ${inr(dump)} = ${inr(variable - kg[1] * low + kg[2] * dump)}. For a kg of oil: ${inr(variable - kg[1] * low + kg[2] * dump)} ÷ ${kg[0]} = **${inr(floor)}**.\nThis is far above the usual ${inr(now[0])}, because the oil must bear nearly the whole batch.` },
+      { text: `**(d) Lowest price for the further oil**\nThe order needs ${more} batches. For one batch: ${inr(variable)} − ${num(kg[1])} × ${inr(low)} + ${num(kg[2])} × ${inr(dump)} = ${inr(variable - kg[1] * low + kg[2] * dump)}. For a kg of oil: ${inr(variable - kg[1] * low + kg[2] * dump)} ÷ ${kg[0]} = **${inr(floor)}**.\nThis is far above the usual ${inr(now[0])}, because the oil must bear nearly the whole batch. If some of the usual oil could be spared, the firm would only need what that oil earns now.` },
       { text: `**(e) Worth of an hour, and advice**\nThe next hour would finish more ${l(second)}, so it is worth **${inr(rates[second])}**, until all of it is finished. The firm should look for more finishing hours at a lower cost than that, by overtime or a second worker. It should ask the soap maker for more than ${inr(floor)} a kg.\nBeyond the figures: finished goods stay longer in the store and depend on fewer buyers, so the firm should not lose the buyers who take ${l(second)} as it is.` },
     ],
     guide: [
