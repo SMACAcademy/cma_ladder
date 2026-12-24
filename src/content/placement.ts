@@ -478,6 +478,101 @@ export const PLACEMENT: Partial<Record<PaperId, Record<number, readonly PlannedT
       ['C52', 'Decision trees'],
     ],
   },
+  P14: {
+    1: [
+      ['V01', 'Project cash flows: tax, working capital and replacement'],
+      ['V02', 'NPV against IRR, and the modified IRR'],
+      ['V03', 'Unequal lives, replacement and abandonment'],
+      ['V04', 'Inflation in capital budgeting'],
+      ['V05', 'Capital rationing and integer programming'],
+      ['V06', 'Social cost benefit analysis'],
+    ],
+    2: [
+      ['V07', 'Certainty equivalents and risk-adjusted rates'],
+      ['V08', 'Expected NPV and its standard deviation'],
+      ['V09', 'Decision trees for projects'],
+      ['V10', 'Real options'],
+      ['V11', 'Sensitivity and scenario analysis'],
+      ['V12', 'Monte Carlo simulation of a project'],
+    ],
+    3: [
+      ['V13', 'Lease or buy'],
+      ['V14', 'Break-even rent, implicit rate and rent plans'],
+      ['V15', 'Cross-border leases, and sale and lease back'],
+    ],
+    4: [
+      ['V16', 'Securitisation'],
+    ],
+    5: [
+      ['V17', 'Fundamental analysis: economy, industry and company'],
+      ['V18', 'Technical analysis'],
+    ],
+    6: [
+      ['V19', 'Valuing shares by dividends'],
+      ['V20', 'Valuing shares by free cash flow and multiples'],
+      ['V21', 'Bond prices and yields'],
+      ['V22', 'Duration, convexity and convertible bonds'],
+    ],
+    7: [
+      ['V23', 'Mutual funds: parties, schemes and plans'],
+      ['V24', 'Rules for mutual funds'],
+      ['V25', 'Net asset value, loads and returns'],
+      ['V26', 'Judging a mutual fund'],
+      ['V27', 'ETFs, REITs and InvITs'],
+    ],
+    8: [
+      ['V28', 'Return and risk of a portfolio'],
+      ['V29', 'Diversification: naive and Markowitz'],
+      ['V30', 'Efficient frontier and capital market line'],
+      ['V31', 'Asset allocation, active and passive'],
+    ],
+    9: [
+      ['V32', 'Capital asset pricing model in depth'],
+      ['V33', 'Single index, multifactor and arbitrage pricing models'],
+      ['V34', 'Levered and unlevered beta'],
+    ],
+    10: [
+      ['V35', 'Measures of portfolio performance'],
+      ['V36', 'Timing, selection, style and portfolio revision'],
+    ],
+    11: [
+      ['V37', 'Efficient market hypothesis'],
+    ],
+    12: [
+      ['R01', 'Financial risks, their management and value at risk'],
+    ],
+    13: [
+      ['R02', 'Forwards and futures: features, margins and pricing'],
+      ['R03', 'Hedging with futures'],
+      ['R04', 'Options: features, pay-off and value'],
+      ['R05', 'Option strategies'],
+      ['R06', 'Put-call parity and the binomial tree'],
+      ['R07', 'Black-Scholes model and the Greeks'],
+      ['R08', 'Interest rate and credit default swaps'],
+      ['R09', 'Forward rate agreements and interest rate futures'],
+      ['R10', 'Caps, floors and collars'],
+    ],
+    14: [
+      ['R11', 'International financial institutions and markets'],
+      ['R12', 'Raising foreign currency: debt and equity routes'],
+    ],
+    15: [
+      ['R13', 'Foreign exchange market and quotations'],
+      ['R14', 'Cross rates and arbitrage in the spot market'],
+      ['R15', 'Forward rates and covered interest arbitrage'],
+      ['R16', 'Parity relationships'],
+      ['R17', 'Currency futures, options and swaps'],
+    ],
+    16: [
+      ['R18', 'Transaction exposure: choosing the hedge'],
+      ['R19', 'Forward contracts: early delivery, cancellation and extension'],
+      ['R20', 'Translation and operating exposure'],
+    ],
+    17: [
+      ['R21', 'Digital finance, digital money and payments'],
+      ['R22', 'Digital assets, regulation and governance'],
+    ],
+  },
   P16: {
     1: [
       ['K01', 'Strategic cost management across the value chain'],
