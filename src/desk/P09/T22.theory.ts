@@ -130,7 +130,7 @@ const system = (x: Seeker): Part => ({
   ask: '(a) Advise the firm on ISO 9001: what the standard is; how the firm gets a certificate; what the certificate proves, with a view on the words planned by the sales head; and whether it is worth having. (4 marks)',
   title: '(a) ISO 9001 and its certificate',
   points: [
-    '**What it is.** ISO 9001 holds the requirements for a quality management system, for firms of any kind and size. ISO 9000 explains the terms, and ISO 9004 gives further guidance. Neither of these is used for certificates.',
+    '**What it is.** ISO 9001, last renewed in 2026, holds the requirements for a quality management system, for firms of any kind and size. ISO 9000 explains the terms, and ISO 9004 gives further guidance. Neither of these is used for certificates.',
     '**How to get the certificate.** The firm builds up its system, works by it, and tests it in an internal audit. Then an independent certification body examines it. ISO itself certifies nobody. The body returns for regular visits, usually over three years, before the next full audit.',
     `**What it proves.** It shows that the system of the firm meets the requirements. It says nothing about a ${x.thing}. So the words ${x.claim} would be wrong and must not be used. The firm may say that its quality management system is certified, for the activities named on the certificate.`,
     `**Is it worth it?** The standard is voluntary, but ${x.buyer} asks for it, and others may follow. Clear processes can also lower the number of faults. Against this stand fees, training and the time of the staff.`,

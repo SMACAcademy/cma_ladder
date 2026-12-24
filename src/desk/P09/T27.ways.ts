@@ -32,7 +32,7 @@ function build(rng: Rng): DeskSheet | null {
   if (second.cost - best.cost < 0.04 * best.cost) return null;
   return {
     prompt: {
-      text: `${s.where} repairs its ${s.many} only when they break down. The table shows its record of ${r.months} months. A repair costs ${inr(repair)}. The ${s.one} then stands still for ${hours} hours, and each hour costs ${inr(lost)} of lost contribution.\n\nA service firm offers a contract for ${inr(fee)} a month and expects ${short(left)} breakdowns a month to remain. An inspector of its own would cost the firm ${inr(pay)} a month, and ${short(own)} breakdowns a month would remain. In both cases the firm still bears the cost of these breakdowns.\n\n(a) What do breakdowns cost in a month on average at present?\n(b) Find the monthly cost with the contract and with the inspector. What do you advise?\n(c) Up to which monthly fee would the contract cost no more than going on as now?\n(d) Name one thing outside these figures that the firm should think of.`,
+      text: `${s.where} repairs its ${s.many} only when they break down. The table shows its record of ${r.months} months. A repair costs ${inr(repair)}. The ${s.one} then stands still for ${hours} hours, and each hour costs ${inr(lost)} of lost contribution.\n\nA service firm offers a contract for ${inr(fee)} a month and expects the average number of breakdowns to fall to ${short(left)} a month. An inspector of its own would cost the firm ${inr(pay)} a month, and the average would then be ${short(own)} a month. In both cases the firm still bears the cost of these breakdowns.\n\n(a) What do breakdowns cost in a month on average at present?\n(b) Find the monthly cost with the contract and with the inspector. What do you advise?\n(c) Up to which monthly fee would the contract cost no more than going on as now?\n(d) Name one thing outside these figures that the firm should think of.`,
       tables: [recordTable(r)],
     },
     conventions: ['Take the record as a fair picture of the months to come.'],
@@ -59,7 +59,7 @@ function build(rng: Rng): DeskSheet | null {
       },
       { text: `The firm should **${best.say}**. This costs ${inr(Math.round(second.cost - best.cost))} a month less than ${second.short}, the next best way.` },
       { text: `**(c) Highest fee**\nThe contract avoids ${short(r.mean)} − ${short(left)} = ${short(r.mean - left)} ${short(r.mean - left) === '1' ? 'breakdown' : 'breakdowns'} a month. This would cost ${short(r.mean - left)} × ${inr(each)} = **${inr(Math.round(top))}**. This is the highest fee. The offer of ${inr(fee)} is ${fee < top ? 'below' : 'above'} it.` },
-      { text: `**(d) Beyond the figures**\nThe averages after the change are estimates. The firm should ask the service firm for a promise of ${short(left)} breakdowns, or try each way for some months. It should also look at safety, at the harm to customers, and at whether the lost hours could be made up in spare time.` },
+      { text: `**(d) Beyond the figures**\nThe averages after the change are estimates. The firm should ask the service firm for a promise on the number of breakdowns, or try each way for some months. It should also look at safety, at the harm to customers, and at whether the lost hours could be made up in spare time.` },
     ],
     guide: [
       step(1, `Cost of one breakdown, ${inr(each)}, with the lost contribution`),
@@ -81,7 +81,7 @@ function build(rng: Rng): DeskSheet | null {
 function verify(s: DeskSheet): boolean {
   const each = grab(s, /repair costs ₹ ([\d,]+)/) + grab(s, /still for (\d+) hours/) * grab(s, /each hour costs ₹ ([\d,]+)/);
   const [fee, pay] = [grab(s, /contract for ₹ ([\d,]+)/), grab(s, /cost the firm ₹ ([\d,]+)/)];
-  const [left, own] = [grab(s, /expects ([\d.]+) breakdowns/), grab(s, /and ([\d.]+) breakdowns a month would/)];
+  const [left, own] = [grab(s, /to fall to ([\d.]+) a month/), grab(s, /would then be ([\d.]+) a month/)];
   const t = rowsOf(s).map((r) => r.x[0] as number);
   const now = (t.reduce((a, n, x) => a + n * x, 0) / t.reduce((a, n) => a + n, 0)) * each;
   const [contract, inspector] = [fee + left * each, pay + own * each];

@@ -1,6 +1,6 @@
 /**
- * T27 Kinds of maintenance and their costs: the topic pack. Breakdown, preventive and routine maintenance and the standby
- * machine; expected breakdowns and contracts; time between failures; services at fixed intervals; measures and organisation.
+ * T27 Kinds of maintenance and their costs: the topic pack. Breakdown, preventive, predictive, routine and total productive
+ * maintenance and the standby machine; expected breakdowns and contracts; time between failures; services at fixed intervals; measures and organisation.
  */
 import { formatRupees as r } from '@/engine/math/money';
 import { cheapest, costOneByOne, costsInGroups, failures, meanLife } from '@/engine/operations/replacement';
@@ -12,7 +12,7 @@ import { balancePicture } from './T27.drawing';
 const T = 'T27';
 
 const concepts: Concept[] = [
-  { id: 'c1', title: 'Three kinds of maintenance', oneLiner: 'Repair after the failure, act before it on a plan, or give small care every day.', links: ['c2', 'c7'] },
+  { id: 'c1', title: 'Kinds of maintenance', oneLiner: 'Repair after the failure, act before it on a plan, or give small care every day.', links: ['c2', 'c7'] },
   { id: 'c2', title: 'Costs that must be balanced', oneLiner: 'More prevention costs more and saves breakdowns. The lowest total is best.', links: ['c1', 'c3', 'c5'] },
   { id: 'c3', title: 'Expected cost of breakdowns', oneLiner: 'Average number in a month × cost of one. Compare it with a contract and what remains.', links: ['c2', 'c4'] },
   { id: 'c4', title: 'Time between failures and to repair', oneLiner: 'Availability = running time ÷ (running time + repair time).', links: ['c3', 'c6'] },
@@ -77,10 +77,14 @@ const lesson: LessonBlock[] = [
     type: 'text',
     md: [
       '**Repair it when it breaks, or act before?**',
-      '**Maintenance** is all the work that keeps machines and buildings fit for use, or makes them fit again. There are three kinds:',
+      '**Maintenance** is all the work that keeps machines and buildings fit for use, or makes them fit again. There are three basic kinds:',
       '- **Breakdown maintenance.** The machine runs until it fails, and is then repaired. This suits cheap things whose stop harms nobody.',
       '- **Preventive maintenance.** On planned dates, machines are inspected, and parts are exchanged before they fail. Records of past failures show when.',
       '- **Routine maintenance.** Cleaning, oiling and tightening are done every day or week. If this is done while the machine works, it is called **running maintenance**.',
+      '',
+      'Two further names build on these:',
+      '- **Predictive maintenance** is a sharper form of preventive maintenance. The **state** of the machine is measured: its shaking, its heat, the wear in its oil. The part is changed when the figures show that a failure is near, not because a date has come.',
+      '- **Total productive maintenance** makes the care of machines a task of **all**. Operators clean, oil and check their own machines, fitters do the harder work, and the whole firm aims at no breakdowns, no faults and no accidents.',
       '',
       'Some firms also keep a **standby machine** that takes over at once, or they move the work to a machine with free hours. This avoids the standstill, but not the repair.',
     ].join('\n'),
@@ -110,7 +114,7 @@ const lesson: LessonBlock[] = [
     type: 'example',
     title: 'Worked example: how often to service 100 looms',
     md: [
-      `After a service or a repair, 10% of the looms fail in the first month, 10% in the second, 20% in the third, 30% in the fourth and 30% in the fifth. Attending to a breakdown costs ${r(LOOMS.repair)}, a service ${r(LOOMS.service)} for each loom. A repaired loom is as good as one after a service.`,
+      `After a service or a repair, 10% of the looms fail in the first month, 10% in the second, 20% in the third, 30% in the fourth and 30% in the fifth. Attending to a breakdown costs ${r(LOOMS.repair)}, a service ${r(LOOMS.service)} for each loom. A repaired loom is as good as one after a service. Looms that fail in the last month before a service are repaired as well.`,
       '',
       `**With no service at all.** Average run: 1 × 0.1 + 2 × 0.1 + 3 × 0.2 + 4 × 0.3 + 5 × 0.3 = ${d(RUN)} months. Cost of a month: 100 ÷ ${d(RUN)} × ${r(LOOMS.repair)} = **${r(Math.round(NOTHING))}**.`,
       '',
@@ -169,11 +173,13 @@ const card = cardMaker(T);
 const cards = [
   card('c1', 'Breakdown maintenance', 'The machine runs until it fails and is then repaired.', 'A cheap hand drill goes to the workshop only when it stops.', 'Using it for a machine on which a whole line depends.'),
   card('c1', 'Preventive maintenance', 'Inspections and exchanges of parts on planned dates, before a failure.', 'A bearing that seldom fails before 4,000 hours is exchanged after 3,600.', 'Thinking that it ends all breakdowns.'),
+  card('c1', 'Predictive maintenance', 'The state of the machine is measured, and a part is changed when the figures show that a failure is near.', 'A motor shakes a little more each week. It is repaired before it fails.', 'Mixing it up with an exchange on a fixed date.'),
+  card('c1', 'Total productive maintenance', 'Everybody shares in the care of machines: operators clean, oil and check, and the firm aims at no breakdowns.', 'The operator of a press finds a loose bolt and tightens it at once.', 'Leaving all care to the fitters.'),
   card('c1', 'Routine maintenance', 'Small care of every day or week: cleaning, oiling, tightening screws.', 'The operator wipes and oils the machine at the start of the shift.', 'Leaving it out because nothing seems to be wrong.'),
   card('c1', 'Running maintenance', 'Maintenance that is done while the machine goes on working.', 'Greasing the bearings of a conveyor from outside.', 'Confusing it with repairs in a planned stop.'),
   card('c2', 'What does a breakdown cost?', 'The repair, the lost contribution or idle pay, and harm to goods and customers.', 'Repair ₹ 1,400 and three lost hours at ₹ 1,200: ₹ 5,000.', 'Counting only the fitters and the part.'),
   card('c2', 'The best amount of preventive maintenance', 'The amount at which prevention and breakdowns together cost least.', '₹ 90,000 + ₹ 70,000 is better than ₹ 40,000 + ₹ 1,60,000.', 'Aiming at no breakdowns at any price.'),
-  card('c2', 'Yearly cost of a standby machine', 'Fall in value, interest, space, and care with test runs.', '₹ 40,000 + ₹ 32,000 + ₹ 18,000 = ₹ 90,000 a year.', 'Taking a reserve that already stands there as free.'),
+  card('c2', 'Yearly cost of a standby machine', 'Fall in value, interest on its full price, space, and care with test runs.', '₹ 40,000 + ₹ 32,000 + ₹ 18,000 = ₹ 90,000 a year.', 'Taking a reserve that already stands there as free.'),
   card('c3', 'Expected number of breakdowns in a month', 'All breakdowns of the record ÷ all months, those without any included.', '46 in 25 months: 1.84 a month.', 'Leaving out the months with no breakdown.'),
   card('c3', 'When does a maintenance contract pay?', 'If fee + cost of the breakdowns that remain is less than the cost of breakdowns now.', '₹ 3,500 + 0.6 × ₹ 5,000 = ₹ 6,500, against ₹ 9,200.', 'Comparing the fee alone.'),
   card('c4', 'Mean time between failures', 'Hours of running ÷ number of failures.', '(800 − 50) ÷ 5 = 150 hours.', 'Counting the hours of repair as running.'),
@@ -260,6 +266,20 @@ const written: WrittenQuestion[] = [
       'Breakdowns took fewer hours of work, but as much machine time',
     ],
   },
+  {
+    conceptId: 'c1',
+    difficulty: 'easy',
+    text: 'Four works use the same pump. Works A changes its bearing after every 3,000 hours. Works B measures how much the pump shakes and changes the bearing when the figures rise. Works C changes it after it has failed. In works D, the operators oil and check the pump, and all departments share the aim of no breakdowns. Which works uses predictive maintenance?',
+    hints: ['In which works do measured figures decide when the bearing is changed?'],
+    working: 'A: preventive, by hours. B: predictive, by the measured state. C: breakdown maintenance. D: total productive maintenance.',
+    explanation: 'Works B. The measured state of the pump shows that a failure is near, and the bearing is changed before it comes.',
+    choices: [
+      ['Works A, as the hours of the next change are known', 'Took a fixed interval for a look at the state.', 'A changes the bearing after 3,000 hours, whether it is worn or not. This is preventive maintenance by hours.', 'key'],
+      'Works B, as the state of the pump sets the date',
+      ['Works C, as the failure shows that a change is due', 'Took a failure for a warning.', 'This is breakdown maintenance. Nothing is done before the failure.'],
+      ['Works D, as the operators look at the pump each day', 'Took shared care for measuring.', 'Care by all, with the aim of no breakdowns, is total productive maintenance.'],
+    ],
+  },
 ];
 const handwritten = handWritten(T, written).map(twoMarks);
 
@@ -270,7 +290,7 @@ const ladder = [
   cardsLevel(T, 2, 'Cards: kinds, costs and measures'),
   questionLevel(T, 3, 'recognition', 'Kinds of maintenance and of costs', 10, 0.8, {
     templateIds: ['T27.name-the-way', 'T27.name-the-cost', 'T27.true-about-kinds'],
-    handwrittenIds: hwIds(T, 1),
+    handwrittenIds: hwIds(T, 1, 6),
   }),
   questionLevel(T, 4, 'practice', 'First figures', 8, 0.7, {
     templateIds: ['T27.expected-breakdowns', 'T27.mean-time-between-failures', 'T27.downtime-rate', 'T27.share-of-planned-work'],
@@ -298,6 +318,8 @@ const glossary = [
   { term: 'Maintenance', definition: 'All work that keeps machines and buildings fit for use, or makes them fit again.' },
   { term: 'Breakdown', definition: 'A stop of a machine that nobody has planned.' },
   { term: 'Downtime', definition: 'The time in which a machine cannot be used, because of a planned stop or a breakdown.' },
+  { term: 'Predictive maintenance', definition: 'Repair at the moment when the measured state of a machine shows that a failure is near.' },
+  { term: 'Total productive maintenance', definition: 'Care of machines as a task of everybody in the firm, with the operators in front and the aim of no breakdowns.' },
   { term: 'Standby machine', definition: 'A machine kept ready to take over if another one fails.' },
   { term: 'Expected number', definition: 'The average number of an event over many periods, found from a record.' },
   { term: 'Mean time between failures', definition: 'The average number of hours that a machine runs from one failure to the next.' },
@@ -318,7 +340,7 @@ export const pack = definePack({
     title: 'Kinds of maintenance and their costs',
     theory: true,
     summary:
-      'Breakdown, preventive and routine maintenance and the use of a standby machine; the balance between the cost of prevention and of breakdowns; expected breakdowns and service contracts; time between failures, repair time and availability; how often to service; measures and organisation of a maintenance department.',
+      'Breakdown, preventive, predictive, routine and total productive maintenance and the use of a standby machine; the balance between the cost of prevention and of breakdowns; expected breakdowns and service contracts; time between failures, repair time and availability; how often to service; measures and organisation of a maintenance department.',
   },
   concepts,
   lesson,

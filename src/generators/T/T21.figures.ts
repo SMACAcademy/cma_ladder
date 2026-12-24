@@ -154,9 +154,9 @@ const index = figureTemplate({
       tables: [table(['Item', 'Base year', 'This year'], [[`${cap(m.many)} made`, count(o0), count(o1)], ['Labour hours', count(h0), count(h1)]])],
       hints: ['Work out the output for an hour in both years.'],
       working: [
-        { title: 'Base year', text: `${count(o0)} ÷ ${count(h0)} = ${(o0 / h0).toFixed(3)}` },
-        { title: 'This year', text: `${count(o1)} ÷ ${count(h1)} = ${(o1 / h1).toFixed(3)}` },
-        { title: 'Index', text: `100 × ${(o1 / h1).toFixed(3)} ÷ ${(o0 / h0).toFixed(3)} = ${answer.toFixed(1)}` },
+        { title: 'Base year', text: `${count(o0)} ÷ ${count(h0)} = ${(o0 / h0).toFixed(4)}` },
+        { title: 'This year', text: `${count(o1)} ÷ ${count(h1)} = ${(o1 / h1).toFixed(4)}` },
+        { title: 'Index', text: `100 × ${(o1 / h1).toFixed(4)} ÷ ${(o0 / h0).toFixed(4)} = ${answer.toFixed(1)}` },
       ],
       explanation: `Each hour gives ${Math.abs(answer - 100).toFixed(1)}% ${answer > 100 ? 'more' : 'less'} than in the base year, so the index is ${answer.toFixed(1)}.`,
       answer,
@@ -414,8 +414,8 @@ const total = figureTemplate({
       working: [
         { title: 'Inputs', text: `base year ${count(h0)} × ${rupees(wage)} + ${count(k0)} × ${rupees(kilo)} = ${rupees(in0)}, this year ${rupees(in1)}` },
         { title: 'Output', text: `base year ${rupees(o0 * price)}, this year ${rupees(o1 * price)}` },
-        { title: 'Productivity', text: `${((o0 * price) / in0).toFixed(3)} and ${((o1 * price) / in1).toFixed(3)}` },
-        { title: 'Index', text: `100 × ${((o1 * price) / in1).toFixed(3)} ÷ ${((o0 * price) / in0).toFixed(3)} = ${answer.toFixed(1)}` },
+        { title: 'Productivity', text: `${((o0 * price) / in0).toFixed(4)} and ${((o1 * price) / in1).toFixed(4)}` },
+        { title: 'Index', text: `100 × ${((o1 * price) / in1).toFixed(4)} ÷ ${((o0 * price) / in0).toFixed(4)} = ${answer.toFixed(1)}` },
       ],
       explanation: `Output changed to ${((100 * o1) / o0).toFixed(1)}% and all inputs to ${((100 * in1) / in0).toFixed(1)}% of the base year. The index of total productivity is ${answer.toFixed(1)}.`,
       answer,

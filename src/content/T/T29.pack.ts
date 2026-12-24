@@ -116,7 +116,7 @@ const lesson: LessonBlock[] = [
     type: 'example',
     title: 'Worked example: parts that are bought once',
     md: [
-      '**Insurance spare.** A shaft breaks in the life of a mill with a chance of 2%. This would cost ₹ 3,00,00,000 without a spare and ₹ 50,00,000 with one. The spare saves on average 2% × ₹ 2,50,00,000 = **₹ 5,00,000**. At a price of ₹ 4,00,000 it is worth buying, at ₹ 6,00,000 it is not.',
+      '**Insurance spare.** A shaft breaks in the life of a mill with a chance of 2%, and at most one such failure is counted. It would cost ₹ 3,00,00,000 without a spare and ₹ 50,00,000 with one. The spare saves on average 2% × ₹ 2,50,00,000 = **₹ 5,00,000**. At a price of ₹ 4,00,000 it is worth buying, at ₹ 6,00,000 it is not.',
       '',
       `**Capital spares.** With a press, gears can be bought for ${r(GEARS.price)} each. Later they are not made any more, and each missing gear costs ${r(GEARS.loss)}. An unused gear is worth nothing. The table gives the chances. Judge **one gear after the other**: the second gear is used if at least two are needed.`,
       '',
@@ -172,7 +172,7 @@ const cards = [
   card('c4', 'Buffer stock from a table of chances', 'Smallest number that reaches the level − average need in the lead time.', '7 − 4 = 3 seals.', 'Giving 7, the whole stock, as the buffer.'),
   card('c4', 'The level lies between two lines of the table', 'Take the higher number.', '88.9% and 94.9%, wanted 90%: take the second.', 'Taking the nearer one.'),
   card('c4', 'Average need in the lead time', 'Machines × lead time ÷ average life of the part.', '40 machines, 20 months, lead time 2 months: 4.', 'Giving the need of one month.'),
-  card('c5', 'When is an insurance spare worth its price?', 'If chance × loss that it avoids is higher than the price.', '2% × ₹ 2,50,00,000 = ₹ 5,00,000, against ₹ 4,00,000.', 'Comparing the full loss with the price.'),
+  card('c5', 'When is an insurance spare worth its price?', 'If chance × loss that it avoids is higher than the price. At most one failure is counted.', '2% × ₹ 2,50,00,000 = ₹ 5,00,000, against ₹ 4,00,000.', 'Comparing the full loss with the price.'),
   card('c5', 'What does a spare not save?', 'The time for the exchange itself.', '40 days without the spare, 5 with it: 35 days saved.', 'Counting all 40 days as saved.'),
   card('c6', 'How many capital spares?', 'Go on as long as P(at least so many needed) × loss is not below the price.', '55%, 25%, 10% of ₹ 12 lakh; price ₹ 2 lakh: two.', 'Using the chance that exactly so many are needed.'),
   card('c6', 'Why is the second spare worth less than the first?', 'It is used only if at least two are needed, which is less likely.', '25% against 55%.', 'Buying all or none.'),
@@ -215,7 +215,7 @@ const written: WrittenQuestion[] = [
   {
     conceptId: 'c5',
     difficulty: 'medium',
-    text: 'The gearbox of a ropeway fails in its life with a chance of 5%. Without a spare, a failure costs ₹ 1,20,00,000, with a spare ₹ 20,00,000. Up to which price is the spare worth buying?',
+    text: 'The gearbox of a ropeway fails in the life of the ropeway with a chance of 5%, and at most one failure is counted. Without a spare, a failure costs ₹ 1,20,00,000, with a spare ₹ 20,00,000. Up to which price is the spare worth buying?',
     hints: ['What does the spare save if the gearbox fails?'],
     working: '₹ 1,20,00,000 − ₹ 20,00,000 = ₹ 1,00,00,000. 5% of it = ₹ 5,00,000.',
     explanation: '₹ 5,00,000. The spare saves ₹ 1,00,00,000 in 5 of 100 cases.',

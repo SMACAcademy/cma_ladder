@@ -71,7 +71,7 @@ const checks: WrittenQuestion[] = [
     choices: [
       'No idle hours, with 2,016 standard hours in place of 1,800',
       ['A performance of 100%, with 2,400 standard hours in place of 1,800', 'Forgot the lost hours.', 'Only 2,000 hours are worked, so 100% gives 2,000 standard hours.', 'key'],
-      ['A performance of 100%, as it is 10 points and idle time is 7', 'Compared points of different rates.', 'Work out the hours: 2,000 against 2,016.'],
+      ['Both alike, as each of the two rates is about 10 points short', 'Compared points of different rates.', 'Work out the hours: 2,016 against 2,000.'],
       ['Neither, as the 20 days of absence decide', 'Changed the question.', 'Absence costs 160 hours, idle time 240.'],
     ],
   },
@@ -142,8 +142,8 @@ const lesson: LessonBlock[] = [
       `**Hours employed:** ${JOINERY.workers} × ${JOINERY.days} × ${JOINERY.day} = ${n(ALL_HOURS)}. **Present:** ${n(ALL_HOURS)} − ${JOINERY.absent} × ${JOINERY.day} = ${n(PRESENT)}. **At work:** ${n(PRESENT)} − ${JOINERY.idle} = ${n(WORKED)}.`,
       `**Standard hours of the output:** ${JOINERY.stools} × ${JOINERY.each} = ${n(STANDARD)}.`,
       '',
-      `**In the hours worked**, ${n(STANDARD)} ÷ ${n(WORKED)} = **${(100 * STANDARD) / WORKED}%** of the standard was reached. This is the performance of the workers.`,
-      `**Of all hours employed**, ${n(STANDARD)} ÷ ${n(ALL_HOURS)} = **${(100 * STANDARD) / ALL_HOURS}%** became output. This is what the firm gets for its wages.`,
+      `**In the hours worked**, ${n(STANDARD)} ÷ ${n(WORKED)} = **${(100 * STANDARD) / WORKED}%** of the standard was reached. This is the performance of the workers, also called the **productive efficiency of labour**.`,
+      `**Of all hours employed**, ${n(STANDARD)} ÷ ${n(ALL_HOURS)} = **${(100 * STANDARD) / ALL_HOURS}%** became output. This is what the firm gets for its wages, also called the **efficiency of utilisation of labour**.`,
       '',
       'The three rates of the table, multiplied, give 75% again. Rates that follow each other are multiplied, not added up.',
     ].join('\n'),
@@ -192,7 +192,7 @@ const cards = [
   card('c1', 'Output + 10%, hours − 12%: what happens to productivity?', 'Divide: 1.10 ÷ 0.88 = 1.25. It rises by 25%.', '110 pieces in 88 hours, before 100 in 100.', 'Adding up: 22%.'),
   card('c2', 'Labour productivity', 'Output ÷ labour hours, or ÷ workers.', '2,000 shirts in 1,000 hours: 2 an hour.', 'Forgetting to multiply by the number of workers.'),
   card('c2', 'Material productivity', 'Output ÷ material used.', '3 loaves from a kilogram of flour.', 'Counting rejected pieces as output.'),
-  card('c2', 'Capital productivity', 'Value of output ÷ value of machines and buildings.', '₹ 60 lakh of output on ₹ 40 lakh: 1.5.', 'Forgetting that robots lower it while labour productivity rises.'),
+  card('c2', 'Capital productivity', 'Value of output ÷ value of machines and buildings.', '₹ 60 lakh of output on ₹ 40 lakh: 1.5.', 'Forgetting that new robots can lower it while they raise labour productivity.'),
   card('c2', 'Labour cost of a piece', 'Pay for an hour ÷ output for an hour.', 'Pay + 16%, output + 16%: no change.', 'Thinking that higher pay always makes goods dearer.'),
   card('c3', 'Productivity index', '100 × productivity now ÷ productivity of the base year.', '100 × 22 ÷ 20 = 110.', 'Dividing the base year by this year.'),
   card('c3', 'From 120 to 126: by how much has productivity risen?', '6 ÷ 120 = 5%.', 'From 100 to 106 it would be 6%.', 'Taking points for per cent.'),
@@ -202,6 +202,7 @@ const cards = [
   card('c4', 'Value added ÷ wages, value added ÷ conversion cost', 'The first shows what a rupee of wages brings, the second what a rupee of wages and overhead brings.', '₹ 7,50,000 ÷ ₹ 3,00,000 = 2.5.', 'Using sales in place of value added.'),
   card('c5', 'Performance of a worker', '100 × standard time of the work done ÷ time worked on it.', '20 pieces of 15 minutes in 4 hours: 300 ÷ 240 = 125%.', 'Counting hours of other work.'),
   card('c5', 'Output lost by absence, waiting and slow work', 'Multiply the three rates that are left.', '93.3% × 89.3% × 90% = 75%.', 'Adding up the losses.'),
+  card('c5', 'Productive efficiency of labour, or efficiency of its utilisation?', 'Both start from the standard hours of the output. Divide by the hours worked for the first, by all hours employed for the second.', '1,800 standard hours: ÷ 2,000 worked = 90%, ÷ 2,400 employed = 75%.', 'Leaving out absence and idle time in the second.'),
   card('c6', 'A machine does 25% more in the same time. Its time for a piece?', 'Old time ÷ 1.25.', '20 minutes become 16.', 'Taking off 25%: 15 minutes.'),
   card('c6', 'Somebody does 20% less in the same time. The time for a piece?', 'Old time ÷ 0.8.', '10 minutes become 12.5.', 'Adding 20%: 12 minutes.'),
   card('c7', 'First steps to higher productivity', 'Measure, look at the whole, find the largest loss, then change the method.', 'Carpenters wait an hour a day for wood: bring it in time.', 'Asking people to work faster.'),
@@ -272,7 +273,7 @@ const written: WrittenQuestion[] = [
     text: 'In an office, a team handles 40 claims a day. Each claim waits two days at the desk of the head, who signs it in one minute. The firm considers four ways to shorten the total time for a claim. Which one is best to try first?',
     hints: ['Where does a claim spend most of its time?'],
     working: 'Signature: 40 claims × 1 minute = 40 minutes a day. The wait is two days.',
-    explanation: 'The signature is needed for few claims only. If staff may decide small claims themselves, most of them skip two days of waiting at no cost.',
+    explanation: 'Nearly all of the time is waiting for a signature that takes one minute. If staff may decide small claims themselves, these claims skip the two days at no cost.',
     choices: [
       ['Buy faster computers for the team', 'Sped up a step that is not the slow one.', 'The claims would reach the pile of the head sooner and wait there.', 'key'],
       ['Hire two more people for the team', 'Added input before the bottleneck.', 'More claims would wait for the same signature.'],
@@ -325,6 +326,7 @@ const glossary = [
   { term: 'Conversion cost', definition: 'The cost of turning material into goods, mainly wages and overhead.' },
   { term: 'Standard hours', definition: 'The time that the work done should have taken at the standard.' },
   { term: 'Performance', definition: 'Standard time of the work done as a percentage of the time worked on it.' },
+  { term: 'Efficiency of utilisation of labour', definition: 'Standard hours of the output as a percentage of all hours employed.' },
   { term: 'Idle time', definition: 'Paid time in which people are present but cannot work.' },
 ];
 

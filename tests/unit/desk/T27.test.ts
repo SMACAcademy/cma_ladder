@@ -23,8 +23,8 @@ describe('worked by hand from the printed figures', () => {
       const n = months.reduce((a, b) => a + b, 0);
       expect(n).toBe(read(s, /record of (\d+) months/));
       expect(Math.abs(c.now! * n - all * c.each!)).toBeLessThan(0.51 * n);
-      const [fee, left] = [read(s, /contract for ₹ ([\d,]+)/), read(s, /expects ([\d.]+)/)];
-      const [pay, own] = [read(s, /cost the firm ₹ ([\d,]+)/), read(s, /and ([\d.]+) breakdowns a month would/)];
+      const [fee, left] = [read(s, /contract for ₹ ([\d,]+)/), read(s, /to fall to ([\d.]+) a month/)];
+      const [pay, own] = [read(s, /cost the firm ₹ ([\d,]+)/), read(s, /would then be ([\d.]+) a month/)];
       expect(Math.abs(c.contract! - fee - left * c.each!)).toBeLessThan(0.51);
       expect(Math.abs(c.inspector! - pay - own * c.each!)).toBeLessThan(0.51);
       // At the highest fee, the contract costs exactly what breakdowns cost now.

@@ -120,13 +120,13 @@ const contractSaving = figureTemplate({
         { title: 'With the contract', text: `${rupees(fee)} + ${short(left)} × ${rupees(each)} = ${rupees(fee + cost(left))}` },
         { title: 'Saving', text: `${rupees(cost(now))} − ${rupees(fee + cost(left))} = ${rupees(answer)}` },
       ],
-      explanation: `The contract costs ${rupees(fee)} and avoids ${short(now - left)} breakdowns a month, worth ${rupees(Math.round(gain))}. The difference of ${rupees(answer)} is saved.`,
+      explanation: `The contract costs ${rupees(fee)} and lowers the average by ${short(now - left)} a month, worth ${rupees(Math.round(gain))}. The difference of ${rupees(answer)} is saved.`,
       answer,
       errors: [
         err(cost(now) - fee, 'Forgot the breakdowns that remain.', `${short(left)} breakdowns a month still cost ${rupees(cost(left))}.`, true),
         err(gain, 'Forgot the fee.', `The contract costs ${rupees(fee)} a month.`),
         err(fee + cost(left), 'Gave the cost with the contract.', 'The saving is the difference between both ways.'),
-        err(gain - fee - cost(left), 'Took off the breakdowns that remain twice.', `The ${short(now - left)} breakdowns avoided do not contain them.`),
+        err(gain - fee - cost(left), 'Took off the breakdowns that remain twice.', `${short(now)} − ${short(left)} = ${short(now - left)} is already without them.`),
       ],
     };
   },

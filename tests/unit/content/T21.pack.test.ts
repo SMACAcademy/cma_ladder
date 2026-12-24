@@ -21,6 +21,13 @@ describe('T21 topic pack', () => {
     expect(2240 * 0.9).toBe(2016);
   });
 
+  it('names the two efficiencies of labour, and says nothing about claims that the question does not give', () => {
+    const text = JSON.stringify(pack);
+    expect(text).toContain('productive efficiency of labour');
+    expect(text).toContain('efficiency of utilisation of labour');
+    expect(text).not.toContain('needed for few claims only');
+  });
+
   it('the figures of the hand-written questions and cards hold', () => {
     expect([66 / 1.2 / 11, 50 / 10]).toEqual([5, 5]);
     expect(24 / 18).toBeCloseTo(4 / 3, 12);

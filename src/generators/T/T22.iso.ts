@@ -84,7 +84,7 @@ const leading = classifyTemplate<P2>({
   hints: ['Who acts here, and with what aim?'],
   items: [
     item('The head of a mill explains to all staff where the firm wants to be in three years, and gives money for it.', 'lead', 'people', 'Direction and means come from the top.'),
-    item('The director stops a delivery of doubtful goods, although this costs a bonus.', 'lead', 'customer', 'The example of the top shows what counts.'),
+    item('To set an example for all staff, the director gives up a bonus and stops a lot of doubtful goods.', 'lead', 'customer', 'The example of the top shows what counts.'),
     item('Three managers give different orders. The board ends this with one policy and one set of aims.', 'lead', 'improve', 'One direction for all is the task of leaders.'),
     item('The board fixes a policy for quality and checks each quarter whether the means for it are enough.', 'lead', 'improve', 'Policy and means are the duty of the top.'),
     item('Operators receive training and may then set their machines themselves.', 'people', 'lead', 'Skill and trust let people take part.'),
@@ -116,7 +116,7 @@ const audits = classifyTemplate<Audit>({
   ask: 'What is this called?',
   hints: ['Who examines, who is examined, and does a certificate come out of it?'],
   items: [
-    item('A buyer from sales, trained for it, examines the stores of the same firm and reports to the head.', 'own', 'buyer', 'Examiner and examined belong to the same firm.'),
+    item('A clerk from sales, trained for it, examines the stores of the same firm and reports to the head.', 'own', 'buyer', 'Examiner and examined belong to the same firm.'),
     item('Twice a year, staff of a mill check whether other departments of the mill follow the written rules.', 'own', 'body', 'The firm looks at itself.'),
     item('Before an outside body comes, a dairy has its own people test the system.', 'own', 'body', 'The dairy examines its own work first.'),
     item('A firm hires an outside expert to examine its system for its own management.', 'own', 'body', 'The audit is made for the firm itself. That an outsider does the work does not change this.'),

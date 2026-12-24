@@ -61,7 +61,7 @@ function build(rng: Rng): DeskSheet | null {
       { text: `The price is ${inr(price)}. So **${n} ${n === 1 ? x.part : x.parts}** should be bought.` },
       { text: `**(c) Total cost**\nWith ${n}: ${n} × ${inr(price)} + (${missing.map((c) => `${c.d} × ${c.v}%`).join(' + ')}) × ${inr(loss)} = ${inr(n * price)} + ${inr(at(totals, n) - n * price)} = **${inr(at(totals, n))}**.\nWith none: (${p.map((v, k) => `${k} × ${v}%`).slice(1).join(' + ')}) × ${inr(loss)} = **${inr(at(totals, 0))}**.\nBuying ${n} is cheaper by ${inr(at(totals, 0) - at(totals, n))}.` },
       { text: `**(d) One more**\nNumber ${n + 1} is used with a chance of ${tail(n + 1)}% and saves ${tail(n + 1)}% × ${inr(loss)} = **${inr(next)}**. At this price or less, it would be worth buying.` },
-      { text: `**(e) Kinds of spares**\nThe ${x.one} is an **insurance spare**: it will most likely never be needed, but its lack would be a disaster. The ${x.parts} are **capital spares**: a few are bought once with the ${x.machine}, as they are hard to get later and some are likely to be needed.` },
+      { text: `**(e) Kinds of spares**\nThe ${x.one} is an **insurance spare**: it will most likely never be needed, but its lack would be a disaster. The ${x.parts} are **capital spares**: a few are bought once with the ${x.machine}, as they are hard to get later and some may well be needed.` },
     ],
     guide: [
       step(1, `Average saving by the ${x.one} of ${inr(saved)}`),

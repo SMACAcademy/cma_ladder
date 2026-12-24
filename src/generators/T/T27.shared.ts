@@ -20,7 +20,7 @@ const SHOPS: Shop[] = [
   { where: 'The printing hall of Aksharam Books', many: 'printing machines', one: 'machine' },
   { where: 'The yard of Tarini Port', many: 'cranes', one: 'crane' },
   { where: 'The sewing hall of Paridhan Shirts', many: 'sewing machines', one: 'machine' },
-  { where: 'The cold stores of Shital Foods', many: 'compressors', one: 'compressor' },
+  { where: 'The cold store of Shital Foods', many: 'compressors', one: 'compressor' },
 ];
 export const pickShop = (rng: Rng): Shop => rng.pick(SHOPS);
 

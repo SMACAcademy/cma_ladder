@@ -26,6 +26,12 @@ describe('T22 topic pack', () => {
     expect([135, 75, 180, 60].map((x) => ((100 * x) / all).toFixed(1))).toEqual(['64.3', '35.7', '85.7', '28.6']);
   });
 
+  it('says which version to name in an exam, and what became of the eighth principle', () => {
+    const text = JSON.stringify(pack.lesson);
+    for (const s of ['What to write in an exam', 'ISO 9001:2026', 'answer for that one', 'now part of the process approach']) expect(text).toContain(s);
+    expect(JSON.stringify(pack.cards)).toContain('Eight principles of quality management, or seven?');
+  });
+
   it('names the seven principles', () => {
     const text = JSON.stringify(pack.lesson).toLowerCase();
     for (const p of ['customer focus', 'leadership', 'engagement of people', 'process approach', 'improvement', 'evidence-based decision making', 'relationship management']) expect(text).toContain(p);

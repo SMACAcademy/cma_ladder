@@ -1,10 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import { BEST, BROKEN, CONTRACT, EXPECTED, NOTHING, PLANS, RUN, pack } from '@/content/T/T27.pack';
+import type { McqQuestion } from '@/content/types';
 import { templates } from '@/generators/T/T27';
 import { packSuite } from './C01.suite';
 
 describe('T27 topic pack', () => {
   packSuite(pack, templates, 15);
+
+  it('tells predictive and total productive maintenance apart from the basic kinds', () => {
+    for (const part of [pack.lesson, pack.cards, pack.glossary]) {
+      const text = JSON.stringify(part);
+      for (const s of ['Predictive maintenance', 'Total productive maintenance']) expect(text).toContain(s);
+    }
+    const q = pack.handwritten.find((x) => x.id === 'hw:T27:06') as McqQuestion;
+    expect(q.options.find((o) => o.id === q.answer)!.text).toContain('Works B');
+  });
 
   it('the contract of the lesson, worked by hand', () => {
     expect(EXPECTED).toBe(46 / 25);

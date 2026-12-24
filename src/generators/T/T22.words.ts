@@ -96,9 +96,9 @@ const circle = classifyTemplate<Step>({
     item('The team asks whether the tool change is really faster, and whether more faults came with it.', 'check', 'do', 'Result and side effects of the trial are examined.'),
     item('Parcels on the new route were late in 2% of cases. On the old one it was 6%. The team looks at the reasons.', 'check', 'act', 'Old and new results are compared.'),
     item('As the trial went well, the lower heat becomes the rule for all four ovens, and the instruction is rewritten.', 'act', 'do', 'What has proved good becomes the new standard.'),
-    item('Appointments did not help. The team keeps notes of what it has learnt and looks for another cause.', 'act', 'check', 'The lesson is drawn, and the circle starts again.'),
+    item('As the trial has shown that appointments do not help, the team gives them up, writes down the lesson and decides to go round again.', 'act', 'check', 'The lesson is drawn, and the circle starts again.'),
     item('All lines now change tools in the new way. New workers learn it from the first day.', 'act', 'plan', 'The gain is made to last by a new rule.'),
-    item('The new route is entered in the driving plan of the firm, and the next trouble is taken up.', 'act', 'do', 'The change is fixed, and improvement goes on.'),
+    item('The new route is entered in the driving plan of the firm, and all drivers are told to use it.', 'act', 'do', 'A change that has proved good is made the rule.'),
   ],
 });
 
@@ -176,7 +176,7 @@ const SMALL: Fact[] = [
   fact('In the circle plan, do, check, act, one compares the result with the aim before one makes a change the rule.', 'In the circle plan, do, check, act, a change becomes the rule before its result is known.', 'Check comes before act.'),
   fact('If a trial fails, the circle starts again with a better idea.', 'If a trial fails, improvement has reached its end.', 'A failed trial teaches what is not the cause.'),
   fact('Ideas need a quick answer, even if the answer is no.', 'Ideas should be collected for a year and then be answered together.', 'Who hears nothing makes no second suggestion.'),
-  fact('A mistake should be asked “why?” several times until its root is found.', 'It is enough to correct each mistake when it is seen.', 'A leak that is wiped up comes back. A tight pipe does not leak.'),
+  fact('One should ask “why?” several times until the root of a mistake is found.', 'It is enough to correct each mistake when it is seen.', 'A leak that is wiped up comes back. A tight pipe does not leak.'),
   fact('The aim of small steps is also to make work easier and safer.', 'The aim of small steps is only to make people work faster.', 'Less lifting and searching help the worker and the firm.'),
 ];
 

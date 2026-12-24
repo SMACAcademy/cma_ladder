@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { LEVEL, NUMBER, STOCK, TAIL, TOTAL, UP_TO, pack } from '@/content/T/T29.pack';
 import { templates } from '@/generators/T/T29';
-import { packSuite } from './C01.suite';
+import type { McqQuestion } from '@/content/types';
+import { build, packSuite } from './C01.suite';
 
 describe('T29 topic pack', () => {
   packSuite(pack, templates, 15);
@@ -19,6 +20,18 @@ describe('T29 topic pack', () => {
     expect(TOTAL).toEqual([1_116_000, 656_000, 556_000, 636_000, 800_000]);
     expect(NUMBER).toBe(2);
     expect(JSON.stringify(pack.lesson)).toContain('**5,56,000**');
+  });
+
+  it('every insurance spare that is weighed by chance and loss meets at most one failure', () => {
+    const lesson = pack.lesson.map((b) => JSON.stringify(b)).filter((s) => s.includes('**Insurance spare.**'));
+    const asked = pack.handwritten.map((q) => q.prompt.text).filter((s) => /in the life of/.test(s) && /with a chance of/.test(s));
+    expect([lesson.length, asked.length]).toEqual([1, 1]);
+    for (const s of [...lesson, ...asked]) expect(s).toMatch(/at most one/i);
+    const scenes = new Set<string>();
+    for (let s = 1; s <= 200; s++) scenes.add(build<McqQuestion>(templates, 'T29.advice-on-spares', s).prompt.text);
+    const weighed = [...scenes].filter((s) => /\d%/.test(s) && /without a spare/i.test(s));
+    expect(weighed).toHaveLength(2);
+    for (const s of weighed) expect(s).toMatch(/at most one/i);
   });
 
   it('the figures of the hand-written questions hold', () => {
