@@ -34,6 +34,7 @@ describe('V11 topic pack', () => {
   it('hand-written figures hold', () => {
     expect(13.73 / (22.5 * 3.791)).toBeCloseTo(0.161, 3);
     expect(6 / 48).toBe(0.125);
+    expect((100 * 13.73) / 113.73).toBeCloseTo(12.07, 2);
     expect(46 * 0.909 - 40).toBeCloseTo(1.81, 2);
     expect(7 / 35).toBe(0.2);
     expect(200 * 0.9 * 1.25 - 150 - 70).toBeCloseTo(5, 10);

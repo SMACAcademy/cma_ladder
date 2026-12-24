@@ -181,6 +181,8 @@ const caseNpv = figureTemplate({
     const i = worst ? 0 : 2;
     const [c, f, o] = [at(cashes, i), at(A, i), at(outlays, i)];
     const answer = Math.abs(at(npvs, i));
+    // A present value that ends on half a paisa, less a larger outlay, would not add up as printed.
+    if (worst && Math.abs(tidy(answer * 1000) % 10 - 5) < 1e-6) return null;
     const s = worst ? -1 : 1;
     return {
       text: `${g.firm} has worked out three cases for a new line for ${g.many}. ${worst ? 'By how much does the NPV lie **below nil** in the worst case?' : 'What is the NPV in the best case?'}`,

@@ -5,7 +5,7 @@ import { table } from '@/content/rich';
 import type { Template } from '../api';
 import { count, err, figureTemplate, grab } from '../C/costing.shared';
 import {
-  LAKHS, RULE, at, dec, draw, keyed, lakh, lakhs, likeliest, longRun, number, numbersTable, patiently, pickPlant, readNumbers, readUnsure, rowsOf, says, tidy, twoMarks, two, unsure, unsureTable,
+  LAKHS, RULE, at, dec, draw, keyed, lakh, lakhs, likeliest, longRun, number, numbersTable, patiently, pickMaker, pickPlant, readNumbers, readUnsure, rowsOf, says, tidy, twoMarks, two, unsure, unsureTable,
 } from './V12.shared';
 
 const CASH = 'Yearly cash flow (₹ lakh)';
@@ -61,7 +61,7 @@ const oneYear = figureTemplate({
   difficulty: 'easy',
   format: LAKHS,
   build: patiently((rng) => {
-    const s = pickPlant(rng);
+    const s = pickMaker(rng);
     const units = unsure(rng, 'Units a year', rng.step(2000, 6000, 500), rng.step(500, 1500, 500));
     const price = unsure(rng, 'Price per unit (₹)', rng.step(1600, 3000, 100), rng.step(100, 300, 50));
     const cost = unsure(rng, 'Cost per unit (₹)', rng.step(600, 1200, 50), rng.step(50, 200, 50));
@@ -275,7 +275,7 @@ const linked = figureTemplate({
   difficulty: 'medium',
   format: LAKHS,
   build: patiently((rng) => {
-    const s = pickPlant(rng);
+    const s = pickMaker(rng);
     const units = unsure(rng, 'Units a year', rng.step(2000, 6000, 1000), rng.step(1000, 2000, 500));
     const low = 100 * rng.int(5, 12);
     const values = [low, low + rng.step(100, 300, 50)];

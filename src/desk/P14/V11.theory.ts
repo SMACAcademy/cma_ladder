@@ -16,10 +16,10 @@ const FAULTS: readonly Fault[] = [
   { line: 'To be careful, we raised the discount rate in the worst case as well.', name: 'Risk counted twice', right: 'The bad figures already show the risk. A higher rate on top of them makes the case look worse than its story.', mark: 'higher rate on top of bad figures' },
 ];
 const FIRMS: readonly { firm: string; plan: string; link: string; act: string }[] = [
-  { firm: 'Nihara Pools', plan: 'an indoor swimming bath', link: 'a cold winter lowers the number of visitors and raises the cost of heating', act: 'sell season tickets early and agree a fixed price for heat' },
+  { firm: 'Nihara Pools', plan: 'an indoor swimming bath', link: 'a cold winter lowers the number of visitors and raises the cost of heating', act: 'sell season tickets for several years at a fixed price' },
   { firm: 'Sukhasan Buses', plan: 'a night bus service', link: 'dearer fuel raises costs, and it also drives car owners onto the buses', act: 'agree a fare that follows the price of fuel' },
-  { firm: 'Bhumija Labs', plan: 'a laboratory for soil tests', link: 'a poor harvest lowers the number of tests and the price that farmers can pay', act: 'sign a contract with a state office for a minimum number of tests' },
-  { firm: 'Ujjwala Opticals', plan: 'a workshop for spectacle lenses', link: 'a weaker rupee makes glass from abroad dearer, but also keeps foreign lenses out', act: 'order a year’s glass at a fixed price' },
+  { firm: 'Bhumija Labs', plan: 'a laboratory for soil tests', link: 'a poor harvest lowers the number of tests and the price that farmers can pay', act: 'sign a contract with a state office for tests at a fixed price' },
+  { firm: 'Ujjwala Opticals', plan: 'a workshop for spectacle lenses', link: 'a weaker rupee makes glass from abroad dearer, but also keeps foreign lenses out', act: 'sign contracts with opticians for lenses at a fixed price' },
 ];
 
 interface Part { ask: string; title: string; points: string[]; guide: string[] }

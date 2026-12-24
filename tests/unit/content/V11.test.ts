@@ -42,6 +42,7 @@ describe('V11 sensitivity and scenario analysis: templates', () => {
     concepts: ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7'],
     figures: {
       'V11.margin-of-one-factor': (q) => marginBy(sheet(q), bad[bold(q) as keyof typeof bad]),
+      'V11.margin-of-the-yearly-net-cash-flow': (q) => { const [out, cash] = lk(q) as [number, number]; return 100 * root((x) => cash * (1 - x) * factorOf(q) - out, 0, 1); },
       'V11.npv-after-one-change': (q) => worth(sheet(q), { [bad[bold(q) as keyof typeof bad]]: ((q.prompt.text.includes('** rises') ? 1 : -1) * pc(q)[0]!) / 100 }),
       'V11.unit-figure-at-which-npv-is-nil': (q) => {
         const each = cap(q, /of ₹ (\d+) for each/);
@@ -124,6 +125,14 @@ describe('V11 sensitivity and scenario analysis: templates', () => {
   sizeChecks(templates, 14);
   waysOut(templates, 'V11.factor-to-watch-when-the-price-is-fixed', ['Units sold', 'Variable cost'], 0.3);
   waysOut(templates, 'V11.factor-that-can-end-the-project', ['Selling price', 'Units sold', 'Variable cost', 'Outlay']);
+
+  it('the worst case adds up as printed: no present value ends on half a paisa', () => {
+    for (let seed = 1; seed <= 400; seed++) {
+      const q = build<McqQuestion>(templates, 'V11.npv-of-the-worst-or-best-case', seed);
+      const [pv, out, npv] = (q.working?.map((w) => w.text).join(' ') ?? '').match(/= ₹ ([\d.]+) lakh.*− ₹ ([\d.]+) lakh = −?₹ ([\d.]+) lakh/)!.slice(1).map(Number) as [number, number, number];
+      expect(Math.abs(Math.abs(pv - out) - npv), q.id).toBeLessThan(1e-6);
+    }
+  });
 
   it('the printed NPV is what the table adds up to', () => {
     for (const id of ['V11.margin-of-one-factor', 'V11.npv-when-two-factors-move-together', 'V11.factor-that-can-end-the-project']) {

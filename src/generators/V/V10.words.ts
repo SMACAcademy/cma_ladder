@@ -85,7 +85,7 @@ const VALUE: Fact[] = [
   fact('If only the risk-free rate rises, a put on a project is worth less.', 'If only the risk-free rate rises, a put on a project is worth more.', 'The later sale price is then worth less in money of today.'),
   fact('Receipts that are lost while a firm waits lower the worth of its right to wait.', 'Receipts that are lost while a firm waits raise the worth of its right to wait.', 'They are like dividends that go to others.'),
   fact('A right that lets the firm start at any time is worth at least as much as one for the last day only.', 'A right that lets the firm start at any time is worth less than one for the last day only.', 'The firm can always choose to act as if it held the narrower right.'),
-  fact('A right is worth little if one choice is best in nearly every case.', 'A right is worth most if one choice is best in nearly every case.', 'Then there is hardly anything to decide later.'),
+  fact('The freedom to choose later adds little if one choice is best in nearly every case.', 'The freedom to choose later adds most if one choice is best in nearly every case.', 'Then there is hardly anything to decide later.'),
   fact('If several rivals hold the same right to enter a market, waiting is worth less to each of them.', 'If several rivals hold the same right to enter a market, waiting is worth more to each of them.', 'The first one to enter may leave little for the others.'),
   fact('Two rights over one project are often worth less together than the sum of both.', 'Two rights over one project are always worth the sum of both.', 'Using one of them can end or shrink the other. A sold plant can no longer grow.'),
   fact('When a financial call can be used only on its last day, a longer time makes it worth at least as much if no dividend is paid.', 'When a financial call can be used only on its last day, a longer time makes it worth less if no dividend is paid.', 'More can happen in a longer time, and the price is paid later.'),
@@ -118,7 +118,7 @@ const MODEL: Fact[] = [
   fact('d2 is smaller than d1 as long as there is time and doubt.', 'd2 is larger than d1 as long as there is time and doubt.', 'd2 = d1 − σ × √t, and both σ and t are above nil.'),
   fact('An outlay that may still change by the last day does not fit the basic formula well.', 'An outlay that may still change by the last day makes no difference to the basic formula.', 'The formula takes a fixed exercise price.'),
   fact('More and shorter steps bring a tree near to the Black-Scholes value.', 'More and shorter steps take a tree further away from the Black-Scholes value.', 'For the same right, the formula is the limit of many small steps.'),
-  fact('Using the board’s forecast with the risk-free rate gives a wrong value for a right.', 'Using the board’s forecast with the risk-free rate gives the right value for a right.', 'A forecast needs a rate that pays for risk, and this rate changes with each step of a tree.'),
+  fact('Using the board’s forecast with the risk-free rate gives a wrong value for a right.', 'Using the board’s forecast with the risk-free rate gives the correct value for a right.', 'A forecast needs a rate that pays for risk, and this rate changes with each step of a tree.'),
 ];
 
 const ADVICE: Scene[] = [

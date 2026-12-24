@@ -130,7 +130,7 @@ const put = figureTemplate({
     const wrong2 = tidy(1 - left2);
     return {
       text: `${s.firm} is buying ${s.plan}. Its cash flows are worth ${lakh(t.worth)} today. The seller promises to take it back for ${lakh(t.price)} at the end of year ${t.years} if the firm then wants to return it. For the Black-Scholes formula, d1 = ${z2(t.d1)} and d2 = ${z2(t.d2)}. The area under the normal curve **between the middle and** ${dec(Math.abs(t.d1))} is ${dec(a1, 4)}, and between the middle and ${dec(Math.abs(t.d2))} it is ${dec(a2, 4)}. At the risk-free rate, ₹ 1 due at the end of year ${t.years} is worth ₹ ${dec(t.factor, 4)} today. What is the promise worth?`,
-      conventions: [HELD],
+      conventions: ['The right can be used only on its last day. The plant pays out no cash before then.'],
       hints: ['Value of a put = present value of X × N(−d2) − S × N(−d1).', 'N counts from the far left. The middle lies at 0.5.'],
       working: [
         { title: 'Areas', text: `N(−d1) = 0.5 − ${dec(a1, 4)} = ${dec(left1, 4)}. N(−d2) = 0.5 ${t.d2 > 0 ? '−' : '+'} ${dec(a2, 4)} = ${dec(left2, 4)}` },

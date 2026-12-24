@@ -4,9 +4,13 @@ import type { McqQuestion, Table } from '@/content/types';
 import { drawn, expectedValue } from '@/engine/operations/simulation';
 import { count } from '../C/costing.shared';
 import type { Rng } from '../rng';
-import { at, rowsOf, tidy } from './V10.shared';
+import { PLANTS, at, rowsOf, tidy, type Plant } from './V10.shared';
 
 export { at, dec, evenly, keyed, LAKHS, lakh, lakh2, lakhs, patiently, pct, pickPlant, rowsOf, tidy, twoMarks } from './V10.shared';
+
+/** Firms whose plant turns out goods that are sold by the unit, for questions with a price or a contribution per unit. */
+const MAKERS = PLANTS.filter((p) => ['Taruvar Plywood', 'Kshira Foods', 'Nirmal Recycling', 'Megha Cold Chain'].includes(p.firm));
+export const pickMaker = (rng: Rng): Plant => rng.pick(MAKERS);
 
 export const two = (n: number): string => String(n).padStart(2, '0');
 export const RULE = 'The numbers 00 to 99 are given to the values in the order of the table, beginning with 00.';

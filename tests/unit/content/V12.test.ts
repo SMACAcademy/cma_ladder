@@ -1,8 +1,8 @@
-import { describe } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { pack } from '@/content/V/V12.pack';
 import type { McqQuestion } from '@/content/types';
 import { templates } from '@/generators/V/V12';
-import { cap, templateSuite } from './C01.suite';
+import { build, cap, templateSuite } from './C01.suite';
 import { intermediateChecks } from './C22.kit';
 import { lk, sizeChecks, waysOut } from './V10.kit';
 
@@ -71,7 +71,10 @@ describe('V12 Monte Carlo simulation of a project: templates', () => {
         const npv = (c: number) => c * factorIn(q) - lk(q)[0]!;
         return Math.abs(mean(boldNumbers(q).map((n) => npv(deck(q, 0)[n]!))) - mean(deck(q, 0).map(npv)));
       },
-      'V12.average-npv-when-the-spread-shows-the-risk': (q) => mean(col(q).map((c) => c * Number(rows(q, 1).find((r) => r[0]!.startsWith('Risk-free'))![1]) - lk(q)[0]!)),
+      'V12.average-npv-at-the-rate-that-fits': (q) => {
+        const head = q.prompt.text.includes('from the spread of the NPVs') ? 'Risk-free' : 'Cost of capital';
+        return mean(col(q).map((c) => c * Number(rows(q, 1).find((r) => r[0]!.startsWith(head))![1]) - lk(q)[0]!));
+      },
       'V12.chance-read-from-1000-runs': (q) => {
         const ns = col(q);
         return (100 * (q.prompt.text.includes('destroys') ? ns[0]! + ns[1]! : ns[3]! + ns[4]!)) / total(ns);
@@ -88,4 +91,23 @@ describe('V12 Monte Carlo simulation of a project: templates', () => {
   sizeChecks(templates, 14);
   waysOut(templates, 'V12.plan-that-loses-less-often', ['Plan P', 'Plan Q'], 0.4);
   waysOut(templates, 'V12.steadier-plan-on-the-same-numbers', ['Plan P', 'Plan Q'], 0.4);
+
+  /** How often a slip is offered in 200 seeds. */
+  const offered = (id: string, mistake: string) => Array.from({ length: 200 }, (_, i) => build<McqQuestion>(templates, id, i + 1)).filter((q) => q.errors.some((e) => e.mistake === mistake)).length;
+  it('neither the average nor the spread alone points to the better plan', () => {
+    expect(offered('V12.plan-that-loses-less-often', 'Went by the smaller spread.')).toBeGreaterThan(50);
+    expect(offered('V12.plan-that-loses-less-often', 'Went by the higher average.')).toBeGreaterThan(50);
+    expect(offered('V12.steadier-plan-on-the-same-numbers', 'Went by the smaller spread in rupees.')).toBeGreaterThan(50);
+    expect(offered('V12.steadier-plan-on-the-same-numbers', 'Went by the higher average.')).toBeGreaterThan(50);
+  });
+  it('the risk-free rate is not always the right one, and the other rate is always offered', () => {
+    const [twice, never] = [offered('V12.average-npv-at-the-rate-that-fits', 'Counted the risk twice.'), offered('V12.average-npv-at-the-rate-that-fits', 'Left the risk out.')];
+    expect(Math.min(twice, never)).toBeGreaterThan(50);
+    expect(twice + never).toBe(200);
+  });
+  it('a price per unit belongs to a plant that sells goods', () => {
+    for (const id of ['V12.cash-of-a-run-with-three-factors', 'V12.contribution-when-price-follows-demand']) {
+      for (let seed = 1; seed <= 100; seed++) expect(build<McqQuestion>(templates, id, seed).prompt.text).not.toMatch(/cable car|solar park|biogas|hatchery/);
+    }
+  });
 });

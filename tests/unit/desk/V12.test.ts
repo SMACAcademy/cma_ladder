@@ -63,6 +63,7 @@ describe('worked by hand from the printed figures', () => {
     sweep(unit(3), (s) => {
       const c = values(s);
       const price = read(s.prompt.text, /sells for ₹ ([\d,]+)/);
+      expect(s.prompt.text).not.toContain('boats');
       const A = read(s.conventions[0]!, /is worth ₹ ([\d.]+) today/);
       const deck = slips(column(s, 1, 0), column(s, 1, 1));
       const units_ = column(s, 2, 1).map((n) => deck[n]!);

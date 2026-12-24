@@ -6,10 +6,11 @@ import type { DeskSheet } from '../types';
 import { FACTOR, amount, dec, factorLine, grab, money, near, p2, patient, pickWare, plain } from './V11.kit';
 import { agrees, clean, inr, step, unitsFor } from './kit';
 
+/** What each open point asks the firm to do. A law matters only if it can turn the decision. */
 const FACTS = [
   { fact: 'The sales head has signed orders for the first year only.', say: 'Orders cover one year only, so the margin of sales matters most. More orders should be won before the money is spent.' },
   { fact: 'The builder’s price is a rough guess.', say: 'The outlay is a rough guess, so a firm offer should be had first and set beside the highest outlay found above.' },
-  { fact: 'A law on the new tax rate is expected within weeks.', say: 'The law is only weeks away. If the plan can wait that long at no cost, the board should wait for it.' },
+  { fact: 'A law on the new tax rate is expected within weeks.', say: 'The law is only weeks away, and it can turn the decision. If the plan can wait that long at no cost, the board should wait for it.', safe: 'The board need not wait for the law, since the plan pays at either rate. It should use the time to make the sales figures firmer.' },
 ] as const;
 
 function build(rng: Rng): DeskSheet | null {
@@ -55,7 +56,7 @@ function build(rng: Rng): DeskSheet | null {
       { text: `**(b) Sales**\nEach rupee of sales that is lost costs ₹ ${dec(1 - tax / 100, 2)} after tax, or ${plain(1 - tax / 100)} × ${dec(A, 3)} = ₹ ${dec((1 - tax / 100) * A, 4)} over the life in money of today.\n${inr(npv)} ÷ ${dec((1 - tax / 100) * A, 4)} = **${inr(fall)}** a year, or ${p2((100 * fall) / sales)} of the planned sales.` },
       { text: `**(c) Outlay**\nEach extra rupee saves ${tax}% × ${dec(A, 3)} ÷ ${years} = ₹ ${dec(shield, 5)} of tax in money of today. It costs 1 − ${dec(shield, 5)} = ₹ ${dec(1 - shield, 5)}.\n${inr(npv)} ÷ ${dec(1 - shield, 5)} = **${inr(up)}**, or ${p2((100 * up) / outlay)} of the outlay.` },
       { text: `**(d) Higher tax rate**\n${rise}% × ${inr(profit)} × ${dec(A, 3)} = **${inr(more)}**.\n${inr(npv)} − ${inr(more)} = ${money(npv - more)}. **${lives ? 'The plan still pays.' : 'The plan no longer pays.'}**` },
-      { text: `**(e) For the board**\nThe weakest spot is sales: a fall of ${p2((100 * fall) / sales)} is enough. The outlay has more room, partly because the state bears a share of a rise. ${lives ? `The tax plan would take ${inr(more)} of the NPV, but not all of it.` : `The tax plan alone would end the project, so it is as great a danger as weak sales.`}\n${extra.say}` },
+      { text: `**(e) For the board**\nThe weakest spot is sales: a fall of ${p2((100 * fall) / sales)} is enough. The outlay has more room, partly because the state bears a share of a rise. ${lives ? `The tax plan would take ${inr(more)} of the NPV, but not all of it.` : `The tax plan alone would end the project, so it is as great a danger as weak sales.`}\n${lives && 'safe' in extra ? extra.safe : extra.say}` },
     ],
     guide: [
       step(1, `Cash flow after tax of ${inr(flow)}`),

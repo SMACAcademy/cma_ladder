@@ -25,6 +25,15 @@ describe('worked by hand from the printed figures', () => {
       const yes = s.answer[5]!.text.includes('**Sign it.**');
       expect(yes).toBe(c.cover! < c.npv!);
       signed.add(yes);
+      // Signed only if no factor that stays open can end what is left of the plan.
+      if (yes) {
+        const cheaper = Number(/\(e\).*?₹ ([\d,]+)/.exec(t)![1]!.replace(/,/g, ''));
+        const [dp, du, dv, di] = s.prompt.tables![0]!.rows.map((r) => Number(/(\d+)%/.exec(r[1]!)![1]) / 100) as [number, number, number, number];
+        const cost2 = s.answer[4]!.text.includes('**Variable cost per unit.**');
+        const [p2, v2] = cost2 ? [price, cost + cheaper] : [price - cheaper, cost];
+        const left = [npv(p2, units_, v2), npv(p2, units_, v2) - di * out, ...(cost2 ? [npv(p2 * (1 - dp), units_, v2), npv(p2, units_ * (1 - du), v2)] : [npv(p2, units_, v2 * (1 + dv))])];
+        expect(Math.min(...left)).toBeGreaterThan(-1);
+      }
       danger.add(/\*\*([^*]+)\.\*\*/.exec(s.answer[4]!.text)![1]!);
     });
     expect(signed.size).toBe(2);
@@ -43,6 +52,7 @@ describe('worked by hand from the printed figures', () => {
       const lives = npv(sales, out, later) > 0;
       expect(s.answer[4]!.text.includes('The plan still pays.')).toBe(lives);
       seen.add(lives);
+      if (t.includes('A law on the new tax rate')) expect(s.answer[5]!.text.includes('need not wait for the law')).toBe(lives);
     });
     expect(seen.size).toBe(2);
   });

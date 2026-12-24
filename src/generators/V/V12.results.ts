@@ -143,7 +143,8 @@ const lessLoss = computedTextTemplate({
     const m = [zp * at(sd, 0), zq * at(sd, 1)].map(tidy);
     const best = first ? 0 : 1;
     // The better plan is not the better one in every way, or the figures would not be needed.
-    if (at(m, 0) === at(m, 1) || at(sd, 0) === at(sd, 1) || (at(m, best) > at(m, 1 - best) && at(sd, best) < at(sd, 1 - best))) return null;
+    const wide = rng.bool();
+    if (at(m, 0) === at(m, 1) || at(sd, 0) === at(sd, 1) || (wide ? at(sd, best) < at(sd, 1 - best) : at(m, best) > at(m, 1 - best))) return null;
     const z = [zp, zq];
     const say = (i: number, c: number) => `${at(PLANS, i)}: a loss in ${p2(100 * c)} of all cases`;
     const other = 1 - best;
@@ -157,7 +158,7 @@ const lessLoss = computedTextTemplate({
       correct: say(best, tail(at(z, best))),
       errors: [
         err(say(other, tail(at(z, other))), higher ? 'Went by the higher average.' : 'Went by the smaller spread.', `${at(PLANS, best)} loses only in ${p2(100 * tail(at(z, best)))} of all cases.`, true),
-        err(say(best, 1 - tail(at(z, best))), 'Gave the chance of a gain.', 'The area to the left of nil is the chance of a loss.'),
+        err(say(other, roundTo(0.5 - tail(at(z, other)), 4)), 'Took the area between nil and the average, and the wrong plan.', 'The chance of a loss lies to the left of nil.'),
         err(say(best, roundTo(0.5 - tail(at(z, best)), 4)), 'Gave the area between nil and the average.', 'The chance of a loss lies to the left of nil.'),
       ],
     };
@@ -187,8 +188,9 @@ const steadier = computedTextTemplate({
     const best = first ? 0 : 1;
     const other = 1 - best;
     if (!(at(cv, best) < at(cv, other) - 0.05) || runs.some((r) => new Set(r).size < 4 || r.some((x) => x === 0)) || at(p, 0).mean === at(p, 1).mean) return null;
-    // The plan with the smaller spread for each rupee has the larger spread in rupees.
-    if (at(p, best).spread < at(p, other).spread) return null;
+    // One figure alone misleads: the better plan spreads more in rupees, or it has the lower average.
+    const wide = rng.bool();
+    if (wide ? at(p, best).spread <= at(p, other).spread : at(p, best).spread >= at(p, other).spread || at(p, best).mean >= at(p, other).mean) return null;
     const say = (i: number, x: number) => `${at(PLANS, i)}, with ${dec(x)}`;
     if (p.some((x) => Math.abs(x.relative * 100 - Math.floor(x.relative * 100) - 0.5) < 0.03)) return null;
     const upside = roundTo(1 / at(p, best).relative, 2);
@@ -199,10 +201,10 @@ const steadier = computedTextTemplate({
       conventions: ['Risk is the standard deviation, with the number of runs as divisor. Divide it by the average, and round to two decimals.'],
       hints: ['Find average and standard deviation of each plan.', 'The coefficient of variation is standard deviation ÷ average.'],
       working: [0, 1].map((i) => ({ title: at(PLANS, i), text: `Average ${at(p, i).mean}; standard deviation √(${add(at(runs, i).map((x) => (x - at(p, i).mean) ** 2))} ÷ 4) = ${dec(at(p, i).spread)}; ${dec(at(p, i).spread)} ÷ ${at(p, i).mean} = ${dec(at(cv, i))}` })),
-      explanation: `${say(best, at(cv, best))}. In rupees this plan spreads more, but its average is so much higher that each rupee carries less risk. The same numbers for both plans make the comparison fair: neither one had better luck.`,
+      explanation: `${say(best, at(cv, best))}. ${wide ? 'In rupees this plan spreads more, but its average is so much higher that each rupee carries less risk.' : 'The other plan has the higher average, but it spreads so much more that each rupee carries more risk.'} The same numbers for both plans make the comparison fair: neither one had better luck.`,
       correct: say(best, at(cv, best)),
       errors: [
-        err(say(other, at(cv, other)), 'Went by the smaller spread in rupees.', `For each rupee of its average, ${at(PLANS, other)} carries more risk.`, true),
+        err(say(other, at(cv, other)), wide ? 'Went by the smaller spread in rupees.' : 'Went by the higher average.', `For each rupee of its average, ${at(PLANS, other)} carries more risk.`, true),
         err(say(best, upside), 'Turned the fraction round.', 'The standard deviation stands on top.'),
         err(say(other, roundTo(1 / at(p, other).relative, 2)), 'Divided the average by the spread and took the lower figure.', 'Standard deviation ÷ average is the risk for each rupee.'),
       ],
@@ -264,7 +266,7 @@ const luck = figureTemplate({
 // ---------------------------------------------------------------- c6
 
 const rightRate = figureTemplate({
-  id: 'V12.average-npv-when-the-spread-shows-the-risk',
+  id: 'V12.average-npv-at-the-rate-that-fits',
   conceptId: 'c6',
   difficulty: 'medium',
   format: LAKHS,
@@ -276,26 +278,29 @@ const rightRate = figureTemplate({
     const d = [rng.int(-12, -3), rng.int(1, 9), rng.int(-6, 6)];
     const xs = rng.shuffle([...d, -add(d)].map((x) => x + mid));
     const outlay = rng.step(40, 260, 5);
-    const answer = mid * a - outlay;
-    if (new Set(xs).size < 4 || answer < 6 || mid * b - outlay < 2 || answer > outlay) return null;
+    const [low, high] = [mid * b - outlay, mid * a - outlay];
+    // The rate depends on what the board looks at: the spread, or one figure that must hold the risk itself.
+    const spreadShows = rng.bool();
+    const [answer, f] = spreadShows ? [high, a] : [low, b];
+    if (new Set(xs).size < 4 || high < 6 || low < 2 || high > outlay) return null;
     return {
-      text: `${s.firm} simulates ${s.plan} that costs ${lakh(outlay)} and runs for ${years} years. The table shows the yearly cash flow of four runs. The board will judge the risk **from the spread of the NPVs**. Which average NPV should the report show?`,
+      text: `${s.firm} simulates ${s.plan} that costs ${lakh(outlay)} and runs for ${years} years. The table shows the yearly cash flow of four runs. ${spreadShows ? 'The board will judge the risk **from the spread of the NPVs**.' : 'The board will see **one average NPV and no spread**. It accepts any plan for which this figure is above nil.'} Which average NPV should the report show?`,
       tables: [runsTable(xs, 'Yearly cash flow (₹ lakh)'), table(['Rate', `Annuity factor for ${years} years`], [[`Risk-free rate ${free}%`, dec(a, 3)], [`Cost of capital with a reward for risk ${full}%`, dec(b, 3)]])],
-      hints: ['Where does the report already show the risk?', 'Would the higher rate show it a second time?'],
-      working: [{ title: 'Average cash flow', text: `${xs.map(String).join(' + ')} = ${add(xs)}; ÷ 4 = ${lakh(mid)}` }, { title: 'Rate', text: `The spread shows the risk, so the risk-free rate is used: factor ${dec(a, 3)}` }, { title: 'Average NPV', text: `${lakh(mid)} × ${dec(a, 3)} − ${lakh(outlay)} = ${lakh(answer)}` }],
-      explanation: `The average NPV is ${lakh(answer)}. A rate with a reward for risk lowers each NPV for the risk. If the board then looks at the spread as well, the same risk is counted twice.`,
+      hints: ['Where does the report show the risk?', 'The risk should count once: neither twice nor not at all.'],
+      working: [{ title: 'Average cash flow', text: `${xs.map(String).join(' + ')} = ${add(xs)}; ÷ 4 = ${lakh(mid)}` }, { title: 'Rate', text: spreadShows ? `The spread shows the risk, so the risk-free rate is used: factor ${dec(a, 3)}` : `Nothing else shows the risk, so the rate must charge for it: factor ${dec(b, 3)}` }, { title: 'Average NPV', text: `${lakh(mid)} × ${dec(f, 3)} − ${lakh(outlay)} = ${lakh(answer)}` }],
+      explanation: `The average NPV is ${lakh(answer)}. ${spreadShows ? 'A rate with a reward for risk lowers each NPV for the risk. If the board then looks at the spread as well, the same risk is counted twice.' : 'The board does not see the spread. At the risk-free rate, nothing in the figure would warn it of the risk.'}`,
       answer,
       errors: keyed(rng, [
-        err(mid * b - outlay, 'Counted the risk twice.', 'The board already sees the risk in the spread.'),
+        spreadShows ? err(low, 'Counted the risk twice.', 'The board already sees the risk in the spread.') : err(high, 'Left the risk out.', 'The board sees no spread, so the rate has to charge for the risk.'),
         err(mid * ((a + b) / 2) - outlay, 'Took the middle of both factors.', 'One of the two rates fits this way of judging, not a mixture.'),
         err(mid * years - outlay, 'Did not discount.', 'Money that comes later is worth less, even without any risk.'),
-        err(((add(xs) - Math.max(...xs)) / 3) * a - outlay, 'Left out the best run.', 'All runs count.'),
-        err(mid * a, 'Left out the outlay.', 'It is paid in every run.'),
-      ].filter((e) => e.value > 0), 3),
+        err(((add(xs) - Math.max(...xs)) / 3) * f - outlay, 'Left out the best run.', 'All runs count.'),
+        err(mid * f, 'Left out the outlay.', 'It is paid in every run.'),
+      ].filter((e) => e.value > 0), 1),
     };
   }, 200),
   check(q) {
-    return mean(readRuns(q)) * Number(rowsOf(q, 1)[0]?.[1]) - (lakhs(q)[0] ?? NaN);
+    return mean(readRuns(q)) * Number(rowsOf(q, 1)[q.prompt.text.includes('and no spread') ? 1 : 0]?.[1]) - (lakhs(q)[0] ?? NaN);
   },
 });
 

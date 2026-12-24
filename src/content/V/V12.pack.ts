@@ -126,7 +126,7 @@ const lesson: LessonBlock[] = [
     md: [
       '**What do the runs say together?**',
       `- **Average:** (23 − 38 + 64 + 23 + 44) ÷ 5 = ₹ ${d2(FIVE.mean)} lakh.`,
-      `- **Standard deviation**, with 5 as divisor: ₹ ${d2(FIVE.spread)} lakh. So far do the runs typically lie from the average.`,
+      `- **Standard deviation**, with 5 as divisor: ₹ ${d2(FIVE.spread)} lakh. This is how far the runs typically lie from the average.`,
       `- **Risk for each rupee** (coefficient of variation): ${d2(FIVE.spread)} ÷ ${d2(FIVE.mean)} = ${d2(FIVE.relative)}.`,
       '- **Losses:** 1 run of 5, or 20%.',
       '',
@@ -205,7 +205,7 @@ const written: WrittenQuestion[] = [
   {
     conceptId: 'c3',
     difficulty: 'medium',
-    text: 'In one run, a bakery van costs ₹ 60 lakh in total, brings ₹ 16 lakh a year for 6 years, and its fleet is sold for ₹ 10 lakh at the end of year 6. At 8%, ₹ 1 a year for 6 years is worth ₹ 4.623, and ₹ 1 in year 6 is worth ₹ 0.630. What is the NPV of this run?',
+    text: 'In one run, a bakery buys vans for ₹ 60 lakh in all. They bring ₹ 16 lakh a year for 6 years and are sold for ₹ 10 lakh at the end of year 6. At 8%, ₹ 1 a year for 6 years is worth ₹ 4.623, and ₹ 1 in year 6 is worth ₹ 0.630. What is the NPV of this run?',
     hints: ['Which of the two factors fits the sale?'],
     working: '16 × 4.623 + 10 × 0.630 − 60 = 73.97 + 6.30 − 60 = 20.27.',
     explanation: '₹ 20.27 lakh. The sale comes once, at the end, so it has the factor of year 6.',
@@ -282,7 +282,7 @@ const ladder = [
   questionLevel(T, 4, 'practice', 'First runs', 10, 0.7, { kinds: ['mcq'], difficulty: ['easy'] }),
   questionLevel(T, 5, 'guided', 'The NPV of a run', 8, 0.7, { templateIds: ['V12.npv-of-one-run', 'V12.npv-of-a-run-with-its-own-life', 'V12.npv-of-a-run-year-by-year'], handwrittenIds: hwIds(T, 2) }, { hintsOpen: true }),
   questionLevel(T, 6, 'medium', 'What the runs say together', 10, 0.7, { templateIds: ['V12.spread-of-five-runs', 'V12.average-loss-when-the-project-loses', 'V12.chance-read-from-1000-runs', 'V12.npv-that-most-runs-reach'], handwrittenIds: hwIds(T, 3) }),
-  questionLevel(T, 7, 'medium', 'Links and the discount rate', 8, 0.7, { templateIds: ['V12.contribution-when-price-follows-demand', 'V12.average-npv-when-the-spread-shows-the-risk', 'V12.tf-rate-and-risk'], handwrittenIds: hwIds(T, 5) }),
+  questionLevel(T, 7, 'medium', 'Links and the discount rate', 8, 0.7, { templateIds: ['V12.contribution-when-price-follows-demand', 'V12.average-npv-at-the-rate-that-fits', 'V12.tf-rate-and-risk'], handwrittenIds: hwIds(T, 5) }),
   questionLevel(T, 8, 'complex', 'Tax, linked years, two plans, advice', 10, 0.7, { kinds: ['mcq'], difficulty: ['complex'], handwrittenIds: hwIds(T, 4, 6) }),
   questionLevel(T, 9, 'mixed', 'Mixed review', 12, 0.7, { kinds: ['mcq', 'tf'], difficulty: ['easy', 'medium', 'complex'] }),
   questionLevel(T, 10, 'challenge', 'Challenge: fifteen at exam pace', 15, 0.6, { kinds: ['mcq'], difficulty: ['medium', 'complex'] }, { timerSeconds: 210 }),

@@ -91,7 +91,7 @@ const decide = computedTextTemplate({
     const wrong = {
       with: err(say.with, npv > 0 ? 'Paid more for the right than it is worth.' : 'Took the gain from the right for the whole.', `The right adds ${lakh(right)} and costs ${lakh(fee)}. The whole plan would be worth ${lakh(whole)}.`, is === 'without' ? true : undefined),
       without: err(say.without, npv > 0 ? 'Left the right alone.' : 'Went ahead with a loss.', npv > 0 ? `The right adds ${lakh(right)} and costs only ${lakh(fee)}.` : 'Without the right the plan destroys value.'),
-      drop: err(say.drop, 'Looked at the static NPV only, or dropped a plan that gains.', `The best way is worth ${lakh(best)}.`, is === 'with' ? true : undefined),
+      drop: err(say.drop, npv < 0 ? 'Looked at the static NPV only.' : 'Dropped a plan that gains.', `The best way is worth ${lakh(best)}.`, is === 'with' ? true : undefined),
       free: err(free, 'Left out the price of the right.', `${lakh(fee)} has to be paid for it today.`, is === 'drop' ? true : undefined),
     };
     return {
@@ -467,8 +467,8 @@ const waitWorth = figureTemplate({
         err(back((p / 100) * pay, l), 'Used the board’s forecast with the risk-free rate.', 'The risk-free rate belongs to risk-neutral chances only.'),
         err(back(l.q * pay + (1 - l.q) * (l.bad - cost), l), 'Built in the bad case too.', 'A firm that waits leaves the plan alone in the bad case.'),
         err(l.q * pay, 'Did not discount.', 'The gain comes in a year.'),
-        err(back(l.q * l.good, l) - cost, 'Took the outlay as paid today in every case.', 'It is paid in a year, and only if the firm builds.'),
-        err(back(l.q * pay, l) + Math.abs(l.v - cost), 'Added the NPV of building now.', 'The firm can build once: now or later.'),
+        err(back(l.q * l.good, l) - cost, 'Took off the whole outlay, without chance or discount.', 'It is paid in a year, and only in the good case.'),
+        l.v > cost ? err(back(l.q * pay, l) + (l.v - cost), 'Added the NPV of building now.', 'The firm can build once: now or later.') : err(back(l.q * pay, l) + (cost - l.v), 'Added the loss that building now would bring.', 'Nobody has to build at a loss today. This loss is no part of the right.'),
       ].filter((e) => e.value > 0), 4),
     };
   }, 60),

@@ -48,9 +48,13 @@ function build(rng: Rng): DeskSheet | null {
   const c = rng.step(50, 2000, 50);
   const cover = near(units * c * A);
   const signs = cover < npv;
-  if (signs !== rng.pick([true, false]) || cover < 0.25 * npv || cover > 1.9 * npv || Math.abs(cover - npv) < 0.08 * npv) return null;
+  if (signs !== rng.pick([true, true, false]) || cover < 0.25 * npv || cover > 1.9 * npv || Math.abs(cover - npv) < 0.08 * npv) return null;
   const bad = near(planNpv(p, { [danger]: (MOVE[danger] === 'fall' ? -1 : 1) * likely[danger] }));
   if (bad > -50_000 || !clean(npv, pv, low, high, cover, back)) return null;
+  // A contract is worth signing only if none of the factors that stay open can end what is left of the plan.
+  const open = FACTORS.filter((f) => f !== danger && (danger === 'variable' || f === 'variable' || f === 'outlay'));
+  const signed: Plan = danger === 'variable' ? { ...p, variable: perYear(units, cost + c) } : { ...p, sales: perYear(units, price - c) };
+  if (signs && open.some((f) => planNpv(signed, { [f]: (MOVE[f] === 'fall' ? -1 : 1) * likely[f] }) < 0)) return null;
   const sorted = [...FACTORS].sort((a, b) => margins[a] - margins[b]);
   if (sorted.some((f, i) => i > 0 && margins[f] - margins[at(sorted, i - 1)] < 0.15)) return null;
   const most = Math.floor(npv / (units * A));
@@ -75,7 +79,7 @@ function build(rng: Rng): DeskSheet | null {
       { text: '**(c) Ranking**', tables: [{ head: ['Rank', 'Factor', 'Limit', 'Margin'], rows: sorted.map((f, i) => [String(i + 1), NAME[f], crit[f], `${MOVE[f]} of ${p2(margins[f])}`]) }] },
       { text: `The outlay may rise by the whole NPV: ${inr(npv)} ÷ ${inr(outlay)} = ${p2(margins.outlay)}. The NPV reacts most to: ${NAME[at(sorted, 0)].toLowerCase()}.` },
       { text: `**(d) The factor that can end the project**\n**${NAME[danger]}.** A ${MOVE[danger]} of ${likely[danger]}% is possible, and the margin is only ${p2(margins[danger])}. For the other three, the worst change lies inside the margin.${danger === 'price' ? '' : ' The price has the smallest margin, but it is not expected to move that far.'}\nThe present value that moves is ${inr(near(valueBehind(p, danger)))}. ${likely[danger]}% of this is ${inr(near((valueBehind(p, danger) * likely[danger]) / 100))}. NPV: **${money(bad)}**.` },
-      { text: `**(e) The contract**\n${num(units)} × ${inr(c)} × ${dec(A, 3)} = **${inr(cover)}**.\n${signs ? `**Sign it.** The plan keeps an NPV of ${inr(npv)} − ${inr(cover)} = ${inr(npv - cover)}, and the contract ${COVER[danger].does}. Without it, the firm hopes for ${inr(npv)} but may end at ${money(bad)}. The NPV that is left is smaller, so the margins of the other factors shrink too and must be worked out again.` : `**Do not sign at this price.** It takes more than the NPV of ${inr(npv)}, so the project would lose ${inr(cover - npv)} for certain. The firm could offer up to ${inr(most)} per unit. If no such contract can be had, the board must weigh the plan with its open risk.`}\nBefore it decides, the firm should ask whether the other side can keep its promise for ${years} years.` },
+      { text: `**(e) The contract**\n${num(units)} × ${inr(c)} × ${dec(A, 3)} = **${inr(cover)}**.\n${signs ? `**Sign it.** The plan keeps an NPV of ${inr(npv)} − ${inr(cover)} = ${inr(npv - cover)}, and the contract ${COVER[danger].does}. Without it, the firm hopes for ${inr(npv)} but may end at ${money(bad)}. The NPV that is left is smaller, so the margins of the other factors shrink too. But the worst change of ${open.map((f) => NAME[f].toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' or $1')}, taken alone, still leaves an NPV above nil.` : `**Do not sign at this price.** It takes more than the NPV of ${inr(npv)}, so the project would lose ${inr(cover - npv)} even if all else goes to plan. The firm could offer up to ${inr(most)} per unit. If no such contract can be had, the board must weigh the plan with its open risk.`}\nBefore it decides, the firm should ask whether the other side can keep its promise for ${years} years.` },
     ],
     guide: [
       step(1, `NPV of ${inr(npv)}`),
@@ -86,7 +90,7 @@ function build(rng: Rng): DeskSheet | null {
       step(1, 'Limits as percentages of the plan, with the outlay, in the right order'),
       step(1, `${NAME[danger]} named by comparing margin and possible change, with the NPV that follows`),
       step(0.5, `Contract costs ${inr(cover)} in money of today`),
-      step(1, signs ? 'Advice to sign, with what is left and what is avoided' : 'Advice not to sign at this price, with a price that could be accepted'),
+      step(1, signs ? 'Advice to sign, with what is left, what is avoided, and a look at the factors that stay open' : 'Advice not to sign at this price, with a price that could be accepted'),
     ],
     watch: [
       'Spread the outlay with the annuity factor, not with the number of years.',

@@ -52,6 +52,47 @@ const oneItem = figureTemplate({
   },
 });
 
+const netCash = figureTemplate({
+  id: 'V11.margin-of-the-yearly-net-cash-flow',
+  conceptId: 'c1',
+  difficulty: 'easy',
+  format: PERCENT,
+  build: patiently((rng) => {
+    const g = pickGoods(rng);
+    const [years, ratePct] = [rng.int(4, 8), rng.pick([8, 10, 12, 15])];
+    const A = annuityFactor(ratePct, years, 3);
+    const [cash, outlay] = [rng.int(20, 90), rng.step(50, 400, 5)];
+    const pv = tidy(cash * A);
+    const npv = tidy(pv - outlay);
+    if (npv < 0.05 * outlay || npv > 0.45 * outlay) return null;
+    const answer = margin(npv, pv);
+    return {
+      text: `A line of ${g.firm} for ${g.many} costs ${lakh(outlay)} and brings a net cash flow of ${lakh(cash)} a year for ${years} years. By how many per cent may the **yearly net cash flow** fall short of the plan before the NPV is nil?`,
+      conventions: [factorNote({ years, ratePct, factor: A }), 'The cash flow falls short by the same share in every year. Tax is left out.'],
+      hints: ['Which present value moves with the yearly net cash flow?', 'How large a part of it is the NPV?'],
+      working: [
+        { title: 'Present value of the net cash', text: `${lakh(cash)} × ${dec(A, 3)} = ${lakh(pv)}` },
+        { title: 'NPV', text: `${lakh(pv)} − ${lakh(outlay)} = ${lakh(npv)}` },
+        { title: 'Margin', text: `${lakh(npv)} ÷ ${lakh(pv)} = ${p2(answer)}` },
+      ],
+      explanation: `The yearly net cash flow may fall short by ${p2(answer)}. Then it is worth just the outlay of ${lakh(outlay)}. The margin of the outlay is wider, ${p2(margin(npv, outlay))}, since the outlay is the smaller of the two sums.`,
+      answer,
+      errors: keyed(rng, [
+        err(margin(npv, outlay), 'Set the NPV against the outlay.', 'The outlay stays as planned. The net cash is what moves.'),
+        err(margin(npv, cash * years), 'Added up the years without discounting.', 'The NPV is money of today, so the net cash must be too.'),
+        err(margin(outlay, pv), 'Gave the part of the cash flow that is needed.', 'The question asks what may be lost.'),
+        err(margin(npv, pv + outlay), 'Set the NPV against cash flows and outlay together.', 'Only the net cash moves.'),
+        err(margin(cash * years - outlay, cash * years), 'Worked without discounting.', `Use the factor of ${dec(A, 3)}, not the ${years} years.`),
+      ], 3),
+    };
+  }, 80),
+  check(q) {
+    const [outlay = NaN, cash = NaN] = lakhs(q);
+    const factor = Number(/is worth ₹ ([\d.]+) today/.exec(q.conventions[0] ?? '')?.[1]);
+    return marginOf({ outlay, sales: cash, variable: 0, fixed: 0, annuity: factor }, 'price');
+  },
+});
+
 const afterChange = figureTemplate({
   id: 'V11.npv-after-one-change',
   conceptId: 'c1',
@@ -436,4 +477,4 @@ const delay = figureTemplate({
   },
 });
 
-export const marginTemplates: Template[] = [oneItem, afterChange, critical, ranking, lowestPrice, fewerUnits, workingCapital, rateRoom, lifeRoom, delay].map((t) => twoMarks(t as Template));
+export const marginTemplates: Template[] = [oneItem, netCash, afterChange, critical, ranking, lowestPrice, fewerUnits, workingCapital, rateRoom, lifeRoom, delay].map((t) => twoMarks(t as Template));

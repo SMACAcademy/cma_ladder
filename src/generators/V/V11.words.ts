@@ -53,7 +53,7 @@ const AFTER_TAX: Fact[] = [
   fact('A higher cost of capital hurts a project with late receipts more than one with early receipts.', 'A higher cost of capital hurts a project with early receipts more than one with late receipts.', 'Late cash flows are discounted over more years.'),
   fact('A delay of all receipts lowers the NPV, even if no rupee is lost.', 'A delay of all receipts leaves the NPV as it is if no rupee is lost.', 'Money that comes later is worth less today.'),
   fact('The scrap value at the end of a long life usually has a wide margin.', 'The scrap value at the end of a long life usually has the narrowest margin of all.', 'Its present value is small, so it could vanish without changing the decision.'),
-  fact('Working capital that is set free at the end has a wider margin than an equal outlay on a machine.', 'Working capital that is set free at the end has a narrower margin than an equal outlay on a machine.', 'Only the interest on it is lost, not the capital itself.'),
+  fact('If tax is left out, working capital that comes back in full has a wider margin than an equal outlay on a machine without scrap value.', 'If tax is left out, working capital that comes back in full has a narrower margin than an equal outlay on a machine without scrap value.', 'Only the interest on it is lost, not the capital itself.'),
 ];
 
 const LIMITS: Fact[] = [
@@ -81,6 +81,7 @@ const match = matchTemplate({
     ['Selling price, no tax', 'Present value of the sales receipts'],
     ['Number of units sold', 'Present value of the contribution'],
     ['Material cost per unit', 'Present value of the material costs'],
+    ['Yearly net cash flow as a whole', 'Present value of the net cash flows'],
     ['Outlay, no tax', 'Outlay as planned'],
     ['Selling price, with tax', 'Present value of the sales receipts after tax'],
     ['Outlay, with tax', 'Outlay less the present value of the tax it saves'],

@@ -122,7 +122,8 @@ const lesson: LessonBlock[] = [
   {
     type: 'text',
     md: [
-      '**Rate, life and tax**',
+      '**Net cash, rate, life and tax**',
+      `- **Yearly net cash flow.** Many questions give only an outlay and one net cash flow. The net cash is worth 30 × ${toDecimals(FACTOR, 3)} = ₹ ${d2(100 + NPV)} lakh today. ${d2(NPV)} ÷ ${d2(100 + NPV)} = **${d2((100 * NPV) / (100 + NPV))}%**. If the net cash falls short by this share in every year, the NPV is nil.`,
       '- **Cost of capital.** The NPV is nil at the IRR. Here the IRR is about 15.24%, so the rate may rise by 5.24 points, or 52% of itself.',
       '- **Life.** The NPV is nil when the life equals the discounted payback period. The outlay of 100 needs a factor of 100 ÷ 30 = 3.333. This lies between 4 years (3.170) and 5 years (3.791), at about 4.26 years. The life may fall short by about 15%.',
       `- **Tax.** With tax at 25% and the outlay written off over 5 years, the NPV is only ₹ ${d2(planNpv(TAXED))} lakh. A lower price also lowers tax, so the firm bears only 75% of the loss. Set the NPV against receipts **after tax**: ${d2(planNpv(TAXED))} ÷ (100 × 0.75 × ${toDecimals(FACTOR, 3)}) = ${d2(marginOf(TAXED, 'price'))}%.`,
@@ -157,6 +158,7 @@ const card = cardMaker(T);
 const cards = [
   card('c1', 'Sensitivity analysis', 'It finds, for one factor at a time, the change that brings the NPV to nil.', 'The price may fall by 3.62%.', 'Changing two factors in one test.'),
   card('c1', 'Margin of a factor', 'NPV ÷ present value of the sum that moves with it.', '13.73 ÷ 379.10 = 3.62%.', 'Dividing everything by the outlay.'),
+  card('c1', 'Margin of the yearly net cash flow', 'NPV ÷ present value of the net cash flows.', '13.73 ÷ 113.73 = 12.07%.', 'Dividing by the outlay. That is the margin of the outlay.'),
   card('c1', 'Small margin or large margin?', 'A small margin means danger: little has to go wrong.', '3% is weak, 60% is firm.', 'Taking the largest percentage for the largest risk.'),
   card('c1', 'Another way to test', 'Move each factor by the same share, for example 10%, and compare the new NPVs.', 'Price −10%: NPV falls by 37.91.', 'Moving each factor by a different share and ranking the effects.'),
   card('c2', 'Switching value', 'The value of a factor at which the NPV is nil and the decision turns. Also called critical value.', 'Price: 200 × (1 − 0.0362) = ₹ 192.76.', 'Moving it to the side that helps the firm.'),
@@ -269,7 +271,7 @@ const handwritten = handWritten(T, written).map(twoMarks);
 const ladder = [
   lessonLevel(T, 1, 'Lesson: how firmly does an NPV stand?'),
   cardsLevel(T, 2, 'Cards: margins, cases, limits'),
-  questionLevel(T, 3, 'recognition', 'Know the margin and the method', 10, 0.8, { templateIds: ['V11.method-for-the-question', 'V11.true-of-a-margin', 'V11.match-factor-and-sum', 'V11.margin-of-one-factor'], handwrittenIds: hwIds(T, 1) }),
+  questionLevel(T, 3, 'recognition', 'Know the margin and the method', 10, 0.8, { templateIds: ['V11.method-for-the-question', 'V11.true-of-a-margin', 'V11.match-factor-and-sum', 'V11.margin-of-one-factor', 'V11.margin-of-the-yearly-net-cash-flow'], handwrittenIds: hwIds(T, 1) }),
   questionLevel(T, 4, 'practice', 'First margins and cases', 10, 0.7, { kinds: ['mcq'], difficulty: ['easy'] }),
   questionLevel(T, 5, 'guided', 'Price, units and cost', 8, 0.7, { templateIds: ['V11.lowest-price-that-still-pays', 'V11.fall-in-units-that-ends-the-npv', 'V11.factor-to-watch-when-the-price-is-fixed'], handwrittenIds: hwIds(T, 2) }, { hintsOpen: true }),
   questionLevel(T, 6, 'medium', 'Rate, life, delay and tax', 10, 0.7, { templateIds: ['V11.room-in-the-cost-of-capital', 'V11.share-of-the-life-that-may-be-lost', 'V11.npv-when-receipts-start-late', 'V11.margin-of-the-price-after-tax', 'V11.tf-tax-rate-and-life'], handwrittenIds: hwIds(T, 3) }),
@@ -301,7 +303,7 @@ export const pack = definePack({
     unitId: 'P14-M2',
     unitTitle: 'Evaluation of risky proposals',
     title: 'Sensitivity and scenario analysis',
-    summary: 'How far price, units, cost, outlay, working capital, rate, life and tax may move before the NPV is nil; switching values and ranking; margins after tax; a late start; whole scenarios and their average; two changes at once; which factor can really end a project; and what the two methods cannot show.',
+    summary: 'How far price, units, cost, net cash flow, outlay, working capital, rate, life and tax may move before the NPV is nil; switching values and ranking; margins after tax; a late start; whole scenarios and their average; two changes at once; which factor can really end a project; and what the two methods cannot show.',
   },
   concepts,
   lesson,

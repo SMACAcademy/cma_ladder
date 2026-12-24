@@ -13,6 +13,8 @@ const npvs = (x: Machine, units: readonly number[], A: number) => units.map((u) 
 
 function build(rng: Rng): DeskSheet | null {
   const w = pickPlace(rng);
+  // Boats are not sold by the thousand.
+  if (w.plan.includes('boats')) return null;
   const [years, ratePct] = [rng.int(4, 8), rng.pick([5, 6, 7])];
   const A = annuityFactor(ratePct, years, 3);
   const [from, by] = [rng.step(3000, 9000, 1000), rng.step(1000, 3000, 500)];

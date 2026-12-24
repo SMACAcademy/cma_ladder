@@ -78,7 +78,7 @@ const SECOND: Record<'worth' | 'method' | 'keep', (x: Case) => Part> = {
     title: '(b) Care with the formula',
     points: [
       `**The volatility is not known.** The worth of the plan can swing widely: ${x.spread}. But the plan is not traded, so the standard deviation has to be estimated, and the result hangs on it.`,
-      '**The rights can be used on many days.** The basic formula is for a right on its last day only. For a right with earlier dates a tree is the better tool.',
+      '**The rights can be used on many days.** The basic formula is for a right on its last day only. Where early use may pay, as with a put or when waiting costs receipts, a tree is the better tool.',
       '**The rights touch each other.** If one of them ends or cuts the plan, the others lose their object. Values found one by one must not simply be added.',
     ],
     guide: ['The volatility of a plan can only be estimated', 'The basic formula holds for use on the last day only', 'Rights over one plan influence each other'],

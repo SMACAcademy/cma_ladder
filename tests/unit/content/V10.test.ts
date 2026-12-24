@@ -123,6 +123,26 @@ describe('V10 real options: templates', () => {
   waysOut(templates, 'V10.sell-now-or-keep-a-year-more', ['Sell now', 'Go on'], 0.3);
   waysOut(templates, 'V10.build-now-or-hold-the-right', ['Build now', 'Wait a year'], 0.3);
 
+  it('a slip says what was really done: a gain is added, a loss is added, or a gain is dropped', () => {
+    const seen = { gain: 0, loss: 0 };
+    for (let seed = 1; seed <= 300; seed++) {
+      const q = build<McqQuestion>(templates, 'V10.worth-of-a-plan-that-can-wait', seed);
+      const [cost, now] = lk(q) as [number, number];
+      const slip = q.errors.find((e) => /^Added the (NPV|loss)/.test(e.mistake));
+      if (slip === undefined) continue;
+      expect(slip.mistake.includes('NPV of building now'), q.id).toBe(now > cost);
+      expect(sn(q.options.find((o) => o.id === slip.value)!.text) - sn(answerOf(q))).toBeCloseTo(Math.abs(now - cost), 1);
+      seen[now > cost ? 'gain' : 'loss'] += 1;
+    }
+    expect(Math.min(seen.gain, seen.loss)).toBeGreaterThan(5);
+    for (let seed = 1; seed <= 300; seed++) {
+      const q = build<McqQuestion>(templates, 'V10.go-ahead-with-or-without-the-right', seed);
+      const [pv, outlay] = lk(q) as [number, number];
+      const slip = q.errors.find((e) => e.mistake === 'Dropped a plan that gains.' || e.mistake === 'Looked at the static NPV only.');
+      if (slip) expect(slip.mistake.startsWith('Dropped'), q.id).toBe(pv > outlay);
+    }
+  });
+
   it('the board’s forecast is never the risk-neutral chance', () => {
     for (let seed = 1; seed <= 300; seed++) {
       const q = build<McqQuestion>(templates, 'V10.risk-neutral-chance', seed);

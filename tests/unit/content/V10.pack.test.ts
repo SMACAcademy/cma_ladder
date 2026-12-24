@@ -31,6 +31,9 @@ describe('V10 topic pack', () => {
     expect((0.5 * 104 + 0.5 * 90) / 1.05).toBeCloseTo(92.381, 3);
     expect((70 * 1.05 - 56) / 35).toBeCloseTo(0.5, 12);
     expect((0.5 * 21) / 1.05).toBeCloseTo(10, 12);
-    expect(50 * 0.7 - 45 * 0.55 - 8).toBeCloseTo(2.25, 12);
+    expect(50 * 0.7 - 44 * 0.55 - 8).toBeCloseTo(2.8, 12);
+    // The two areas fit the two sums: d1 = 0.52 and d2 = 0.13 give 0.70 and 0.55.
+    const spread = 0.5244 - 0.1257;
+    expect(Math.log(50 / 44) / spread + spread / 2).toBeCloseTo(0.5244, 1);
   });
 });
