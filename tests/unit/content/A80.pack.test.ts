@@ -15,6 +15,12 @@ describe('A80 topic pack', () => {
     expect([P.deposit, P.toIncome]).toEqual([72_000, 8]);
   });
 
+  it('places interest on deposits by its date, and takes the rates of the commission for the accounts', () => {
+    const lesson = JSON.stringify(P.pack.lesson);
+    expect(lesson).toContain('a current liability if it will be paid or credited within twelve months');
+    expect(lesson).toContain('The rates that the Central Commission notifies are used in the **accounts** too');
+  });
+
   it('the questions of the pack hold by hand', () => {
     expect((4500 + 120) * 0.15).toBeCloseTo(693, 6);
     expect(2400 + 1500 * 1.8).toBe(5100);

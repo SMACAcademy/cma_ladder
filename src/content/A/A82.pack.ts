@@ -164,7 +164,7 @@ const lesson: LessonBlock[] = [
       '',
       'Once the valuation is at hand, the Revenue Account also charges the **change in the liability under the policies**. What is left is the surplus of the year. It goes to the shareholders, to bonus, or to **funds for future appropriations**.',
       '',
-      '**In December 2026.** From the year 2026-27 insurers prepare accounts under **Ind AS**, some with a year more. The bonus still rests on the surplus found by the actuary, not on the profit under Ind AS 117. Use the older forms unless a question says otherwise.',
+      '**In December 2026.** This topic teaches forms A-RA, A-PL and A-BS in Schedule II of the insurance regulator’s regulations of 2024. From the year 2026-27 the main statements of insurers follow **Ind AS**, some with a year more. For two years the figures in the forms of 2024 are still prepared and published beside them. The bonus rests on the surplus found by the actuary, not on the profit under Ind AS 117. Exam questions are built on A-RA, A-PL and A-BS, so use them unless a question says otherwise.',
     ].join('\n'),
   },
   {

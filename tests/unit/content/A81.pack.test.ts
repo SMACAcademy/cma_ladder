@@ -13,6 +13,13 @@ describe('A81 topic pack', () => {
     expect((430 / 940) * 100).toBeCloseTo(45.74, 2);
   });
 
+  it('names the forms that it teaches and their place beside Ind AS', () => {
+    const lesson = JSON.stringify(P.pack.lesson);
+    for (const words of ['regulations of 2024', 'B-RA', 'B-PL', 'B-BS', 'Ind AS 117', 'For two years']) expect(lesson).toContain(words);
+    expect(lesson).toContain('Fire Revenue Account Dr. 60');
+    expect(P.closing - P.S.opening).toBe(60);
+  });
+
   it('the questions of the pack hold by hand', () => {
     expect(300 + 260 - 300).toBe(260);
     expect(290 + 65 - 45).toBe(310);

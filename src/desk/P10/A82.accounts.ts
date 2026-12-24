@@ -66,7 +66,7 @@ function build(rng: Rng): DeskSheet | null {
       {
         text: `**Revenue Account of ${name} for the year ended 31 March 2026**`,
         tables: [
-          lines('Revenue Account (policyholders)', [
+          lines('Revenue Account, form A-RA (policyholders)', [
             ['Premium (net)', premium], ['Interest, dividend and rent (gross)', c.intP + acc], ['Consideration for annuities granted', c.ann], ['**Total (A)**', income],
             ['Commission', d.com], ['Operating expenses', expenses], ['Benefits paid (net), with the interim bonus', benefits], ['**Total (B)**', d.com + expenses + benefits],
             ['**Added to the life fund (A − B)**', added], [C.fund, c.fund], ['**Life fund on 31 March 2026**', fund],
@@ -75,16 +75,20 @@ function build(rng: Rng): DeskSheet | null {
       },
       {
         text: `**Profit and Loss Account of ${name} for the year ended 31 March 2026**`,
-        tables: [lines('Profit and Loss Account (shareholders)', [[C.intS, c.intS], ['Less: provision for tax, 25%', -tax], ['**Profit after tax, taken to General Reserve**', c.intS - tax]])],
+        tables: [lines('Profit and Loss Account, form A-PL (shareholders)', [[C.intS, c.intS], ['Less: provision for tax, 25%', -tax], ['**Profit after tax, taken to General Reserve**', c.intS - tax]])],
       },
       {
         text: `**Balance Sheet of ${name} on 31 March 2026**`,
         tables: [
-          lines('Balance Sheet', [
-            ['Sources of funds', null], [C.cap, c.cap], [`General Reserve: ${num(c.res)} + ${num(c.intS - tax)}`, reserves], ['Life fund (policyholders’ funds)', fund], ['**Total**', total],
-            ['Application of funds', null], ['Shareholders’ investments', d.invS], ['Policyholders’ investments', d.invP], ['Loans on policies', d.loan], [`Fixed assets: ${num(d.fix)} − ${num(dep)}`, d.fix - dep],
-            [`Current assets: bank ${num(d.bank)}, premiums ${num(po)}, interest ${num(acc)}, agents ${num(d.agents)}`, ca], [`Less: creditors ${num(c.cred)}, claims ${num(cc)}, expenses ${num(ep)}, tax ${num(tax)}`, -cl], ['**Total**', total],
-          ]),
+          lines('Balance Sheet (form A-BS)', [
+            ['Sources of funds', null, null],
+            ['Shareholders’ funds: share capital', null, c.cap], [`Shareholders’ funds: reserves and surplus, ${num(c.res)} + ${num(c.intS - tax)}`, null, reserves], ['Policyholders’ funds: life fund', null, fund], ['**Total**', null, total],
+            ['Application of funds', null, null],
+            ['Investments of the shareholders', null, d.invS], ['Investments of the policyholders', null, d.invP], ['Loans on policies', null, d.loan], [`Fixed assets: ${num(d.fix)} − ${num(dep)}`, null, d.fix - dep],
+            ['Current assets: cash and bank', d.bank, null], [`Current assets: premiums ${num(po)}, interest ${num(acc)}, agents ${num(d.agents)}`, ca - d.bank, null], ['**Current assets (A)**', ca, null],
+            [`Current liabilities: creditors ${num(c.cred)}, claims ${num(cc)}, expenses ${num(ep)}`, cl - tax, null], ['Provisions: tax', tax, null], ['**Current liabilities and provisions (B)**', cl, null],
+            ['Net current assets (A − B)', null, ca - cl], ['**Total**', null, total],
+          ], ['Details', '₹ lakh']),
         ],
       },
     ],

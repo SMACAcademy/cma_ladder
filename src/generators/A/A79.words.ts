@@ -90,7 +90,7 @@ const rates = matchTemplate({
   pairs: [
     ['Sub-standard, with security', '15% of the balance'],
     ['Sub-standard, unsecured from the start, not infrastructure', '25% of the balance'],
-    ['Sub-standard infrastructure loan with an escrow account', '20% of the balance'],
+    ['Sub-standard, unsecured, infrastructure loan with an escrow account', '20% of the balance'],
     ['Secured part, doubtful for two years', '40% of that part'],
     ['Doubtful, the part without security', '100% of that part'],
     ['Standard loan to a small enterprise', '0.25% of the balance'],
@@ -110,7 +110,7 @@ const provisionFacts: readonly Fact[] = [
   fact('An export guarantee does not lower the provision on a sub-standard advance.', 'An export guarantee lowers the provision on a sub-standard advance to 5%.', 'For the sub-standard class no allowance is made for the guarantee.'),
   fact('No provision is needed for the part of a non-performing loan that a credit guarantee trust for small enterprises covers.', 'A credit guarantee trust does not change the provision on a non-performing loan to a small enterprise.', 'The guaranteed part needs no provision. The rest follows the general rules.'),
   fact('Making the provisions is the duty of the bank’s management and its statutory auditors.', 'Provisions wait until an inspector of the Reserve Bank has asked for them.', 'The first responsibility lies with the management and the auditors. An inspection only helps them.'),
-  fact('An infrastructure loan with an escrow account and a first claim on the cash needs 20% while it is sub-standard.', 'An infrastructure loan with an escrow account needs no provision while it is sub-standard.', 'The safeguards lower the rate for an unsecured exposure from 25% to 20%, not to nil.'),
+  fact('An unsecured infrastructure loan with an escrow account and a first claim on the cash needs 20% while it is sub-standard.', 'An unsecured infrastructure loan with an escrow account and a first claim on the cash needs no provision while it is sub-standard.', 'The safeguards lower the rate for an unsecured exposure from 25% to 20%, not to nil.'),
 ];
 const provisionTrue = factTemplate({ id: 'A79.true-on-provisions', conceptId: 'c4', difficulty: 'medium', about: 'provisions on the advances of a bank up to 31 March 2027', facts: provisionFacts, hints: ['Security counts for one class, and is ignored for another.'] });
 const guaranteeTf = tfTemplate({ id: 'A79.tf-guarantees-and-security', conceptId: 'c5', difficulty: 'easy', facts: [provisionFacts[0], provisionFacts[5], provisionFacts[6], provisionFacts[7], provisionFacts[1], provisionFacts[2], provisionFacts[4], provisionFacts[9]] as Fact[], hints: ['Is the advance sub-standard or doubtful? The treatment of cover differs.'] });
@@ -253,7 +253,7 @@ const entries = classifyTemplate<D>({
     mem: { label: 'Note it in a memorandum account only', means: 'After an advance has become non-performing, further interest is only noted.' },
     cash: { label: 'Leave it as income of the past', means: 'Interest that was credited and collected needs no entry.' },
   },
-  ask: 'What does the bank do with this interest?',
+  ask: 'What does the bank do with this sum?',
   hints: ['Is the advance performing? Has the interest been credited before? Has it been paid?'],
   items: [
     item('Interest for March 2026 on a term loan that is paid on time', 'acc', 'mem', 'The loan is standard, so interest accrues as income.'),

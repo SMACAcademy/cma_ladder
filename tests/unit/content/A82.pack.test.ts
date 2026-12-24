@@ -12,6 +12,11 @@ describe('A82 topic pack', () => {
     expect(P.split).toEqual({ shown: 360, surplus: 400, policyholders: 360, shareholders: 40, bonusDue: 320 });
   });
 
+  it('names the forms that it teaches and their place beside Ind AS', () => {
+    const lesson = JSON.stringify(P.pack.lesson);
+    for (const words of ['regulations of 2024', 'A-RA', 'A-PL', 'A-BS', 'For two years']) expect(lesson).toContain(words);
+  });
+
   it('the questions of the pack hold by hand', () => {
     expect(2000 + 700 + 180 - 40 - 90 - 400).toBe(2350);
     expect((540 + 60) * 0.9 - 60).toBe(480);

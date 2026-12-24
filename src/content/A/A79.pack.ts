@@ -94,7 +94,7 @@ const lesson: LessonBlock[] = [
       head: ['Class', 'When', 'Provision'],
       rows: [
         ['Standard', 'It performs', '0.25% farm credit, housing loans to individuals, micro and small enterprises; 1% commercial real estate (0.75% for its housing part); 0.40% others'],
-        ['Sub-standard', 'Non-performing for up to 12 months', '15% of the balance; 25% if unsecured from the start; 20% for infrastructure loans with an escrow account'],
+        ['Sub-standard', 'Non-performing for up to 12 months', '15% of the balance; 25% if unsecured from the start, or 20% if it is also an infrastructure loan with an escrow account'],
         ['Doubtful', 'After 12 months as sub-standard', '100% of the part without security. Secured part: 25% up to 1 year, 40% for 1 to 3 years, 100% after that'],
         ['Loss', 'Known to be uncollectible, not yet written off', '100%, or write it off'],
       ],
@@ -166,7 +166,7 @@ const lesson: LessonBlock[] = [
     type: 'text',
     md: [
       '**What changes on 1 April 2027**',
-      'New directions of the Reserve Bank replace the fixed rates for commercial banks. Provisions will follow **expected credit losses** in three stages: losses of the next twelve months for sound loans, and losses over the whole life once the risk has clearly risen or the loan has gone bad. Minimum rates remain. The 90 days for a non-performing asset stay. For accounts up to 31 March 2027 use the table above.',
+      'New directions of the Reserve Bank replace the fixed rates for commercial banks. Provisions will follow **expected credit losses** in three stages: losses of the next twelve months for sound loans, and losses over the whole life once the risk has clearly risen or the loan has gone bad. Minimum rates remain. The 90 days for a non-performing asset stay, and so do the names of its classes. For accounts up to 31 March 2027 use the table above. A question that names the classes and no date wants the same table.',
     ].join('\n'),
   },
 ];
@@ -256,7 +256,7 @@ const written: WrittenQuestion[] = [
       ['₹ 15 lakh', 'Overlooked the write-off.', 'It used up ₹ 30 lakh of the provisions.', 'key'],
       '₹ 45 lakh',
       ['₹ 95 lakh', 'Charged the whole provision.', '₹ 50 lakh is still there.'],
-      ['₹ 75 lakh', 'Charged the increase in the provision and twice the write-off.', 'The write-off is made good once.'],
+      ['₹ 125 lakh', 'Added the write-off to the provision needed.', 'The ₹ 50 lakh that is left has to be deducted.'],
     ],
   },
   {

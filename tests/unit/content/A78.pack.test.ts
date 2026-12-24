@@ -13,6 +13,11 @@ describe('A78 topic pack', () => {
     expect(P.bill).toBe(7200);
   });
 
+  it('states the limits of the Act on dividends and on loans', () => {
+    const lesson = JSON.stringify(P.pack.lesson);
+    for (const words of ['capitalised expenses', 'section 15', 'section 20', 'own shares']) expect(lesson).toContain(words);
+  });
+
   it('the questions of the pack hold by hand', () => {
     expect(34 * 0.75).toBe(25.5);
     expect(30 + 13).toBe(43);

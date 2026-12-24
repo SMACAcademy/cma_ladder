@@ -17,5 +17,9 @@ describe('the written questions of A82', () => {
     expect(values(deskSheet(units[1]!, 1))).toEqual({ shown: 14_005 - 12_500, surplus: 1610, poly: 1550 - 155, due: 1395 - 105, sh: 155, rate: 1290 / 30 });
     // Fund: 7,060 + 2,190 + 230 + 450 − 1,380 − 120 − 242
     expect(values(deskSheet(units[2]!, 1))).toEqual({ premium: 2120 + 50 + 20, benefits: 1140 + 80 + 110 + 20 + 30, fund: 8188, reserves: 340 + 51, total: 940 + 7278 + 600 + 243 + 390 - 232 });
+    // The Balance Sheet in the order of form A-BS, with current liabilities taken off current assets.
+    const sheet = deskSheet(units[2]!, 1).answer[3]!.tables![0]!.rows;
+    expect(sheet.find((r) => r[0] === 'Net current assets (A − B)')![2]).toBe('158');
+    expect(sheet.filter((r) => r[0] === '**Total**').map((r) => r[2])).toEqual(['**9,219**', '**9,219**']);
   });
 });

@@ -23,6 +23,24 @@ const terms = matchTemplate({
   hints: ['To cede is to give away.'],
 });
 
+const principles = matchTemplate({
+  id: 'A81.match-principles',
+  conceptId: 'c1',
+  difficulty: 'easy',
+  intro: 'Match each case with the principle of insurance behind it.',
+  heads: ['Principle', 'Case'],
+  pairs: [
+    ['Utmost good faith', 'an owner has to tell the insurer that fireworks are stored in the cellar'],
+    ['Insurable interest', 'a passer-by cannot insure the shop of a stranger'],
+    ['Indemnity', 'goods insured for ₹ 10 lakh suffer a loss of ₹ 3 lakh, and ₹ 3 lakh is paid'],
+    ['Subrogation', 'after paying for a damaged car, the insurer claims from the driver who caused it'],
+    ['Contribution', 'two insurers cover the same warehouse and share the loss'],
+    ['Proximate cause', 'the insurer asks which event really led to the loss before it pays'],
+    ['Mitigation of loss', 'the owner of a burning store has to call for help as if nothing were insured'],
+  ],
+  hints: ['Who may insure, what has to be told, how much is paid, and who bears it in the end?'],
+});
+
 type C = 'fire' | 'marine' | 'misc' | 'life';
 const classes = classifyTemplate<C>({
   id: 'A81.class-of-insurance',
@@ -109,9 +127,10 @@ const law: readonly Fact[] = [
   fact('A general insurer prepares separate Revenue Accounts for fire, marine and miscellaneous business.', 'A general insurer prepares one Revenue Account for all its business.', 'Readers can then see which class of business earns money.'),
   fact('The law asks an insurer to keep funds of policyholders and of shareholders apart.', 'The law allows an insurer to mix funds of policyholders and of shareholders.', 'Premiums are held for the policies. Section 11 of the Insurance Act asks for separate funds.'),
   fact('From the year 2026-27 insurers prepare accounts under Ind AS, unless the regulator has given them a year more.', 'From the year 2026-27 insurers are free to choose between Ind AS and the older standards.', 'The change is compulsory. Only a delay of one year could be asked for.'),
-  fact('In the first two years under Ind AS insurers also give figures in the older form.', 'In the first two years under Ind AS insurers are not allowed to publish figures in the older form.', 'Readers can compare both. The older figures are put on the website of the insurer.'),
+  fact('In the first two years under Ind AS insurers also give figures in the forms of 2024.', 'In the first two years under Ind AS insurers are not allowed to publish figures in the forms of 2024.', 'Readers can compare both. The figures in the forms B-RA, B-PL and B-BS are put on the website of the insurer.'),
   fact('A Revenue Account is still prepared after the change to Ind AS.', 'A Revenue Account is no longer prepared after the change to Ind AS.', 'The regulations of 2026 keep a Revenue Account for the policyholders’ funds.'),
   fact('The insurance regulator issues the formats for the accounts of insurers.', 'The Reserve Bank issues the formats for the accounts of insurers.', 'The Insurance Regulatory and Development Authority of India sets them by regulations.'),
+  fact('An insurer prepares a Receipts and Payments Account by the direct method.', 'An insurer prepares its cash flow statement by the indirect method.', 'The regulator allows only the direct method, which lists what was received and what was paid.'),
   fact('Ind AS 117 deals with insurance contracts.', 'Ind AS 117 deals with leases.', 'It is the standard on insurance contracts. Leases are in Ind AS 116.'),
 ];
 const lawTrue = statementsTemplate({ id: 'A81.statements-on-the-rules', conceptId: 'c1', difficulty: 'complex', about: 'the accounts of general insurers in December 2026', facts: law, hints: ['Whose money is it, and what changed with the year 2026-27?'] });
@@ -190,7 +209,7 @@ const sheet = classifyTemplate<Q>({
     pr: { label: 'Provisions', means: 'This head holds the reserve for unexpired risk and provisions such as that for tax.' },
     as: { label: 'Investments and other assets', means: 'These are the uses of funds.' },
   },
-  ask: 'Under which head of a general insurer’s Balance Sheet does this item stand, in the form used up to 2025-26?',
+  ask: 'Under which head of a general insurer’s Balance Sheet does this item stand, in form B-BS of the regulations of 2024?',
   hints: ['Is it a source of funds, a debt, an amount set aside, or something that the insurer owns?'],
   items: [
     item('Equity share capital', 'src', 'cl', 'The owners have provided it.'),
@@ -208,5 +227,5 @@ const sheet = classifyTemplate<Q>({
   ],
 });
 
-export const wordTemplates: Template[] = [terms, classes, places, reserveTrue, claimTrue, lawTrue, commissionTrue, sheet, judged].map(twoMarks);
+export const wordTemplates: Template[] = [terms, principles, classes, places, reserveTrue, claimTrue, lawTrue, commissionTrue, sheet, judged].map(twoMarks);
 export const tfTemplates: Template[] = [commissionTf].map(twoMarks);

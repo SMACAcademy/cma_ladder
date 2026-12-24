@@ -6,7 +6,17 @@ import { unitsFor } from './kit';
 
 const unitOf = unitsFor('A81');
 
-const FIRST: Record<'risk' | 'claims', Part> = {
+const FIRST: Record<'risk' | 'claims' | 'principles', Part> = {
+  principles: {
+    ask: 'Explain four principles of insurance: utmost good faith, insurable interest, indemnity and subrogation. Give an example of each.',
+    title: 'Principles of insurance',
+    points: [
+      { head: 'Utmost good faith', text: 'Both sides have to state every fact that matters for the risk. An owner has to say that fireworks are kept in the building.' },
+      { head: 'Insurable interest', text: 'Only someone who would lose by the event may insure against it. An owner may insure a shop, a passer-by may not.' },
+      { head: 'Indemnity', text: 'The insurer makes good the loss and no more. If goods insured for ₹ 10 lakh suffer a loss of ₹ 3 lakh, it pays ₹ 3 lakh. A life policy pays a fixed sum.' },
+      { head: 'Subrogation', text: 'After paying, the insurer takes over the rights of the customer. It can claim the cost of a damaged car from the driver who caused the accident.' },
+    ],
+  },
   risk: {
     ask: 'What is the reserve for unexpired risk? Why is it needed, how is it worked out, and how does it move through the accounts?',
     title: 'Reserve for unexpired risk',
@@ -51,8 +61,8 @@ const SECOND: Record<'reinsurance' | 'accounts', Part> = {
 
 function build(rng: Rng): DeskSheet {
   return theorySheet({
-    parts: [FIRST[rng.pick(['risk', 'claims'] as const)], SECOND[rng.pick(['reinsurance', 'accounts'] as const)]],
-    conventions: ['Take the form of accounts used up to the year 2025-26. Two or three short sentences for each point are enough.'],
+    parts: [FIRST[rng.pick(['risk', 'claims', 'principles'] as const)], SECOND[rng.pick(['reinsurance', 'accounts'] as const)]],
+    conventions: ['Take the forms of the insurance regulations of 2024. Two or three short sentences for each point are enough.'],
     watch: ['Say what is added and what is deducted. A bare definition is half an answer.', 'Keep the reserve for risks still to come apart from claims for losses that have happened.'],
   });
 }

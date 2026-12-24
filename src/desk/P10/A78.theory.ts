@@ -6,7 +6,17 @@ import { unitsFor } from './kit';
 
 const unitOf = unitsFor('A78');
 
-const FIRST: Record<'slip' | 'bills', Part> = {
+const FIRST: Record<'slip' | 'bills' | 'limits', Part> = {
+  limits: {
+    ask: 'What limits does the Banking Regulation Act, 1949 set on the dividends of a bank, and on loans against its own shares and to its directors?',
+    title: 'Limits on dividends and loans',
+    points: [
+      { head: 'Dividends', text: 'Section 15 allows a dividend only after all capitalised expenses have been written off. Examples are preliminary expenses, brokerage and commission on shares, and past losses.' },
+      { head: 'What need not be written off', text: 'A fall in the value of approved securities, if it has not been capitalised. For other investments and for bad debts it is enough that the auditor is satisfied with the provisions made.' },
+      { head: 'Own shares', text: 'Section 20 forbids loans against the security of the bank’s own shares.' },
+      { head: 'Directors', text: 'The same section forbids loans to directors, to firms in which they are partners, managers, employees or guarantors, and to companies in which they hold office or have a substantial interest. The Reserve Bank may name exceptions.' },
+    ],
+  },
   slip: {
     ask: 'What is the slip system of posting? Give two advantages and one danger.',
     title: 'The slip system',
@@ -51,7 +61,7 @@ const SECOND: Record<'rebate' | 'reserve', Part> = {
 
 function build(rng: Rng): DeskSheet {
   return theorySheet({
-    parts: [FIRST[rng.pick(['slip', 'bills'] as const)], SECOND[rng.pick(['rebate', 'reserve'] as const)]],
+    parts: [FIRST[rng.pick(['slip', 'bills', 'limits'] as const)], SECOND[rng.pick(['rebate', 'reserve'] as const)]],
     conventions: ['Two or three short sentences for each point are enough.'],
     watch: ['Name the schedule. An answer that says only “in the Balance Sheet” is half an answer.', 'Keep charges against profit apart from appropriations of profit.'],
   });

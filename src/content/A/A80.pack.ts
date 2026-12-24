@@ -99,7 +99,9 @@ const lesson: LessonBlock[] = [
       '',
       '**Contributions and grants**',
       'A new consumer may have to pay for a part of the line. The State may give a grant for a substation. This money is **not repaid**. It is kept as capital reserve, and each year a part goes to income in step with the depreciation.',
-      `A line costs ₹ 500 lakh, consumers pay ₹ 200 lakh, and it lasts 25 years. Depreciation is ₹ 20 lakh a year, and 20 × 200 ÷ 500 = ₹ ${toIncome} lakh goes to income. The company may also deduct the contribution from the cost of the line. The profit is the same.`,
+      `A line costs ₹ 500 lakh, consumers pay ₹ 200 lakh, and it lasts 25 years. Depreciation is ₹ 20 lakh a year, and 20 × 200 ÷ 500 = ₹ ${toIncome} lakh goes to income. The company may also deduct the contribution from the cost of the line. The profit is the same. If a question describes another practice of the company, follow the question.`,
+      '',
+      'Some schemes give a **loan that turns into a grant** when the company has met certain conditions. Until then it stays a loan.',
     ].join('\n'),
   },
   {
@@ -128,7 +130,7 @@ const lesson: LessonBlock[] = [
       '- **Equity and loan.** The ratio is 70 : 30. Equity above 30% of the cost counts as loan. If there is less equity, the actual equity counts. Grants are left out.',
       '- **Return on equity** is on the average equity of the year. The rate depends on the kind of station and on its age. A question states it.',
       '- **Interest on loan** is on the average loan. The repayment of the year is taken as equal to the **depreciation**.',
-      '- **Depreciation** is by the straight-line method, up to 90% of the cost. Owned land is left out. For IT equipment the limit is 100%.',
+      '- **Depreciation** is by the straight-line method, up to 90% of the cost. Owned land is left out. For IT equipment the limit is 100%. The rates that the Central Commission notifies are used in the **accounts** too, and not the useful lives in Schedule II of the Companies Act, 2013.',
       '- **Working capital** follows rules, such as receivables for 45 days.',
       '- An **incentive** in paise is paid for units above the normative plant load factor.',
     ].join('\n'),
@@ -163,7 +165,8 @@ const lesson: LessonBlock[] = [
     md: [
       '**The financial statements**',
       'An electricity company uses the form of Schedule III of the Companies Act, 2013, like other companies. Watch these lines:',
-      '- Security deposits of continuing consumers: non-current liabilities. Interest on them that is due within a year: current liabilities.',
+      '- Security deposits of continuing consumers: non-current liabilities.',
+      '- Interest on these deposits: a current liability if it will be paid or credited within twelve months, as is usual. If a question says nothing about when it is due, many answers place it beside the deposits as non-current. State your reason.',
       '- Balance of contributions and grants: Reserves and Surplus, if the capital reserve method is used.',
       '- Plant, lines, transformers and meters: property, plant and equipment.',
       '',
@@ -195,6 +198,7 @@ const cards = [
   card('c3', 'Service line contribution', 'Money of consumers towards a line. Not repaid. To income in step with depreciation.', '20 × 200 ÷ 500 = ₹ 8 lakh a year.', 'Taking all of it to income at once.'),
   card('c3', 'Two ways to show a grant for an asset', 'Keep it apart and release it with the depreciation, or deduct it from the cost. The profit is the same.', '20 − 8 = 12, or 300 ÷ 25 = 12.', 'Doing both at once.'),
   card('c4', 'Depreciable value for the tariff', '90% of the cost, without owned land. IT equipment: 100%.', '(7,200 − 200) × 90% = 6,300.', 'Leaving the land in.'),
+  card('c4', 'Rates of depreciation in the accounts', 'Those notified by the Central Commission. They are used for the tariff and for the accounts.', 'Part B of Schedule II of the Companies Act lets a regulator’s lives come first.', 'Taking the useful lives of the Companies Act.'),
   card('c4', 'Weighted average rate of depreciation', 'Total depreciation ÷ total cost without owned land × 100.', '70 ÷ 1,000 = 7%.', 'Taking the simple average of the rates.'),
   card('c5', 'Debt-equity ratio for the tariff', '70 : 30. Equity above 30% counts as loan. Lower equity counts as it is.', 'Cost 1,000, equity 400: 300 counts.', 'Raising a low equity to 30%.'),
   card('c5', 'Return on equity', 'Average equity of the year × rate.', '3,120 × 15% = 468.', 'Using the equity at the end.'),
@@ -203,6 +207,7 @@ const cards = [
   card('c6', 'Capacity charge and energy charge', 'Capacity charge: fixed cost. Energy charge: fuel.', 'No units made: no energy charge.', 'Putting maintenance into the energy charge.'),
   card('c6', 'Incentive', 'Paise for each unit above the normative plant load factor.', '1,000 lakh extra units × 60 paise = ₹ 600 lakh.', 'Paying it on all units.'),
   card('c7', 'Deposits and contributions in the Balance Sheet', 'Deposits: liabilities. Contributions not yet released: Reserves and Surplus.', 'One is owed, the other is not.', 'Putting both on one line.'),
+  card('c7', 'Interest due on security deposits', 'Payable within twelve months: current liability. The deposits themselves are non-current.', 'Year to March, credited in June: current.', 'Leaving out the reason when the question gives no date.'),
   card('c7', 'Replacing an asset', 'Old asset: value in the books less scrap is a loss. New asset: capital expenditure in full.', 'Book value 400, scrap 136: loss 264.', 'Capitalising only the higher price.'),
 ];
 

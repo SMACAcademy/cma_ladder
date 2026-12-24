@@ -14,6 +14,12 @@ describe('A79 topic pack', () => {
     expect((3600 / 37_000) * 100).toBeCloseTo(9.73, 2);
   });
 
+  it('gives the lower rate only to an unsecured infrastructure loan with an escrow account, and the date of the change', () => {
+    const lesson = JSON.stringify(P.pack.lesson);
+    expect(lesson).toContain('25% if unsecured from the start, or 20% if it is also an infrastructure loan with an escrow account');
+    expect(lesson).toContain('1 April 2027');
+  });
+
   it('the questions of the pack hold by hand', () => {
     expect(31 + 28 + 31).toBe(90);
     expect(20 + 30 * 0.25).toBe(27.5);
