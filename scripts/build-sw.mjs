@@ -10,8 +10,10 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 /**
  * The build fails when the app shell (everything the worker saves at install) is larger than this. The shell holds
  * the syllabus pages of all 22 papers, written or not; 4 MB of it is about 1.3 MB to download, compressed.
+ * Each topic adds about 1,100 bytes to it (300 compressed): its line in the outline, its loaders and its files' names.
+ * With all the papers written, some 700 topics, that comes to about 4.7 MB, or 1.45 MB to download.
  */
-export const PRECACHE_BUDGET_BYTES = 4_200_000;
+export const PRECACHE_BUDGET_BYTES = 4_800_000;
 /** The build fails when the chunks and pages of any one topic are larger than this. */
 export const TOPIC_BUDGET_BYTES = 1_000_000;
 /** The build fails when /outline.2.json and /offline-packs.2.json together cost more than this per topic. */
