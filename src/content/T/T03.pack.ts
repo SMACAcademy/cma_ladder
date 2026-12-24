@@ -157,8 +157,8 @@ const lesson: LessonBlock[] = [
     type: 'text',
     md: [
       '**When to add capacity**',
-      '- **Lead:** before demand comes. No customer is lost, and rivals may be kept away, but capacity is idle and forecasts can fail.',
-      '- **Lag:** after demand has outgrown it. Machines are full and risk is low, but orders are lost meanwhile.',
+      '- **Lead:** before demand comes. No customer is lost, and rivals may be kept away, but capacity is idle and forecasts can fail. It is also called an expansionist strategy.',
+      '- **Lag:** after demand has outgrown it. Machines are full and risk is low, but orders are lost meanwhile. This is the way of those who wait and see.',
       '- **Match:** small steps along with demand.',
       'With seasons, a firm can also hold capacity **level** and let stock take up the swings, if its goods keep.',
       '',
@@ -218,6 +218,7 @@ const written: WrittenQuestion[] = [
     conceptId: 'c4',
     difficulty: 'complex',
     text: 'A machine shop needs 5,600 hours a year, 1,400 of them for set-ups. A machine offers 2,000 hours, of which 80% may be planned. How many machines are saved if set-ups are cut to half?',
+    conventions: ['A shop has whole machines only.'],
     hints: ['Work out the machines before and after, and round each time.'],
     working: 'Before: 5,600 ÷ 1,600 = 3.5, so 4. After: 4,200 + 700 = 4,900, and 4,900 ÷ 1,600 = 3.06, so still 4.',
     explanation: 'None. 4,900 hours need 3.06 machines, so four are still needed. A little overtime, 100 hours a year, would bring the shop down to three.',

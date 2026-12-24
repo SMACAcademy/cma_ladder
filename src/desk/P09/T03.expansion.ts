@@ -1,6 +1,6 @@
 /** T03.d3: an extension judged against the base case: extra units, extra cash flows, and their present value over four years. */
 import type { Rng } from '@/generators/rng';
-import { pickWorks } from '@/generators/T/T03.shared';
+import { pickDearWorks } from '@/generators/T/T03.shared';
 import type { DeskSheet } from '../types';
 import { add, count, drawUntil, grab, printedColumn, rupeeCheck, unitCheck } from './T02.kit';
 import { agrees, inr, step, unitsFor } from './kit';
@@ -9,7 +9,7 @@ const PV = [0.909, 0.826, 0.751, 0.683];
 const YEARS = ['2027', '2028', '2029', '2030'];
 
 function build(rng: Rng): DeskSheet | null {
-  const w = pickWorks(rng);
+  const w = pickDearWorks(rng);
   const got = drawUntil(() => {
     const cap = 1000 * rng.int(15, 40);
     const plus = 1000 * rng.int(8, 14);
@@ -68,7 +68,7 @@ function build(rng: Rng): DeskSheet | null {
         ],
       },
       { text: `The net present value is above nil, so the extension is worth its price. The firm should go ahead, if the demand figures can be trusted.` },
-      { text: `**(d) Other points**\nOne of these is enough: how sure the demand is, as nearly the whole gain rests on later years; whether a smaller step or a subcontractor could close the gap; whether skilled staff and materials can be found; how rivals will react; and that the works is too small again in 2030.` },
+      { text: `**(d) Other points**\nOne of these is enough: how sure the demand is, as most of the cash comes in the later years; whether a smaller step or a subcontractor could close the gap; whether skilled staff and materials can be found; how rivals will react; and that the works is too small again in 2030.` },
     ],
     guide: [
       step(1, `Base case: ${count(cap)} units a year are sold without the extension`),

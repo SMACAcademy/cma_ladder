@@ -235,7 +235,7 @@ const SITE_SCENES: Scene[] = [
     wrong: [
       err('No, as the cheapest site must be taken', 'Let cost alone decide.', 'Safety, staff or goodwill may be worth more than a small difference in cost.', true),
       err('Yes, because each site is the cheapest at some volume', 'Overlooked the result.', 'C is never the cheapest. Another site beats it at each volume.'),
-      err('No, as its fixed cost must have been worked out wrongly', 'Blamed the figures.', 'A site can well be second at all volumes.'),
+      err('No, as its fixed cost must have been worked out wrongly', 'Blamed the figures.', 'A site can well be dearer than another one at every volume.'),
     ],
     why: 'The comparison of costs is one part of the decision. It shows what the other advantages of site C would cost.',
   },

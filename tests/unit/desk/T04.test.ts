@@ -44,6 +44,17 @@ describe('answers hold together over many seeds', () => {
     expect(middle).toBeLessThan(150);
   });
 
+  it('two exchanges: plan 1 is worse and plan 2 better than today, and each starts from the present layout', () => {
+    sweep(unit(6), (s) => {
+      const v = values(s);
+      expect(v.first!).toBeGreaterThan(v.now!);
+      expect(v.second!).toBeLessThan(v.now!);
+      const rooms = (t: { rows: string[][] }) => t.rows.flatMap((r) => r.slice(1));
+      const today = rooms(s.prompt.tables![0]!);
+      for (const plan of s.answer[0]!.tables!) expect(rooms(plan).filter((x, i) => x !== today[i])).toHaveLength(2);
+    });
+  });
+
   it('layout: the list of twelve orders holds the best one, once, and also the present one', () => {
     sweep(unit(4), (s) => {
       const rows = s.answer[1]!.tables![0]!.rows;
@@ -79,6 +90,14 @@ describe('worked by hand from the printed figures', () => {
     expect(cells(s)).toEqual(['60', '40', '80', '80', '160']);
     // In steps: 120 + 40 + 80 + 80 + 480 = 800. Best Weighing, Filling, Mixing, Pressing: 120 + 120 + 80 + 80 + 160 = 560. × 20 m.
     expect(values(s)).toEqual({ now: 16000, best: 11200, save: 60000, months: 29 });
+  });
+
+  it('two exchanges', () => {
+    const s = deskSheet(unit(6), 1);
+    expect(cells(s)).toEqual(['Store | Sewing | Packing', 'Pressing | Washing | Cutting', '65', '40', '5', '5', '15', '5', '75', '40']);
+    expect(s.prompt.text).toMatch(/Plan 1 lets \*\*Store and Cutting.*Plan 2 lets \*\*Cutting and Washing.*costs ₹ 5, and the works runs on 250/s);
+    // 195 + 40 + 10 + 5 + 30 + 5 + 150 + 120. Plan 1: 195 + 80 + 5 + 10 + 30 + 5 + 150 + 120. Plan 2: 130 + 40 + 10 + 5 + 30 + 5 + 75 + 120.
+    expect(values(s)).toEqual({ now: 555, first: 595, second: 415, rise: 40, fall: 140, save: 175000 });
   });
 
   it('volume', () => {

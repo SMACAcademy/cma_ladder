@@ -8,7 +8,7 @@ import type { McqQuestion } from '@/content/types';
 import type { Rng } from '../rng';
 import type { Template } from '../api';
 import { PERCENT, RUPEES, amounts, computedTextTemplate, count, err, figureTemplate, grab, percents, readNumber, rupees, sum } from '../C/costing.shared';
-import { UNITS, column, dec, distinct, drawUntil, machines, pickWorks, plus, roundUp, twoMarks, whole, type Works } from './T03.shared';
+import { UNITS, column, dec, distinct, drawUntil, machines, pickDearWorks, pickWorks, plus, roundUp, twoMarks, whole, type Works } from './T03.shared';
 
 const at = <T>(xs: readonly T[], i: number): T => xs.at(i) as T;
 
@@ -70,7 +70,8 @@ const utilisation = figureTemplate({
     return {
       text: `The table shows a day at the works of ${u.firm.firm}, which make ${u.firm.goods}. What is the **utilisation** of capacity?`,
       tables: [dayTable(u)],
-      hints: ['Utilisation looks at the works as they were designed, without any allowance.'],
+      conventions: ['Utilisation compares the output with the design capacity.'],
+      hints: ['Which of the three figures is the works as designed, without any allowance?'],
       working: [{ title: 'Utilisation', text: `${count(u.actual)} ÷ ${count(u.design)} = ${dec(answer)}%` }],
       explanation: `Utilisation = actual output ÷ design capacity = ${dec(answer)}%.`,
       answer,
@@ -348,7 +349,7 @@ const machinesOne = computedTextTemplate({
     const n = need.machines;
     return {
       text: `${w.firm} expects to sell ${count(demand)} units of its ${w.goods} next year. One unit takes ${minutes} minutes on a machine. A machine can work ${count(hours)} hours a year. The firm wants to keep a **capacity cushion** of ${c}%. How many machines does it need?`,
-      conventions: ['The cushion is the share of the hours that is kept free.'],
+      conventions: ['The cushion is the share of the hours that is kept free. Machines are bought whole.'],
       hints: ['How many hours of each machine may be planned?'],
       working: [
         { title: 'Hours needed', text: `${count(demand)} × ${minutes} ÷ 60 = ${count(need.hours)}` },
@@ -401,6 +402,7 @@ const machinesTwo = computedTextTemplate({
     return {
       text: `${w.firm} makes two products on machines of one kind. A machine can work ${count(hours)} hours a year, and a capacity cushion of ${c}% is to be kept. How many machines are needed?`,
       tables: [table(['Figures', 'Product P', 'Product R'], [['Demand a year (units)', ...jobs.map((j) => count(j.demand))], ['Machine time for a unit (minutes)', ...jobs.map((j) => String(j.minutes))], ['Units in a batch', ...jobs.map((j) => count(j.batch))], ['Set-up of a batch (hours)', ...jobs.map((j) => String(j.setUp))]])],
+      conventions: ['The cushion is the share of the hours that is kept free. Machines are bought whole.'],
       hints: ['Each batch needs one set-up. How many batches are there?', 'Which part of a machine’s hours may be planned?'],
       working: [
         { title: 'Machining', text: `${jobs.map((j) => `${count(j.demand)} × ${j.minutes} ÷ 60`).join(' + ')} = ${count(work)} hours` },
@@ -568,7 +570,7 @@ const breakEvenSteps = figureTemplate({
   difficulty: 'complex',
   format: UNITS,
   build(rng) {
-    const w = pickWorks(rng);
+    const w = pickDearWorks(rng);
     const got = drawUntil(() => {
       const s = pickSteps(rng, 3);
       const be = steppedBreakEven(s.contribution, s.fixed.map((fixed, i) => ({ fixed, upTo: at(s.upTo, i) })));
@@ -615,7 +617,7 @@ const secondMachine = figureTemplate({
   difficulty: 'medium',
   format: UNITS,
   build(rng) {
-    const w = pickWorks(rng);
+    const w = pickDearWorks(rng);
     const got = drawUntil(() => {
       const s = pickSteps(rng, 2);
       const c = s.contribution;
@@ -660,7 +662,7 @@ const extraCash = figureTemplate({
   difficulty: 'complex',
   format: RUPEES,
   build(rng) {
-    const w = pickWorks(rng);
+    const w = pickDearWorks(rng);
     const [now, plusCap] = [1000 * rng.int(10, 30), 1000 * rng.int(8, 15)];
     const demand = now + 1000 * rng.int(3, 7);
     const c = 10 * rng.int(4, 15);

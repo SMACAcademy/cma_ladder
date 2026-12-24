@@ -147,7 +147,7 @@ const smoothOnce = figureTemplate({
         err(old - alpha * gap, 'Corrected in the wrong direction.', `Sales were ${gap > 0 ? 'higher' : 'lower'} than the forecast, so the new forecast is ${gap > 0 ? 'higher' : 'lower'} too.`),
         err((old + actual) / 2, 'Took the average of forecast and sales.', 'That is right only for a constant of 0.5.'),
         err(actual, 'Repeated the latest sales.', 'That is right only for a constant of 1.'),
-        err(old + gap * alpha * 2, 'Corrected twice the share.', `Only ${alpha} of the error is carried over.`),
+        err(old + gap, 'Corrected the whole error.', `Only ${alpha} of the error is carried over.`),
       ],
     };
   },
@@ -216,10 +216,10 @@ const constantBehind = figureTemplate({
       answer: alpha,
       errors: [
         err(1 - alpha, 'Gave the weight of the old forecast.', 'The constant is the share of the error that is corrected, and the rest stays with the old forecast.', true),
-        err(Math.abs(next - old) / Math.abs(next - actual), 'Divided the change by the error that is left.', 'The change is compared with the whole error of the old forecast.'),
-        err(alpha / 2, 'Took half of the share.', 'The change is divided by the error once.'),
-        err((alpha + 1) / 2, 'Went half of the way to 1.', 'The change is divided by the whole error.'),
-        err(Math.abs(alpha - 0.1), 'Made a slip in the division.', 'Check: constant × error must give the change of the forecast.'),
+        ...(alpha < 0.5 ? [err(Math.abs(next - old) / Math.abs(next - actual), 'Divided the change by the error that is left.', 'The change is compared with the whole error of the old forecast.')] : []),
+        err(Math.abs(next - old) / old, 'Compared the change with the old forecast.', 'The constant is a share of the error, and not of the forecast.'),
+        err(Math.abs(next - old) / actual, 'Compared the change with the sales.', 'The constant is a share of the error, and not of the sales.'),
+        err(Math.abs(gap) / old, 'Gave the error as a share of the old forecast.', 'The question asks which part of the error was corrected.'),
       ],
     };
   },

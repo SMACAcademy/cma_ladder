@@ -11,6 +11,19 @@ describe('the banks are used in full', () => {
     expect(new Set(firms).size).toBe(6);
   });
 
+  it('the third question: six areas in the order in which the questions are printed, with location and quality among them', () => {
+    for (let seed = 1; seed <= 60; seed++) {
+      const s = deskSheet(units[2]!, seed);
+      const asks = [...s.prompt.text.matchAll(/^- (.+)$/gm)].map((m) => m[1]!);
+      const points = s.answer[0]!.text.split('\n').slice(1);
+      expect(asks).toHaveLength(6);
+      asks.forEach((q, i) => expect(points[i]).toContain(q));
+      const areas = points.map((p) => /\*\*(.+?)\.\*\*/.exec(p)![1]!);
+      expect(new Set(areas).size).toBe(6);
+      expect(areas).toEqual(expect.arrayContaining(['Location', 'Quality']));
+    }
+  });
+
   it('each trouble of the second question is answered in the order in which it is printed', () => {
     for (let seed = 1; seed <= 60; seed++) {
       const s = deskSheet(units[1]!, seed);

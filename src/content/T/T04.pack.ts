@@ -132,7 +132,7 @@ const lesson: LessonBlock[] = [
       '**1. Order the sites by fixed cost:** P, Q, R. Their variable cost falls in the same order, so each of them may win somewhere.',
       `**2. P and Q cost the same** at (${rs(1_600_000)} − ${rs(1_000_000)}) ÷ (${rs(120)} − ${rs(90)}) = **${n(second.from)} meals**.`,
       `**3. Q and R cost the same** at (${rs(2_800_000)} − ${rs(1_600_000)}) ÷ (${rs(90)} − ${rs(60)}) = **${n(third.from)} meals**.`,
-      `**4. Read off the ranges.** Up to ${n(second.from)} meals: P. From ${n(second.from)} to ${n(third.from)}: Q. Beyond: R.`,
+      `**4. Read off the ranges.** Up to ${n(second.from)} meals: P. From ${n(second.from)} to ${n(third.from)}: Q. Beyond: R. At a limit itself, two sites cost the same, and other points may decide between them.`,
       '',
       'P and R also cost the same somewhere, at 30,000 meals. This crossing has no meaning, because Q is cheaper than both of them there.',
     ].join('\n'),
@@ -149,7 +149,7 @@ const lesson: LessonBlock[] = [
     md: [
       '**Inside the works: kinds of layout**',
       '- **Process layout:** like machines together, each job on its own way. Fits many different small orders, as in a hospital. Much carrying, much waiting.',
-      '- **Product layout (line):** machines in the order of the work. Fits one product in large, steady numbers. Little carrying, but one stop halts all, and change is dear.',
+      '- **Product layout (line):** machines in the order of the work. Fits one product in large, steady numbers. Little carrying, but its special machines cost more to buy, one stop halts all, and change is dear.',
       '- **Fixed position:** the product stays, and people and tools come. Ships, dams, large generators.',
       '- **Cellular layout:** **group technology** sorts parts into families of like shape or work. A cell has all machines for its family. It joins the short flow of a line with some of the variety of a process layout.',
       '- **Combination:** for example, parts by process and assembly on a line.',
