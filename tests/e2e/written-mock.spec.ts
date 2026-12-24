@@ -89,6 +89,42 @@ test('a whole Intermediate paper: choices, written questions, then the learnerâ€
   await expect(page.getByText(`${choices + 56} of 100 marks`, { exact: true }).first()).toBeVisible();
 });
 
+test('a unit of 14 marks fills a question of the paper alone', async ({ page }) => {
+  await seedLearner(page, { courseId: 'P06' } as unknown as Fixture);
+  await page.goto('/mock/');
+  await expect(page.getByRole('radio', { name: /Paper 6/ })).toBeChecked();
+  // Papers are drawn at random, and nearly all hold a whole question; a few tries always find one.
+  for (let paper = 0; ; paper += 1) {
+    await page.getByRole('button', { name: 'Start full paper' }).click();
+    await page.getByRole('button', { name: 'Written questions' }).click();
+    await expect(page.getByRole('heading', { name: 'Question 2 Â· 14 marks' })).toBeFocused();
+    const written = (await rows(page, 'mock_started')).at(-1)?.written as { parts: unknown[] }[];
+    const alone = written.findIndex((q) => q.parts.length === 1);
+    if (alone < 0 && paper < 5) {
+      await page.getByRole('button', { name: 'Question 1: choices' }).click();
+      await page.getByRole('button', { name: 'Submit', exact: true }).click();
+      await page.getByRole('button', { name: 'Submit paper' }).click();
+      await expect(page.getByText(/of 100 marks so far$/)).toBeVisible();
+      await page.goto('/mock/');
+      continue;
+    }
+    const number = alone + 2;
+    if (number > 2) await page.getByRole('navigation', { name: 'Written questions' }).getByRole('button', { name: `Question ${number}` }).click();
+    await expect(page.getByRole('region', { name: 'The question', exact: true })).toContainText('14 marks');
+    await expect(page.getByRole('region', { name: /^Part/ })).toHaveCount(0);
+    await expectNoHorizontalScroll(page);
+    await page.getByRole('button', { name: 'Question 1: choices' }).click();
+    await page.getByRole('button', { name: 'Submit', exact: true }).click();
+    await page.getByRole('button', { name: 'Submit paper' }).click();
+    const question = page.locator('details').nth(alone);
+    await question.locator('summary').click();
+    await expect(question.getByRole('heading', { name: 'Our answer to the question' })).toBeVisible();
+    for (const box of await question.getByRole('checkbox').all()) await box.check();
+    await expect(question.getByRole('button', { name: `Save 14 of 14 marks for question ${number}` })).toBeEnabled();
+    return;
+  }
+});
+
 test('a Foundation learner sees Foundation papers only', async ({ page }) => {
   await seedLearner(page, { courseId: 'P03' });
   await page.goto('/mock/');
