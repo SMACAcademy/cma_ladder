@@ -21,4 +21,10 @@ describe('K07 topic pack', () => {
       expect(cash).toBe(10_000 * 380 - made * 180 - 12_00_000 - 3_00_000);
     });
   });
+
+  it('the question on the lesson names the year that the lesson shows', () => {
+    const text = pack.lesson.flatMap((b) => (b.type === 'check' ? [b.question.prompt.text] : [])).find((t) => t.includes('Vedika Fans'))!;
+    const year = YEARS[Number(/In year (\d)/.exec(text)![1]) - 1]!;
+    expect([year.down, year.profit]).toEqual([1_000, 3_80_000]);
+  });
 });

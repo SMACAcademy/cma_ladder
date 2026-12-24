@@ -84,4 +84,10 @@ describe('K07 written questions', () => {
     expect(asks.size).toBe(3);
     expect(used.size).toBeGreaterThan(18);
   });
+
+  it('d4: cloth that fills a hall keeps its bookings at arrival and at cutting', () => {
+    sweep(reports, (s) => {
+      if (s.prompt.text.includes('Each piece of cloth is booked') && say(s).includes('go at once')) expect(say(s)).toContain('Arrival and cutting stay');
+    }, 90);
+  });
 });

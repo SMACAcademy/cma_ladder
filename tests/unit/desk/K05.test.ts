@@ -12,8 +12,9 @@ const num = (re: RegExp, s: DeskSheet) => Number(re.exec(s.prompt.text)![1]!.rep
 describe('K05 written questions', () => {
   deskSuite(units, { theory: ['K05.d3'], noAccounts: units.map((u) => u.id) });
 
-  it('d1: the choice fits the money, no other pair or single cure gains more, and the most frequent fault is not in it', () => {
+  it('d1: the choice fits the money, no other pair or single cure gains more, and the speaker is right at times', () => {
     const chosen = new Set<string>();
+    const speaker = { right: 0, wrong: 0 };
     sweep(vital, (s) => {
       const fund = num(/at most ₹ ([\d,]+)/, s);
       const cost = new Map(s.prompt.tables![0]!.rows.map((r) => [r[0]!, rowsOf(s)[s.prompt.tables![0]!.rows.indexOf(r)]!]));
@@ -31,10 +32,14 @@ describe('K05 written questions', () => {
       expect(say(s)).toContain(`Best choice: **${best.names}**`);
       const often = [...cost].sort((a, b) => b[1][0]! - a[1][0]!)[0]![0].toLowerCase();
       expect(s.prompt.text).toContain(`start with ${often}`);
-      expect(best.names.toLowerCase()).not.toContain(often);
+      const right = best.names.toLowerCase().split(' and ').includes(often);
+      expect(say(s).includes(`**Not ${often} first.**`)).toBe(!right);
+      expect(say(s).includes(`**The cure for ${often} is right, but not for the speaker’s reason.**`)).toBe(right);
+      speaker[right ? 'right' : 'wrong'] += 1;
       chosen.add(best.names);
     }, 120);
     expect(chosen.size).toBeGreaterThan(10);
+    expect(Math.min(speaker.right, speaker.wrong)).toBeGreaterThan(20);
   });
 
   it('d2: both plans win at times, and the table of the answer follows from the rule', () => {

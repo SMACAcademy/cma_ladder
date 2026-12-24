@@ -95,7 +95,7 @@ function build(rng: Rng): DeskSheet | null {
       step(1, `${c.q}: ${inr(cost.qn)} without and ${inr(cost.qt)} with the test`),
       step(1, `The test pays from ${num(turn)} faulty ${c.part} in 1,000 on`),
       step(1, `With the engineer: ${inr(helped)}, after a new look at the test`),
-      step(1, `Clear advice, with the lead of ${inr(gap)} named`),
+      step(1, `Clear advice, with the idea of the engineer ${useful ? 'cheaper' : 'dearer'} by ${inr(gap)}`),
       step(1, 'Full cost for each part set against the price, for the head of purchasing'),
       step(1, 'A point without a figure from the case, and what follows from it'),
     ],

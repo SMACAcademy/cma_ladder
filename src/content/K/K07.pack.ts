@@ -65,7 +65,7 @@ const checks: WrittenQuestion[] = [
   {
     conceptId: 'c5',
     difficulty: 'medium',
-    text: 'In year 2, Vedika Fans has cut its stock by a further 1,000 fans. Profit in the accounts is ₹ 3,80,000, against ₹ 5,00,000 before the cuts. A bank clerk asks whether the business has become worse. What is right?',
+    text: 'In year 3, Vedika Fans has cut its stock by a further 1,000 fans. Profit in the accounts is ₹ 3,80,000, against ₹ 5,00,000 before the cuts. A bank clerk asks whether the business has become worse. What is right?',
     hints: ['Each fan in stock carries ₹ 120 of fixed cost from an earlier year.'],
     working: '1,000 × ₹ 120 = ₹ 1,20,000 of fixed cost comes out of stock. In cash, 1,000 × ₹ 180 are not spent.',
     explanation: 'Sales, prices and costs are the same. ₹ 1,20,000 of the fixed cost of earlier years is charged now, and there is ₹ 1,80,000 more cash than in a year without a cut.',
@@ -182,6 +182,14 @@ const lesson: LessonBlock[] = [
       '- **Sales, operations and financial planning** brings orders, capacity and money together each month.',
       '- **Target costing** starts from what a buyer would pay.',
       '- A **plain statement** shows sales and costs without variances.',
+      '- A **performance measurement linkage chart** ties the measures of cell, stream, plant and firm to the strategy.',
+      '',
+      '**From principles to practice.** Another common list sorts practices and tools under five headings:',
+      '- **Lean and simple accounting:** take waste out of entries and reports (maps, kaizen, plan-do-check-act).',
+      '- **Accounting that supports lean change:** control and cost by stream (linkage chart, boards, box score, stream costing, target costing).',
+      '- **Clear and timely information:** plain statements, figures on boards, decisions by what changes.',
+      '- **Planning from a lean point of view:** hoshin planning, joint monthly planning, capacity and capital seen in the box score, investing in people.',
+      '- **Stronger internal control:** fewer entries, but tested ones (elimination matrix, maps with controls), and a simple value for a low stock.',
     ].join('\n'),
   },
 ];
@@ -202,6 +210,8 @@ const cards = [
   card('c6', 'Order below the average cost', 'It can pay, if free time is there and the price covers what the order adds.', 'Price ₹ 275, material ₹ 210, average cost ₹ 300.', 'Refusing it because of the average cost.'),
   card('c6', 'Free hours', 'They are worth what is done with them.', '80 hours for 320 more kettles: ₹ 89,600.', 'Multiplying them by the pay.'),
   card('c7', 'Three principles', 'Customer value, continuous improvement, respect for people.', 'The right figure on Monday at nine.', 'Using figures to blame people.'),
+  card('c7', 'Five headings of lean accounting in practice', 'Lean and simple accounting; accounting that supports lean change; clear and timely information; planning from a lean point of view; stronger internal control.', 'Box score: supports lean change. Elimination matrix: internal control.', 'Mixing them up with the three principles.'),
+  card('c7', 'Performance measurement linkage chart', 'Ties the measures of cell, stream, plant and firm to the strategy.', 'Aim: short waits. Stream: days from order to delivery. Cell: units each hour against the need.', 'Measures that pull in different directions.'),
   card('c7', 'Transaction elimination matrix', 'A list of entries that can go once a process is under control.', 'Scans of an order that is out after two days.', 'Dropping controls on the first day.'),
   card('c8', 'Shared machine', 'Charge each stream for the hours it uses. Free hours are a cost of the firm.', '₹ 1,92,000 ÷ 80 × 10 = ₹ 24,000.', 'Dividing by the hours used.'),
 ];
@@ -252,7 +262,7 @@ const written: WrittenQuestion[] = [
   {
     conceptId: 'c8',
     difficulty: 'medium',
-    text: 'A stream makes two pumps. The small one needs 10 minutes at the narrow machine, the large one 30. The stream earns well with the small pump. Its average cost is ₹ 800 for each pump sent. Sales wants to offer the large one at ₹ 850, as this is “above cost”. What is the best objection?',
+    text: 'A stream makes two pumps. The small one needs 10 minutes at the narrow machine, the large one 30. This machine is always busy, and more small pumps could be sold. The stream earns well with the small pump. Its average cost is ₹ 800 for each pump sent. Sales wants to offer the large one at ₹ 850, as this is “above cost”. What is the best objection?',
     hints: ['How many small pumps could be made in the time of a large one?'],
     working: 'One large pump takes the time of three small ones at the narrow machine.',
     explanation: 'The average hides that the large pump takes three times as much of the scarce time. Its price must make up for three small pumps that are not made.',

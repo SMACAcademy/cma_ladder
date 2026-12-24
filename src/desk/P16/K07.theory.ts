@@ -42,7 +42,7 @@ const CASES: Case[] = [
       { name: 'Cost of each room', fact: 'The report still shows cutting, sewing and packing as three rooms with a budget each.', why: 'The three rooms no longer exist as separate places of work, and nobody answers for the whole way of a uniform', instead: 'one statement for the row, from cloth to box' },
     ],
     late: 'The head of the row gets the cost of a month six weeks after its end.', lateCure: 'the cost of the week on a board at the row',
-    waste: 'Each piece of cloth is booked four times: at arrival, at cutting, at sewing and at packing.', wasteCure: 'As a uniform is finished in a day, the bookings at sewing and cutting tell nothing new. Two of the four can go at once',
+    waste: 'Each piece of cloth is booked four times: at arrival, at cutting, at sewing and at packing.', wasteCure: 'As a uniform is finished in a day, the bookings at sewing and packing tell nothing new. These two can go at once. Arrival and cutting stay as long as the hall is full of cloth',
     blame: 'After each month with a high cost, one sewer is called to the office and has to explain it.', blameCure: 'go to the row and look at the whole way of a uniform together with the sewers',
     low: 'Finished uniforms are sent each evening.', high: 'Cloth for next year already fills a hall, bought for its low price.',
     flow: 'uniforms finished for each person in a week', room: 'share of time that goes into waiting and searching', money: 'sales of the row less cloth, pay and all its other costs',
@@ -84,7 +84,7 @@ const CASES: Case[] = [
       { name: 'Cost of a crown by its hours', fact: 'Each crown carries general cost by the hours of handwork. Crowns milled by a machine therefore look almost free.', why: 'The machine is dear, but has few hours of handwork, so handmade crowns carry its cost', instead: 'one cost for the stream, with the machine as its direct cost' },
     ],
     late: 'The laboratory hears in the yearly talk with the owner whether it has earned anything.', lateCure: 'a plain statement each week, in words that the laboratory uses',
-    waste: 'For each crown, seven slips are signed and filed, and nobody has ever looked for one.', wasteCure: 'Only the slip that the law asks for should stay. The others can go',
+    waste: 'For each crown, seven slips are signed and filed, and nobody has ever looked for one.', wasteCure: 'The firm should ask for each slip who needs it, for example by law. What nobody needs can go',
     blame: 'When a crown comes back, the report names the person who polished it.', blameCure: 'follow the way of the crown together, as the cause may lie in the moulding or the baking',
     low: 'Crowns are sent as soon as they are polished.', high: 'Blocks of ceramic are kept in three rooms, and some are out of date.',
     flow: 'share of crowns that need no second work', room: 'free time of people and oven', money: 'cost of a crown sent, on average for the week',
@@ -134,7 +134,7 @@ function build(rng: Rng): DeskSheet {
     prompt: {
       text: `${x.firm} ${x.what} and has turned to lean work. ${x.change} ${x.low} ${x.high}\n\nThe reports are still those of former years. ${signs.map((s) => s.fact).join(' ')}\n\n${x.late} ${x.waste} ${x.blame}\n\n(a) Name the three measures in the second paragraph that do not fit lean work. Say for each why it misleads **here** and what should take its place. Why were such reports once useful? (4 marks)\n${b.ask}`,
     },
-    conventions: ['No figures are needed.'],
+    conventions: ['No calculations are needed.'],
     checkpoints: [],
     answer: [
       {

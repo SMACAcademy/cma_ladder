@@ -277,7 +277,7 @@ const CLASH: Fact[] = [
   fact('The first gain of lean work is often free time and not lower cost.', 'The first gain of lean work is always lower pay.', 'People are still paid. What the time is used for decides on the money.'),
   fact('Visual figures at the place of work can replace many reports.', 'Visual figures at the place of work are of use only to visitors.', 'Those who can act see at once what has happened.'),
   fact('Measures should be few and should follow the aims of the firm.', 'The more measures a stream has, the better it is run.', 'With forty figures, nobody knows which one counts.'),
-  fact('Old controls should go only after the process is stable without them.', 'Old controls should go on the first day of lean work.', 'While stock is high and faults are many, the entries are still needed.'),
+  fact('Old controls should go only after the process is stable without them.', 'Old controls should be dropped on the first day of lean work.', 'While stock is high and faults are many, the entries are still needed.'),
   fact('Cost allocated by labour hours can make a machine-made product look too cheap.', 'Cost allocated by labour hours always shows the true cost of a product.', 'It has few labour hours and so carries little overhead, though it needs dear machines.'),
 ];
 const clash = statementsTemplate({ id: 'K07.statements-on-lean-and-usual-accounting', conceptId: 'c1', difficulty: 'complex', about: 'lean accounting and the usual cost reports', facts: CLASH, hints: ['Test each statement with a firm that has much stock and one that has little.'] });
@@ -402,10 +402,10 @@ const SHOWS: Scene[] = [
     why: 'High stock hides mistakes. That they come to light is a gain, even if the accounts of the year show a loss.',
   },
   {
-    stem: 'In the week of a festival, a stream sends only 600 units in place of 1,000. Pay, machines and space cost the same. The average cost for each unit jumps. How should the manager read this?',
+    stem: 'In the week of a festival, a stream works three days in place of five and sends only 600 units in place of 1,000. Pay, machines and space cost the same. The average cost for each unit jumps. How should the manager read this?',
     correct: 'Fewer units carry the same weekly cost, and the work was not worse',
     wrong: [
-      err('The work was worse, and the team should explain each lost rupee', 'Looked for guilt.', 'There were fewer days in the week.', true),
+      err('The work was worse, and the team should explain each lost rupee', 'Looked for guilt.', 'In three days, as many units were sent for each day as before: 200.', true),
       err('The weekly cost was higher, and a new supplier should be found', 'Invented a rise in cost.', 'Pay, machines and space cost the same.'),
       err('The average cost is wrong, and it should be left out that week', 'Hid a figure.', 'It is right. It only needs a word of explanation.'),
     ],
@@ -438,7 +438,7 @@ const LIMITS: Fact[] = [
   fact('Sustaining costs also need somebody who questions them.', 'Sustaining costs need no attention, as no stream can change them.', 'Outside the streams, they can grow unnoticed.'),
   fact('People in a stream need training to read and use its figures.', 'People in a stream use its figures at once without any training.', 'A board that nobody understands changes nothing.'),
   fact('In the long run, prices must cover more than the extra cost of an order.', 'In the long run, it is enough if prices cover the extra cost of each order.', 'Pay, machines and the firm as a whole must be paid from all orders together.'),
-  fact('For a time, a firm may run old and new reports side by side.', 'Old and new reports must never exist at the same time.', 'This builds trust, but it costs double work and should end by a set date.'),
+  fact('For a time, a firm may run old and new reports side by side.', 'Old and new reports must never exist at the same time.', 'Side by side they build trust. But this costs double work, so it should end by a set date.'),
 ];
 const limits = tfTemplate({ id: 'K07.tf-limits-of-lean-accounting', conceptId: 'c8', difficulty: 'medium', facts: LIMITS, hints: ['Simple methods need simple conditions. Are they met?'] });
 

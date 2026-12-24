@@ -73,7 +73,7 @@ function build(rng: Rng): DeskSheet | null {
           half
             ? `**The advice is fairly sure.** The sales office says ${inr(perReturn)} for each return, and ${inr(turn)} would do. Even if only half of its estimate were true, level ${b + 1} would not be worse.`
             : `**The advice rests on the estimate.** The sales office says ${inr(perReturn)} for each return, and at ${inr(turn)} both levels would be equal. If only about ${share}% of these buyers stayed away, and not ${gone}%, the lead would be gone.`,
-          `**What to find out.** The office likes low returns and may guess too high. The firm can ${c.check}. It should also look at the levels again next year, as prevention may become cheaper with practice.`,
+          `**What to find out.** The figure of the sales office is an estimate and may be too high. The firm can ${c.check}. It should also look at the levels again next year, as prevention may become cheaper with practice.`,
         ].join('\n'),
       },
     ],

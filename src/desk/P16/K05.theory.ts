@@ -65,7 +65,7 @@ const SECOND: Record<'cs' | 'stage' | 'views', (x: Case) => Part> = {
   }),
 };
 const MISSING: Record<string, [string, string, string][]> = {
-  'Ashvini Clinic': [['Commitment', 'the director speaks once a year and pays for no training', 'The top must give time and money'], ['Culture', 'nurses take the papers for somebody else’s business', 'Training must make quality a part of each post'], ['Co-operation', 'the pharmacy sends its slips when it suits its own day, and the clerk sends wrong papers back', 'They should plan the way of the papers in one team']],
+  'Ashvini Clinic': [['Commitment', 'the director speaks once a year and pays for no training', 'The top must give time and money'], ['Culture', 'nurses take the papers for somebody else’s business', 'Training must make quality a part of each post'], ['Co-operation', 'the pharmacy sends its slips only in the evening, and the clerk sends wrong papers back', 'They should plan the way of the papers in one team']],
   'Bhuvan Buses': [['Commitment', 'the owner sends out a dirty bus for one more trip', 'People follow what the top does, not what it says'], ['Culture', 'drivers leave cleaning to the inspector', 'It must become a normal part of the work'], ['Control', 'the reports of the inspector are read by nobody', 'Records help only if somebody acts on them']],
   'Charulata Furniture': [['Commitment', 'the board named an officer and asked for nothing more', 'Quality cannot be handed to one person'], ['Customer focus', 'packers never hear what buyers write', 'Complaints must reach those who can prevent them'], ['Control', 'missing screws are found and added, but the scale has been broken since spring', 'Findings must lead to a correction']],
   'Deepshikha Publishers': [['Commitment', 'a slogan with a date, but neither time nor money', 'The top must provide the means'], ['Culture', 'the binders pass the blame on to those who buy the glue', 'Each fault should be a shared problem'], ['Co-operation', 'sales takes orders until the last day, and the binding has to live with it', 'A common plan would leave time for drying']],
@@ -107,6 +107,7 @@ function build(rng: Rng): DeskSheet {
       'The letters stand for problem, ranking, analysis, innovation, solution and evaluation. Keep the order.',
       'Do not jump to a solution in the first step.',
       'A list without the case earns about half.',
+      ...(kind === 'cs' ? ['Another C earns the marks too, if a sign from the case fits it.'] : []),
     ],
   };
 }

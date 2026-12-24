@@ -59,6 +59,19 @@ describe('K05 quality in a competitive market: templates', () => {
   });
   intermediateChecks(templates, pack);
 
+  it('the remark on groups with a loss follows from the figures', () => {
+    const seen = new Set<boolean>();
+    for (let seed = 1; seed <= 200; seed++) {
+      const q = build<McqQuestion>(templates, 'K05.profit-share-of-the-large-buyers', seed);
+      const [o, v] = rs(q) as [number, number];
+      const loss = rows(q).some((r) => (n(r[1]) * pc(q)[0]!) / 100 - n(r[2]) * o - n(r[3]) * v <= 0);
+      expect(q.explanation.includes('No group brings a loss')).toBe(!loss);
+      expect(q.explanation).not.toContain('only');
+      seen.add(loss);
+    }
+    expect(seen.size).toBe(2);
+  });
+
   it('quality and the price cut both win at times', () => {
     const wins = Array.from({ length: 200 }, (_, i) => answerOf(build<McqQuestion>(templates, 'K05.better-quality-or-a-price-cut', i + 1)).startsWith('Better'));
     const share = wins.filter(Boolean).length / wins.length;

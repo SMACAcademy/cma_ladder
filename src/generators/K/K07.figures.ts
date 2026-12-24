@@ -362,7 +362,7 @@ const order: Template<McqQuestion> = {
         { title: 'Overtime', text: `${count(n)} × ${each} ÷ 60 = ${count(need)} hours; ${count(need)} − ${count(free)} = ${count(over)} hours × ${rupees(rate)} = ${rupees(over * rate)}` },
         { title: 'Change in profit', text: `${rupees(n * (price - material))} − ${rupees(over * rate)} − ${rupees(tool)}: ${riseFall(answer).toLowerCase()}` },
       ],
-      explanation: `Profit ${riseFall(answer).toLowerCase()}. ${answer > 0 ? `The price lies below the average cost of ${rupees(avg)}, but most of this cost is there in any case.` : 'It is not the average cost that speaks against the order, but the overtime and the tool that it needs.'} For lasting business, prices must also cover pay, machines and space.`,
+      explanation: `Profit ${riseFall(answer).toLowerCase()}. ${answer > 0 ? `The price lies below the average cost of ${rupees(avg)}, but ${rupees(others)} of this is not material and is there in any case.` : 'It is not the average cost that speaks against the order, but the overtime and the tool that it needs.'} For lasting business, prices must also cover pay, machines and space.`,
       correct: riseFall(answer),
       errors,
     });
@@ -449,13 +449,13 @@ const shared = figureTemplate({
     const idle = open - mine - theirs;
     if (idle < 0.08 * open || idle > 0.45 * open || mine === theirs) return null;
     return {
-      text: `Two value streams of ${pickFirm(rng)} share one ${machine}. It costs ${rupees(cost)} a week and can run ${open} hours. This week, the stream “${f.many}” used it for ${mine} hours and the other stream for ${theirs} hours. A stream is charged only for the share of the hours that it uses. What cannot be used by any stream is shown as a cost of the firm. What is charged to “${f.many}”?`,
+      text: `Two value streams of ${pickFirm(rng)} share one ${machine}. It costs ${rupees(cost)} a week and can run ${open} hours. This week, the stream “${f.many}” used it for ${mine} hours and the other stream for ${theirs} hours. A stream is charged only for the share of the hours that it uses. Hours that no stream uses are shown as a cost of the firm. What is charged to “${f.many}”?`,
       hints: ['Cost for each hour that the machine **can** run.'],
       working: [
         { title: 'Cost of an hour', text: `${rupees(cost)} ÷ ${open} = ${rupees(rate)}` },
         { title: `Charge to ${f.many}`, text: `${rupees(rate)} × ${mine} = ${rupees(rate * mine)}` },
       ],
-      explanation: `${rupees(rate * mine)}. The ${idle} free hours cost ${rupees(rate * idle)}. No stream can change this, so it is shown apart. If one stream uses the machine less, the charge of the other does not rise.`,
+      explanation: `${rupees(rate * mine)}. The ${idle} free hours cost ${rupees(rate * idle)}. No stream has used them, so they are shown apart. If one stream uses the machine less, the charge of the other does not rise.`,
       answer: rate * mine,
       errors: keyed(rng, [
         err((cost * mine) / (mine + theirs), 'Divided by the hours that were used.', `Then the streams would also pay for the ${idle} free hours.`),

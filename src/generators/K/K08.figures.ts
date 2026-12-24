@@ -237,7 +237,7 @@ const spread = figureTemplate({
 
 // ---------------------------------------------------------------- c3
 
-const LINES = [['Cutting', 'Bending', 'Welding', 'Painting'], ['Mixing', 'Filling', 'Sealing', 'Labelling'], ['Entry', 'Check', 'Approval', 'Payment'], ['Casting', 'Turning', 'Grinding', 'Packing'], ['Printing', 'Folding', 'Binding', 'Trimming']] as const;
+const LINES = [['Cutting', 'Bending', 'Welding', 'Painting'], ['Mixing', 'Filling', 'Sealing', 'Labelling'], ['Rolling', 'Pressing', 'Coating', 'Boxing'], ['Casting', 'Turning', 'Grinding', 'Packing'], ['Printing', 'Folding', 'Binding', 'Trimming']] as const;
 const rolled = figureTemplate({
   id: 'K08.right-first-time-through-all-steps',
   conceptId: 'c3',

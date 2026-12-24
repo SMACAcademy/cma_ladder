@@ -1,5 +1,6 @@
 /** K06 figure templates: the report and its ratios, sales that never come back, how much to spend, testing, and money put into quality. */
 import { toDecimals } from '@/engine/math/round';
+import type { Rng } from '../rng';
 import type { McqQuestion } from '@/content/types';
 import { rich, table } from '@/content/rich';
 import type { Template } from '../api';
@@ -236,14 +237,16 @@ const scarce = figureTemplate({
   conceptId: 'c3',
   difficulty: 'complex',
   format: RUPEES,
-  build(rng) {
+  build: patient((rng: Rng) => {
     const m = pickMaker(rng);
     const machine = rng.pick(['paint line', 'test bench', 'press', 'oven for the coating']);
     const c = rng.pick(m.margin);
     const T = rng.pick([10, 12, 15, 20, 30]);
     const t = rng.pick([3, 4, 5, 6, 8, 9, 10].filter((x) => x < T));
-    const made = rng.step(2000, 9000, 500);
     const f = rng.pick([4, 5, 6, 8, 10]);
+    // Day and night in March: 31 × 24 × 60 = 44,640 minutes. First pass and rework must nearly fill them.
+    const pass = T + (f * t) / 100;
+    const made = Math.floor((44_640 * rng.pick([0.88, 0.91, 0.94, 0.97])) / pass / 50) * 50;
     const extra = rng.pick([20, 30, 40, 50, 60]);
     const bad = (made * f) / 100;
     const lost = (bad * t) / T;
@@ -270,7 +273,7 @@ const scarce = figureTemplate({
         err(bad * extra + lost * (c - extra), 'Took the material off the contribution.', 'The pieces not made have their own cost, which the contribution already allows for.'),
       ], 3),
     };
-  },
+  }, 60),
   check(q) {
     const [c, extra] = amounts(q) as [number, number];
     const bad = (grab(q, /March, ([\d,]+)/) * at(percents(q), 0)) / 100;

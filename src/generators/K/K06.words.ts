@@ -115,7 +115,7 @@ const LOST: Fact[] = [
   fact('A price cut that keeps an angry buyer is a cost of external failure.', 'A price cut that keeps an angry buyer is a cost of prevention.', 'The fault has already reached the buyer. The cut repairs the harm and prevents no fault.'),
   fact('An estimate of lost sales should state how it was made.', 'An estimate of lost sales should be entered as if it had been measured.', 'A reader can then judge how far to trust it, and what a better survey would be worth.'),
   fact('One faulty piece can cost more sales than one.', 'One faulty piece can cost one sale at the most.', 'The buyer tells others, and would perhaps have bought several times.'),
-  fact('The estimate of lost buyers should state how it was made.', 'The estimate of lost buyers should be given without its basis, so as not to cause doubt.', 'A reader can weigh the figure only if the basis is known.'),
+  fact('Sales that will be lost next year through faults of this year lower the profit of next year.', 'Sales that will be lost next year through faults of this year must be charged to the profit of this year.', 'The sales of next year will be lower by themselves. The quality report of this year may show the loss as an estimate.'),
   fact('Sales that a rival’s campaign has taken away are not a cost of poor quality.', 'All sales that fall away in a year are a cost of poor quality.', 'Only sales lost because of faults belong here.'),
   fact('A quick, friendly repair can keep a buyer.', 'A buyer who had one fault is lost, whatever the firm does.', 'Good handling of a complaint costs money and can save the later contribution.'),
 ];

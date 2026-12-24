@@ -81,7 +81,7 @@ function build(rng: Rng): DeskSheet | null {
       {
         text: [
           '**(d) Advice**',
-          `**To the works manager:** the last count is right, but it hides the rework. ${num(hidden)} good units were made with extra work, and rework and scrap cost ${inr(waste)} in the month. This is the hidden factory.`,
+          `**To the works manager:** the last count is right, but it hides the rework. About ${num(hidden)} good units were made with extra work, and rework and scrap cost ${inr(waste)} in the month. This is the hidden factory.`,
           `**Improve ${low(best.name)}.** The gain is ${inr(best.gain)} a month, ${inr(best.gain - second.gain)} more than at the next best step, ${low(second.name)}. Rework and scrap of all steps fall to ${inr(waste - best.waste / 2)}.`,
           most === best ? `${most.name} also has the most units reworked or scrapped. This alone would not settle the matter, as a unit costs more the later it is lost.` : `${most.name} has the most units reworked or scrapped. But the number does not decide: it matters what each unit costs and what the method costs.`,
           `**After the change:** a count of rework and scrap at each step, not only at the end; a written standard for the new method; somebody at the step who answers for it. The next steps must be watched, too, so that no defect is merely passed on.`,

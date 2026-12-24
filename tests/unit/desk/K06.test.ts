@@ -5,7 +5,7 @@ import type { DeskUnit } from '@/desk/types';
 import { sweep, values } from './C22.kit';
 import { deskSuite } from './desk.suite';
 
-const [report, plans, parts, level] = units as unknown as [DeskUnit, DeskUnit, DeskUnit, DeskUnit];
+const [report, plans, parts, level, year] = units as unknown as [DeskUnit, DeskUnit, DeskUnit, DeskUnit, DeskUnit];
 const say = (s: { answer: readonly { text: string }[] }) => s.answer.map((p) => p.text).join('\n');
 
 describe('K06 written questions', () => {
@@ -29,11 +29,21 @@ describe('K06 written questions', () => {
       // The story told by the case is the story told by the figures.
       const prevention = (i: number) => row('Training against faults')[i]! + row('Help for suppliers')[i]!;
       expect(prevention(2) / s3 > (2 * prevention(0)) / s1).toBe(avoid);
-      expect(say(s).includes('**Do not cut prevention.**')).toBe(avoid);
+      // Where fewer faults are made, a smaller inspection is right and a cut in prevention wrong.
+      const trial = s.prompt.text.includes('halve the final inspection');
+      if (trial) expect(avoid).toBe(true);
+      expect(say(s).includes('**Do not cut prevention.**')).toBe(avoid && !trial);
+      expect(say(s).includes('**Agree, but step by step.**')).toBe(trial);
+      expect(say(s).includes('Its price is not given')).toBe(!avoid);
+      if (trial) {
+        const each = Number(/= about ₹ ([\d,]+), lost/.exec(say(s))![1]!.replace(/,/g, ''));
+        const more = Number(/if about ([\d,]+) more/.exec(say(s))![1]!.replace(/,/g, ''));
+        expect(Math.abs(more * each - row('Final inspection')[2]! * 500)).toBeLessThanOrEqual(each);
+      }
       expect(s.prompt.text.includes('sent engineers to its suppliers')).toBe(avoid);
-      seen.add(String(avoid));
+      seen.add(trial ? 'trial' : String(avoid));
     }, 120);
-    expect(seen.size).toBe(2);
+    expect(seen.size).toBe(3);
   });
 
   it('d2: plan S and plan A both win at times, and both are worth doing', () => {
@@ -65,6 +75,24 @@ describe('K06 written questions', () => {
       seen.add(sent ? `help ${text.includes('and keep the test')}` : String(four.indexOf(Math.min(...four))));
     }, 200);
     expect(seen.size).toBeGreaterThanOrEqual(4);
+  });
+
+  it('d5: lost sales of next year stay out of the profit of this year, and the proposal is right, doubtful or wrong', () => {
+    const seen = { sure: 0, estimate: 0, no: 0 };
+    sweep(year, (s) => {
+      const v = values(s);
+      const f = (label: RegExp) => cellsOf(s, label)[0]!;
+      const paid = f(/^Training/) + f(/^Made/) * f(/^Inspection/) + f(/^Found/) * f(/^Rework of/) + f(/^Sent back/) * (f(/^Repair of/) + f(/^Freight/));
+      expect(v.profit!).toBeCloseTo(f(/^Made/) * f(/^Selling/) - f(/^Made/) * f(/^Variable/) - f(/^Fixed/) - paid, 4);
+      expect(v.all! - v.booked!).toBeCloseTo(v.lost!, 4);
+      expect(v.profit!).toBeGreaterThan(0);
+      const cut = Number(/avoid (\d+)%/.exec(s.prompt.text)![1]) / 100;
+      const cost = Number(/It costs ₹ ([\d,]+) a year/.exec(s.prompt.text)![1]!.replace(/,/g, ''));
+      const kind = v.worth! < cost ? 'no' : v.worth! - cut * v.lost! > cost ? 'sure' : 'estimate';
+      expect(say(s)).toContain({ sure: '**Accept it.**', estimate: '**Accept it, but check the estimate.**', no: '**Do not accept it at this cost.**' }[kind]);
+      seen[kind] += 1;
+    }, 200);
+    expect(Math.min(...Object.values(seen))).toBeGreaterThan(20);
   });
 
   it('d4: lost buyers always move the best level up, and the turning point is what makes both equal', () => {

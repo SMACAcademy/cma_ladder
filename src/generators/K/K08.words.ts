@@ -13,7 +13,7 @@ const COUNTING: Fact[] = [
   fact('To add trivial opportunities to the list makes the figure look better without better work.', 'To add trivial opportunities to the list makes the figure look worse without worse work.', 'The defects stay the same and are divided by more.'),
   fact('Defects per unit can be larger than 1.', 'Defects per unit can never be larger than 1.', 'A long contract may have three mistakes on average.'),
   fact('The share of defective units can never be larger than 100%.', 'The share of defective units can be larger than 100%.', 'A unit is counted once here, however many defects it has.'),
-  fact('What counts as an opportunity must be laid down before the counting starts.', 'What counts as an opportunity is best decided after the counting.', 'Otherwise the result can be shaped at will.'),
+  fact('What counts as an opportunity must be laid down before the counting starts.', 'What counts as an opportunity is best decided after the counting.', 'If it were decided later, the result could be shaped at will.'),
   fact('Services can be measured in defects per million opportunities, too.', 'Defects per million opportunities can be measured only for goods.', 'Late calls, wrong bills and lost bags can all be counted.'),
   fact('A figure per million does not need a million units.', 'A figure per million needs at least a million units.', '40 defects in 20,000 opportunities are the same rate as 2,000 in a million.'),
   fact('Two teams must count opportunities in the same way before they are compared.', 'Two teams can be compared however each of them counts opportunities.', 'One team may count 5 fields of a form and the other 50.'),

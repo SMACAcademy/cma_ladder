@@ -229,7 +229,7 @@ const GROWTH: Fact[] = [
   fact('Quality assurance gives confidence that requirements will be met.', 'Quality assurance pays the buyer if a product fails.', 'It is a system of planned work and not an insurance.'),
   fact('A cause that lies in the design cannot be removed by the last inspector.', 'A cause that lies in the design is best removed by the last inspector.', 'The inspector can only sort out its results, day after day.'),
   fact('Total quality takes in offices and suppliers as well as the works.', 'Total quality ends at the door of the works.', 'A wrong invoice or a late part spoils the result too.'),
-  fact('Quality control and inspection share a weakness: both react to what has gone wrong.', 'Quality control and inspection share a strength: both remove causes in the design.', 'This is why assurance was added.'),
+  fact('Quality control and inspection share a weakness: both react to what has gone wrong.', 'Quality control and inspection share a strength: both remove causes in the design.', 'Both wait for faults. To avoid them is the task of assurance.'),
   fact('The move from inspection to total quality widens the task from products to the whole firm.', 'The move from inspection to total quality narrows the task from the whole firm to products.', 'It goes from the piece to the process, then to the system, then to everybody.'),
   fact('Seconds sold at a low price are a sign of work in the detection mode.', 'Seconds sold at a low price are a sign of work in the prevention mode.', 'The fault was found, but not avoided.'),
 ];
@@ -245,7 +245,7 @@ const RIVALS: Fact[] = [
   fact('It usually costs less to keep a buyer than to win a new one.', 'It usually costs less to win a new buyer than to keep an old one.', 'A new buyer must first be found and convinced.'),
   fact('Quality that rivals can copy quickly gives only a short lead.', 'Quality gives a lasting lead, however quickly rivals can copy it.', 'A lead lasts if it rests on people and habits that are hard to copy.'),
   fact('What delighted buyers some years ago may be taken for granted today.', 'What delighted buyers some years ago will delight them for good.', 'Expectations rise with what the whole market offers.'),
-  fact('Goods in regulated trades must meet safety rules before they may be sold.', 'Goods in regulated trades may be sold first and checked for safety later.', 'Food, medicine and electrical goods are examples.'),
+  fact('Goods in regulated trades must meet safety rules before they may be sold.', 'Goods in regulated trades may be sold first and checked for safety later.', 'Food, medicine and electrical goods must meet such rules first.'),
   fact('A firm should compare its quality with that of rivals and not only with its own past.', 'A firm should compare its quality only with its own past.', 'It may improve and still fall behind.'),
   fact('More quality than buyers want to pay for can lower profit.', 'More quality raises profit, whether buyers want it or not.', 'Its cost is real, and its price cannot be had.'),
   fact('Internal savings from fewer faults arise even if no rival notices.', 'Savings from fewer faults arise only if rivals notice them.', 'Less scrap and rework help the firm in any market.'),

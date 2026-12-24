@@ -73,7 +73,7 @@ function build(rng: Rng): DeskSheet | null {
               ? `**On these figures, choose plan R.** It is better than plan Q by ${inr(-diff)} over the three years. At the price of plan Q, better service pays as well, but the board can afford only one plan.`
               : '',
           `**Beyond the three years:** in year 3, plan Q serves ${num(after[0])} ${c.buyers} and plan R ${num(after[1])}. ${quality ? `The habit of staying goes on as long as the service is kept up. If the payments of plan R end, no more than the usual ${num(fresh)} new ones come.` : `But plan R leaves the cause in place: ${100 - stay}% still leave each year because of ${c.leave}. When the advertising ends, only the usual ${num(fresh)} new ones come, and the same share leaves as before. Plan Q should be next.`}`,
-          `**The rivals:** ${c.rivals} Others can copy an advertisement at once, while a better service takes longer. And ${num(lost)} ${c.buyers} that leave in a year may tell others about ${c.leave}. No figure in the table shows this.`,
+          `**The rivals:** ${c.rivals} Others can copy an advertisement at once, while a better service takes longer. And ${num(lost)} ${c.buyers} that leave in the first year may tell others about ${c.leave}. No figure in the table shows this.`,
           `**What to check first:** the share of ${up}% is a guess. A trial with some of the ${c.buyers} for a year would show whether people really stay.`,
         ].filter(Boolean).join('\n'),
       },

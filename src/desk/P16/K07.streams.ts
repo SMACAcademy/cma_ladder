@@ -77,13 +77,13 @@ function build(rng: Rng): DeskSheet | null {
         text: [
           '**(e) Answer to the finance head**',
           keep
-            ? `**Do not give up “${c.b}” now.** The firm would lose ${inr(stay)} a month. The loss in the usual report contains ${inr(share)} for costs that would go on, and ${inr(b.space)} for space that must be paid for in any case.`
+            ? `**Do not give up “${c.b}” now.** The firm would lose ${inr(stay)} a month. The usual report charges it with ${inr(share)} for costs that would go on, and ${inr(b.space)} for space that must be paid for in any case.`
             : `**Giving up “${c.b}” is right, but not because of the usual report.** Its sales do not even cover the costs that would end with it. The firm gains ${inr(-stay)} a month. The loss in the usual report is much larger, but ${inr(share + b.space)} of it is for space and for the firm as a whole. This would go on, and “${c.a}” would have to earn it.`,
           `**The three figures.** The usual report spreads costs that ${c.other} do not cause. It is no guide for this decision. The statement of the stream shows ${word(profitB)}. It tells the people of the stream whether all that they use is earned. The change of ${inr(Math.abs(stay))} answers the question that is asked here: what would be different?`,
           keep
             ? `**What next.** ${profitB < 0 ? 'In the long run, the stream should earn its space as well.' : 'In the long run, both streams together must cover the costs of the firm.'} If another use for the space is found, or if prices and costs can be changed, the matter should be looked at again.`
             : `**What next.** Customers of “${c.b}” should be told in time, and a use for the ${num(b.m2)} square metres should be sought. It would add to the gain.`,
-          `**A word on stock.** ${end < open ? `Stock fell by ${inr(open - end)}. This lowers the profit in the accounts, though nobody worked badly.` : `Stock grew by ${inr(end - open)}. This raises the profit in the accounts, though nothing more was sold.`} A line of its own makes this plain.`,
+          `**A word on stock.** ${end < open ? `Stock fell by ${inr(open - end)}. This lowers the profit in the accounts, but says nothing against the work of the year.` : `Stock grew by ${inr(end - open)}. This raises the profit in the accounts, though nothing more was sold.`} A line of its own makes this plain.`,
         ].join('\n'),
       },
     ],

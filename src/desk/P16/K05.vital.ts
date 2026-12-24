@@ -29,8 +29,10 @@ function build(rng: Rng): DeskSheet | null {
   const [one, two, three] = byCost as [number, number, number];
   const often = at(byCases, 0);
   const two2 = (100 * (at(cost, one) + at(cost, two))) / sum;
-  // The most frequent fault must not be one of the two dearest.
-  if (often === one || often === two || two2 < 55 || two2 > 85 || new Set(cost).size < 5) return null;
+  // At times the speaker is right after all, though not for the reason given. Such cases pass the filters below far more often, so few are tried.
+  const right = rng.int(1, 12) === 1;
+  // Where the speaker is wrong, the most frequent fault must not be one of the two dearest.
+  if ((!right && (often === one || often === two)) || two2 < 55 || two2 > 85 || new Set(cost).size < 5) return null;
   const ids = [...new Set([one, two, three, often])].sort((a, b) => a - b);
   if (ids.length < 3) return null;
   const cut = ids.map(() => rng.pick([25, 40, 50, 60, 75, 80]));
@@ -48,7 +50,7 @@ function build(rng: Rng): DeskSheet | null {
   const [best, next] = groups as [{ ids: number[]; gain: number } | undefined, { ids: number[]; gain: number } | undefined];
   if (!best || !next || best.gain - next.gain < 5_000 || best.gain < 40_000 || best.ids.length !== 2 || total(price) <= fund || !clean(...saved, ...net, best.gain)) return null;
   const iOften = ids.indexOf(often);
-  if (best.ids.includes(iOften) || at(net, iOften) > 0.6 * best.gain) return null;
+  if (best.ids.includes(iOften) !== right || (!right && at(net, iOften) > 0.6 * best.gain)) return null;
   // The fund must bind: at least one cure left out would have gained.
   const left = ids.map((_, i) => i).filter((i) => !best.ids.includes(i) && at(net, i) > 0);
   const f = (i: number) => at(faults, at(ids, i)).name;
@@ -59,7 +61,7 @@ function build(rng: Rng): DeskSheet | null {
   const minus = (x: number) => (x < 0 ? `−${num(-x)}` : num(x));
   return {
     prompt: {
-      text: `${c.firm} makes ${c.many}. A quality team has counted the faults of a year and what each case costs for repair, freight and gifts to angry buyers. For ${ids.length} faults it has found the cause and a cure. The board gives at most ${inr(fund)} for cures in the coming year.\n\nThe team’s speaker wants to start with ${oftenName}: “They are the most frequent fault. It will be seen at once that we have done something.”\n\n(a) Rank the faults by their cost in the year. What share of the total do the two largest have?\n(b) What does each cure gain in the year, after its cost?\n(c) Which cures should be carried out with the money of the board, and what do they gain together?\n(d) Answer the speaker, and describe what the team must do after the cures have started.`,
+      text: `${c.firm} makes ${c.many}. A quality team has counted the faults of a year and what each case costs for repair, freight and gifts to angry buyers. For ${ids.length} faults it has found the cause and a cure. The board gives at most ${inr(fund)} for cures in the coming year.\n\nThe team’s speaker wants to start with ${oftenName}: “This is the most frequent fault. It will be seen at once that we have done something.”\n\n(a) Rank the faults by their cost in the year. What share of the total do the two largest have?\n(b) What does each cure gain in the year, after its cost?\n(c) Which cures should be carried out with the money of the board, and what do they gain together?\n(d) Answer the speaker, and describe what the team must do after the cures have started.`,
       tables: [
         { caption: 'Faults of a year', head: ['Fault', 'Cases', 'Cost of each case'], rows: faults.map((x, i) => [x.name, num(at(cases, i)), inr(at(each, i))]) },
         { caption: 'Cures for the coming year', head: ['Fault', 'Cause found', 'Removes', 'Cost'], rows: ids.map((x, i) => [at(faults, x).name, at(faults, x).root, `${at(cut, i)}%`, inr(at(price, i))]) },
@@ -91,8 +93,10 @@ function build(rng: Rng): DeskSheet | null {
       {
         text: [
           '**(d) Answer to the speaker, and the next steps**',
-          `**Not ${oftenName} first.** They are ${p1((100 * at(cases, often)) / total(cases))} of all cases, but only ${p1((100 * at(cost, often)) / sum)} of the cost. Their cure ${at(net, iOften) > 0 ? `would gain ${inr(at(net, iOften))}` : at(net, iOften) < 0 ? `would lose ${inr(-at(net, iOften))}` : 'would just earn its cost'}, against ${inr(best.gain)} for the best choice. The speaker has a point: a first success should be seen. It will be, if the team shows the board and the works what it has saved.`,
-          `**Carry it out properly.** For ${low(f(top))}, the cause is that ${at(faults, at(ids, top)).root}. The people at this place must be trained and the instruction rewritten, or the old habit will come back.`,
+          right
+            ? `**The cure for ${oftenName} is right, but not for the speaker’s reason.** This fault makes up ${p1((100 * at(cases, often)) / total(cases))} of all cases. But the number of cases does not decide. The cure belongs to the best choice because it gains ${inr(at(net, iOften))}. With ${low(f(at(best.ids.filter((i) => i !== iOften), 0)))} added, the money of the board gains ${inr(best.gain)}, so the team should start with both. The speaker has another point: a first success should be seen.`
+            : `**Not ${oftenName} first.** This fault makes up ${p1((100 * at(cases, often)) / total(cases))} of all cases, but only ${p1((100 * at(cost, often)) / sum)} of the cost. The cure for it ${at(net, iOften) > 0 ? `would gain ${inr(at(net, iOften))}` : at(net, iOften) < 0 ? `would lose ${inr(-at(net, iOften))}` : 'would just earn its cost'}, against ${inr(best.gain)} for the best choice. The speaker has a point: a first success should be seen. It will be, if the team shows the board and the works what it has saved.`,
+          `**Carry it out properly.** For ${low(f(top))}, the cause is that ${at(faults, at(ids, top)).root}. The cure must be written into the drawing, the order or the instruction, and all who are touched by it must be told and trained. Otherwise the fault will come back.`,
           '**Measure.** The team counts cases each month and compares them with the figures of last year. If fewer faults vanish than planned, it must look for a second cause.',
           '**Start again.** After the cures, the costs of the faults have changed. A new ranking shows what comes next.',
         ].join('\n'),
@@ -104,7 +108,7 @@ function build(rng: Rng): DeskSheet | null {
       step(1, 'Saving of each cure, less its cost'),
       step(1, `Choice of ${names(best.ids).toLowerCase()} within the money of the board`),
       step(1, `Net gain of the choice: ${inr(best.gain)}`),
-      step(1, `Speaker answered: ${oftenName} are frequent, but cheap`),
+      step(1, `${right ? `Speaker answered: the cure for ${oftenName} is right, but because of its net gain and not of the number of cases` : `Speaker answered: ${oftenName} first by cases, but not by cost`}`),
       step(1, 'Training and instruction, measuring, and a new ranking'),
     ],
     watch: [

@@ -164,7 +164,7 @@ const share = figureTemplate({
       answer,
       errors: keyed(rng, [
         err(part(byCases, c.cases), 'Took shares of the number of cases.', 'The question asks for the share of cost.'),
-        err(part(byCases, c.cost), 'Took the cost of the two most frequent faults.', 'The most frequent faults are not the dearest ones.'),
+        err(part(byCases, c.cost), 'Took the cost of the two most frequent faults.', 'The two most frequent faults are not the two that cost most in the year.'),
         err(part(byCost, c.cases), 'Took the right two faults, but their share of cases.', 'Their share of cost is asked for.'),
         err(part(byEach, c.each), 'Left out how often each fault occurs.', 'A dear fault that is rare may cost little in a year.'),
         err(at(c.cost, a) / c.total * 100, 'Took the largest fault alone.', 'Two faults are asked for.'),
@@ -299,7 +299,7 @@ const customers = figureTemplate({
         ...BUYERS.map((b, i) => ({ title: b, text: `${rupees(at(contribution, i))} − ${count(at(orders, i))} × ${rupees(perOrder)} − ${count(at(visits, i))} × ${rupees(perVisit)} = ${r(at(profit, i))}` })),
         { title: 'Share', text: `${rupees(at(profit, 0))} ÷ ${rupees(total)} = ${pc2(answer)}` },
       ],
-      explanation: `${pc2(answer)}. By sales it would be only ${pc2((100 * at(sales, 0)) / sum(sales))}. ${plus.length < 3 ? `${list(BUYERS.filter((_, i) => at(profit, i) <= 0)).replace('and Small', 'and small')} bring a loss. Larger orders, orders by telephone or a fee could change this.` : 'Small orders eat up much of what the other groups bring.'}`,
+      explanation: `${pc2(answer)}. The share of sales is ${pc2((100 * at(sales, 0)) / sum(sales))}. The gap comes from orders and visits. ${plus.length < 3 ? `${list(BUYERS.filter((_, i) => at(profit, i) <= 0)).replace('and Small', 'and small')} bring a loss. Larger orders, orders by telephone or a fee could change this.` : 'No group brings a loss, but each keeps another part of its contribution.'}`,
       answer,
       errors: keyed(rng, [
         err((100 * at(sales, 0)) / sum(sales), 'Took the share of sales.', 'Orders and visits fall on the groups in another way.'),

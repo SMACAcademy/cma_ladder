@@ -102,6 +102,16 @@ describe('K06 cost of quality: templates', () => {
   });
   intermediateChecks(templates, pack);
 
+  it('the machine that runs day and night has work for nearly all minutes of March, and never for more', () => {
+    for (let seed = 1; seed <= 300; seed++) {
+      const q = build<McqQuestion>(templates, 'K06.rework-on-the-scarce-machine', seed);
+      const made = cap(q, /March, ([\d,]+)/);
+      const minutes = made * cap(q, /needs (\d+) minutes/) + ((made * pc(q)[0]!) / 100) * cap(q, /another (\d+) minutes/);
+      expect(minutes).toBeLessThanOrEqual(31 * 24 * 60);
+      expect(minutes).toBeGreaterThan(0.8 * 31 * 24 * 60);
+    }
+  });
+
   it('no right answer that is always the same', () => {
     const seen = (id: string, cut = (s: string) => s) => new Set(Array.from({ length: 150 }, (_, i) => cut(answerOf(build<McqQuestion>(templates, id, i + 1)))));
     expect(seen('K06.level-with-the-lowest-total').size).toBe(3);

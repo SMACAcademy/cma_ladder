@@ -75,10 +75,10 @@ function build(rng: Rng): DeskSheet | null {
           '**(d) Advice**',
           pick
             ? `**Take plan A.** It adds ${inr(diff)} more than plan S, although its savings start slowly. After year ${N}, the people will still know how to work without the fault.`
-            : `**Take plan S.** It adds ${inr(diff)} more than plan A. Its savings come from the first year, while plan A needs two years to work and costs ${priceA > priceS ? 'more' : 'time'} at the start.`,
+            : `**Take plan S.** It adds ${inr(diff)} more than plan A. Its savings come from the first year, while plan A needs two years to reach its full saving${priceA > priceS ? ' and costs more at the start' : ''}.`,
           pick
             ? `**The risk lies in the first two years.** ${c.soft} In year 1, faults at buyers still cost ${inr(at(outY, 0))}. The firm should train its people before the start and check more by hand in these years, if a small sum for it can be found. The lead of ${inr(diff)} shows how much this may cost in money of today.`
-            : `**It also fits the case.** ${c.soft} With plan S, hardly any fault gets out from the first year on. But the cause stays. The firm should use the findings of the test to look for it, so that plan A or something cheaper can follow when the ${N} years are over.`,
+            : `**It also fits the case.** ${c.soft} With plan S, few faults get out from the first year on. But the cause stays. The firm should use the findings of the test to look for it, so that plan A or something cheaper can follow when the ${N} years are over.`,
         ].join('\n'),
       },
     ],

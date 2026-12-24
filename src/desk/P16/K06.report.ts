@@ -27,6 +27,8 @@ const p1 = (x: number) => `${toDecimals(x, 1)}%`;
 function build(rng: Rng): DeskSheet | null {
   const c = rng.pick(CASTS);
   const avoid = rng.bool();
+  // Where the causes were tackled, the finance head is wrong at times and right at others.
+  const trial = avoid && rng.bool();
   const s1 = rng.pick([40_000, 60_000, 80_000]);
   const sales = [s1, s1 * 1.1, s1 * 1.25];
   const r = (lo: number, hi: number) => rng.int(lo, hi);
@@ -51,7 +53,13 @@ function build(rng: Rng): DeskSheet | null {
   if (!clean(expected, saved, lost, ext, ...tot, ...v.flat()) || saved < 0.03 * expected) return null;
   const upPrev = share(at(groups, 0), 2) - share(at(groups, 0), 0);
   const downFail = (100 * at(fail, 0)) / at(sales, 0) - (100 * at(fail, 1)) / at(sales, 2);
-  const plan = avoid
+  // Half of the final inspection, what a returned piece costs with lost buyers, and how many more of them eat up the saving.
+  const half = at(at(v, 3), 2) / 2;
+  const perBack = Math.round((ext * 1000) / back);
+  const room = Math.floor((half * 1000) / perBack);
+  const plan = trial
+    ? `halve the final inspection, “as far fewer faulty ${c.many} are made now”`
+    : avoid
     ? `cut training and the help for suppliers back to their share of year 1, “as few faults are left”`
     : `double the final inspection once more, “as it has kept faults away from our buyers”`;
   const words = rng.shuffle(ITEMS.map((_, i) => i));
@@ -84,12 +92,16 @@ function build(rng: Rng): DeskSheet | null {
         text: [
           '**(d) What was achieved, and the advice**',
           avoid
-            ? `**The causes were tackled.** Prevention rose by ${p1(upPrev)} of sales, and failures fell by ${p1(downFail)}. Goods with a fault fell from ${toDecimals(at(faulty, 0) / 10, 1)}% to ${toDecimals(at(faulty, 2) / 10, 1)}%. Fewer faults are made, inside and outside.`
+            ? `**The causes were tackled.** Prevention rose from ${p1(share(at(groups, 0), 0))} to ${p1(share(at(groups, 0), 2))} of sales. Failures fell from ${p1((100 * at(fail, 0)) / at(sales, 0))} to ${p1((100 * at(fail, 1)) / at(sales, 2))} of sales. Goods with a fault fell from ${toDecimals(at(faulty, 0) / 10, 1)}% to ${toDecimals(at(faulty, 2) / 10, 1)}%. Fewer faults are made, inside and outside.`
             : `**Faults are found, but still made.** Appraisal rose from ${p1(share(at(groups, 1), 0))} to ${p1(share(at(groups, 1), 2))} of sales. External failures fell from ${p1(share(at(groups, 3), 0))} to ${p1(share(at(groups, 3), 2))}, while internal ones rose from ${p1(share(at(groups, 2), 0))} to ${p1(share(at(groups, 2), 2))}. The share of goods with a fault stands at ${toDecimals(at(faulty, 2) / 10, 1)}%, hardly another figure than the ${toDecimals(at(faulty, 0) / 10, 1)}% of year 1. The tests have moved faults from the buyer to the works, where they are cheaper. This explains the saving.`,
-          avoid
-            ? `**Do not cut prevention.** Few faults are left because of this work. The cut would save about ${p1(upPrev)} of sales at once. If failures went back to their old level, ${p1(downFail)} would be lost. The harm would come late, so the first report would even look good.`
-            : `**Do not double the inspection. Put the next money into prevention**, which gets only ${p1(share(at(groups, 0), 2))} of sales. Buy ${c.cure}, as the ${c.people} proposed. It works on the most frequent fault, ${c.fault}. More inspectors would find more, but the ${c.one} would still have to be repaired or thrown away.`,
-          avoid
+          trial
+            ? `**Agree, but step by step.** With so few faults, each test finds less for its money. Half of the final inspection is ${num(half)} thousand a year, if it is really no longer paid. A ${c.one} sent back costs ${num(ext)} thousand ÷ ${num(back)} = about ${inr(perBack)}, lost buyers included. So the saving would be gone if about ${num(room)} more ${c.many} a year came back. The firm should begin with a part of the ${c.many} and stop if returns grow.`
+            : avoid
+            ? `**Do not cut prevention.** Few faults are left because of this work. The cut would save about ${p1(upPrev)} of sales at once. If failures went back to their old share, ${p1(downFail)} of sales would be lost. The harm would come late, so the first report would even look good.`
+            : `**Do not double the inspection. Put the next money into prevention**, which gets only ${p1(share(at(groups, 0), 2))} of sales. The first candidate is ${c.cure}, as the ${c.people} proposed. It works on the most frequent fault, ${c.fault}. Its price is not given. The firm must ask for it and set it against failures of ${num(at(fail, 1))} thousand a year. More inspectors would find more, but the ${c.one} would still have to be repaired or thrown away.`,
+          trial
+            ? `**Leave prevention as it is.** Training and help for suppliers are the reason why fewer faults are made. If they were cut together with the tests, faults would come back and nobody would catch them. The lost buyers, ${num(lost)} thousand, show how dear each fault is that gets out.`
+            : avoid
             ? `**What could be cut later is inspection.** With so few faults, each test finds less for its money. The firm can try smaller samples and watch the returns. The lost buyers, ${num(lost)} thousand, show that the most frequent fault, ${c.fault}, is still worth some effort.`
             : `**Keep the present tests for the time being.** They protect buyers, and lost buyers cost another ${num(lost)} thousand. When fewer faults are made, the tests can be made smaller step by step.`,
         ].join('\n'),
@@ -103,8 +115,8 @@ function build(rng: Rng): DeskSheet | null {
       step(0.5, `Lost contribution of ${num(lost)} thousand, at contribution and not at price`),
       step(0.5, 'External failures with the lost contribution, shown as an estimate'),
       step(1, avoid ? 'What was achieved: more prevention, fewer faults made, both failure groups lower' : 'What was achieved: faults caught in the works, but as many made as before'),
-      step(1, avoid ? 'Clear advice against the cut, with prevention and failures compared' : `Clear advice against more inspection and for ${c.cure}`),
-      step(0.5, avoid ? 'Where money could be saved instead: smaller samples in the tests' : 'Tests kept until fewer faults are made'),
+      step(1, trial ? 'Clear advice: a smaller inspection as a trial, with the saving set against what a return costs' : avoid ? 'Clear advice against the cut, with prevention and failures compared' : `Clear advice against more inspection and for prevention, such as ${c.cure}, once its price is known`),
+      step(0.5, trial ? 'Prevention kept, and returns watched' : avoid ? 'Where money could be saved instead: smaller samples in the tests' : 'Tests kept until fewer faults are made'),
     ],
     watch: [
       'The share of faulty goods is not a cost. Do not add it, but use it in part (d). It tells whether fewer faults are made.',
@@ -126,7 +138,8 @@ function verify(s: DeskSheet): boolean {
   const t1 = y(0, ...all);
   const t3 = y(2, ...all);
   const fewer = at(cellsOf(s, 'Goods made with a fault'), 2) < 0.6 * at(cellsOf(s, 'Goods made with a fault'), 0);
-  return (s.answer[4]?.text ?? '').includes(fewer ? '**Do not cut prevention.**' : '**Do not double the inspection.')
+  const cutsTests = s.prompt.text.includes('halve the final inspection');
+  return (!cutsTests || fewer) && (s.answer[4]?.text ?? '').includes(cutsTests ? '**Agree, but step by step.**' : fewer ? '**Do not cut prevention.**' : '**Do not double the inspection.')
     && agrees(s, { t1, t3, f3: y(2, ...inside, ...outside), saved: Math.round((t1 / at(sales, 0) - t3 / at(sales, 2)) * at(sales, 2)), lost, ext: y(2, ...outside) + lost });
 }
 

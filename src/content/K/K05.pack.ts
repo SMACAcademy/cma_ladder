@@ -135,6 +135,24 @@ const lesson: LessonBlock[] = [
     ].join('\n'),
   },
   {
+    type: 'text',
+    md: [
+      '**Eight ideas behind total quality**',
+      '- The **customer** decides whether the effort was worth it.',
+      '- **All employees** are committed to it.',
+      '- Work is seen as a **process**: steps that take something in and pass something on.',
+      '- All departments are joined in **one system**.',
+      '- Quality is part of the **strategy**, with a plan to reach the aims.',
+      '- **Improvement** never ends.',
+      '- **Decisions rest on facts** and figures.',
+      '- People are **told** what happens and why, above all in times of change.',
+      '',
+      'The standard ISO 9000, renewed in May 2026, names seven principles that are close to these. As written in 2015, it gives the word quality this meaning, put simply: how far the features that belong to a thing itself meet the requirements.',
+      '',
+      '**How a firm begins, in eight steps:** name the groups of customers. List what each expects. Ask what they need in order to choose and to use the product. Note where they may see weak points. Compare with other firms. Ask real customers, and correct the lists. Choose what to improve. Carry it out, problem by problem, with the six steps that follow.',
+    ].join('\n'),
+  },
+  {
     type: 'steps',
     title: 'PRAISE: one problem in six steps',
     steps: [
@@ -176,6 +194,8 @@ const cards = [
   card('c4', 'The six Cs', 'Commitment, culture, continuous improvement, co-operation, customer focus, control.', 'A top that orders faulty goods to be shipped lacks commitment.', 'Handing quality to one officer.'),
   card('c4', 'The four Ps', 'People, process, problem, preparation: they keep teams from paralysis.', 'Willing members, a set order of steps, a solvable task, training.', 'Counting teams instead of results.'),
   card('c4', 'Steps towards total quality', 'Find customer groups, their expectations and needs; list weak points; compare with others; ask real customers; choose and carry out improvements.', 'A survey corrects the list that the firm made by itself.', 'Acting on one’s own list without asking anybody.'),
+  card('c4', 'Eight ideas behind total quality', 'Customer focus, commitment of all, process view, one system, strategy, steady improvement, decisions from facts, communication.', 'A complaint, a count and a plan, told to all shifts.', 'Leaving out communication.'),
+  card('c1', 'Quality in the sense of ISO 9000 (2015)', 'How far the features that belong to a thing itself meet the requirements.', 'The hold of a rope belongs to it. Its price is only given to it.', 'Taking the price for a feature of quality.'),
   card('c5', 'PRAISE', 'Problem identification, ranking, analysis, innovation, solution, evaluation.', 'Late bills: find, rank, ask why, collect ideas, change, count again.', 'Jumping from P to S.'),
   card('c5', 'How to start a programme', 'From small to big, with a problem that can be solved, and with thanks for those who took part.', 'Torn bags from 4% to 1% within some months.', 'Starting with the hardest problem of the firm.'),
   card('c6', 'Pareto ranking by cost', 'Cases × cost of each case, largest first, shares added up.', 'Seams and zips: 72% of the cost.', 'Ranking by the number of cases.'),
