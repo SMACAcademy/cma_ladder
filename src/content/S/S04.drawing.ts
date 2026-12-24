@@ -1,5 +1,6 @@
 /** A strategy map for S04: four rows, one for each perspective, with arrows from the bottom to the top. */
 export interface MapRow {
+  /** The perspective, on one or two short lines parted by a stroke; it stands left of the boxes, clear of the arrows. */
   view: string;
   boxes: readonly string[];
 }
@@ -8,17 +9,18 @@ export interface MapRow {
 export const LAUNDRY: readonly MapRow[] = [
   { view: 'Financial', boxes: ['More profit per|kilogram washed'] },
   { view: 'Customer', boxes: ['Hospitals stay|for years', 'New hospitals|join'] },
-  { view: 'Internal process', boxes: ['Linen always|on time', 'No stains,|no mix-ups'] },
-  { view: 'Learning and growth', boxes: ['Staff know the|new machines', 'Each bag can|be traced'] },
+  { view: 'Internal|process', boxes: ['Linen always|on time', 'No stains,|no mix-ups'] },
+  { view: 'Learning|and growth', boxes: ['Staff know the|new machines', 'Each bag can|be traced'] },
 ];
 
-const [W, ROW, BOX, TALL] = [360, 92, 128, 42];
+const [W, ROW, BOX, TALL] = [360, 78, 128, 42];
 
 export function mapPicture(rows: readonly MapRow[]): string {
-  const centre = (n: number, i: number) => (n === 1 ? W / 2 : 96 + i * 168);
+  const centre = (n: number, i: number) => (n === 1 ? 216 : 146 + i * 140);
   const boxes = rows.map((r, y) => {
-    const top = y * ROW + 22;
-    const label = `<text x="8" y="${top - 7}" font-weight="700">${r.view}</text>`;
+    const top = y * ROW + 8;
+    const view = r.view.split('|');
+    const label = view.map((l, k) => `<text x="4" y="${top + (view.length === 1 ? 25 : 17 + k * 16)}" font-weight="700">${l}</text>`).join('');
     return label + r.boxes.map((b, i) => {
       const x = centre(r.boxes.length, i);
       const lines = b.split('|');
@@ -28,7 +30,7 @@ export function mapPicture(rows: readonly MapRow[]): string {
   }).join('');
   const arrows = rows.slice(1).map((r, y) => {
     const above = rows[y] as MapRow;
-    const [from, to] = [(y + 1) * ROW + 22, y * ROW + 22 + TALL];
+    const [from, to] = [(y + 1) * ROW + 8, y * ROW + 8 + TALL];
     return r.boxes.map((_, i) => {
       const [x1, x2] = [centre(r.boxes.length, i), centre(above.boxes.length, Math.min(i, above.boxes.length - 1))];
       return `<path d="M${x1 + (x1 === x2 ? 0 : (x2 - x1) * 0.35)} ${from}L${x2 - (x1 === x2 ? 0 : (x2 - x1) * 0.35)} ${to + 3}" stroke="currentColor" stroke-width="1.5" marker-end="url(#s04-tip)"/>`;

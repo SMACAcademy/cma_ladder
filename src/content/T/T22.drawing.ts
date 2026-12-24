@@ -24,11 +24,12 @@ export function paretoPicture(reasons: readonly Reason[]): string {
       const [bx, by, mx] = [r(left + step * i + 5), y(x.cases / total), r(left + step * (i + 0.5))];
       return (
         `<rect x="${bx}" y="${by}" width="${r(step - 10)}" height="${r(bottom - by)}" fill-opacity="${i < 2 ? 0.45 : 0.16}" stroke="currentColor"/>` +
-        `<text x="${mx}" y="${bottom - 5}" text-anchor="middle" font-size="11">${x.cases}</text><text x="${mx}" y="${bottom + 16}" text-anchor="middle" font-size="11">${x.name}</text>`
+        `<text x="${mx}" y="${bottom - by < 18 ? r(by - 4) : bottom - 5}" text-anchor="middle" font-size="11">${x.cases}</text><text x="${mx}" y="${bottom + 16}" text-anchor="middle" font-size="11">${x.name}</text>`
       );
     }),
     `<polyline points="${dots.map((p) => `${p.x},${p.y}`).join(' ')}" fill="none" stroke="currentColor" stroke-width="2"/>`,
-    ...dots.map((p) => `<circle cx="${p.x}" cy="${p.y}" r="3"/><text x="${p.x}" y="${r(p.y - 7)}" text-anchor="middle" font-size="11" font-weight="700">${p.text}</text>`),
+    // The first share stands left of its dot, clear of the line that climbs from there.
+    ...dots.map((p, i) => `<circle cx="${p.x}" cy="${p.y}" r="3"/><text x="${i === 0 ? p.x + 3 : p.x}" y="${r(p.y - 7)}" text-anchor="${i === 0 ? 'end' : 'middle'}" font-size="11" font-weight="700">${p.text}</text>`),
     `<text x="${left - 14}" y="${mid}" text-anchor="middle" transform="rotate(-90 ${left - 14} ${mid})">Share of all returns</text>`,
     `<text x="${(left + right) / 2}" y="${bottom + 38}" text-anchor="middle">Reason for the return</text>`,
     '</g></svg>',
