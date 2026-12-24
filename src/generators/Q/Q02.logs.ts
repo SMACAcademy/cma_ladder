@@ -3,6 +3,7 @@
  * logarithmic equations (c8). Each verify works the question again from the printed text, mostly
  * in floating point with Math.log, where the generators work in exact indices.
  */
+import { toDecimals } from '@/engine/math/round';
 import type { McqQuestion } from '@/content/types';
 import { formatRupees } from '@/engine/math/money';
 import { rich } from '@/content/rich';
@@ -47,7 +48,7 @@ const nTimes = (n: number, v: string) => `${n === 1 ? '' : `${n} × `}${v}`;
 /** Decimal figures shown to `dp` places. */
 const decimals = (dp: number): OptionFormat => ({
   dp,
-  text: (n) => n.toFixed(dp),
+  text: (n) => toDecimals(n, dp),
   roundingNote: `Figures in the options are rounded to ${dp} decimal places.`,
 });
 
@@ -66,7 +67,7 @@ export const logValueTemplate: Template<McqQuestion> = {
     const size = b ** Math.abs(v);
     if (size > 20000 || size < 8) return null;
     if ((b === 2 && (v === 3 || v === 4)) || (b === 5 && v === -3) || (b === 10 && v === 3)) return null;
-    const arg = v > 0 ? String(size) : b === 10 ? (1 / size).toFixed(Math.abs(v)) : `(1/${size})`;
+    const arg = v > 0 ? String(size) : b === 10 ? toDecimals(1 / size, Math.abs(v)) : `(1/${size})`;
     const shown = logOf(b, arg);
     return valueMcq(rng, {
       prompt: rich(`Find the value of ${shown}.`),
@@ -298,9 +299,9 @@ export const givenValuesTemplate: Template<McqQuestion> = {
         working: [
           { title: 'Factors', text: `${N} = ${pow(5, a)} × ${pow(3, b)}` },
           { title: 'log 5', text: `log 5 = 1 − 0.3010 = 0.6990` },
-          { title: 'Add', text: `${nTimes(a, '0.6990')} + ${nTimes(b, '0.4771')} = ${answer.toFixed(4)}` },
+          { title: 'Add', text: `${nTimes(a, '0.6990')} + ${nTimes(b, '0.4771')} = ${toDecimals(answer, 4)}` },
         ],
-        explanation: `log ${N} = ${nLog(a, 5)} + ${nLog(b, 3)}, with log 5 = 1 − log 2 = 0.6990, which gives ${answer.toFixed(4)}.`,
+        explanation: `log ${N} = ${nLog(a, 5)} + ${nLog(b, 3)}, with log 5 = 1 − log 2 = 0.6990, which gives ${toDecimals(answer, 4)}.`,
         answer,
         errors: [
           err(a * (1 + L2) + b * L3, 'Took log 5 as 1 + log 2.', 'log 5 = log (10 ÷ 2), which is 1 − log 2.', true),
@@ -324,9 +325,9 @@ export const givenValuesTemplate: Template<McqQuestion> = {
       hints: [`${shown} = ${base} ${e > 0 ? '×' : '÷'} ${10 ** Math.abs(e)}.`, `Split ${base} into powers of 2 and 3.`],
       working: [
         { title: 'Factors', text: `${shown} = ${pow(2, a)} × ${pow(3, b)} ${e > 0 ? '×' : '÷'} ${10 ** Math.abs(e)}` },
-        { title: 'Add the logs', text: `${nTimes(a, '0.3010')} + ${nTimes(b, '0.4771')} ${e > 0 ? '+' : '−'} ${Math.abs(e)} = ${answer.toFixed(4)}` },
+        { title: 'Add the logs', text: `${nTimes(a, '0.3010')} + ${nTimes(b, '0.4771')} ${e > 0 ? '+' : '−'} ${Math.abs(e)} = ${toDecimals(answer, 4)}` },
       ],
-      explanation: `log ${shown} = ${nLog(a, 2)} + ${nLog(b, 3)} ${e > 0 ? '+' : '−'} ${Math.abs(e)} = ${answer.toFixed(4)}.`,
+      explanation: `log ${shown} = ${nLog(a, 2)} + ${nLog(b, 3)} ${e > 0 ? '+' : '−'} ${Math.abs(e)} = ${toDecimals(answer, 4)}.`,
       answer,
       errors: [
         err(L2 + L3 + e, 'Left out the indices.', `${base} has ${pow(2, a)} and ${pow(3, b)}, so the logs carry the multipliers ${a} and ${b}.`, ...(e > 0 ? ([true] as const) : [])),
@@ -608,9 +609,9 @@ export const givenBaseTemplate: Template<McqQuestion> = {
       working: [
         { title: 'Change of base', text: `${logOf(base, N)} = log ${N} ÷ log ${base}` },
         { title: 'Indices', text: `= ${nLog(v, s)} ÷ ${nLog(u, t)}` },
-        { title: 'Value', text: `= ${(v * Ls).toFixed(4)} ÷ ${(u * Lt).toFixed(4)} = ${raw.toFixed(2)}` },
+        { title: 'Value', text: `= ${toDecimals(v * Ls, 4)} ÷ ${toDecimals(u * Lt, 4)} = ${toDecimals(raw, 2)}` },
       ],
-      explanation: `Take both to base 10 and divide: ${(v * Ls).toFixed(4)} ÷ ${(u * Lt).toFixed(4)} = ${raw.toFixed(2)}.`,
+      explanation: `Take both to base 10 and divide: ${toDecimals(v * Ls, 4)} ÷ ${toDecimals(u * Lt, 4)} = ${toDecimals(raw, 2)}.`,
       answer: raw,
       errors: [
         err(1 / raw, 'Turned the division upside down.', `The number’s log goes on top: log ${N} ÷ log ${base}.`, true),
@@ -914,23 +915,23 @@ export const growthTemplate: Template<McqQuestion> = {
     if (answer === null || roundSafe(Math.log(m) / Math.log(g), 1) !== answer) return null;
     return numericMcq(rng, {
       prompt: rich(
-        `The ${what} after n years is modelled as ${formatRupees(P)} × (${g.toFixed(2)})ⁿ. After how many years does it reach ${m} times its starting value? Take log ${g.toFixed(2)} = ${lg.toFixed(4)} and log ${m} = ${lm.toFixed(4)}.`,
+        `The ${what} after n years is modelled as ${formatRupees(P)} × (${toDecimals(g, 2)})ⁿ. After how many years does it reach ${m} times its starting value? Take log ${toDecimals(g, 2)} = ${toDecimals(lg, 4)} and log ${m} = ${toDecimals(lm, 4)}.`,
       ),
       conventions: [BASE_10, USE_GIVEN, 'n need not be a whole number of years. Give the result to one decimal place.'],
-      hints: [`Set (${g.toFixed(2)})ⁿ = ${m} and take logs of both sides.`],
+      hints: [`Set (${toDecimals(g, 2)})ⁿ = ${m} and take logs of both sides.`],
       working: [
-        { title: 'Equation', text: `${formatRupees(P)} × (${g.toFixed(2)})ⁿ = ${m} × ${formatRupees(P)}, so (${g.toFixed(2)})ⁿ = ${m}` },
-        { title: 'Take logs', text: `n × ${lg.toFixed(4)} = ${lm.toFixed(4)}` },
-        { title: 'Solve', text: `n = ${n.toFixed(1)} years` },
+        { title: 'Equation', text: `${formatRupees(P)} × (${toDecimals(g, 2)})ⁿ = ${m} × ${formatRupees(P)}, so (${toDecimals(g, 2)})ⁿ = ${m}` },
+        { title: 'Take logs', text: `n × ${toDecimals(lg, 4)} = ${toDecimals(lm, 4)}` },
+        { title: 'Solve', text: `n = ${toDecimals(n, 1)} years` },
       ],
-      explanation: `Taking logs brings n down from the index: n = ${lm.toFixed(4)} ÷ ${lg.toFixed(4)} = ${n.toFixed(1)} years.`,
+      explanation: `Taking logs brings n down from the index: n = ${toDecimals(lm, 4)} ÷ ${toDecimals(lg, 4)} = ${toDecimals(n, 1)} years.`,
       answer: n,
       errors: [
         err((m - 1) / (g - 1), 'Took the growth as the same amount every year.', 'The growth is multiplied each year, so n is an index and needs logs.', true),
-        err(lm / (g - 1), `Divided by ${(g - 1).toFixed(2)} instead of log ${g.toFixed(2)}.`, 'Both sides of the equation must be logs.'),
+        err(lm / (g - 1), `Divided by ${toDecimals(g - 1, 2)} instead of log ${toDecimals(g, 2)}.`, 'Both sides of the equation must be logs.'),
         err(lNext / lg, `Read “${m} times” as “${m} times more”.`, `Reaching ${m} times the start means the factor is ${m}, not ${m + 1}.`),
       ],
-      format: { dp: 1, text: (y) => `${y.toFixed(1)} years`, roundingNote: 'Figures in the options are rounded to one decimal place.' },
+      format: { dp: 1, text: (y) => `${toDecimals(y, 1)} years`, roundingNote: 'Figures in the options are rounded to one decimal place.' },
       minGap: 0.3,
     });
   }, 30),

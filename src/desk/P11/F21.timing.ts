@@ -1,4 +1,5 @@
 /** F21.d5: a whole exam question. Two rivals with the same outlay and life, one that pays early and one that pays late. */
+import { toDecimals } from '@/engine/math/round';
 import { interpolatedRate, pvFactors } from '@/engine/finance/investment';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
@@ -47,21 +48,21 @@ function build(rng: Rng): DeskSheet | null {
     answer: [
       { text: '**Working: present values at both rates**', tables: [working('Project E', early, e1, e2), working('Project L', late, l1, l2)] },
       { text: `**(a) Net present values at ${k}%**\nE: ${inr(e1 + outlay)} − ${inr(outlay)} = **${inr(e1)}**.\nL: ${inr(l1 + outlay)} − ${inr(outlay)} = **${inr(l1)}**.` },
-      { text: `**(b) Internal rates of return**\nE: ${k} + ${num(e1)} ÷ (${num(e1)} + ${num(e2)}) × ${high - k} = **${irrE.toFixed(2)}%**.\nL: ${k} + ${num(l1)} ÷ (${num(l1)} + ${num(l2)}) × ${high - k} = **${irrL.toFixed(2)}%**.` },
+      { text: `**(b) Internal rates of return**\nE: ${k} + ${num(e1)} ÷ (${num(e1)} + ${num(e2)}) × ${high - k} = **${toDecimals(irrE, 2)}%**.\nL: ${k} + ${num(l1)} ÷ (${num(l1)} + ${num(l2)}) × ${high - k} = **${toDecimals(irrL, 2)}%**.` },
       { text: `**(c) Advice**\nBoth projects are sound, as each has a net present value above nil. Only one can be carried out. Choose **project L**. It adds ${inr(l1)} to the wealth of the owners, which is ${inr(gapLow)} more than E. The higher rate of E is a rate and not a sum of money.` },
-      { text: `**(d) Why the measures disagree**\nThe cause is the **timing** of the cash. E pays most of its cash in the first two years, and L in the last two. In all, L pays ${inr(sum(late))} and E pays ${inr(sum(early))}.\nAt a low rate, waiting costs little, so the larger total of L wins. At a high rate, late cash loses much of its worth.\nThe internal rate of return ranks the two as if the early cash of E could go on earning ${irrE.toFixed(2)}% elsewhere. Net present value takes it to earn ${k}%, the cost of capital, which is nearer to what the firm can really get.` },
-      { text: `**(e) The rate at which they are equal**\nAt ${k}%, L is ahead by ${inr(gapLow)}. At ${high}%, the figures are ${signed(-e2)} for E and ${signed(-l2)} for L, so E is ahead by ${inr(gapHigh)}. The lead changes hands in between.\n${k} + ${num(gapLow)} ÷ (${num(gapLow)} + ${num(gapHigh)}) × ${high - k} = **${cross.toFixed(2)}%**, about.\nBelow this crossover rate L is better, and above it E. The cost of capital of ${k}% lies below it.` },
+      { text: `**(d) Why the measures disagree**\nThe cause is the **timing** of the cash. E pays most of its cash in the first two years, and L in the last two. In all, L pays ${inr(sum(late))} and E pays ${inr(sum(early))}.\nAt a low rate, waiting costs little, so the larger total of L wins. At a high rate, late cash loses much of its worth.\nThe internal rate of return ranks the two as if the early cash of E could go on earning ${toDecimals(irrE, 2)}% elsewhere. Net present value takes it to earn ${k}%, the cost of capital, which is nearer to what the firm can really get.` },
+      { text: `**(e) The rate at which they are equal**\nAt ${k}%, L is ahead by ${inr(gapLow)}. At ${high}%, the figures are ${signed(-e2)} for E and ${signed(-l2)} for L, so E is ahead by ${inr(gapHigh)}. The lead changes hands in between.\n${k} + ${num(gapLow)} ÷ (${num(gapLow)} + ${num(gapHigh)}) × ${high - k} = **${toDecimals(cross, 2)}%**, about.\nBelow this crossover rate L is better, and above it E. The cost of capital of ${k}% lies below it.` },
     ],
     guide: [
       step(1, `Net present value of E, ${inr(e1)}`),
       step(1, `Net present value of L, ${inr(l1)}`),
       step(0.5, `Shortfalls of both at ${high}%`),
-      step(0.5, `Internal rate of return of E, about ${irrE.toFixed(2)}%`),
-      step(0.5, `Internal rate of return of L, about ${irrL.toFixed(2)}%`),
+      step(0.5, `Internal rate of return of E, about ${toDecimals(irrE, 2)}%`),
+      step(0.5, `Internal rate of return of L, about ${toDecimals(irrL, 2)}%`),
       step(1, `Project L advised, as it adds ${inr(gapLow)} more`),
       step(1, 'Timing of the cash given as the cause, with early and late cash compared'),
       step(0.5, 'What each measure supposes about reinvested cash'),
-      step(1, `Crossover rate of about ${cross.toFixed(2)}%, and what it means`),
+      step(1, `Crossover rate of about ${toDecimals(cross, 2)}%, and what it means`),
     ],
     watch: [
       'Do not add up the cash flows and compare the totals. The total of L is larger, but it comes later.',

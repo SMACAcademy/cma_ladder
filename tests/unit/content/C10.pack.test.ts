@@ -1,3 +1,4 @@
+import { toDecimals } from '@/engine/math/round';
 import { describe, expect, it } from 'vitest';
 import { GAIN_RESULT, LOSS, LOSS_RESULT, PART, PART_UNITS, PART_VALUE, pack } from '@/content/C/C10.pack';
 import { templates } from '@/generators/C/C10';
@@ -26,7 +27,7 @@ describe('C10 topic pack', () => {
   });
 
   it('the check on scrap with no value states the right rate', () => {
-    expect((296_000 / 3600).toFixed(2)).toBe('82.22');
+    expect(toDecimals(296_000 / 3600, 2)).toBe('82.22');
     expect(JSON.stringify(pack.lesson)).toContain('82.22');
   });
 });

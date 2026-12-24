@@ -2,6 +2,7 @@
  * T19 Line balancing: the topic pack. The order of tasks, cycle time, the lowest number of stations, placing tasks by
  * the longest-task rule, efficiency and balance delay, the cost of idle time, and what makes a line faster.
  */
+import { toDecimals } from '@/engine/math/round';
 import { assignTasks, efficiency, leastStations, workContent, type LineTask, type Station } from '@/engine/operations/balancing';
 import { cardMaker, handWritten, hwIds, lessonChecks, type WrittenQuestion } from '../C/costing.helpers';
 import { cardsLevel, definePack, lessonLevel, questionLevel } from '../pack';
@@ -37,7 +38,7 @@ export const LAMP: LineTask[] = [
 export const WORK = workContent(LAMP);
 export const SLOW = { cycle: 60, plan: assignTasks(LAMP, 60) };
 export const FAST = { cycle: 50, plan: assignTasks(LAMP, 50) };
-const pct = (n: number) => `${(100 * n).toFixed(1)}%`;
+const pct = (n: number) => `${toDecimals(100 * n, 1)}%`;
 const share = (p: { cycle: number; plan: Station[] }) => pct(efficiency(WORK, p.plan.length, p.cycle));
 const lost = (p: { cycle: number; plan: Station[] }) => pct(1 - efficiency(WORK, p.plan.length, p.cycle));
 const say = (plan: readonly Station[]) => plan.map((s) => `${s.tasks.join(', ')} (${s.work})`).join('; ');
@@ -100,7 +101,7 @@ const lesson: LessonBlock[] = [
       '',
       '**Cycle time** = working time ÷ units wanted. The line runs for 7.5 hours, or 27,000 seconds: 27,000 ÷ 450 = **60 seconds**.',
       '',
-      `**Lowest number of stations** = all task times ÷ cycle time, rounded up. The tasks take ${WORK} seconds: ${WORK} ÷ 60 = ${(WORK / 60).toFixed(2)}, so at least **${leastStations(WORK, 60)} stations**. Two would offer only 120 seconds in a cycle.`,
+      `**Lowest number of stations** = all task times ÷ cycle time, rounded up. The tasks take ${WORK} seconds: ${WORK} ÷ 60 = ${toDecimals(WORK / 60, 2)}, so at least **${leastStations(WORK, 60)} stations**. Two would offer only 120 seconds in a cycle.`,
     ].join('\n'),
     table: {
       caption: 'Tasks on one lamp',
@@ -122,7 +123,7 @@ const lesson: LessonBlock[] = [
       { title: 'Station 1', md: 'Only A may begin: 30 seconds, 30 are left. Now B (25) and C (20) are free. B is longer and fits. 5 seconds are left, too few for C or D.' },
       { title: 'Station 2', md: 'D (35) and C (20) are free. D comes first, then C. 5 seconds are left, and E needs 15.' },
       { title: 'Station 3', md: 'E, then F, then G: 15 + 25 + 10 = 50 seconds. All tasks have a place.' },
-      { title: 'Efficiency', md: `Three stations are paid for 60 seconds each on every lamp. ${WORK} ÷ (3 × 60) = **${share(SLOW)}**. The rest, **${lost(SLOW)}**, is the **balance delay**: 5 + 5 + 10 = 20 seconds of idle time out of 180. The same efficiency comes from the lowest number **before** rounding: ${(WORK / 60).toFixed(2)} ÷ 3.` },
+      { title: 'Efficiency', md: `Three stations are paid for 60 seconds each on every lamp. ${WORK} ÷ (3 × 60) = **${share(SLOW)}**. The rest, **${lost(SLOW)}**, is the **balance delay**: 5 + 5 + 10 = 20 seconds of idle time out of 180. The same efficiency comes from the lowest number **before** rounding: ${toDecimals(WORK / 60, 2)} ÷ 3.` },
     ],
   },
   {

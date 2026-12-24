@@ -2,6 +2,7 @@
  * C28 figure templates, sales to overheads: the sales budget (c1), units to make (c2), material to use and to buy (c3),
  * workers and machines (c4), production and selling costs (c5). Each `check` works the answer again from the printed question.
  */
+import { toDecimals } from '@/engine/math/round';
 import { table } from '@/content/rich';
 import { inputFor, productionPlan, toSupply } from '@/engine/costing/budget';
 import { isWhole } from '@/engine/math/money';
@@ -356,7 +357,7 @@ const machines = figureTemplate({
       working: [
         { title: 'Units of X to make', text: `${count(ux)} + ${count(close)} - ${count(open)} = ${count(made)}` },
         { title: 'Hours needed', text: `${count(made)} × ${hx} + ${count(uy)} × ${hy} = ${count(hours)}` },
-        { title: 'Machines', text: `${count(hours)} ÷ (${count(gross)} × ${100 - lost}%) = ${exact.toFixed(2)}, so ${answer}` },
+        { title: 'Machines', text: `${count(hours)} ÷ (${count(gross)} × ${100 - lost}%) = ${toDecimals(exact, 2)}, so ${answer}` },
       ],
       explanation: `One machine gives ${count(net)} useful hours, so ${count(hours)} hours need ${answer} machines.`,
       answer,

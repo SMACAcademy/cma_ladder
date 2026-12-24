@@ -2,6 +2,7 @@
  * T17 figure templates: use of a server, average numbers and times, chances of a given number, and the cost of
  * waiting. Each `check` reads the printed rates again and adds up n × its chance, or goes by Little's law.
  */
+import { toDecimals } from '@/engine/math/round';
 import { table } from '@/content/rich';
 import { chanceOf, chanceOfAtLeast, constantService, hourlyCost, singleServer } from '@/engine/operations/queue';
 import type { Template } from '../api';
@@ -9,7 +10,7 @@ import { RUPEES, amounts, computedTextTemplate, err, figureTemplate, grab, rupee
 import { LONG_RUN, MINUTES, SIMPLE, SYSTEM, TWO, WHOLE_PERCENT, cap, drawRates, meanBySum, pickPlace, ratesTable, readRates, short, twoMarks } from './T17.shared';
 
 const STEADY = [SIMPLE, LONG_RUN];
-const ONE_PERCENT: OptionFormat = { dp: 1, text: (n) => `${n.toFixed(1)}%`, roundingNote: 'Rates in the options are rounded to one decimal place.' };
+const ONE_PERCENT: OptionFormat = { dp: 1, text: (n) => `${toDecimals(n, 1)}%`, roundingNote: 'Rates in the options are rounded to one decimal place.' };
 const AN_HOUR: OptionFormat = { dp: 1, text: (n) => String(n), roundingNote: 'Figures in the options are rounded to one decimal place.' };
 const mins = (x: number) => (Math.abs(x - 1) < 1e-9 ? '1 minute' : `${short(x)} minutes`);
 const pct = (x: number) => `${short(100 * x)}%`;
@@ -571,9 +572,9 @@ const exactly = figureTemplate({
       working: [
         { title: 'Use', text: `ρ = ${a} ÷ ${s} = ${short(use)}` },
         { title: 'Nobody', text: `1 − ${short(use)} = ${short(1 - use)}` },
-        { title: `Just ${NUM[n]}`, text: `${short(1 - use)}${` × ${short(use)}`.repeat(n)} = ${answer.toFixed(1)}%` },
+        { title: `Just ${NUM[n]}`, text: `${short(1 - use)}${` × ${short(use)}`.repeat(n)} = ${toDecimals(answer, 1)}%` },
       ],
-      explanation: `The chance of n in the system is (1 − ρ) × ρⁿ. For n = ${n} this gives ${answer.toFixed(1)}%.`,
+      explanation: `The chance of n in the system is (1 − ρ) × ρⁿ. For n = ${n} this gives ${toDecimals(answer, 1)}%.`,
       answer,
       errors: [
         err(100 * use ** n, `Gave the chance of ${NUM[n]} or more.`, 'For an exact number, multiply by the idle share 1 − ρ as well.', true),
@@ -607,8 +608,8 @@ const orMore = figureTemplate({
       tables: [ratesTable(p, a, s)],
       conventions: [...STEADY, SYSTEM, 'The options are rounded to one decimal place.'],
       hints: ['One or more are there whenever the server is busy. Go on from this.'],
-      working: [{ title: 'Use', text: `ρ = ${a} ÷ ${s} = ${short(use)}` }, { title: `${cap(NUM[n] as string)} or more`, text: `${Array.from({ length: n }, () => short(use)).join(' × ')} = ${answer.toFixed(1)}%` }],
-      explanation: `The chance of n or more in the system is ρⁿ: ${short(use)} taken ${n === 2 ? 'twice' : `${NUM[n]} times`} gives ${answer.toFixed(1)}%.`,
+      working: [{ title: 'Use', text: `ρ = ${a} ÷ ${s} = ${short(use)}` }, { title: `${cap(NUM[n] as string)} or more`, text: `${Array.from({ length: n }, () => short(use)).join(' × ')} = ${toDecimals(answer, 1)}%` }],
+      explanation: `The chance of n or more in the system is ρⁿ: ${short(use)} taken ${n === 2 ? 'twice' : `${NUM[n]} times`} gives ${toDecimals(answer, 1)}%.`,
       answer,
       errors: [
         err(100 * use ** (n + 1), `Gave the chance of more than ${NUM[n]}.`, `The case of just ${NUM[n]} belongs to “${NUM[n]} or more”.`, true),
@@ -651,9 +652,9 @@ const chairs = figureTemplate({
       working: [
         { title: 'Smallest number', text: `1 being served + ${n} on chairs + 1 standing = ${n + 2}` },
         { title: 'Use', text: `ρ = ${a} ÷ ${s} = ${short(use)}` },
-        { title: `${n + 2} or more`, text: `${Array.from({ length: n + 2 }, () => short(use)).join(' × ')} = ${answer.toFixed(1)}%` },
+        { title: `${n + 2} or more`, text: `${Array.from({ length: n + 2 }, () => short(use)).join(' × ')} = ${toDecimals(answer, 1)}%` },
       ],
-      explanation: `Somebody stands if ${n + 2} or more are in the system. The chance of this is ρ taken ${n + 2} times, ${answer.toFixed(1)}%.`,
+      explanation: `Somebody stands if ${n + 2} or more are in the system. The chance of this is ρ taken ${n + 2} times, ${toDecimals(answer, 1)}%.`,
       answer,
       errors: [
         err(100 * use ** (n + 1), 'Took the case in which all chairs are just full.', `With ${n + 1} in the system, one is served and ${n === 1 ? 'one sits' : `${NUM[n]} sit`}. Nobody stands yet.`, true),

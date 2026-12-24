@@ -2,6 +2,7 @@
  * F20 figure templates: NPV, profitability index, IRR by annuity factor and by interpolation, discounted payback,
  * and the modified measures. Each `check` works the figure again from the printed question.
  */
+import { toDecimals } from '@/engine/math/round';
 import { annuityFactor, interpolatedRate, modifiedInternalRate, payback, pvFactor, pvFactors, terminalValue } from '@/engine/finance/investment';
 import type { Template } from '../api';
 import type { Rng } from '../rng';
@@ -202,9 +203,9 @@ const indexFromNpv = figureTemplate({
       hints: ['First find the present value of the inflows.'],
       working: [
         { title: 'Present value of the inflows', text: `${rupees(outlay)} + ${rupees(npv)} = ${rupees(outlay + npv)}` },
-        { title: 'Index', text: `${rupees(outlay + npv)} ÷ ${rupees(outlay)} = ${answer.toFixed(2)}` },
+        { title: 'Index', text: `${rupees(outlay + npv)} ÷ ${rupees(outlay)} = ${toDecimals(answer, 2)}` },
       ],
-      explanation: `Each rupee put in brings back ₹ ${answer.toFixed(2)} in today’s money. The index is above 1, as it must be when NPV is positive.`,
+      explanation: `Each rupee put in brings back ₹ ${toDecimals(answer, 2)} in today’s money. The index is above 1, as it must be when NPV is positive.`,
       answer,
       errors: [
         err(pct / 100, 'Divided NPV by the outlay.', 'NPV is what is left after the outlay. The index uses the whole present value of the inflows.', true),
@@ -229,14 +230,14 @@ const outlayFromIndex = figureTemplate({
     const npv = (answer * pct) / 100;
     const index = 1 + pct / 100;
     return {
-      text: `The board of ${pickCompany(rng)} is told that a project has a profitability index of ${index.toFixed(2)} and a net present value of ${rupees(npv)}. The paper leaves out the cost of the project. What is the outlay, all of it paid now?`,
+      text: `The board of ${pickCompany(rng)} is told that a project has a profitability index of ${toDecimals(index, 2)} and a net present value of ${rupees(npv)}. The paper leaves out the cost of the project. What is the outlay, all of it paid now?`,
       conventions: ['The index is the present value of the inflows divided by the outlay.'],
       hints: ['An index of 1.20 means an NPV of 20 paise on each rupee of outlay.'],
       working: [
-        { title: 'NPV on each rupee of outlay', text: `${index.toFixed(2)} − 1 = ${(pct / 100).toFixed(2)}` },
-        { title: 'Outlay', text: `${rupees(npv)} ÷ ${(pct / 100).toFixed(2)} = ${rupees(answer)}` },
+        { title: 'NPV on each rupee of outlay', text: `${toDecimals(index, 2)} − 1 = ${toDecimals(pct / 100, 2)}` },
+        { title: 'Outlay', text: `${rupees(npv)} ÷ ${toDecimals(pct / 100, 2)} = ${rupees(answer)}` },
       ],
-      explanation: `The inflows are worth ${rupees(answer + npv)} and the outlay is ${rupees(answer)}. The gap is the NPV, and the ratio is ${index.toFixed(2)}.`,
+      explanation: `The inflows are worth ${rupees(answer + npv)} and the outlay is ${rupees(answer)}. The gap is the NPV, and the ratio is ${toDecimals(index, 2)}.`,
       answer,
       errors: [
         err(answer + npv, 'Gave the present value of the inflows.', 'The outlay is that figure less the NPV.', true),
@@ -275,9 +276,9 @@ const indexLater = figureTemplate({
       working: [
         { title: 'Present value of the inflows', text: `${flows.map((x, i) => discounted(x, at(f, i + 1))).join('; ')}. Total ${rupees(pvIn)}` },
         { title: 'Present value of the outlays', text: `${rupees(now)} + ${rupees(later)} × ${factorText(at(f, 0))} = ${rupees(pvOut)}` },
-        { title: 'Index', text: `${rupees(pvIn)} ÷ ${rupees(pvOut)} = ${answer.toFixed(2)}` },
+        { title: 'Index', text: `${rupees(pvIn)} ÷ ${rupees(pvOut)} = ${toDecimals(answer, 2)}` },
       ],
-      explanation: `Both sides are in today’s money: ${rupees(pvIn)} against ${rupees(pvOut)}. The index is ${answer.toFixed(2)}.`,
+      explanation: `Both sides are in today’s money: ${rupees(pvIn)} against ${rupees(pvOut)}. The index is ${toDecimals(answer, 2)}.`,
       answer,
       errors: [
         err(pvIn / (now + later), 'Did not discount the second payment.', `It is made a year from now, so it costs only ${rupees(later * at(f, 0))} in today’s money.`, true),
@@ -350,10 +351,10 @@ const irrBetween = figureTemplate({
       hints: ['How far does NPV fall between the two rates?', 'What part of that fall brings it to nil?'],
       working: [
         { title: 'Fall in NPV', text: `${rupees(up)} + ${rupees(down)} = ${rupees(up + down)}, over ${high - low} points` },
-        { title: 'Part of the way to nil', text: `${rupees(up)} ÷ ${rupees(up + down)} × ${high - low} = ${(answer - low).toFixed(2)} points` },
-        { title: 'IRR', text: `${low}% + ${(answer - low).toFixed(2)} = ${answer.toFixed(2)}%` },
+        { title: 'Part of the way to nil', text: `${rupees(up)} ÷ ${rupees(up + down)} × ${high - low} = ${toDecimals(answer - low, 2)} points` },
+        { title: 'IRR', text: `${low}% + ${toDecimals(answer - low, 2)} = ${toDecimals(answer, 2)}%` },
       ],
-      explanation: `NPV must lose ${rupees(up)} of the total fall of ${rupees(up + down)} to reach nil. That happens at about ${answer.toFixed(2)}%.`,
+      explanation: `NPV must lose ${rupees(up)} of the total fall of ${rupees(up + down)} to reach nil. That happens at about ${toDecimals(answer, 2)}%.`,
       answer,
       errors: [
         err(low + (down / (up + down)) * (high - low), 'Put the NPV of the higher rate above the line.', 'Starting from the lower rate, the NPV there is what has to be used up.', true),
@@ -394,9 +395,9 @@ const irrTwoTrials = figureTemplate({
       working: [
         { title: `NPV at ${low}%`, text: `${rupees(yearly)} × ${factorText(a1)} + ${rupees(end)} × ${factorText(f1)} − ${rupees(outlay)} = ${signedRupees(up)}` },
         { title: `NPV at ${high}%`, text: `${rupees(yearly)} × ${factorText(a2)} + ${rupees(end)} × ${factorText(f2)} − ${rupees(outlay)} = ${signedRupees(down)}` },
-        { title: 'IRR', text: `${low}% + ${rupees(up)} ÷ (${rupees(up)} + ${rupees(-down)}) × ${high - low} = ${answer.toFixed(2)}%` },
+        { title: 'IRR', text: `${low}% + ${rupees(up)} ÷ (${rupees(up)} + ${rupees(-down)}) × ${high - low} = ${toDecimals(answer, 2)}%` },
       ],
-      explanation: `NPV is above nil at ${low}% and below nil at ${high}%, so the IRR lies between them, at about ${answer.toFixed(2)}%.`,
+      explanation: `NPV is above nil at ${low}% and below nil at ${high}%, so the IRR lies between them, at about ${toDecimals(answer, 2)}%.`,
       answer,
       errors: [
         err(low + (-down / (up - down)) * (high - low), 'Put the NPV of the higher rate above the line.', `Starting from ${low}%, the NPV at ${low}% is what has to be used up.`, true),
@@ -484,9 +485,9 @@ const discountedYears = figureTemplate({
       working: [
         { title: 'Present values', text: pvs.slice(0, i + 1).map((x, j) => `Year ${j + 1} ${rupees(x)}`).join(', ') },
         { title: `After ${i} years`, text: `${rupees(before)} recovered, ${rupees(left)} still to come` },
-        { title: 'Part of the next year', text: `${rupees(left)} ÷ ${rupees(at(pvs, i))} = ${(left / at(pvs, i)).toFixed(2)}` },
+        { title: 'Part of the next year', text: `${rupees(left)} ÷ ${rupees(at(pvs, i))} = ${toDecimals(left / at(pvs, i), 2)}` },
       ],
-      explanation: `The outlay is recovered in present values after ${answer.toFixed(2)} years. Without discounting it would look like ${plain.toFixed(2)} years.`,
+      explanation: `The outlay is recovered in present values after ${toDecimals(answer, 2)} years. Without discounting it would look like ${toDecimals(plain, 2)} years.`,
       answer,
       errors: [
         err(plain, 'Used the inflows without discounting.', 'That is the plain payback period.', true),
@@ -522,7 +523,7 @@ const modifiedValue = figureTemplate({
     const outlay = thousand(end * f * rng.pick([0.72, 0.78, 0.84]));
     const answer = Math.round(end * f - outlay);
     if (new Set(flows).size < 3 || sum(flows) * f <= outlay) return null;
-    const g2 = String(Number((g * g).toFixed(4)));
+    const g2 = String(Number(toDecimals(g * g, 4)));
     return {
       text: `A project of ${pickCompany(rng)} costs ${rupees(outlay)} now and lasts 3 years. The company can reinvest the inflows at ${invest}% a year. Its cost of capital is ${cost}%, and the factor for year 3 at that rate is ${factorText(f)}. What is the modified net present value?`,
       tables: [yearsTable([['Cash inflow', flows]])],
@@ -566,7 +567,7 @@ const modifiedRate = figureTemplate({
     const root = (x: number) => (x ** (1 / years) - 1) * 100;
     if (sum(flows) <= outlay * 1.05 || new Set(flows).size < years || Math.abs(answer - invest) < 1) return null;
     const g = 1 + invest / 100;
-    const grown = flows.map((x, i) => (i === years - 1 ? rupees(x) : `${rupees(x)} × ${Number((g ** (years - 1 - i)).toFixed(6))}`)).join(' + ');
+    const grown = flows.map((x, i) => (i === years - 1 ? rupees(x) : `${rupees(x)} × ${Number(toDecimals(g ** (years - 1 - i), 6))}`)).join(' + ');
     const ratio = end / outlay;
     return {
       text: `${pickCompany(rng)} puts ${rupees(outlay)} into a project now. The table gives the inflows. They can be reinvested at ${invest}% a year until the project ends. What is the modified internal rate of return?`,
@@ -575,10 +576,10 @@ const modifiedRate = figureTemplate({
       hints: ['First find what all the inflows add up to at the end of the project.', years === 2 ? 'Over two years, take the square root.' : 'The fourth root is the square root taken twice.'],
       working: [
         { title: `Value at the end of year ${years}`, text: `${grown} = ${rupees(end)}` },
-        { title: 'Growth of each rupee', text: `${rupees(end)} ÷ ${rupees(outlay)} = ${ratio.toFixed(4)}` },
-        { title: 'For one year', text: `The ${years === 2 ? 'square' : 'fourth'} root of ${ratio.toFixed(4)} is ${(1 + answer / 100).toFixed(4)}, a rate of ${answer.toFixed(2)}%` },
+        { title: 'Growth of each rupee', text: `${rupees(end)} ÷ ${rupees(outlay)} = ${toDecimals(ratio, 4)}` },
+        { title: 'For one year', text: `The ${years === 2 ? 'square' : 'fourth'} root of ${toDecimals(ratio, 4)} is ${toDecimals(1 + answer / 100, 4)}, a rate of ${toDecimals(answer, 2)}%` },
       ],
-      explanation: `${rupees(outlay)} would grow to ${rupees(end)} in ${years} years at ${answer.toFixed(2)}% a year.`,
+      explanation: `${rupees(outlay)} would grow to ${rupees(end)} in ${years} years at ${toDecimals(answer, 2)}% a year.`,
       answer,
       errors: [
         err(root(sum(flows) / outlay), 'Did not reinvest the inflows.', `Until the project ends, each inflow earns ${invest}% a year.`, true),
@@ -622,12 +623,12 @@ const modifiedLater = figureTemplate({
       conventions: ['The inflows come at the end of each year.', 'The later outlay is discounted at the rate at which the company finances it.', 'Do not round until the end.'],
       hints: ['Bring both outlays to today, and carry all inflows to the end of year 4.', 'The fourth root is the square root taken twice.'],
       working: [
-        { title: 'Outlays today', text: `${rupees(now)} + ${rupees(later)} ÷ ${(1 + fund / 100).toFixed(2)} = ${rupees(now + today)}` },
-        { title: 'Inflows at the end of year 4', text: `${rupees(a)} × ${Number((g * g).toFixed(6))} + ${rupees(b)} × ${Number(g.toFixed(2))} + ${rupees(c)} = ${rupees(end)}` },
-        { title: 'Growth of each rupee', text: `${rupees(end)} ÷ ${rupees(now + today)} = ${ratio.toFixed(4)}` },
-        { title: 'For one year', text: `The fourth root of ${ratio.toFixed(4)} is ${(1 + answer / 100).toFixed(4)}, a rate of ${answer.toFixed(2)}%` },
+        { title: 'Outlays today', text: `${rupees(now)} + ${rupees(later)} ÷ ${toDecimals(1 + fund / 100, 2)} = ${rupees(now + today)}` },
+        { title: 'Inflows at the end of year 4', text: `${rupees(a)} × ${Number(toDecimals(g * g, 6))} + ${rupees(b)} × ${Number(toDecimals(g, 2))} + ${rupees(c)} = ${rupees(end)}` },
+        { title: 'Growth of each rupee', text: `${rupees(end)} ÷ ${rupees(now + today)} = ${toDecimals(ratio, 4)}` },
+        { title: 'For one year', text: `The fourth root of ${toDecimals(ratio, 4)} is ${toDecimals(1 + answer / 100, 4)}, a rate of ${toDecimals(answer, 2)}%` },
       ],
-      explanation: `Outlays worth ${rupees(now + today)} today would grow to ${rupees(end)} in 4 years at ${answer.toFixed(2)}% a year.`,
+      explanation: `Outlays worth ${rupees(now + today)} today would grow to ${rupees(end)} in 4 years at ${toDecimals(answer, 2)}% a year.`,
       answer,
       errors: [
         err(root(end / (now + later)), 'Did not discount the later outlay.', 'It is paid a year from now, so it is worth less today.', true),

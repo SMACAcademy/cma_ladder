@@ -3,6 +3,7 @@
  * activity costs, savings from better activities, used and unused capacity, and activity budgets.
  * Each `check` works the figure again from the printed question.
  */
+import { toDecimals } from '@/engine/math/round';
 import { table } from '@/content/rich';
 import { capacityCost } from '@/engine/costing/abc';
 import { isWhole } from '@/engine/math/money';
@@ -465,8 +466,8 @@ const clerks = figureTemplate({
       conventions: ['The firm has just as many clerks as the work needs. Clerks work full time, and those not needed move to vacant posts elsewhere in the firm.'],
       hints: ['How many clerks are needed before and after? Think in whole persons.'],
       working: [
-        { title: 'Clerks now', text: `${count(now)} ÷ ${count(each)} = ${(now / each).toFixed(2)}, so ${a} clerks` },
-        { title: 'Clerks later', text: `${count(later)} ÷ ${count(each)} = ${(later / each).toFixed(2)}, so ${b} ${b === 1 ? 'clerk' : 'clerks'}` },
+        { title: 'Clerks now', text: `${count(now)} ÷ ${count(each)} = ${toDecimals(now / each, 2)}, so ${a} clerks` },
+        { title: 'Clerks later', text: `${count(later)} ÷ ${count(each)} = ${toDecimals(later / each, 2)}, so ${b} ${b === 1 ? 'clerk' : 'clerks'}` },
         { title: 'Net saving', text: `${a - b} × ${rupees(wage)} − ${rupees(system)} = ${rupees(answer)}` },
       ],
       explanation: `The number of clerks falls from ${a} to ${b}. Cost is saved only when a whole post is no longer needed.`,
@@ -648,10 +649,10 @@ const setupBudget = figureTemplate({
       hints: ['Units, then runs, then set-up hours, then cost.'],
       working: [
         { title: 'Runs next year', text: `${count(units0)} × ${100 + grow}% = ${count(units1)} units; ÷ ${run1} = ${count(s1)} runs` },
-        { title: 'Set-up hours', text: `${hours} × ${100 - cut}% = ${Number(h1.toFixed(3))} hours a run; ${count(s1)} × ${Number(h1.toFixed(3))} = ${Number((s1 * h1).toFixed(2)).toLocaleString('en-IN')} hours` },
+        { title: 'Set-up hours', text: `${hours} × ${100 - cut}% = ${Number(toDecimals(h1, 3))} hours a run; ${count(s1)} × ${Number(toDecimals(h1, 3))} = ${Number(toDecimals(s1 * h1, 2)).toLocaleString('en-IN')} hours` },
         { title: 'Budget', text: `${rupees(fixed)} + ${rupees(answer - fixed)} = ${rupees(answer)}` },
       ],
-      explanation: `The budget follows the work planned: ${count(s1)} set-ups of ${Number(h1.toFixed(3))} hours, besides the fixed ${rupees(fixed)}.`,
+      explanation: `The budget follows the work planned: ${count(s1)} set-ups of ${Number(toDecimals(h1, 3))} hours, besides the fixed ${rupees(fixed)}.`,
       answer,
       errors: [
         err(((fixed + cost0) * (100 + grow)) / 100, `Added ${grow}% to this year’s budget.`, 'That ignores the new run size and the shorter set-ups, and lets fixed cost grow.', true),

@@ -2,6 +2,7 @@
  * F02 Time value of money, and growth rates: the topic pack. Foundation has taught level annuities; this topic goes on
  * to uneven, delayed and growing streams, loan schedules, saving with money in hand, and rates found from figures.
  */
+import { toDecimals } from '@/engine/math/round';
 import { annuityFactor } from '@/engine/finance/investment';
 import { loanSchedule } from '@/engine/finance/timeValue';
 import { formatRupees as r } from '@/engine/math/money';
@@ -29,7 +30,7 @@ export const STORE = { rent: 100_000, empty: 3, paid: 5, rate: 10 };
 export const GRANT = { next: 60_000, growth: 4, rate: 10, years: 10, ratio: 0.571 };
 export const LOAN = { sum: 331_000, rate: 10, years: 3 };
 const factor = (n: number) => annuityFactor(STORE.rate, n, 3);
-const store = Number((factor(STORE.empty + STORE.paid) - factor(STORE.empty)).toFixed(3));
+const store = Number(toDecimals(factor(STORE.empty + STORE.paid) - factor(STORE.empty), 3));
 const schedule = loanSchedule(LOAN.sum, LOAN.rate, LOAN.years);
 const forEver = GRANT.next / ((GRANT.rate - GRANT.growth) / 100);
 export const FIGURES = { storeFactor: store, storeValue: STORE.rent * store, forEver, tenYears: Math.round(forEver * (1 - GRANT.ratio)), schedule };
@@ -94,11 +95,11 @@ const lesson: LessonBlock[] = [
     md: [
       `Kaveri Dairy builds a cold store. It stands empty for ${STORE.empty} years, and then brings rent of ${r(STORE.rent)} at the end of each of ${STORE.paid} years. Money is worth ${STORE.rate}%.`,
       '',
-      `**Late start.** Pretend that rent came in all ${STORE.empty + STORE.paid} years: factor ${factor(STORE.empty + STORE.paid).toFixed(3)}. Take away the ${STORE.empty} empty years: factor ${factor(STORE.empty).toFixed(3)}. The rest is ${store.toFixed(3)}, so the rent is worth **${r(F.storeValue)}** today.`,
+      `**Late start.** Pretend that rent came in all ${STORE.empty + STORE.paid} years: factor ${toDecimals(factor(STORE.empty + STORE.paid), 3)}. Take away the ${STORE.empty} empty years: factor ${toDecimals(factor(STORE.empty), 3)}. The rest is ${toDecimals(store, 3)}, so the rent is worth **${r(F.storeValue)}** today.`,
       'You can also value the five payments with their own factor and discount the result for **3** years, not 4. The factor for a stream always gives its value one year before the first payment.',
       '',
       `**Steady rise.** The dairy also promises a school ${r(GRANT.next)} next year, and ${GRANT.growth}% more every year after that, for ever. It needs ${r(GRANT.next)} ÷ (${GRANT.rate}% − ${GRANT.growth}%) = **${r(F.forEver)}** today.`,
-      `**A rise that stops.** If the grants end after ${GRANT.years} years, take away what lies beyond. (1.04 ÷ 1.10)^${GRANT.years} is ${GRANT.ratio}, so ${GRANT.ratio} of the value belongs to later years. The first ${GRANT.years} grants are worth ${r(F.forEver)} × ${(1 - GRANT.ratio).toFixed(3)} = **${r(F.tenYears)}**.`,
+      `**A rise that stops.** If the grants end after ${GRANT.years} years, take away what lies beyond. (1.04 ÷ 1.10)^${GRANT.years} is ${GRANT.ratio}, so ${GRANT.ratio} of the value belongs to later years. The first ${GRANT.years} grants are worth ${r(F.forEver)} × ${toDecimals(1 - GRANT.ratio, 3)} = **${r(F.tenYears)}**.`,
     ].join('\n'),
   },
   { type: 'check', question: lessonQs[0] as Question },

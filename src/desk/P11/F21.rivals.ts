@@ -1,4 +1,5 @@
 /** F21.d1: two rivals of different size, on which NPV and IRR disagree; the extra outlay and the crossover rate decide. */
+import { toDecimals } from '@/engine/math/round';
 import { annuityFactor } from '@/engine/finance/investment';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
@@ -44,7 +45,7 @@ function build(rng: Rng): DeskSheet | null {
     ],
     answer: [
       { text: `**(a) Net present values at ${k}%**\nThe factor is ${factorText(at(f, now))}.\nSmall: ${inr(s)} × ${factorText(at(f, now))} − ${inr(S)} = **${inr(ns)}**.\nLarge: ${inr(l)} × ${factorText(at(f, now))} − ${inr(L)} = **${inr(nl)}**.` },
-      { text: `**(b) Internal rates of return**\nSmall: ${inr(S)} ÷ ${inr(s)} = ${factorText(at(f, small))}, which is the factor at **${at(rates, small)}%**.\nLarge: ${inr(L)} ÷ ${inr(l)} = ${factorL.toFixed(3)}, which lies between ${low}% and ${high}%.\nThe small one has the higher rate, though it has the lower net present value.` },
+      { text: `**(b) Internal rates of return**\nSmall: ${inr(S)} ÷ ${inr(s)} = ${factorText(at(f, small))}, which is the factor at **${at(rates, small)}%**.\nLarge: ${inr(L)} ÷ ${inr(l)} = ${toDecimals(factorL, 3)}, which lies between ${low}% and ${high}%.\nThe small one has the higher rate, though it has the lower net present value.` },
       { text: `**(c) The extra outlay**\nIt costs ${inr(L)} − ${inr(S)} = ${inr(L - S)} and brings in ${inr(l)} − ${inr(s)} = ${inr(extra)} a year.\nNet present value: ${inr(extra)} × ${factorText(at(f, now))} − ${inr(L - S)} = **${inr(nl - ns)}**.\nFactor: ${inr(L - S)} ÷ ${inr(extra)} = ${factorText(at(f, cross))}, which is the factor at **${at(rates, cross)}%**. This is the crossover rate.`, tables: [
         statement('Net present values on both sides of the crossover', [`At ${k}% (₹)`, `At ${at(rates, cross)}% (₹)`, `At ${k2}% (₹)`], [
           ['Small one', ns, npv(s, S, cross), ns2],

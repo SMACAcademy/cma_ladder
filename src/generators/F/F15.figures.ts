@@ -1,9 +1,10 @@
 /** F15 figure templates: long-term funds to raise, cash from a factor, the cost of commercial paper, and stakes in a start-up. */
+import { toDecimals } from '@/engine/math/round';
 import type { Rng } from '../rng';
 import type { Template } from '../api';
 import { RUPEES, TWO_PLACES, err, figureTemplate, grab, pct, percents, pickCompany, rupees, twoMarks, type OptionFormat } from './F16.shared';
 
-const PERCENT_2: OptionFormat = { dp: 2, text: (n) => `${n.toFixed(2)}%`, roundingNote: 'Percentages in the options are rounded to two decimal places.' };
+const PERCENT_2: OptionFormat = { dp: 2, text: (n) => `${toDecimals(n, 2)}%`, roundingNote: 'Percentages in the options are rounded to two decimal places.' };
 const L = 100_000;
 const lakhs = (rng: Rng, lo: number, hi: number, by: number) => rng.step(lo, hi, by) * L;
 

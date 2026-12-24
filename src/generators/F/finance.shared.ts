@@ -3,6 +3,7 @@
  * value factors, option formats for an index, years and rates, and the conventions that these questions print.
  * The builders of questions come from the costing topics.
  */
+import { toDecimals } from '@/engine/math/round';
 import { table } from '@/content/rich';
 import type { McqQuestion, Table } from '@/content/types';
 import { formatRupees, roundTo } from '@/engine/math/money';
@@ -24,14 +25,14 @@ export const pickCompany = (rng: Rng): string => rng.pick(COMPANIES);
 // ---------------------------------------------------------------- how figures are shown
 
 /** A profitability index or other plain ratio: '1.25'. */
-export const INDEX: OptionFormat = { dp: 2, text: (n) => roundTo(n, 2).toFixed(2), roundingNote: 'Figures in the options are rounded to two decimal places.' };
+export const INDEX: OptionFormat = { dp: 2, text: (n) => toDecimals(n, 2), roundingNote: 'Figures in the options are rounded to two decimal places.' };
 /** '3.25 years' */
-export const YEARS_2: OptionFormat = { dp: 2, text: (n) => `${roundTo(n, 2).toFixed(2)} years`, roundingNote: 'Years in the options are rounded to two decimal places.' };
+export const YEARS_2: OptionFormat = { dp: 2, text: (n) => `${toDecimals(n, 2)} years`, roundingNote: 'Years in the options are rounded to two decimal places.' };
 /** '14.5%' */
-export const PERCENT_1: OptionFormat = { dp: 1, text: (n) => `${roundTo(n, 1).toFixed(1)}%`, roundingNote: 'Rates in the options are rounded to one decimal place.' };
+export const PERCENT_1: OptionFormat = { dp: 1, text: (n) => `${toDecimals(n, 1)}%`, roundingNote: 'Rates in the options are rounded to one decimal place.' };
 
 /** A factor as a table prints it: '0.909', or '3.170'. */
-export const factorText = (f: number, dp = 3): string => f.toFixed(dp);
+export const factorText = (f: number, dp = 3): string => toDecimals(f, dp);
 /** '₹ 4,500', or '−₹ 4,500' with a true minus sign. */
 export const signedRupees = (n: number): string => `${n < 0 ? '−' : ''}${formatRupees(Math.abs(n))}`;
 /** 'Accept, as NPV is ₹ 4,500' or 'Reject, as NPV is −₹ 4,500'. */

@@ -5,6 +5,7 @@
  * average product, stage 2 where marginal product is zero; MRTS of X for Y is the Y given up per
  * extra unit of X, reported as a positive number. Curves are given in words or tables.
  */
+import { toDecimals } from '@/engine/math/round';
 import { cardsLevel, definePack, lessonLevel, questionLevel } from '../pack';
 import type { Card, Concept, LessonBlock, McqQuestion, OptionId, Question } from '../types';
 
@@ -69,7 +70,7 @@ const concepts: Concept[] = [
 const MP = [30, 70, 80, 60, 40, 20, 0, -20];
 const TP = MP.map((_, i) => MP.slice(0, i + 1).reduce((a, b) => a + b, 0));
 const AP = TP.map((t, i) => t / (i + 1));
-const show = (x: number) => (x < 0 ? `−${Math.abs(x)}` : Number.isInteger(x) ? String(x) : x.toFixed(2));
+const show = (x: number) => (x < 0 ? `−${Math.abs(x)}` : Number.isInteger(x) ? String(x) : toDecimals(x, 2));
 
 const STAGE = ['Stage 1', 'Stage 1', 'Stage 1', 'Stage 1 ends', 'Stage 2', 'Stage 2', 'Stage 2 ends', 'Stage 3'];
 

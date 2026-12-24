@@ -2,6 +2,7 @@
  * T21 Productivity and its measurement: the topic pack. Production against productivity, one input and all inputs, index
  * numbers at constant prices, value added, lost hours and performance, machine and hand time, and ways to raise it.
  */
+import { toDecimals } from '@/engine/math/round';
 import { formatRupees as r } from '@/engine/math/money';
 import { indexOf, pieceTime, totalIndex, valueOf } from '@/engine/operations/productivity';
 import { cardMaker, handWritten, hwIds, lessonChecks, type WrittenQuestion } from '../C/costing.helpers';
@@ -43,7 +44,7 @@ export const WORKED = PRESENT - JOINERY.idle;
 export const STANDARD = JOINERY.stools * JOINERY.each;
 
 const n = (x: number) => r(x).replace('₹ ', '');
-const one = (x: number) => (Math.round(x * 10) / 10).toFixed(1);
+const one = (x: number) => toDecimals(Math.round(x * 10) / 10, 1);
 const twoMarks = (q: Question): Question => ({ ...q, marks: 2 });
 
 const checks: WrittenQuestion[] = [
@@ -103,9 +104,9 @@ const lesson: LessonBlock[] = [
       `**Index** = 100 × this year ÷ base year. Labour: 100 × 22 ÷ 20 = **${one(LABOUR)}**. Flour: 100 × 2.75 ÷ 3 = **${one(FLOUR)}**.`,
       '',
       '**All inputs together.** Hours and kilograms cannot be added. So output and inputs are valued in rupees, and in both years at the **prices of the base year**. Otherwise a rise in prices would look like a change in productivity.',
-      `- Base year: ${r(base.loaves * price.loaf)} ÷ (${r(base.hours * price.hour)} + ${r(base.flour * price.kilo)}) = ${((base.loaves * price.loaf) / spent(base)).toFixed(3)}`,
-      `- This year: ${r(now.loaves * price.loaf)} ÷ (${r(now.hours * price.hour)} + ${r(now.flour * price.kilo)}) = ${((now.loaves * price.loaf) / spent(now)).toFixed(3)}`,
-      `- Index: 100 × ${((now.loaves * price.loaf) / spent(now)).toFixed(3)} ÷ ${((base.loaves * price.loaf) / spent(base)).toFixed(3)} = **${one(BOTH)}**`,
+      `- Base year: ${r(base.loaves * price.loaf)} ÷ (${r(base.hours * price.hour)} + ${r(base.flour * price.kilo)}) = ${toDecimals((base.loaves * price.loaf) / spent(base), 3)}`,
+      `- This year: ${r(now.loaves * price.loaf)} ÷ (${r(now.hours * price.hour)} + ${r(now.flour * price.kilo)}) = ${toDecimals((now.loaves * price.loaf) / spent(now), 3)}`,
+      `- Index: 100 × ${toDecimals((now.loaves * price.loaf) / spent(now), 3)} ÷ ${toDecimals((base.loaves * price.loaf) / spent(base), 3)} = **${one(BOTH)}**`,
       '',
       'Labour has become more productive, and the two inputs together less.',
     ].join('\n'),

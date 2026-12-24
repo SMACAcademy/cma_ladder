@@ -1,4 +1,5 @@
 /** F20.d2: an outlay in two stages, level cash that starts late, an end value, and the least cash that would do. */
+import { toDecimals } from '@/engine/math/round';
 import { annuityFactor, pvFactor } from '@/engine/finance/investment';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
@@ -13,7 +14,7 @@ function build(rng: Rng): DeskSheet | null {
   const k = rng.pick([10, 12, 14, 15, 16, 18]);
   const n = rng.int(6, 9);
   const [f1, fn, a] = [pvFactor(k, 1, 3), pvFactor(k, n, 3), annuityFactor(k, n, 3)];
-  const late = Number((a - f1).toFixed(3));
+  const late = Number(toDecimals(a - f1, 3));
   const yearly = rng.step(200_000, 500_000, 10_000);
   const end = rng.step(100_000, 400_000, 20_000);
   const ins = tidy(yearly * late + end * fn);
@@ -52,8 +53,8 @@ function build(rng: Rng): DeskSheet | null {
         ]),
       ] },
       { text: `The annuity factor of ${factorText(a)} covers years 1 to ${n}. There is no cash in year 1, so the factor needed is ${factorText(a)} − ${factorText(f1)} = ${factorText(late)}.` },
-      { text: `**(c) NPV and index**\nNPV = ${inr(ins)} − ${inr(outs)} = **${inr(npv)}**.\nIndex = ${inr(ins)} ÷ ${inr(outs)} = **${index.toFixed(2)}**.\nThe plan is worth taking up.` },
-      { text: `**(d) Least yearly cash**\nThe sale covers ${inr(end * fn)} of the outlays. The yearly cash must cover the rest: ${inr(outs)} − ${inr(end * fn)} = ${inr(outs - end * fn)}.\n${inr(outs - end * fn)} ÷ ${factorText(late)} = **${inr(least)}** a year.\nThe estimate is ${inr(yearly)}. It could fall short by ${inr(yearly - least)}, or **${fall.toFixed(2)}%**, before NPV drops to nil.` },
+      { text: `**(c) NPV and index**\nNPV = ${inr(ins)} − ${inr(outs)} = **${inr(npv)}**.\nIndex = ${inr(ins)} ÷ ${inr(outs)} = **${toDecimals(index, 2)}**.\nThe plan is worth taking up.` },
+      { text: `**(d) Least yearly cash**\nThe sale covers ${inr(end * fn)} of the outlays. The yearly cash must cover the rest: ${inr(outs)} − ${inr(end * fn)} = ${inr(outs - end * fn)}.\n${inr(outs - end * fn)} ÷ ${factorText(late)} = **${inr(least)}** a year.\nThe estimate is ${inr(yearly)}. It could fall short by ${inr(yearly - least)}, or **${toDecimals(fall, 2)}%**, before NPV drops to nil.` },
     ],
     guide: [
       step(1, `Second stage discounted for one year, ${inr(second * f1)}`),
@@ -61,9 +62,9 @@ function build(rng: Rng): DeskSheet | null {
       step(1, `Factor of ${factorText(late)} for years 2 to ${n}, with the reason`),
       step(0.5, `Sale at the end worth ${inr(end * fn)} today`),
       step(1, `Inflows of ${inr(ins)} in today’s money`),
-      step(1, `NPV of ${inr(npv)} and an index of ${index.toFixed(2)}`),
+      step(1, `NPV of ${inr(npv)} and an index of ${toDecimals(index, 2)}`),
       step(1, `Least yearly cash of ${inr(least)}`),
-      step(1, `Room for a fall of ${fall.toFixed(2)}%, with the decision`),
+      step(1, `Room for a fall of ${toDecimals(fall, 2)}%, with the decision`),
     ],
     watch: [
       'The second payment belongs with the outlays, below the line of the index. Do not take it off the inflows.',

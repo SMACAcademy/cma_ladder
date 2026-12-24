@@ -1,4 +1,5 @@
 /** F08.d3: a bank short of cash: repo with a haircut, the saving against call money, and a margin call. */
+import { toDecimals } from '@/engine/math/round';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
 import { grab, rupeeCheck } from './F02.kit';
@@ -16,7 +17,7 @@ function build(rng: Rng): DeskSheet | null {
   const cut = rng.pick([2, 3, 4, 5]);
   const days = rng.int(5, 14);
   const repo = rng.int(104, 124) / 20;
-  const call = Number((repo + rng.int(5, 18) / 20).toFixed(2));
+  const call = Number(toDecimals(repo + rng.int(5, 18) / 20, 2));
   const drop = rng.int(2, 8) / 2;
   const later = price - drop;
   const worth = (face * price) / 100;

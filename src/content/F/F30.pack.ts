@@ -2,6 +2,7 @@
  * F30 Leverage and EBIT-EPS analysis: the topic pack. One company shows all three degrees, and then compares three
  * ways of paying for an expansion.
  */
+import { toDecimals } from '@/engine/math/round';
 import { earningsPerShare, financialBreakEven, financialLeverage, indifferenceEbit, operatingLeverage } from '@/engine/finance/capital';
 import { cardMaker, handWritten, hwIds, lessonChecks, type WrittenQuestion } from '../C/costing.helpers';
 import { cardsLevel, definePack, lessonLevel, questionLevel } from '../pack';
@@ -44,7 +45,7 @@ export const FIGURES = {
   breakEven: financialBreakEven(4, 4, FIRM.tax),
 } as const;
 const F = FIGURES;
-const m = (n: number) => n.toFixed(2);
+const m = (n: number) => toDecimals(n, 2);
 
 const twoMarks = (q: Question): Question => ({ ...q, marks: 2 });
 

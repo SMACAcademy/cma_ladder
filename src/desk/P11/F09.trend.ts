@@ -1,4 +1,5 @@
 /** F09.d3: trend percentages of sales, debtors and profit over four years, with a check on prices, and a reading. */
+import { toDecimals } from '@/engine/math/round';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
 import { table } from '@/content/rich';
@@ -37,9 +38,9 @@ function build(rng: Rng): DeskSheet | null {
       { text: '**(a) Trend percentages**', tables: [{ caption: 'Trend percentages, 2023-24 = 100', head: ['Year', 'Net sales', 'Debtors', 'Net profit'], rows: YEARS.map((y, i) => [y, String(sales[i]), String(debtors[i]), String(profit[i])]) }] },
       { text: `**(b) The lost figure**\n${num(100 * us)} × ${sales[2]} ÷ 100 = ${inr(sales[2] * us)}.` },
       { text: `**(c) Growth in quantity**\nTrend of sales ÷ trend of prices = ${sales[3]} ÷ ${price} × 100 = ${volume}. The quantity grew by **${volume - 100}%**, not by ${sales[3] - 100}%. The rest came from higher prices.` },
-      { text: `**(d) What the trends say**\n**Sales and profit.** Sales are at ${sales[3]} and profit is at ${profit[3]}, so profit lies ${sales[3] - profit[3]} points behind. It was ${margin(0).toFixed(2)}% of sales in 2023-24 and is ${margin(3).toFixed(2)}% now. Costs have grown faster than sales.\n**Sales and debtors.** Debtors are at ${debtors[3]}. ${slow
-        ? `They grew faster than sales, and customers now take ${period(3).toFixed(1)} months to pay against ${period(0).toFixed(1)} before. Ask for the age of the debts.`
-        : `They grew more slowly than sales, and customers now take ${period(3).toFixed(1)} months to pay against ${period(0).toFixed(1)} before. Collection has improved. Ask if discounts for early payment have cut the profit.`}\n**Caution.** The picture depends on 2023-24 being a normal year. Compare it with the trade before judging.` },
+      { text: `**(d) What the trends say**\n**Sales and profit.** Sales are at ${sales[3]} and profit is at ${profit[3]}, so profit lies ${sales[3] - profit[3]} points behind. It was ${toDecimals(margin(0), 2)}% of sales in 2023-24 and is ${toDecimals(margin(3), 2)}% now. Costs have grown faster than sales.\n**Sales and debtors.** Debtors are at ${debtors[3]}. ${slow
+        ? `They grew faster than sales, and customers now take ${toDecimals(period(3), 1)} months to pay against ${toDecimals(period(0), 1)} before. Ask for the age of the debts.`
+        : `They grew more slowly than sales, and customers now take ${toDecimals(period(3), 1)} months to pay against ${toDecimals(period(0), 1)} before. Collection has improved. Ask if discounts for early payment have cut the profit.`}\n**Caution.** The picture depends on 2023-24 being a normal year. Compare it with the trade before judging.` },
     ],
     guide: [
       step(1, `Trend percentages of net sales, up to ${sales[3]}`),

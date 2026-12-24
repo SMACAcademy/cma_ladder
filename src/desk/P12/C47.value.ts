@@ -1,4 +1,5 @@
 /** C47.d1, C47.d2 and C47.d4: economic value added from first figures, two divisions before and after research is treated as an investment, and EVA when only the financial leverage tells the profit. */
+import { toDecimals } from '@/engine/math/round';
 import { costOfEquity, debtAfterTax, eva, wacc } from '@/engine/costing/divisions';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
@@ -252,7 +253,7 @@ function buildLeverage(rng: Rng): DeskSheet | null {
           ]),
         ],
       },
-      { text: `The weighted average cost of capital is ${num(own + lent)} ÷ ${num(equity + debt)} = ${(wacc([{ amount: equity, cost: ke }, { amount: debt, cost: debtAfterTax(rate, tax) }])).toFixed(2)}%. A charge at this rate on all the capital gives the same result.` },
+      { text: `The weighted average cost of capital is ${num(own + lent)} ÷ ${num(equity + debt)} = ${toDecimals(wacc([{ amount: equity, cost: ke }, { amount: debt, cost: debtAfterTax(rate, tax) }]), 2)}%. A charge at this rate on all the capital gives the same result.` },
       {
         text: [
           '**(c) Two ways to a higher EVA**',

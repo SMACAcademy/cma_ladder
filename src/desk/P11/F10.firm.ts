@@ -1,9 +1,10 @@
 /** F10.d1: six ratios from one year's accounts, set beside the averages of the trade, with a cause and a caution. */
+import { toDecimals } from '@/engine/math/round';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
 import { agrees, figure, given, inr, num, percentCheck, pickFirm, plainCheck, rupeeCheck, statement, step, unitsFor } from './F10.kit';
 
-const x2 = (n: number) => n.toFixed(2);
+const x2 = (n: number) => toDecimals(n, 2);
 
 function build(rng: Rng): DeskSheet | null {
   const firm = pickFirm(rng);

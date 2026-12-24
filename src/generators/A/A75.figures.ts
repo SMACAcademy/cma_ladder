@@ -2,6 +2,7 @@
  * A75 figure templates: financial and other items, profit with discontinued operations, other comprehensive income and its two groups,
  * retained earnings and other equity, preference shares as debt. Each `check` works the figure again from the printed question.
  */
+import { toDecimals } from '@/engine/math/round';
 import type { Template } from '../api';
 import { RUPEES, err, figureTemplate, grab, rupees as r } from '../C/costing.shared';
 import { after, either, line, listTemplate, pickCompany, twoMarks } from './A73.shared';
@@ -131,11 +132,11 @@ const compound = twoMarks(
       const pv = [Math.round(interest * all), Math.round(issue * one)] as const;
       const answer = issue - pv[0] - pv[1];
       return {
-        text: `${pickCompany(rng)} issued ${rate}% debentures of ${r(issue)} at par. Interest is paid at the end of each year. After ${years} years the holders may take repayment at par or a fixed number of equity shares. Similar debentures without this right carry ${market}% interest. The present value of ₹ 1 at ${market}% is ${one.toFixed(3)} when due after ${years} years, and ${all.toFixed(3)} when due at the end of each of the ${years} years. What amount goes to equity under Ind AS?`,
+        text: `${pickCompany(rng)} issued ${rate}% debentures of ${r(issue)} at par. Interest is paid at the end of each year. After ${years} years the holders may take repayment at par or a fixed number of equity shares. Similar debentures without this right carry ${market}% interest. The present value of ₹ 1 at ${market}% is ${toDecimals(one, 3)} when due after ${years} years, and ${toDecimals(all, 3)} when due at the end of each of the ${years} years. What amount goes to equity under Ind AS?`,
         hints: ['Find the liability first: what would the payments be worth without the right to convert?'],
         working: [
-          { title: 'Present value of interest', text: `${r(interest)} × ${all.toFixed(3)} = ${r(pv[0])}` },
-          { title: 'Present value of repayment', text: `${r(issue)} × ${one.toFixed(3)} = ${r(pv[1])}` },
+          { title: 'Present value of interest', text: `${r(interest)} × ${toDecimals(all, 3)} = ${r(pv[0])}` },
+          { title: 'Present value of repayment', text: `${r(issue)} × ${toDecimals(one, 3)} = ${r(pv[1])}` },
           { title: 'Equity component', text: `${r(issue)} - (${r(pv[0])} + ${r(pv[1])}) = ${r(answer)}` },
         ],
         explanation: 'The liability is measured first, at the market rate for debt without conversion. What the holders paid above it is the price of their right to shares, which is equity.',

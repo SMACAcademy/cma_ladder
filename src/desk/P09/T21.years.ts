@@ -1,4 +1,5 @@
 /** T21.d1: labour better, material worse: two indices, what each change is worth at base prices, and the index of both together. */
+import { toDecimals } from '@/engine/math/round';
 import { table } from '@/content/rich';
 import type { Rng } from '@/generators/rng';
 import { totalIndex } from '@/engine/operations/productivity';
@@ -54,6 +55,8 @@ function build(rng: Rng): DeskSheet | null {
   const net = saved - extra;
   if (Math.abs(net) < 0.08 * Math.max(saved, extra)) return null;
   const both = totalIndex({ outputs: [o[1]], inputs: [h[1], k[1]] }, { outputs: [o[0]], inputs: [h[0], k[0]] }, { outputs: [price], inputs: [wage, kilo] });
+  // An index that ends in exactly 5 at the second place could be rounded either way.
+  if (Math.abs(((both * 10) % 1) - 0.5) < 1e-6) return null;
   const inputs = [h[0] * wage + k[0] * kilo, h[1] * wage + k[1] * kilo] as const;
   const better = net > 0;
   return {
@@ -77,7 +80,7 @@ function build(rng: Rng): DeskSheet | null {
       { text: `**(a) Two indices**\nLabour: ${num(o[0])} ÷ ${num(h[0])} = ${short(o[0] / h[0], 4)} an hour in the base year, ${num(o[1])} ÷ ${num(h[1])} = ${short(o[1] / h[1], 4)} this year. Index: **${labour}**.\n${cap(x.stuff)}: ${num(o[0])} ÷ ${num(k[0])} = ${short(o[0] / k[0], 4)} in the base year, ${num(o[1])} ÷ ${num(k[1])} = ${short(o[1] / k[1], 4)} this year. Index: **${material}**.` },
       { text: `**(b) What the changes are worth**\nLabour: at the old productivity, ${num(o[1])} ${x.many} would have taken ${num(hoursOld)} hours. Saved: (${num(hoursOld)} − ${num(h[1])}) × ${inr(wage)} = **${inr(saved)}**.\n${cap(x.stuff)}: at the old productivity, ${num(kilosOld)} ${x.unit.toLowerCase()} would have been enough. Additional cost: (${num(k[1])} − ${num(kilosOld)}) × ${inr(kilo)} = **${inr(extra)}**.` },
       { text: `**(c) Both together**\nThe firm is **${better ? 'better' : 'worse'} off by ${inr(Math.abs(net))}**: ${better ? `${inr(saved)} − ${inr(extra)}` : `${inr(extra)} − ${inr(saved)}`}.` },
-      { text: `**(d) Index of both inputs**\nBase year: ${inr(o[0] * price)} ÷ (${inr(h[0] * wage)} + ${inr(k[0] * kilo)}) = ${((o[0] * price) / inputs[0]).toFixed(4)}.\nThis year: ${inr(o[1] * price)} ÷ (${inr(h[1] * wage)} + ${inr(k[1] * kilo)}) = ${((o[1] * price) / inputs[1]).toFixed(4)}.\nIndex: **${both.toFixed(1)}**, which is ${both > 100 ? 'above' : 'below'} 100, in line with (c).` },
+      { text: `**(d) Index of both inputs**\nBase year: ${inr(o[0] * price)} ÷ (${inr(h[0] * wage)} + ${inr(k[0] * kilo)}) = ${toDecimals((o[0] * price) / inputs[0], 4)}.\nThis year: ${inr(o[1] * price)} ÷ (${inr(h[1] * wage)} + ${inr(k[1] * kilo)}) = ${toDecimals((o[1] * price) / inputs[1], 4)}.\nIndex: **${toDecimals(both, 1)}**, which is ${both > 100 ? 'above' : 'below'} 100, in line with (c).` },
       { text: `**(e) The report**\nThe index of ${labour} is right, but it shows one side only. The ${x.stuff} is used less well, perhaps because ${x.cause}. The report should show both indices, or the one for all inputs. The firm should look for a way to keep the gain in labour and to end the waste.` },
     ],
     guide: [
@@ -86,7 +89,7 @@ function build(rng: Rng): DeskSheet | null {
       step(1, `Labour cost saved of ${inr(saved)}`),
       step(1, `Additional material cost of ${inr(extra)}`),
       step(1, `${better ? 'Better' : 'Worse'} off by ${inr(Math.abs(net))}`),
-      step(1, `Index of both inputs of ${both.toFixed(1)}`),
+      step(1, `Index of both inputs of ${toDecimals(both, 1)}`),
       step(1, 'One ratio alone misleads: show all inputs'),
     ],
     watch: [
@@ -105,7 +108,7 @@ function verify(s: DeskSheet): boolean {
   const [saved, extra] = [(a[1] * g - b[1]) * p[1], (b[2] - a[2] * g) * p[2]];
   const both = ((100 * g) * (a[1] * p[1] + a[2] * p[2])) / (b[1] * p[1] + b[2] * p[2]);
   return (s.answer[2]?.text.includes(saved > extra ? '**better off' : '**worse off') ?? false)
-    && (s.answer[3]?.text.includes(`Index: **${both.toFixed(1)}**`) ?? false)
+    && (s.answer[3]?.text.includes(`Index: **${toDecimals(both, 1)}**`) ?? false)
     && both > 100 === saved > extra
     && agrees(s, { labour: Math.round((100 * g * a[1]) / b[1]), material: Math.round((100 * g * a[2]) / b[2]), saved: Math.round(saved), extra: Math.round(extra), net: Math.round(Math.abs(saved - extra)) });
 }

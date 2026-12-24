@@ -3,6 +3,7 @@
  * the turnover method, how banks set limits today, commercial paper with its cost, and credit for exporters.
  * Sizes, shares, ratings and days that the Reserve Bank may change are printed with their date (December 2026).
  */
+import { toDecimals } from '@/engine/math/round';
 import { paperCost, tandon } from '@/engine/finance/workingCapital';
 import { formatRupees as r } from '@/engine/math/money';
 import { cardMaker, handWritten, hwIds, lessonChecks, type WrittenQuestion } from '../C/costing.helpers';
@@ -32,7 +33,7 @@ export const NET = 1_95_00_000;
 export const PAPER = paperCost(NET, FACE, 120, 360);
 
 const twoMarks = (q: Question): Question => ({ ...q, marks: 2 });
-const ratio = (bank: number) => (CA / (OCL + bank)).toFixed(2);
+const ratio = (bank: number) => toDecimals(CA / (OCL + bank), 2);
 
 const checks: WrittenQuestion[] = [
   {
@@ -130,7 +131,7 @@ const lesson: LessonBlock[] = [
       { title: 'What it is', md: 'An unsecured promise to repay a fixed sum within a year at most, sold to investors **at a discount**. Banks, mutual funds and companies with spare cash buy it.' },
       { title: 'Who may issue it', md: 'Companies, finance companies, and trusts that hold property or infrastructure. Co-operative societies, limited liability partnerships and other bodies need a net worth of at least ₹ 100 crore. Bank loans of the issuer must be in good order. The rules as in December 2026: a **credit rating** of at least A3, a life of **7 days to 1 year**, and units of **₹ 5 lakh** or its multiples. A bank acts as **issuing and paying agent**. Nobody may underwrite the issue.' },
       { title: 'What comes in', md: `Rangit Looms Ltd sells paper with a face value of ${r(FACE)} for 120 days at ₹ 98 for every ₹ 100. That brings ₹ 1,96,00,000. Rating, agent and stamp duty cost ₹ 1,00,000. Net receipt: **${r(NET)}**.` },
-      { title: 'What it costs', md: `(200 − 195) ÷ 195 = 2.564% for 120 days. For a year: 2.564% × 360 ÷ 120 = **${PAPER.toFixed(1)}%**. Divide by the net receipt, as this is the money that the company can use.` },
+      { title: 'What it costs', md: `(200 − 195) ÷ 195 = 2.564% for 120 days. For a year: 2.564% × 360 ÷ 120 = **${toDecimals(PAPER, 1)}%**. Divide by the net receipt, as this is the money that the company can use.` },
       { title: 'What to weigh', md: 'It is often cheaper than a bank and needs no security. But it is open only to strong names, it dries up when markets are nervous, and it has to be repaid on its date. A sound issuer keeps an unused bank limit behind it.' },
     ],
   },

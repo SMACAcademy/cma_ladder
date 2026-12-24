@@ -1,4 +1,5 @@
 /** S10 templates, second half: critical success factors (c5), biases (c6), techniques for better decisions and groupthink (c7). */
+import { toDecimals } from '@/engine/math/round';
 import { table } from '@/content/rich';
 import type { Template } from '../api';
 import { pickFirm } from '../C/costing.shared';
@@ -71,7 +72,7 @@ const best = computedTextTemplate({
     // The plain total must name another plan than the weighted one, and clearly so.
     if (byPlain[0] === top || plain[byPlain[0]] === plain[byPlain[1]] || (score[top] as number) - (score[second] as number) < 0.35) return null;
     const order = rng.shuffle([0, 1, 2]);
-    const f = (x: number) => x.toFixed(2);
+    const f = (x: number) => toDecimals(x, 2);
     return {
       text: `${pickFirm(rng)} compares four plans by its three critical success factors. Each plan gets marks from 1 to 10 for what it would do for a factor. Which plan has the best **weighted** score?`,
       tables: [table(['Success factor', 'Weight', ...PLAN], order.map((i) => [traits[i] as string, `${weights[i]}%`, ...marks.map((m) => String(m[i]))]))],

@@ -1,4 +1,5 @@
 /** F04 Reserve Bank, banks, NBFCs, insurers and pension funds: the topic pack, a theory topic. */
+import { toDecimals } from '@/engine/math/round';
 import { formatRupees as r } from '@/engine/math/money';
 import { cardMaker, handWritten, hwIds, lessonChecks, type WrittenQuestion } from '../C/costing.helpers';
 import { cardsLevel, definePack, lessonLevel, questionLevel } from '../pack';
@@ -84,7 +85,7 @@ const lesson: LessonBlock[] = [
       `Interest paid: ${r(BANK.taken)} × ${BANK.pays}% = ${r(PAID)}`,
       `Left: ${r(EARNED)} − ${r(PAID)} − ${r(BANK.costs)} = **${r(KEPT)}**`,
       '',
-      `The rates differ by 5%, but only ${r(KEPT)} is left on ${r(BANK.taken)}, which is ${((KEPT / BANK.taken) * 100).toFixed(1)}%. A few bad loans would eat it up. This is why banks check borrowers with care.`,
+      `The rates differ by 5%, but only ${r(KEPT)} is left on ${r(BANK.taken)}, which is ${toDecimals((KEPT / BANK.taken) * 100, 1)}%. A few bad loans would eat it up. This is why banks check borrowers with care.`,
     ].join('\n'),
   },
   {

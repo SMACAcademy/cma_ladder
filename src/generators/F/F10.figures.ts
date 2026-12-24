@@ -2,6 +2,7 @@
  * F10 figure templates: liquidity, solvency, activity, profit and share ratios, and what one transaction does to a
  * ratio. Each question states which figure the ratio uses. Each `check` works the figure again from the print.
  */
+import { toDecimals } from '@/engine/math/round';
 import { table } from '@/content/rich';
 import { average, period, purchasesOf } from '@/engine/finance/statements';
 import type { Template } from '../api';
@@ -38,7 +39,7 @@ const quick = figureTemplate({
         { title: 'Liabilities', text: `${[creditors, tax, ...(lasting ? [] : [overdraft])].map(rupees).join(' + ')} = ${rupees(owed)}` },
         { title: 'Quick ratio', text: `${rupees(liquid)} ÷ ${rupees(owed)} = ${RATIO.text(ratio)}` },
       ],
-      explanation: `For each rupee due soon the company holds ₹ ${ratio.toFixed(2)} in cash and debtors.`,
+      explanation: `For each rupee due soon the company holds ₹ ${toDecimals(ratio, 2)} in cash and debtors.`,
       answer: ratio,
       errors: [
         err((liquid + stock) / owed, 'Counted the stock as a quick asset.', 'Stock has first to be sold, often on credit, before it can pay a bill.', true),
@@ -264,7 +265,7 @@ const debtEquity = figureTemplate({
         { title: 'Long-term debt', text: `${rupees(debentures)} + ${rupees(loan)} = ${rupees(debt)}` },
         { title: 'Debt-equity ratio', text: `${rupees(debt)} ÷ ${rupees(own)} = ${RATIO.text(ratio)}` },
       ],
-      explanation: `Lenders have put in ₹ ${ratio.toFixed(2)} for each rupee of the shareholders.`,
+      explanation: `Lenders have put in ₹ ${toDecimals(ratio, 2)} for each rupee of the shareholders.`,
       answer: ratio,
       errors: [
         err((debt + creditors) / own, 'Counted the trade creditors as debt.', 'The question defines debt as long-term borrowings.', true),

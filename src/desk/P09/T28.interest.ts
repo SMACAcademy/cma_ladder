@@ -1,4 +1,5 @@
 /** T28.d2: the best age with interest, from a table of present value factors, against the best age without it. */
+import { toDecimals } from '@/engine/math/round';
 import { averagesWithInterest, cheapest, factorTable, type Wear } from '@/engine/operations/replacement';
 import { at, pickMachine, wholeNumber, word } from '@/generators/T/T28.shared';
 import type { Rng } from '@/generators/rng';
@@ -52,7 +53,7 @@ function build(rng: Rng): DeskSheet | null {
   const b = best.year;
   const no = plain(free);
   const used = c.running.map((_, i) => (paid === 'end' ? at(f, i) : i === 0 ? 1 : at(f, i - 1)));
-  const say = (x: number) => x.toFixed(3);
+  const say = (x: number) => toDecimals(x, 3);
   const [here, after] = [rows[b - 1], rows[b]] as [(typeof rows)[number], (typeof rows)[number]];
   let so = 0;
   const totals = c.running.map((r) => (so += r));

@@ -1,3 +1,4 @@
+import { toDecimals } from '@/engine/math/round';
 /** Picture for S13: a loan before (five desks with waits between them) and after (one adviser; experts for the difficult few). */
 const box = (x: number, y: number, w: number, h: number, lines: string[], strong = false) =>
   `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="currentColor" fill-opacity="${strong ? 0.14 : 0.05}" stroke="currentColor"/>${lines
@@ -5,7 +6,7 @@ const box = (x: number, y: number, w: number, h: number, lines: string[], strong
     .join('')}`;
 const arrow = (x1: number, y1: number, x2: number, y2: number, dashed = false) => {
   const a = Math.atan2(y2 - y1, x2 - x1);
-  const tip = (d: number) => `${(x2 - 8 * Math.cos(a + d)).toFixed(1)} ${(y2 - 8 * Math.sin(a + d)).toFixed(1)}`;
+  const tip = (d: number) => `${toDecimals(x2 - 8 * Math.cos(a + d), 1)} ${toDecimals(y2 - 8 * Math.sin(a + d), 1)}`;
   return `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="currentColor" fill="none"${dashed ? ' stroke-dasharray="4 3"' : ''}/><path d="M${tip(0.45)}L${x2} ${y2}L${tip(-0.45)}" stroke="currentColor" fill="none"/>`;
 };
 

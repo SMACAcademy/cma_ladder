@@ -1,7 +1,7 @@
 /** F01 templates with figures: a holder's wealth, the value of a firm, and plans judged by profit and by wealth. */
 import { table } from '@/content/rich';
 import { presentWorth } from '@/engine/finance/timeValue';
-import { roundTo } from '@/engine/math/round';
+import { toDecimals, roundTo } from '@/engine/math/round';
 import type { Template } from '../api';
 import { RUPEES, amounts, computedTextTemplate, count, err, factorText, figureTemplate, grab, percents, pickCompany, readNumber, rupees, twoMarks, yearColumn, yearsTable } from './finance.shared';
 
@@ -179,7 +179,7 @@ const moreProfit = computedTextTemplate({
     const gain = (fresh * issue * pct) / 100;
     const after = (shares * eps + gain) / (shares + fresh);
     if (pct / 100 > need - 0.02 || Math.abs(after * 100 - Math.round(after * 100)) > 1e-6 || eps - after < 0.5) return null;
-    const show = (v: number) => `₹ ${v.toFixed(2)}`;
+    const show = (v: number) => `₹ ${toDecimals(v, 2)}`;
     const wrongRise = eps + gain / shares;
     return {
       text: `${pickCompany(rng)} has ${count(shares)} equity shares and earns ₹ ${eps} a share after tax. It issues ${count(fresh)} new shares at ₹ ${issue} and puts the money into deposits that earn ${pct}% a year after tax. What happens to total profit and to earnings per share?`,
@@ -203,7 +203,7 @@ const moreProfit = computedTextTemplate({
     const [old, fresh] = [grab(q, /has ([\d,]+) equity/), grab(q, /issues ([\d,]+) new/)];
     // The new earnings per share is the average of what an old and a new share bring.
     const after = (old * eps + (fresh * issue * (percents(q)[0] as number)) / 100) / (old + fresh);
-    return `Profit rises, and earnings per share fall to ₹ ${after.toFixed(2)}`;
+    return `Profit rises, and earnings per share fall to ₹ ${toDecimals(after, 2)}`;
   },
 });
 

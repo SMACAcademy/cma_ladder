@@ -1,3 +1,4 @@
+import { toDecimals } from '@/engine/math/round';
 import { describe, expect, it } from 'vitest';
 import { CHILLERS, FIGURES as F, pack } from '@/content/F/F21.pack';
 import { templates } from '@/generators/F/F21';
@@ -16,7 +17,7 @@ describe('F21 topic pack', () => {
     expect(small.cash * annuity(4, F.irrSmall)).toBeCloseTo(small.cost, 2);
     expect(large.cash * annuity(4, F.irrLarge)).toBeCloseTo(large.cost, 2);
     expect(65_000 * annuity(4, F.crossover)).toBeCloseTo(200_000, 2);
-    expect([F.irrSmall, F.irrLarge, F.crossover].map((x) => x.toFixed(1))).toEqual(['21.9', '15.0', '11.4']);
+    expect([F.irrSmall, F.irrLarge, F.crossover].map((x) => toDecimals(x, 1))).toEqual(['21.9', '15.0', '11.4']);
     for (const [k, x, y] of F.profile) {
       expect(x).toBe(Math.round(40_000 * annuity(4, k) - 100_000));
       expect(y).toBe(Math.round(105_000 * annuity(4, k) - 300_000));

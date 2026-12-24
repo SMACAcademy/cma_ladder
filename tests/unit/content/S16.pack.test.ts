@@ -1,3 +1,4 @@
+import { toDecimals } from '@/engine/math/round';
 import { describe, expect, it } from 'vitest';
 import { CLOUD_COLUMNS, toolsPicture } from '@/content/S/S16.drawing';
 import { pack } from '@/content/S/S16.pack';
@@ -19,6 +20,6 @@ describe('S16 topic pack', () => {
     const hired = (4 * 10 + 20 * 2) * 12_000;
     expect([20 * 90_000 - hired, hired, 20 * 90_000 - 4 * 12 * 12_000]).toEqual([840_000, 960_000, 1_224_000]);
     const gross = ((3000 * 0.8 * 6) / 60) * 240;
-    expect([180_000 / (gross - 12_000), 180_000 / gross, 180_000 / (72_000 - 12_000), 180_000 / (gross + 12_000)].map((x) => x.toFixed(1))).toEqual(['3.9', '3.1', '3.0', '2.6']);
+    expect([180_000 / (gross - 12_000), 180_000 / gross, 180_000 / (72_000 - 12_000), 180_000 / (gross + 12_000)].map((x) => toDecimals(x, 1))).toEqual(['3.9', '3.1', '3.0', '2.6']);
   });
 });

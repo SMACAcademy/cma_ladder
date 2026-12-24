@@ -3,6 +3,7 @@
  * debtors, judging a change by its extra profit, discounts and collection, factoring, ageing, and the cost of a supplier's
  * discount that is not taken.
  */
+import { toDecimals } from '@/engine/math/round';
 import { discountMissed, discountMissedCompound, held } from '@/engine/finance/workingCapital';
 import { formatRupees as r } from '@/engine/math/money';
 import { cardMaker, handWritten, hwIds, lessonChecks, type WrittenQuestion } from '../C/costing.helpers';
@@ -157,7 +158,7 @@ const lesson: LessonBlock[] = [
       '',
       '**The other side: your own suppliers.** Their credit may stand on an **open account**, on a **promissory note** that the buyer signs, or on a **bill** that the buyer accepts and the supplier can discount. Suppliers’ credit grows with your purchases and looks free. It is free only until the last day of the discount period.',
       '**Yearly cost of missing a discount = discount ÷ (100 − discount) × 360 ÷ extra days**',
-      `With terms of 2/10, net 30, the buyer keeps ₹ 98 for 20 more days and pays ₹ 2 for it: 2 ÷ 98 × 360 ÷ 20 = **${MISSED[0].toFixed(1)}%** a year. Compounded every 20 days it is 1.0204 to the power 18, less 1, or about **${MISSED[1].toFixed(1)}%**. If money can be had for less, take the discount on day 10. If not, pay on the last day of the credit period, and not later.`,
+      `With terms of 2/10, net 30, the buyer keeps ₹ 98 for 20 more days and pays ₹ 2 for it: 2 ÷ 98 × 360 ÷ 20 = **${toDecimals(MISSED[0], 1)}%** a year. Compounded every 20 days it is 1.0204 to the power 18, less 1, or about **${toDecimals(MISSED[1], 1)}%**. If money can be had for less, take the discount on day 10. If not, pay on the last day of the credit period, and not later.`,
       'With a micro or small enterprise the law sets a limit too: whatever the terms say, payment is due within **45 days**. After that, compound interest runs at three times the bank rate (as in December 2026).',
     ].join('\n'),
   },

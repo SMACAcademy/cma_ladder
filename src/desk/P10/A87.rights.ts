@@ -1,4 +1,5 @@
 /** A87.d2: a rights issue: theoretical price, factor, basic earnings per share of the year, and last year's figure restated. */
+import { toDecimals } from '@/engine/math/round';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
 import { perShare } from './A87.shared';
@@ -60,7 +61,7 @@ function build(rng: Rng): DeskSheet | null {
       },
       { text: `${num(e1)} ÷ ${num(w)} = **${inr(eps)}**. The issue brought in ${inr(cost)}.` },
       {
-        text: `**(c) Figures for 2025-26**\nAs reported then: ${num(e0)} ÷ ${num(n)} = ₹ ${(e0 / n).toFixed(2)}.\nRestated: ${num(e0)} ÷ (${num(n)} × ${market}/${ex}) = **${inr(was)}**.\nThe new shares were given below the market price. So a part of the issue is like a bonus: it brings more shares and no money for them. That part is carried back to last year. The rest was paid for, and counts only from ${day}.`,
+        text: `**(c) Figures for 2025-26**\nAs reported then: ${num(e0)} ÷ ${num(n)} = ₹ ${toDecimals(e0 / n, 2)}.\nRestated: ${num(e0)} ÷ (${num(n)} × ${market}/${ex}) = **${inr(was)}**.\nThe new shares were given below the market price. So a part of the issue is like a bonus: it brings more shares and no money for them. That part is carried back to last year. The rest was paid for, and counts only from ${day}.`,
       },
     ],
     guide: [

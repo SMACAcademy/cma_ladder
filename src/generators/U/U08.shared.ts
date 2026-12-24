@@ -2,6 +2,7 @@
  * Shared pieces for the topics on the law of company audit (U08 to U13): the builders of `U01.shared`, a small
  * calendar for time limits, rupee words, and the cast. The limits are those in force in December 2026.
  */
+import { toDecimals } from '@/engine/math/round';
 import { rupees } from '../C/costing.shared';
 
 export * from './U01.shared';
@@ -29,7 +30,7 @@ export const plusYears = (d: number, n: number): number => plusMonths(d, 12 * n)
 export const say = (d: number): string => { const x = new Date(d); return `${x.getUTCDate()} ${MONTHS[x.getUTCMonth()]} ${x.getUTCFullYear()}`; };
 
 /** `₹ 5,00,000` for amounts below a crore, `₹ 60 crore` from there on. */
-export const money = (n: number): string => (n >= 100 * LAKH && n % LAKH === 0 ? `₹ ${Number((n / (100 * LAKH)).toFixed(2))} crore` : rupees(n));
+export const money = (n: number): string => (n >= 100 * LAKH && n % LAKH === 0 ? `₹ ${Number(toDecimals(n / (100 * LAKH), 2))} crore` : rupees(n));
 
 /** Companies of invented name, all of them public unless a question says otherwise. */
 export const CLIENTS = [

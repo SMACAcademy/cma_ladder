@@ -2,6 +2,7 @@
  * F29 figure templates: the value of a company and its costs of capital by the net income, net operating income and
  * traditional views, by Modigliani and Miller with and without tax, arbitrage, the trade-off and the pecking order.
  */
+import { toDecimals } from '@/engine/math/round';
 import { averageCost, leveredEquityCost, valueWithDebt } from '@/engine/finance/capital';
 import type { McqQuestion } from '@/content/types';
 import type { Rng } from '../rng';
@@ -10,7 +11,7 @@ import {
   RUPEES, TWO_PLACES, computedTextTemplate, err, figureTemplate, grab, pct, percents, pickCompany, readNumber, rupees, twoMarks, type OptionFormat,
 } from './F16.shared';
 
-const PERCENT_2: OptionFormat = { dp: 2, text: (n) => `${n.toFixed(2)}%`, roundingNote: 'Percentages in the options are rounded to two decimal places.' };
+const PERCENT_2: OptionFormat = { dp: 2, text: (n) => `${toDecimals(n, 2)}%`, roundingNote: 'Percentages in the options are rounded to two decimal places.' };
 const L = 100_000;
 const at = (xs: readonly number[], i: number) => xs[i] as number;
 const two = (rng: Rng): [string, string] | null => {

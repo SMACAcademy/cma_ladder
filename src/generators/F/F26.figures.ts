@@ -3,6 +3,7 @@
  * borrowing and repayment in a cash budget, spare cash put to use, and the level of cash with the lowest cost.
  * Each `check` works the figure again from the printed question.
  */
+import { toDecimals } from '@/engine/math/round';
 import { table } from '@/content/rich';
 import type { McqQuestion } from '@/content/types';
 import { baumolLot, cashPlanCost, millerOrr } from '@/engine/finance/workingCapital';
@@ -502,7 +503,7 @@ const repay = figureTemplate({
       hints: ['How much cash is there above the minimum?', 'Each ₹ 100 repaid takes more than ₹ 100 of cash.'],
       working: [
         { title: 'Cash above the minimum', text: `${rupees(min + spare)} − ${rupees(min)} = ${rupees(spare)}` },
-        { title: 'Cash for each ₹ 100 repaid', text: `₹ 100 + ₹ 100 × ${i}% × ${n} ÷ 12 = ₹ ${(factor * 100).toFixed(2)}` },
+        { title: 'Cash for each ₹ 100 repaid', text: `₹ 100 + ₹ 100 × ${i}% × ${n} ÷ 12 = ₹ ${toDecimals(factor * 100, 2)}` },
         { title: 'Largest multiple', text: `${rupees(answer)} + interest of ${rupees(interest)} = ${rupees(answer + interest)}, which is within ${rupees(spare)}` },
       ],
       explanation: `One more ${rupees(lot)} would take ${rupees((answer + lot) * factor)}, which is more than the company can spare.`,

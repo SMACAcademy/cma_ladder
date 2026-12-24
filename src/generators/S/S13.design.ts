@@ -1,4 +1,5 @@
 /** S13 templates, second half: rules for a new design (c4), figures of a process (c5), dangers (c6). */
+import { toDecimals } from '@/engine/math/round';
 import { table } from '@/content/rich';
 import type { Template } from '../api';
 import { PERCENT, RUPEES, figureTemplate, grab, rupees, sum, val, type OptionFormat } from '../C/costing.shared';
@@ -208,7 +209,7 @@ const share = figureTemplate({
       working: [
         { title: 'Working time', text: `${mins.join(' + ')} = ${work} minutes` },
         { title: 'Time from start to end', text: `${days} × 8 × 60 = ${total} minutes` },
-        { title: 'Share', text: `${work} ÷ ${total} × 100 = ${((work / total) * 100).toFixed(2)}%` },
+        { title: 'Share', text: `${work} ÷ ${total} × 100 = ${toDecimals((work / total) * 100, 2)}%` },
       ],
       explanation: 'The case lies waiting nearly all the time. So faster steps bring little, and fewer hand-overs bring much.',
       answer: (work / total) * 100,
@@ -225,7 +226,7 @@ const share = figureTemplate({
   check: (q) => (sum((q.prompt.tables?.[0]?.rows ?? []).map((r) => Number(r[1]))) / (grab(q, /takes (\d+) working/) * 480)) * 100,
 });
 
-const HOURS: OptionFormat = { dp: 1, text: (n) => `${n.toFixed(1)} hours`, roundingNote: 'Times in the options are rounded to one decimal place.' };
+const HOURS: OptionFormat = { dp: 1, text: (n) => `${toDecimals(n, 1)} hours`, roundingNote: 'Times in the options are rounded to one decimal place.' };
 const triage = figureTemplate({
   id: 'S13.average-time-after-redesign',
   conceptId: 'c5',
@@ -246,9 +247,9 @@ const triage = figureTemplate({
       hints: ['Out of 100 cases, how many are plain and how many are difficult?'],
       working: [
         { title: '100 cases', text: `${plain} × ${quick} + ${100 - plain} × ${slow} = ${plain * quick} + ${(100 - plain) * slow} = ${plain * quick + (100 - plain) * slow} hours` },
-        { title: 'Average', text: `${plain * quick + (100 - plain) * slow} ÷ 100 = ${answer.toFixed(1)} hours` },
+        { title: 'Average', text: `${plain * quick + (100 - plain) * slow} ÷ 100 = ${toDecimals(answer, 1)} hours` },
       ],
-      explanation: `The average falls from ${old} to ${answer.toFixed(1)} hours, as the many plain cases no longer follow the path of the few difficult ones.`,
+      explanation: `The average falls from ${old} to ${toDecimals(answer, 1)} hours, as the many plain cases no longer follow the path of the few difficult ones.`,
       answer,
       errors: [
         err((quick + slow) / 2, 'Took the plain average of the two times.', 'Plain cases are far more frequent, so their time has more weight.', true),

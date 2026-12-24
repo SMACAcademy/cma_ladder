@@ -3,7 +3,7 @@ import { lineCapacity, type Stage } from '@/engine/operations/capacity';
 import type { Rng } from '@/generators/rng';
 import { pickWorks } from '@/generators/T/T03.shared';
 import type { DeskSheet } from '../types';
-import { count, drawUntil, grab, percentCheck, printedColumn, rupeeCheck, unitCheck } from './T02.kit';
+import { count, drawUntil, grab, percentCheck, plainCheck, printedColumn, rupeeCheck, unitCheck } from './T02.kit';
 import { agrees, clean, inr, step, unitsFor } from './kit';
 
 function build(rng: Rng): DeskSheet | null {
@@ -37,11 +37,11 @@ function build(rng: Rng): DeskSheet | null {
     },
     conventions: ['Utilisation = output ÷ design capacity. Efficiency = output ÷ effective capacity.', 'All stages stand still in the same hours.'],
     checkpoints: [
-      unitCheck('line', 'Units an hour of the whole line today', capacity, 'Machines × units an hour for each stage. Which stage does least?'),
+      plainCheck('line', 'Units an hour of the whole line today', capacity, 'Machines × units an hour for each stage. Which stage does least?'),
       unitCheck('effective', 'Effective capacity of the line in a day', effective, 'Only the hours count in which the line can run.', (o) => (o.line ?? 0) * run),
       percentCheck('use', 'Utilisation yesterday', u, 'Compare with all hours in which the works is open.', (o) => (100 * output) / ((o.line ?? 0) * hours)),
       percentCheck('eff', 'Efficiency yesterday', e, 'Compare with the effective capacity.', (o) => (100 * output) / (o.effective ?? 1)),
-      unitCheck('wider', 'Units an hour of the line with the hired machine', next, 'Look at all four stages again.'),
+      plainCheck('wider', 'Units an hour of the line with the hired machine', next, 'Look at all four stages again.'),
       rupeeCheck('gain', 'Extra profit a day', gain, 'Extra units of a day × contribution, less the hire.', (o) => ((o.wider ?? 0) - (o.line ?? 0)) * run * c - cost),
     ],
     answer: [

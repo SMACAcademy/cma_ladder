@@ -3,6 +3,7 @@
  * differs from marginal cost, extra revenue against extra cost, rework and a change of material, the two
  * systems over several years, rates that change, and which system serves which purpose.
  */
+import { toDecimals } from '@/engine/math/round';
 import { yearsBothWays } from '@/engine/costing/twoSystems';
 import { formatRupees as r } from '@/engine/math/money';
 import { cardsLevel, definePack, lessonLevel, questionLevel } from '../pack';
@@ -94,7 +95,7 @@ const bars = (() => {
   const base = 210;
   const high = (p: number) => (p / 100_000) * 12;
   const label = (x: number, y: number, text: string) => `<text x="${x}" y="${y}" text-anchor="middle">${text}</text>`;
-  const lakh = (p: number) => String(Number((p / 100_000).toFixed(1)));
+  const lakh = (p: number) => String(Number(toDecimals(p / 100_000, 1)));
   const year = (y: { marginal: number; absorption: number }, i: number) => {
     const x = 45 + i * 105;
     return [

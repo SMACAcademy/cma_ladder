@@ -1,4 +1,5 @@
 /** S17 templates, first half: social media and influencers (c1), email and mobile (c2), content and the journey of the buyer (c3), search (c4), affiliates (c5). */
+import { toDecimals } from '@/engine/math/round';
 import { table } from '@/content/rich';
 import type { Template } from '../api';
 import { COUNT, RUPEES, count, figureTemplate, rupees, val } from '../C/costing.shared';
@@ -258,7 +259,7 @@ const bid = figureTemplate({
       hints: ['Take 100 clicks. How many orders are kept?', 'What do these bring in before advertising?'],
       working: [
         { title: 'Orders from 100 clicks', text: `${conv}, as ${conv} visitors in 100 order` },
-        { title: 'Of these, kept', text: `${conv} × ${100 - back}% = ${Number(((conv * (100 - back)) / 100).toFixed(2))}` },
+        { title: 'Of these, kept', text: `${conv} × ${100 - back}% = ${Number(toDecimals((conv * (100 - back)) / 100, 2))}` },
         { title: 'Contribution from 100 clicks', text: `× ${rupees(margin)} = ${rupees(answer * 100)}` },
         { title: 'For one click', text: rupees(answer) },
       ],

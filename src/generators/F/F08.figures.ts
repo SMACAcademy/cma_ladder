@@ -1,4 +1,5 @@
 /** F08 templates with figures: treasury bills, call money, repo, certificates of deposit, bills of exchange and Government bonds, always with the day count stated. */
+import { toDecimals } from '@/engine/math/round';
 import { table } from '@/content/rich';
 import type { Template } from '../api';
 import { COUNT, PERCENT, RUPEES, amounts, computedTextTemplate, count, err, figureTemplate, grab, percents, pickCompany, readNumber, rupees, twoMarks } from './F03.shared';
@@ -17,18 +18,18 @@ const billYield = figureTemplate({
   format: PERCENT,
   build(rng) {
     const days = rng.pick([91, 91, 182]);
-    const price = Number(today(100, rng.int(48, 78) / 10, days).toFixed(2));
-    const gain = Number((100 - price).toFixed(2));
+    const price = Number(toDecimals(today(100, rng.int(48, 78) / 10, days), 2));
+    const gain = Number(toDecimals(100 - price, 2));
     const answer = (gain / price) * (365 / days) * 100;
     return {
-      text: `A treasury bill of ${days} days is sold at ₹ ${price.toFixed(2)} for each ₹ 100 of face value. What is its yield a year?`,
+      text: `A treasury bill of ${days} days is sold at ₹ ${toDecimals(price, 2)} for each ₹ 100 of face value. What is its yield a year?`,
       conventions: [`${YEAR} The yield is a simple yearly rate on the price paid.`],
       hints: ['What does the buyer gain, on which sum, and in how many days?'],
       working: [
-        { title: 'Gain', text: `₹ 100 − ₹ ${price.toFixed(2)} = ₹ ${gain.toFixed(2)}` },
-        { title: 'Yield', text: `${gain.toFixed(2)} ÷ ${price.toFixed(2)} × 365 ÷ ${days} = ${answer.toFixed(2)}%` },
+        { title: 'Gain', text: `₹ 100 − ₹ ${toDecimals(price, 2)} = ₹ ${toDecimals(gain, 2)}` },
+        { title: 'Yield', text: `${toDecimals(gain, 2)} ÷ ${toDecimals(price, 2)} × 365 ÷ ${days} = ${toDecimals(answer, 2)}%` },
       ],
-      explanation: `The buyer pays ₹ ${price.toFixed(2)} and not ₹ 100, so the gain is set against the price: ${answer.toFixed(2)}%.`,
+      explanation: `The buyer pays ₹ ${toDecimals(price, 2)} and not ₹ 100, so the gain is set against the price: ${toDecimals(answer, 2)}%.`,
       answer,
       errors: [
         err(gain * (365 / days), 'Set the gain against the face value.', 'This is the discount rate. The buyer has laid out only the price.', true),
@@ -93,10 +94,10 @@ const coupon = figureTemplate({
     const answer = pay(rate) / 2;
     if (price === 100 || !Number.isInteger(answer)) return null;
     return {
-      text: `Meera holds Government of India bonds with a face value of ${rupees(face)} and a coupon of ${rate.toFixed(2)}% a year, paid every half-year. They were bought at ₹ ${price} for each ₹ 100. How much interest comes in on the next coupon date?`,
+      text: `Meera holds Government of India bonds with a face value of ${rupees(face)} and a coupon of ${toDecimals(rate, 2)}% a year, paid every half-year. They were bought at ₹ ${price} for each ₹ 100. How much interest comes in on the next coupon date?`,
       hints: ['On which sum is the coupon worked out, and for how long?'],
       working: [
-        { title: 'A year', text: `${rupees(face)} × ${rate.toFixed(2)}% = ${rupees(pay(rate))}` },
+        { title: 'A year', text: `${rupees(face)} × ${toDecimals(rate, 2)}% = ${rupees(pay(rate))}` },
         { title: 'Half a year', text: `${rupees(pay(rate))} ÷ 2 = ${rupees(answer)}` },
       ],
       explanation: `The coupon is worked out on the face value, whatever was paid for the bond: ${rupees(answer)} each half-year.`,
@@ -128,8 +129,8 @@ const billPrice = figureTemplate({
       conventions: [`${YEAR} The yield is a simple yearly rate on the price paid. ${NEAREST}`],
       hints: ['The price and the yield on it for the days must add up to the face value.'],
       working: [
-        { title: 'Growth in the time', text: `1 + ${y}% × ${days} ÷ 365 = ${(1 + share).toFixed(6)}` },
-        { title: 'Price', text: `${rupees(face)} ÷ ${(1 + share).toFixed(6)} = ${rupees(answer)}` },
+        { title: 'Growth in the time', text: `1 + ${y}% × ${days} ÷ 365 = ${toDecimals(1 + share, 6)}` },
+        { title: 'Price', text: `${rupees(face)} ÷ ${toDecimals(1 + share, 6)} = ${rupees(answer)}` },
       ],
       explanation: `At ${rupees(answer)} the gain up to the face value is just ${y}% a year on the money laid out. A higher price would mean a lower yield.`,
       answer,
@@ -157,14 +158,14 @@ const repoRate = figureTemplate({
     const answer = ((back - cash) / cash) * (365 / days) * 100;
     if (Math.abs(bond - r) < 0.2) return null;
     return {
-      text: `A bank sells Government bonds for ${rupees(cash)} and agrees to buy them back after ${days} days for ${rupees(back)}. The bonds carry a coupon of ${bond.toFixed(1)}%. What is the **repo rate**?`,
+      text: `A bank sells Government bonds for ${rupees(cash)} and agrees to buy them back after ${days} days for ${rupees(back)}. The bonds carry a coupon of ${toDecimals(bond, 1)}%. What is the **repo rate**?`,
       conventions: [YEAR],
       hints: ['What does the bank pay for the use of the money?'],
       working: [
         { title: 'Interest', text: `${rupees(back)} − ${rupees(cash)} = ${rupees(back - cash)}` },
-        { title: 'Rate', text: `${rupees(back - cash)} ÷ ${rupees(cash)} × 365 ÷ ${days} = ${answer.toFixed(2)}%` },
+        { title: 'Rate', text: `${rupees(back - cash)} ÷ ${rupees(cash)} × 365 ÷ ${days} = ${toDecimals(answer, 2)}%` },
       ],
-      explanation: `Sale and purchase together are a loan against security. Its price is the difference between the two sums: ${answer.toFixed(2)}% a year.`,
+      explanation: `Sale and purchase together are a loan against security. Its price is the difference between the two sums: ${toDecimals(answer, 2)}% a year.`,
       answer,
       errors: [
         err(bond, 'Took the coupon of the bonds.', 'The coupon goes to the owner of the bonds. The repo has a rate of its own.', true),
@@ -272,18 +273,18 @@ const held = figureTemplate({
     const gone = rng.pick([60, 73, 91, 120, 146]);
     const now = y + rng.pick([-1, -0.75, -0.5, 0.5, 0.75, 1]);
     const left = days - gone;
-    const [p0, p1] = [today(100, y, days), today(100, now, left)].map((x) => Number(x.toFixed(4))) as [number, number];
+    const [p0, p1] = [today(100, y, days), today(100, now, left)].map((x) => Number(toDecimals(x, 4))) as [number, number];
     const answer = ((p1 - p0) / p0) * (365 / gone) * 100;
     if (left === gone || answer < 1) return null;
     return {
-      text: `A fund buys a treasury bill of ${days} days at ₹ ${p0.toFixed(4)} for each ₹ 100, a yield of ${y}% a year. After ${gone} days it needs cash and sells the bill. Buyers now want a yield of ${now}% a year. What return a year has the fund earned?`,
+      text: `A fund buys a treasury bill of ${days} days at ₹ ${toDecimals(p0, 4)} for each ₹ 100, a yield of ${y}% a year. After ${gone} days it needs cash and sells the bill. Buyers now want a yield of ${now}% a year. What return a year has the fund earned?`,
       conventions: [`${YEAR} All rates are simple. Work out the price of the sale to four decimal places.`],
       hints: ['Find the price at which the bill is sold.', 'Then set the gain against the price paid, for the days held.'],
       working: [
-        { title: 'Price of the sale', text: `100 ÷ (1 + ${now}% × ${left} ÷ 365) = ₹ ${p1.toFixed(4)}` },
-        { title: 'Return', text: `(${p1.toFixed(4)} − ${p0.toFixed(4)}) ÷ ${p0.toFixed(4)} × 365 ÷ ${gone} = ${answer.toFixed(2)}%` },
+        { title: 'Price of the sale', text: `100 ÷ (1 + ${now}% × ${left} ÷ 365) = ₹ ${toDecimals(p1, 4)}` },
+        { title: 'Return', text: `(${toDecimals(p1, 4)} − ${toDecimals(p0, 4)}) ÷ ${toDecimals(p0, 4)} × 365 ÷ ${gone} = ${toDecimals(answer, 2)}%` },
       ],
-      explanation: `${now > y ? 'Yields have gone up, so the bill fetched less and the fund earned less' : 'Yields have gone down, so the bill fetched more and the fund earned more'} than ${y}%: ${answer.toFixed(2)}% a year. The first yield is sure only for those who hold to the end.`,
+      explanation: `${now > y ? 'Yields have gone up, so the bill fetched less and the fund earned less' : 'Yields have gone down, so the bill fetched more and the fund earned more'} than ${y}%: ${toDecimals(answer, 2)}% a year. The first yield is sure only for those who hold to the end.`,
       answer,
       errors: [
         err(y, 'Gave the yield of the day of purchase.', 'It is earned only if the bill is held to the end.', true),
@@ -297,7 +298,7 @@ const held = figureTemplate({
   check: (q) => {
     const [days, gone] = [grab(q, /bill of (\d+) days/), grab(q, /After (\d+) days/)];
     const p0 = grab(q, /at ₹ ([\d.]+) for/);
-    const p1 = Number((100 / (1 + ((percents(q)[1] as number) * (days - gone)) / 36_500)).toFixed(4));
+    const p1 = Number(toDecimals(100 / (1 + ((percents(q)[1] as number) * (days - gone)) / 36_500), 4));
     return (p1 / p0 - 1) * (36_500 / gone);
   },
 });
@@ -318,7 +319,7 @@ const auction = figureTemplate({
     const answer = c * part;
     if (c === d || !Number.isInteger(answer) || !Number.isInteger(offer) || answer * 2 === offer - a - b) return null;
     const order = rng.shuffle([0, 1, 2, 3, 4]);
-    const bid = (i: number) => (base + (steps[i] as number) / 100).toFixed(2);
+    const bid = (i: number) => toDecimals(base + (steps[i] as number) / 100, 2);
     return {
       text: `The Reserve Bank offers treasury bills of ₹ ${count(offer)} crore by auction. Bidders state the yield that they want. How much, in ₹ crore, is allotted to **Fund R**?`,
       tables: [table(['Bidder', 'Yield asked', 'Amount (₹ crore)'], order.map((i) => [NAMES[i] as string, `${bid(i)}%`, count(asked[i] as number)]))],
@@ -405,10 +406,10 @@ const rolled = figureTemplate({
       conventions: [YEAR],
       hints: ['How much is earned in each period, and how many periods are in the year?'],
       working: [
-        { title: 'Each time', text: `${r}% × ${days} ÷ 365 = ${each.toFixed(3)}%` },
-        { title: 'In the year', text: `(1 + ${(each / 100).toFixed(5)}) ^ ${times} − 1 = ${answer.toFixed(2)}%` },
+        { title: 'Each time', text: `${r}% × ${days} ÷ 365 = ${toDecimals(each, 3)}%` },
+        { title: 'In the year', text: `(1 + ${toDecimals(each / 100, 5)}) ^ ${times} − 1 = ${toDecimals(answer, 2)}%` },
       ],
-      explanation: `The interest of each period earns interest in the next, so the year brings ${answer.toFixed(2)}% and not ${r}%. It is not certain, as the rate for the next certificate may be lower.`,
+      explanation: `The interest of each period earns interest in the next, so the year brings ${toDecimals(answer, 2)}% and not ${r}%. It is not certain, as the rate for the next certificate may be lower.`,
       answer,
       errors: [
         err(r, 'Left out the interest on interest.', 'What has been earned is placed again each time.', true),

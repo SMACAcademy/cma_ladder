@@ -1,4 +1,5 @@
 /** D01 templates, second half: digitisation and its phases (c6), from data to a decision (c7) and what good information makes possible (c8). */
+import { toDecimals } from '@/engine/math/round';
 import { table } from '@/content/rich';
 import type { Template } from '../api';
 import {
@@ -116,7 +117,7 @@ const sample = figureTemplate({
       conventions: ['Take the share found in the sample as the share in the whole lot.'],
       hints: ['How many of all the scans are likely to be unreadable at first?', `If ${cured}% are cured, what share is not?`],
       working: [
-        { title: 'Share in the sample', text: `${bad} ÷ ${n} = ${Number(((bad / n) * 100).toFixed(2))}%` },
+        { title: 'Share in the sample', text: `${bad} ÷ ${n} = ${Number(toDecimals((bad / n) * 100, 2))}%` },
         { title: 'Unreadable in the whole lot', text: `${count(lot)} × ${bad} ÷ ${n} = ${count(all)}` },
         { title: 'Not cured by a second scan', text: `${count(all)} × ${100 - cured}% = ${count(left)}` },
       ],

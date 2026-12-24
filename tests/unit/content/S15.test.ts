@@ -1,3 +1,4 @@
+import { toDecimals } from '@/engine/math/round';
 import { describe } from 'vitest';
 import { LAYER_NOTES } from '@/content/S/S15.drawing';
 import { pack } from '@/content/S/S15.pack';
@@ -21,7 +22,7 @@ describe('S15 digital transformation: templates', () => {
       'S15.cost-of-one-digital-deed': (q) => {
         const n = num(/number is ([\d,]+)\./.exec(q.prompt.text)![1]!) * num(/grows to (\d+) times/.exec(q.prompt.text)![1]!);
         const [system, each] = q.prompt.tables![0]!.rows.map((r) => num(r[1]!));
-        return `₹ ${((system! + n * each!) / n).toFixed(2)}`;
+        return `₹ ${toDecimals((system! + n * each!) / n, 2)}`;
       },
       // Try numbers in steps of 500 until the digital way is no dearer.
       'S15.from-when-the-digital-way-pays': (q) => {

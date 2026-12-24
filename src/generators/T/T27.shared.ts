@@ -1,4 +1,5 @@
 /** T27 shared pieces: works with machines that break down, records of breakdowns, and services on fixed dates. */
+import { toDecimals } from '@/engine/math/round';
 import type { Table } from '@/content/types';
 import { table } from '@/content/rich';
 import { formatRupees } from '@/engine/math/money';
@@ -24,9 +25,9 @@ const SHOPS: Shop[] = [
 ];
 export const pickShop = (rng: Rng): Shop => rng.pick(SHOPS);
 
-export const DEC2: OptionFormat = { dp: 2, text: (n) => n.toFixed(2), roundingNote: 'Figures in the options are rounded to two decimal places.' };
-export const DEC1: OptionFormat = { dp: 1, text: (n) => n.toFixed(1), roundingNote: 'Figures in the options are rounded to one decimal place.' };
-export const PCT1: OptionFormat = { dp: 1, text: (n) => `${n.toFixed(1)}%`, roundingNote: 'Rates in the options are rounded to one decimal place.' };
+export const DEC2: OptionFormat = { dp: 2, text: (n) => toDecimals(n, 2), roundingNote: 'Figures in the options are rounded to two decimal places.' };
+export const DEC1: OptionFormat = { dp: 1, text: (n) => toDecimals(n, 1), roundingNote: 'Figures in the options are rounded to one decimal place.' };
+export const PCT1: OptionFormat = { dp: 1, text: (n) => `${toDecimals(n, 1)}%`, roundingNote: 'Rates in the options are rounded to one decimal place.' };
 export const RUPEE: OptionFormat = { dp: 0, text: (n) => formatRupees(n), roundingNote: 'Amounts in the options are rounded to the nearest rupee.' };
 
 export interface Record0 {

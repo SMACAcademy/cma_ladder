@@ -1,4 +1,5 @@
 /** F19.d1: one project by payback, cash after payback, and the accounting rate of return on both bases. */
+import { toDecimals } from '@/engine/math/round';
 import { averageInvestment, payback, straightLine } from '@/engine/finance/investment';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
@@ -6,7 +7,7 @@ import { at, byYear, closing, grab, rupeeCheck, sum, yearColumn } from './financ
 import { agrees, clean, inr, num, pickFirm, step, unitsFor } from './kit';
 
 const ASSETS = ['a delivery fleet', 'a cold room', 'a dyeing machine', 'an X-ray unit', 'a set of game machines', 'a rice mill'] as const;
-const pct = (x: number): string => `${x.toFixed(2)}%`;
+const pct = (x: number): string => `${toDecimals(x, 2)}%`;
 
 function build(rng: Rng): DeskSheet | null {
   const firm = pickFirm(rng);
@@ -52,15 +53,15 @@ function build(rng: Rng): DeskSheet | null {
       { text: `**(a) Profits and cash flows**\nDepreciation = (${inr(cost)} − ${inr(scrap)}) ÷ 5 = ${inr(dep)} a year.`, tables: [
         closing(byYear([['Cash profit (₹)', cash], ['Profit before tax (₹)', cash.map((x) => x - dep)], ['Profit after tax (₹)', profits], ['Cash flow (₹)', flows], ['Running total (₹)', running]]), ['**Total**', `**${num(sum(cash))}**`, `**${num(sum(cash) - 5 * dep)}**`, `**${num(sum(profits))}**`, `**${num(sum(flows))}**`]),
       ] },
-      { text: `**(b) Payback**\nOutlay: ${inr(cost)} + ${inr(wc)} = ${inr(outlay)}.\nAfter ${full} years, ${inr(before)} is back and ${inr(outlay - before)} is missing. Year ${full + 1} brings ${inr(at(flows, full))}.\n${full} + ${num(outlay - before)} ÷ ${num(at(flows, full))} = **${years.toFixed(2)} years**.\nCash after payback: ${inr(sum(flows))} + ${inr(scrap)} + ${inr(wc)} − ${inr(outlay)} = **${inr(after)}**.` },
+      { text: `**(b) Payback**\nOutlay: ${inr(cost)} + ${inr(wc)} = ${inr(outlay)}.\nAfter ${full} years, ${inr(before)} is back and ${inr(outlay - before)} is missing. Year ${full + 1} brings ${inr(at(flows, full))}.\n${full} + ${num(outlay - before)} ÷ ${num(at(flows, full))} = **${toDecimals(years, 2)} years**.\nCash after payback: ${inr(sum(flows))} + ${inr(scrap)} + ${inr(wc)} − ${inr(outlay)} = **${inr(after)}**.` },
       { text: `**(c) Accounting rate of return**\nAverage profit after tax: ${inr(sum(profits))} ÷ 5 = ${inr(mean)}.\nOn the initial investment: ${inr(mean)} ÷ ${inr(outlay)} = **${pct(first)}**.\nAverage investment: (${inr(cost)} + ${inr(scrap)}) ÷ 2 + ${inr(wc)} = ${inr(base)}.\nOn the average investment: ${inr(mean)} ÷ ${inr(base)} = **${pct(average)}**.` },
-      { text: `**(d) The two tests**\n- Payback of ${years.toFixed(2)} years is ${inTime ? 'within' : 'beyond'} the limit of ${limit} years.\n- A return of ${pct(average)} on the average investment is ${enough ? 'above' : 'below'} the target of ${target}%.\nSo the project ${inTime && enough ? 'passes both tests' : inTime || enough ? `passes only the test of ${inTime ? 'payback' : 'return'}, and the firm’s rule turns it down` : 'fails both tests'}.\nPayback leaves out what comes later. The accounting rate uses profit and hides its timing. Neither discounts, so the firm should look at the net present value before it decides.` },
+      { text: `**(d) The two tests**\n- Payback of ${toDecimals(years, 2)} years is ${inTime ? 'within' : 'beyond'} the limit of ${limit} years.\n- A return of ${pct(average)} on the average investment is ${enough ? 'above' : 'below'} the target of ${target}%.\nSo the project ${inTime && enough ? 'passes both tests' : inTime || enough ? `passes only the test of ${inTime ? 'payback' : 'return'}, and the firm’s rule turns it down` : 'fails both tests'}.\nPayback leaves out what comes later. The accounting rate uses profit and hides its timing. Neither discounts, so the firm should look at the net present value before it decides.` },
     ],
     guide: [
       step(0.5, `Depreciation of ${inr(dep)} a year`),
       step(1, 'Profit after tax of each year'),
       step(0.5, 'Depreciation added back to reach the cash flows'),
-      step(1, `Payback of ${years.toFixed(2)} years on an outlay of ${inr(outlay)}`),
+      step(1, `Payback of ${toDecimals(years, 2)} years on an outlay of ${inr(outlay)}`),
       step(0.5, `Cash after payback of ${inr(after)}`),
       step(0.5, `Average yearly profit of ${inr(mean)}`),
       step(0.5, `Rate of ${pct(first)} on the initial investment`),

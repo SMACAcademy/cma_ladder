@@ -1,4 +1,5 @@
 /** Shared by the topics on banks (A78, A79): names of banks, figures in lakhs, and the provision rates as a line under a question. */
+import { toDecimals } from '@/engine/math/round';
 import type { Table } from '@/content/types';
 import { table } from '@/content/rich';
 import type { Rng } from '../rng';
@@ -8,12 +9,12 @@ const BANKS = ['Navkiran Bank Ltd', 'Setubandh Bank Ltd', 'Dhruvtara Bank Ltd', 
 export const pickBank = (rng: Rng): string => rng.pick(BANKS);
 
 /** '1,240' for a figure whose unit the question names. */
-export const lk = (n: number): string => (Number.isInteger(n) ? count(n) : count(Math.trunc(n)) + (Math.abs(n) % 1).toFixed(2).slice(1));
+export const lk = (n: number): string => (Number.isInteger(n) ? count(n) : count(Math.trunc(n)) + toDecimals(Math.abs(n) % 1, 2).slice(1));
 /** '₹ 1,240 lakh' */
 export const lakh = (n: number): string => `₹ ${lk(n)} lakh`;
 
 /** Options with two decimals and no rupee sign, for figures in lakhs. */
-export const TWO_PLACES: OptionFormat = { dp: 2, text: (n) => count(Math.trunc(n)) + (Math.abs(n) % 1).toFixed(2).slice(1), roundingNote: 'Figures in the options are rounded to two decimal places.' };
+export const TWO_PLACES: OptionFormat = { dp: 2, text: (n) => count(Math.trunc(n)) + toDecimals(Math.abs(n) % 1, 2).slice(1), roundingNote: 'Figures in the options are rounded to two decimal places.' };
 
 /** A list of labels with one or more columns of figures in lakhs of rupees. */
 export const lakhs = (rows: readonly (readonly [string, ...number[]])[], heads: readonly string[] = ['₹ lakh'], first = 'Particulars', caption?: string): Table =>

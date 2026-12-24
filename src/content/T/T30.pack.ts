@@ -2,6 +2,7 @@
  * T30 Stock when demand varies: the topic pack. What a stock is for, use over several days, the reorder point,
  * chance and share served, two ways of ordering, the order at a review, falling prices, and goods bought only once.
  */
+import { toDecimals } from '@/engine/math/round';
 import { bestLot, bestPurchase, costOfLot, criticalRatio, expectedLoss, expectedProfit, priceBands, reorderPoint, shortageAt, upTo } from '@/engine/operations/stockpoints';
 import { formatRupees } from '@/engine/math/money';
 import { cardMaker, handWritten, hwIds, lessonChecks, type WrittenQuestion } from '../C/costing.helpers';
@@ -133,7 +134,7 @@ const lesson: LessonBlock[] = [
       '',
       'The picture below shows all possible waits. With no safety stock, half of them would end in a shortage.',
       '',
-      `**Chance is not share.** 95% counts waits without a shortage. The share of the **demand** served from stock is higher, as only the last few units are missing in a bad wait. If a question gives the units short in a cycle, the share is 1 − units short ÷ units of the cycle. Here, about ${SHORT.toFixed(1)} lanterns are short on average. With lots of 900, more than 99.8% of the demand is served.`,
+      `**Chance is not share.** 95% counts waits without a shortage. The share of the **demand** served from stock is higher, as only the last few units are missing in a bad wait. If a question gives the units short in a cycle, the share is 1 − units short ÷ units of the cycle. Here, about ${toDecimals(SHORT, 1)} lanterns are short on average. With lots of 900, more than 99.8% of the demand is served.`,
       '',
       'Some questions ask for “98% of the demand from stock”, but give only z and no units short. Then z = 2.05 is meant. Use it, and write that you take the 98% as the chance of not running out.',
     ].join('\n'),

@@ -1,3 +1,4 @@
+import { toDecimals } from '@/engine/math/round';
 import { describe, expect, it } from 'vitest';
 import { BEFORE, COSTS, NOW, RETURNS, SALES, pack } from '@/content/T/T22.pack';
 import { templates } from '@/generators/T/T22';
@@ -23,7 +24,7 @@ describe('T22 topic pack', () => {
   it('the figures of the hand-written questions hold', () => {
     const c = [30, 45, 60, 75];
     const all = c.reduce((a, b) => a + b, 0);
-    expect([135, 75, 180, 60].map((x) => ((100 * x) / all).toFixed(1))).toEqual(['64.3', '35.7', '85.7', '28.6']);
+    expect([135, 75, 180, 60].map((x) => toDecimals((100 * x) / all, 1))).toEqual(['64.3', '35.7', '85.7', '28.6']);
   });
 
   it('says which version to name in an exam, and what became of the eighth principle', () => {

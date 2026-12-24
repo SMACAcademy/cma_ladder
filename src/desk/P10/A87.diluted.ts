@@ -1,4 +1,5 @@
 /** A87.d3: from profit after tax to diluted earnings per share, with options, debentures issued in the year and preference shares, tested in order. */
+import { toDecimals } from '@/engine/math/round';
 import { dilution } from '@/engine/accounting/earningsPerShare';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
@@ -44,7 +45,7 @@ function attempt(rng: Rng, withPref: boolean): DeskSheet | null {
   if (!clean(exercise, free, net, dShares, earn, profit) || d.steps[2]!.id !== 'pref' || !d.steps[1]!.dilutive || last.dilutive !== withPref || Math.abs(d.diluted - goal) > 1e-9) return null;
   const basic = earn / n;
   if (Math.abs(last.perShare - d.steps[1]!.eps) < 0.2 || (!withPref && last.perShare >= basic) || market < 4 * basic) return null;
-  const p = (x: number) => x.toFixed(2);
+  const p = (x: number) => toDecimals(x, 2);
   const who = pickCompany(rng);
   const mid = d.steps[1]!;
   return {

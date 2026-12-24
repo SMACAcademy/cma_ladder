@@ -1,11 +1,12 @@
 /** F10.d2: what six deals do to the current ratio and the quick ratio, one by one and together. */
+import { toDecimals } from '@/engine/math/round';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
 import { agrees, figure, given, grab, inr, num, pickFirm, rupeeCheck, signed, statement, step, unitsFor } from './F10.kit';
 
 type Deal = readonly [text: string, stock: number, quick: number, owed: number];
 const way = (d: number) => (Math.abs(d) < 1e-12 ? 'No change' : d > 0 ? 'Rises' : 'Falls');
-const x2 = (n: number) => n.toFixed(2);
+const x2 = (n: number) => toDecimals(n, 2);
 const RE = [/Suppliers are paid ₹ ([\d,]+)/, /Goods costing ₹ ([\d,]+) are bought/, /Debtors pay ₹ ([\d,]+)/, /for ₹ ([\d,]+) in cash\. Their cost was ₹ ([\d,]+)/, /A machine is bought for ₹ ([\d,]+)/, /new five-year loan of ₹ ([\d,]+)/] as const;
 
 function build(rng: Rng): DeskSheet | null {

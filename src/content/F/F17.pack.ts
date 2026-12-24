@@ -2,6 +2,7 @@
  * F17 Weighted average and marginal cost of capital: the topic pack. One company is averaged at book and at market
  * values, and then raises new money past two break points.
  */
+import { toDecimals } from '@/engine/math/round';
 import { averageCost, breakPoint } from '@/engine/finance/capital';
 import { cardMaker, handWritten, hwIds, lessonChecks, type WrittenQuestion } from '../C/costing.helpers';
 import { cardsLevel, definePack, lessonLevel, questionLevel } from '../pack';
@@ -38,7 +39,7 @@ export const FIGURES = {
   bands: [mix(NEW.costs.d1, NEW.costs.e1), mix(NEW.costs.d1, NEW.costs.e2), mix(NEW.costs.d2, NEW.costs.e2)],
 } as const;
 const F = FIGURES;
-const two = (x: number) => `${x.toFixed(2)}%`;
+const two = (x: number) => `${toDecimals(x, 2)}%`;
 const total = (k: 'book' | 'market') => FUNDS.reduce((s, f) => s + f[k], 0);
 const yearly = (k: 'book' | 'market') => FUNDS.reduce((s, f) => s + (f[k] * f.cost) / 100, 0);
 
@@ -109,8 +110,8 @@ const lesson: LessonBlock[] = [
       caption: 'Sona Cables Ltd (₹ lakh)',
       head: ['Source', 'Cost', 'Book value', 'Yearly cost', 'Market value', 'Yearly cost at market'],
       rows: [
-        ...FUNDS.map((f) => [f.name, `${f.cost}%`, String(f.book), ((f.book * f.cost) / 100).toFixed(1), String(f.market), ((f.market * f.cost) / 100).toFixed(1)]),
-        ['Total', '—', String(total('book')), yearly('book').toFixed(1), String(total('market')), yearly('market').toFixed(1)],
+        ...FUNDS.map((f) => [f.name, `${f.cost}%`, String(f.book), toDecimals((f.book * f.cost) / 100, 1), String(f.market), toDecimals((f.market * f.cost) / 100, 1)]),
+        ['Total', '—', String(total('book')), toDecimals(yearly('book'), 1), String(total('market')), toDecimals(yearly('market'), 1)],
       ],
     },
   },

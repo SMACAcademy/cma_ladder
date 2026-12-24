@@ -2,6 +2,7 @@
  * D07 Data analysis and data mining: the topic pack, a theory topic with small figures. The steps of analytics and what it
  * brings, the four steps of data mining, association rules, trees, networks, nearest neighbours, and uses in finance.
  */
+import { toDecimals } from '@/engine/math/round';
 import { cardMaker, handWritten, hwIds, lessonChecks, type WrittenQuestion } from '../C/costing.helpers';
 import { cardsLevel, definePack, lessonLevel, questionLevel } from '../pack';
 import type { Concept, LessonBlock, Question } from '../types';
@@ -124,8 +125,8 @@ const lesson: LessonBlock[] = [
       caption: 'Two rules compared',
       head: ['Rule', 'Support', 'Confidence', 'Lift'],
       rows: [
-        ['Tea, then biscuits', `${support}%`, `${confidence}%`, lift.toFixed(2)],
-        ['Tea, then a bag', `${(100 * BILLS.teaAndBag) / BILLS.all}%`, `${bagConfidence}%`, bagLift.toFixed(2)],
+        ['Tea, then biscuits', `${support}%`, `${confidence}%`, toDecimals(lift, 2)],
+        ['Tea, then a bag', `${(100 * BILLS.teaAndBag) / BILLS.all}%`, `${bagConfidence}%`, toDecimals(bagLift, 2)],
       ],
     },
   },

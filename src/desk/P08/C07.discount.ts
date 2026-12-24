@@ -1,4 +1,5 @@
 /** C07.d2: the economic lot against a supplier's offer of a discount on bigger lots. */
+import { toDecimals } from '@/engine/math/round';
 import { eoq, planCost } from '@/engine/costing/material';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
@@ -44,7 +45,7 @@ function build(rng: Rng): DeskSheet | null {
   if (gain > 0 && rng.next() < 0.5) return null;
   const accept = gain > 0;
   const [firm, part] = [pickFirm(rng), rng.pick(PARTS)];
-  const price2 = net % 1 === 0 ? inr(net) : `₹ ${net.toFixed(2)}`;
+  const price2 = net % 1 === 0 ? inr(net) : `₹ ${toDecimals(net, 2)}`;
   const time = 12 / offerOrders;
 
   return {

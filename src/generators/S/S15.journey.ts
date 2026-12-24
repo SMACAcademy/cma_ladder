@@ -1,4 +1,5 @@
 /** S15 templates, second half: elements of a digital strategy (c5), sources of advantage in figures (c6), the journey (c7). */
+import { toDecimals } from '@/engine/math/round';
 import { table } from '@/content/rich';
 import type { Template } from '../api';
 import { COUNT, figureTemplate, rupees, val, type OptionFormat } from '../C/costing.shared';
@@ -78,7 +79,7 @@ const UNITS = [
   { what: 'a clinic', deed: 'appointment', old: 'at the desk', now: 'by app' },
   { what: 'a ticket office', deed: 'ticket', old: 'at the window', now: 'online' },
 ] as const;
-const UNIT_COST: OptionFormat = { dp: 2, text: (n) => `₹ ${n.toFixed(2)}`, roundingNote: 'Amounts in the options are rounded to two decimal places.' };
+const UNIT_COST: OptionFormat = { dp: 2, text: (n) => `₹ ${toDecimals(n, 2)}`, roundingNote: 'Amounts in the options are rounded to two decimal places.' };
 const unitCost = figureTemplate({
   id: 'S15.cost-of-one-digital-deed',
   conceptId: 'c6',
@@ -101,10 +102,10 @@ const unitCost = figureTemplate({
       hints: ['Spread the cost of the system over the larger number.', 'The further cost arises each time.'],
       working: [
         { title: 'Number in the second year', text: `${before.toLocaleString('en-IN')} × ${times} = ${after.toLocaleString('en-IN')}` },
-        { title: 'System cost for each', text: `${rupees(fixed)} ÷ ${after.toLocaleString('en-IN')} = ₹ ${(fixed / after).toFixed(2)}` },
-        { title: 'Cost of one', text: `₹ ${(fixed / after).toFixed(2)} + ₹ ${each} = ₹ ${answer.toFixed(2)}` },
+        { title: 'System cost for each', text: `${rupees(fixed)} ÷ ${after.toLocaleString('en-IN')} = ₹ ${toDecimals(fixed / after, 2)}` },
+        { title: 'Cost of one', text: `₹ ${toDecimals(fixed / after, 2)} + ₹ ${each} = ₹ ${toDecimals(answer, 2)}` },
       ],
-      explanation: `In the first year it was ₹ ${first.toFixed(2)}. The larger the volume, the less each one costs: this is the advantage of scale. It never falls below ₹ ${each}, though.`,
+      explanation: `In the first year it was ₹ ${toDecimals(first, 2)}. The larger the volume, the less each one costs: this is the advantage of scale. It never falls below ₹ ${each}, though.`,
       answer,
       errors: [
         err(first / times, 'Divided the whole unit cost of the first year.', `The further cost of ₹ ${each} arises for each one and does not shrink.`, true),

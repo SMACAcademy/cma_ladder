@@ -1,4 +1,5 @@
 /** C07 shared pieces: things that are bought and stored, order-size figures that divide cleanly, and stock-level tables. */
+import { toDecimals } from '@/engine/math/round';
 import type { McqQuestion, Table } from '@/content/types';
 import { table } from '@/content/rich';
 import type { Range } from '@/engine/costing/material';
@@ -26,7 +27,7 @@ const ITEMS: Item[] = [
 ];
 export const pickItem = (rng: Rng): Item => rng.pick(ITEMS);
 
-export const TIMES: OptionFormat = { dp: 1, text: (n) => `${n.toFixed(1)} times`, roundingNote: 'Figures in the options are rounded to one decimal place.' };
+export const TIMES: OptionFormat = { dp: 1, text: (n) => `${toDecimals(n, 1)} times`, roundingNote: 'Figures in the options are rounded to one decimal place.' };
 export const DAYS: OptionFormat = { dp: 0, text: (n) => `${count(n)} days`, roundingNote: 'Figures in the options are rounded to the nearest whole number of days.' };
 
 export const EVEN_USE = 'Usage is even through the year, a new lot arrives as the last one runs out, and no safety stock is held.';

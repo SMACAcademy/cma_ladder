@@ -1,3 +1,4 @@
+import { toDecimals } from '@/engine/math/round';
 import { describe } from 'vitest';
 import { pack } from '@/content/S/S13.pack';
 import { templates } from '@/generators/S/S13';
@@ -19,12 +20,12 @@ describe('S13 business process re-engineering: templates', () => {
       'S13.share-of-time-worked': (q) => {
         const hours = q.prompt.tables![0]!.rows.reduce((a, r) => a + num(r[1]!) / 60, 0);
         const days = Number(/takes (\d+) working/.exec(q.prompt.text)![1]);
-        return `${((hours / (days * 8)) * 100).toFixed(2)}%`;
+        return `${toDecimals((hours / (days * 8)) * 100, 2)}%`;
       },
       // Start from the plain time and add the extra hours of the difficult cases.
       'S13.average-time-after-redesign': (q) => {
         const [p, d] = q.prompt.tables![0]!.rows;
-        return `${(num(p![2]!) + (num(d![1]!) / 100) * (num(d![2]!) - num(p![2]!))).toFixed(1)} hours`;
+        return `${toDecimals(num(p![2]!) + (num(d![1]!) / 100) * (num(d![2]!) - num(p![2]!)), 1)} hours`;
       },
       // Think of 100 papers of one amount: 100 checks against the excess that they find.
       'S13.amount-from-which-a-check-pays': (q) => {

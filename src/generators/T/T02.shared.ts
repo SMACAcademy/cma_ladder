@@ -1,4 +1,5 @@
 /** T02 shared pieces: sellers and their goods, option formats, tables of past demand, and readers of the printed question. */
+import { toDecimals } from '@/engine/math/round';
 import type { McqQuestion, Table } from '@/content/types';
 import { table } from '@/content/rich';
 import type { Rng } from '../rng';
@@ -29,8 +30,8 @@ const SELLERS: Seller[] = [
 export const pickSeller = (rng: Rng): Seller => rng.pick(SELLERS);
 
 export const UNITS: OptionFormat = { dp: 0, text: (n) => count(n), roundingNote: 'Figures in the options are rounded to the nearest whole number.' };
-export const ONE_PLACE: OptionFormat = { dp: 1, text: (n) => n.toFixed(1), roundingNote: 'Figures in the options are rounded to one decimal place.' };
-export const TWO_PLACES: OptionFormat = { dp: 2, text: (n) => n.toFixed(2), roundingNote: 'Figures in the options are rounded to two decimal places.' };
+export const ONE_PLACE: OptionFormat = { dp: 1, text: (n) => toDecimals(n, 1), roundingNote: 'Figures in the options are rounded to one decimal place.' };
+export const TWO_PLACES: OptionFormat = { dp: 2, text: (n) => toDecimals(n, 2), roundingNote: 'Figures in the options are rounded to two decimal places.' };
 
 const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 /** `n` months in a row that do not cross the end of the year, and the month after them. */
@@ -51,7 +52,7 @@ export const numbersIn = (s: string): number[] => [...s.matchAll(/\d[\d,]*(?:\.\
 export const plus = (xs: readonly number[]): string => xs.map((x) => count(x)).join(' + ');
 /** A signed figure as it is written in a sum: '+ 40' or '− 40'. */
 export const signed = (n: number): string => (n < 0 ? `−${count(-n)}` : `+${count(n)}`);
-export const dec = (n: number, dp = 2): string => String(Number(n.toFixed(dp)));
+export const dec = (n: number, dp = 2): string => String(Number(toDecimals(n, dp)));
 
 /** The first of up to 200 draws that is fit, so that a question rarely has to be drawn again as a whole. */
 export function drawUntil<T>(draw: () => T | null): T | null {

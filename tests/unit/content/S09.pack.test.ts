@@ -1,3 +1,4 @@
+import { toDecimals } from '@/engine/math/round';
 import { describe, expect, it } from 'vitest';
 import { pack } from '@/content/S/S09.pack';
 import { templates } from '@/generators/S/S09';
@@ -25,6 +26,6 @@ describe('S09 topic pack', () => {
     expect(0.5 * 4 + 0.3 * 2 + 0.2 * 5).toBeCloseTo(3.6);
     expect(0.5 * 4 + 0.2 * 2 + 0.3 * 5).toBeCloseTo(3.9);
     expect((610 - 500) / 500).toBeCloseTo(0.22);
-    expect([12 / 8, 8 / 12, 12 / 19, 12 / 6].map((x) => x.toFixed(2))).toEqual(['1.50', '0.67', '0.63', '2.00']);
+    expect([12 / 8, 8 / 12, 12 / 19, 12 / 6].map((x) => toDecimals(x, 2))).toEqual(['1.50', '0.67', '0.63', '2.00']);
   });
 });

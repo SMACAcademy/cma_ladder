@@ -3,6 +3,7 @@
  * away from cost, slow-moving goods, changed prices, salvage, the average clause and a second fire.
  * Each `check` works the figure again from the printed question.
  */
+import { toDecimals } from '@/engine/math/round';
 import { claimWithAverage, estimatedStock, rateAfterPriceChange } from '@/engine/accounting/insuranceClaim';
 import type { CommonError, McqQuestion } from '@/content/types';
 import type { Template } from '../api';
@@ -606,10 +607,10 @@ const newRate = figureTemplate({
       hints: ['Start from goods that sold for ₹ 100 last year.'],
       working: [
         { title: 'Last year', text: `Sold at ₹ 100, cost ₹ ${100 - r}` },
-        { title: 'This year', text: `Sold at ₹ ${100 + a}, cost ₹ ${100 - r} × ${100 + b}% = ₹ ${Number(cost.toFixed(2))}` },
-        { title: 'Rate', text: `(${100 + a} − ${Number(cost.toFixed(2))}) ÷ ${100 + a} = ${pct(answer)}` },
+        { title: 'This year', text: `Sold at ₹ ${100 + a}, cost ₹ ${100 - r} × ${100 + b}% = ₹ ${Number(toDecimals(cost, 2))}` },
+        { title: 'Rate', text: `(${100 + a} − ${Number(toDecimals(cost, 2))}) ÷ ${100 + a} = ${pct(answer)}` },
       ],
-      explanation: `The same goods now sell for ₹ ${100 + a} and cost ₹ ${Number(cost.toFixed(2))}. The profit is ${pct(answer)} of the new price.`,
+      explanation: `The same goods now sell for ₹ ${100 + a} and cost ₹ ${Number(toDecimals(cost, 2))}. The profit is ${pct(answer)} of the new price.`,
       ...(exactRate(answer) ? {} : { conventions: ['Rates in the options are rounded to two decimal places.'] }),
       answer,
       errors: [
@@ -654,7 +655,7 @@ const stockAtNewPrices = figureTemplate({
       hints: ['Two things have to be brought up to date: the opening stock and the rate of gross profit.'],
       working: [
         { title: 'Opening stock', text: `${rupees(openOld)} × ${100 + b}% = ${rupees(open)}` },
-        { title: 'Cost of sales', text: `What sold at ₹ 100 for a cost of ₹ ${100 - r} now sells at ₹ ${100 + a} for a cost of ₹ ${Number((((100 - r) * (100 + b)) / 100).toFixed(2))}. So the cost is ${rupees(cost)}` },
+        { title: 'Cost of sales', text: `What sold at ₹ 100 for a cost of ₹ ${100 - r} now sells at ₹ ${100 + a} for a cost of ₹ ${Number(toDecimals(((100 - r) * (100 + b)) / 100, 2))}. So the cost is ${rupees(cost)}` },
         { title: 'Stock', text: `${rupees(open)} + ${rupees(bought)} − ${rupees(cost)} = ${rupees(answer)}` },
       ],
       explanation: 'With cost and selling price both changed, last year’s rate and last year’s value of stock no longer fit.',

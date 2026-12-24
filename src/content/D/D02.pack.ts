@@ -3,6 +3,7 @@
  * figures mislead, false alarms and the price of doubt, five principles of data ethics, safeguards for privacy, and who
  * is who under the Digital Personal Data Protection Act, 2023 (position of December 2026).
  */
+import { toDecimals } from '@/engine/math/round';
 import { formatRupees as r } from '@/engine/math/money';
 import { cardMaker, handWritten, hwIds, lessonChecks, type WrittenQuestion } from '../C/costing.helpers';
 import { cardsLevel, definePack, lessonLevel, questionLevel } from '../pack';
@@ -101,7 +102,7 @@ const lesson: LessonBlock[] = [
       '',
       `**Frauds flagged:** ${RUN.bad} × ${RUN.caught}% = ${hits}. **Honest payments flagged:** ${n(RUN.all - RUN.bad)} × ${RUN.wrong}% = ${falseFlags}. **All flags:** ${flags}.`,
       '',
-      `Only ${hits} ÷ ${flags} = **${share.toFixed(1)}%** of the flags are frauds. The program is good, but honest payments are so many that 2% of them outnumber the frauds.`,
+      `Only ${hits} ÷ ${flags} = **${toDecimals(share, 1)}%** of the flags are frauds. The program is good, but honest payments are so many that 2% of them outnumber the frauds.`,
       '',
       `**Is the work worth it?** Each fraud found saves ${r(RUN.saved)}, and each flag costs ${r(RUN.check)} to look into. ${hits} × ${r(RUN.saved)} − ${flags} × ${r(RUN.check)} = ${r(hits * RUN.saved)} − ${r(flags * RUN.check)} = **${r(gain)}**. Yes: false alarms are a price, not a reason to stop.`,
     ].join('\n'),

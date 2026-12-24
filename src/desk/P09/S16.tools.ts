@@ -1,4 +1,5 @@
 /** S16.d1: four problems of a firm, a technology for each; then the dangers, the payback of a bot, or the cloud. */
+import { toDecimals } from '@/engine/math/round';
 import { sceneUnit, type Part } from './S01.kit';
 
 interface Works {
@@ -97,7 +98,7 @@ const bot = (w: Works): Part => ({
   title: '(b) Does the bot pay?',
   points: [
     `**Saving a month.** ${w.cases.toLocaleString('en-IN')} × ${w.part}% × ${w.minutes} ÷ 60 = ${hours(w).toLocaleString('en-IN')} hours. At ${inr(w.wage)} an hour, this is ${inr(gross(w))}. After the fee, ${inr(gross(w))} − ${inr(w.fee)} = ${inr(gross(w) - w.fee)} remain.`,
-    `**Payback.** ${inr(w.setup)} ÷ ${inr(gross(w) - w.fee)} = ${Number((w.setup / (gross(w) - w.fee)).toFixed(1))} months. After that, the bot brings a gain each month, as long as the number of cases does not fall.`,
+    `**Payback.** ${inr(w.setup)} ÷ ${inr(gross(w) - w.fee)} = ${Number(toDecimals(w.setup / (gross(w) - w.fee), 1))} months. After that, the bot brings a gain each month, as long as the number of cases does not fall.`,
     `**What else counts.** For ${100 - w.part}% of the cases people are still needed. The time saved is worth something only if it is used. On the other side, there are fewer typing errors, and the staff are freed from dull work.`,
   ],
   guide: ['Hours and money saved a month, less the fee', 'Payback period in months', 'Exceptions, use of the time saved, or gains in quality and mood'],

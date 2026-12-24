@@ -1,4 +1,5 @@
 /** F08.d2: a treasury bill bought by its yield, sold before it falls due, and set against a bank deposit. */
+import { toDecimals } from '@/engine/math/round';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
 import { grab, pickCompany, rupeeCheck, signed } from './F02.kit';
@@ -13,7 +14,7 @@ function build(rng: Rng): DeskSheet | null {
   const days = rng.pick([182, 364]);
   const face = rng.int(4, 60) * CR;
   const y0 = rng.int(108, 140) / 20;
-  const y1 = Number((y0 + rng.pick([-0.8, -0.6, -0.4, 0.4, 0.6, 0.8])).toFixed(2));
+  const y1 = Number(toDecimals(y0 + rng.pick([-0.8, -0.6, -0.4, 0.4, 0.6, 0.8]), 2));
   const held = rng.int(6, 14) * 10;
   const left = days - held;
   const rate = rng.int(104, 130) / 20;
@@ -41,7 +42,7 @@ function build(rng: Rng): DeskSheet | null {
       { text: `**(a) Price paid**\n${inr(face)} ÷ (1 + ${y0}% × ${days} ÷ 365) = **${inr(paid)}**` },
       { text: `**(b) Gain if held to the end**\n${inr(face)} − ${inr(paid)} = **${inr(end)}**` },
       { text: `**(c) Price of the sale**\nDays left: ${days} − ${held} = ${left}\n${inr(face)} ÷ (1 + ${y1}% × ${left} ÷ 365) = **${inr(sale)}**` },
-      { text: `**(d) Gain**\n${inr(sale)} − ${inr(paid)} = **${inr(gain)}**\nRate a year: ${inr(gain)} ÷ ${inr(paid)} × 365 ÷ ${held} = **${yearly.toFixed(2)}%**` },
+      { text: `**(d) Gain**\n${inr(sale)} − ${inr(paid)} = **${inr(gain)}**\nRate a year: ${inr(gain)} ÷ ${inr(paid)} × 365 ÷ ${held} = **${toDecimals(yearly, 2)}%**` },
       { text: `**(e) Deposit, and the reason**\nInterest: ${inr(paid)} × ${rate}% × ${held} ÷ 365 = **${inr(deposit)}**\nDifference: ${inr(gain)} − ${inr(deposit)} = ${signed(gain - deposit)}. ${gain > deposit ? 'The bills were the better choice.' : 'The deposit would have been better.'}\nThe yield of ${y0}% is sure only for a buyer who holds the bills to the end. In the meantime market yields have ${up ? 'risen, which has lowered the price of the bills and the gain' : 'fallen, which has raised the price of the bills and the gain'}.` },
     ],
     guide: [
@@ -51,7 +52,7 @@ function build(rng: Rng): DeskSheet | null {
       step(0.5, `Days left: ${num(left)}`),
       step(1, `Price of the sale: ${inr(sale)}`),
       step(0.5, `Gain on the sale: ${inr(gain)}`),
-      step(1, `Rate a year: ${yearly.toFixed(2)}%`),
+      step(1, `Rate a year: ${toDecimals(yearly, 2)}%`),
       step(1, `Interest of the deposit, ${inr(deposit)}, and the comparison`),
       step(1, `Reason: market yields have ${up ? 'risen and the price has fallen' : 'fallen and the price has risen'}`),
     ],

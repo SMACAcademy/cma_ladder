@@ -1,4 +1,5 @@
 /** F20.d1: one project with uneven inflows, judged by NPV, index, discounted payback and IRR. */
+import { toDecimals } from '@/engine/math/round';
 import { interpolatedRate, pvFactors } from '@/engine/finance/investment';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
@@ -52,19 +53,19 @@ function build(rng: Rng): DeskSheet | null {
           ),
         ],
       },
-      { text: `**(a) NPV and index**\nNPV = ${inr(pv)} − ${inr(outlay)} = **${inr(npv)}**.\nIndex = ${inr(pv)} ÷ ${inr(outlay)} = **${index.toFixed(2)}**.` },
-      { text: `**(b) Discounted payback**\nAfter ${whole} years, ${inr(before)} is recovered and ${inr(left)} is still missing. Year ${whole + 1} brings ${inr(at(pvs, whole))} in present value.\n${whole} + ${num(left)} ÷ ${num(at(pvs, whole))} = **${years.toFixed(2)} years**.` },
-      { text: `**(c) Internal rate of return**\nNPV is ${inr(npv)} at ${k}% and ${signed(-short)} at ${high}%, so it falls by ${inr(npv + short)} over ${high - k} points.\nIRR = ${k} + ${num(npv)} ÷ ${num(npv + short)} × ${high - k} = **${irr.toFixed(2)}%**.` },
-      { text: `**(d) Advice**\nGo ahead. NPV is above nil, the index is above 1, and the IRR is above the cost of capital of ${k}%. For one project with a single outlay followed by inflows, these three always agree. The outlay is recovered in today’s money within the life of 5 years, which also shows that NPV is positive. Whether ${years.toFixed(2)} years is short enough depends on the limit that the firm sets.` },
+      { text: `**(a) NPV and index**\nNPV = ${inr(pv)} − ${inr(outlay)} = **${inr(npv)}**.\nIndex = ${inr(pv)} ÷ ${inr(outlay)} = **${toDecimals(index, 2)}**.` },
+      { text: `**(b) Discounted payback**\nAfter ${whole} years, ${inr(before)} is recovered and ${inr(left)} is still missing. Year ${whole + 1} brings ${inr(at(pvs, whole))} in present value.\n${whole} + ${num(left)} ÷ ${num(at(pvs, whole))} = **${toDecimals(years, 2)} years**.` },
+      { text: `**(c) Internal rate of return**\nNPV is ${inr(npv)} at ${k}% and ${signed(-short)} at ${high}%, so it falls by ${inr(npv + short)} over ${high - k} points.\nIRR = ${k} + ${num(npv)} ÷ ${num(npv + short)} × ${high - k} = **${toDecimals(irr, 2)}%**.` },
+      { text: `**(d) Advice**\nGo ahead. NPV is above nil, the index is above 1, and the IRR is above the cost of capital of ${k}%. For one project with a single outlay followed by inflows, these three always agree. The outlay is recovered in today’s money within the life of 5 years, which also shows that NPV is positive. Whether ${toDecimals(years, 2)} years is short enough depends on the limit that the firm sets.` },
     ],
     guide: [
       step(1, `Present value of the inflows at ${k}%, ${inr(pv)}`),
       step(1, `NPV of ${inr(npv)}`),
-      step(0.5, `Index of ${index.toFixed(2)}`),
+      step(0.5, `Index of ${toDecimals(index, 2)}`),
       step(1, `Running total of present values, with ${inr(before)} recovered after ${whole} years`),
-      step(0.5, `Discounted payback of ${years.toFixed(2)} years`),
+      step(0.5, `Discounted payback of ${toDecimals(years, 2)} years`),
       step(1, `Present value at ${high}%, ${inr(pvHigh)}, and an NPV below nil`),
-      step(1, `IRR of about ${irr.toFixed(2)}%, with the interpolation shown`),
+      step(1, `IRR of about ${toDecimals(irr, 2)}%, with the interpolation shown`),
       step(1, 'Advice to go ahead, with each measure set against its own test'),
     ],
     watch: [

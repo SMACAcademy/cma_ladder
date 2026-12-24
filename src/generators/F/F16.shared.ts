@@ -1,4 +1,5 @@
 /** Pieces shared by the topics on cost of capital, leverage, capital structure and dividends (F16, F17, F29, F30, F31). */
+import { toDecimals } from '@/engine/math/round';
 import { formatPercent } from '@/engine/math/money';
 import type { Rng } from '../rng';
 
@@ -9,7 +10,7 @@ export const pct = (n: number, dp = 2): string => formatPercent(n, dp);
 /** '₹ 7.50' or '₹ 12': rupees with paise only where there are any. */
 export const paise = (n: number): string => {
   const whole = Math.abs(n - Math.round(n)) < 1e-9;
-  const [r = '0', p] = Math.abs(n).toFixed(whole ? 0 : 2).split('.');
+  const [r = '0', p] = toDecimals(Math.abs(n), whole ? 0 : 2).split('.');
   const grouped = r.length <= 3 ? r : `${r.slice(0, -3).replace(/\B(?=(\d{2})+(?!\d))/g, ',')},${r.slice(-3)}`;
   return `${n < 0 ? '−' : ''}₹ ${grouped}${p === undefined ? '' : `.${p}`}`;
 };

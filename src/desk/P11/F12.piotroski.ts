@@ -1,4 +1,5 @@
 /** F12.d3: Piotroski's nine points from the accounts of two years, and what the score leaves out. */
+import { toDecimals } from '@/engine/math/round';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
 import { piotroski, type PiotroskiYear } from '@/engine/finance/statements';
@@ -9,7 +10,7 @@ const measure = (r: Raw): PiotroskiYear => ({
   roa: r.profit / r.open, cfo: r.cash / r.open, leverage: (2 * r.debt) / (r.open + r.close), currentRatio: r.ca / r.cl, grossMargin: (r.sales - r.cost) / r.sales, assetTurnover: r.sales / r.open,
 });
 const count = (xs: boolean[]) => xs.filter(Boolean).length;
-const pct = (x: number) => `${(100 * x).toFixed(2)}%`;
+const pct = (x: number) => `${toDecimals(100 * x, 2)}%`;
 
 function build(rng: Rng): DeskSheet | null {
   const firm = pickFirm(rng);
@@ -70,11 +71,11 @@ function build(rng: Rng): DeskSheet | null {
           ['4. Operating cash is above net profit', '', `${pct(y.cfo)} and ${pct(y.roa)}`, mark(3)],
           ['**Profitability**', '', '', `**${one}**`],
           ['5. Long-term loans on average total assets are lower', pct(x.leverage), pct(y.leverage), mark(4)],
-          ['6. Current ratio is higher', x.currentRatio.toFixed(2), y.currentRatio.toFixed(2), mark(5)],
+          ['6. Current ratio is higher', toDecimals(x.currentRatio, 2), toDecimals(y.currentRatio, 2), mark(5)],
           ['7. No new equity shares', '', issued ? 'Issued' : 'None', mark(6)],
           ['**Funding and liquidity**', '', '', `**${two}**`],
           ['8. Gross margin is higher', pct(x.grossMargin), pct(y.grossMargin), mark(7)],
-          ['9. Sales on opening total assets are higher', x.assetTurnover.toFixed(2), y.assetTurnover.toFixed(2), mark(8)],
+          ['9. Sales on opening total assets are higher', toDecimals(x.assetTurnover, 2), toDecimals(y.assetTurnover, 2), mark(8)],
           ['**Efficiency**', '', '', `**${three}**`],
           ['**F-score**', '', '', `**${all}**`],
         ],

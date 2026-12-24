@@ -2,6 +2,7 @@
  * T28 Replacement of machines: the topic pack. Why things are replaced; the average yearly cost of a machine that wears
  * out and its best age, without and with interest; items that fail suddenly, replaced one by one or in groups.
  */
+import { toDecimals } from '@/engine/math/round';
 import { formatRupees as r } from '@/engine/math/money';
 import { averagesWithInterest, cheapest, costOneByOne, costsInGroups, factorTable, failures, meanLife, yearlyAverages, type Wear } from '@/engine/operations/replacement';
 import { cardMaker, handWritten, hwIds, lessonChecks, type WrittenQuestion } from '../C/costing.helpers';
@@ -139,7 +140,7 @@ const lesson: LessonBlock[] = [
     table: {
       caption: 'The van at 10% (₹)',
       head: ['Years', 'Factor', 'Present value of all costs less resale', 'Sum of the factors', 'Equal yearly cost'],
-      rows: VAN_WORTH.map((x, i) => [String(x.year), (FACTORS[i] as number).toFixed(3), n(x.worth), x.factors.toFixed(3), x === cheapest(VAN_WORTH) ? `**${n(x.average)}**` : n(x.average)]),
+      rows: VAN_WORTH.map((x, i) => [String(x.year), toDecimals(FACTORS[i] as number, 3), n(x.worth), toDecimals(x.factors, 3), x === cheapest(VAN_WORTH) ? `**${n(x.average)}**` : n(x.average)]),
     },
   },
   {
@@ -148,7 +149,7 @@ const lesson: LessonBlock[] = [
     md: [
       `A hall has ${n(LAMPS.count)} lamps. Of new lamps, 10% fail in the first month, 10% in the second, 30% in the third and 50% in the fourth. A lamp replaced singly costs ${r(LAMPS.each)}, with the worker’s visit. If all are replaced on one day, each costs ${r(LAMPS.together)}. Failures are taken at the end of the month.`,
       '',
-      `**One by one.** Average life: 1 × 0.1 + 2 × 0.1 + 3 × 0.3 + 4 × 0.5 = **${LIFE.toFixed(1)} months**. In the long run ${n(LAMPS.count)} ÷ ${LIFE.toFixed(1)} = 500 lamps fail in a month. Cost: 500 × ${r(LAMPS.each)} = **${r(SINGLE)} a month**.`,
+      `**One by one.** Average life: 1 × 0.1 + 2 × 0.1 + 3 × 0.3 + 4 × 0.5 = **${toDecimals(LIFE, 1)} months**. In the long run ${n(LAMPS.count)} ÷ ${toDecimals(LIFE, 1)} = 500 lamps fail in a month. Cost: 500 × ${r(LAMPS.each)} = **${r(SINGLE)} a month**.`,
       '',
       '**Failures after a fresh start.** Follow each group of lamps by its own age:',
       `- Month 1: 1,600 × 0.1 = ${n(FAIL[0] as number)}`,

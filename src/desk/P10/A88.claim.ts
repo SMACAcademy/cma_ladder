@@ -1,4 +1,5 @@
 /** A88.d2: damages payable after three years: present value and unwinding under Ind AS 37, the full sum under AS 29, and the settlement. */
+import { toDecimals } from '@/engine/math/round';
 import { unwind } from '@/engine/accounting/provisions';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
@@ -17,7 +18,7 @@ function build(rng: Rng): DeskSheet | null {
   const paid = Math.round((due + (more ? gap : -gap)) / 1000) * 1000;
   const diff = Math.abs(paid - due);
   if (!clean(pv, due, i1, i2, i3, diff) || paid <= 0 || diff < 10_000 || diff > due / 5 || diff % 10 !== 0) return null;
-  const f = (1 + rate / 100).toFixed(2);
+  const f = toDecimals(1 + rate / 100, 2);
   const sign = more ? 1 : -1;
   return {
     prompt: {

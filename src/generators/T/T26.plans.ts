@@ -2,6 +2,7 @@
  * Projects for the questions of T26: activities with three estimates, drawn so that expected times and the standard
  * deviation of the critical path come out whole, and small tables of the normal curve to work with.
  */
+import { toDecimals } from '@/engine/math/round';
 import type { Question, Table } from '@/content/types';
 import { table } from '@/content/rich';
 import { criticalPaths, jobPaths, pathTime, toJobs, type Job } from '@/engine/operations/network';
@@ -12,7 +13,7 @@ import { NO_DUMMY, after, arrowsOf } from './T24.networks';
 import { SMALL } from './T25.plans';
 
 /** Whole numbers, or up to two decimals where they are needed. */
-export const PLAIN: OptionFormat = { dp: 2, text: (n) => String(Number(n.toFixed(2))), roundingNote: 'Figures in the options are rounded to two decimal places.' };
+export const PLAIN: OptionFormat = { dp: 2, text: (n) => String(Number(toDecimals(n, 2))), roundingNote: 'Figures in the options are rounded to two decimal places.' };
 
 /** Three estimates with the expected time `te` and the standard deviation `sd`, both whole. The optimistic one is below 1 when `te` is too small for `sd`. */
 export function estimateFor(rng: Rng, te: number, sd: number): Estimate {
@@ -66,7 +67,7 @@ export { jobPaths, pathTime };
 const Z_HEAD = ['z', 'Area from the middle to z'];
 /** A few lines of the table of the normal curve. */
 export const areaTable = (zs: readonly number[]): Table =>
-  table(Z_HEAD, [...new Set(zs)].sort((a, b) => a - b).map((z) => [z.toFixed(2), tableArea(z).toFixed(4)]));
+  table(Z_HEAD, [...new Set(zs)].sort((a, b) => a - b).map((z) => [toDecimals(z, 2), toDecimals(tableArea(z), 4)]));
 /** The lines around z, so that the right one has to be looked for. */
 export const around = (z: number, step = 0.25): number[] => [z - step, z, z + step, z + 2 * step].filter((x) => x > 0);
 export const readArea = (q: Asked, z: number): number => Number(q.prompt.tables?.find((t) => t.head[0] === 'z')?.rows.find((r) => Math.abs(Number(r[0]) - z) < 1e-9)?.[1]);

@@ -4,6 +4,7 @@
  * and a builder for word-option questions drawn from a bank of items. The generic MCQ builders and
  * readers come from the shared objective-paper module and are re-exported here.
  */
+import { toDecimals } from '@/engine/math/round';
 import type { CommonError, Difficulty, McqQuestion } from '@/content/types';
 import { rich } from '@/content/rich';
 import { formatRupees } from '@/engine/math/money';
@@ -42,7 +43,7 @@ export function mcqMeta(name: string, conceptId: string, difficulty: Difficulty,
 /** An elasticity shown to two decimal places, such as 1.50. */
 export const ELASTICITY: OptionFormat = {
   dp: 2,
-  text: (n) => n.toFixed(2),
+  text: (n) => toDecimals(n, 2),
   roundingNote: 'Figures in the options are rounded to two decimal places.',
 };
 

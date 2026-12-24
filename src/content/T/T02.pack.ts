@@ -3,6 +3,7 @@
  * over an odd number of years. Here: Delphi, weights and smoothing, an even number of years, seasonal relatives, and
  * how to judge a method by its errors.
  */
+import { toDecimals } from '@/engine/math/round';
 import { fitLine, forecastErrors, movingAverage, onLine, seasonalRelatives, smooth, weightedAverage } from '@/engine/operations/forecast';
 import { cardMaker, handWritten, hwIds, lessonChecks, type WrittenQuestion } from '../C/costing.helpers';
 import { cardsLevel, definePack, lessonLevel, questionLevel } from '../pack';
@@ -151,7 +152,7 @@ const lesson: LessonBlock[] = [
       'A maker of blankets wants a forecast for each quarter of 2026.',
       '',
       `**1. Trend of the yearly totals.** X = −1, 0, 1. a = ${TOTALS.join(' + ')}, divided by 3 = ${LINE.a}. b = (${TOTALS[2]} − ${TOTALS[0]}) ÷ 2 = ${LINE.b}. For 2026, X = 2: ${LINE.a} + 2 × ${LINE.b} = **${YEAR}** hundred.`,
-      `**2. Seasonal relatives by simple averages.** Averages of the quarters: 160, 240, 220 and 180. Average of all twelve quarters: 200. Relatives: **${RELATIVES.map((x) => x.toFixed(2)).join(', ')}**. They add to 4.`,
+      `**2. Seasonal relatives by simple averages.** Averages of the quarters: 160, 240, 220 and 180. Average of all twelve quarters: 200. Relatives: **${RELATIVES.map((x) => toDecimals(x, 2)).join(', ')}**. They add to 4.`,
       `**3. Put them together.** An average quarter of 2026 has ${YEAR} ÷ 4 = ${YEAR / 4}. The quarters: ${NEXT.join(', ')} hundred. They add to ${YEAR}.`,
       '',
       'With a strong trend, simple averages favour the later quarters a little. **Centred moving averages** avoid this: each quarter is compared with the average of the four quarters around it. As four is even, that average falls between two quarters, so the mean of two neighbouring averages is taken.',

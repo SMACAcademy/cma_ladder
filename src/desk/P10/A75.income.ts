@@ -1,11 +1,12 @@
 /** A75.d2: from profit before tax to total comprehensive income, with a discontinued operation and earnings per share. */
+import { toDecimals } from '@/engine/math/round';
 import type { Rng } from '@/generators/rng';
 import { nos } from '@/generators/A/company.shared';
 import type { DeskSheet } from '../types';
 import { given, grab, money, pickCompany, statement } from './company.kit';
 import { agrees, clean, figure, inr, step, unitsFor } from './kit';
 
-const each = (profit: number, shares: number) => (profit / shares).toFixed(2);
+const each = (profit: number, shares: number) => toDecimals(profit / shares, 2);
 
 function build(rng: Rng): DeskSheet | null {
   const income = rng.step(3_00_00_000, 6_00_00_000, 10_00_000);

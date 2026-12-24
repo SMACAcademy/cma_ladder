@@ -4,6 +4,7 @@
  * shapes, and the builder for word questions. Marginal utility is the stored list, so total utility
  * follows from it and `verify` can rework a printed table from scratch.
  */
+import { toDecimals } from '@/engine/math/round';
 import type { CommonError, Difficulty, McqQuestion } from '@/content/types';
 import { rich } from '@/content/rich';
 import { formatRupees } from '@/engine/math/money';
@@ -81,7 +82,7 @@ export const bundle = (a: number, x: Good, b: number, y: Good) => `${qty(a, x)} 
 
 export const RUPEE_FIGURE: FigureFormat = { dp: 0, text: (n) => formatRupees(n), signed: false };
 export const UTILS: FigureFormat = { dp: 0, text: (n) => `${count(n)} utils`, signed: false };
-export const DECIMAL: FigureFormat = { dp: 2, text: (n) => n.toFixed(2), signed: false };
+export const DECIMAL: FigureFormat = { dp: 2, text: (n) => toDecimals(n, 2), signed: false };
 export const goodFigure = (g: Good): FigureFormat => ({ dp: 0, text: (n) => qty(n, g), signed: false });
 
 /** Keeps only the slips that are exact at the decimals shown, so no shown slip was rounded. */

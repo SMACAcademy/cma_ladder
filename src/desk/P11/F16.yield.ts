@@ -1,4 +1,5 @@
 /** F16.d2: one issue of debentures, costed by the short formula and by yield. */
+import { toDecimals } from '@/engine/math/round';
 import { interestAfterTax, redeemableCost, redeemableCostGapAllowed } from '@/engine/finance/capital';
 import { annuityFactor, interpolatedRate, pvFactor } from '@/engine/finance/investment';
 import type { Rng } from '@/generators/rng';
@@ -7,7 +8,7 @@ import { grab, pct, pickCompany, rupeeCheck, statement, whole } from './F16.kit'
 import { agrees, figure, inr, num, step, unitsFor } from './kit';
 
 const unitOf = unitsFor('F16');
-const three = (x: number) => x.toFixed(3);
+const three = (x: number) => toDecimals(x, 3);
 
 function build(rng: Rng): DeskSheet | null {
   const firm = pickCompany(rng);

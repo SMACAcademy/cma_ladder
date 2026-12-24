@@ -1,4 +1,5 @@
 /** A51.d1 and A51.d2: one finance lease in the books of the lessee, and another in the books of the lessor. */
+import { toDecimals } from '@/engine/math/round';
 import type { Table } from '@/content/types';
 import { annuity, factor, presentValue, schedule, type LeaseYear } from '@/engine/accounting/lease';
 import { LESSEES, LESSORS, factorLine } from '@/generators/A/A51.figures';
@@ -9,7 +10,7 @@ import { agrees, figure, inr, num, step, unitsFor } from './kit';
 
 const unitOf = unitsFor('A51');
 const RATES = [8, 9, 10, 11, 12, 14] as const;
-const f3 = (x: number) => x.toFixed(3);
+const f3 = (x: number) => toDecimals(x, 3);
 /** The factors printed in the conventions. */
 export const factorsOf = (s: DeskSheet): number[] => (/years 1 to \d+: ([\d., ]+)\./.exec(s.conventions.join('\n'))?.[1] ?? '').split(', ').map(Number);
 export const ROUNDED = 'Work to the nearest rupee. The charge of the last year is whatever brings the balance to nil, so it takes up the rounding of the factors.';
@@ -159,7 +160,7 @@ function buildLessor(rng: Rng): DeskSheet | null {
           `Rent: ${inr(fair - ofEnd)} ÷ ${f3(annuity(rate, years))} = **${inr(rent)}**`,
           '',
           '**(b)** It is a finance lease.',
-          `- The present value of the minimum lease payments is ${share.toFixed(1)}% of the fair value. This is substantially all of it.`,
+          `- The present value of the minimum lease payments is ${toDecimals(share, 1)}% of the fair value. This is substantially all of it.`,
           `- The lease covers ${years} of ${life} years, the major part of the economic life.`,
           'The machine does come back to the lessor, but nearly all risks and rewards have passed to the lessee.',
           '',

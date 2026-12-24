@@ -2,6 +2,7 @@
  * A81 figure templates: net premium and premium earned, reserve for unexpired risk by percentage and by days, claims incurred with
  * reinsurance and from a register, net commission, operating profit and profit after tax. `check` reads the printed question.
  */
+import { toDecimals } from '@/engine/math/round';
 import { at } from '@/engine/accounting/bankAccounts';
 import { claimsIncurred, claimsOfYear, netOfReinsurance, premiumEarned, unearnedPremium, type Claim } from '@/engine/accounting/insuranceAccounts';
 import type { McqQuestion } from '@/content/types';
@@ -341,7 +342,7 @@ const ratio = figureTemplate({
       tables: [lakhs([['Net premium', net], ['Premium earned', earnedX], ['Net claims paid', paid], ['Net claims incurred', incurred]])],
       conventions: ['Give the ratio as a percentage to two decimal places.'],
       hints: ['Compare the losses of the year with the premium of the same year.'],
-      working: [{ title: 'Ratio', text: `${lk(incurred)} ÷ ${lk(earnedX)} × 100 = ${((incurred / earnedX) * 100).toFixed(2)}%` }],
+      working: [{ title: 'Ratio', text: `${lk(incurred)} ÷ ${lk(earnedX)} × 100 = ${toDecimals((incurred / earnedX) * 100, 2)}%` }],
       explanation: 'Both figures are on the basis of the year: losses that happened, and premium for risks that were carried.',
       answer: (incurred / earnedX) * 100,
       errors: [

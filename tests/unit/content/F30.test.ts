@@ -1,3 +1,4 @@
+import { toDecimals } from '@/engine/math/round';
 import { describe, expect } from 'vitest';
 import { pack } from '@/content/F/F30.pack';
 import type { McqQuestion } from '@/content/types';
@@ -94,7 +95,7 @@ describe('F30 leverage and EBIT-EPS: templates', () => {
         const [e, old, i] = [cap(q, /and tax of ₹ ([\d,]+)/), cap(q, /has ([\d,]+) equity/), has(q, INTEREST)];
         const [r, t] = pc(q) as [number, number];
         const gap = perShare(e, i + (cap(q, /needs ₹ ([\d,]+)/) * r) / 100, t, 0, old) - perShare(e, i, t, 0, old + cap(q, /issue ([\d,]+) new/));
-        const size = Math.abs(gap).toFixed(2).replace(/\.00$/, '');
+        const size = toDecimals(Math.abs(gap), 2).replace(/\.00$/, '');
         return `${gap > 0 ? 'Loan' : 'New shares'}, by ₹ ${size} a share`;
       },
       'F30.price-of-a-share-after-borrowing': (q) => {

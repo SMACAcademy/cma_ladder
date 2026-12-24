@@ -1,4 +1,5 @@
 /** F03.d3: two funds and one sum of money: the mix with the least risk, in rupees, and why nobody should go below it. */
+import { toDecimals } from '@/engine/math/round';
 import { pairVariance } from '@/engine/finance/riskReturn';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
@@ -50,7 +51,7 @@ function build(rng: Rng): DeskSheet | null {
         text: `**(b) The mix with the least risk**\nShare in the Growth Fund = (variance of the City Fund − covariance) ÷ (both variances − 2 × covariance)\n= (${b * b} − ${cText}) ÷ (${num(a * a)} + ${b * b} − 2 × ${cText}) = ${num(b * b - cov)} ÷ ${num(a * a + b * b - 2 * cov)} = **${w}%**.\nGrowth Fund: ${w}% of ${inr(money)} = **${inr(risky)}**. City Fund: **${inr(safe)}**.`,
       },
       {
-        text: `**(c) Its risk**\nVariance = (${w / 100} × ${a})² + (${(100 - w) / 100} × ${b})² + 2 × ${w / 100} × ${(100 - w) / 100} × ${cText} = **${least}**.\nStandard deviation = √${least} = **${Math.sqrt(least).toFixed(2)}%**.\nThe City Fund alone has ${b}%, so even the safer fund becomes safer when some of the riskier one is added. Equal sums would give a variance of ${bare(half, 2)} and a standard deviation of ${Math.sqrt(half).toFixed(2)}%.`,
+        text: `**(c) Its risk**\nVariance = (${w / 100} × ${a})² + (${(100 - w) / 100} × ${b})² + 2 × ${w / 100} × ${(100 - w) / 100} × ${cText} = **${least}**.\nStandard deviation = √${least} = **${toDecimals(Math.sqrt(least), 2)}%**.\nThe City Fund alone has ${b}%, so even the safer fund becomes safer when some of the riskier one is added. Equal sums would give a variance of ${bare(half, 2)} and a standard deviation of ${toDecimals(Math.sqrt(half), 2)}%.`,
       },
       { text: `**(d) Expected gain**\n${inr(risky)} × ${ra}% + ${inr(safe)} × ${rb}% = **${inr(gain)}**, which is ${rate((gain / money) * 100)} of the money.` },
       {
@@ -61,7 +62,7 @@ function build(rng: Rng): DeskSheet | null {
       step(1, 'Covariance from the correlation, with its sign'),
       step(1, `Share of ${w}% in the Growth Fund, from the variances and the covariance`),
       step(1, `Split in rupees: ${inr(risky)} and ${inr(safe)}`),
-      step(1, `Variance of ${least} and standard deviation of ${Math.sqrt(least).toFixed(2)}%`),
+      step(1, `Variance of ${least} and standard deviation of ${toDecimals(Math.sqrt(least), 2)}%`),
       step(1, 'Comparison with the City Fund alone and with equal sums'),
       step(1, `Expected gain of ${inr(gain)}`),
       step(1, `Reply: below ${w}% both risk and return get worse`),

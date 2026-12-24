@@ -2,6 +2,7 @@
  * T30 figure templates: use over several days, reorder points, chance and share served, orders at a review, prices
  * that fall with the lot, and goods that lose their value. Each `check` works the figure again from the printed question.
  */
+import { toDecimals } from '@/engine/math/round';
 import { table } from '@/content/rich';
 import { chanceBelow, cover, expectedLoss, expectedProfit, expectedSales, shortageAt } from '@/engine/operations/stockpoints';
 import type { Template } from '../api';
@@ -215,20 +216,20 @@ const runsOut = figureTemplate({
     const near = at(shown, k === 0 ? 1 : k - 1);
     return {
       text: `${m.firm} sells ${mean} ${m.goods} a day on average, with a standard deviation of ${sd}. The lead time is ${lead} days, and the firm orders when ${count(mean * lead + z * total)} are left. What is the chance that it **runs out** before the delivery arrives?`,
-      tables: [table(['z', 'Chance that the need stays within the average + z deviations'], CURVE.map((x, i) => [x.toFixed(1), `${at(shown, i).toFixed(1)}%`]))],
+      tables: [table(['z', 'Chance that the need stays within the average + z deviations'], CURVE.map((x, i) => [toDecimals(x, 1), `${toDecimals(at(shown, i), 1)}%`]))],
       conventions: [NORMAL],
       hints: ['How large is the safety stock?', 'How many deviations of the lead time is that?'],
       working: [
         { title: 'Safety stock', text: `${count(mean * lead + z * total)} − ${mean} × ${lead} = ${count(z * total)}` },
         { title: 'Deviation of the lead time', text: `${sd} × √${lead} = ${total}` },
         { title: 'z', text: `${count(z * total)} ÷ ${total} = ${z}` },
-        { title: 'Chance', text: `100% − ${enough.toFixed(1)}% = ${answer.toFixed(1)}%` },
+        { title: 'Chance', text: `100% − ${toDecimals(enough, 1)}% = ${toDecimals(answer, 1)}%` },
       ],
-      explanation: `In ${enough.toFixed(1)}% of all waits the stock is enough. In the others, more is asked for than is there.`,
+      explanation: `In ${toDecimals(enough, 1)}% of all waits the stock is enough. In the others, more is asked for than is there.`,
       answer,
       errors: [
         err(enough, 'Gave the chance that the stock is enough.', 'The question asks for the opposite.', true),
-        err(100 - near, 'Read the wrong line of the table.', `z is ${z.toFixed(1)}.`),
+        err(100 - near, 'Read the wrong line of the table.', `z is ${toDecimals(z, 1)}.`),
         err(50, 'Overlooked the safety stock.', 'Half of all waits would run out only if the firm ordered at the average need.'),
         err(answer / 2, 'Halved the chance, as for two sides of the curve.', 'The table gives the whole part below z. Only a high need is a problem.'),
         err(enough - 50, 'Gave the area between the middle and z.', 'The chance of running out lies beyond z.'),
@@ -308,13 +309,13 @@ const served = computedTextTemplate({
     const others = [0, 1, 2, 3, 4].filter((i) => i !== best && i !== lure).sort((a, b) => Math.abs(a - best) - Math.abs(b - best)).slice(0, 2) as [number, number];
     return {
       text: `${m.firm} orders ${count(lot)} ${m.goods} at a time. The table shows, for five safety stocks, the chance of not running out in an order cycle, and how many units customers ask for in vain in a cycle on average. The firm wants to serve **${goal}% of the demand** from stock. What is the smallest safety stock in the table that does this?`,
-      tables: [table(['Safety stock', 'Chance of not running out', 'Units short in a cycle'], rows.map((r) => [String(r.safety), `${r.chance.toFixed(1)}%`, r.short.toFixed(1)]))],
+      tables: [table(['Safety stock', 'Chance of not running out', 'Units short in a cycle'], rows.map((r) => [String(r.safety), `${toDecimals(r.chance, 1)}%`, toDecimals(r.short, 1)]))],
       conventions: [`The demand of a cycle is ${count(lot)} units on average.`],
       hints: ['Is the goal about cycles without a shortage, or about units?'],
       working: [
         { title: 'Units that may be short', text: `${100 - goal}% of ${count(lot)} = ${dec(((100 - goal) * lot) / 100)}` },
-        { title: `Safety stock of ${at(rows, best - 1).safety}`, text: `${at(rows, best - 1).short.toFixed(1)} units short: ${pct(best - 1)} served, too few` },
-        { title: `Safety stock of ${at(rows, best).safety}`, text: `${at(rows, best).short.toFixed(1)} units short: ${pct(best)} served` },
+        { title: `Safety stock of ${at(rows, best - 1).safety}`, text: `${toDecimals(at(rows, best - 1).short, 1)} units short: ${pct(best - 1)} served, too few` },
+        { title: `Safety stock of ${at(rows, best).safety}`, text: `${toDecimals(at(rows, best).short, 1)} units short: ${pct(best)} served` },
       ],
       explanation: `With ${say(best)}, the firm runs out in ${dec(100 - at(rows, best).chance, 1)}% of the cycles, but then only a few units are missing. The share of the demand served is ${pct(best)}.`,
       correct: say(best),

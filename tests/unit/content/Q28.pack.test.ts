@@ -1,3 +1,4 @@
+import { toDecimals } from '@/engine/math/round';
 import { describe, expect, it } from 'vitest';
 import { blueprintOf } from '@/content/blueprint';
 import { pack } from '@/content/Q/Q28.pack';
@@ -205,13 +206,13 @@ describe('Q28 topic pack', () => {
     const a = (n: number) => answerOf(pack.handwritten.find((q) => q.id === `hw:Q28:0${n}`) as McqQuestion);
     expect(a(1)).toContain('far below');
     expect(a(2)).toBe(String(45 + (45 - 32)));
-    expect(a(3)).toBe((4.5 / Math.sqrt(81)).toFixed(2));
-    expect(a(4)).toBe(((3 * -3) / (0.25 * 48)).toFixed(2).replace('-', '−'));
-    expect(a(5)).toBe(((3 - 1) / (3 + 1)).toFixed(2));
+    expect(a(3)).toBe(toDecimals(4.5 / Math.sqrt(81), 2));
+    expect(a(4)).toBe(toDecimals((3 * -3) / (0.25 * 48), 2).replace('-', '−'));
+    expect(a(5)).toBe(toDecimals((3 - 1) / (3 + 1), 2));
     // Q₁ = 37 and Q₃ = 77 give the stated range and coefficient.
     expect(a(6)).toBe('37');
     expect((77 + 37 - 2 * 52) / (77 - 37)).toBe(0.25);
-    expect(answerOf(checks[1] as McqQuestion)).toBe(((26 + 10 - 28) / (26 - 10)).toFixed(2));
+    expect(answerOf(checks[1] as McqQuestion)).toBe(toDecimals((26 + 10 - 28) / (26 - 10), 2));
   });
 
   it('the lesson table and worked example agree with a fresh calculation', () => {

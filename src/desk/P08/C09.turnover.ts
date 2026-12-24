@@ -1,4 +1,5 @@
 /** C09.d4: labour turnover by three methods, and the profit forgone through it. */
+import { toDecimals } from '@/engine/math/round';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
 import { agrees, clean, figure, inr, num, pickFirm, step, unitsFor } from './kit';
@@ -28,7 +29,7 @@ function build(rng: Rng): DeskSheet | null {
   const spent = settle + hire + teach;
   const [sales, margin] = [productive * perHour, (lost * perHour * pv) / 100];
   if (!clean(sales, margin) || new Set([settle, hire, teach]).size < 3) return null;
-  const pct = (x: number) => `${((100 * x) / average).toFixed(2)}%`;
+  const pct = (x: number) => `${toDecimals((100 * x) / average, 2)}%`;
 
   return {
     prompt: {

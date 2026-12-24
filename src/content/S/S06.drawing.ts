@@ -1,3 +1,4 @@
+import { toDecimals } from '@/engine/math/round';
 /** The layers of the business environment for S06: frames one inside the other, in the colour of the text. */
 const LAYERS = [
   { name: 'Macro-environment', hint: 'politics, economy, society, technology, nature, law' },
@@ -9,7 +10,7 @@ const LAYERS = [
 export function layersPicture(): string {
   const body = LAYERS.map((l, i) => {
     const [x, y, w, h] = [4 + i * 28, 4 + i * 56, 352 - i * 56, 252 - i * 60];
-    return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="currentColor" fill-opacity="${(0.03 + i * 0.03).toFixed(2)}" stroke="currentColor" stroke-width="1.4"/>`
+    return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="currentColor" fill-opacity="${toDecimals(0.03 + i * 0.03, 2)}" stroke="currentColor" stroke-width="1.4"/>`
       + `<text x="180" y="${y + 23}" text-anchor="middle" font-weight="700">${l.name}</text>`
       + `<text x="180" y="${y + 41}" text-anchor="middle">${l.hint}</text>`;
   }).join('');

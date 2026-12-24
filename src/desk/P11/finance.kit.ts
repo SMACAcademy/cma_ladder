@@ -1,4 +1,5 @@
 /** Shared by the written questions of the finance topics: yearly flows beside their factors, and statements that end in a present value. */
+import { toDecimals } from '@/engine/math/round';
 import type { Table } from '@/content/types';
 import { formatRupees } from '@/engine/math/money';
 import type { Checkpoint, DeskSheet } from '../types';
@@ -8,7 +9,7 @@ export { grab, percentCheck, rupeeCheck, statement, unitCheck, type Row } from '
 
 export const at = (xs: readonly number[], i: number): number => xs[i] as number;
 /** Clears the noise that decimals leave behind: 9,10,609.9999999999 is 9,10,610. */
-export const tidy = (x: number): number => Number(x.toFixed(6));
+export const tidy = (x: number): number => Number(toDecimals(x, 6));
 export const sum = (xs: readonly number[]): number => tidy(xs.reduce((a, b) => a + b, 0));
 export const dot = (xs: readonly number[], ys: readonly number[]): number => tidy(xs.reduce((s, x, i) => s + x * at(ys, i), 0));
 /** Years, hours or another measure that the label names. */
@@ -17,7 +18,7 @@ export const plainCheck = (id: string, label: string, value: number, look: strin
 });
 
 /** A factor as a table prints it: '0.909', or '3.170'. */
-export const factorText = (f: number, dp = 3): string => f.toFixed(dp);
+export const factorText = (f: number, dp = 3): string => toDecimals(f, dp);
 /** '₹ 4,500', or '−₹ 4,500' with a true minus sign. */
 export const signed = (n: number): string => `${n < 0 ? '−' : ''}${formatRupees(Math.abs(n))}`;
 /** '4,500', or '(4,500)', as in a column of figures. */

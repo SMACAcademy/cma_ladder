@@ -4,6 +4,7 @@
  * The options are the exact results of named slips, and each `check` works the figure again from the
  * printed question.
  */
+import { toDecimals } from '@/engine/math/round';
 import { table } from '@/content/rich';
 import type { Template } from '../api';
 import { twoMarks } from './C10.shared';
@@ -729,8 +730,8 @@ const onValues = figureTemplate({
       hints: ['Find the rate first: the difference divided by the total of the three values.'],
       working: [
         { title: 'Under-absorbed', text: `${rupees(absorbed + gap)} − ${rupees(absorbed)} = ${rupees(gap)}` },
-        { title: 'Rate on value', text: `${rupees(gap)} ÷ ${rupees(all)} = ${Number(((gap * 100) / all).toFixed(2))}%` },
-        { title: 'Both stocks', text: `(${rupees(finished)} + ${rupees(wip)}) × ${Number(((gap * 100) / all).toFixed(2))}% = ${rupees(stock)}` },
+        { title: 'Rate on value', text: `${rupees(gap)} ÷ ${rupees(all)} = ${Number(toDecimals((gap * 100) / all, 2))}%` },
+        { title: 'Both stocks', text: `(${rupees(finished)} + ${rupees(wip)}) × ${Number(toDecimals((gap * 100) / all, 2))}% = ${rupees(stock)}` },
       ],
       explanation: `Stocks take ${rupees(stock)} of the ${rupees(gap)}. The rest, ${rupees(gap - stock)}, is added to cost of sales and lowers the profit of the year.`,
       answer: stock,

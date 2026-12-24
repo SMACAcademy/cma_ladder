@@ -1,4 +1,5 @@
 /** F21.d4: a conglomerate that tests every division at one rate: the right rates, two misjudged projects, and the cost. */
+import { toDecimals } from '@/engine/math/round';
 import { annuityFactor } from '@/engine/finance/investment';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
@@ -36,7 +37,7 @@ function build(rng: Rng): DeskSheet | null {
       rupeeCheck('cost', 'What the two wrong decisions cost the owners together', gain + loss, 'One mistake gives up a gain, and the other brings in a loss.', (o) => (o.gain ?? 0) + (o.loss ?? 0)),
     ],
     answer: [
-      { text: `**(a) The rate for the ${risky} division**\nShare of the ${safe} division: ${w}% × ${low}% = ${((w * low) / 100).toFixed(2)}%.\nLeft: ${group}% − ${((w * low) / 100).toFixed(2)}% = ${(group - (w * low) / 100).toFixed(2)}%, which comes from ${100 - w}% of the value.\n${(group - (w * low) / 100).toFixed(2)}% ÷ ${((100 - w) / 100).toFixed(2)} = **${high}%**.` },
+      { text: `**(a) The rate for the ${risky} division**\nShare of the ${safe} division: ${w}% × ${low}% = ${toDecimals((w * low) / 100, 2)}%.\nLeft: ${group}% − ${toDecimals((w * low) / 100, 2)}% = ${toDecimals(group - (w * low) / 100, 2)}%, which comes from ${100 - w}% of the value.\n${toDecimals(group - (w * low) / 100, 2)}% ÷ ${toDecimals((100 - w) / 100, 2)} = **${high}%**.` },
       { text: '**(b) and (c) The two projects at both rates**', tables: [
         statement('Net present values', [`The ${safe} project (₹)`, `The ${risky} project (₹)`], [
           [`Present value of cash at ${group}%`, cashS * sg, cashR * rg],

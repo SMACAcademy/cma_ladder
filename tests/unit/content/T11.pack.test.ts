@@ -1,3 +1,4 @@
+import { toDecimals } from '@/engine/math/round';
 import { describe, expect, it } from 'vitest';
 import { LAMP, READINGS, SAMPLE, SHIFT_OUTPUT, STANDARD, STUDY, pack } from '@/content/T/T11.pack';
 import { templates } from '@/generators/T/T11';
@@ -22,7 +23,7 @@ describe('T11 topic pack', () => {
     expect((900 * 2.7 ** 2) / 0.9 ** 2).toBeCloseTo(8100, 6);
     const one = (100 * 60 * 0.8) / 2400;
     expect((one * 2 * 1.05 * 1.1) / 3 + one / 3).toBeCloseTo(2.207, 3);
-    expect([one * 1.05 * 1.1, (2.5 * 2 * 1.05 * 1.1) / 3 + 2.5 / 3, (one * 2 * 1.1) / 3 + one / 3].map((x) => x.toFixed(2))).toEqual(['2.31', '2.76', '2.13']);
+    expect([one * 1.05 * 1.1, (2.5 * 2 * 1.05 * 1.1) / 3 + 2.5 / 3, (one * 2 * 1.1) / 3 + one / 3].map((x) => toDecimals(x, 2))).toEqual(['2.31', '2.76', '2.13']);
     expect(1 / 1.4).toBeCloseTo(0.714, 3);
   });
 });

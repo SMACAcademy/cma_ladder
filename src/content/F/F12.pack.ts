@@ -2,6 +2,7 @@
  * F12 Financial scores: the topic pack. Why ratios are joined into one figure, Altman's score in three versions with
  * its zones, the eight indices of Beneish and the direction of the cut-off, Piotroski's nine points, and their limits.
  */
+import { toDecimals } from '@/engine/math/round';
 import { ALTMAN, BENEISH, altmanScore, beneishScore } from '@/engine/finance/statements';
 import { cardMaker, handWritten, hwIds, lessonChecks, type WrittenQuestion } from '../C/costing.helpers';
 import { cardsLevel, definePack, lessonLevel, questionLevel } from '../pack';
@@ -28,7 +29,7 @@ const R = { x1: TAPI.working / TAPI.assets, x2: TAPI.retained / TAPI.assets, x3:
 export const Z = altmanScore('public', R);
 /** A firm in which nothing changed and profit equals cash. */
 export const FLAT = beneishScore({ dsri: 1, gmi: 1, aqi: 1, sgi: 1, depi: 1, sgai: 1, tata: 0, lvgi: 1 });
-const f2 = (x: number) => `${x < 0 ? '−' : ''}${Math.abs(x).toFixed(2)}`;
+const f2 = (x: number) => `${x < 0 ? '−' : ''}${toDecimals(Math.abs(x), 2)}`;
 const w = ALTMAN.public.weights;
 
 const twoMarks = (q: Question): Question => ({ ...q, marks: 2 });
@@ -102,7 +103,7 @@ const lesson: LessonBlock[] = [
       rows: [
         ['Working capital ÷ total assets', f2(R.x1), '1.2', f2(1.2 * R.x1)],
         ['Retained earnings ÷ total assets', f2(R.x2), '1.4', f2(1.4 * R.x2)],
-        ['Profit before interest and tax ÷ total assets', f2(R.x3), '3.3', (3.3 * R.x3).toFixed(3)],
+        ['Profit before interest and tax ÷ total assets', f2(R.x3), '3.3', toDecimals(3.3 * R.x3, 3)],
         ['Market value of equity ÷ total liabilities', f2(R.x4), '0.6', f2(0.6 * R.x4)],
         ['Sales ÷ total assets', f2(R.x5), '1.0', f2(R.x5)],
         ['**Z-score**', '—', '—', `**${f2(Z)}**, grey zone`],

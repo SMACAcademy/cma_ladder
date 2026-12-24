@@ -2,6 +2,7 @@
  * Q27 speed, distance and time (c1) and average speed (c2). Each verify reads the printed figures
  * back and checks the answer by putting it into the journey again.
  */
+import { toDecimals } from '@/engine/math/round';
 import type { McqQuestion } from '@/content/types';
 import { rich } from '@/content/rich';
 import type { Template } from '../api';
@@ -50,7 +51,7 @@ export const convertSpeedTemplate: Template<McqQuestion> = {
     const w = (v * 5) / 18;
     const toMetres = rng.bool();
     const unit = toMetres ? 'm/s' : 'km/h';
-    const show = (n: number) => `${n.toFixed(2)} ${unit}`;
+    const show = (n: number) => `${toDecimals(n, 2)} ${unit}`;
     return textMcq(rng, {
       prompt: rich(toMetres ? `${who.name} moves at ${v} km/h. What is this speed in metres per second?` : `${who.name} covers ${plain(w)} metres every second. What is this speed in km/h?`),
       conventions: [STEADY, 'Speeds in the options are shown to two decimal places.'],
@@ -228,8 +229,8 @@ export const thereAndBackTemplate: Template<McqQuestion> = {
         ),
         conventions: ['Average speed is total distance ÷ total time; there are no stops.', TWO_DP],
         hints: ['Are the two distances equal, or the two times?', 'Take 1 hour at each speed and add the distances.'],
-        working: [{ title: 'Average speed', text: `(${x} + ${y}) km in 1 + 1 = 2 hours: ${x + y} ÷ 2 = ${mean.toFixed(2)} km/h` }],
-        explanation: `Each speed is kept for the same time, so the two count equally and the average is their simple mean, ${mean.toFixed(2)} km/h.`,
+        working: [{ title: 'Average speed', text: `(${x} + ${y}) km in 1 + 1 = 2 hours: ${x + y} ÷ 2 = ${toDecimals(mean, 2)} km/h` }],
+        explanation: `Each speed is kept for the same time, so the two count equally and the average is their simple mean, ${toDecimals(mean, 2)} km/h.`,
         answer: mean,
         errors: [
           err((2 * u * v) / (u + v), 'Used 2uv ÷ (u + v).', 'That is for equal distances; here the times are equal, so the distances are not.', true),
@@ -249,8 +250,8 @@ export const thereAndBackTemplate: Template<McqQuestion> = {
       ),
       conventions: ['Average speed is total distance ÷ total time; time spent not moving is left out.', TWO_DP],
       hints: ['Take each of the two equal distances as d and add the two times d ÷ speed.', 'For two equal distances the average speed is 2uv ÷ (u + v).'],
-      working: [{ title: 'Average speed', text: `2 × ${x} × ${y} ÷ (${x} + ${y}) = ${count(2 * x * y)} ÷ ${x + y} = ${avg.toFixed(2)} km/h` }],
-      explanation: `The two distances are equal, so more time is spent at the slower speed and the average, ${avg.toFixed(2)} km/h, lies below the simple mean ${plain((u + v) / 2)}.`,
+      working: [{ title: 'Average speed', text: `2 × ${x} × ${y} ÷ (${x} + ${y}) = ${count(2 * x * y)} ÷ ${x + y} = ${toDecimals(avg, 2)} km/h` }],
+      explanation: `The two distances are equal, so more time is spent at the slower speed and the average, ${toDecimals(avg, 2)} km/h, lies below the simple mean ${plain((u + v) / 2)}.`,
       answer: avg,
       errors: [
         err((u + v) / 2, 'Took the simple mean of the two speeds.', 'That would be right for equal times; here the distances are equal.', true),

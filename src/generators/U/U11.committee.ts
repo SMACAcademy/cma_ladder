@@ -1,4 +1,5 @@
 /** U11 templates, second half: several auditors together (c1), and the audit committee: which companies (c5), its members (c6), its work (c7). */
+import { toDecimals } from '@/engine/math/round';
 import {
   asTwoMarks, classifyTemplate, computedTextTemplate, day, err, fact, factTemplate, grab, item, money, plusMonths, say, scene, sceneTemplate, statementsTemplate,
   AS_IN_FORCE, CLIENTS, DAY_ONE, type Fact, type Scene,
@@ -164,7 +165,7 @@ const quorum = computedTextTemplate({
       text: `The audit committee of ${rng.pick(CLIENTS)} Ltd., a listed company, has ${n} members. Under the SEBI regulations on listed companies, who has to be present at least for a valid meeting?`,
       conventions: ['A part of a member is rounded up.', AS_IN_FORCE],
       hints: ['Work out one third of the members, and compare it with two.', 'The regulations also name a number of independent directors.'],
-      working: [{ title: 'One third', text: `${n} ÷ 3 = ${Number.isInteger(third) ? third : `${third.toFixed(2)}, rounded up to ${up}`}` }, { title: 'The greater number', text: `2 or ${up}: ${answer}` }, { title: 'Independent directors', text: 'at least two of those present' }],
+      working: [{ title: 'One third', text: `${n} ÷ 3 = ${Number.isInteger(third) ? third : `${toDecimals(third, 2)}, rounded up to ${up}`}` }, { title: 'The greater number', text: `2 or ${up}: ${answer}` }, { title: 'Independent directors', text: 'at least two of those present' }],
       explanation: `The quorum is two members or one third, whichever is greater, with at least two independent directors. The greater of 2 and ${up} is ${answer}.`,
       correct: present(answer, 'two'),
       errors: [

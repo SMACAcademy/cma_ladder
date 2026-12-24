@@ -1,3 +1,4 @@
+import { toDecimals } from '@/engine/math/round';
 import { describe, expect, it } from 'vitest';
 import { pack } from '@/content/T/T30.pack';
 import type { McqQuestion } from '@/content/types';
@@ -85,7 +86,7 @@ describe('T30 stock when demand varies: templates', () => {
       },
       'T30.cheapest-lot-over-all-prices': (q) => {
         const [, lot, p] = walk(q) as [number, number, number];
-        return `${lot.toLocaleString('en-IN')} units at ₹ ${Number.isInteger(p) ? p : p.toFixed(2)}`;
+        return `${lot.toLocaleString('en-IN')} units at ₹ ${Number.isInteger(p) ? p : toDecimals(p, 2)}`;
       },
       'T30.how-many-to-buy-once': (q) => {
         const [cost, sale, left] = rs(q) as [number, number, number];

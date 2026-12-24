@@ -2,6 +2,7 @@
  * F19 figure templates: payback with equal and with uneven flows, its reciprocal, the cash that follows it, average
  * profit, and the accounting rate of return on each base. Each `check` works again from the printed question.
  */
+import { toDecimals } from '@/engine/math/round';
 import { accountingReturn, annuityFactor, averageInvestment, flowAfterTax, payback } from '@/engine/finance/investment';
 import type { Template } from '../api';
 import type { Rng } from '../rng';
@@ -15,7 +16,7 @@ const at = (xs: readonly number[], i: number) => xs[i] as number;
 const pctOf = (x: number, p: number) => (x * p) / 100;
 const whole = (...xs: number[]) => xs.every((x) => Math.abs(x - Math.round(x)) < 1e-6);
 const uneven = (rng: Rng, n: number, low: number, high: number, by = 10_000) => Array.from({ length: n }, () => rng.step(low, high, by));
-const one = (x: number) => `${x.toFixed(1)}%`;
+const one = (x: number) => `${toDecimals(x, 1)}%`;
 const EQUAL_DEPRECIATION = 'Depreciation is by equal amounts over the life, and it is the same for tax.';
 const FULL_RECOVERY = 'All the working capital stays in the project until the end and is then recovered.';
 const MIDDLE = 'The average investment in the machine is the middle of its first and its last value.';
@@ -40,7 +41,7 @@ const equalFlows = figureTemplate({
       hints: ['How much cash comes in each year?'],
       working: [
         { title: 'Yearly cash', text: `${rupees(profit)} + ${rupees(dep)} = ${rupees(profit + dep)}` },
-        { title: 'Payback', text: `${rupees(cost)} ÷ ${rupees(profit + dep)} = ${answer.toFixed(2)} years` },
+        { title: 'Payback', text: `${rupees(cost)} ÷ ${rupees(profit + dep)} = ${toDecimals(answer, 2)} years` },
       ],
       explanation: 'Depreciation is no payment, so it is added back. Payback sets the outlay against cash and not against profit.',
       answer,
@@ -78,7 +79,7 @@ const unevenFlows = computedTextTemplate({
     const byAverage = Math.round((cost / avg) * 12);
     const spans = [
       err(span(whole12, 12 - months), 'Counted the months that are left after the recovery.', `The missing sum is needed first. It takes ${months} of the 12 months.`, true),
-      err(span(whole12, Math.round((months / 12) * 10)), 'Read tenths of a year as months.', `${(months / 12).toFixed(2)} of a year has to be multiplied by 12.`),
+      err(span(whole12, Math.round((months / 12) * 10)), 'Read tenths of a year as months.', `${toDecimals(months / 12, 2)} of a year has to be multiplied by 12.`),
       err(span(whole12 + 1, months), 'Started one year late.', `After ${whole12} full years the count goes on within year ${whole12 + 1}.`),
       err(span(whole12 - 1, months), 'Started one year early.', `The first ${whole12} years are all needed.`),
       err(span(Math.floor(byAverage / 12), byAverage % 12), 'Divided the outlay by the average inflow.', 'The inflows are uneven, so they have to be added up year by year.'),
@@ -126,7 +127,7 @@ const cashForLimit = figureTemplate({
         { title: 'Cash flow needed', text: `${rupees(cost)} ÷ ${limit} = ${rupees(flow)} a year after tax` },
         { title: 'Tax saved by depreciation', text: `${tax}% of ${rupees(dep)} = ${rupees(pctOf(dep, tax))}` },
         { title: 'Left to come from cash profit', text: `${rupees(flow)} − ${rupees(pctOf(dep, tax))} = ${rupees(flow - pctOf(dep, tax))} after tax` },
-        { title: 'Before tax', text: `÷ ${kept.toFixed(2)} = ${rupees(answer)}` },
+        { title: 'Before tax', text: `÷ ${toDecimals(kept, 2)} = ${rupees(answer)}` },
       ],
       explanation: `With ${rupees(answer)} of cash profit, tax is ${tax}% of ${rupees(answer - dep)}, and ${rupees(flow)} is left each year.`,
       answer,
@@ -178,7 +179,7 @@ const afterTaxFirst = figureTemplate({
         { title: 'Depreciation', text: `(${rupees(cost)} − ${rupees(scrap)}) ÷ 5 = ${rupees(dep)}` },
         { title: 'Cash flows', text: `Cash profit − ${tax}% of (cash profit − ${rupees(dep)}): ${flows.map(rupees).join(', ')}` },
         { title: `After ${full} years`, text: `${rupees(before)} is back, and ${rupees(cost - before)} is missing.` },
-        { title: 'Payback', text: `${full} + ${rupees(cost - before)} ÷ ${rupees(at(flows, full))} = ${answer.toFixed(2)} years` },
+        { title: 'Payback', text: `${full} + ${rupees(cost - before)} ÷ ${rupees(at(flows, full))} = ${toDecimals(answer, 2)} years` },
       ],
       explanation: 'Tax takes a part of the cash profit, but not of the whole of it: depreciation is taken off before tax is charged.',
       answer,
@@ -216,7 +217,7 @@ const reciprocal = figureTemplate({
       text: `A machine costs ${pickCompany(rng)} ${rupees(cost)}. It will bring in ${rupees(yearly)} a year, after tax, for ${life} years, and has no value at the end. What estimate of its internal rate of return does the payback reciprocal give?`,
       hints: ['Find the payback first, or go straight to its reciprocal.'],
       working: [
-        { title: 'Payback', text: `${rupees(cost)} ÷ ${rupees(yearly)} = ${(cost / yearly).toFixed(1)} years` },
+        { title: 'Payback', text: `${rupees(cost)} ÷ ${rupees(yearly)} = ${toDecimals(cost / yearly, 1)} years` },
         { title: 'Reciprocal', text: `${rupees(yearly)} ÷ ${rupees(cost)} = ${one(answer)}` },
       ],
       explanation: 'The estimate is fair here, as the inflows are equal and the life is more than twice the payback. The true rate is a little lower.',
@@ -249,7 +250,7 @@ const reciprocalGap = computedTextTemplate({
     const cost = Math.round(yearly * factor);
     const rec = (yearly / cost) * 100;
     const gap = rec - rate;
-    const say = (x: number) => `It is ${Math.abs(x).toFixed(1)} points too ${x > 0 ? 'high' : 'low'}`;
+    const say = (x: number) => `It is ${toDecimals(Math.abs(x), 1)} points too ${x > 0 ? 'high' : 'low'}`;
     const other = rec - near;
     if (gap < 0.2 || Math.abs(other) < 0.15 || say(gap) === say(other)) return null;
     const rows = [Math.min(rate, near), Math.max(rate, near)].map((r) => [`${r}%`, factorText(annuityFactor(r, life, 3))]);
@@ -260,7 +261,7 @@ const reciprocalGap = computedTextTemplate({
       hints: ['Which rate has a factor equal to outlay ÷ yearly inflow?'],
       working: [
         { title: 'Factor needed', text: `${rupees(cost)} ÷ ${rupees(yearly)} = ${factorText(cost / yearly)}, which stands beside ${rate}%` },
-        { title: 'Difference', text: `${one(rec)} − ${rate}% = ${gap.toFixed(1)} points` },
+        { title: 'Difference', text: `${one(rec)} − ${rate}% = ${toDecimals(gap, 1)} points` },
       ],
       explanation: `The reciprocal treats the inflows as if they never ended, so it is too high. The longer the life, the smaller the error.`,
       correct: say(gap),
@@ -276,7 +277,7 @@ const reciprocalGap = computedTextTemplate({
     const rows = q.prompt.tables?.[0]?.rows ?? [];
     const row = rows.find((r) => r[1] === factorText(cost / yearly));
     const gap = (yearly / cost) * 100 - Number(row?.[0]?.replace('%', ''));
-    return `It is ${Math.abs(gap).toFixed(1)} points too ${gap > 0 ? 'high' : 'low'}`;
+    return `It is ${toDecimals(Math.abs(gap), 1)} points too ${gap > 0 ? 'high' : 'low'}`;
   },
 });
 
@@ -553,7 +554,7 @@ const cashForReturn = figureTemplate({
       working: [
         { title: 'Average investment', text: `(${rupees(cost)} + ${rupees(scrap)}) ÷ 2 = ${rupees(base)}` },
         { title: 'Profit after tax', text: `${target}% of it = ${rupees(profit)}` },
-        { title: 'Profit before tax', text: `${rupees(profit)} ÷ ${kept.toFixed(2)} = ${rupees(profit / kept)}` },
+        { title: 'Profit before tax', text: `${rupees(profit)} ÷ ${toDecimals(kept, 2)} = ${rupees(profit / kept)}` },
         { title: 'Cash profit', text: `Add depreciation of ${rupees(dep)}: ${rupees(answer)}` },
       ],
       explanation: 'Each step undoes one step of the usual sum. Depreciation comes back last, as it was taken off first.',
@@ -563,7 +564,7 @@ const cashForReturn = figureTemplate({
         err(profit / kept, 'Stopped at the profit before tax.', 'The cash profit is struck before depreciation.'),
         err(pctOf(cost, target) / kept + dep, 'Took the target on the full cost.', 'The company measures its return on the average investment.'),
         err(profit + dep, 'Left out the tax.', 'The target is after tax, and the cash profit is before it.'),
-        err(profit * (1 + tax / 100) + dep, 'Added the tax rate to the profit after tax.', `Tax is ${tax}% of the profit before tax, so divide by ${kept.toFixed(2)}.`),
+        err(profit * (1 + tax / 100) + dep, 'Added the tax rate to the profit after tax.', `Tax is ${tax}% of the profit before tax, so divide by ${toDecimals(kept, 2)}.`),
       ].filter((e) => whole(e.value)),
     };
   },

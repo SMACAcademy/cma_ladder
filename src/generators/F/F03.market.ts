@@ -1,7 +1,7 @@
 /** F03 figure templates on the market: two kinds of risk, beta, the required return, and the capital market line. */
 import { table } from '@/content/rich';
 import { alpha, betaFromCorrelation, capitalLineReturn, deviationProducts, marketVariancePart, requiredReturn } from '@/engine/finance/riskReturn';
-import { roundTo } from '@/engine/math/round';
+import { toDecimals, roundTo } from '@/engine/math/round';
 import type { Template } from '../api';
 import {
   LETTERS, PERCENT, RATIO, SQUARED, add, at, bare, beside, computedTextTemplate, err, figureTemplate, grab, percents, pickCompany, points, rate, readRate, rupees, twoMarks,
@@ -97,9 +97,9 @@ const betaCov = figureTemplate({
       hints: ['Beta compares the joint movement with the movement of the market alone.'],
       working: [
         { title: 'Variance of the market', text: `${m}² = ${m * m}` },
-        { title: 'Beta', text: `${bare(cov)} ÷ ${m * m} = ${b.toFixed(2)}` },
+        { title: 'Beta', text: `${bare(cov)} ÷ ${m * m} = ${toDecimals(b, 2)}` },
       ],
-      explanation: `The beta is ${b.toFixed(2)}. If the market moves by 10%, the share tends to move by about ${rate(b * 10)}.`,
+      explanation: `The beta is ${toDecimals(b, 2)}. If the market moves by 10%, the share tends to move by about ${rate(b * 10)}.`,
       answer: b,
       errors: [
         err(cov / (s * m), 'Divided by both standard deviations.', 'That gives the correlation.', true),
@@ -127,8 +127,8 @@ const betaCor = figureTemplate({
     return {
       text: `The return on a share of ${pickCompany(rng)} has a standard deviation of ${s}%, and that of the market ${m}%. The two have a correlation of ${r}. What is the beta of the share?`,
       hints: ['Covariance = correlation × both standard deviations. Divide it by the variance of the market.'],
-      working: [{ title: 'Beta', text: `${r} × ${s} × ${m} ÷ ${m}² = ${r} × ${s} ÷ ${m} = ${answer.toFixed(2)}` }],
-      explanation: `Beta is ${answer.toFixed(2)}, so the share carries ${answer > 1 ? 'more' : 'less'} market risk than an average share. ${answer < s / m ? `Its total risk is ${(s / m).toFixed(2)} times that of the market, but a part of it can be spread away.` : ''}`.trim(),
+      working: [{ title: 'Beta', text: `${r} × ${s} × ${m} ÷ ${m}² = ${r} × ${s} ÷ ${m} = ${toDecimals(answer, 2)}` }],
+      explanation: `Beta is ${toDecimals(answer, 2)}, so the share carries ${answer > 1 ? 'more' : 'less'} market risk than an average share. ${answer < s / m ? `Its total risk is ${toDecimals(s / m, 2)} times that of the market, but a part of it can be spread away.` : ''}`.trim(),
       answer,
       errors: [
         err((r * m) / s, 'Divided by the risk of the share.', 'The risk of the market is the divisor.', true),
@@ -172,9 +172,9 @@ const betaYears = figureTemplate({
         { title: 'Averages', text: `Share ${rate(ms)}; market ${rate(mm)}` },
         { title: 'Products of the distances', text: `${share.map((x, i) => `${bare(x - ms)} × ${bare(at(market, i) - mm)}`).join(' + ')} = ${bare(cross)}` },
         { title: 'Squared distances of the market', text: `${market.map((x) => bare((x - mm) ** 2)).join(' + ')} = ${bare(square)}` },
-        { title: 'Beta', text: `${bare(cross)} ÷ ${bare(square)} = ${answer.toFixed(2)}` },
+        { title: 'Beta', text: `${bare(cross)} ÷ ${bare(square)} = ${toDecimals(answer, 2)}` },
       ],
-      explanation: `The beta is about ${answer.toFixed(2)}. A few years give only a rough estimate.`,
+      explanation: `The beta is about ${toDecimals(answer, 2)}. A few years give only a rough estimate.`,
       answer,
       errors: [
         err(cross / own, 'Divided by the squares of the share.', 'The market is the yardstick, so its squares are the divisor.', true),
@@ -211,9 +211,9 @@ const betaMix = figureTemplate({
       hints: ['How far does a risk-free holding move with the market?'],
       working: [
         { title: 'Beta of the treasury bills', text: 'Nil, as they do not move with the market' },
-        { title: 'Beta of the portfolio', text: `(${rupees(at(sums, 0))} × ${at(betas, 0)} + ${rupees(at(sums, 1))} × ${at(betas, 1)} + 0) ÷ ${rupees(total)} = ${answer.toFixed(2)}` },
+        { title: 'Beta of the portfolio', text: `(${rupees(at(sums, 0))} × ${at(betas, 0)} + ${rupees(at(sums, 1))} × ${at(betas, 1)} + 0) ÷ ${rupees(total)} = ${toDecimals(answer, 2)}` },
       ],
-      explanation: `The beta of a portfolio is the average of the betas, weighted by market value: ${answer.toFixed(2)}. The risk-free part pulls it down.`,
+      explanation: `The beta of a portfolio is the average of the betas, weighted by market value: ${toDecimals(answer, 2)}. The risk-free part pulls it down.`,
       answer,
       errors: [
         err((answer * total) / (total - at(sums, 2)), 'Left the treasury bills out of the total.', 'They are a part of the portfolio, with a beta of nil.', true),
@@ -366,7 +366,7 @@ const fairPrice = figureTemplate({
   id: 'F03.fair-price-for-one-year-of-holding',
   conceptId: 'c7',
   difficulty: 'complex',
-  format: { dp: 2, text: (n) => `₹ ${roundTo(n, 2).toFixed(2)}`, roundingNote: 'Prices in the options are rounded to two decimal places.' },
+  format: { dp: 2, text: (n) => `₹ ${toDecimals(n, 2)}`, roundingNote: 'Prices in the options are rounded to two decimal places.' },
   build(rng) {
     const [f, m, b] = [rng.pick([5, 6, 7]), rng.int(11, 16), rng.pick(BETAS)];
     const [end, d] = [rng.int(12, 60) * 10, rng.int(2, 15)];
@@ -377,9 +377,9 @@ const fairPrice = figureTemplate({
       hints: ['The model gives the rate at which next year’s money is discounted.'],
       working: [
         { title: 'Required return', text: `${f}% + ${b} × (${m}% − ${f}%) = ${rate(need)}` },
-        { title: 'Price today', text: `₹ ${end + d} ÷ ${bare(1 + need / 100)} = ₹ ${answer.toFixed(2)}` },
+        { title: 'Price today', text: `₹ ${end + d} ÷ ${bare(1 + need / 100)} = ₹ ${toDecimals(answer, 2)}` },
       ],
-      explanation: `At ₹ ${answer.toFixed(2)} the holder earns just the ${rate(need)} that the risk calls for. A higher price would give less, and a lower price more.`,
+      explanation: `At ₹ ${toDecimals(answer, 2)} the holder earns just the ${rate(need)} that the risk calls for. A higher price would give less, and a lower price more.`,
       answer,
       errors: [
         err((end + d) / (1 + m / 100), 'Discounted at the return of the market.', `With a beta of ${b} the share needs its own rate.`, true),

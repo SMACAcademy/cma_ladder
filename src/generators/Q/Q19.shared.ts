@@ -4,6 +4,7 @@
  * four-option question, the builders for classification questions and which-statement questions, and
  * the readers `verify` uses to pull figures back out of a printed question.
  */
+import { toDecimals } from '@/engine/math/round';
 import type { CommonError, Difficulty, McqQuestion, RichText, WorkingStep } from '@/content/types';
 import { formatRupees, roundTo } from '@/engine/math/money';
 import type { Template } from '../api';
@@ -61,7 +62,7 @@ export const rupees = (n: number) => formatRupees(n);
 export const count = (n: number) => formatRupees(n).replace(/^-?₹ /, '');
 /** Up to `dp` decimals with trailing zeros trimmed: 14.5, 20, 2.45. */
 export const plain = (n: number, dp = 2) => {
-  const fixed = roundTo(n, dp).toFixed(dp);
+  const fixed = toDecimals(n, dp);
   return fixed.includes('.') ? fixed.replace(/\.?0+$/, '') : fixed;
 };
 /** '12.5%', '20%'. */
@@ -384,7 +385,7 @@ export interface Klass {
 }
 
 /** '20–30' or '2.0–2.4'. */
-export const classText = (k: Klass, dp = 0) => `${k.lo.toFixed(dp)}–${k.hi.toFixed(dp)}`;
+export const classText = (k: Klass, dp = 0) => `${toDecimals(k.lo, dp)}–${toDecimals(k.hi, dp)}`;
 
 /** Read a class written '20–30', '2.0–2.4' or '10–19'. */
 export function readClass(s: string | undefined): Klass | null {

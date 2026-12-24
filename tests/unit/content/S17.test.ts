@@ -1,3 +1,4 @@
+import { toDecimals } from '@/engine/math/round';
 import { describe } from 'vitest';
 import { pack } from '@/content/S/S17.pack';
 import { templates } from '@/generators/S/S17';
@@ -19,7 +20,7 @@ describe('S17 digital and social marketing: templates', () => {
     figures: {
       'S17.click-through-rate': (q) => {
         const [, shown, clicks] = column(q);
-        return `${(clicks / (shown / 100)).toFixed(1)}%`;
+        return `${toDecimals(clicks / (shown / 100), 1)}%`;
       },
       // From 10,000 clicks.
       'S17.highest-price-for-a-click': (q) => {

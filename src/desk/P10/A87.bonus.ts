@@ -1,4 +1,5 @@
 /** A87.d1: basic earnings per share with a cash issue, a buy-back and a bonus issue, and last year's figure restated. */
+import { toDecimals } from '@/engine/math/round';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
 import { count, grab, money, pickCompany, statement, working } from './company.kit';
@@ -70,7 +71,7 @@ function build(rng: Rng): DeskSheet | null {
         tables: [
           working('Basic earnings per share', ['Year', 'Working', '₹'], [
             ['**2026-27**', `${num(e1)} ÷ ${num(w)}`, eps],
-            ['2025-26, as reported then', `${num(e0)} ÷ ${num(n)}`, old.toFixed(2)],
+            ['2025-26, as reported then', `${num(e0)} ÷ ${num(n)}`, toDecimals(old, 2)],
             ['**2025-26, restated**', `${num(e0)} ÷ (${num(n)} × ${a + b}/${b})`, was],
           ]),
         ],

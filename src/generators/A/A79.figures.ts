@@ -2,6 +2,7 @@
  * A79 figure templates: interest to recognise and to reverse, provisions on every class of advance with and without a guarantee,
  * net non-performing assets, and capital against risk-weighted assets. Each `check` works the figure again from the printed question.
  */
+import { toDecimals } from '@/engine/math/round';
 import { at, doubtfulProvision, riskWeighted, type DoubtfulAge } from '@/engine/accounting/bankAccounts';
 import type { McqQuestion } from '@/content/types';
 import { table } from '@/content/rich';
@@ -436,7 +437,7 @@ const netNpa = figureTemplate({
       working: [
         { title: 'Net non-performing assets', text: `${lk(npa)} - ${lk(held)} = ${lk(npa - held)}` },
         { title: 'Net advances', text: `${lk(gross)} - ${lk(held)} = ${lk(gross - held)}` },
-        { title: 'Ratio', text: `${lk(npa - held)} ÷ ${lk(gross - held)} × 100 = ${(((npa - held) / (gross - held)) * 100).toFixed(2)}%` },
+        { title: 'Ratio', text: `${lk(npa - held)} ÷ ${lk(gross - held)} × 100 = ${toDecimals(((npa - held) / (gross - held)) * 100, 2)}%` },
       ],
       explanation: 'Provisions on standard assets are not deducted from advances. They are a general provision, shown among Other Liabilities and Provisions.',
       answer: ((npa - held) / (gross - held)) * 100,
@@ -468,7 +469,7 @@ const coverage = figureTemplate({
       text: `${pickBank(rng)} has gross non-performing assets of ${lakh(npa)}. It holds provisions of ${lakh(held)} against them and ${lakh(std)} against its standard assets. What is its provisioning coverage ratio?`,
       conventions: ['The ratio is worked on provisions for non-performing assets, as a percentage to two decimal places.'],
       hints: ['How much of the bad loans is already provided for?'],
-      working: [{ title: 'Ratio', text: `${lk(held)} ÷ ${lk(npa)} × 100 = ${((held / npa) * 100).toFixed(2)}%` }],
+      working: [{ title: 'Ratio', text: `${lk(held)} ÷ ${lk(npa)} × 100 = ${toDecimals((held / npa) * 100, 2)}%` }],
       explanation: 'The ratio shows the part of gross non-performing assets that provisions already cover. The rest could still hit profit.',
       answer: (held / npa) * 100,
       errors: [
@@ -581,7 +582,7 @@ const crar = figureTemplate({
       working: [
         { title: 'Tier 1', text: `${lk(eq)} + ${lk(res)} + ${lk(at1)} = ${lk(eq + res + at1)}` },
         { title: 'Tier 2', text: `${lk(t2)} + ${lk(gen)} = ${lk(t2 + gen)}` },
-        { title: 'Ratio', text: `${lk(total)} ÷ ${lk(rwa)} × 100 = ${ratio(total).toFixed(2)}%` },
+        { title: 'Ratio', text: `${lk(total)} ÷ ${lk(rwa)} × 100 = ${toDecimals(ratio(total), 2)}%` },
       ],
       explanation: 'Provisions for doubtful advances belong to losses that are already known, so they are no capital. General provisions on standard assets may count in Tier 2.',
       answer: ratio(total),
@@ -624,7 +625,7 @@ const room = figureTemplate({
       errors: [
         err(wide - now, 'Took the room for risk-weighted assets as the amount of loans.', `Each ₹ 100 of loans adds ${weight} to them, not 100.`, true),
         err(((wide - now) * weight) / 100, 'Multiplied by the risk weight.', 'The weighted amount is known. To get back to the loans, divide by the weight.'),
-        err((capital - at(now, need)) / (weight / 100), 'Divided the spare capital by the risk weight only.', `₹ 1 of capital supports weighted assets of ₹ ${(100 / need).toFixed(2)}.`),
+        err((capital - at(now, need)) / (weight / 100), 'Divided the spare capital by the risk weight only.', `₹ 1 of capital supports weighted assets of ₹ ${toDecimals(100 / need, 2)}.`),
         err((wide / weight) * 100, 'Forgot the assets that the bank already has.', 'They use up a part of the capital.'),
         err(((capital / 0.09 - now) / weight) * 100, 'Used 9%.', `The board has set ${need}%.`),
       ],

@@ -1,3 +1,4 @@
+import { toDecimals } from '@/engine/math/round';
 import { describe, expect, it } from 'vitest';
 import { pack } from '@/content/Q/Q02.pack';
 import { validatePack } from '@/content/schema';
@@ -91,10 +92,10 @@ describe('Q02 topic pack', () => {
     expect(Math.ceil(5 / 0.4771)).toBe(11);
     expect(3 ** 11).toBeGreaterThan(100000);
     expect(3 ** 10).toBeLessThan(100000);
-    expect(Math.log10(7.32).toFixed(4)).toBe('0.8645');
-    expect(Math.log10(4217).toFixed(4)).toBe('3.6250');
+    expect(toDecimals(Math.log10(7.32), 4)).toBe('0.8645');
+    expect(toDecimals(Math.log10(4217), 4)).toBe('3.6250');
     expect(0.6218 + 0.7503 - 3 + 2 + 0).toBeCloseTo(0.3721 - 0, 4);
-    expect((0.301 / 0.0212).toFixed(1)).toBe('14.2');
+    expect(toDecimals(0.301 / 0.0212, 1)).toBe('14.2');
     expect(Math.floor(50 * 0.301) + 1).toBe(16);
     expect(String(2n ** 50n).length).toBe(16);
   });

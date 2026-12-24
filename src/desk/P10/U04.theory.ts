@@ -1,10 +1,11 @@
 /** U04.d1 and U04.d2: theory. Audit risk with a small sum; and the gaps in one office's internal check, with a new division of duties. */
+import { toDecimals } from '@/engine/math/round';
 import { MODEL_NOTE } from '@/generators/U/U04.risk';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
 import { low, point, sheet, theoryUnit, type Point } from './U01.kit';
 
-const pc = (n: number) => `${Number(n.toFixed(2))}%`;
+const pc = (n: number) => `${Number(toDecimals(n, 2))}%`;
 
 // ---------------------------------------------------------------- d1
 

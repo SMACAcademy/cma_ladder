@@ -1,4 +1,5 @@
 /** F24.d2: an own credit department against a factor, with and without recourse. F24.d3: suppliers' discounts and a bank loan. */
+import { toDecimals } from '@/engine/math/round';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
 import { agrees, clean, grab, inr, pickCompany, rupeeCheck, statement, step, unitsFor } from './F23.kit';
@@ -121,14 +122,14 @@ function buildSuppliers(rng: Rng): DeskSheet | null {
       rupeeCheck('result', 'Yearly gain or loss from taking the discount: the amount, without a sign', loss, 'The discounts of the year against the interest.', (x) => (take ? 1 : -1) * (saved - (x.interest ?? 0))),
     ],
     answer: [
-      { text: `**(a) Yearly rate**\n${d} ÷ ${100 - d} × 360 ÷ (${net} − ${by}) = **${rate.toFixed(1)}%**, against ${bank}% at the bank.` },
+      { text: `**(a) Yearly rate**\n${d} ÷ ${100 - d} × 360 ÷ (${net} − ${by}) = **${toDecimals(rate, 1)}%**, against ${bank}% at the bank.` },
       { text: `**(b) Creditors and the loan**\nPaying on day ${net}: ${inr(buy)} × ${net} ÷ 360 = ${inr(late)}.\nPaying on day ${by}: ${inr(paid)} × ${by} ÷ 360 = ${inr(early)}.\nLoan needed: ${inr(late)} − ${inr(early)} = ${inr(more)}.` },
       { text: '**(c) Result for a year**', tables: [statement('Taking the discount with money from the bank', ['₹'], [[`Discount: ${inr(buy)} × ${d}%`, saved], [`Less: Interest on ${inr(more)} at ${bank}%`, interest], [take ? '**Gain**' : '**Loss**', loss]])] },
-      { text: `${take ? `The company should take the discount. The supplier’s credit costs ${rate.toFixed(1)}%, and the bank’s money is cheaper.` : `The company should go on paying on day ${net}. The supplier’s credit costs ${rate.toFixed(1)}%, and the bank’s money is dearer.`}` },
-      { text: `**(d) Paying a month late**\nOn paper the rate falls to ${((d / (100 - d)) * (360 / (net + 30 - by)) * 100).toFixed(1)}%. But this breaks the terms. Suppliers may charge interest, raise prices, ask for cash or serve others first, and the company’s name for prompt payment suffers. There may also be legal interest to pay if a supplier is a small enterprise. The rate leaves out all of these, so the suggestion should be refused.` },
+      { text: `${take ? `The company should take the discount. The supplier’s credit costs ${toDecimals(rate, 1)}%, and the bank’s money is cheaper.` : `The company should go on paying on day ${net}. The supplier’s credit costs ${toDecimals(rate, 1)}%, and the bank’s money is dearer.`}` },
+      { text: `**(d) Paying a month late**\nOn paper the rate falls to ${toDecimals((d / (100 - d)) * (360 / (net + 30 - by)) * 100, 1)}%. But this breaks the terms. Suppliers may charge interest, raise prices, ask for cash or serve others first, and the company’s name for prompt payment suffers. There may also be legal interest to pay if a supplier is a small enterprise. The rate leaves out all of these, so the suggestion should be refused.` },
     ],
     guide: [
-      step(1, `Yearly rate of ${rate.toFixed(1)}%, on the price less the discount and on the extra days`),
+      step(1, `Yearly rate of ${toDecimals(rate, 1)}%, on the price less the discount and on the extra days`),
       step(1, `Average creditors of ${inr(late)} when paying on day ${net}`),
       step(1, `Average creditors of ${inr(early)} at the lower price, and a loan of ${inr(more)}`),
       step(1, `Discounts of the year, ${inr(saved)}`),

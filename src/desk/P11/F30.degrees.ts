@@ -1,11 +1,12 @@
 /** F30.d1: from sales to earnings per share now and after a change in sales, with the three degrees that link the two. */
+import { toDecimals } from '@/engine/math/round';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
 import { grab, pct, pickCompany, rupeeCheck, statement, whole, type Row } from './F16.kit';
 import { agrees, inr, num, step, unitsFor } from './kit';
 
 const unitOf = unitsFor('F30');
-const x2 = (n: number) => n.toFixed(2);
+const x2 = (n: number) => toDecimals(n, 2);
 
 function build(rng: Rng): DeskSheet | null {
   const firm = pickCompany(rng);

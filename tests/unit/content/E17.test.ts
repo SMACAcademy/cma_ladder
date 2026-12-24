@@ -1,3 +1,4 @@
+import { toDecimals } from '@/engine/math/round';
 import { describe, expect, it } from 'vitest';
 import { pack } from '@/content/E/E17.pack';
 import type { McqQuestion } from '@/content/types';
@@ -5,7 +6,7 @@ import { templates } from '@/generators/E/E17';
 import { PARTS } from '@/generators/E/E17.figures';
 import { answerText, builderFor, checkFigures, num, rowsOf, topicSuite } from './E24.suite';
 
-const to = (x: number, dp: number) => Number(x.toFixed(dp));
+const to = (x: number, dp: number) => Number(toDecimals(x, dp));
 const at = (q: McqQuestion, i: number) => num(rowsOf(q)[i]?.[1]);
 
 describe('E17 money: types, features and functions', () => {
@@ -75,7 +76,7 @@ describe('E17 money: types, features and functions', () => {
     const answer = (id: string) => answerText(pack.handwritten.find((q) => q.id === id) as McqQuestion);
     expect(num(answer('hw:E17:02'))).toBe((25 * 400) / 5);
     expect(num(answer('hw:E17:05'))).toBeCloseTo(18000 / (1.2 * 50000), 6);
-    expect(answer('hw:E17:15')).toContain(`${(1 / 5).toFixed(2)} to ${(1 / 4).toFixed(2)}`);
+    expect(answer('hw:E17:15')).toContain(`${toDecimals(1 / 5, 2)} to ${toDecimals(1 / 4, 2)}`);
     expect((6000 * 5) / 1500).toBe(20);
     expect((9000 * 5) / 1500).toBe(30);
   });

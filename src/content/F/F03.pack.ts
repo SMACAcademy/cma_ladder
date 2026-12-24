@@ -1,4 +1,5 @@
 /** F03 Risk, return and the capital asset pricing model: the topic pack. */
+import { toDecimals } from '@/engine/math/round';
 import { alpha, covarianceOf, expected, leastRiskWeight, pairRisk, requiredReturn, varianceOf } from '@/engine/finance/riskReturn';
 import { cardMaker, handWritten, hwIds, lessonChecks, type WrittenQuestion } from '../C/costing.helpers';
 import { cardsLevel, definePack, lessonLevel, questionLevel } from '../pack';
@@ -31,7 +32,7 @@ export const PAIR = { a: 20, b: 10, r: 0.2, ra: 16, rb: 10 };
 const pw = leastRiskWeight(PAIR.a, PAIR.b, PAIR.r);
 export const FIGURES = { es, et, vs, vt, cov, r, w, pw, half: pairRisk(0.5, PAIR.a, PAIR.b, PAIR.r), least: pairRisk(pw, PAIR.a, PAIR.b, PAIR.r), need: requiredReturn(CASE.free, 1.4, CASE.market), extra: alpha(17, CASE.free, 1.4, CASE.market) };
 const F = FIGURES;
-const p1 = (x: number) => Number(x.toFixed(1));
+const p1 = (x: number) => Number(toDecimals(x, 1));
 
 const twoMarks = (q: Question): Question => ({ ...q, marks: 2 });
 
@@ -89,9 +90,9 @@ const lesson: LessonBlock[] = [
     md: [
       'A share of a maker of solar panels does well in a dry year. A share of a tea company does well in a wet one.',
       '',
-      `**Solar:** expected return 0.3 × 30 + 0.4 × 12 + 0.3 × (−6) = **${F.es}%**. Variance 0.3 × 18² + 0 + 0.3 × 18² = ${p1(F.vs)}, so the standard deviation is **${ss.toFixed(2)}%**.`,
-      `**Tea:** expected return **${F.et}%**. Variance 0.3 × 6² + 0 + 0.3 × 6² = ${p1(F.vt)}, so the standard deviation is **${st.toFixed(2)}%**.`,
-      `**Covariance:** 0.3 × 18 × (−6) + 0 + 0.3 × (−18) × 6 = **−${p1(-F.cov)}**. The correlation is −${p1(-F.cov)} ÷ (${ss.toFixed(2)} × ${st.toFixed(2)}) = **−1**. They move in perfect opposition.`,
+      `**Solar:** expected return 0.3 × 30 + 0.4 × 12 + 0.3 × (−6) = **${F.es}%**. Variance 0.3 × 18² + 0 + 0.3 × 18² = ${p1(F.vs)}, so the standard deviation is **${toDecimals(ss, 2)}%**.`,
+      `**Tea:** expected return **${F.et}%**. Variance 0.3 × 6² + 0 + 0.3 × 6² = ${p1(F.vt)}, so the standard deviation is **${toDecimals(st, 2)}%**.`,
+      `**Covariance:** 0.3 × 18 × (−6) + 0 + 0.3 × (−18) × 6 = **−${p1(-F.cov)}**. The correlation is −${p1(-F.cov)} ÷ (${toDecimals(ss, 2)} × ${toDecimals(st, 2)}) = **−1**. They move in perfect opposition.`,
       '',
       `So one mix has no risk at all. Put **${p1(F.w * 100)}%** in solar and ${p1(100 - F.w * 100)}% in tea. Every state then gives ${p1(F.w * 30 + (1 - F.w) * 4)}%.`,
       'In real life a correlation of −1 is hardly ever seen. But any figure below +1 helps a little.',
@@ -115,7 +116,7 @@ const lesson: LessonBlock[] = [
       '- Covariance = correlation × both standard deviations.',
       '',
       '**The mix with the least risk.** Share of P = (variance of Q − covariance) ÷ (variance of P + variance of Q − 2 × covariance).',
-      `Take risks of ${PAIR.a}% and ${PAIR.b}% and a correlation of ${PAIR.r}. The covariance is ${PAIR.r * PAIR.a * PAIR.b}. The share of P is (100 − 40) ÷ (400 + 100 − 80) = **${p1(F.pw * 100)}%**. The risk is then ${F.least.toFixed(2)}%, which is **below the risk of either security**. Half and half would give ${F.half.toFixed(2)}%.`,
+      `Take risks of ${PAIR.a}% and ${PAIR.b}% and a correlation of ${PAIR.r}. The covariance is ${PAIR.r * PAIR.a * PAIR.b}. The share of P is (100 − 40) ÷ (400 + 100 − 80) = **${p1(F.pw * 100)}%**. The risk is then ${toDecimals(F.least, 2)}%, which is **below the risk of either security**. Half and half would give ${toDecimals(F.half, 2)}%.`,
       'If the formula gives a share below nil or above 100%, the safer security alone has the least risk, unless short selling is allowed.',
       '',
       '**Which mixes are worth a look?** A portfolio is **efficient** if no other gives more return for the same risk, or less risk for the same return. Together these make the **efficient frontier**. Which point suits you depends on how much risk you can bear.',

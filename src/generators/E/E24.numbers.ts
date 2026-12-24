@@ -4,6 +4,7 @@
  * option is the exact result of a named slip. Each verify reads the printed tables and reworks the answer
  * by another route.
  */
+import { toDecimals } from '@/engine/math/round';
 import type { Difficulty, McqQuestion } from '@/content/types';
 import { rich, table } from '@/content/rich';
 import type { Template } from '../api';
@@ -176,7 +177,7 @@ export const growthTemplate = figure(
       prompt: rich(`${firm} sold ${count(base)} ${goods} in ${FIRST + 4}. Sales are expected to grow at ${rate}% a year on the previous year’s sales. What are the forecast sales for ${FIRST + 4 + years}?`),
       conventions: ['Each year’s growth is worked on the sales of the year before it.'],
       hints: ['Each year starts from the higher figure of the year before.'],
-      working: grow.map((v, i) => ({ title: String(FIRST + 5 + i), text: `${count(i === 0 ? base : (grow[i - 1] as number))} × ${(1 + rate / 100).toFixed(2)} = ${count(v)} units` })),
+      working: grow.map((v, i) => ({ title: String(FIRST + 5 + i), text: `${count(i === 0 ? base : (grow[i - 1] as number))} × ${toDecimals(1 + rate / 100, 2)} = ${count(v)} units` })),
       explanation: `After ${years} years of ${rate}% growth on the previous year, sales are ${count(answer)} units.`,
       answer,
       errors: [

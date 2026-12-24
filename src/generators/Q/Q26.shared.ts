@@ -7,6 +7,7 @@
  * The four-option builders (`numericMcq`, `textMcq`) and the generic readers come from the Q05
  * shared file; nothing there is topic-specific apart from its own `mcqMeta`, which is replaced here.
  */
+import { toDecimals } from '@/engine/math/round';
 import type { Difficulty, McqQuestion } from '@/content/types';
 import { formatRupees, roundTo } from '@/engine/math/money';
 import type { Rng } from '../rng';
@@ -138,7 +139,7 @@ export const rupees = (n: number) => formatRupees(n);
 /** An index or relative as printed in a prompt: '125', '108.5' or '112.75'. */
 export const idx = (n: number) => String(roundTo(n, 2));
 /** An index as an option shows it: always two decimals. */
-export const idx2 = (n: number) => roundTo(n, 2).toFixed(2);
+export const idx2 = (n: number) => toDecimals(n, 2);
 
 // ---------------------------------------------------------------- option formats
 

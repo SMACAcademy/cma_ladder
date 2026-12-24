@@ -4,6 +4,7 @@
  * Shares and rates that a regulator or a bank may change are given in each question.
  * Each `check` works the figure again from the printed question.
  */
+import { toDecimals } from '@/engine/math/round';
 import { table } from '@/content/rich';
 import type { McqQuestion } from '@/content/types';
 import { paperCost, paperPrice, tandon } from '@/engine/finance/workingCapital';
@@ -524,8 +525,8 @@ const cpDiscount = figureTemplate({
       conventions: [`${Y365} Interest is simple. Round to the nearest rupee.`],
       hints: ['The investor pays less now and gets the face value later.', 'Price × (1 + yield for the period) = face value.'],
       working: [
-        { title: 'Yield for the period', text: `${y}% × ${d} ÷ 365 = ${(i * 100).toFixed(4)}%` },
-        { title: 'Price', text: `${rupees(face)} ÷ ${(1 + i).toFixed(6)} = ${rupees(price)}` },
+        { title: 'Yield for the period', text: `${y}% × ${d} ÷ 365 = ${toDecimals(i * 100, 4)}%` },
+        { title: 'Price', text: `${rupees(face)} ÷ ${toDecimals(1 + i, 6)} = ${rupees(price)}` },
         { title: 'Discount', text: `${rupees(face)} − ${rupees(price)} = ${rupees(answer)}` },
       ],
       explanation: `On ${rupees(price)}, the yield of the ${d} days comes to ${rupees(answer)}. That is the investor’s income and the company’s interest.`,
@@ -561,8 +562,8 @@ const cpYield = figureTemplate({
       conventions: [`${Y360} Interest is simple. Take it on the money received.`],
       hints: ['What does the company get, and what does it pay for it?'],
       working: [
-        { title: 'Cost for the period', text: `(${count(1_00_000)} − ${count(got)}) ÷ ${count(got)} = ${(((1_00_000 - got) / got) * 100).toFixed(3)}%` },
-        { title: 'Cost for a year', text: `× 360 ÷ ${d} = ${answer.toFixed(1)}%` },
+        { title: 'Cost for the period', text: `(${count(1_00_000)} − ${count(got)}) ÷ ${count(got)} = ${toDecimals(((1_00_000 - got) / got) * 100, 3)}%` },
+        { title: 'Cost for a year', text: `× 360 ÷ ${d} = ${toDecimals(answer, 1)}%` },
       ],
       explanation: `The company has the use of ${rupees(got)}, not of ${rupees(1_00_000)}, so the cost is measured on ${rupees(got)}.`,
       answer,
@@ -597,16 +598,16 @@ const cpFull = figureTemplate({
     const plain = paperCost(price, face, d, 360);
     if (!sure(answer) || !whole(price, rating, agent) || answer < 6 || answer > 14 || rating === agent) return null;
     return {
-      text: `${f} issues commercial paper with a face value of ${rupees(face)} at ₹ ${p.toFixed(2)} for every ₹ 100. It is repaid after ${d} days. The company pays ${rupees(rating)} for the credit rating and ${rupees(agent)} to the issuing and paying agent and for stamp duty. What is the effective cost a year?`,
+      text: `${f} issues commercial paper with a face value of ${rupees(face)} at ₹ ${toDecimals(p, 2)} for every ₹ 100. It is repaid after ${d} days. The company pays ${rupees(rating)} for the credit rating and ${rupees(agent)} to the issuing and paying agent and for stamp duty. What is the effective cost a year?`,
       conventions: [`${Y360} Interest is simple. All issue costs are paid at the start, for this issue only.`],
       hints: ['How much money is left in the company’s hands at the start?', 'What does it give for that money, and over how many days?'],
       working: [
-        { title: 'Issue price', text: `${rupees(face)} × ${p.toFixed(1)}% = ${rupees(price)}` },
+        { title: 'Issue price', text: `${rupees(face)} × ${toDecimals(p, 1)}% = ${rupees(price)}` },
         { title: 'Net receipt', text: `${rupees(price)} − ${rupees(rating)} − ${rupees(agent)} = ${rupees(net)}` },
-        { title: 'Cost for the period', text: `(${count(face)} − ${count(net)}) ÷ ${count(net)} = ${(((face - net) / net) * 100).toFixed(3)}%` },
-        { title: 'Cost for a year', text: `× 360 ÷ ${d} = ${answer.toFixed(1)}%` },
+        { title: 'Cost for the period', text: `(${count(face)} − ${count(net)}) ÷ ${count(net)} = ${toDecimals(((face - net) / net) * 100, 3)}%` },
+        { title: 'Cost for a year', text: `× 360 ÷ ${d} = ${toDecimals(answer, 1)}%` },
       ],
-      explanation: `Without the issue costs it would be ${plain.toFixed(1)}%. For a short paper, small costs weigh heavily, as they are spread over a few months.`,
+      explanation: `Without the issue costs it would be ${toDecimals(plain, 1)}%. For a short paper, small costs weigh heavily, as they are spread over a few months.`,
       answer,
       errors: [
         err(plain, 'Left out the issue costs.', 'They come out of the money received.', true),
@@ -643,7 +644,7 @@ const cpOrBank = figureTemplate({
     const answer = bank - (face - net);
     if (!whole(price, net, bank) || answer < 20_000 || answer > 20_00_000) return null;
     return {
-      text: `${f} can issue commercial paper with a face value of ${rupees(face)} for ${d} days at ₹ ${p.toFixed(2)} for every ₹ 100. The costs of the issue are ${rupees(costs)}, paid at the start. Its bank would lend the same net sum for the same time at ${k}% a year. How much does the company save with the paper?`,
+      text: `${f} can issue commercial paper with a face value of ${rupees(face)} for ${d} days at ₹ ${toDecimals(p, 2)} for every ₹ 100. The costs of the issue are ${rupees(costs)}, paid at the start. Its bank would lend the same net sum for the same time at ${k}% a year. How much does the company save with the paper?`,
       conventions: [`${Y360} Interest is simple, and the bank’s interest is paid at the end.`],
       hints: ['Find the net sum that the paper brings in.', 'What would the bank charge on that sum?'],
       working: [
@@ -727,11 +728,11 @@ const billSum = figureTemplate({
     const answer = bill - interest - fee;
     if (!whole(bill, interest)) return null;
     return {
-      text: `${f} has shipped goods and drawn a bill of $ ${usd.toLocaleString('en-US')} on the buyer, due after ${d} days. Its bank buys the bill at once at ₹ ${rate.toFixed(2)} a dollar. It takes interest at ${k}% a year for the ${d} days, and a fee of ${rupees(fee)}. How much does the bank pay out?`,
+      text: `${f} has shipped goods and drawn a bill of $ ${usd.toLocaleString('en-US')} on the buyer, due after ${d} days. Its bank buys the bill at once at ₹ ${toDecimals(rate, 2)} a dollar. It takes interest at ${k}% a year for the ${d} days, and a fee of ${rupees(fee)}. How much does the bank pay out?`,
       conventions: [Y360],
       hints: ['Turn the bill into rupees first.'],
       working: [
-        { title: 'Bill in rupees', text: `${usd.toLocaleString('en-US')} × ₹ ${rate.toFixed(2)} = ${rupees(bill)}` },
+        { title: 'Bill in rupees', text: `${usd.toLocaleString('en-US')} × ₹ ${toDecimals(rate, 2)} = ${rupees(bill)}` },
         { title: 'Interest', text: `${rupees(bill)} × ${k}% × ${d} ÷ 360 = ${rupees(interest)}` },
         { title: 'Paid out', text: `${rupees(bill)} − ${rupees(interest)} − ${rupees(fee)} = ${rupees(answer)}` },
       ],

@@ -6,6 +6,7 @@
  * The four-option builders (`numericMcq`, `textMcq`), `err`, `withRetries`, `roundSafe` and `shows`
  * come from the shared objective-paper MCQ module (shared/objective).
  */
+import { toDecimals } from '@/engine/math/round';
 import type { Difficulty, McqQuestion } from '@/content/types';
 import { roundTo } from '@/engine/math/money';
 import type { Rng } from '../rng';
@@ -186,7 +187,7 @@ export function fig(n: number, dp = 2): string {
   const abs = Math.abs(r);
   const whole = Math.trunc(abs);
   const frac = roundTo(abs - whole, dp);
-  const fracText = frac === 0 ? '' : frac.toFixed(dp).slice(1).replace(/0+$/, '');
+  const fracText = frac === 0 ? '' : toDecimals(frac, dp).slice(1).replace(/0+$/, '');
   return `${r < 0 ? '−' : ''}${count(whole)}${fracText}`;
 }
 
@@ -225,7 +226,7 @@ export const rowsOf = (q: McqQuestion, t = 0): string[][] => q.prompt.tables?.[t
 
 /** A figure at exactly `dp` decimals with Indian grouping: 1,356.36, 750.00, 9.5. */
 export function fixed(n: number, dp: number): string {
-  const [whole = '0', frac] = Math.abs(roundTo(n, dp)).toFixed(dp).split('.');
+  const [whole = '0', frac] = toDecimals(Math.abs(roundTo(n, dp)), dp).split('.');
   return `${n < 0 ? '−' : ''}${count(Number(whole))}${frac === undefined ? '' : `.${frac}`}`;
 }
 
@@ -249,6 +250,6 @@ export const WHOLE: OptionFormat = {
 
 export const PCT2: OptionFormat = {
   dp: 2,
-  text: (n) => `${roundTo(n, 2).toFixed(2)}%`,
+  text: (n) => `${toDecimals(n, 2)}%`,
   roundingNote: 'Percentages in the options are rounded to two decimal places.',
 };

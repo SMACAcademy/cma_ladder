@@ -1,4 +1,5 @@
 /** C08 figure templates on stock differences, slow stock, and the losses that arise while material is used. */
+import { toDecimals } from '@/engine/math/round';
 import { table } from '@/content/rich';
 import type { Template } from '../api';
 import { COUNT, RUPEES, amounts, computedTextTemplate, count, err, figureTemplate, grab, percents, pickFirm, readNumber, rupees } from './costing.shared';
@@ -108,8 +109,8 @@ const slowest = computedTextTemplate({
       tables: [table(['Item', 'Opening stock', 'Purchases', 'Closing stock'], rows.map((r) => [r.name, rupees(r.open), rupees(r.buy), rupees(r.close)]))],
       conventions: ['Stock turnover ratio is material used ÷ average of opening and closing stock.'],
       hints: ['Material used is opening stock + purchases − closing stock.'],
-      working: rows.map((r) => ({ title: r.name, text: `(${rupees(r.open)} + ${rupees(r.buy)} − ${rupees(r.close)}) ÷ ${rupees(r.average)} = ${rupees(r.used)} ÷ ${rupees(r.average)} = ${r.ratio.toFixed(1)} times` })),
-      explanation: `${slow.name} turn over only ${slow.ratio.toFixed(1)} times a year. The ratio sets use against the stock held, so an item with small use need not be the slowest.`,
+      working: rows.map((r) => ({ title: r.name, text: `(${rupees(r.open)} + ${rupees(r.buy)} − ${rupees(r.close)}) ÷ ${rupees(r.average)} = ${rupees(r.used)} ÷ ${rupees(r.average)} = ${toDecimals(r.ratio, 1)} times` })),
+      explanation: `${slow.name} turn over only ${toDecimals(slow.ratio, 1)} times a year. The ratio sets use against the stock held, so an item with small use need not be the slowest.`,
       correct: slow.name,
       errors: rows
         .filter((r) => r !== slow)
@@ -117,7 +118,7 @@ const slowest = computedTextTemplate({
           err(
             r.name,
             r === by((x) => x.used) ? 'Chose the item with the least material used.' : r === by((x) => -x.close) ? 'Chose the item with the largest closing stock.' : 'Chose an item that moves faster.',
-            `${r.name} turn over ${r.ratio.toFixed(1)} times, and ${slow.name.toLowerCase()} only ${slow.ratio.toFixed(1)} times.`,
+            `${r.name} turn over ${toDecimals(r.ratio, 1)} times, and ${slow.name.toLowerCase()} only ${toDecimals(slow.ratio, 1)} times.`,
             r === key ? true : undefined,
           ),
         ),

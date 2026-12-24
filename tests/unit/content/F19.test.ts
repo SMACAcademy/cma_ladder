@@ -1,3 +1,4 @@
+import { toDecimals } from '@/engine/math/round';
 import { describe, expect, it } from 'vitest';
 import type { McqQuestion } from '@/content/types';
 import { pack } from '@/content/F/F19.pack';
@@ -45,7 +46,7 @@ describe('F19 payback and accounting rate of return: templates', () => {
         }
         const rate = Math.round(low);
         expect(Math.abs(low - rate)).toBeLessThan(0.05);
-        return `It is ${((yearly / cost) * 100 - rate).toFixed(1)} points too high`;
+        return `It is ${toDecimals((yearly / cost) * 100 - rate, 1)} points too high`;
       },
       'F19.cash-after-payback': (q) => add(col(q, 'Cash inflow')) + rs(q)[1]! - rs(q)[0]!,
       'F19.average-yearly-profit': (q) => {

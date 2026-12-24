@@ -1,3 +1,4 @@
+import { toDecimals } from '@/engine/math/round';
 import { describe, expect, it } from 'vitest';
 import { FIGURES as F, pack } from '@/content/F/F17.pack';
 import { templates } from '@/generators/F/F17';
@@ -11,7 +12,7 @@ describe('F17 topic pack', () => {
     expect(F.market).toBeCloseTo((120 * 15 + 120 + 350) / 180, 9);
     expect(F.market).toBeCloseTo(12.61, 2);
     expect([F.breakKept, F.breakLoan]).toEqual([30, 50]);
-    expect(F.bands.map((x) => Number(x.toFixed(6)))).toEqual([11.8, 12.4, 13]);
+    expect(F.bands.map((x) => Number(toDecimals(x, 6)))).toEqual([11.8, 12.4, 13]);
     // Project R: ₹ 5 lakh at 12.4% and ₹ 10 lakh at 13%.
     expect((5 * 12.4 + 10 * 13) / 15).toBeCloseTo(12.8, 9);
   });

@@ -1,4 +1,5 @@
 /** U04 templates, first half: audit risk and its three parts (c1), the risk model in figures (c2), and internal control with its parts and limits (c3, c4). */
+import { toDecimals } from '@/engine/math/round';
 import { PERCENT, percents } from '../C/costing.shared';
 import { asTwoMarks, classifyTemplate, computedTextTemplate, err, fact, factTemplate, figureTemplate, item, scene, sceneTemplate, statementsTemplate, COMPANIES, type Fact, type Scene } from './U01.shared';
 
@@ -60,7 +61,7 @@ const change = sceneTemplate({ id: 'U04.what-can-the-auditor-change', conceptId:
 // ---------------------------------------------------------------- c2
 
 const MODEL = 'Audit risk = inherent risk × control risk × detection risk.';
-const pc = (n: number) => `${Number(n.toFixed(2))}%`;
+const pc = (n: number) => `${Number(toDecimals(n, 2))}%`;
 /** Risks are judgements, so the audit risk that is given stands in whole or half per cents. */
 export const MODEL_NOTE = 'The percentages stand for the auditor’s judgement. They show a direction and are no exact measure.';
 const halves = (n: number) => Math.abs(n * 2 - Math.round(n * 2)) < 1e-9;

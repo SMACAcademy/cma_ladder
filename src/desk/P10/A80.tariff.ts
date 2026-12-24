@@ -1,4 +1,5 @@
 /** A80.d3: a whole question: the annual fixed cost of a power station with all its parts, and the charge for each unit. */
+import { toDecimals } from '@/engine/math/round';
 import { loanInterest, returnOnEquity } from '@/engine/accounting/electricityAccounts';
 import { pickGenerator } from '@/generators/A/A80.shared';
 import type { Rng } from '@/generators/rng';
@@ -68,7 +69,7 @@ function build(rng: Rng): DeskSheet | null {
         text: `**Statement of the annual fixed cost of ${name}, 2025-26**`,
         tables: [lines('Annual fixed cost', [['Return on equity', e], ['Interest on loan', i], ['Depreciation', d], ['Interest on working capital', w], ['Operation and maintenance expenses', x.om], ['**Annual fixed cost**', f]])],
       },
-      { text: `**Charge for each unit**\nFixed cost: ${num(f)} ÷ ${num(units)} = ₹ ${(f / units).toFixed(2)}.\nFuel: ${num(x.fuel)} ÷ ${num(units)} = ₹ ${(x.fuel / units).toFixed(2)}.\nTogether: ${num(f + x.fuel)} ÷ ${num(units)} = ₹ ${((f + x.fuel) / units).toFixed(2)} for each unit.` },
+      { text: `**Charge for each unit**\nFixed cost: ${num(f)} ÷ ${num(units)} = ₹ ${toDecimals(f / units, 2)}.\nFuel: ${num(x.fuel)} ÷ ${num(units)} = ₹ ${toDecimals(x.fuel / units, 2)}.\nTogether: ${num(f + x.fuel)} ÷ ${num(units)} = ₹ ${toDecimals((f + x.fuel) / units, 2)} for each unit.` },
     ],
     guide: [
       step(1, `Depreciation of ${lakh(d)}, without the land`),

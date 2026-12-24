@@ -1,4 +1,5 @@
 /** T30 shared pieces: dealers and their goods, values of z, cases of price breaks and of goods that lose their value. */
+import { toDecimals } from '@/engine/math/round';
 import type { Rng } from '../rng';
 import type { OptionFormat } from '../C/costing.shared';
 import { bestLot, bestPurchase, criticalRatio, priceBands, upTo, type Band, type BandPlan, type Buying, type Prices, type Season } from '@/engine/operations/stockpoints';
@@ -9,7 +10,7 @@ export { ONE_PLACE, UNITS, column, dec } from './T02.shared';
 export { distinct } from './T03.shared';
 export { drawUntil, whole };
 
-export const PCT1: OptionFormat = { dp: 1, text: (n) => `${n.toFixed(1)}%`, roundingNote: 'Rates in the options are rounded to one decimal place.' };
+export const PCT1: OptionFormat = { dp: 1, text: (n) => `${toDecimals(n, 1)}%`, roundingNote: 'Rates in the options are rounded to one decimal place.' };
 
 export interface Dealer { firm: string; goods: string }
 const DEALERS: Dealer[] = [
@@ -34,7 +35,7 @@ export const NORMAL = 'The sales of each day follow the normal curve and do not 
 export const NEAREST = 'Round a safety stock to the nearest whole unit.';
 
 /** 2 decimal places only where they are needed: '₹ 45' or '₹ 42.50'. */
-export const price = (n: number): string => `₹ ${Number.isInteger(n) ? n.toLocaleString('en-IN') : n.toFixed(2)}`;
+export const price = (n: number): string => `₹ ${Number.isInteger(n) ? n.toLocaleString('en-IN') : toDecimals(n, 2)}`;
 
 export interface PriceCase { buying: Buying; bands: Band[]; plans: BandPlan[]; at: number; best: { lot: number; price: number; total: number } }
 /**
@@ -120,4 +121,4 @@ export function seasonCase(rng: Rng): SeasonCase | null {
   });
 }
 /** '25%' for 0.25, with up to one decimal place. */
-export const share = (p: number): string => `${Number((100 * p).toFixed(1))}%`;
+export const share = (p: number): string => `${Number(toDecimals(100 * p, 1))}%`;

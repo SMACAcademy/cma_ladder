@@ -1,4 +1,5 @@
 /** D02.d2: one month of payments under two rules, strict and loose: flags, false alarms and the net gain of each. */
+import { toDecimals } from '@/engine/math/round';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
 import { grab, plainCheck, rupeeCheck, statement } from './finance.kit';
@@ -22,7 +23,7 @@ function build(rng: Rng): DeskSheet | null {
   const [a, b] = [calc(catchA, wrongA), calc(catchB, wrongB)];
   if (!clean(a.hit, a.alarm, b.hit, b.alarm, a.gain, b.gain) || Math.abs(a.gain - b.gain) < 50_000) return null;
   const [best, other] = a.gain > b.gain ? (['A', 'B'] as const) : (['B', 'A'] as const);
-  const one = (x: number) => `${x.toFixed(1)}%`;
+  const one = (x: number) => `${toDecimals(x, 1)}%`;
   const why = best === 'A'
     ? 'Rule A costs more in checks, but the additional frauds that it finds are worth more than that.'
     : 'Rule A finds more frauds, but the checks on its many false alarms cost more than those frauds are worth.';

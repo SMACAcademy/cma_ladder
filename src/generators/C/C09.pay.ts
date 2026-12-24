@@ -1,4 +1,5 @@
 /** C09 figure templates on employee cost, time booking, time and piece wages, overtime, idle time and turnover. */
+import { toDecimals } from '@/engine/math/round';
 import { labourTurnover } from '@/engine/costing/wages';
 import type { Template } from '../api';
 import { COUNT, PERCENT, RUPEES, amounts, count, err, figureTemplate, grab, money, percents, pickFirm, rupees, sum, val } from './costing.shared';
@@ -148,8 +149,8 @@ const afterRaise = figureTemplate({
       hints: ['Work out the new wage and the new output for one hour.'],
       working: [
         { title: 'New wage', text: `${rupees(wage)} + ${raise}% = ${paise((wage * (100 + raise)) / 100)}` },
-        { title: 'New output', text: `${units} + ${more}% = ${((units * (100 + more)) / 100).toFixed(2)} pieces` },
-        { title: 'Labour cost of a piece', text: `${paise((wage * (100 + raise)) / 100)} ÷ ${((units * (100 + more)) / 100).toFixed(2)} = ${paise(answer)}` },
+        { title: 'New output', text: `${units} + ${more}% = ${toDecimals((units * (100 + more)) / 100, 2)} pieces` },
+        { title: 'Labour cost of a piece', text: `${paise((wage * (100 + raise)) / 100)} ÷ ${toDecimals((units * (100 + more)) / 100, 2)} = ${paise(answer)}` },
       ],
       explanation: `Labour cost of a piece moves from ${paise(perUnit)} to ${paise(answer)}. ${more > raise ? 'Higher wages can go with a lower cost, if output rises even more.' : 'Output rose less than the wage, so each piece costs more.'}`,
       answer,

@@ -1,4 +1,5 @@
 /** D08 templates, second half: forecasts (c4), how good they are (c5), and the recommended action (c6). */
+import { toDecimals } from '@/engine/math/round';
 import { table } from '@/content/rich';
 import type { Template } from '../api';
 import {
@@ -24,8 +25,8 @@ const smooth = figureTemplate({
     return {
       text: `A firm forecasts by exponential smoothing: new forecast = α × last actual figure + (1 − α) × last forecast, with α = ${a}. For May it had forecast ${f} units, and ${act} units were sold. What is the forecast for June?`,
       hints: [`The actual figure gets the weight ${a}. Which weight does the old forecast get?`],
-      working: [{ title: 'Weights', text: `${a} for the actual figure, ${tidy(1 - a, 1)} for the old forecast` }, { title: 'New forecast', text: `${a} × ${act} + ${tidy(1 - a, 1)} × ${f} = ${ans.toFixed(1)}` }],
-      explanation: `The old forecast missed by ${Math.abs(gap)} units. With α = ${a}, the new one moves by ${tidy(a * Math.abs(gap), 1)} units towards the actual figure: ${ans.toFixed(1)}.`,
+      working: [{ title: 'Weights', text: `${a} for the actual figure, ${tidy(1 - a, 1)} for the old forecast` }, { title: 'New forecast', text: `${a} × ${act} + ${tidy(1 - a, 1)} × ${f} = ${toDecimals(ans, 1)}` }],
+      explanation: `The old forecast missed by ${Math.abs(gap)} units. With α = ${a}, the new one moves by ${tidy(a * Math.abs(gap), 1)} units towards the actual figure: ${toDecimals(ans, 1)}.`,
       answer: ans,
       errors: [
         err(a * f + (1 - a) * act, 'Exchanged the two weights.', `The weight α = ${a} belongs to the actual figure.`, true),
@@ -61,9 +62,9 @@ const seasonal = figureTemplate({
       working: [
         { title: 'Number of the quarter', text: `t = ${t}` },
         { title: 'Trend', text: `${a} + ${b} × ${t} = ${trend}` },
-        { title: 'With the season', text: `${trend} × ${idx}% = ${ans.toFixed(1)}` },
+        { title: 'With the season', text: `${trend} × ${idx}% = ${toDecimals(ans, 1)}` },
       ],
-      explanation: `The trend for t = ${t} is ${trend}. The ${say} quarter usually reaches ${idx}% of it, so the forecast is ₹ ${ans.toFixed(1)} lakh.`,
+      explanation: `The trend for t = ${t} is ${trend}. The ${say} quarter usually reaches ${idx}% of it, so the forecast is ₹ ${toDecimals(ans, 1)} lakh.`,
       answer: ans,
       errors: [
         err(trend, 'Left out the season.', `This quarter usually reaches ${idx}% of the trend.`, true),
@@ -124,8 +125,8 @@ const mad = figureTemplate({
       text: 'How good was this forecast? Find the mean absolute error, which is the average size of the errors without regard to their signs.',
       tables: [table(['Month', 'Forecast (units)', 'Actual (units)'], MONTHS.map((m, i) => [m, String(f[i]), String(act[i])]))],
       hints: ['Take each error as a positive number.'],
-      working: [{ title: 'Errors without signs', text: abs.join(', ') }, { title: 'Average', text: `${total} ÷ 4 = ${ans.toFixed(1)}` }],
-      explanation: `On average the forecast missed by ${ans.toFixed(1)} units. With their signs, errors up and down would cancel, and the forecast would look better than it was.`,
+      working: [{ title: 'Errors without signs', text: abs.join(', ') }, { title: 'Average', text: `${total} ÷ 4 = ${toDecimals(ans, 1)}` }],
+      explanation: `On average the forecast missed by ${toDecimals(ans, 1)} units. With their signs, errors up and down would cancel, and the forecast would look better than it was.`,
       answer: ans,
       errors: [
         err(net / 4, 'Let errors up and down cancel.', 'The signs are left out before the average is taken.', true),
@@ -165,20 +166,20 @@ const better = computedTextTemplate({
       text: 'Two methods were tried on the same four months. Judge them by the mean absolute error. Which method was better, and by which figure?',
       tables: [table(['Month', 'Actual', 'Method A', 'Method B'], MONTHS.map((m, i) => [m, String(act[i]), String(ra[i]), String(rb[i])]))],
       hints: ['Work out the error of each method for each month, and leave the signs out.'],
-      working: ['A', 'B'].map((m) => ({ title: `Method ${m}`, text: `${(e[m] as number[]).map(Math.abs).join(' + ')} = ${sum((e[m] as number[]).map(Math.abs))}; ÷ 4 = ${mean(e[m] as number[]).toFixed(1)}` })),
-      explanation: `Method ${C} misses by ${mc.toFixed(1)} on average, and method ${S} by ${ms.toFixed(1)}. The errors of method ${S} cancel if their signs are kept, which hides how large they are.`,
-      correct: `Method ${C}, with ${mc.toFixed(1)}`,
+      working: ['A', 'B'].map((m) => ({ title: `Method ${m}`, text: `${(e[m] as number[]).map(Math.abs).join(' + ')} = ${sum((e[m] as number[]).map(Math.abs))}; ÷ 4 = ${toDecimals(mean(e[m] as number[]), 1)}` })),
+      explanation: `Method ${C} misses by ${toDecimals(mc, 1)} on average, and method ${S} by ${toDecimals(ms, 1)}. The errors of method ${S} cancel if their signs are kept, which hides how large they are.`,
+      correct: `Method ${C}, with ${toDecimals(mc, 1)}`,
       errors: [
-        err(`Method ${S}, with ${ns.toFixed(1)}`, 'Let errors up and down cancel.', 'The mean absolute error leaves the signs out.', true),
-        err(`Method ${S}, with ${ms.toFixed(1)}`, 'Took the larger error for the better one.', 'The smaller the error, the better the forecast.'),
-        err(`Method ${C}, with ${(mc * 4).toFixed(1)}`, 'Gave the sum of the errors.', 'It has to be divided by the four months.'),
+        err(`Method ${S}, with ${toDecimals(ns, 1)}`, 'Let errors up and down cancel.', 'The mean absolute error leaves the signs out.', true),
+        err(`Method ${S}, with ${toDecimals(ms, 1)}`, 'Took the larger error for the better one.', 'The smaller the error, the better the forecast.'),
+        err(`Method ${C}, with ${toDecimals(mc * 4, 1)}`, 'Gave the sum of the errors.', 'It has to be divided by the four months.'),
       ],
     };
   },
   check: (q) => {
     const r = nums(q) as [number, number, number][];
     const [a, b] = [1, 2].map((k) => sum(r.map((x) => Math.abs((x[k] as number) - x[0]))) / 4) as [number, number];
-    return a < b ? `Method A, with ${a.toFixed(1)}` : `Method B, with ${b.toFixed(1)}`;
+    return a < b ? `Method A, with ${toDecimals(a, 1)}` : `Method B, with ${toDecimals(b, 1)}`;
   },
 });
 
@@ -206,8 +207,8 @@ const accuracy = figureTemplate({
       text: `A model was tested on ${count(t.all)} ${what} whose outcome was known. It called each of them “bad” or “good” beforehand. What is its accuracy, that is, the share of all ${what} that it called rightly?`,
       tables: grid(t, bad, good),
       hints: ['Which two cells of the table are right calls?'],
-      working: [{ title: 'Right calls', text: `${count(t.tp)} + ${count(t.tn)} = ${count(t.tp + t.tn)}` }, { title: 'Accuracy', text: `${count(t.tp + t.tn)} ÷ ${count(t.all)} = ${ans.toFixed(1)}%` }],
-      explanation: `The model was right in ${count(t.tp + t.tn)} of ${count(t.all)} cases: ${ans.toFixed(1)}%. Had it simply called all of them “good”, it would have been right in ${(((t.fp + t.tn) / t.all) * 100).toFixed(1)}%. So accuracy alone does not tell enough.`,
+      working: [{ title: 'Right calls', text: `${count(t.tp)} + ${count(t.tn)} = ${count(t.tp + t.tn)}` }, { title: 'Accuracy', text: `${count(t.tp + t.tn)} ÷ ${count(t.all)} = ${toDecimals(ans, 1)}%` }],
+      explanation: `The model was right in ${count(t.tp + t.tn)} of ${count(t.all)} cases: ${toDecimals(ans, 1)}%. Had it simply called all of them “good”, it would have been right in ${toDecimals(((t.fp + t.tn) / t.all) * 100, 1)}%. So accuracy alone does not tell enough.`,
       answer: ans,
       errors: [
         err((t.tn / t.all) * 100, 'Counted only the good ones that were called rightly.', 'Bad ones that were called “bad” are right calls too.', true),
@@ -234,8 +235,8 @@ const recall = figureTemplate({
       text: `A model was tested on ${count(t.all)} ${what} whose outcome was known. The firm fears above all the bad cases that slip through. What percentage of the ${what} that really ${bad} did the model find? This share is called the recall.`,
       tables: grid(t, bad, good),
       hints: [`How many really ${bad}? Look along the row.`],
-      working: [{ title: `Really ${bad}`, text: `${count(t.tp)} + ${count(t.fn)} = ${count(t.tp + t.fn)}` }, { title: 'Found', text: `${count(t.tp)} ÷ ${count(t.tp + t.fn)} = ${ans.toFixed(1)}%` }],
-      explanation: `Of ${count(t.tp + t.fn)} that really ${bad}, the model found ${count(t.tp)}: ${ans.toFixed(1)}%. The other ${count(t.fn)} slipped through.`,
+      working: [{ title: `Really ${bad}`, text: `${count(t.tp)} + ${count(t.fn)} = ${count(t.tp + t.fn)}` }, { title: 'Found', text: `${count(t.tp)} ÷ ${count(t.tp + t.fn)} = ${toDecimals(ans, 1)}%` }],
+      explanation: `Of ${count(t.tp + t.fn)} that really ${bad}, the model found ${count(t.tp)}: ${toDecimals(ans, 1)}%. The other ${count(t.fn)} slipped through.`,
       answer: ans,
       errors: [
         err((t.tp / (t.tp + t.fp)) * 100, 'Divided by all that were called “bad”.', 'That tells how far one can trust the word “bad”, not how many bad ones were found.', true),
@@ -265,8 +266,8 @@ const precision = figureTemplate({
       text: `A model was tested on ${count(t.all)} ${what} whose outcome was known. The firm wants to know how far it can trust the word “bad”. What percentage of the ${what} that the model called “bad” really ${bad}? This share is called the precision.`,
       tables: grid(t, bad, good),
       hints: ['How many were called “bad”? Look down the column.'],
-      working: [{ title: 'Called “bad”', text: `${count(t.tp)} + ${count(t.fp)} = ${count(called)}` }, { title: 'Rightly so', text: `${count(t.tp)} ÷ ${count(called)} = ${ans.toFixed(1)}%` }],
-      explanation: `The model called ${count(called)} ${what} “bad”, and ${count(t.tp)} of these really ${bad}: ${ans.toFixed(1)}%. The other ${count(t.fp)} were false alarms.`,
+      working: [{ title: 'Called “bad”', text: `${count(t.tp)} + ${count(t.fp)} = ${count(called)}` }, { title: 'Rightly so', text: `${count(t.tp)} ÷ ${count(called)} = ${toDecimals(ans, 1)}%` }],
+      explanation: `The model called ${count(called)} ${what} “bad”, and ${count(t.tp)} of these really ${bad}: ${toDecimals(ans, 1)}%. The other ${count(t.fp)} were false alarms.`,
       answer: ans,
       errors: [
         err((t.tp / (t.tp + t.fn)) * 100, `Divided by all that really ${bad}.`, 'That is the recall. It tells how many bad cases were found, not how far a warning can be trusted.', true),

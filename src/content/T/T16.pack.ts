@@ -2,6 +2,7 @@
  * T16 Scheduling and sequencing of jobs: the topic pack. Who waits for whom at one machine and by which rule, then
  * the best order on two and on three machines, the idle time that is left, and what it costs.
  */
+import { toDecimals } from '@/engine/math/round';
 import { johnson, runOne, runShop, twoFromThree, type DueJob, type ShopJob } from '@/engine/operations/sequencing';
 import { cardMaker, handWritten, hwIds, lessonChecks, type WrittenQuestion } from '../C/costing.helpers';
 import { cardsLevel, definePack, lessonLevel, questionLevel } from '../pack';
@@ -134,7 +135,7 @@ const lesson: LessonBlock[] = [
       '**How an order is judged**',
       '- **Flow time:** from the arrival of a job to its end. If all jobs are there at the start, it is the finishing day.',
       '- **Tardiness:** the days after the due date. A job in time has nil, never a negative figure.',
-      `- **Average number of jobs in the shop:** total of the flow times ÷ total time. For the shortest work first in the table below, ${SHORT.flow} ÷ ${SHORT.elapsed} = ${(SHORT.flow / SHORT.elapsed).toFixed(2)}. No other order has fewer.`,
+      `- **Average number of jobs in the shop:** total of the flow times ÷ total time. For the shortest work first in the table below, ${SHORT.flow} ÷ ${SHORT.elapsed} = ${toDecimals(SHORT.flow / SHORT.elapsed, 2)}. No other order has fewer.`,
       '- **Weighted average flow time,** if some jobs matter more: flow time × weight, added up, ÷ sum of the weights. It is lowest if the job with the lowest time ÷ weight goes first.',
     ].join('\n'),
   },

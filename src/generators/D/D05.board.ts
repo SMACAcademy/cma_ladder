@@ -1,4 +1,5 @@
 /** D05 templates, second half: dashboards and their figures (c6), and the design of reports (c7). */
+import { toDecimals } from '@/engine/math/round';
 import { table } from '@/content/rich';
 import type { Template } from '../api';
 import {
@@ -71,9 +72,9 @@ const attained = figureTemplate({
       hints: [`How many should have been reached after ${m} months?`],
       working: [
         { title: 'Plan to date', text: `${count(year)} × ${m}/12 = ${count(plan)}` },
-        { title: 'Reached', text: `${count(done)} ÷ ${count(plan)} = ${share.toFixed(1)}%` },
+        { title: 'Reached', text: `${count(done)} ÷ ${count(plan)} = ${toDecimals(share, 1)}%` },
       ],
-      explanation: `After ${m} months ${count(plan)} were due, and ${count(done)} were reached. That is ${share.toFixed(1)}% of the plan to date.`,
+      explanation: `After ${m} months ${count(plan)} were due, and ${count(done)} were reached. That is ${toDecimals(share, 1)}% of the plan to date.`,
       answer: share,
       errors: [
         err((done / year) * 100, 'Compared with the plan of the whole year.', `Only ${m} months have passed, so only a part of the plan was due.`, true),
@@ -109,7 +110,7 @@ const change = figureTemplate({
       hints: ['The change is measured on the old rate.'],
       working: [
         { title: 'Change in points', text: `${up ? `${now} - ${old}` : `${old} - ${now}`} = ${tidy(Math.abs(now - old))} percentage points` },
-        { title: 'On the old rate', text: `${tidy(Math.abs(now - old))} ÷ ${old} = ${ans.toFixed(1)}%` },
+        { title: 'On the old rate', text: `${tidy(Math.abs(now - old))} ÷ ${old} = ${toDecimals(ans, 1)}%` },
       ],
       explanation: `The rate of ${short} ${up ? 'rose' : 'fell'} by ${tidy(Math.abs(now - old))} percentage points, which is ${ans}% of the old rate. A page should say which of the two it means.`,
       answer: ans,
@@ -143,8 +144,8 @@ const pace = figureTemplate({
     return {
       text: `A sales team wants to win ${count(goal)} customers in a year. After ${m} months it has won ${count(done)}. How many must it win in each month that is left, on average, to reach the goal?`,
       hints: ['How many are still to be won, and in how many months?'],
-      working: [{ title: 'Still to be won', text: `${count(goal)} - ${count(done)} = ${count(left)}` }, { title: 'Months left', text: `12 - ${m} = ${12 - m}` }, { title: 'Pace needed', text: `${count(left)} ÷ ${12 - m} = ${need.toFixed(1)}` }],
-      explanation: `So far the team has won ${now.toFixed(1)} a month. It needs ${need.toFixed(1)} a month from now on, and a dashboard that shows this tells more than the total.`,
+      working: [{ title: 'Still to be won', text: `${count(goal)} - ${count(done)} = ${count(left)}` }, { title: 'Months left', text: `12 - ${m} = ${12 - m}` }, { title: 'Pace needed', text: `${count(left)} ÷ ${12 - m} = ${toDecimals(need, 1)}` }],
+      explanation: `So far the team has won ${toDecimals(now, 1)} a month. It needs ${toDecimals(need, 1)} a month from now on, and a dashboard that shows this tells more than the total.`,
       answer: need,
       errors: [
         err(goal / 12, 'Gave the average pace for the whole year.', 'The team is behind, so the rest of the year has to make up for it.', true),
@@ -185,9 +186,9 @@ const score = figureTemplate({
       hints: ['Work out actual ÷ target for each area first.', 'Which area goes beyond the limit?'],
       working: [
         ...names.map((x, i) => ({ title: x, text: `${count(actual[i] as number)} ÷ ${count(target[i] as number)} = ${rate[i]}%${i === over ? ', counted as 120%' : ''}` })),
-        { title: 'Score', text: `${used.map((u, i) => `${u}% × ${w[i]}%`).join(' + ')} = ${ans.toFixed(1)}%` },
+        { title: 'Score', text: `${used.map((u, i) => `${u}% × ${w[i]}%`).join(' + ')} = ${toDecimals(ans, 1)}%` },
       ],
-      explanation: `With ${names[over]} held at 120%, the score is ${ans.toFixed(1)}%. The two areas below target pull it down as they should.`,
+      explanation: `With ${names[over]} held at 120%, the score is ${toDecimals(ans, 1)}%. The two areas below target pull it down as they should.`,
       answer: ans,
       errors: [
         err(dot(rate), `Counted ${names[over]} in full.`, 'No area may count for more than 120%.', true),

@@ -3,6 +3,7 @@
  * whole projects, unequal lives, hurdle rates by risk, and adjusted present value. Each `check` works again from the
  * printed question.
  */
+import { toDecimals } from '@/engine/math/round';
 import { annuityFactor, pvFactor, shareOutBudget, wholeSets, type Project } from '@/engine/finance/investment';
 import { table } from '@/content/rich';
 import type { McqQuestion } from '@/content/types';
@@ -167,7 +168,7 @@ const splitBudget = figureTemplate({
       conventions: ['All outlays fall due now. The limit applies to this year only, and a project cannot be put off.', NEAREST],
       hints: ['Rank the projects by NPV ÷ outlay.', 'The last one may fit only in part.'],
       working: [
-        { title: 'NPV on each rupee', text: order.map((i) => `${at(LETTERS, i)} ${(at(ps, i).npv / at(ps, i).outlay).toFixed(2)}`).join(', ') },
+        { title: 'NPV on each rupee', text: order.map((i) => `${at(LETTERS, i)} ${toDecimals(at(ps, i).npv / at(ps, i).outlay, 2)}`).join(', ') },
         { title: 'Taken in full', text: `${names(full)}, for ${rupees(used)}, with an NPV of ${rupees(npvOf(ps, full))}` },
         { title: `Part of ${at(LETTERS, cut)}`, text: `${rupees(budget - used)} ÷ ${rupees(at(ps, cut).outlay)} × ${rupees(at(ps, cut).npv)} = ${rupees(at(shares, cut) * at(ps, cut).npv)}` },
         { title: 'Total', text: rupees(answer) },
@@ -469,9 +470,9 @@ const otherDivision = figureTemplate({
       conventions: ['The group’s cost of capital is the average of its divisions’ rates, weighted by their value.'],
       hints: ['How much of the group’s rate comes from the first division?'],
       working: [
-        { title: `Share of the ${first} division`, text: `${w}% × ${a}% = ${((w * a) / 100).toFixed(2)}%` },
-        { title: 'Left for the other', text: `${group}% − ${((w * a) / 100).toFixed(2)}% = ${(group - (w * a) / 100).toFixed(2)}%` },
-        { title: 'Its rate', text: `÷ ${((100 - w) / 100).toFixed(2)} = ${answer.toFixed(1)}%` },
+        { title: `Share of the ${first} division`, text: `${w}% × ${a}% = ${toDecimals((w * a) / 100, 2)}%` },
+        { title: 'Left for the other', text: `${group}% − ${toDecimals((w * a) / 100, 2)}% = ${toDecimals(group - (w * a) / 100, 2)}%` },
+        { title: 'Its rate', text: `÷ ${toDecimals((100 - w) / 100, 2)} = ${toDecimals(answer, 1)}%` },
       ],
       explanation: `The ${second} division is ${answer > a ? 'riskier' : 'safer'} than the ${first} division. Judged at the group’s ${group}%, its projects would be accepted too ${answer > a ? 'easily' : 'rarely'}.`,
       answer,
@@ -553,7 +554,7 @@ const rateByPayback = computedTextTemplate({
     const answer = npv(band);
     const other = band === 0 ? 1 : band === 2 ? 1 : rng.pick([0, 2]);
     const errors = signedErrors(rng, answer, [
-      err(npv(other), `Used the rate of ${at(rates, other)}%.`, `A payback of ${years.toFixed(2)} years calls for ${at(rates, band)}%.`, true),
+      err(npv(other), `Used the rate of ${at(rates, other)}%.`, `A payback of ${toDecimals(years, 2)} years calls for ${at(rates, band)}%.`, true),
       err(npv(byCash, yearly), 'Left out tax.', 'Payback and NPV both rest on cash flow after tax.'),
       err(npv(band, flow - dep), 'Used the profit and not the cash flow.', 'Depreciation is not a payment, so it has to be added back.'),
       err(npv(band, (yearly * (100 - tax)) / 100), 'Left out the tax saved by depreciation.', 'Tax is charged after depreciation.'),
@@ -567,7 +568,7 @@ const rateByPayback = computedTextTemplate({
       working: [
         { title: 'Depreciation', text: `${rupees(outlay)} ÷ ${life} = ${rupees(dep)}` },
         { title: 'Cash flow after tax', text: `${rupees(yearly)} − ${tax}% of ${rupees(yearly - dep)} = ${rupees(flow)}` },
-        { title: 'Payback and rate', text: `${rupees(outlay)} ÷ ${rupees(flow)} = ${years.toFixed(2)} years, so ${at(rates, band)}%` },
+        { title: 'Payback and rate', text: `${rupees(outlay)} ÷ ${rupees(flow)} = ${toDecimals(years, 2)} years, so ${at(rates, band)}%` },
         { title: 'Net present value', text: `${rupees(flow)} × ${factorText(at(f, band))} − ${rupees(outlay)} = ${signedRupees(answer)}` },
       ],
       explanation: `The payback picks the rate, and the NPV at that rate decides. It is ${signedRupees(answer)}.`,
@@ -663,7 +664,7 @@ const adjusted = computedTextTemplate({
       hints: ['Start with the NPV at the rate for a project without debt.', 'The issue has to bring in the sum needed after its own cost.'],
       working: [
         { title: 'Base-case NPV', text: `${rupees(yearly)} × ${factorText(ae)} − ${rupees(outlay)} = ${signedRupees(base)}` },
-        { title: 'Issue cost', text: `${rupees(shares)} ÷ ${((100 - issue) / 100).toFixed(2)} = ${rupees(gross)} raised, so ${rupees(cost)}` },
+        { title: 'Issue cost', text: `${rupees(shares)} ÷ ${toDecimals((100 - issue) / 100, 2)} = ${rupees(gross)} raised, so ${rupees(cost)}` },
         { title: 'Tax saved a year', text: `${rupees(loan)} × ${kd}% × ${tax}% = ${rupees(saved)}` },
         { title: 'Its present value', text: `${rupees(saved)} × ${factorText(ad)} = ${rupees(saved * ad)}` },
         { title: 'Adjusted present value', text: `${signedRupees(base)} − ${rupees(cost)} + ${rupees(saved * ad)} = ${signedRupees(answer)}` },

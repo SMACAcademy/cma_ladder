@@ -1,4 +1,5 @@
 /** A79.d3: Tier 1 and Tier 2 capital, risk-weighted assets with items outside the Balance Sheet, and the surplus over the ratio required. */
+import { toDecimals } from '@/engine/math/round';
 import { at } from '@/engine/accounting/bankAccounts';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
@@ -73,7 +74,7 @@ function build(rng: Rng): DeskSheet | null {
         ],
       },
       {
-        text: [`**Ratio:** ${num(tier1 + tier2)} ÷ ${num(rwa)} × 100 = ${ratio.toFixed(2)}%. Tier 1 alone: ${((tier1 / rwa) * 100).toFixed(2)}%.`, `**Needed at ${need}%:** ${lakh(needed)}. The bank has ${lakh(spare)} more.`, 'Provisions for doubtful advances are not capital, as they are held for losses that are already known.'].join('\n'),
+        text: [`**Ratio:** ${num(tier1 + tier2)} ÷ ${num(rwa)} × 100 = ${toDecimals(ratio, 2)}%. Tier 1 alone: ${toDecimals((tier1 / rwa) * 100, 2)}%.`, `**Needed at ${need}%:** ${lakh(needed)}. The bank has ${lakh(spare)} more.`, 'Provisions for doubtful advances are not capital, as they are held for losses that are already known.'].join('\n'),
       },
     ],
     guide: [
@@ -83,7 +84,7 @@ function build(rng: Rng): DeskSheet | null {
       step(1, `Tier 1 of ${lakh(tier1)} with the perpetual bonds`),
       step(1, 'General provisions compared with their limit'),
       step(0.5, 'Provisions for doubtful advances left out'),
-      step(1, `Ratio of ${ratio.toFixed(2)}%`),
+      step(1, `Ratio of ${toDecimals(ratio, 2)}%`),
       step(1, `Excess of ${lakh(spare)} over ${need}%`),
     ],
     watch: ['A weight of nil means that the asset needs no capital, not that it is left out by mistake.', 'Two kinds of provisions are given. Only the general one can count.', 'Undertakings are converted first and weighted afterwards.'],

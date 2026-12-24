@@ -2,6 +2,7 @@
  * F09 Comparative and common-size statements, and trends: the topic pack. Reading across the years and down one
  * statement, what is taken as 100, points and percent, trend percentages, and the cautions that go with all of them.
  */
+import { toDecimals } from '@/engine/math/round';
 import { formatRupees as r } from '@/engine/math/money';
 import { cardMaker, handWritten, hwIds, lessonChecks, type WrittenQuestion } from '../C/costing.helpers';
 import { cardsLevel, definePack, lessonLevel, questionLevel } from '../pack';
@@ -29,8 +30,8 @@ export const YEARS = {
 } as const;
 const [S, C, E] = [YEARS.sales, YEARS.cost, YEARS.expenses];
 export const profit = S.map((s, i) => s - C[i]! - E[i]!);
-const of = (a: number, b: number) => `${Number(((100 * a) / b).toFixed(2))}%`;
-const trend = (xs: readonly number[]) => xs.map((x) => String(Number(((100 * x) / xs[0]!).toFixed(2))));
+const of = (a: number, b: number) => `${Number(toDecimals((100 * a) / b, 2))}%`;
+const trend = (xs: readonly number[]) => xs.map((x) => String(Number(toDecimals((100 * x) / xs[0]!, 2))));
 
 const twoMarks = (q: Question): Question => ({ ...q, marks: 2 });
 

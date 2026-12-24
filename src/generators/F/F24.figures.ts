@@ -3,6 +3,7 @@
  * collection effort, factoring, ageing, and the cost of a supplier's discount that is not taken.
  * Each `check` works the figure again from the printed question.
  */
+import { toDecimals } from '@/engine/math/round';
 import { table } from '@/content/rich';
 import type { McqQuestion } from '@/content/types';
 import { discountMissed, held } from '@/engine/finance/workingCapital';
@@ -524,7 +525,7 @@ const factorCost = figureTemplate({
         { title: 'Savings', text: `${rupees(office)} + ${rupees(losses)} = ${rupees(office + losses)}` },
         { title: 'Net cost', text: `${rupees(commission)} + ${rupees(interest)} − ${rupees(office + losses)} = ${rupees(answer)}` },
       ],
-      explanation: `For ${rupees(answer)} a year the company gets the use of ${rupees(loan)}, and is free of the work and the risk of collection. That is ${roundTo((answer / loan) * 100, 1).toFixed(1)}% on the money, which can be compared with a bank loan.`,
+      explanation: `For ${rupees(answer)} a year the company gets the use of ${rupees(loan)}, and is free of the work and the risk of collection. That is ${toDecimals((answer / loan) * 100, 1)}% on the money, which can be compared with a bank loan.`,
       answer,
       errors: [
         err(commission + interest - office, 'Left out the bad debts saved.', 'Without recourse, the factor bears them.', true),
@@ -678,7 +679,7 @@ const overdue = figureTemplate({
       working: [
         { title: 'Total debts', text: rupees(total) },
         { title: 'Overdue', text: cut < 4 ? `${sums.slice(cut).map((x) => rupees(x)).join(' + ')} = ${rupees(late(cut))}` : `Only the last group: ${rupees(late(cut))}` },
-        { title: 'Share', text: `${rupees(late(cut))} ÷ ${rupees(total)} = ${pct(late(cut)).toFixed(1)}%` },
+        { title: 'Share', text: `${rupees(late(cut))} ÷ ${rupees(total)} = ${toDecimals(pct(late(cut)), 1)}%` },
       ],
       explanation: `Debts older than ${terms} days are overdue. An average collection period would not show how the debts are spread.`,
       answer: pct(late(cut)),
@@ -715,9 +716,9 @@ const missed = figureTemplate({
       hints: ['Think of an invoice of ₹ 100. How much more is paid, and for how many extra days?'],
       working: [
         { title: 'Cost for the extra days', text: `${price(d)} on ${price(100 - d)}, for ${net} − ${by} = ${net - by} days` },
-        { title: 'For a year', text: `${d} ÷ ${100 - d} × 360 ÷ ${net - by} = ${answer.toFixed(1)}%` },
+        { title: 'For a year', text: `${d} ÷ ${100 - d} × 360 ÷ ${net - by} = ${toDecimals(answer, 1)}%` },
       ],
-      explanation: `The company keeps ${price(100 - d)} for ${net - by} more days and pays ${price(d)} for it. If it can borrow for less than ${answer.toFixed(1)}% a year, it should take the discount.`,
+      explanation: `The company keeps ${price(100 - d)} for ${net - by} more days and pays ${price(d)} for it. If it can borrow for less than ${toDecimals(answer, 1)}% a year, it should take the discount.`,
       answer,
       errors: [
         err(cost(net), `Spread the discount over all ${net} days.`, `The first ${by} days are free in any case.`, true),
@@ -746,9 +747,9 @@ const stretched = figureTemplate({
       hints: ['On which day does the company really pay?'],
       working: [
         { title: 'Extra days gained', text: `${net} + ${late} − ${by} = ${net + late - by} days` },
-        { title: 'Yearly cost', text: `${d} ÷ ${100 - d} × 360 ÷ ${net + late - by} = ${answer.toFixed(1)}%` },
+        { title: 'Yearly cost', text: `${d} ÷ ${100 - d} × 360 ÷ ${net + late - by} = ${toDecimals(answer, 1)}%` },
       ],
-      explanation: `Paying late lowers the rate from ${cost(net - by).toFixed(1)}% to ${answer.toFixed(1)}%. But a supplier who is paid late may raise prices, ask for cash or give others the first call on goods, and that cost is not in the figure.`,
+      explanation: `Paying late lowers the rate from ${toDecimals(cost(net - by), 1)}% to ${toDecimals(answer, 1)}%. But a supplier who is paid late may raise prices, ask for cash or give others the first call on goods, and that cost is not in the figure.`,
       answer,
       errors: [
         err(cost(net - by), 'Took the due date as the day of payment.', `The company pays ${late} days after it.`, true),
@@ -781,15 +782,15 @@ const compound = figureTemplate({
     if (Math.abs(((answer * 10) % 1) - 0.5) < 0.01) return null;
     return {
       text: `${f} can take ${d}% off an invoice by paying within ${by} days. Otherwise the full price is due on day ${by + extra}. What is the yearly cost of not taking the discount, if the cost is compounded for each period of extra credit?`,
-      tables: [table(['Power', `Value of 100 ÷ ${100 - d} to that power`], ks.map((k) => [String(k), power(k).toFixed(4)]))],
+      tables: [table(['Power', `Value of 100 ÷ ${100 - d} to that power`], ks.map((k) => [String(k), toDecimals(power(k), 4)]))],
       conventions: [Y360, 'Use the table of powers.'],
       hints: ['How many periods of extra credit are there in a year?'],
       working: [
         { title: 'Periods in a year', text: `360 ÷ ${extra} = ${n}` },
-        { title: 'Growth in a year', text: `The table gives ${power(n).toFixed(4)} for the power ${n}` },
-        { title: 'Yearly cost', text: `${power(n).toFixed(4)} − 1 = ${answer.toFixed(1)}%` },
+        { title: 'Growth in a year', text: `The table gives ${toDecimals(power(n), 4)} for the power ${n}` },
+        { title: 'Yearly cost', text: `${toDecimals(power(n), 4)} − 1 = ${toDecimals(answer, 1)}%` },
       ],
-      explanation: `Simple interest gives ${discountMissed(d, extra, 360).toFixed(1)}%. The compound rate is higher, as the cost of each period is itself carried into the next.`,
+      explanation: `Simple interest gives ${toDecimals(discountMissed(d, extra, 360), 1)}%. The compound rate is higher, as the cost of each period is itself carried into the next.`,
       answer,
       errors: [
         err(discountMissed(d, extra, 360), 'Used simple interest.', 'The question asks for a cost that is compounded.', true),
@@ -829,7 +830,7 @@ const borrow = figureTemplate({
         { title: 'Interest', text: `${rupees(loan)} × ${i}% × ${net - by} ÷ 360 = ${rupees(interest)}` },
         { title: 'Gain', text: `${rupees(saved)} − ${rupees(interest)} = ${rupees(answer)}` },
       ],
-      explanation: `Not taking the discount costs ${discountMissed(d, net - by, 360).toFixed(1)}% a year, and the bank charges ${i}%. So the bank’s money is the cheaper of the two.`,
+      explanation: `Not taking the discount costs ${toDecimals(discountMissed(d, net - by, 360), 1)}% a year, and the bank charges ${i}%. So the bank’s money is the cheaper of the two.`,
       answer,
       errors: [
         err(pos(saved - of(i, loan) / 12), 'Took interest for one month.', `The loan runs from day ${by} to day ${net}.`, true),

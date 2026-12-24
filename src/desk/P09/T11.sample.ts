@@ -1,4 +1,5 @@
 /** T11.d3: standard time from work sampling, with work by hand and by machine apart, then the hours and workers for a month. */
+import { toDecimals } from '@/engine/math/round';
 import { table } from '@/content/rich';
 import { sampleError, samplingStandard } from '@/engine/operations/workstudy';
 import type { Rng } from '@/generators/rng';
@@ -59,7 +60,7 @@ function build(rng: Rng): DeskSheet | null {
       },
       { text: `Together ${short(standard - machine)} + ${short(machine)} = **${standard} seconds**.` },
       { text: `**(c) Hours of a month**\n${num(month)} × ${standard} ÷ 3,600 = **${num(need)} standard hours**` },
-      { text: `**(d) Workers**\nOne worker comes for ${days} × 8 × ${100 - away}% = ${short(per)} hours. ${num(need)} ÷ ${short(per)} = ${exact.toFixed(2)}, so **${workers} workers** are needed.` },
+      { text: `**(d) Workers**\nOne worker comes for ${days} × 8 × ${100 - away}% = ${short(per)} hours. ${num(need)} ÷ ${short(per)} = ${toDecimals(exact, 2)}, so **${workers} workers** are needed.` },
       { text: `**(e) Exactness**\n2 × √(${share} × ${100 - share} ÷ ${num(looks)}) = ${short(error)} points. With about 95% confidence, nobody is at work for ${share}% ± ${short(error)} points of the time. For half this error, four times as many observations would be needed.` },
     ],
     guide: [

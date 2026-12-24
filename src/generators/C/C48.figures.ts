@@ -3,6 +3,7 @@
  * prices (c5), the rate and plans (c6), and learning that starts afresh or stops (c7). Every question names the
  * cumulative average time model. Each `check` works the answer again from the printed question.
  */
+import { toDecimals } from '@/engine/math/round';
 import { averageTime, extraTime, learningFactor, totalTime } from '@/engine/costing/learning';
 import { isWhole } from '@/engine/math/money';
 import type { Rng } from '../rng';
@@ -172,11 +173,11 @@ const steady = figureTemplate({
     if (!whole(all) || Math.abs(exact - prev) > 0.4) return null;
     return {
       text: `${firm} makes ${p[1]}. The first took ${hrs(first)}, and a learning curve of ${rate}% holds up to unit ${last}. Every later unit takes as long as unit ${last} itself. How many hours will the ${more} units **after** unit ${last} take?`,
-      conventions: [MODEL, `The average time for the first ${last - 1} units is the first time × ${f.toFixed(4)}.`, `Round the total time for the first ${last - 1} units to the nearest whole hour.`],
+      conventions: [MODEL, `The average time for the first ${last - 1} units is the first time × ${toDecimals(f, 4)}.`, `Round the total time for the first ${last - 1} units to the nearest whole hour.`],
       hints: [`Time of unit ${last} = total for ${last} units − total for ${last - 1} units.`, 'Then no more learning: multiply.'],
       working: [
         { title: `First ${last} units`, text: `${last} × ${count(first)} × ${drop(rate, steps(last))} = ${hrs(all)}` },
-        { title: `First ${last - 1} units`, text: `${last - 1} × ${count(first)} × ${f.toFixed(4)} = ${hrs(prev)}` },
+        { title: `First ${last - 1} units`, text: `${last - 1} × ${count(first)} × ${toDecimals(f, 4)} = ${hrs(prev)}` },
         { title: `Unit ${last}`, text: `${count(all)} − ${count(prev)} = ${hrs(per)}` },
         { title: `Next ${more} units`, text: `${more} × ${count(per)} = ${hrs(answer)}` },
       ],
@@ -216,20 +217,20 @@ const byIndex = figureTemplate({
     const answer = clean(avg * x);
     if (!whole(avg, answer)) return null;
     const b = Math.round((Math.log(rate / 100) / Math.log(2)) * 1000) / 1000;
-    const idx = `−${Math.abs(b).toFixed(3)}`;
+    const idx = `−${toDecimals(Math.abs(b), 3)}`;
     return {
       text: `A learning curve of ${rate}% has the index ${idx}. ${firm} took ${hrs(first)} for its first ${p[0]}. What is the **total** time for the first ${x}?`,
-      conventions: [MODEL, `Average time = first time × (number of units) to the power of the index. Take ${x} to the power ${idx} as ${f.toFixed(3)}.`],
+      conventions: [MODEL, `Average time = first time × (number of units) to the power of the index. Take ${x} to the power ${idx} as ${toDecimals(f, 3)}.`],
       hints: [`${x} is not reached by doubling 1, so the formula is needed.`, 'The formula gives the average. What is asked?'],
       working: [
-        { title: 'Average time', text: `${count(first)} × ${f.toFixed(3)} = ${hrs(avg)}` },
+        { title: 'Average time', text: `${count(first)} × ${toDecimals(f, 3)} = ${hrs(avg)}` },
         { title: 'Total time', text: `${x} × ${count(avg)} = ${hrs(answer)}` },
       ],
       explanation: `The formula works for any number of units, not only for 2, 4 or 8. The first ${x} take ${hrs(answer)} in all.`,
       answer,
       errors: [
         err(avg, 'Stopped at the average.', `The question asks for the total of ${x} units.`, true),
-        err((x * first * rate) / 100, 'Lowered the time once by the learning rate.', `${x} units are more than one doubling away from the first. The factor is ${f.toFixed(3)}.`),
+        err((x * first * rate) / 100, 'Lowered the time once by the learning rate.', `${x} units are more than one doubling away from the first. The factor is ${toDecimals(f, 3)}.`),
         err(x * first, 'Left learning out.', 'Only the first unit takes the full time.'),
         err(answer + first, 'Added the first unit to the total.', `It is already one of the ${x}.`),
         err((x - 1) * avg, 'Left one unit out.', `The average holds for all ${x} units.`),
@@ -256,14 +257,14 @@ const inBetween = figureTemplate({
     const [t1, t2] = [clean(a1 * x1), clean(a2 * x2)];
     const answer = clean(t2 - t1);
     if (!whole(a1, a2, t1, t2, answer)) return null;
-    const idx = `−${Math.abs(Math.log2(rate / 100)).toFixed(3)}`;
+    const idx = `−${toDecimals(Math.abs(Math.log2(rate / 100)), 3)}`;
     return {
       text: `The first ${p[0]} made by ${firm} took ${hrs(first)}. A learning curve of ${rate}% holds; its index is ${idx}. How many hours will units ${x1 + 1} to ${x2} take **together**?`,
-      conventions: [MODEL, `Average time = first time × (number of units) to the power of the index. Take ${x1} to this power as ${f1.toFixed(3)}, and ${x2} as ${f2.toFixed(3)}.`],
+      conventions: [MODEL, `Average time = first time × (number of units) to the power of the index. Take ${x1} to this power as ${toDecimals(f1, 3)}, and ${x2} as ${toDecimals(f2, 3)}.`],
       hints: [`Find the total for the first ${x2} units.`, `Then take off the total for the first ${x1}.`],
       working: [
-        { title: `First ${x2} units`, text: `${x2} × ${count(first)} × ${f2.toFixed(3)} = ${hrs(t2)}` },
-        { title: `First ${x1} units`, text: `${x1} × ${count(first)} × ${f1.toFixed(3)} = ${hrs(t1)}` },
+        { title: `First ${x2} units`, text: `${x2} × ${count(first)} × ${toDecimals(f2, 3)} = ${hrs(t2)}` },
+        { title: `First ${x1} units`, text: `${x1} × ${count(first)} × ${toDecimals(f1, 3)} = ${hrs(t1)}` },
         { title: `Units ${x1 + 1} to ${x2}`, text: `${count(t2)} − ${count(t1)} = ${hrs(answer)}` },
       ],
       explanation: `The formula gives averages from the first unit on. For a stretch in the middle, take the difference of two totals: ${hrs(answer)}.`,

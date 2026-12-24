@@ -1,4 +1,5 @@
 /** T30.d3, a whole question: goods that can be bought only once. Losses of one too few and one too many, the critical ratio, average profit of each order, goodwill, and the worth of a sure forecast. */
+import { toDecimals } from '@/engine/math/round';
 import type { Rng } from '@/generators/rng';
 import { pickPerishable, seasonCase, share, whole } from '@/generators/T/T30.shared';
 import { bestPurchase, criticalRatio, expectedProfit, expectedSales } from '@/engine/operations/stockpoints';
@@ -38,7 +39,7 @@ function build(rng: Rng): DeskSheet | null {
   const sure = average * few;
   const worth = sure - own.profit;
   const spare = best - own.sold;
-  const pct = (x: number) => `${Number((100 * x).toFixed(1))}%`;
+  const pct = (x: number) => `${Number(toDecimals(100 * x, 1))}%`;
   return {
     prompt: {
       text: `${m.firm} orders ${m.goods} ${m.before}. There is time for one order only. A unit costs ${inr(cost)} and is sold for ${inr(sale)}. What is left over is sold for ${inr(left)} each ${m.after}. The table shows what the demand may be, from the experience of many years.\n\n(a) What does the firm lose for each unit too few, and for each unit too many?\n(b) Find the critical ratio and the best order.\n(c) Work out the average profit for each order in the table, and check the answer to (b).\n(d) The owner thinks that a customer who finds nothing also costs ${inr(goodwill)} in lost goodwill. Which order is best then?\n(e) What would it be worth at most, to know the demand for sure before ordering? Leave goodwill out.`,

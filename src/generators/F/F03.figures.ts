@@ -1,7 +1,7 @@
 /** F03 figure templates on one security and on two together: returns, spread, covariance, and mixes. */
 import { table } from '@/content/rich';
 import { covarianceOf, expected, holdingReturn, leastRiskWeight, pairRisk, pairVariance, pastVariance, varianceOf } from '@/engine/finance/riskReturn';
-import { roundTo } from '@/engine/math/round';
+import { toDecimals, roundTo } from '@/engine/math/round';
 import type { Template } from '../api';
 import {
   CHANCES, PERCENT, RATIO, SQUARED, add, amounts, at, bare, beside, computedTextTemplate, err, figureTemplate, grab, percents, pickCompany, points, rate, readRate, rupees, statesOf, statesTable, twoMarks,
@@ -237,9 +237,9 @@ const perPoint = figureTemplate({
       hints: ['Which measure of spread is in the same unit as the return?'],
       working: [
         { title: 'Standard deviation', text: `√${sd * sd} = ${sd}%` },
-        { title: 'Coefficient of variation', text: `${sd} ÷ ${mean} = ${answer.toFixed(2)}` },
+        { title: 'Coefficient of variation', text: `${sd} ÷ ${mean} = ${toDecimals(answer, 2)}` },
       ],
-      explanation: `For each point of expected return there are ${answer.toFixed(2)} points of risk. The measure helps to compare shares whose expected returns differ.`,
+      explanation: `For each point of expected return there are ${toDecimals(answer, 2)} points of risk. The measure helps to compare shares whose expected returns differ.`,
       answer,
       errors: [
         err(mean / sd, 'Divided the return by the risk.', 'The coefficient puts the risk on top, so a low figure is better.', true),
@@ -616,9 +616,9 @@ const varianceCut = figureTemplate({
       working: [
         { title: 'Two squares', text: `(0.5 × ${a})² + (0.5 × ${b})² = ${bare(own)}` },
         { title: 'Joint term', text: `${bare(v, 2)} − ${bare(own)} = ${bare(v - own, 2)}` },
-        { title: 'Correlation', text: `${bare(v - own, 2)} ÷ (2 × 0.5 × 0.5 × ${a} × ${b}) = ${r.toFixed(2)}` },
+        { title: 'Correlation', text: `${bare(v - own, 2)} ÷ (2 × 0.5 × 0.5 × ${a} × ${b}) = ${toDecimals(r, 2)}` },
       ],
-      explanation: `The joint term of ${bare(v - own, 2)} is explained by a correlation of ${r.toFixed(2)}.`,
+      explanation: `The joint term of ${bare(v - own, 2)} is explained by a correlation of ${toDecimals(r, 2)}.`,
       answer: r,
       errors: [
         err(r / 2, 'Divided the joint term by the two standard deviations alone.', 'The joint term is 2 × 0.5 × 0.5 = 0.5 times correlation and both standard deviations.', true),

@@ -1,3 +1,4 @@
+import { toDecimals } from '@/engine/math/round';
 import { describe, expect, it } from 'vitest';
 import { pack } from '@/content/F/F01.pack';
 import type { McqQuestion } from '@/content/types';
@@ -24,7 +25,7 @@ describe('F01 goals, functions and the finance head: templates', () => {
       'F01.more-profit-but-less-for-each-share': (q) => {
         const [old, fresh] = [cap(q, /has ([\d,]+) equity/), cap(q, /issues ([\d,]+) new/)];
         const eps = (old * rs(q)[0]! + fresh * rs(q)[1]! * (pc(q)[0]! / 100)) / (old + fresh);
-        return `Profit rises, and earnings per share fall to ₹ ${eps.toFixed(2)}`;
+        return `Profit rises, and earnings per share fall to ₹ ${toDecimals(eps, 2)}`;
       },
     },
   });

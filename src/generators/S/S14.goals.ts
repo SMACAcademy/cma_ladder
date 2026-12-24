@@ -1,4 +1,5 @@
 /** S14 templates, second half: the operational control cycle (c4), KRA, KPA and KPI (c5), goal congruence and agency (c6). */
+import { toDecimals } from '@/engine/math/round';
 import { table } from '@/content/rich';
 import type { Template } from '../api';
 import type { McqQuestion } from '@/content/types';
@@ -322,7 +323,7 @@ const lost = figureTemplate({
     const project = rng.int(cost + 2, now - 2);
     const invest = rng.step(5, 25, 1) * 100_000;
     const answer = (invest * (project - cost)) / 100;
-    const after = ((capital * now + invest * project) / (capital + invest)).toFixed(2);
+    const after = toDecimals((capital * now + invest * project) / (capital + invest), 2);
     return {
       text: `The head of a division of ${rng.pick(FIRMS)} gets a bonus for a high return on capital and therefore rejects a new project. How much does the firm lose each year by this decision, after the cost of capital?`,
       tables: [table(['Item', 'Figure'], [['Capital of the division', rupees(capital)], ['Present return of the division', `${now}%`], ['Investment in the project', rupees(invest)], ['Return of the project', `${project}%`], ['Cost of capital of the firm', `${cost}%`]])],

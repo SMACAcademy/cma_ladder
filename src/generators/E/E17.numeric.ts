@@ -3,6 +3,7 @@
  * the exact result of a named slip. Each verify puts the answer back into the identity and tests the balance,
  * rather than repeating the generator's division.
  */
+import { toDecimals } from '@/engine/math/round';
 import type { McqQuestion } from '@/content/types';
 import { rich, table } from '@/content/rich';
 import type { Template } from '../api';
@@ -31,7 +32,7 @@ import {
 const HEAD = ['Item', 'Value'];
 const near = (a: number, b: number, tol: number) => Math.abs(a - b) <= tol;
 const whole = (n: number) => Math.abs(n - Math.round(n)) < 1e-6;
-const two = (x: number) => x.toFixed(2);
+const two = (x: number) => toDecimals(x, 2);
 
 // ---------------------------------------------------------------- c3: Fisher
 

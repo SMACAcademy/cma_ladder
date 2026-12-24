@@ -2,6 +2,7 @@
  * A80 figure templates: security deposits and their interest, contributions released with depreciation, depreciation for the tariff,
  * equity and loan at 70 : 30, working capital, fixed cost, incentive and cost per unit. `check` reads the printed question.
  */
+import { toDecimals } from '@/engine/math/round';
 import { interestFor, loanInterest, released, returnOnEquity, securityDeposit, tariffFunding, weightedDepreciation } from '@/engine/accounting/electricityAccounts';
 import type { McqQuestion } from '@/content/types';
 import type { Template } from '../api';
@@ -236,13 +237,13 @@ const weighted = figureTemplate({
     const simple = rows.reduce((s, r) => s + r.rate, 0) / rows.length;
     return {
       text: `What is the weighted average rate of depreciation of ${pickGenerator(rng)} for the tariff?`,
-      tables: [{ head: ['Asset', 'Cost, ₹ lakh', 'Rate'], rows: [['Land owned by the company', lk(land), 'Nil'], ...rows.map((r) => [r.l, lk(r.cost), `${r.rate.toFixed(2)}%`])] }],
+      tables: [{ head: ['Asset', 'Cost, ₹ lakh', 'Rate'], rows: [['Land owned by the company', lk(land), 'Nil'], ...rows.map((r) => [r.l, lk(r.cost), `${toDecimals(r.rate, 2)}%`])] }],
       conventions: ['Give the rate to two decimal places.'],
       hints: ['Total depreciation over total cost. One asset is left out of the cost.'],
       working: [
-        { title: 'Depreciation', text: `${rows.map((r) => `${lk(r.cost)} × ${r.rate.toFixed(2)}%`).join(' + ')} = ${lk(d)}` },
+        { title: 'Depreciation', text: `${rows.map((r) => `${lk(r.cost)} × ${toDecimals(r.rate, 2)}%`).join(' + ')} = ${lk(d)}` },
         { title: 'Cost without land', text: `${rows.map((r) => lk(r.cost)).join(' + ')} = ${lk(w.cost)}` },
-        { title: 'Rate', text: `${lk(d)} ÷ ${lk(w.cost)} × 100 = ${w.rate.toFixed(2)}%` },
+        { title: 'Rate', text: `${lk(d)} ÷ ${lk(w.cost)} × 100 = ${toDecimals(w.rate, 2)}%` },
       ],
       explanation: 'Each rate counts as much as the cost behind it. Owned land has no depreciation and is left out.',
       answer: w.rate,
@@ -476,7 +477,7 @@ const perUnit = figureTemplate({
   id: 'A80.charge-for-each-unit',
   conceptId: 'c6',
   difficulty: 'complex',
-  format: { ...RUPEES, dp: 2, text: (n) => `₹ ${n.toFixed(2)}`, roundingNote: 'Amounts in the options are rounded to two decimal places.' },
+  format: { ...RUPEES, dp: 2, text: (n) => `₹ ${toDecimals(n, 2)}`, roundingNote: 'Amounts in the options are rounded to two decimal places.' },
   build(rng) {
     const units = 100 * rng.int(10, 40);
     const parts = { roe: 10 * rng.int(20, 60), int: 10 * rng.int(20, 60), dep: 10 * rng.int(20, 60), om: 10 * rng.int(20, 60), wc: 10 * rng.int(3, 12) };
@@ -492,7 +493,7 @@ const perUnit = figureTemplate({
       working: [
         { title: 'Units sent out', text: `${lk(units)} × ${100 - own}% = ${lk(sent)} lakh` },
         { title: 'All costs', text: `fixed ${lk(fixed)} + fuel ${lk(fuel)} = ${lk(fixed + fuel)}` },
-        { title: 'For each unit', text: `${lk(fixed + fuel)} ÷ ${lk(sent)} = ₹ ${ans.toFixed(2)}` },
+        { title: 'For each unit', text: `${lk(fixed + fuel)} ÷ ${lk(sent)} = ₹ ${toDecimals(ans, 2)}` },
       ],
       explanation: 'The units that a station uses itself bring in no money. Their cost is spread over the units sold.',
       answer: ans,

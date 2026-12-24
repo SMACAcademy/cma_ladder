@@ -4,6 +4,7 @@
  * another route: Σx² ÷ n − mean² where the generator used deviations, deviations where it used sums,
  * the class mid-points where it used step deviations, or the answer put back into the data.
  */
+import { toDecimals } from '@/engine/math/round';
 import type { McqQuestion } from '@/content/types';
 import { rich, table } from '@/content/rich';
 import type { Template } from '../api';
@@ -64,9 +65,9 @@ export const sdRawTemplate: Template<McqQuestion> = {
       working: [
         { title: 'Mean', text: `${fig(sum(xs))} ÷ ${n} = ${m}` },
         { title: 'Squared deviations', text: `${sq.map((v) => fig(v)).join(' + ')} = ${fig(sum(sq))}` },
-        { title: 'Standard deviation', text: `√(${fig(sum(sq))} ÷ ${n}) = √${fig(sum(sq) / n, 4)} = ${answer.toFixed(2)}` },
+        { title: 'Standard deviation', text: `√(${fig(sum(sq))} ÷ ${n}) = √${fig(sum(sq) / n, 4)} = ${toDecimals(answer, 2)}` },
       ],
-      explanation: `The variance is ${fig(sum(sq))} ÷ ${n} = ${fig(sum(sq) / n, 4)}, and its square root, ${answer.toFixed(2)}, is the standard deviation.`,
+      explanation: `The variance is ${fig(sum(sq))} ÷ ${n} = ${fig(sum(sq) / n, 4)}, and its square root, ${toDecimals(answer, 2)}, is the standard deviation.`,
       answer,
       errors: [
         err(sampleSd(xs), 'Divided by n − 1, the sample form.', `The question uses the population form: divide by n = ${n}.`, true),
@@ -101,9 +102,9 @@ export const varianceRawTemplate: Template<McqQuestion> = {
       working: [
         { title: 'Mean', text: `${fig(sum(xs))} ÷ ${n} = ${m}` },
         { title: 'Squared deviations', text: `${sq.map((v) => fig(v)).join(' + ')} = ${fig(sum(sq))}` },
-        { title: 'Variance', text: `${fig(sum(sq))} ÷ ${n} = ${answer.toFixed(2)}` },
+        { title: 'Variance', text: `${fig(sum(sq))} ÷ ${n} = ${toDecimals(answer, 2)}` },
       ],
-      explanation: `The variance is the mean of the squared deviations from the mean: ${fig(sum(sq))} ÷ ${n} = ${answer.toFixed(2)}.`,
+      explanation: `The variance is the mean of the squared deviations from the mean: ${fig(sum(sq))} ÷ ${n} = ${toDecimals(answer, 2)}.`,
       answer,
       errors: [
         err(Math.sqrt(sum(sq) / n), 'Took the square root: that is the standard deviation.', 'The variance is the square of the standard deviation; no root is taken.', true),
@@ -303,9 +304,9 @@ export const sdDiscreteTemplate: Template<McqQuestion> = {
       working: [
         { title: 'Totals', text: `N = ${n}; Σfx = ${fig(sfx)}; Σfx² = ${fig(sfxx)}` },
         { title: 'Variance', text: `${fig(sfxx)} ÷ ${n} − (${fig(sfx)} ÷ ${n})² = ${fig(v, 4)}` },
-        { title: 'Standard deviation', text: `√${fig(v, 4)} = ${answer.toFixed(2)}` },
+        { title: 'Standard deviation', text: `√${fig(v, 4)} = ${toDecimals(answer, 2)}` },
       ],
-      explanation: `Each value counts as often as it occurs; with N = ${n}, the variance is ${fig(v, 4)} and the standard deviation ${answer.toFixed(2)}.`,
+      explanation: `Each value counts as often as it occurs; with N = ${n}, the variance is ${fig(v, 4)} and the standard deviation ${toDecimals(answer, 2)}.`,
       answer,
       errors: [
         err(sd(xs), 'Ignored the frequencies.', 'Each value must count as many times as it occurs.', true),
@@ -362,9 +363,9 @@ export const sdStepGroupedTemplate: Template<McqQuestion> = {
       working: [
         { title: 'Step deviations', text: `Mid-points ${mids.map((x) => fig(x)).join(', ')}; u = ${us.map((u) => fig(u)).join(', ')}` },
         { title: 'Totals', text: `N = ${N}; Σfu = ${fig(sfu)}; Σfu² = ${fig(sfuu)}` },
-        { title: 'Standard deviation', text: `${c} × √(${fig(sfuu)} ÷ ${N} − (${fig(sfu)} ÷ ${N})²) = ${c} × √${fig(vu, 4)} = ${answer.toFixed(2)}` },
+        { title: 'Standard deviation', text: `${c} × √(${fig(sfuu)} ÷ ${N} − (${fig(sfu)} ÷ ${N})²) = ${c} × √${fig(vu, 4)} = ${toDecimals(answer, 2)}` },
       ],
-      explanation: `Step deviations shrink the arithmetic; multiplying back by the class width ${c} gives the standard deviation, ${answer.toFixed(2)}.`,
+      explanation: `Step deviations shrink the arithmetic; multiplying back by the class width ${c} gives the standard deviation, ${toDecimals(answer, 2)}.`,
       answer,
       errors: [
         err(Math.sqrt(vu), `Did not multiply by the class width ${c}.`, `The step deviations are in units of ${c}, so the standard deviation of u must be multiplied by ${c}.`, true),
@@ -419,9 +420,9 @@ export const sdCorrectedTemplate: Template<McqQuestion> = {
         { title: 'Wrong totals', text: `Σx = ${n} × ${m} = ${fig(n * m)}; Σx² = ${n} × (${s}² + ${m}²) = ${fig(n * (s * s + m * m))}` },
         { title: 'Correct totals', text: `Σx = ${fig(n * m)} − ${a} + ${b} = ${fig(sx)}; Σx² = ${fig(n * (s * s + m * m))} − ${fig(a * a)} + ${fig(b * b)} = ${fig(sxx)}` },
         { title: 'Correct mean', text: `${fig(sx)} ÷ ${n} = ${fig(m2, 4)}` },
-        { title: 'Correct standard deviation', text: `√(${fig(sxx)} ÷ ${n} − ${fig(m2, 4)}²) = √${fig(v2, 4)} = ${answer.toFixed(2)}` },
+        { title: 'Correct standard deviation', text: `√(${fig(sxx)} ÷ ${n} − ${fig(m2, 4)}²) = √${fig(v2, 4)} = ${toDecimals(answer, 2)}` },
       ],
-      explanation: `Correcting both Σx and Σx² gives a mean of ${fig(m2, 4)} and a standard deviation of ${answer.toFixed(2)}.`,
+      explanation: `Correcting both Σx and Σx² gives a mean of ${fig(m2, 4)} and a standard deviation of ${toDecimals(answer, 2)}.`,
       answer,
       errors: [
         ...(keepMean > 0 ? [err(Math.sqrt(keepMean), 'Corrected Σx² but kept the old mean.', `Changing ${a} to ${b} changes the mean too, to ${fig(m2, 4)}.`, true)] : []),
@@ -508,9 +509,9 @@ export const combinedEqualMeansTemplate: Template<McqQuestion> = {
       hints: ['The two means are equal, so the combined mean is the same and no group lies away from it.', 'Combined variance = (n1 × SD1² + n2 × SD2²) ÷ (n1 + n2).'],
       working: [
         { title: 'Combined variance', text: `(${n1} × ${s1}² + ${n2} × ${s2}²) ÷ ${N} = ${fig(n1 * s1 * s1 + n2 * s2 * s2)} ÷ ${N} = ${fig(v, 4)}` },
-        { title: 'Combined standard deviation', text: `√${fig(v, 4)} = ${answer.toFixed(2)}` },
+        { title: 'Combined standard deviation', text: `√${fig(v, 4)} = ${toDecimals(answer, 2)}` },
       ],
-      explanation: `With equal means, the combined variance is the weighted average of the two variances, ${fig(v, 4)}, so the standard deviation is ${answer.toFixed(2)}.`,
+      explanation: `With equal means, the combined variance is the weighted average of the two variances, ${fig(v, 4)}, so the standard deviation is ${toDecimals(answer, 2)}.`,
       answer,
       errors: [
         err((n1 * s1 + n2 * s2) / N, 'Weighted the standard deviations by the group sizes instead of the variances.', 'Standard deviations do not combine directly; weight the variances and then take the root.', true),
@@ -571,9 +572,9 @@ export const combinedSdTemplate: Template<McqQuestion> = {
         { title: 'Combined mean', text: `(${g1.n} × ${g1.mean} + ${g2.n} × ${g2.mean}) ÷ ${N} = ${m}` },
         { title: 'Deviations of the means', text: `d1 = ${g1.mean} − ${m} = ${fig(d1)}; d2 = ${g2.mean} − ${m} = ${fig(d2)}` },
         { title: 'Combined variance', text: `(${g1.n} × (${g1.sd}² + ${d1 * d1}) + ${g2.n} × (${g2.sd}² + ${d2 * d2})) ÷ ${N} = ${fig(v, 4)}` },
-        { title: 'Combined standard deviation', text: `√${fig(v, 4)} = ${answer.toFixed(2)}` },
+        { title: 'Combined standard deviation', text: `√${fig(v, 4)} = ${toDecimals(answer, 2)}` },
       ],
-      explanation: `The spread of everyone together comes from the spread within each group and the gap between each group mean and the combined mean ${m}: the standard deviation is ${answer.toFixed(2)}.`,
+      explanation: `The spread of everyone together comes from the spread within each group and the gap between each group mean and the combined mean ${m}: the standard deviation is ${toDecimals(answer, 2)}.`,
       answer,
       errors: [
         err(Math.sqrt(within), 'Left out d1² and d2², the gaps between the group means and the combined mean.', 'The groups have different means, so the spread between them adds to the spread within them.', true),

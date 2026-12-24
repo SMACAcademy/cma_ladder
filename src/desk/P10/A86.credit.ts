@@ -1,4 +1,5 @@
 /** A86.d3: projected unit credit for one employee over three years, and a new estimate of the last salary. */
+import { toDecimals } from '@/engine/math/round';
 import { projectedUnitCredit } from '@/engine/accounting/employeeBenefits';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
@@ -18,7 +19,7 @@ function build(rng: Rng): DeskSheet | null {
   const at2 = years[1]!.closing;
   const loss = (at2 * more) / 100;
   if (!clean(unit, salary, loss, ...years.flatMap((y) => [y.service, y.closing]), years[1]!.interest, years[2]!.interest) || salary < 400_000) return null;
-  const q = f.toFixed(2);
+  const q = toDecimals(f, 2);
   return {
     prompt: {
       text: `An employee joined ${who} on 1 April 2024 and will leave on 31 March 2027. On that day the plan pays ${pct}% of the salary of the last year for each year of service. At the start this last yearly salary was expected to be ${inr(salary)}. The discount rate is ${rate}% throughout. The company uses the projected unit credit method and follows Ind AS.\n\n(a) Show the current service cost, the interest and the obligation for each of the three years, if all goes as expected at the start.\n(b) Suppose that on 31 March 2026 the company expected a last salary that is ${more}% higher. What changes on that day, and where is it shown?`,

@@ -1,4 +1,5 @@
 /** T16 shared pieces: the shops and their steps, draws of jobs without ties, tables, orders in words, and readers of the printed question. */
+import { toDecimals } from '@/engine/math/round';
 import type { McqQuestion, Table } from '@/content/types';
 import { table } from '@/content/rich';
 import { hasTie, johnson, reducible, twoFromThree, type DueJob, type ShopJob, type ShopRun } from '@/engine/operations/sequencing';
@@ -29,7 +30,7 @@ export const pickShop = (rng: Rng): Shop => rng.pick(SHOPS);
 
 /** Whole hours, minutes or days. A wrong option that needs a fraction would show it. */
 export const WHOLE: OptionFormat = { dp: 1, text: (n) => String(n), roundingNote: 'Figures in the options are rounded to one decimal place.' };
-export const TWO_PLACES: OptionFormat = { dp: 2, text: (n) => n.toFixed(2), roundingNote: 'Figures in the options are rounded to two decimal places.' };
+export const TWO_PLACES: OptionFormat = { dp: 2, text: (n) => toDecimals(n, 2), roundingNote: 'Figures in the options are rounded to two decimal places.' };
 
 export const ONE_AT_A_TIME = 'Each step has one machine, which takes one job at a time. All jobs pass the steps in the same order.';
 export const TIMES_FULL = 'All jobs are ready at the start. The times include setting up and moving.';

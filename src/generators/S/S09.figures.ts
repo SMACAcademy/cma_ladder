@@ -1,4 +1,5 @@
 /** S09 templates with figures: relative market share and market growth (c2, c3), cash between the units (c5), the market chosen too narrowly (c6), scores for the business screen (c7). */
+import { toDecimals } from '@/engine/math/round';
 import { table } from '@/content/rich';
 import type { McqQuestion } from '@/content/types';
 import type { Template } from '../api';
@@ -21,8 +22,8 @@ const flipGrowth: Record<Cell, Cell> = { star: 'cow', cow: 'star', question: 'do
 
 export const RELATIVE = 'Relative market share = own market share ÷ market share of the largest rival.';
 export const linesNote = (line: number) => `The share is high if the relative market share is above 1. Growth is high if the market grows by more than ${line}% a year.`;
-const TIMES: OptionFormat = { dp: 2, text: (n) => n.toFixed(2), roundingNote: 'Shares in the options are rounded to two decimal places.' };
-const SCORE: OptionFormat = { dp: 2, text: (n) => n.toFixed(2), roundingNote: 'Scores in the options are rounded to two decimal places.' };
+const TIMES: OptionFormat = { dp: 2, text: (n) => toDecimals(n, 2), roundingNote: 'Shares in the options are rounded to two decimal places.' };
+const SCORE: OptionFormat = { dp: 2, text: (n) => toDecimals(n, 2), roundingNote: 'Scores in the options are rounded to two decimal places.' };
 const CRORE: OptionFormat = { dp: 0, text: (n) => `₹ ${count(n)} crore`, roundingNote: 'Amounts in the options are rounded to the nearest crore.' };
 const two = (n: number) => String(Math.round(n * 100) / 100);
 
@@ -337,7 +338,7 @@ const screen = figureTemplate({
       conventions: ['The weights of the three factors of each side add up to 100%.', 'Score = sum of weight × rating.'],
       hints: [outside ? 'Which three factors describe the industry, whoever sells in it?' : 'Which three factors describe the unit itself?'],
       working: [...f.map((x, i) => ({ title: x, text: `${w[i]}% × ${r[i]} = ${two(((w[i] as number) * (r[i] as number)) / 100)}` })), { title: 'Score', text: two(answer) }],
-      explanation: `${answer.toFixed(2)}. ${outside ? 'Factors of the industry hold for every seller in it.' : 'Factors of the unit show how it stands against its rivals.'}`,
+      explanation: `${toDecimals(answer, 2)}. ${outside ? 'Factors of the industry hold for every seller in it.' : 'Factors of the unit show how it stands against its rivals.'}`,
       answer,
       errors: [
         err(other, 'Took the factors of the other side.', outside ? 'This is the score for business strength, from the factors of the unit itself.' : 'This is the score for industry attractiveness, from the factors of the industry.', true),

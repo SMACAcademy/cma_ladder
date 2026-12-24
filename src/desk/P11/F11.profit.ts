@@ -1,4 +1,5 @@
 /** F11.d2: a profit statement and a balance sheet from ratios, for a company with debentures. */
+import { toDecimals } from '@/engine/math/round';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
 import { agrees, balanceSheet, figure, given, inr, num, pickFirm, rupeeCheck, statement, step, sum, unitsFor } from './F10.kit';
@@ -65,7 +66,7 @@ function build(rng: Rng): DeskSheet | null {
       ])] },
       { text: `**Working notes**\n1. Debentures = ${num(n(interest))} ÷ ${rate}% = ${inr(debt)}. Shareholders’ funds = ${num(debt)} ÷ ${x(de)} = ${inr(n(funds))}.\n2. Long-term funds = ${inr(n(funds + debt))}. Fixed assets = ${x(share)} × ${num(n(funds + debt))} = ${inr(fixed)}. Working capital = ${inr(n(wc))}.\n3. Current liabilities = ${num(n(wc))} ÷ (${x(cr)} − 1) = ${inr(n(owed))}. Current assets = ${inr(n(owed * cr))}.\n4. Stock = ${num(n(cost))} ÷ ${turns} = ${inr(n(stock))}. Debtors = ${num(n(sales))} × ${months} ÷ 12 = ${inr(n(debtors))}. Bank = ${inr(n(bank))}.` },
       { text: '**(b) Balance sheet**', tables: [balanceSheet('Balance Sheet as at 31 March 2027', ['₹'], funding, assets)] },
-      { text: `**(c) Return on shareholders’ funds**\n${num(n(after))} ÷ ${num(n(funds))} = **${((100 * after) / funds).toFixed(2)}%**.\nWithout the debentures there would be no interest. Profit after tax would be 75% of ${num(n(profit))} = ${inr(n(profit * 0.75))}, on funds of ${inr(n(funds + debt))}. That is ${((75 * profit) / (funds + debt)).toFixed(2)}%.\nSo the debentures leave the shareholders **better off**. The business earns more on this money than the ${rate}% that it pays. The price is risk: the interest is due in a poor year as well.` },
+      { text: `**(c) Return on shareholders’ funds**\n${num(n(after))} ÷ ${num(n(funds))} = **${toDecimals((100 * after) / funds, 2)}%**.\nWithout the debentures there would be no interest. Profit after tax would be 75% of ${num(n(profit))} = ${inr(n(profit * 0.75))}, on funds of ${inr(n(funds + debt))}. That is ${toDecimals((75 * profit) / (funds + debt), 2)}%.\nSo the debentures leave the shareholders **better off**. The business earns more on this money than the ${rate}% that it pays. The price is risk: the interest is due in a poor year as well.` },
     ],
     guide: [
       step(0.5, `Gross profit of ${inr(n(sales - cost))}, and running expenses as the balance`),

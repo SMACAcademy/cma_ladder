@@ -1,4 +1,5 @@
 /** F08 Money market and its instruments: the topic pack, a theory topic. */
+import { toDecimals } from '@/engine/math/round';
 import { formatRupees as r } from '@/engine/math/money';
 import { cardMaker, handWritten, hwIds, lessonChecks, type WrittenQuestion } from '../C/costing.helpers';
 import { cardsLevel, definePack, lessonLevel, questionLevel } from '../pack';
@@ -82,11 +83,11 @@ const lesson: LessonBlock[] = [
     md: [
       `A **treasury bill** is short-term debt of the Central Government. It pays no interest. It is sold below face value and repaid at face value. The usual terms are 91, 182 and 364 days.`,
       '',
-      `A ${BILL.days}-day bill costs ₹ ${BILL.price.toFixed(2)} for each ₹ 100.`,
+      `A ${BILL.days}-day bill costs ₹ ${toDecimals(BILL.price, 2)} for each ₹ 100.`,
       '',
       '1. Gain: 100 − 98.60 = ₹ 1.40',
       '2. On the price: 1.40 ÷ 98.60 = 1.4199%',
-      `3. For a year: 1.4199% × 365 ÷ 91 = **${BILL_YIELD.toFixed(2)}%**`,
+      `3. For a year: 1.4199% × 365 ÷ 91 = **${toDecimals(BILL_YIELD, 2)}%**`,
       '',
       'The other way round, a buyer who wants 6% pays 100 ÷ (1 + 6% × 91 ÷ 365) = ₹ 98.53.',
       '',

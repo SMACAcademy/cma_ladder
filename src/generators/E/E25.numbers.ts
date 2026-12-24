@@ -4,6 +4,7 @@
  * balance sheet. Every wrong option is the exact result of a named slip; each verify reworks the answer
  * from the printed figures by another route.
  */
+import { toDecimals } from '@/engine/math/round';
 import type { Difficulty, McqQuestion } from '@/content/types';
 import { formatRupees, roundTo } from '@/engine/math/money';
 import { rich, table } from '@/content/rich';
@@ -71,7 +72,7 @@ export const firstLoanTemplate = figure(
   },
 );
 
-const TIMES: OptionFormat = { dp: 2, text: (n) => `${roundTo(n, 2).toFixed(2)} times`, roundingNote: 'Figures in the options are rounded to two decimal places.' };
+const TIMES: OptionFormat = { dp: 2, text: (n) => `${toDecimals(n, 2)} times`, roundingNote: 'Figures in the options are rounded to two decimal places.' };
 
 export const multiplierTemplate = figure(
   'multiplier',
@@ -84,8 +85,8 @@ export const multiplierTemplate = figure(
       prompt: rich(`In the imaginary country of ${place}, banks keep ${pc(r)} of all deposits as reserves. By how many times can a new cash deposit be multiplied into total deposits (the credit multiplier)?`),
       conventions: ['Credit multiplier = 1 ÷ reserve ratio, with total deposits counted together with the first deposit.', ALL_BACK],
       hints: ['Write the ratio as a decimal and divide 1 by it.'],
-      working: [{ title: 'Credit multiplier', text: `1 ÷ ${roundTo(r, 3)} = ${(1 / r).toFixed(2)}` }],
-      explanation: `Each rupee of reserve supports ${(1 / r).toFixed(2)} rupees of deposits.`,
+      working: [{ title: 'Credit multiplier', text: `1 ÷ ${roundTo(r, 3)} = ${toDecimals(1 / r, 2)}` }],
+      explanation: `Each rupee of reserve supports ${toDecimals(1 / r, 2)} rupees of deposits.`,
       answer: 1 / r,
       errors: [
         err(1 / r - 1, 'Left out the first deposit.', 'Loans come to that many times, but total deposits include the first deposit.', true),
@@ -202,7 +203,7 @@ export const roundTemplate = figure(
   },
 );
 
-const RATIO: OptionFormat = { dp: 2, text: (n) => `${roundTo(n, 2).toFixed(2)}%`, roundingNote: 'Percentages in the options are rounded to two decimal places.' };
+const RATIO: OptionFormat = { dp: 2, text: (n) => `${toDecimals(n, 2)}%`, roundingNote: 'Percentages in the options are rounded to two decimal places.' };
 
 export const ratioTemplate = figure(
   'find-ratio',

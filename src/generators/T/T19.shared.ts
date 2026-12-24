@@ -1,4 +1,5 @@
 /** T19 shared pieces: lines of tasks with their forerunners, clean cycle times, and readers of the printed table. */
+import { toDecimals } from '@/engine/math/round';
 import type { McqQuestion, Table } from '@/content/types';
 import { table } from '@/content/rich';
 import { followersOf, type LineTask, type Station } from '@/engine/operations/balancing';
@@ -21,7 +22,7 @@ export const pickLine = (rng: Rng): { firm: string; goods: string } => {
 export const CYCLES = [[30, 120], [36, 100], [40, 90], [45, 80], [48, 75], [50, 72], [60, 60], [72, 50], [75, 48], [80, 45], [90, 40]] as const;
 
 export const WHOLE: OptionFormat = { dp: 1, text: (n) => String(n), roundingNote: 'Figures in the options are rounded to one decimal place.' };
-export const ONE_PERCENT: OptionFormat = { dp: 1, text: (n) => `${n.toFixed(1)}%`, roundingNote: 'Rates in the options are rounded to one decimal place.' };
+export const ONE_PERCENT: OptionFormat = { dp: 1, text: (n) => `${toDecimals(n, 1)}%`, roundingNote: 'Rates in the options are rounded to one decimal place.' };
 export const NUMBER = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'] as const;
 export const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 

@@ -1,3 +1,4 @@
+import { toDecimals } from '@/engine/math/round';
 import { describe, expect, it } from 'vitest';
 import { pack } from '@/content/Q/Q26.pack';
 import { validatePack } from '@/content/schema';
@@ -138,17 +139,17 @@ describe('Q26 topic pack', () => {
     const steps = pack.lesson.find((b) => b.type === 'steps');
     if (steps?.type !== 'steps') throw new Error('no steps');
     const text = steps.steps.map((s) => s.md).join(' ');
-    for (const v of [a.laspeyres, a.paasche, a.fisher, a.bowley, a.value]) expect(text).toContain(v.toFixed(2));
-    expect(a.laspeyres.toFixed(2)).toBe('118.40');
+    for (const v of [a.laspeyres, a.paasche, a.fisher, a.bowley, a.value]) expect(text).toContain(toDecimals(v, 2));
+    expect(toDecimals(a.laspeyres, 2)).toBe('118.40');
   });
 
   it('hand-written answers agree with a fresh calculation', () => {
-    expect(answerOf(byHw(1))).toBe(((46 / 40) * 100).toFixed(2));
-    expect(answerOf(byHw(5))).toBe(((150 / 125) * 100).toFixed(2));
+    expect(answerOf(byHw(1))).toBe(toDecimals((46 / 40) * 100, 2));
+    expect(answerOf(byHw(5))).toBe(toDecimals((150 / 125) * 100, 2));
     expect(answerOf(byHw(6))).toBe('₹ 20,000');
-    expect(answerOf(byHw(7))).toBe(Math.sqrt(144 * 121).toFixed(2));
-    expect(answerOf(byHw(8))).toBe(((140 * 5 + 120 * 2 + 150 * 2 + 110) / 10).toFixed(2));
-    expect(answerOf(byHw(9))).toBe((1.1 * 1.05 * 1.2 * 100).toFixed(2));
+    expect(answerOf(byHw(7))).toBe(toDecimals(Math.sqrt(144 * 121), 2));
+    expect(answerOf(byHw(8))).toBe(toDecimals((140 * 5 + 120 * 2 + 150 * 2 + 110) / 10, 2));
+    expect(answerOf(byHw(9))).toBe(toDecimals(1.1 * 1.05 * 1.2 * 100, 2));
   });
 
   it('cards each carry a worked example and a usual mistake', () => {

@@ -1,3 +1,4 @@
+import { toDecimals } from '@/engine/math/round';
 import { describe, expect, it } from 'vitest';
 import type { McqQuestion } from '@/content/types';
 import { pack } from '@/content/F/F06.pack';
@@ -45,7 +46,7 @@ describe('F06 capital market, instruments and ways to issue them: templates', ()
       },
       'F06.deep-discount-bond-sold-early': (q) => {
         const left = cap(q, /end of (\d+) years/) - cap(q, /After (\d+) years Sofia/);
-        return Math.round(100_000 * Number(((1 + pc(q)[1]! / 100) ** -left).toFixed(3)));
+        return Math.round(100_000 * Number(toDecimals((1 + pc(q)[1]! / 100) ** -left, 3)));
       },
       'F06.cost-of-a-dollar-bond-in-rupees': (q) => {
         const [s0, s1] = rs(q) as [number, number];

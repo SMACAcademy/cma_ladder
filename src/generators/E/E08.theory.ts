@@ -4,6 +4,7 @@
  * custom ones (the sign of MR, a position on a straight-line demand curve, the shut-down decision)
  * recompute their answer from the printed figures.
  */
+import { toDecimals } from '@/engine/math/round';
 import type { McqQuestion } from '@/content/types';
 import { rich } from '@/content/rich';
 import { formatRupees } from '@/engine/math/money';
@@ -651,10 +652,10 @@ export const mrSignTemplate: Template<McqQuestion> = {
     const ar = rng.step(50, 400, 10);
     const correct = signOf(e);
     return textMcq(rng, {
-      prompt: rich(`${f} sells at an average revenue of ${formatRupees(ar)}. At this point the price elasticity of demand is ${e.toFixed(2)}. What follows?`),
+      prompt: rich(`${f} sells at an average revenue of ${formatRupees(ar)}. At this point the price elasticity of demand is ${toDecimals(e, 2)}. What follows?`),
       conventions: [MR_RULE, IGNORE_SIGN],
       hints: ['Compare e with 1, and look at the sign of e − 1.'],
-      working: [{ title: 'Sign of e − 1', text: `e − 1 = ${(e - 1).toFixed(2).replace('-', '−')}, so ${correct}.` }],
+      working: [{ title: 'Sign of e − 1', text: `e − 1 = ${toDecimals(e - 1, 2).replace('-', '−')}, so ${correct}.` }],
       explanation: 'Where e is above 1, MR is positive; at e = 1, MR is zero and total revenue is highest; where e is below 1, MR is negative.',
       correct,
       errors: [

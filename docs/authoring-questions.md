@@ -239,6 +239,9 @@ Once a template has been pinned with `content:hash`, its questions must not chan
 - Change the wording, numbers, options, conventions or marks of a pinned template, and the content-hash test fails
   ("content changed for ...; bump version and run content:hash"). Raise `version` by one, then run
   `npm run content:hash` and commit the new hashes.
+- Print figures with `toDecimals(n, places)` from `src/engine/math/round.ts`, never with `toFixed`: it rounds halves up, as a
+  student does. (On 24 December 2026 this changed 16 released templates in a few seeds, by one in the last place. Their versions were kept,
+  so that open mistakes on them stay.)
 - Do not delete a released template. If it must go, keep it, or raise its version so the old key is superseded.
 - A brand-new template needs only `npm run content:hash` after it passes.
 - A version bump leaves learners' open mistakes on the old questions as "changed" (section 2), so bump for a real

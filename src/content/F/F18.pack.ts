@@ -2,6 +2,7 @@
  * F18 Capital budgeting, the process and the cash flows: the topic pack. One project, a noodle line, is followed from
  * the file of raw facts to its outlay, yearly cash, last day and net present value.
  */
+import { toDecimals } from '@/engine/math/round';
 import { annuityFactor, flowAfterTax, pvFactor, straightLine, wdvCharges } from '@/engine/finance/investment';
 import { formatRupees as r } from '@/engine/math/money';
 import { cardMaker, handWritten, hwIds, lessonChecks, type WrittenQuestion } from '../C/costing.helpers';
@@ -104,7 +105,7 @@ const lesson: LessonBlock[] = [
       `**Start:** ${n(L.price)} + ${n(L.fixing)} + ${n(L.wc)} = **${r(F.outlay)}** out.`,
       `**Each year:** see the table: **${r(F.yearly)}** in.`,
       `**End:** the sale is at the value for tax, so there is no gain. ${n(L.scrap)} + ${n(L.wc)} = **${r(F.end)}** in.`,
-      `**NPV** = ${n(F.yearly)} × ${a.toFixed(3)} + ${n(F.end)} × ${f.toFixed(3)} − ${n(F.outlay)} = **${r(F.npv)}**. The line is worth having.`,
+      `**NPV** = ${n(F.yearly)} × ${toDecimals(a, 3)} + ${n(F.end)} × ${toDecimals(f, 3)} − ${n(F.outlay)} = **${r(F.npv)}**. The line is worth having.`,
     ].join('\n'),
     table: {
       caption: 'Cash flow of one year (₹)',

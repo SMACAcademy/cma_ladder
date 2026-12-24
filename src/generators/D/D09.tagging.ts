@@ -1,4 +1,5 @@
 /** D09 templates, first half: XML (c1), XBRL (c2), cloud computing (c3) and business intelligence (c4). */
+import { toDecimals } from '@/engine/math/round';
 import { table } from '@/content/rich';
 import type { Template } from '../api';
 import {
@@ -182,8 +183,8 @@ const idle = figureTemplate({
     return {
       text: `A firm buys its own servers. They have to carry the peak of ${count(peak)} users at a time and a reserve of ${reserve}% on top. On average, only ${count(avg)} users are at work. What percentage of the capacity lies idle on average?`,
       hints: ['How many users could the servers carry?'],
-      working: [{ title: 'Capacity', text: `${count(peak)} × ${100 + reserve}% = ${count(cap)}` }, { title: 'In use', text: `${count(avg)} ÷ ${count(cap)} = ${used}%` }, { title: 'Idle', text: `100% - ${used}% = ${ans.toFixed(1)}%` }],
-      explanation: `The servers could carry ${count(cap)} users, and on average ${used}% of this is used. So ${ans.toFixed(1)}% lies idle. In a public cloud the firm would pay for what it uses.`,
+      working: [{ title: 'Capacity', text: `${count(peak)} × ${100 + reserve}% = ${count(cap)}` }, { title: 'In use', text: `${count(avg)} ÷ ${count(cap)} = ${used}%` }, { title: 'Idle', text: `100% - ${used}% = ${toDecimals(ans, 1)}%` }],
+      explanation: `The servers could carry ${count(cap)} users, and on average ${used}% of this is used. So ${toDecimals(ans, 1)}% lies idle. In a public cloud the firm would pay for what it uses.`,
       answer: ans,
       errors: [
         err((1 - avg / peak) * 100, 'Left out the reserve.', 'The servers carry the peak and the reserve.', true),

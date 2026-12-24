@@ -1,3 +1,4 @@
+import { toDecimals } from '@/engine/math/round';
 import { describe, expect, it } from 'vitest';
 import { pack } from '@/content/C/C43.pack';
 import type { McqQuestion } from '@/content/types';
@@ -69,7 +70,7 @@ describe('C43 reconciling profit and reading variances: templates', () => {
       },
       'C43.chance-that-makes-it-worthwhile': (q) => {
         const [look = NaN, repair = NaN, monthly = NaN] = rs(q);
-        return `${((look / (monthly * cap(q, /for (\d+) months/) - repair)) * 100).toFixed(2)}%`;
+        return `${toDecimals((look / (monthly * cap(q, /for (\d+) months/) - repair)) * 100, 2)}%`;
       },
     },
   });

@@ -1,11 +1,12 @@
 /** F19.d2: two rival machines on which payback, the accounting rate and net present value need not agree. */
+import { toDecimals } from '@/engine/math/round';
 import { annuityFactor, payback, pvFactors } from '@/engine/finance/investment';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
 import { at, byYear, closing, dot, factorText, grab, plainCheck, rupeeCheck, sum, yearColumn } from './finance.kit';
 import { agrees, clean, inr, num, pickFirm, step, unitsFor } from './kit';
 
-const pct = (x: number): string => `${x.toFixed(2)}%`;
+const pct = (x: number): string => `${toDecimals(x, 2)}%`;
 
 /** Yearly cash of A and its payback in months, for costs that five and six years of depreciation divide evenly. */
 const LEVEL: readonly (readonly [level: number, months: number])[] = [18, 20, 21, 24, 25, 27, 28, 30, 32, 33, 35, 36]
@@ -56,7 +57,7 @@ function build(rng: Rng): DeskSheet | null {
       rupeeCheck('extra', 'By how much the better machine is ahead in net present value', Math.abs(npvA - npvB), 'Compare the two net present values.', (o) => Math.abs((o.npvA ?? 0) - (o.npvB ?? 0))),
     ],
     answer: [
-      { text: `**(a) Payback**\nMachine A: ${inr(cost)} ÷ ${inr(level)} = ${(months / 12).toFixed(2)} years, or **${months} months**.\nMachine B: after ${full} years, ${inr(at(running, full - 1))} is back and ${inr(cost - at(running, full - 1))} is missing. Year ${full + 1} brings ${inr(at(slow, full))}. So payback is **${slowYears.toFixed(2)} years**.` },
+      { text: `**(a) Payback**\nMachine A: ${inr(cost)} ÷ ${inr(level)} = ${toDecimals(months / 12, 2)} years, or **${months} months**.\nMachine B: after ${full} years, ${inr(at(running, full - 1))} is back and ${inr(cost - at(running, full - 1))} is missing. Year ${full + 1} brings ${inr(at(slow, full))}. So payback is **${toDecimals(slowYears, 2)} years**.` },
       { text: `**(b) Accounting rate of return**\nThe average investment is ${inr(cost)} ÷ 2 = ${inr(cost / 2)} for both.\nMachine A: ${inr(level)} − depreciation of ${inr(dep)} = ${inr(meanA)}, which is **${pct(rateA)}**.\nMachine B: ${inr(sum(slow))} ÷ 6 = ${inr(sum(slow) / 6)}, less depreciation of ${inr(depB)} = ${inr(meanB)}, which is **${pct(rateB)}**.` },
       { text: `**(c) Net present value**\nMachine A: ${inr(level)} × ${factorText(a5)} − ${inr(cost)} = **${inr(npvA)}**.\nMachine B:`, tables: [
         closing(byYear([['Cash flow (₹)', slow], [`Factor at ${k}%`, f.map((x) => factorText(x))], ['Present value (₹)', slow.map((x, i) => x * at(f, i))]]), ['**Total**', '', '', `**${num(pvB)}**`], ['Less: Outlay', '', '', num(cost)], ['**NPV**', '', '', `**${num(npvB)}**`]),
@@ -65,7 +66,7 @@ function build(rng: Rng): DeskSheet | null {
     ],
     guide: [
       step(1, `Payback of A, ${months} months`),
-      step(1, `Payback of B, ${slowYears.toFixed(2)} years, from running totals`),
+      step(1, `Payback of B, ${toDecimals(slowYears, 2)} years, from running totals`),
       step(1, 'Average profits after depreciation over the right lives'),
       step(1, `Rates of ${pct(rateA)} and ${pct(rateB)} on the average investment`),
       step(1, 'Both net present values'),

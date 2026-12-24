@@ -5,6 +5,7 @@
  * what is asked, which case of a gap question) and fails if a branch the template can take never
  * appears.
  */
+import { toDecimals } from '@/engine/math/round';
 import { describe, expect, it } from 'vitest';
 import type { McqQuestion } from '@/content/types';
 import { buildQuestion } from '@/generators/api';
@@ -440,7 +441,7 @@ describe('Q05 probe: effective and nominal rates', () => {
       const best = x.eff > y.eff ? x : y;
       const other = best === x ? y : x;
       expect(best.eff - other.eff, where).toBeGreaterThan(0.01);
-      expect(answerText(q), where).toBe(`Deposit ${best.label}, ${(Math.round(best.eff * 100) / 100).toFixed(2)}%`);
+      expect(answerText(q), where).toBe(`Deposit ${best.label}, ${toDecimals(Math.round(best.eff * 100) / 100, 2)}%`);
       for (const label of ['X', 'Y']) expect(q.options.filter((o) => o.text.startsWith(`Deposit ${label},`)), where).toHaveLength(2);
       return best.r < other.r ? 'lower-quoted-wins' : 'higher-quoted-wins';
     });

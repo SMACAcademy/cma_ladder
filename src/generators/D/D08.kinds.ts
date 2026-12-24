@@ -1,4 +1,5 @@
 /** D08 templates, first half: the four kinds of analytics (c1), descriptive (c2) and diagnostic analytics (c3), and models against data (c7). */
+import { toDecimals } from '@/engine/math/round';
 import { table } from '@/content/rich';
 import type { Template } from '../api';
 import {
@@ -135,8 +136,8 @@ const contribution = figureTemplate({
       text: `Total sales rose by ₹ ${total} lakh. A manager asks where the rise comes from. What percentage of the total rise is due to “${names[i]}”?`,
       tables: [table(['Part', 'Last year (₹ lakh)', 'This year (₹ lakh)'], [...names.map((x, j) => [x, count(old[j] as number), count(now[j] as number)]), ['Total', count(sum(old)), count(sum(now))]])],
       hints: [`By how many lakh did “${names[i]}” rise?`],
-      working: [{ title: `Rise of “${names[i]}”`, text: `${count(now[i] as number)} - ${count(o)} = ${count(mine)}` }, { title: 'Share in the total rise', text: `${count(mine)} ÷ ${total} = ${ans.toFixed(1)}%` }],
-      explanation: `“${names[i]}” brought ₹ ${count(mine)} lakh of the rise of ₹ ${total} lakh, or ${ans.toFixed(1)}%.${up > total ? ' One part fell, so the other two brought more than 100% together.' : ''}`,
+      working: [{ title: `Rise of “${names[i]}”`, text: `${count(now[i] as number)} - ${count(o)} = ${count(mine)}` }, { title: 'Share in the total rise', text: `${count(mine)} ÷ ${total} = ${toDecimals(ans, 1)}%` }],
+      explanation: `“${names[i]}” brought ₹ ${count(mine)} lakh of the rise of ₹ ${total} lakh, or ${toDecimals(ans, 1)}%.${up > total ? ' One part fell, so the other two brought more than 100% together.' : ''}`,
       answer: ans,
       errors: [
         err((mine / o) * 100, `Gave the growth of “${names[i]}” itself.`, 'The question asks for its part in the total rise.', true),
@@ -165,7 +166,7 @@ const drill = computedTextTemplate({
     const four4 = [main, tiny, huge, plus].map((x, i) => ({ ...x, name: names[i] as string }));
     const [m, t, h, p] = four4 as [typeof four4[0], typeof four4[0], typeof four4[0], typeof four4[0]];
     const all = sum(four4.map((x) => x.d));
-    const pct = (x: { a: number; d: number }) => `${Math.abs((x.d / x.a) * 100).toFixed(1)}%`;
+    const pct = (x: { a: number; d: number }) => `${toDecimals(Math.abs((x.d / x.a) * 100), 1)}%`;
     const rows = rng.shuffle(four4);
     return {
       text: `Output fell by ₹ ${-all} lakh in all. Drill down into the four parts. Which part explains most of the fall?`,

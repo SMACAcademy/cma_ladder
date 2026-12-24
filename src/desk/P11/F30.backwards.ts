@@ -1,11 +1,12 @@
 /** F30.d2: the statements of two companies rebuilt from their degrees of leverage, and a reading of their risks. */
+import { toDecimals } from '@/engine/math/round';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
 import { grab, pct, pickCompany, rupeeCheck, statement, whole, type Row } from './F16.kit';
 import { agrees, figure, inr, step, unitsFor } from './kit';
 
 const unitOf = unitsFor('F30');
-const x2 = (n: number) => n.toFixed(2);
+const x2 = (n: number) => toDecimals(n, 2);
 
 interface Firm {
   name: string;

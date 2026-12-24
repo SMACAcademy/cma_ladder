@@ -1,4 +1,5 @@
 /** C48.d1 to C48.d4: a quotation for a repeat order, a learning rate from past months, a contract that rests on a rate, and two orders costed with the index. */
+import { toDecimals } from '@/engine/math/round';
 import { averageTime, learningFactor, learningIndex, totalTime } from '@/engine/costing/learning';
 import type { Rng } from '@/generators/rng';
 import type { Checkpoint, DeskSheet } from '../types';
@@ -152,8 +153,8 @@ function buildHistory(rng: Rng): DeskSheet | null {
       {
         text: [
           '**(c) Fitters**',
-          `- With learning: ${num(july)} ÷ ${month} = ${(Math.round((july / month) * 100) / 100).toFixed(2)}, so ${workers} fitters.`,
-          `- At the speed of June: 2 × ${num(may)} = ${num(2 * may)} hours, and ${num(2 * may)} ÷ ${month} = ${(Math.round(((2 * may) / month) * 100) / 100).toFixed(2)}, so ${naive} fitters.`,
+          `- With learning: ${num(july)} ÷ ${month} = ${toDecimals(Math.round((july / month) * 100) / 100, 2)}, so ${workers} fitters.`,
+          `- At the speed of June: 2 × ${num(may)} = ${num(2 * may)} hours, and ${num(2 * may)} ÷ ${month} = ${toDecimals(Math.round(((2 * may) / month) * 100) / 100, 2)}, so ${naive} fitters.`,
           `The plan without learning would ask for ${naive - workers} too many.`,
         ].join('\n'),
       },
@@ -290,7 +291,7 @@ const LOGS: Record<number, number> = { 70: -0.1549, 75: -0.1249, 80: -0.0969, 90
 const DEVICES = [['survey drone', 'survey drones'], ['dental scanner', 'dental scanners'], ['motor wheelchair', 'motor wheelchairs'], ['telescope', 'telescopes'], ['carved temple door', 'carved temple doors']] as const;
 /** An average of hours, such as 73.2. */
 const hrs = (x: number) => x.toLocaleString('en-IN', { maximumFractionDigits: 1 });
-const minus = (x: number, dp: number) => `−${Math.abs(x).toFixed(dp)}`;
+const minus = (x: number, dp: number) => `−${toDecimals(Math.abs(x), dp)}`;
 
 function buildOrders(rng: Rng): DeskSheet | null {
   const [one, many] = rng.pick(DEVICES);
@@ -320,7 +321,7 @@ function buildOrders(rng: Rng): DeskSheet | null {
       text: `${firm} received a first order for ${x1} ${many}, a new product, and has just finished it. The first ${one} took ${num(first)} labour hours. The customer now orders ${more} more, to be made by the same workers at once. A learning curve of ${rate}% holds for all ${x2}.\n\nLog of ${rate / 100} = ${minus(LOGS[rate]!, 4)}; log of 2 = 0.3010.\n\n(a) Find the index of the learning curve.\n(b) Find the labour hours of the first order and of the repeat order.\n(c) Find the full cost of one unit in each of the two orders.\n(d) The workers and the works have time to spare, and fixed overhead does not change with the repeat order. What is the lowest price for one unit of this order at which the firm loses nothing? Why is it below the full cost?`,
       tables: [
         { caption: 'Costs', head: ['Particulars', 'Amount'], rows: [['Material for each unit', inr(material)], ['Wages for each labour hour', inr(wage)], ['Variable overhead for each labour hour', inr(voh)], ['Fixed overhead absorbed for each labour hour', inr(foh)]] },
-        { caption: 'Number of units to the power of the index', head: ['Units', 'Factor'], rows: [[String(x1), f1.toFixed(3)], [String(x2), f2.toFixed(3)]] },
+        { caption: 'Number of units to the power of the index', head: ['Units', 'Factor'], rows: [[String(x1), toDecimals(f1, 3)], [String(x2), toDecimals(f2, 3)]] },
       ],
     },
     conventions: [MODEL, 'Average time = time of the first unit × (number of units) to the power of the index.', 'Round the index to three decimals and use the factors as printed. Wages are paid only for the hours worked.'],
@@ -336,7 +337,7 @@ function buildOrders(rng: Rng): DeskSheet | null {
       { text: `**(a) Index**\n${minus(LOGS[rate]!, 4)} ÷ 0.3010 = **${minus(b, 3)}**` },
       {
         text: '**(b) Labour hours**',
-        tables: [{ caption: 'Hours on the curve', head: ['Units', 'Average for each unit', 'Total'], rows: [[`First ${x1}`, `${num(first)} × ${f1.toFixed(3)} = ${hrs(a1)}`, num(t1)], [`First ${x2}`, `${num(first)} × ${f2.toFixed(3)} = ${hrs(a2)}`, num(t2)], [`**Repeat order of ${more}**`, '', `**${num(hours)}**`]] }],
+        tables: [{ caption: 'Hours on the curve', head: ['Units', 'Average for each unit', 'Total'], rows: [[`First ${x1}`, `${num(first)} × ${toDecimals(f1, 3)} = ${hrs(a1)}`, num(t1)], [`First ${x2}`, `${num(first)} × ${toDecimals(f2, 3)} = ${hrs(a2)}`, num(t2)], [`**Repeat order of ${more}**`, '', `**${num(hours)}**`]] }],
       },
       {
         text: '**(c) Full cost of one unit**',

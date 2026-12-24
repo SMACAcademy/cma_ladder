@@ -2,6 +2,7 @@
  * T21 figure templates: labour productivity, index numbers, all inputs together, value added, lost time and performance,
  * and machine time against hand time. Each `check` works the figure again from the printed question.
  */
+import { toDecimals } from '@/engine/math/round';
 import { table } from '@/content/rich';
 import { indexOf, pieceTime, riseNeeded, sources, totalIndex } from '@/engine/operations/productivity';
 import type { Template } from '../api';
@@ -37,9 +38,9 @@ const labour = figureTemplate({
       hints: ['How many labour hours were worked in the month?'],
       working: [
         { title: 'Labour hours', text: `${workers} × ${days} × ${day} = ${count(hours)}` },
-        { title: 'Productivity', text: `${count(output)} ÷ ${count(hours)} = ${answer.toFixed(2)} ${m.many} an hour` },
+        { title: 'Productivity', text: `${count(output)} ÷ ${count(hours)} = ${toDecimals(answer, 2)} ${m.many} an hour` },
       ],
-      explanation: `The ${workers} workers worked ${count(hours)} hours and made ${count(output)} ${m.many}. This is ${answer.toFixed(2)} for each hour.`,
+      explanation: `The ${workers} workers worked ${count(hours)} hours and made ${count(output)} ${m.many}. This is ${toDecimals(answer, 2)} for each hour.`,
       answer,
       errors: [
         err(output / (workers * days), 'Gave the output for a day of one worker.', `Each day has ${day} hours.`, true),
@@ -71,9 +72,9 @@ const needed = figureTemplate({
       working: [
         { title: 'Pay for an hour', text: `100% → ${100 + pay}%` },
         { title: `Labour cost of a ${m.one}`, text: `100% → at most ${100 + cost}%` },
-        { title: 'Output for an hour', text: `${100 + pay} ÷ ${100 + cost} = ${((100 + pay) / (100 + cost)).toFixed(4)}, a rise of ${answer.toFixed(1)}%` },
+        { title: 'Output for an hour', text: `${100 + pay} ÷ ${100 + cost} = ${toDecimals((100 + pay) / (100 + cost), 4)}, a rise of ${toDecimals(answer, 1)}%` },
       ],
-      explanation: `Labour cost of a piece = pay for an hour ÷ output for an hour. So output must rise to ${100 + pay} ÷ ${100 + cost} of today’s, which is ${answer.toFixed(1)}% more.`,
+      explanation: `Labour cost of a piece = pay for an hour ÷ output for an hour. So output must rise to ${100 + pay} ÷ ${100 + cost} of today’s, which is ${toDecimals(answer, 1)}% more.`,
       answer,
       errors: [
         err(pay - cost, 'Took one rate from the other.', 'The rates belong to a quotient. Divide 1 + the first by 1 + the second.', true),
@@ -104,7 +105,7 @@ const bothMove = computedTextTemplate({
     const [a, b] = [rng.int(-20, 40), rng.int(-25, 30)];
     if (Math.abs(a) < 5 || Math.abs(b) < 5 || a === b) return null;
     const exact = 100 * ((100 + a) / (100 + b) - 1);
-    const say = (x: number) => (Math.abs(x) < 0.05 ? 'It does not change' : `It ${x > 0 ? 'rises' : 'falls'} by ${Math.abs(x).toFixed(1)}%`);
+    const say = (x: number) => (Math.abs(x) < 0.05 ? 'It does not change' : `It ${x > 0 ? 'rises' : 'falls'} by ${toDecimals(Math.abs(x), 1)}%`);
     // Not exactly half way between two printed values.
     if (Math.abs((Math.abs(10 * exact) % 1) - 0.5) < 1e-6) return null;
     if (Math.abs(exact) < 2 || Math.abs(exact - (a - b)) < 0.3) return null;
@@ -115,7 +116,7 @@ const bothMove = computedTextTemplate({
       hints: ['Start with an output of 100 and with 100 hours.'],
       working: [
         { title: 'Now', text: `output ${100 + a}, hours ${100 + b}` },
-        { title: 'Productivity', text: `${100 + a} ÷ ${100 + b} = ${((100 + a) / (100 + b)).toFixed(4)}, compared with 1 before` },
+        { title: 'Productivity', text: `${100 + a} ÷ ${100 + b} = ${toDecimals((100 + a) / (100 + b), 4)}, compared with 1 before` },
       ],
       explanation: `Productivity is output ÷ hours, so ${100 + a} is divided by ${100 + b}. ${say(exact)}.`,
       correct: say(exact),
@@ -130,7 +131,7 @@ const bothMove = computedTextTemplate({
   check: (q) => {
     const r = [...q.prompt.text.matchAll(/(rises|falls) by (\d+)%/g)].map((m) => (m[1] === 'rises' ? 1 : -1) * Number(m[2]));
     const x = ((100 + (r[0] ?? NaN)) / (100 + (r[1] ?? NaN)) - 1) * 100;
-    return `It ${x > 0 ? 'rises' : 'falls'} by ${Math.abs(x).toFixed(1)}%`;
+    return `It ${x > 0 ? 'rises' : 'falls'} by ${toDecimals(Math.abs(x), 1)}%`;
   },
 });
 
@@ -154,11 +155,11 @@ const index = figureTemplate({
       tables: [table(['Item', 'Base year', 'This year'], [[`${cap(m.many)} made`, count(o0), count(o1)], ['Labour hours', count(h0), count(h1)]])],
       hints: ['Work out the output for an hour in both years.'],
       working: [
-        { title: 'Base year', text: `${count(o0)} ÷ ${count(h0)} = ${(o0 / h0).toFixed(4)}` },
-        { title: 'This year', text: `${count(o1)} ÷ ${count(h1)} = ${(o1 / h1).toFixed(4)}` },
-        { title: 'Index', text: `100 × ${(o1 / h1).toFixed(4)} ÷ ${(o0 / h0).toFixed(4)} = ${answer.toFixed(1)}` },
+        { title: 'Base year', text: `${count(o0)} ÷ ${count(h0)} = ${toDecimals(o0 / h0, 4)}` },
+        { title: 'This year', text: `${count(o1)} ÷ ${count(h1)} = ${toDecimals(o1 / h1, 4)}` },
+        { title: 'Index', text: `100 × ${toDecimals(o1 / h1, 4)} ÷ ${toDecimals(o0 / h0, 4)} = ${toDecimals(answer, 1)}` },
       ],
-      explanation: `Each hour gives ${Math.abs(answer - 100).toFixed(1)}% ${answer > 100 ? 'more' : 'less'} than in the base year, so the index is ${answer.toFixed(1)}.`,
+      explanation: `Each hour gives ${toDecimals(Math.abs(answer - 100), 1)}% ${answer > 100 ? 'more' : 'less'} than in the base year, so the index is ${toDecimals(answer, 1)}.`,
       answer,
       errors: [
         err((100 * o1) / o0, 'Compared the output only.', 'The number of hours has changed too.', true),
@@ -189,11 +190,11 @@ const constantPrices = figureTemplate({
       tables: [table(['Item', 'Base year', 'This year'], [['Value of output', rupees(s0), rupees(s1)], ['Labour hours', count(h0), count(h1)]])],
       hints: ['What would this year’s output be worth at the old prices?'],
       working: [
-        { title: 'Output at base prices', text: `${rupees(s1)} ÷ ${(1 + price / 100).toFixed(2)} = ${rupees(Math.round(s1 / (1 + price / 100)))}` },
-        { title: 'For an hour', text: `this year ₹ ${(s1 / (1 + price / 100) / h1).toFixed(2)}, base year ₹ ${(s0 / h0).toFixed(2)}` },
-        { title: 'Index', text: `100 × ${(s1 / (1 + price / 100) / h1).toFixed(2)} ÷ ${(s0 / h0).toFixed(2)} = ${answer.toFixed(1)}` },
+        { title: 'Output at base prices', text: `${rupees(s1)} ÷ ${toDecimals(1 + price / 100, 2)} = ${rupees(Math.round(s1 / (1 + price / 100)))}` },
+        { title: 'For an hour', text: `this year ₹ ${toDecimals(s1 / (1 + price / 100) / h1, 2)}, base year ₹ ${toDecimals(s0 / h0, 2)}` },
+        { title: 'Index', text: `100 × ${toDecimals(s1 / (1 + price / 100) / h1, 2)} ÷ ${toDecimals(s0 / h0, 2)} = ${toDecimals(answer, 1)}` },
       ],
-      explanation: `At equal prices, an hour gives ${Math.abs(answer - 100).toFixed(1)}% ${answer > 100 ? 'more' : 'less'} than in the base year. The rise in prices is no gain in productivity.`,
+      explanation: `At equal prices, an hour gives ${toDecimals(Math.abs(answer - 100), 1)}% ${answer > 100 ? 'more' : 'less'} than in the base year. The rise in prices is no gain in productivity.`,
       answer,
       errors: [
         err(answer * (1 + price / 100), 'Left the rise in prices in the figure.', 'Dearer goods are not more goods.', true),
@@ -276,9 +277,9 @@ const allInputs = figureTemplate({
       working: [
         { title: 'Output', text: `${count(units)} × ${rupees(price)} = ${rupees(units * price)}` },
         { title: 'Inputs', text: `${[lab, mat, energy, capital].map(rupees).join(' + ')} = ${rupees(all)}` },
-        { title: 'Productivity', text: `${rupees(units * price)} ÷ ${rupees(all)} = ${answer.toFixed(2)}` },
+        { title: 'Productivity', text: `${rupees(units * price)} ÷ ${rupees(all)} = ${toDecimals(answer, 2)}` },
       ],
-      explanation: `Each rupee of input gives an output worth ₹ ${answer.toFixed(2)}.`,
+      explanation: `Each rupee of input gives an output worth ₹ ${toDecimals(answer, 2)}.`,
       answer,
       errors: [
         err((units * price) / (all - capital), 'Left out machines and buildings.', 'Capital is an input like the others.', true),
@@ -312,9 +313,9 @@ const valueAdded = figureTemplate({
       hints: ['What part of the sales value has the firm itself created?'],
       working: [
         { title: 'Value added', text: `${rupees(sales)} − ${rupees(material)} − ${rupees(services)} = ${rupees(sales - material - services)}` },
-        { title: 'For a rupee of wages', text: `${rupees(sales - material - services)} ÷ ${rupees(wages)} = ${answer.toFixed(2)}` },
+        { title: 'For a rupee of wages', text: `${rupees(sales - material - services)} ÷ ${rupees(wages)} = ${toDecimals(answer, 2)}` },
       ],
-      explanation: `The firm adds ${rupees(sales - material - services)} to what it buys. This is ₹ ${answer.toFixed(2)} for each rupee of wages.`,
+      explanation: `The firm adds ${rupees(sales - material - services)} to what it buys. This is ₹ ${toDecimals(answer, 2)} for each rupee of wages.`,
       answer,
       errors: [
         err((sales - material) / wages, 'Took off the material only.', 'Electricity, transport and other services are bought from others too.', true),
@@ -355,8 +356,8 @@ const weakest = computedTextTemplate({
         tables: [table(['Item', 'Last year', 'This year'], [['Value of output', rupees(out), rupees(out1)], ...NAMES.map((n, i) => [n, rupees(at(base, i)), rupees(at(now, i))])])],
         conventions: ['All values are at the prices of last year.'],
         hints: ['Compare the growth of each input with the growth of the output.'],
-        working: NAMES.map((n, i) => ({ title: n, text: `${(out / at(base, i)).toFixed(2)} → ${(out1 / at(now, i)).toFixed(2)}, a change of ${signed(at(change, i))}` })),
-        explanation: `Output rose by ${growth}%. ${NAMES[w as 0]} rose by ${signed(100 * (at(now, w) / at(base, w) - 1)).replace('+', '')}, more than any other. So its productivity fell most, by ${Math.abs(at(change, w)).toFixed(1)}%.`,
+        working: NAMES.map((n, i) => ({ title: n, text: `${toDecimals(out / at(base, i), 2)} → ${toDecimals(out1 / at(now, i), 2)}, a change of ${signed(at(change, i))}` })),
+        explanation: `Output rose by ${growth}%. ${NAMES[w as 0]} rose by ${signed(100 * (at(now, w) / at(base, w) - 1)).replace('+', '')}, more than any other. So its productivity fell most, by ${toDecimals(Math.abs(at(change, w)), 1)}%.`,
         correct: say(w),
         errors: [0, 1, 2, 3].filter((i) => i !== w).map((i) =>
           most === w && i === next
@@ -379,7 +380,7 @@ function at2(i: number): string {
   return (NAMES[i as 0] as string).toLowerCase();
 }
 function signed(x: number): string {
-  return `${x < 0 ? '−' : '+'}${Math.abs(x).toFixed(1)}%`;
+  return `${x < 0 ? '−' : '+'}${toDecimals(Math.abs(x), 1)}%`;
 }
 
 const total = figureTemplate({
@@ -414,10 +415,10 @@ const total = figureTemplate({
       working: [
         { title: 'Inputs', text: `base year ${count(h0)} × ${rupees(wage)} + ${count(k0)} × ${rupees(kilo)} = ${rupees(in0)}, this year ${rupees(in1)}` },
         { title: 'Output', text: `base year ${rupees(o0 * price)}, this year ${rupees(o1 * price)}` },
-        { title: 'Productivity', text: `${((o0 * price) / in0).toFixed(4)} and ${((o1 * price) / in1).toFixed(4)}` },
-        { title: 'Index', text: `100 × ${((o1 * price) / in1).toFixed(4)} ÷ ${((o0 * price) / in0).toFixed(4)} = ${answer.toFixed(1)}` },
+        { title: 'Productivity', text: `${toDecimals((o0 * price) / in0, 4)} and ${toDecimals((o1 * price) / in1, 4)}` },
+        { title: 'Index', text: `100 × ${toDecimals((o1 * price) / in1, 4)} ÷ ${toDecimals((o0 * price) / in0, 4)} = ${toDecimals(answer, 1)}` },
       ],
-      explanation: `Output changed to ${((100 * o1) / o0).toFixed(1)}% and all inputs to ${((100 * in1) / in0).toFixed(1)}% of the base year. The index of total productivity is ${answer.toFixed(1)}.`,
+      explanation: `Output changed to ${toDecimals((100 * o1) / o0, 1)}% and all inputs to ${toDecimals((100 * in1) / in0, 1)}% of the base year. The index of total productivity is ${toDecimals(answer, 1)}.`,
       answer,
       errors: [
         err(lab, 'Worked out the index for labour alone.', 'Material is an input too.', true),
@@ -456,9 +457,9 @@ const performance = figureTemplate({
       working: [
         { title: 'Work done', text: `${made} × ${each} = ${count(made * each)} standard minutes` },
         { title: 'Time for it', text: `(${day} − ${short(other)}) × 60 = ${count(60 * (day - other))} minutes` },
-        { title: 'Performance', text: `${count(made * each)} ÷ ${count(60 * (day - other))} = ${answer.toFixed(1)}%` },
+        { title: 'Performance', text: `${count(made * each)} ÷ ${count(60 * (day - other))} = ${toDecimals(answer, 1)}%` },
       ],
-      explanation: `The worker did the work of ${count(made * each)} standard minutes in ${count(60 * (day - other))} minutes. This is ${answer.toFixed(1)}% of the standard.`,
+      explanation: `The worker did the work of ${count(made * each)} standard minutes in ${count(60 * (day - other))} minutes. This is ${toDecimals(answer, 1)}% of the standard.`,
       answer,
       errors: [
         err((100 * made * each) / (60 * day), 'Counted the time spent on other work.', `The ${m.many} were made in ${short(day - other)} hours only.`, true),
@@ -497,11 +498,11 @@ const paid = figureTemplate({
         { title: 'Standard hours of the work done', text: `${count(made)} × ${short(each)} = ${count(std)}` },
         { title: 'All hours', text: `${workers} × ${days} × 8 = ${count(all)}` },
         ...(useOfWorked ? [{ title: 'Really worked', text: `${count(all)} − ${absent} × 8 − ${count(idle)} = ${count(worked)}` }] : []),
-        { title: 'Rate', text: `${count(std)} ÷ ${count(useOfWorked ? worked : all)} = ${answer.toFixed(1)}%` },
+        { title: 'Rate', text: `${count(std)} ÷ ${count(useOfWorked ? worked : all)} = ${toDecimals(answer, 1)}%` },
       ],
       explanation: useOfWorked
-        ? `In the hours really worked, the workers reached ${answer.toFixed(1)}% of the standard. For all hours employed, the rate is only ${other.toFixed(1)}%, because of absence and idle time.`
-        : `Only ${answer.toFixed(1)}% of all hours employed became standard output. In the hours really worked the rate was ${other.toFixed(1)}%. The rest was lost by absence and idle time.`,
+        ? `In the hours really worked, the workers reached ${toDecimals(answer, 1)}% of the standard. For all hours employed, the rate is only ${toDecimals(other, 1)}%, because of absence and idle time.`
+        : `Only ${toDecimals(answer, 1)}% of all hours employed became standard output. In the hours really worked the rate was ${toDecimals(other, 1)}%. The rest was lost by absence and idle time.`,
       answer,
       errors: [
         err(other, useOfWorked ? 'Divided by all hours employed.' : 'Divided by the hours really worked.', useOfWorked ? 'Absence and idle time are not worked hours.' : 'Here, lost hours stay in the lower figure.', true),
@@ -536,9 +537,9 @@ const threeRates = figureTemplate({
       working: [
         { title: 'Present', text: `${100 - a} of 100 paid hours` },
         { title: 'At work', text: `${100 - a} × ${100 - b}% = ${short(((100 - a) * (100 - b)) / 100)} hours` },
-        { title: 'Standard hours of output', text: `${short(((100 - a) * (100 - b)) / 100)} × ${p}% = ${answer.toFixed(1)}` },
+        { title: 'Standard hours of output', text: `${short(((100 - a) * (100 - b)) / 100)} × ${p}% = ${toDecimals(answer, 1)}` },
       ],
-      explanation: `The three rates follow each other, so they are multiplied: ${100 - a}% × ${100 - b}% × ${p}% = ${answer.toFixed(1)}%.`,
+      explanation: `The three rates follow each other, so they are multiplied: ${100 - a}% × ${100 - b}% × ${p}% = ${toDecimals(answer, 1)}%.`,
       answer,
       errors: [
         err(p - a - b, 'Took both losses off the performance.', `The waiting is ${b}% of the time present, not of all paid hours. The performance counts only while people work.`, true),
@@ -582,15 +583,15 @@ const fasterMachine = figureTemplate({
         text: `For a ${m.one}, a machine runs for ${c.machine} minutes, and then its operator works for ${c.hand} minutes while it stands still. The works is open for ${c.days} days of ${c.day} hours in a month. The machine is replaced by one that does ${fast}% more work in the same time. How many ${m.many} can then be made in a month?`,
         hints: ['Only the time of the machine gets shorter. Divide it, do not take a per cent off.'],
         working: [
-          { title: 'New machine time', text: `${c.machine} ÷ ${(1 + fast / 100).toFixed(2)} = ${short(c.machine / (1 + fast / 100))} minutes` },
+          { title: 'New machine time', text: `${c.machine} ÷ ${toDecimals(1 + fast / 100, 2)} = ${short(c.machine / (1 + fast / 100))} minutes` },
           { title: `Time for a ${m.one}`, text: `${short(c.machine / (1 + fast / 100))} + ${c.hand} = ${short(then)} minutes` },
           { title: 'Output', text: `${count(minutes(c))} ÷ ${short(then)} = ${count(answer)}` },
         ],
-        explanation: `The output rises from ${count(before)} to ${count(answer)}, which is ${(100 * (answer / before - 1)).toFixed(1)}%. The operator’s ${c.hand} minutes stay as they are, so the whole gains less than the machine.`,
+        explanation: `The output rises from ${count(before)} to ${count(answer)}, which is ${toDecimals(100 * (answer / before - 1), 1)}%. The operator’s ${c.hand} minutes stay as they are, so the whole gains less than the machine.`,
         answer: Math.round(answer),
         errors: [
           err(Math.round(before * (1 + fast / 100)), 'Raised the whole output by the gain of the machine.', `The operator’s ${c.hand} minutes do not get shorter.`, true),
-          err(Math.round(minutes(c) / (c.machine * (1 - fast / 100) + c.hand)), `Cut the machine time by ${fast}%.`, `${fast}% more work in the same time means dividing the time by ${(1 + fast / 100).toFixed(2)}.`),
+          err(Math.round(minutes(c) / (c.machine * (1 - fast / 100) + c.hand)), `Cut the machine time by ${fast}%.`, `${fast}% more work in the same time means dividing the time by ${toDecimals(1 + fast / 100, 2)}.`),
           err(Math.round(before), 'Gave the output of the old machine.', 'The new one is faster.'),
           err(Math.round(minutes(c) / (c.machine * (1 + fast / 100) + c.hand)), 'Made the machine time longer.', 'A faster machine needs less time.'),
         ],
@@ -624,15 +625,15 @@ const slowerHand = figureTemplate({
         text: `For a ${m.one}, a machine runs for ${c.machine} minutes, and then its operator works for ${c.hand} minutes while it stands still. The works is open for ${c.days} days of ${c.day} hours in a month, of which ${plant}% can be used. A new operator does ${down}% less work in the same time than the old one. How many ${m.many} can be made in a month now?`,
         hints: [`How long does somebody need who does ${100 - down}% of the work in the same time?`],
         working: [
-          { title: 'New hand time', text: `${c.hand} ÷ ${(1 - down / 100).toFixed(2)} = ${short(c.hand / (1 - down / 100))} minutes` },
+          { title: 'New hand time', text: `${c.hand} ÷ ${toDecimals(1 - down / 100, 2)} = ${short(c.hand / (1 - down / 100))} minutes` },
           { title: `Time for a ${m.one}`, text: `${c.machine} + ${short(c.hand / (1 - down / 100))} = ${short(slow)} minutes` },
           { title: 'Usable time', text: `${count(minutes(c))} × ${plant}% = ${count((minutes(c) * plant) / 100)} minutes` },
           { title: 'Output', text: `${count((minutes(c) * plant) / 100)} ÷ ${short(slow)} = ${count(answer)}` },
         ],
-        explanation: `Somebody who does ${100 - down}% of the work in the same time needs 1 ÷ ${(1 - down / 100).toFixed(2)} = ${(1 / (1 - down / 100)).toFixed(2)} times as long. The output falls from ${count(before)} to ${count(answer)}.`,
+        explanation: `Somebody who does ${100 - down}% of the work in the same time needs 1 ÷ ${toDecimals(1 - down / 100, 2)} = ${toDecimals(1 / (1 - down / 100), 2)} times as long. The output falls from ${count(before)} to ${count(answer)}.`,
         answer: Math.round(answer),
         errors: [
-          err(Math.round(wrong), `Made the hand time ${down}% longer.`, `${down}% less work in the same time means dividing the time by ${(1 - down / 100).toFixed(2)}.`, true),
+          err(Math.round(wrong), `Made the hand time ${down}% longer.`, `${down}% less work in the same time means dividing the time by ${toDecimals(1 - down / 100, 2)}.`, true),
           err(Math.round(before * (1 - down / 100)), 'Cut the whole output by the loss of the operator.', 'The machine works as fast as before.'),
           err(Math.round((answer * 100) / plant), 'Counted all hours of the works as usable.', `Only ${plant}% of them can be used.`),
           err(Math.round(before), 'Gave the output with the old operator.', 'The new one needs more time.'),

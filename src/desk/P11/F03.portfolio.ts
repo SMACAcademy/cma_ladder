@@ -1,6 +1,6 @@
 /** F03.d4: four holdings: beta of the whole, required and expected gain in rupees, prices judged, and beta brought down. */
 import { requiredReturn } from '@/engine/finance/riskReturn';
-import { roundTo } from '@/engine/math/round';
+import { toDecimals, roundTo } from '@/engine/math/round';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
 import { at, column, dot, grab, plainCheck, rate, rupeeCheck, statement, sum } from './F03.kit';
@@ -30,7 +30,7 @@ function build(rng: Rng): DeskSheet | null {
   const target = Math.floor(beta * 10) / 10 - 0.1;
   const sell = (weighted - target * total) / at(betas, 2);
   if (!Number.isInteger(Math.round(sell * 1e6) / 1e6) || sell % 100 !== 0 || sell > 0.9 * at(value, 2)) return null;
-  const t = target.toFixed(1);
+  const t = toDecimals(target, 1);
   const above = hoped > required;
   const pct = (x: number) => rate((x / total) * 100);
   return {

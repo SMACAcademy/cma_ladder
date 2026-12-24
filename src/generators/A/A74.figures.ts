@@ -2,6 +2,7 @@
  * A74 figure templates: current and non-current amounts, share capital and reserves, borrowings, other liabilities, fixed assets,
  * ageing, ratios, contingent liabilities and commitments. Each `check` works the figure again from the printed question.
  */
+import { toDecimals } from '@/engine/math/round';
 import { table } from '@/content/rich';
 import type { McqQuestion } from '@/content/types';
 import { isCurrent, loanSplit } from '@/engine/accounting/scheduleThree';
@@ -507,12 +508,12 @@ const ratioNote = twoMarks(
       const rest = chosen.slice(1).map((x) => ({ ...x, c: change(x.was, x.now) }));
       if (Math.abs(change(right.was, right.now)) < 26.5 || rest.some((x) => Math.abs(x.c) > 23.5)) return null;
       const biggest = [...rest].sort((a, b) => Math.abs(b.now - b.was) - Math.abs(a.now - a.was))[0];
-      const say = (c: number) => `${c > 0 ? 'rose' : 'fell'} by ${Math.abs(c).toFixed(1)}%`;
+      const say = (c: number) => `${c > 0 ? 'rose' : 'fell'} by ${toDecimals(Math.abs(c), 1)}%`;
       return {
         text: `${pickCompany(rng)} discloses these ratios in its notes. For which one does Schedule III ask the company to explain the change?`,
-        tables: [table(['Ratio', '2025-26', '2026-27'], shown.map((x) => [x.name, `${x.was.toFixed(2)}${x.unit}`, `${x.now.toFixed(2)}${x.unit}`]))],
+        tables: [table(['Ratio', '2025-26', '2026-27'], shown.map((x) => [x.name, `${toDecimals(x.was, 2)}${x.unit}`, `${toDecimals(x.now, 2)}${x.unit}`]))],
         hints: ['Measure each change as a percentage of last year’s ratio.'],
-        working: shown.map((x) => ({ title: x.name, text: `It ${say(change(x.was, x.now))}: from ${x.was.toFixed(2)} to ${x.now.toFixed(2)}.` })),
+        working: shown.map((x) => ({ title: x.name, text: `It ${say(change(x.was, x.now))}: from ${toDecimals(x.was, 2)} to ${toDecimals(x.now, 2)}.` })),
         explanation: 'A change of more than 25% over the year before has to be explained, in either direction.',
         correct: right.name,
         errors: rest.map((x) => err(x.name, 'Judged the change by its size in points.', `It ${say(x.c)}, which is within 25%.`, x === biggest ? true : undefined)),

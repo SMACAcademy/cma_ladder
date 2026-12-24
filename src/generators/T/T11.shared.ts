@@ -1,11 +1,12 @@
 /** Pieces shared by the figure and word templates of T08 to T11 and T20: number formats, workplaces, and short builders for scenes. */
+import { toDecimals } from '@/engine/math/round';
 import { err, type Scene } from '../C/costing.shared';
 import type { OptionFormat } from '../shared/objective';
 
 export { twoMarks } from '../C/C10.shared';
 
-export const TENTHS: OptionFormat = { dp: 1, text: (n) => n.toFixed(1), roundingNote: 'Figures in the options are rounded to one decimal place.' };
-export const HUNDREDTHS: OptionFormat = { dp: 2, text: (n) => n.toFixed(2), roundingNote: 'Figures in the options are rounded to two decimal places.' };
+export const TENTHS: OptionFormat = { dp: 1, text: (n) => toDecimals(n, 1), roundingNote: 'Figures in the options are rounded to one decimal place.' };
+export const HUNDREDTHS: OptionFormat = { dp: 2, text: (n) => toDecimals(n, 2), roundingNote: 'Figures in the options are rounded to two decimal places.' };
 
 /** Small whole numbers, which may stand one apart. */
 export const INTEGER: OptionFormat = { dp: 1, text: (n) => String(n), roundingNote: 'Figures in the options are rounded to one decimal place.' };

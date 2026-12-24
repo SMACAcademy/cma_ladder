@@ -2,6 +2,7 @@
  * F11 figure templates: working from ratios back to the figures of a trading account and a balance sheet.
  * Each `check` puts the answer back into the ratio, or takes another road to it.
  */
+import { toDecimals } from '@/engine/math/round';
 import type { Template } from '../api';
 import { RUPEES, amounts, err, figureTemplate, grab, money, percents, pickCompany, rupees, twoMarks, val, whole } from './F10.shared';
 
@@ -285,7 +286,7 @@ const stockFromRatios = figureTemplate({
     const wc = owed * (cr - 1);
     if (!whole(answer, wc) || answer < 50_000) return null;
     return {
-      text: `${pickCompany(rng)} has working capital of ${rupees(wc)}, a current ratio of ${cr.toFixed(2)}:1 and a quick ratio of ${qr.toFixed(2)}:1. Its current assets include prepaid expenses of ${rupees(prepaid)}. What is the value of its stock?`,
+      text: `${pickCompany(rng)} has working capital of ${rupees(wc)}, a current ratio of ${toDecimals(cr, 2)}:1 and a quick ratio of ${toDecimals(qr, 2)}:1. Its current assets include prepaid expenses of ${rupees(prepaid)}. What is the value of its stock?`,
       conventions: ['Quick assets leave out stock and prepaid expenses. There is no overdraft.'],
       hints: ['What lies between current assets and quick assets?'],
       working: [
@@ -374,7 +375,7 @@ const capitalAndReserves = figureTemplate({
         { title: 'Shareholders’ funds', text: `${rupees(profit)} ÷ ${roe}% = ${rupees(funds)}` },
         { title: 'Share capital', text: `${rupees(funds)} ÷ ${r2(1 + ratio)} = ${rupees(part)}` },
       ],
-      explanation: `For each ₹ 1 of capital there is ₹ ${ratio.toFixed(2)} of reserves, so the funds are ${r2(1 + ratio)} times the capital.`,
+      explanation: `For each ₹ 1 of capital there is ₹ ${toDecimals(ratio, 2)} of reserves, so the funds are ${r2(1 + ratio)} times the capital.`,
       answer: part,
       errors: [
         err(funds * (1 - ratio), `Took ${r2(ratio)} of the funds as reserves.`, 'The figure is a multiple of the share capital, not of the funds.', true),

@@ -1,4 +1,5 @@
 /** F28.d1: a project's income and then its sale price run through senior, mezzanine and equity layers. */
+import { toDecimals } from '@/engine/math/round';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
 import { grab, pickCompany, rupeeCheck, statement, whole } from './F16.kit';
@@ -7,7 +8,7 @@ import { agrees, figure, inr, step, unitsFor } from './kit';
 const unitOf = unitsFor('F28');
 const L = 100_000;
 const KINDS = ['a hotel', 'a cold store', 'an office block', 'a hospital building', 'a warehouse park', 'a toll bridge'] as const;
-const pc = (x: number) => `${Number(x.toFixed(2))}%`;
+const pc = (x: number) => `${Number(toDecimals(x, 2))}%`;
 
 /** Hands out a sum of money layer by layer: senior, mezzanine, equity. */
 function queue(money: number, senior: number, mezz: number): [number, number, number] {

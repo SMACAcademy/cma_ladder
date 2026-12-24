@@ -1,11 +1,12 @@
 /** F09.d1: a comparative income statement with changes in rupees and in percent, and what it says. */
+import { toDecimals } from '@/engine/math/round';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
 import { agrees, figure, given, inColumn, inr, num, percentCheck, pickFirm, rupeeCheck, step, unitsFor } from './F10.kit';
 
 const pct = (a: number, b: number): string => {
   const x = Math.round(((b - a) / a) * 10_000) / 100;
-  return x < 0 ? `(${(-x).toFixed(2)})` : x.toFixed(2);
+  return x < 0 ? `(${toDecimals(-x, 2)})` : toDecimals(x, 2);
 };
 
 function build(rng: Rng): DeskSheet | null {
@@ -30,7 +31,7 @@ function build(rng: Rng): DeskSheet | null {
     const cells = [num(a), num(b), inColumn(b - a), pct(a, b)];
     return bold ? [`**${label}**`, ...cells.map((c) => `**${c}**`)] : [label, ...cells];
   };
-  const share = (a: number, b: number) => `${((100 * a) / b).toFixed(2)}%`;
+  const share = (a: number, b: number) => `${toDecimals((100 * a) / b, 2)}%`;
 
   return {
     prompt: {

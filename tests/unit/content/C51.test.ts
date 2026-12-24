@@ -1,3 +1,4 @@
+import { toDecimals } from '@/engine/math/round';
 import { describe, expect, it } from 'vitest';
 import { pack } from '@/content/C/C51.pack';
 import type { McqQuestion } from '@/content/types';
@@ -126,7 +127,7 @@ describe('C51 decisions with probabilities: templates', () => {
       const q = build<McqQuestion>(templates, 'C51.chance-of-one-event-or-the-other', seed);
       const [a, b, j] = [...q.prompt.text.matchAll(/0\.\d+/g)].map((m) => Number(m[0])) as [number, number, number?];
       kinds.add(j === undefined);
-      expect(q.options.map((o) => o.text), q.id).toContain((a + b).toFixed(2));
+      expect(q.options.map((o) => o.text), q.id).toContain(toDecimals(a + b, 2));
       expect(Number(answerOf(q))).toBeLessThan(a + b);
     }
     expect(kinds.size).toBe(2);

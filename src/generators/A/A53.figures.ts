@@ -2,6 +2,7 @@
  * A53 figure templates: agreeing the two current accounts, dealings between branches, incorporation, combined accounts with goods
  * above cost, and the trial balance of a foreign branch. Each `check` works the figure again from the printed question.
  */
+import { toDecimals } from '@/engine/math/round';
 import { costIn, loadIn } from '@/engine/accounting/branch';
 import type { McqQuestion } from '@/content/types';
 import type { Template } from '../api';
@@ -512,7 +513,7 @@ const combinedProfit = figureTemplate({
 
 /** Sums in dollars stay below a lakh, so that their commas read the same in every country. */
 const dollars = (rows: readonly (readonly [string, number])[]) => ({ head: ['In the branch’s books', 'US$'], rows: rows.map(([l, x]) => [l, x.toLocaleString('en-IN')]) });
-const at = (x: number): string => `₹ ${x.toFixed(2)}`;
+const at = (x: number): string => `₹ ${toDecimals(x, 2)}`;
 /** Rates of one year for a dollar: purchase of old assets, purchase of opening and closing stock, average and closing. */
 function pickRates(rng: Parameters<Template['generate']>[0]) {
   const up = rng.bool(0.6) ? 1 : -1;

@@ -1,4 +1,5 @@
 /** S09.d1: four units placed in the BCG matrix from sales figures, and the cash that the group must raise. */
+import { toDecimals } from '@/engine/math/round';
 import type { Rng } from '@/generators/rng';
 import { CELL_NAME, RELATIVE, cellOf, linesNote, type Cell } from '@/generators/S/S09.figures';
 import type { DeskSheet } from '../types';
@@ -15,7 +16,7 @@ const ADVICE: Record<Cell, string> = {
   cow: '**Hold.** It should spend enough to keep its lead and pass on the rest. Its cash pays for the other units.',
   dog: '**Divest or harvest.** It has neither the lead nor a growing market. But first check whether another unit depends on it.',
 };
-const two = (n: number) => n.toFixed(2);
+const two = (n: number) => toDecimals(n, 2);
 
 interface Unit { c: Cell; name: string; last: number; now: number; g: number; own: number; rival: number; rel: number; earns: number; needs: number }
 

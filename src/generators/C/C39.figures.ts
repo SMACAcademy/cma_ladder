@@ -3,6 +3,7 @@
  * the range between them, scarce hours, the best plan for the company, and transfers across a border with
  * tax and duty at rates given in the question. Each `check` works the figure again from the printed question.
  */
+import { toDecimals } from '@/engine/math/round';
 import type { CommonError } from '@/content/types';
 import { table } from '@/content/rich';
 import type { Template } from '../api';
@@ -548,7 +549,7 @@ const whichEnd = computedTextTemplate({
     const give = ((100 + duty) * (100 - away)) / 100;
     const correct = Math.abs(keep - give) < 1e-9 ? ANY : keep > give ? HIGH : LOW;
     const byTax = away > home ? HIGH : away < home ? LOW : ANY;
-    const why = `A rupee more on the price leaves the seller ${count(keep)} paise after tax and costs the buyer ${Number(give.toFixed(2))} paise after tax relief.`;
+    const why = `A rupee more on the price leaves the seller ${count(keep)} paise after tax and costs the buyer ${Number(toDecimals(give, 2))} paise after tax relief.`;
     const told: Record<string, [string, string]> = {
       [HIGH]: ['Wanted as much profit as possible in the selling company.', why],
       [LOW]: ['Wanted as much profit as possible in the buying company.', why],
@@ -562,7 +563,7 @@ const whichEnd = computedTextTemplate({
       hints: ['Follow one more rupee on the price: what does the seller keep, and what does it cost the buyer?'],
       working: [
         { title: 'One rupee more to the seller', text: `₹ 1 less ${home}% tax: ${count(keep)} paise kept` },
-        { title: 'One rupee more from the buyer', text: `₹ 1${duty > 0 ? ` and ${duty} paise of duty` : ''}, less ${away}% tax saved: ${Number(give.toFixed(2))} paise lost` },
+        { title: 'One rupee more from the buyer', text: `₹ 1${duty > 0 ? ` and ${duty} paise of duty` : ''}, less ${away}% tax saved: ${Number(toDecimals(give, 2))} paise lost` },
       ],
       explanation: `${correct}. ${why}`,
       correct,

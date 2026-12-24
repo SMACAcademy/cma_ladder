@@ -1,4 +1,5 @@
 /** S17.d1: two channels in figures: rates, cost of a customer, verdict; then where people are lost, the highest price for a click, or the worth of a loyal customer. */
+import { toDecimals } from '@/engine/math/round';
 import { sceneUnit, type Part } from './S01.kit';
 
 interface Side {
@@ -30,7 +31,7 @@ interface Campaign {
 const inr = (n: number) => `₹ ${n.toLocaleString('en-IN', Number.isInteger(n) ? {} : { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const num = (n: number) => n.toLocaleString('en-IN');
 const times = (n: number) => (n === 2 ? 'twice' : `${n} times`);
-const pct = (n: number) => `${Number(n.toFixed(2))}%`;
+const pct = (n: number) => `${Number(toDecimals(n, 2))}%`;
 const ctr = (s: Side) => (s.clicks / s.shown) * 100;
 const conv = (s: Side) => (s.buyers / s.clicks) * 100;
 const perClick = (s: Side) => s.cost / s.clicks;
@@ -91,8 +92,8 @@ const leaks = (c: Campaign): Part => ({
   ask: `(b) Where does ${c.firm} lose people in the first channel, and what could be improved at each step? How can a change be tested fairly? (3 marks)`,
   title: '(b) Where people are lost',
   points: [
-    `**Before the click.** Of 1,000 showings, only about ${Number((ctr(c.a) * 10).toFixed(1))} lead to a click. Either the picture arouses no interest or the wrong group sees it. An idea: ${c.picture}.`,
-    `**After the click.** Of 100 visitors, only ${Number(conv(c.a).toFixed(1))} ${conv(c.a) === 1 ? 'buys' : 'buy'}. The others do not find what the ad has promised, or price and form put them off. An idea: ${c.page}.`,
+    `**Before the click.** Of 1,000 showings, only about ${Number(toDecimals(ctr(c.a) * 10, 1))} lead to a click. Either the picture arouses no interest or the wrong group sees it. An idea: ${c.picture}.`,
+    `**After the click.** Of 100 visitors, only ${Number(toDecimals(conv(c.a), 1))} ${conv(c.a) === 1 ? 'buys' : 'buy'}. The others do not find what the ad has promised, or price and form put them off. An idea: ${c.page}.`,
     '**A fair test.** Two versions run at the same time for two like groups, and only one thing differs. The better one is kept. If picture, day and group are changed at once, nobody knows what has helped.',
   ],
   guide: ['Step before the click with a fitting idea', 'Step after the click with a fitting idea', 'Test in which only one thing differs, at the same time'],
@@ -102,8 +103,8 @@ const dear = (c: Campaign): Part => ({
   ask: `(b) The price for a click in the second channel is going to rise. ${c.back}% of the orders are sent back. Such an order brings no contribution and causes no other cost. Up to what price for a click does the channel pay, if each buyer orders only once? What does the result mean? (3 marks)`,
   title: '(b) What may a click cost?',
   points: [
-    `**Orders that are kept.** Of 100 clicks, ${Number(conv(c.b).toFixed(1))} lead to an order. After returns, ${Number(conv(c.b).toFixed(1))} × ${100 - c.back}% = ${Number(((conv(c.b) * (100 - c.back)) / 100).toFixed(2))} orders remain.`,
-    `**Highest price.** These bring in ${Number(((conv(c.b) * (100 - c.back)) / 100).toFixed(2))} × ${inr(c.margin)} = ${inr(Number(((conv(c.b) * (100 - c.back) * c.margin) / 100).toFixed(2)))}. Divided by the 100 clicks, one click is worth ${inr(Number(((conv(c.b) * (100 - c.back) * c.margin) / 10_000).toFixed(2)))}, against a price of ${inr(perClick(c.b))} today.`,
+    `**Orders that are kept.** Of 100 clicks, ${Number(toDecimals(conv(c.b), 1))} lead to an order. After returns, ${Number(toDecimals(conv(c.b), 1))} × ${100 - c.back}% = ${Number(toDecimals((conv(c.b) * (100 - c.back)) / 100, 2))} orders remain.`,
+    `**Highest price.** These bring in ${Number(toDecimals((conv(c.b) * (100 - c.back)) / 100, 2))} × ${inr(c.margin)} = ${inr(Number(toDecimals((conv(c.b) * (100 - c.back) * c.margin) / 100, 2)))}. Divided by the 100 clicks, one click is worth ${inr(Number(toDecimals((conv(c.b) * (100 - c.back) * c.margin) / 10_000, 2)))}, against a price of ${inr(perClick(c.b))} today.`,
     '**Meaning.** At this price, the ad earns nothing and loses nothing. Below it there is a gain. The limit rises if more visitors buy, if fewer orders come back, or if buyers order again.',
   ],
   guide: ['Orders kept out of 100 clicks', 'Contribution divided by 100 clicks, compared with the price today', 'Break-even explained, and what moves the limit'],
