@@ -1,5 +1,5 @@
 {
-  "generatedAt": "content-08a1ad59b630",
+  "generatedAt": "content-44b808e6d709",
   "courses": [
     {
       "id": "P01",
@@ -14141,7 +14141,4496 @@
     {
       "id": "P09",
       "title": "Operations Management and Strategic Management",
-      "units": []
+      "units": [
+        {
+          "id": "P09-M1",
+          "title": "Introduction to operations management",
+          "topics": [
+            {
+              "id": "T01",
+              "title": "Operations management: scope, modern features and trends",
+              "summary": "Operations as the core of a business: inputs, conversion, outputs and control, goods and services, customer service against the use of resources, the areas of work, what is new in modern operations, and recent trends.",
+              "order": 1,
+              "levels": [
+                {
+                  "id": "T01.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: the engine of the business"
+                },
+                {
+                  "id": "T01.L02",
+                  "kind": "cards",
+                  "title": "Cards: system, aims and trends"
+                },
+                {
+                  "id": "T01.L03",
+                  "kind": "recognition",
+                  "title": "Who does what, and what is what?"
+                },
+                {
+                  "id": "T01.L04",
+                  "kind": "practice",
+                  "title": "Areas, features and trends"
+                },
+                {
+                  "id": "T01.L05",
+                  "kind": "guided",
+                  "title": "Aims and time spans"
+                },
+                {
+                  "id": "T01.L06",
+                  "kind": "medium",
+                  "title": "Systems, services and aims"
+                },
+                {
+                  "id": "T01.L07",
+                  "kind": "complex",
+                  "title": "Judge the case"
+                },
+                {
+                  "id": "T01.L08",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "T01.L09",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "The core of a business"
+                },
+                {
+                  "id": "c2",
+                  "title": "Inputs, conversion, outputs, control"
+                },
+                {
+                  "id": "c3",
+                  "title": "Goods and services"
+                },
+                {
+                  "id": "c4",
+                  "title": "Two aims that pull apart"
+                },
+                {
+                  "id": "c5",
+                  "title": "What belongs to operations"
+                },
+                {
+                  "id": "c6",
+                  "title": "Four kinds of operations"
+                },
+                {
+                  "id": "c7",
+                  "title": "Features of modern operations"
+                },
+                {
+                  "id": "c8",
+                  "title": "Recent trends"
+                }
+              ],
+              "counts": {
+                "concepts": 8,
+                "cards": 20,
+                "handwritten": 6,
+                "templates": 20
+              }
+            }
+          ]
+        },
+        {
+          "id": "P09-M2",
+          "title": "Operations planning",
+          "topics": [
+            {
+              "id": "T02",
+              "title": "Demand forecasting",
+              "summary": "Estimating demand by the judgement of experts, sales staff and buyers, by moving and weighted averages, exponential smoothing and least-squares lines, adding the season with seasonal relatives, and choosing a method by the size and the lean of its errors.",
+              "order": 1,
+              "levels": [
+                {
+                  "id": "T02.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: from judgement to seasons"
+                },
+                {
+                  "id": "T02.L02",
+                  "kind": "cards",
+                  "title": "Cards: methods, formulas and errors"
+                },
+                {
+                  "id": "T02.L03",
+                  "kind": "recognition",
+                  "title": "Methods and movements"
+                },
+                {
+                  "id": "T02.L04",
+                  "kind": "practice",
+                  "title": "Averages and smoothing"
+                },
+                {
+                  "id": "T02.L05",
+                  "kind": "guided",
+                  "title": "Two steps at a time"
+                },
+                {
+                  "id": "T02.L06",
+                  "kind": "medium",
+                  "title": "Lines, seasons and judgement"
+                },
+                {
+                  "id": "T02.L07",
+                  "kind": "complex",
+                  "title": "Trend with season, and which method"
+                },
+                {
+                  "id": "T02.L08",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "T02.L09",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "What a forecast feeds, and how far"
+                },
+                {
+                  "id": "c2",
+                  "title": "Forecasts from people’s judgement"
+                },
+                {
+                  "id": "c3",
+                  "title": "Moving and weighted averages"
+                },
+                {
+                  "id": "c4",
+                  "title": "Exponential smoothing"
+                },
+                {
+                  "id": "c5",
+                  "title": "Lines: trend and cause"
+                },
+                {
+                  "id": "c6",
+                  "title": "Parts of a series, and seasons"
+                },
+                {
+                  "id": "c7",
+                  "title": "How wrong was the forecast?"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 18,
+                "handwritten": 5,
+                "templates": 24
+              }
+            },
+            {
+              "id": "T03",
+              "title": "Capacity planning",
+              "summary": "What a works can do on paper and in practice, utilisation and efficiency, the bottleneck of a line, the number of machines with set-ups and a cushion, lead and lag strategies, economies of scale, and expansion judged against the base case.",
+              "order": 2,
+              "levels": [
+                {
+                  "id": "T03.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: from one machine to a new works"
+                },
+                {
+                  "id": "T03.L02",
+                  "kind": "cards",
+                  "title": "Cards: capacity, bottlenecks and growth"
+                },
+                {
+                  "id": "T03.L03",
+                  "kind": "recognition",
+                  "title": "Kinds, measures and ways"
+                },
+                {
+                  "id": "T03.L04",
+                  "kind": "practice",
+                  "title": "Lines, cushions and scale"
+                },
+                {
+                  "id": "T03.L05",
+                  "kind": "guided",
+                  "title": "Two steps at a time"
+                },
+                {
+                  "id": "T03.L06",
+                  "kind": "medium",
+                  "title": "Use of capacity and its timing"
+                },
+                {
+                  "id": "T03.L07",
+                  "kind": "complex",
+                  "title": "Scrap, set-ups and steps in cost"
+                },
+                {
+                  "id": "T03.L08",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "T03.L09",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "What capacity is, and how to state it"
+                },
+                {
+                  "id": "c2",
+                  "title": "Utilisation and efficiency"
+                },
+                {
+                  "id": "c3",
+                  "title": "The bottleneck of a line"
+                },
+                {
+                  "id": "c4",
+                  "title": "How many machines?"
+                },
+                {
+                  "id": "c5",
+                  "title": "Cushion and timing"
+                },
+                {
+                  "id": "c6",
+                  "title": "Size, scale and ways to grow"
+                },
+                {
+                  "id": "c7",
+                  "title": "Is the expansion worth it?"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 19,
+                "handwritten": 5,
+                "templates": 24
+              }
+            },
+            {
+              "id": "T04",
+              "title": "Facility location and layout",
+              "summary": "What draws a works to a place, sites compared by factor rating, centre of gravity and cost at each volume, the kinds of layout and what each fits, and arranging departments so that busy routes are short.",
+              "order": 3,
+              "levels": [
+                {
+                  "id": "T04.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: the right place, inside and out"
+                },
+                {
+                  "id": "T04.L02",
+                  "kind": "cards",
+                  "title": "Cards: sites, layouts and formulas"
+                },
+                {
+                  "id": "T04.L03",
+                  "kind": "recognition",
+                  "title": "Factors, layouts and principles"
+                },
+                {
+                  "id": "T04.L04",
+                  "kind": "practice",
+                  "title": "One method at a time"
+                },
+                {
+                  "id": "T04.L05",
+                  "kind": "guided",
+                  "title": "Two steps at a time"
+                },
+                {
+                  "id": "T04.L06",
+                  "kind": "medium",
+                  "title": "Comparing sites and layouts"
+                },
+                {
+                  "id": "T04.L07",
+                  "kind": "complex",
+                  "title": "Ranges, exchanges and advice"
+                },
+                {
+                  "id": "T04.L08",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "T04.L09",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "What draws a works to a place"
+                },
+                {
+                  "id": "c2",
+                  "title": "Factor rating"
+                },
+                {
+                  "id": "c3",
+                  "title": "Centre of gravity"
+                },
+                {
+                  "id": "c4",
+                  "title": "Cost of sites at each volume"
+                },
+                {
+                  "id": "c5",
+                  "title": "Kinds of layout"
+                },
+                {
+                  "id": "c6",
+                  "title": "What makes a layout good"
+                },
+                {
+                  "id": "c7",
+                  "title": "Trips × distance"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 18,
+                "handwritten": 5,
+                "templates": 20
+              }
+            },
+            {
+              "id": "T05",
+              "title": "Aggregate planning",
+              "summary": "Planning total output, staff and stock over the months of a year: ways to meet a peak, level output and output that follows demand, pure and mixed plans, and the costs that decide between them.",
+              "order": 4,
+              "levels": [
+                {
+                  "id": "T05.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: a plan for the seasons"
+                },
+                {
+                  "id": "T05.L02",
+                  "kind": "cards",
+                  "title": "Cards: plans, costs and formulas"
+                },
+                {
+                  "id": "T05.L03",
+                  "kind": "recognition",
+                  "title": "Levels of planning, ways and costs"
+                },
+                {
+                  "id": "T05.L04",
+                  "kind": "practice",
+                  "title": "One step at a time"
+                },
+                {
+                  "id": "T05.L05",
+                  "kind": "guided",
+                  "title": "Stocks, changes and gaps"
+                },
+                {
+                  "id": "T05.L06",
+                  "kind": "medium",
+                  "title": "Plans over four quarters"
+                },
+                {
+                  "id": "T05.L07",
+                  "kind": "complex",
+                  "title": "Which plan is cheaper?"
+                },
+                {
+                  "id": "T05.L08",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "T05.L09",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "What an aggregate plan settles"
+                },
+                {
+                  "id": "c2",
+                  "title": "Pure and mixed plans"
+                },
+                {
+                  "id": "c3",
+                  "title": "Ways to meet a peak"
+                },
+                {
+                  "id": "c4",
+                  "title": "Level output"
+                },
+                {
+                  "id": "c5",
+                  "title": "Output that follows demand"
+                },
+                {
+                  "id": "c6",
+                  "title": "Costs that differ between plans"
+                },
+                {
+                  "id": "c7",
+                  "title": "Working days and waiting customers"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 17,
+                "handwritten": 5,
+                "templates": 20
+              }
+            },
+            {
+              "id": "T06",
+              "title": "Material requirements and manufacturing resource planning",
+              "summary": "Which parts are needed, how many and when: dependent demand, the product tree, net requirement at each level, lead times, planning tables over weeks with lot sizes, and the step to a plan for the whole firm.",
+              "order": 5,
+              "levels": [
+                {
+                  "id": "T06.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: every part in its week"
+                },
+                {
+                  "id": "T06.L02",
+                  "kind": "cards",
+                  "title": "Cards: inputs, levels and the table"
+                },
+                {
+                  "id": "T06.L03",
+                  "kind": "recognition",
+                  "title": "Demand, inputs and results"
+                },
+                {
+                  "id": "T06.L04",
+                  "kind": "practice",
+                  "title": "Trees, net needs and weeks"
+                },
+                {
+                  "id": "T06.L05",
+                  "kind": "guided",
+                  "title": "Down the levels and along the weeks"
+                },
+                {
+                  "id": "T06.L06",
+                  "kind": "medium",
+                  "title": "Orders, dates and capacity"
+                },
+                {
+                  "id": "T06.L07",
+                  "kind": "complex",
+                  "title": "Shared parts, long ways and lots"
+                },
+                {
+                  "id": "T06.L08",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "T06.L09",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Dependent and independent demand"
+                },
+                {
+                  "id": "c2",
+                  "title": "Three inputs of MRP"
+                },
+                {
+                  "id": "c3",
+                  "title": "The product tree"
+                },
+                {
+                  "id": "c4",
+                  "title": "Gross and net requirement"
+                },
+                {
+                  "id": "c5",
+                  "title": "Lead times"
+                },
+                {
+                  "id": "c6",
+                  "title": "The planning table"
+                },
+                {
+                  "id": "c7",
+                  "title": "From MRP to MRP II"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 18,
+                "handwritten": 5,
+                "templates": 20
+              }
+            },
+            {
+              "id": "T07",
+              "title": "Economic batch quantity",
+              "summary": "How many units to make at a time: set-up cost against holding cost, batches that come in day by day, the rhythm of the runs and the highest stock, the worth of cheaper set-ups, and limits of store, shelf life and machine.",
+              "order": 6,
+              "levels": [
+                {
+                  "id": "T07.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: how many at a time?"
+                },
+                {
+                  "id": "T07.L02",
+                  "kind": "cards",
+                  "title": "Cards: formulas and rhythm"
+                },
+                {
+                  "id": "T07.L03",
+                  "kind": "recognition",
+                  "title": "What moves the batch, and what breaks the formula"
+                },
+                {
+                  "id": "T07.L04",
+                  "kind": "practice",
+                  "title": "One step at a time"
+                },
+                {
+                  "id": "T07.L05",
+                  "kind": "guided",
+                  "title": "Runs, stock and changes"
+                },
+                {
+                  "id": "T07.L06",
+                  "kind": "medium",
+                  "title": "Batches on a machine"
+                },
+                {
+                  "id": "T07.L07",
+                  "kind": "complex",
+                  "title": "Costs, savings and limits"
+                },
+                {
+                  "id": "T07.L08",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "T07.L09",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Two costs that pull apart"
+                },
+                {
+                  "id": "c2",
+                  "title": "The plain formula"
+                },
+                {
+                  "id": "c3",
+                  "title": "Batches that come in day by day"
+                },
+                {
+                  "id": "c4",
+                  "title": "The rhythm of the runs"
+                },
+                {
+                  "id": "c5",
+                  "title": "Highest stock and the next start"
+                },
+                {
+                  "id": "c6",
+                  "title": "When the figures change"
+                },
+                {
+                  "id": "c7",
+                  "title": "Limits in practice"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 17,
+                "handwritten": 5,
+                "templates": 20
+              }
+            },
+            {
+              "id": "T30",
+              "title": "Stock when demand varies",
+              "summary": "Reorder points with safety stock, the chance of running out against the share of demand served, fixed quantity against fixed period, orders at a review, prices that fall with the lot, and goods that can be bought only once.",
+              "order": 7,
+              "levels": [
+                {
+                  "id": "T30.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: when the average is not enough"
+                },
+                {
+                  "id": "T30.L02",
+                  "kind": "cards",
+                  "title": "Cards: levels, lots and losses"
+                },
+                {
+                  "id": "T30.L03",
+                  "kind": "recognition",
+                  "title": "Kinds of stock, shortages and systems"
+                },
+                {
+                  "id": "T30.L04",
+                  "kind": "practice",
+                  "title": "One step at a time"
+                },
+                {
+                  "id": "T30.L05",
+                  "kind": "guided",
+                  "title": "Reorder points, reviews and lots"
+                },
+                {
+                  "id": "T30.L06",
+                  "kind": "medium",
+                  "title": "Stock for uncertain demand"
+                },
+                {
+                  "id": "T30.L07",
+                  "kind": "complex",
+                  "title": "Prices, single orders and advice"
+                },
+                {
+                  "id": "T30.L08",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "T30.L09",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "What a stock is for"
+                },
+                {
+                  "id": "c2",
+                  "title": "Use over several days"
+                },
+                {
+                  "id": "c3",
+                  "title": "The reorder point"
+                },
+                {
+                  "id": "c4",
+                  "title": "Chance and share served"
+                },
+                {
+                  "id": "c5",
+                  "title": "Fixed quantity or fixed period"
+                },
+                {
+                  "id": "c6",
+                  "title": "The order at a review"
+                },
+                {
+                  "id": "c7",
+                  "title": "Prices that fall with the lot"
+                },
+                {
+                  "id": "c8",
+                  "title": "Goods bought only once"
+                }
+              ],
+              "counts": {
+                "concepts": 8,
+                "cards": 19,
+                "handwritten": 5,
+                "templates": 25
+              }
+            }
+          ]
+        },
+        {
+          "id": "P09-M3",
+          "title": "Designing of operational system and control",
+          "topics": [
+            {
+              "id": "T08",
+              "title": "Product design, product life cycle and design thinking",
+              "summary": "How a product is designed and how it lives: aims of product design, from the voice of the customer to a specification, marks of a good design, simplification, standardisation, modules and value analysis, the four stages of the life cycle, and the five stages of design thinking.",
+              "order": 1,
+              "levels": [
+                {
+                  "id": "T08.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: from the wish to the last sale"
+                },
+                {
+                  "id": "T08.L02",
+                  "kind": "cards",
+                  "title": "Cards: designs, stages and tools"
+                },
+                {
+                  "id": "T08.L03",
+                  "kind": "recognition",
+                  "title": "Which mark, which stage?"
+                },
+                {
+                  "id": "T08.L04",
+                  "kind": "practice",
+                  "title": "Terms, stages and fewer parts"
+                },
+                {
+                  "id": "T08.L05",
+                  "kind": "guided",
+                  "title": "From wishes to requirements"
+                },
+                {
+                  "id": "T08.L06",
+                  "kind": "medium",
+                  "title": "Life cycle and design thinking"
+                },
+                {
+                  "id": "T08.L07",
+                  "kind": "medium",
+                  "title": "All of it, at medium level"
+                },
+                {
+                  "id": "T08.L08",
+                  "kind": "complex",
+                  "title": "Cases: what would you advise?"
+                },
+                {
+                  "id": "T08.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "T08.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "What product design decides"
+                },
+                {
+                  "id": "c2",
+                  "title": "From a wish to a figure"
+                },
+                {
+                  "id": "c3",
+                  "title": "Marks of a good design"
+                },
+                {
+                  "id": "c4",
+                  "title": "Fewer parts, fewer kinds"
+                },
+                {
+                  "id": "c5",
+                  "title": "The life of a product"
+                },
+                {
+                  "id": "c6",
+                  "title": "What fits each stage"
+                },
+                {
+                  "id": "c7",
+                  "title": "Design thinking"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 18,
+                "handwritten": 5,
+                "templates": 22
+              }
+            },
+            {
+              "id": "T09",
+              "title": "Process design, selection and planning",
+              "summary": "How goods and services should be made: variety, volume, automation, make or buy, five types of process, making to stock or to order, the focus of a plant, and the choice between processes by cost and volume, with its limits.",
+              "order": 2,
+              "levels": [
+                {
+                  "id": "T09.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: ten lamps or ten lakh?"
+                },
+                {
+                  "id": "T09.L02",
+                  "kind": "cards",
+                  "title": "Cards: types, orders and costs"
+                },
+                {
+                  "id": "T09.L03",
+                  "kind": "recognition",
+                  "title": "Which type of process?"
+                },
+                {
+                  "id": "T09.L04",
+                  "kind": "practice",
+                  "title": "Types and the cost of a unit"
+                },
+                {
+                  "id": "T09.L05",
+                  "kind": "guided",
+                  "title": "Types, focus and equal cost"
+                },
+                {
+                  "id": "T09.L06",
+                  "kind": "medium",
+                  "title": "The process for a demand"
+                },
+                {
+                  "id": "T09.L07",
+                  "kind": "medium",
+                  "title": "All of it, at medium level"
+                },
+                {
+                  "id": "T09.L08",
+                  "kind": "complex",
+                  "title": "Make, buy or change the process?"
+                },
+                {
+                  "id": "T09.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "T09.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "What shapes a process"
+                },
+                {
+                  "id": "c2",
+                  "title": "Five types of process"
+                },
+                {
+                  "id": "c3",
+                  "title": "To stock or to order"
+                },
+                {
+                  "id": "c4",
+                  "title": "The focus of a plant"
+                },
+                {
+                  "id": "c5",
+                  "title": "Cost and volume of a process"
+                },
+                {
+                  "id": "c6",
+                  "title": "Choosing a process"
+                },
+                {
+                  "id": "c7",
+                  "title": "Fitting the process to the product"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 18,
+                "handwritten": 5,
+                "templates": 21
+              }
+            }
+          ]
+        },
+        {
+          "id": "P09-M4",
+          "title": "Production planning and control",
+          "topics": [
+            {
+              "id": "T10",
+              "title": "Production planning and control",
+              "summary": "How a works turns orders into finished goods in time: horizons of planning, routing, scheduling, dispatching, follow-up and inspection, continuous and intermittent production, six kinds of control, rules of good scheduling, the Z chart, and the steps of an operations research study.",
+              "order": 1,
+              "levels": [
+                {
+                  "id": "T10.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: from the order to the finished lot"
+                },
+                {
+                  "id": "T10.L02",
+                  "kind": "cards",
+                  "title": "Cards: functions, papers and kinds"
+                },
+                {
+                  "id": "T10.L03",
+                  "kind": "recognition",
+                  "title": "Whose task, and how far ahead?"
+                },
+                {
+                  "id": "T10.L04",
+                  "kind": "practice",
+                  "title": "Two worlds, loads and delays"
+                },
+                {
+                  "id": "T10.L05",
+                  "kind": "guided",
+                  "title": "Functions, papers and kinds of control"
+                },
+                {
+                  "id": "T10.L06",
+                  "kind": "medium",
+                  "title": "Scheduling, progress and models"
+                },
+                {
+                  "id": "T10.L07",
+                  "kind": "medium",
+                  "title": "All of it, at medium level"
+                },
+                {
+                  "id": "T10.L08",
+                  "kind": "complex",
+                  "title": "Cases: which system, and why late?"
+                },
+                {
+                  "id": "T10.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "T10.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "What planning and control does"
+                },
+                {
+                  "id": "c2",
+                  "title": "How far a plan looks"
+                },
+                {
+                  "id": "c3",
+                  "title": "From route to inspection"
+                },
+                {
+                  "id": "c4",
+                  "title": "Continuous or intermittent"
+                },
+                {
+                  "id": "c5",
+                  "title": "Six kinds of control"
+                },
+                {
+                  "id": "c6",
+                  "title": "Good schedules"
+                },
+                {
+                  "id": "c7",
+                  "title": "Is the order on time?"
+                },
+                {
+                  "id": "c8",
+                  "title": "When planning needs a model"
+                }
+              ],
+              "counts": {
+                "concepts": 8,
+                "cards": 20,
+                "handwritten": 5,
+                "templates": 24
+              }
+            },
+            {
+              "id": "T11",
+              "title": "Method study, time study and work measurement",
+              "summary": "How a better method is found, charted and kept, and how its time is set: observed time, rating, normal time, allowances and standard time, the number of observations, work sampling, and which technique suits which work.",
+              "order": 2,
+              "levels": [
+                {
+                  "id": "T11.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: the better way, and its time"
+                },
+                {
+                  "id": "T11.L02",
+                  "kind": "cards",
+                  "title": "Cards: steps, symbols and times"
+                },
+                {
+                  "id": "T11.L03",
+                  "kind": "recognition",
+                  "title": "Which study, which symbol?"
+                },
+                {
+                  "id": "T11.L04",
+                  "kind": "practice",
+                  "title": "From the watch to the standard time"
+                },
+                {
+                  "id": "T11.L05",
+                  "kind": "guided",
+                  "title": "Elements, shifts and allowances"
+                },
+                {
+                  "id": "T11.L06",
+                  "kind": "medium",
+                  "title": "Charts, techniques and samples"
+                },
+                {
+                  "id": "T11.L07",
+                  "kind": "medium",
+                  "title": "All of it, at medium level"
+                },
+                {
+                  "id": "T11.L08",
+                  "kind": "complex",
+                  "title": "Standard times, samples and advice"
+                },
+                {
+                  "id": "T11.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "T11.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Work study and its two halves"
+                },
+                {
+                  "id": "c2",
+                  "title": "Method study"
+                },
+                {
+                  "id": "c3",
+                  "title": "Symbols and charts"
+                },
+                {
+                  "id": "c4",
+                  "title": "Time study and rating"
+                },
+                {
+                  "id": "c5",
+                  "title": "Allowances and standard time"
+                },
+                {
+                  "id": "c6",
+                  "title": "How many observations?"
+                },
+                {
+                  "id": "c7",
+                  "title": "Work sampling, and which technique when"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 20,
+                "handwritten": 5,
+                "templates": 28
+              }
+            },
+            {
+              "id": "T12",
+              "title": "Linear programming by graph",
+              "summary": "Writing a product mix or a blend as a linear programme, drawing its limits, finding the corner with the highest contribution or the lowest cost, reading slack and surplus, knowing the special cases, and seeing how far a contribution may change before the best plan does.",
+              "order": 3,
+              "levels": [
+                {
+                  "id": "T12.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: the best plan on a graph"
+                },
+                {
+                  "id": "T12.L02",
+                  "kind": "cards",
+                  "title": "Cards: models, lines and corners"
+                },
+                {
+                  "id": "T12.L03",
+                  "kind": "recognition",
+                  "title": "Spot the part and the sign"
+                },
+                {
+                  "id": "T12.L04",
+                  "kind": "practice",
+                  "title": "First steps on the graph"
+                },
+                {
+                  "id": "T12.L05",
+                  "kind": "guided",
+                  "title": "From words to corners"
+                },
+                {
+                  "id": "T12.L06",
+                  "kind": "medium",
+                  "title": "Costs, slack and idle limits"
+                },
+                {
+                  "id": "T12.L07",
+                  "kind": "medium",
+                  "title": "Slopes and equal plans"
+                },
+                {
+                  "id": "T12.L08",
+                  "kind": "complex",
+                  "title": "Whole problems"
+                },
+                {
+                  "id": "T12.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "T12.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "What linear programming does"
+                },
+                {
+                  "id": "c2",
+                  "title": "Writing the model"
+                },
+                {
+                  "id": "c3",
+                  "title": "Lines and the feasible region"
+                },
+                {
+                  "id": "c4",
+                  "title": "Corners and the best plan"
+                },
+                {
+                  "id": "c5",
+                  "title": "Plans of least cost"
+                },
+                {
+                  "id": "c6",
+                  "title": "Slack, surplus and binding limits"
+                },
+                {
+                  "id": "c7",
+                  "title": "Special cases on the graph"
+                },
+                {
+                  "id": "c8",
+                  "title": "The slope of the profit line"
+                }
+              ],
+              "counts": {
+                "concepts": 8,
+                "cards": 18,
+                "handwritten": 5,
+                "templates": 24
+              }
+            },
+            {
+              "id": "T13",
+              "title": "The simplex method and the dual",
+              "summary": "Turning limits into equations with slack, surplus and artificial variables, setting up a simplex table, turning it until the index row shows the best plan, reading the plan and the shadow prices, writing the dual, and knowing the special cases.",
+              "order": 4,
+              "levels": [
+                {
+                  "id": "T13.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: the plan that improves turn by turn"
+                },
+                {
+                  "id": "T13.L02",
+                  "kind": "cards",
+                  "title": "Cards: tables, turns and prices"
+                },
+                {
+                  "id": "T13.L03",
+                  "kind": "recognition",
+                  "title": "Know the variables and the table"
+                },
+                {
+                  "id": "T13.L04",
+                  "kind": "practice",
+                  "title": "Enter, leave and read"
+                },
+                {
+                  "id": "T13.L05",
+                  "kind": "guided",
+                  "title": "One turn of a table"
+                },
+                {
+                  "id": "T13.L06",
+                  "kind": "medium",
+                  "title": "The dual"
+                },
+                {
+                  "id": "T13.L07",
+                  "kind": "medium",
+                  "title": "Shadow prices and special cases"
+                },
+                {
+                  "id": "T13.L08",
+                  "kind": "complex",
+                  "title": "Whole problems"
+                },
+                {
+                  "id": "T13.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "T13.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Slack, surplus and artificial variables"
+                },
+                {
+                  "id": "c2",
+                  "title": "The first table and the index row"
+                },
+                {
+                  "id": "c3",
+                  "title": "Which variable enters, which leaves"
+                },
+                {
+                  "id": "c4",
+                  "title": "Turning the table"
+                },
+                {
+                  "id": "c5",
+                  "title": "Reading the last table"
+                },
+                {
+                  "id": "c6",
+                  "title": "Writing the dual"
+                },
+                {
+                  "id": "c7",
+                  "title": "Shadow prices"
+                },
+                {
+                  "id": "c8",
+                  "title": "Special cases, big M and two phases"
+                }
+              ],
+              "counts": {
+                "concepts": 8,
+                "cards": 21,
+                "handwritten": 5,
+                "templates": 28
+              }
+            },
+            {
+              "id": "T14",
+              "title": "The transportation problem",
+              "summary": "Finding the cheapest way to serve several shops from several plants: first plans by the north-west corner rule, the least cost method and Vogel’s method, the test with row and column figures or round a loop, improvement, degenerate plans, dummies, barred routes, and tables of profit.",
+              "order": 5,
+              "levels": [
+                {
+                  "id": "T14.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: the cheapest way to all shops"
+                },
+                {
+                  "id": "T14.L02",
+                  "kind": "cards",
+                  "title": "Cards: starts, tests and loops"
+                },
+                {
+                  "id": "T14.L03",
+                  "kind": "recognition",
+                  "title": "Know the methods"
+                },
+                {
+                  "id": "T14.L04",
+                  "kind": "practice",
+                  "title": "First steps in the table"
+                },
+                {
+                  "id": "T14.L05",
+                  "kind": "guided",
+                  "title": "First plans"
+                },
+                {
+                  "id": "T14.L06",
+                  "kind": "medium",
+                  "title": "Test and improve"
+                },
+                {
+                  "id": "T14.L07",
+                  "kind": "medium",
+                  "title": "Dummies, closed roads and profits"
+                },
+                {
+                  "id": "T14.L08",
+                  "kind": "complex",
+                  "title": "Whole problems"
+                },
+                {
+                  "id": "T14.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "T14.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "The table and its totals"
+                },
+                {
+                  "id": "c2",
+                  "title": "The north-west corner rule"
+                },
+                {
+                  "id": "c3",
+                  "title": "The least cost method"
+                },
+                {
+                  "id": "c4",
+                  "title": "Vogel’s method"
+                },
+                {
+                  "id": "c5",
+                  "title": "Testing a plan"
+                },
+                {
+                  "id": "c6",
+                  "title": "Loops and degenerate plans"
+                },
+                {
+                  "id": "c7",
+                  "title": "Dummies and barred routes"
+                },
+                {
+                  "id": "c8",
+                  "title": "Plans for the highest profit"
+                }
+              ],
+              "counts": {
+                "concepts": 8,
+                "cards": 19,
+                "handwritten": 5,
+                "templates": 26
+              }
+            },
+            {
+              "id": "T15",
+              "title": "Job evaluation, and the assignment problem",
+              "summary": "What a job is worth and who should do it: job description and specification, ranking, grading, factor comparison and points, pay from points, and the Hungarian method with its lines and improvements, dummies, barred pairs, round trips and tables of profit.",
+              "order": 6,
+              "levels": [
+                {
+                  "id": "T15.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: what a job is worth, and who does it"
+                },
+                {
+                  "id": "T15.L02",
+                  "kind": "cards",
+                  "title": "Cards: ratings, zeros and lines"
+                },
+                {
+                  "id": "T15.L03",
+                  "kind": "recognition",
+                  "title": "Know the words"
+                },
+                {
+                  "id": "T15.L04",
+                  "kind": "practice",
+                  "title": "First steps"
+                },
+                {
+                  "id": "T15.L05",
+                  "kind": "guided",
+                  "title": "Points and pay"
+                },
+                {
+                  "id": "T15.L06",
+                  "kind": "medium",
+                  "title": "The steps of the Hungarian method"
+                },
+                {
+                  "id": "T15.L07",
+                  "kind": "medium",
+                  "title": "Special cases and advice"
+                },
+                {
+                  "id": "T15.L08",
+                  "kind": "complex",
+                  "title": "Whole problems"
+                },
+                {
+                  "id": "T15.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "T15.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "What job evaluation is"
+                },
+                {
+                  "id": "c2",
+                  "title": "Methods of job evaluation"
+                },
+                {
+                  "id": "c3",
+                  "title": "From points to pay"
+                },
+                {
+                  "id": "c4",
+                  "title": "The Hungarian method: rows and columns"
+                },
+                {
+                  "id": "c5",
+                  "title": "Lines, improvement and the plan"
+                },
+                {
+                  "id": "c6",
+                  "title": "Dummies, barred pairs and round trips"
+                },
+                {
+                  "id": "c7",
+                  "title": "Plans for the highest profit"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 19,
+                "handwritten": 5,
+                "templates": 27
+              }
+            },
+            {
+              "id": "T16",
+              "title": "Scheduling and sequencing of jobs",
+              "summary": "Routing, loading, sequencing and scheduling; priority rules for one machine and how to judge them; the best order on two machines and on three; total elapsed time, idle time and their cost.",
+              "order": 7,
+              "levels": [
+                {
+                  "id": "T16.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: which job comes first?"
+                },
+                {
+                  "id": "T16.L02",
+                  "kind": "cards",
+                  "title": "Cards: rules, orders and idle time"
+                },
+                {
+                  "id": "T16.L03",
+                  "kind": "recognition",
+                  "title": "Stages and rules"
+                },
+                {
+                  "id": "T16.L04",
+                  "kind": "practice",
+                  "title": "One machine"
+                },
+                {
+                  "id": "T16.L05",
+                  "kind": "guided",
+                  "title": "Two machines"
+                },
+                {
+                  "id": "T16.L06",
+                  "kind": "medium",
+                  "title": "Idle time and three machines"
+                },
+                {
+                  "id": "T16.L07",
+                  "kind": "complex",
+                  "title": "The best order and its cost"
+                },
+                {
+                  "id": "T16.L08",
+                  "kind": "complex",
+                  "title": "Harder questions of all kinds"
+                },
+                {
+                  "id": "T16.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "T16.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Route, load, order and clock"
+                },
+                {
+                  "id": "c2",
+                  "title": "Priority rules for one machine"
+                },
+                {
+                  "id": "c3",
+                  "title": "Judging an order on one machine"
+                },
+                {
+                  "id": "c4",
+                  "title": "Johnson’s rule for two machines"
+                },
+                {
+                  "id": "c5",
+                  "title": "Elapsed time and idle time"
+                },
+                {
+                  "id": "c6",
+                  "title": "Three machines"
+                },
+                {
+                  "id": "c7",
+                  "title": "What an order costs, and the limits"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 18,
+                "handwritten": 5,
+                "templates": 25
+              }
+            },
+            {
+              "id": "T17",
+              "title": "Queues",
+              "summary": "The parts of a queue and the behaviour of those who wait; one server with Poisson arrivals and exponential service; average numbers, average times and chances; the cost of waiting set against the cost of better service.",
+              "order": 8,
+              "levels": [
+                {
+                  "id": "T17.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: why do we queue?"
+                },
+                {
+                  "id": "T17.L02",
+                  "kind": "cards",
+                  "title": "Cards: rates, numbers and times"
+                },
+                {
+                  "id": "T17.L03",
+                  "kind": "recognition",
+                  "title": "Parts, order and behaviour"
+                },
+                {
+                  "id": "T17.L04",
+                  "kind": "practice",
+                  "title": "Use, numbers and times"
+                },
+                {
+                  "id": "T17.L05",
+                  "kind": "guided",
+                  "title": "Those who wait"
+                },
+                {
+                  "id": "T17.L06",
+                  "kind": "medium",
+                  "title": "Chances and lost time"
+                },
+                {
+                  "id": "T17.L07",
+                  "kind": "complex",
+                  "title": "Better service and its cost"
+                },
+                {
+                  "id": "T17.L08",
+                  "kind": "complex",
+                  "title": "Harder questions of all kinds"
+                },
+                {
+                  "id": "T17.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "T17.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "The parts of a queue"
+                },
+                {
+                  "id": "c2",
+                  "title": "Who is next, and who gives up"
+                },
+                {
+                  "id": "c3",
+                  "title": "Use of the server"
+                },
+                {
+                  "id": "c4",
+                  "title": "Average numbers"
+                },
+                {
+                  "id": "c5",
+                  "title": "Average times and Little’s law"
+                },
+                {
+                  "id": "c6",
+                  "title": "Chances of a given number"
+                },
+                {
+                  "id": "c7",
+                  "title": "Cost of waiting and of service"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 20,
+                "handwritten": 5,
+                "templates": 26
+              }
+            },
+            {
+              "id": "T18",
+              "title": "Simulation",
+              "summary": "What simulation can and cannot do; random numbers shared out by chance; demand, sales and profit for goods that spoil; stock with reorder rules; cash with uncertain receipts and payments; and a counter worked by the clock.",
+              "order": 9,
+              "levels": [
+                {
+                  "id": "T18.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: six days in six numbers"
+                },
+                {
+                  "id": "T18.L02",
+                  "kind": "cards",
+                  "title": "Cards: ranges, runs and clocks"
+                },
+                {
+                  "id": "T18.L03",
+                  "kind": "recognition",
+                  "title": "Steps and ranges"
+                },
+                {
+                  "id": "T18.L04",
+                  "kind": "practice",
+                  "title": "From numbers to demand"
+                },
+                {
+                  "id": "T18.L05",
+                  "kind": "guided",
+                  "title": "Day by day"
+                },
+                {
+                  "id": "T18.L06",
+                  "kind": "medium",
+                  "title": "Cash, stock and queues"
+                },
+                {
+                  "id": "T18.L07",
+                  "kind": "complex",
+                  "title": "What does the plan bring?"
+                },
+                {
+                  "id": "T18.L08",
+                  "kind": "complex",
+                  "title": "Harder questions of all kinds"
+                },
+                {
+                  "id": "T18.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "T18.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "A trial on paper"
+                },
+                {
+                  "id": "c2",
+                  "title": "Random numbers for chances"
+                },
+                {
+                  "id": "c3",
+                  "title": "A run and its average"
+                },
+                {
+                  "id": "c4",
+                  "title": "Goods that spoil"
+                },
+                {
+                  "id": "c5",
+                  "title": "Stock from day to day"
+                },
+                {
+                  "id": "c6",
+                  "title": "Two uncertain figures at once"
+                },
+                {
+                  "id": "c7",
+                  "title": "A counter by the clock"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 20,
+                "handwritten": 5,
+                "templates": 23
+              }
+            },
+            {
+              "id": "T19",
+              "title": "Line balancing",
+              "summary": "Sharing out the tasks of an assembly line: cycle time from the output wanted, the lowest number of stations, placing tasks by a rule without breaking their order, efficiency and balance delay, the cost of idle time, and how to make the line faster.",
+              "order": 10,
+              "levels": [
+                {
+                  "id": "T19.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: a lamp every minute"
+                },
+                {
+                  "id": "T19.L02",
+                  "kind": "cards",
+                  "title": "Cards: cycles, stations and gaps"
+                },
+                {
+                  "id": "T19.L03",
+                  "kind": "recognition",
+                  "title": "Words and first sums"
+                },
+                {
+                  "id": "T19.L04",
+                  "kind": "practice",
+                  "title": "Order, cycle and stations"
+                },
+                {
+                  "id": "T19.L05",
+                  "kind": "guided",
+                  "title": "One task after the other"
+                },
+                {
+                  "id": "T19.L06",
+                  "kind": "medium",
+                  "title": "Idle time and balance delay"
+                },
+                {
+                  "id": "T19.L07",
+                  "kind": "complex",
+                  "title": "Whole plans"
+                },
+                {
+                  "id": "T19.L08",
+                  "kind": "complex",
+                  "title": "Harder questions of all kinds"
+                },
+                {
+                  "id": "T19.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "T19.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "A line and the order of its tasks"
+                },
+                {
+                  "id": "c2",
+                  "title": "Cycle time"
+                },
+                {
+                  "id": "c3",
+                  "title": "Lowest number of stations"
+                },
+                {
+                  "id": "c4",
+                  "title": "Placing tasks by a rule"
+                },
+                {
+                  "id": "c5",
+                  "title": "Efficiency and balance delay"
+                },
+                {
+                  "id": "c6",
+                  "title": "Idle time and what it costs"
+                },
+                {
+                  "id": "c7",
+                  "title": "Making the line faster"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 19,
+                "handwritten": 5,
+                "templates": 21
+              }
+            },
+            {
+              "id": "T20",
+              "title": "Lean operations and just in time",
+              "summary": "How a works cuts waste: value and the seven wastes, pull instead of push, takt time, the time through the works, the number of kanban cards, small lots and short set-ups, the tools of lean work, suppliers, and where just in time has its limits.",
+              "order": 11,
+              "levels": [
+                {
+                  "id": "T20.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: twenty minutes of work in six days"
+                },
+                {
+                  "id": "T20.L02",
+                  "kind": "cards",
+                  "title": "Cards: wastes, cards and tools"
+                },
+                {
+                  "id": "T20.L03",
+                  "kind": "recognition",
+                  "title": "Which waste is it?"
+                },
+                {
+                  "id": "T20.L04",
+                  "kind": "practice",
+                  "title": "Takt, cards and the five S"
+                },
+                {
+                  "id": "T20.L05",
+                  "kind": "guided",
+                  "title": "Principles, flow and kanban"
+                },
+                {
+                  "id": "T20.L06",
+                  "kind": "medium",
+                  "title": "Tools, set-ups and suppliers"
+                },
+                {
+                  "id": "T20.L07",
+                  "kind": "medium",
+                  "title": "All of it, at medium level"
+                },
+                {
+                  "id": "T20.L08",
+                  "kind": "complex",
+                  "title": "Cases: where is the waste?"
+                },
+                {
+                  "id": "T20.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "T20.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Value and waste"
+                },
+                {
+                  "id": "c2",
+                  "title": "Seven wastes"
+                },
+                {
+                  "id": "c3",
+                  "title": "Just in time: pull, not push"
+                },
+                {
+                  "id": "c4",
+                  "title": "Takt and flow"
+                },
+                {
+                  "id": "c5",
+                  "title": "Kanban cards"
+                },
+                {
+                  "id": "c6",
+                  "title": "Small lots and short set-ups"
+                },
+                {
+                  "id": "c7",
+                  "title": "Tools of lean work"
+                },
+                {
+                  "id": "c8",
+                  "title": "Suppliers, gains and limits"
+                }
+              ],
+              "counts": {
+                "concepts": 8,
+                "cards": 20,
+                "handwritten": 5,
+                "templates": 21
+              }
+            }
+          ]
+        },
+        {
+          "id": "P09-M5",
+          "title": "Productivity management and quality management",
+          "topics": [
+            {
+              "id": "T21",
+              "title": "Productivity and its measurement",
+              "summary": "Production against productivity; labour, material, capital and energy productivity; the productivity index at base prices; all inputs together and value added; lost hours, performance and the use of paid time; machine and hand time; five sides that decide productivity and steps to raise it.",
+              "order": 1,
+              "levels": [
+                {
+                  "id": "T21.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: more, or more for each hour?"
+                },
+                {
+                  "id": "T21.L02",
+                  "kind": "cards",
+                  "title": "Cards: ratios, indices and hours"
+                },
+                {
+                  "id": "T21.L03",
+                  "kind": "recognition",
+                  "title": "Production and productivity"
+                },
+                {
+                  "id": "T21.L04",
+                  "kind": "practice",
+                  "title": "First ratios"
+                },
+                {
+                  "id": "T21.L05",
+                  "kind": "guided",
+                  "title": "Index numbers"
+                },
+                {
+                  "id": "T21.L06",
+                  "kind": "medium",
+                  "title": "All inputs, hours and machines"
+                },
+                {
+                  "id": "T21.L07",
+                  "kind": "medium",
+                  "title": "What would help?"
+                },
+                {
+                  "id": "T21.L08",
+                  "kind": "complex",
+                  "title": "Harder figures, and figures that mislead"
+                },
+                {
+                  "id": "T21.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "T21.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Production and productivity"
+                },
+                {
+                  "id": "c2",
+                  "title": "Productivity of one input"
+                },
+                {
+                  "id": "c3",
+                  "title": "The productivity index"
+                },
+                {
+                  "id": "c4",
+                  "title": "All inputs, and value added"
+                },
+                {
+                  "id": "c5",
+                  "title": "Lost hours and performance"
+                },
+                {
+                  "id": "c6",
+                  "title": "Machine time and hand time"
+                },
+                {
+                  "id": "c7",
+                  "title": "How to raise productivity"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 19,
+                "handwritten": 5,
+                "templates": 24
+              }
+            },
+            {
+              "id": "T22",
+              "title": "Total quality management and ISO standards",
+              "summary": "The idea of total quality: customers outside and inside, improvement in small steps, people, teams and suppliers; the seven tools and the four costs of quality; the ISO 9000 family and its seven principles, certification and audits, and ISO 14001 for the environment, as they stand in December 2026.",
+              "order": 2,
+              "levels": [
+                {
+                  "id": "T22.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: quality is the work of all"
+                },
+                {
+                  "id": "T22.L02",
+                  "kind": "cards",
+                  "title": "Cards: ideas, tools and standards"
+                },
+                {
+                  "id": "T22.L03",
+                  "kind": "recognition",
+                  "title": "Ideas, costs and tools"
+                },
+                {
+                  "id": "T22.L04",
+                  "kind": "recognition",
+                  "title": "Standards and certificates"
+                },
+                {
+                  "id": "T22.L05",
+                  "kind": "guided",
+                  "title": "The circle, the pictures and the terms"
+                },
+                {
+                  "id": "T22.L06",
+                  "kind": "medium",
+                  "title": "People, steps and costs"
+                },
+                {
+                  "id": "T22.L07",
+                  "kind": "medium",
+                  "title": "Principles, audits and the environment"
+                },
+                {
+                  "id": "T22.L08",
+                  "kind": "complex",
+                  "title": "What went wrong here?"
+                },
+                {
+                  "id": "T22.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "T22.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "What total quality means"
+                },
+                {
+                  "id": "c2",
+                  "title": "Customers outside and inside"
+                },
+                {
+                  "id": "c3",
+                  "title": "Small steps without end"
+                },
+                {
+                  "id": "c4",
+                  "title": "People, teams and suppliers"
+                },
+                {
+                  "id": "c5",
+                  "title": "The tools of quality"
+                },
+                {
+                  "id": "c6",
+                  "title": "The costs of quality"
+                },
+                {
+                  "id": "c7",
+                  "title": "The ISO 9000 family"
+                },
+                {
+                  "id": "c8",
+                  "title": "Certificates and the environment"
+                }
+              ],
+              "counts": {
+                "concepts": 8,
+                "cards": 21,
+                "handwritten": 5,
+                "templates": 23
+              }
+            }
+          ]
+        },
+        {
+          "id": "P09-M6",
+          "title": "Project management",
+          "topics": [
+            {
+              "id": "T23",
+              "title": "Project planning, life cycle, Gantt charts and project software",
+              "summary": "What makes work a project, its four constraints, the five phases from the first idea to the handover, the documents of a plan, project quality, reading and judging Gantt charts, and what software such as MS Project works out and what it leaves to you.",
+              "order": 1,
+              "levels": [
+                {
+                  "id": "T23.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: from the first idea to the last file"
+                },
+                {
+                  "id": "T23.L02",
+                  "kind": "cards",
+                  "title": "Cards: phases, papers and charts"
+                },
+                {
+                  "id": "T23.L03",
+                  "kind": "recognition",
+                  "title": "Projects, limits and phases"
+                },
+                {
+                  "id": "T23.L04",
+                  "kind": "practice",
+                  "title": "Papers of a project, and first charts"
+                },
+                {
+                  "id": "T23.L05",
+                  "kind": "guided",
+                  "title": "Quality, links and software"
+                },
+                {
+                  "id": "T23.L06",
+                  "kind": "medium",
+                  "title": "Charts, dates and costs"
+                },
+                {
+                  "id": "T23.L07",
+                  "kind": "medium",
+                  "title": "All of it, at medium level"
+                },
+                {
+                  "id": "T23.L08",
+                  "kind": "complex",
+                  "title": "What the manager decides, what the chart tells"
+                },
+                {
+                  "id": "T23.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "T23.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "What a project is"
+                },
+                {
+                  "id": "c2",
+                  "title": "Time, cost, scope and quality"
+                },
+                {
+                  "id": "c3",
+                  "title": "The life of a project"
+                },
+                {
+                  "id": "c4",
+                  "title": "The documents of a project"
+                },
+                {
+                  "id": "c5",
+                  "title": "Project quality"
+                },
+                {
+                  "id": "c6",
+                  "title": "Gantt charts"
+                },
+                {
+                  "id": "c7",
+                  "title": "Project software"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 21,
+                "handwritten": 5,
+                "templates": 23
+              }
+            },
+            {
+              "id": "T24",
+              "title": "Networks and the critical path",
+              "summary": "Turning a list of activities into a network with events and dummies, finding its paths and the critical path, working out earliest and latest times going forward and back, and seeing what a change of time does to the end of the project.",
+              "order": 2,
+              "levels": [
+                {
+                  "id": "T24.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: from a list of work to the critical path"
+                },
+                {
+                  "id": "T24.L02",
+                  "kind": "cards",
+                  "title": "Cards: arrows, events and the two passes"
+                },
+                {
+                  "id": "T24.L03",
+                  "kind": "recognition",
+                  "title": "Parts and rules of a network"
+                },
+                {
+                  "id": "T24.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "T24.L05",
+                  "kind": "guided",
+                  "title": "Forward and back"
+                },
+                {
+                  "id": "T24.L06",
+                  "kind": "medium",
+                  "title": "Drawings: faults and dummies"
+                },
+                {
+                  "id": "T24.L07",
+                  "kind": "medium",
+                  "title": "Times and paths"
+                },
+                {
+                  "id": "T24.L08",
+                  "kind": "complex",
+                  "title": "When the plan changes"
+                },
+                {
+                  "id": "T24.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "T24.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Activities and events"
+                },
+                {
+                  "id": "c2",
+                  "title": "Rules of drawing"
+                },
+                {
+                  "id": "c3",
+                  "title": "Dummy activities"
+                },
+                {
+                  "id": "c4",
+                  "title": "Paths and the critical path"
+                },
+                {
+                  "id": "c5",
+                  "title": "Earliest times: going forward"
+                },
+                {
+                  "id": "c6",
+                  "title": "Latest times: going back"
+                },
+                {
+                  "id": "c7",
+                  "title": "When a time changes"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 18,
+                "handwritten": 5,
+                "templates": 24
+              }
+            },
+            {
+              "id": "T25",
+              "title": "Floats, and shortening a project",
+              "summary": "Total, free, independent and interfering float, moving work within its float so that fewer people are needed at once, the cost of saving a day on an activity, which activities to cut first, and the duration at which a project costs least.",
+              "order": 3,
+              "levels": [
+                {
+                  "id": "T25.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: time to spare, and time for money"
+                },
+                {
+                  "id": "T25.L02",
+                  "kind": "cards",
+                  "title": "Cards: floats, slopes and costs"
+                },
+                {
+                  "id": "T25.L03",
+                  "kind": "recognition",
+                  "title": "Which float, which cost?"
+                },
+                {
+                  "id": "T25.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "T25.L05",
+                  "kind": "guided",
+                  "title": "Floats in a network"
+                },
+                {
+                  "id": "T25.L06",
+                  "kind": "medium",
+                  "title": "People and floats"
+                },
+                {
+                  "id": "T25.L07",
+                  "kind": "medium",
+                  "title": "What a day costs"
+                },
+                {
+                  "id": "T25.L08",
+                  "kind": "complex",
+                  "title": "Shared floats, shared paths"
+                },
+                {
+                  "id": "T25.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "T25.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Total float"
+                },
+                {
+                  "id": "c2",
+                  "title": "Free float"
+                },
+                {
+                  "id": "c3",
+                  "title": "Independent and interfering float"
+                },
+                {
+                  "id": "c4",
+                  "title": "Using float to even out people"
+                },
+                {
+                  "id": "c5",
+                  "title": "Crashing and the cost slope"
+                },
+                {
+                  "id": "c6",
+                  "title": "What to cut first"
+                },
+                {
+                  "id": "c7",
+                  "title": "The duration that costs least"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 18,
+                "handwritten": 5,
+                "templates": 24
+              }
+            },
+            {
+              "id": "T26",
+              "title": "PERT: three estimates and chances",
+              "summary": "Planning with times that nobody knows for sure: three estimates for each activity, the expected time and its spread, the length and the variance of the critical path, the chance of keeping a date, the date for a wanted chance, and how PERT differs from CPM.",
+              "order": 4,
+              "levels": [
+                {
+                  "id": "T26.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: three guesses, one average, one chance"
+                },
+                {
+                  "id": "T26.L02",
+                  "kind": "cards",
+                  "title": "Cards: formulas and what they mean"
+                },
+                {
+                  "id": "T26.L03",
+                  "kind": "recognition",
+                  "title": "Estimates and terms"
+                },
+                {
+                  "id": "T26.L04",
+                  "kind": "practice",
+                  "title": "One activity"
+                },
+                {
+                  "id": "T26.L05",
+                  "kind": "guided",
+                  "title": "From activity to project"
+                },
+                {
+                  "id": "T26.L06",
+                  "kind": "medium",
+                  "title": "Dates and chances"
+                },
+                {
+                  "id": "T26.L07",
+                  "kind": "medium",
+                  "title": "All of it, at medium level"
+                },
+                {
+                  "id": "T26.L08",
+                  "kind": "complex",
+                  "title": "Whole projects and hard cases"
+                },
+                {
+                  "id": "T26.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "T26.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Three estimates of a time"
+                },
+                {
+                  "id": "c2",
+                  "title": "Expected time"
+                },
+                {
+                  "id": "c3",
+                  "title": "Spread: deviation and variance"
+                },
+                {
+                  "id": "c4",
+                  "title": "Length and spread of the project"
+                },
+                {
+                  "id": "c5",
+                  "title": "The chance of meeting a date"
+                },
+                {
+                  "id": "c6",
+                  "title": "The date for a wanted chance"
+                },
+                {
+                  "id": "c7",
+                  "title": "PERT and CPM, and their limits"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 17,
+                "handwritten": 5,
+                "templates": 23
+              }
+            }
+          ]
+        },
+        {
+          "id": "P09-M7",
+          "title": "Economics of maintenance and spares management",
+          "topics": [
+            {
+              "id": "T27",
+              "title": "Kinds of maintenance and their costs",
+              "summary": "Breakdown, preventive, predictive, routine and total productive maintenance and the use of a standby machine; the balance between the cost of prevention and of breakdowns; expected breakdowns and service contracts; time between failures, repair time and availability; how often to service; measures and organisation of a maintenance department.",
+              "order": 1,
+              "levels": [
+                {
+                  "id": "T27.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: repair it, or act before?"
+                },
+                {
+                  "id": "T27.L02",
+                  "kind": "cards",
+                  "title": "Cards: kinds, costs and measures"
+                },
+                {
+                  "id": "T27.L03",
+                  "kind": "recognition",
+                  "title": "Kinds of maintenance and of costs"
+                },
+                {
+                  "id": "T27.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "T27.L05",
+                  "kind": "guided",
+                  "title": "What breakdowns cost"
+                },
+                {
+                  "id": "T27.L06",
+                  "kind": "medium",
+                  "title": "Services and measures"
+                },
+                {
+                  "id": "T27.L07",
+                  "kind": "medium",
+                  "title": "Running the department"
+                },
+                {
+                  "id": "T27.L08",
+                  "kind": "complex",
+                  "title": "What is worth its cost?"
+                },
+                {
+                  "id": "T27.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "T27.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Kinds of maintenance"
+                },
+                {
+                  "id": "c2",
+                  "title": "Costs that must be balanced"
+                },
+                {
+                  "id": "c3",
+                  "title": "Expected cost of breakdowns"
+                },
+                {
+                  "id": "c4",
+                  "title": "Time between failures and to repair"
+                },
+                {
+                  "id": "c5",
+                  "title": "How often to service"
+                },
+                {
+                  "id": "c6",
+                  "title": "Measuring the department"
+                },
+                {
+                  "id": "c7",
+                  "title": "Running the department"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 20,
+                "handwritten": 6,
+                "templates": 25
+              }
+            },
+            {
+              "id": "T28",
+              "title": "Replacement of machines",
+              "summary": "Why machines and parts are replaced; the average yearly cost of a machine that wears out and the best age to replace it, without and with interest; items that fail suddenly, their average life and failures month by month, and the choice between single and group replacement.",
+              "order": 2,
+              "levels": [
+                {
+                  "id": "T28.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: when does a thing have to go?"
+                },
+                {
+                  "id": "T28.L02",
+                  "kind": "cards",
+                  "title": "Cards: best age, average life, group plans"
+                },
+                {
+                  "id": "T28.L03",
+                  "kind": "recognition",
+                  "title": "Reasons, and what age does to costs"
+                },
+                {
+                  "id": "T28.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "T28.L05",
+                  "kind": "guided",
+                  "title": "The best age"
+                },
+                {
+                  "id": "T28.L06",
+                  "kind": "medium",
+                  "title": "With interest"
+                },
+                {
+                  "id": "T28.L07",
+                  "kind": "medium",
+                  "title": "Sudden failure"
+                },
+                {
+                  "id": "T28.L08",
+                  "kind": "complex",
+                  "title": "Group or one by one?"
+                },
+                {
+                  "id": "T28.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "T28.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Why things are replaced"
+                },
+                {
+                  "id": "c2",
+                  "title": "Two costs that pull apart"
+                },
+                {
+                  "id": "c3",
+                  "title": "The best age"
+                },
+                {
+                  "id": "c4",
+                  "title": "The best age with interest"
+                },
+                {
+                  "id": "c5",
+                  "title": "Sudden failure and average life"
+                },
+                {
+                  "id": "c6",
+                  "title": "Failures month by month"
+                },
+                {
+                  "id": "c7",
+                  "title": "Replacing in groups"
+                },
+                {
+                  "id": "c8",
+                  "title": "Group or one by one"
+                }
+              ],
+              "counts": {
+                "concepts": 8,
+                "cards": 19,
+                "handwritten": 5,
+                "templates": 25
+              }
+            },
+            {
+              "id": "T29",
+              "title": "Spare parts management",
+              "summary": "What makes spare parts different from other material; regular, insurance, capital and rotable spares; the service level that pays; stock and buffer for the lead time from a table of chances; when an insurance spare is worth its price; how many capital spares to buy with a machine; rotable units on their round; running the store.",
+              "order": 3,
+              "levels": [
+                {
+                  "id": "T29.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: a part for ₹ 50 stops the line"
+                },
+                {
+                  "id": "T29.L02",
+                  "kind": "cards",
+                  "title": "Cards: kinds and rules"
+                },
+                {
+                  "id": "T29.L03",
+                  "kind": "recognition",
+                  "title": "Kinds of spares"
+                },
+                {
+                  "id": "T29.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "T29.L05",
+                  "kind": "guided",
+                  "title": "How sure should the firm be?"
+                },
+                {
+                  "id": "T29.L06",
+                  "kind": "medium",
+                  "title": "Dear parts and parts that go round"
+                },
+                {
+                  "id": "T29.L07",
+                  "kind": "medium",
+                  "title": "Running the store"
+                },
+                {
+                  "id": "T29.L08",
+                  "kind": "complex",
+                  "title": "How many, and is it worth it?"
+                },
+                {
+                  "id": "T29.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "T29.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "What makes spares different"
+                },
+                {
+                  "id": "c2",
+                  "title": "Four kinds of spares"
+                },
+                {
+                  "id": "c3",
+                  "title": "The service level that pays"
+                },
+                {
+                  "id": "c4",
+                  "title": "Stock for the lead time"
+                },
+                {
+                  "id": "c5",
+                  "title": "Insurance spares"
+                },
+                {
+                  "id": "c6",
+                  "title": "Capital spares"
+                },
+                {
+                  "id": "c7",
+                  "title": "Rotable spares"
+                },
+                {
+                  "id": "c8",
+                  "title": "Running the store"
+                }
+              ],
+              "counts": {
+                "concepts": 8,
+                "cards": 19,
+                "handwritten": 5,
+                "templates": 23
+              }
+            }
+          ]
+        },
+        {
+          "id": "P09-M8",
+          "title": "Introduction to strategic management",
+          "topics": [
+            {
+              "id": "S01",
+              "title": "Strategy and strategic management",
+              "summary": "What a strategy is and how it differs from a plan; diagnosis, guiding policy and coherent actions; competitive advantage, parity and disadvantage; corporate, business and functional strategy; growth by diversification, vertical integration or acquisition, stability and retrenchment; the four elements of strategic management and what it is for; and red and blue oceans.",
+              "order": 1,
+              "levels": [
+                {
+                  "id": "S01.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: how a firm chooses its way"
+                },
+                {
+                  "id": "S01.L02",
+                  "kind": "cards",
+                  "title": "Cards: strategy, levels, process and oceans"
+                },
+                {
+                  "id": "S01.L03",
+                  "kind": "recognition",
+                  "title": "Know the ideas"
+                },
+                {
+                  "id": "S01.L04",
+                  "kind": "practice",
+                  "title": "First steps"
+                },
+                {
+                  "id": "S01.L05",
+                  "kind": "guided",
+                  "title": "Parts of a strategy, step by step"
+                },
+                {
+                  "id": "S01.L06",
+                  "kind": "medium",
+                  "title": "Strategy, advantage and levels"
+                },
+                {
+                  "id": "S01.L07",
+                  "kind": "medium",
+                  "title": "The process, its purpose and the oceans"
+                },
+                {
+                  "id": "S01.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "S01.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "S01.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "What a strategy is"
+                },
+                {
+                  "id": "c2",
+                  "title": "What makes a strategy good"
+                },
+                {
+                  "id": "c3",
+                  "title": "Competitive advantage"
+                },
+                {
+                  "id": "c4",
+                  "title": "Three levels of strategy"
+                },
+                {
+                  "id": "c5",
+                  "title": "Four elements of strategic management"
+                },
+                {
+                  "id": "c6",
+                  "title": "What strategic management is for"
+                },
+                {
+                  "id": "c7",
+                  "title": "Red and blue oceans"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 22,
+                "handwritten": 5,
+                "templates": 22
+              }
+            },
+            {
+              "id": "S02",
+              "title": "Vision, mission, objectives and culture",
+              "summary": "What a vision and a mission are and what makes them useful; product and customer views of a business; goals and objectives in both usages; the qualities of a good objective and the points to watch in setting objectives; the four layers of culture and their pull on strategy; and how a firm fosters ethical conduct.",
+              "order": 2,
+              "levels": [
+                {
+                  "id": "S02.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: from a dream to a date"
+                },
+                {
+                  "id": "S02.L02",
+                  "kind": "cards",
+                  "title": "Cards: vision, objectives, culture and ethics"
+                },
+                {
+                  "id": "S02.L03",
+                  "kind": "recognition",
+                  "title": "Know the ideas"
+                },
+                {
+                  "id": "S02.L04",
+                  "kind": "practice",
+                  "title": "First steps"
+                },
+                {
+                  "id": "S02.L05",
+                  "kind": "guided",
+                  "title": "Good objectives, step by step"
+                },
+                {
+                  "id": "S02.L06",
+                  "kind": "medium",
+                  "title": "Mission and objectives"
+                },
+                {
+                  "id": "S02.L07",
+                  "kind": "medium",
+                  "title": "Culture and ethics"
+                },
+                {
+                  "id": "S02.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "S02.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "S02.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Vision"
+                },
+                {
+                  "id": "c2",
+                  "title": "Mission"
+                },
+                {
+                  "id": "c3",
+                  "title": "From mission to objectives"
+                },
+                {
+                  "id": "c4",
+                  "title": "Qualities of a good objective"
+                },
+                {
+                  "id": "c5",
+                  "title": "Points to watch in setting objectives"
+                },
+                {
+                  "id": "c6",
+                  "title": "Culture in four layers"
+                },
+                {
+                  "id": "c7",
+                  "title": "Culture and strategy"
+                },
+                {
+                  "id": "c8",
+                  "title": "Ethics and governance"
+                }
+              ],
+              "counts": {
+                "concepts": 8,
+                "cards": 20,
+                "handwritten": 6,
+                "templates": 20
+              }
+            },
+            {
+              "id": "S03",
+              "title": "Organisational genomics, and goals of people and firm",
+              "summary": "How people and groups in a firm act on one another and with stakeholders; communication and its barriers; strategic leaders and emotional intelligence; the common models of change; and goals for one person that serve the firm: activity and outcome, SMART, FAST and management by objectives.",
+              "order": 3,
+              "levels": [
+                {
+                  "id": "S03.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: people, change and goals"
+                },
+                {
+                  "id": "S03.L02",
+                  "kind": "cards",
+                  "title": "Cards: people, leaders, change and goals"
+                },
+                {
+                  "id": "S03.L03",
+                  "kind": "recognition",
+                  "title": "Know the ideas"
+                },
+                {
+                  "id": "S03.L04",
+                  "kind": "practice",
+                  "title": "First steps"
+                },
+                {
+                  "id": "S03.L05",
+                  "kind": "guided",
+                  "title": "Leaders and change, step by step"
+                },
+                {
+                  "id": "S03.L06",
+                  "kind": "medium",
+                  "title": "People and leaders"
+                },
+                {
+                  "id": "S03.L07",
+                  "kind": "medium",
+                  "title": "Change and goals"
+                },
+                {
+                  "id": "S03.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "S03.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "S03.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Genomics and people at work"
+                },
+                {
+                  "id": "c2",
+                  "title": "Contact and communication"
+                },
+                {
+                  "id": "c3",
+                  "title": "Strategic leaders"
+                },
+                {
+                  "id": "c4",
+                  "title": "Emotional intelligence"
+                },
+                {
+                  "id": "c5",
+                  "title": "Models of change"
+                },
+                {
+                  "id": "c6",
+                  "title": "People in a change"
+                },
+                {
+                  "id": "c7",
+                  "title": "Goals of one person"
+                },
+                {
+                  "id": "c8",
+                  "title": "SMART, FAST and objectives by agreement"
+                }
+              ],
+              "counts": {
+                "concepts": 8,
+                "cards": 20,
+                "handwritten": 5,
+                "templates": 21
+              }
+            },
+            {
+              "id": "S04",
+              "title": "The balanced scorecard",
+              "summary": "Financial and strategic objectives and why a firm needs both; the balanced scorecard as a bridge from strategy to daily work; the four steps of building it; the strategy map; measures that fit the strategy and progress towards a target; and the card in use.",
+              "order": 4,
+              "levels": [
+                {
+                  "id": "S04.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: from strategy to a line on a card"
+                },
+                {
+                  "id": "S04.L02",
+                  "kind": "cards",
+                  "title": "Cards: aims, map, lines and use"
+                },
+                {
+                  "id": "S04.L03",
+                  "kind": "recognition",
+                  "title": "Know the ideas"
+                },
+                {
+                  "id": "S04.L04",
+                  "kind": "practice",
+                  "title": "First steps"
+                },
+                {
+                  "id": "S04.L05",
+                  "kind": "guided",
+                  "title": "Map and measures, step by step"
+                },
+                {
+                  "id": "S04.L06",
+                  "kind": "medium",
+                  "title": "Views and links"
+                },
+                {
+                  "id": "S04.L07",
+                  "kind": "medium",
+                  "title": "Lines, progress and use"
+                },
+                {
+                  "id": "S04.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "S04.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "S04.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Financial and strategic objectives"
+                },
+                {
+                  "id": "c2",
+                  "title": "Why a balanced view"
+                },
+                {
+                  "id": "c3",
+                  "title": "Four perspectives, four questions"
+                },
+                {
+                  "id": "c4",
+                  "title": "Four steps to a scorecard"
+                },
+                {
+                  "id": "c5",
+                  "title": "The strategy map"
+                },
+                {
+                  "id": "c6",
+                  "title": "Objective, measure, target, initiative"
+                },
+                {
+                  "id": "c7",
+                  "title": "The scorecard in use"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 17,
+                "handwritten": 5,
+                "templates": 18
+              }
+            },
+            {
+              "id": "S05",
+              "title": "Responsibility accounting driven by EVA",
+              "summary": "Accounting profit and economic profit; when a unit can be judged by economic value added; the figure for the head and the figure for the unit; shared capital and the whole firm; the change of EVA in three effects; drivers for daily work; and sharing out limited capital.",
+              "order": 5,
+              "levels": [
+                {
+                  "id": "S05.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: every head as an owner"
+                },
+                {
+                  "id": "S05.L02",
+                  "kind": "cards",
+                  "title": "Cards: economic profit, centres and capital"
+                },
+                {
+                  "id": "S05.L03",
+                  "kind": "recognition",
+                  "title": "Know the ideas"
+                },
+                {
+                  "id": "S05.L04",
+                  "kind": "practice",
+                  "title": "First steps"
+                },
+                {
+                  "id": "S05.L05",
+                  "kind": "guided",
+                  "title": "EVA of a centre, step by step"
+                },
+                {
+                  "id": "S05.L06",
+                  "kind": "medium",
+                  "title": "Profit, centres and capital"
+                },
+                {
+                  "id": "S05.L07",
+                  "kind": "medium",
+                  "title": "Changes and drivers"
+                },
+                {
+                  "id": "S05.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "S05.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "S05.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Accounting profit and economic profit"
+                },
+                {
+                  "id": "c2",
+                  "title": "From a centre to an EVA centre"
+                },
+                {
+                  "id": "c3",
+                  "title": "The head and the unit"
+                },
+                {
+                  "id": "c4",
+                  "title": "EVA of centres and of the firm"
+                },
+                {
+                  "id": "c5",
+                  "title": "Why EVA has changed"
+                },
+                {
+                  "id": "c6",
+                  "title": "Drivers for daily work"
+                },
+                {
+                  "id": "c7",
+                  "title": "Sharing out capital"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 17,
+                "handwritten": 5,
+                "templates": 19
+              }
+            }
+          ]
+        },
+        {
+          "id": "P09-M9",
+          "title": "Strategic analysis and strategic planning",
+          "topics": [
+            {
+              "id": "S06",
+              "title": "The business environment and PESTEL",
+              "summary": "What the business environment is and the four marks that describe it; its layers and the tool for each; the six factors of PESTEL; growth, interest, exchange rates and prices; key drivers of change and scenarios; and strategic groups, market segments and critical success factors.",
+              "order": 1,
+              "levels": [
+                {
+                  "id": "S06.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: the world around the firm"
+                },
+                {
+                  "id": "S06.L02",
+                  "kind": "cards",
+                  "title": "Cards: layers, factors and drivers"
+                },
+                {
+                  "id": "S06.L03",
+                  "kind": "recognition",
+                  "title": "Know the layers and factors"
+                },
+                {
+                  "id": "S06.L04",
+                  "kind": "practice",
+                  "title": "First steps"
+                },
+                {
+                  "id": "S06.L05",
+                  "kind": "guided",
+                  "title": "Sort and choose, step by step"
+                },
+                {
+                  "id": "S06.L06",
+                  "kind": "medium",
+                  "title": "Environment, layers and factors"
+                },
+                {
+                  "id": "S06.L07",
+                  "kind": "medium",
+                  "title": "Economy, drivers, rivals and buyers"
+                },
+                {
+                  "id": "S06.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "S06.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "S06.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "The environment and its marks"
+                },
+                {
+                  "id": "c2",
+                  "title": "Layers of the environment"
+                },
+                {
+                  "id": "c3",
+                  "title": "The six factors of PESTEL"
+                },
+                {
+                  "id": "c4",
+                  "title": "Economic forces"
+                },
+                {
+                  "id": "c5",
+                  "title": "Key drivers of change"
+                },
+                {
+                  "id": "c6",
+                  "title": "From drivers to scenarios"
+                },
+                {
+                  "id": "c7",
+                  "title": "Close rivals and groups of buyers"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 18,
+                "handwritten": 5,
+                "templates": 21
+              }
+            },
+            {
+              "id": "S07",
+              "title": "Five forces and the value chain",
+              "summary": "The five forces that press on the profit of an industry and how to use them; barriers to entry; causes of rivalry; the power of buyers and suppliers; substitutes and complements; primary and support activities of the value chain; the four VRIO questions to a strength; and cost leadership, differentiation and focus.",
+              "order": 2,
+              "levels": [
+                {
+                  "id": "S07.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: pressure from outside, value from inside"
+                },
+                {
+                  "id": "S07.L02",
+                  "kind": "cards",
+                  "title": "Cards: five forces, value chain, VRIO"
+                },
+                {
+                  "id": "S07.L03",
+                  "kind": "recognition",
+                  "title": "Know the forces and the chain"
+                },
+                {
+                  "id": "S07.L04",
+                  "kind": "practice",
+                  "title": "First steps"
+                },
+                {
+                  "id": "S07.L05",
+                  "kind": "guided",
+                  "title": "Barriers, causes and activities, step by step"
+                },
+                {
+                  "id": "S07.L06",
+                  "kind": "medium",
+                  "title": "The five forces"
+                },
+                {
+                  "id": "S07.L07",
+                  "kind": "medium",
+                  "title": "The value chain and strengths"
+                },
+                {
+                  "id": "S07.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "S07.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "S07.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "The five forces and their use"
+                },
+                {
+                  "id": "c2",
+                  "title": "New entrants and barriers"
+                },
+                {
+                  "id": "c3",
+                  "title": "Rivalry and its causes"
+                },
+                {
+                  "id": "c4",
+                  "title": "Power of buyers and suppliers"
+                },
+                {
+                  "id": "c5",
+                  "title": "Substitutes and complements"
+                },
+                {
+                  "id": "c6",
+                  "title": "The value chain: primary activities"
+                },
+                {
+                  "id": "c7",
+                  "title": "The value chain: support activities"
+                },
+                {
+                  "id": "c8",
+                  "title": "Strengths and three ways to win"
+                }
+              ],
+              "counts": {
+                "concepts": 8,
+                "cards": 23,
+                "handwritten": 5,
+                "templates": 23
+              }
+            },
+            {
+              "id": "S08",
+              "title": "SWOTC analysis",
+              "summary": "The four cells of the matrix: strengths, weaknesses, opportunities, and threats or challenges; the steps of the analysis; what makes a strength real and how threats are put in order; joining the cells into strategies; benefits and dangers of the tool; and the analysis of a whole industry.",
+              "order": 3,
+              "levels": [
+                {
+                  "id": "S08.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: the situation on one page"
+                },
+                {
+                  "id": "S08.L02",
+                  "kind": "cards",
+                  "title": "Cards: cells, steps, strategies and dangers"
+                },
+                {
+                  "id": "S08.L03",
+                  "kind": "recognition",
+                  "title": "Know the cells"
+                },
+                {
+                  "id": "S08.L04",
+                  "kind": "practice",
+                  "title": "First steps"
+                },
+                {
+                  "id": "S08.L05",
+                  "kind": "guided",
+                  "title": "Fill and use the matrix, step by step"
+                },
+                {
+                  "id": "S08.L06",
+                  "kind": "medium",
+                  "title": "Making the analysis"
+                },
+                {
+                  "id": "S08.L07",
+                  "kind": "medium",
+                  "title": "Using it, and its dangers"
+                },
+                {
+                  "id": "S08.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "S08.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "S08.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "The four cells"
+                },
+                {
+                  "id": "c2",
+                  "title": "How the analysis is made"
+                },
+                {
+                  "id": "c3",
+                  "title": "Looking inside"
+                },
+                {
+                  "id": "c4",
+                  "title": "Looking outside"
+                },
+                {
+                  "id": "c5",
+                  "title": "From the matrix to strategies"
+                },
+                {
+                  "id": "c6",
+                  "title": "Benefits and dangers"
+                },
+                {
+                  "id": "c7",
+                  "title": "The matrix of a whole industry"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 18,
+                "handwritten": 5,
+                "templates": 20
+              }
+            },
+            {
+              "id": "S09",
+              "title": "Portfolio analysis and the BCG matrix",
+              "summary": "The units of a group as a portfolio; relative market share and market growth worked out from figures; star, question mark, cash cow and dog with their cash; building, holding, harvesting and divesting; a balanced portfolio; limits of the matrix; and the GE business screen with weighted scores.",
+              "order": 4,
+              "levels": [
+                {
+                  "id": "S09.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: one purse, many units"
+                },
+                {
+                  "id": "S09.L02",
+                  "kind": "cards",
+                  "title": "Cards: share, growth, cells and strategies"
+                },
+                {
+                  "id": "S09.L03",
+                  "kind": "recognition",
+                  "title": "Know the units and the two axes"
+                },
+                {
+                  "id": "S09.L04",
+                  "kind": "practice",
+                  "title": "First steps"
+                },
+                {
+                  "id": "S09.L05",
+                  "kind": "guided",
+                  "title": "Place a unit and choose a strategy, step by step"
+                },
+                {
+                  "id": "S09.L06",
+                  "kind": "medium",
+                  "title": "Share, growth and cells"
+                },
+                {
+                  "id": "S09.L07",
+                  "kind": "medium",
+                  "title": "Strategies, limits and the business screen"
+                },
+                {
+                  "id": "S09.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "S09.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "S09.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "The units of a group as a portfolio"
+                },
+                {
+                  "id": "c2",
+                  "title": "Relative market share"
+                },
+                {
+                  "id": "c3",
+                  "title": "Market growth and the place of a unit"
+                },
+                {
+                  "id": "c4",
+                  "title": "Star, question mark, cash cow, dog"
+                },
+                {
+                  "id": "c5",
+                  "title": "What to do with each unit"
+                },
+                {
+                  "id": "c6",
+                  "title": "Limits of the matrix"
+                },
+                {
+                  "id": "c7",
+                  "title": "The GE business screen"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 18,
+                "handwritten": 5,
+                "templates": 22
+              }
+            },
+            {
+              "id": "S10",
+              "title": "Stages and alternatives in strategic planning",
+              "summary": "Five steps of formal strategic planning with the feedback loop; objections to the formal model; decentralised planning and scenarios with signposts; ways to find strategic alternatives; critical success factors and their sources; biases in decisions; and devil’s advocacy, dialectic inquiry and the outside view against groupthink.",
+              "order": 5,
+              "levels": [
+                {
+                  "id": "S10.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: from aim to action, and back"
+                },
+                {
+                  "id": "S10.L02",
+                  "kind": "cards",
+                  "title": "Cards: steps, scenarios, success factors and biases"
+                },
+                {
+                  "id": "S10.L03",
+                  "kind": "recognition",
+                  "title": "Know the steps and the terms"
+                },
+                {
+                  "id": "S10.L04",
+                  "kind": "practice",
+                  "title": "First steps"
+                },
+                {
+                  "id": "S10.L05",
+                  "kind": "guided",
+                  "title": "Steps, sources and biases, step by step"
+                },
+                {
+                  "id": "S10.L06",
+                  "kind": "medium",
+                  "title": "Planning and its alternatives"
+                },
+                {
+                  "id": "S10.L07",
+                  "kind": "medium",
+                  "title": "Success factors and decisions"
+                },
+                {
+                  "id": "S10.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "S10.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "S10.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Five steps and a feedback loop"
+                },
+                {
+                  "id": "c2",
+                  "title": "Plans, surprises and ideas from below"
+                },
+                {
+                  "id": "c3",
+                  "title": "Scenario planning"
+                },
+                {
+                  "id": "c4",
+                  "title": "Finding strategic alternatives"
+                },
+                {
+                  "id": "c5",
+                  "title": "Critical success factors"
+                },
+                {
+                  "id": "c6",
+                  "title": "Biases in decisions"
+                },
+                {
+                  "id": "c7",
+                  "title": "Better decisions, and groupthink"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 20,
+                "handwritten": 5,
+                "templates": 21
+              }
+            }
+          ]
+        },
+        {
+          "id": "P09-M10",
+          "title": "Formulation and implementation of strategy",
+          "topics": [
+            {
+              "id": "S11",
+              "title": "Strategies for each function of the business",
+              "summary": "How a strategy is carried into the departments: production and its ways of making, a supply chain with little stock, marketing that keeps its customers, and staff who are well chosen, trained, trusted and fairly rewarded; the difference between formulating and implementing a strategy.",
+              "order": 1,
+              "levels": [
+                {
+                  "id": "S11.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: one strategy, four departments"
+                },
+                {
+                  "id": "S11.L02",
+                  "kind": "cards",
+                  "title": "Cards: production, supply, marketing and people"
+                },
+                {
+                  "id": "S11.L03",
+                  "kind": "recognition",
+                  "title": "Know the functions"
+                },
+                {
+                  "id": "S11.L04",
+                  "kind": "practice",
+                  "title": "First steps"
+                },
+                {
+                  "id": "S11.L05",
+                  "kind": "guided",
+                  "title": "Production and supply, step by step"
+                },
+                {
+                  "id": "S11.L06",
+                  "kind": "medium",
+                  "title": "Customers and the flow of goods"
+                },
+                {
+                  "id": "S11.L07",
+                  "kind": "medium",
+                  "title": "People and strategy"
+                },
+                {
+                  "id": "S11.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "S11.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "S11.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "From strategy to function"
+                },
+                {
+                  "id": "c2",
+                  "title": "Production strategy"
+                },
+                {
+                  "id": "c3",
+                  "title": "Ways of producing"
+                },
+                {
+                  "id": "c4",
+                  "title": "Supply chain strategy"
+                },
+                {
+                  "id": "c5",
+                  "title": "Marketing and loyal customers"
+                },
+                {
+                  "id": "c6",
+                  "title": "Productive employees"
+                },
+                {
+                  "id": "c7",
+                  "title": "Who manages people"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 18,
+                "handwritten": 5,
+                "templates": 21
+              }
+            },
+            {
+              "id": "S12",
+              "title": "Structure, and strategic business units",
+              "summary": "Functional, multidivisional, matrix, transnational and project-based structures with what they give and what they cost; how strategic business units are found by market and capability; and nine tests by which a structure can be judged.",
+              "order": 2,
+              "levels": [
+                {
+                  "id": "S12.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: who answers for what"
+                },
+                {
+                  "id": "S12.L02",
+                  "kind": "cards",
+                  "title": "Cards: five structures, business units and tests"
+                },
+                {
+                  "id": "S12.L03",
+                  "kind": "recognition",
+                  "title": "Know the structures"
+                },
+                {
+                  "id": "S12.L04",
+                  "kind": "practice",
+                  "title": "First steps"
+                },
+                {
+                  "id": "S12.L05",
+                  "kind": "guided",
+                  "title": "Gains and costs, step by step"
+                },
+                {
+                  "id": "S12.L06",
+                  "kind": "medium",
+                  "title": "Structures at work"
+                },
+                {
+                  "id": "S12.L07",
+                  "kind": "medium",
+                  "title": "Business units and tests"
+                },
+                {
+                  "id": "S12.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "S12.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "S12.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "What a structure does"
+                },
+                {
+                  "id": "c2",
+                  "title": "Functional structure"
+                },
+                {
+                  "id": "c3",
+                  "title": "Multidivisional structure"
+                },
+                {
+                  "id": "c4",
+                  "title": "Matrix and transnational structures"
+                },
+                {
+                  "id": "c5",
+                  "title": "Project-based structure"
+                },
+                {
+                  "id": "c6",
+                  "title": "Strategic business units"
+                },
+                {
+                  "id": "c7",
+                  "title": "Tests for a structure"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 17,
+                "handwritten": 5,
+                "templates": 19
+              }
+            },
+            {
+              "id": "S13",
+              "title": "Business process re-engineering",
+              "summary": "Designing a process anew instead of polishing it: the idea, the difference from continuous improvement and from automation, when it is called for, rules for a new process, working time against waiting time, checks that pay, and the dangers.",
+              "order": 3,
+              "levels": [
+                {
+                  "id": "S13.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: why a loan needs six days"
+                },
+                {
+                  "id": "S13.L02",
+                  "kind": "cards",
+                  "title": "Cards: idea, rules, figures and dangers"
+                },
+                {
+                  "id": "S13.L03",
+                  "kind": "recognition",
+                  "title": "Know the idea"
+                },
+                {
+                  "id": "S13.L04",
+                  "kind": "practice",
+                  "title": "First steps"
+                },
+                {
+                  "id": "S13.L05",
+                  "kind": "guided",
+                  "title": "Rules and figures, step by step"
+                },
+                {
+                  "id": "S13.L06",
+                  "kind": "medium",
+                  "title": "A new design for a process"
+                },
+                {
+                  "id": "S13.L07",
+                  "kind": "medium",
+                  "title": "Reasons, figures and dangers"
+                },
+                {
+                  "id": "S13.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "S13.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "S13.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "The idea of re-engineering"
+                },
+                {
+                  "id": "c2",
+                  "title": "Leap or small steps"
+                },
+                {
+                  "id": "c3",
+                  "title": "When to re-engineer"
+                },
+                {
+                  "id": "c4",
+                  "title": "Rules for a new process"
+                },
+                {
+                  "id": "c5",
+                  "title": "A process in figures"
+                },
+                {
+                  "id": "c6",
+                  "title": "Dangers"
+                }
+              ],
+              "counts": {
+                "concepts": 6,
+                "cards": 17,
+                "handwritten": 5,
+                "templates": 19
+              }
+            },
+            {
+              "id": "S14",
+              "title": "Management, operational and task control, and goal congruence",
+              "summary": "How a firm sees whether its plan works: control from the strategy down to a single task; personal, output and behaviour control; four strategic controls; the operational cycle with tolerance and corrective action; key results and indicators; and how pay, shares and audits bring the aims of people and firm together.",
+              "order": 4,
+              "levels": [
+                {
+                  "id": "S14.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: is the plan working?"
+                },
+                {
+                  "id": "S14.L02",
+                  "kind": "cards",
+                  "title": "Cards: levels, kinds, steps and goals"
+                },
+                {
+                  "id": "S14.L03",
+                  "kind": "recognition",
+                  "title": "Know the kinds of control"
+                },
+                {
+                  "id": "S14.L04",
+                  "kind": "practice",
+                  "title": "First steps"
+                },
+                {
+                  "id": "S14.L05",
+                  "kind": "guided",
+                  "title": "Strategic controls and key results, step by step"
+                },
+                {
+                  "id": "S14.L06",
+                  "kind": "medium",
+                  "title": "Controls at work"
+                },
+                {
+                  "id": "S14.L07",
+                  "kind": "medium",
+                  "title": "Goals, pay and agency"
+                },
+                {
+                  "id": "S14.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "S14.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "S14.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Control at every level"
+                },
+                {
+                  "id": "c2",
+                  "title": "Personal, output and behaviour control"
+                },
+                {
+                  "id": "c3",
+                  "title": "Four strategic controls"
+                },
+                {
+                  "id": "c4",
+                  "title": "The operational control cycle"
+                },
+                {
+                  "id": "c5",
+                  "title": "KRA, KPA and KPI"
+                },
+                {
+                  "id": "c6",
+                  "title": "Goal congruence and agency"
+                }
+              ],
+              "counts": {
+                "concepts": 6,
+                "cards": 21,
+                "handwritten": 5,
+                "templates": 22
+              }
+            }
+          ]
+        },
+        {
+          "id": "P09-M11",
+          "title": "Digital strategy",
+          "topics": [
+            {
+              "id": "S15",
+              "title": "Digital transformation for advantage",
+              "summary": "Digitisation, digitalisation and digital transformation kept apart; digital strategy as a part of it; questions to ask before buying technology; seven layers from raw data to the user; leader, stance, measured approach and readiness; scope, scale, speed and value; and what people and processes need on the way.",
+              "order": 1,
+              "levels": [
+                {
+                  "id": "S15.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: data, process, whole firm"
+                },
+                {
+                  "id": "S15.L02",
+                  "kind": "cards",
+                  "title": "Cards: terms, layers and elements"
+                },
+                {
+                  "id": "S15.L03",
+                  "kind": "recognition",
+                  "title": "Know the terms"
+                },
+                {
+                  "id": "S15.L04",
+                  "kind": "practice",
+                  "title": "First steps"
+                },
+                {
+                  "id": "S15.L05",
+                  "kind": "guided",
+                  "title": "Questions and layers, step by step"
+                },
+                {
+                  "id": "S15.L06",
+                  "kind": "medium",
+                  "title": "A digital strategy at work"
+                },
+                {
+                  "id": "S15.L07",
+                  "kind": "medium",
+                  "title": "Advantage and journey"
+                },
+                {
+                  "id": "S15.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "S15.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "S15.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Data, process, whole firm"
+                },
+                {
+                  "id": "c2",
+                  "title": "Strategy and transformation"
+                },
+                {
+                  "id": "c3",
+                  "title": "Strategic questions"
+                },
+                {
+                  "id": "c4",
+                  "title": "Seven layers"
+                },
+                {
+                  "id": "c5",
+                  "title": "Elements of a digital strategy"
+                },
+                {
+                  "id": "c6",
+                  "title": "Where the advantage comes from"
+                },
+                {
+                  "id": "c7",
+                  "title": "The journey"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 18,
+                "handwritten": 5,
+                "templates": 19
+              }
+            },
+            {
+              "id": "S16",
+              "title": "Innovation and disruptive business models",
+              "summary": "How new models push old trades aside, do much with little or bring two sides together; and the tools behind them: big data with its four Vs, three cloud services, levels of artificial intelligence, blockchain with smart contracts, software bots, connected things and fintech, each with the problem it suits and the care it needs.",
+              "order": 2,
+              "levels": [
+                {
+                  "id": "S16.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: when the new pushes the old aside"
+                },
+                {
+                  "id": "S16.L02",
+                  "kind": "cards",
+                  "title": "Cards: innovation, data and tools"
+                },
+                {
+                  "id": "S16.L03",
+                  "kind": "recognition",
+                  "title": "Know the terms"
+                },
+                {
+                  "id": "S16.L04",
+                  "kind": "practice",
+                  "title": "First steps"
+                },
+                {
+                  "id": "S16.L05",
+                  "kind": "guided",
+                  "title": "Data, cloud and tools, step by step"
+                },
+                {
+                  "id": "S16.L06",
+                  "kind": "medium",
+                  "title": "Cloud, AI and blockchain"
+                },
+                {
+                  "id": "S16.L07",
+                  "kind": "medium",
+                  "title": "Choose tool and model"
+                },
+                {
+                  "id": "S16.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "S16.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "S16.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Innovation and disruption"
+                },
+                {
+                  "id": "c2",
+                  "title": "Big data"
+                },
+                {
+                  "id": "c3",
+                  "title": "Cloud computing"
+                },
+                {
+                  "id": "c4",
+                  "title": "Artificial intelligence"
+                },
+                {
+                  "id": "c5",
+                  "title": "Blockchain and smart contracts"
+                },
+                {
+                  "id": "c6",
+                  "title": "Software bots and connected things"
+                },
+                {
+                  "id": "c7",
+                  "title": "The right tool for the problem"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 18,
+                "handwritten": 5,
+                "templates": 19
+              }
+            },
+            {
+              "id": "S17",
+              "title": "Digital and social marketing",
+              "summary": "The channels of digital marketing side by side: social media, influencers, email, mobile, content, search engine optimisation, pay-per-click and affiliates; which one suits which aim and stage of the buyer’s journey; and the figures from reach over click-through and conversion rates to the cost of a new customer and what it may be.",
+              "order": 3,
+              "levels": [
+                {
+                  "id": "S17.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: many ways to one customer"
+                },
+                {
+                  "id": "S17.L02",
+                  "kind": "cards",
+                  "title": "Cards: channels and figures"
+                },
+                {
+                  "id": "S17.L03",
+                  "kind": "recognition",
+                  "title": "Know channels and terms"
+                },
+                {
+                  "id": "S17.L04",
+                  "kind": "practice",
+                  "title": "First steps"
+                },
+                {
+                  "id": "S17.L05",
+                  "kind": "guided",
+                  "title": "Channels and rates, step by step"
+                },
+                {
+                  "id": "S17.L06",
+                  "kind": "medium",
+                  "title": "Search, partners and cost"
+                },
+                {
+                  "id": "S17.L07",
+                  "kind": "medium",
+                  "title": "Read the funnel"
+                },
+                {
+                  "id": "S17.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "S17.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "S17.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Social media and influencers"
+                },
+                {
+                  "id": "c2",
+                  "title": "Email and mobile marketing"
+                },
+                {
+                  "id": "c3",
+                  "title": "Content and the journey of the buyer"
+                },
+                {
+                  "id": "c4",
+                  "title": "Being found: SEO and pay-per-click"
+                },
+                {
+                  "id": "c5",
+                  "title": "Affiliate marketing"
+                },
+                {
+                  "id": "c6",
+                  "title": "Reach, click and conversion rates"
+                },
+                {
+                  "id": "c7",
+                  "title": "What a new customer costs"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 17,
+                "handwritten": 5,
+                "templates": 20
+              }
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "P10",

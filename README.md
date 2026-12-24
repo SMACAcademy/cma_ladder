@@ -36,7 +36,7 @@ We say what is not written yet, so you can plan around it. For those papers, use
 | Intermediate | 6 | Financial Accounting | **Complete**: 36 topics | 841 |
 | Intermediate | 7 | Direct and Indirect Taxation | Not written yet |  |
 | Intermediate | 8 | Cost Accounting | **Complete**: 23 topics | 667 |
-| Intermediate | 9 | Operations Management and Strategic Management | Not written yet |  |
+| Intermediate | 9 | Operations Management and Strategic Management | **Complete**: 47 topics | 1049 |
 | Intermediate | 10 | Corporate Accounting and Auditing | **Complete**: 46 topics | 1013 |
 | Intermediate | 11 | Financial Management and Business Data Analytics | **Complete**: 40 topics | 903 |
 | Intermediate | 12 | Management Accounting | **Complete**: 24 topics | 547 |

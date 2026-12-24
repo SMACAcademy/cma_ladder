@@ -28,7 +28,7 @@ Order of work, not promised dates. A box is ticked when the work is on `main` an
 
 ## Phase 4: Intermediate complete
 - [x] Paper 10 Corporate Accounting and Auditing: 46 topics, each with written questions for the Answer Desk
-- [ ] Paper 9 Operations Management and Strategic Management
+- [x] Paper 9 Operations Management and Strategic Management: 47 topics, each with written questions for the Answer Desk
 - [ ] Papers 5 and 7, after the institute's June 2027 circular
 
 ## Phase 5: Final

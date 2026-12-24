@@ -6,6 +6,7 @@ in the law will not reach them unless someone looks. This list covers these topi
 
 - Paper 6: A46 (dissolution of a firm), A49 (sale of a firm to a company), A50 (limited liability partnerships, LLP) and
   A59 to A64 (accounting standards);
+- Paper 9: T22 (ISO standards), T23 (project software) and S17 (advertising);
 - Paper 10: A65 to A88 (company accounts, banks, insurers, electricity, accounting standards) and U02 to U22 (auditing);
 - Paper 11: F01, F04 to F08, F14, F15, F18, F24, F27, F28 and F31 (finance), D02 and D09 (data).
 
@@ -16,6 +17,7 @@ Look again:
 - when the Ministry of Corporate Affairs (MCA) amends the rules on AS or Ind AS;
 - when Parliament changes the LLP Act or the Insolvency and Bankruptcy Code (IBC), or the MCA amends the LLP Rules;
 - when the Reserve Bank of India (RBI) or the insurance regulator (IRDAI) says something new on Ind AS;
+- when the International Organization for Standardization (ISO) brings out a new edition of ISO 9001, 14001 or 9000;
 - when the standards on auditing change (the National Financial Reporting Authority, NFRA, has proposed 40 revised ones),
   and when the electricity regulator (CERC) amends its tariff regulations;
 - when the Securities and Exchange Board of India (SEBI) or the RBI changes its rules on issues, funds, trading or
@@ -123,3 +125,8 @@ Union Budget and India Code refuse automated reading, so other official copies w
 | U22 | Multi-State co-operatives: 1% to a fund for sick societies, deposits from voting members only, panel above ₹ 500 crore | 3 August 2023 | Act of 2002 on crcs.gov.in, sections 63A, 67 and 70 | 24 December 2026 | Officially |
 | U22 | Co-operative Societies Act, 1912: audit, reserve of one-fourth, one-fifth or ₹ 1,000 of shares | 1912 | Copy of the Bombay High Court | 24 December 2026 | By a court. Most States have Acts of their own |
 | A65 to A72, U08 to U19 | The Corporate Laws (Amendment) Bill, 2026 would change these topics | Not passed | [Bills before Parliament](https://prsindia.org/billtrack) | 24 December 2026 | It stood at the report of the committee. Look on the day of the release |
+| T22 | ISO 9001 was issued in 1987, 1994, 2000, 2008, 2015 and 2026. Certificates to the edition of 2015 last until 30 September 2029 | 16 September 2026 | iso.org and two certifying bodies | 24 December 2026 | In search results only, as iso.org refuses automated reading. **The date on which the Indian Standard of 2015 is withdrawn was not found** |
+| T22 | ISO 14001 and ISO 9000 have new editions | April and May 2026 | iso.org | 24 December 2026 | In search results only |
+| T23 | What project software does (links between tasks, tasks planned by hand or by the program) | No date | The study material | 24 December 2026 | Not checked with the makers |
+| S17 | Advertising messages need consent | 28 February 2019, changed in 2025 and 2026; data protection duties from 13 May 2027 | [TRAI regulation of 18 September 2026](https://www.trai.gov.in/sites/default/files/2026-09/Regulation_18092026.pdf) | 24 December 2026 | In search results only. The lesson names no law |
+| S17 | Paid recommendations are marked as paid | 2021; consumer authority January 2023 | [Advertising Standards Council of India](https://www.ascionline.in/social) | 24 December 2026 | In search results only. The lesson names no law |
