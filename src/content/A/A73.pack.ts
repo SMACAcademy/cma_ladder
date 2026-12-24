@@ -247,7 +247,7 @@ const written: WrittenQuestion[] = [
     working: 'Broken bricks come from the main activity: other operating revenue. The shed is let for the time being: other income.',
     explanation: 'The test is whether the receipt arises from the company’s operating activity.',
     choices: [
-      ['Rent and broken bricks: other income', 'Took both as side income.', 'Broken bricks are a by-thing of brick making, so they belong to revenue from operations.', 'key'],
+      ['Rent and broken bricks: other income', 'Took both as side income.', 'Broken bricks arise from brick making, so they belong to revenue from operations.', 'key'],
       ['Rent and broken bricks: other operating revenue', 'Took both as part of the business.', 'Letting a shed is not what the company does for its living.'],
       ['Rent: other operating revenue. Broken bricks: other income', 'Turned the two round.', 'The broken bricks come from operations and the rent does not.'],
       'Rent: other income. Broken bricks: other operating revenue',

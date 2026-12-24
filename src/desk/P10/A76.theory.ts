@@ -7,7 +7,7 @@ const PARTS: Part[] = [
     answer: {
       text: [
         'The Companies Act makes the statement a part of the financial statements, with a few exceptions:',
-        '- **May leave it out:** a one person company, a small company, a dormant company, and a private company that is a recognised start-up.',
+        '- **May leave it out:** a one person company, a small company, a dormant company, and a private company that is a recognised start-up with its yearly filings in order.',
         '- **Standard:** AS 3 for companies on the Accounting Standards, and Ind AS 7 for companies on Ind AS.',
         '- **Method:** both standards allow the direct and the indirect method.',
         '- Listed companies use the indirect method in the annual report, as SEBI asks.',

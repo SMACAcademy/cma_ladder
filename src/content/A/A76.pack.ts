@@ -73,7 +73,7 @@ const lesson: LessonBlock[] = [
       '- a **one person company**',
       '- a **small company**',
       '- a **dormant company**',
-      '- a **private company that is a recognised start-up**',
+      '- a **private company that is a recognised start-up**, if it is not behind with its yearly filings',
       '',
       'A company on the Accounting Standards follows **AS 3**. A company on Ind AS follows **Ind AS 7**. Both allow the direct and the indirect method. SEBI asks listed companies to use the indirect method in the annual report.',
       '',

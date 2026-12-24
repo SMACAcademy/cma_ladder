@@ -178,7 +178,7 @@ const card = cardMaker(T);
 const cards = [
   card('c1', 'Order of the Balance Sheet in Division II', 'Non-current assets, current assets, equity, non-current liabilities, current liabilities.', 'Property, plant and equipment is the first line.', 'Starting with share capital, as in Division I.'),
   card('c1', 'Lines that Division I does not have', 'Investment property, goodwill, biological assets, financial assets and liabilities, lease liabilities, current tax.', 'A building let out: investment property.', 'Putting a let-out building under property, plant and equipment.'),
-  card('c1', 'Equity in Division II', 'Equity share capital + other equity. Accumulated losses are deducted.', '45 + 4 + 4.2 − 4 = 49.2 lakh.', 'Adding preference shares that must be redeemed.'),
+  card('c1', 'Equity in Division II', 'Equity share capital + other equity. Accumulated losses are deducted.', 'Share capital 45, reserves 8.2, losses 4: 45 + 8.2 − 4 = 49.2 lakh.', 'Adding preference shares that must be redeemed.'),
   card('c2', 'Test for a financial asset', 'Cash, a share in another company, or a contractual right to receive cash or another financial asset.', 'Refundable deposit: yes. Prepaid rent: no.', 'Calling every current asset but stock financial.'),
   card('c2', 'Not financial liabilities', 'Advances for goods, statutory dues, provisions and deferred tax.', 'GST payable: other current liabilities.', 'Listing GST with other financial liabilities.'),
   card('c3', 'Redeemable preference shares under Ind AS', 'A borrowing, if the company has to redeem them. The dividend is a finance cost.', '10% on ₹ 50 lakh: profit falls by ₹ 5 lakh.', 'Deducting the dividend from retained earnings.'),

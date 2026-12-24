@@ -18,7 +18,7 @@ const totalExpenses = listTemplate({
   show: 7,
   pool: [
     line('Cost of materials consumed', [20_00_000, 40_00_000, 1_00_000], 1, 'Left out the materials.', 'Cost of materials consumed is the first line under Expenses.', { always: true }),
-    line('Rise in inventories of finished goods', [1_00_000, 4_00_000, 20_000], -1, 'Ignored the rise in finished goods.', 'A rise in finished goods is deducted under changes in inventories, because the cost of those goods is not of this year’s sales.', { always: true, key: true }),
+    line('Rise in inventories of finished goods', [1_00_000, 4_00_000, 20_000], -1, 'Ignored the rise in finished goods.', 'A rise in finished goods is deducted under changes in inventories, because the cost of goods still in stock is no cost of this year’s sales.', { always: true, key: true }),
     line('Employee benefits expense', [8_00_000, 15_00_000, 50_000], 1, 'Left out employee benefits.', 'Employee benefits expense is a line under Expenses.', { always: true }),
     line('Finance costs', [1_50_000, 5_00_000, 25_000], 1, 'Left out finance costs, as if they were shared out of profit.', 'Finance costs are one of the lines under Expenses, above profit before tax.', { key: true }),
     line('Depreciation and amortisation expense', [2_20_000, 6_00_000, 30_000], 1, 'Left out depreciation.', 'Depreciation and amortisation expense is a line under Expenses.'),

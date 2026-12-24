@@ -6,7 +6,7 @@ import { twoMarks } from './A73.shared';
 // ---------------------------------------------------------------- c1: the form
 
 const FORM: Fact[] = [
-  fact('Equity and liabilities stand in the first part of the form, and assets in the second.', 'Assets stand in the first part of the form, and equity and liabilities in the second.', 'In Division I, part I is headed Equity and Liabilities.'),
+  fact('Equity and liabilities stand in the first part of the form, and assets in the second.', 'Assets stand in the first part of the form, and equity and liabilities in the second.', 'The two headings of the form are I. Equity and Liabilities, and II. Assets.'),
   fact('Within assets, non-current assets come before current assets.', 'Within assets, current assets come before non-current assets.', 'The form runs from what stays longest to what turns into cash soonest.'),
   fact('Share application money pending allotment has a line of its own below shareholders’ funds.', 'Share application money pending allotment is a part of share capital.', 'The applicants are not members until shares are allotted.'),
   fact('Trade payables are split between micro and small enterprises and all others on the face of the Balance Sheet.', 'Trade payables are split between Indian and foreign suppliers on the face of the Balance Sheet.', 'The split shows whether the company owes money to the suppliers that a special Act protects.'),
@@ -88,7 +88,7 @@ const CYCLE: Scene[] = [
       err('Six months', 'Guessed a shorter period.', 'The rule names twelve months where the cycle cannot be identified.'),
       err('The cycle of its largest competitor', 'Borrowed another company’s cycle.', 'The cycle has to be the company’s own.'),
     ],
-    why: 'Where the normal operating cycle cannot be identified, it is taken to be twelve months.',
+    why: 'If the operating cycle cannot be worked out, Schedule III takes it as twelve months.',
   },
   {
     stem: 'On 31 March a company owes a five-year loan. In January it broke a main condition, so the bank may demand the money at once. In April, before the accounts are approved, the bank agrees not to do so. Where does the loan go under Division I, apart from the instalments of the next year?',
@@ -207,7 +207,7 @@ const holdHead = twoMarks(classifyTemplate({ id: 'A74.head-of-an-asset', concept
 // ---------------------------------------------------------------- c3: note on share capital
 
 const CAPITAL: Fact[] = [
-  fact('The note on share capital gives a reconciliation of the number of shares at the beginning and at the end of the year.', 'The note on share capital gives only the number of shares at the end of the year.', 'Readers see from it what was issued, bought back or forfeited in the year.'),
+  fact('The note on share capital gives a reconciliation of the opening and the closing number of shares.', 'The note on share capital gives only the number of shares at the end of the year.', 'Readers see from it what was issued, bought back or forfeited in the year.'),
   fact('Shareholders who hold more than 5% of the shares are named with the number they hold.', 'Shareholders who hold more than 25% of the shares are the only ones named.', 'The limit in the Schedule is 5 per cent.'),
   fact('Calls unpaid by directors and officers are shown in the note on share capital.', 'Calls unpaid by directors and officers are left out of the notes, to protect their privacy.', 'The Schedule asks for the total of calls unpaid by directors and officers.'),
   fact('Bonus shares of the last five years are disclosed.', 'Bonus shares are disclosed only in the year of issue.', 'Bonus shares, shares issued for a consideration other than cash, and shares bought back are given for five years.'),

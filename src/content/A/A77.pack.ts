@@ -266,7 +266,7 @@ const written: WrittenQuestion[] = [
   {
     conceptId: 'c5',
     difficulty: 'complex',
-    text: 'Debentures of ₹ 10,00,000 were converted: the holders of ₹ 7,00,000 took equity shares, and the others were paid ₹ 3,00,000 with a premium of ₹ 15,000. In the same year the company issued other shares for ₹ 5,00,000 in cash. What is the net financing flow of these deals?',
+    text: 'Debentures of ₹ 10,00,000 fell due. The holders of ₹ 7,00,000 took equity shares in exchange, and the others were paid ₹ 3,00,000 with a premium of ₹ 15,000. In the same year the company issued other shares for ₹ 5,00,000 in cash. What is the net financing flow of these deals?',
     hints: ['Three deals: a conversion, a repayment and an issue.'],
     working: '5,00,000 − 3,15,000 = ₹ 1,85,000 received.',
     explanation: 'The conversion of ₹ 7,00,000 moved no cash. It is described below the statement.',
@@ -305,6 +305,20 @@ const written: WrittenQuestion[] = [
       ['Bonus shares of ₹ 30,000 were issued', 'Named a deal without cash.', 'It changes neither the flows nor the cash.'],
     ],
   },
+  {
+    conceptId: 'c2',
+    difficulty: 'complex',
+    text: 'Up to last year a company valued its stock at cost less 10%, and the last Balance Sheet shows it at ₹ 4,50,000. This year it changed to cost, and closing stock is ₹ 5,80,000. The whole effect of the change is in this year’s operating profit of ₹ 6,00,000 before working capital changes. No other working capital item changed. What is the cash generated from operations?',
+    hints: ['Did the change in valuation bring in any cash? Use the same basis for the profit and for the stock.'],
+    working: 'Figures as they stand: 6,00,000 − (5,80,000 − 4,50,000) = ₹ 4,70,000. Both at cost: opening stock 4,50,000 ÷ 0.9 = 5,00,000, so profit is 5,50,000 and stock rose by 80,000: again ₹ 4,70,000.',
+    explanation: 'A new way of valuing stock moves no cash. It raises the profit and the stock by the same ₹ 50,000, so the two effects cancel out.',
+    choices: [
+      ['₹ 5,20,000', 'Put the opening stock at cost, but left the gain of ₹ 50,000 in the profit.', 'If the stock is restated, the profit has to be restated too.', 'key'],
+      ['₹ 4,20,000', 'Took the gain out of the profit, but left the opening stock at the old value.', 'The rise of ₹ 1,30,000 in stock already takes the gain out.'],
+      '₹ 4,70,000',
+      ['₹ 7,30,000', 'Added the rise in stock.', 'More stock ties up cash, so a rise is deducted.'],
+    ],
+  },
 ];
 const handwritten = handWritten(T, written).map(twoMarks);
 
@@ -318,7 +332,7 @@ const ladder = [
   questionLevel(T, 5, 'guided', 'Two accounts together, step by step', 8, 0.7, { templateIds: ['A77.profit-after-tax-from-two-reserves', 'A77.investments-sold-gain-to-capital-reserve', 'A77.debentures-redeemed-and-issued', 'A77.operating-cash-after-tax'] }, { hintsOpen: true }),
   questionLevel(T, 6, 'medium', 'From profit to operating cash', 10, 0.7, { templateIds: ['A77.true-adjustments-to-profit', 'A77.net-adjustment-to-profit', 'A77.use-of-a-current-item', 'A77.other-expenses-paid', 'A77.operating-cash-after-tax'], handwrittenIds: hwIds(T, 4) }),
   questionLevel(T, 7, 'medium', 'Investing, financing and the final check', 10, 0.7, { templateIds: ['A77.net-cash-used-in-financing', 'A77.debentures-redeemed-and-issued', 'A77.investments-sold-gain-to-capital-reserve', 'A77.use-of-a-current-item'], handwrittenIds: hwIds(T, 5) }),
-  questionLevel(T, 8, 'complex', 'Company cases', 10, 0.7, { kinds: ['mcq'], difficulty: ['complex'], handwrittenIds: hwIds(T, 2, 3) }),
+  questionLevel(T, 8, 'complex', 'Company cases', 10, 0.7, { kinds: ['mcq'], difficulty: ['complex'], handwrittenIds: hwIds(T, 2, 3, 6) }),
   questionLevel(T, 9, 'mixed', 'Mixed review', 12, 0.7, { kinds: ['mcq', 'tf'], difficulty: ['easy', 'medium', 'complex'] }),
   questionLevel(T, 10, 'challenge', 'Challenge: fifteen at exam pace', 15, 0.6, { kinds: ['mcq'], difficulty: ['medium', 'complex'] }, { timerSeconds: 180 }),
 ];

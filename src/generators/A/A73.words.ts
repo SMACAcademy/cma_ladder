@@ -118,9 +118,9 @@ const rounding = twoMarks(sceneTemplate({ id: 'A73.units-and-layout', conceptId:
 
 type Income = 'sale' | 'operating' | 'other' | 'none';
 const INCOMES = {
-  sale: { label: 'Sale of products or services', means: 'This covers what the company makes, trades in or does for customers.' },
-  operating: { label: 'Other operating revenue', means: 'This arises from the main activity, but not from selling the products or services themselves.' },
-  other: { label: 'Other income', means: 'This comes from outside the main activity: interest, dividends, gains on investments and the like.' },
+  sale: { label: 'Sale of products or services', means: 'This head covers what the company makes, trades in or does for customers.' },
+  operating: { label: 'Other operating revenue', means: 'This head takes sums that arise from the main activity, but not from selling the products or services themselves.' },
+  other: { label: 'Other income', means: 'This head takes what comes from outside the main activity: interest, dividends, gains on investments and the like.' },
   none: { label: 'Not income of the year', means: 'Money received as capital, as a loan, for the government or in advance is not income.' },
 } as const;
 const INCOME_ITEMS: Item<Income>[] = [
@@ -136,7 +136,7 @@ const INCOME_ITEMS: Item<Income>[] = [
   item('A company receives share premium on a new issue.', 'none', 'other', 'It comes from shareholders as capital and goes to Securities Premium.'),
   item('A dealer collects GST from customers along with the price.', 'none', 'sale', 'The tax is collected for the government and is a liability until it is paid over.'),
   item('A coaching company collects fees in March for a course that runs from April to June.', 'none', 'sale', 'The service has not begun by the end of the year. The fees are income received in advance.'),
-  item('A sugar mill sells molasses-stained sacks and empty drums left over from production.', 'operating', 'sale', 'Used packing and drums are by-things of the main activity, not its product.'),
+  item('A sugar mill sells molasses-stained sacks and empty drums left over from production.', 'operating', 'sale', 'Used packing and drums arise from the main activity, but they are not its product.'),
   item('A machine maker keeps the deposit of a customer who cancelled an order for a machine.', 'operating', 'other', 'It arises from the company’s dealings with its customers, but no machine was sold.'),
 ];
 const incomeKind = twoMarks(classifyTemplate({ id: 'A73.kind-of-income', conceptId: 'c2', difficulty: 'easy', cats: INCOMES, items: INCOME_ITEMS, ask: 'Where does this amount go in the Statement of Profit and Loss under Division I?', hints: ['Ask what the company does for its living, and whether the money is its own.'] }));
@@ -195,10 +195,10 @@ const headMatch = twoMarks(
 
 type Nature = 'exceptional' | 'extraordinary' | 'prior' | 'normal';
 const NATURES = {
-  exceptional: { label: 'An exceptional item', means: 'It comes from ordinary activities, but its size or nature calls for a line of its own.' },
-  extraordinary: { label: 'An extraordinary item', means: 'It is clearly outside the ordinary activities and is not expected to recur often.' },
-  prior: { label: 'A prior period item', means: 'It corrects an error or an omission in the statements of an earlier year.' },
-  normal: { label: 'A normal item of this year', means: 'It is part of the usual run of the business and needs no separate place.' },
+  exceptional: { label: 'An exceptional item', means: 'An exceptional item comes from ordinary activities, but its size or nature calls for a line of its own.' },
+  extraordinary: { label: 'An extraordinary item', means: 'An extraordinary item is clearly outside the ordinary activities and is not expected to recur often.' },
+  prior: { label: 'A prior period item', means: 'A prior period item corrects an error or an omission in the statements of an earlier year.' },
+  normal: { label: 'A normal item of this year', means: 'A normal item is part of the usual run of the business and needs no separate place.' },
 } as const;
 const NATURE_ITEMS: Item<Nature>[] = [
   item('An earthquake destroys a warehouse of a rice trader.', 'extraordinary', 'exceptional', 'An earthquake has nothing to do with trading in rice and is not expected to recur often.'),

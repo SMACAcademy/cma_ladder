@@ -81,6 +81,7 @@ function build(rng: Rng): DeskSheet | null {
     },
     conventions: [
       `Of the term loan, one-quarter is due in 2027-28. Of the lease liabilities, ${inr(leaseSoon)} is due in 2027-28.`,
+      'Show the right to use the office on a line of its own among non-current assets.',
       'The company must redeem the preference shares. The gratuity will be paid after many years.',
       'Figures of the year before and further notes are not needed.',
     ],

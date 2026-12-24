@@ -58,10 +58,10 @@ const adjust = twoMarks(factTemplate({ id: 'A77.true-adjustments-to-profit', con
 // ---------------------------------------------------------------- c3: working capital
 
 const PLACES = {
-  working: { label: 'A change in working capital', means: 'It arises from buying, making and selling, so its change adjusts operating cash.' },
-  tax: { label: 'Finding the tax paid', means: 'Tax balances are used with the charge of the year to find the tax paid.' },
-  investing: { label: 'Finding an investing figure', means: 'It belongs to plant or investments, so it is used under investing.' },
-  financing: { label: 'Finding a financing figure', means: 'It belongs to lenders or shareholders, so it is used under financing.' },
+  working: { label: 'A change in working capital', means: 'Working capital here holds only balances that arise from buying, making and selling.' },
+  tax: { label: 'Finding the tax paid', means: 'The tax paid is found from the balances of income tax and the charge of the year.' },
+  investing: { label: 'Finding an investing figure', means: 'Investing figures need the balances that belong to plant or investments.' },
+  financing: { label: 'Finding a financing figure', means: 'Financing figures need the balances that belong to lenders or shareholders.' },
 } as const;
 const useOf = twoMarks(
   classifyTemplate({
@@ -122,7 +122,7 @@ const PLANT: Scene[] = [
     why: 'Cost of those sold: 9,00,000 − 7,00,000 = ₹ 2,00,000. Price: 2,00,000 − 30,000 = ₹ 1,70,000.',
   },
   {
-    stem: 'Fire destroyed a machine with a book value of ₹ 3,00,000. The insurer paid ₹ 2,40,000 in the same year. How is this shown under AS 3 when the statement starts from profit before tax and before extraordinary items?',
+    stem: 'Fire destroyed a machine with a book value of ₹ 3,00,000. The insurer paid ₹ 2,40,000 in the same year. The company treats the fire as extraordinary, and the statement starts from profit before tax and before extraordinary items. How is the claim shown under AS 3?',
     correct: '₹ 2,40,000 received, as an extraordinary item under investing',
     wrong: [
       err('₹ 2,40,000 received, as an extraordinary item under operating', 'Put every insurance claim under operating.', 'The claim takes the place of a machine, so it belongs with the sale of plant. A claim for lost stock would be operating.', true),

@@ -157,8 +157,8 @@ const debt = twoMarks(sceneTemplate({ id: 'A75.debt-under-ind-as', conceptId: 'c
 type Place = 'pl' | 'never' | 'later' | 'owners';
 const PLACES = {
   pl: { label: 'Profit or loss', means: 'All income and expenses go to profit or loss unless an Ind AS says otherwise.' },
-  never: { label: 'Other comprehensive income, never reclassified', means: 'These gains and losses stay in equity for good.' },
-  later: { label: 'Other comprehensive income, to be reclassified', means: 'These gains and losses pass to profit or loss at a later date.' },
+  never: { label: 'Other comprehensive income, never reclassified', means: 'This group holds gains and losses that stay in equity for good.' },
+  later: { label: 'Other comprehensive income, to be reclassified', means: 'This group holds gains and losses that pass to profit or loss at a later date.' },
   owners: { label: 'Statement of Changes in Equity only', means: 'Dealings with owners as owners are neither income nor expense.' },
 } as const;
 const PLACE_ITEMS: Item<Place>[] = [

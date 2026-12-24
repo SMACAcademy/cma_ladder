@@ -9,7 +9,7 @@ const SCOPE: Fact[] = [
   fact('A one person company may leave out the cash flow statement.', 'A one person company must always include a cash flow statement.', 'The Companies Act allows it to leave the statement out of its financial statements.'),
   fact('A small company, as the Act defines it, may leave out the cash flow statement.', 'Only a listed company may leave out the cash flow statement.', 'The relief is for small companies and a few others. Listed companies prepare the statement.'),
   fact('A dormant company may leave out the cash flow statement.', 'A dormant company must send a cash flow statement for every quarter.', 'It has no significant transactions, and the Act gives it this relief.'),
-  fact('A private company recognised as a start-up may leave out the cash flow statement.', 'A public company may leave out the cash flow statement in its first five years.', 'The relief for start-ups is given to private companies only.'),
+  fact('A private company recognised as a start-up may leave out the cash flow statement if its yearly filings are in order.', 'A public company may leave out the cash flow statement in its first five years.', 'The relief for start-ups is given to private companies only.'),
   fact('An unlisted public company with no exemption has to prepare a cash flow statement.', 'An unlisted public company may leave out the cash flow statement because its shares are not listed.', 'The duty comes from the Companies Act and not from a stock exchange.'),
   fact('A company under Ind AS follows Ind AS 7 for this statement.', 'A company under Ind AS follows AS 3 for this statement.', 'AS 3 is for companies that follow the Accounting Standards.'),
   fact('Moving money from a current account into a cash equivalent is not a cash flow.', 'Moving money from a current account into a cash equivalent is an investing payment.', 'It is a part of managing cash. The total of cash and cash equivalents stays the same.'),
@@ -342,8 +342,8 @@ const foreign = twoMarks(factTemplate({ id: 'A76.true-foreign-currency', concept
 const WHICH = {
   as3: { label: 'AS 3 only', means: 'AS 3 has rules for extraordinary items, which Ind AS do not know.' },
   ind: { label: 'Ind AS 7 only', means: 'Ind AS 7 has rules and disclosures that AS 3 does not contain.' },
-  both: { label: 'Both AS 3 and Ind AS 7', means: 'On most matters the two standards agree.' },
-  neither: { label: 'Neither of them', means: 'Neither standard, as it applies in India, contains this.' },
+  both: { label: 'Both AS 3 and Ind AS 7', means: 'This answer is for rules on which the two standards agree.' },
+  neither: { label: 'Neither of them', means: 'This answer is for rules that are found in neither standard, as it applies in India.' },
 } as const;
 const standards = twoMarks(
   classifyTemplate({

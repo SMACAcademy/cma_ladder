@@ -9,7 +9,7 @@ const PARTS: Part[] = [
         'An asset is current if any one of these tests is met:',
         '- it is expected to be realised, or is meant to be sold or used up, in the normal operating cycle,',
         '- it is held mainly for trading,',
-        '- it is expected to be realised within twelve months of the reporting date,',
+        '- cash is expected from it within twelve months of the reporting date,',
         '- it is cash or a cash equivalent whose use is not restricted for twelve months or more.',
         '',
         '**Operating cycle:** the time between acquiring assets for processing and realising them in cash. If it cannot be identified, it is taken to be twelve months. All other assets are non-current.',
@@ -38,7 +38,7 @@ const PARTS: Part[] = [
       text: [
         'For each class of shares the note gives:',
         '- the number and amount of shares **authorised**, and of shares **issued, subscribed** and paid up, with the face value,',
-        '- a **reconciliation** of the number of shares at the beginning and at the end of the year,',
+        '- a **reconciliation** of the opening and the closing number of shares,',
         '- the **rights and restrictions** of each class, holders of more than 5% of the shares, and shares held by the holding company,',
         '- **shares held by promoters**, with the change during the year,',
         '- calls unpaid, with those of directors and officers, and the sum originally paid on forfeited shares,',

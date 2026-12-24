@@ -324,14 +324,14 @@ const investments = twoMarks(
       return {
         text: `${pickCompany(rng)} sold some long-term investments during 2026-27 and credited the profit to Capital Reserve. It also bought new investments for ${r(bought)}. From the balances below, for how much were the investments sold?`,
         tables: twoYears([['Long-term investments, at cost', open, close], ['Capital Reserve', c0, c0 + gain]]),
-        conventions: ['Follow the entries that the company made. Under AS 13 itself such a profit goes through the statement of profit and loss.'],
+        conventions: ['Follow the entries that the company made. AS 13 itself asks for such a profit to go through the statement of profit and loss.'],
         hints: ['Cost of what was sold from one account, and the profit from the other.'],
         working: [
           { title: 'Cost of investments sold', text: `${r(open)} + ${r(bought)} − ${r(close)} = ${r(cost)}` },
           { title: 'Profit', text: `${r(c0 + gain)} − ${r(c0)} = ${r(gain)}` },
           { title: 'Price', text: `${r(cost)} + ${r(gain)} = ${r(cost + gain)}` },
         ],
-        explanation: 'As the profit went straight to a reserve, it is not in the profit of the year, and nothing is taken off in operating activities.',
+        explanation: `The profit went straight to a reserve, so nothing is taken off in operating activities. In accounts that follow AS 13, the gain of ${r(gain)} is in the profit of the year and is taken off there. The price under investing is the same in both cases.`,
         answer: cost + gain,
         errors: [
           err(cost, 'Gave the cost of the investments sold.', 'The rise in Capital Reserve is the profit on them, and it came in as cash too.', true),
