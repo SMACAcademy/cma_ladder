@@ -3,7 +3,7 @@ import { subscriptionsReceived } from '@/engine/accounting/clubAccounts';
 import { pickClub } from '@/generators/A/A39.shared';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
-import { check, listOf, noteFigures, read, twoSided } from './A38.kit';
+import { check, listOf, noteFigures, read } from './A38.kit';
 import { account, agrees, inr, num, step, unitsFor, type Entry } from './kit';
 
 const I = {
@@ -35,9 +35,7 @@ function build(rng: Rng): DeskSheet | null {
   const paid = { salaries: i.salaries + start.owing - end.owing, printing: i.printing + start.printers - end.printers, insurance: i.insurance - start.prepaid + end.prepaid };
   const received = subs + 2 * i.entrance + i.hire + fees + sold;
   const bank1 = bank0 + received - paid.salaries - paid.printing - paid.insurance - bought;
-  const fund0 = start.furniture + start.due + start.prepaid + bank0 - start.life - start.ahead - start.owing - start.printers;
-  const total = end.furniture + end.due + end.prepaid + bank1;
-  if (sold < 1500 || i.surplus < 8000 || bank1 < 15_000 || fund0 < 40_000 || subs === i.subs || paid.salaries === i.salaries) return null;
+  if (sold < 1500 || i.surplus < 8000 || bank1 < 15_000 || subs === i.subs || paid.salaries === i.salaries) return null;
   const club = pickClub(rng);
 
   const sides: [Entry[], Entry[]] = [
@@ -49,7 +47,7 @@ function build(rng: Rng): DeskSheet | null {
 
   return {
     prompt: {
-      text: `The cash book of ${club} for the year ended 31 March 2026 was damaged. The Income and Expenditure Account and the other balances are safe. Prepare the Receipts and Payments Account for the year and the balance sheet on 31 March 2026.`,
+      text: `The cash book of ${club} for the year ended 31 March 2026 was damaged. The Income and Expenditure Account and the other balances are safe. Prepare the Receipts and Payments Account for the year, with the Subscriptions Account and the Furniture Account as workings.`,
       tables: [
         listOf('Income and Expenditure Account for the year', (Object.keys(I) as IK[]).map((x) => [I[x], i[x]])),
         listOf('Balances', [...(['furniture', 'due', 'prepaid'] as BK[]).map((x): [string, number, number] => [B[x], start[x], end[x]]), ...(['life', 'ahead', 'owing', 'printers'] as BK[]).map((x): [string, number, number] => [B[x], start[x], end[x]])], ['1 April 2025', '31 March 2026']),
@@ -65,21 +63,11 @@ function build(rng: Rng): DeskSheet | null {
       check('subs', 'Subscriptions received', subs, 'Income of the year, plus what was due at the start and paid ahead at the end, less the opposite two.'),
       check('wages', 'Salaries paid', paid.salaries, 'What was outstanding at the start was paid this year. What is outstanding at the end was not.'),
       check('bought', 'Furniture bought', bought, 'Draw up the Furniture Account: the old furniture and the depreciation left it.'),
-      check('bank', 'Bank balance on 31 March 2026', bank1, 'All receipts, capital ones included, less all payments. Depreciation, the loss and the transfer from the fund move no money.', (o) => bank0 + (o.subs ?? 0) + 2 * i.entrance + fees + i.hire + sold - (o.wages ?? 0) - paid.printing - paid.insurance - (o.bought ?? 0)),
-      check('total', 'Total of the balance sheet', total, 'Furniture, subscriptions due, prepaid insurance and your bank balance.', (o) => end.furniture + end.due + end.prepaid + (o.bank ?? 0)),
+      check('received', 'Total received in the year', received, 'Your subscriptions, all of the entrance fees, the hire, the old furniture, and the fees that went into the Life Membership Fund.', (o) => (o.subs ?? 0) + 2 * i.entrance + i.hire + fees + sold),
+      check('bank', 'Bank balance on 31 March 2026', bank1, 'All receipts, capital ones included, less all payments. Depreciation, the loss and the transfer from the fund move no money.', (o) => bank0 + (o.received ?? 0) - (o.wages ?? 0) - paid.printing - paid.insurance - (o.bought ?? 0)),
     ],
     answer: [
       { text: `**Receipts and Payments Account of ${club}**`, tables: [account('Receipts and Payments Account for the year ended 31 March 2026', ['₹'], ...sides)] },
-      {
-        text: '**Balance sheet**',
-        tables: [
-          twoSided(
-            'Balance sheet on 31 March 2026',
-            [['Capital fund, 1 April 2025', fund0], ['Add: Surplus', i.surplus], ['Add: Entrance fees, one half', i.entrance], ['Life Membership Fund', end.life], ['Subscriptions received in advance', end.ahead], ['Outstanding salaries', end.owing], ['Due to printers', end.printers]],
-            [['Furniture', end.furniture], ['Subscriptions due', end.due], ['Prepaid insurance', end.prepaid], ['Bank', bank1]],
-          ),
-        ],
-      },
       {
         text: '**Working accounts**',
         tables: [
@@ -98,19 +86,20 @@ function build(rng: Rng): DeskSheet | null {
           `2. Printing: ${num(i.printing)} + ${num(start.printers)} − ${num(end.printers)} = ${inr(paid.printing)}. Insurance: ${num(i.insurance)} − ${num(start.prepaid)} + ${num(end.prepaid)} = ${inr(paid.insurance)}.`,
           `3. Life membership fees: ${num(end.life)} + ${num(i.share)} − ${num(start.life)} = ${inr(fees)}.`,
           `4. Old furniture: book value ${inr(book)}, less the loss of ${inr(i.loss)}, fetched ${inr(sold)}.`,
-          `5. Capital fund on 1 April 2025: assets of ${inr(start.furniture + start.due + start.prepaid + bank0)} less liabilities of ${inr(start.life + start.ahead + start.owing + start.printers)} = ${inr(fund0)}.`,
+          `5. Total received: ${num(subs)} + ${num(2 * i.entrance)} + ${num(fees)} + ${num(i.hire)} + ${num(sold)} = ${inr(received)}.`,
         ].join('\n'),
       },
     ],
     guide: [
       step(1, `Subscriptions received of ${inr(subs)}, with all four balances used`),
-      step(1, `Salaries of ${inr(paid.salaries)}, and printing and insurance worked back in the same way`),
+      step(1, `Salaries paid of ${inr(paid.salaries)}`),
+      step(0.5, 'Printing and insurance worked back in the same way'),
       step(0.5, `Entrance fees entered in full, at ${inr(2 * i.entrance)}`),
       step(1, `Life membership fees of ${inr(fees)} found from the fund`),
-      step(1, `Furniture Account: ${inr(sold)} received and ${inr(bought)} paid`),
+      step(1, `Furniture bought for ${inr(bought)}, from the Furniture Account`),
+      step(0.5, `Old furniture sold for ${inr(sold)}, its book value less the loss`),
       step(0.5, 'Depreciation, the loss and the transfer from the fund left out'),
       step(1, `Closing bank balance of ${inr(bank1)}`),
-      step(1, `Balance sheet agreeing at ${inr(total)}`),
     ],
     watch: [
       'The Income and Expenditure Account shows half of the entrance fees. The bank received all of them.',
@@ -131,7 +120,8 @@ function verify(s: DeskSheet): boolean {
   const bought = z('furniture') + i('worn') + book - a('furniture');
   // The bank by another route: from the surplus, through every balance that moved.
   const bank = bank0 + i('surplus') + i('entrance') + (a('furniture') - z('furniture')) + (a('due') - z('due')) + (a('prepaid') - z('prepaid')) + (z('life') - a('life')) + (z('ahead') - a('ahead')) + (z('owing') - a('owing')) + (z('printers') - a('printers'));
-  return agrees(s, { subs, wages, bought, bank, total: z('furniture') + z('due') + z('prepaid') + bank });
+  const received = subs + 2 * i('entrance') + i('hire') + (z('life') + i('share') - a('life')) + (book - i('loss'));
+  return agrees(s, { subs, wages, bought, received, bank });
 }
 
-export const backUnit = unitsFor('A39')(2, 'Receipts and payments worked back, with the balance sheet', 'A Receipts and Payments Account and a balance sheet', { build, verify });
+export const backUnit = unitsFor('A39')(2, 'Receipts and payments worked back from the income', 'A Receipts and Payments Account, with two working accounts', { build, verify });

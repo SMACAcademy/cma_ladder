@@ -3,7 +3,7 @@ import { profitByComparison } from '@/engine/accounting/incompleteRecords';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
 import { check, listOf, noteFigures, notePercents, pickPerson, read, twoSided } from './A38.kit';
-import { account, agrees, clean, inr, num, step, unitsFor } from './kit';
+import { agrees, clean, inr, num, step, unitsFor } from './kit';
 
 const L = { stock: 'Stock', debtors: 'Debtors', furniture: 'Furniture', van: 'Delivery van, at cost', bank: 'Cash and bank', creditors: 'Creditors', loan: 'Loan from a bank' } as const;
 type Key = keyof typeof L;
@@ -30,7 +30,7 @@ function build(rng: Rng): DeskSheet | null {
 
   return {
     prompt: {
-      text: `${who} runs a shop and keeps only a cash notebook. The lists below were made on the first and the last day of the year. Find the profit for the year ended 31 March 2026, show the Capital Account, and draw up the final statement of affairs.`,
+      text: `${who} runs a shop and keeps only a cash notebook. The lists below were made on the first and the last day of the year. Find the profit for the year ended 31 March 2026, and draw up the final statement of affairs.`,
       tables: [listOf('Listed balances', [...OWNED, ...OWED].map((x): [string, number, number] => [L[x], a[x], z[x]]), ['1 April 2025', '31 March 2026'])],
     },
     conventions: [
@@ -49,10 +49,11 @@ function build(rng: Rng): DeskSheet | null {
     ],
     answer: [
       {
-        text: '**Statements of affairs from the lists**',
+        text: '**Statements of affairs from the lists, in columns**',
         tables: [
-          twoSided('Statement of affairs on 1 April 2025', [...line(a, OWED), ['Capital (balancing figure)', opening]], line(a, OWNED), ['Liabilities', 'Assets']),
-          twoSided('Statement of affairs on 31 March 2026, before adjustments', [...line(z, OWED), ['Capital (balancing figure)', draft]], line(z, OWNED), ['Liabilities', 'Assets']),
+          listOf('Capital before any adjustment', [
+            ...OWNED.map((x): [string, number, number] => [L[x], a[x], z[x]]), ...OWED.map((x): [string, number, number] => [`Less: ${L[x]}`, a[x], z[x]]), ['**Capital (balancing figure)**', opening, draft],
+          ], ['1 April 2025', '31 March 2026']),
         ],
       },
       {
@@ -65,11 +66,8 @@ function build(rng: Rng): DeskSheet | null {
         ],
       },
       {
-        text: '**Capital Account and final statement of affairs**',
+        text: '**Final statement of affairs**',
         tables: [
-          account('Capital Account', ['₹'],
-            [['To Drawings, cash', 12 * month], ['To Drawings, goods', goods], ['To Balance c/d', closing]],
-            [['By Balance b/d', opening], ['By Bank, life policy', fresh], ['By Net profit', profit]]),
           twoSided('Final statement of affairs on 31 March 2026',
             [['Capital', closing], ...line(z, OWED), ['Outstanding rent', rent]],
             [['Stock', z.stock], [`Debtors, ${num(z.debtors)} − ${num(reserve)}`, z.debtors - reserve], [`Furniture, ${num(furniture)} − ${num(wornF)}`, furniture - wornF], [`Delivery van, ${num(z.van)} − ${num(wornV)}`, z.van - wornV], ['Prepaid insurance', ahead], ['Cash and bank', z.bank]]),
@@ -113,4 +111,4 @@ function verify(s: DeskSheet): boolean {
   return agrees(s, { opening, closing, drawings, profit: closing + drawings - fresh - opening, total: closing + z('creditors') + z('loan') + rent });
 }
 
-export const traderUnit = unitsFor('A40')(1, 'Profit of a sole trader from two lists', 'Statements of affairs, a statement of profit and a Capital Account', { build, verify });
+export const traderUnit = unitsFor('A40')(1, 'Profit of a sole trader from two lists', 'Statements of affairs on two dates and a statement of profit', { build, verify });

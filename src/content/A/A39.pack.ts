@@ -16,7 +16,7 @@ const concepts: Concept[] = [
   { id: 'c2', title: 'Subscriptions in full', oneLiner: 'Income is what members owe for the year; cash also holds arrears and advances, and never what was written off.', links: ['c1', 'c6'] },
   { id: 'c3', title: 'Receipts that need a rule', oneLiner: 'Entrance fees, legacies, donations and life membership fees follow the rules of the club or the words of the giver.', links: ['c4', 'c7'] },
   { id: 'c4', title: 'Special funds and their investments', oneLiner: 'A fund takes the income, the gains and losses and the spending that belong to its purpose.', links: ['c3', 'c7'] },
-  { id: 'c5', title: 'Restaurant, bar and events', oneLiner: 'Each activity bears its own costs, and only its profit or loss reaches the income of the club.', links: ['c1', 'c2'] },
+  { id: 'c5', title: 'Restaurant, events and goods used up', oneLiner: 'Each activity bears its own costs, and goods for use are charged when they are used, not when they are paid for.', links: ['c1', 'c2'] },
   { id: 'c6', title: 'From income back to cash', oneLiner: 'Reverse every adjustment, leave out what moved no money, and add what never touched income.', links: ['c1', 'c2'] },
   { id: 'c7', title: 'Capital fund at both ends', oneLiner: 'Assets less liabilities and special funds at the start; then the surplus and the capital receipts.', links: ['c3', 'c4'] },
 ];
@@ -125,6 +125,7 @@ const lesson: LessonBlock[] = [
         ['Prizes', 'Only what the fund cannot pay', 'Deduct from the Prize Fund'],
         ['Building paid from a building fund', 'Depreciation and upkeep only', 'Building is an asset; the amount used goes to the capital fund'],
         ['Meals served free at an event', 'A cost of the event', '—'],
+        ['Sports goods, stationery, medicines', 'What was used: opening stock + purchases − closing stock', 'Closing stock: asset. Due to the dealer: liability'],
       ],
     },
   },
@@ -166,6 +167,8 @@ const lesson: LessonBlock[] = [
       '**A building fund is different at the end.** Paying the builder turns money into a building, so the fund is not used up by the payment. When the building is ready, the amount spent out of the fund is transferred to the capital fund, and the building stays among the assets.',
       '',
       '**Restaurant and bar.** Draw up a small Trading Account. Purchases come from the suppliers’ account, not from the payments. Wages of the cook and depreciation of the kitchen are charged there. Food used for something else leaves the restaurant at cost.',
+      '',
+      '**Goods that are used up**, such as balls, stationery or medicines, are worked out in the same way, but nothing is sold: opening stock and purchases, less closing stock, are the expense of the year.',
     ].join('\n'),
   },
   {
@@ -221,6 +224,7 @@ const cards = [
   card('c4', 'What a special fund is credited and debited with', 'Credited: gifts for its purpose, interest earned, profit on its investments. Debited: spending on its purpose, and losses.', '₹ 52,000 + ₹ 4,000 − ₹ 5,000 = ₹ 51,000.', 'Crediting only the interest received.'),
   card('c4', 'Building fund put to use', 'Building Fund Dr. To Capital Fund, with the amount used. The building stays an asset.', 'Hall ₹ 2,00,000 paid from the fund: the capital fund rises by ₹ 2,00,000.', 'Deducting the building from the fund and showing neither.'),
   card('c5', 'Profit of a restaurant or bar', 'Sales − (opening stock + purchases − closing stock − food used otherwise) − its own wages and depreciation.', 'Purchases = paid − due at the start + due at the end.', 'Taking the payments as the purchases.'),
+  card('c5', 'Sports goods or stationery used', 'Opening stock + purchases − closing stock. Purchases = paid − due at the start + due at the end.', '₹ 8,000 + (₹ 50,000 − ₹ 6,000 + ₹ 9,000) − ₹ 11,000 = ₹ 50,000.', 'Charging the amount paid to the dealer.'),
   card('c5', 'Net result of an event', 'All tickets sold, paid or not, less all costs, paid or not.', 'Tickets ₹ 18,000, costs ₹ 11,000: ₹ 7,000 is income.', 'Comparing the money received with the money paid.'),
   card('c6', 'Items that never enter a Receipts and Payments Account', 'Depreciation, losses on assets, write-offs and transfers between funds.', 'Transfer of ₹ 5,000 from the Life Membership Fund: no receipt.', 'Entering depreciation as a payment.'),
   card('c6', 'Fees that came into a fund', 'Closing fund + transferred out − opening fund.', '₹ 47,000 + ₹ 5,000 − ₹ 40,000 = ₹ 12,000 received.', 'Taking the growth of the fund as the receipt.'),
@@ -319,7 +323,7 @@ const ladder = [
     handwrittenIds: hwIds(T, 4),
   }, { hintsOpen: true }),
   questionLevel(T, 6, 'medium', 'Working back, and the capital fund', 10, 0.7, {
-    templateIds: ['A39.from-income-back-to-cash', 'A39.cash-paid-for-equipment', 'A39.opening-fund-with-overdraft-and-prizes', 'A39.true-capital-fund', 'A39.match-fund-event-and-entry'],
+    templateIds: ['A39.sports-goods-used-in-the-year', 'A39.from-income-back-to-cash', 'A39.cash-paid-for-equipment', 'A39.opening-fund-with-overdraft-and-prizes', 'A39.true-capital-fund', 'A39.match-fund-event-and-entry'],
     handwrittenIds: hwIds(T, 2),
   }),
   questionLevel(T, 7, 'complex', 'Several rules at once', 10, 0.7, { kinds: ['mcq'], difficulty: ['complex'], handwrittenIds: hwIds(T, 3, 5) }),
@@ -348,7 +352,7 @@ export const pack = definePack({
     unitTitle: 'Final accounts: commercial, not-for-profit and incomplete records',
     title: 'Not-for-profit organisations: all three statements',
     summary:
-      'Clubs and societies in full: subscriptions with arrears, advances and write-offs; entrance fees, legacies, donations and life membership under the rules of the club; special funds with investments of their own and a building fund put to use; a restaurant and events; receipts and payments worked back from income; and the capital fund at both ends of the year.',
+      'Clubs and societies in full: subscriptions with arrears, advances and write-offs; entrance fees, legacies, donations and life membership under the rules of the club; special funds with investments of their own and a building fund put to use; a restaurant, events and goods used up; receipts and payments worked back from income; and the capital fund at both ends of the year.',
   },
   concepts,
   lesson,

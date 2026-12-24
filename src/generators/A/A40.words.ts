@@ -42,7 +42,7 @@ const whichStatement = classifyTemplate<'affairs' | 'sheet' | 'both' | 'none'>({
   conventions: ['The balance sheet is drawn up from a full set of double entry books, and the statement of affairs from incomplete records.'],
   hints: ['Where do the figures come from, and how is the capital found?'],
   items: [
-    item('Its capital is what is left when the liabilities are taken from the assets.', 'affairs', 'both', 'No capital account exists, so the capital is the balancing figure.'),
+    item('Its capital is found only as a difference, as no account of the owner’s capital was kept.', 'affairs', 'both', 'Without a capital account, assets less liabilities are the only way to the capital.'),
     item('Some of its figures come from a count or an estimate, as there is no ledger account for them.', 'affairs', 'sheet', 'Many accounts were never kept.'),
     item('An asset that everybody forgot would go unnoticed, as the two sides agree anyway.', 'affairs', 'both', 'The capital takes up any difference, so a mistake stays hidden.'),
     item('Its figures are the balances that are left in the ledger after the final accounts.', 'sheet', 'affairs', 'That needs a full ledger.'),
