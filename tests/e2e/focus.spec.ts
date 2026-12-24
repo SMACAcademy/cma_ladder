@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { createLearner } from './helpers';
+import { createLearner, papersWithTopics } from './helpers';
 
 /** Room for the 3 px focus outline and its 2 px offset. */
 const FOCUS_RING = 5;
@@ -9,11 +9,11 @@ test('keyboard focus on Settings stays clear of the bottom navigation and the to
   await createLearner(page);
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Settings' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeVisible();
-  // The Offline card grows once its check is done, moving every control below it: tab after that.
+  // The Offline card grows by a button for each paper as the checks end, moving every control below it: tab after the last.
   const offline = page.getByRole('region', { name: 'Offline', exact: true });
-  await expect(
-    offline.getByRole('button', { name: /^Download .* for offline use$/ }).first().or(offline.getByText(/^Offline download is available in/)),
-  ).toBeVisible();
+  const downloads = offline.getByRole('button', { name: /^Download .* for offline use$/ });
+  await expect(downloads.first().or(offline.getByText(/^Offline download is available in/))).toBeVisible();
+  if ((await downloads.count()) > 0) await expect(downloads).toHaveCount(papersWithTopics());
 
   const seen = new Set<string>();
   let sidebar = false;
