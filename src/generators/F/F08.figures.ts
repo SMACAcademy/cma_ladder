@@ -460,7 +460,8 @@ const paperRules = computedTextTemplate({
     const wrong = Object.values(VERDICT).filter((v) => v !== correct);
     const key = correct === VERDICT.fine ? VERDICT.grade : VERDICT.fine;
     return {
-      text: `${pickCompany(rng)} plans to issue commercial paper of ₹ ${size} crore in all. Each paper is for ₹ ${lakh} lakh and runs for ${days} days. The rating for short-term debt is ${grade}. It is to be sold at a discount and without an underwriter. By the rules on term, amount and rating in force in December 2026, may it be issued?`,
+      text: `${pickCompany(rng)} plans to issue commercial paper of ₹ ${size} crore in all. Each paper is for ₹ ${lakh} lakh and runs for ${days} days. The rating for short-term debt is ${grade}. It is to be sold at a discount and without an underwriter. May it be issued?`,
+      conventions: ['Rules of the Reserve Bank in force in December 2026: commercial paper runs from seven days to one year, each paper is for ₹ 5 lakh or a multiple of it, and the rating for short-term debt must be A3 or better.'],
       hints: ['Three limits: the term, the amount of each paper, and the lowest rating.'],
       working: [
         { title: 'Term', text: `${days} days; allowed: 7 days to one year` },

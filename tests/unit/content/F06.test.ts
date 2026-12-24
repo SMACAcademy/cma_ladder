@@ -1,7 +1,8 @@
-import { describe } from 'vitest';
+import { describe, expect, it } from 'vitest';
+import type { McqQuestion } from '@/content/types';
 import { pack } from '@/content/F/F06.pack';
 import { templates } from '@/generators/F/F06';
-import { cap, pc, rs, templateSuite } from './C01.suite';
+import { answerOf, build, cap, pc, rs, templateSuite } from './C01.suite';
 import { financeChecks } from './finance.kit';
 
 describe('F06 capital market, instruments and ways to issue them: templates', () => {
@@ -53,4 +54,29 @@ describe('F06 capital market, instruments and ways to issue them: templates', ()
     },
   });
   financeChecks(templates, pack);
+
+  it('a deal in short papers has one right market: the other labels are for the capital market', () => {
+    for (let seed = 1; seed <= 200; seed++) {
+      const q = build<McqQuestion>(templates, 'F06.in-which-market-is-this-deal', seed);
+      expect(q.options.map((o) => o.text)).not.toContain('Primary market');
+      if (/91-day|120 days/.test(q.prompt.text)) expect(answerOf(q)).toBe('Money market');
+      for (const o of q.options.filter((x) => /primary|secondary/i.test(x.text))) expect(o.text).toMatch(/^Capital market/);
+    }
+  });
+
+  it('the hint on book building does not print the price that is asked for', () => {
+    for (let seed = 1; seed <= 200; seed++) {
+      const q = build<McqQuestion>(templates, 'F06.price-found-by-book-building', seed);
+      expect(q.hints!.join(' ')).not.toContain(answerOf(q));
+    }
+  });
+
+  it('a limit that a case turns on is given in the question', () => {
+    for (let seed = 1; seed <= 200; seed++) {
+      const shoe = build<McqQuestion>(templates, 'F06.cases-of-price-support', seed).prompt.text;
+      if (/16 lakh extra/.test(shoe)) expect(shoe).toContain('15%');
+      const road = build<McqQuestion>(templates, 'F06.which-road-would-you-take', seed).prompt.text;
+      if (/only 72%/.test(road)) expect(road).toContain('90%');
+    }
+  });
 });

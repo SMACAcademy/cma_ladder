@@ -96,7 +96,7 @@ const lesson: LessonBlock[] = [
   {
     type: 'text',
     md: [
-      'There are exceptions. **Accredited investors** are persons whose income or wealth has been checked by an approved agency. They may put in less and are not counted among the 1,000. Employees and directors of the fund or its manager may start with ₹ 25 lakh. Social impact funds may be smaller.',
+      'There are exceptions. **Accredited investors** are persons or bodies whose income, wealth or holding of securities has been checked and certified under the rules of SEBI. They may put in less and are not counted among the 1,000. Employees and directors of the fund or its manager may start with ₹ 25 lakh. Social impact funds may be smaller.',
       '',
       '**Three kinds of owners’ money**',
       '- **Angels** back an idea. Since September 2025 an angel fund may take money from accredited investors only. It needs five of them before its first close, puts ₹ 10 lakh to ₹ 25 crore into one start-up, and each deal needs at least two of them.',
@@ -275,7 +275,7 @@ const glossary = [
   { term: 'Alternative investment fund', definition: 'A registered private pool of money that invests by a stated policy; AIF for short.' },
   { term: 'Corpus', definition: 'The total sum that investors have promised to a fund.' },
   { term: 'Investable funds', definition: 'The corpus less what is expected to go for the running of the fund.' },
-  { term: 'Accredited investor', definition: 'A person or body whose income or wealth has been checked and certified under the rules of SEBI.' },
+  { term: 'Accredited investor', definition: 'A person or body whose income, wealth or holding of securities has been checked and certified under the rules of SEBI.' },
   { term: 'Venture capital', definition: 'Owners’ money for young firms with new ideas and high risk.' },
   { term: 'Private equity', definition: 'Owners’ money for large stakes in grown firms, mostly unlisted.' },
   { term: 'Hedge fund', definition: 'A fund that uses long and short positions, derivatives and often borrowed money.' },

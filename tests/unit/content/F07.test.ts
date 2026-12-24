@@ -1,7 +1,8 @@
-import { describe } from 'vitest';
+import { describe, expect, it } from 'vitest';
+import type { McqQuestion } from '@/content/types';
 import { pack } from '@/content/F/F07.pack';
 import { templates } from '@/generators/F/F07';
-import { cap, pc, rs, templateSuite } from './C01.suite';
+import { answerOf, build, cap, pc, rs, templateSuite } from './C01.suite';
 import { financeChecks } from './finance.kit';
 
 const CR = 1e7;
@@ -45,4 +46,13 @@ describe('F07 trading, depositories, insider trading and credit rating: template
     },
   });
   financeChecks(templates, pack);
+
+  it('a cousin is not called a relative under the rules on insider trading', () => {
+    // The definition of 2024 names spouse, parents, siblings, children and some of their spouses.
+    for (let seed = 1; seed <= 200; seed++) {
+      const q = build<McqQuestion>(templates, 'F07.cases-of-insiders', seed);
+      expect(JSON.stringify(q)).not.toMatch(/Relatives count as connected/);
+      if (/tells a cousin/.test(q.prompt.text)) expect(answerOf(q)).toBe('Yes, passing it on is barred as well');
+    }
+  });
 });

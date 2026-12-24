@@ -133,7 +133,7 @@ const lesson: LessonBlock[] = [
     md: [
       '**Book building**',
       'In a **fixed price issue** the company names the price beforehand. In **book building** it names a **band**, and buyers bid within it. The top may be 5% to 20% above the floor. The bids are added up from the top, and the price at which they first cover the issue is the **cut-off price**. In the usual method all successful bidders pay this one price. Small investors may bid “at cut-off”.',
-      'Until the price is known the offer document is a **red herring prospectus**. **Anchor investors** are institutions that commit themselves shortly before the offer opens.',
+      'Until the price is known the offer document is a **red herring prospectus**. **Anchor investors** are institutions that commit themselves shortly before the offer opens. **Reverse book building** turns the method round: when promoters want to take a company off the exchange, the other holders name the price at which they would sell.',
       '',
       '**Split of a book-built issue on the main board** (company with the usual record of profits, rules of December 2026):',
       '- at least 35% for retail individual investors, who bid for ₹ 2 lakh or less,',

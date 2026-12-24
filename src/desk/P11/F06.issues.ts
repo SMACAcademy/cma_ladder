@@ -34,7 +34,7 @@ export const issuesUnit = theoryUnit('F06', 1, 'Theory: markets, issues and bond
         '**Initial public offering.** The company offers shares to the public for the first time and is then listed. This can bring large sums from many buyers, but takes time and calls for full disclosure.',
         '**Rights issue.** New shares go to present holders in proportion. Control does not change if all take part. It helps only as far as these holders have money.',
         '**Private placement.** Securities are offered to a small number of chosen persons by an offer letter, without any advertisement. It is quicker and cheaper than a public offer.',
-        '**Offer for sale.** Present holders sell their own shares. The money goes to them, so this way alone brings the company nothing. The other three can bring the money that is needed.',
+        '**Offer for sale.** Present holders sell their own shares. The money goes to them, so this way alone brings the company nothing. With the other three the company itself receives money.',
       ],
       guide: ['Initial public offering', 'Rights issue', 'Private placement', 'Offer for sale, and that it brings the company nothing'],
     },

@@ -25,7 +25,7 @@ const matchMarks = matchTemplate({
   pairs: [
     ['Repo', 'Sale of securities with a promise to buy them back'],
     ['Call money', 'Overnight loan without security'],
-    ['Treasury bill', 'Short debt of the Central Government, without a coupon'],
+    ['Treasury bill', 'Debt of the Central Government for 91, 182 or 364 days'],
     ['Commercial paper', 'Short note of a company, without security'],
     ['Certificate of deposit', 'Receipt of a bank that can be sold on'],
     ['Commercial bill', 'Order to pay for goods sold on credit'],

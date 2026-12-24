@@ -121,6 +121,8 @@ const lesson: LessonBlock[] = [
   {
     type: 'text',
     md: [
+      '**Kinds of NBFC.** Most are **investment and credit companies**, which lend or hold securities. Others keep to one field: **microfinance institutions** give small loans without security to poorer households, **factors** buy trade debts, **housing** and **infrastructure finance companies** lend for homes and for roads or power, and **core investment companies** hold shares of their own group. **Account aggregators** and **peer-to-peer platforms** do not lend at all: the first pass on data, the second bring lender and borrower together.',
+      '',
       '**When is a company an NBFC?** When finance is its principal business. Two shares must both be **more than 50%**: financial assets of total assets less intangible assets, and income from them of gross income.',
       '**Layers.** The stricter rules are for those that could do more harm. Position in December 2026: without public deposits, a company below ₹ 1,000 crore of assets is in the **base** layer, and from ₹ 1,000 crore in the **middle** layer. Deposit takers are in the middle layer at least. Very large ones, from ₹ 1,00,000 crore and named by the RBI, are in the **upper** layer. A **top** layer is there for special danger and should stay empty.',
       '',
@@ -265,7 +267,7 @@ const ladder = [
     templateIds: ['F04.which-tool-of-the-reserve-bank', 'F04.a-few-nights-at-the-standing-facility', 'F04.true-of-the-reserve-bank-at-work', 'F04.what-follows-in-the-money-system'],
     handwrittenIds: hwIds(T, 2),
   }, { hintsOpen: true }),
-  questionLevel(T, 6, 'medium', 'Banks and NBFCs', 8, 0.7, { templateIds: ['F04.three-statements-on-banks', 'F04.is-it-an-nbfc-by-the-two-tests', 'F04.which-layer-of-nbfcs', 'F04.bank-or-nbfc-in-practice'] }),
+  questionLevel(T, 6, 'medium', 'Banks and NBFCs', 8, 0.7, { templateIds: ['F04.three-statements-on-banks', 'F04.is-it-an-nbfc-by-the-two-tests', 'F04.which-layer-of-nbfcs', 'F04.match-kind-of-nbfc', 'F04.bank-or-nbfc-in-practice'] }),
   questionLevel(T, 7, 'medium', 'Insurers and pension funds', 8, 0.7, { templateIds: ['F04.three-statements-on-insurers', 'F04.cases-of-insurance', 'F04.cases-of-pensions', 'F04.pension-from-a-saved-fund'], handwrittenIds: hwIds(T, 4) }),
   questionLevel(T, 8, 'complex', 'Harder questions', 10, 0.7, { kinds: ['mcq'], difficulty: ['complex'], handwrittenIds: hwIds(T, 2, 5) }),
   questionLevel(T, 9, 'mixed', 'Mixed review', 12, 0.7, { kinds: ['mcq', 'tf'], difficulty: ['easy', 'medium', 'complex'] }),

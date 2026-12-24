@@ -1,7 +1,8 @@
-import { describe } from 'vitest';
+import { describe, expect, it } from 'vitest';
+import type { McqQuestion } from '@/content/types';
 import { pack } from '@/content/F/F05.pack';
 import { templates } from '@/generators/F/F05';
-import { cap, pc, rs, templateSuite } from './C01.suite';
+import { build, cap, pc, rs, templateSuite } from './C01.suite';
 import { financeChecks } from './finance.kit';
 
 const CR = 1e7;
@@ -43,4 +44,23 @@ describe('F05 alternative investment funds, and the rules of SEBI: templates', (
     },
   });
   financeChecks(templates, pack);
+
+  it('no question turns on the share of votes for a longer life, or on the bar on related parties, which are about to change', () => {
+    // SEBI decided on 22 December 2026 to put 75% in place of two-thirds and to let angel funds invest in related parties.
+    for (const id of ['F05.three-statements-on-conditions', 'F05.does-this-scheme-keep-the-rules', 'F05.cases-of-young-firms']) {
+      for (let seed = 1; seed <= 200; seed++) expect(JSON.stringify(build(templates, id, seed)), `${id} ${seed}`).not.toMatch(/two-thirds|75%|related part/i);
+    }
+    expect(JSON.stringify(pack)).not.toMatch(/two-thirds|related part/i);
+  });
+
+  it('the figures on which a case about conditions turns are given beside it', () => {
+    for (let seed = 1; seed <= 200; seed++) {
+      const q = build<McqQuestion>(templates, 'F05.does-this-scheme-keep-the-rules', seed);
+      expect(q.conventions!.join(' ')).toMatch(/₹ 20 crore.*₹ 1 crore.*₹ 25 lakh.*1,000.*25%.*10%.*2\.5%.*₹ 5 crore/);
+    }
+  });
+
+  it('an accredited investor may qualify by holdings of securities too, as since 15 October 2026', () => {
+    expect(pack.glossary.find((g) => g.term === 'Accredited investor')!.definition).toMatch(/income, wealth or holding of securities/);
+  });
 });

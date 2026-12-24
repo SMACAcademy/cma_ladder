@@ -1,7 +1,8 @@
-import { describe } from 'vitest';
+import { describe, expect, it } from 'vitest';
+import type { McqQuestion } from '@/content/types';
 import { pack } from '@/content/F/F08.pack';
 import { templates } from '@/generators/F/F08';
-import { cap, pc, rs, templateSuite } from './C01.suite';
+import { build, cap, pc, rs, templateSuite } from './C01.suite';
 import { financeChecks } from './finance.kit';
 
 const CR = 1e7;
@@ -57,4 +58,19 @@ describe('F08 money market and its instruments: templates', () => {
     },
   });
   financeChecks(templates, pack);
+
+  it('the rules for commercial paper are given beside the question on them', () => {
+    for (let seed = 1; seed <= 200; seed++) {
+      const q = build<McqQuestion>(templates, 'F08.may-this-paper-be-issued', seed);
+      expect(q.conventions!.join(' ')).toMatch(/seven days to one year.*₹ 5 lakh.*A3 or better/);
+    }
+  });
+
+  it('a treasury bill is told apart from a cash management bill by its term', () => {
+    for (let seed = 1; seed <= 100; seed++) {
+      const text = JSON.stringify(build(templates, 'F08.match-instrument-and-mark', seed));
+      expect(text).not.toContain('without a coupon');
+      if (text.includes('Treasury bill')) expect(text).toContain('91, 182 or 364 days');
+    }
+  });
 });

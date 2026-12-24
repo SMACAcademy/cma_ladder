@@ -276,7 +276,7 @@ const cutOff = figureTemplate({
       text: `${pickCompany(rng)} offers ${offer} lakh shares by book building. Each bidder has named the highest price that the bidder will pay. At which price can the whole issue be sold at the highest price for the company?`,
       tables: [table(['Price (₹)', 'Shares bid for at just this price (lakh)'], prices.map((p, i) => [String(p), String(bids[i])]))],
       conventions: ['All successful bidders pay the same price. The company takes the highest price at which demand covers the whole issue.'],
-      hints: ['Who would also buy at ₹ ' + answer + ' or at any lower price? Add up the bids from the top.'],
+      hints: ['Who names a high price would also buy at a lower one. So add up the bids from the top, step by step.'],
       working: [
         { title: 'Demand from the top', text: prices.map((p, i) => `₹ ${p}: ${upTo(i)}`).slice(0, at + 1).join('; ') + ' (lakh)' },
         { title: 'Test', text: `At ₹ ${prices[at - 1]} only ${upTo(at - 1)} lakh are wanted, at ₹ ${answer} it is ${upTo(at)} lakh, against ${offer} lakh on offer` },

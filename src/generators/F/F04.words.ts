@@ -162,11 +162,30 @@ const layers = classifyTemplate<Layer>({
   ],
 });
 
+const matchKinds = matchTemplate({
+  id: 'F04.match-kind-of-nbfc',
+  conceptId: 'c5',
+  difficulty: 'medium',
+  intro: 'Match each kind of non-banking financial company (NBFC) with its main business.',
+  heads: ['Kind of NBFC', 'Main business'],
+  hints: ['What is the money for: homes, roads, tiny loans, unpaid bills, or shares of sister companies? Or does no money pass at all?'],
+  pairs: [
+    ['Investment and credit company', 'General loans, or securities held for a return'],
+    ['Microfinance institution', 'Small loans without security to households with low incomes'],
+    ['Factor', 'Purchase and collection of the trade debts of firms'],
+    ['Core investment company', 'Shares of the companies of its own group'],
+    ['Infrastructure finance company', 'Long loans for roads, ports and power plants'],
+    ['Housing finance company', 'Loans to buy or to build homes'],
+    ['Account aggregator', 'Passing on financial data with the consent of the customer'],
+    ['Peer-to-peer platform', 'Bringing lenders and borrowers together, without lending itself'],
+  ],
+});
+
 const NBFC_SCENES: Scene[] = [
   { stem: 'A company puts up a board: “Finance company, registered with the RBI. Your deposit is guaranteed by the RBI.” What is wrong?', correct: 'The Reserve Bank guarantees no such deposit', wrong: [err('Nothing, as registration is a guarantee', 'Took registration for a guarantee.', 'The Reserve Bank takes no responsibility for repayment by an NBFC.', true), err('Finance companies never have to register', 'Ruled out registration.', 'A company with finance as its main business must be registered unless it is exempt.'), err('Only SEBI may guarantee such a deposit', 'Looked for another guarantor.', 'No regulator gives such a guarantee.')], why: 'Registration means that rules apply. It is no promise that the money comes back.' },
   { stem: 'Kamala wants an account for wages: money in at any time, out by cheque or card, with insurance up to a limit. Bank or NBFC?', correct: 'A bank, as all three need a bank', wrong: [err('An NBFC, as it pays a higher rate', 'Looked at the rate alone.', 'An NBFC offers no such account.', true), err('Either, as both are under the RBI', 'Took one regulator for one set of rights.', 'Banks and NBFCs have different permissions.'), err('An NBFC, as it also has cheque books', 'Gave the NBFC what only banks have.', 'An NBFC cannot issue cheques drawn on itself.')], why: 'Deposits on demand, cheques and deposit insurance all belong to banks.' },
   { stem: 'A company holds 70% of its assets, without intangibles, in loans, but only 30% of its income comes from them. The rest comes from its hotels. Is it an NBFC by the two tests?', correct: 'No, as the test of income is not met', wrong: [err('Yes, as the test of assets is met', 'Stopped after the first test.', 'Both shares must be above 50%.', true), err('Yes, as the average of both is 50%', 'Took an average.', 'The tests stand side by side. Nothing is averaged.'), err('No, as the test of assets is not met', 'Read 70% as too little.', '70% is above 50%. The income falls short.')], why: 'Both must be more than 50%: financial assets of total assets, and financial income of gross income.' },
-  { stem: 'A state bank lends to a finance company, which lends to rickshaw drivers. Why does the bank not lend to the drivers itself?', correct: 'The company knows and reaches them at less cost', wrong: [err('A bank is not allowed to lend to a driver', 'Invented a ban.', 'Banks may lend to small borrowers and are even asked to.', true), err('The company does not ask for repayment', 'Took the lender for a charity.', 'It has to repay the bank and asks for its money.'), err('The company may print money for its loans', 'Gave it the power of the central bank.', 'It lends what it has borrowed or what its owners paid in.')], why: 'Small finance companies often know one trade or place well. The bank provides cheap money, and the company the knowledge.' },
+  { stem: 'A large bank lends to a finance company, which lends to rickshaw drivers. Why does the bank not lend to the drivers itself?', correct: 'The company knows and reaches them at less cost', wrong: [err('A bank is not allowed to lend to a driver', 'Invented a ban.', 'Banks may lend to small borrowers and are even asked to.', true), err('The company does not ask for repayment', 'Took the lender for a charity.', 'It has to repay the bank and asks for its money.'), err('The company may print money for its loans', 'Gave it the power of the central bank.', 'It lends what it has borrowed or what its owners paid in.')], why: 'Small finance companies often know one trade or place well. The bank provides cheap money, and the company the knowledge.' },
   { stem: 'An NBFC has borrowed heavily from banks and mutual funds. Rumours spread, and nobody renews its loans. Why can this hurt banks as well?', correct: 'Banks have lent to it and may lose money', wrong: [err('Banks must pay its depositors by law', 'Invented a duty.', 'Banks do not stand behind the deposits of an NBFC.', true), err('Banks must take over all of its branches', 'Invented a duty.', 'No bank is bound to do so.'), err('It cannot, as an NBFC is not a bank', 'Saw no link between the two.', 'Loans and shared borrowers link them.')], why: 'The trouble of one lender spreads through loans among financial firms. For this reason large NBFCs meet stricter rules.' },
   { stem: 'A trader sells machines and lets buyers pay in 24 parts. Its loans to buyers are 35% of its assets and bring 20% of its income. What follows?', correct: 'It is a trader, and no NBFC by the two tests', wrong: [err('It is an NBFC, as it gives credit to buyers', 'Took any credit for finance business.', 'Credit is only a side of its trade here.', true), err('It is an NBFC, as 35% and 20% make 55%', 'Added the two shares.', 'Each share is held against 50% by itself.'), err('It is a bank, as buyers pay in parts', 'Took instalments for deposits.', 'The buyers repay a debt. They do not deposit money.')], why: 'Neither share is above 50%, so finance is not the principal business.' },
   { stem: 'An NBFC with public deposits offers Peter 11% on a deposit for five years. A sound bank offers 7%. What should Peter weigh up?', correct: 'More interest, but no insurance and more risk', wrong: [err('More interest, with the same insurance', 'Took the insurance as given.', 'Deposit insurance does not reach NBFCs.', true), err('Less interest, but more insurance', 'Turned both round.', '11% is more than 7%, and the insurance is with the bank.'), err('More interest, and repayment on demand', 'Took it for a demand deposit.', 'An NBFC takes deposits only for a fixed time.')], why: 'The extra rate is pay for extra risk. A rating and the limits set by the rules help to judge it, but give no guarantee.' },
@@ -295,6 +314,7 @@ export const wordTemplates: Template[] = [
   watchers,
   tools,
   layers,
+  matchKinds,
   matchActs,
   factTemplate({ id: 'F04.true-of-the-reserve-bank-at-work', conceptId: 'c3', difficulty: 'medium', about: 'the Reserve Bank and its tasks', facts: RBI_FACTS, hints: ['Who sets the target, who sets the rate, and who runs or watches what?'] }),
   statementsTemplate({ id: 'F04.three-statements-on-banks', conceptId: 'c4', difficulty: 'medium', about: 'banks and what they offer', facts: BANK_FACTS, hints: ['Think of what each product does on the first day and at the end.'] }),
