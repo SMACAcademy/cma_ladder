@@ -23,7 +23,7 @@ Order of work, not promised dates. A box is ticked when the work is on `main` an
 - [x] Paper 8 Cost Accounting: 23 topics, each with written questions for the Answer Desk
 - [x] Paper 12 Management Accounting: 24 topics, each with written questions for the Answer Desk
 - [x] Paper 6 Financial Accounting: 36 topics, each with written questions for the Answer Desk
-- [ ] Paper 11 Financial Management and Data Analytics
+- [x] Paper 11 Financial Management and Business Data Analytics: 40 topics, each with written questions for the Answer Desk
 - [x] Mock for an Intermediate paper: 15 multiple-choice questions, then five of seven written questions, in three hours
 
 ## Phase 4: Intermediate complete

@@ -38,7 +38,7 @@ We say what is not written yet, so you can plan around it. For those papers, use
 | Intermediate | 8 | Cost Accounting | **Complete**: 23 topics | 667 |
 | Intermediate | 9 | Operations Management and Strategic Management | Not written yet |  |
 | Intermediate | 10 | Corporate Accounting and Auditing | Not written yet |  |
-| Intermediate | 11 | Financial Management and Business Data Analytics | Not written yet |  |
+| Intermediate | 11 | Financial Management and Business Data Analytics | **Complete**: 40 topics | 903 |
 | Intermediate | 12 | Management Accounting | **Complete**: 24 topics | 547 |
 | Final | 13 | Corporate and Economic Laws | Not written yet |  |
 | Final | 14 | Strategic Financial Management | Not written yet |  |

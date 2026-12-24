@@ -1,5 +1,5 @@
 {
-  "generatedAt": "content-af1533c8662c",
+  "generatedAt": "content-f841e39135cf",
   "courses": [
     {
       "id": "P01",
@@ -14151,7 +14151,3894 @@
     {
       "id": "P11",
       "title": "Financial Management and Business Data Analytics",
-      "units": []
+      "units": [
+        {
+          "id": "P11-M1",
+          "title": "Fundamentals of financial management",
+          "topics": [
+            {
+              "id": "F01",
+              "title": "Financial management: goals, functions and the finance head",
+              "summary": "The three decisions of finance, wealth and how it is measured, profit against wealth as an aim, the functions of finance, agency and its costs, and the growing role of the chief financial officer in a changing world.",
+              "order": 1,
+              "levels": [
+                {
+                  "id": "F01.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: what finance is for"
+                },
+                {
+                  "id": "F01.L02",
+                  "kind": "cards",
+                  "title": "Cards: aims, functions, agency"
+                },
+                {
+                  "id": "F01.L03",
+                  "kind": "recognition",
+                  "title": "Which decision, whose work?"
+                },
+                {
+                  "id": "F01.L04",
+                  "kind": "practice",
+                  "title": "Wealth in figures"
+                },
+                {
+                  "id": "F01.L05",
+                  "kind": "guided",
+                  "title": "Profit against wealth"
+                },
+                {
+                  "id": "F01.L06",
+                  "kind": "medium",
+                  "title": "Agency"
+                },
+                {
+                  "id": "F01.L07",
+                  "kind": "medium",
+                  "title": "The finance head and the function"
+                },
+                {
+                  "id": "F01.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "F01.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "F01.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Three decisions, one aim"
+                },
+                {
+                  "id": "c2",
+                  "title": "What wealth means"
+                },
+                {
+                  "id": "c3",
+                  "title": "Profit against wealth"
+                },
+                {
+                  "id": "c4",
+                  "title": "Functions of finance"
+                },
+                {
+                  "id": "c5",
+                  "title": "Agency: whose interest?"
+                },
+                {
+                  "id": "c6",
+                  "title": "The head of finance"
+                },
+                {
+                  "id": "c7",
+                  "title": "A changing world"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 16,
+                "handwritten": 5,
+                "templates": 18
+              }
+            },
+            {
+              "id": "F02",
+              "title": "Time value of money, and growth rates",
+              "summary": "Money at different dates, beyond the level annuity: uneven, delayed and growing streams, repayment schedules and the balance of a loan, sinking funds with money in hand, effective and real rates, compound annual growth, the rules of 72 and 69, and rates found by interpolation.",
+              "order": 2,
+              "levels": [
+                {
+                  "id": "F02.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: streams that are not level"
+                },
+                {
+                  "id": "F02.L02",
+                  "kind": "cards",
+                  "title": "Cards: streams, loans and rates"
+                },
+                {
+                  "id": "F02.L03",
+                  "kind": "recognition",
+                  "title": "Which stream, which tool?"
+                },
+                {
+                  "id": "F02.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "F02.L05",
+                  "kind": "guided",
+                  "title": "Late starts and growing sums"
+                },
+                {
+                  "id": "F02.L06",
+                  "kind": "medium",
+                  "title": "Loans and savings"
+                },
+                {
+                  "id": "F02.L07",
+                  "kind": "medium",
+                  "title": "Rates and growth"
+                },
+                {
+                  "id": "F02.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "F02.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "F02.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "One date, one rate"
+                },
+                {
+                  "id": "c2",
+                  "title": "Uneven streams"
+                },
+                {
+                  "id": "c3",
+                  "title": "Payments that start late"
+                },
+                {
+                  "id": "c4",
+                  "title": "Inside a loan"
+                },
+                {
+                  "id": "c5",
+                  "title": "Payments that grow"
+                },
+                {
+                  "id": "c6",
+                  "title": "Saving towards a sum"
+                },
+                {
+                  "id": "c7",
+                  "title": "Growth rates"
+                },
+                {
+                  "id": "c8",
+                  "title": "Finding the time or the rate"
+                }
+              ],
+              "counts": {
+                "concepts": 8,
+                "cards": 18,
+                "handwritten": 5,
+                "templates": 27
+              }
+            },
+            {
+              "id": "F03",
+              "title": "Risk, return and the capital asset pricing model",
+              "summary": "Return for a period, expected return, variance and standard deviation for states or past years, the coefficient of variation, two-security portfolios with correlation, the mix of least risk, own and market risk, beta, the required return, alpha, and the two market lines.",
+              "order": 3,
+              "levels": [
+                {
+                  "id": "F03.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: return, risk and what the market pays for"
+                },
+                {
+                  "id": "F03.L02",
+                  "kind": "cards",
+                  "title": "Cards: risk and return"
+                },
+                {
+                  "id": "F03.L03",
+                  "kind": "recognition",
+                  "title": "Which risk, which measure?"
+                },
+                {
+                  "id": "F03.L04",
+                  "kind": "practice",
+                  "title": "Return and spread"
+                },
+                {
+                  "id": "F03.L05",
+                  "kind": "guided",
+                  "title": "Two securities together"
+                },
+                {
+                  "id": "F03.L06",
+                  "kind": "medium",
+                  "title": "Mixes and spreading"
+                },
+                {
+                  "id": "F03.L07",
+                  "kind": "medium",
+                  "title": "Beta and the required return"
+                },
+                {
+                  "id": "F03.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "F03.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "F03.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "The return of a period"
+                },
+                {
+                  "id": "c2",
+                  "title": "Expected return and spread"
+                },
+                {
+                  "id": "c3",
+                  "title": "Two securities together"
+                },
+                {
+                  "id": "c4",
+                  "title": "The mix with the least risk"
+                },
+                {
+                  "id": "c5",
+                  "title": "Two kinds of risk"
+                },
+                {
+                  "id": "c6",
+                  "title": "Beta"
+                },
+                {
+                  "id": "c7",
+                  "title": "The return that risk calls for"
+                },
+                {
+                  "id": "c8",
+                  "title": "Efficient portfolios and two lines"
+                }
+              ],
+              "counts": {
+                "concepts": 8,
+                "cards": 18,
+                "handwritten": 5,
+                "templates": 37
+              }
+            }
+          ]
+        },
+        {
+          "id": "P11-M2",
+          "title": "Institutions and instruments in financial markets",
+          "topics": [
+            {
+              "id": "F04",
+              "title": "Reserve Bank, banks, NBFCs, insurers and pension funds",
+              "summary": "What stands between savers and borrowers: how the Reserve Bank steers money, what banks and NBFCs may do, how insurers share losses, how pension plans differ, and which regulator watches whom.",
+              "order": 1,
+              "levels": [
+                {
+                  "id": "F04.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: the great houses of finance"
+                },
+                {
+                  "id": "F04.L02",
+                  "kind": "cards",
+                  "title": "Cards: RBI, banks, NBFCs, insurers, pensions"
+                },
+                {
+                  "id": "F04.L03",
+                  "kind": "recognition",
+                  "title": "Who does what, and who watches?"
+                },
+                {
+                  "id": "F04.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "F04.L05",
+                  "kind": "guided",
+                  "title": "The band and the ratios"
+                },
+                {
+                  "id": "F04.L06",
+                  "kind": "medium",
+                  "title": "Banks and NBFCs"
+                },
+                {
+                  "id": "F04.L07",
+                  "kind": "medium",
+                  "title": "Insurers and pension funds"
+                },
+                {
+                  "id": "F04.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "F04.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "F04.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Between savers and borrowers"
+                },
+                {
+                  "id": "c2",
+                  "title": "How the RBI steers money"
+                },
+                {
+                  "id": "c3",
+                  "title": "The Reserve Bank at work"
+                },
+                {
+                  "id": "c4",
+                  "title": "Banks and their products"
+                },
+                {
+                  "id": "c5",
+                  "title": "NBFCs"
+                },
+                {
+                  "id": "c6",
+                  "title": "Insurers"
+                },
+                {
+                  "id": "c7",
+                  "title": "Pension funds"
+                },
+                {
+                  "id": "c8",
+                  "title": "Who watches whom"
+                }
+              ],
+              "counts": {
+                "concepts": 8,
+                "cards": 17,
+                "handwritten": 5,
+                "templates": 24
+              }
+            },
+            {
+              "id": "F05",
+              "title": "Alternative investment funds, and the rules of SEBI",
+              "summary": "Private pools of money: their three categories and conditions, angel, venture capital, private equity and hedge funds, how gains are shared with the manager, and the aims, powers and main regulations of SEBI.",
+              "order": 2,
+              "levels": [
+                {
+                  "id": "F05.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: private pools and their regulator"
+                },
+                {
+                  "id": "F05.L02",
+                  "kind": "cards",
+                  "title": "Cards: funds, rules, SEBI"
+                },
+                {
+                  "id": "F05.L03",
+                  "kind": "recognition",
+                  "title": "Which category, which power?"
+                },
+                {
+                  "id": "F05.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "F05.L05",
+                  "kind": "guided",
+                  "title": "Conditions for a fund"
+                },
+                {
+                  "id": "F05.L06",
+                  "kind": "medium",
+                  "title": "Which fund, which strategy?"
+                },
+                {
+                  "id": "F05.L07",
+                  "kind": "medium",
+                  "title": "SEBI and its rules"
+                },
+                {
+                  "id": "F05.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "F05.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "F05.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "A private pool of money"
+                },
+                {
+                  "id": "c2",
+                  "title": "Three categories"
+                },
+                {
+                  "id": "c3",
+                  "title": "Conditions for a fund"
+                },
+                {
+                  "id": "c4",
+                  "title": "Angel, venture, private equity"
+                },
+                {
+                  "id": "c5",
+                  "title": "Hedge funds"
+                },
+                {
+                  "id": "c6",
+                  "title": "Fees, hurdle and carry"
+                },
+                {
+                  "id": "c7",
+                  "title": "SEBI: aims and powers"
+                },
+                {
+                  "id": "c8",
+                  "title": "Which rules for what?"
+                }
+              ],
+              "counts": {
+                "concepts": 8,
+                "cards": 18,
+                "handwritten": 5,
+                "templates": 22
+              }
+            },
+            {
+              "id": "F06",
+              "title": "Capital market: instruments and ways to issue them",
+              "summary": "The primary and the secondary market, shares, bonds and convertibles, price and yield, the ways to bring out an issue, book building and the green shoe option, and money raised abroad.",
+              "order": 3,
+              "levels": [
+                {
+                  "id": "F06.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: from issue to trading"
+                },
+                {
+                  "id": "F06.L02",
+                  "kind": "cards",
+                  "title": "Cards: securities and issues"
+                },
+                {
+                  "id": "F06.L03",
+                  "kind": "recognition",
+                  "title": "Name the market, the security, the way"
+                },
+                {
+                  "id": "F06.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "F06.L05",
+                  "kind": "guided",
+                  "title": "Bonds, conversion and rights"
+                },
+                {
+                  "id": "F06.L06",
+                  "kind": "medium",
+                  "title": "Book building and price support"
+                },
+                {
+                  "id": "F06.L07",
+                  "kind": "medium",
+                  "title": "Bonds and money from abroad"
+                },
+                {
+                  "id": "F06.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "F06.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "F06.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Primary and secondary market"
+                },
+                {
+                  "id": "c2",
+                  "title": "Shares, debt and mixtures"
+                },
+                {
+                  "id": "c3",
+                  "title": "Price and yield of a bond"
+                },
+                {
+                  "id": "c4",
+                  "title": "Ways to bring out an issue"
+                },
+                {
+                  "id": "c5",
+                  "title": "Book building"
+                },
+                {
+                  "id": "c6",
+                  "title": "Green shoe option"
+                },
+                {
+                  "id": "c7",
+                  "title": "Money from abroad"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 18,
+                "handwritten": 5,
+                "templates": 22
+              }
+            },
+            {
+              "id": "F07",
+              "title": "Trading, depositories, insider trading and credit rating",
+              "summary": "What happens after a trade: clearing, netting and settlement at T+1; demat accounts and who owns the shares in them; what insider trading is and how it is held back; what a credit rating says and what it does not.",
+              "order": 4,
+              "levels": [
+                {
+                  "id": "F07.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: after the click on “buy”"
+                },
+                {
+                  "id": "F07.L02",
+                  "kind": "cards",
+                  "title": "Cards: settlement, demat, insiders, ratings"
+                },
+                {
+                  "id": "F07.L03",
+                  "kind": "recognition",
+                  "title": "Who, what, which symbol?"
+                },
+                {
+                  "id": "F07.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "F07.L05",
+                  "kind": "guided",
+                  "title": "Clearing and demat"
+                },
+                {
+                  "id": "F07.L06",
+                  "kind": "medium",
+                  "title": "Inside information"
+                },
+                {
+                  "id": "F07.L07",
+                  "kind": "medium",
+                  "title": "Ratings"
+                },
+                {
+                  "id": "F07.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "F07.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "F07.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "From the trade to settlement"
+                },
+                {
+                  "id": "c2",
+                  "title": "Clearing: netting and guarantee"
+                },
+                {
+                  "id": "c3",
+                  "title": "Demat and remat"
+                },
+                {
+                  "id": "c4",
+                  "title": "Depository, participant, owner"
+                },
+                {
+                  "id": "c5",
+                  "title": "What is insider trading?"
+                },
+                {
+                  "id": "c6",
+                  "title": "Safeguards and penalties"
+                },
+                {
+                  "id": "c7",
+                  "title": "Credit rating and its symbols"
+                },
+                {
+                  "id": "c8",
+                  "title": "Use and limits of ratings"
+                }
+              ],
+              "counts": {
+                "concepts": 8,
+                "cards": 19,
+                "handwritten": 5,
+                "templates": 20
+              }
+            },
+            {
+              "id": "F08",
+              "title": "Money market and its instruments",
+              "summary": "Funds for up to one year: call, notice and term money, treasury bills, commercial paper, certificates of deposit, repo, trade bills and Government securities, with prices and yields by the day.",
+              "order": 5,
+              "levels": [
+                {
+                  "id": "F08.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: money for a night, money for a year"
+                },
+                {
+                  "id": "F08.L02",
+                  "kind": "cards",
+                  "title": "Cards: papers and rates"
+                },
+                {
+                  "id": "F08.L03",
+                  "kind": "recognition",
+                  "title": "Name the instrument"
+                },
+                {
+                  "id": "F08.L04",
+                  "kind": "practice",
+                  "title": "Counting days"
+                },
+                {
+                  "id": "F08.L05",
+                  "kind": "guided",
+                  "title": "Prices and discounts"
+                },
+                {
+                  "id": "F08.L06",
+                  "kind": "medium",
+                  "title": "Who may do what?"
+                },
+                {
+                  "id": "F08.L07",
+                  "kind": "medium",
+                  "title": "Repo and spare cash"
+                },
+                {
+                  "id": "F08.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "F08.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "F08.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "What the money market is"
+                },
+                {
+                  "id": "c2",
+                  "title": "Call, notice and term money"
+                },
+                {
+                  "id": "c3",
+                  "title": "Treasury bills"
+                },
+                {
+                  "id": "c4",
+                  "title": "Commercial paper"
+                },
+                {
+                  "id": "c5",
+                  "title": "Certificates of deposit"
+                },
+                {
+                  "id": "c6",
+                  "title": "Repo and reverse repo"
+                },
+                {
+                  "id": "c7",
+                  "title": "Bills and promissory notes"
+                },
+                {
+                  "id": "c8",
+                  "title": "Government securities"
+                }
+              ],
+              "counts": {
+                "concepts": 8,
+                "cards": 19,
+                "handwritten": 5,
+                "templates": 21
+              }
+            }
+          ]
+        },
+        {
+          "id": "P11-M3",
+          "title": "Tools for financial analyses",
+          "topics": [
+            {
+              "id": "F09",
+              "title": "Comparative and common-size statements, and trends",
+              "summary": "How to read accounts across the years and down one statement: comparative statements with changes in rupees and in percent, common-size income statements and balance sheets, trend percentages with a base year and a change of base, how the tools are read together, and the cautions on prices, odd base years, changed policies and small figures.",
+              "order": 1,
+              "levels": [
+                {
+                  "id": "F09.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: a figure needs a neighbour"
+                },
+                {
+                  "id": "F09.L02",
+                  "kind": "cards",
+                  "title": "Cards: bases and formulas"
+                },
+                {
+                  "id": "F09.L03",
+                  "kind": "recognition",
+                  "title": "Which tool, which base?"
+                },
+                {
+                  "id": "F09.L04",
+                  "kind": "practice",
+                  "title": "One step"
+                },
+                {
+                  "id": "F09.L05",
+                  "kind": "guided",
+                  "title": "Changes and shares"
+                },
+                {
+                  "id": "F09.L06",
+                  "kind": "medium",
+                  "title": "Trends"
+                },
+                {
+                  "id": "F09.L07",
+                  "kind": "medium",
+                  "title": "Reading the statements"
+                },
+                {
+                  "id": "F09.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "F09.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "F09.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Across the years, or down the page"
+                },
+                {
+                  "id": "c2",
+                  "title": "Comparative statements"
+                },
+                {
+                  "id": "c3",
+                  "title": "Common-size income statement"
+                },
+                {
+                  "id": "c4",
+                  "title": "Common-size balance sheet"
+                },
+                {
+                  "id": "c5",
+                  "title": "Trend percentages"
+                },
+                {
+                  "id": "c6",
+                  "title": "Reading the tools together"
+                },
+                {
+                  "id": "c7",
+                  "title": "Cautions"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 16,
+                "handwritten": 5,
+                "templates": 23
+              }
+            },
+            {
+              "id": "F10",
+              "title": "Ratios: meaning, working and reading",
+              "summary": "The five families of ratios with the exact figures each one uses, what a single deal does to the current ratio above, at and below 1, solvency and cover, turnover and days, margins and returns, the ratios of a share, and how to read several ratios together with a cause and a caution.",
+              "order": 2,
+              "levels": [
+                {
+                  "id": "F10.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: one firm, fifteen ratios"
+                },
+                {
+                  "id": "F10.L02",
+                  "kind": "cards",
+                  "title": "Cards: which figure goes where"
+                },
+                {
+                  "id": "F10.L03",
+                  "kind": "recognition",
+                  "title": "Know the families"
+                },
+                {
+                  "id": "F10.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "F10.L05",
+                  "kind": "guided",
+                  "title": "Liquidity and what moves it"
+                },
+                {
+                  "id": "F10.L06",
+                  "kind": "medium",
+                  "title": "Speed, cover and returns"
+                },
+                {
+                  "id": "F10.L07",
+                  "kind": "medium",
+                  "title": "Find the cause"
+                },
+                {
+                  "id": "F10.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "F10.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "F10.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "What a ratio is for"
+                },
+                {
+                  "id": "c2",
+                  "title": "Short-term solvency"
+                },
+                {
+                  "id": "c3",
+                  "title": "What one deal does to a ratio"
+                },
+                {
+                  "id": "c4",
+                  "title": "Long-term solvency and cover"
+                },
+                {
+                  "id": "c5",
+                  "title": "Activity: turnover and days"
+                },
+                {
+                  "id": "c6",
+                  "title": "Margins and returns"
+                },
+                {
+                  "id": "c7",
+                  "title": "Ratios of one share"
+                },
+                {
+                  "id": "c8",
+                  "title": "Reading ratios together"
+                }
+              ],
+              "counts": {
+                "concepts": 8,
+                "cards": 16,
+                "handwritten": 5,
+                "templates": 28
+              }
+            },
+            {
+              "id": "F11",
+              "title": "Statements built from ratios",
+              "summary": "Working back from ratios to the figures behind them: sales and cost from a margin, stock, debtors and creditors from their speed, current items from the current and quick ratios, long-term funds and debt from their parts, the figure that is left for the end, and the test that shows whether the finished balance sheet is right.",
+              "order": 3,
+              "levels": [
+                {
+                  "id": "F11.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: from eight facts to a balance sheet"
+                },
+                {
+                  "id": "F11.L02",
+                  "kind": "cards",
+                  "title": "Cards: roads from ratio to figure"
+                },
+                {
+                  "id": "F11.L03",
+                  "kind": "recognition",
+                  "title": "Which figure does it open?"
+                },
+                {
+                  "id": "F11.L04",
+                  "kind": "practice",
+                  "title": "One step back"
+                },
+                {
+                  "id": "F11.L05",
+                  "kind": "guided",
+                  "title": "Working capital and stock"
+                },
+                {
+                  "id": "F11.L06",
+                  "kind": "medium",
+                  "title": "Two or three steps back"
+                },
+                {
+                  "id": "F11.L07",
+                  "kind": "medium",
+                  "title": "Order, assumptions and tests"
+                },
+                {
+                  "id": "F11.L08",
+                  "kind": "complex",
+                  "title": "Long chains"
+                },
+                {
+                  "id": "F11.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "F11.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "The order of working"
+                },
+                {
+                  "id": "c2",
+                  "title": "Sales, cost and profit"
+                },
+                {
+                  "id": "c3",
+                  "title": "Stock, debtors and creditors from speed"
+                },
+                {
+                  "id": "c4",
+                  "title": "Current items from two ratios"
+                },
+                {
+                  "id": "c5",
+                  "title": "Long-term funds"
+                },
+                {
+                  "id": "c6",
+                  "title": "Fixed assets and the last figure"
+                },
+                {
+                  "id": "c7",
+                  "title": "Assumptions and tests"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 15,
+                "handwritten": 5,
+                "templates": 23
+              }
+            },
+            {
+              "id": "F12",
+              "title": "Financial scores: Altman, Beneish and Piotroski",
+              "summary": "Three scores that join ratios into one figure: Altman’s Z-score in its three versions with weights and zones, Beneish’s M-score with its eight figures and the direction of its cut-off, Piotroski’s F-score with its nine points, which firms each of them fits, and how far a score may be trusted.",
+              "order": 4,
+              "levels": [
+                {
+                  "id": "F12.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: many ratios, one question"
+                },
+                {
+                  "id": "F12.L02",
+                  "kind": "cards",
+                  "title": "Cards: weights, limits and signs"
+                },
+                {
+                  "id": "F12.L03",
+                  "kind": "recognition",
+                  "title": "Which score, which sign?"
+                },
+                {
+                  "id": "F12.L04",
+                  "kind": "practice",
+                  "title": "One step"
+                },
+                {
+                  "id": "F12.L05",
+                  "kind": "guided",
+                  "title": "Z-score, step by step"
+                },
+                {
+                  "id": "F12.L06",
+                  "kind": "medium",
+                  "title": "Versions and zones"
+                },
+                {
+                  "id": "F12.L07",
+                  "kind": "medium",
+                  "title": "Beneish and Piotroski"
+                },
+                {
+                  "id": "F12.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "F12.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "F12.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Why ratios are joined into a score"
+                },
+                {
+                  "id": "c2",
+                  "title": "Altman’s original Z-score"
+                },
+                {
+                  "id": "c3",
+                  "title": "The two later versions"
+                },
+                {
+                  "id": "c4",
+                  "title": "Zones and their limits"
+                },
+                {
+                  "id": "c5",
+                  "title": "The eight figures of Beneish"
+                },
+                {
+                  "id": "c6",
+                  "title": "The M-score and its cut-off"
+                },
+                {
+                  "id": "c7",
+                  "title": "Piotroski’s nine points"
+                },
+                {
+                  "id": "c8",
+                  "title": "How far to trust a score"
+                }
+              ],
+              "counts": {
+                "concepts": 8,
+                "cards": 16,
+                "handwritten": 5,
+                "templates": 23
+              }
+            },
+            {
+              "id": "F13",
+              "title": "Fund flow statement",
+              "summary": "What funds are and when they flow, the schedule of changes in working capital, funds from operations, the two accepted ways to treat provisions for tax and dividend, purchases and depreciation hidden in the asset accounts, the statement of sources and applications, and how it differs in use from a cash flow statement.",
+              "order": 5,
+              "levels": [
+                {
+                  "id": "F13.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: what paid for what?"
+                },
+                {
+                  "id": "F13.L02",
+                  "kind": "cards",
+                  "title": "Cards: flow, signs and treatments"
+                },
+                {
+                  "id": "F13.L03",
+                  "kind": "recognition",
+                  "title": "Flow or no flow"
+                },
+                {
+                  "id": "F13.L04",
+                  "kind": "practice",
+                  "title": "Single figures"
+                },
+                {
+                  "id": "F13.L05",
+                  "kind": "guided",
+                  "title": "Building funds from operations"
+                },
+                {
+                  "id": "F13.L06",
+                  "kind": "medium",
+                  "title": "Tax, dividend and hidden figures"
+                },
+                {
+                  "id": "F13.L07",
+                  "kind": "medium",
+                  "title": "Deals, statement and cash"
+                },
+                {
+                  "id": "F13.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "F13.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "F13.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Funds: flow or no flow"
+                },
+                {
+                  "id": "c2",
+                  "title": "Schedule of working capital"
+                },
+                {
+                  "id": "c3",
+                  "title": "Funds from operations"
+                },
+                {
+                  "id": "c4",
+                  "title": "Tax and dividend: current or not"
+                },
+                {
+                  "id": "c5",
+                  "title": "Figures hidden in accounts"
+                },
+                {
+                  "id": "c6",
+                  "title": "The fund flow statement"
+                },
+                {
+                  "id": "c7",
+                  "title": "Beside the cash flow statement"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 16,
+                "handwritten": 5,
+                "templates": 20
+              }
+            },
+            {
+              "id": "F14",
+              "title": "Cash flow statement and its analysis",
+              "summary": "The cash flow statement under AS 3: the three groups, the direct and the indirect method, tax, plant and shares with the adjustments that questions ask for, the places of interest and dividends for a trading company and for a finance company, how Ind AS 7 differs, and what free cash flow, cash ratios and the pattern of the flows tell about a company.",
+              "order": 6,
+              "levels": [
+                {
+                  "id": "F14.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: where did the cash go?"
+                },
+                {
+                  "id": "F14.L02",
+                  "kind": "cards",
+                  "title": "Cards: groups, signs and measures"
+                },
+                {
+                  "id": "F14.L03",
+                  "kind": "recognition",
+                  "title": "Sort the flows"
+                },
+                {
+                  "id": "F14.L04",
+                  "kind": "practice",
+                  "title": "Single figures"
+                },
+                {
+                  "id": "F14.L05",
+                  "kind": "guided",
+                  "title": "From profit to cash"
+                },
+                {
+                  "id": "F14.L06",
+                  "kind": "medium",
+                  "title": "Direct method and investing"
+                },
+                {
+                  "id": "F14.L07",
+                  "kind": "medium",
+                  "title": "What the flows tell"
+                },
+                {
+                  "id": "F14.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "F14.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "F14.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Cash and the three groups"
+                },
+                {
+                  "id": "c2",
+                  "title": "Interest, dividends and tax"
+                },
+                {
+                  "id": "c3",
+                  "title": "The indirect method"
+                },
+                {
+                  "id": "c4",
+                  "title": "The direct method"
+                },
+                {
+                  "id": "c5",
+                  "title": "Investing: plant and deals without cash"
+                },
+                {
+                  "id": "c6",
+                  "title": "Financing flows"
+                },
+                {
+                  "id": "c7",
+                  "title": "Reading the statement"
+                },
+                {
+                  "id": "c8",
+                  "title": "AS 3 and Ind AS 7"
+                }
+              ],
+              "counts": {
+                "concepts": 8,
+                "cards": 17,
+                "handwritten": 5,
+                "templates": 24
+              }
+            }
+          ]
+        },
+        {
+          "id": "P11-M4",
+          "title": "Sources of finance and cost of capital",
+          "topics": [
+            {
+              "id": "F15",
+              "title": "Sources of finance, and money for a start-up",
+              "summary": "Long-term and short-term sources and how to match them with the need, leases, cash out of receivables, money from abroad, and how a start-up is funded stage by stage: angels, venture capital, registered funds, and what crowdfunding may do in India.",
+              "order": 1,
+              "levels": [
+                {
+                  "id": "F15.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: where does the money come from?"
+                },
+                {
+                  "id": "F15.L02",
+                  "kind": "cards",
+                  "title": "Cards: sources, funds and start-ups"
+                },
+                {
+                  "id": "F15.L03",
+                  "kind": "recognition",
+                  "title": "Shares, loans and leases"
+                },
+                {
+                  "id": "F15.L04",
+                  "kind": "practice",
+                  "title": "Short-term funds, funds from abroad and start-ups"
+                },
+                {
+                  "id": "F15.L05",
+                  "kind": "guided",
+                  "title": "Cash out of receivables, and first figures"
+                },
+                {
+                  "id": "F15.L06",
+                  "kind": "medium",
+                  "title": "Rules, platforms and sources from abroad"
+                },
+                {
+                  "id": "F15.L07",
+                  "kind": "medium",
+                  "title": "Choose the right source"
+                },
+                {
+                  "id": "F15.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "F15.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "F15.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Match the money to the need"
+                },
+                {
+                  "id": "c2",
+                  "title": "Shares and kept profit"
+                },
+                {
+                  "id": "c3",
+                  "title": "Loans, debentures and leases"
+                },
+                {
+                  "id": "c4",
+                  "title": "Short-term sources"
+                },
+                {
+                  "id": "c5",
+                  "title": "Cash out of receivables"
+                },
+                {
+                  "id": "c6",
+                  "title": "Money from abroad"
+                },
+                {
+                  "id": "c7",
+                  "title": "Stages of a start-up"
+                },
+                {
+                  "id": "c8",
+                  "title": "Funds and crowdfunding in India"
+                }
+              ],
+              "counts": {
+                "concepts": 8,
+                "cards": 20,
+                "handwritten": 5,
+                "templates": 20
+              }
+            },
+            {
+              "id": "F16",
+              "title": "Cost of debt, preference shares, equity and retained earnings",
+              "summary": "What each source of funds costs a company: debentures kept for ever and debentures repaid, by the short formula and by yield, before and after tax; preference shares; equity by dividends, growth, earnings and the asset pricing model; and retained earnings, with or without the taxes and brokerage of shareholders.",
+              "order": 2,
+              "levels": [
+                {
+                  "id": "F16.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: what does each rupee cost?"
+                },
+                {
+                  "id": "F16.L02",
+                  "kind": "cards",
+                  "title": "Cards: debt, preference shares and equity"
+                },
+                {
+                  "id": "F16.L03",
+                  "kind": "recognition",
+                  "title": "What moves a cost?"
+                },
+                {
+                  "id": "F16.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "F16.L05",
+                  "kind": "guided",
+                  "title": "Old debt, and money to be repaid"
+                },
+                {
+                  "id": "F16.L06",
+                  "kind": "medium",
+                  "title": "Equity and retained earnings"
+                },
+                {
+                  "id": "F16.L07",
+                  "kind": "medium",
+                  "title": "By yield, and with tax on the gap"
+                },
+                {
+                  "id": "F16.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "F16.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "F16.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "What a cost of capital is"
+                },
+                {
+                  "id": "c2",
+                  "title": "Debt that is never repaid"
+                },
+                {
+                  "id": "c3",
+                  "title": "Debt to be repaid: the short formula"
+                },
+                {
+                  "id": "c4",
+                  "title": "Cost by yield"
+                },
+                {
+                  "id": "c5",
+                  "title": "Preference shares"
+                },
+                {
+                  "id": "c6",
+                  "title": "Equity by dividends or earnings"
+                },
+                {
+                  "id": "c7",
+                  "title": "Equity by the asset pricing model"
+                },
+                {
+                  "id": "c8",
+                  "title": "Retained earnings"
+                }
+              ],
+              "counts": {
+                "concepts": 8,
+                "cards": 20,
+                "handwritten": 5,
+                "templates": 21
+              }
+            },
+            {
+              "id": "F17",
+              "title": "Weighted average and marginal cost of capital",
+              "summary": "Bringing the costs of all sources into one rate: weights at book, market and target values, the split of the market value of equity between capital and reserves, the marginal cost of new money and its break points, and the projects for which the average is, or is not, the right hurdle.",
+              "order": 3,
+              "levels": [
+                {
+                  "id": "F17.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: one rate for the whole company"
+                },
+                {
+                  "id": "F17.L02",
+                  "kind": "cards",
+                  "title": "Cards: weights, averages and break points"
+                },
+                {
+                  "id": "F17.L03",
+                  "kind": "recognition",
+                  "title": "Which weights, which cost?"
+                },
+                {
+                  "id": "F17.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "F17.L05",
+                  "kind": "guided",
+                  "title": "Tax, and the split of equity"
+                },
+                {
+                  "id": "F17.L06",
+                  "kind": "medium",
+                  "title": "Moves, mixes and weights"
+                },
+                {
+                  "id": "F17.L07",
+                  "kind": "medium",
+                  "title": "Past the break points"
+                },
+                {
+                  "id": "F17.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "F17.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "F17.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "The overall cost is an average"
+                },
+                {
+                  "id": "c2",
+                  "title": "Weights at book values"
+                },
+                {
+                  "id": "c3",
+                  "title": "Weights at market values"
+                },
+                {
+                  "id": "c4",
+                  "title": "Choosing the weights"
+                },
+                {
+                  "id": "c5",
+                  "title": "Marginal cost of capital"
+                },
+                {
+                  "id": "c6",
+                  "title": "Break points"
+                },
+                {
+                  "id": "c7",
+                  "title": "Using the average, and what moves it"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 14,
+                "handwritten": 5,
+                "templates": 20
+              }
+            }
+          ]
+        },
+        {
+          "id": "P11-M5",
+          "title": "Capital budgeting",
+          "topics": [
+            {
+              "id": "F18",
+              "title": "Capital budgeting: the process and the cash flows",
+              "summary": "What capital budgeting decides and how a proposal moves from idea to follow-up. Which cash flows belong to a project, the outlay at the start, yearly cash after tax, the flows of the last year, tax depreciation on a block of assets, and the replacement of an old asset.",
+              "order": 1,
+              "levels": [
+                {
+                  "id": "F18.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: a project from file to cash flows"
+                },
+                {
+                  "id": "F18.L02",
+                  "kind": "cards",
+                  "title": "Cards: steps, relevant flows and tax"
+                },
+                {
+                  "id": "F18.L03",
+                  "kind": "recognition",
+                  "title": "Does it belong to the project?"
+                },
+                {
+                  "id": "F18.L04",
+                  "kind": "practice",
+                  "title": "Start, middle and end"
+                },
+                {
+                  "id": "F18.L05",
+                  "kind": "guided",
+                  "title": "Tax, interest and depreciation"
+                },
+                {
+                  "id": "F18.L06",
+                  "kind": "medium",
+                  "title": "Relevant flows and working capital"
+                },
+                {
+                  "id": "F18.L07",
+                  "kind": "medium",
+                  "title": "Blocks and replacements"
+                },
+                {
+                  "id": "F18.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "F18.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "F18.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "What capital budgeting decides"
+                },
+                {
+                  "id": "c2",
+                  "title": "The steps from idea to follow-up"
+                },
+                {
+                  "id": "c3",
+                  "title": "Which flows belong to a project"
+                },
+                {
+                  "id": "c4",
+                  "title": "Cash at the start"
+                },
+                {
+                  "id": "c5",
+                  "title": "Yearly cash after tax"
+                },
+                {
+                  "id": "c6",
+                  "title": "Cash at the end"
+                },
+                {
+                  "id": "c7",
+                  "title": "Tax depreciation on a block"
+                },
+                {
+                  "id": "c8",
+                  "title": "Replacing an old asset"
+                }
+              ],
+              "counts": {
+                "concepts": 8,
+                "cards": 20,
+                "handwritten": 5,
+                "templates": 25
+              }
+            },
+            {
+              "id": "F19",
+              "title": "Payback and accounting rate of return",
+              "summary": "The two measures that do not discount. Payback with equal and with uneven inflows, its reciprocal, and the cash that comes after it. The accounting rate of return on the initial and on the average investment, with its bases stated, and what each measure can and cannot tell.",
+              "order": 2,
+              "levels": [
+                {
+                  "id": "F19.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: money back, and profit on the money"
+                },
+                {
+                  "id": "F19.L02",
+                  "kind": "cards",
+                  "title": "Cards: payback, reciprocal and ARR"
+                },
+                {
+                  "id": "F19.L03",
+                  "kind": "recognition",
+                  "title": "Which measure, and what moves it?"
+                },
+                {
+                  "id": "F19.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "F19.L05",
+                  "kind": "guided",
+                  "title": "Later cash and the average investment"
+                },
+                {
+                  "id": "F19.L06",
+                  "kind": "medium",
+                  "title": "Reading payback"
+                },
+                {
+                  "id": "F19.L07",
+                  "kind": "medium",
+                  "title": "Reading the accounting rate"
+                },
+                {
+                  "id": "F19.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "F19.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "F19.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Payback with equal inflows"
+                },
+                {
+                  "id": "c2",
+                  "title": "Payback with uneven inflows"
+                },
+                {
+                  "id": "c3",
+                  "title": "The payback reciprocal"
+                },
+                {
+                  "id": "c4",
+                  "title": "What payback shows and misses"
+                },
+                {
+                  "id": "c5",
+                  "title": "Average yearly profit"
+                },
+                {
+                  "id": "c6",
+                  "title": "The base: first or average investment"
+                },
+                {
+                  "id": "c7",
+                  "title": "Judging by the accounting rate"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 17,
+                "handwritten": 5,
+                "templates": 22
+              }
+            },
+            {
+              "id": "F20",
+              "title": "NPV, IRR, profitability index and discounted payback",
+              "summary": "Bringing the cash of a project back to today: net present value, the profitability index, the internal rate of return by annuity factor and by interpolation, discounted payback, and the modified measures that state what the inflows earn when they are reinvested.",
+              "order": 3,
+              "levels": [
+                {
+                  "id": "F20.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: what is the project worth today?"
+                },
+                {
+                  "id": "F20.L02",
+                  "kind": "cards",
+                  "title": "Cards: NPV, index, IRR and payback"
+                },
+                {
+                  "id": "F20.L03",
+                  "kind": "recognition",
+                  "title": "What does the figure say?"
+                },
+                {
+                  "id": "F20.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "F20.L05",
+                  "kind": "guided",
+                  "title": "End values, index and discounted payback"
+                },
+                {
+                  "id": "F20.L06",
+                  "kind": "medium",
+                  "title": "Finding and reading the IRR"
+                },
+                {
+                  "id": "F20.L07",
+                  "kind": "medium",
+                  "title": "Reinvested inflows"
+                },
+                {
+                  "id": "F20.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "F20.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "F20.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Discounting at the required rate"
+                },
+                {
+                  "id": "c2",
+                  "title": "Net present value"
+                },
+                {
+                  "id": "c3",
+                  "title": "Profitability index"
+                },
+                {
+                  "id": "c4",
+                  "title": "Finding the internal rate of return"
+                },
+                {
+                  "id": "c5",
+                  "title": "Reading the measures together"
+                },
+                {
+                  "id": "c6",
+                  "title": "Discounted payback"
+                },
+                {
+                  "id": "c7",
+                  "title": "Modified IRR and modified NPV"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 18,
+                "handwritten": 5,
+                "templates": 23
+              }
+            },
+            {
+              "id": "F21",
+              "title": "Choosing projects: conflicts, rationing, lives and hurdle rates",
+              "summary": "What to do when projects compete. Why NPV and IRR may rank rivals differently, and which to follow. How to spend a short budget on divisible and on whole projects, how to compare machines with different lives, why each division needs a hurdle rate for its own risk, and how adjusted present value brings in the effects of financing.",
+              "order": 4,
+              "levels": [
+                {
+                  "id": "F21.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: when projects compete"
+                },
+                {
+                  "id": "F21.L02",
+                  "kind": "cards",
+                  "title": "Cards: rivals, short money and unequal lives"
+                },
+                {
+                  "id": "F21.L03",
+                  "kind": "recognition",
+                  "title": "What causes it, and which tool fits?"
+                },
+                {
+                  "id": "F21.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "F21.L05",
+                  "kind": "guided",
+                  "title": "Short budgets"
+                },
+                {
+                  "id": "F21.L06",
+                  "kind": "medium",
+                  "title": "Rivals and hurdle rates"
+                },
+                {
+                  "id": "F21.L07",
+                  "kind": "medium",
+                  "title": "Unequal lives, and tax saved on a loan"
+                },
+                {
+                  "id": "F21.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "F21.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "F21.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Why NPV and IRR can disagree"
+                },
+                {
+                  "id": "c2",
+                  "title": "Choosing between rivals"
+                },
+                {
+                  "id": "c3",
+                  "title": "Short budget, divisible projects"
+                },
+                {
+                  "id": "c4",
+                  "title": "Short budget, whole projects"
+                },
+                {
+                  "id": "c5",
+                  "title": "Unequal lives: equivalent annual value"
+                },
+                {
+                  "id": "c6",
+                  "title": "Unequal lives: common life"
+                },
+                {
+                  "id": "c7",
+                  "title": "Hurdle rates for different risks"
+                },
+                {
+                  "id": "c8",
+                  "title": "Adjusted present value"
+                }
+              ],
+              "counts": {
+                "concepts": 8,
+                "cards": 19,
+                "handwritten": 5,
+                "templates": 22
+              }
+            }
+          ]
+        },
+        {
+          "id": "P11-M6",
+          "title": "Working capital management",
+          "topics": [
+            {
+              "id": "F22",
+              "title": "Working capital: policy, operating cycle and cash cycle",
+              "summary": "Gross and net, permanent and temporary working capital, what decides how much a business needs, the operating cycle with each period on its own base, the cash cycle and the money it ties up, and conservative, matching and aggressive policies on the level and the finance of current assets.",
+              "order": 1,
+              "levels": [
+                {
+                  "id": "F22.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: money that goes round"
+                },
+                {
+                  "id": "F22.L02",
+                  "kind": "cards",
+                  "title": "Cards: kinds, periods and policies"
+                },
+                {
+                  "id": "F22.L03",
+                  "kind": "recognition",
+                  "title": "Terms and causes"
+                },
+                {
+                  "id": "F22.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "F22.L05",
+                  "kind": "guided",
+                  "title": "Days, stage by stage"
+                },
+                {
+                  "id": "F22.L06",
+                  "kind": "medium",
+                  "title": "The cycle and the cash it needs"
+                },
+                {
+                  "id": "F22.L07",
+                  "kind": "medium",
+                  "title": "Policies and their finance"
+                },
+                {
+                  "id": "F22.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "F22.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "F22.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Kinds of working capital"
+                },
+                {
+                  "id": "c2",
+                  "title": "What decides the need"
+                },
+                {
+                  "id": "c3",
+                  "title": "The operating cycle"
+                },
+                {
+                  "id": "c4",
+                  "title": "The cash cycle"
+                },
+                {
+                  "id": "c5",
+                  "title": "How much to keep"
+                },
+                {
+                  "id": "c6",
+                  "title": "How to pay for it"
+                }
+              ],
+              "counts": {
+                "concepts": 6,
+                "cards": 17,
+                "handwritten": 5,
+                "templates": 25
+              }
+            },
+            {
+              "id": "F23",
+              "title": "Estimating the working capital needed",
+              "summary": "The working capital that a plan of output needs, stage by stage: raw material, work in progress by degree of completion, finished goods, debtors at cost or at sales, creditors, wages and overheads outstanding, cash and the safety margin, on total cost and on cash cost, and the effect of a second shift.",
+              "order": 2,
+              "levels": [
+                {
+                  "id": "F23.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: money on the road"
+                },
+                {
+                  "id": "F23.L02",
+                  "kind": "cards",
+                  "title": "Cards: each line of the estimate"
+                },
+                {
+                  "id": "F23.L03",
+                  "kind": "recognition",
+                  "title": "What is spent at each stage"
+                },
+                {
+                  "id": "F23.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "F23.L05",
+                  "kind": "guided",
+                  "title": "Assets, one at a time"
+                },
+                {
+                  "id": "F23.L06",
+                  "kind": "medium",
+                  "title": "What others finance, and the margin"
+                },
+                {
+                  "id": "F23.L07",
+                  "kind": "medium",
+                  "title": "Cost, sales and cash cost"
+                },
+                {
+                  "id": "F23.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "F23.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "F23.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Stock of raw material"
+                },
+                {
+                  "id": "c2",
+                  "title": "Work in progress"
+                },
+                {
+                  "id": "c3",
+                  "title": "Finished goods and debtors"
+                },
+                {
+                  "id": "c4",
+                  "title": "Creditors and costs outstanding"
+                },
+                {
+                  "id": "c5",
+                  "title": "The statement and the margin"
+                },
+                {
+                  "id": "c6",
+                  "title": "Total cost and cash cost"
+                },
+                {
+                  "id": "c7",
+                  "title": "A second shift"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 14,
+                "handwritten": 5,
+                "templates": 23
+              }
+            },
+            {
+              "id": "F24",
+              "title": "Managing receivables and payables",
+              "summary": "Why businesses give credit and what it costs, credit standards, terms and collection, the money tied up in debtors at variable or total cost, judging a change by extra profit, cash discounts, factoring with and without recourse, ageing, and the yearly cost of a supplier’s discount that is not taken.",
+              "order": 3,
+              "levels": [
+                {
+                  "id": "F24.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: selling now, being paid later"
+                },
+                {
+                  "id": "F24.L02",
+                  "kind": "cards",
+                  "title": "Cards: credit given and credit taken"
+                },
+                {
+                  "id": "F24.L03",
+                  "kind": "recognition",
+                  "title": "Costs, evidence and terms"
+                },
+                {
+                  "id": "F24.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "F24.L05",
+                  "kind": "guided",
+                  "title": "Money tied up, step by step"
+                },
+                {
+                  "id": "F24.L06",
+                  "kind": "medium",
+                  "title": "Policies, discounts and collection"
+                },
+                {
+                  "id": "F24.L07",
+                  "kind": "medium",
+                  "title": "Factors and suppliers"
+                },
+                {
+                  "id": "F24.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "F24.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "F24.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Why give credit, and what it costs"
+                },
+                {
+                  "id": "c2",
+                  "title": "Credit policy"
+                },
+                {
+                  "id": "c3",
+                  "title": "Money tied up in debtors"
+                },
+                {
+                  "id": "c4",
+                  "title": "Judging a change of policy"
+                },
+                {
+                  "id": "c5",
+                  "title": "Cash discounts and collection effort"
+                },
+                {
+                  "id": "c6",
+                  "title": "Factoring"
+                },
+                {
+                  "id": "c7",
+                  "title": "Keeping watch over debts"
+                },
+                {
+                  "id": "c8",
+                  "title": "Paying suppliers"
+                }
+              ],
+              "counts": {
+                "concepts": 8,
+                "cards": 19,
+                "handwritten": 5,
+                "templates": 27
+              }
+            },
+            {
+              "id": "F25",
+              "title": "Managing inventory",
+              "summary": "Stock seen as money: the costs of ordering, keeping and running short, money in lots and safety stock, the economic order quantity with the cost of funds in it, quantity discounts, ABC, VED and FSN, cash freed by faster turnover, and just in time.",
+              "order": 4,
+              "levels": [
+                {
+                  "id": "F25.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: money on a shelf"
+                },
+                {
+                  "id": "F25.L02",
+                  "kind": "cards",
+                  "title": "Cards: lots, classes and turnover"
+                },
+                {
+                  "id": "F25.L03",
+                  "kind": "recognition",
+                  "title": "Costs, items and policies"
+                },
+                {
+                  "id": "F25.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "F25.L05",
+                  "kind": "guided",
+                  "title": "Money in stock, step by step"
+                },
+                {
+                  "id": "F25.L06",
+                  "kind": "medium",
+                  "title": "Lots, discounts and shortages"
+                },
+                {
+                  "id": "F25.L07",
+                  "kind": "medium",
+                  "title": "Control, turnover, just in time"
+                },
+                {
+                  "id": "F25.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "F25.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "F25.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Why hold stock, and at what cost?"
+                },
+                {
+                  "id": "c2",
+                  "title": "Lots and safety stock"
+                },
+                {
+                  "id": "c3",
+                  "title": "The economic lot with cost of funds"
+                },
+                {
+                  "id": "c4",
+                  "title": "Quantity discounts"
+                },
+                {
+                  "id": "c5",
+                  "title": "Which items deserve care?"
+                },
+                {
+                  "id": "c6",
+                  "title": "Turnover and the bank loan"
+                },
+                {
+                  "id": "c7",
+                  "title": "Just in time"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 15,
+                "handwritten": 5,
+                "templates": 23
+              }
+            },
+            {
+              "id": "F26",
+              "title": "Managing cash: motives and models",
+              "summary": "The four motives for holding cash, float and faster collection, the economic lot of Baumol’s model, the limits and return point of the Miller-Orr model, loans and repayments in a cash budget with a minimum balance, and safe homes for spare cash.",
+              "order": 5,
+              "levels": [
+                {
+                  "id": "F26.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: money that waits"
+                },
+                {
+                  "id": "F26.L02",
+                  "kind": "cards",
+                  "title": "Cards: motives, float and models"
+                },
+                {
+                  "id": "F26.L03",
+                  "kind": "recognition",
+                  "title": "Motives and habits"
+                },
+                {
+                  "id": "F26.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "F26.L05",
+                  "kind": "guided",
+                  "title": "Baumol, step by step"
+                },
+                {
+                  "id": "F26.L06",
+                  "kind": "medium",
+                  "title": "Limits, and what to do at them"
+                },
+                {
+                  "id": "F26.L07",
+                  "kind": "medium",
+                  "title": "Budget, float and spare cash"
+                },
+                {
+                  "id": "F26.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "F26.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "F26.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Why hold cash?"
+                },
+                {
+                  "id": "c2",
+                  "title": "Float and speed"
+                },
+                {
+                  "id": "c3",
+                  "title": "Baumol’s model"
+                },
+                {
+                  "id": "c4",
+                  "title": "The Miller-Orr model"
+                },
+                {
+                  "id": "c5",
+                  "title": "Cash budget and its finance"
+                },
+                {
+                  "id": "c6",
+                  "title": "Too little or too much"
+                }
+              ],
+              "counts": {
+                "concepts": 6,
+                "cards": 17,
+                "handwritten": 5,
+                "templates": 21
+              }
+            },
+            {
+              "id": "F27",
+              "title": "Financing working capital: bank limits, commercial paper and exports",
+              "summary": "Forms of bank credit and drawing power, the working capital gap and core current assets, bank finance by the three Tandon methods and by turnover, how banks set limits today, the price and yearly cost of commercial paper, and credit for exporters before and after shipment.",
+              "order": 6,
+              "levels": [
+                {
+                  "id": "F27.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: who pays for the gap?"
+                },
+                {
+                  "id": "F27.L02",
+                  "kind": "cards",
+                  "title": "Cards: banks, paper and exports"
+                },
+                {
+                  "id": "F27.L03",
+                  "kind": "recognition",
+                  "title": "Tell the facilities apart"
+                },
+                {
+                  "id": "F27.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "F27.L05",
+                  "kind": "guided",
+                  "title": "Gap and methods, step by step"
+                },
+                {
+                  "id": "F27.L06",
+                  "kind": "medium",
+                  "title": "Limits and what they cost"
+                },
+                {
+                  "id": "F27.L07",
+                  "kind": "medium",
+                  "title": "Paper and exports"
+                },
+                {
+                  "id": "F27.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "F27.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "F27.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Forms of bank credit"
+                },
+                {
+                  "id": "c2",
+                  "title": "The gap and the core"
+                },
+                {
+                  "id": "c3",
+                  "title": "The three Tandon methods"
+                },
+                {
+                  "id": "c4",
+                  "title": "Turnover method and lending today"
+                },
+                {
+                  "id": "c5",
+                  "title": "What commercial paper costs"
+                },
+                {
+                  "id": "c6",
+                  "title": "Who issues commercial paper, and how"
+                },
+                {
+                  "id": "c7",
+                  "title": "Credit for exporters"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 18,
+                "handwritten": 5,
+                "templates": 26
+              }
+            }
+          ]
+        },
+        {
+          "id": "P11-M7",
+          "title": "Financing decision of a firm",
+          "topics": [
+            {
+              "id": "F28",
+              "title": "Capital stack, collateral and covenants",
+              "summary": "Who is paid first and who bears the first loss: senior, mezzanine and junior layers with losses run through them, fixed and floating charges, positive, negative and financial covenants, and how a cross default spreads from one loan to others.",
+              "order": 1,
+              "levels": [
+                {
+                  "id": "F28.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: who is paid first?"
+                },
+                {
+                  "id": "F28.L02",
+                  "kind": "cards",
+                  "title": "Cards: layers, charges and covenants"
+                },
+                {
+                  "id": "F28.L03",
+                  "kind": "recognition",
+                  "title": "Layers and terms"
+                },
+                {
+                  "id": "F28.L04",
+                  "kind": "practice",
+                  "title": "Promises and payments"
+                },
+                {
+                  "id": "F28.L05",
+                  "kind": "guided",
+                  "title": "Which clause, and how much room?"
+                },
+                {
+                  "id": "F28.L06",
+                  "kind": "medium",
+                  "title": "Lenders, charges and defaults"
+                },
+                {
+                  "id": "F28.L07",
+                  "kind": "medium",
+                  "title": "Losses and defaults that spread"
+                },
+                {
+                  "id": "F28.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "F28.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "F28.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "The layers of the stack"
+                },
+                {
+                  "id": "c2",
+                  "title": "Risk, return and the cushion"
+                },
+                {
+                  "id": "c3",
+                  "title": "Senior and junior debt"
+                },
+                {
+                  "id": "c4",
+                  "title": "Collateral and charges"
+                },
+                {
+                  "id": "c5",
+                  "title": "Positive and negative covenants"
+                },
+                {
+                  "id": "c6",
+                  "title": "Financial covenants"
+                },
+                {
+                  "id": "c7",
+                  "title": "Breach and cross default"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 17,
+                "handwritten": 5,
+                "templates": 18
+              }
+            },
+            {
+              "id": "F29",
+              "title": "Capital structure theories",
+              "summary": "Whether the mix of debt and equity can change the value of a company: the net income, net operating income and traditional views, Modigliani and Miller without and with tax, arbitrage worked step by step, and the trade-off, pecking order and signalling ideas.",
+              "order": 2,
+              "levels": [
+                {
+                  "id": "F29.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: can the mix of funds create value?"
+                },
+                {
+                  "id": "F29.L02",
+                  "kind": "cards",
+                  "title": "Cards: theories, formulas and assumptions"
+                },
+                {
+                  "id": "F29.L03",
+                  "kind": "recognition",
+                  "title": "Which theory says so?"
+                },
+                {
+                  "id": "F29.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "F29.L05",
+                  "kind": "guided",
+                  "title": "Costs that move and costs that do not"
+                },
+                {
+                  "id": "F29.L06",
+                  "kind": "medium",
+                  "title": "Tax, distress and the order of sources"
+                },
+                {
+                  "id": "F29.L07",
+                  "kind": "medium",
+                  "title": "Arbitrage step by step"
+                },
+                {
+                  "id": "F29.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "F29.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "F29.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Does the mix change the value?"
+                },
+                {
+                  "id": "c2",
+                  "title": "Net income approach"
+                },
+                {
+                  "id": "c3",
+                  "title": "Net operating income approach"
+                },
+                {
+                  "id": "c4",
+                  "title": "Traditional view"
+                },
+                {
+                  "id": "c5",
+                  "title": "Modigliani and Miller without tax"
+                },
+                {
+                  "id": "c6",
+                  "title": "Arbitrage"
+                },
+                {
+                  "id": "c7",
+                  "title": "Modigliani and Miller with tax"
+                },
+                {
+                  "id": "c8",
+                  "title": "Trade-off, pecking order and signals"
+                }
+              ],
+              "counts": {
+                "concepts": 8,
+                "cards": 18,
+                "handwritten": 5,
+                "templates": 20
+              }
+            },
+            {
+              "id": "F30",
+              "title": "Leverage and EBIT-EPS analysis",
+              "summary": "Operating, financial and combined leverage at a stated level, what high and negative degrees mean, the financial break-even point, earnings per share under plans with shares, loans and preference shares, the point of indifference between them, and the step from earnings to the price of a share.",
+              "order": 3,
+              "levels": [
+                {
+                  "id": "F30.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: two levers between sales and shareholders"
+                },
+                {
+                  "id": "F30.L02",
+                  "kind": "cards",
+                  "title": "Cards: degrees, break-even and indifference"
+                },
+                {
+                  "id": "F30.L03",
+                  "kind": "recognition",
+                  "title": "Which lever is it?"
+                },
+                {
+                  "id": "F30.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "F30.L05",
+                  "kind": "guided",
+                  "title": "Both levers, and preference shares"
+                },
+                {
+                  "id": "F30.L06",
+                  "kind": "medium",
+                  "title": "What the degrees tell"
+                },
+                {
+                  "id": "F30.L07",
+                  "kind": "medium",
+                  "title": "Loan or shares?"
+                },
+                {
+                  "id": "F30.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "F30.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "F30.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "From sales down to earnings per share"
+                },
+                {
+                  "id": "c2",
+                  "title": "Operating leverage"
+                },
+                {
+                  "id": "c3",
+                  "title": "Financial leverage"
+                },
+                {
+                  "id": "c4",
+                  "title": "Combined leverage"
+                },
+                {
+                  "id": "c5",
+                  "title": "Reading a degree"
+                },
+                {
+                  "id": "c6",
+                  "title": "Does debt help the shareholders?"
+                },
+                {
+                  "id": "c7",
+                  "title": "Earnings per share and the indifference point"
+                },
+                {
+                  "id": "c8",
+                  "title": "From earnings to the choice of a plan"
+                }
+              ],
+              "counts": {
+                "concepts": 8,
+                "cards": 16,
+                "handwritten": 5,
+                "templates": 23
+              }
+            },
+            {
+              "id": "F31",
+              "title": "Dividend decisions and theories",
+              "summary": "Whether to pay out profit or keep it: the models of Walter, Gordon and Modigliani–Miller with new shares to issue, Lintner’s slow steps, policies in practice, bonus issues and splits, and the limits set by company law.",
+              "order": 4,
+              "levels": [
+                {
+                  "id": "F31.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: pay out or keep?"
+                },
+                {
+                  "id": "F31.L02",
+                  "kind": "cards",
+                  "title": "Cards: models, limits and policies"
+                },
+                {
+                  "id": "F31.L03",
+                  "kind": "recognition",
+                  "title": "Terms, law and policies"
+                },
+                {
+                  "id": "F31.L04",
+                  "kind": "practice",
+                  "title": "First figures"
+                },
+                {
+                  "id": "F31.L05",
+                  "kind": "guided",
+                  "title": "Walter and Gordon"
+                },
+                {
+                  "id": "F31.L06",
+                  "kind": "medium",
+                  "title": "Policies, bonus shares and splits"
+                },
+                {
+                  "id": "F31.L07",
+                  "kind": "medium",
+                  "title": "Modigliani and Miller step by step"
+                },
+                {
+                  "id": "F31.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "F31.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "F31.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Forms, dates and measures of dividend"
+                },
+                {
+                  "id": "c2",
+                  "title": "What the law allows"
+                },
+                {
+                  "id": "c3",
+                  "title": "Walter’s model"
+                },
+                {
+                  "id": "c4",
+                  "title": "Gordon and the bird in the hand"
+                },
+                {
+                  "id": "c5",
+                  "title": "Modigliani and Miller on dividends"
+                },
+                {
+                  "id": "c6",
+                  "title": "Policies in practice, and Lintner"
+                },
+                {
+                  "id": "c7",
+                  "title": "Bonus shares and splits"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 17,
+                "handwritten": 5,
+                "templates": 21
+              }
+            }
+          ]
+        },
+        {
+          "id": "P11-M8",
+          "title": "Introduction to data science for business decision-making",
+          "topics": [
+            {
+              "id": "D01",
+              "title": "Data: nature, kinds, digitisation and use in decisions",
+              "summary": "Data, information and knowledge; kinds of data and scales of measurement; seven qualities of good data and their scope; data used in finance and costing; why and how records are digitised; six steps from data to a decision; and how to pass information on.",
+              "order": 1,
+              "levels": [
+                {
+                  "id": "D01.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: from a heap of bills to a choice"
+                },
+                {
+                  "id": "D01.L02",
+                  "kind": "cards",
+                  "title": "Cards: kinds, qualities, phases and steps"
+                },
+                {
+                  "id": "D01.L03",
+                  "kind": "recognition",
+                  "title": "Know the ideas"
+                },
+                {
+                  "id": "D01.L04",
+                  "kind": "practice",
+                  "title": "Good data, and where they come from"
+                },
+                {
+                  "id": "D01.L05",
+                  "kind": "guided",
+                  "title": "Scales and qualities"
+                },
+                {
+                  "id": "D01.L06",
+                  "kind": "medium",
+                  "title": "Phases, steps and time"
+                },
+                {
+                  "id": "D01.L07",
+                  "kind": "medium",
+                  "title": "Data for the question in hand"
+                },
+                {
+                  "id": "D01.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "D01.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "D01.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Data, information and knowledge"
+                },
+                {
+                  "id": "c2",
+                  "title": "Kinds of data"
+                },
+                {
+                  "id": "c3",
+                  "title": "Scales of measurement"
+                },
+                {
+                  "id": "c4",
+                  "title": "Good data, and their scope"
+                },
+                {
+                  "id": "c5",
+                  "title": "Data in finance and costing"
+                },
+                {
+                  "id": "c6",
+                  "title": "Digitising records"
+                },
+                {
+                  "id": "c7",
+                  "title": "From data to a decision"
+                },
+                {
+                  "id": "c8",
+                  "title": "Passing information on"
+                }
+              ],
+              "counts": {
+                "concepts": 8,
+                "cards": 18,
+                "handwritten": 5,
+                "templates": 22
+              }
+            },
+            {
+              "id": "D02",
+              "title": "Doubting data, and using it ethically",
+              "summary": "Professional scepticism towards data, five ways in which figures mislead, false positives and what they cost, five principles of data ethics, safeguards for privacy, and the main terms and stages of the Digital Personal Data Protection Act, 2023.",
+              "order": 2,
+              "levels": [
+                {
+                  "id": "D02.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: ask before you believe, ask before you use"
+                },
+                {
+                  "id": "D02.L02",
+                  "kind": "cards",
+                  "title": "Cards: doubt, alarms and ethics"
+                },
+                {
+                  "id": "D02.L03",
+                  "kind": "recognition",
+                  "title": "Know the ideas"
+                },
+                {
+                  "id": "D02.L04",
+                  "kind": "practice",
+                  "title": "Alarms and principles"
+                },
+                {
+                  "id": "D02.L05",
+                  "kind": "guided",
+                  "title": "How figures mislead"
+                },
+                {
+                  "id": "D02.L06",
+                  "kind": "medium",
+                  "title": "The price of doubt, and fairness"
+                },
+                {
+                  "id": "D02.L07",
+                  "kind": "medium",
+                  "title": "Privacy and the Act"
+                },
+                {
+                  "id": "D02.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "D02.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "D02.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Professional scepticism"
+                },
+                {
+                  "id": "c2",
+                  "title": "How figures mislead"
+                },
+                {
+                  "id": "c3",
+                  "title": "False alarms and misses"
+                },
+                {
+                  "id": "c4",
+                  "title": "The price of doubt"
+                },
+                {
+                  "id": "c5",
+                  "title": "Five principles of data ethics"
+                },
+                {
+                  "id": "c6",
+                  "title": "Guarding privacy"
+                },
+                {
+                  "id": "c7",
+                  "title": "The data protection Act"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 18,
+                "handwritten": 5,
+                "templates": 20
+              }
+            }
+          ]
+        },
+        {
+          "id": "P11-M9",
+          "title": "Data processing, organisation, cleaning and validation",
+          "topics": [
+            {
+              "id": "D03",
+              "title": "Data processing and organisation",
+              "summary": "Processing by hand, by machine and by computer, its seven functions, the classification of data by content, context and user, uses in finance, and how to choose and use the common distributions of counts and of measures.",
+              "order": 1,
+              "levels": [
+                {
+                  "id": "D03.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: process, protect, and see the pattern"
+                },
+                {
+                  "id": "D03.L02",
+                  "kind": "cards",
+                  "title": "Cards: functions, levels and distributions"
+                },
+                {
+                  "id": "D03.L03",
+                  "kind": "recognition",
+                  "title": "Know the ideas"
+                },
+                {
+                  "id": "D03.L04",
+                  "kind": "practice",
+                  "title": "Sort, group and total"
+                },
+                {
+                  "id": "D03.L05",
+                  "kind": "guided",
+                  "title": "Which distribution fits?"
+                },
+                {
+                  "id": "D03.L06",
+                  "kind": "medium",
+                  "title": "Chances of counts"
+                },
+                {
+                  "id": "D03.L07",
+                  "kind": "medium",
+                  "title": "Classification and uses in finance"
+                },
+                {
+                  "id": "D03.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "D03.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "D03.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Ways of processing data"
+                },
+                {
+                  "id": "c2",
+                  "title": "What processing does"
+                },
+                {
+                  "id": "c3",
+                  "title": "Classifying data for safety"
+                },
+                {
+                  "id": "c4",
+                  "title": "Organising data"
+                },
+                {
+                  "id": "c5",
+                  "title": "Uses in finance"
+                },
+                {
+                  "id": "c6",
+                  "title": "Distributions of counts"
+                },
+                {
+                  "id": "c7",
+                  "title": "Distributions of measures"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 21,
+                "handwritten": 5,
+                "templates": 22
+              }
+            },
+            {
+              "id": "D04",
+              "title": "Data cleaning and validation",
+              "summary": "Cleaning against transforming, duplicate and irrelevant entries, structural errors, outliers by standard deviations and by quartiles, missing values and how to treat them, six validation checks, and the marks of good data.",
+              "order": 2,
+              "levels": [
+                {
+                  "id": "D04.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: clean, but look before you delete"
+                },
+                {
+                  "id": "D04.L02",
+                  "kind": "cards",
+                  "title": "Cards: faults, limits and checks"
+                },
+                {
+                  "id": "D04.L03",
+                  "kind": "recognition",
+                  "title": "Know the faults"
+                },
+                {
+                  "id": "D04.L04",
+                  "kind": "practice",
+                  "title": "Refuse, count and complete"
+                },
+                {
+                  "id": "D04.L05",
+                  "kind": "guided",
+                  "title": "What to do with a fault"
+                },
+                {
+                  "id": "D04.L06",
+                  "kind": "medium",
+                  "title": "Averages and outliers"
+                },
+                {
+                  "id": "D04.L07",
+                  "kind": "medium",
+                  "title": "Gaps and checks"
+                },
+                {
+                  "id": "D04.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "D04.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "D04.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Cleaning and transforming"
+                },
+                {
+                  "id": "c2",
+                  "title": "Five kinds of faults"
+                },
+                {
+                  "id": "c3",
+                  "title": "Double entries and mixed units"
+                },
+                {
+                  "id": "c4",
+                  "title": "Outliers"
+                },
+                {
+                  "id": "c5",
+                  "title": "Missing values"
+                },
+                {
+                  "id": "c6",
+                  "title": "Six validation checks"
+                },
+                {
+                  "id": "c7",
+                  "title": "Quality and the order of work"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 20,
+                "handwritten": 5,
+                "templates": 22
+              }
+            }
+          ]
+        },
+        {
+          "id": "P11-M10",
+          "title": "Data presentation: visualisation and graphs",
+          "topics": [
+            {
+              "id": "D05",
+              "title": "Presenting data: purpose, architecture and dashboards",
+              "summary": "Telling and exploring with pictures, what to weigh before drawing, five aims of presentation, data presentation architecture and its steps, dashboards with plans to date, pace, weighted scores and warning lights, and fair report design.",
+              "order": 1,
+              "levels": [
+                {
+                  "id": "D05.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: begin with the reader"
+                },
+                {
+                  "id": "D05.L02",
+                  "kind": "cards",
+                  "title": "Cards: aims, architecture and dashboards"
+                },
+                {
+                  "id": "D05.L03",
+                  "kind": "recognition",
+                  "title": "Know the ideas"
+                },
+                {
+                  "id": "D05.L04",
+                  "kind": "practice",
+                  "title": "Aims, plans and reports"
+                },
+                {
+                  "id": "D05.L05",
+                  "kind": "guided",
+                  "title": "From the need to the page"
+                },
+                {
+                  "id": "D05.L06",
+                  "kind": "medium",
+                  "title": "Figures on a dashboard"
+                },
+                {
+                  "id": "D05.L07",
+                  "kind": "medium",
+                  "title": "Architecture and readers"
+                },
+                {
+                  "id": "D05.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "D05.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "D05.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Why data are shown"
+                },
+                {
+                  "id": "c2",
+                  "title": "Doing it right"
+                },
+                {
+                  "id": "c3",
+                  "title": "Aims of presentation"
+                },
+                {
+                  "id": "c4",
+                  "title": "Data presentation architecture"
+                },
+                {
+                  "id": "c5",
+                  "title": "Steps of the work"
+                },
+                {
+                  "id": "c6",
+                  "title": "Dashboards"
+                },
+                {
+                  "id": "c7",
+                  "title": "Report design"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 19,
+                "handwritten": 5,
+                "templates": 21
+              }
+            },
+            {
+              "id": "D06",
+              "title": "Choosing and reading charts, and the tools",
+              "summary": "Which chart suits which question, from bars and lines to bubbles, maps and Gantt charts; reading tables and crosstabs; axes, areas and indexes that tell the truth or mislead; and Excel, Power BI, Tableau and QlikView by name.",
+              "order": 2,
+              "levels": [
+                {
+                  "id": "D06.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: ask first, then draw"
+                },
+                {
+                  "id": "D06.L02",
+                  "kind": "cards",
+                  "title": "Cards: charts, tables and tools"
+                },
+                {
+                  "id": "D06.L03",
+                  "kind": "recognition",
+                  "title": "Know the charts"
+                },
+                {
+                  "id": "D06.L04",
+                  "kind": "practice",
+                  "title": "Pick and read"
+                },
+                {
+                  "id": "D06.L05",
+                  "kind": "guided",
+                  "title": "Read small tables"
+                },
+                {
+                  "id": "D06.L06",
+                  "kind": "medium",
+                  "title": "Plans, shares and growth"
+                },
+                {
+                  "id": "D06.L07",
+                  "kind": "medium",
+                  "title": "Special charts, tables and tools"
+                },
+                {
+                  "id": "D06.L08",
+                  "kind": "complex",
+                  "title": "Honest and misleading charts"
+                },
+                {
+                  "id": "D06.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "D06.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "The question picks the chart"
+                },
+                {
+                  "id": "c2",
+                  "title": "Bars, lines and pies"
+                },
+                {
+                  "id": "c3",
+                  "title": "Histograms, scatter plots and bubbles"
+                },
+                {
+                  "id": "c4",
+                  "title": "Maps and Gantt charts"
+                },
+                {
+                  "id": "c5",
+                  "title": "Tables and crosstabs"
+                },
+                {
+                  "id": "c6",
+                  "title": "Honest scales"
+                },
+                {
+                  "id": "c7",
+                  "title": "Tools"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 18,
+                "handwritten": 5,
+                "templates": 20
+              }
+            }
+          ]
+        },
+        {
+          "id": "P11-M11",
+          "title": "Data analysis and modelling",
+          "topics": [
+            {
+              "id": "D07",
+              "title": "Data analysis and data mining",
+              "summary": "The steps and benefits of data analytics, the four steps of data mining, association rules with support, confidence and lift, decision trees, neural networks and nearest neighbours in small figures, and uses in finance with their limits.",
+              "order": 1,
+              "levels": [
+                {
+                  "id": "D07.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: from data to patterns"
+                },
+                {
+                  "id": "D07.L02",
+                  "kind": "cards",
+                  "title": "Cards: analytics, mining and techniques"
+                },
+                {
+                  "id": "D07.L03",
+                  "kind": "recognition",
+                  "title": "Know the ideas"
+                },
+                {
+                  "id": "D07.L04",
+                  "kind": "practice",
+                  "title": "Steps, uses and support"
+                },
+                {
+                  "id": "D07.L05",
+                  "kind": "guided",
+                  "title": "Rules, trees and votes"
+                },
+                {
+                  "id": "D07.L06",
+                  "kind": "medium",
+                  "title": "Figures of data mining"
+                },
+                {
+                  "id": "D07.L07",
+                  "kind": "medium",
+                  "title": "Steps and techniques"
+                },
+                {
+                  "id": "D07.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "D07.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "D07.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Data analytics and its steps"
+                },
+                {
+                  "id": "c2",
+                  "title": "What analytics brings"
+                },
+                {
+                  "id": "c3",
+                  "title": "Data mining in four steps"
+                },
+                {
+                  "id": "c4",
+                  "title": "Association rules"
+                },
+                {
+                  "id": "c5",
+                  "title": "Trees and neural networks"
+                },
+                {
+                  "id": "c6",
+                  "title": "Nearest neighbours"
+                },
+                {
+                  "id": "c7",
+                  "title": "Uses in finance, and limits"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 18,
+                "handwritten": 5,
+                "templates": 21
+              }
+            },
+            {
+              "id": "D08",
+              "title": "Analytics and model building",
+              "summary": "Descriptive, diagnostic, predictive and prescriptive analytics with their steps, methods and limits; drilling down, link against cause, exponential smoothing and seasons, mean absolute error, accuracy and bad cases found, and better models against better data.",
+              "order": 2,
+              "levels": [
+                {
+                  "id": "D08.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: from what happened to what to do"
+                },
+                {
+                  "id": "D08.L02",
+                  "kind": "cards",
+                  "title": "Cards: four kinds, forecasts and tests"
+                },
+                {
+                  "id": "D08.L03",
+                  "kind": "recognition",
+                  "title": "Know the four kinds"
+                },
+                {
+                  "id": "D08.L04",
+                  "kind": "practice",
+                  "title": "Steps, methods and sources"
+                },
+                {
+                  "id": "D08.L05",
+                  "kind": "guided",
+                  "title": "Explain and forecast"
+                },
+                {
+                  "id": "D08.L06",
+                  "kind": "medium",
+                  "title": "Figures of analytics"
+                },
+                {
+                  "id": "D08.L07",
+                  "kind": "medium",
+                  "title": "Forecasts and advice"
+                },
+                {
+                  "id": "D08.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "D08.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "D08.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "Four kinds of analytics"
+                },
+                {
+                  "id": "c2",
+                  "title": "Descriptive analytics"
+                },
+                {
+                  "id": "c3",
+                  "title": "Diagnostic analytics"
+                },
+                {
+                  "id": "c4",
+                  "title": "Predictive analytics"
+                },
+                {
+                  "id": "c5",
+                  "title": "How good is a model?"
+                },
+                {
+                  "id": "c6",
+                  "title": "Prescriptive analytics"
+                },
+                {
+                  "id": "c7",
+                  "title": "Better models or better data"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 20,
+                "handwritten": 5,
+                "templates": 23
+              }
+            },
+            {
+              "id": "D09",
+              "title": "XBRL, cloud, business intelligence, AI and automation",
+              "summary": "XML and XBRL with well-formed and valid documents, private, public and hybrid clouds and what they cost, methods of business intelligence, weak and strong AI, software robots with payback, and supervised, unsupervised, semi-supervised and reinforcement learning.",
+              "order": 3,
+              "levels": [
+                {
+                  "id": "D09.L01",
+                  "kind": "lesson",
+                  "title": "Lesson: tags, clouds and machines that learn"
+                },
+                {
+                  "id": "D09.L02",
+                  "kind": "cards",
+                  "title": "Cards: XBRL, cloud, BI, AI and RPA"
+                },
+                {
+                  "id": "D09.L03",
+                  "kind": "recognition",
+                  "title": "Know the words"
+                },
+                {
+                  "id": "D09.L04",
+                  "kind": "practice",
+                  "title": "Clouds, methods and robots"
+                },
+                {
+                  "id": "D09.L05",
+                  "kind": "guided",
+                  "title": "Tags, and ways to learn"
+                },
+                {
+                  "id": "D09.L06",
+                  "kind": "medium",
+                  "title": "What it costs and saves"
+                },
+                {
+                  "id": "D09.L07",
+                  "kind": "medium",
+                  "title": "XBRL and learning machines"
+                },
+                {
+                  "id": "D09.L08",
+                  "kind": "complex",
+                  "title": "Harder questions"
+                },
+                {
+                  "id": "D09.L09",
+                  "kind": "mixed",
+                  "title": "Mixed review"
+                },
+                {
+                  "id": "D09.L10",
+                  "kind": "challenge",
+                  "title": "Challenge: fifteen at exam pace"
+                }
+              ],
+              "concepts": [
+                {
+                  "id": "c1",
+                  "title": "XML"
+                },
+                {
+                  "id": "c2",
+                  "title": "XBRL"
+                },
+                {
+                  "id": "c3",
+                  "title": "Cloud computing"
+                },
+                {
+                  "id": "c4",
+                  "title": "Business intelligence"
+                },
+                {
+                  "id": "c5",
+                  "title": "Artificial intelligence"
+                },
+                {
+                  "id": "c6",
+                  "title": "Robotic process automation"
+                },
+                {
+                  "id": "c7",
+                  "title": "How machines learn"
+                }
+              ],
+              "counts": {
+                "concepts": 7,
+                "cards": 20,
+                "handwritten": 5,
+                "templates": 20
+              }
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "P12",
