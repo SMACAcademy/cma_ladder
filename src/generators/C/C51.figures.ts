@@ -9,11 +9,12 @@ import { isWhole } from '@/engine/math/money';
 import type { Template } from '../api';
 import type { Rng } from '../rng';
 import { twoMarks } from './C22.shared';
-import { SETTINGS, drawPayoffs, show, type Setting } from './C50.shared';
+import { COST_SETTINGS, SETTINGS, drawCosts, drawPayoffs, show, type Setting } from './C50.shared';
 import { cash, demandTable, part, pickThree, prob, readCash, readStock, riskGrid, riskTable, stockCase, tidy } from './C51.shared';
 import { COUNT, PERCENT, RUPEES, computedTextTemplate, count, err, figureTemplate, grab, pickFirm, rupees, sum, type OptionFormat } from './costing.shared';
 
 const PROFITS = 'Profit (₹ thousand)';
+const COSTS = 'Yearly cost (₹ thousand)';
 const LOSS_NOTE = 'A minus sign means a loss.';
 const CHANCE: OptionFormat = { dp: 2, text: (n) => n.toFixed(2), roundingNote: 'Probabilities are given to two decimal places.' };
 const terms = (xs: readonly number[], p: readonly number[]) => xs.map((x, j) => `${prob(p[j] as number)} × ${part(x)}`).join(' + ');
@@ -135,6 +136,53 @@ const covered = figureTemplate({
   },
 });
 
+/** Two events that may come together. `joint`: the chance of both is given, because the two hang together. */
+const OVERLAPS = [
+  { joint: true, text: (a: string, b: string, j: string) => `At a stall, a customer takes tea with a probability of ${a} and a cake with a probability of ${b}. The probability that a customer takes both is ${j}.`, ask: 'a customer takes tea, a cake or both', none: 'a customer takes neither' },
+  { joint: true, text: (a: string, b: string, j: string) => `A car that comes to a garage needs new tyres with a probability of ${a} and a new battery with a probability of ${b}. It needs both with a probability of ${j}.`, ask: 'a car needs tyres, a battery or both', none: 'a car needs neither' },
+  { joint: true, text: (a: string, b: string, j: string) => `A visitor to a museum buys a guidebook with a probability of ${a} and a poster with a probability of ${b}. The probability that a visitor buys both is ${j}.`, ask: 'a visitor buys a guidebook, a poster or both', none: 'a visitor buys neither' },
+  { joint: false, text: (a: string, b: string) => `A builder waits for steel and for glass from two firms that have nothing to do with each other. The steel will be late with a probability of ${a}, the glass with a probability of ${b}.`, ask: 'at least one of the two deliveries is late', none: 'neither is late' },
+  { joint: false, text: (a: string, b: string) => `A dairy has two filling lines that work independently. On any day the first stops with a probability of ${a}, the second with a probability of ${b}.`, ask: 'at least one of the two lines stops', none: 'neither stops' },
+  { joint: false, text: (a: string, b: string) => `A road builder has made bids for two contracts that do not influence each other. The first will be won with a probability of ${a}, the second with a probability of ${b}.`, ask: 'at least one of the two contracts is won', none: 'neither is won' },
+] as const;
+const either = figureTemplate({
+  id: 'C51.chance-of-one-event-or-the-other',
+  conceptId: 'c1',
+  difficulty: 'medium',
+  format: CHANCE,
+  build(rng) {
+    const s = rng.pick(OVERLAPS);
+    const [a, b] = [rng.int(2, 6) / 10, rng.int(2, 6) / 10];
+    const product = tidy(a * b);
+    const both = s.joint ? rng.step(5, 100 * Math.min(a, b) - 5, 5) / 100 : product;
+    if (a === b || a + b > 0.95 || (s.joint && Math.abs(both - product) < 0.02)) return null;
+    const answer = tidy(a + b - both);
+    return {
+      text: `${s.text(prob(a), prob(b), prob(both))} What is the probability that ${s.ask}?`,
+      hints: ['Add the two probabilities. Which cases have you now counted twice?', s.joint ? 'Take the chance of both off once.' : 'The two are independent, so the chance of both is a product. Take it off once.'],
+      working: [
+        ...(s.joint ? [] : [{ title: 'Both', text: `${prob(a)} × ${prob(b)} = ${prob(both)}` }]),
+        { title: 'One, the other or both', text: `${prob(a)} + ${prob(b)} − ${prob(both)} = ${answer.toFixed(2)}` },
+        { title: 'Check', text: `Neither of them: 1 − ${answer.toFixed(2)} = ${tidy(1 - answer).toFixed(2)}` },
+      ],
+      explanation: `The two can come together, so the sum of ${prob(a)} and ${prob(b)} counts such cases twice. Taking ${prob(both)} off once gives ${answer.toFixed(2)}.`,
+      answer,
+      errors: [
+        err(tidy(a + b), 'Added the two probabilities and stopped.', 'This is right only for events that cannot come together. Here the cases of both are counted twice.', true),
+        err(tidy(1 - both), 'Took the chance of both from 1.', 'This is the chance that not both come. It also contains the cases of neither.'),
+        err(both, 'Gave the probability of both together.', 'One of the two is enough here.'),
+        err(tidy(a + b - 2 * both), 'Took the chance of both off twice.', 'This leaves the cases of exactly one. The cases of both fit the question as well.'),
+        err(tidy(1 - answer), 'Gave the probability of the opposite.', `This is the chance that ${s.none}.`),
+        ...(s.joint ? [err(tidy(a + b - product), 'Multiplied the two to find the chance of both.', `That holds only for independent events. Here the chance of both is given as ${prob(both)}.`)] : []),
+      ],
+    };
+  },
+  check(q) {
+    const [a = NaN, b = NaN, j] = [...q.prompt.text.matchAll(/0\.\d+/g)].map((m) => Number(m[0]));
+    return j === undefined ? 1 - (1 - a) * (1 - b) : a + (b - j);
+  },
+});
+
 // ---------------------------------------------------------------- c2
 
 const VENTURES = [
@@ -191,11 +239,13 @@ const choice = computedTextTemplate({
   conceptId: 'c2',
   difficulty: 'medium',
   build(rng) {
-    const c = riskCase(rng);
-    if (!c) return null;
-    const { s, t, p, ev, right } = c;
-    const [even, hi, lo] = [winner(averages(t)), winner(best(t)), winner(worst(t))];
-    const top = peak(p) < 0 ? -1 : winner(t.map((r) => at(r, peak(p))));
+    // Whoever looks at the most likely event only must not reach the answer, and in half of the cases neither does a plain average.
+    const strict = rng.bool();
+    const drawn = Array.from({ length: 60 }, () => riskCase(rng)).flatMap((c) => (c ? [{ ...c, even: winner(averages(c.t)), top: peak(c.p) < 0 ? -1 : winner(c.t.map((r) => at(r, peak(c.p)))) }] : []))
+      .find((c) => c.top >= 0 && c.top !== c.right && !(strict && (c.even < 0 || c.even === c.right)));
+    if (!drawn) return null;
+    const { s, t, p, ev, right, even, top } = drawn;
+    const [hi, lo] = [winner(best(t)), winner(worst(t))];
     const reasons = [
       { i: even, m: 'Compared plain averages.', w: 'The events are not equally likely here.' },
       { i: top, m: 'Looked at the most likely event only.', w: 'The other events count too, each with its probability.' },
@@ -210,7 +260,7 @@ const choice = computedTextTemplate({
       conventions: [LOSS_NOTE],
       hints: ['Work along each row: result × probability, then add.'],
       working: s.acts.map((a, i) => ({ title: a, text: `${terms(at(t, i), p)} = ${show(at(ev, i))}` })),
-      explanation: `${s.acts[right]} has the highest expected profit, ₹ ${at(ev, right)} thousand.`,
+      explanation: `The highest expected profit, ₹ ${at(ev, right)} thousand, is that of ${s.acts[right]}.`,
       correct: at(s.acts, right),
       errors: s.acts.flatMap((a, i): CommonError<string>[] => {
         if (i === right) return [];
@@ -223,6 +273,46 @@ const choice = computedTextTemplate({
     const { acts, t, p } = riskGrid(q);
     const v = t.map((r) => sum(r.map((x, j) => x * at(p, j))));
     return at(acts, v.indexOf(Math.max(...v)));
+  },
+});
+
+const leastCost = computedTextTemplate({
+  id: 'C51.choice-with-the-lowest-expected-cost',
+  conceptId: 'c2',
+  difficulty: 'medium',
+  build(rng) {
+    const s = rng.pick(COST_SETTINGS);
+    const drawn = Array.from({ length: 60 }, () => {
+      const [t, p] = [drawCosts(rng, s.rising), pickThree(rng)];
+      const ev = expected(t, p).map(tidy);
+      return { t, p, ev, right: winner(ev.map((x) => -x)), dear: winner(ev), top: peak(p) < 0 ? -1 : winner(t.map((r) => -at(r, peak(p)))), low: winner(t.map((r) => -Math.min(...r))), safe: winner(t.map((r) => -Math.max(...r))) };
+    }).find((c) => ![c.right, c.dear, c.top].includes(-1) && c.top !== c.right && c.ev.every((x, i) => i === c.right || x - at(c.ev, c.right) >= 2));
+    if (!drawn) return null;
+    const { t, p, ev, right, dear, top, low, safe } = drawn;
+    const reasons = [
+      { i: top, m: 'Looked at the most likely event only.', w: 'The other events count too, each with its probability.' },
+      { i: dear, m: 'Took the highest expected figure, as for profits.', w: 'With costs the lowest expected value is best.' },
+      { i: low, m: 'Chose the lowest cost of the table.', w: 'It counts only with the probability of its event.' },
+      { i: safe, m: 'Chose the smallest of the greatest costs.', w: 'That is the careful rule for cases without probabilities.' },
+    ];
+    return {
+      text: `${s.who} ${s.must}. The table shows what each choice would **cost**, and the probabilities of the events. Income is the same in all cases. Which choice is best by expected value?`,
+      tables: [riskTable(s, t, p, COSTS)],
+      hints: ['Work along each row: cost × probability, then add.', 'The figures are costs. Is a high or a low expected value wanted?'],
+      working: s.acts.map((a, i) => ({ title: a, text: `${terms(at(t, i), p)} = ${at(ev, i)}` })),
+      explanation: `The lowest expected cost, ₹ ${at(ev, right)} thousand, is that of ${s.acts[right]}. As income is the same in all cases, the lowest cost also leaves the highest profit.`,
+      correct: at(s.acts, right),
+      errors: s.acts.flatMap((a, i): CommonError<string>[] => {
+        if (i === right) return [];
+        const r = reasons.find((o) => o.i === i);
+        return [err(a, r?.m ?? 'Made a slip in the products.', `${r ? `${r.w} ` : ''}The expected cost is ${at(ev, i)}.`, i === top ? true : undefined)];
+      }),
+    };
+  },
+  check(q) {
+    const { acts, t, p } = riskGrid(q);
+    const v = t.map((r) => sum(r.map((x, j) => x * at(p, j))));
+    return at(acts, v.indexOf(Math.min(...v)));
   },
 });
 
@@ -292,7 +382,7 @@ const missed = figureTemplate({
         { title: 'Weighed', text: `${terms(row, p)} = ${weigh(row, p)}` },
         { title: 'In rupees', text: rupees(answer) },
       ],
-      explanation: `On average ${s.acts[i]} brings ${rupees(answer)} less than the best choice for each event would have brought.`,
+      explanation: `On average, the profit from ${s.acts[i]} is ${rupees(answer)} below what the best choice for each event would have brought.`,
       answer,
       errors: whole([
         err(tidy(sum(row) / 3) * 1000, 'Took the plain average of the regrets.', 'Each regret counts with the probability of its event.', true),
@@ -336,7 +426,7 @@ const back = figureTemplate({
         { title: 'Average of the highest profits', text: `${terms(top, p)} = ${perfect}` },
         { title: 'Expected profit', text: `${perfect} − ${at(el, right)} = ${at(ev, right)}, that is ${rupees(answer)}` },
       ],
-      explanation: `${s.acts[right]} misses least on average. The smallest expected regret and the highest expected profit always belong to the same choice.`,
+      explanation: `With ${s.acts[right]}, least is missed on average. The smallest expected regret and the highest expected profit always belong to the same choice.`,
       answer,
       errors: whole([
         err(perfect * 1000, 'Stopped at the average of the highest profits.', 'That could be earned only if every event were known in advance.', true),
@@ -685,12 +775,12 @@ const relative = computedTextTemplate({
       tables: [table(['Line', 'Expected profit', 'Standard deviation'], names.map((n, i) => [n, rupees(at(mean, i)), rupees(at(sd, i))]))],
       hints: ['The lines differ in size. Divide the standard deviation by the expected profit.'],
       working: names.map((n, i) => ({ title: n, text: `${rupees(at(sd, i))} ÷ ${rupees(at(mean, i))} = ${at(cv, i)}%` })),
-      explanation: `${names[right]} have the lowest coefficient of variation, ${at(cv, right)}%. A plain comparison of standard deviations would favour the smallest line.`,
+      explanation: `${names[right]} have the lowest coefficient of variation, ${at(cv, right)}%. A plain comparison of standard deviations would favour ${names[low]}.`,
       correct: at(names, right),
       errors: names.flatMap((n, i): CommonError<string>[] => {
         if (i === right) return [];
         const tail = `The coefficient of variation is ${at(cv, i)}%.`;
-        if (i === low) return [err(n, 'Took the lowest standard deviation.', `Its expected profit is low as well. ${tail}`, true)];
+        if (i === low) return [err(n, 'Took the lowest standard deviation.', `Measured against its expected profit, the risk is higher than that of ${names[right]}. ${tail}`, true)];
         if (i === high) return [err(n, 'Took the highest expected profit.', `The question is about risk in relation to profit. ${tail}`)];
         return [err(n, 'Made a slip in dividing.', tail)];
       }),
@@ -702,4 +792,4 @@ const relative = computedTextTemplate({
   },
 });
 
-export const figureTemplates: Template[] = [records, covered, single, choice, budget, missed, back, perfect, value, knowing, order, enough, sales, deviation, relative].map((t) => twoMarks(t as Template));
+export const figureTemplates: Template[] = [records, covered, either, single, choice, leastCost, budget, missed, back, perfect, value, knowing, order, enough, sales, deviation, relative].map((t) => twoMarks(t as Template));

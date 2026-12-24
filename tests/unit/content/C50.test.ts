@@ -98,13 +98,37 @@ describe('C50 decisions without probabilities: templates', () => {
     expect(seen).toBeGreaterThan(50);
   });
 
-  it('each rule comes up behind a choice, and the right row is not always the same', () => {
-    const [rules, places] = [new Set<string>(), new Set<number>()];
+  it('the most typical wrong rule never reaches the right choice', () => {
+    for (let seed = 1; seed <= 300; seed++) {
+      for (const id of ['C50.choice-with-a-weight-for-hope', 'C50.choice-with-the-least-regret']) {
+        const q = build<McqQuestion>(templates, id, seed);
+        expect(RULES.Laplace!(q), q.id).not.toBe(answerOf(q));
+      }
+      const q = build<McqQuestion>(templates, 'C50.choice-with-the-least-regret', seed);
+      expect(RULES.Maximin!(q), q.id).not.toBe(answerOf(q));
+    }
+  });
+
+  it('Hurwicz often leads to a choice that neither maximin nor maximax would give', () => {
+    let own = 0;
     for (let seed = 1; seed <= 200; seed++) {
-      rules.add(answerOf(build<McqQuestion>(templates, 'C50.rule-behind-a-choice', seed)));
+      const q = build<McqQuestion>(templates, 'C50.choice-with-a-weight-for-hope', seed);
+      const ends = rowsOf(q).map(([name, r]) => ({ name, lo: up([...r])[0]!, hi: up([...r]).at(-1)! }));
+      const x = ends.find((e) => e.name === answerOf(q))!;
+      if (ends.some((e) => e.lo > x.lo) && ends.some((e) => e.hi > x.hi)) own++;
+    }
+    expect(own).toBeGreaterThan(70);
+  });
+
+  it('each rule comes up behind a choice, and the right row is not always the same', () => {
+    const [rules, places] = [new Map<string, number>(), new Set<number>()];
+    for (let seed = 1; seed <= 200; seed++) {
+      const rule = answerOf(build<McqQuestion>(templates, 'C50.rule-behind-a-choice', seed));
+      rules.set(rule, (rules.get(rule) ?? 0) + 1);
       const q = build<McqQuestion>(templates, 'C50.choice-with-the-least-regret', seed);
       places.add(rowsOf(q).findIndex(([name]) => name === answerOf(q)));
     }
     expect([rules.size, places.size]).toEqual([4, 4]);
+    for (const count of rules.values()) expect(count).toBeGreaterThan(25);
   });
 });

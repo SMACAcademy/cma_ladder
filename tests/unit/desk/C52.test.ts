@@ -30,8 +30,12 @@ describe('worked by hand from the printed figures', () => {
       expect(s.answer[2]!.text.includes('test the product first')).toBe(testPlan > now);
       expect(s.answer[3]!.text.includes('is below this')).toBe(testPlan > now);
       plans.add(testPlan > now);
+      // Every point that a branch leads to is drawn as a row of its own, so the tree can be copied from the table.
+      const tree = s.answer[0]!.tables![0]!.rows;
+      const points = tree.map((r) => r[3]!).filter((x) => /[A-Z]/.test(x));
+      expect([...new Set(tree.map((r) => r[0]!))].sort()).toEqual(['Square 1', ...points].sort());
       // At each circle of the printed tree the probabilities add up to 1.
-      for (const from of ['Circle A', 'Circle B']) expect(s.answer[0]!.tables![0]!.rows.filter((r) => r[0] === from).reduce((a, r) => a + Number(r[2]), 0)).toBeCloseTo(1, 9);
+      for (const from of ['Circle A', 'Circle B', 'Circle C', 'Circle D']) expect(s.answer[0]!.tables![0]!.rows.filter((r) => r[0] === from).reduce((a, r) => a + Number(r[2]), 0)).toBeCloseTo(1, 9);
     });
     expect(plans.size).toBe(2);
   });

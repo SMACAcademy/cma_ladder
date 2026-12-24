@@ -31,6 +31,8 @@ describe('worked by hand from the printed figures', () => {
       // Part (d) buys as long as the chance of a sale is above the limit, and stops at the same order.
       const steps = [...text(s).matchAll(/Up to (\d+): .+?(buy|leave) them/g)].map((m) => [Number(m[1]), m[2]] as const);
       expect(steps.filter((x) => x[1] === 'buy').at(-1)?.[0] ?? rows[0]![0]).toBe(rows[average.indexOf(Math.max(...average))]![0]);
+      // The average demand is not the number to buy each day.
+      expect(text(s)).toContain('If each day’s demand were known, exactly that number would be bought');
       advice.add(fee < v.worth!);
     }, 60);
     expect(advice.size).toBe(2);

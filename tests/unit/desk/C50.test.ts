@@ -29,6 +29,16 @@ describe('worked by hand from the printed figures', () => {
     expect(body(s, /^Regrets/).map((x) => x[4])).toEqual(miss);
   }));
 
+  it('order: Laplace and minimax regret often lead to two different orders', () => {
+    let apart = 0;
+    sweep(unit(1), (s) => {
+      const m = [...text(s).matchAll(/order \*\*(\d+) /g)].map((x) => x[1]);
+      if (m[2] !== m[3]) apart++;
+    }, 60);
+    expect(apart).toBeGreaterThan(20);
+    expect(apart).toBeLessThan(60);
+  });
+
   it('plans: only the named plan is dominated, and both plans meet at the coefficient', () => {
     const chosen = new Set<string>();
     sweep(unit(2), (s) => {

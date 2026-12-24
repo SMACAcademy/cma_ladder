@@ -71,7 +71,7 @@ function buildOrder(rng: Rng): DeskSheet | null {
         text: [
           '**(c) Knowing the demand**',
           `- Expected demand: ${sumOf(d, p)} = ${num(mean)}.`,
-          `- If demand were known, exactly this number would be bought each day. Average profit: ${num(mean)} × ${gain} = ${num(known)}.`,
+          `- If each day’s demand were known, exactly that number would be bought, and nothing would be left over. Average profit: ${num(mean)} × ${gain} = ${num(known)}.`,
           `- Worth of the knowledge: ${num(known)} − ${num(ev[right]!)} = **${inr(worth)}** a day.`,
           fee < worth
             ? `The agency asks ${inr(fee)}, which is less. The shop should **accept**, and gains ${inr(worth - fee)} a day on average, or ${inr((worth - fee) * open)} in a year of ${open} days.`

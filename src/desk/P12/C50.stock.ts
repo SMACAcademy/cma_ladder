@@ -24,7 +24,9 @@ function buildStock(rng: Rng): DeskSheet | null {
   const [cost, price, salvage] = rng.pick(PRICES);
   const gap = rng.pick([10, 20, 40]);
   const start = gap * rng.pick([2, 3, 4, 5]);
-  const d = [0, 1, 2, 3].map((i) => start + i * gap);
+  // With equal steps Laplace and minimax regret always agree. One wider step at an end lets them part.
+  const steps = rng.next() < 0.3 ? [0, 1, 2, 3] : price - cost > cost - salvage ? [0, 2, 3, 4] : [0, 1, 2, 4];
+  const d = steps.map((i) => start + i * gap);
   const t = d.map((stock) => d.map((demand) => stockPayoff({ price, cost, salvage, stock, demand })));
   const [gain, over] = [price - cost, cost - salvage];
   const [mean, miss] = [averages(t), greatestRegret(t)];
@@ -47,14 +49,14 @@ function buildStock(rng: Rng): DeskSheet | null {
       rupeeCheck('floor', 'Highest of the worst payoffs', gain * d[0]!, 'The smallest order is sold out whatever happens.', (own) => (own.gain ?? 0) * d[0]!, 0.4),
       rupeeCheck('top', 'Highest payoff of the table', gain * d[3]!, 'The largest order meets the largest demand.', (own) => (own.gain ?? 0) * d[3]!, 0.4),
       rupeeCheck('mean', 'Highest plain average', mean[even]!, 'Add the four payoffs of each row and divide by 4.', undefined, 0.4),
-      rupeeCheck('miss', 'Smallest of the greatest regrets', miss[regret]!, 'Best payoff of each column less the payoff. Then compare the greatest regret of each row.', (own) => Math.max(regret * gap * (own.over ?? 0), (3 - regret) * gap * (own.gain ?? 0)), 0.4),
+      rupeeCheck('miss', 'Smallest of the greatest regrets', miss[regret]!, 'Best payoff of each column less the payoff. Then compare the greatest regret of each row.', (own) => Math.max((d[regret]! - d[0]!) * (own.over ?? 0), (d[3]! - d[regret]!) * (own.gain ?? 0)), 0.4),
     ],
     answer: [
       {
         text: [
           '**(a) Payoff table**',
           `Each ${g.box} sold brings ${inr(price)} − ${inr(cost)} = ${inr(gain)}. Each one left over loses ${inr(cost)} − ${inr(salvage)} = ${inr(over)}.`,
-          `Example: ${d[1]} bought and ${d[0]} asked for give ${d[0]} × ${gain} − ${gap} × ${over} = ${signed(t[1]![0]!)}.`,
+          `Example: ${d[1]} bought and ${d[0]} asked for give ${d[0]} × ${gain} − ${d[1]! - d[0]!} × ${over} = ${signed(t[1]![0]!)}.`,
         ].join('\n'),
         tables: [table('Profit or (loss) (₹)', 'Average', t, mean, (x) => (Number.isInteger(x) ? brackets(x) : x < 0 ? `(${num(Math.round(-x * 100) / 100)})` : num(Math.round(x * 100) / 100)))],
       },

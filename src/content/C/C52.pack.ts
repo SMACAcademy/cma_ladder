@@ -187,7 +187,7 @@ const lesson: LessonBlock[] = [
       '',
       `₹ ${n(VALUES.circle)} lakh − ₹ ${n(VALUES.now)} lakh = **₹ ${n(WORTH.test)} lakh**. That is the most to pay for it.`,
       '',
-      `A forecast that is always right would let the firm launch only when success is sure to come: 0.55 × 20 = ₹ ${n(VALUES.perfect)} lakh. It would be worth 11 − 4.7 = ₹ ${n(WORTH.perfect)} lakh. No test can be worth more than that. A test that cannot change any decision is worth nothing.`,
+      `A forecast that is always right would let the firm launch only when success is sure to come: 0.55 × 20 = ₹ ${n(VALUES.perfect)} lakh. It would be worth 11 − 4.7 = ₹ ${n(WORTH.perfect)} lakh. This is the **expected value of perfect information** (EVPI). No test can be worth more than that. A test that cannot change any decision is worth nothing.`,
       '',
       '**Where does the choice turn?** Launching now and dropping are equal when p × 20 = (1 − p) × 14, that is at p = 14 ÷ 34, or about 41%. The estimate is 55%. If you feared that the true figure might be 40%, you would look again.',
     ].join('\n'),

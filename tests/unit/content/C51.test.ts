@@ -35,7 +35,7 @@ function stock(q: McqQuestion) {
 
 describe('C51 decisions with probabilities: templates', () => {
   templateSuite(templates, {
-    atLeast: 21,
+    atLeast: 24,
     concepts: ['c1', 'c2', 'c3', 'c4', 'c5', 'c6'],
     figures: {
       'C51.probability-from-the-records': (q) => {
@@ -50,6 +50,14 @@ describe('C51 decisions with probabilities: templates', () => {
         // For each number sold, the chance of a contribution above what is needed for each unit.
         return 100 * add(u.map(([n, p]) => p * add(e.filter(([x]) => x > fixed / n).map((x) => x[1]))));
       },
+      'C51.chance-of-one-event-or-the-other': (q) => {
+        const [a, b, both] = [...q.prompt.text.matchAll(/0\.\d+/g)].map((m) => Number(m[0])) as [number, number, number?];
+        // Only the first, only the second, and both.
+        const j = both ?? a * b;
+        expect(j).toBeLessThan(Math.min(a, b));
+        return a - j + (b - j) + j;
+      },
+      'C51.choice-with-the-lowest-expected-cost': (q) => { const { names, t, w } = risk(q); return only(names, t.map((r) => -mean(r, w))); },
       'C51.expected-profit-of-one-venture': (q) => mean(cols(q).map((r) => r[1]!), cols(q).map((r) => r[0]!)),
       'C51.choice-with-the-highest-expected-profit': (q) => { const { names, t, w } = risk(q); return only(names, t.map((r) => mean(r, w))); },
       'C51.expected-profit-with-two-doubts': (q) => {
@@ -96,6 +104,33 @@ describe('C51 decisions with probabilities: templates', () => {
     },
   });
   intermediateChecks(templates, pack);
+
+  it('whoever looks at the most likely event only never gets the right choice', () => {
+    let even = 0;
+    for (let seed = 1; seed <= 300; seed++) {
+      for (const [id, sign] of [['C51.choice-with-the-highest-expected-profit', 1], ['C51.choice-with-the-lowest-expected-cost', -1]] as const) {
+        const q = build<McqQuestion>(templates, id, seed);
+        const { names, t, w } = risk(q);
+        const j = w.indexOf(Math.max(...w));
+        expect(w.filter((x) => x === w[j])).toHaveLength(1);
+        expect(only(names, t.map((r) => sign * r[j]!)), q.id).not.toBe(answerOf(q));
+        if (sign === 1 && names[t.map(add).indexOf(Math.max(...t.map(add)))] !== answerOf(q)) even++;
+      }
+    }
+    expect(even).toBeGreaterThan(130);
+  });
+
+  it('two events that may come together: both kinds come up, and the plain sum is always the marked error', () => {
+    const kinds = new Set<boolean>();
+    for (let seed = 1; seed <= 200; seed++) {
+      const q = build<McqQuestion>(templates, 'C51.chance-of-one-event-or-the-other', seed);
+      const [a, b, j] = [...q.prompt.text.matchAll(/0\.\d+/g)].map((m) => Number(m[0])) as [number, number, number?];
+      kinds.add(j === undefined);
+      expect(q.options.map((o) => o.text), q.id).toContain((a + b).toFixed(2));
+      expect(Number(answerOf(q))).toBeLessThan(a + b);
+    }
+    expect(kinds.size).toBe(2);
+  });
 
   it('the best order is not always at the same place, and never the most likely demand', () => {
     const places = new Set<number>();

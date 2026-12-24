@@ -137,6 +137,18 @@ describe('C52 decision trees: templates', () => {
       }
   });
 
+  it('at the later square, both growing and staying are often the better branch', () => {
+    let stay = 0;
+    for (let seed = 1; seed <= 200; seed++) if (/^“Stay/.test(build<McqQuestion>(templates, 'C52.value-at-the-later-square', seed).explanation)) stay++;
+    expect(stay).toBeGreaterThan(50);
+    expect(stay).toBeLessThan(150);
+  });
+
+  it('uses the same name for the value of a perfect forecast as the topic before it', () => {
+    expect(build<McqQuestion>(templates, 'C52.survey-against-a-perfect-forecast', 1).explanation).toContain('expected value of perfect information (EVPI)');
+    expect(JSON.stringify(pack.lesson)).toContain('**expected value of perfect information** (EVPI)');
+  });
+
   it('each kind of plan is the best one now and then, and both kinds of survey case come up', () => {
     const seen = new Map<string, number>();
     let dropped = 0;

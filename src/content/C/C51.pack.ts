@@ -79,7 +79,7 @@ const lesson: LessonBlock[] = [
       '- **Records:** demand was 50 on 90 of 300 days, so its probability is 0.3.',
       '- **Judgement:** a person with experience states a figure. Test what happens if it is wrong.',
       '',
-      '**Two rules for working with them.** If two events do not influence each other, the chance of **both** is the product. If they cannot come together, the chance of **one or the other** is the sum. All the events of a table add up to 1.',
+      '**Two rules for working with them.** If two events do not influence each other, the chance of **both** is the product. If they cannot come together, the chance of **one or the other** is the sum. If they can, take the chance of both off once: with 0.5 and 0.4 and both at 0.2, at least one comes with 0.5 + 0.4 − 0.2 = 0.7. All the events of a table add up to 1.',
     ].join('\n'),
   },
   {
@@ -152,6 +152,7 @@ const lesson: LessonBlock[] = [
     type: 'text',
     md: [
       '**Take care**',
+      '- **With costs, look for the lowest expected value.** Regret is then the cost less the lowest cost of the column.',
       '- **An expected value is an average.** The bakery never earns ₹ 1,380 on any single day.',
       '- **It suits repeated decisions.** For a single large one, ask first whether the worst result can be borne.',
       '- **Perfect information is not a perfect result.** Weak days still come, only prepared for.',
@@ -169,8 +170,9 @@ const cards = [
   card('c1', 'Probability from records', 'Cases in which the event came ÷ all cases.', '90 of 300 days: 0.3.', 'Using old records after conditions have changed.'),
   card('c1', 'Probability from judgement', 'A figure stated by a person with experience, where no records exist.', 'A new product is given a chance of 0.6.', 'Treating the figure as if it had been measured.'),
   card('c1', 'Both of two events', 'If they do not influence each other, multiply the probabilities.', '0.4 × 0.5 = 0.2.', 'Adding them.'),
-  card('c1', 'One event or the other', 'If they cannot come together, add the probabilities.', 'Demand 50 or 60: 0.5 + 0.2 = 0.7.', 'Multiplying them.'),
+  card('c1', 'One event or the other', 'Add the probabilities. If both can come together, take the chance of both off once.', 'Demand 50 or 60: 0.5 + 0.2 = 0.7.', 'Counting the cases of both twice.'),
   card('c2', 'Expected value', 'Each result × its probability, added up.', '0.3 × 1,100 + 0.7 × 1,500 = 1,380.', 'Taking the most likely result, or the plain average.'),
+  card('c2', 'Expected cost', 'Each cost × its probability, added up. The choice with the lowest figure is best.', '0.7 × 90 + 0.3 × 160 = 111 beats a sure cost of 115.', 'Taking the highest figure, as for profits.'),
   card('c2', 'Expected value with two doubts', 'If they do not influence each other, multiply the two expected values.', 'Expected sales 7,000 × expected contribution ₹ 50.', 'Combining the most likely figure of each.'),
   card('c3', 'Expected regret', 'Regrets of a choice weighed by the probabilities. Also called expected opportunity loss.', '0.3 × 100 + 0.2 × 300 = 90.', 'Weighing before taking the difference to the best of the column.'),
   card('c3', 'Profit and regret together', 'For every choice, expected profit + expected regret gives the same total.', '1,380 + 90 = 1,360 + 110 = 1,470.', 'Expecting two different choices from the two measures.'),
@@ -271,7 +273,7 @@ const ladder = [
   }),
   questionLevel(T, 4, 'practice', 'First averages', 10, 0.7, { kinds: ['mcq'], difficulty: ['easy'], handwrittenIds: hwIds(T, 5) }),
   questionLevel(T, 5, 'guided', 'Expected values, step by step', 8, 0.7, {
-    templateIds: ['C51.probability-from-the-records', 'C51.expected-profit-of-one-venture', 'C51.choice-with-the-highest-expected-profit', 'C51.average-profit-if-the-event-were-known'],
+    templateIds: ['C51.probability-from-the-records', 'C51.expected-profit-of-one-venture', 'C51.chance-of-one-event-or-the-other', 'C51.choice-with-the-highest-expected-profit', 'C51.choice-with-the-lowest-expected-cost', 'C51.average-profit-if-the-event-were-known'],
     handwrittenIds: hwIds(T, 1),
   }, { hintsOpen: true }),
   questionLevel(T, 6, 'medium', 'Regret and information', 10, 0.7, {

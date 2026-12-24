@@ -42,7 +42,7 @@ const laterSquare = figureTemplate({
     const node = square([s.grow, circle([p, grow[0]], [1 - p, grow[1]]), cost], [s.stay, circle([p, stay[0]], [1 - p, stay[1]])]);
     const [a, b] = branchValues(node).map((x) => x.value) as [number, number];
     const answer = Math.max(a, b);
-    if (!whole(a, b, gross) || a <= 0 || Math.abs(a - b) < 40_000 || (b > a && rng.bool())) return null;
+    if (!whole(a, b, gross) || a <= 0 || Math.abs(a - b) < 40_000) return null;
     const best = a > b ? s.grow : s.stay;
     return {
       text: `${s.who} ${s.did}, and the first year went well. The decision tree now shows a second square: the firm can grow at a cost of ${rupees(cost)}, or stay as it is. Demand in the coming years will be high with a probability of ${prob(p)}, and otherwise low. What value belongs at this square?`,
@@ -321,7 +321,7 @@ const perfectOrNot = figureTemplate({
         { title: 'With the survey', text: `${prob(s.q)} × ${rupees(s.good)} = ${rupees(withSurvey)}` },
         { title: 'Difference', text: `${rupees(perfect)} − ${rupees(withSurvey)} = ${rupees(answer)}` },
       ],
-      explanation: `The perfect forecast is worth ${rupees(perfect - base)} and the survey ${rupees(worth)}, a difference of ${rupees(answer)}. No survey can be worth more than a perfect forecast.`,
+      explanation: `The expected value of perfect information (EVPI) is ${rupees(perfect - base)}, and the survey is worth ${rupees(worth)}: a difference of ${rupees(answer)}. No survey can be worth more than a perfect forecast.`,
       answer,
       errors: [
         err(perfect - base, 'Gave the full value of a perfect forecast.', 'The question asks how much more it is worth than the survey.', true),

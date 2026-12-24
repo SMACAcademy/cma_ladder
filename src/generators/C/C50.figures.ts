@@ -188,7 +188,7 @@ const byWorst = computedTextTemplate({
       conventions: [LOSS_NOTE],
       hints: [careful ? 'Write down the worst payoff of each row.' : 'Write down the best payoff of each row.', 'Then take the highest of these four.'],
       working: [{ title: careful ? 'Worst of each row' : 'Best of each row', text: s.acts.map((a, i) => `${a} ${show(scores[i] as number)}`).join('; ') }, { title: 'Highest of these', text: `${show(scores[right] as number)}: ${s.acts[right]}` }],
-      explanation: careful ? `Whatever happens, ${s.acts[right]} brings at least ${thousand(scores[right] as number)}. No other choice promises as much.` : `${s.acts[right]} can bring ${thousand(scores[right] as number)}, the best payoff in the whole table.`,
+      explanation: careful ? `The worst payoffs are compared, and the highest of them is ${thousand(scores[right] as number)}, in the row of ${s.acts[right]}. No other choice promises as much.` : `The best payoff in the whole table, ${thousand(scores[right] as number)}, stands in the row of ${s.acts[right]}.`,
       correct: s.acts[right] as string,
       errors: slips(s.acts, right, [
         { at: careful ? hi : lo, mistake: careful ? 'Used the maximax rule.' : 'Used the maximin rule.', why: careful ? 'It has the best payoff of all, but a careful person looks at the worst.' : 'It has the best of the worst payoffs, but a bold person looks at the best.', key: true },
@@ -222,7 +222,7 @@ const costRule = computedTextTemplate({
       tables: [payoffTable(s, t, COSTS)],
       hints: ['With costs, which figure in a row is the worst?', 'Choose the row whose worst cost is lowest.'],
       working: [{ title: 'Highest cost of each row', text: s.acts.map((a, i) => `${a} ${high[i]}`).join('; ') }, { title: 'Lowest of these', text: `${high[right]}: ${s.acts[right]}` }],
-      explanation: `For costs the careful rule turns round and is called minimax: take the smallest of the greatest costs. ${s.acts[right]} never costs more than ₹ ${high[right]} thousand.`,
+      explanation: `For costs the careful rule turns round and is called minimax: take the smallest of the greatest costs. With ${s.acts[right]}, the cost is never above ₹ ${high[right]} thousand.`,
       correct: s.acts[right] as string,
       errors: slips(s.acts, right, [
         { at: wrongWay, mistake: 'Used maximin on costs.', why: 'The largest of the smallest figures is a good sign for profits only. Here it picks a dear choice.', key: true },
@@ -258,7 +258,7 @@ const laplace = computedTextTemplate({
       conventions: [LOSS_NOTE],
       hints: ['Laplace treats all events as equally likely.', 'Compare the plain averages of the rows. Comparing the totals gives the same choice.'],
       working: s.acts.map((a, i) => ({ title: a, text: `(${(t[i] as number[]).map((x, j) => (j === 0 ? show(x) : x < 0 ? `− ${-x}` : `+ ${x}`)).join(' ')}) ÷ 3 = ${show(r2(avg[i] as number))}` })),
-      explanation: `${s.acts[right]} has the highest average, ${thousand(r2(avg[right] as number))}.`,
+      explanation: `The highest average, ${thousand(r2(avg[right] as number))}, is that of ${s.acts[right]}.`,
       correct: s.acts[right] as string,
       errors: slips(s.acts, right, [
         { at: hi, mistake: 'Chose the best single payoff.', why: 'That is the maximax rule. Laplace gives every event the same weight.', key: true },
@@ -279,20 +279,25 @@ const hurwiczPick = computedTextTemplate({
   difficulty: 'medium',
   build(rng) {
     const s = rng.pick(SETTINGS);
-    const t = drawPayoffs(rng, s.rising);
-    const a = rng.pick([0.3, 0.4, 0.6, 0.7]);
-    const score = hurwicz(t, a).map(r2);
-    const turned = hurwicz(t, 1 - a).map(r2);
-    const [right, wrong, avg] = [winner(score), winner(turned), winner(averages(t))];
-    if (right === -1 || wrong === -1 || wrong === right || avg === -1) return null;
-    if ((score[right] as number) - Math.max(...score.filter((_, i) => i !== right)) < 1.9) return null;
+    // Laplace always leads to another choice, and in half of the cases maximin and maximax do so too.
+    const own = rng.bool();
+    const drawn = Array.from({ length: 40 }, () => {
+      const t = drawPayoffs(rng, s.rising);
+      const a = rng.pick([0.3, 0.4, 0.6, 0.7]);
+      const score = hurwicz(t, a).map(r2);
+      return { t, a, score, right: winner(score), wrong: winner(hurwicz(t, 1 - a).map(r2)), avg: winner(averages(t)) };
+    }).find(({ t, score, right, wrong, avg }) => ![right, wrong, avg].includes(-1) && wrong !== right && avg !== right
+      && (score[right] as number) - Math.max(...score.filter((_, i) => i !== right)) >= 1.9
+      && !(own && [winner(worst(t)), winner(best(t))].includes(right)));
+    if (!drawn) return null;
+    const { t, a, score, right, wrong, avg } = drawn;
     return {
       text: `${s.who} ${s.must}. ${NO_CHANCES} Use the **Hurwicz** rule with a coefficient of optimism of ${a}. Which choice does it give?`,
       tables: [payoffTable(s, t, PROFITS)],
       conventions: ['The coefficient of optimism is the weight of the best payoff of a choice. The rest is the weight of its worst.', LOSS_NOTE],
       hints: ['Only two payoffs of each row count.', `Weight ${a} for the best, ${r2(1 - a)} for the worst.`],
       working: s.acts.map((x, i) => ({ title: x, text: `${a} × ${show(best(t)[i] as number)} + ${r2(1 - a)} × ${worst(t)[i]! < 0 ? `(${show(worst(t)[i] as number)})` : show(worst(t)[i] as number)} = ${show(score[i] as number)}` })),
-      explanation: `${s.acts[right]} has the highest weighed payoff, ${thousand(score[right] as number)}. The payoff in the middle of each row plays no part.`,
+      explanation: `The highest weighed payoff, ${thousand(score[right] as number)}, is that of ${s.acts[right]}. The payoff in the middle of each row plays no part.`,
       correct: s.acts[right] as string,
       errors: slips(s.acts, right, [
         { at: wrong, mistake: `Gave the worst payoff the weight of ${a}.`, why: 'The coefficient of optimism belongs to the best payoff.', key: true },
@@ -332,7 +337,7 @@ const balance = figureTemplate({
         { title: y, text: `a × ${h2} + (1 − a) × ${l2} = ${h2 - l2}a + ${l2}` },
         { title: 'Equal when', text: `${h1 - l1 - h2 + l2}a = ${l2 - l1}, so a = ${a.toFixed(2)}` },
       ],
-      explanation: `Above ${a.toFixed(2)} the bold ${x} is better, and below it the safe ${y}. The rule depends wholly on a weight that somebody has to choose.`,
+      explanation: `Above ${a.toFixed(2)} the bold choice (${x}) is better, and below it the safe one (${y}). The rule depends wholly on a weight that somebody has to choose.`,
       answer: a,
       errors: [
         err(1 - a, 'Gave the weight of the worst payoff.', 'The coefficient of optimism belongs to the best payoff.', true),
@@ -394,8 +399,7 @@ const oneRegret = figureTemplate({
   },
 });
 
-const regretCase = (rng: Rng) => {
-  const s = rng.pick(SETTINGS);
+const regretCase = (rng: Rng, s = rng.pick(SETTINGS)) => {
   const t = drawPayoffs(rng, s.rising);
   const g = greatestRegret(t);
   return { s, t, g, right: lowest(g), top: (t[0] as number[]).map((_, j) => Math.max(...t.map((r) => r[j] as number))) };
@@ -406,9 +410,12 @@ const regretPick = computedTextTemplate({
   conceptId: 'c5',
   difficulty: 'complex',
   build(rng) {
-    const { s, t, g, right, top } = regretCase(rng);
-    const [lo, hi, avg] = [winner(worst(t)), winner(best(t)), winner(averages(t))];
-    if ([right, lo, hi].includes(-1) || right === lo) return null;
+    // Neither maximin nor the plain average may lead to the same choice.
+    const s = rng.pick(SETTINGS);
+    const drawn = Array.from({ length: 30 }, () => regretCase(rng, s)).map((c) => ({ ...c, lo: winner(worst(c.t)), hi: winner(best(c.t)), avg: winner(averages(c.t)) }))
+      .find((c) => ![c.right, c.lo, c.hi, c.avg].includes(-1) && c.right !== c.lo && c.right !== c.avg);
+    if (!drawn) return null;
+    const { t, g, right, top, lo, hi, avg } = drawn;
     const rg = regrets(t);
     return {
       text: `${s.who} ${s.must}. ${NO_CHANCES} Which choice does the **minimax regret** rule give?`,
@@ -488,13 +495,13 @@ const whichRule = computedTextTemplate({
   difficulty: 'complex',
   build(rng) {
     const s = rng.pick(SETTINGS);
-    const t = drawPayoffs(rng, s.rising);
-    const picks = [winner(worst(t)), winner(best(t)), winner(averages(t)), lowest(greatestRegret(t))];
-    if (picks.includes(-1)) return null;
-    // One rule stands alone in its choice.
-    const lone = picks.flatMap((p, i) => (picks.filter((x) => x === p).length === 1 ? [i] : []));
-    if (lone.length === 0) return null;
-    const k = rng.pick(lone);
+    // The rule asked for is drawn first, so that all four come up often. It must stand alone in its choice.
+    const k = rng.int(0, 3);
+    const drawn = Array.from({ length: 60 }, () => drawPayoffs(rng, s.rising))
+      .map((t) => ({ t, picks: [winner(worst(t)), winner(best(t)), winner(averages(t)), lowest(greatestRegret(t))] }))
+      .find(({ picks }) => !picks.includes(-1) && picks.filter((x) => x === picks[k]).length === 1);
+    if (!drawn) return null;
+    const { t, picks } = drawn;
     const act = s.acts[picks[k] as number] as string;
     const near = rng.pick([0, 1, 2, 3].filter((i) => i !== k));
     return {
