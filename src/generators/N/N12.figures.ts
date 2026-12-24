@@ -25,37 +25,44 @@ const costAtTime = figureTemplate({
   difficulty: 'easy',
   format: RUPEES,
   build(rng) {
-    const most = rng.int(3, 6);
-    const time = most + rng.int(4, 10);
-    const cut = rng.int(1, most - 1);
-    const slope = rng.step(2000, 9000, 500);
+    const [first, second] = [rng.int(2, 4), rng.int(2, 4)];
+    const more = rng.int(1, second);
+    const cut = first + more;
+    const time = first + second + rng.int(4, 10);
+    const cheap = rng.step(2000, 7000, 500);
+    const dear = cheap + rng.step(1500, 6000, 500);
     const cost = rng.step(40000, 150000, 5000);
     const plan = pickPlan(rng);
-    const [crash, answer] = [cost + most * slope, cost + cut * slope];
-    if (cut * 2 === most) return null;
+    const answer = cost + first * cheap + more * dear;
+    const turned = Math.min(second, cut);
     return {
-      text: `${plan.who} plans to ${plan.job}. One activity takes ${days(time)} at normal speed and costs ${rupees(cost)}. At full speed, it takes ${days(time - most)} and costs ${rupees(crash)}. What does it cost if it is done in **${days(time - cut)}**?`,
-      conventions: [SAME_EACH_DAY],
-      hints: ['What does one day saved cost, and how many days are saved here?'],
+      text: `${plan.who} plans to ${plan.job}. One activity takes ${days(time)} at normal speed and costs ${rupees(cost)}. Overtime saves up to ${days(first)}, for ${rupees(cheap)} each. If this is not enough, a second team can save up to ${second} more, for ${rupees(dear)} each. What does the activity cost at the least if it is done in **${days(time - cut)}**?`,
+      conventions: ['Any whole number of days up to the limits can be saved. Overtime and the second team do not get in each other’s way.'],
+      hints: ['How many days must be saved? Which of them are the cheap ones?'],
       working: [
-        { title: 'Cost of one day saved', text: `(${rupees(crash)} − ${rupees(cost)}) ÷ (${time} − ${time - most}) = ${rupees(slope)}` },
-        { title: `Cost at ${days(time - cut)}`, text: `${rupees(cost)} + ${cut} × ${rupees(slope)} = ${rupees(answer)}` },
+        { title: 'Days to be saved', text: `${time} − ${time - cut} = ${cut}` },
+        { title: 'By overtime', text: `${first} × ${rupees(cheap)} = ${rupees(first * cheap)}` },
+        { title: 'By the second team', text: `${more} × ${rupees(dear)} = ${rupees(more * dear)}` },
+        { title: `Cost at ${days(time - cut)}`, text: `${rupees(cost)} + ${rupees(first * cheap)} + ${rupees(more * dear)} = ${rupees(answer)}` },
       ],
-      explanation: `${days(cut)} of the ${most} are saved, and each costs ${rupees(slope)} on top of the normal cost.`,
+      explanation: `Overtime is cheaper, so it comes first. It covers ${first} of the ${cut} days. The rest needs the second team, at a higher price for each day.`,
       answer,
       errors: [
-        err(cost + (most - cut) * slope, 'Counted the days from the wrong end.', `From ${time} down to ${time - cut}, ${cut === 1 ? '1 day is' : `${cut} days are`} saved, and not ${most - cut}.`, true),
-        err((cost * (time - cut)) / time, 'Let the cost fall with the time.', 'Doing work faster costs more here, and not less.'),
-        err(cut * slope, 'Gave the extra cost only.', 'The normal cost has to be paid as well.'),
-        err((cost + crash) / 2, 'Took the middle of the two costs.', `The time asked for is not in the middle between ${time - most} and ${time} days.`),
-        err(crash, 'Gave the cost at full speed.', 'Not all days are saved.'),
+        err(cost + cut * cheap, 'Let overtime save all the days.', `Overtime can save only ${first} of the ${cut} days.`, true),
+        err(cost + cut * dear, 'Paid the second team for all the days.', `The first ${first} days are cheaper by overtime.`),
+        err(cost + turned * dear + (cut - turned) * cheap, 'Began with the second team.', 'The cheaper way comes first, up to its limit.'),
+        err(answer - cost, 'Gave the extra cost only.', 'The normal cost has to be paid as well.'),
+        err(cost + (cut * (cheap + dear)) / 2, 'Took the average of the two prices.', `${first} days have the one price, and ${more} the other.`),
       ],
     };
   },
   check: (q) => {
-    const [a, b, c] = [...q.prompt.text.matchAll(/(\d+) days/g)].map((m) => Number(m[1])) as [number, number, number];
-    const [n, f] = [...q.prompt.text.matchAll(/₹ ([\d,]+)/g)].map((m) => readNumber(m[1])) as [number, number];
-    return n + ((f - n) * (a - c)) / (a - b);
+    const [time, cost, limit, cheap, dear, want] = [
+      grab(q, /takes (\d+) days at normal/), grab(q, /speed and costs ₹ ([\d,]+)/), grab(q, /Overtime saves up to (\d+)/), grab(q, /up to \d+ days, for ₹ ([\d,]+)/), grab(q, /more, for ₹ ([\d,]+)/), grab(q, /done in \*\*(\d+)/),
+    ] as [number, number, number, number, number, number];
+    let total = cost;
+    for (let d = 1; d <= time - want; d += 1) total += d <= limit ? cheap : dear;
+    return total;
   },
 });
 
@@ -141,11 +148,11 @@ const countedDays = figureTemplate({
       answer: won,
       errors: [
         err(most, 'Counted every day saved on the activity.', `Another path becomes the longest before all ${days(most)} have an effect.`, won < most ? true : undefined),
-        err(gap, 'Took the distance to the next path.', `${jobPath(second.ids)} holds ${x.id} as well and gets shorter with it.`, won === most ? true : undefined),
+        err(gap, 'Took the distance to the next path.', second.ids.includes(x.id) ? `${jobPath(second.ids)} holds ${x.id} as well and gets shorter with it.` : `${x.id} can lose only ${days(most)}.`, won === most ? true : undefined),
         err(x.time - most, 'Gave the time of the activity at full speed.', 'The question asks for the days that the project gets shorter.'),
         err(end - Math.min(...list.map((p) => p.t)) + won, 'Went down to the shortest path.', 'The project is as long as its longest path.'),
         err(most + won, 'Added two figures that overlap.', `The project cannot win more than the ${days(most)} saved on ${x.id}.`),
-        err(won + 1, 'Went one day too far.', `At ${days(end)}, a path is left that is no longer cut.`),
+        err(won + 1, 'Went one day too far.', won < most ? `At ${days(end)}, a path without ${x.id} is the longest.` : `${x.id} can lose only ${days(most)}, and the project no more than that.`),
       ],
     };
   },
@@ -271,7 +278,8 @@ const bestLength = figureTemplate({
     const agreed = normal - rng.int(2, 3);
     const [indirect, rate] = [rng.step(3500, 14500, 1000), rng.step(3000, 12000, 1000)];
     const bonus = rng.bool();
-    const worth = (k: number) => indirect + (bonus ? (normal - k < agreed ? rate : 0) : normal - k >= agreed ? rate : 0);
+    // What the next day brings when `k` days are saved: a bonus only below the agreed date, no penalty once it is met.
+    const worth = (k: number) => indirect + (bonus ? (normal - k <= agreed ? rate : 0) : normal - k > agreed ? rate : 0);
     const extra = (k: number) => sum(costs.slice(0, k));
     // `total` leaves out the direct cost at normal speed, which is the same for all.
     const side = (d: number) => (bonus ? -rate * Math.max(0, agreed - d) : rate * Math.max(0, d - agreed));
@@ -291,13 +299,13 @@ const bestLength = figureTemplate({
         { title: 'Value of a day saved', text: bonus ? `Down to day ${agreed}: ${rupees(indirect)}\nBefore day ${agreed}: ${rupees(indirect)} + ${rupees(rate)} = ${rupees(indirect + rate)}` : `Down to day ${agreed}: ${rupees(indirect)} + ${rupees(rate)} = ${rupees(indirect + rate)}\nBefore day ${agreed}: ${rupees(indirect)}` },
         { title: 'Indirect cost, extra cost and penalty or bonus together', text: lengths.map((k) => `${normal - k} days: ${rupees(total(k))}`).join('\n') },
       ],
-      explanation: `${normal - best} days have the lowest total. ${best < n ? `The next day would cost ${rupees(at(costs, best))} and bring only ${rupees(worth(best))}.` : 'Every day down to the shortest length brings more than it costs, if all days are looked at together.'}`,
+      explanation: `${normal - best} days have the lowest total. ${best < n ? `The next day would cost ${rupees(at(costs, best))} and bring only ${rupees(worth(best))}.` : 'Together, the days down to the shortest length bring more than they cost.'}`,
       answer: normal - best,
       errors: [
         err(normal - plain, bonus ? 'Left out the bonus.' : 'Left out the penalty.', bonus ? `Before day ${agreed}, a day saved brings ${rupees(rate)} more.` : `Down to day ${agreed}, a day saved also saves ${rupees(rate)} of penalty.`, plain === best ? undefined : true),
         err(agreed, 'Stopped at the agreed date.', best > normal - agreed ? 'Even beyond it, a day saved brings more than it costs.' : 'The last days before it cost more than they bring.', plain === best ? true : undefined),
         err(normal - n, 'Went down to the shortest length.', 'The last days cost more than they bring.'),
-        err(normal, 'Left the project at normal speed.', 'The first days saved are cheaper than what they bring.'),
+        err(normal, 'Left the project at normal speed.', `Down to ${normal - best} days, the days saved bring more than they cost.`),
         err(normal - best - 1, 'Went one day too far.', 'This day costs more than it brings.'),
         err(normal - best + 1, 'Stopped a day too early.', 'The next day still brings more than it costs.'),
       ],
@@ -554,7 +562,8 @@ const forDeadline = figureTemplate({
   format: RUPEES,
   build(rng) {
     const found = again(rng, (r) => {
-      const jobs = drawNet(r);
+      // Three paths: two are asked for at Intermediate level.
+      const jobs = drawNet(r, THREE);
       const way = clearWay(jobs);
       if (!way) return null;
       const start = way.steps.findIndex((s) => s.critical.length > 1);

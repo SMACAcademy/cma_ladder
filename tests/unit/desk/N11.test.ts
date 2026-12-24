@@ -144,6 +144,8 @@ describe('worked by hand from the printed figures', () => {
       expect(all(s)).toContain(yes ? 'should **accept**' : 'should **not accept**');
       seen[yes ? 'accept' : 'not'] += 1;
       const moved = start.ids !== now[0]!.ids;
+      const [was, is] = [Math.sqrt(start.v), Math.sqrt(now[0]!.v)];
+      expect(all(s)).toContain(Math.abs(was - is) < 0.005 ? 'as before' : is < was ? 'The spread has fallen' : 'The spread has risen');
       expect(all(s).includes('The critical path has changed')).toBe(moved);
       seen[moved ? 'changed' : 'same'] += 1;
     });

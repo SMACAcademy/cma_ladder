@@ -197,30 +197,33 @@ const late = figureTemplate({
   build(rng) {
     const u = WEEKS;
     const { sd, step, z, gap } = drawDistance(rng, 0.4, 1.6);
-    const early = rng.bool(0.3);
+    const early = rng.bool(0.4);
     const mean = rng.int(30, 80);
-    const date = early ? mean - gap : mean + gap;
-    const a = area(z);
-    const answer = pct(early ? 0.5 + a : 0.5 - a);
+    // A step of the table is one week or two, so the time lost leads to another line of it.
+    const lost = rng.int(2, 3) * Math.round(step * sd);
+    const left = early ? mean - gap : mean + gap;
+    const date = left + lost;
+    const past = (d: number) => { const x = Math.round((Math.abs(d - mean) / sd) * 100) / 100; return pct(d < mean ? 0.5 + area(x) : 0.5 - area(x)); };
+    const answer = past(left);
+    const today = Math.round((Math.abs(date - mean) / sd) * 100) / 100;
     const plan = pickPlan(rng);
-    const word = oneOf(u);
     return {
-      text: `${plan.who} is to ${plan.job}. The critical path has an expected length of ${span(mean, u)} and a standard deviation of ${span(sd, u)}. If the work is not finished within ${span(date, u)}, a penalty is due. How likely is the penalty?`,
-      tables: [areaTable(lines(z, step))],
+      text: `${plan.who} is to ${plan.job}. The critical path has an expected length of ${span(mean, u)} and a standard deviation of ${span(sd, u)}. A penalty is due if the work is not finished within ${span(date, u)} from today. But a permit is missing, and the work can begin only ${span(lost, u)} from today. How likely is the penalty?`,
+      tables: [areaTable([...new Set([...lines(z, step), today])].filter((x) => x > 0).sort((a, b) => a - b))],
       conventions: [ONE_PATH, CURVE, HALF],
-      hints: [`Draw the curve with its middle at ${word} ${mean}, and shade what lies after ${word} ${date}.`],
-      working: [{ title: 'z', text: `(${date} − ${mean}) ÷ ${sd} = ${early ? '−' : ''}${zText(z)}` }, { title: 'Area', text: four(a) }, { title: 'Late', text: `0.5 ${early ? '+' : '−'} ${four(a)} = ${four(answer / 100)}` }],
-      explanation: early ? 'The date lies before the expected end. More than half of the curve is still to come after it.' : 'The date lies after the expected end. The part of the curve beyond it is what is left of the upper half.',
+      hints: ['How much time is left once the work can begin? Set this against the expected length.'],
+      working: [{ title: 'Time left for the work', text: `${date} − ${lost} = ${left}` }, { title: 'z', text: `(${left} − ${mean}) ÷ ${sd} = ${early ? '−' : ''}${zText(z)}` }, { title: 'Area', text: four(area(z)) }, { title: 'Late', text: `0.5 ${early ? '+' : '−'} ${four(area(z))} = ${four(answer / 100)}` }],
+      explanation: `${span(left, u)} are left for work that takes ${mean} on average. ${early ? 'More than half of the curve lies beyond this.' : 'The part of the curve beyond this is what is left of the upper half.'}`,
       answer,
       errors: [
-        err(100 - answer, 'Gave the chance to be in time.', 'The penalty is due if the work is late.', true),
-        err(pct(a), 'Gave the area of the table.', 'It covers only the stretch between the middle and the date.'),
-        err(50, 'Took the date for the middle of the curve.', `One half would be right for ${word} ${mean}.`),
-        ...[z - step, z + step].filter((x) => x > 0).map((x) => err(pct(early ? 0.5 + area(x) : 0.5 - area(x)), 'Read a neighbouring line of the table.', `The date lies ${sds(z)} from the middle.`)),
+        err(past(date), 'Counted from today.', `The first ${span(lost, u)} pass before the work can begin.`, true),
+        err(100 - answer, 'Gave the chance to be in time.', 'The penalty is due if the work is late.'),
+        err(pct(area(z)), 'Gave the area of the table.', 'It covers only the stretch between the middle and the date.'),
+        err(past(left - lost), 'Took the lost time off twice.', `Only ${span(lost, u)} are lost, so ${left} are left.`),
       ],
     };
   },
-  check: (q) => pct(1 - chanceFrom(q, grab(q, /finished within (\d+)/), grab(q, /expected length of (\d+)/), grab(q, /deviation of (\d+)/))),
+  check: (q) => pct(1 - chanceFrom(q, grab(q, /finished within (\d+)/) - grab(q, /begin only (\d+)/), grab(q, /expected length of (\d+)/), grab(q, /deviation of (\d+)/))),
 });
 
 const known = figureTemplate({

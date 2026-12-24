@@ -1,11 +1,18 @@
 /** N10.d1, a whole question: conditions in words turned into a network with several dummies, four floats, and two offers that use the same float. */
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
-import { FINISH_START, OVERLAPS, after, at, before, conditionLines, drawFrom, drawUntil, dummyLines, eventsTable, floatOf, floatsByChains, floatsTable, grab, jobPath, jobsOf, lengthOf, listed, longer, longestFirst, pathsTable, pickPlan, readConditions, rupeeCheck, span, timeCheck } from './N10.kit';
+import { FINISH_START, OVERLAPS, after, at, before, conditionLines, drawFrom, drawUntil, dummyLines, eventsTable, floatOf, floatsByChains, floatsTable, grab, jobPath, jobsOf, lengthOf, listed, longer, longestFirst, pathsTable, pickPlan, readConditions, rowOf, rupeeCheck, schedule, span, timeCheck } from './N10.kit';
 import { agrees, inr, num, step, unitsFor } from './kit';
 
 const COUNT = ['no dummy', 'one dummy', 'two dummies', 'three dummies'];
 const days = (n: number) => span(n, 'days');
+/** Independent float from the latest ends of the work before, and not from the latest time of the event. */
+function independentByWork(jobs: ReturnType<typeof jobsOf>, id: string): number {
+  const s = schedule(jobs);
+  const r = rowOf(s, id);
+  const ready = Math.max(0, ...jobs.filter((j) => at(jobs.filter((k) => k.id === id), 0).after.includes(j.id)).map((j) => rowOf(s, j.id).lf));
+  return Math.max(0, r.ef + r.free - ready - r.time);
+}
 
 function build(rng: Rng): DeskSheet | null {
   const arrows = drawFrom(rng, OVERLAPS, 3, 14);
@@ -17,6 +24,8 @@ function build(rng: Rng): DeskSheet | null {
   if (good.length === 0) return null;
   const x = rng.pick(good).id;
   const f = floatOf(arrows, x);
+  // Behind an event that only dummies reach, the times of the events can hide independent float. The words of part (d) must hold in both readings.
+  if (f.independent !== independentByWork(jobs, x)) return null;
   const friends = jobs.filter((j) => j.id !== x && (before(jobs, x).includes(j.id) || before(jobs, j.id).includes(x)) && floatOf(arrows, j.id).total > 0).map((j) => j.id);
   if (friends.length === 0) return null;
   const y = rng.pick(friends);
@@ -35,7 +44,9 @@ function build(rng: Rng): DeskSheet | null {
   const money = (n: number) => (n < 0 ? `(${num(-n)})` : n === 0 ? 'Nil' : num(n));
   const pick = ['the offer for ' + x, 'the offer for ' + y, 'both offers'][best] as string;
   const crit = at(paths, 0);
-  const lateText = (n: number) => (n === 0 ? 'on time' : `${days(n)} late`);
+  // By itself, one of the offers may end a day late, but never both.
+  const slow = at(late, 0) > 0 ? 0 : 1;
+  const alone = at(late, 0) + at(late, 1) === 0 ? 'By itself, each offer fits into it.' : `By itself, the offer for ${[x, y][slow]} makes the project ${days(at(late, slow))} late. The offer for ${[y, x][slow]} alone does not move the end.`;
   return {
     prompt: {
       text: `${plan.who} plans to ${plan.job}. The planner has written down how long each activity takes, and what has to wait for what:\n\n${conditionLines(jobs).join('\n')}\n\n(a) Write for each activity what it comes right after. How many dummies does a drawing with arrows need at least, and where?\n(b) Number the events, and find their earliest and latest times. How long does the project take, and which path is critical?\n(c) Find the total, free, independent and interfering float of every activity.\n(d) Say in words what the four floats of **${x}** mean for the manager.\n(e) The firm agrees with its client to hand over on the day found in (b). Each day after that costs ₹ ${num(p)}. Then two subcontractors write. The one for **${x}** would take ${inr(sx)} less if it may take ${days(dx)} longer. The one for **${y}** would take ${inr(sy)} less if it may take ${days(dy)} longer. Each offer can only be taken as a whole. Which offers should the firm take?`,
@@ -56,7 +67,7 @@ function build(rng: Rng): DeskSheet | null {
       { text: `**(c) Floats**\nTotal = latest end − earliest start − time. Free = earliest end − earliest start − time. Independent = earliest end − latest start − time, and never below 0. Interfering = total − free.`, tables: [floatsTable(arrows)] },
       { text: `**(d) What the floats of ${x} say**\n- Total float ${f.total}: ${x} can be ${days(f.total)} late before the project is late.\n- Free float ${f.free}: the first ${f.free === 1 ? 'day' : days(f.free)} of a delay ${f.free === 1 ? 'is' : 'are'} felt by nobody else.\n- Interfering float ${f.interfering}: the next ${f.interfering === 1 ? 'day moves' : `${days(f.interfering)} move`} later work, so its team has to be told.\n- Independent float ${f.independent}: ${f.independent === 0 ? 'if the work before ends as late as it may, no time to spare is safe from others' : `even if the work before ends as late as it may and later work starts early, ${days(f.independent)} remain`}.` },
       {
-        text: `**(e) The two offers**\n${x} and ${y} lie on one path, so they draw on the same float. ${at(late, 0) === 0 && at(late, 1) === 0 ? 'By itself, each offer fits into it.' : `By itself, the offer for ${x} makes the project ${lateText(at(late, 0))}, and the offer for ${y} ${lateText(at(late, 1))}.`} With both, the longest path takes ${days(end + at(late, 2))}, so the project is **${days(at(late, 2))}** late. That costs ${at(late, 2)} × ${inr(p)} = **${inr(at(late, 2) * p)}**.\nThe firm should take **${pick}**, for a gain of **${inr(at(nets, best))}**. ${best === 2 ? 'The project is then late, but the two savings are worth more than the late days cost. The client must hear of the new date early.' : 'Taking both would use the same float twice.'}${best !== 2 && at(late, best) === 0 && (best === 1 ? dy > floatOf(arrows, y).free : dx > f.free) ? ` The end stays where it is, but later work has to move. Its team must be told.` : ''}`,
+        text: `**(e) The two offers**\n${x} and ${y} lie on one path, so they draw on the same float. ${alone} With both, the longest path takes ${days(end + at(late, 2))}, so the project is **${days(at(late, 2))}** late. That costs ${at(late, 2)} × ${inr(p)} = **${inr(at(late, 2) * p)}**.\nThe firm should take **${pick}**, for a gain of **${inr(at(nets, best))}**. ${best === 2 ? 'The project is then late, but the two savings are worth more than the late days cost. The client must hear of the new date early.' : 'Taking both would use the same float twice.'}${best !== 2 && at(late, best) === 0 && (best === 1 ? dy > floatOf(arrows, y).free : dx > f.free) ? ` The end stays where it is, but later work has to move. Its team must be told.` : ''}${best !== 2 && at(late, best) > 0 ? ` The project is then ${days(at(late, best))} late. The saving is worth more than that, but the client must hear of the new date early.` : ''}`,
         tables: [{ caption: 'What each choice brings (₹)', head: ['Offers taken', 'Saved', 'Days late', 'Cost of late days', 'Gain'], rows: names.map((n, i) => [n, num([sx, sy, sx + sy][i] as number), String(at(late, i)), money(at(late, i) * p), i === best ? `**${money(at(nets, i))}**` : money(at(nets, i))]) }],
       },
     ],

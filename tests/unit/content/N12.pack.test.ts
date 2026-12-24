@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BACK, JOBS, NORMAL, PATHS, PLANS, STEPS, TIE, pack, totalAfter } from '@/content/N/N12.pack';
+import { giveBack, leastCosts } from '@/engine/operations/crashPlans';
+import { crashByDays, type CrashJob } from '@/engine/operations/crashing';
 import { templates } from '@/generators/N/N12';
 import { packSuite } from './C01.suite';
 import { clashes } from './N01.kit';
@@ -45,6 +47,28 @@ describe('N12 pack', () => {
     expect(BACK.steps).toEqual([{ id: 'D', float: 3, days: 2, saved: 12000 }, { id: 'B', float: 1, days: 1, saved: 4000 }]);
     expect(Object.values(T).reduce((a, x) => a + x[1] * x[2], 0)).toBe(66);
     expect(BACK.extra).toBe(least.get(24)! * 1000);
+  });
+
+  const job = (id: string, after: string, time: number, most: number, slope: number): CrashJob => ({ id, after: after.split('').filter(Boolean), time, most, slope });
+  const dayTo = (jobs: readonly CrashJob[], d: number) => { const p = leastCosts(jobs); const x = (n: number) => p.find((q) => q.duration === n)!.extra; return x(d) - x(d + 1); };
+
+  it('a day taken back: the lesson and the question give the least cost of all plans, where new cuts alone miss it', () => {
+    // P – Q 15, P – R – S 16 and T – S 15 at normal speed. The first day is bought on R.
+    const small = [job('P', '', 5, 2, 5000), job('Q', 'P', 10, 2, 8000), job('R', 'P', 5, 2, 2000), job('T', '', 9, 2, 5000), job('S', 'RT', 6, 2, 6000)];
+    expect(leastCosts(small).find((p) => p.duration === 15)!.cut).toEqual([0, 0, 1, 0, 0]);
+    expect(dayTo(small, 14)).toBe(9000);
+    expect(crashByDays(small).steps[1]).toMatchObject({ ids: ['P', 'T'], cost: 10000 });
+    // A – D 15, A – C – E 17 and B – E 15. Two days are bought on C.
+    const asked = [job('A', '', 5, 2, 6000), job('D', 'A', 10, 2, 9000), job('C', 'A', 6, 4, 3000), job('B', '', 9, 2, 7000), job('E', 'BC', 6, 2, 8000)];
+    expect(leastCosts(asked).find((p) => p.duration === 15)!.cut).toEqual([0, 0, 2, 0, 0]);
+    expect(dayTo(asked, 14)).toBe(11000);
+    expect(pack.handwritten.some((q) => q.explanation.startsWith('₹ 11,000. A and E'))).toBe(true);
+  });
+
+  it('a dear step on two paths: the dearest first is not the best way back', () => {
+    const jobs = [job('B', '', 6, 2, 4000), job('C', '', 6, 2, 5000), job('E', 'BC', 6, 2, 7000), job('X', '', 10, 0, 0)];
+    expect(giveBack(jobs)).toMatchObject({ steps: [{ id: 'E', float: 2, days: 2 }], extra: 18000 });
+    expect(leastCosts(jobs).at(-1)).toMatchObject({ duration: 10, extra: 14000 });
   });
 
   it('the drawings have no clashes', () => {

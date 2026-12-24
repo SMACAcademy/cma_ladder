@@ -141,12 +141,15 @@ const lesson: LessonBlock[] = [
   { type: 'check', question: lessonQs[0] as Question },
   {
     type: 'steps',
-    title: 'Backwards from full speed',
+    title: 'Backwards from full speed, and three traps',
     steps: [
       { title: 'Everything at full speed', md: `If all six activities run at crash time, the project takes 24 days. The extra cost is ${rs(66000)}. But A – B – D – F takes only 21 days, so it has 3 days to spare.` },
       { title: 'Give days back, the dearest first', md: 'B and D have float. D costs ₹ 6,000 a day and B ₹ 4,000. **D** takes back its 2 days, which saves ₹ 12,000. After that, only 1 day of float is left. **B** takes back 1 day, which saves ₹ 4,000.' },
       { title: 'The same plan from the other side', md: `₹ 66,000 − ₹ 16,000 = **${rs(BACK.extra)}**. This is what the seven steps down cost as well: 3 × ₹ 2,000 + 2 × ₹ 10,000 + ₹ 11,000 + ₹ 13,000. If you only need the shortest length, the way back is quicker.` },
       { title: 'On to a longer project', md: 'From 24 days, give up the dearest cut first: A for ₹ 13,000. A day of the project costs only ₹ 9,000, so this is a gain. The next is the pair B and E for ₹ 11,000. Then 26 days are reached. F for ₹ 10,000 stays, as each day after day 26 costs ₹ 12,000.' },
+      { title: 'Trap 1: a day that can be taken back', md: 'Going down a day at a time is safe only if you also look for days that can go back. Another project has three critical paths: P – Q, P – R – S and T – S. A day costs ₹ 5,000 on P, ₹ 8,000 on Q, ₹ 2,000 on R, ₹ 6,000 on S and ₹ 5,000 on T. R was cut by a day some time ago. The cheapest set for the next day seems to be P and T, for ₹ 10,000. But look at P and S, for ₹ 11,000. Both lie on P – R – S, which then loses two days, and one is enough. So **R takes its day back**, which saves ₹ 2,000. The day costs only **₹ 9,000**.' },
+      { title: 'Trap 2: a dear step that uses the float of two paths', md: 'On the way back, the dearest activity is a good start, but not always the best one. Say two paths have 2 days of float each. E, for ₹ 7,000 a day, lies on both. B, for ₹ 4,000, lies on one of them, and C, for ₹ 5,000, on the other. A day back on E uses up a day of float on both paths and saves ₹ 7,000. A day back on B **and** C uses the same float and saves **₹ 9,000**.' },
+      { title: 'Trap 3: money that comes only at a date', md: 'Do not stop at the first dear day if a bonus begins later, or if a fixed penalty ends at a date. Weigh all days down to this date together against what the date brings. The same holds for a machine at a lump sum: work out the whole plan with it, and the whole plan without it.' },
     ],
   },
   { type: 'check', question: lessonQs[1] as Question },
@@ -172,8 +175,9 @@ const cards = [
   card('c2', 'Two critical paths', 'Each must lose a day: one cut on each, or one cut on a step that both share.', 'B ₹ 4,000 + E ₹ 7,000 = ₹ 11,000. F, on both: ₹ 10,000.', 'Paying for a shared step once for each path.'),
   card('c2', 'Which cut comes next?', 'List all sets that take a day off every critical path. The set with the lowest sum wins.', 'Three paths: D and E ₹ 12,000, A ₹ 16,000, F ₹ 19,000.', 'Taking the cheapest activity in the table.'),
   card('c2', 'After each cut', 'Work out all paths again. A path that was not cut may have become critical.', '31, 28 and 27 days: after 3 days saved, two paths are critical.', 'Staying with the critical path of the start.'),
+  card('c2', 'A day to take back after a cut', 'If two cuts lie on one critical path, it loses two days. An activity on it that was cut before may then take a day back.', 'P ₹ 5,000 + S ₹ 6,000 − R ₹ 2,000 = ₹ 9,000 for the day.', 'Looking at new cuts only.'),
   card('c3', 'What a day saved brings', 'Indirect cost of a day, plus the penalty while the project is late, or the bonus while it is early.', '₹ 9,000 + ₹ 3,000 = ₹ 12,000 down to the agreed date.', 'Adding the penalty after the date is met.'),
-  card('c3', 'When to stop', 'At the first day that costs more than it brings.', '₹ 10,000 against ₹ 12,000: go on. ₹ 11,000 against ₹ 9,000: stop.', 'Going on until nothing can be cut.'),
+  card('c3', 'When to stop', 'At the first day that costs more than it brings. If a bonus or a fixed penalty lies further on, weigh all days down to that date together.', '₹ 10,000 against ₹ 12,000: go on. ₹ 11,000 against ₹ 9,000: stop.', 'Going on until nothing can be cut.'),
   card('c3', 'Indirect cost behind an optimum', 'It lies between the cost of the last day saved and that of the next one.', 'Last step ₹ 7,000, next ₹ 9,500: between these two.', 'Using the sums of all steps.'),
   card('c3', 'A fixed penalty', 'It falls away only when the date is met. Weigh all days up to the date together.', '₹ 20,000 + ₹ 25,000 + ₹ 30,000 against ₹ 80,000: save all three.', 'Weighing each day alone.'),
   card('c4', 'Shortest length', 'Longest path with all activities at their crash times.', '24, 21 and 21 days at full speed: 24.', 'Adding up all crash times.'),
@@ -182,6 +186,7 @@ const cards = [
   card('c5', 'Working backwards', 'Start with all crash times. Give days back to activities with float, the dearest first, until no float is left that can be used.', 'D 2 days at ₹ 6,000, then B 1 day at ₹ 4,000.', 'Giving back the cheapest day first.'),
   card('c5', 'How many days can go back?', 'The smaller of two figures: the float, and the days bought.', 'Float 3, bought 2: 2 days.', 'Looking at one of the two only.'),
   card('c5', 'After days are given back', 'Work out the floats again. Activities on the same path share them.', 'B and D had 3 days each. After D took 2, B has 1.', 'Letting both use the whole float.'),
+  card('c5', 'A step on two paths with float', 'Compare it with the sum of the separate steps. A day back on it uses up the float of both paths.', 'E ₹ 7,000 against B ₹ 4,000 + C ₹ 5,000: give B and C a day back.', 'Taking the dearest activity without a look at the paths.'),
   card('c5', 'Is the last day worth it?', 'Give it up if it costs more than a day of the project does.', 'Last day ₹ 13,000, a day of the project ₹ 9,000: give it up.', 'Keeping it because it has been planned.'),
   card('c6', 'Least price for an earlier date', 'Total cost at the wanted length − total cost at the cheapest length.', `${rs(666000)} − ${rs(660000)} = ₹ 6,000 for day 24.`, 'Asking for the cost of the last day only.'),
   card('c6', 'Lump sum for speed', 'Days that the project gains × worth of a day − lump sum.', '7 days faster, 4 count: 4 × ₹ 11,500 − ₹ 40,000 = ₹ 6,000.', 'Counting the days that the activity gains.'),
@@ -264,6 +269,21 @@ const written: WrittenQuestion[] = [
       ['Nothing, as the hall is ready sooner', 'Took a shorter project for a cheaper one.', '50 days are the cheapest length. Any other costs the builder more.'],
     ],
   },
+  {
+    conceptId: 'c2',
+    difficulty: 'complex',
+    text: 'A – D, A – C – E and B – E are all critical. C was cut by 2 days before, for ₹ 3,000 each. A further day costs ₹ 6,000 on A, ₹ 7,000 on B, ₹ 9,000 on D and ₹ 8,000 on E. What does the next day of the project cost at the least?',
+    conventions: ['C can be cut by further days at the same price. A day taken back saves what it has cost.'],
+    hints: ['If A and E are both cut, how many days does A – C – E lose?'],
+    working: 'A and B: ₹ 13,000. D and E: ₹ 17,000. B, C and D: ₹ 19,000. A and E: ₹ 14,000, but A – C – E loses 2 days, so C takes back 1 day: ₹ 14,000 − ₹ 3,000 = ₹ 11,000.',
+    explanation: '₹ 11,000. A and E are cut, and C gets one of its days back. Every path is then just one day shorter.',
+    choices: [
+      ['₹ 13,000', 'Cut A and B, and looked at new cuts only.', 'With A and E, a day on C can be taken back. That is ₹ 2,000 cheaper.', 'key'],
+      ['₹ 14,000', 'Cut A and E, and left C as it was.', 'A – C – E then loses 2 days, and 1 is enough. C can take a day back.'],
+      ['₹ 17,000', 'Cut D and E.', 'It works, but it is the dearest of the pairs.'],
+      '₹ 11,000',
+    ],
+  },
 ];
 const handwritten = handWritten(T, written).map(twoMarks);
 
@@ -289,7 +309,7 @@ const ladder = [
   }),
   questionLevel(T, 7, 'complex', 'Several paths at once', 10, 0.7, {
     templateIds: ['N12.cheapest-cut-through-all-paths', 'N12.least-cost-for-a-deadline', 'N12.most-saved-by-crashing', 'N12.waste-of-crashing-everything', 'N12.advice-to-a-hurried-manager'],
-    handwrittenIds: hwIds(T, 4, 5),
+    handwrittenIds: hwIds(T, 4, 5, 6),
   }),
   questionLevel(T, 8, 'complex', 'Harder questions of all kinds', 10, 0.7, { kinds: ['mcq'], difficulty: ['complex'] }),
   questionLevel(T, 9, 'mixed', 'Mixed review', 12, 0.7, { kinds: ['mcq', 'tf'], difficulty: ['easy', 'medium', 'complex'] }),

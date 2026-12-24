@@ -39,8 +39,10 @@ describe('N12 crashing: templates', () => {
     concepts: ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7'],
     figures: {
       'N12.cost-at-a-given-time': (q) => {
-        const [slow, cost, fast, crash, want] = /takes (\d+) days at normal speed and costs ₹ ([\d,]+)\. At full speed, it takes (\d+) days and costs ₹ ([\d,]+)\..+\*\*(\d+) days/.exec(q.prompt.text)!.slice(1).map(n) as [number, number, number, number, number];
-        return crash - ((want - fast) * (crash - cost)) / (slow - fast);
+        const [slow, cost, a, cheap, b, dear, want] = /takes (\d+) days at normal speed and costs ₹ ([\d,]+)\. Overtime saves up to (\d+) days, for ₹ ([\d,]+) each\..+up to (\d+) more, for ₹ ([\d,]+) each\..+\*\*(\d+) days/.exec(q.prompt.text)!.slice(1).map(n) as [number, number, number, number, number, number, number];
+        // Every way to share the days out between the two.
+        const ways = Array.from({ length: a + 1 }, (_, i) => i).filter((i) => slow - want - i >= 0 && slow - want - i <= b).map((i) => cost + i * cheap + (slow - want - i) * dear);
+        return Math.min(...ways);
       },
       'N12.day-saved-by-overtime': (q) => {
         const [time, men, rate, more] = /takes (\d+) days with (\d+) workers.+?₹ ([\d,]+) an hour\. With (\d) hours/.exec(q.prompt.text)!.slice(1).map(n) as [number, number, number, number];
@@ -124,6 +126,39 @@ describe('N12 crashing: templates', () => {
     ]) {
       expect(x).toBeGreaterThan(0.12);
       expect(x).toBeLessThan(0.88);
+    }
+  });
+
+  it('the day after the cheapest length costs more than it brings, and both amounts are those of the table', () => {
+    for (const q of many('N12.best-length-with-a-date')) {
+      const said = /next day would cost ₹ ([\d,]+) and bring only ₹ ([\d,]+)/.exec(q.explanation);
+      if (!said) continue;
+      const [i, rate] = money(q) as [number, number];
+      const [best, date] = [n(answerOf(q)), find(q, /(?:before|after) day (\d+)/)];
+      const extra = new Map(rows(q).map((r) => [n(r[0]!), n(r[1]!)]));
+      // From the best day to the one before it: a bonus is won below the date, a penalty is saved above it.
+      const brings = i + (/bonus/.test(q.prompt.text) ? (best - 1 < date ? rate : 0) : best > date ? rate : 0);
+      expect([n(said[1]!), n(said[2]!)], q.id).toEqual([extra.get(best - 1)! - extra.get(best)!, brings]);
+      expect(n(said[1]!)).toBeGreaterThan(brings);
+    }
+  });
+
+  it('days that count: the reason fits the network that is shown', () => {
+    let seen = 0;
+    for (const q of many('N12.days-that-really-count')) for (const e of q.errors) {
+      const m = /([A-F](?: – [A-F])+) holds ([A-F]) as well/.exec(e.why);
+      if (!m) continue;
+      seen += 1;
+      expect(m[1]!.split(' – '), q.id).toContain(m[2]);
+    }
+    expect(seen).toBeGreaterThan(0);
+  });
+
+  it('the least cost for a deadline goes beyond two paths', () => {
+    for (const q of many('N12.least-cost-for-a-deadline').slice(0, 60)) {
+      const xs = acts(q);
+      const ways = (id: string): number => { const next = xs.filter((x) => x.after.includes(id)); return next.length === 0 ? 1 : add(next.map((x) => ways(x.id))); };
+      expect(add(xs.filter((x) => x.after.length === 0).map((x) => ways(x.id))), q.id).toBe(3);
     }
   });
 

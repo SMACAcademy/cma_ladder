@@ -34,10 +34,11 @@ function build(rng: Rng): DeskSheet | null {
   if (first.p.every((id) => oldPath.includes(id))) return null;
   const mine = first.p.filter((id) => open.some((j) => j.id === id) && (jobs.find((j) => j.id === id) as Job).time >= 6);
   if (mine.length === 0) return null;
-  const x = rng.pick(mine);
-  const others = open.filter((j) => j.id !== x && j.time >= 5).map((j) => j.id);
+  const chief = rng.pick(mine);
+  const others = open.filter((j) => j.id !== chief && j.time >= 5).map((j) => j.id);
   if (others.length === 0) return null;
-  const y = rng.pick(others);
+  // Work on the longest chain is named first in some cases and second in others.
+  const [x, y] = (rng.bool() ? [chief, rng.pick(others)] : [rng.pick(others), chief]) as [string, string];
   const [cx, cy] = [rng.int(2, 4), rng.int(2, 4)];
   const p = rng.step(6000, 15000, 1000);
   const [ax, ay] = [cx * rng.step(3000, 14000, 1000), cy * rng.step(3000, 14000, 1000)];
@@ -62,7 +63,7 @@ function build(rng: Rng): DeskSheet | null {
       text: `${plan.who} is to ${plan.job}. The plan was made for ${days(s.duration)}, and the client allows ${date}. Each day after that costs a penalty of ${inr(p)}. At the end of day ${today}, the site is reviewed. The table shows what was found.\n\n(a) How many more days does the work under way need?\n(b) On which day will the project be finished if nothing is changed? What does that cost?\n(c) List the chains of work that are left. How much time has each to spare until the client’s date? What does a figure below zero mean?\n(d) By the old plan, ${jobPath(oldPath)} was the critical path. The site head wants to give more people to **${z}** for that reason. Is this wise?\n(e) Two offers are on the table. A night shift would do **${x}** in ${days(cx)} less, for ${inr(ax)}. Hired machines would do **${y}** in ${days(cy)} less, for ${inr(ay)}. The firm can take one of them, both or neither. What do you advise?`,
       tables: [{ head: ['Activity', 'Comes right after', 'Planned days', `State after day ${today}`], rows: jobs.map((j) => [j.id, after(j), String(j.time), state(j.id)]) }],
     },
-    conventions: [FINISH_START, 'Work under way goes on at the pace it has had so far. Work that has not begun takes its planned time.', 'Finishing before the client’s date brings nothing.'],
+    conventions: [FINISH_START, 'Work under way goes on at the pace it has had so far. Work that has not begun takes its planned time.', 'Finishing before the client’s date brings nothing. Each offer can only be taken as a whole.'],
     checkpoints: [
       timeCheck('left', `Days that ${at(states, 0).id} still needs`, at(states, 0).left, 'Days spent, times the open share, divided by the finished share.'),
       timeCheck('end', 'Day on which the project ends without a change', end, 'Days gone, plus the longest chain of open work.'),

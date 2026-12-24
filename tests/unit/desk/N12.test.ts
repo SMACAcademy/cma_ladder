@@ -138,6 +138,9 @@ describe('worked by hand from the printed figures', () => {
       expect(c.spent! + fine).toBeGreaterThan(Math.max(fine, c.right!));
       expect(c.waste).toBe(c.spent! - c.same!);
       expect(c.gap).toBe(Math.abs(fine - c.right!));
+      // Work named as never critical: a day less on it changes nothing at the least cost for this length.
+      const idle = /critical path\. ([A-F, and]+) (?:does|do) not lie on it/.exec(all(s))![1]!.match(/[A-F]/g)!;
+      expect(leastFor(xs.map((x) => (idle.includes(x.id) ? { ...x, most: 0 } : x)), c.real!)).toBe(c.same);
       expect(all(s)).toContain(c.right! < fine ? 'Choose the **plan of part (d)**' : 'Stay at **normal speed**');
       seen[c.right! < fine ? 'plan' : 'normal'] += 1;
       expect(add(answerTable(s, 'Cost of the day (₹)').rows.map((r) => num(r[3]!)))).toBe(c.right);

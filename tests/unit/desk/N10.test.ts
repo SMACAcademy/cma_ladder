@@ -59,6 +59,15 @@ describe('worked by hand from the printed figures', () => {
       const net = [[dx, 0, sx], [0, dy, sy], [dx, dy, sx + sy]].map(([a, b, g]) => g! - p * (longest(jobs, { [x]: a!, [y]: b! }) - c.end!));
       expect(answerTable(s, 'Gain').rows.map((r) => gainOf(r[4]!.replace(/\*/g, '')))).toEqual(net);
       const best = Math.max(0, ...net);
+      const alone = [longest(jobs, { [x]: dx }) - c.end!, longest(jobs, { [y]: dy }) - c.end!];
+      const late = alone.findIndex((d) => d > 0);
+      expect(all(s)).toContain(late < 0 ? 'By itself, each offer fits into it.' : `By itself, the offer for ${[x, y][late]} makes the project 1 day late. The offer for ${[y, x][late]} alone does not move the end.`);
+      expect(/The project is then 1 day late\. The saving/.test(all(s))).toBe(late >= 0 && net.indexOf(best) === late);
+      // Independent float of the activity asked about, from the latest ends of the work before it.
+      const start = (id: string): number => Math.max(0, ...jobs.find((j) => j.id === id)!.after.map((p) => start(p) + times.get(p)!));
+      const lastEnd = (id: string): number => Math.min(c.end!, ...jobs.filter((j) => j.after.includes(id)).map((j) => lastEnd(j.id) - j.time));
+      const next = Math.min(c.end!, ...jobs.filter((j) => j.after.includes(x)).map((j) => start(j.id)));
+      expect(Number(answerTable(s, 'Interfering').rows.find((r) => r[0] === x)![5])).toBe(Math.max(0, next - Math.max(0, ...jobs.find((j) => j.id === x)!.after.map(lastEnd)) - times.get(x)!));
       expect(best).toBeGreaterThan(0);
       const pick = [`the offer for ${x}`, `the offer for ${y}`, 'both offers'][net.indexOf(best)]!;
       expect(all(s)).toContain(`should take **${pick}**`);
@@ -93,7 +102,7 @@ describe('worked by hand from the printed figures', () => {
       picks.push(String(k));
     });
     expect(new Set(picks).size).toBe(4);
-    expect(Math.max(...[...new Set(picks)].map((k) => picks.filter((x) => x === k).length)) / picks.length).toBeLessThan(0.7);
+    expect(Math.max(...[...new Set(picks)].map((k) => picks.filter((x) => x === k).length)) / picks.length).toBeLessThan(0.5);
   });
 
   it('crane: every order played day by day, never two at the machine, and the cheapest way advised', () => {
@@ -117,6 +126,7 @@ describe('worked by hand from the printed figures', () => {
       const totals = answerTable(s, 'Way').rows.map((r) => num(r[4]!));
       expect(totals).toEqual([c.pen, num(/hired for ₹ ([\d,]+)/.exec(s.prompt.text)![1]!), c.third]);
       const k = totals.indexOf(Math.min(...totals));
+      if (k === 2) expect(/the client must be told now/.test(all(s))).toBe(c.hand! > num(/client allows (\d+)/.exec(s.prompt.text)![1]!));
       expect(all(s)).toMatch([/should \*\*work with one/, /should \*\*hire the second/, /should \*\*do \w /][k]!);
       picks.push(String(k));
     });

@@ -155,6 +155,8 @@ const lesson: LessonBlock[] = [
       '',
       'The slack of the two events links them. **Free = total − slack of the head event** (where the activity ends). **Independent = free − slack of the tail event** (where it starts). Below zero, it counts as 0.',
       '',
+      'All floats here come from the times of the **events**. Behind an event that only dummies reach, this can hide some independent float. The work before may have to end sooner than the event allows. Total and free float are not touched by this, as long as real work leaves each event.',
+      '',
       'A foreman may use **free** float alone. **Interfering** float needs a word with the next team. Beyond the **total** float, the client must be told. **Independent** float is there whatever others do.',
     ].join('\n'),
     table: {

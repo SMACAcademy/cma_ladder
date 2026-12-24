@@ -82,7 +82,8 @@ const throughDummies = computedTextTemplate({
     if (pool.length < 2) return null;
     const plan = pickPlan(rng);
     const key = direct.length > 0 ? say(direct) : at(pool, 0);
-    const why = `${direct.length > 0 ? `${listed(direct)} ${ends(direct.length)} at event ${own.from}. ` : ''}Dummies bring the end of ${listed(left)} there as well.`;
+    const used = (e: number): number[] => arrows.flatMap((a, i) => (a.dummy === true && a.to === e ? [i, ...used(a.from)] : []));
+    const why = `${direct.length > 0 ? `${listed(direct)} ${ends(direct.length)} at event ${own.from}. ` : ''}${uniq(used(own.from)).length === 1 ? 'A dummy brings' : 'Dummies bring'} the end of ${listed(left)} there${direct.length > 0 ? ' as well' : ''}.`;
     return {
       text: `${plan.who} is to ${plan.job}. The table shows the network of the project. Which activities come **right before** activity ${target.id}?`,
       tables: [drawnTable(arrows, u)],

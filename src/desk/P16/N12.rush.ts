@@ -43,8 +43,8 @@ function build(rng: Rng): DeskSheet | null {
   const plan = pickPlan(rng);
   const bought = jobs.flatMap((j, i) => (at(cut, i) > 0 ? [{ j, d: at(cut, i) }] : []));
   const idle = bought.filter((b) => !first.ids.includes(b.j.id));
-  // Both rules must be broken, and the plan must be the worst of the three.
-  if (idle.length === 0 || spent + penalty <= way.extra) return null;
+  // Both rules must be broken, and the plan must be the worst of the three. Work that becomes critical on the way to this length is no example of the first rule.
+  if (idle.length === 0 || idle.some((b) => same.steps.some((s) => s.critical.some((p) => p.includes(b.j.id)))) || spent + penalty <= way.extra) return null;
   const long = pathsOf(now).filter((p) => p.t === real);
   return {
     prompt: {
@@ -63,7 +63,7 @@ function build(rng: Rng): DeskSheet | null {
     answer: [
       { text: '**(a) The plan of the manager**', tables: [pathTable(now, 'Paths with the plan of the manager')] },
       { text: `The project takes **${real} days**, and not ${target}. It is only ${days(won)} shorter than at normal speed.\nExtra cost: ${bought.map((b) => `${b.d} × ${inr(b.j.slope)}`).join(' + ')} = **${inr(spent)}**` },
-      { text: `**(b) Two rules overlooked**\n- **Only critical activities count.** At normal speed, ${jobPath(first.ids)} is the critical path. ${listed(idle.map((b) => b.j.id))} ${idle.length === 1 ? 'does' : 'do'} not lie on it. Days bought there do not make this path shorter.\n- **All long paths must get shorter.** The days bought on different paths do not add up. After the cuts, ${long.map((p) => jobPath(p.ids)).join(' and ')} still ${long.length === 1 ? 'takes' : 'take'} ${real} days. The paths have to be looked at again after each day.` },
+      { text: `**(b) Two rules overlooked**\n- **Only critical activities count.** At normal speed, ${jobPath(first.ids)} is the critical path. ${listed(idle.map((b) => b.j.id))} ${idle.length === 1 ? 'does' : 'do'} not lie on it. Down to day ${real}, days bought there bring nothing.\n- **All long paths must get shorter.** The days bought on different paths do not add up. After the cuts, ${long.map((p) => jobPath(p.ids)).join(' and ')} still ${long.length === 1 ? 'takes' : 'take'} ${real} days. The paths have to be looked at again after each day.` },
       { text: `**(c) The same length at the least cost**\n${same.steps.map((s) => `- Down to day ${s.duration}: ${costOf(jobs, s.ids)}`).join('\n')}\nTogether **${inr(same.extra)}**. The manager would spend **${inr(spent - same.extra)}** more for the same length.` },
       { text: `**(d) The cheapest way to ${days(target)}**`, tables: [stepTable(way.steps, 'Days saved one after another')] },
       { text: `Extra cost: ${way.steps.map((s) => inr(s.cost)).join(' + ')} = **${inr(way.extra)}**` },

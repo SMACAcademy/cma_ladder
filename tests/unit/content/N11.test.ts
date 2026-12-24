@@ -47,7 +47,7 @@ describe('N11 PERT: templates', () => {
         expect(chains).toHaveLength(2);
         return Math.max(...chains);
       },
-      'N11.chance-of-a-penalty': (q) => pct(1 - upTo((find(q, /finished within (\d+)/) - mean(q)) / sd(q))),
+      'N11.chance-of-a-penalty': (q) => pct(upTo((mean(q) + find(q, /begin only (\d+)/) - find(q, /finished within (\d+)/)) / sd(q))),
       'N11.date-from-another-date': (q) => {
         const [m, d] = [find(q, /need (\d+)/), find(q, /done within (\d+)/)];
         const [p1, p2] = all(q, /chance of ([\d.]+)%/g) as [number, number];
