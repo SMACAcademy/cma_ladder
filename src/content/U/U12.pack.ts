@@ -180,7 +180,7 @@ const written: WrittenQuestion[] = [
     explanation: 'The board of directors of the company.',
     choices: [
       ['The members of the company', 'Took the rule for the auditor of the accounts.', 'The cost audit report goes to the board.', 'key'],
-      ['The auditor of the accounts', 'Sent it to a colleague.', 'Each auditor has a report of the own.'],
+      ['The auditor of the accounts', 'Sent it to a colleague.', 'Each auditor writes a separate report.'],
       'The board of the company',
       ['The Central Government only', 'Skipped the company.', 'The company files the report after receiving it.'],
     ],

@@ -154,7 +154,7 @@ const cards = [
   card('c4', 'Form ADT-3', 'The statement of reasons of an auditor who resigns, within 30 days.', 'Goes to the company and the Registrar; in a Government company to the CAG too.', 'Leaving it to the company.'),
   card('c5', 'Removal before the end of the term', 'Hearing, approval of the Central Government, then a special resolution.', 'The board applies in ADT-2 within 30 days; the meeting follows within 60 days of the approval.', 'Voting first and asking for approval later.'),
   card('c5', 'Special notice', 'Needed to replace a retiring auditor whose longest service is not over.', 'A firm after its first term of five years.', 'Mixing it up with a special resolution.'),
-  card('c6', 'Government company, each year', 'The CAG appoints within 180 days from the start of the financial year.', 'Year from 1 April: by 27 September.', 'Letting the members appoint for five years.'),
+  card('c6', 'Government company, each year', 'The CAG appoints within 180 days from the start of the financial year.', 'Year from 1 April, a day that is not counted: by 28 September.', 'Letting the members appoint for five years.'),
   card('c6', 'Government company, first auditor', 'CAG 60 days, then the board 30 days, then the members 60 days.', 'Registered on 1 June: CAG until 31 July.', 'Giving the CAG 180 days here.'),
   card('c7', 'Who fixes the pay?', 'The general meeting, or as it lays down. The board, for a first auditor it has appointed.', 'Travel for the audit is part of the pay.', 'Adding fees for a tax opinion.'),
   card('c7', 'Order of the Tribunal', 'For fraud: the company has to change its auditor, who cannot audit any company for five years.', 'Order in March 2026: barred until March 2031.', 'Limiting the bar to one company.'),

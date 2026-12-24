@@ -10,7 +10,7 @@ const DRAWERS: readonly (readonly Case[])[] = [
     kase('A chartered accountant who owes the company ₹ 9 lakh is to audit its branch in Salem.', 'not allowed', 'A debt above ₹ 5 lakh disqualifies an auditor, and a branch auditor needs the same qualification.', 'debt above ₹ 5 lakh'),
   ],
   [
-    kase('A branch auditor sends the report to the members of the company by post.', 'not correct', 'The branch auditor sends the report to the company’s auditor, who deals with it in the own report.', 'report goes to the company’s auditor'),
+    kase('A branch auditor sends the report to the members of the company by post.', 'not correct', 'The branch auditor sends the report to the company’s auditor, who deals with it in the report on the company.', 'report goes to the company’s auditor'),
     kase('The company’s auditor has read a branch report with a grave remark, and does not say a word on it to anybody.', 'not correct', 'The auditor’s report has to say how the reports of branch auditors were dealt with.', 'own report says how it was dealt with'),
     kase('A branch manager refuses to show the vouchers to the branch auditor, “who is not the real auditor”.', 'not allowed', 'For the branch, the branch auditor has the rights of section 143(1) to (4).', 'same rights for the branch'),
     kase('A branch auditor keeps silent about a fraud of ₹ 2 crore by the branch manager, “as only the main auditor reports frauds”.', 'not correct', 'The duty to report a fraud covers the branch auditor as far as the branch is concerned.', 'fraud duty covers the branch auditor'),

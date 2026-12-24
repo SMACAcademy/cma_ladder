@@ -64,4 +64,12 @@ describe('U10 rights, duties and liabilities: templates', () => {
     }
     expect(seen.size).toBe(want.length);
   });
+
+  it('a scene comes back only after at least twelve cases', () => {
+    for (const id of ['U10.fraud-cases', 'U10.who-pays', 'U10.contract-and-secrecy', 'U10.access-cases', 'U10.inquiry-cases', 'U10.meeting-cases']) {
+      const seen = new Set<string>();
+      for (let seed = 1; seed <= 400; seed++) seen.add(build<McqQuestion>(templates, id, seed).prompt.text);
+      expect(seen.size, id).toBeGreaterThanOrEqual(12);
+    }
+  });
 });

@@ -12,4 +12,11 @@ describe('U11 topic pack', () => {
     const text = JSON.stringify(pack.lesson);
     for (const s of ['12 + 15 = **₹ 27 lakh**', '20 + 15 = **₹ 35 lakh**', '12 + 20 + 15 = **₹ 47 lakh**']) expect(text).toContain(s);
   });
+
+  it('one more independent director makes a majority of a committee of four with two', () => {
+    const q = pack.handwritten.find((x) => x.prompt.text.includes('consists of four directors'));
+    expect(3 / 5).toBeGreaterThan(1 / 2);
+    expect(JSON.stringify(q)).toContain('three of five');
+    expect(JSON.stringify(pack.lesson)).toContain('**two thirds** of the members are independent');
+  });
 });

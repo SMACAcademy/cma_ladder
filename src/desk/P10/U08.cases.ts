@@ -30,7 +30,7 @@ const DRAWERS: readonly (readonly Case[])[] = [
     kase('Leela’s firm keeps the books of the company’s subsidiary.', 'not eligible', 'Section 144 names book keeping, and it extends the bar to a subsidiary.', 'barred service to a subsidiary'),
     kase('Leela buys goods in the company’s shop now and then, at the normal price.', 'eligible', 'The rules leave out purchases as an ordinary customer at the usual price.', 'ordinary customer at the usual price'),
     kase('Leela is a full-time manager in a bank that has no link with the company.', 'not eligible', 'Full-time employment elsewhere is a bar in itself.', 'full-time employment elsewhere'),
-    kase('Leela was convicted of cheating six years ago.', 'not eligible', 'After a conviction for an offence involving fraud, ten years have to pass.', 'conviction for fraud less than ten years ago'),
+    kase('Six years ago a court convicted Leela of cheating a customer.', 'not eligible', 'After a conviction for an offence involving fraud, ten years have to pass.', 'conviction for fraud less than ten years ago'),
     kase('Leela and the company run a warehouse together and share the profit.', 'not eligible', 'It is a business relationship with the company, and no exception covers it.', 'business relationship'),
   ],
 ];

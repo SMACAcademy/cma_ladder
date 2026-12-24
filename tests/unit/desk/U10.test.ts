@@ -33,4 +33,20 @@ describe('the written questions of U10', () => {
     });
     expect(seen.size).toBe(2);
   });
+
+  it('an auditor at fault: the intention decides on the fine and on prison', () => {
+    const seen = new Set<string>();
+    sweep(units[2]!, (s) => {
+      const t = s.prompt.text;
+      const wilful = /knew this/.test(t);
+      const pay = Number(/audit was ₹ ([\d,]+)/.exec(t)![1]!.replace(/,/g, ''));
+      const top = wilful ? Math.min(2_500_000, 8 * pay) : Math.min(500_000, 4 * pay);
+      expect(s.answer[0]!.text).toContain(`the highest fine is ₹ ${top.toLocaleString('en-IN')}.`);
+      expect(/up to one year/.test(s.answer[0]!.text)).toBe(wilful);
+      const members = /has ([\d,]+) members/.exec(t)?.[1];
+      if (members) expect(s.answer[2]!.text).toContain(`so ${Math.min(100, Number(members.replace(/,/g, '')) / 20)} members.`);
+      seen.add(`${wilful}${top === (wilful ? 2_500_000 : 500_000)}${members !== undefined}`);
+    });
+    expect(seen.size).toBeGreaterThanOrEqual(7);
+  });
 });

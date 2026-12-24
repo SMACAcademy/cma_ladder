@@ -80,4 +80,12 @@ describe('U12 cost audit: templates', () => {
     }
     expect(seen.size).toBe(want.length);
   });
+
+  it('a scene comes back only after at least twelve cases', () => {
+    for (const id of ['U12.uses-of-a-cost-audit', 'U12.cost-record-cases', 'U12.choosing-a-cost-auditor', 'U12.vacancy-fee-and-removal', 'U12.rights-and-duties-at-work']) {
+      const seen = new Set<string>();
+      for (let seed = 1; seed <= 400; seed++) seen.add(build<McqQuestion>(templates, id, seed).prompt.text);
+      expect(seen.size, id).toBeGreaterThanOrEqual(12);
+    }
+  });
 });

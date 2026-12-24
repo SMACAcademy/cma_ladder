@@ -96,7 +96,7 @@ const LAST: readonly Part[] = [
   {
     ask: 'A company is freed from the cost audit because of its exports. Name one more ground for such a freedom, and say whether the company still has to keep cost records.',
     title: 'Freed from the audit',
-    points: [point('Another ground', 'work from a special economic zone, or power that is made only for the own use.', 'special economic zone, or captive power'), point('Cost records', 'they are still kept, as the rule frees from the audit only.', 'records are still kept')],
+    points: [point('Another ground', 'work from a special economic zone, or power that is made only for the company’s own use.', 'special economic zone, or captive power'), point('Cost records', 'they are still kept, as the rule frees from the audit only.', 'records are still kept')],
   },
   {
     ask: 'Who appoints the cost auditor, and which professional can be appointed?',

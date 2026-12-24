@@ -30,4 +30,22 @@ describe('the written questions of U08', () => {
     });
     expect(seen.size).toBe(2);
   });
+
+  it('ties of a firm: partner, relative or neither, and then the limit that fits', () => {
+    const seen = new Set<string>();
+    sweep(units[2]!, (s) => {
+      const bad: string[] = [];
+      s.prompt.tables![0]!.rows.forEach((r, i) => {
+        const n = Number(r[3]!.replace(/,/g, ''));
+        const outside = /in-law|Uncle|friend/.test(r[1]!);
+        const limit = /shares/.test(r[2]!) ? (/^Partner/.test(r[1]!) ? 0 : 100_000) : /Owes/.test(r[2]!) ? 500_000 : 100_000;
+        const bar = !outside && n > limit;
+        expect(s.answer[0]!.tables![0]!.rows[i]![1], r.join()).toBe(bar ? 'Bar' : 'No bar');
+        if (bar) bad.push(String(i + 1));
+        seen.add(`${limit}${/shares/.test(r[2]!)}${bar}`);
+      });
+      expect(s.answer[1]!.text.split('\n')[1]!.match(/\d(?=,| and| ha)/g)).toEqual(bad);
+    });
+    expect(seen.size).toBeGreaterThanOrEqual(7);
+  });
 });

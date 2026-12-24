@@ -62,4 +62,12 @@ describe('U08 who may be an auditor: templates', () => {
     }
     expect(seen.size).toBe(want.length);
   });
+
+  it('a scene comes back only after at least twelve cases', () => {
+    for (const id of ['U08.firm-and-signature', 'U08.decide-the-case', 'U08.services-by-another-door', 'U08.job-or-conviction', 'U08.bar-that-arises-later']) {
+      const seen = new Set<string>();
+      for (let seed = 1; seed <= 400; seed++) seen.add(build<McqQuestion>(templates, id, seed).prompt.text);
+      expect(seen.size, id).toBeGreaterThanOrEqual(12);
+    }
+  });
 });

@@ -88,4 +88,12 @@ describe('U09 appointing and removing the auditor: templates', () => {
     }
     expect(seen.size).toBe(want.length);
   });
+
+  it('a scene comes back only after at least twelve cases', () => {
+    for (const id of ['U09.appointment-cases', 'U09.who-may-follow', 'U09.vacancy-and-resignation', 'U09.removal-and-special-notice', 'U09.government-company-cases', 'U09.pay-and-the-tribunal']) {
+      const seen = new Set<string>();
+      for (let seed = 1; seed <= 400; seed++) seen.add(build<McqQuestion>(templates, id, seed).prompt.text);
+      expect(seen.size, id).toBeGreaterThanOrEqual(12);
+    }
+  });
 });

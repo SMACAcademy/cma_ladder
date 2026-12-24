@@ -75,4 +75,12 @@ describe('U11 branch audit, joint audit and the audit committee: templates', () 
     }
     expect(seen.size).toBe(want.length);
   });
+
+  it('a scene comes back only after at least twelve cases', () => {
+    for (const id of ['U11.committee-at-work', 'U11.branch-cases', 'U11.planning-together', 'U11.joint-report-cases']) {
+      const seen = new Set<string>();
+      for (let seed = 1; seed <= 400; seed++) seen.add(build<McqQuestion>(templates, id, seed).prompt.text);
+      expect(seen.size, id).toBeGreaterThanOrEqual(12);
+    }
+  });
 });

@@ -12,7 +12,7 @@ const concepts: Concept[] = [
   { id: 'c1', title: 'Who may audit a branch', oneLiner: 'The company’s auditor, or another qualified person. Abroad, the law of that country counts.', links: ['c2', 'c3'] },
   { id: 'c2', title: 'Branch report and company’s auditor', oneLiner: 'The branch auditor reports to the company’s auditor, who deals with it.', links: ['c1', 'c4'] },
   { id: 'c3', title: 'Joint audit: planning together', oneLiner: 'One audit by several auditors, with one plan and a signed division of work.', links: ['c4', 'c1'] },
-  { id: 'c4', title: 'Who answers, and separate opinions', oneLiner: 'Alone for the own part, together for the rest. No majority binds an auditor.', links: ['c3', 'c2'] },
+  { id: 'c4', title: 'Who answers, and separate opinions', oneLiner: 'Alone for one’s own part, together for the rest. No majority binds an auditor.', links: ['c3', 'c2'] },
   { id: 'c5', title: 'Which companies need a committee', oneLiner: 'Listed public companies, and unlisted ones that reach one of three limits.', links: ['c6', 'c7'] },
   { id: 'c6', title: 'Members of the audit committee', oneLiner: 'Three directors or more, most of them independent, with a chairperson who can read accounts.', links: ['c5', 'c7'] },
   { id: 'c7', title: 'Work of the audit committee', oneLiner: 'It recommends, reviews, approves deals with related parties and may investigate.', links: ['c6', 'c4'] },
@@ -123,7 +123,7 @@ const lesson: LessonBlock[] = [
       '',
       'Private companies are outside. So are unlisted public companies that are joint ventures, wholly owned subsidiaries or dormant.',
       '',
-      '**Who sits in it?** At least **three directors**, and **more than half** of them independent. Most members, and the chairperson, must be able to read financial statements. For listed companies SEBI adds stricter rules, such as at least four meetings a year, with no more than 120 days between two of them.',
+      '**Who sits in it?** At least **three directors**, and **more than half** of them independent. Most members, and the chairperson, must be able to read financial statements. For listed companies SEBI adds stricter rules: at least **two thirds** of the members are independent, the chairperson is one of them, and the committee meets at least four times a year, with no more than 120 days between two meetings.',
       '',
       '**What does it do?** It **recommends** the auditor and the fee. It reviews the auditor’s independence, the accounts, the internal financial controls and the use of money from public offers. It approves deals with **related parties**. It may investigate, look at all records and take outside advice. The auditor has a right to be **heard** there when the audit report is considered, but no vote.',
       '',
@@ -136,7 +136,7 @@ const lesson: LessonBlock[] = [
       '**Why must the independent directors be in the majority?**',
       'Think of an auditor who finds that the finance head has shown profits too early. If the auditor could speak only to the finance head, the matter would end there. If the committee were made up of managers, it would end one floor higher.',
       '',
-      'An independent director has no salary from the company and no department to defend. With a majority of such people, a bad message cannot be voted away by those who caused it. The same thought stands behind the **vigil mechanism**. An employee who has seen something wrong can report it past the own boss, and is protected against revenge.',
+      'An independent director has no salary from the company and no department to defend. With a majority of such people, a bad message cannot be voted away by those who caused it. The same thought stands behind the **vigil mechanism**. An employee who has seen something wrong can report it without going through the boss, and is protected against revenge.',
     ].join('\n'),
   },
 ];
@@ -210,9 +210,9 @@ const written: WrittenQuestion[] = [
   {
     conceptId: 'c2',
     difficulty: 'complex',
-    text: 'The branch auditor reports that debts of ₹ 4 lakh at the branch are doubtful. The company has debts of ₹ 90 crore in all. The company’s auditor decides not to qualify the own report for this. Is this open to the auditor?',
+    text: 'The branch auditor reports that debts of ₹ 4 lakh at the branch are doubtful. The company has debts of ₹ 90 crore in all. The company’s auditor decides not to qualify the report on the company for this. Is this open to the auditor?',
     hints: ['Who decides how to deal with a branch report?', 'What matters for the company as a whole?'],
-    working: 'The company’s auditor deals with the branch report as the auditor finds necessary, and says in the own report how it was dealt with. ₹ 4 lakh is tiny beside ₹ 90 crore, so it need not change the opinion on the company.',
+    working: 'The company’s auditor deals with the branch report as the auditor finds necessary, and says in the report on the company how it was dealt with. ₹ 4 lakh is tiny beside ₹ 90 crore, so it need not change the opinion on the company.',
     explanation: 'Yes, as the amount is small for the company as a whole.',
     choices: [
       'Yes, if the report says how it was dealt with',
@@ -227,7 +227,7 @@ const written: WrittenQuestion[] = [
     text: 'The audit committee of an unlisted public company consists of four directors, and two of them are independent. All can read financial statements. What is right under section 177?',
     conventions: ['The law is taken as in December 2026.'],
     hints: ['What is a majority of four?'],
-    working: 'Independent directors have to form a majority. More than half of four is three. Two are only one half, so one more independent director is needed in place of another member, or two more beside them would give four of six.',
+    working: 'Independent directors have to form a majority. More than half of four is three. Two are only one half, so at least one more independent director is needed. A fifth member who is independent would give three of five, and that is a majority.',
     explanation: 'Two of four are no majority.',
     choices: [
       ['It is in order, as one half is independent', 'Took one half for a majority.', 'A majority is more than half.', 'key'],

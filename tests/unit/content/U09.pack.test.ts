@@ -16,7 +16,9 @@ describe('U09 topic pack', () => {
 
   it('dates on the cards are counted rightly', () => {
     const plus = (from: string, n: number) => new Date(Date.parse(from) + n * 86_400_000).toISOString().slice(0, 10);
-    expect(plus('2026-04-01', 179)).toBe('2026-09-27');
+    expect(plus('2026-04-01', 180)).toBe('2026-09-28');
+    // 1 April itself is not counted, as in the cost audit topic (U12).
+    expect(JSON.stringify(pack.cards)).toContain('by 28 September');
     expect(plus('2026-06-01', 60)).toBe('2026-07-31');
     expect(plus('2026-03-02', 60)).toBe('2026-05-01');
     expect(plus('2026-03-02', 90)).toBe('2026-05-31');

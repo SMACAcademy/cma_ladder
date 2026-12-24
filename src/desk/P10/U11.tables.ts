@@ -27,7 +27,7 @@ const FAULTS: Record<Who, readonly Fault[]> = {
   ],
 };
 const LAST: readonly Part[] = [
-  { ask: 'What do the firms do if they cannot agree on their opinion?', title: 'No agreement', points: [point('Separate reports', 'each gives the own opinion in a separate report, and each report refers to the other one.', 'separate reports that refer to each other')] },
+  { ask: 'What do the firms do if they cannot agree on their opinion?', title: 'No agreement', points: [point('Separate reports', 'each firm gives its own opinion in a separate report, and each report refers to the other one.', 'separate reports that refer to each other')] },
   { ask: 'How do the firms prove what was divided?', title: 'Proof of the division', points: [point('Signed paper', 'by the paper on the allocation of work, which both have signed and which was sent to those in charge of the company.', 'signed paper on the allocation')] },
   { ask: 'Must Firm A test the work of Firm B once more?', title: 'Review', points: [point('No', 'a joint auditor may assume that the others have followed the Standards on Auditing.', 'no, reliance on the other firm')] },
 ];
@@ -88,9 +88,9 @@ function reasonOf(r: Firm): string {
 const COMPANIES = ['P Ltd.', 'Q Ltd.', 'R Ltd.', 'S Ltd.'] as const;
 const SEATS: readonly Part[] = [
   ...[4, 5, 6, 7, 8].map((n): Part => ({
-    ask: `One company plans an audit committee of ${n} directors. How many of them have to be independent at least, and what must the chairperson be able to do?`,
+    ask: `One company plans an audit committee of ${n} directors. How many of them have to be independent at least under the Companies Act, and what must the chairperson be able to do?`,
     title: 'Members',
-    points: [point('Independent directors', `they form the majority, so at least ${Math.floor(n / 2) + 1} of ${n}.`, `${Math.floor(n / 2) + 1} of ${n}`), point('Chairperson', 'has to be able to read and understand financial statements.', 'can read financial statements')],
+    points: [point('Independent directors', `they form the majority, so at least ${Math.floor(n / 2) + 1} of ${n}. In a listed company SEBI asks for two thirds.`, `${Math.floor(n / 2) + 1} of ${n}`), point('Chairperson', 'has to be able to read and understand financial statements.', 'can read financial statements')],
   })),
   {
     ask: 'The audit committee and the board disagree on the next auditor. What does the board do first, and who decides in the end?',

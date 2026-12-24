@@ -120,7 +120,7 @@ const lesson: LessonBlock[] = [
       'There are three separate roads, and one mistake can lead down all of them.',
       '',
       '- **Criminal: the State punishes.** For a breach of sections 139, 144 or 145: a fine of up to ₹ 5 lakh or **four** times the pay, **whichever is less**. If the auditor acted **wilfully to deceive**: prison for up to one year, and a fine of up to ₹ 25 lakh or **eight** times the pay, whichever is less. After a conviction the pay is refunded. A false statement made knowingly is punished as fraud.',
-      '- **Civil: a loss is paid.** The company, authorities, members or creditors can get damages for a misleading report. So can people who bought shares on a prospectus with the auditor’s wrong statement in it. **Members or depositors** can join in a **class action** before the Tribunal (section 245). Needed are 100 members or 5% of them, whichever is less, or members with a certain share of the capital.',
+      '- **Civil: a loss is paid.** The company, authorities, members or creditors can get damages for a misleading report. So can people who bought shares on a prospectus with the auditor’s wrong statement in it. In a **winding up** the Tribunal can order somebody whose breach of duty cost the company money to pay it back. This is called **misfeasance** (section 340). **Members or depositors** can join in a **class action** before the Tribunal (section 245). Needed are 100 members or 5% of them, whichever is less, or members with a certain share of the capital.',
       '- **Professional: ICAI acts.** Gross negligence or giving away a client’s secrets is misconduct, even if nobody lost money.',
       '',
       '**Partner or firm?** For **money**, the partner who took part and the **firm** are liable together. To **prison** goes only the partner who took part.',
@@ -246,6 +246,7 @@ const glossary = [
   { term: 'Civil liability', definition: 'The duty to pay for a loss that one’s fault has caused.' },
   { term: 'Criminal liability', definition: 'The duty to bear a punishment, such as a fine or prison, for an offence.' },
   { term: 'Jointly and severally', definition: 'Together and each for the whole, so that the claim can be made against any of them.' },
+  { term: 'Misfeasance', definition: 'A breach of duty or trust towards a company through which it loses money or property. It is dealt with in the winding up.' },
   { term: 'Class action', definition: 'A case that some members or depositors bring for all of them.' },
   { term: 'Professional misconduct', definition: 'Conduct of a chartered accountant for which ICAI can take disciplinary action.' },
 ];

@@ -68,4 +68,12 @@ describe('U13 secretarial audit: templates', () => {
     }
     expect(seen.size).toBe(want.length);
   });
+
+  it('a scene comes back only after at least twelve cases', () => {
+    for (const id of ['U13.what-goes-into-the-report', 'U13.after-the-report', 'U13.listed-company-cases', 'U13.bars-at-work']) {
+      const seen = new Set<string>();
+      for (let seed = 1; seed <= 400; seed++) seen.add(build<McqQuestion>(templates, id, seed).prompt.text);
+      expect(seen.size, id).toBeGreaterThanOrEqual(12);
+    }
+  });
 });
