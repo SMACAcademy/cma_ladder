@@ -379,7 +379,7 @@ const netProfit = figureTemplate({
     return {
       text: `The ${pickTown(rng)} branch of ${pickOffice(rng)} keeps its own books. The revenue items of its trial balance of 31 March 2027 are given below. The closing stock is ${rupees(close)}, and rent of ${rupees(due)} is unpaid. The head office keeps the accounts of the branch’s fixed assets. It has advised the branch of depreciation of ${rupees(dep)} and of a charge of ${rupees(charge)} for its services. Neither is in the trial balance. What is the net profit of the branch?`,
       tables: [{ head: ['Account', 'Dr. ₹', 'Cr. ₹'], rows: [...Object.entries(DR).map(([k, l]) => [l, rupees({ stock, bought, goods, wages, pay, rent }[k as keyof typeof DR]).slice(2), '—']), [CR.sales, '—', rupees(sales).slice(2)], [CR.discount, '—', rupees(discount).slice(2)]] }],
-      hints: ['Four adjustments come after the trial balance. One of them is income of the Trading Account.'],
+      hints: ['Four adjustments come after the trial balance. One of them is credited to the Trading Account.'],
       working: [
         { title: 'Gross profit', text: `${rupees(sales)} + ${rupees(close)} − ${rupees(stock + bought + goods + wages)} = ${rupees(sales + close - stock - bought - goods - wages)}` },
         { title: 'Expenses', text: `Salaries ${rupees(pay)}, rent ${rupees(rent + due)}, depreciation ${rupees(dep)}, service charge ${rupees(charge)}` },

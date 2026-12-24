@@ -98,7 +98,7 @@ const profitAtInvoice = figureTemplate({
         err(answer + lBack, 'Left out the load in the goods returned.', 'The return was credited at invoice price, which is above cost.'),
         err(answer - r0, 'Left out the load in the opening stock.', 'The opening stock was debited at invoice price.'),
         err(answer - r0 + r1 - (r0 - r1), 'Turned the two stock reserves round.', 'The opening reserve is credited and the closing reserve is debited.'),
-        err(answer - lBack - lBack, 'Debited the load in the goods returned twice.', 'It is taken out once.'),
+        err(answer - costIn(y.back, t), 'Left out the goods returned by the branch.', 'The branch no longer has them, so it is given credit for them.'),
       ],
     };
   },
@@ -282,7 +282,7 @@ const closingStock = figureTemplate({
         err(open + sent - back - cash - credit, 'Deducted the credit sales at the prices charged.', 'The goods went into the account at invoice price, so they leave it at invoice price.', true),
         err(open + sent - back - cash - (credit * (100 - p)) / 100, `Took ${p}% off the credit sales.`, `The invoice price is 100 and the price charged is ${100 + p}.`),
         err(answer + back, 'Left out the goods returned to the head office.', 'They are no longer at the branch.'),
-        err(answer + 2 * (credit - goods), 'Added the extra price to the closing stock.', 'It is a profit on goods that have been sold.'),
+        err(answer + credit - goods, 'Added the extra price to the closing stock.', 'It is a profit on goods that have been sold.'),
         err(answer - open, 'Left out the opening stock.', 'These goods were at the branch to be sold.'),
       ],
     };

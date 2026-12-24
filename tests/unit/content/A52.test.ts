@@ -1,8 +1,8 @@
-import { describe } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { pack } from '@/content/A/A52.pack';
 import type { McqQuestion } from '@/content/types';
 import { templates } from '@/generators/A/A52';
-import { at, cap, pc, rs, templateSuite } from './C01.suite';
+import { at, build, cap, n, pc, rs, templateSuite } from './C01.suite';
 import { intermediateChecks } from './C22.kit';
 
 /** Cost of goods at an invoice price, from the printed terms. */
@@ -77,4 +77,28 @@ describe('A52 dependent branches: templates', () => {
     },
   });
   intermediateChecks(templates, pack);
+
+  /** The figure of the option that is explained by a slip, at every seed that offers it. */
+  const slips = (id: string, slip: string, want: (q: McqQuestion) => number) => {
+    let met = 0;
+    for (let seed = 1; seed <= 200; seed++) {
+      const q = build<McqQuestion>(templates, id, seed);
+      const e = q.errors.find((x) => x.mistake.startsWith(slip));
+      if (!e) continue;
+      met += 1;
+      expect(n(q.options.find((o) => o.id === e.value)?.text), q.id).toBeCloseTo(want(q), 6);
+    }
+    expect(met).toBeGreaterThan(10);
+  };
+
+  it('an option is the exact figure of the slip that it names', () => {
+    // The Branch Account with every figure for goods at cost, and nothing for the goods that came back.
+    slips('A52.branch-profit-with-goods-at-invoice-price', 'Left out the goods returned by the branch', (q) =>
+      at(q, 'Cash received from the branch') + cost(q, at(q, CLOSE)) + at(q, 'Branch debtors on 31 March 2027') - cost(q, at(q, OPEN)) - at(q, 'Branch debtors on 1 April 2026') - cost(q, at(q, SENT)) - at(q, 'Cash sent to the branch for expenses, all spent'));
+    slips('A52.closing-stock-when-credit-prices-are-higher', 'Added the extra price', (q) => {
+      const charged = at(q, 'Credit sales, at the prices charged');
+      const goods = (charged * 100) / (100 + (pc(q)[0] as number));
+      return at(q, OPEN) + at(q, SENT) - at(q, BACK) - at(q, 'Cash sales, at invoice price') - goods + (charged - goods);
+    });
+  });
 });

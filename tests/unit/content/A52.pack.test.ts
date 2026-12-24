@@ -26,5 +26,8 @@ describe('A52 topic pack', () => {
     expect(43_600 - 22_000 - 2800 - 1000 - 500).toBe(17_300);
     expect(110_000 + 150_000 + 50_000 + 10_000).toBe(320_000);
     expect(1000 * 110 - 65_000 - 1000 * 60).toBe(-15_000);
+    // The theft: stock 12,000 lower, 9,000 received; the credit of 12,000 brings the profit back.
+    expect(-12_000 + 9000).toBe(-3000);
+    expect(-12_000 + 12_000).toBe(0);
   });
 });

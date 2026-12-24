@@ -11,7 +11,7 @@ const KIND_FACTS: Fact[] = [
   fact('Under the debtors system, the Branch Account itself shows the profit of the branch.', 'Under the debtors system, the Branch Account shows only what the branch owes.', 'What the branch had and was sent stands on one side, and what it sent back and still has on the other.'),
   fact('Under the final accounts system, the Branch Account is a personal account.', 'Under the final accounts system, the Branch Account is where the profit is worked out.', 'The profit is worked out in a Branch Trading and Profit and Loss Account.'),
   fact('A dependent branch may sell on credit to customers of its own.', 'A dependent branch may sell only for cash.', '“Dependent” speaks of the books and the supplies, and not of the terms of sale.'),
-  fact('The system of accounts chosen for a branch does not change its profit.', 'The stock and debtors system gives a branch a lower profit than the debtors system.', 'The systems arrange the same figures in different accounts.'),
+  fact('The debtors system and the stock and debtors system show the same profit for a branch.', 'The stock and debtors system gives a branch a lower profit than the debtors system.', 'The two systems arrange the same figures in different accounts.'),
 ];
 const kinds = factTemplate({ id: 'A52.true-dependent-branches', conceptId: 'c1', difficulty: 'easy', about: 'dependent branches and the systems of keeping their accounts', facts: KIND_FACTS, hints: ['Who keeps the books, and in which account does the profit come out?'] });
 

@@ -9,7 +9,7 @@ const values = (s: DeskSheet) => Object.fromEntries(s.checkpoints.map((c) => [c.
 const cells = (s: DeskSheet) => (s.prompt.tables ?? []).flatMap((t) => t.rows).map((r) => r.slice(1).join(' | '));
 
 describe('the written questions of A53', () => {
-  it('are numbered in order', () => expect(units.map((u) => u.id)).toEqual(['A53.d1', 'A53.d2', 'A53.d3', 'A53.d4', 'A53.d5']));
+  it('are numbered in order', () => expect(units.map((u) => u.id)).toEqual(['A53.d1', 'A53.d2', 'A53.d3', 'A53.d4', 'A53.d5', 'A53.d6']));
   deskSuite(units);
 });
 
@@ -51,5 +51,26 @@ describe('worked by hand', () => {
     expect(cells(s)).toEqual(['14,000 | —', '13,000 | —', '44,000 | —', '44,000 | —', '7,000 | —', '3,000 | —', '14,000 | —', '5,000 | —', '— | 66,000', '— | 1,000', '— | 77,000', '1,44,000 | 1,44,000']);
     // Net assets: 8,82,000 + 6,23,000 + 12,60,000 + 4,50,000 − 90,000. Profit: that + 38,72,000 − 64,73,500.
     expect(values(s)).toEqual({ diff: 17_000, gross: 1_489_500, net: 523_500, worth: 3_125_000 });
+  });
+
+  it('a non-integral branch abroad', () => {
+    const s = deskSheet(unit(6), 7);
+    expect(s.prompt.text).toMatch(/₹ 52,46,000[^]*₹ 25,23,000[^]*₹ 86\.00[^]*₹ 87\.50[^]*₹ 88\.50[^]*US\$ 17,000/);
+    expect(cells(s)).toEqual(['36,000 | —', '4,000 | —', '15,000 | —', '90,000 | —', '17,000 | —', '5,000 | —', '29,000 | —', '16,000 | —', '5,000 | —', '— | 1,30,000', '— | 13,000', '— | 13,000', '— | 61,000', '2,17,000 | 2,17,000']);
+    // Gross: 40,000 × 87.50 + 15,04,500 − 12,90,000. Net: less 26,000 × 87.50. Assets: 74,000 × 88.50.
+    // Net assets of 48,000 × 88.50 = 42,48,000, against 52,46,000 + 14,39,500 − 25,23,000 = 41,62,500.
+    expect(values(s)).toEqual({ reserve: 85_500, gross: 3_714_500, net: 1_439_500, balance: 4_162_500, sheet: 6_549_000 });
+  });
+
+  it('a rate that moves up gives a reserve in credit, and one that moves down a debit', () => {
+    const seen = new Set<string>();
+    for (let seed = 1; seed <= 60; seed++) {
+      const s = deskSheet(unit(6), seed);
+      const [first, , close] = [...s.prompt.text.matchAll(/₹ (\d\d\.\d\d)/g)].map((m) => Number(m[1])) as [number, number, number];
+      const side = /a (credit|debit) balance$/.exec(s.checkpoints[0]!.label)?.[1] ?? '';
+      expect(side, `seed ${seed}`).toBe(close > first ? 'credit' : 'debit');
+      seen.add(side);
+    }
+    expect(seen.size).toBe(2);
   });
 });

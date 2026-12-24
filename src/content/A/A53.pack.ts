@@ -154,6 +154,8 @@ const lesson: LessonBlock[] = [
       '',
       'Often a question gives only an opening, an average and a closing rate. For an integral branch the usual assumption is then: opening stock at the opening rate, and closing stock at the closing rate, as the nearest known rates to the days of purchase. Write this assumption in your answer.',
       '',
+      'You may also meet three older names. The **net investment method** uses the closing rate for everything but the accounts that mirror the head office’s ledger. The **current and non-current method** uses it for current items, and old rates for fixed assets and long-term debts. The **temporal method** uses it for money items, and purchase rates for things at cost.',
+      '',
       '**Under Ind AS 21** there are no integral and non-integral operations. Each operation has a **functional currency**. If it differs from the currency in which the accounts are presented, assets and liabilities take the closing rate, and the difference goes through other comprehensive income.',
     ].join('\n'),
   },
@@ -165,6 +167,7 @@ const lesson: LessonBlock[] = [
       rows: [
         ['Fixed assets at cost', 'Rate of the purchase date', 'Closing rate'],
         ['Depreciation', 'Rate used for the asset', 'Average rate, as for other expenses'],
+        ['Opening stock at cost', 'Rate of the purchase date', 'Rate of the first day of the year'],
         ['Closing stock at cost', 'Rate of the purchase date', 'Closing rate'],
         ['Debtors, cash, creditors, loans', 'Closing rate', 'Closing rate'],
         ['Sales, purchases, expenses', 'Rate of each date, or an average', 'Rate of each date, or an average'],

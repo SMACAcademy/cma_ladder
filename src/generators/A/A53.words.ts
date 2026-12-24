@@ -223,7 +223,7 @@ const COMBINED: Fact[] = [
   fact('A share of office costs charged by the head office to its branch does not change the combined profit.', 'A share of office costs charged by the head office to its branch lowers the combined profit.', 'It is an expense in one column and a recovery in the other.'),
   fact('The capital in the combined Balance Sheet is that of the head office.', 'The capital in the combined Balance Sheet is that of the head office and that of the branch.', 'The branch has no capital of its own. Its Head Office Account has been cancelled.'),
 ];
-const combined = factTemplate({ id: 'A53.true-combined-accounts', conceptId: 'c6', difficulty: 'medium', about: 'the combined final accounts of a head office and its independent branch, with goods charged above cost', facts: COMBINED, hints: ['Think of the business as one trader who deals only with outsiders.'] });
+const combined = factTemplate({ id: 'A53.true-combined-accounts', conceptId: 'c6', difficulty: 'medium', about: 'combined final accounts of a head office that charges its independent branch more than cost for goods', facts: COMBINED, hints: ['Think of the business as one trader who deals only with outsiders.'] });
 
 type Rate = 'books' | 'date' | 'average' | 'closing';
 const RATE_CATS = {
