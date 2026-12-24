@@ -56,7 +56,7 @@ const FINDING: Fact[] = [
   fact('To see whether learning goes on, the hours of the newest units are looked at alone.', 'To see whether learning goes on, the average since the first unit is enough.', 'The average hides the newest units behind all the older ones.'),
   fact('Rework and idle time are recorded apart from the hours used for a learning curve.', 'Rework and idle time are added to the hours used for a learning curve.', 'Otherwise a bad week looks like lost skill.'),
 ];
-const finding = factTemplate({ id: 'N13.true-of-finding-the-rate', conceptId: 'c2', difficulty: 'easy', about: 'finding a learning rate from records', facts: FINDING, hints: ['What does the rate belong to, and what else could move the hours?'] });
+const finding = factTemplate({ id: 'N13.true-of-finding-the-rate', conceptId: 'c2', difficulty: 'easy', about: 'finding a learning rate from records under the cumulative average time model', facts: FINDING, hints: ['What does the rate belong to, and what else could move the hours?'] });
 
 type Hours = 'gap' | 'start' | 'one' | 'flat';
 const whichHours = classifyTemplate<Hours>({
@@ -64,9 +64,9 @@ const whichHours = classifyTemplate<Hours>({
   conceptId: 'c3',
   difficulty: 'medium',
   cats: {
-    gap: { label: 'Total up to the last new one, less the total made before', means: 'It is right for a team that goes on where it stopped.' },
+    gap: { label: 'Several units: total up to the last new one, less the total made before', means: 'It is right for a team that goes on where it stopped.' },
     start: { label: 'Total from number 1 on, for the new ones alone', means: 'It is right for people or a product at the start of the curve.' },
-    one: { label: 'Total up to this one, less the total without it', means: 'It is right for a single unit.' },
+    one: { label: 'One unit: total up to this one, less the total without it', means: 'It is right for a single unit.' },
     flat: { label: 'Number of units × the steady time of one', means: 'It is right where nothing more is learned.' },
   },
   ask: 'Which hours does this case need?',

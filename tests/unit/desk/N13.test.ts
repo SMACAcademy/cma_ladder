@@ -13,6 +13,10 @@ const counts = (k: number, re: RegExp) => {
   return { seen, all };
 };
 
+/** The factor of a printed table, worked out here with whole numbers of thousandths, a half going up. */
+const factorOf = (n: number, rate: number) => Math.floor(n ** Math.log2(rate / 100) * 1000 + 0.500001) / 1000;
+const money = (x: string | undefined) => Number((x ?? '').replace(/[^0-9]/g, ''));
+
 describe('N13 written units', () => {
   it('belong to Paper 16, one of them a whole question', () => {
     expect(units.map((u) => u.marks)).toEqual([14, 7, 7, 7, 7]);
@@ -28,6 +32,26 @@ describe('N13 written units', () => {
     const { seen, all } = counts(k, re);
     expect(Object.keys(seen).sort()).toEqual([...ways].sort());
     for (const n of Object.values(seen)) expect(n / all).toBeGreaterThan(0.15);
+  });
+
+  it('no number built between none and all is cheaper than the advice of unit 2, tools included', () => {
+    sweep(unit(2), (s) => {
+      const t = s.prompt.text;
+      const [first, rate, all, buy] = [/would take ([0-9,]+) hours/, /curve of ([0-9]+)%/, /needs ([0-9]+) /, /fixed ₹ ([0-9,]+) each/].map((re) => money(re.exec(t)?.[1])) as [number, number, number, number];
+      const [material, hour, tools] = [0, 1, 2].map((r) => money(s.prompt.tables![0]!.rows[r]![1])) as [number, number, number];
+      const cost = (n: number) => (n === 0 ? 0 : n * material + first * n * factorOf(n, rate) * hour + tools) + (all - n) * buy;
+      const best = Math.min(cost(0), cost(all));
+      for (let n = 1; n < all; n++) expect(cost(n)).toBeGreaterThan(best);
+      const value = (id: string) => s.checkpoints.find((c) => c.id === id)!.value;
+      expect(value('plan') - value('gain')).toBeCloseTo(best, 0);
+    });
+  });
+
+  it('in unit 4 offer 1 always brings more in all, and leaves a gap after two quarters', () => {
+    sweep(unit(4), (s) => {
+      expect(money(/Offer 1 brings ₹ ([0-9,]+) more/.exec(s.prompt.text)?.[1])).toBeGreaterThanOrEqual(5000);
+      expect(text(s)).toMatch(/offer 1 would have left a gap of ₹ [1-9]/);
+    });
   });
 
   it('the rate of the whole question varies', () => {

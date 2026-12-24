@@ -6,9 +6,9 @@ import { MODEL, factor, factorTable, f3, hoursFor, isClean, readHours } from './
 
 /** Who needs which vehicle for its own work. */
 const USERS = [
-  ['runs the fire service of several airports', 'fire engine', 'fire engines'], ['runs cable railways in the hills', 'cable car', 'cable cars'],
-  ['lends cranes to builders', 'mobile crane', 'mobile cranes'], ['runs the rescue service of several harbours', 'rescue boat', 'rescue boats'],
-  ['brings doctors to villages', 'mobile clinic', 'mobile clinics'], ['runs the metro of a city', 'metro coach', 'metro coaches'],
+  ['takes guests across the backwaters', 'houseboat', 'houseboats'], ['runs fairs in many towns', 'carousel', 'carousels'],
+  ['lets boats to fishermen', 'fishing boat', 'fishing boats'], ['runs the rescue service of several harbours', 'rescue boat', 'rescue boats'],
+  ['brings doctors to villages', 'mobile clinic', 'mobile clinics'], ['lends books in villages', 'library van', 'library vans'],
 ] as const;
 
 function build(rng: Rng): DeskSheet | null {
@@ -101,7 +101,7 @@ function build(rng: Rng): DeskSheet | null {
             ? `1. **Build all ${all}.** This costs ${inr(buyAll - buildAll)} less than to buy all of them, and ${inr(plan - best)} less than the manager’s plan.`
             : `1. **Buy all ${all}.** This costs ${inr(buildAll - buyAll)} less than to build all of them, and ${inr(plan - best)} less than the manager’s plan.`,
           `2. **The slip:** it is true that the first batch is dearer to build: ${inr(own[0] as number)} without the tools, against ${inr(a * buy)} from the supplier. The last batch is cheaper: ${inr(own[2] as number)} against ${inr(c * buy)}. But the last batch is cheap **because** the first one was built. Who buys the first batch buys the learning away as well.`,
-          '3. **Why no mixture helps:** each further one that is built takes fewer hours than the one before, while the supplier’s price stays the same. If it pays to begin at all, it pays to go on to the end.',
+          '3. **Why no mixture helps:** each further one that is built takes fewer hours than the one before, while the supplier’s price stays the same. The tools are paid for with the first one. So if it pays to begin at all, it pays to go on to the end.',
           make
             ? '4. **What to watch:** the saving comes late. If the need of the third year falls away, or if the team breaks up, the first batches were too dear. Test the rate on the first few.'
             : `4. **What could change this:** a lower price for material, a further need after the third year, or a price of the supplier above ${inr(Math.ceil(buildAll / all))} for each.`,

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { McqQuestion } from '@/content/types';
 import { pack } from '@/content/N/N13.pack';
 import { templates } from '@/generators/N/N13';
+import { factor } from '@/generators/N/N13.shared';
 import { answerOf, at, build, cap, pc, rs, templateSuite } from './C01.suite';
 import { intermediateChecks } from './C22.kit';
 
@@ -104,6 +105,37 @@ describe('N13 the learning curve: templates', () => {
     const seen = sample('N13.what-the-records-tell').map((a) => /for all 8|number 2;|number 1$|slower/.exec(a)![0]);
     for (const k of new Set(seen)) expect(seen.filter((x) => x === k).length).toBeGreaterThan(25);
     expect(new Set(seen).size).toBe(4);
+  });
+
+  it('where learning is slower, the later units still take fewer hours than the ones before', () => {
+    let slow = 0;
+    for (let s = 1; s <= 200; s++) {
+      const q = build<McqQuestion>(templates, 'N13.what-the-records-tell', s);
+      if (!answerOf(q).endsWith('slower')) continue;
+      slow += 1;
+      expect((at(q, '8') - at(q, '4')) / 4).toBeLessThan((at(q, '4') - at(q, '2')) / 2);
+    }
+    expect(slow).toBeGreaterThan(25);
+  });
+
+  it('the part of a variance that learning explains is never put above the whole', () => {
+    for (let s = 1; s <= 200; s++) {
+      const q = build<McqQuestion>(templates, 'N13.variance-that-learning-does-not-explain', s);
+      const [whole, part] = [...q.explanation.matchAll(/₹ ([0-9,]+)/g)].map((m) => Number(m[1]!.replace(/,/g, ''))) as [number, number];
+      expect(/ of it was to be expected/.test(q.explanation)).toBe(part < whole);
+    }
+  });
+
+  it('a factor that ends in a half is rounded up, as in a printed table', () => {
+    expect([factor(4, 85), factor(4, 75), factor(2, 85), factor(8, 85)]).toEqual([0.723, 0.563, 0.85, 0.614]);
+  });
+
+  it('beyond the end of learning an order takes more hours than the curve promises', () => {
+    for (let s = 1; s <= 300; s++) {
+      const q = build<McqQuestion>(templates, 'N13.order-in-which-the-learning-ends', s);
+      const [first, made, more] = [cap(q, /took ([0-9,]+) hours, on/), cap(q, /has built ([0-9]+) /), cap(q, /Now ([0-9]+) more/)];
+      expect(Number(answerOf(q).replace(/[^0-9]/g, ''))).toBeGreaterThan(upTo(q, first, made + more) - upTo(q, first, made));
+    }
   });
 
   it('what is left of the variance is adverse in some months and favourable in others', () => {

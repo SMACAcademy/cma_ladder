@@ -127,7 +127,7 @@ function build(rng: Rng): DeskSheet | null {
           way === 'slow'
             ? 'The customer should be told of the late delivery before the contract is signed. A delay that comes as a surprise may cost later orders.'
             : way === 'split'
-              ? `This would change only if the penalty were ${inr(equalPenalty)} a month or less.`
+              ? `With everything else as it is, way 1 would be as good only if the penalty were ${inr(equalPenalty)} a month or less.`
               : `First ask for more time. Without a penalty way 1 would bring ${inr(slow + late * penalty)}.`,
           way === 'none'
             ? '**To settle before a later contract:** who pays for hours worked if the customer stops early. The first of the new ones take more hours than the last ones.'

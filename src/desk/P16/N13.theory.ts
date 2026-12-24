@@ -48,7 +48,7 @@ const SECOND: Record<'people' | 'machine' | 'price', (x: Case) => Part> = {
     points: [
       `**What is lost.** Skill sits in people. In this trade, ${x.leave}. Each newcomer starts high up on the curve, so the hours of the firm fall more slowly than those of a steady team.`,
       '**What to plan with.** The rate of a steady team would promise too few hours. The firm should take a flatter curve, or plan old hands and newcomers apart, and compare with its records after the first few.',
-      `**What helps.** Newcomers work beside an old hand and not in a team of their own. Drawings and photographs of ${x.hand} keep a part of the skill in the firm. A bonus for staying costs less than learning everything anew.`,
+      `**What helps.** Newcomers work beside an old hand and not in a team of their own. Drawings and photographs of ${x.hand} keep a part of the skill in the firm. A bonus for staying may cost less than learning everything anew.`,
     ],
     guide: ['Skill leaves with the people, newcomers start high up', 'Plan with a flatter curve, or with old and new people apart', 'Mixed teams, written steps, reasons to stay'],
   }),

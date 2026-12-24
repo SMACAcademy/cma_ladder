@@ -34,6 +34,8 @@ function build(rng: Rng): DeskSheet | null {
   if ((at2[1] as number) <= (at1[1] as number)) return null;
   const loans2 = borrowed(at2);
   const int2 = (sum(loans2) * interest) / 100;
+  // The owner’s point must be there, and one price for all must leave a gap after two quarters.
+  if (all * price - (sizes[0] as number) * start - (all - (sizes[0] as number)) * rest < 5000 || (at1[1] as number) > -20_000) return null;
   if (rest >= start || rest >= price || start <= price * 1.1 || int1 <= 0) return null;
   const [end1, end2] = [(at1[3] as number) - int1, (at2[3] as number) - int2];
   if (![int1, int2].every(Number.isInteger) || Math.min(end1, end2) < 20_000 || Math.abs(end1 - end2) < 10_000) return null;
@@ -99,7 +101,7 @@ function build(rng: Rng): DeskSheet | null {
           better === 1
             ? `2. **Take offer 1**, if the order is certain and the bank lends ${inr(peak)}. It leaves ${inr(end1 - end2)} more, even after the interest.`
             : `2. **Take offer 2.** It leaves ${inr(end2 - end1)} more. The owner looked at the prices only. The interest that offer 2 saves is worth more than the higher price of offer 1.`,
-          `3. **If the order ends after two quarters:** offer 1 would have left ${(at1[1] as number) < 0 ? `a gap of ${inr(-(at1[1] as number))}` : `a surplus of ${inr(at1[1] as number)}`}, and offer 2 ${(at2[1] as number) < 0 ? `a gap of ${inr(-(at2[1] as number))}` : `a surplus of ${inr(at2[1] as number)}`}, both before interest. The slow first ones would be built, and the quick ones would never come.${better === 1 ? ' So ask for a term that pays for the hours worked if the customer stops early.' : ' This speaks for offer 2 as well.'}`,
+          `3. **If the order ends after two quarters:** offer 1 would have left a gap of ${inr(-(at1[1] as number))}, and offer 2 ${(at2[1] as number) < 0 ? `a gap of ${inr(-(at2[1] as number))}` : `a surplus of ${inr(at2[1] as number)}`}, both before interest. The slow first ones would be built, and the quick ones would never come.${better === 1 ? ' So ask for a term that pays for the hours worked if the customer stops early.' : ' This speaks for offer 2 as well.'}`,
           '4. **The reason behind it:** hours fall along the curve, but one price for all does not. A price that is higher at the start brings the money in when it is needed.',
         ].join('\n'),
       },

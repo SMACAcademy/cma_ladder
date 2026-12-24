@@ -31,6 +31,8 @@ describe('N13 topic pack', () => {
     expect((400 + 300) / 2 / 400).toBe(0.875);
     expect(rateBetween(10, 100, 40, 64)).toBeCloseTo(80, 9);
     expect([(2560 + 2240) / 80, 2240 / 40, 64 * 0.8]).toEqual([60, 56, 51.2]);
+    // The last 40 pumps took longer than numbers 11 to 40: no slower learning, but a setback.
+    expect((2560 - 1000) / 30).toBe(52);
     expect(0.678 * 50).toBeCloseTo(33.9, 9);
     expect([afterBreak(10_000, 0, 4, 80), afterBreak(10_000, 4, 4, 80)].map(Math.round)).toEqual([25_600, 15_360]);
     expect([(5000 - 2000) * 200, (5000 - 1800) * 200, (2000 - 1800) * 200]).toEqual([600_000, 640_000, 40_000]);

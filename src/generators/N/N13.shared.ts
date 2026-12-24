@@ -7,14 +7,18 @@ export const MODEL = 'The cumulative average time model applies: whenever the to
 
 /** Things built one after the other, mostly by hand: one, several. */
 export const BUILT = [
-  ['fire engine', 'fire engines'], ['cable car', 'cable cars'], ['pipe organ', 'pipe organs'], ['telescope dome', 'telescope domes'],
-  ['mobile crane', 'mobile cranes'], ['rescue boat', 'rescue boats'], ['printing press', 'printing presses'], ['wind tunnel', 'wind tunnels'],
-  ['mobile clinic', 'mobile clinics'], ['metro coach', 'metro coaches'],
+  ['houseboat', 'houseboats'], ['carousel', 'carousels'], ['pipe organ', 'pipe organs'], ['telescope dome', 'telescope domes'],
+  ['fishing boat', 'fishing boats'], ['rescue boat', 'rescue boats'], ['printing press', 'printing presses'], ['wind tunnel', 'wind tunnels'],
+  ['mobile clinic', 'mobile clinics'], ['temple chariot', 'temple chariots'],
 ] as const;
+/** Things of which a firm may well build a hundred, at some hundred hours each. */
+export const SERIES = [['fishing boat', 'fishing boats'], ['rescue boat', 'rescue boats'], ['mobile clinic', 'mobile clinics'], ['library van', 'library vans'], ['food truck', 'food trucks']] as const;
+/** Things built by the hundred, in some days each. */
+export const SMALL = [['rowing boat', 'rowing boats'], ['harmonium', 'harmoniums'], ['food cart', 'food carts'], ['billiard table', 'billiard tables'], ['sidecar', 'sidecars']] as const;
 export const RATES = [70, 75, 80, 85, 90] as const;
 
-/** The factor of the curve as printed in a table, to three decimals. All sums rest on it. */
-export const factor = (x: number, rate: number): number => Math.round(learningFactor(x, rate) * 1000) / 1000;
+/** The factor of the curve as printed in a table, to three decimals. All sums rest on it. A half goes up: 0.85 × 0.85 = 0.7225 gives 0.723. */
+export const factor = (x: number, rate: number): number => Math.round(learningFactor(x, rate) * 1000 + 1e-6) / 1000;
 export const clean = (x: number): number => Math.round(x * 1e6) / 1e6;
 /** Hours for the first x units with the factor of the table; nothing for none. */
 export const hoursFor = (first: number, x: number, rate: number): number => (x === 0 ? 0 : clean(first * x * factor(x, rate)));

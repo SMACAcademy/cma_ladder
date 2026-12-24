@@ -9,7 +9,7 @@ import type { Template } from '../api';
 import { signedTemplate } from '../C/C40.shared';
 import { RUPEES, amounts, computedTextTemplate, count, err, figureTemplate, grab, percents, rupees, val } from '../C/costing.shared';
 import { dec, keyed, pickFirm, retry, twoMarks, whole, wholeSlips } from '../K/K22.shared';
-import { MODEL, clean, f3, factor, hoursFor, isClean, setUp } from './N13.shared';
+import { MODEL, SERIES, SMALL, clean, f3, factor, hoursFor, isClean, setUp } from './N13.shared';
 
 const HOURS = { dp: 0, text: (n: number) => `${count(n)} hours`, roundingNote: 'Hours in the options are rounded to the nearest whole hour.' };
 const TENTHS = { dp: 1, text: (n: number) => `${dec(n, 1)} hours`, roundingNote: 'Hours in the options are rounded to one decimal.' };
@@ -31,7 +31,7 @@ const extraShare = figureTemplate({
   difficulty: 'easy',
   format: SHARE,
   build(rng) {
-    const { p } = setUp(rng);
+    const p = rng.pick(SERIES);
     const rate = rng.pick([70, 75, 80, 85, 90, 95]);
     const made = rng.pick([20, 30, 40, 50, 60, 80]);
     return {
@@ -138,7 +138,7 @@ const twoSteps = figureTemplate({
   difficulty: 'easy',
   format: SHARE,
   build: retry((rng) => {
-    const { p } = setUp(rng);
+    const p = rng.pick(SERIES);
     const r = rng.pick([70, 75, 80, 85, 90, 95]);
     const n = rng.pick([5, 10, 15, 20, 25]);
     const avg = rng.pick([100, 200, 400, 800]);
@@ -262,7 +262,7 @@ const nextUnit = figureTemplate({
   difficulty: 'medium',
   format: TENTHS,
   build: retry((rng) => {
-    const { p } = setUp(rng);
+    const p = rng.pick(SMALL);
     const rate = rng.pick([70, 75, 80, 85, 90]);
     const b = Math.round(learningIndex(rate) * 1000) / 1000;
     const n = rng.step(100, 400, 50);
@@ -496,11 +496,13 @@ const beyondLearning = signedTemplate({
         { title: 'Worked', text: hrs(real) },
         { title: 'Variance', text: `${count(Math.abs(curve - real))} hours × ${rupees(cost)} = ${rupees(Math.abs(curve - real) * cost)} ${curve > real ? 'favourable' : 'adverse'}` },
       ],
-      explanation: `The report shows ${rupees((std - real) * cost)} favourable, but ${rupees((std - curve) * cost)} of it was to be expected from learning. ${curve > real ? 'Only the rest is an achievement of May.' : 'Measured against the curve, May was slower than it should have been. The old standard hides this.'}`,
+      explanation: curve > real
+        ? `The report shows ${rupees((std - real) * cost)} favourable, but ${rupees((std - curve) * cost)} of it was to be expected from learning. Only the rest is an achievement of May.`
+        : `The report shows ${rupees((std - real) * cost)} favourable. But learning alone should have brought ${rupees((std - curve) * cost)}. Measured against the curve, May was slower than it should have been. The old standard hides this.`,
       answer: (curve - real) * cost,
       slips: [
         err((std - real) * cost, 'Kept the standard of the first one.', 'The team learns, so fewer hours were to be expected.', true),
-        err((T(more) - real) * cost, 'Let the curve begin anew in May.', `${made} ${made === 1 ? 'was' : 'were'} built in April.`),
+        err((T(more) - real) * cost, 'Let the curve begin anew in May.', made === 1 ? 'One was built in April.' : `${made} were built in April.`),
         err((clean(first * factor(made + more, rate) * more) - real) * cost, `Used the average of all ${made + more}.`, 'It holds the slow ones of April.'),
         err(((curve - real) * cost * rate) / 100, 'Applied the learning rate to the variance as well.', 'The hours of the curve hold the learning already.'),
         err((std - curve) * cost, 'Gave the part that learning explains.', 'The question asks for what is left.'),
@@ -531,6 +533,8 @@ const passEnd = figureTemplate({
     const last = T(end) - T(end - 1);
     const rest = made + more - end;
     const answer = T(end) - T(made) + rest * last;
+    // Factors of three decimals may let a late unit take longer than the one before. Such orders are left out.
+    if (T(made + more) - T(made) > answer - 10 || Array.from({ length: end - made - 1 }, (_, i) => T(made + i + 1) - T(made + i)).some((h) => h <= last)) return null;
     return {
       text: `${pickFirm(rng)} has built ${made} ${p[1]}. The first one took ${hrs(first)}, on a learning curve of ${rate}%. Now ${more} more are ordered. From earlier work the firm knows that nobody gets quicker after number **${end}**: each later one takes as long as number ${end} itself. How many hours does the order need?`,
       tables: [factors([made, end - 1, end, made + more].filter((v, i, all) => all.indexOf(v) === i).sort((m, n) => m - n), rate)],
@@ -569,8 +573,12 @@ const firstPaying = computedTextTemplate({
     const cost = rng.step(150, 400, 25);
     const T = (n: number) => hoursFor(first, n, rate);
     const time = (n: number) => clean(T(n) - T(n - 1));
-    const allowed = rng.step(Math.round((first * 0.3) / 50) * 50, first - 100, 50);
     const upTo = [1, 2, 3, 4, 5, 6, 7, 8];
+    // A price between the time of one unit and that of the next, and above the average of all eight.
+    const goal = rng.pick([2, 2, 3, 4]);
+    const [from, to] = [Math.ceil((Math.max(time(goal), T(8) / 8) + 5) / 25), Math.floor((time(goal - 1) - 5) / 25)];
+    if (from > to) return null;
+    const allowed = 25 * rng.int(from, to);
     const unit = upTo.find((n) => time(n) < allowed);
     const mean = upTo.find((n) => T(n) / n < allowed);
     if (unit === undefined || mean === undefined || unit < 2 || mean === unit || !isClean(...upTo.map(T))) return null;
@@ -635,7 +643,8 @@ const records = computedTextTemplate({
   build: retry((rng) => {
     const { p } = setUp(rng);
     const rate = rng.pick([70, 75, 80, 85]);
-    const slow = rng.pick([90, 95]);
+    // Not much above the old rate: at 90% after an 80% curve the later ones would take longer than numbers 3 and 4, and that is no learning.
+    const slow = rate === 85 ? 87.5 : rate + 5;
     const first = rng.step(400, 4000, 200);
     const kinds: Course[] = ['all', 'ends', 'anew', 'slow'];
     const kind = rng.pick(kinds);
@@ -658,7 +667,7 @@ const records = computedTextTemplate({
         all: `The average falls to ${rate}% at each of the three doublings. So the curve may be used for the next units too, as long as team and work stay the same.`,
         ends: `Number 2 took ${count((seen[1] ?? NaN) - first)} hours, and so did each one after it. The average goes on falling, but only because the slow first one weighs less and less. A falling average is no proof of learning.`,
         anew: 'Units 5 to 8 took as long as units 1 to 4. The average no longer falls. New people, a long break or a new design could be the reason.',
-        slow: `The average fell to ${rate}% twice, and then only to ${slow}%. The later units still took less time each, but less was gained. A plan at ${rate}% would promise too much from here on.`,
+        slow: `The average fell to ${rate}% twice, and then only to ${slow}%. Numbers 5 to 8 took ${short(((seen[3] ?? NaN) - (seen[2] ?? NaN)) / 4)} hours each, against ${short(((seen[2] ?? NaN) - (seen[1] ?? NaN)) / 2)} for numbers 3 and 4. So people still learn, but they gain less than before. A plan at ${rate}% would promise too much from here on.`,
       }[kind],
       correct: STORY[kind](rate),
       errors: wrong.map((k) => {
