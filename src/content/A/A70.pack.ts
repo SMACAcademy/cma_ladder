@@ -138,6 +138,8 @@ const lesson: LessonBlock[] = [
       '- **All redeemed at the end:** equal amounts, as the same debt serves every year.',
       '- **Redeemed in parts:** the ratio of the debentures **outstanding during** each year.',
       '',
+      'In the Statement of Profit and Loss the yearly part goes under **Finance Costs**, next to the interest. It is a cost of borrowing, and not depreciation or amortisation of an asset. In the Balance Sheet, the part of the next twelve months is another current asset, and the rest another non-current asset.',
+      '',
       `Koyna Ltd has debentures of ₹ 12,00,000 and a discount of ${r(DISCOUNT)}. A third is redeemed at the end of the second, the third and the fourth year. The ratio is 3 : 3 : 2 : 1. A drawing at the end of a year changes only the next year.`,
       '',
       'For companies on Ind AS there is no such account. Ind AS 109 measures the debt at amortised cost, and the discount becomes part of the interest at the effective rate.',
@@ -180,6 +182,7 @@ const cards = [
   card('c6', 'Tax on debenture interest', 'Deducted by the company and paid to the government for the holders. The cost stays the full interest.', '₹ 60,000: ₹ 54,000 to holders, ₹ 6,000 tax.', 'Charging only the net sum.'),
   card('c6', 'Interest accrued at the year end', 'For the months since the last interest date: a cost of the year and a current liability.', 'Paid to 31 December: three months at 31 March.', 'Leaving it for the next year.'),
   card('c7', 'Loss on issue: all redeemed at the end', 'Equal amounts for each year, by months in the first year.', '₹ 90,000 over 5 years: ₹ 18,000 a year.', 'Charging a full year for a part of one.'),
+  card('c7', 'Loss on issue: place in the Statement of Profit and Loss', 'Under Finance Costs, with the interest.', 'Interest ₹ 1,20,000 and loss written off ₹ 24,000: Finance Costs ₹ 1,44,000.', 'Putting it under Depreciation and Amortisation.'),
   card('c7', 'Loss on issue: redeemed in parts', 'Ratio of the debentures outstanding during each year.', '3 : 3 : 2 : 1 when drawings begin at the end of year 2.', 'Lowering the ratio in the year of the drawing.'),
 ];
 

@@ -530,6 +530,54 @@ const fund = figureTemplate({
   },
 });
 
+/** What ₹ 1 set aside at the end of each year grows to, as tables print it. */
+const TABLE = [
+  [3, 5, 3.1525],
+  [3, 6, 3.1836],
+  [3, 8, 3.2464],
+  [3, 10, 3.31],
+  [4, 5, 4.310125],
+  [4, 10, 4.641],
+] as const;
+
+const yearlySum = figureTemplate({
+  id: 'A71.yearly-sum-for-the-sinking-fund',
+  conceptId: 'c7',
+  difficulty: 'medium',
+  format: RUPEES,
+  build(rng) {
+    const [years, rate, grows] = rng.pick(TABLE);
+    const nominal = L * rng.int(4, 40);
+    const [back, off] = [rng.pick([2, 4, 5, 10]), rng.pick([3, 6, 8])];
+    const need = (nominal * (100 + back)) / 100;
+    const answer = Math.round(need / grows);
+    return {
+      text: `${pickCompany(rng)} issues debentures of ${rupees(nominal)} at a discount of ${off}%. They are redeemable after ${years} years at a premium of ${back}%. A sinking fund is to provide the whole sum due to the holders, by equal amounts set aside at the end of each year and invested at ${rate}%. How much must be set aside each year?`,
+      conventions: [`₹ 1 set aside at the end of each year grows to ₹ ${grows} in ${years} years at ${rate}%.`, 'Amounts in the options are rounded to the nearest rupee.'],
+      hints: ['Find what the holders will be paid. The table figure tells you what each rupee a year will have become by then.'],
+      working: [
+        { title: 'Sum needed', text: `${rupees(nominal)} + ${back}% = ${rupees(need)}` },
+        { title: 'Yearly sum', text: `${rupees(need)} ÷ ${grows} = ${rupees(answer)}` },
+      ],
+      explanation: 'The fund must reach the face value and the premium. Interest supplies a part of this, so the yearly sum is less than an equal part of the total.',
+      answer,
+      errors: [
+        err(Math.round(nominal / grows), 'Left out the premium on redemption.', 'The holders are paid the premium too, and the fund is to provide the whole sum.', true),
+        err(Math.round(need / years), 'Divided by the number of years.', 'The investments earn interest, so less has to be set aside.'),
+        err(Math.round((nominal * (100 - off)) / 100 / grows), 'Worked on the money received on issue.', 'The fund is for what is paid at the end, not for what came in.'),
+        err(Math.round((nominal * (100 + back + off)) / 100 / grows), 'Added the discount on issue to the sum needed.', 'The discount is a cost, but nobody is paid for it at the end.'),
+      ],
+    };
+  },
+  check: (q) => {
+    const said = q.prompt.text;
+    const n = (re: RegExp) => Number(re.exec(said)?.[1]);
+    const k = 1 + n(/invested at (\d+)%/) / 100;
+    const grown = n(/after (\d) years/) === 3 ? 1 + k + k * k : 1 + k + k * k + k ** 3;
+    return (a(q, 0) * (100 + n(/premium of (\d+)%/))) / 100 / grown;
+  },
+});
+
 const leftOver = figureTemplate({
   id: 'A71.sinking-fund-left-for-general-reserve',
   conceptId: 'c7',
@@ -576,6 +624,6 @@ const leftOver = figureTemplate({
 
 export const figureTemplates: Template[] = [
   reserve, deposit, lump, paidEx,
-  transfer, costCum, cancel, convert, fund,
+  transfer, costCum, cancel, convert, fund, yearlySum,
   otherFunds, drawing, outsiders, resale, mixed, leftOver,
 ].map(twoMarks);

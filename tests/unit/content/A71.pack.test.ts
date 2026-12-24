@@ -15,5 +15,14 @@ describe('A71 topic pack', () => {
   it('the sinking fund holds by hand', () => {
     expect(P.FUND.map((x) => x.closing)).toEqual([300_000, 630_000, 993_000]);
     expect(P.FUND.map((x) => x.invested)).toEqual([300_000, 330_000, 0]);
+    // The table figure for three years at 10%, and the yearly sum that it gives.
+    expect(1 + 1.1 + 1.21).toBeCloseTo(P.TABLE, 10);
+    expect(993_000 / P.TABLE).toBeCloseTo(300_000, 6);
+  });
+
+  it('teaches that shares for debentures issued at a discount stand for the money received', () => {
+    const q = P.pack.handwritten.find((x) => x.prompt.text.includes('in effect issued at a discount'))!;
+    expect(q.kind === 'mcq' && q.options.find((o) => o.id === q.answer)?.text).toBe('9,400');
+    expect(P.pack.ladder.some((l) => JSON.stringify(l).includes(q.id))).toBe(true);
   });
 });

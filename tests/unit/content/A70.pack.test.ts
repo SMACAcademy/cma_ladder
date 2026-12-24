@@ -19,4 +19,8 @@ describe('A70 topic pack', () => {
     expect(P.DURING).toEqual([1_200_000, 1_200_000, 800_000, 400_000]);
     expect(P.OFF).toEqual([24_000, 24_000, 16_000, 8000]);
   });
+
+  it('says where the loss written off is shown', () => {
+    expect(JSON.stringify(P.pack.lesson)).toContain('the yearly part goes under **Finance Costs**');
+  });
 });

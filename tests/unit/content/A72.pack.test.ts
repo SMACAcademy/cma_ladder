@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as P from '@/content/A/A72.pack';
+import { spreadExcess } from '@/engine/accounting/underwriting';
 import { templates } from '@/generators/A/A72';
 import { packSuite } from './C01.suite';
 
@@ -21,5 +22,12 @@ describe('A72 topic pack', () => {
     expect(P.firmAll.map((l) => l.total)).toEqual([60_000 - 16_000 - 24_000 + 8000, 40_000 - 20_000 - 16_000 + 2000]);
     expect(P.firmOwn.map((l) => l.total)).toEqual([26_000, 8000]);
     expect(P.firmAll.map((l) => l.total)).toEqual([28_000, 6000]);
+  });
+
+  it('has a question in which an excess is passed on twice', () => {
+    const q = P.pack.handwritten.find((x) => x.prompt.text.includes('P is 4,000 shares below zero'))!;
+    expect(spreadExcess([-4000, 1900, 6000], [5, 3, 2])).toEqual([0, 0, 3900]);
+    expect(q.kind === 'mcq' && q.options.find((o) => o.id === q.answer)?.text).toBe('3,900');
+    expect(P.pack.ladder.some((l) => JSON.stringify(l).includes(q.id))).toBe(true);
   });
 });

@@ -46,6 +46,15 @@ describe('A71 redemption of debentures: templates', () => {
         for (let y = 0; y < (q.prompt.text.includes('second year') ? 2 : 3); y++) fund = fund + (fund * pc(q)[0]!) / 100 + rs(q)[0]!;
         return fund;
       },
+      'A71.yearly-sum-for-the-sinking-fund': (q) => {
+        // Set the printed table figure against a fund built up year by year.
+        const [years, rate] = [cap(q, /after (\d) years/), cap(q, /invested at (\d+)%/)];
+        let one = 0;
+        for (let y = 0; y < years; y++) one = one * (1 + rate / 100) + 1;
+        const printed = Number(/grows to ₹ ([\d.]+) in/.exec((q.conventions ?? []).join(' '))![1]);
+        if (Math.abs(printed - one) > 1e-9) return NaN;
+        return (rs(q)[0]! * (1 + cap(q, /at a premium of (\d+)%/) / 100)) / one;
+      },
       'A71.sinking-fund-left-for-general-reserve': (q) => {
         const [debt, open, set, sold] = rs(q) as [number, number, number, number];
         return open + (open * pc(q)[1]!) / 100 + set + (sold - open) - (debt * pc(q)[0]!) / 100;

@@ -63,7 +63,7 @@ function build(rng: Rng): DeskSheet | null {
             i === 0 ? [['To Debentures A/c', issue.discount], ['To Premium on Redemption of Debentures A/c', issue.onRedemption]] : [['To Balance b/d', left[i - 1]!]],
             [['By Statement of Profit and Loss', x], ['By Balance c/d', left[i]!]])),
       },
-      { text: `**Balance Sheet at ${year(1)}**\nOf the balance of ${inr(left[1]!)}, the ${inr(off[2]!)} of the next year is another current asset.${years > 3 ? ` The other ${inr(left[2]!)} is another non-current asset.` : ''}` },
+      { text: `**Statement of Profit and Loss and Balance Sheet, ${year(1)}**\nThe ${inr(off[1]!)} written off in the year is a part of Finance Costs, with the interest. Of the balance of ${inr(left[1]!)}, the ${inr(off[2]!)} of the next year is another current asset.${years > 3 ? ` The other ${inr(left[2]!)} is another non-current asset.` : ''}` },
     ],
     guide: [
       step(1, `Entry for the issue, with a loss of ${inr(issue.loss)}`),
@@ -79,6 +79,7 @@ function build(rng: Rng): DeskSheet | null {
       `A drawing at the end of a year does not change the ratio of that year. The full ${inr(nominal)} is outstanding ${from === 1 ? 'during the first year' : `during the first ${ORDER[from - 1] === 'second' ? 'two' : 'three'} years`}.`,
       'Take the premium on redemption into the loss, not only the discount.',
       'Count each year of the life once, also those without a drawing.',
+      'The amount written off is a finance cost. It does not belong under Depreciation and Amortisation.',
     ],
   };
 }

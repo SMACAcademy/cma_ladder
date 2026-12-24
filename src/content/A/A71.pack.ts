@@ -28,6 +28,8 @@ const deal = { nominal: 2_00_000, price: 96, rate: 12, months: 3 } as const;
 export const CUM = marketPurchase({ ...deal, quoted: 'cum-interest' });
 export const EX = marketPurchase({ ...deal, quoted: 'ex-interest' });
 export const FUND = sinkingFund(3_00_000, 10, 3);
+/** What ₹ 1 set aside at each year end grows to in three years at 10%. */
+export const TABLE = 3.31;
 
 const m = (x: number) => (x === 0 ? '—' : r(x).replace('₹ ', ''));
 const twoMarks = (q: Question): Question => ({ ...q, marks: 2 });
@@ -80,7 +82,7 @@ const lesson: LessonBlock[] = [
       '- Listed companies, for debentures offered to the public: **only the deposit**.',
       '- Listed companies, for private placements: **neither**.',
       '- Unlisted non-banking finance and housing finance companies, for private placements: **neither**.',
-      '- Banks: **neither**.',
+      '- Banks and All India Financial Institutions: **neither**.',
       'Older books show a reserve of 25% and one for listed companies too. That changed in August 2019, and the deposit for private placements of listed companies was dropped in June 2020. For partly convertible debentures, only the part that is not converted counts.',
       '',
       `Example: an unlisted sugar company has debentures of ${r(OUTSTANDING)}, of which ${r(MATURING)} mature this year. Reserve: ${r(RESERVE)}. Deposit by 30 April: ${r(DEPOSIT)}.`,
@@ -97,6 +99,7 @@ const lesson: LessonBlock[] = [
       'In drawings, a part is chosen by lot each year, and the same entries are made for that part.',
       '',
       '**Conversion.** The holder takes shares or new debentures. Divide the **sum due**, with any premium, by the **issue price** of the new paper. No money moves.',
+      'Take care if the old debentures were issued at a discount and become shares **before** they are due. Shares may not be issued at a discount. So the shares are given only for the money that the debentures brought in, and not for their face value.',
       '',
       '**Purchase in the open market**',
       'A company may buy its own debentures, often below face value. Interest since the last interest date belongs to the seller, so ask how the price is quoted:',
@@ -135,6 +138,8 @@ const lesson: LessonBlock[] = [
       '',
       `₹ 3,00,000 is set aside at the end of each year and invested at 10%. The first sum earns nothing in the first year.`,
       '',
+      `**How much each year?** Tables show what ₹ 1 set aside at each year end grows to: ₹ ${TABLE} in three years at 10%. Divide the sum needed, with any premium on redemption, by this figure. Here ${r(FUND[2]!.closing)} ÷ ${TABLE} = ${r(FUND[0]!.contribution)}.`,
+      '',
       '**In the last year** nothing new is invested. The investments are sold, and a profit or loss on the sale goes to the fund. The holders are paid out of the **bank**, not out of the fund. The fund is a reserve, and its balance moves to General Reserve when the debentures are gone.',
     ].join('\n'),
     table: {
@@ -171,6 +176,8 @@ const cards = [
   card('c5', 'Own debentures as an investment', 'Recorded at cost without interest. They still exist and can be sold.', 'Dr. Own Debentures and Debenture Interest, Cr. Bank.', 'Closing Debentures Account on the day of purchase.'),
   card('c5', 'Interest on own debentures', 'Charged with the rest, and credited to Interest on Own Debentures. No money moves.', '₹ 2,00,000 at 12% for three months: ₹ 6,000.', 'Paying the company itself.'),
   card('c6', 'Conversion: number of shares', 'Sum due, with any premium ÷ issue price of a share.', '₹ 10,50,000 ÷ ₹ 35 = 30,000.', 'Dividing by the face value of a share.'),
+  card('c6', 'Conversion before the due date: old discount', 'Shares are given only for the money that the debentures brought in.', 'Issued at ₹ 95: ₹ 95 of shares for each ₹ 100.', 'Giving shares for the full face value.'),
+  card('c7', 'Sinking fund: the yearly sum', 'Sum needed, with the premium ÷ what ₹ 1 a year grows to.', '₹ 9,93,000 ÷ 3.31 = ₹ 3,00,000.', 'Dividing by the number of years.'),
   card('c7', 'Sinking fund: yearly entries', 'Transfer from profits and interest are credited to the fund. Both sums are invested.', 'Year 2: ₹ 30,000 interest and ₹ 3,00,000 set aside.', 'Giving interest to a sum in the year in which it is set aside.'),
   card('c7', 'Sinking fund in the last year', 'Nothing new is invested. The investments are sold. The balance goes to General Reserve.', 'Loss on the sale: debit the fund.', 'Paying the holders out of the fund.'),
 ];
@@ -223,16 +230,16 @@ const written: WrittenQuestion[] = [
   },
   {
     conceptId: 'c6',
-    difficulty: 'medium',
-    text: 'Holders of debentures of ₹ 9,00,000, redeemable at par, accept new 8% Debentures in their place. The face value of each is ₹ 100, and the discount on issue is 10%. How many new debentures do they get?',
-    hints: ['What does one new debenture settle?'],
-    working: '₹ 9,00,000 ÷ ₹ 90 = 10,000.',
-    explanation: 'Each new debenture settles its issue price. The discount of ₹ 1,00,000 is recorded as a cost of the new issue.',
+    difficulty: 'complex',
+    text: 'Debentures with a face value of ₹ 10,00,000 were issued at a discount of 6%. Two years before they are due, all holders use a right to exchange them for equity shares of ₹ 100, issued at par. How many shares may the company give, so that no share is in effect issued at a discount?',
+    hints: ['What did the company receive for these debentures?'],
+    working: 'Money received: ₹ 10,00,000 × 94% = ₹ 9,40,000. Shares: ₹ 9,40,000 ÷ ₹ 100 = 9,400.',
+    explanation: 'Shares of ₹ 10,00,000 for money of ₹ 9,40,000 would be shares at a discount, which section 53 does not allow. At the due date the full face value is owed, and the point does not arise.',
     choices: [
-      ['9,000', 'Divided by the face value.', 'At a discount of 10%, a debenture settles ₹ 90.', 'key'],
-      ['8,100', 'Took 10% off the number.', 'A cheaper paper means more of them, not fewer.'],
-      ['9,900', 'Raised 9,000 by 10%.', 'Divide by 90%: the discount is taken of the new face value.'],
-      '10,000',
+      ['10,000', 'Settled the full face value before it was due.', 'Shares of ₹ 10,00,000 would then stand against ₹ 9,40,000 received.', 'key'],
+      ['10,600', 'Added the discount.', 'The company received less than the face value, not more.'],
+      '9,400',
+      ['600', 'Took the discount only.', 'Shares are given for the ₹ 9,40,000 that came in.'],
     ],
   },
   {
@@ -276,8 +283,8 @@ const ladder = [
   questionLevel(T, 4, 'practice', 'First figures', 10, 0.7, { templateIds: ['A71.reserve-that-must-be-held', 'A71.least-deposit-before-30-april', 'A71.paid-to-holders-on-redemption', 'A71.money-paid-at-an-ex-interest-price'] }),
   questionLevel(T, 5, 'guided', 'Reserve and deposit, step by step', 8, 0.7, { templateIds: ['A71.which-companies-need-a-reserve-or-a-deposit', 'A71.transfer-still-needed-to-the-reserve', 'A71.entry-on-redemption'], handwrittenIds: hwIds(T, 1, 6) }, { hintsOpen: true }),
   questionLevel(T, 6, 'medium', 'Buying back in the market', 10, 0.7, { templateIds: ['A71.cost-of-debentures-at-a-cum-interest-price', 'A71.profit-on-cancellation', 'A71.statements-on-own-debentures'] }),
-  questionLevel(T, 7, 'medium', 'Conversion and sinking fund', 10, 0.7, { templateIds: ['A71.shares-given-on-conversion', 'A71.sinking-fund-after-some-years', 'A71.entry-on-redemption'], handwrittenIds: hwIds(T, 4) }),
-  questionLevel(T, 8, 'complex', 'Harder questions', 10, 0.7, { kinds: ['mcq'], difficulty: ['complex'], handwrittenIds: hwIds(T, 3, 5) }),
+  questionLevel(T, 7, 'medium', 'Conversion and sinking fund', 10, 0.7, { templateIds: ['A71.shares-given-on-conversion', 'A71.sinking-fund-after-some-years', 'A71.yearly-sum-for-the-sinking-fund', 'A71.entry-on-redemption'] }),
+  questionLevel(T, 8, 'complex', 'Harder questions', 10, 0.7, { kinds: ['mcq'], difficulty: ['complex'], handwrittenIds: hwIds(T, 3, 4, 5) }),
   questionLevel(T, 9, 'mixed', 'Mixed review', 12, 0.7, { kinds: ['mcq', 'tf'], difficulty: ['easy', 'medium', 'complex'] }),
   questionLevel(T, 10, 'challenge', 'Challenge: fifteen at exam pace', 15, 0.6, { kinds: ['mcq'], difficulty: ['medium', 'complex'] }, { timerSeconds: 180 }),
 ];

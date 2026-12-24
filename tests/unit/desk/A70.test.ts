@@ -26,4 +26,9 @@ describe('the written questions of A70', () => {
     // 5% of 27,00,000, shared 3 : 3 : 2 : 1.
     expect(values(4)).toEqual({ loss: 135_000, one: 45_000, last: 15_000, left: 45_000, current: 30_000 });
   });
+
+  it('puts the loss written off under Finance Costs, and not under depreciation', () => {
+    const s = deskSheet(units[3]!, 7);
+    expect(s.answer.map((b) => b.text).join('\n')).toContain('₹ 45,000 written off in the year is a part of Finance Costs');
+  });
 });
