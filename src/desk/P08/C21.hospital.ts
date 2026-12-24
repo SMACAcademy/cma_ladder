@@ -32,12 +32,12 @@ function build(rng: Rng): DeskSheet | null {
   const target = gain * wanted - fixed;
 
   const checkpoints: Checkpoint[] = [
-    { id: 'days', label: 'Patient-days of the year', unit: 'units', value: days, tolerance: 1, look: 'Beds in use × days for each part of the year, and the hired beds.' },
+    { id: 'days', label: 'Patient-days of the year', unit: 'plain', value: days, tolerance: 1, look: 'Beds in use × days for each part of the year, and the hired beds.' },
     { id: 'variable', label: 'Variable costs of the year', unit: 'rupees', value: variable, tolerance: 1, look: 'Fees, food, medicines, laundry and the hire of extra beds.' },
     { id: 'gain', label: 'Contribution of one patient-day', unit: 'rupees', value: gain, tolerance: 0.5, look: 'Charge less variable cost of one patient-day.', fromOwn: (own) => charge - (own.variable ?? 0) / (own.days ?? 1) },
     { id: 'fixed', label: 'Fixed costs of the year', unit: 'rupees', value: fixed, tolerance: 1, look: 'Twelve months of rent and salaries, and the other fixed costs.' },
     { id: 'profit', label: 'Profit of the year', unit: 'rupees', value: profit, tolerance: 1, look: 'Contribution of all the patient-days less fixed costs.', fromOwn: (own) => (own.gain ?? 0) * (own.days ?? 0) - (own.fixed ?? 0) },
-    { id: 'need', label: 'Break-even patient-days', unit: 'units', value: need, tolerance: 1, look: 'Fixed costs ÷ contribution of one patient-day.', fromOwn: (own) => breakEvenDays(own.fixed ?? 0, own.gain ?? 1, 0) },
+    { id: 'need', label: 'Break-even patient-days', unit: 'plain', value: need, tolerance: 1, look: 'Fixed costs ÷ contribution of one patient-day.', fromOwn: (own) => breakEvenDays(own.fixed ?? 0, own.gain ?? 1, 0) },
   ];
   return {
     prompt: {

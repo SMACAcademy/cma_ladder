@@ -36,11 +36,11 @@ function build(rng: Rng): DeskSheet | null {
   if (perKm === 1 || Math.abs(perKm * 100 - Math.round(perKm * 100)) > 1e-9) return null;
 
   const checkpoints: Checkpoint[] = [
-    { id: 'distance', label: 'Kilometres run by all the buses in the month', unit: 'units', value: distance, tolerance: 1, look: 'Buses × round trips × 2 × length of the route × days.' },
+    { id: 'distance', label: 'Kilometres run by all the buses in the month', unit: 'plain', value: distance, tolerance: 1, look: 'Buses × round trips × 2 × length of the route × days.' },
     { id: 'dep', label: 'Depreciation of all the buses for the month', unit: 'rupees', value: dep, tolerance: 1, look: 'Cost of a bus ÷ life ÷ 12, for all the buses.' },
     { id: 'total', label: 'Cost of the month before commission', unit: 'rupees', value: total, tolerance: 1, look: 'Standing charges, repairs, and fuel for the kilometres run.', fromOwn: (own) => insurance + roadTax + wages + office + (own.dep ?? 0) + ((fuel + repair) * (own.distance ?? 0)) / 100 },
     { id: 'takings', label: 'Takings needed in the month', unit: 'rupees', value: takings, tolerance: 1, look: 'Cost before commission ÷ what is left of 100% after commission and profit.', fromOwn: (own) => takingsFor(own.total ?? 0, comm, profit) },
-    { id: 'units', label: 'Passenger-km of the month', unit: 'units', value: units, tolerance: 1, look: 'Kilometres run × average passengers on a bus.', fromOwn: (own) => (own.distance ?? 0) * on },
+    { id: 'units', label: 'Passenger-km of the month', unit: 'plain', value: units, tolerance: 1, look: 'Kilometres run × average passengers on a bus.', fromOwn: (own) => (own.distance ?? 0) * on },
     { id: 'fare', label: 'Fare for the whole route, one way', unit: 'rupees', value: fare, tolerance: 0.4, look: 'Takings ÷ passenger-km × length of the route.', fromOwn: (own) => ((own.takings ?? 0) / (own.units ?? 1)) * s.km },
   ];
   return {

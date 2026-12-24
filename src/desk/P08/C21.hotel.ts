@@ -29,11 +29,11 @@ function build(rng: Rng): DeskSheet | null {
   if (!clean(letHigh, letLow, full, dep, total, staff, (rent * part) / 100) || light === winter * 4) return null;
 
   const checkpoints: Checkpoint[] = [
-    { id: 'days', label: 'Room-days let in the year', unit: 'units', value: peak + lean, tolerance: 1, look: 'Rooms × occupancy × 180 days, for each half of the year.' },
+    { id: 'days', label: 'Room-days let in the year', unit: 'plain', value: peak + lean, tolerance: 1, look: 'Rooms × occupancy × 180 days, for each half of the year.' },
     { id: 'lights', label: 'Lighting for the year', unit: 'rupees', value: add(lights), tolerance: 1, look: 'Rooms let × months × monthly charge. Four of the six off-season months are winter months.' },
     { id: 'total', label: 'Total cost of the year', unit: 'rupees', value: total, tolerance: 1, look: 'Expenses, depreciation, attendants and lighting.', fromOwn: (own) => staff + repairs + linen + dep + attendant * (own.days ?? 0) + (own.lights ?? 0) },
     { id: 'takings', label: 'Takings needed in the year', unit: 'rupees', value: takings, tolerance: 1, look: 'Profit is a percentage of takings, so divide the cost by the rest of 100%.', fromOwn: (own) => ((own.total ?? 0) * 100) / (100 - profit) },
-    { id: 'full', label: 'Room-days at full rent', unit: 'units', value: full, tolerance: 1, look: `Count an off-season room-day as ${part}% of a full one.` },
+    { id: 'full', label: 'Room-days at full rent', unit: 'plain', value: full, tolerance: 1, look: `Count an off-season room-day as ${part}% of a full one.` },
     { id: 'rent', label: 'Rent of a room for a day in the season', unit: 'rupees', value: rent, tolerance: 0.5, look: 'Takings ÷ room-days at full rent.', fromOwn: (own) => (own.takings ?? 0) / (own.full ?? 1) },
   ];
   return {

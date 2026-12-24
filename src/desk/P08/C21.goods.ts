@@ -43,7 +43,7 @@ function build(rng: Rng): DeskSheet | null {
     { id: 'standing', label: 'Standing charges of the month', unit: 'rupees', value: standing, tolerance: 1, look: 'Turn yearly amounts into months. Depreciation is cost less scrap value, spread over the life.' },
     { id: 'running', label: 'Running charges of the month', unit: 'rupees', value: diesel + oil, tolerance: 1, look: 'Kilometres of both ways ÷ km to a litre × price, and the oil.' },
     { id: 'total', label: 'Operating cost of the month', unit: 'rupees', value: total, tolerance: 1, look: 'Standing, maintenance and running charges together.', fromOwn: (own) => (own.standing ?? 0) + (own.running ?? 0) + repairs },
-    { id: 'units', label: 'Absolute tonne-km of the month', unit: 'units', value: units, tolerance: 1, look: 'Load × distance for each way, added, × days.' },
+    { id: 'units', label: 'Absolute tonne-km of the month', unit: 'plain', value: units, tolerance: 1, look: 'Load × distance for each way, added, × days.' },
     { id: 'each', label: 'Cost of one tonne-km', unit: 'rupees', value: each, tolerance: 0.05, look: 'Operating cost ÷ tonne-km.', fromOwn: (own) => (own.total ?? 0) / (own.units ?? 1) },
     { id: 'freight', label: 'Freight for one tonne-km', unit: 'rupees', value: freight, tolerance: 0.05, look: 'Profit is a percentage of freight. Divide the cost by what is left of 100%.', fromOwn: (own) => ((own.each ?? 0) * 100) / (100 - pct) },
   ];

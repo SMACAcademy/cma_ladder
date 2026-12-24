@@ -263,9 +263,9 @@ function buildBack(rng: Rng): DeskSheet | null {
     },
     conventions: ['The price variance was worked on the quantity used, and the usage variance at the standard price.', AMOUNT_ONLY],
     checkpoints: [
-      { id: 'used', label: 'Quantity used (kg)', unit: 'units', value: used, tolerance: 0, look: 'Bring the amount paid to the standard price with the price variance, then divide by the standard price.' },
+      { id: 'used', label: 'Quantity used (kg)', unit: 'plain', value: used, tolerance: 0, look: 'Bring the amount paid to the standard price with the price variance, then divide by the standard price.' },
       { id: 'paid', label: 'Price paid per kg', unit: 'rupees', value: ap, tolerance: 0, look: 'Amount paid ÷ quantity used.', fromOwn: (own) => (own.used ? paid / own.used : 0) },
-      { id: 'standard', label: 'Standard quantity for the units made (kg)', unit: 'units', value: standard, tolerance: 0, look: 'The usage variance ÷ standard price gives the kilograms saved or wasted.', fromOwn: (own) => (own.used ?? 0) + v.usage / sp },
+      { id: 'standard', label: 'Standard quantity for the units made (kg)', unit: 'plain', value: standard, tolerance: 0, look: 'The usage variance ÷ standard price gives the kilograms saved or wasted.', fromOwn: (own) => (own.used ?? 0) + v.usage / sp },
       unitCheck('units', 'Units made', units, 'Standard quantity ÷ kilograms per unit.', (own) => (own.standard ?? 0) / per),
       rupeeCheck('cost', towards('Material cost variance', v.cost), Math.abs(v.cost), 'Set the price variance against the usage variance.'),
     ],
