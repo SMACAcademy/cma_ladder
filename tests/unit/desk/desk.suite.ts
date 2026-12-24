@@ -30,13 +30,17 @@ export function deskSuite(units: readonly DeskUnit[], { theory = [], noAccounts 
       expect(JSON.stringify(deskSheet(u, 5))).toBe(JSON.stringify(deskSheet(u, 5)));
     });
 
-    it('has a guide in steps of half a mark and one mark that adds to 7', () => {
+    it('has a guide in small steps that adds to its marks, and the time those marks have in the exam', () => {
       for (const seed of SEEDS) {
         const { guide } = deskSheet(u, seed);
-        expect(guide.every((g) => g.marks === 0.5 || g.marks === 1)).toBe(true);
-        expect(guide.reduce((sum, g) => sum + g.marks, 0)).toBe(7);
+        expect(guide.every((g) => (u.marks === 7 ? [0.5, 1] : [1, 2]).includes(g.marks))).toBe(true);
+        expect(guide.reduce((sum, g) => sum + g.marks, 0)).toBe(u.marks);
         expect(new Set(guide.map((g) => g.text)).size).toBe(guide.length);
       }
+    });
+
+    it('is worth 7 marks in 12½ minutes, or 14 in 25', () => {
+      expect([[7, 12.5], [14, 25]]).toContainEqual([u.marks, u.minutes]);
     });
 
     it('prints clean text, and never speaks for an examining body', () => {

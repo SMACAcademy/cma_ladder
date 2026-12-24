@@ -71,8 +71,8 @@ marking**. So:
 
 ## Intermediate and Final
 
-- MCQs are 2 marks. Written questions are 7-mark units (a 14-mark question is two of them) with a marking guide in half
-  and one-mark steps that adds up to the total, checkpoint figures from the working notes, and a full format answer.
+- MCQs are 2 marks. Written questions are units of 7 marks (a 14-mark question is two of them), or of 14 where the work
+  fills a whole question (`wholeQuestion` in `src/desk/desk.ts`), with a marking guide that adds up to the total, checkpoint figures from the working notes, and a full format answer.
 - A law answer runs provision, facts, application, conclusion. A theory answer gets its marks from distinct points.
 - Guides are ours: always labelled as our guide, never as the institute's scheme.
 - Tax and company law content names the exam terms it is right for.

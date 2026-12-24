@@ -16,7 +16,7 @@ import { useRefresh, useStore } from '@/ui/store/StoreProvider';
 import { useRequiredLearner } from '@/ui/store/useRequiredLearner';
 import { markText } from './resultFigures';
 import { useWrittenSheets, type WrittenSheet } from './useWrittenSheets';
-import { WrittenPrompt, writtenNumber } from './WrittenQuestions';
+import { partName, WrittenPrompt, writtenNumber } from './WrittenQuestions';
 
 /** The written answers of a handed-in paper: each question with our answer and a step guide the learner marks theirs by. */
 export default function WrittenMarking({ mock }: { mock: MockState }) {
@@ -92,15 +92,16 @@ function Answer({ mock, index, parts, full }: { mock: MockState; index: number; 
       {open && parts ? (
         <div className="flex min-w-0 flex-col gap-5 border-t border-divider p-3">
           {parts.map((part, p) => {
-            const no = p + 1;
+            const name = partName(p + 1, parts.length);
+            const lower = name.toLowerCase();
             return (
               <div key={part.unit.id} className="flex min-w-0 flex-col gap-4">
-                <WrittenPrompt part={part} no={no} />
+                <WrittenPrompt part={part} name={name} />
                 <div>
-                  <h4 className="font-semibold">Our answer to part {no}</h4>
+                  <h4 className="font-semibold">Our answer to {lower}</h4>
                   <div className="mt-2 flex flex-col gap-4">
                     {part.sheet.answer.map((text, i) => (
-                      <RichTextView key={i} value={text} tablesOf={`Answer to part ${no}, table ${i + 1}`} />
+                      <RichTextView key={i} value={text} tablesOf={`Answer to ${lower}, table ${i + 1}`} />
                     ))}
                   </div>
                 </div>
@@ -115,7 +116,7 @@ function Answer({ mock, index, parts, full }: { mock: MockState; index: number; 
                   </ul>
                 </div>
                 <Guide
-                  title={`Mark your answer to part ${no}`}
+                  title={`Mark your answer to ${lower}`}
                   level={3}
                   sheet={part.sheet}
                   ticked={ticked[p] ?? new Set()}
@@ -125,7 +126,7 @@ function Answer({ mock, index, parts, full }: { mock: MockState; index: number; 
                   outOf={part.unit.marks}
                 />
                 <ButtonLink href={routes.deskRun(part.unit.id, newSeed())} variant="ghost" className="self-start">
-                  Try part {no} again with new figures
+                  Try {lower} again with new figures
                 </ButtonLink>
               </div>
             );

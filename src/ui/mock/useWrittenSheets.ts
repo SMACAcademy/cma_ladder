@@ -14,7 +14,7 @@ export interface WrittenSheet {
 export type WrittenSheets =
   | { status: 'loading' }
   | { status: 'error' }
-  /** The two parts of each question; null for a question that has changed since the paper was set. */
+  /** The two parts of each question, or the one that fills it; null for a question that has changed since the paper was set. */
   | { status: 'ready'; questions: (WrittenSheet[] | null)[] };
 
 /** The written questions of a mock paper with their figures, worked out again from the units and seeds it was set with. */

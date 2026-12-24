@@ -14,6 +14,19 @@ export function deskSheet(unit: DeskUnit, seed: number): DeskSheet {
   throw new Error(`Desk unit ${unit.id} rejected seed ${seed} on every attempt`);
 }
 
+/** A unit with the work of a whole exam question: 14 marks in 25 minutes. Its guide is written in halves and ones that add to 7, and each step counts double. */
+export const wholeQuestion = (unit: DeskUnit): DeskUnit => ({
+  ...unit,
+  marks: 14,
+  minutes: 25,
+  build(rng) {
+    const sheet = unit.build(rng);
+    return sheet && { ...sheet, guide: sheet.guide.map((step) => ({ ...step, marks: step.marks === 0.5 ? 1 : 2 })) };
+  },
+  // The unit's own check reads the guide as it was written.
+  verify: (sheet) => unit.verify({ ...sheet, guide: sheet.guide.map((step) => ({ ...step, marks: step.marks === 1 ? 0.5 : 1 })) }),
+});
+
 /**
  * `right`: the figure is correct. `follows`: it differs, but is worked correctly from an earlier wrong figure, so the
  * method here is sound. `wrong`: neither. `blank`: nothing was typed.

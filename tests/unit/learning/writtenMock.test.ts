@@ -3,7 +3,7 @@ import { blueprintOf, WRITTEN_MOCKS, WRITTEN_PAPER } from '@/content/blueprint';
 import { modulesOf } from '@/content/syllabus';
 import type { Question } from '@/content/types';
 import { DESK_PAPERS, deskUnits } from '@/desk';
-import { deskSheet } from '@/desk/desk';
+import { deskSheet, wholeQuestion } from '@/desk/desk';
 import { allTopicIds, catalogue, deskTopics } from '@/generated/catalogue';
 import { mockResult, mockStates, paperMarks, rebuildMockQuestions } from '@/learning/mockState';
 import { loadTopic } from '@/learning/load';
@@ -56,6 +56,24 @@ describe('setting a paper with written answers', () => {
     const p = planWrittenMock({ courseId: PAPER, liveTopics, units: few, seed: 'x' });
     expect(new Set(p.written!.flatMap((q) => q.parts.map((x) => x.unitId))).size).toBe(14);
     expect(() => planWrittenMock({ courseId: PAPER, liveTopics, units: units.slice(0, 13), seed: 'x' })).toThrow(/14 written/);
+  });
+
+  it('lets a unit of 14 marks fill a question alone, with every question still worth 14', () => {
+    for (const every of [2, 5, 9]) {
+      const mixed = units.map((u, i) => (i % every === 0 ? wholeQuestion(u) : u));
+      let alone = 0;
+      for (let n = 0; n < 200; n += 1) {
+        const written = planWrittenMock({ courseId: PAPER, liveTopics, units: mixed, seed: `whole ${n}` }).written!;
+        const marks = written.map((q) => q.parts.map((x) => mixed.find((u) => u.id === x.unitId)!.marks as number));
+        expect(marks).toHaveLength(7);
+        expect(marks.every((m) => m.reduce((a, b) => a + b, 0) === 14)).toBe(true);
+        expect(new Set(written.flatMap((q) => q.parts.map((x) => x.unitId))).size).toBe(marks.flat().length);
+        const places = written.map((q) => moduleOf(q.parts[0]!.unitId));
+        expect(places).toEqual([...places].sort((x, y) => x - y));
+        alone += marks.filter((m) => m.length === 1).length;
+      }
+      expect(alone).toBeGreaterThan(0);
+    }
   });
 
   it('can be set for every paper with written questions whose modules are all ready', async () => {
