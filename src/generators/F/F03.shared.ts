@@ -22,6 +22,11 @@ export const at = (xs: readonly number[], i: number): number => xs[i] as number;
 export const add = (xs: readonly number[]): number => roundTo(xs.reduce((a, b) => a + b, 0), 9);
 /** '12%', '−4.5%' */
 export const rate = (x: number, dp = 2): string => `${x < 0 ? '−' : ''}${Number(Math.abs(x).toFixed(dp))}%`;
+/** '2.5 points': the size of the gap between two rates. A gap is never a percentage of either rate. */
+export const points = (x: number, dp = 2): string => {
+  const size = Number(Math.abs(x).toFixed(dp));
+  return `${size} ${size === 1 ? 'point' : 'points'}`;
+};
 /** '12', '(−4)' inside a sum */
 export const bare = (x: number, dp = 4): string => (x < 0 ? `(−${Number(Math.abs(x).toFixed(dp))})` : String(Number(x.toFixed(dp))));
 export const readRate = (s: string | undefined): number => Number((s ?? 'x').replace('−', '-').replace('%', ''));

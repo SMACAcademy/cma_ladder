@@ -526,6 +526,51 @@ const startOfYear = figureTemplate({
   check: (q) => at(amounts(q), 0) / (factorOf(q, 'at the end of each year') * (1 + at(percents(q), 0) / 100)),
 });
 
+const SPLITS = [
+  { m: 2, period: 'half-year', added: 'every half-year', rates: [6, 8, 10, 12, 14, 16], years: [3, 4, 5, 6] },
+  { m: 4, period: 'quarter', added: 'every quarter', rates: [8, 12, 16], years: [2, 3, 4, 5] },
+] as const;
+const withinTheYear = figureTemplate({
+  id: 'F02.fund-with-deposits-within-the-year',
+  conceptId: 'c6',
+  difficulty: 'medium',
+  format: RUPEES,
+  build(rng) {
+    const { m, period, added, rates, years: terms } = rng.pick(SPLITS);
+    const [rate, n] = [rng.pick(rates), rng.pick(terms)];
+    const each = rng.int(4, 60) * 1000;
+    const [small, times] = [rate / m, n * m];
+    const f = fva(small, times);
+    const answer = each * f;
+    const line = (r: number, k: number): [string, string] => [`${r}% a period, ${k} periods`, factorText(fva(r, k))];
+    return {
+      text: `${pickCompany(rng)} puts ${rupees(each)} into a fund at the end of every ${period} for ${n} years. The fund earns ${rate}% a year, and interest is added ${added}. What will be in the fund after the last deposit?`,
+      tables: [table(['₹ 1 at the end of each period grows to', 'Value'], [line(small, n), line(small, times), line(rate, n), line(rate, times)])],
+      conventions: [USE_FACTORS],
+      hints: [`What does the fund earn in one ${period}, and how many deposits are made?`],
+      working: [
+        { title: 'Rate for one period', text: `${rate}% ÷ ${m} = ${small}%` },
+        { title: 'Number of deposits', text: `${n} × ${m} = ${times}` },
+        { title: 'Fund', text: `${rupees(each)} × ${factorText(f)} = ${rupees(answer)}` },
+      ],
+      explanation: `Interest is added ${m === 2 ? 'twice' : 'four times'} a year. So the period is a ${period}: ${times} periods at ${small}% each. The fund holds ${rupees(answer)}.`,
+      answer,
+      errors: [
+        err(each * fva(rate, n), 'Counted years, at the rate for a year.', `A deposit is made every ${period}, and interest is added just as often.`, true),
+        err(each * fva(rate, times), 'Took the rate for a year as the rate for each period.', `One ${period} brings ${small}%, and not ${rate}%.`),
+        err(each * fva(small, n), 'Counted years in place of periods.', `In ${n} years there are ${times} deposits.`),
+        err(each * m * fva(rate, n), 'Joined the deposits of each year into one at the end of the year.', 'The earlier deposits of a year already earn interest within that year.'),
+        err(each * times, 'Added up the deposits without interest.', 'Each deposit but the last earns interest.'),
+      ],
+    };
+  },
+  check: (q) => {
+    const m = /every quarter/.test(q.prompt.text) ? 4 : 2;
+    const [rate, n] = [at(percents(q), 0), grab(q, /for (\d+) years/)];
+    return at(amounts(q), 0) * factorOf(q, `${rate / m}% a period, ${n * m} periods`);
+  },
+});
+
 const withMoneyInHand = figureTemplate({
   id: 'F02.deposit-when-some-money-is-in-hand',
   conceptId: 'c6',
@@ -826,5 +871,5 @@ const yieldBetween = figureTemplate({
 });
 
 export const figureTemplates: Template[] = [
-  unevenToday, twoStreams, unevenFund, real, fee, deferred, holiday, firstPrincipal, stillOwed, laterInterest, growingForEver, growingForYears, startOfYear, withMoneyInHand, growthFromTable, overTwoYears, goOn, doubling, clearedAfter, yieldBetween,
+  unevenToday, twoStreams, unevenFund, real, fee, deferred, holiday, firstPrincipal, stillOwed, laterInterest, growingForEver, growingForYears, startOfYear, withinTheYear, withMoneyInHand, growthFromTable, overTwoYears, goOn, doubling, clearedAfter, yieldBetween,
 ].map(twoMarks);

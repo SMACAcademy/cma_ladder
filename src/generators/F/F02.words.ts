@@ -44,6 +44,7 @@ const GROWTH_FACTS: Fact[] = [
   fact('From the figure of 2020-21 to that of 2025-26 there are five years of growth.', 'From the figure of 2020-21 to that of 2025-26 there are six years of growth.', 'There are six figures, and five steps between them.'),
   fact('A very low first year makes the compound rate look high.', 'A very low first year makes the compound rate look low.', 'The rate measures the climb from the first figure, so a weak start flatters it.'),
   fact('The rule of 72 gives about 8 years for money to double at 9% a year.', 'The rule of 72 gives about 11 years for money to double at 9% a year.', 'Divide 72 by the rate: 72 ÷ 9 = 8.'),
+  fact('Near a rate of 8% a year, the rules of 72 and 69 both give about nine years for money to double.', 'Near a rate of 8% a year, the rule of 72 is wrong by more than a year.', 'Money needs 9.01 years at 8%. The rules give 9.0 and 8.98 years.'),
   fact('The rule of 69 adds 0.35 after dividing 69 by the rate.', 'The rule of 69 takes away 0.35 after dividing 69 by the rate.', 'The small addition corrects for interest that is compounded once a year.'),
 ];
 
@@ -69,7 +70,7 @@ const whichStream = classifyTemplate<Tool>({
     item('An engineer signs for seven years. The yearly fee is ₹ 8 lakh at first and goes up by 10% each year.', 'growing', 'uneven', 'The fees differ, but by one steady rate, so a formula fits.'),
     item('Royalty on a patent is ₹ 5 lakh for the next year. It should fall by 5% a year until the patent ends in year 11.', 'growing', 'uneven', 'A steady fall is a negative growth, and there is a last payment.'),
     item('A temple trust gives ₹ 1,00,000 to a school at the end of every year, with no end date.', 'forever', 'growing', 'Equal payments go on without an end.'),
-    item('A company has issued shares that pay ₹ 9 a year each and will never be redeemed.', 'forever', 'deferred', 'There is no last payment.'),
+    item('An old government bond pays ₹ 9 at the end of every year. The sum lent will never be paid back.', 'forever', 'deferred', 'There is no last payment.'),
     item('A firm pays insurance of ₹ 40,000 today and the same sum at the start of each of the next four years.', 'due', 'deferred', 'The first payment is made today.'),
     item('Shop rent of ₹ 25,000 is payable on the first day of each month for a year, beginning today.', 'due', 'growing', 'Equal sums fall at the start of each period.'),
     item('A mine should give ₹ 12 lakh, ₹ 30 lakh, ₹ 18 lakh and ₹ 4 lakh over the next four years.', 'uneven', 'growing', 'No single rate links one sum to the next.'),

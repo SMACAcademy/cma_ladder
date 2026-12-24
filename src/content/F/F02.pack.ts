@@ -138,13 +138,14 @@ const lesson: LessonBlock[] = [
     type: 'text',
     md: [
       '**Rates of many kinds**',
-      '- The **effective rate** is what a year really brings. With interest added m times a year it is (1 + r ÷ m)^m − 1.',
+      '- The **effective rate** is what a year really brings. With interest added m times a year it is (1 + r ÷ m)^m − 1. So 12% added every quarter is 1.03^4 − 1 = 12.55%.',
+      '- If interest is added and deposits are made **every quarter**, count in quarters. Five years at 12% are 20 periods at 3%.',
       '- The **real rate** is the gain in buying power: (1 + rate) ÷ (1 + inflation) − 1. Plain subtraction is only close to it.',
       '- A **fee** kept back from a loan raises its true cost. Set all you pay against the money you really receive.',
       '',
       '**Growth.** The **compound annual growth rate** (CAGR) is (last ÷ first)^(1 ÷ years) − 1. Count the **steps** between the years, not the years themselves: from 2020-21 to 2025-26 there are five. It says nothing about the ups and downs on the way.',
       '',
-      '**How long, and at what rate?** Money doubles in about 72 ÷ rate years. The **rule of 69** is closer: 0.35 + 69 ÷ rate. For a loan or a pension, divide the single sum by the yearly payment. This is the annuity factor you need. Look for it in the table, and **interpolate** if it lies between two rates.',
+      '**How long, and at what rate?** Money doubles in about 72 ÷ rate years. The **rule of 69**, 0.35 + 69 ÷ rate, is usually closer. Near 8% both are about right. For a loan or a pension, divide the single sum by the yearly payment. This is the annuity factor you need. Look for it in the table, and **interpolate** if it lies between two rates.',
       '',
       '**In a spreadsheet**, PV and FV do the work. They ask for the rate for one period, the number of periods, the level payment, the single sum, and the type: 0 for payments at the end of a period and 1 for the start. For uneven sums use NPV, which takes the first sum as one period away. Money paid out carries a minus sign.',
     ].join('\n'),
@@ -165,6 +166,7 @@ const lesson: LessonBlock[] = [
 const card = cardMaker(T);
 const cards = [
   card('c1', 'First rule for money of different dates', 'Move every sum to one date at the same rate. Then add or compare.', '₹ 1,100 in a year and ₹ 1,000 today are equal at 10%.', 'Adding rupees of different years as they stand.'),
+  card('c1', 'Interest added several times a year', 'Rate ÷ m for each period, and years × m periods. Effective rate: (1 + rate ÷ m)^m − 1.', '12% added every quarter for 5 years: 3% for 20 periods. Effective rate 12.55%.', 'Dividing the rate, but still counting years.'),
   card('c1', 'Real rate of return', '(1 + rate in money terms) ÷ (1 + inflation) − 1.', '12% with inflation of 5%: 1.12 ÷ 1.05 − 1 = 6.67%.', 'Answering 7%, the plain difference, when the exact rate is asked.'),
   card('c1', 'True cost of a loan with a fee kept back', '(Interest + fee) ÷ money really received, for a loan of one year.', '₹ 100 at 12% with a fee of ₹ 4: 16 ÷ 96 = 16.67%.', 'Dividing by the full loan.'),
   card('c2', 'Present value of an uneven stream', 'Each sum × the present value factor of its own year, all added up.', '₹ 1,100 and ₹ 2,420 at 10%: 1,000 + 2,000 = ₹ 3,000.', 'Using an annuity factor on the average sum.'),
@@ -179,7 +181,7 @@ const cards = [
   card('c6', 'Deposits at the start of each year', 'Multiply the annuity factor by (1 + r). The deposit needed becomes smaller.', 'At 8% the factor for 5 years rises from 5.867 to 6.336.', 'Raising the deposit in place of the factor.'),
   card('c7', 'Compound annual growth rate', '(Last figure ÷ first figure)^(1 ÷ number of steps) − 1.', '₹ 100 to ₹ 144 in two years: √1.44 − 1 = 20%.', 'Dividing the total growth of 44% by two.'),
   card('c7', 'What does the compound growth rate hide?', 'The ups and downs between the first and the last year.', '+50% and then −4% gives 20%, just like two years of 20%.', 'Reading a steady climb into it.'),
-  card('c8', 'Rules of 72 and 69', 'Years to double: 72 ÷ rate, or 0.35 + 69 ÷ rate, which is closer.', 'At 12%: 6 years, or 6.1 years.', 'Dividing 100 by the rate, which fits simple interest.'),
+  card('c8', 'Rules of 72 and 69', 'Years to double: 72 ÷ rate, or 0.35 + 69 ÷ rate, which is usually closer.', 'At 12%: 6 years, or 6.1 years.', 'Dividing 100 by the rate, which fits simple interest.'),
   card('c8', 'Finding the return of a level stream', 'Price ÷ yearly payment = factor needed. Find it in the annuity table, and interpolate between two rates.', '₹ 5,000 for ₹ 1,000 a year: look for a factor of 5.', 'Adding the distance to the wrong end.'),
 ];
 
@@ -276,7 +278,7 @@ const ladder = [
     templateIds: ['F02.value-of-payments-that-start-late', 'F02.value-of-a-fund-that-pays-more-each-year', 'F02.two-streams-with-the-same-total', 'F02.fund-built-by-uneven-deposits'],
   }, { hintsOpen: true }),
   questionLevel(T, 6, 'medium', 'Loans and savings', 10, 0.7, {
-    templateIds: ['F02.loan-still-owed-part-of-the-way', 'F02.deposit-when-saving-starts-today', 'F02.years-needed-to-clear-a-loan', 'F02.true-yearly-cost-of-a-loan-with-a-fee'],
+    templateIds: ['F02.loan-still-owed-part-of-the-way', 'F02.deposit-when-saving-starts-today', 'F02.fund-with-deposits-within-the-year', 'F02.years-needed-to-clear-a-loan', 'F02.true-yearly-cost-of-a-loan-with-a-fee'],
     handwrittenIds: hwIds(T, 5),
   }),
   questionLevel(T, 7, 'medium', 'Rates and growth', 8, 0.7, {

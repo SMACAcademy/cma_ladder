@@ -1,7 +1,8 @@
-import { describe } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { pack } from '@/content/F/F01.pack';
+import type { McqQuestion } from '@/content/types';
 import { templates } from '@/generators/F/F01';
-import { cap, n, pc, rs, templateSuite } from './C01.suite';
+import { answerOf, build, cap, n, pc, rs, templateSuite } from './C01.suite';
 import { col, financeChecks, times } from './finance.kit';
 
 describe('F01 goals, functions and the finance head: templates', () => {
@@ -28,4 +29,17 @@ describe('F01 goals, functions and the finance head: templates', () => {
     },
   });
   financeChecks(templates, pack);
+
+  it('no two dangers share a remedy that would cure both', () => {
+    const cures = new Map<string, string>();
+    for (let i = 1; i <= 60; i++) {
+      const q = build<McqQuestion>(templates, 'F01.match-conflict-and-remedy', i);
+      const rows = q.prompt.tables![0]!.rows;
+      for (const [no, letter] of [...answerOf(q).matchAll(/(\d)-([P-S])/g)].map((m) => [m[1], m[2]])) cures.set(rows.find((r) => r[0] === no)![1]!, rows.find((r) => r[2] === letter)![3]!);
+    }
+    const [idle, hasty] = [/take life easy/, /this year’s bonus/].map((re) => [...cures].find(([l]) => re.test(l))![1]);
+    // Pay for lasting results would answer both, so only one of the two may speak of time.
+    expect(idle).not.toMatch(/last|year|long/);
+    expect(hasty).toMatch(/several years/);
+  });
 });

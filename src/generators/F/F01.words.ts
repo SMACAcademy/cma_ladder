@@ -83,7 +83,7 @@ const agencyCosts = classifyTemplate<Cost>({
     item('A large holder pays an adviser to study the pay of the top managers.', 'monitor', 'residual', 'The study keeps an eye on managers.'),
     item('A chief executive agrees to return a bonus if the accounts turn out to be wrong.', 'bond', 'monitor', 'The manager gives a promise that ties the manager’s own money to honest figures.'),
     item('A new manager must buy shares of the firm and may not sell them for five years.', 'bond', 'residual', 'The manager’s own wealth now moves with that of the owners.'),
-    item('Managers sign a contract that bars them from working for a rival for a year after leaving.', 'bond', 'monitor', 'The managers accept a limit on themselves.'),
+    item('Managers pay for insurance that makes good the loss of the firm if one of them cheats it.', 'bond', 'monitor', 'The managers themselves give the owners cover against their own dishonesty.'),
     item('In spite of all controls, managers turn down a good but risky project for fear of their jobs.', 'residual', 'monitor', 'The owners lose the value of a project that they would have wanted.'),
     item('Managers go on with a favourite product that loses money, though the board reviews it twice a year.', 'residual', 'monitor', 'The review did not prevent the loss of value.'),
     item('A firm grows by buying weak companies because its managers like to run a large group.', 'residual', 'bond', 'Value is lost because managers follow their own aim.'),
@@ -101,7 +101,7 @@ const matchRemedies = matchTemplate({
   heads: ['Danger', 'Remedy'],
   hints: ['Who might be hurt, and what would tie the other side’s hands or interests?'],
   pairs: [
-    ['Managers take life easy, as their pay is fixed', 'Pay that depends on lasting results'],
+    ['Managers take life easy, as their pay is fixed', 'Pay that rises with results'],
     ['Managers report better figures than there are', 'An independent audit'],
     ['Owners take high dividends and leave lenders exposed', 'A loan term that limits payouts'],
     ['Owners sell the assets that secure a loan', 'A charge on those assets'],
@@ -298,7 +298,7 @@ const CHANGE_SCENES: Scene[] = [
   {
     stem: 'A finance head learns that a large customer has closed. The results of the listed company will be far below what the market expects. A friend asks how things are going. What is right?',
     correct: 'Say nothing in private, and see that the market is told',
-    wrong: [err('Warn the friend, who holds many shares', 'Put friendship above the law.', 'Passing on such news before it is public breaks the rules on insider trading.', true), err('Tell the friend after selling the own shares', 'Added a second wrong.', 'Trading on news that is not public is forbidden too.'), err('Keep it quiet for good, as bad news lowers the price', 'Hid a fact that investors need.', 'A listed company has to disclose important events in time.')],
+    wrong: [err('Warn the friend, who holds many shares', 'Put friendship above the law.', 'Passing on such news before it is public breaks the rules on insider trading.', true), err('Sell the shares held, and then tell the friend', 'Added a second wrong.', 'Trading on news that is not public is forbidden too.'), err('Keep it quiet for good, as bad news lowers the price', 'Hid a fact that investors need.', 'A listed company has to disclose important events in time.')],
     why: 'News that can move the price must reach all investors together. Until then those who know it must neither trade nor talk.',
   },
   {

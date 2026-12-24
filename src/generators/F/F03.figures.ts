@@ -4,7 +4,7 @@ import { covarianceOf, expected, holdingReturn, leastRiskWeight, pairRisk, pairV
 import { roundTo } from '@/engine/math/round';
 import type { Template } from '../api';
 import {
-  CHANCES, PERCENT, RATIO, SQUARED, add, amounts, at, bare, beside, computedTextTemplate, err, figureTemplate, grab, percents, pickCompany, rate, readRate, rupees, statesOf, statesTable, twoMarks,
+  CHANCES, PERCENT, RATIO, SQUARED, add, amounts, at, bare, beside, computedTextTemplate, err, figureTemplate, grab, percents, pickCompany, points, rate, readRate, rupees, statesOf, statesTable, twoMarks,
 } from './F03.shared';
 
 const SPREAD = 'The probabilities cover all states, so the spread is that of the whole population.';
@@ -163,7 +163,7 @@ const spreadOverStates = figureTemplate({
         { title: 'Variance', text: `${r.map((x, i) => `${at(p, i)} × ${bare(x - mean)}²`).join(' + ')} = ${bare(variance, 2)}` },
         { title: 'Standard deviation', text: `√${bare(variance, 2)} = ${rate(answer)}` },
       ],
-      explanation: `Around an expected return of ${rate(mean)} the results lie about ${rate(answer)} apart from it.`,
+      explanation: `Around an expected return of ${rate(mean)} the results typically lie about ${points(answer)} away.`,
       answer,
       errors: [
         err(variance, 'Stopped at the variance.', 'The variance is in squared percent. Its square root is the standard deviation.', true),
@@ -459,7 +459,7 @@ const saved = figureTemplate({
         { title: 'Variance of the mix', text: `(${w} × ${a})² + (${roundTo(1 - w, 2)} × ${b})² + 2 × ${w} × ${roundTo(1 - w, 2)} × ${bare(cov)} = ${bare(risk ** 2, 2)}` },
         { title: 'Risk removed', text: `${rate(plain)} − √${bare(risk ** 2, 2)} = ${rate(plain)} − ${rate(risk)} = ${rate(answer)}` },
       ],
-      explanation: `Held together, the securities have a risk of ${rate(risk)} and not ${rate(plain)}. The gain of ${rate(answer)} comes from movements that cancel out.`,
+      explanation: `Held together, the securities have a risk of ${rate(risk)} and not ${rate(plain)}. The risk falls by ${points(answer)}, because some movements cancel out.`,
       answer,
       errors: [
         err(risk, 'Gave the risk of the mix itself.', 'The question asks how far it lies below the weighted average.', true),

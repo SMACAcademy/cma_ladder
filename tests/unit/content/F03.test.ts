@@ -104,7 +104,7 @@ describe('F03 risk, return and the pricing model: templates', () => {
       'F03.priced-too-high-or-too-low': (q) => {
         const [f, m, e] = pc(q) as [number, number, number];
         const gap = Math.round((e - f - beta(q) * (m - f)) * 100) / 100;
-        return `${gap > 0 ? 'Underpriced' : 'Overpriced'}: it offers ${Math.abs(gap)}% ${gap > 0 ? 'more' : 'less'} than required`;
+        return `${gap > 0 ? 'Underpriced' : 'Overpriced'}: it offers ${Math.abs(gap)} ${Math.abs(gap) === 1 ? 'point' : 'points'} ${gap > 0 ? 'more' : 'less'} than required`;
       },
       'F03.risk-free-rate-behind-two-fair-shares': (q) => {
         const [a, b] = pc(q) as [number, number];
@@ -135,6 +135,11 @@ describe('F03 risk, return and the pricing model: templates', () => {
   it('past returns come as a sample and as a population', () => {
     const forms = new Set(Array.from({ length: 40 }, (_, i) => /sample/.test(build<McqQuestion>(templates, 'F03.risk-from-the-returns-of-past-years', i + 1).prompt.text)));
     expect(forms.size).toBe(2);
+  });
+  it('a gap between two rates is given in points, and not in percent', () => {
+    for (const id of ['F03.priced-too-high-or-too-low', 'F03.share-with-the-highest-alpha']) {
+      for (let i = 1; i <= 40; i++) expect(JSON.stringify(build<McqQuestion>(templates, id, i))).not.toMatch(/% (more|less) than/);
+    }
   });
   it('dear and cheap shares both come up', () => {
     const forms = new Set(Array.from({ length: 40 }, (_, i) => answerOf(build<McqQuestion>(templates, 'F03.priced-too-high-or-too-low', i + 1)).split(':')[0]));

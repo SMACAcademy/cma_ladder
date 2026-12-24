@@ -13,7 +13,7 @@ const kinds = classifyTemplate<Risk>({
     market: { label: 'Market-wide risk', means: 'Market-wide risk comes from events that touch nearly all securities at once.' },
     liquidity: { label: 'Liquidity risk', means: 'Liquidity risk is the danger that a security cannot be sold soon without a cut in its price.' },
   },
-  ask: 'Which risk to the holder of the shares is described?',
+  ask: 'Which risk to the investor is described?',
   hints: ['Who is hit: one firm, its owners through debt, everyone, or a holder who wants to sell?'],
   items: [
     item('A maker of ceiling fans loses a large customer to a rival.', 'business', 'market', 'Only this firm loses, and the rival gains.'),
@@ -34,7 +34,7 @@ const kinds = classifyTemplate<Risk>({
 const SPREAD_FACTS: Fact[] = [
   fact('Adding a share to a portfolio can lower its risk even if that share is riskier than the rest.', 'Adding a share to a portfolio raises its risk whenever that share is riskier than the rest.', 'What counts is how the new share moves with the others. A low or negative correlation can outweigh its own risk.'),
   fact('With a correlation of +1, the risk of a mix of two shares is the weighted average of their risks.', 'With a correlation of nil, the risk of a mix of two shares is the weighted average of their risks.', 'Only when both move in perfect step does nothing cancel out.'),
-  fact('With a correlation below +1, a mix of two shares held in fixed positive shares has less risk than the weighted average.', 'Only with a negative correlation does a mix of two shares have less risk than the weighted average.', 'Any lack of perfect step lets some movements cancel out.'),
+  fact('With a correlation below +1, a mix of two shares has less risk than the weighted average of their risks.', 'Only with a negative correlation does a mix of two shares have less risk than the weighted average of their risks.', 'Any lack of perfect step lets some movements cancel out.'),
   fact('The expected return of a portfolio does not depend on the correlation of its securities.', 'The expected return of a portfolio falls when the correlation of its securities falls.', 'It is the weighted average of the expected returns. The correlation touches only the risk.'),
   fact('Risk that touches the whole market stays, however many shares are held.', 'Risk of every kind disappears if enough different shares are held.', 'Changes in interest rates or prices in general hit nearly all shares together.'),
   fact('The risk that is special to one company can be removed in large part by holding many different shares.', 'The risk that is special to one company can be removed only by selling all its shares.', 'Bad news of one company is offset by good news of others.'),
@@ -177,7 +177,7 @@ const match = matchTemplate({
 
 const spreadTf = tfTemplate({ id: 'F03.tf-spreading-money', conceptId: 'c3', difficulty: 'medium', facts: SPREAD_FACTS, hints: ['Think of a seller of umbrellas and a seller of ice cream.'] });
 const spreadStatements = statementsTemplate({ id: 'F03.three-statements-on-spreading', conceptId: 'c5', difficulty: 'medium', about: 'spreading money over several securities', facts: SPREAD_FACTS, hints: ['Which movements can cancel each other out?'] });
-const modelFacts = factTemplate({ id: 'F03.true-of-the-pricing-model', conceptId: 'c7', difficulty: 'medium', about: 'the capital asset pricing model, with a market return above the risk-free rate', facts: MODEL_FACTS, hints: ['Required return = risk-free rate + beta × premium. Try it with a beta of nil, of 1 and below nil.'] });
+const modelFacts = factTemplate({ id: 'F03.true-of-the-pricing-model', conceptId: 'c7', difficulty: 'medium', about: 'the capital asset pricing model (the market return is above the risk-free rate)', facts: MODEL_FACTS, hints: ['Required return = risk-free rate + beta × premium. Try it with a beta of nil, of 1 and below nil.'] });
 const efficientFacts = factTemplate({ id: 'F03.true-of-efficient-portfolios', conceptId: 'c8', difficulty: 'easy', about: 'efficient portfolios and the two market lines', facts: EFFICIENT_FACTS, hints: ['Draw expected return upwards and risk to the right.'] });
 
 export const wordTemplates: Template[] = [kinds, match, efficientFacts, modelFacts, spreadStatements, timeCases, spreadTf].map((t) => twoMarks(t as Template));

@@ -92,6 +92,12 @@ describe('F02 time value of money and growth rates: templates', () => {
         nearly(pot(d, pc(q)[0]!, years, (y) => (y < years ? d : 0)), rs(q)[0]!);
         return rs(q)[0]! / fac(q, /at the end/) / (1 + pc(q)[0]! / 100);
       },
+      'F02.fund-with-deposits-within-the-year': (q) => {
+        const m = /every quarter/.test(q.prompt.text) ? 4 : 2;
+        const [each, years, r] = [rs(q)[0]!, cap(q, /for (\d+) years/), pc(q)[0]!];
+        nearly(n(answerOf(q)), pot(0, r / m, years * m, () => each));
+        return each * fac(q, new RegExp(`^${r / m}% a period, ${years * m} periods$`));
+      },
       'F02.deposit-when-some-money-is-in-hand': (q) => {
         const [target, hand] = rs(q) as [number, number];
         const years = cap(q, /boiler (\d+) years/);

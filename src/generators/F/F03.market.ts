@@ -4,7 +4,7 @@ import { alpha, betaFromCorrelation, capitalLineReturn, deviationProducts, marke
 import { roundTo } from '@/engine/math/round';
 import type { Template } from '../api';
 import {
-  LETTERS, PERCENT, RATIO, SQUARED, add, at, bare, beside, computedTextTemplate, err, figureTemplate, grab, percents, pickCompany, rate, readRate, rupees, twoMarks,
+  LETTERS, PERCENT, RATIO, SQUARED, add, at, bare, beside, computedTextTemplate, err, figureTemplate, grab, percents, pickCompany, points, rate, readRate, rupees, twoMarks,
 } from './F03.shared';
 
 const exact = (x: number, dp: number): boolean => Math.abs(x - roundTo(x, dp)) < 1e-9;
@@ -290,7 +290,7 @@ const premiumGiven = figureTemplate({
   },
 });
 
-const verdict = (a: number): string => `${a > 0 ? 'Underpriced' : 'Overpriced'}: it offers ${rate(Math.abs(a))} ${a > 0 ? 'more' : 'less'} than required`;
+const verdict = (a: number): string => `${a > 0 ? 'Underpriced' : 'Overpriced'}: it offers ${points(a)} ${a > 0 ? 'more' : 'less'} than required`;
 const mispriced = computedTextTemplate({
   id: 'F03.priced-too-high-or-too-low',
   conceptId: 'c7',
@@ -309,7 +309,7 @@ const mispriced = computedTextTemplate({
       hints: ['Compare the return expected with the return required for this beta.', 'If a share offers more than required, buyers will bid its price up.'],
       working: [
         { title: 'Required return', text: `${f}% + ${b} × (${m}% − ${f}%) = ${rate(need)}` },
-        { title: 'Expected less required', text: `${rate(offers)} − ${rate(need)} = ${rate(a)}` },
+        { title: 'Expected less required', text: `${rate(offers)} − ${rate(need)} = ${a < 0 ? '−' : ''}${points(a)}` },
       ],
       explanation: `${verdict(a)}. The share lies ${a > 0 ? 'above' : 'below'} the security market line, and its price would have to ${a > 0 ? 'rise' : 'fall'} to bring it back to the line.`,
       correct: verdict(a),
@@ -416,13 +416,13 @@ const best = computedTextTemplate({
       text: `The risk-free rate is ${f}% and the market is expected to return ${m}%. Which share offers the most **above the return required** by the capital asset pricing model?`,
       tables: [table(['Share', 'Beta', 'Expected return'], betas.map((b, i) => [LETTERS[i as 0], String(b), rate(at(offers, i))]))],
       hints: ['Work out the required return for each beta, and compare.'],
-      working: betas.map((b, i) => ({ title: `Share ${LETTERS[i as 0]}`, text: `Required ${f}% + ${b} × ${m - f}% = ${rate(requiredReturn(f, b, m))}; expected ${rate(at(offers, i))}; difference ${rate(at(alphas, i))}` })),
-      explanation: `Share ${LETTERS[top as 0]} offers ${rate(at(alphas, top))} more than its risk calls for. This difference is called alpha.`,
+      working: betas.map((b, i) => ({ title: `Share ${LETTERS[i as 0]}`, text: `Required ${f}% + ${b} × ${m - f}% = ${rate(requiredReturn(f, b, m))}; expected ${rate(at(offers, i))}; difference ${at(alphas, i) < 0 ? '−' : ''}${points(at(alphas, i))}` })),
+      explanation: `Share ${LETTERS[top as 0]} offers ${points(at(alphas, top))} more than its risk calls for. This difference is called alpha.`,
       correct: `Share ${LETTERS[top as 0]}`,
       errors: [0, 1, 2, 3].filter((i) => i !== top).map((i) => err(
         `Share ${LETTERS[i as 0]}`,
         i === highest ? 'Chose the highest expected return.' : i === ratioTop ? 'Divided the expected return by beta.' : i === lowBeta ? 'Chose the lowest beta.' : 'Did not compare with the return required.',
-        `Its expected return differs from the required one by ${rate(at(alphas, i))}, which is less than for Share ${LETTERS[top as 0]}.`,
+        `It offers ${points(at(alphas, i))} ${at(alphas, i) > 0 ? 'more' : 'less'} than required. Share ${LETTERS[top as 0]} offers ${points(at(alphas, top))} more.`,
         i === highest ? true : undefined,
       )),
     };

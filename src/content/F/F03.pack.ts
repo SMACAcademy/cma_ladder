@@ -128,6 +128,7 @@ const lesson: LessonBlock[] = [
       head: ['Point', 'Own risk', 'Market risk'],
       rows: [
         ['Other names', 'Unsystematic, specific or diversifiable risk', 'Systematic or non-diversifiable risk'],
+        ['Examples', 'Business risk, financial risk, the risk that a borrower does not pay', 'Market risk, interest rate risk, purchasing power (inflation) risk'],
         ['Comes from', 'A strike, a lost customer, a new rival, heavy debt of one firm', 'Interest rates, inflation, war, a slump'],
         ['Hits', 'One firm or one trade', 'Nearly all securities'],
         ['Holding many shares', 'Removes most of it', 'Cannot remove it'],
