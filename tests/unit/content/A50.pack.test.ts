@@ -6,6 +6,13 @@ import { packSuite } from './C01.suite';
 describe('A50 topic pack', () => {
   packSuite(pack, templates, 14);
 
+  it('does not read a rule on interest into the First Schedule, and leaves the mixed audit case open', () => {
+    const text = JSON.stringify([pack.lesson, pack.cards, pack.handwritten]);
+    expect(text).toContain('It says nothing of interest on contributions');
+    expect(text).not.toMatch(/no remuneration and no interest|Schedule gives none/);
+    expect(text).toMatch(/One within and one above.*safe course/);
+  });
+
   it('the worked example agrees with a hand working', () => {
     // 900 + 20; 450 + 140 + 60 + 12 + 38.
     expect([INCOME, SPENT, PBT, TAX]).toEqual([9_20_000, 7_00_000, 2_20_000, 66_000]);

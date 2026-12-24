@@ -6,7 +6,7 @@ const NATURE: Fact[] = [
   fact('An LLP is a body corporate, separate from its partners.', 'An LLP is only a name for its partners taken together.', 'It can own property and owe debts in its own name.'),
   fact('An LLP needs at least two partners.', 'An LLP needs at least seven partners.', 'There is no highest number.'),
   fact('At least two designated partners of an LLP are individuals, and one of them is resident in India.', 'All designated partners of an LLP are individuals, and each of them is resident in India.', 'They answer for the duties that the Act lays on the LLP.'),
-  fact('A partner of an LLP is not personally liable for the wrongful act of another partner.', 'A partner of an LLP is personally liable for the wrongful act of another partner.', 'Each partner answers for the own wrongful act only.'),
+  fact('A partner of an LLP is not personally liable for the wrongful act of another partner.', 'A partner of an LLP is personally liable for the wrongful act of another partner.', 'Each partner answers only for wrongful acts done personally.'),
   fact('The Indian Partnership Act, 1932 does not apply to an LLP.', 'The Indian Partnership Act, 1932 applies to an LLP wherever its agreement is silent.', 'Gaps of the agreement are filled by the First Schedule to the LLP Act of 2008.'),
   fact('A change of partners does not end an LLP.', 'A change of partners ends an LLP, unless the agreement says otherwise.', 'It has perpetual succession.'),
   fact('If partners act with intent to defraud creditors, the liability of the LLP and of these partners is unlimited.', 'If partners act with intent to defraud creditors, their liability stays limited to the contribution.', 'The limit protects honest partners only.'),

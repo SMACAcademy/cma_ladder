@@ -8,6 +8,7 @@ describe('the written questions of A50', () => {
     expect(units.map((u) => u.id)).toEqual(['A50.d1', 'A50.d2', 'A50.d3']);
     expect(units.every((u) => u.paperId === 'P06')).toBe(true);
   });
+  it('gives a whole exam question 14 marks, and a half one 7', () => expect(units.map((u) => u.marks)).toEqual([14, 14, 7]));
   // The first one has the two statements in the form that is filed.
   deskSuite(units, { theory: ['A50.d3'], noAccounts: ['A50.d1'] });
 

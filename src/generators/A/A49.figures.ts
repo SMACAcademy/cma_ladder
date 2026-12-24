@@ -265,28 +265,33 @@ const shares = wording(['A49.shares-for-a-partner', 'c4', 'easy'], (rng) => {
   const names = people(rng, 3);
   const o = pick3(rng);
   const who = rng.int(0, 2);
-  const n = sum(o) * rng.step(500, 2000, 100);
-  const caps = o.map((x, i) => x * 20_000 + [30_000, -5000, 15_000][i]!);
+  // Half of the questions name the capitals as the agreed key.
+  const agreed = rng.pick([true, false]);
+  const units = [rng.int(3, 6), rng.int(2, 5), rng.int(1, 4)];
+  const caps = agreed ? units.map((u) => u * 20_000) : o.map((x, i) => x * 20_000 + [30_000, -5000, 15_000][i]!);
+  const [key, other] = agreed ? [units, o] : [o, caps];
+  const n = agreed ? sum(units) * sum(o) * rng.step(100, 300, 50) : sum(o) * rng.step(500, 2000, 100);
   const show = (x: number) => `${count(x)} shares`;
-  const right = part(n, o, who);
-  const byCap = (n * at(caps, who)) / sum(caps);
+  const right = part(n, key, who);
+  if (Math.round(part(n, other, who)) === right) return null;
   return {
-    text: `${firmLine(names, o)} A company takes over their business and gives the firm ${count(n)} equity shares and some cash. The partners have agreed nothing about the shares. How many shares does ${names[who]} receive?`,
+    text: `${firmLine(names, o)} A company takes over their business and gives the firm ${count(n)} equity shares and some cash. The partners have agreed ${agreed ? 'to divide the shares in the ratio of the capitals below' : 'nothing about the shares'}. How many shares does ${names[who]} receive?`,
     tables: [partnerRows(names, ['Capital before the last payment'], [caps])],
     conventions: ['Without an agreement, shares received are divided in the profit-sharing ratio.'],
-    hints: ['The table shows one possible key, and the first sentence another one.'],
-    working: [[`Share of ${names[who]}`, `${count(n)} × ${at(o, who)}/${sum(o)} = ${show(right)}`]],
+    hints: ['The table shows one possible key, and the first sentence another one. What have the partners agreed?'],
+    working: [[`Share of ${names[who]}`, `${count(n)} × ${agreed ? `${r(at(caps, who))} ÷ ${r(sum(caps))}` : `${at(o, who)}/${sum(o)}`} = ${show(right)}`]],
     explanation: `${show(right)}. What is still due to a partner after the shares is settled in cash.`,
     correct: show(right),
     errors: [
-      err(show(Math.round(byCap)), 'Used the ratio of the capitals.', 'So any later rise or fall of the shares would not be borne like profits.', true),
-      ...(n % 3 === 0 ? [err(show(n / 3), 'Divided the shares equally.', `The ratio is ${ratioText(o)}.`)] : []),
-      err(show(part(n, o, (who + 1) % 3)), 'Took the shares of another partner.', `${at(o, who)}/${sum(o)} belongs to ${names[who]}.`),
-      err(show(part(n, o, (who + 2) % 3)), 'Took the shares of another partner.', `${at(o, who)}/${sum(o)} belongs to ${names[who]}.`),
+      agreed
+        ? err(show(part(n, o, who)), 'Used the profit-sharing ratio.', 'It counts only when nothing else is agreed.', true)
+        : err(show(Math.round(part(n, caps, who))), 'Used the ratio of the capitals.', 'So any later rise or fall of the shares would not be borne like profits.', true),
+      ...(n % 3 === 0 ? [err(show(n / 3), 'Divided the shares equally.', agreed ? 'The capitals are not equal.' : `The ratio is ${ratioText(o)}.`)] : []),
+      ...[1, 2].map((i) => err(show(part(n, key, (who + i) % 3)), 'Took the shares of another partner.', `This is the part of ${names[(who + i) % 3]}.`)),
       err(show(n - right), 'Took the shares of the others.', 'These go to the other two partners.'),
     ].filter((e, i, all) => e.value !== show(right) && all.findIndex((x) => x.value === e.value) === i),
   };
-}, (q) => `${count(part(readCount(/firm ([\d,]+) equity/.exec(q.prompt.text)?.[1]), ratiosIn(q)[0] ?? [], place(q, /does (\w+) receive/)))} shares`);
+}, (q) => `${count(part(readCount(/firm ([\d,]+) equity/.exec(q.prompt.text)?.[1]), q.prompt.text.includes('ratio of the capitals') ? nums(q) : ratiosIn(q)[0] ?? [], place(q, /does (\w+) receive/)))} shares`);
 
 const lastCash = figure(['A49.cash-to-close-a-capital-account', 'c4', 'medium'], (rng) => {
   const names = people(rng, 3);

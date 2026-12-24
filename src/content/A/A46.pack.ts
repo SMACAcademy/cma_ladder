@@ -69,7 +69,8 @@ const lesson: LessonBlock[] = [
     md: [
       '**How a firm ends**',
       'Dissolution of the firm means that the partnership of **all** partners ends (Indian Partnership Act, 1932, section 39). It may come:',
-      '- by agreement of the partners (section 40), or by law when the business becomes unlawful (section 41)',
+      '- by agreement of the partners (section 40)',
+      '- by law, when the business becomes unlawful, or when all partners, or all but one, are declared insolvent (section 41)',
       '- if nothing else is agreed, when the term is over, the undertaking is completed, or a partner dies or is declared insolvent (section 42)',
       '- by written notice of one partner in a partnership at will (section 43)',
       '- by the court, for example for misconduct, lasting incapacity or lasting losses (section 44).',
@@ -176,6 +177,7 @@ const card = cardMaker(T);
 
 const cards = [
   card('c1', 'Dissolution of a firm', 'The partnership between all partners ends, the business is wound up, and the books are closed.', 'Three partners stop trading and sell everything.', 'Using it for the retirement of one partner while the others go on.'),
+  card('c1', 'When does the law itself dissolve a firm? (section 41, Partnership Act)', 'When its business becomes unlawful, or when all partners, or all but one, are declared insolvent.', 'Two of three partners are declared insolvent: the firm ends, whatever the deed says.', 'Letting the last solvent partner carry on the firm alone.'),
   card('c1', 'Order of payment on dissolution (section 48, Partnership Act)', 'Outside debts, advances of partners, capitals, and the rest in the profit-sharing ratio.', 'A partner’s loan of ₹ 40,000 is repaid before any capital.', 'Paying loan and capital of partners side by side.'),
   card('c1', 'Return of premium (section 51, Partnership Act)', 'If a firm for a fixed term ends early, a part of the premium is returned, usually for the time that is left.', '₹ 90,000 for 60 months, ended after 36: ₹ 90,000 × 24/60 = ₹ 36,000.', 'Claiming it after a death or after one’s own misconduct.'),
   card('c2', 'Realisation Account', 'Debit: book values of assets, creditors paid, expenses. Credit: provisions, outside debts, money received, values taken over.', 'Dr ₹ 3,15,000, Cr ₹ 2,50,000: loss ₹ 65,000.', 'Moving the bank balance or the reserve to it.'),

@@ -8,6 +8,7 @@ describe('the written questions of A49', () => {
     expect(units.map((u) => u.id)).toEqual(['A49.d1', 'A49.d2', 'A49.d3', 'A49.d4']);
     expect(units.every((u) => u.paperId === 'P06')).toBe(true);
   });
+  it('gives a whole exam question 14 marks, and a half one 7', () => expect(units.map((u) => u.marks)).toEqual([14, 14, 14, 7]));
   // The second one has a journal and a balance sheet.
   deskSuite(units, { theory: ['A49.d4'], noAccounts: ['A49.d2'] });
 

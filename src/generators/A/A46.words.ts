@@ -9,6 +9,7 @@ const LAW: Fact[] = [
   fact('As a rule, partners stay liable to outsiders for later acts of a partner until public notice of the dissolution is given.', 'As a rule, partners are free from liability for later acts of a partner as soon as they agree on the dissolution.', 'Section 45 protects people who do not know that the firm has ended.'),
   fact('A loss on dissolution is met first out of profits, and then out of capital.', 'A loss on dissolution is met first by the partners from their private means, and then out of capital.', 'Section 48 asks the partners to pay in only when profits and capital are used up.'),
   fact('If the firm’s business becomes unlawful, the firm is dissolved by law.', 'If the firm’s business becomes unlawful, the firm goes on until a partner gives notice.', 'Section 41 makes this dissolution compulsory.'),
+  fact('If all partners of a firm except one are declared insolvent, the firm is dissolved by law.', 'If all partners of a firm except one are declared insolvent, the last one can carry on the firm alone.', 'Section 41 makes this dissolution compulsory. A partnership needs at least two partners.'),
 ];
 const INSOLVENT: Fact[] = [
   fact('Under Garner v Murray a deficiency is borne in the ratio of the last agreed capitals.', 'Under Garner v Murray a deficiency is borne in the profit-sharing ratio.', 'The court treated the deficiency as something other than a loss of the business.'),
@@ -47,7 +48,7 @@ const grounds = classifyTemplate<'agree' | 'event' | 'notice' | 'court'>({
     item('Three partners built one bridge together, and the bridge is finished.', 'event', 'agree', 'A firm set up for one undertaking ends when it is completed.'),
     item('The firm was set up for five years, and the five years are over.', 'event', 'agree', 'A firm for a fixed term ends when the term expires.'),
     item('One of three partners dies.', 'event', 'court', 'Death of a partner ends the firm if nothing else is agreed.'),
-    item('A partner is declared insolvent by the authority that decides on insolvency.', 'event', 'court', 'The insolvency itself ends the firm if nothing else is agreed. No partner has to sue for it.'),
+    item('One of four partners is declared insolvent by the authority that decides on insolvency.', 'event', 'court', 'The insolvency itself ends the firm if nothing else is agreed. No partner has to sue for it.'),
     item('No term was agreed. One partner writes to the others that the firm shall end on 30 June.', 'notice', 'agree', 'No consent of the others is needed.'),
     item('No term was agreed. A partner who has lost interest sends all the others a letter that ends the firm.', 'notice', 'court', 'One partner may do this in a partnership at will, and no reason is needed.'),
     item('A partner has become permanently unable to work for the firm. Another partner sues for the end of the firm.', 'court', 'event', 'Permanent incapacity is a ground on which a judge may dissolve the firm.'),

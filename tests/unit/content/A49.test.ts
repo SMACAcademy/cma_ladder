@@ -65,6 +65,7 @@ describe('A49 sale of a firm to a company: templates', () => {
   levelSuite(templates, pack);
 
   it('answers in words agree with a second working', () => {
+    const agreed = new Set<boolean>();
     for (let seed = 1; seed <= 200; seed++) {
       const g = build<McqQuestion>(templates, 'A49.goodwill-or-capital-reserve', seed);
       const [price = NaN, , value = NaN, debts = NaN] = rs(g);
@@ -80,12 +81,17 @@ describe('A49 sale of a firm to a company: templates', () => {
       expect(n(/^([\d,]+)/.exec(answerOf(s))?.[1]) * rs(s)[3]! + rs(s)[1]!).toBe(rs(s)[0]);
 
       const h = build<McqQuestion>(templates, 'A49.shares-for-a-partner', seed);
+      const byCapital = h.prompt.text.includes('agreed to divide the shares in the ratio of the capitals');
+      const key = byCapital ? tab(h).map((r) => n(r[1])) : ratio(h);
       const i = tab(h).findIndex((r) => r[0] === /does (\w+) receive/.exec(h.prompt.text)?.[1]);
-      expect(n(/^([\d,]+)/.exec(answerOf(h))?.[1]) / cap(h, /firm ([\d,]+) equity/)).toBeCloseTo(ratio(h)[i]! / S(ratio(h)), 9);
+      expect(n(/^([\d,]+)/.exec(answerOf(h))?.[1]) / cap(h, /firm ([\d,]+) equity/)).toBeCloseTo(key[i]! / S(key), 9);
+      agreed.add(byCapital);
 
       const w = build<McqQuestion>(templates, 'A49.where-does-it-go-on-the-sale', seed);
       if (/reserve in the last|Debit balance|handed/.test(w.prompt.text)) expect(answerOf(w)).toContain('Capital accounts');
       if (/as the price|premium/.test(w.prompt.text)) expect(answerOf(w)).toContain('company');
     }
+    // Shares are asked both in the profit-sharing ratio and in an agreed ratio of capitals.
+    expect(agreed.size).toBe(2);
   });
 });

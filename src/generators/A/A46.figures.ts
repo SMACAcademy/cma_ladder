@@ -106,7 +106,7 @@ const received = figure(['A46.cash-received-for-the-assets', 'c2', 'medium'], (r
     answer: right,
     errors: [
       err(right + stock, 'Left out the stock taken over.', 'Its agreed value is credited to the Realisation Account too, but it brings no cash.', true),
-      err(right - cost, 'Deducted the expenses twice.', 'The loss already contains the expenses.'),
+      err(right - cost, 'Took the whole loss as a loss on the assets.', 'A part of it comes from the expenses.'),
       err(right + 2 * loss, 'Read the loss as a profit.', 'A loss means that less came in than the book values.'),
       err(right - creditors, 'Deducted the creditors.', 'They stand on both sides with the same amount.'),
       err(right - 2 * cost, 'Credited the expenses.', 'Expenses are on the debit side.'),

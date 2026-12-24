@@ -8,6 +8,7 @@ describe('the written questions of A47', () => {
     expect(units.map((u) => u.id)).toEqual(['A47.d1', 'A47.d2', 'A47.d3', 'A47.d4']);
     expect(units.every((u) => u.paperId === 'P06')).toBe(true);
   });
+  it('gives a whole exam question 14 marks, and a half one 7', () => expect(units.map((u) => u.marks)).toEqual([14, 7, 14, 7]));
   // Statements in columns, and no ledger accounts.
   deskSuite(units, { theory: ['A47.d4'], noAccounts: ['A47.d1', 'A47.d2', 'A47.d3'] });
 

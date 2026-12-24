@@ -40,7 +40,7 @@ const share = wording(['A48.share-in-the-new-firm', 'c1', 'easy'], (rng) => {
     errors: [
       err(fr(old, e), 'Kept the share of the old firm.', 'The old partners as a group now have only a part of the profits.', true),
       err(fr(old, 2 * e), 'Gave each firm one half.', `The first group has ${fr(x, d)} and the second ${fr(y, d)}.`),
-      err(fr(group * (e - old), d * e), 'Took the share of the other partner of the group.', `${n[who]} has ${old} parts out of ${e} in the group.`),
+      err(fr(group * (e - old), d * e), 'Took the share of the other partner of the group.', `The part of ${n[who]} in the group is ${old} out of ${e}.`),
       err(fr((d - group) * old, d * e), 'Used the part of the other group.', `The group of ${n[who]} has ${fr(group, d)}.`),
       err(fr(group, 2 * d), 'Divided the part of the group equally.', `Within the group the ratio is ${ratioText(inside)}.`),
     ].filter((v, i, all) => v.value !== right && all.findIndex((w) => w.value === v.value) === i),
@@ -205,7 +205,7 @@ const credited = figure(['A48.goodwill-credited-in-the-old-firm', 'c4', 'easy'],
       err(part(one + other, neu, who), 'Shared the goodwill of both firms in the new ratio.', 'This is the amount to be written off later, if goodwill shall not stay in the books.'),
       err(part(one, neu, who), 'Shared the goodwill among all four partners.', `${n[2]} and ${n[3]} had no part in the first firm.`),
       err(one / 2, 'Divided it equally.', `The old ratio is ${ratioText(a)}.`),
-      err(part(one, a, 1 - who), 'Took the share of the other partner.', `${n[who]} has ${at(a, who)} parts out of ${sum(a)}.`),
+      err(part(one, a, 1 - who), 'Took the share of the other partner.', `The part of ${n[who]} is ${at(a, who)} out of ${sum(a)}.`),
     ],
   };
 }, (q) => part(grab(q, /agreed at ₹ ([\d,]+)/), ratiosIn(q)[0] ?? [], names4(q).indexOf(/is (\w+) credited/.exec(q.prompt.text)?.[1] ?? '')));
@@ -224,7 +224,7 @@ const net = wording(['A48.goodwill-of-both-firms-written-off', 'c4', 'complex'],
   const mine = who < 2 ? one : other;
   return {
     text: `${two(n, a, b)} The firms merge, and all four will share profits ${ratioText(neu)}. Goodwill is agreed at ${r(one)} for the first firm and ${r(other)} for the second. It is raised in the old books and written off at once in the new firm. What is the net effect on the capital of ${n[who]}?`,
-    hints: ['Credit in the old ratio of the own firm, debit in the new ratio of all four.'],
+    hints: ['Credit in the old ratio of the partner’s firm, debit in the new ratio of all four.'],
     working: [
       ['Credited in the old firm', `${r(mine)}, share of ${n[who]}: ${r(at(raised, who))}`],
       ['Written off in the new firm', `${r(one + other)} × ${at(neu, who)}/${sum(neu)} = ${r(off)}`],

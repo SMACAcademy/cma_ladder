@@ -11,7 +11,7 @@ const BANK: TheoryBank = {
       { short: 'preparing the Statement of Account and Solvency', point: '**Preparing the Statement of Account and Solvency.** It is ready within six months from the end of the financial year. The designated partners sign it and declare that the LLP can pay its debts.', guide: 'Statement of Account and Solvency within six months, signed by the designated partners' },
       { short: 'filing Form 8', point: '**Filing Form 8.** The statement goes to the Registrar within thirty days from the end of those six months. For a year that ends on 31 March the last day is 30 October.', guide: 'Form 8 filed within thirty days after the six months' },
       { short: 'filing the annual return', point: '**Filing the annual return.** It is made in Form 11, within sixty days from the end of the financial year, which means by 30 May.', guide: 'annual return in Form 11 within sixty days' },
-      { short: 'having the accounts audited', point: '**Having the accounts audited.** An audit by a chartered accountant in practice is compulsory if turnover is above ₹ 40 lakh and contribution above ₹ 25 lakh. Below both limits the partners may do without it.', guide: 'audit above the limits for turnover and contribution' },
+      { short: 'having the accounts audited', point: '**Having the accounts audited.** An audit by a chartered accountant in practice is compulsory if turnover is above ₹ 40 lakh and contribution above ₹ 25 lakh. Within both limits the partners may do without it. If only one is exceeded, the rule is read in two ways, and an audit is the safe course.', guide: 'audit above the limits for turnover and contribution' },
     ],
   },
   contrasts: [
@@ -52,7 +52,7 @@ const BANK: TheoryBank = {
       say: 'Our LLP cannot pay its bank loan. Now the bank will take my private house.',
       points: [
         { point: '**Whose debt it is.** The loan is a debt of the LLP. It is met out of the property of the LLP, and to this belongs any contribution that a partner still owes.', guide: 'debt of the LLP, met out of its property and unpaid contributions' },
-        { point: '**When private property is at risk.** A partner answers for the own wrongful act, and without limit in a case of fraud. A personal guarantee given to the bank would also bind the partner.', guide: 'exceptions: own wrongful act, fraud, personal guarantee' },
+        { point: '**When private property is at risk.** A partner answers for wrongful acts done personally, and without limit in a case of fraud. A personal guarantee given to the bank would also bind the partner.', guide: 'exceptions: own wrongful act, fraud, personal guarantee' },
       ],
     },
     {

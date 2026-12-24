@@ -8,6 +8,7 @@ describe('the written questions of A46', () => {
     expect(units.map((u) => u.id)).toEqual(['A46.d1', 'A46.d2', 'A46.d3', 'A46.d4']);
     expect(units.every((u) => u.paperId === 'P06')).toBe(true);
   });
+  it('gives a whole exam question 14 marks, and a half one 7', () => expect(units.map((u) => u.marks)).toEqual([14, 14, 14, 7]));
   deskSuite(units, { theory: ['A46.d4'] });
 
   // Worked by hand from the printed question of seed 7.

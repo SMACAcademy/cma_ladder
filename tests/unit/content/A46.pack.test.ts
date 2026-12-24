@@ -6,6 +6,12 @@ import { packSuite } from './C01.suite';
 describe('A46 topic pack', () => {
   packSuite(pack, templates, 14);
 
+  it('names both cases of section 41, as clause (a) is still in force', () => {
+    const lesson = JSON.stringify(pack.lesson);
+    expect(lesson).toMatch(/business becomes unlawful, or when all partners, or all but one, are declared insolvent \(section 41\)/);
+    expect(pack.cards.some((c) => /section 41/.test(JSON.stringify(c)) && /all but one/.test(JSON.stringify(c)))).toBe(true);
+  });
+
   it('the worked example agrees with a hand working', () => {
     // 2,55,000 + 57,000 + 3,000 - 5,000 - 60,000 - 1,55,000 - 30,000.
     expect(LOSS).toBe(65_000);

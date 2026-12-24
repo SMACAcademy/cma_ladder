@@ -89,6 +89,8 @@ describe('A46 dissolution and insolvency: templates', () => {
       if (/sues|judge/.test(g.prompt.text)) expect(answerOf(g), g.prompt.text).toContain('court');
       const p = build<McqQuestion>(templates, 'A46.where-is-it-entered-on-dissolution', seed);
       if (/reserve|Profit and Loss/.test(p.prompt.text)) expect(answerOf(p), p.prompt.text).toContain('Capital');
+      // The event of section 42: with only one solvent partner left, section 41 would apply.
+      if (/declared insolvent/.test(g.prompt.text)) expect(g.prompt.text).toMatch(/One of four partners/);
       if (/received|provision|takes over/.test(p.prompt.text)) expect(answerOf(p), p.prompt.text).toContain('Credit side');
     }
   });
