@@ -19,9 +19,43 @@ export function InlineText({ text }: { text: string }) {
   );
 }
 
-/** Text with `**bold**` and line breaks. */
+/** Lines of text in runs: those that begin with "- " are points of a list. */
+export function textRuns(text: string): { list: boolean; lines: string[] }[] {
+  const runs: { list: boolean; lines: string[] }[] = [];
+  for (const raw of text.split('\n')) {
+    const list = raw.startsWith('- ');
+    const line = list ? raw.slice(2) : raw;
+    const last = runs.at(-1);
+    if (last?.list === list) last.lines.push(line);
+    else runs.push({ list, lines: [line] });
+  }
+  return runs;
+}
+
+/** Text with `**bold**`, line breaks, and lists of the lines that begin with "- ". */
 export function LinesText({ text, className = '' }: { text: string; className?: string }) {
-  const lines = text.split('\n');
+  const runs = textRuns(text);
+  if (!runs.some((r) => r.list)) return <LineBreaks lines={text.split('\n')} className={className} />;
+  return (
+    <div className={className}>
+      {runs.map((run, i) =>
+        run.list ? (
+          <ul key={i} className="list-disc space-y-0.5 pl-5">
+            {run.lines.map((line, k) => (
+              <li key={k}>
+                <InlineText text={line} />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <LineBreaks key={i} lines={run.lines} />
+        ),
+      )}
+    </div>
+  );
+}
+
+function LineBreaks({ lines, className = '' }: { lines: string[]; className?: string }) {
   return (
     <p className={className}>
       {lines.map((line, i) => (
