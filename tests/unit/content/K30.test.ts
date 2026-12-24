@@ -94,4 +94,21 @@ describe('K30 sales and profit variances in two systems: templates', () => {
     }
     expect(turned).toBeGreaterThan(15);
   });
+
+  it('both efficiency variances of overheads point the same way, as they come from the same hours', () => {
+    for (let seed = 1; seed <= 200; seed++) {
+      const q = build<McqQuestion>(templates, 'K30.overhead-variances-that-stay', seed);
+      const ways = q.prompt.tables![0]!.rows.filter((r) => r[0]!.endsWith('efficiency')).map((r) => r[1]!.split(' ')[1]);
+      expect(ways[0]).toBe(ways[1]);
+    }
+  });
+
+  it('a wrong direction of the overhead volume variance is explained by the output, not as for a cost', () => {
+    for (let seed = 1; seed <= 200; seed++) {
+      const q = build<McqQuestion>(templates, 'K30.fixed-overhead-volume-when-sales-differ', seed);
+      expect(JSON.stringify(q)).not.toContain('Actual above standard is adverse for a cost');
+      const [, made, sold] = /It made ([\d,]+) units and sold ([\d,]+)\./.exec(q.prompt.text)!.map((x) => Number(x.replace(/,/g, '')));
+      expect(JSON.stringify(q.conventions ?? q)).toEqual(sold! > made! ? expect.stringContaining('came from stock') : expect.not.stringContaining('came from stock'));
+    }
+  });
 });

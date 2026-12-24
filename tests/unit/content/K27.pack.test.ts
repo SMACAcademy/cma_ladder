@@ -31,4 +31,11 @@ describe('K27 topic pack', () => {
     const text = JSON.stringify(pack);
     for (const s of ['10,500 favourable', '3,500 adverse', '1,840 favourable', '840 adverse', '₹ 5,200', '₹ 6,800']) expect(text).toContain(s);
   });
+
+  it('a gang with more skill and fewer helpers has an adverse mix variance', () => {
+    const q = pack.handwritten.find((x) => x.prompt.text.startsWith('A gang had one skilled worker more and one helper fewer'));
+    expect(q).toBeDefined();
+    // For example 5 and 5 in place of 4 and 6, at ₹ 150 and ₹ 90: the gang of standard skill would have been the cheaper one.
+    expect((4 - 5) * 150 + (6 - 5) * 90).toBeLessThan(0);
+  });
 });

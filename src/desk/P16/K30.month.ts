@@ -79,7 +79,7 @@ function build(rng: Rng): DeskSheet | null {
         text: [
           '**(d) Advice**',
           `**Do not make more until the ${num(stock)} units in stock are sold.**`,
-          `- ${num(planned - sold)} fewer were sold than planned. ${better ? `Yet the statement shows ${inr(a.profit)}, more than the budget.` : `The statement shows ${inr(a.profit)}, and hides how weak the month was.`} ${inr(m.inStock)} of it lies in the store. The month really brought ${inr(c.profit)}.`,
+          `- ${num(planned - sold)} fewer were sold than planned. ${better ? `Yet the statement shows ${inr(a.profit)}, more than the budget.` : `The statement shows ${inr(a.profit)}, and makes the month look better than it was.`} ${inr(m.inStock)} of it lies in the store. The month really brought ${inr(c.profit)}.`,
           `- Each further unit without a buyer lifts the profit of absorption costing by ${inr(rate)}. It earns nothing, and it costs ${inr(variableCost)} in cash as well as room in the store.`,
           `- Overheads are paid by contribution. Each ${one} that is really sold brings ${inr(actualPrice - variableCost)}. So ask the sales office why demand is weak${actualPrice > price ? ', and whether the higher price has a part in it' : ', although the price was cut'}.`,
           '- Plan next month’s output from the orders less the stock. The volume variance will then be adverse, and this is no fault of the works.',

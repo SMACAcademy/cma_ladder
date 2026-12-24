@@ -30,7 +30,7 @@ const revision = signedTemplate({
     if (actual === made * basic) return null;
     const answer = (basic - current) * made;
     return {
-      text: `${pickMaker(rng)} keeps its basic standard cost of ${rupees(basic)} a unit for the whole year. Since the pay agreement of May, a fair standard is ${rupees(current)}. For ${pickMonth(rng)} ${count(planned)} units were planned and ${count(made)} were made, at a cost of ${rupees(actual)}. What is the **revision variance**, which no manager can control?`,
+      text: `${pickMaker(rng)} keeps its basic standard cost of ${rupees(basic)} a unit for the whole year. ${current > basic ? 'Since the pay agreement of March' : 'Since the duty on its material was cut in March'}, a fair standard is ${rupees(current)}. For ${pickMonth(rng)} ${count(planned)} units were planned and ${count(made)} were made, at a cost of ${rupees(actual)}. What is the **revision variance**, which no manager can control?`,
       hints: ['It lies between the two standards.', 'For how many units is a standard cost worked out in a report on costs?'],
       working: [
         { title: 'Revision variance', text: `(${rupees(basic)} − ${rupees(current)}) × ${count(made)} = ${way(answer)}` },

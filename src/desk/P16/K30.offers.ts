@@ -30,6 +30,8 @@ function build(rng: Rng): DeskSheet | null {
   const none = eff < 0;
   const accountant = (sold: number, cost: number) => (sold - planned) * profit + cost;
 
+  if (accountant(north, lost) === 0 || accountant(south, paid) === 0) return null;
+
   return {
     prompt: {
       text: `${pickFirm(rng)} sells ${goods} at ${inr(price)}. The variable cost is ${inr(variable)}, and fixed overheads are absorbed at ${inr(fixed)} a unit. In ${pickMonth(rng)} two offers were tried. The three regions are alike, and each had the same plan of ${num(planned)} units.\n\n- **North:** the price was cut by ${inr(cut)}.\n- **South:** dealers got a commission of ${inr(fee)} for every ${one} sold, at the old price.\n- **West:** no offer.\n\nThe works have free capacity. The accountant works at profit a unit and says that the plan shows how good each offer was.\n\n(a) Work out the sales volume variance and the cost of the offer for North and South, at contribution.\n(b) What did each offer really bring, when you look at West?\n(c) What is wrong with the accountant’s view? Which offer, if any, should go to the whole country, and what would you check first?`,

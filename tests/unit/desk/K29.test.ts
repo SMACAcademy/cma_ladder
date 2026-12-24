@@ -67,4 +67,15 @@ describe('K29 written units', () => {
     sweep(unit(4), (x) => ends.add(x.checkpoints.filter((c) => /in all/.test(c.label)).map((c) => c.label.split(', ').at(-1)).join(' ')));
     expect(ends.size).toBe(3);
   });
+
+  it('the remark on repairs fits what was spent on them', () => {
+    const seen = new Set<string>();
+    sweep(units[1]!, (s) => {
+      const [, plan, , spent] = s.prompt.tables![0]!.rows[2]!.map((x) => Number(x.replace(/[₹ ,]/g, '')));
+      const word = /\*\* (Less|More) money spent on them/.exec(s.answer.at(-1)!.text)![1]!;
+      expect(word).toBe(spent! < plan! ? 'Less' : 'More');
+      seen.add(word);
+    });
+    expect(seen.size).toBe(2);
+  });
 });

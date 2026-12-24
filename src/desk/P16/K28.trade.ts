@@ -64,7 +64,7 @@ function buildMarket(rng: Rng): DeskSheet | null {
         text: [
           '**(c) Is the bonus due?**',
           `- **${due ? 'Yes' : 'No'}.** The office itself changed the contribution by ${way(own)}: share ${way(part)}, own price ${way(ownPrice)}.`,
-          `- **To the ${above ? 'sales manager' : 'managing director'}.** Sales were ${above ? 'above' : 'below'} the budget, but the market came to ${num(real)} units in place of ${num(expected)}. In such a market ${num(fair)} units were to be expected, and ${num(sold)} were sold. ${Math.sign(volume) === Math.sign(part) ? 'The direction is the same, but the size is not.' : 'So the total points the wrong way.'}`,
+          `- **To the ${above ? 'sales manager' : 'managing director'}.** Sales were ${above ? 'above' : 'below'} the budget, ${above === real > expected ? 'but' : 'although'} the market came to ${real < expected ? 'only ' : ''}${num(real)} units in place of ${num(expected)}. In such a market ${num(fair)} units were to be expected, and ${num(sold)} were sold. ${Math.sign(volume) === Math.sign(part) ? 'The direction is the same, but the size is not.' : 'So the total points the wrong way.'}`,
           Math.sign(part) !== Math.sign(ownPrice)
             ? `- **Read share and price together.** The office ${got > market ? 'held a price above the market and lost share' : 'sold below the market price and gained share'}. ${due === part > 0 ? 'Here the change in share weighs more.' : 'Here the change in price weighs more.'}`
             : `- **Read share and price together.** Both are ${due ? 'favourable, so the office did not buy its share with a low price' : 'adverse: the share fell although the price was below that of the market. Ask about quality, delivery and service'}.`,

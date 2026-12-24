@@ -75,4 +75,34 @@ describe('K27 written units', () => {
     // The budgeted 31 batches in place of 28, against 30 run.
     expect(deskSheet(unit(4), 11).checkpoints.find((c) => c.id === 'effB')!.fromOwn!({ fair: 31 })).toBe(4500);
   });
+
+  it('the advice on two variances argues for the look that it recommends', () => {
+    const picks = new Set<string>();
+    sweep(unit(2), (s) => {
+      const [, a = '', b = ''] = s.prompt.tables![0]!.head;
+      const text = s.answer.at(-1)!.text;
+      const pick = /Look into \*\*(.+?)\*\*/.exec(text)![1]!;
+      expect([a.toLowerCase(), b.toLowerCase()]).toContain(pick);
+      const first = pick === a.toLowerCase();
+      expect(text.includes('does not decide by itself')).toBe(first);
+      expect(text.includes('saves more all the same')).toBe(!first);
+      expect(text).not.toMatch(/to cost .* net/);
+      picks.add(first ? 'a' : 'b');
+    });
+    expect(picks.size).toBe(2);
+  });
+
+  it('what the answer says of the other batches is true of the table', () => {
+    sweep(unit(3), (s) => {
+      const mean = Number(/takes (\d+) labour/.exec(s.prompt.text)![1]);
+      const gaps = s.prompt.tables![0]!.rows.flatMap((r) => r.slice(1).map((x) => Number(x) - mean));
+      const text = s.answer.map((p) => p.text).join('\n');
+      const k = Number(/Batch (\d+) took/.exec(text)?.[1] ?? 0);
+      const bothSides = (xs: number[]) => xs.some((x) => x > 0) && xs.some((x) => x < 0);
+      if (k === 0) {
+        expect(gaps[3]).toBeLessThanOrEqual(0);
+        expect(gaps.slice(4).every((x, i, all) => x > 0 && (i === 0 || x > all[i - 1]!))).toBe(true);
+      } else expect(bothSides(/also after batch/.test(text) ? gaps.slice(k) : gaps.filter((_, i) => i !== k - 1))).toBe(true);
+    }, 600);
+  });
 });

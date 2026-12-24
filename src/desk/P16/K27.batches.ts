@@ -5,7 +5,7 @@ import { AMOUNT_ONLY, agrees, apart, at, eitherWay, follow, inr, num, pickFirm, 
 
 const unitOf = unitsFor('K27');
 
-const JOBS = ['Setting-up and first inspection', 'Cleaning and refilling of the machines', 'Machine setting and test runs'] as const;
+const JOBS = ['setting-up and first inspection', 'cleaning and refilling the machines', 'machine setting and test runs'] as const;
 interface Reason { text: string; who: string; act: string }
 const REASONS: Readonly<Record<'small' | 'large', readonly Reason[]>> = {
   small: [
@@ -39,7 +39,7 @@ function build(rng: Rng): DeskSheet | null {
 
   return {
     prompt: {
-      text: `${job} at ${pickFirm(rng)} is a fixed overhead in the monthly report and is absorbed on units. The figures of ${pickMonth(rng)} are below. ${reason.text}\n\n(a) Work out the expenditure and the volume variance as the report shows them, on units.\n(b) In fact this cost rises and falls with the number of batches. Work out the expenditure variance and the efficiency variance on batches.\n(c) What would a manager conclude from each report? Say which one you would use, whom you would ask, and what you would suggest.`,
+      text: `At ${pickFirm(rng)} the cost of ${job} stands in the monthly report as a fixed overhead and is absorbed on units. The figures of ${pickMonth(rng)} are below. ${reason.text}\n\n(a) Work out the expenditure and the volume variance as the report shows them, on units.\n(b) In fact this cost rises and falls with the number of batches. Work out the expenditure variance and the efficiency variance on batches.\n(c) What would a manager conclude from each report? Say which one you would use, whom you would ask, and what you would suggest.`,
       tables: [{ head: ['Particulars', 'Budget', 'Actual'], rows: [['Units made', num(planned * size), num(units)], ['Batches', String(planned), String(run)], ['Cost', inr(budget), inr(spent)]] }],
     },
     conventions: ['The standard batch size is that of the budget. Efficiency on batches compares the batches that the output should have taken with those that were run.', AMOUNT_ONLY],

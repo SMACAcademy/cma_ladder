@@ -79,7 +79,7 @@ function build(rng: Rng): DeskSheet | null {
           `- **The works manager** should say when the trouble was reported, and why the lot was used to the end. The usage and the hours as such are not a fault of the works.`,
           good
             ? `- **The lot may be bought again.** Even with the lost sales it brought ${inr(real)}. But the works should try a small quantity first, and the gain ends if more than ${num(Math.floor((cheap + waste) / hour))} hours are lost.`
-            : `- **Do not buy it again.** With the lost sales it cost ${inr(-real)}. ${usual > 0 ? `The usual variances show ${inr(usual)} favourable, and would lead the firm to buy more of it.` : 'The usual variances show a loss as well, but a much smaller one.'}`,
+            : `- **Do not buy it again.** With the lost sales it cost ${inr(-real)}. ${usual > 0 ? `The usual variances show ${inr(usual)} favourable, and would lead the firm to buy more of it.` : 'The usual variances show a loss as well, but a smaller one.'}`,
           `- **From now on** judge the buyer on price, usage and lost hours of a lot together, and let the ${g.line} try a sample before a large order.`,
         ].join('\n'),
       },

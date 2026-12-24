@@ -83,7 +83,9 @@ function build(rng: Rng): DeskSheet | null {
           `- **By person.** Give the works manager usage, efficiency and repairs, and show the other ${way(total - works)} apart: revision, buying and rent.`,
           '- **In time.** Seven weeks are too long. Report kilograms and hours each week, when people still remember the cause.',
           '- **By a current standard.** Keep the basic standard of four years ago to compare the years, and judge people by the current one.',
-          '- **Look at repairs with care.** Less money spent on them is good only if the machines do not stop more often later.',
+          fix > 0
+            ? '- **Look at repairs with care.** Less money spent on them is good only if the machines do not stop more often later.'
+            : '- **Look at repairs with care.** More money spent on them may be right, if the machines stop less often later.',
         ].join('\n'),
       },
     ],

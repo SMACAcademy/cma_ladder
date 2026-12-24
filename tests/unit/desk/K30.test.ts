@@ -66,4 +66,8 @@ describe('K30 written units', () => {
       expect(v.a2!).toBeLessThan(v.a1!);
     });
   });
+
+  it('the two units that reject many draws build for every seed', () => {
+    for (const n of [1, 3]) sweep(units[n]!, (s) => expect(units[n]!.verify(s)).toBe(true), 1500);
+  });
 });

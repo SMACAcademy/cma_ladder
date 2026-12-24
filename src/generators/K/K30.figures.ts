@@ -10,7 +10,7 @@ import { salesVariances } from '@/engine/costing/overheadSales';
 import { twoSystems } from '@/engine/strategic/twoSystems';
 import type { Template } from '../api';
 import { COUNT, PERCENT, RUPEES, amounts, count, err, figureTemplate, grab, percents, pickMonth, rupees, sum, val } from '../C/costing.shared';
-import { ABSORPTION, MARGINAL, PROFIT_FLIP, SALES_FLIP, anyKey, chain, pickMaker, side, signOf, signedTemplate, twoMarks, way } from './K27.shared';
+import { ABSORPTION, HOURS_FLIP, MARGINAL, PROFIT_FLIP, SALES_FLIP, anyKey, chain, pickMaker, side, signOf, signedTemplate, twoMarks, way } from './K27.shared';
 
 const STOCK = 'Stock is valued at standard cost. The plan was to sell all that is made, and there was no stock at the start.';
 const plain = (n: number) => `${count(Math.abs(n))} ${side(n)}`;
@@ -62,6 +62,7 @@ const volumeOnOutput = signedTemplate({
   id: 'K30.fixed-overhead-volume-when-sales-differ',
   conceptId: 'c2',
   difficulty: 'easy',
+  flip: HOURS_FLIP,
   build(rng) {
     const rate = rng.step(15, 90, 5);
     const planned = rng.step(1500, 5000, 100);
@@ -72,7 +73,7 @@ const volumeOnOutput = signedTemplate({
     const answer = (made - planned) * rate;
     return {
       text: `${pickMaker(rng)} budgeted to make and sell ${count(planned)} units in ${pickMonth(rng)}, with fixed overheads of ${rupees(planned * rate)}. It made ${count(made)} units and sold ${count(sold)}. Fixed overheads came to ${rupees(actual)}. What is the **fixed overhead volume variance**?`,
-      conventions: ['Absorption costing is used. Fixed overheads are absorbed by the unit.'],
+      conventions: [`Absorption costing is used. Fixed overheads are absorbed by the unit.${sold > made ? ' The units sold beyond the output came from stock.' : ''}`],
       hints: ['Are overheads absorbed when a unit is made, or when it is sold?'],
       working: [
         { title: 'Rate', text: `${rupees(planned * rate)} ÷ ${count(planned)} = ${rupees(rate)} a unit` },
@@ -103,7 +104,9 @@ const whatStays = signedTemplate({
   difficulty: 'easy',
   flip: PROFIT_FLIP,
   build(rng) {
-    const rows = rng.shuffle(Object.entries(LINES).map(([name, stays]) => ({ name, stays, x: signOf(rng) * rng.step(1000, 12_000, 200) })));
+    // The hours saved or lost are the same for variable and for fixed overheads, so both efficiency variances point the same way.
+    const pace = signOf(rng);
+    const rows = rng.shuffle(Object.entries(LINES).map(([name, stays]) => ({ name, stays, x: (name.endsWith('efficiency') ? pace : signOf(rng)) * rng.step(1000, 12_000, 200) })));
     const of = (f: (r: (typeof rows)[number]) => boolean) => sum(rows.filter(f).map((r) => r.x));
     const answer = of((r) => r.stays);
     const all = of(() => true);
@@ -365,7 +368,7 @@ const shareNeeded = figureTemplate({
         { title: 'Units planned', text: `${share}% of ${count(market)} = ${count(units)}` },
         { title: 'Share of the real market', text: `${count(units)} ÷ ${count(now)} = ${needed}%` },
       ],
-      explanation: `In the ${grew ? 'larger' : 'smaller'} market ${needed}% would have been enough for the ${count(units)} units of the plan. There the variances of market size and of market share cancel out.`,
+      explanation: `In the ${grew ? 'larger' : 'smaller'} market ${needed}% was needed for the ${count(units)} units of the plan. There the variances of market size and of market share cancel out.`,
       answer: needed,
       errors: anyKey(rng, [
         err(share, 'Kept the planned share.', 'Then the variance of market share is nil, but not the one of market size.'),

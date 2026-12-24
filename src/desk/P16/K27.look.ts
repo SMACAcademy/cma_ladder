@@ -34,9 +34,10 @@ function buildLook(rng: Rng): DeskSheet | null {
   if (![a.looking, a.leaving, b.looking, b.leaving, again, other].every((x) => isWhole(x)) || gainA < 1000 || Math.abs(gainB) < 500 || Math.abs(gainA - gainB) < 1000 || Math.abs(again) < 300 || Math.abs(again - gainB) < 500) return null;
   const best = gainA > gainB ? p.a : p.b;
   const second = gainB > 0 ? (gainA > gainB ? p.b : p.a) : null;
+  const [aName, bName] = [p.a.toLowerCase(), p.b.toLowerCase()];
   const bestAgain = Math.max(again, gainB) <= 0 ? null : again > gainB ? p.a : p.b;
   const found100 = `${toDecimals(B.chance * found, 2).replace(/\.?0+$/, '')}%`;
-  const changed = bestAgain === best ? `The advice stays the same: ${best}.` : bestAgain === null ? 'Then neither look pays, and both variances are only watched.' : `Then ${bestAgain} comes first.`;
+  const changed = bestAgain === best ? `The advice stays the same: ${best.toLowerCase()}.` : bestAgain === null ? 'Then neither look pays, and both variances are only watched.' : `Then ${bestAgain.toLowerCase()} comes first.`;
 
   return {
     prompt: {
@@ -90,10 +91,18 @@ function buildLook(rng: Rng): DeskSheet | null {
       {
         text: [
           '**(d) Advice**',
-          `- Look into **${best}**. It has the higher expected saving, ${inr(Math.max(gainA, gainB))}. ${second ? `${second} comes second with ${inr(Math.min(gainA, gainB))}.` : `${p.b} is left alone and watched.`}`,
-          `- The loss behind the ${p.b.toLowerCase()} variance is the larger one, but a fault is less likely there, and the look may miss it. The size of the loss does not decide by itself.`,
-          `- With a chance of ${other}%, a look into ${p.a.toLowerCase()} would be expected to ${again > 0 ? 'save' : 'cost'} ${other}% × ${inr(savingA)} − ${inr(A.look)}, that is ${inr(Math.abs(again))}${again > 0 ? '' : ' net'}. ${changed}`,
-          `- ${bestAgain === best ? 'So the choice does not hang on the exact chance.' : 'So the choice hangs on the chance, and the records of past cases should be checked first.'}`,
+          `- Look into **${best.toLowerCase()}**. It has the higher expected saving, ${inr(Math.max(gainA, gainB))}. ${second ? `${second} comes second with ${inr(Math.min(gainA, gainB))}.` : `${p.b} is left alone and watched.`}`,
+          best === p.a
+            ? `- The loss behind the ${bName} variance is the larger one, but a fault is less likely there, and the look may miss it. The size of the loss does not decide by itself.`
+            : `- A fault is less likely behind the ${bName} variance, and the look may miss it. But the loss that it can prevent is so much larger that this look saves more all the same.`,
+          again > 0
+            ? `- With a chance of ${other}%, a look into ${aName} would be expected to save ${other}% × ${inr(savingA)} − ${inr(A.look)} = ${inr(again)}. ${changed}`
+            : `- With a chance of ${other}%, a look into ${aName} would be expected to save only ${other}% × ${inr(savingA)} = ${inr((other * savingA) / 100)}. This is ${inr(-again)} less than the ${inr(A.look)} that it costs. ${changed}`,
+          bestAgain !== best
+            ? '- So the choice hangs on the chance, and the records of past cases should be checked first.'
+            : best === p.a
+              ? '- So the choice stands, even if the chance has been put at twice its true size.'
+              : `- A lower chance behind the ${aName} variance cannot change a choice for ${bName}. Only a higher one could.`,
         ].join('\n'),
       },
     ],
@@ -103,7 +112,7 @@ function buildLook(rng: Rng): DeskSheet | null {
       step(1, `Break-even chance of ${even}%, with the cost of the repair taken off the loss`),
       step(1, `${p.b}: the case of a fault that is missed taken in`),
       step(1, `${p.b}: ${inr(lookB)} against ${inr(leaveB)}`),
-      step(1, `Advice to look into ${best} first, from the expected savings`),
+      step(1, `Advice to look into ${best.toLowerCase()} first, from the expected savings`),
       step(1, `The test with a chance of ${other}%, and what it means for the advice`),
       step(0.5, 'A remark on how sure the chances or the losses are'),
     ],
@@ -123,7 +132,7 @@ function verifyLook(s: DeskSheet): boolean {
   // Net saving = chance of finding the fault × what that saves, less the look.
   const [gainA, gainB] = [a * (xa - ra) - la, b * found * (xb - rb) - lb];
   const right = gainA > gainB ? s.prompt.tables?.[0]?.head[1] : s.prompt.tables?.[0]?.head[2];
-  return s.answer.some((p) => p.text.includes(`Look into **${right}**`)) && agrees(s, {
+  return s.answer.some((p) => p.text.includes(`Look into **${right?.toLowerCase()}**`)) && agrees(s, {
     lookA: Math.round(la + a * ra), gainA: Math.round(gainA), even: Math.round((100 * la) / (xa - ra)), lookB: Math.round(b * xb - gainB), gainB: Math.round(Math.abs(gainB)),
   });
 }
@@ -141,16 +150,21 @@ const NOTES: Readonly<Record<Kind, (k: number) => string>> = {
 
 function buildLimits(rng: Rng): DeskSheet | null {
   const kind = rng.pick(KINDS);
-  const [mean, dev, wage] = [rng.step(50, 90, 5), rng.int(3, 5), rng.step(60, 120, 10)];
-  const k = rng.int(4, 9);
+  const [mean, spread, wage] = [rng.step(50, 90, 5), rng.int(3, 5), rng.step(60, 120, 10)];
+  // With 3 hours two of the drifting batches would take the same time, and the answer says that all of them rise.
+  const dev = kind === 'drift' ? Math.max(4, spread) : spread;
+  const k = rng.int(4, 7);
   const small = () => eitherWay(rng, [0, 1, 2, dev - 1]);
   const gaps =
     kind === 'drift'
-      ? [-1, 2, -2, eitherWay(rng, [0, 1]), 1, 2, dev - 1, dev, dev + 1, 2 * dev - 1].map((x, i) => (i < 4 ? x : Math.min(x, 2 * dev - 1)))
+      ? [-1, 2, -2, 0 - Math.abs(eitherWay(rng, [0, 1])), 1, 2, dev - 1, dev, dev + 1, 2 * dev - 1].map((x, i) => (i < 4 ? x : Math.min(x, 2 * dev - 1)))
       : Array.from({ length: 10 }, (_, i) => (i === k - 1 ? (kind === 'jump' ? 1 : -1) * (3 * dev + rng.int(1, 4)) : small()));
   // Outside a drift, no long run on one side.
   const runs = gaps.join(',').split(/,?(?:-\d+|0),?/).concat(gaps.map((x) => -x).join(',').split(/,?(?:-\d+|0),?/));
   if (kind !== 'drift' && runs.some((r) => r.split(',').filter(Boolean).length > 4)) return null;
+  // The answer says that the other batches lie on both sides of the average, and after a jump also the later ones.
+  const others = kind === 'jump' ? gaps.slice(k) : gaps.filter((_, i) => i !== k - 1);
+  if (kind !== 'drift' && !(others.some((x) => x > 0) && others.some((x) => x < 0))) return null;
   const hours = gaps.map((x) => mean + x);
   const [warn, act] = [controlLimits(mean, dev, 2), controlLimits(mean, dev, 3)];
   const total = add(hours);

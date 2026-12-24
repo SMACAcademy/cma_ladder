@@ -72,4 +72,37 @@ describe('K28 written units', () => {
     expect(deskSheet(unit(1), 11).checkpoints.find((c) => c.id === 'workPrice')!.fromOwn!({ planPrice: 3 * 6850 })).toBe(61_650 - 20_550);
     expect(deskSheet(unit(3), 11).checkpoints.find((c) => c.id === 'buyer')!.fromOwn!({ total: 143_100, planning: 100_000 })).toBe(43_100);
   });
+
+  it('a month against two standards: each cause fits the direction, and the answer names only what the case names', () => {
+    const seen = new Set<string>();
+    sweep(unit(1), (s) => {
+      const text = s.answer.at(-1)!.text;
+      const [, way, paid] = /The other ₹ [\d,]+ (adverse|favourable) is the firm’s own doing: it paid (less|more) than/.exec(text)!;
+      expect(paid).toBe(way === 'favourable' ? 'less' : 'more');
+      expect(/overtime|higher-paid/.test(text)).toBe(way === 'adverse');
+      const cause = /comes from (?:the )(?:new )?(.+?) \(₹ [\d,]+ (adverse|favourable)\)/.exec(text)!;
+      const word = { 'demand of the city': 'the city now asks', 'health rule': 'new health rule', 'safety rule': 'new safety rule', design: 'new design', frame: 'the frame was redesigned', lid: 'the lid was redesigned' }[cause[1]!];
+      expect(s.prompt.text).toContain(word);
+      // A rule asks for more material, and a redesign saves some.
+      expect(cause[2]).toBe(/demand|rule/.test(cause[1]!) ? 'adverse' : 'favourable');
+      expect(s.prompt.text).toContain('expected to last');
+      seen.add(`${way} ${cause[1]}`);
+    });
+    expect(seen.size).toBeGreaterThan(8);
+  });
+
+  it('the season: “but” and “although” fit what the market did', () => {
+    sweep(unit(2), (s) => {
+      const [, sales, word, now, plan] = /Sales were (above|below) the budget, (but|although) the market came to (?:only )?([\d,]+) units in place of ([\d,]+)\./.exec(s.answer.at(-1)!.text)!;
+      const grew = Number(now!.replace(/,/g, '')) > Number(plan!.replace(/,/g, ''));
+      expect(word).toBe((sales === 'above') === grew ? 'but' : 'although');
+    }, 600);
+  });
+
+  it('three requests: a rule is named in every case, and the works did use more than the revised standard', () => {
+    sweep(unit(4), (s) => {
+      expect(s.prompt.text).toMatch(/A new (safety |electrical |health )?rule/);
+      expect(s.answer.at(-1)!.text).toMatch(/Usage: [^=]+= ₹ [\d,]+ adverse\./);
+    }, 600);
+  });
 });

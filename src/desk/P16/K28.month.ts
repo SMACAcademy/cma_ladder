@@ -7,10 +7,10 @@ import { AMOUNT_ONLY, agrees, apart, eitherWay, grab, inr, num, nums, pickFirm, 
 const unitOf = unitsFor('K28');
 
 const GOODS = [
-  { goods: 'garden benches', one: 'bench', material: 'timber', more: 'a new safety rule asks for wider legs', less: 'a new design does without the lower bar' },
-  { goods: 'market stalls', one: 'stall', material: 'steel tube', more: 'the city now asks for a stronger frame', less: 'the frame was redesigned and is lighter' },
-  { goods: 'water tanks', one: 'tank', material: 'plastic', more: 'a new health rule asks for a thicker wall', less: 'the lid was redesigned and is thinner' },
-  { goods: 'shop signs', one: 'sign', material: 'sheet metal', more: 'the city now asks for a stronger back plate', less: 'the new design has a smaller border' },
+  { goods: 'garden benches', one: 'bench', material: 'timber', more: 'a new safety rule asks for wider legs', less: 'a new design does without the lower bar', rule: 'the safety rule', change: 'the new design' },
+  { goods: 'market stalls', one: 'stall', material: 'steel tube', more: 'the city now asks for a stronger frame', less: 'the frame was redesigned and is lighter', rule: 'the demand of the city', change: 'the new frame' },
+  { goods: 'water tanks', one: 'tank', material: 'plastic', more: 'a new health rule asks for a thicker wall', less: 'the lid was redesigned and is thinner', rule: 'the health rule', change: 'the new lid' },
+  { goods: 'shop signs', one: 'sign', material: 'sheet metal', more: 'the city now asks for a stronger back plate', less: 'the new design has a smaller border', rule: 'the demand of the city', change: 'the new design' },
 ] as const;
 
 function build(rng: Rng): DeskSheet | null {
@@ -32,11 +32,13 @@ function build(rng: Rng): DeskSheet | null {
   const total = planning + operating;
   if (!apart(m.price.total, m.usage.total, m.price.planning, m.price.operating, m.usage.planning, m.usage.operating, l.price.operating, l.price.total, l.usage.operating, work, planning, operating, total)) return null;
   const up = fairPrice > price;
+  // What changed the quantity, named as the case names it.
+  const cause = fairKg > kg ? g.rule : g.change;
   const usualPrice = m.price.total;
 
   return {
     prompt: {
-      text: `${pickFirm(rng)} makes ${g.goods}. In ${pickMonth(rng)} it made ${num(made)}. After the month the controller found that the standards were out of date. The market price of ${g.material} had ${up ? 'risen' : 'fallen'} for every buyer. As ${fairKg > kg ? g.more : g.less}, a ${g.one} needs another quantity. A wage agreement for the whole trade had raised the hourly rate. The time for a ${g.one} is still right.\n\n(a) Work out the usual price, usage, rate and efficiency variances against the original standard.\n(b) Split each of them into a planning and an operating part.\n(c) Whom would you ask about which part? Say what the usual variances alone would have made the managers believe, and what should be done next.`,
+      text: `${pickFirm(rng)} makes ${g.goods}. In ${pickMonth(rng)} it made ${num(made)}. After the month the controller found that the standards were out of date. The market price of ${g.material} had ${up ? 'risen' : 'fallen'} for every buyer. As ${fairKg > kg ? g.more : g.less}, a ${g.one} needs another quantity. A wage agreement for the whole trade had raised the hourly rate. The time for a ${g.one} is still right. All three changes are expected to last.\n\n(a) Work out the usual price, usage, rate and efficiency variances against the original standard.\n(b) Split each of them into a planning and an operating part.\n(c) Whom would you ask about which part? Say what the usual variances alone would have made the managers believe, and what should be done next.`,
       tables: [
         {
           head: ['Particulars', `Original standard for a ${g.one}`, `Revised standard for a ${g.one}`, 'Actual for the month'],
@@ -74,10 +76,10 @@ function build(rng: Rng): DeskSheet | null {
         text: [
           '**(c) Whom to ask, and what to do**',
           `- **Buyer.** The usual price variance is ${way(m.price.total)}. Against the market, the buying was ${m.price.operating > 0 ? 'good' : 'poor'}: ${way(m.price.operating)}. ${Math.sign(m.price.total) !== Math.sign(m.price.operating) ? 'The usual figure would have told the opposite.' : 'The usual figure has the same direction, but not the right size.'}`,
-          `- **Works manager.** ${way(m.usage.operating)} for usage and ${way(l.usage.operating)} for efficiency. The change of design (${way(m.usage.planning)}) is not a matter of care in the works.`,
-          `- **Whoever sets the pay.** The agreement explains ${way(l.price.planning)}. The other ${way(l.price.operating)} is the firm’s own doing, through overtime or the grades that were used, for example.`,
-          `- **Planners.** ${way(planning)} in all. Ask whether the new rule, the design or the agreement was known when the plan was made. If so, that part could have been avoided.`,
-          `- **Next.** All three changes will last, so put ${fairKg} kg, ${inr(fairPrice)} and ${inr(fairWage)} into the standard now. If not, the same planning variances come back every month.`,
+          `- **Works manager.** ${way(m.usage.operating)} for usage and ${way(l.usage.operating)} for efficiency. The part that comes from ${cause} (${way(m.usage.planning)}) is not a matter of care in the works.`,
+          `- **Whoever sets the pay.** The agreement explains ${way(l.price.planning)}. The other ${way(l.price.operating)} is the firm’s own doing: it paid ${l.price.operating > 0 ? 'less than the agreed rate on average, for example because lower-paid grades did more of the work' : 'more than the agreed rate on average, for example for overtime or because higher-paid grades did more of the work'}.`,
+          `- **Planners.** ${way(planning)} in all. Ask whether ${cause}, the new market price or the wage agreement could be seen coming when the plan was made. If so, that part belonged in the plan from the start.`,
+          `- **Next.** All three changes are expected to last, so put ${fairKg} kg, ${inr(fairPrice)} and ${inr(fairWage)} into the standard now. If not, the same planning variances come back every month.`,
         ].join('\n'),
       },
     ],

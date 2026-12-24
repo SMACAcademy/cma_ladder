@@ -8,11 +8,11 @@ const unitOf = unitsFor('K28');
 const CASES = [
   {
     goods: 'helmets', one: 'helmet', material: 'plastic', measure: 'kg',
-    event: 'A new safety law asks for a thicker shell', plan: 'The standard leaves out the plastic that is cut off at the rim. It has always been lost, and the test sheets show it', spoil: 'The press was not cleaned for weeks, and spoiled', short: 'the press that was not cleaned',
+    event: 'A new safety rule asks for a thicker shell', plan: 'The standard leaves out the plastic that is cut off at the rim. It has always been lost, and the test sheets show it', spoil: 'The press was not cleaned for weeks, and spoiled', short: 'the press that was not cleaned',
   },
   {
     goods: 'school bags', one: 'bag', material: 'cloth', measure: 'metres',
-    event: 'The schools now ask for a padded back', plan: 'The standard leaves out the seams. They have always been needed, and the drawings show them', spoil: 'Rolls lay in the yard in the rain, since the gate of the shed was left open. That spoiled', short: 'the rolls that were left in the rain',
+    event: 'A new rule of the school board asks for a padded back', plan: 'The standard leaves out the seams. They have always been needed, and the drawings show them', spoil: 'Rolls lay in the yard in the rain, since the gate of the shed was left open. That spoiled', short: 'the rolls that were left in the rain',
   },
   {
     goods: 'table lamps', one: 'lamp', material: 'brass', measure: 'kg',
@@ -42,7 +42,7 @@ function build(rng: Rng): DeskSheet | null {
   const total = allowed * price - used * paid;
   const operating = total - planning;
   const waste = -spoiled * price;
-  if (!apart(event, plan, market, planning, total, operating, operating - waste) || total > -2000 || paid === price) return null;
+  if (!apart(event, plan, market, planning, total, operating, operating - waste) || total > -2000 || paid === price || used <= fair) return null;
   const asked = event + plan + waste;
   const claims = rng.shuffle(['event', 'plan', 'spoil'] as const);
   const text = {

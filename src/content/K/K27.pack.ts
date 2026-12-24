@@ -229,9 +229,9 @@ const written: WrittenQuestion[] = [
   {
     conceptId: 'c2',
     difficulty: 'medium',
-    text: 'A gang had one skilled worker fewer and two helpers more than the standard. Its mix variance is ₹ 6,000 adverse and its yield variance ₹ 9,000 favourable. The foreman is told to go back to the standard gang, “since the mix was wrong”. Is that good advice?',
+    text: 'A gang had one skilled worker more and one helper fewer than the standard. Its mix variance is ₹ 6,000 adverse and its yield variance ₹ 9,000 favourable. The foreman is told to go back to the standard gang, “since the mix was wrong”. Is that good advice?',
     hints: ['What did the choice of the gang do in all?'],
-    working: 'The larger gang cost more an hour, but it finished sooner: 9,000 − 6,000 = ₹ 3,000 favourable.',
+    working: 'The dearer gang cost more an hour, but it finished sooner: 9,000 − 6,000 = ₹ 3,000 favourable.',
     explanation: 'No. The gang saved ₹ 3,000 in all. If it does so again, the standard gang is what should be changed.',
     choices: [
       ['Yes, as an adverse mix variance has to be avoided', 'Judged one half of the decision.', 'The dearer gang needed fewer hours, and these are worth more.', 'key'],

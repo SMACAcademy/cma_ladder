@@ -22,7 +22,7 @@ const whichPoint = classifyTemplate<Point>({
     item('The power bill of a steel plant is ₹ 14,00,000 over the allowance in a single month. The meter was checked, and the tariff is unchanged.', 'size', 'control', 'One such month is reason enough.'),
     item('A press shop is 1% over its standard labour cost of ₹ 40,000 for the month.', 'size', 'linked', 'The sum is ₹ 400.'),
     item('Scrap has been 0.4%, 0.7%, 1.1% and 1.6% above the standard in four months. Each figure is within the limit of 2%.', 'trend', 'size', 'Every month is worse than the one before, although none is beyond the limit.'),
-    item('The efficiency variance has been ₹ 5,000 adverse in each of eight months, on the same output.', 'trend', 'figures', 'The same sum every time points to a standard that is not right for the work.'),
+    item('The efficiency variance has been ₹ 5,000 adverse in each of eight months, on the same output. The records have been checked.', 'trend', 'size', 'One such month could be chance. Eight in a row point to a lasting cause.'),
     item('The hours of a machine lie just inside the limits, but for nine days in a row they have been above the average.', 'trend', 'size', 'Chance would put some of the days below the average.'),
     item('The world price of tin rose by 20% overnight. Every buyer in the country pays the same.', 'control', 'size', 'A look cannot change the price. The standard has to be changed.'),
     item('The board agreed on higher pay for all staff, and the rate variance of every department became adverse.', 'control', 'linked', 'A department cannot undo a decision of the board.'),

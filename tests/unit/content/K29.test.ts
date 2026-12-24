@@ -100,4 +100,16 @@ describe('K29 controllable variances and relevant cost: templates', () => {
     }
     expect(seen.size).toBeGreaterThan(1);
   });
+
+  it('the reason for the current standard fits its direction', () => {
+    const seen = new Set<string>();
+    for (let seed = 1; seed <= 200; seed++) {
+      const q = build<McqQuestion>(templates, 'K29.revision-variance', seed);
+      const [basic = NaN, current = NaN] = rs(q);
+      const reason = /pay agreement|duty on its material was cut/.exec(q.prompt.text)![0];
+      expect(reason === 'pay agreement').toBe(current > basic);
+      seen.add(reason);
+    }
+    expect(seen.size).toBe(2);
+  });
 });
