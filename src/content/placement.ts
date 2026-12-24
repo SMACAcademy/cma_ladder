@@ -413,4 +413,87 @@ export const PLACEMENT: Partial<Record<PaperId, Record<number, readonly PlannedT
       ['C52', 'Decision trees'],
     ],
   },
+  P16: {
+    1: [
+      ['K01', 'Strategic cost management across the value chain'],
+      ['K02', 'Cost control and cost reduction'],
+      ['K03', 'Value chain analysis and value engineering'],
+      ['K04', 'Re-engineering and supply chain management'],
+    ],
+    2: [
+      ['K05', 'Quality in a competitive market, and total quality management'],
+      ['K06', 'Cost of quality'],
+      ['K07', 'Lean accounting'],
+      ['K08', 'Six Sigma'],
+    ],
+    3: [
+      ['K09', 'Relevant costs'],
+      ['K10', 'Make or buy, outsourcing and special orders'],
+      ['K11', 'Shut down, sell or process further, and product mix'],
+      ['K12', 'Pricing decisions'],
+      ['K13', 'Pricing strategies'],
+      ['K14', 'Transfer pricing: methods and the general rule'],
+      ['K15', 'Transfer pricing: capacity, conflicts and goals of the group'],
+      ['K16', 'Target costing'],
+      ['K17', 'Product life cycle costing'],
+      ['K18', 'Asset life cycle costing'],
+      ['K19', 'Decisions with probabilities'],
+      ['K20', 'Decision trees and the value of information'],
+    ],
+    4: [
+      ['K21', 'Activity based costing and management'],
+      ['K22', 'Activity based budgeting, customers and responsibility'],
+      ['K23', 'Just in time and its measures'],
+      ['K24', 'Throughput accounting'],
+      ['K25', 'Backflush accounting'],
+      ['K26', 'Benchmarking'],
+    ],
+    5: [
+      ['K27', 'Cost variances in depth, and their investigation'],
+      ['K28', 'Planning and operating variances'],
+      ['K29', 'Controllable variances, and the relevant cost approach'],
+      ['K30', 'Sales and profit variances in marginal and absorption costing'],
+      ['K31', 'Activity ratios, budgets and profit planning'],
+      ['K32', 'Reconciling actual, standard and budgeted profit'],
+      ['K33', 'Uniform costing and inter-firm comparison'],
+    ],
+    6: [
+      ['N01', 'Linear programming: models and the graph'],
+      ['N02', 'The simplex method and special cases'],
+      ['N03', 'Duality and sensitivity'],
+    ],
+    7: [
+      ['N04', 'Transportation: from the first plan to the best'],
+      ['N05', 'Transportation: special cases'],
+    ],
+    8: [
+      ['N06', 'Assignment and the travelling salesman'],
+    ],
+    9: [
+      ['N07', 'Games with a saddle point, and dominance'],
+      ['N08', 'Games with mixed strategies'],
+    ],
+    10: [
+      ['N09', 'Simulation'],
+    ],
+    11: [
+      ['N10', 'Networks and the critical path'],
+      ['N11', 'PERT and the chance of finishing in time'],
+      ['N12', 'Crashing a project'],
+    ],
+    12: [
+      ['N13', 'The learning curve'],
+    ],
+    13: [
+      ['N14', 'Maxima and minima for a firm'],
+      ['N15', 'Optimising within a limit'],
+    ],
+    14: [
+      ['N16', 'Business forecasting and time series'],
+      ['N17', 'Regression and other forecasting models'],
+    ],
+    15: [
+      ['N18', 'Tools for data analytics'],
+    ],
+  },
 };
