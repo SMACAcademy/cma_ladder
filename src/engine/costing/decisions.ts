@@ -68,3 +68,11 @@ export function stockPayoff(p: { price: number; cost: number; salvage?: number; 
   const sold = Math.min(p.stock, p.demand);
   return sold * p.price + (p.stock - sold) * (p.salvage ?? 0) - p.stock * p.cost;
 }
+
+/** Expected value of one row of outcomes, and how far they spread around it. `variation` is the standard deviation as a percentage of the mean. */
+export function spread(values: readonly number[], p: readonly number[]): { mean: number; variance: number; deviation: number; variation: number } {
+  const mean = expected([values], p)[0] as number;
+  const variance = values.reduce((a, x, i) => a + (p[i] as number) * (x - mean) ** 2, 0);
+  const deviation = Math.sqrt(variance);
+  return { mean, variance, deviation, variation: (100 * deviation) / mean };
+}
