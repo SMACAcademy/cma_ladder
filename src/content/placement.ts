@@ -248,6 +248,7 @@ export const PLACEMENT: Partial<Record<PaperId, Record<number, readonly PlannedT
       ['T05', 'Aggregate planning'],
       ['T06', 'Material requirements and manufacturing resource planning'],
       ['T07', 'Economic batch quantity'],
+      ['T30', 'Stock when demand varies'],
     ],
     3: [
       ['T08', 'Product design, product life cycle and design thinking'],
