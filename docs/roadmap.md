@@ -24,7 +24,7 @@ Order of work, not promised dates. A box is ticked when the work is on `main` an
 - [x] Paper 12 Management Accounting: 24 topics, each with written questions for the Answer Desk
 - [x] Paper 6 Financial Accounting: 36 topics, each with written questions for the Answer Desk
 - [x] Paper 11 Financial Management and Business Data Analytics: 40 topics, each with written questions for the Answer Desk
-- [x] Mock for an Intermediate paper: 15 multiple-choice questions, then five of seven written questions, in three hours
+- [x] Mock for an Intermediate or Final paper: 15 multiple-choice questions, then five of seven written questions, in three hours
 
 ## Phase 4: Intermediate complete
 - [x] Paper 10 Corporate Accounting and Auditing: 46 topics, each with written questions for the Answer Desk
@@ -32,7 +32,8 @@ Order of work, not promised dates. A box is ticked when the work is on `main` an
 - [ ] Papers 5 and 7, after the institute's June 2027 circular
 
 ## Phase 5: Final
-- [ ] Papers 16, 14, 18, 17, then 13, 15, 19
+- [x] Paper 16 Strategic Cost Management: 51 topics, each with written questions for the Answer Desk
+- [ ] Papers 14, 18, 17, then 13, 15, 19
 - [ ] Electives 20A, 20B, 20C
 
 ## Every term

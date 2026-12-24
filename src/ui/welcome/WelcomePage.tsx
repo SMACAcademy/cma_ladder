@@ -58,7 +58,7 @@ export function WelcomePage({ stats }: { stats: LandingStats }) {
             <p className={s.lede}>
               A clear path from registration to membership, with short lessons, fresh questions on every attempt and
               mocks in the exam pattern. Foundation is ready, and so are six Intermediate papers: 6, Financial Accounting;
-              8, Cost Accounting; 9, Operations Management and Strategic Management; 10, Corporate Accounting and Auditing; 11, Financial Management and Business Data Analytics; and 12, Management Accounting. The other papers are being written. Free, no sign-in, and it works offline.
+              8, Cost Accounting; 9, Operations Management and Strategic Management; 10, Corporate Accounting and Auditing; 11, Financial Management and Business Data Analytics; and 12, Management Accounting. The first Final paper is ready too: 16, Strategic Cost Management. The other papers are being written. Free, no sign-in, and it works offline.
             </p>
             <div className={s.ctas}>
               <EntryLink className={s.primary} firstVisit="Start climbing" />
@@ -147,7 +147,7 @@ export function WelcomePage({ stats }: { stats: LandingStats }) {
           <ol className={s.steps}>
             <Step n="01" title="Learn" text="A short lesson with a worked example, then a quick check that it stuck." />
             <Step n="02" title="Practise" text="Climb the levels. Every question is generated afresh, so you cannot learn the answers by heart." />
-            <Step n="03" title="Rehearse" text="Mocks in the exam pattern, on the real clock: choices for Foundation, choices and written answers for Intermediate." />
+            <Step n="03" title="Rehearse" text="Mocks in the exam pattern, on the real clock: choices for Foundation, choices and written answers for Intermediate and Final." />
             <Step n="04" title="Review" text="Mistakes come back until they stick, and a quick sheet sums up each topic for the last days." />
           </ol>
         </section>

@@ -8,7 +8,8 @@ in the law will not reach them unless someone looks. This list covers these topi
   A59 to A64 (accounting standards);
 - Paper 9: T22 (ISO standards), T23 (project software) and S17 (advertising);
 - Paper 10: A65 to A88 (company accounts, banks, insurers, electricity, accounting standards) and U02 to U22 (auditing);
-- Paper 11: F01, F04 to F08, F14, F15, F18, F24, F27, F28 and F31 (finance), D02 and D09 (data).
+- Paper 11: F01, F04 to F08, F14, F15, F18, F24, F27, F28 and F31 (finance), D02 and D09 (data);
+- Paper 16: K05 (ISO 9000), K26 and K33 (competition law) and N18 (programs for data).
 
 Look again:
 

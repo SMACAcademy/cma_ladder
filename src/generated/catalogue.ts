@@ -1447,9 +1447,264 @@ export const catalogue: Record<string, CatalogueEntry> = {
     templates: () => import('./topics/C52'),
     desk: () => import('./topics/C52.desk'),
   },
+  K01: {
+    pack: () => import('./topics/K01'),
+    templates: () => import('./topics/K01'),
+    desk: () => import('./topics/K01.desk'),
+  },
+  K02: {
+    pack: () => import('./topics/K02'),
+    templates: () => import('./topics/K02'),
+    desk: () => import('./topics/K02.desk'),
+  },
+  K03: {
+    pack: () => import('./topics/K03'),
+    templates: () => import('./topics/K03'),
+    desk: () => import('./topics/K03.desk'),
+  },
+  K04: {
+    pack: () => import('./topics/K04'),
+    templates: () => import('./topics/K04'),
+    desk: () => import('./topics/K04.desk'),
+  },
+  K05: {
+    pack: () => import('./topics/K05'),
+    templates: () => import('./topics/K05'),
+    desk: () => import('./topics/K05.desk'),
+  },
+  K06: {
+    pack: () => import('./topics/K06'),
+    templates: () => import('./topics/K06'),
+    desk: () => import('./topics/K06.desk'),
+  },
+  K07: {
+    pack: () => import('./topics/K07'),
+    templates: () => import('./topics/K07'),
+    desk: () => import('./topics/K07.desk'),
+  },
+  K08: {
+    pack: () => import('./topics/K08'),
+    templates: () => import('./topics/K08'),
+    desk: () => import('./topics/K08.desk'),
+  },
+  K09: {
+    pack: () => import('./topics/K09'),
+    templates: () => import('./topics/K09'),
+    desk: () => import('./topics/K09.desk'),
+  },
+  K10: {
+    pack: () => import('./topics/K10'),
+    templates: () => import('./topics/K10'),
+    desk: () => import('./topics/K10.desk'),
+  },
+  K11: {
+    pack: () => import('./topics/K11'),
+    templates: () => import('./topics/K11'),
+    desk: () => import('./topics/K11.desk'),
+  },
+  K12: {
+    pack: () => import('./topics/K12'),
+    templates: () => import('./topics/K12'),
+    desk: () => import('./topics/K12.desk'),
+  },
+  K13: {
+    pack: () => import('./topics/K13'),
+    templates: () => import('./topics/K13'),
+    desk: () => import('./topics/K13.desk'),
+  },
+  K14: {
+    pack: () => import('./topics/K14'),
+    templates: () => import('./topics/K14'),
+    desk: () => import('./topics/K14.desk'),
+  },
+  K15: {
+    pack: () => import('./topics/K15'),
+    templates: () => import('./topics/K15'),
+    desk: () => import('./topics/K15.desk'),
+  },
+  K16: {
+    pack: () => import('./topics/K16'),
+    templates: () => import('./topics/K16'),
+    desk: () => import('./topics/K16.desk'),
+  },
+  K17: {
+    pack: () => import('./topics/K17'),
+    templates: () => import('./topics/K17'),
+    desk: () => import('./topics/K17.desk'),
+  },
+  K18: {
+    pack: () => import('./topics/K18'),
+    templates: () => import('./topics/K18'),
+    desk: () => import('./topics/K18.desk'),
+  },
+  K19: {
+    pack: () => import('./topics/K19'),
+    templates: () => import('./topics/K19'),
+    desk: () => import('./topics/K19.desk'),
+  },
+  K20: {
+    pack: () => import('./topics/K20'),
+    templates: () => import('./topics/K20'),
+    desk: () => import('./topics/K20.desk'),
+  },
+  K21: {
+    pack: () => import('./topics/K21'),
+    templates: () => import('./topics/K21'),
+    desk: () => import('./topics/K21.desk'),
+  },
+  K22: {
+    pack: () => import('./topics/K22'),
+    templates: () => import('./topics/K22'),
+    desk: () => import('./topics/K22.desk'),
+  },
+  K23: {
+    pack: () => import('./topics/K23'),
+    templates: () => import('./topics/K23'),
+    desk: () => import('./topics/K23.desk'),
+  },
+  K24: {
+    pack: () => import('./topics/K24'),
+    templates: () => import('./topics/K24'),
+    desk: () => import('./topics/K24.desk'),
+  },
+  K25: {
+    pack: () => import('./topics/K25'),
+    templates: () => import('./topics/K25'),
+    desk: () => import('./topics/K25.desk'),
+  },
+  K26: {
+    pack: () => import('./topics/K26'),
+    templates: () => import('./topics/K26'),
+    desk: () => import('./topics/K26.desk'),
+  },
+  K27: {
+    pack: () => import('./topics/K27'),
+    templates: () => import('./topics/K27'),
+    desk: () => import('./topics/K27.desk'),
+  },
+  K28: {
+    pack: () => import('./topics/K28'),
+    templates: () => import('./topics/K28'),
+    desk: () => import('./topics/K28.desk'),
+  },
+  K29: {
+    pack: () => import('./topics/K29'),
+    templates: () => import('./topics/K29'),
+    desk: () => import('./topics/K29.desk'),
+  },
+  K30: {
+    pack: () => import('./topics/K30'),
+    templates: () => import('./topics/K30'),
+    desk: () => import('./topics/K30.desk'),
+  },
+  K31: {
+    pack: () => import('./topics/K31'),
+    templates: () => import('./topics/K31'),
+    desk: () => import('./topics/K31.desk'),
+  },
+  K32: {
+    pack: () => import('./topics/K32'),
+    templates: () => import('./topics/K32'),
+    desk: () => import('./topics/K32.desk'),
+  },
+  K33: {
+    pack: () => import('./topics/K33'),
+    templates: () => import('./topics/K33'),
+    desk: () => import('./topics/K33.desk'),
+  },
+  N01: {
+    pack: () => import('./topics/N01'),
+    templates: () => import('./topics/N01'),
+    desk: () => import('./topics/N01.desk'),
+  },
+  N02: {
+    pack: () => import('./topics/N02'),
+    templates: () => import('./topics/N02'),
+    desk: () => import('./topics/N02.desk'),
+  },
+  N03: {
+    pack: () => import('./topics/N03'),
+    templates: () => import('./topics/N03'),
+    desk: () => import('./topics/N03.desk'),
+  },
+  N04: {
+    pack: () => import('./topics/N04'),
+    templates: () => import('./topics/N04'),
+    desk: () => import('./topics/N04.desk'),
+  },
+  N05: {
+    pack: () => import('./topics/N05'),
+    templates: () => import('./topics/N05'),
+    desk: () => import('./topics/N05.desk'),
+  },
+  N06: {
+    pack: () => import('./topics/N06'),
+    templates: () => import('./topics/N06'),
+    desk: () => import('./topics/N06.desk'),
+  },
+  N07: {
+    pack: () => import('./topics/N07'),
+    templates: () => import('./topics/N07'),
+    desk: () => import('./topics/N07.desk'),
+  },
+  N08: {
+    pack: () => import('./topics/N08'),
+    templates: () => import('./topics/N08'),
+    desk: () => import('./topics/N08.desk'),
+  },
+  N09: {
+    pack: () => import('./topics/N09'),
+    templates: () => import('./topics/N09'),
+    desk: () => import('./topics/N09.desk'),
+  },
+  N10: {
+    pack: () => import('./topics/N10'),
+    templates: () => import('./topics/N10'),
+    desk: () => import('./topics/N10.desk'),
+  },
+  N11: {
+    pack: () => import('./topics/N11'),
+    templates: () => import('./topics/N11'),
+    desk: () => import('./topics/N11.desk'),
+  },
+  N12: {
+    pack: () => import('./topics/N12'),
+    templates: () => import('./topics/N12'),
+    desk: () => import('./topics/N12.desk'),
+  },
+  N13: {
+    pack: () => import('./topics/N13'),
+    templates: () => import('./topics/N13'),
+    desk: () => import('./topics/N13.desk'),
+  },
+  N14: {
+    pack: () => import('./topics/N14'),
+    templates: () => import('./topics/N14'),
+    desk: () => import('./topics/N14.desk'),
+  },
+  N15: {
+    pack: () => import('./topics/N15'),
+    templates: () => import('./topics/N15'),
+    desk: () => import('./topics/N15.desk'),
+  },
+  N16: {
+    pack: () => import('./topics/N16'),
+    templates: () => import('./topics/N16'),
+    desk: () => import('./topics/N16.desk'),
+  },
+  N17: {
+    pack: () => import('./topics/N17'),
+    templates: () => import('./topics/N17'),
+    desk: () => import('./topics/N17.desk'),
+  },
+  N18: {
+    pack: () => import('./topics/N18'),
+    templates: () => import('./topics/N18'),
+    desk: () => import('./topics/N18.desk'),
+  },
 };
 
-export const allTopicIds: string[] = ['L01', 'L21', 'L22', 'L02', 'L03', 'L04', 'L05', 'L06', 'L07', 'L08', 'L09', 'L10', 'L23', 'L11', 'L12', 'L13', 'L14', 'L20', 'L24', 'L25', 'B01', 'B02', 'B03', 'B04', 'B05', 'A25', 'A01', 'A02', 'A03', 'A04', 'A05', 'A07', 'A06', 'A09', 'A26', 'A27', 'A28', 'A10', 'A11', 'A13', 'C01', 'C02', 'C03', 'C04', 'C05', 'Q01', 'Q05', 'Q06', 'Q10', 'Q27', 'Q11', 'Q02', 'Q08', 'Q09', 'Q03', 'Q13', 'Q19', 'Q20', 'Q21', 'Q28', 'Q24', 'Q25', 'Q22', 'Q26', 'Q29', 'E01', 'E02', 'E03', 'E24', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E17', 'E25', 'E26', 'E18', 'E27', 'E28', 'M01', 'M02', 'M03', 'M04', 'M05', 'M06', 'A29', 'A30', 'A31', 'A32', 'A33', 'A34', 'A35', 'A36', 'A37', 'A38', 'A39', 'A40', 'A41', 'A42', 'A43', 'A44', 'A45', 'A46', 'A47', 'A48', 'A49', 'A50', 'A51', 'A52', 'A53', 'A54', 'A55', 'A56', 'A57', 'A58', 'A59', 'A60', 'A61', 'A62', 'A63', 'A64', 'C06', 'C07', 'C08', 'C09', 'C11', 'C12', 'C13', 'C14', 'C15', 'C16', 'C17', 'C18', 'C19', 'C10', 'C20', 'C21', 'C22', 'C23', 'C24', 'C25', 'C26', 'C27', 'C28', 'T01', 'T02', 'T03', 'T04', 'T05', 'T06', 'T07', 'T30', 'T08', 'T09', 'T10', 'T11', 'T12', 'T13', 'T14', 'T15', 'T16', 'T17', 'T18', 'T19', 'T20', 'T21', 'T22', 'T23', 'T24', 'T25', 'T26', 'T27', 'T28', 'T29', 'S01', 'S02', 'S03', 'S04', 'S05', 'S06', 'S07', 'S08', 'S09', 'S10', 'S11', 'S12', 'S13', 'S14', 'S15', 'S16', 'S17', 'A65', 'A66', 'A67', 'A68', 'A69', 'A70', 'A71', 'A72', 'A73', 'A74', 'A75', 'A76', 'A77', 'A78', 'A79', 'A80', 'A81', 'A82', 'A83', 'A84', 'A85', 'A86', 'A87', 'A88', 'U01', 'U02', 'U03', 'U04', 'U05', 'U06', 'U07', 'U08', 'U09', 'U10', 'U11', 'U12', 'U13', 'U14', 'U15', 'U16', 'U17', 'U18', 'U19', 'U20', 'U21', 'U22', 'F01', 'F02', 'F03', 'F04', 'F05', 'F06', 'F07', 'F08', 'F09', 'F10', 'F11', 'F12', 'F13', 'F14', 'F15', 'F16', 'F17', 'F18', 'F19', 'F20', 'F21', 'F22', 'F23', 'F24', 'F25', 'F26', 'F27', 'F28', 'F29', 'F30', 'F31', 'D01', 'D02', 'D03', 'D04', 'D05', 'D06', 'D07', 'D08', 'D09', 'C29', 'C30', 'C31', 'C32', 'C33', 'C34', 'C35', 'C36', 'C37', 'C38', 'C39', 'C40', 'C41', 'C42', 'C43', 'C44', 'C45', 'C46', 'C47', 'C48', 'C49', 'C50', 'C51', 'C52'];
+export const allTopicIds: string[] = ['L01', 'L21', 'L22', 'L02', 'L03', 'L04', 'L05', 'L06', 'L07', 'L08', 'L09', 'L10', 'L23', 'L11', 'L12', 'L13', 'L14', 'L20', 'L24', 'L25', 'B01', 'B02', 'B03', 'B04', 'B05', 'A25', 'A01', 'A02', 'A03', 'A04', 'A05', 'A07', 'A06', 'A09', 'A26', 'A27', 'A28', 'A10', 'A11', 'A13', 'C01', 'C02', 'C03', 'C04', 'C05', 'Q01', 'Q05', 'Q06', 'Q10', 'Q27', 'Q11', 'Q02', 'Q08', 'Q09', 'Q03', 'Q13', 'Q19', 'Q20', 'Q21', 'Q28', 'Q24', 'Q25', 'Q22', 'Q26', 'Q29', 'E01', 'E02', 'E03', 'E24', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10', 'E11', 'E17', 'E25', 'E26', 'E18', 'E27', 'E28', 'M01', 'M02', 'M03', 'M04', 'M05', 'M06', 'A29', 'A30', 'A31', 'A32', 'A33', 'A34', 'A35', 'A36', 'A37', 'A38', 'A39', 'A40', 'A41', 'A42', 'A43', 'A44', 'A45', 'A46', 'A47', 'A48', 'A49', 'A50', 'A51', 'A52', 'A53', 'A54', 'A55', 'A56', 'A57', 'A58', 'A59', 'A60', 'A61', 'A62', 'A63', 'A64', 'C06', 'C07', 'C08', 'C09', 'C11', 'C12', 'C13', 'C14', 'C15', 'C16', 'C17', 'C18', 'C19', 'C10', 'C20', 'C21', 'C22', 'C23', 'C24', 'C25', 'C26', 'C27', 'C28', 'T01', 'T02', 'T03', 'T04', 'T05', 'T06', 'T07', 'T30', 'T08', 'T09', 'T10', 'T11', 'T12', 'T13', 'T14', 'T15', 'T16', 'T17', 'T18', 'T19', 'T20', 'T21', 'T22', 'T23', 'T24', 'T25', 'T26', 'T27', 'T28', 'T29', 'S01', 'S02', 'S03', 'S04', 'S05', 'S06', 'S07', 'S08', 'S09', 'S10', 'S11', 'S12', 'S13', 'S14', 'S15', 'S16', 'S17', 'A65', 'A66', 'A67', 'A68', 'A69', 'A70', 'A71', 'A72', 'A73', 'A74', 'A75', 'A76', 'A77', 'A78', 'A79', 'A80', 'A81', 'A82', 'A83', 'A84', 'A85', 'A86', 'A87', 'A88', 'U01', 'U02', 'U03', 'U04', 'U05', 'U06', 'U07', 'U08', 'U09', 'U10', 'U11', 'U12', 'U13', 'U14', 'U15', 'U16', 'U17', 'U18', 'U19', 'U20', 'U21', 'U22', 'F01', 'F02', 'F03', 'F04', 'F05', 'F06', 'F07', 'F08', 'F09', 'F10', 'F11', 'F12', 'F13', 'F14', 'F15', 'F16', 'F17', 'F18', 'F19', 'F20', 'F21', 'F22', 'F23', 'F24', 'F25', 'F26', 'F27', 'F28', 'F29', 'F30', 'F31', 'D01', 'D02', 'D03', 'D04', 'D05', 'D06', 'D07', 'D08', 'D09', 'C29', 'C30', 'C31', 'C32', 'C33', 'C34', 'C35', 'C36', 'C37', 'C38', 'C39', 'C40', 'C41', 'C42', 'C43', 'C44', 'C45', 'C46', 'C47', 'C48', 'C49', 'C50', 'C51', 'C52', 'K01', 'K02', 'K03', 'K04', 'K05', 'K06', 'K07', 'K08', 'K09', 'K10', 'K11', 'K12', 'K13', 'K14', 'K15', 'K16', 'K17', 'K18', 'K19', 'K20', 'K21', 'K22', 'K23', 'K24', 'K25', 'K26', 'K27', 'K28', 'K29', 'K30', 'K31', 'K32', 'K33', 'N01', 'N02', 'N03', 'N04', 'N05', 'N06', 'N07', 'N08', 'N09', 'N10', 'N11', 'N12', 'N13', 'N14', 'N15', 'N16', 'N17', 'N18'];
 
 /** The topics with written units, by paper, in course order. */
-export const deskTopics: Partial<Record<CourseId, string[]>> = { P06: ['A29', 'A30', 'A31', 'A32', 'A33', 'A34', 'A35', 'A36', 'A37', 'A38', 'A39', 'A40', 'A41', 'A42', 'A43', 'A44', 'A45', 'A46', 'A47', 'A48', 'A49', 'A50', 'A51', 'A52', 'A53', 'A54', 'A55', 'A56', 'A57', 'A58', 'A59', 'A60', 'A61', 'A62', 'A63', 'A64'], P08: ['C06', 'C07', 'C08', 'C09', 'C11', 'C12', 'C13', 'C14', 'C15', 'C16', 'C17', 'C18', 'C19', 'C10', 'C20', 'C21', 'C22', 'C23', 'C24', 'C25', 'C26', 'C27', 'C28'], P09: ['T01', 'T02', 'T03', 'T04', 'T05', 'T06', 'T07', 'T30', 'T08', 'T09', 'T10', 'T11', 'T12', 'T13', 'T14', 'T15', 'T16', 'T17', 'T18', 'T19', 'T20', 'T21', 'T22', 'T23', 'T24', 'T25', 'T26', 'T27', 'T28', 'T29', 'S01', 'S02', 'S03', 'S04', 'S05', 'S06', 'S07', 'S08', 'S09', 'S10', 'S11', 'S12', 'S13', 'S14', 'S15', 'S16', 'S17'], P10: ['A65', 'A66', 'A67', 'A68', 'A69', 'A70', 'A71', 'A72', 'A73', 'A74', 'A75', 'A76', 'A77', 'A78', 'A79', 'A80', 'A81', 'A82', 'A83', 'A84', 'A85', 'A86', 'A87', 'A88', 'U01', 'U02', 'U03', 'U04', 'U05', 'U06', 'U07', 'U08', 'U09', 'U10', 'U11', 'U12', 'U13', 'U14', 'U15', 'U16', 'U17', 'U18', 'U19', 'U20', 'U21', 'U22'], P11: ['F01', 'F02', 'F03', 'F04', 'F05', 'F06', 'F07', 'F08', 'F09', 'F10', 'F11', 'F12', 'F13', 'F14', 'F15', 'F16', 'F17', 'F18', 'F19', 'F20', 'F21', 'F22', 'F23', 'F24', 'F25', 'F26', 'F27', 'F28', 'F29', 'F30', 'F31', 'D01', 'D02', 'D03', 'D04', 'D05', 'D06', 'D07', 'D08', 'D09'], P12: ['C29', 'C30', 'C31', 'C32', 'C33', 'C34', 'C35', 'C36', 'C37', 'C38', 'C39', 'C40', 'C41', 'C42', 'C43', 'C44', 'C45', 'C46', 'C47', 'C48', 'C49', 'C50', 'C51', 'C52'] };
+export const deskTopics: Partial<Record<CourseId, string[]>> = { P06: ['A29', 'A30', 'A31', 'A32', 'A33', 'A34', 'A35', 'A36', 'A37', 'A38', 'A39', 'A40', 'A41', 'A42', 'A43', 'A44', 'A45', 'A46', 'A47', 'A48', 'A49', 'A50', 'A51', 'A52', 'A53', 'A54', 'A55', 'A56', 'A57', 'A58', 'A59', 'A60', 'A61', 'A62', 'A63', 'A64'], P08: ['C06', 'C07', 'C08', 'C09', 'C11', 'C12', 'C13', 'C14', 'C15', 'C16', 'C17', 'C18', 'C19', 'C10', 'C20', 'C21', 'C22', 'C23', 'C24', 'C25', 'C26', 'C27', 'C28'], P09: ['T01', 'T02', 'T03', 'T04', 'T05', 'T06', 'T07', 'T30', 'T08', 'T09', 'T10', 'T11', 'T12', 'T13', 'T14', 'T15', 'T16', 'T17', 'T18', 'T19', 'T20', 'T21', 'T22', 'T23', 'T24', 'T25', 'T26', 'T27', 'T28', 'T29', 'S01', 'S02', 'S03', 'S04', 'S05', 'S06', 'S07', 'S08', 'S09', 'S10', 'S11', 'S12', 'S13', 'S14', 'S15', 'S16', 'S17'], P10: ['A65', 'A66', 'A67', 'A68', 'A69', 'A70', 'A71', 'A72', 'A73', 'A74', 'A75', 'A76', 'A77', 'A78', 'A79', 'A80', 'A81', 'A82', 'A83', 'A84', 'A85', 'A86', 'A87', 'A88', 'U01', 'U02', 'U03', 'U04', 'U05', 'U06', 'U07', 'U08', 'U09', 'U10', 'U11', 'U12', 'U13', 'U14', 'U15', 'U16', 'U17', 'U18', 'U19', 'U20', 'U21', 'U22'], P11: ['F01', 'F02', 'F03', 'F04', 'F05', 'F06', 'F07', 'F08', 'F09', 'F10', 'F11', 'F12', 'F13', 'F14', 'F15', 'F16', 'F17', 'F18', 'F19', 'F20', 'F21', 'F22', 'F23', 'F24', 'F25', 'F26', 'F27', 'F28', 'F29', 'F30', 'F31', 'D01', 'D02', 'D03', 'D04', 'D05', 'D06', 'D07', 'D08', 'D09'], P12: ['C29', 'C30', 'C31', 'C32', 'C33', 'C34', 'C35', 'C36', 'C37', 'C38', 'C39', 'C40', 'C41', 'C42', 'C43', 'C44', 'C45', 'C46', 'C47', 'C48', 'C49', 'C50', 'C51', 'C52'], P16: ['K01', 'K02', 'K03', 'K04', 'K05', 'K06', 'K07', 'K08', 'K09', 'K10', 'K11', 'K12', 'K13', 'K14', 'K15', 'K16', 'K17', 'K18', 'K19', 'K20', 'K21', 'K22', 'K23', 'K24', 'K25', 'K26', 'K27', 'K28', 'K29', 'K30', 'K31', 'K32', 'K33', 'N01', 'N02', 'N03', 'N04', 'N05', 'N06', 'N07', 'N08', 'N09', 'N10', 'N11', 'N12', 'N13', 'N14', 'N15', 'N16', 'N17', 'N18'] };
