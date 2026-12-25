@@ -41,7 +41,7 @@ const checks: WrittenQuestion[] = [
   {
     conceptId: 'c5',
     difficulty: 'medium',
-    text: `Kaveri Ferries finds a mistake: the boat will not fetch ${r(BOAT.end)} at the end but nothing. It is still written off by ${r(BOAT.dep)} a year, and the last ${r(BOAT.end)} becomes a loss that saves tax at the end of year 5. How does the cost of owning change? The factor of year 5 is ${String(F9[4])}.`,
+    text: `Kaveri Ferries finds a mistake: the boat will not fetch ${r(BOAT.end)} at the end but nothing. It is still written off by ${r(BOAT.dep)} a year, and the last ${r(BOAT.end)} becomes a loss that saves tax at the end of year 5. The tax rate is ${BOAT.tax}%. How does the cost of owning change? The factor of year 5 is ${String(F9[4])}.`,
     hints: ['What was the sale worth in money of today?', 'What does a loss of ₹ 1,00,000 save at a tax rate of 40%?'],
     working: 'Sale lost: 1,00,000 × 0.6499 = 64,990. Tax saved by the loss: 40,000 × 0.6499 = 25,996. Net: 38,994.',
     explanation: 'It rises by ₹ 38,994. The owner bears the risk of the value at the end, though the tax office bears a part of it. For a lessee nothing would change.',

@@ -33,6 +33,27 @@ describe('worked by hand from the printed figures', () => {
     expect(seen.size).toBe(2);
   });
 
+  it('two limits: the common gain is split by the lessor’s limit without its discount, and a dear lessor is never named as a source', () => {
+    const seen = new Set<string>();
+    sweep(unit(1), (s) => {
+      const c = values(s);
+      const [n, price, loan, cut, end, t1, t2, k2] = [ask(s, / for (\d) years and/), ask(s, /buy it for ₹ ([\d,]+)/), ask(s, /loan at (\d+)%/), ask(s, /buy it (\d+)% cheaper/), ask(s, /sold for ₹ ([\d,]+)/), ask(s, /pays tax at (\d+)%\./) / 100, ask(s, /pays tax at (\d+)% and/) / 100, ask(s, /wants (\d+)% a year/)];
+      const limit = (paid: number) => (paid - total(all(n).map((y) => ((paid / n) * t2 + (y === n ? end * (1 - t2) : 0)) * pow(k2, y)))) / total(all(n).map((y) => pow(k2, y))) / (1 - t2);
+      const [low, full] = [limit(price * (1 - cut / 100)), limit(price)];
+      const text = s.answer[4]!.text;
+      const said = (x: RegExp) => Number((x.exec(text)?.[1] ?? '0').replace(/,/g, ''));
+      const slack = 0.0008 * price;
+      expect(Math.abs(said(/price alone brings the lessor’s limit down by ₹ ([\d,]+)/) - (full - low))).toBeLessThan(slack);
+      const [more, back] = [said(/ it down by another ₹ ([\d,]+)/), said(/ it up again by ₹ ([\d,]+)/)];
+      expect(more === 0 || back === 0).toBe(true);
+      expect(Math.abs(more - back - (c.high! - full))).toBeLessThan(slack);
+      const same = t1 === t2 && Math.abs(loan * (1 - t1) - k2) < 1e-9;
+      if (same) expect(more + back).toBe(0);
+      seen.add(same ? 'same' : more > 0 ? 'more' : 'back');
+    });
+    expect([...seen].sort()).toEqual(['back', 'more', 'same']);
+  });
+
   it('four plans: all have the same value, and dear money favours the balloon', () => {
     const seen = new Set<boolean>();
     sweep(unit(2), (s) => {

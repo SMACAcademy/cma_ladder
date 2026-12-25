@@ -75,7 +75,7 @@ const lesseeFull = figureTemplate({
         [`Annuity factor for ${n} years at ${k}%`, f4(a)],
         [`Factor for the end of year ${n} at ${k}%`, f4(last)],
       ])],
-      conventions: [`Rents and upkeep are paid at the end of each year. A loan costs ${k}% after tax.`, OTHER, 'Round each present value and the rent to the nearest rupee.'],
+      conventions: [`Rents and upkeep are paid at the end of each year. A loan costs ${k}% after tax, and the firm discounts at this rate.`, OTHER, 'Round each present value and the rent to the nearest rupee.'],
       hints: ['First the cost of owning in money of today.', 'Upkeep is a cost that only the owner bears.'],
       working: [
         { title: 'Cost of owning', text: `${minus(price, shield)} + ${rupees(cared)} - ${rupees(sale)} = ${rupees(own)}` },

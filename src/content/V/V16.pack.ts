@@ -55,7 +55,7 @@ const checks: WrittenQuestion[] = [
     text: 'The car loans of Sarus Auto Credit run for 60 months, and the pool has a book value of ₹ 200 crore. The RBI’s rules for finance companies are the same as for banks on this point. How much risk must it keep at least, and how long must it have held the loans before the sale?',
     hints: ['Both figures depend on whether the loans run for more than two years.'],
     working: '10% × 200 = 20. Loans of more than two years: 6 months.',
-    explanation: '₹ 20 crore and 6 months. Class C of ₹ 16 crore is not enough. The lender has to keep ₹ 4 crore more, for example of the other classes.',
+    explanation: '₹ 20 crore and 6 months. Class C of ₹ 16 crore alone is not enough. The lender has to add ₹ 4 crore, for example a cash reserve out of its own money or a part of the other classes.',
     choices: [
       ['₹ 10 crore and 3 months', 'Took the figures for short loans.', '5% and 3 months hold for loans of up to 24 months.', 'key'],
       ['₹ 10 crore and 6 months', 'Took the share for home loans.', '5% is enough for home loans. These are car loans.'],
@@ -129,10 +129,10 @@ const lesson: LessonBlock[] = [
     type: 'text',
     md: [
       '**Rules in India, as they stand in December 2026**',
-      'The RBI’s directions of 28 November 2025 cover banks and finance companies.',
-      '- **What:** standard loans only. Not allowed: a second securitisation, synthetic deals, revolving credit such as card dues, loans with less than 365 days left, and short paper renewed against long loans.',
-      '- **Held first:** 3 months for loans of up to two years, 6 months for longer ones.',
-      '- **Risk kept:** 5% of the book value for loans of up to 24 months and for home loans, 10% for longer loans. It may not be sold or covered. In all, the lender may hold at most 20% of the deal.',
+      'The RBI’s directions of 28 November 2025 cover banks (but not regional rural banks), public institutions such as NABARD and SIDBI, and finance companies.',
+      '- **What:** standard loans only. Not allowed: a second securitisation, synthetic deals, revolving credit such as card dues, loans repaid in one sum, loans with less than 365 days left, and short paper renewed against long loans. Some crop loans and trade bills are excepted.',
+      '- **Held first:** 3 months for loans of up to two years, 6 months for longer ones. As a rule, the time runs from the day on which the security is registered, and without security from the first repayment.',
+      '- **Risk kept:** 5% of the book value for loans of up to 24 months and for home loans, 10% for longer loans. The lender must bear it itself and may not sell or cover it. Excess spread, extra loans in the pool and a guarantee of a third party do not count. In all, the lender may hold at most 20% of the deal.',
       '- **Sale:** cash in full at the transfer. The trust does not bear the lender’s name. A profit expected from later interest is not booked before it is received.',
       '- **Investors:** at least ₹ 1 crore each. Offers to 50 or more must be listed under SEBI’s regulations.',
       '',

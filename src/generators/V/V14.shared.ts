@@ -1,12 +1,15 @@
 /** V14 shared pieces: leasing companies, tables of factors, and the rate read from an annuity factor. */
 import type { Table } from '@/content/types';
 import type { Rng } from '../rng';
-import { annuity4, at, f4, factors4, pickUser, readNumber, table } from './V13.shared';
+import { toDecimals } from '@/engine/math/round';
+import { annuity4, at, f4, factors4, pickUser, readNumber, table, type OptionFormat } from './V13.shared';
 
 export * from './V13.shared';
 
 export const LESSORS = ['Purnima Leasing', 'Akshaya Rentals', 'Suyog Lease Finance', 'Navrang Equipment', 'Dhruv Asset Hire', 'Mitra Leasing'] as const;
 export const pickLease = (rng: Rng) => ({ ...pickUser(rng), lessor: rng.pick(LESSORS) });
+
+export const PERCENT_2: OptionFormat = { dp: 2, text: (n) => `${toDecimals(n, 2)}%`, roundingNote: 'Rates in the options are rounded to two decimal places.' };
 
 /** Factors by the end of years 1 to n, one column for each rate. */
 export const yearly = (rates: readonly number[], n: number): Table =>

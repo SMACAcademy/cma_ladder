@@ -58,6 +58,8 @@ function build(rng: Rng): DeskSheet | null {
   if (partB < 15 || partB > 90 || (s.low[1] ?? 0) <= 0 || (s.low[2] ?? 0) > 0 || onEdge(partB * 10, s.frontRank * 10)) return null;
   const enough = c > s.least;
   const gap = Math.abs(c - s.least);
+  // Counting the guarantee or the spread as risk kept must not lead to the same gap.
+  if ([cover, spread, cover + spread].some((x) => Math.abs(Math.abs(c + x - s.least) - gap) < 1)) return null;
   const pct = retentionPct(p.months, p.home);
   const names = ['Excess spread', 'Class C', 'Guarantee', 'Class B', 'Class A'];
   const sizes = [spread, c, cover, b, a];
@@ -82,7 +84,7 @@ function build(rng: Rng): DeskSheet | null {
       },
       { text: `**(b) Class B in the crisis**\nBefore it stand ${num(spread)} + ${num(c)} + ${num(cover)} = ${lakh(spread + c + cover)}. The rest, ${num(s.crisis)} − ${num(spread + c + cover)} = **${lakh(hitB)}**, falls on class B. This is ${num(hitB)} ÷ ${num(b)} = **${one(partB)}** of its money. Class A loses nothing.` },
       { text: `**(c) Order of payment**\nBy rank: ${num(a)} − ${num(back)} = **${lakh(s.aRank)}**. Classes B and C are now ${num(b + c)} of ${num(s.left)}, or ${one(s.frontRank)} of the pool, after ${num(s.front)}% at the start.\nIn proportion: ${num(a)} − ${num(back)} × ${num(a)} ÷ ${num(pool)} = **${lakh(s.aRata)}**. The share of B and C stays at ${num(s.front)}%.\nPayment by rank makes class A safer from year to year. Payment in proportion does not, and it pays money to class C that might be needed for later losses.` },
-      { text: `**(d) Risk to be kept**\n${p.home ? 'Home loans, whatever their term' : p.months > 24 ? 'Loans of more than 24 months' : 'Loans of up to 24 months'}: ${pct}% of the book value, ${num(pool)} × ${pct}% = **${lakh(s.least)}**.\n${enough ? `Class C of ${lakh(c)} is enough, with ${lakh(gap)} to spare.` : `Class C of ${lakh(c)} is **not enough**. ${who.firm} has to keep **${lakh(gap)}** more, as an equal slice of the classes that it sells.`} It may neither sell nor hedge this part. Its whole share in the deal may not exceed 20%.\nEach loan must have been held for at least ${holdingMonths(p.months)} months.` },
+      { text: `**(d) Risk to be kept**\n${p.home ? 'Home loans, whatever their term' : p.months > 24 ? 'Loans of more than 24 months' : 'Loans of up to 24 months'}: ${pct}% of the book value, ${num(pool)} × ${pct}% = **${lakh(s.least)}**.\n${enough ? `Class C of ${lakh(c)} is enough, with ${lakh(gap)} to spare.` : `Class C of ${lakh(c)} is **not enough**. ${who.firm} has to keep **${lakh(gap)}** more. Above the first 5%, it is free to choose the classes.`} It may neither sell nor hedge this part. Its whole share in the deal may not exceed 20%.\nEach loan must have been held for at least ${holdingMonths(p.months)} months.` },
       { text: `**(e) Advice**\n**Class A suits a careful investor, if principal is paid by rank.** Losses would have to pass ${lakh(spread + c + cover + b)} before class A loses anything. This is ${one((spread + c + cover + b) / pool * 100)} of the pool, while the crisis costs ${one((s.crisis / pool) * 100)}.\nBefore buying, it should ask how earlier pools of ${who.firm} have done, whether many borrowers live in one region or work in one trade, how good the bank behind the guarantee is, and what happens if borrowers repay early. A good grade does not replace these questions.` },
     ],
     guide: [
@@ -94,7 +96,7 @@ function build(rng: Rng): DeskSheet | null {
       step(1, `Least risk of ${lakh(s.least)} compared with class C, and ${holdingMonths(p.months)} months of holding`),
       step(1, 'Advice that uses the cushion and the crisis, with at least two questions about the pool'),
     ],
-    watch: ['A failed loan is not a full loss. Take off what is recovered.', 'Losses climb from the bottom, payments run from the top.', 'The guarantee comes from a stranger to the deal, so it does not count as risk kept by the lender.'],
+    watch: ['A failed loan is not a full loss. Take off what is recovered.', 'Losses climb from the bottom, payments run from the top.', 'The guarantee comes from a stranger to the deal, so it does not count as risk kept by the lender. Nor does the excess spread.'],
   };
 }
 

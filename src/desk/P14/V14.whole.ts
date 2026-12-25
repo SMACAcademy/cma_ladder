@@ -28,6 +28,15 @@ function sums({ price, n, cut, end, t1, k1, t2, k2, offer }: Facts) {
   return { user, owner, f, paid: near(((offer * (100 - t1)) / 100) * user.a), early: near(rentInAdvance(user.cover, f, t1)) };
 }
 
+/** What the lessor's own tax rate and wanted return do to its limit, when the price is the same for both. */
+function others(less: number, [t1, t2]: [number, number], [k1, k2]: [number, number]): string {
+  const what = [...(t1 === t2 ? [] : [`its tax at ${t2}% and not at ${t1}%`]), ...(k1 === k2 ? [] : [`its wanted return of ${k2}% and not of ${k1}%`])];
+  if (what.length === 0 || Math.abs(less) < 1) return '';
+  const both = what.length === 2 ? ', taken together,' : '';
+  const [who, act] = [`${what.join(' and ')}${both}`, what.length === 2 ? ['bring', 'push'] : ['brings', 'pushes']];
+  return less > 0 ? `I${who.slice(1)} ${act[0]} it down by another ${inr(less)}. ` : `But ${who} ${act[1]} it up again by ${inr(-less)}. `;
+}
+
 function build(rng: Rng): DeskSheet | null {
   const c = rng.pick(CASTS);
   const n = rng.pick([4, 5]);
@@ -41,6 +50,8 @@ function build(rng: Rng): DeskSheet | null {
   const fair = rng.bool(0.55);
   const offer = near((fair ? low + (high - low) * rng.pick([0.5, 0.6, 0.7]) : high * rng.pick([1.02, 1.03, 1.05])) / 1000) * 1000;
   const s = sums({ price, n, cut, end, t1, k1, t2, k2, offer });
+  // The lessor's limit without its discount shows what the lower price does, and what tax and return do.
+  const full = sums({ price, n, cut: 0, end, t1, k1, t2, k2, offer }).owner.rent;
   const gain = s.user.cover - s.paid;
   if ((fair && (offer >= high || offer <= low)) || Math.abs(gain) < 0.002 * price || onEdge(s.user.saved * s.user.a, s.user.sale * s.user.f, s.owner.saved * s.owner.a, s.owner.sale * s.owner.f, ((offer * (100 - t1)) / 100) * s.user.a)) return null;
   const rateRow = (k: number) => [`${k}%`, ...factors4(k, n).map(f4), f4(annuity4(k, n))];
@@ -71,7 +82,7 @@ function build(rng: Rng): DeskSheet | null {
             ? `**Lease, but bargain first.** The offer is better than owning. Still, the lessor could go down to ${inr(low)}, so there are up to ${inr(offer - low)} a year to win.`
             : `**Do not accept this offer.** Owning is cheaper. ${c.firm} should name a rent below ${inr(high)}. As the lessor can go down to ${inr(low)}, a deal is possible.`,
           `${c.firm} should not name its own limit, and should ask other lessors as well.`,
-          `The common gain comes from differences: the lessor buys ${cut}% cheaper${t1 === t2 ? '' : `, pays tax at ${t2}% and not at ${t1}%`}${k1 === k2 ? '' : `, and reckons with ${k2}% and not with ${k1}%`}. The lessor’s limit also hangs on the selling price of ${inr(end)}, which nobody knows today.`,
+          `The common gain comes from differences. The lower price alone brings the lessor’s limit down by ${inr(full - low)} a year. ${others(high - full, [t1, t2], [k1, k2])}The lessor’s limit also hangs on the selling price of ${inr(end)}, which nobody knows today.`,
         ].join('\n'),
       },
     ],
@@ -82,7 +93,7 @@ function build(rng: Rng): DeskSheet | null {
       step(1, `Lowest rent of ${inr(low)}, and the room between both`),
       step(1, `Offer placed ${fair ? 'in' : 'above'} the room, with a ${gain > 0 ? 'gain' : 'loss'} of ${inr(Math.abs(gain))} for the lessee`),
       step(1, `Highest rent of ${inr(s.early)} at the start of the year, with two sums of factors`),
-      step(1, 'Clear answer to the offer, and the differences from which the common gain comes'),
+      step(1, 'Clear answer to the offer, with the lower price named as a source of the common gain'),
     ],
     watch: ['Each side has its own tax rate and its own discount rate.', 'A cheaper price means less depreciation too.', 'If the rents move to the start of the year, the tax saved on them does not.'],
   };

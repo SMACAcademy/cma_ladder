@@ -105,6 +105,8 @@ const lesson: LessonBlock[] = [
       `**Floor.** The rents have to cover 10,00,000 − 1,00,000 × ${String(AO)} = ${r(COVER)}. Rent: ${num(COVER)} ÷ ${String(AO)} ÷ 0.60 = **${r(LOW)}**.`,
       `**Room:** ${r(HIGH - LOW)} a year. Say they agree on ${r(AGREED)}.`,
       `**Implicit rate** of this rent, before tax: 10,00,000 ÷ 3,50,000 = 2.8571. In the table for four years, 15% has 2.8550. So the lease costs about **15%**, against 16% at the bank.`,
+      '',
+      '**If the rate lies between two trials,** or if a value at the end comes in: find the present value of rents and end value at a lower and at a higher rate, one above the price and one below it. Then: lower rate + gap between the rates × (value at the lower rate − price) ÷ (value at the lower rate − value at the higher rate). Here, 14% gives 3,50,000 × 2.9137 = ₹ 10,19,795 and 16% gives 3,50,000 × 2.7982 = ₹ 9,79,370. So 14 + 2 × 19,795 ÷ 40,425 = **14.98%**.',
     ].join('\n'),
     table: {
       head: ['Annuity factor', '9%', '12%', '15%', '16%'],
@@ -159,6 +161,7 @@ const cards = [
   card('c3', 'Where a common gain comes from', 'Differences in tax, cost of money, price, upkeep, or value at the end.', 'Lessor at 40% tax, lessee at none.', 'Expecting a gain between two equal sides.'),
   card('c4', 'Implicit rate', 'Rate at which rents and value at the end are worth the price.', '10,00,000 ÷ 3,50,000 = 2.8571: about 15%.', 'Rent ÷ price.'),
   card('c4', 'Implicit rate from a table', 'Price ÷ level rent = annuity factor. Look it up in the row of the years.', '2.8571 lies near 2.8550.', 'Reading the row of another number of years.'),
+  card('c4', 'Implicit rate between two trials', 'Lower rate + gap of the rates × (value at lower rate − price) ÷ (value at lower − value at higher rate).', '14 + 2 × 19,795 ÷ 40,425 = 14.98%.', 'Counting from the wrong end.'),
   card('c4', 'Flat rate', 'Extra ÷ years ÷ full price. It lies far below the implicit rate.', '8% flat for five years: about 12.4%.', 'Setting it beside a bank’s rate.'),
   card('c5', 'Stepped rents', 'Write them as multiples of the first rent and discount the multiples.', '1, 1.1, 1.21, 1.331.', 'Adding the same sum each year for a rise in per cent.'),
   card('c5', 'Ballooned rents', '(Price − small rents in money of today) ÷ factor of the last year.', '5,43,360 ÷ 0.5718 = 9,50,262.', 'Not carrying the gap to the last year.'),

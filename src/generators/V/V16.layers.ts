@@ -138,7 +138,7 @@ const thick = figureTemplate({
     const answer = r2(el * times - reserve);
     if (answer < 3 || answer > 20) return null;
     return {
-      text: `In a pool of ${u.loans}, ${fail}% of the loans are expected to fail, and ${lost}% of each failed loan is then lost. A rating agency gives the top grade only if class A stands ${times} times the expected loss. A cash reserve of ${dec(reserve, 1)}% of the pool is ready to cover the first losses. How large must the lower classes be at least, together, as a share of the pool?`,
+      text: `In a pool of ${u.loans}, ${fail}% of the loans are expected to fail, and ${lost}% of each failed loan is then lost. A rating agency gives the top grade only if class A withstands ${times} times the expected loss. A cash reserve of ${dec(reserve, 1)}% of the pool is ready to cover the first losses. How large must the lower classes be at least, together, as a share of the pool?`,
       conventions: ['Count no other protection, such as excess spread.'],
       hints: ['Find the expected loss as a share of the pool first.', 'The reserve takes over a part of the protection.'],
       working: [

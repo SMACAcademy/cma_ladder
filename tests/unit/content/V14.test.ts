@@ -29,7 +29,7 @@ const inr = (x: number) => `₹ ${x.toLocaleString('en-IN')}`;
 
 describe('V14 Break-even rent, implicit rate and rent plans: templates', () => {
   templateSuite(templates, {
-    atLeast: 21,
+    atLeast: 22,
     concepts: ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7'],
     figures: {
       'V14.lessees-highest-rent': (q) => {
@@ -98,6 +98,23 @@ describe('V14 Break-even rent, implicit rate and rent plans: templates', () => {
         return rent;
       },
       'V14.rate-hidden-in-level-rents': (q) => round(solve(rs(q)[0]!, rs(q)[1]!, cap(q, /for (\d) years/))),
+      'V14.implicit-rate-between-two-trials': (q) => {
+        const [p, rent, end] = rs(q) as [number, number, number];
+        const y = cap(q, /for (\d) years/);
+        const [[r1, v1], [r2, v2]] = rows(q).map((r) => {
+          const rate = n(r[0]!);
+          expect(n(r[1]!)).toBeCloseTo(level(rate, y), 4);
+          expect(n(r[2]!)).toBeCloseTo(pow(rate, y), 4);
+          return [rate, round(rent * n(r[1]!)) + round(end * n(r[2]!))];
+        }) as [[number, number], [number, number]];
+        expect(v1 > p && p > v2).toBe(true);
+        const answer = round((r1 + ((v1 - p) / (v1 - v2)) * (r2 - r1)) * 100) / 100;
+        // The true rate, found without the table, lies close to the straight line.
+        const worth = (r: number) => rent * level(r, y) + end * pow(r, y);
+        expect(worth(answer - 0.05)).toBeGreaterThan(p);
+        expect(worth(answer + 0.05)).toBeLessThan(p);
+        return answer;
+      },
       'V14.cheapest-of-two-leases-and-a-loan': (q) => {
         const [p, a, b] = rs(q) as [number, number, number];
         const [na, nb] = [...q.prompt.text.matchAll(/(\d) rents of/g)].map((m) => Number(m[1])) as [number, number];

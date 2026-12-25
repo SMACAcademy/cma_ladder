@@ -1,8 +1,9 @@
 /** V14 templates on the implicit rate (c4), rent plans (c5) and leveraged leases (c7). */
+import { interpolatedRate } from '@/engine/finance/investment';
 import { balloon, firstOfPattern, hiddenRate, worth } from '@/engine/investment/leasing';
 import type { Template } from '../api';
 import {
-  NEAREST, NO_TAX, PERCENT_0, RUPEES, annuities, annuity4, at, columnOf, computedTextTemplate, dec, err, f4, factors4, figureTemplate, keyed, near, percents, pickLease, rateNear, rupees, sum, sumsIn, tidy, twoMarks, yearly,
+  NEAREST, NO_TAX, PERCENT_0, PERCENT_2, RUPEES, annuities, annuity4, at, columnOf, computedTextTemplate, dec, err, f4, factors4, figureTemplate, keyed, near, onEdge, percents, pickLease, rateNear, readNumber, rupees, sum, sumsIn, table, tidy, twoMarks, yearly,
 } from './V14.shared';
 
 const RATE_TABLE = 'Take the rate whose factor in the table comes nearest.';
@@ -44,6 +45,58 @@ const implicit = figureTemplate({
   check(q) {
     const [price = NaN, rent = NaN] = sumsIn(q.prompt.text);
     return rateNear(q.prompt.tables?.[0], Number(/for (\d) years/.exec(q.prompt.text)?.[1]), price / rent);
+  },
+});
+
+/** The rate between two trials, on a straight line between their values. */
+const between = (price: number, low: number, vLow: number, high: number, vHigh: number): number => interpolatedRate(low, vLow - price, high, vHigh - price);
+
+const twoTrials = figureTemplate({
+  id: 'V14.implicit-rate-between-two-trials',
+  conceptId: 'c4',
+  difficulty: 'complex',
+  format: PERCENT_2,
+  build(rng) {
+    const u = pickLease(rng);
+    const [low, n] = [rng.int(9, 16), rng.pick([4, 5, 6])];
+    const high = low + 2;
+    const price = rng.step(8, 60, 1) * 1_00_000;
+    const end = Math.round((price * rng.pick([0.1, 0.15, 0.2, 0.25])) / 10_000) * 10_000;
+    const aim = low + 2 * rng.pick([0.15, 0.22, 0.3, 0.36, 0.64, 0.7, 0.78, 0.85]);
+    const rent = near((price - end * (1 + aim / 100) ** -n) / ((1 - (1 + aim / 100) ** -n) / (aim / 100)) / 100) * 100;
+    const [aLow, aHigh, fLow, fHigh] = [annuity4(low, n), annuity4(high, n), at(factors4(low, n), n - 1), at(factors4(high, n), n - 1)];
+    const [rLow, rHigh, eLow, eHigh] = [near(rent * aLow), near(rent * aHigh), near(end * fLow), near(end * fHigh)];
+    const [vLow, vHigh] = [rLow + eLow, rHigh + eHigh];
+    const answer = tidy(between(price, low, vLow, high, vHigh));
+    const share = (answer - low) / 2;
+    if (vLow <= price || vHigh >= price || share < 0.1 || share > 0.9 || Math.abs(share - 0.5) < 0.1 || onEdge(answer * 100, rent * aLow, rent * aHigh, end * fLow, end * fHigh)) return null;
+    return {
+      text: `${u.lessor} buys a ${u.one} for ${rupees(price)} and lets it to ${u.firm} for ${n} years at ${rupees(rent)}, paid at the end of each year. After the lease, ${u.lessor} expects to sell the ${u.one} for ${rupees(end)}. Which rate is implicit in this lease? Try ${low}% and ${high}%, and go from one to the other in a straight line.`,
+      tables: [table(['Rate', `Annuity factor for ${n} years`, `Factor for year ${n}`], [[`${low}%`, f4(aLow), f4(fLow)], [`${high}%`, f4(aHigh), f4(fHigh)]])],
+      conventions: [NO_TAX, 'Round each present value to the nearest rupee.'],
+      hints: ['What are rents and sale together worth at each of the two rates?', 'Which part of the way from one value to the other leads to the price?'],
+      working: [
+        { title: `At ${low}%`, text: `${rupees(rent)} × ${f4(aLow)} + ${rupees(end)} × ${f4(fLow)} = ${rupees(rLow)} + ${rupees(eLow)} = ${rupees(vLow)}, which is ${rupees(vLow - price)} above the price` },
+        { title: `At ${high}%`, text: `${rupees(rent)} × ${f4(aHigh)} + ${rupees(end)} × ${f4(fHigh)} = ${rupees(rHigh)} + ${rupees(eHigh)} = ${rupees(vHigh)}, which is ${rupees(price - vHigh)} below it` },
+        { title: 'In between', text: `${low}% + ${high - low}% × ${rupees(vLow - price)} ÷ ${rupees(vLow - vHigh)} = ${dec(answer, 2)}%` },
+      ],
+      explanation: 'A higher rate makes the same payments worth less. The price lies between the two values, so the implicit rate lies between the two rates, nearer to the one whose value is nearer to the price.',
+      answer,
+      errors: keyed(rng, [
+        err(high - (answer - low), 'Counted the way from the wrong end.', `The gap of ${rupees(vLow - price)} belongs to ${low}%, so count from there.`),
+        err((low + high) / 2, 'Took the middle of the two rates.', 'The price does not lie in the middle of the two values.'),
+        err(low + (2 * (vLow - price)) / (price - vHigh), 'Divided one gap by the other.', 'Divide by the whole way between both values, and not by the rest of it.'),
+        err(low - (2 * (vLow - price)) / (vLow - vHigh), `Went down from ${low}%.`, 'The value there is above the price, so the rate must be higher.'),
+        err((rent / price) * 100, 'Divided the rent by the price.', 'A rent also pays back a part of the price.'),
+      ], 2),
+    };
+  },
+  check(q) {
+    const [price = NaN, rent = NaN, end = NaN] = sumsIn(q.prompt.text);
+    const [a, b] = (q.prompt.tables?.[0]?.rows ?? []).map((r) => ({ rate: readNumber(r[0]), v: near(rent * readNumber(r[1])) + near(end * readNumber(r[2])) }));
+    if (!a || !b) return NaN;
+    // From the higher rate downwards.
+    return tidy(b.rate - ((price - b.v) * (b.rate - a.rate)) / (a.v - b.v));
   },
 });
 
@@ -362,4 +415,4 @@ const leveragedRent = figureTemplate({
   },
 });
 
-export const planTemplates: Template[] = [implicit, offers, stepped, ratio, last, deferred, equity, leveragedRent].map((t) => twoMarks(t as Template));
+export const planTemplates: Template[] = [implicit, twoTrials, offers, stepped, ratio, last, deferred, equity, leveragedRent].map((t) => twoMarks(t as Template));

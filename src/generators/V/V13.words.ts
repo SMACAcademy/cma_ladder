@@ -39,7 +39,7 @@ const CONTRACTS: Item<L>[] = [
   item('A pipe made to measure for one refinery is let to it for its whole useful life. Nobody else could use it.', 'finance', 'operating', 'All use falls to one firm, so the risks and gains of ownership lie with it.'),
   item('An airline takes an aircraft for four years out of about twenty-five. The owner then lets it to other airlines.', 'operating', 'finance', 'One user bears only a small part of the cost. The value after four years is the worry of the owner.'),
   item('A workshop pays for a lathe in twelve parts. It may use the lathe at once. After the twelfth payment the lathe is its own without any further act.', 'hire', 'loan', 'Until then the seller stays the owner, so it is no purchase on loan.'),
-  item('A clinic hires a scanner for most of its life. At the end it may buy the scanner for ₹ 100, although it will be worth ₹ 4 lakh.', 'finance', 'hire', 'Nobody would miss this offer, so the gains of ownership go to the clinic. It is a choice, though, and not a purchase by contract.'),
+  item('A clinic hires a scanner for eight years and pays for repairs and insurance. It may then keep it for four more years at ₹ 100 a year, although such a scanner would still let for ₹ 1 lakh. After that it goes back.', 'finance', 'operating', 'Nobody would miss this offer, so the clinic has nearly the whole life of the scanner. It never becomes the owner, so it is no hire purchase.'),
   item('A builder takes a road roller by the week. The owner sends a mechanic if it breaks down.', 'operating', 'hire', 'The owner keeps the risks and lets the roller to many builders one after another.'),
   item('A dairy borrows the price of a chiller from a bank, enters the chiller in its own name and pays 60 instalments to the bank.', 'loan', 'hire', 'The instalments go to a lender. The dairy owns the chiller from the start.'),
   item('The rents of a generator are, in money of today, worth 98% of its price. The user cannot end the lease and must pay even if the generator lies idle.', 'finance', 'operating', 'The owner has nearly all its money back from this one user, who bears the risk of idleness.'),
@@ -186,10 +186,10 @@ const ARGUE: Scene[] = [
 
 type F = 'buy' | 'lease' | 'both' | 'none';
 const PLACES: Record<F, Category> = {
-  buy: { label: 'Only under buying on loan', means: 'This holds only for what the owner and borrower pays or saves.', chosen: 'Put it on the side of the buyer.' },
-  lease: { label: 'Only under leasing', means: 'This holds only for what the lessee pays or saves.', chosen: 'Put it on the side of the lessee.' },
-  both: { label: 'The same under both, so it can be left out', means: 'This holds only for cash that flows in the same way in either case.', chosen: 'Took it for a flow that both ways share.' },
-  none: { label: 'No cash flow to be counted at all', means: 'This holds only for sums that move no cash from now on.', chosen: 'Took it for a sum that moves no cash.' },
+  buy: { label: 'A cash flow of buying on loan only', means: 'This holds only for what the owner and borrower pays or saves.', chosen: 'Put it on the side of the buyer.' },
+  lease: { label: 'A cash flow of leasing only', means: 'This holds only for what the lessee pays or saves.', chosen: 'Put it on the side of the lessee.' },
+  both: { label: 'A future cash flow, the same in both cases', means: 'This holds only for cash that flows in the same way in either case.', chosen: 'Took it for a flow that both ways share.' },
+  none: { label: 'No cash flow from now on', means: 'This holds only for sums that move no cash from now on.', chosen: 'Took it for a sum that moves no cash.' },
 };
 const FLOWS: Item<F>[] = [
   item('Tax saved on the interest of the loan', 'buy', 'both', 'Only the borrower pays this interest.'),
