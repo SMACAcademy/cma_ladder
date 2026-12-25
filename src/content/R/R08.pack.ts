@@ -88,7 +88,7 @@ const lesson: LessonBlock[] = [
     md: [
       '**Exchange the interest, keep the loan**',
       'A brick maker has a loan with a floating rate and would sleep better with a fixed one. It need not repay the loan. In an **interest rate swap** it agrees with a bank: “I pay you a fixed rate, you pay me the floating rate, both on ₹ 50 crore, for five years.” What comes in goes on to the lender. What stays is a fixed cost.',
-      '- **Notional principal:** the ₹ 50 crore only serves to reckon the interest. Nobody pays them over.',
+      '- **Notional principal:** the ₹ 50 crore only serves to reckon the interest. Nobody pays it over.',
       '- **Reference rate:** a published market rate that sets the floating payments. In India most swaps follow an overnight rate. In December 2026 the best known is MIBOR, for overnight loans between banks without security. Since July 2025 there is also SORR, for loans against securities. Our questions simply say “reference rate”.',
       '- **LIBOR in older books:** it has ended. SOFR has taken its place for the dollar and SONIA for the pound. The Indian rate built on LIBOR, MIFOR, ended on 30 June 2023. Its successor is called modified MIFOR. The sums are worked in the same way with each of them.',
       '- **Netting:** on each date only the difference is paid.',
