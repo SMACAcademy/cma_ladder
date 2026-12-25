@@ -15,6 +15,8 @@ function build(rng: Rng): DeskSheet | null {
   const m = rng.pick([1, 2, 3, 4]);
   const d = rng.int(12, 28);
   const fd = r4(Math.exp((-u.ratePct / 100) * (m / 12)));
+  // The price without the dividend must have one clear second decimal.
+  if (Math.abs(((d * fd * 100) % 1) - 0.5) < 1e-4) return null;
   const base = r2(u.spot - d * fd);
   const t = termsOf(u.spot, u.strike, u.months, u.ratePct, u.vol, base);
   if (!clean(t)) return null;
@@ -26,6 +28,8 @@ function build(rng: Rng): DeskSheet | null {
   const quote = Math.round((call + without) / 2);
   if (call < 15 || put < 10 || without - call < 5 || quote - call < 2 || without - quote < 2) return null;
   const [firm, who] = [pickShare(rng), pickPerson(rng)];
+  // Half a rupee would leave the rounding open.
+  if ([call * n, put * n, (without - call) * n].some((v) => Math.abs((Math.abs(v) % 1) - 0.5) < 1e-5)) return null;
   const [callAll, putAll, over] = [Math.round(call * n), Math.round(put * n), Math.round((without - call) * n)];
   const minus = (z: number, a: number) => (z < 0 ? `1 − N(${s2(-z)})` : `N(${s2(z)})`).concat(` = ${f4(a)}`);
   return {

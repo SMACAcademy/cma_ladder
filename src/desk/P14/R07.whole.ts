@@ -29,6 +29,8 @@ function build(rng: Rng): DeskSheet | null {
   const gap = quote - call;
   if (put < 10 || call < 15 || gap < 2.5 || Math.abs(((implied * 10) % 1) - 0.5) < 0.1) return null;
   const [firm, who] = [pickShare(rng), pickPerson(rng)];
+  // Half a rupee would leave the rounding open.
+  if ([call * n, put * n, (quote - call) * n].some((v) => Math.abs((Math.abs(v) % 1) - 0.5) < 1e-5)) return null;
   const [callAll, putAll] = [Math.round(call * n), Math.round(put * n)];
   const extra = Math.round(quote * n - call * n);
   const areaText = (name: string, d: number, a: number) => {
