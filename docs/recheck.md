@@ -10,7 +10,7 @@ in the law will not reach them unless someone looks. This list covers these topi
 - Paper 10: A65 to A88 (company accounts, banks, insurers, electricity, accounting standards) and U02 to U22 (auditing);
 - Paper 11: F01, F04 to F08, F14, F15, F18, F24, F27, F28 and F31 (finance), D02 and D09 (data);
 - Paper 16: K05 (ISO 9000), K26 and K33 (competition law) and N18 (programs for data);
-- Paper 14: V01 (American depreciation), V15 (leases), V16 (securitisation) and V23, V24, V27 (mutual funds and trusts).
+- Paper 14: V01 (American depreciation), V15 (leases), V16 (securitisation) and V23 to V27 and V35 (mutual funds and trusts).
 
 Look again:
 
@@ -150,3 +150,5 @@ Union Budget and India Code refuse automated reading, so other official copies w
 | V27 | REIT: 80% finished and earning, 51% of revenue from letting, 90% handed on, debt up to 49%, 200 holders, sponsor 15%, small and medium REITs | Text to 15 October 2026 | [SEBI, REIT Regulations](https://www.sebi.gov.in/sebi_data/attachdocs/oct-2026/1792669152772.pdf) | 25 December 2026 | Officially |
 | V27 | InvIT: 80% and 10% if public, ₹ 25 lakh if privately placed, debt up to 70%, strict terms above 49% | Text to 16 October 2026; ₹ 25 lakh since 3 September 2025 | [SEBI, InvIT Regulations](https://www.sebi.gov.in/sebi_data/attachdocs/oct-2026/1793187593604.pdf) | 25 December 2026 | Officially |
 | V27 | Income handed on by a REIT or InvIT generally keeps its nature for tax | Section 223 of the Income-tax Act, 2025, since 1 April 2026; before that, section 115UA | [Memorandum to the Finance Bill, 2023](https://www.indiabudget.gov.in/budget2023-24/doc/memo.pdf) | 25 December 2026 | Principle officially, for the old Act. Section 223 only from an [unofficial reprint](https://eztax.in/income-tax-act-2025/section-223). Look again after each Finance Act |
+| V25, V26 | No entry load; exit load up to 3%, credited to the scheme; dividends count from the ex-dividend day; trades are booked on the day of the trade | Regulations of 2026, in force since 1 April 2026 | [SEBI, text to 10 October 2026](https://www.sebi.gov.in/sebi_data/attachdocs/oct-2026/1792659909505.pdf) | 25 December 2026 | Officially |
+| V25, V26, V35 | Load as a percentage of the NAV; valuation of securities that do not trade (30 days, a quarter of the price-earnings ratio of the industry less 10%, a valuer above 5%); bond prices as an average of agencies; growth against the total return index | 1 April 2026 | [SEBI, Master Circular of 20 March 2026](https://www.sebi.gov.in/sebi_data/attachdocs/mar-2026/1774024028162.pdf) | 25 December 2026 | Officially |
