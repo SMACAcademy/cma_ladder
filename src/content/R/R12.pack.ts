@@ -133,7 +133,7 @@ const lesson: LessonBlock[] = [
   {
     type: 'text',
     md: [
-      '**Kinds in the American market.** *Unsponsored* receipts come without an agreement with the company. Sponsored ones have three levels: **level I** is traded between dealers, **level II** is listed, **level III** brings new money from the public. A **private placement** goes to large institutions only.',
+      '**Kinds in the American market.** **Unsponsored** receipts come without an agreement with the company. Sponsored ones have three levels: **level I** is traded between dealers, **level II** is listed, **level III** brings new money from the public. A **private placement** goes to large institutions only.',
       '**Indian rules.** The shares behind receipts count towards the limit on foreign holdings, and new ones may not be sold below the lowest price that is allowed for a like issue at home.',
       '',
       '**Size and cost of an issue.** Need: $ 30 million. Issue costs: 4%. The share trades at ₹ 625 and is sold 10% lower, two shares to a receipt, with the dollar at ₹ 90. Exam sums give the discount. In practice the lowest price allowed sets a limit to it.',

@@ -76,7 +76,7 @@ const lesson: LessonBlock[] = [
       '- **Digital services:** payments, loans, insurance, saving.',
       '- **Digital assets:** taught in the next topic.',
       '',
-      '**The digital finance cube** sorts each offer by three questions. *Which task* does it do: financing, investing, paying, insuring, advising? *Which technique* does it use: data, algorithms, networks, blockchain? *Who* offers it: a bank, an insurer, a young firm, a large technology company?',
+      '**The digital finance cube** sorts each offer by three questions. **Which task** does it do: financing, investing, paying, insuring, advising? **Which technique** does it use: data, algorithms, networks, blockchain? **Who** offers it: a bank, an insurer, a young firm, a large technology company?',
       '',
       '**Financial technology firms (fintechs)** work in five main fields: **alternative lending, payments, insurtech, wealthtech** and **regtech**, which helps firms to follow rules. A **neo-bank** has an app but no branches. In India it works on top of a partner bank, as only the Reserve Bank grants a licence. In a **regulatory sandbox** new ideas are tried with few customers under the eyes of the regulator.',
       '',

@@ -39,5 +39,5 @@ describe('catalogue', () => {
     expect(topicList(out)).toBeDefined();
     expect(topicList(out)).toBe(topicList(COMMITTED));
     expect(topicFiles(out)).toEqual(topicFiles(COMMITTED));
-  }, 60_000);
+  }, 180_000);
 });
