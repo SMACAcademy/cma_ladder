@@ -6,6 +6,7 @@
  * exact result of a named slip. Each verify reads the printed figures and recomputes by another route
  * (revenue totals rather than the MR formula; profit by subtraction; substitution into both lines).
  */
+import { toDecimals } from '@/engine/math/round';
 import type { CommonError, McqQuestion } from '@/content/types';
 import { rich, table } from '@/content/rich';
 import { formatRupees } from '@/engine/math/money';
@@ -253,10 +254,10 @@ export const mrFromElasticityTemplate: Template<McqQuestion> = {
             err((ar * (e + 1)) / e, 'Used e + 1.', 'The top of the fraction is e − 1.'),
           ];
     return figureMcq(rng, {
-      prompt: rich(`${firm(rng)} charges a price of ${formatRupees(ar)}, and the price elasticity of demand at this price is ${e.toFixed(2)}. What is its marginal revenue?`),
+      prompt: rich(`${firm(rng)} charges a price of ${formatRupees(ar)}, and the price elasticity of demand at this price is ${toDecimals(e, 2)}. What is its marginal revenue?`),
       conventions: [MR_RULE, IGNORE_SIGN],
       hints: ['Average revenue is the price.'],
-      working: [{ title: 'Marginal revenue', text: `${formatRupees(ar)} × (${e.toFixed(2)} − 1) ÷ ${e.toFixed(2)} = ${SIGNED_RUPEES.text(mr)}` }],
+      working: [{ title: 'Marginal revenue', text: `${formatRupees(ar)} × (${toDecimals(e, 2)} − 1) ÷ ${toDecimals(e, 2)} = ${SIGNED_RUPEES.text(mr)}` }],
       explanation: 'MR = AR × (e − 1) ÷ e links the three: MR is positive above unit elasticity and negative below it.',
       answer: mr,
       format: SIGNED_RUPEES,

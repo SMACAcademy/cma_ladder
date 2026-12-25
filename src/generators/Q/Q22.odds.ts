@@ -37,6 +37,8 @@ const EVENTS: ((who: string) => string)[] = [
   (who) => `${who}’s stall selling out by evening`,
 ];
 
+const chancesOf = (n: number) => `${n} ${n === 1 ? 'chance' : 'chances'}`;
+
 export const oddsToProbabilityTemplate: Template<McqQuestion> = {
   ...mcqMeta('odds-to-probability', 'c6', 'easy'),
   generate: withRetries((rng): McqBody | null => {
@@ -50,10 +52,10 @@ export const oddsToProbabilityTemplate: Template<McqQuestion> = {
     const answer = favour ? frac(a, a + b) : frac(b, a + b);
     const swapped = favour ? frac(b, a + b) : frac(a, a + b);
     const errors: CommonError<Fraction>[] = [
-      err(swapped, favour ? 'Read the odds in favour as odds against.' : 'Read the odds against as odds in favour.', favour ? `Odds in favour ${a}:${b} mean ${a} chances for and ${b} against, out of ${a + b}.` : `Odds against ${a}:${b} mean ${a} chances against and ${b} for, out of ${a + b}.`, true),
+      err(swapped, favour ? 'Read the odds in favour as odds against.' : 'Read the odds against as odds in favour.', favour ? `Odds in favour ${a}:${b} mean ${chancesOf(a)} for and ${b} against, out of ${a + b}.` : `Odds against ${a}:${b} mean ${chancesOf(a)} against and ${b} for, out of ${a + b}.`, true),
       err(frac(a, b), 'Took the odds ratio itself as the probability.', `Odds compare chances for with chances against; a probability compares chances for with all ${a + b} chances.`),
       err(frac(b, a), 'Took the odds ratio, turned over, as the probability.', `A probability divides by all ${a + b} chances.`),
-      err(frac(1, a + b), 'Counted only one favourable chance.', `There are ${favour ? a : b} favourable chances out of ${a + b}.`),
+      err(frac(1, a + b), 'Counted only one favourable chance.', `There ${(favour ? a : b) === 1 ? 'is' : 'are'} ${favour ? a : b} favourable ${(favour ? a : b) === 1 ? 'chance' : 'chances'} out of ${a + b}.`),
     ];
     const text = rng.pick([
       `The odds ${favour ? 'in favour of' : 'against'} ${event} are ${a}:${b}. What is the probability of ${event}?`,
@@ -67,7 +69,7 @@ export const oddsToProbabilityTemplate: Template<McqQuestion> = {
         { title: 'Chances', text: favour ? `${a} for, ${b} against: ${a + b} in all` : `${a} against, ${b} for: ${a + b} in all` },
         { title: 'Probability', text: `${favour ? a : b}/${a + b}` },
       ],
-      explanation: `Odds ${favour ? 'in favour' : 'against'} of ${a}:${b} give ${favour ? a : b} favourable chances out of ${a + b}, so the probability is ${answer.toString()}.`,
+      explanation: `Odds ${favour ? 'in favour' : 'against'} of ${a}:${b} give ${favour ? a : b} favourable ${(favour ? a : b) === 1 ? 'chance' : 'chances'} out of ${a + b}, so the probability is ${answer.toString()}.`,
       answer,
       errors,
       show: FRACTION,
@@ -99,7 +101,7 @@ export const probabilityToOddsTemplate: Template<McqQuestion> = {
     const errors: CommonError<Fraction>[] = [
       err(against ? forOdds : againstOdds, against ? 'Gave the odds in favour instead of the odds against.' : 'Gave the odds against instead of the odds in favour.', against ? 'Odds against put the chances against first.' : 'Odds in favour put the chances for first.', true),
       err(frac(m, n), 'Wrote the probability as a ratio.', `Odds compare chances for with chances against (${n - m}), not with all ${n} chances.`),
-      err(frac(n - m, n), 'Compared the chances against with all the chances.', against ? `Odds against compare the ${n - m} chances against with the ${m} chances for, not with all ${n}.` : `Odds in favour compare the ${m} chances for with the ${n - m} chances against; neither term is all ${n} chances.`),
+      err(frac(n - m, n), 'Compared the chances against with all the chances.', against ? `Odds against compare the ${chancesOf(n - m)} against with the ${chancesOf(m)} for, not with all ${n}.` : `Odds in favour compare the ${chancesOf(m)} for with the ${chancesOf(n - m)} against; neither term is all ${n} chances.`),
       err(frac(n, m), 'Compared all the chances with the chances for.', against ? `Odds against compare the chances against (${n - m}) with the chances for (${m}).` : `Odds in favour compare the chances for (${m}) with the chances against (${n - m}).`),
     ];
     const text = rng.pick([
@@ -109,12 +111,12 @@ export const probabilityToOddsTemplate: Template<McqQuestion> = {
     return fractionMcq(rng, {
       prompt: rich(text),
       conventions: ['Odds are written as a ratio in its lowest terms.'],
-      hints: [`Out of ${n} equally likely chances, ${m} are for the event.`, 'Odds in favour = chances for : chances against; odds against = chances against : chances for.'],
+      hints: [`Out of ${n} equally likely chances, ${m} ${m === 1 ? 'is' : 'are'} for the event.`, 'Odds in favour = chances for : chances against; odds against = chances against : chances for.'],
       working: [
         { title: 'Chances', text: `${m} for, ${n} − ${m} = ${n - m} against` },
         { title: 'Odds', text: against ? `against = ${n - m}:${m}` : `in favour = ${m}:${n - m}` },
       ],
-      explanation: `A probability of ${m}/${n} means ${m} chances for and ${n - m} against, so the odds ${against ? 'against are' : 'in favour are'} ${RATIO.text(answer) ?? ''}.`,
+      explanation: `A probability of ${m}/${n} means ${chancesOf(m)} for and ${n - m} against, so the odds ${against ? 'against are' : 'in favour are'} ${RATIO.text(answer) ?? ''}.`,
       answer,
       errors,
       show: RATIO,

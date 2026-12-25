@@ -3,6 +3,7 @@
  * of determination (c8). Each verify reads the printed figures back and works
  * the answer again: r from the table, r² from the given r.
  */
+import { toDecimals } from '@/engine/math/round';
 import type { CommonError, McqQuestion } from '@/content/types';
 import { rich, table } from '@/content/rich';
 import type { Template } from '../api';
@@ -203,8 +204,8 @@ export const determinationPercentTemplate: Template<McqQuestion> = {
       prompt: rich(`${scene.intro(rng)} The coefficient of correlation between ${scene.xn} and ${scene.yn} is r = ${fixed(r, 2)}. What percentage of the variation in ${scene.yn} is explained by ${scene.xn}?`),
       conventions: ['The share explained is the coefficient of determination, r².', PCT_DP2],
       hints: ['Square r; the sign does not matter.'],
-      working: [{ title: 'Coefficient of determination', text: `r² = (${fixed(r, 2)})² = ${fixed(r * r, 4)}, that is ${share.toFixed(2)}%` }],
-      explanation: `The coefficient of determination r² = ${fixed(r * r, 4)}: ${share.toFixed(2)}% of the variation is explained.`,
+      working: [{ title: 'Coefficient of determination', text: `r² = (${fixed(r, 2)})² = ${fixed(r * r, 4)}, that is ${toDecimals(share, 2)}%` }],
+      explanation: `The coefficient of determination r² = ${fixed(r * r, 4)}: ${toDecimals(share, 2)}% of the variation is explained.`,
       answer: share,
       errors: [
         err(Math.abs(r) * 100, 'Took r itself as the share explained.', 'The share explained is r², not r.', true),

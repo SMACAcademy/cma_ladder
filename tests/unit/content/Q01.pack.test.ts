@@ -1,3 +1,4 @@
+import { toDecimals } from '@/engine/math/round';
 import { describe, expect, it } from 'vitest';
 import { pack } from '@/content/Q/Q01.pack';
 import { validatePack } from '@/content/schema';
@@ -259,7 +260,7 @@ describe('Q01 topic pack', () => {
     expect(answerOf(hwq(1))).toBe(ratio(240, 60));
     expect(answerOf(hwq(2))).toBe(`${Math.round(Math.cbrt(64))}:${Math.round(Math.cbrt(27))}`);
     expect(answerOf(hwq(3))).toBe('ad = bc');
-    expect(answerOf(hwq(5))).toBe(String(Math.sqrt(0.25 * 0.16).toFixed(1)));
+    expect(answerOf(hwq(5))).toBe(String(toDecimals(Math.sqrt(0.25 * 0.16), 1)));
     // Gita : Hari : Irfan = 8 : 12 : 15; Irfan − Gita = 7 parts = ₹ 14,000.
     expect(rupees(8)).toBe((14000 / 7) * 12);
     // x = 3, y = 2 satisfies (5x + 3y):(5x − 3y) = 21:9 = 7:3.

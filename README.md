@@ -16,7 +16,7 @@ Not affiliated with or endorsed by ICMAI. Not for the US CMA. [Disclaimer](DISCL
 2. **Learn.** Each topic is a short ladder: a lesson, revision cards, then questions that get harder.
 3. **Practise.** Questions are generated with new figures every time, so you cannot learn the answers by heart. A wrong
    answer tells you which mistake leads to it, and comes back for review.
-4. **Mock.** Foundation papers in the real pattern: 50 questions, 2 marks each, one hour a paper, no negative marking. Intermediate papers that are ready: 15 multiple-choice questions, then five of seven written questions, in three hours; you mark your written answers with a step guide.
+4. **Mock.** Foundation papers in the real pattern: 50 questions, 2 marks each, one hour a paper, no negative marking. Intermediate and Final papers that are ready: 15 multiple-choice questions, then five of seven written questions, in three hours; you mark your written answers with a step guide.
 5. **Revise.** Cards return when you are about to forget them. Every topic has a one-page sheet to print.
 
 It works on a phone, and offline once a paper is downloaded.
@@ -36,14 +36,14 @@ We say what is not written yet, so you can plan around it. For those papers, use
 | Intermediate | 6 | Financial Accounting | **Complete**: 36 topics | 841 |
 | Intermediate | 7 | Direct and Indirect Taxation | Not written yet |  |
 | Intermediate | 8 | Cost Accounting | **Complete**: 23 topics | 667 |
-| Intermediate | 9 | Operations Management and Strategic Management | Not written yet |  |
-| Intermediate | 10 | Corporate Accounting and Auditing | Not written yet |  |
-| Intermediate | 11 | Financial Management and Business Data Analytics | Not written yet |  |
+| Intermediate | 9 | Operations Management and Strategic Management | **Complete**: 47 topics | 1049 |
+| Intermediate | 10 | Corporate Accounting and Auditing | **Complete**: 46 topics | 1013 |
+| Intermediate | 11 | Financial Management and Business Data Analytics | **Complete**: 40 topics | 903 |
 | Intermediate | 12 | Management Accounting | **Complete**: 24 topics | 547 |
 | Final | 13 | Corporate and Economic Laws | Not written yet |  |
-| Final | 14 | Strategic Financial Management | Not written yet |  |
+| Final | 14 | Strategic Financial Management | **Complete**: 59 topics | 1470 |
 | Final | 15 | Direct Tax Laws and International Taxation | Not written yet |  |
-| Final | 16 | Strategic Cost Management | Not written yet |  |
+| Final | 16 | Strategic Cost Management | **Complete**: 51 topics | 1161 |
 | Final | 17 | Cost and Management Audit | Not written yet |  |
 | Final | 18 | Corporate Financial Reporting | Not written yet |  |
 | Final | 19 | Indirect Tax Laws and Practice | Not written yet |  |

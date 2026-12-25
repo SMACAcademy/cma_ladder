@@ -2,6 +2,7 @@
  * Examiner probe for E08. Every figure is recomputed from the printed question alone, over seeds
  * beyond the report, and every wrong option is matched to the exact result of its named slip.
  */
+import { toDecimals } from '@/engine/math/round';
 import { describe, expect, it } from 'vitest';
 import type { McqQuestion } from '@/content/types';
 import { buildQuestion } from '@/generators/api';
@@ -26,7 +27,7 @@ const num = (s: string) => Number(/\d[\d,]*(\.\d+)?/.exec(s)?.[0].replace(/,/g, 
 const rupees = (s: string) => [...s.matchAll(/₹ ([\d,]+)/g)].map((m) => Number((m[1] ?? '').replace(/,/g, '')));
 const rows = (q: McqQuestion) => (q.prompt.tables?.[0]?.rows ?? []).map((r) => r.map(num));
 /** A slip shown to the option's precision. */
-const shown = (v: number, dp = 0) => Number((Math.round(Number(v.toFixed(6)) * 10 ** dp) / 10 ** dp).toFixed(dp));
+const shown = (v: number, dp = 0) => Number(toDecimals(Math.round(Number(toDecimals(v, 6)) * 10 ** dp) / 10 ** dp, dp));
 
 function table(q: McqQuestion, value: (s: string) => number, map: Record<string, number | undefined>, dp = 0) {
   for (const { mistake, text } of slips(q)) {

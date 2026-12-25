@@ -3,6 +3,7 @@
  * stop (c4), what a survey is worth (c5), and what the expected value leaves out: time and the chance of a loss
  * (c7). Each `check` works the answer again from the printed question.
  */
+import { toDecimals } from '@/engine/math/round';
 import { table } from '@/content/rich';
 import { branchValues, chanceOfLoss, choiceAt, circle, outcomes, square, valueOf } from '@/engine/costing/decisionTree';
 import type { McqQuestion } from '@/content/types';
@@ -409,20 +410,20 @@ const laterMoney = figureTemplate({
     return {
       text: `${v.who} would pay ${rupees(cost)} today to launch ${v.thing}. Cash comes in at the end of year 1 and of year 2. Year 1 is good with a probability of ${prob(p)}, and otherwise poor. After a good year 1, year 2 will be strong with a probability of ${prob(g)}, and otherwise fair. What is the expected value of the launch **in today’s money**?`,
       tables: [money([['Year 1, if good', a1], ['Year 1, if poor', a2], ['Year 2, strong after a good year 1', b1], ['Year 2, fair after a good year 1', b2], ['Year 2, after a poor year 1', c2]], ['Cash received', 'Amount'])],
-      conventions: [`At an interest rate of ${rate}, ₹ 1 received after one year is worth ₹ ${f1.toFixed(2)} today, and ₹ 1 received after two years ₹ ${f2.toFixed(2)}.`],
+      conventions: [`At an interest rate of ${rate}, ₹ 1 received after one year is worth ₹ ${toDecimals(f1, 2)} today, and ₹ 1 received after two years ₹ ${toDecimals(f2, 2)}.`],
       hints: ['Find the expected cash of each year first.', 'Turn each year into today’s money before you add, and take off what is paid today.'],
       working: [
         { title: 'Expected cash of year 1', text: `${prob(p)} × ${rupees(a1)} + ${prob(1 - p)} × ${rupees(a2)} = ${rupees(e1)}` },
         { title: 'Year 2 after a good year 1', text: `${prob(g)} × ${rupees(b1)} + ${prob(1 - g)} × ${rupees(b2)} = ${rupees(eGood)}` },
         { title: 'Expected cash of year 2', text: `${prob(p)} × ${rupees(eGood)} + ${prob(1 - p)} × ${rupees(c2)} = ${rupees(e2)}` },
-        { title: 'In today’s money', text: `${rupees(e1)} × ${f1.toFixed(2)} + ${rupees(e2)} × ${f2.toFixed(2)} = ${rupees(f1 * e1 + f2 * e2)}` },
+        { title: 'In today’s money', text: `${rupees(e1)} × ${toDecimals(f1, 2)} + ${rupees(e2)} × ${toDecimals(f2, 2)} = ${rupees(f1 * e1 + f2 * e2)}` },
         { title: 'Less paid today', text: `${rupees(f1 * e1 + f2 * e2)} − ${rupees(cost)} = ${rupees(answer)}` },
       ],
       explanation: `In today’s money the launch is worth ${rupees(answer)}. Without allowing for time it would seem to be worth ${rupees(e1 + e2 - cost)}, which is too much.`,
       answer,
       errors: [
         err(e1 + e2 - cost, 'Added the cash of different years as it stands.', 'Money that comes later is worth less today.', true),
-        err(f1 * (e1 + e2) - cost, 'Used the first year’s value for both years.', `Cash of year 2 comes a year later, so each rupee is worth ₹ ${f2.toFixed(2)}.`),
+        err(f1 * (e1 + e2) - cost, 'Used the first year’s value for both years.', `Cash of year 2 comes a year later, so each rupee is worth ₹ ${toDecimals(f2, 2)}.`),
         err(f1 * e1 + f2 * eGood - cost, 'Left out the way to year 2.', 'A strong or fair year 2 can follow only after a good year 1. The poor path counts too.'),
         err(f1 * e1 + f2 * e2 - f1 * cost, 'Reduced the payment of today as well.', 'What is paid today is already in today’s money.'),
         err(f1 * e1 + f2 * tidy(p * eGood) - cost, 'Took year 2 as empty after a poor year 1.', `The table shows ${rupees(c2)} for that path.`),

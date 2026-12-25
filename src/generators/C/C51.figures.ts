@@ -2,6 +2,7 @@
  * C51 figure and choice templates: probabilities (c1), expected values (c2), expected regret (c3), perfect information
  * (c4), stock before demand is known (c5) and spread (c6). Each `check` works the answer again from the printed question.
  */
+import { toDecimals } from '@/engine/math/round';
 import { table } from '@/content/rich';
 import type { CommonError } from '@/content/types';
 import { averages, best, evpi, expected, regrets, spread, winner, withPerfectInformation, worst } from '@/engine/costing/decisions';
@@ -16,7 +17,7 @@ import { COUNT, PERCENT, RUPEES, computedTextTemplate, count, err, figureTemplat
 const PROFITS = 'Profit (₹ thousand)';
 const COSTS = 'Yearly cost (₹ thousand)';
 const LOSS_NOTE = 'A minus sign means a loss.';
-const CHANCE: OptionFormat = { dp: 2, text: (n) => n.toFixed(2), roundingNote: 'Probabilities are given to two decimal places.' };
+const CHANCE: OptionFormat = { dp: 2, text: (n) => toDecimals(n, 2), roundingNote: 'Probabilities are given to two decimal places.' };
 const terms = (xs: readonly number[], p: readonly number[]) => xs.map((x, j) => `${prob(p[j] as number)} × ${part(x)}`).join(' + ');
 const at = <A>(xs: readonly A[], i: number): A => xs[i] as A;
 const weigh = (xs: readonly number[], p: readonly number[]) => tidy(sum(xs.map((x, j) => x * at(p, j))));
@@ -51,9 +52,9 @@ const records = figureTemplate({
       hints: [`“${upper ? 'At least' : 'At most'}” includes ${levels[i]} itself.`, 'Add the days that fit and divide by all days.'],
       working: [
         { title: 'Days that fit', text: (upper ? within.slice(i) : within.slice(0, i + 1)).join(' + ') + ` = ${tidy(answer * days)}` },
-        { title: 'Probability', text: `${tidy(answer * days)} ÷ ${days} = ${answer.toFixed(2)}` },
+        { title: 'Probability', text: `${tidy(answer * days)} ÷ ${days} = ${toDecimals(answer, 2)}` },
       ],
-      explanation: `The share of past days serves as the probability: ${answer.toFixed(2)}.`,
+      explanation: `The share of past days serves as the probability: ${toDecimals(answer, 2)}.`,
       answer,
       errors: [
         err(upper ? p(i + 1, 5) : p(0, i), `Left out the days with exactly ${levels[i]}.`, `“${upper ? 'At least' : 'At most'} ${levels[i]}” includes them.`, true),
@@ -162,10 +163,10 @@ const either = figureTemplate({
       hints: ['Add the two probabilities. Which cases have you now counted twice?', s.joint ? 'Take the chance of both off once.' : 'The two are independent, so the chance of both is a product. Take it off once.'],
       working: [
         ...(s.joint ? [] : [{ title: 'Both', text: `${prob(a)} × ${prob(b)} = ${prob(both)}` }]),
-        { title: 'One, the other or both', text: `${prob(a)} + ${prob(b)} − ${prob(both)} = ${answer.toFixed(2)}` },
-        { title: 'Check', text: `Neither of them: 1 − ${answer.toFixed(2)} = ${tidy(1 - answer).toFixed(2)}` },
+        { title: 'One, the other or both', text: `${prob(a)} + ${prob(b)} − ${prob(both)} = ${toDecimals(answer, 2)}` },
+        { title: 'Check', text: `Neither of them: 1 − ${toDecimals(answer, 2)} = ${toDecimals(tidy(1 - answer), 2)}` },
       ],
-      explanation: `The two can come together, so the sum of ${prob(a)} and ${prob(b)} counts such cases twice. Taking ${prob(both)} off once gives ${answer.toFixed(2)}.`,
+      explanation: `The two can come together, so the sum of ${prob(a)} and ${prob(b)} counts such cases twice. Taking ${prob(both)} off once gives ${toDecimals(answer, 2)}.`,
       answer,
       errors: [
         err(tidy(a + b), 'Added the two probabilities and stopped.', 'This is right only for events that cannot come together. Here the cases of both are counted twice.', true),
@@ -686,7 +687,7 @@ const sales = figureTemplate({
         { title: 'Sold at each demand', text: x.d.map((n, j) => `demand ${n}: ${at(sold, j)}`).join('; ') },
         { title: 'Average', text: `${sold.map((n, j) => `${prob(at(x.p, j))} × ${n}`).join(' + ')} = ${answer}` },
       ],
-      explanation: `On average ${answer} are sold and ${tidy(stock - answer)} are left over. Demand above ${stock} finds nothing more to buy.`,
+      explanation: `On average ${answer} are sold and ${tidy(stock - answer)} ${tidy(stock - answer) === 1 ? 'is' : 'are'} left over. Demand above ${stock} finds nothing more to buy.`,
       answer,
       errors: whole([
         err(mean, 'Gave the expected demand.', `Nobody can buy more than the ${stock} on sale.`, true),

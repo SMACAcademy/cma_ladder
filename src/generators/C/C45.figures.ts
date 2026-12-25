@@ -704,7 +704,7 @@ const teams = figureTemplate({
       answer,
       errors: [
         err(exact * team + x.setups * oil, 'Budgeted for a part of a team.', 'A team costs the same whether it is busy or not.', true),
-        err((need - 1) * team + x.setups * oil, 'Rounded the teams down.', `${need - 1} teams can do only ${(need - 1) * each} set-ups.`),
+        err((need - 1) * team + x.setups * oil, 'Rounded the teams down.', `${need - 1} ${need === 2 ? 'team' : 'teams'} can do only ${(need - 1) * each} set-ups.`),
         ...(apart > need ? [err(apart * team + x.setups * oil, 'Rounded up for each product.', 'Any team can work on both products.')] : []),
         err((need + 1) * team + x.setups * oil, 'Added a spare team.', `${need} teams can do ${need * each} set-ups, which is enough.`),
         err(need * (team + each * oil), 'Budgeted oil for all the set-ups that the teams could do.', 'Oil is used only for set-ups that are done.'),

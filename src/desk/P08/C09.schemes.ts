@@ -1,4 +1,5 @@
 /** C09.d2: three workers under three task schemes: Taylor, Merrick and Gantt. */
+import { toDecimals } from '@/engine/math/round';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
 import { agrees, clean, figure, inr, num, pickFirm, step, unitsFor } from './kit';
@@ -76,7 +77,7 @@ function build(rng: Rng): DeskSheet | null {
     answer: [
       {
         text: `**(a) Piece rate and efficiency**\nNormal piece rate = ${inr(wage)} ÷ ${perHour} = ${inr(rate)}. Standard for the week = ${HOURS} × ${perHour} = ${num(standard)} pieces.`,
-        tables: [{ head: ['Worker', 'Output ÷ standard', 'Efficiency'], rows: people.map((p) => [p.name, `${num(p.output)} ÷ ${num(standard)}`, `${p.level.toFixed(1)}%`]) }],
+        tables: [{ head: ['Worker', 'Output ÷ standard', 'Efficiency'], rows: people.map((p) => [p.name, `${num(p.output)} ÷ ${num(standard)}`, `${toDecimals(p.level, 1)}%`]) }],
       },
       {
         text: '**(b) Earnings for the week**',

@@ -2,6 +2,7 @@
  * Q05 compound-interest templates (c3, and the compound cases of c2). Answers come from the interest
  * engine; each verify grows the money period by period, or works back from the answer to the data.
  */
+import { toDecimals } from '@/engine/math/round';
 import type { McqQuestion } from '@/content/types';
 import { rich, table } from '@/content/rich';
 import { compoundAmount, compoundInterest, simpleInterest } from '@/engine/finance/interest';
@@ -255,7 +256,7 @@ export const ciHalfYearlyTemplate: Template<McqQuestion> = {
         err(compoundInterest(p, r, n), 'Compounded once a year.', 'The interest is added every half-year, twice a year.', true),
         err(p + ci, 'Gave the amount instead of the interest.', 'The question asks for the interest only.'),
         err(compoundInterest(p, r, 2 * n), 'Did not halve the yearly rate.', `Each half-year earns ${r}% ÷ 2 = ${r / 2}%.`),
-        err(p * (1 + r / 200) ** n - p, 'Did not double the number of years.', `Each year has 2 half-years, so ${years(n)} make ${2 * n} half-years.`),
+        err(p * (1 + r / 200) ** n - p, 'Did not double the number of years.', `Each year has 2 half-years, so ${years(n)} ${n === 1 ? 'makes' : 'make'} ${2 * n} half-years.`),
         err(simpleInterest(p, r, n), 'Used simple interest.', 'Each half-year’s interest is added and earns interest after that.'),
       ],
       format: RUPEES,
@@ -500,7 +501,7 @@ export const factorTableTemplate: Template<McqQuestion> = {
     const fB = factor(rB, n2);
     const amount = roundSafe(p * fA * fB, 0);
     if (amount === null) return null;
-    const rows = [1, 2, 3, 4, 5].map((n) => [String(n), ...cols.map((r) => factor(r, n).toFixed(4))]);
+    const rows = [1, 2, 3, 4, 5].map((n) => [String(n), ...cols.map((r) => toDecimals(factor(r, n), 4))]);
     const text = rng.pick([
       `${who} deposits ${rupees(p)} for ${years(n1)} at ${yearRate(rA)}, interest compounded annually. At maturity the whole amount is reinvested for ${years(n2)} at ${yearRate(rB)}, interest compounded annually. Using the table of compound amount factors (1 + r/100)^n below, find the final amount.`,
       `${rng.pick(TRADERS)} keeps ${rupees(p)} for ${years(n1)} at ${yearRate(rA)}, interest compounded annually, then moves the whole balance for ${years(n2)} at ${yearRate(rB)}, interest compounded annually. Use the factors (1 + r/100)^n in the table to find the amount at the end.`,
@@ -510,10 +511,10 @@ export const factorTableTemplate: Template<McqQuestion> = {
       conventions: [compounded(1), NEAREST_RUPEE, 'Use the factors in the table, which are rounded to four decimal places.'],
       hints: [`Read the factor for ${rA}% and ${years(n1)}, and for ${rB}% and ${years(n2)}.`, 'The second deposit starts from the first maturity amount, so multiply the factors.'],
       working: [
-        { title: 'First deposit', text: `${rupees(p)} × ${fA.toFixed(4)} = ${rupees(p * fA)} (to the nearest rupee)` },
-        { title: 'Second deposit', text: `${rupees(p)} × ${fA.toFixed(4)} × ${fB.toFixed(4)} = ${rupees(amount)} (to the nearest rupee)` },
+        { title: 'First deposit', text: `${rupees(p)} × ${toDecimals(fA, 4)} = ${rupees(p * fA)} (to the nearest rupee)` },
+        { title: 'Second deposit', text: `${rupees(p)} × ${toDecimals(fA, 4)} × ${toDecimals(fB, 4)} = ${rupees(amount)} (to the nearest rupee)` },
       ],
-      explanation: `The reinvested amount grows by the second factor, so the final amount is ${rupees(p)} × ${fA.toFixed(4)} × ${fB.toFixed(4)} = ${rupees(amount)}.`,
+      explanation: `The reinvested amount grows by the second factor, so the final amount is ${rupees(p)} × ${toDecimals(fA, 4)} × ${toDecimals(fB, 4)} = ${rupees(amount)}.`,
       answer: amount,
       errors: [
         err(p * (fA + fB - 1), 'Worked out the second period’s interest on the original sum only.', 'The whole first maturity amount is reinvested, so the second factor multiplies it.', true),

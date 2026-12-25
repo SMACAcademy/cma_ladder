@@ -3,6 +3,7 @@
  * costs on by each method. The options are the exact results of named slips, and each `check` works the
  * figure again from the printed question.
  */
+import { toDecimals } from '@/engine/math/round';
 import type { McqQuestion, Table } from '@/content/types';
 import { table } from '@/content/rich';
 import { directDistribution, reciprocalDistribution, reciprocalTotals, stepDistribution, type ServiceDept } from '@/engine/costing/overheads';
@@ -441,8 +442,8 @@ const fullCost = figureTemplate({
       hints: [`Let s be the full cost of ${s} and t that of ${t}, and write one statement for each.`],
       working: [
         { title: 'Equations', text: `s = ${count(own)} + ${a / 100}t and t = ${count(other)} + ${b / 100}s` },
-        { title: 'Put t into the first', text: `s = ${count(own)} + ${count((a * other) / 100)} + ${Number(((a * b) / 10_000).toFixed(4))}s` },
-        { title: 'Solve', text: `${Number((1 - (a * b) / 10_000).toFixed(4))}s = ${count(once)}, so s = ${rupees(x)}` },
+        { title: 'Put t into the first', text: `s = ${count(own)} + ${count((a * other) / 100)} + ${Number(toDecimals((a * b) / 10_000, 4))}s` },
+        { title: 'Solve', text: `${Number(toDecimals(1 - (a * b) / 10_000, 4))}s = ${count(once)}, so s = ${rupees(x)}` },
       ],
       explanation: `The full cost of ${s} is ${rupees(x)}: its own ${rupees(own)} and ${a}% of the full cost of ${t}, which is ${rupees(y)}.`,
       answer: x,

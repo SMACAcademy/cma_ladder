@@ -1,4 +1,5 @@
 /** A53.d5: the trial balance of an integral branch abroad in rupees, its final accounts, and the Branch Account proved. */
+import { toDecimals } from '@/engine/math/round';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
 import { pickOffice } from '@/generators/A/A52.shared';
@@ -8,7 +9,7 @@ import { agrees, clean, figure, inr, num, step, unitsFor } from './kit';
 
 const D = { furniture: 'Shop furniture', stock: 'Stock on 1 April 2026', goods: 'Goods from head office', sentHome: 'Remittances to head office', pay: 'Salaries', rent: 'Rent and other expenses', debtors: 'Debtors', bank: 'Bank' } as const;
 const C = { sales: 'Sales', unpaid: 'Expenses unpaid', office: 'Head Office Account' } as const;
-const per = (x: number): string => `₹ ${x.toFixed(2)}`;
+const per = (x: number): string => `₹ ${toDecimals(x, 2)}`;
 
 function build(rng: Rng): DeskSheet | null {
   const up = rng.bool(0.6) ? 1 : -1;
@@ -74,8 +75,8 @@ function build(rng: Rng): DeskSheet | null {
         text: '**1. Trial balance in rupees**\nHead Office Account: opening balance and goods at the amounts in the head office’s books.',
         tables: [
           statement('Trial balance of the branch on 31 March 2027', [
-            dr(D.furniture, furniture, old.toFixed(2), furniture * old), dr(D.stock, stock, first.toFixed(2), stock * first), dr(D.goods, goods, 'Books', goodsR), dr(D.sentHome, sentHome, 'Books', homeR), dr(D.pay, pay, avg.toFixed(2), pay * avg), dr(D.rent, rent, avg.toFixed(2), rent * avg), dr(D.debtors, debtors, close.toFixed(2), debtors * close), dr(D.bank, bank, close.toFixed(2), bank * close),
-            cr(C.sales, sales, avg.toFixed(2), sales * avg), cr(C.unpaid, unpaid, close.toFixed(2), unpaid * close), cr(`${C.office}, opening balance`, office, 'Books', officeR), cr(`${C.office}, goods`, goods, 'Books', goodsR),
+            dr(D.furniture, furniture, toDecimals(old, 2), furniture * old), dr(D.stock, stock, toDecimals(first, 2), stock * first), dr(D.goods, goods, 'Books', goodsR), dr(D.sentHome, sentHome, 'Books', homeR), dr(D.pay, pay, toDecimals(avg, 2), pay * avg), dr(D.rent, rent, toDecimals(avg, 2), rent * avg), dr(D.debtors, debtors, toDecimals(close, 2), debtors * close), dr(D.bank, bank, toDecimals(close, 2), bank * close),
+            cr(C.sales, sales, toDecimals(avg, 2), sales * avg), cr(C.unpaid, unpaid, toDecimals(close, 2), unpaid * close), cr(`${C.office}, opening balance`, office, 'Books', officeR), cr(`${C.office}, goods`, goods, 'Books', goodsR),
             [`Exchange difference, ${isGain ? 'gain' : 'loss'}`, '', '', isGain ? null : -diff, isGain ? diff : null],
             ['**Total**', '', '', total, total],
           ], ['US$', 'Rate ₹', 'Debit ₹', 'Credit ₹'], 'Account'),

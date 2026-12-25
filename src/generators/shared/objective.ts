@@ -4,6 +4,7 @@
  * figures back out of a question for `verify`. Every Quantitative Aptitude and Economics topic, and
  * the multiple-choice questions of some Accounts topics, build on this module.
  */
+import { toDecimals } from '@/engine/math/round';
 import type { CommonError, McqQuestion, RichText, WorkingStep } from '@/content/types';
 import { formatRupees, roundTo } from '@/engine/math/money';
 import { mcqFromErrors } from '../errors';
@@ -64,13 +65,13 @@ export const COUNT: OptionFormat = {
 
 export const PERCENT: OptionFormat = {
   dp: 2,
-  text: (n) => `${roundTo(n, 2).toFixed(2)}%`,
+  text: (n) => `${toDecimals(n, 2)}%`,
   roundingNote: 'Rates in the options are rounded to two decimal places.',
 };
 
 export const YEARS: OptionFormat = {
   dp: 1,
-  text: (n) => `${roundTo(n, 1).toFixed(1)} years`,
+  text: (n) => `${toDecimals(n, 1)} years`,
   roundingNote: 'Times in the options are rounded to one decimal place.',
 };
 

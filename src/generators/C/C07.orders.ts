@@ -1,4 +1,5 @@
 /** C07 figure templates on order size, quantity discounts and selective control. */
+import { toDecimals } from '@/engine/math/round';
 import { table } from '@/content/rich';
 import { eoq, planCost } from '@/engine/costing/material';
 import type { Template } from '../api';
@@ -311,9 +312,9 @@ const carryingAtDiscount = figureTemplate({
       conventions: [EVEN_USE, 'Stock is valued at the price actually paid.'],
       hints: ['How much stock is held on average?', 'What did each unit really cost?'],
       working: [
-        { title: 'Price paid', text: `${rupees(c.price)} less ${c.pct}% = ₹ ${c.net.toFixed(2)}` },
+        { title: 'Price paid', text: `${rupees(c.price)} less ${c.pct}% = ₹ ${toDecimals(c.net, 2)}` },
         { title: 'Average stock', text: `${count(c.big)} ÷ 2 = ${count(c.big / 2)} ${i.many}` },
-        { title: 'Carrying cost', text: `${count(c.big / 2)} × ₹ ${c.net.toFixed(2)} × ${c.rate}% = ${rupees(c.offer.carrying)}` },
+        { title: 'Carrying cost', text: `${count(c.big / 2)} × ₹ ${toDecimals(c.net, 2)} × ${c.rate}% = ${rupees(c.offer.carrying)}` },
       ],
       explanation: `On average ${count(c.big / 2)} ${i.many} are held at the net price, and ${c.rate}% of their value is ${rupees(c.offer.carrying)}.`,
       answer: c.offer.carrying,
@@ -349,10 +350,10 @@ const bestLot = computedTextTemplate({
     if (second.p.total - first.p.total < 100 || rows.some((r) => r.p.carrying % 1 !== 0 || r.shown % 1 !== 0)) return null;
     return {
       text: `${f} needs ${count(demand)} ${i.many} of ${i.name} a year. The price falls as the lot grows, as the table shows. Carrying cost is ${rate}% of the value of average stock a year and is not in the table. Which lot size gives the lowest total cost?`,
-      tables: [table(['Lot size', 'Price each', 'Purchase and ordering cost a year'], rows.map((r) => [`${count(r.lot)} ${i.many}`, `₹ ${r.price.toFixed(2)}`, rupees(r.shown)]))],
+      tables: [table(['Lot size', 'Price each', 'Purchase and ordering cost a year'], rows.map((r) => [`${count(r.lot)} ${i.many}`, `₹ ${toDecimals(r.price, 2)}`, rupees(r.shown)]))],
       conventions: [EVEN_USE],
       hints: ['For each lot, add the cost of carrying half of it at its own price.'],
-      working: rows.map((r) => ({ title: `Lots of ${count(r.lot)}`, text: `${rupees(r.shown)} + ${count(r.lot / 2)} × ₹ ${r.price.toFixed(2)} × ${rate}% (${rupees(r.p.carrying)}) = ${rupees(r.p.total)}` })),
+      working: rows.map((r) => ({ title: `Lots of ${count(r.lot)}`, text: `${rupees(r.shown)} + ${count(r.lot / 2)} × ₹ ${toDecimals(r.price, 2)} × ${rate}% (${rupees(r.p.carrying)}) = ${rupees(r.p.total)}` })),
       explanation: `Lots of ${count(first.lot)} cost ${rupees(first.p.total)} a year in all, less than any other size.`,
       correct: `${count(first.lot)} ${i.many}`,
       errors: rows

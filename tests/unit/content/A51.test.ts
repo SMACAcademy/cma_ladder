@@ -1,3 +1,4 @@
+import { toDecimals } from '@/engine/math/round';
 import { describe, expect, it } from 'vitest';
 import type { McqQuestion } from '@/content/types';
 import { pack } from '@/content/A/A51.pack';
@@ -10,7 +11,7 @@ const cons = (q: McqQuestion) => q.conventions.join(' ');
 const rate = (q: McqQuestion) => Number(/(\d+)%/.exec(cons(q))?.[1] ?? NaN) / 100;
 const inText = (q: McqQuestion) => cap(q, /implicit rate is (\d+)%/) / 100;
 /** Factors worked again from the rate, to three places. */
-const f = (r: number, y: number) => Number((1 / (1 + r) ** y).toFixed(3));
+const f = (r: number, y: number) => Number(toDecimals(1 / (1 + r) ** y, 3));
 const sumOf = (r: number, y: number) => Array.from({ length: y }, (_, i) => f(r, i + 1)).reduce((a, b) => a + b, 0);
 
 describe('A51 leases: templates', () => {

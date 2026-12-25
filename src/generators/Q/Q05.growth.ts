@@ -3,6 +3,7 @@
  * logarithms, and town population growth. Each verify steps year by year, or uses natural logs where
  * the question prints base-10 logs, so it never repeats the generator's route.
  */
+import { toDecimals } from '@/engine/math/round';
 import type { CommonError, McqQuestion } from '@/content/types';
 import { rich, table } from '@/content/rich';
 import { compoundAmount, reducingBalanceValue, type Compounding } from '@/engine/finance/interest';
@@ -152,7 +153,7 @@ export const doublingLogTemplate: Template<McqQuestion> = {
       `${who} invests ${rupees(p)} at ${yearRate(r)}, interest compounded ${m === 1 ? 'annually' : 'half-yearly'}. In how many years will the money ${goal}?`,
       `A deposit of ${rupees(p)} made by ${who} earns ${yearRate(r)}, interest compounded ${m === 1 ? 'annually' : 'half-yearly'}. How long will it take to ${goal}?`,
     ]);
-    const logLine = `Use log ${k} = ${LOG_OF[k]} and log ${g} = ${logG.toFixed(4)}.`;
+    const logLine = `Use log ${k} = ${LOG_OF[k]} and log ${g} = ${toDecimals(logG, 4)}.`;
     const errors: CommonError<number>[] = [
       err(((k - 1) * 100) / r, 'Used simple interest.', 'The interest is compounded, so the money grows by a factor each period and logs are needed.', true),
       err(logK / (r / 100), `Divided log ${k} by the rate instead of by log ${g}.`, `The growth factor per period is ${g}, so divide by log ${g}.`),
@@ -168,10 +169,10 @@ export const doublingLogTemplate: Template<McqQuestion> = {
       hints: [`(${g})^n = ${k}, where n is the number of ${m === 1 ? 'years' : 'half-years'}.`, `n = log ${k} ÷ log ${g}.`],
       working: [
         { title: 'Equation', text: `${rupees(p)} × (${g})^n = ${k} × ${rupees(p)}, so (${g})^n = ${k}` },
-        { title: 'Logs', text: `n = ${LOG_OF[k]} ÷ ${logG.toFixed(4)} = ${roundTo(periods, 3)} ${m === 1 ? 'years' : 'half-years'}` },
-        ...(m === 2 ? [{ title: 'In years', text: `${roundTo(periods, 3)} ÷ 2 = ${roundTo(periods / 2, 3)}, about ${answer.toFixed(1)} years` }] : []),
+        { title: 'Logs', text: `n = ${LOG_OF[k]} ÷ ${toDecimals(logG, 4)} = ${roundTo(periods, 3)} ${m === 1 ? 'years' : 'half-years'}` },
+        ...(m === 2 ? [{ title: 'In years', text: `${roundTo(periods, 3)} ÷ 2 = ${roundTo(periods / 2, 3)}, about ${toDecimals(answer, 1)} years` }] : []),
       ],
-      explanation: `The money ${k === 2 ? 'doubles' : 'triples'} in about ${answer.toFixed(1)} years.`,
+      explanation: `The money ${k === 2 ? 'doubles' : 'triples'} in about ${toDecimals(answer, 1)} years.`,
       answer,
       errors,
       format: YEARS,

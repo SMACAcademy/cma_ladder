@@ -2,6 +2,7 @@
  * C27 figure templates: the key factor (c3), costs at other levels of activity (c5), profit, allowances and
  * control ratios (c6) and ranked decision packages (c7). Each `check` works the answer again from the printed question.
  */
+import { toDecimals } from '@/engine/math/round';
 import { table } from '@/content/rich';
 import type { CommonError } from '@/content/types';
 import { allowance, controlRatios, splitByShare, splitCost } from '@/engine/costing/budget';
@@ -318,7 +319,7 @@ const nextWages = figureTemplate({
   },
 });
 
-const HOUR_RATE: OptionFormat = { dp: 2, text: (n) => `₹ ${n.toFixed(2)}`, roundingNote: 'Rates in the options are rounded to the nearest paisa.' };
+const HOUR_RATE: OptionFormat = { dp: 2, text: (n) => `₹ ${toDecimals(n, 2)}`, roundingNote: 'Rates in the options are rounded to the nearest paisa.' };
 const hourlyRate = figureTemplate({
   id: 'C27.overhead-rate-at-another-capacity',
   conceptId: 'c5',
@@ -609,7 +610,7 @@ const packages = computedTextTemplate({
       hints: ['Take the money for package L away first.', 'Divide each benefit by its cost.'],
       working: [
         { title: 'Money left after L', text: `${rupees(money)} - ${rupees(law)} = ${rupees(money - law)}` },
-        { title: 'Benefit for each rupee', text: ranked(packs, value).map((p) => `${p.name} ${value(p).toFixed(2)}`).join(', ') },
+        { title: 'Benefit for each rupee', text: ranked(packs, value).map((p) => `${p.name} ${toDecimals(value(p), 2)}`).join(', ') },
         { title: 'Funded in that order', text: steps.join('; ') },
       ],
       explanation: `Taken by benefit for each rupee, the money left after package L covers ${correct}.`,

@@ -4,6 +4,7 @@
  * back and works by another route: the direct method where the generator used deviations, the
  * engine's covariance and standard deviations where it used sums.
  */
+import { toDecimals } from '@/engine/math/round';
 import type { McqQuestion } from '@/content/types';
 import { rich, table } from '@/content/rich';
 import type { Template } from '../api';
@@ -110,9 +111,9 @@ export const rFromProductSumTemplate: Template<McqQuestion> = {
       hints: ['Covariance = Σ(x − x̄)(y − ȳ) ÷ n.', 'r = covariance ÷ (σx × σy).'],
       working: [
         { title: 'Covariance', text: `${fig(s)} ÷ ${n} = ${fig(cov, 4)}` },
-        { title: 'Coefficient', text: `r = ${fig(cov, 4)} ÷ (${sx} × ${sy}) = ${fig(cov, 4)} ÷ ${sx * sy} = ${r.toFixed(2).replace('-', '−')}` },
+        { title: 'Coefficient', text: `r = ${fig(cov, 4)} ÷ (${sx} × ${sy}) = ${fig(cov, 4)} ÷ ${sx * sy} = ${toDecimals(r, 2).replace('-', '−')}` },
       ],
-      explanation: `The covariance is the sum of products of deviations divided by n, and r divides it by the product of the two standard deviations: r = ${r.toFixed(2).replace('-', '−')}.`,
+      explanation: `The covariance is the sum of products of deviations divided by n, and r divides it by the product of the two standard deviations: r = ${toDecimals(r, 2).replace('-', '−')}.`,
       answer: r,
       errors: [
         err(s / (sx * sy), 'Left out n: divided the sum of products by σx × σy straight away.', `The sum of products must first be divided by n = ${n} to give the covariance.`, true),
@@ -152,9 +153,9 @@ export const rFromDeviationSumsTemplate: Template<McqQuestion> = {
       hints: ['With deviations from the means, r = Σdxdy ÷ √(Σdx² × Σdy²).'],
       working: [
         { title: 'Denominator', text: `√(${fig(d.sdx2)} × ${fig(d.sdy2)}) = √${fig(d.sdx2 * d.sdy2)} = ${fig(root, 4)}` },
-        { title: 'Coefficient', text: `r = ${fig(d.sdxdy)} ÷ ${fig(root, 4)} = ${r.toFixed(2).replace('-', '−')}` },
+        { title: 'Coefficient', text: `r = ${fig(d.sdxdy)} ÷ ${fig(root, 4)} = ${toDecimals(r, 2).replace('-', '−')}` },
       ],
-      explanation: `Dividing the sum of products by the square root of the product of the two sums of squares gives r = ${r.toFixed(2).replace('-', '−')}.`,
+      explanation: `Dividing the sum of products by the square root of the product of the two sums of squares gives r = ${toDecimals(r, 2).replace('-', '−')}.`,
       answer: r,
       errors: [
         err(d.sdxdy / d.sdx2, 'Divided by Σdx² alone.', 'Both spreads enter: divide by √(Σdx² × Σdy²).', true),
@@ -197,9 +198,9 @@ export const pearsonDeviationDataTemplate: Template<McqQuestion> = {
         { title: 'Means', text: `x̄ = ${fig(sum(xs))} ÷ ${n} = ${fig(mx)}; ȳ = ${fig(sum(ys))} ÷ ${n} = ${fig(my)}` },
         { title: 'Deviations', text: `dx: ${d.dx.map((v) => fig(v)).join(', ')}; dy: ${d.dy.map((v) => fig(v)).join(', ')}` },
         { title: 'Sums', text: `Σdx² = ${fig(d.sdx2)}; Σdy² = ${fig(d.sdy2)}; Σdxdy = ${fig(d.sdxdy)}` },
-        { title: 'Coefficient', text: `r = ${fig(d.sdxdy)} ÷ √(${fig(d.sdx2)} × ${fig(d.sdy2)}) = ${r.toFixed(2).replace('-', '−')}` },
+        { title: 'Coefficient', text: `r = ${fig(d.sdxdy)} ÷ √(${fig(d.sdx2)} × ${fig(d.sdy2)}) = ${toDecimals(r, 2).replace('-', '−')}` },
       ],
-      explanation: `With deviations from the means, r = Σdxdy ÷ √(Σdx² × Σdy²) = ${r.toFixed(2).replace('-', '−')}.`,
+      explanation: `With deviations from the means, r = Σdxdy ÷ √(Σdx² × Σdy²) = ${toDecimals(r, 2).replace('-', '−')}.`,
       answer: r,
       errors: [
         err(exact * exact, 'Squared the coefficient: that is r², the coefficient of determination.', 'The question asks for r itself.', true),
@@ -256,7 +257,7 @@ export const covarianceDataTemplate: Template<McqQuestion> = {
   },
 };
 
-const fixedText = (v: number) => v.toFixed(2).replace('-', '−');
+const fixedText = (v: number) => toDecimals(v, 2).replace('-', '−');
 
 // ---------------------------------------------------------------- c3: direct method from sums
 

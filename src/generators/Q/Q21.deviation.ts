@@ -3,6 +3,7 @@
  * finds the centre by counting (the median) or by the total (the mean) and adds up the absolute
  * deviations another way (twice the deviations on one side of the mean, or value by value).
  */
+import { toDecimals } from '@/engine/math/round';
 import type { McqQuestion } from '@/content/types';
 import { rich, table } from '@/content/rich';
 import type { Template } from '../api';
@@ -57,9 +58,9 @@ export const mdMeanRawTemplate: Template<McqQuestion> = {
       working: [
         { title: 'Mean', text: `${fig(sum(xs))} ÷ ${n} = ${m}` },
         { title: 'Absolute deviations', text: `${devs.join(' + ')} = ${fig(sum(devs))}` },
-        { title: 'Mean deviation', text: `${fig(sum(devs))} ÷ ${n} = ${answer.toFixed(2)}` },
+        { title: 'Mean deviation', text: `${fig(sum(devs))} ÷ ${n} = ${toDecimals(answer, 2)}` },
       ],
-      explanation: `The figures lie on average ${answer.toFixed(2)} away from their mean of ${m}, ignoring whether they are above or below it.`,
+      explanation: `The figures lie on average ${toDecimals(answer, 2)} away from their mean of ${m}, ignoring whether they are above or below it.`,
       answer,
       allowZero: true,
       errors: [
@@ -103,9 +104,9 @@ export const mdMedianRawTemplate: Template<McqQuestion> = {
       working: [
         { title: 'Median', text: `In order: ${s.join(', ')}; the middle (${ordinal((n + 1) / 2)}) value is ${md}` },
         { title: 'Absolute deviations', text: `${absDevs(s, md).join(' + ')} = ${fig(sum(devs))}` },
-        { title: 'Mean deviation', text: `${fig(sum(devs))} ÷ ${n} = ${answer.toFixed(2)}` },
+        { title: 'Mean deviation', text: `${fig(sum(devs))} ÷ ${n} = ${toDecimals(answer, 2)}` },
       ],
-      explanation: `About the median ${md}, the absolute deviations total ${fig(sum(devs))}, so the mean deviation is ${answer.toFixed(2)}.`,
+      explanation: `About the median ${md}, the absolute deviations total ${fig(sum(devs))}, so the mean deviation is ${toDecimals(answer, 2)}.`,
       answer,
       errors: [
         err(meanDeviation(xs, mean(xs)), 'Measured the deviations from the mean.', `The question asks about the median, ${md}.`, true),
@@ -149,9 +150,9 @@ export const mdCoefficientTemplate: Template<McqQuestion> = {
       working: [
         { title: 'Mean', text: `${fig(sum(xs))} ÷ ${n} = ${m}` },
         { title: 'Mean deviation', text: `(${devs.join(' + ')}) ÷ ${n} = ${fig(sum(devs))} ÷ ${n} = ${fig(md, 4)}` },
-        { title: 'Coefficient', text: `${fig(md, 4)} ÷ ${m} × 100 = ${answer.toFixed(2)}%` },
+        { title: 'Coefficient', text: `${fig(md, 4)} ÷ ${m} × 100 = ${toDecimals(answer, 2)}%` },
       ],
-      explanation: `The mean deviation about the mean is ${fig(md, 4)}, which is ${answer.toFixed(2)}% of the mean ${m}.`,
+      explanation: `The mean deviation about the mean is ${fig(md, 4)}, which is ${toDecimals(answer, 2)}% of the mean ${m}.`,
       answer,
       errors: [
         err((sd(xs) / m) * 100, 'Used the standard deviation: that gives the coefficient of variation.', 'The coefficient of mean deviation puts the mean deviation over the mean.', true),
@@ -224,9 +225,9 @@ export const mdDiscreteTemplate: Template<McqQuestion> = {
       working: [
         { title: 'Mean', text: `Σfx ÷ N = ${sum(xs.map((x, i) => x * (fs[i] as number)))} ÷ ${n} = ${fig(m)}` },
         { title: 'Σf|x − mean|', text: `${fd.map((v) => fig(v)).join(' + ')} = ${fig(sum(fd))}` },
-        { title: 'Mean deviation', text: `${fig(sum(fd))} ÷ ${n} = ${answer.toFixed(2)}` },
+        { title: 'Mean deviation', text: `${fig(sum(fd))} ÷ ${n} = ${toDecimals(answer, 2)}` },
       ],
-      explanation: `Each absolute deviation from the mean ${fig(m)} is counted as often as its value occurs, so the mean deviation is ${fig(sum(fd))} ÷ ${n} = ${answer.toFixed(2)}.`,
+      explanation: `Each absolute deviation from the mean ${fig(m)} is counted as often as its value occurs, so the mean deviation is ${fig(sum(fd))} ÷ ${n} = ${toDecimals(answer, 2)}.`,
       answer,
       errors: [
         err(sum(devs) / xs.length, 'Left out the frequencies: averaged |x − mean| over the distinct values.', 'Each deviation must be counted as many times as its value occurs: multiply by f.', true),

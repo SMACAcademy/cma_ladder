@@ -36,6 +36,8 @@ export function deskSuite(units: readonly DeskUnit[], { theory = [], noAccounts 
         expect(guide.every((g) => (u.marks === 7 ? [0.5, 1] : [1, 2]).includes(g.marks))).toBe(true);
         expect(guide.reduce((sum, g) => sum + g.marks, 0)).toBe(u.marks);
         expect(new Set(guide.map((g) => g.text)).size).toBe(guide.length);
+        // An abbreviation after "Part (a): " keeps its first capital: IaaS and not iaaS.
+        for (const g of guide) expect(g.text).not.toMatch(/: [a-z]+[A-Z]{2}|: [a-z]a[a-z]?S\b/);
       }
     });
 

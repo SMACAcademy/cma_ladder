@@ -1,4 +1,5 @@
 /** A55.d3 and A55.d4: a claim from incomplete records with purchases and sales put right, and two fires under one policy. */
+import { toDecimals } from '@/engine/math/round';
 import { rateAfterPriceChange } from '@/engine/accounting/insuranceClaim';
 import type { Rng } from '@/generators/rng';
 import type { Checkpoint, DeskSheet } from '../types';
@@ -177,7 +178,7 @@ function buildFires(rng: Rng): DeskSheet | null {
       {
         text: [
           '**Working notes**',
-          `1. New rate: goods sold at ₹ 100 for a cost of ₹ ${100 - old} now sell at ₹ ${100 + selling} for a cost of ₹ ${Number((((100 - old) * (100 + dearer)) / 100).toFixed(2))}. Gross profit is ₹ ${Number((100 + selling - ((100 - old) * (100 + dearer)) / 100).toFixed(2))}, or ${rate}% of sales.`,
+          `1. New rate: goods sold at ₹ 100 for a cost of ₹ ${100 - old} now sell at ₹ ${100 + selling} for a cost of ₹ ${Number(toDecimals(((100 - old) * (100 + dearer)) / 100, 2))}. Gross profit is ₹ ${Number(toDecimals(100 + selling - ((100 - old) * (100 + dearer)) / 100, 2))}, or ${rate}% of sales.`,
           `2. Opening stock at this year’s cost: ${inr(opening)} × ${100 + dearer}% = ${inr(open)}.`,
           `3. Policy left for the second fire: ${inr(insured)} − ${inr(claim1)} = ${inr(rest)}.`,
         ].join('\n'),

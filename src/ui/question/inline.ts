@@ -8,6 +8,11 @@ export function minusSigns(line: string): string {
   return line.replace(/(?<=[\d)%]) - (?=[₹\d(])/g, ' − ');
 }
 
+/** A rupee sign stays on the line of its amount: the space between them does not break. */
+export function keepRupees(text: string): string {
+  return text.replace(/₹ (?=\d)/g, '₹\u00a0');
+}
+
 /** Splits one line on `**bold**` markers. An unpaired `**` stays as typed. Nothing else is markup. */
 export function boldRuns(line: string): Run[] {
   const parts = minusSigns(line).split('**');

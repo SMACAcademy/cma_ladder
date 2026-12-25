@@ -1,3 +1,4 @@
+import { toDecimals } from '@/engine/math/round';
 import { describe, expect, it } from 'vitest';
 import { blueprintOf } from '@/content/blueprint';
 import { pack } from '@/content/Q/Q27.pack';
@@ -203,13 +204,13 @@ describe('Q27 topic pack', () => {
 
   it('hand-written answers are right when worked from their own figures', () => {
     const a = (n: number) => answerOf(pack.handwritten.find((q) => q.id === `hw:Q27:0${n}`) as McqQuestion);
-    expect(a(1)).toBe(`${((1.2 / 16) * 60).toFixed(2)} km/h`);
-    expect(a(2)).toBe(`${(3 / (1 / 20 + 1 / 30 + 1 / 60)).toFixed(2)} km/h`);
-    expect(a(3)).toBe(`${((48 * 5) / 4 - 48).toFixed(1)} km/h`);
-    expect(a(4)).toBe(`${(60 * (3 / (60 - 48))).toFixed(1)} km`);
+    expect(a(1)).toBe(`${toDecimals((1.2 / 16) * 60, 2)} km/h`);
+    expect(a(2)).toBe(`${toDecimals(3 / (1 / 20 + 1 / 30 + 1 / 60), 2)} km/h`);
+    expect(a(3)).toBe(`${toDecimals((48 * 5) / 4 - 48, 1)} km/h`);
+    expect(a(4)).toBe(`${toDecimals(60 * (3 / (60 - 48)), 1)} km`);
     expect(a(5)).toBe(`${(72 / 3.6) * 30 - 240} m`);
-    expect(a(6)).toBe(`${(42 / (9 + 2 * 2.5)).toFixed(2)} hours`);
-    expect(answerOf(checks[0] as McqQuestion)).toBe(`${(150 / (54 / 3.6)).toFixed(1)} seconds`);
+    expect(a(6)).toBe(`${toDecimals(42 / (9 + 2 * 2.5), 2)} hours`);
+    expect(answerOf(checks[0] as McqQuestion)).toBe(`${toDecimals(150 / (54 / 3.6), 1)} seconds`);
     expect(answerOf(checks[1] as McqQuestion)).toBe(`${60 / (30 / 30 + 30 / 20)} km/h`);
   });
 

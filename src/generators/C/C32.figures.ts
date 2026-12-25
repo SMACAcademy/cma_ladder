@@ -3,6 +3,7 @@
  * cost in steps, units at two rates of contribution, charts read in figures, and two firms compared. Each
  * `check` works the figure again from the printed question.
  */
+import { toDecimals } from '@/engine/math/round';
 import { table } from '@/content/rich';
 import { breakEvensInSteps, pathBreakEven, profitPath, unitsAtTwoRates } from '@/engine/costing/breakEven';
 import { isWhole } from '@/engine/math/money';
@@ -810,9 +811,9 @@ const howFar = figureTemplate({
       hints: ['Which total would change with it, and by how much may that total change?'],
       working: [
         { title: 'What changes', text: `${reasons[pick]}` },
-        { title: 'Percentage', text: `${rupees(profit)} ÷ ${names[pick]} of ${rupees(base)} × 100 = ${((profit / base) * 100).toFixed(2)}%` },
+        { title: 'Percentage', text: `${rupees(profit)} ÷ ${names[pick]} of ${rupees(base)} × 100 = ${toDecimals((profit / base) * 100, 2)}%` },
       ],
-      explanation: `The profit of ${rupees(profit)} is ${((profit / base) * 100).toFixed(2)}% of the ${names[pick]}. The smaller this percentage, the closer the budget must be watched on that point.`,
+      explanation: `The profit of ${rupees(profit)} is ${toDecimals((profit / base) * 100, 2)}% of the ${names[pick]}. The smaller this percentage, the closer the budget must be watched on that point.`,
       answer: (profit / base) * 100,
       errors: [0, 1, 2, 3].filter((i) => i !== pick).map((i) => err((profit / (bases[i] as number)) * 100, `Measured the profit against the ${names[i]}.`, `That would answer the question for the ${FACTORS[i]}. ${reasons[pick]}`, i === keyed ? true : undefined)),
     };

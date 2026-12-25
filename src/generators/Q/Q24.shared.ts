@@ -7,6 +7,7 @@
  * Spearman's coefficient with the tie correction and concurrent deviations) comes from the
  * statistics engine (src/engine/stats) and is re-exported here.
  */
+import { toDecimals } from '@/engine/math/round';
 import type { Difficulty, McqQuestion } from '@/content/types';
 import { roundTo } from '@/engine/math/money';
 import { pearson } from '@/engine/stats';
@@ -191,14 +192,14 @@ export function fig(n: number, dp = 2): string {
   const abs = Math.abs(r);
   const whole = Math.trunc(abs);
   const frac = roundTo(abs - whole, dp);
-  const fracText = frac === 0 ? '' : frac.toFixed(dp).slice(1).replace(/0+$/, '');
+  const fracText = frac === 0 ? '' : toDecimals(frac, dp).slice(1).replace(/0+$/, '');
   return `${r < 0 ? '−' : ''}${count(whole)}${fracText}`;
 }
 
 /** A figure at exactly `dp` decimals with Indian grouping and a true minus sign: −0.75, 1,356.36. */
 export function fixed(n: number, dp: number): string {
   const r = roundTo(n, dp);
-  const [whole = '0', frac] = Math.abs(r).toFixed(dp).split('.');
+  const [whole = '0', frac] = toDecimals(Math.abs(r), dp).split('.');
   return `${r < 0 ? '−' : ''}${count(Number(whole))}${frac === undefined ? '' : `.${frac}`}`;
 }
 
@@ -215,7 +216,7 @@ export const R3 = signed(3);
 
 export const PCT2: OptionFormat = {
   dp: 2,
-  text: (n) => `${roundTo(n, 2).toFixed(2)}%`,
+  text: (n) => `${toDecimals(n, 2)}%`,
   roundingNote: 'Percentages in the options are rounded to two decimal places.',
 };
 

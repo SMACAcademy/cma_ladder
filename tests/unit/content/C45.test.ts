@@ -1,3 +1,4 @@
+import { toDecimals } from '@/engine/math/round';
 import { describe, expect, it } from 'vitest';
 import { pack } from '@/content/C/C45.pack';
 import type { McqQuestion } from '@/content/types';
@@ -9,7 +10,7 @@ import { intermediateChecks } from './C22.kit';
 const rupee = (x: number) => `₹ ${Math.round(x).toLocaleString('en-IN')}`;
 const whole = (x: number) => Math.round(x).toLocaleString('en-IN');
 const say = (x: number) => `₹ ${Math.round(Math.abs(x)).toLocaleString('en-IN')} ${x > 0 ? 'favourable' : 'adverse'}`;
-const rate = (x: number) => `${x.toFixed(2)}%`;
+const rate = (x: number) => `${toDecimals(x, 2)}%`;
 
 /** Budget, flexed budget and result of the two profit questions. */
 const columns = (q: McqQuestion) => {

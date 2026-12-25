@@ -1,4 +1,5 @@
 /** C09 figure templates on premium plans (Halsey, Rowan) and on task and group schemes. */
+import { toDecimals } from '@/engine/math/round';
 import { bedaux, emersonAbove, gantt, halsey, merrick, rowan, taylor } from '@/engine/costing/wages';
 import { table } from '@/content/rich';
 import type { Template } from '../api';
@@ -177,12 +178,12 @@ const wageRate = figureTemplate({
       text: `${a} and ${b} each made ${piece} from the same material and at the same hourly wage. The time allowed was ${allowed} hours. ${a} is paid by the Rowan plan and took ${t1} hours. ${b} is paid by the Halsey plan, with a bonus of 50%, and took ${t2} hours. Factory overheads are ${rupees(load)} for each hour worked. The factory cost was ${rupees(c1)} for ${a} and ${rupees(c2)} for ${b}. What is the hourly wage?`,
       hints: ['For how many hours’ wages is each one paid, bonus included?', 'The material is the same, so the difference in cost comes from wages and overheads.'],
       working: [
-        { title: `Hours’ wages paid to ${a}`, text: `${t1} + ${allowed - t1} ÷ ${allowed} × ${t1} = ${e1.toFixed(1)}` },
-        { title: `Hours’ wages paid to ${b}`, text: `${t2} + 50% × ${allowed - t2} = ${e2.toFixed(1)}` },
+        { title: `Hours’ wages paid to ${a}`, text: `${t1} + ${allowed - t1} ÷ ${allowed} × ${t1} = ${toDecimals(e1, 1)}` },
+        { title: `Hours’ wages paid to ${b}`, text: `${t2} + 50% × ${allowed - t2} = ${toDecimals(e2, 1)}` },
         { title: 'Difference in cost', text: `${rupees(c2)} − ${rupees(c1)} = ${rupees(c2 - c1)}, of which overheads ${t2 - t1} × ${rupees(load)} = ${rupees((t2 - t1) * load)}` },
-        { title: 'Hourly wage', text: `${rupees(c2 - c1 - (t2 - t1) * load)} ÷ ${(e2 - e1).toFixed(1)} = ${rupees(rate)}` },
+        { title: 'Hourly wage', text: `${rupees(c2 - c1 - (t2 - t1) * load)} ÷ ${toDecimals(e2 - e1, 1)} = ${rupees(rate)}` },
       ],
-      explanation: `The two costs differ by ${(e2 - e1).toFixed(1)} hours of wages and ${count(t2 - t1)} hours of overheads. This gives a wage of ${rupees(rate)} an hour.`,
+      explanation: `The two costs differ by ${toDecimals(e2 - e1, 1)} hours of wages and ${count(t2 - t1)} hours of overheads. This gives a wage of ${rupees(rate)} an hour.`,
       answer: rate,
       errors: [
         err((c2 - c1) / (e2 - e1), 'Left out the overheads.', 'The slower worker also uses more hours of overheads. That part of the difference is not wages.', true),
@@ -257,11 +258,11 @@ const merrickPay = figureTemplate({
       conventions: ['Rates: the normal piece rate up to 83⅓% of the standard, 110% of it above that and up to 100%, and 120% above 100%.'],
       hints: ['Work out the efficiency first.'],
       working: [
-        { title: 'Efficiency', text: `${output} ÷ ${standard} × 100 = ${(100 * share).toFixed(1)}%` },
+        { title: 'Efficiency', text: `${output} ÷ ${standard} × 100 = ${toDecimals(100 * share, 1)}%` },
         { title: 'Rate', text: `${pct}% of ${rupees(piece)} = ${paise((piece * pct) / 100)}` },
         { title: 'Earnings', text: `${output} × ${paise((piece * pct) / 100)} = ${rupees(answer)}` },
       ],
-      explanation: `At ${(100 * share).toFixed(1)}% of the standard, ${pct}% of the normal rate is paid on every piece: ${rupees(answer)}.`,
+      explanation: `At ${toDecimals(100 * share, 1)}% of the standard, ${pct}% of the normal rate is paid on every piece: ${rupees(answer)}.`,
       answer,
       errors: [
         err(output * piece * (share >= 1 ? 1.1 : share > 5 / 6 ? 1.2 : 1.1), 'Used the rate of the next group.', 'Work out the efficiency and find its place in the scale.', true),

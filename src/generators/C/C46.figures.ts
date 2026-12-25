@@ -3,6 +3,7 @@
  * residual income (c6) and what each measure makes a manager do (c7). Each `check` works the answer again
  * from the printed question.
  */
+import { toDecimals } from '@/engine/math/round';
 import { table } from '@/content/rich';
 import { dupont, residualIncome, roi } from '@/engine/costing/divisions';
 import { isWhole } from '@/engine/math/money';
@@ -389,9 +390,9 @@ const averageBook = figureTemplate({
       working: [
         { title: 'Book values', text: `Start ${rupees(open)}; end ${rupees(open)} - ${rupees(dep)} = ${rupees(close)}` },
         { title: 'Average', text: `(${rupees(open)} + ${rupees(close)}) ÷ 2 = ${rupees(avg)}` },
-        { title: 'Return', text: `${rupees(profit)} ÷ ${rupees(avg)} = ${answer.toFixed(2)}%` },
+        { title: 'Return', text: `${rupees(profit)} ÷ ${rupees(avg)} = ${toDecimals(answer, 2)}%` },
       ],
-      explanation: `The average book value is ${rupees(avg)}, which gives a return of ${answer.toFixed(2)}%.`,
+      explanation: `The average book value is ${rupees(avg)}, which gives a return of ${toDecimals(answer, 2)}%.`,
       answer,
       errors: [
         err(roi(profit, open), 'Used the book value at the start.', 'The question asks for the average of the start and the end.', true),
@@ -431,9 +432,9 @@ const ageing = figureTemplate({
       working: [
         { title: 'Profit', text: `Depreciation ${rupees(cost)} ÷ ${life} = ${rupees(dep)}; profit ${rupees(cash)} - ${rupees(dep)} = ${rupees(profit)}` },
         { title: `Book value at the start of the ${nth} year`, text: `${rupees(cost)} - ${year - 1} × ${rupees(dep)} = ${rupees(book)}` },
-        { title: 'Return', text: `${rupees(profit)} ÷ ${rupees(book)} = ${answer.toFixed(2)}%` },
+        { title: 'Return', text: `${rupees(profit)} ÷ ${rupees(book)} = ${toDecimals(answer, 2)}%` },
       ],
-      explanation: `The machine earns no more than before, but its book value has shrunk to ${rupees(book)}. The return has climbed from ${pct(roi(profit, cost))} in the first year to ${answer.toFixed(2)}%.`,
+      explanation: `The machine earns no more than before, but its book value has shrunk to ${rupees(book)}. The return has climbed from ${pct(roi(profit, cost))} in the first year to ${toDecimals(answer, 2)}%.`,
       answer,
       errors: [
         err(roi(cash, book), 'Used the earnings before depreciation.', `Depreciation of ${rupees(dep)} a year has to be taken off first.`, true),
@@ -474,9 +475,9 @@ const lateEntries = figureTemplate({
         { title: 'Gain on the sale', text: `${rupees(price)} - ${rupees(book)} = ${rupees(gain)}` },
         { title: 'Profit', text: `${rupees(profit)} + ${rupees(gain)} = ${rupees(profit + gain)}` },
         { title: 'Net assets', text: `${rupees(assets)} + ${rupees(gain)} = ${rupees(assets + gain)}. The purchase only turns cash into a machine.` },
-        { title: 'Return', text: `${rupees(profit + gain)} ÷ ${rupees(assets + gain)} = ${answer.toFixed(2)}%` },
+        { title: 'Return', text: `${rupees(profit + gain)} ÷ ${rupees(assets + gain)} = ${toDecimals(answer, 2)}%` },
       ],
-      explanation: `Only the gain of ${rupees(gain)} changes the totals, and it adds to the profit and to the net assets alike. The return is ${answer.toFixed(2)}%.`,
+      explanation: `Only the gain of ${rupees(gain)} changes the totals, and it adds to the profit and to the net assets alike. The return is ${toDecimals(answer, 2)}%.`,
       answer,
       errors: [
         err(roi(profit + gain, assets - book + bought), 'Added the new machine and left out the cash that moved.', 'Cash falls by the price of the new machine and rises by the price of the old one.', true),

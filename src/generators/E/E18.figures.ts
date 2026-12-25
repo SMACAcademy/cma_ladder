@@ -3,6 +3,7 @@
  * funds that a cash reserve ratio leaves for lending (c13). Every wrong option is the exact result of a named
  * slip, and each verify works the answer out again from the printed question. Rates are examples only.
  */
+import { toDecimals } from '@/engine/math/round';
 import type { Difficulty, McqQuestion } from '@/content/types';
 import { formatRupees } from '@/engine/math/money';
 import { rich } from '@/content/rich';
@@ -13,7 +14,7 @@ const meta = (name: string, conceptId: string, difficulty: Difficulty) => ({ id:
 
 const crore = (n: number) => `${formatRupees(n)} crore`;
 const CRORE: OptionFormat = { dp: 0, text: (n) => crore(Math.round(n)), roundingNote: 'Amounts in the options are rounded to the nearest whole number of crores.' };
-const RATE: OptionFormat = { dp: 2, text: (n) => `${n.toFixed(2)}%`, roundingNote: 'Rates in the options are rounded to two decimal places.' };
+const RATE: OptionFormat = { dp: 2, text: (n) => `${toDecimals(n, 2)}%`, roundingNote: 'Rates in the options are rounded to two decimal places.' };
 const EXAMPLE = 'The rates are examples and not the rates in force.';
 const CRR = 'The cash reserve ratio is the share of deposits that a bank must keep as cash.';
 const NO_SPARE = 'Banks keep only the required cash and lend out the rest.';
@@ -22,7 +23,7 @@ const TRADERS = ['A cloth trader', 'A rice mill', 'A printing press', 'A toy mak
 
 /** Every number in the prompt, in order. */
 const figures = (q: McqQuestion) => [...q.prompt.text.matchAll(/\d[\d,]*(\.\d+)?/g)].map((m) => Number(m[0].replace(/,/g, '')));
-const pct = (n: number) => `${Number(n.toFixed(2))}%`;
+const pct = (n: number) => `${Number(toDecimals(n, 2))}%`;
 
 // ---------------------------------------------------------------- c11: the rate reaches the borrower
 
@@ -108,9 +109,9 @@ export const bondYieldTemplate: Template<McqQuestion> = {
       hints: ['The yearly interest in rupees does not change. Compare it with the price paid.'],
       working: [
         { title: 'Yearly interest', text: `${rate}% of ${formatRupees(face)} = ${formatRupees(interest)}` },
-        { title: 'Effective rate', text: `${formatRupees(interest)} ÷ ${formatRupees(price)} × 100 = ${answer.toFixed(2)}%` },
+        { title: 'Effective rate', text: `${formatRupees(interest)} ÷ ${formatRupees(price)} × 100 = ${toDecimals(answer, 2)}%` },
       ],
-      explanation: `The interest of ${formatRupees(interest)} is fixed, so a ${price > face ? 'dearer' : 'cheaper'} bond gives a ${price > face ? 'lower' : 'higher'} effective rate: ${answer.toFixed(2)}%.`,
+      explanation: `The interest of ${formatRupees(interest)} is fixed, so a ${price > face ? 'dearer' : 'cheaper'} bond gives a ${price > face ? 'lower' : 'higher'} effective rate: ${toDecimals(answer, 2)}%.`,
       answer,
       errors: [
         err((rate * price) / face, 'Moved the rate in the same direction as the price.', 'With fixed interest, the effective rate moves against the price.', true),

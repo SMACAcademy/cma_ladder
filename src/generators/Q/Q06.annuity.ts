@@ -5,6 +5,7 @@
  * each verify also builds the value one period at a time and checks the answer is within the
  * rounding of the printed factor.
  */
+import { toDecimals } from '@/engine/math/round';
 import type { McqQuestion } from '@/content/types';
 import { rich, table } from '@/content/rich';
 import { discount, growth } from '@/engine/finance/annuity';
@@ -438,9 +439,9 @@ export const yearsByLogTemplate: Template<McqQuestion> = {
       hints: ['Put the target into A × [(1 + i)^n − 1] ÷ i and solve for (1 + i)^n.', `(1 + i)^n = 1 + target × i ÷ A, so n = log (1 + target × i ÷ A) ÷ log (1 + i).`],
       working: [
         { title: 'Solve for the growth factor', text: `(${dec(1 + i)})^n = 1 + ${rupees(target)} × ${dec(i)} ÷ ${rupees(a)} = ${f4(x)}` },
-        { title: 'Take logarithms', text: `n = ${f4(logX)} ÷ ${f4(logB)} = ${years1.toFixed(1)}` },
+        { title: 'Take logarithms', text: `n = ${f4(logX)} ÷ ${f4(logB)} = ${toDecimals(years1, 1)}` },
       ],
-      explanation: `The balance reaches ${rupees(target)} with the ${n}th deposit, after ${years1.toFixed(1)} years.`,
+      explanation: `The balance reaches ${rupees(target)} with the ${n}th deposit, after ${toDecimals(years1, 1)} years.`,
       answer: years1,
       errors: [
         err(target / a, 'Divided the target by the deposit, ignoring interest.', 'Interest makes the balance grow faster than the deposits alone.', true),

@@ -1,3 +1,4 @@
+import { toDecimals } from '@/engine/math/round';
 import { describe, expect, it } from 'vitest';
 import type { McqQuestion } from '@/content/types';
 import { buildQuestion, type Template } from '@/generators/api';
@@ -27,7 +28,7 @@ const answer = (q: McqQuestion) => q.options.find((o) => o.id === q.answer)?.tex
 const rupees = (s: string) => [...s.matchAll(/₹ ([\d,]+)/g)].map((m) => n(m[1]));
 const cell = (q: McqQuestion, r: number, c: number) => num(q.prompt.tables?.[0]?.rows[r]?.[c]);
 /** Half-up rounding as a person would do it, guarding against binary noise. */
-const hand = (x: number, dp: number) => Math.round(Number((x * 10 ** dp).toFixed(6))) / 10 ** dp;
+const hand = (x: number, dp: number) => Math.round(Number(toDecimals(x * 10 ** dp, 6))) / 10 ** dp;
 const market = (t: string) => {
   const d = /Qd = ([\d,]+) − (\d+)P/.exec(t);
   const s = /Qs = (−)?([\d,]+) \+ (\d+)P/.exec(t);
@@ -257,7 +258,7 @@ describe('E05 probe: answers and slips from the printed question', () => {
       const [p1, q1, p2, q2, p3, q3] = [cell(q, 0, 0), cell(q, 0, 1), cell(q, 1, 0), cell(q, 1, 1), cell(q, 2, 0), cell(q, 2, 1)] as number[] as [number, number, number, number, number, number];
       const e1 = (q2 / q1 - 1) / (p2 / p1 - 1);
       const e2 = (q3 / q2 - 1) / (p3 / p2 - 1);
-      const label = (x: number, y: number) => `Es = ${hand(x, 2).toFixed(2)} from the first to the second price and ${hand(y, 2).toFixed(2)} from the second to the third`;
+      const label = (x: number, y: number) => `Es = ${toDecimals(hand(x, 2), 2)} from the first to the second price and ${toDecimals(hand(y, 2), 2)} from the second to the third`;
       expect(answer(q).startsWith(label(e1, e2)), `seed ${seed}`).toBe(true);
       expect(q.conventions.join(' '), `seed ${seed}`).toMatch(/two decimal places/);
       const high = q.errors.find((e) => /from the higher price/.test(e.mistake));

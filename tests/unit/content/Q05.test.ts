@@ -1,3 +1,4 @@
+import { toDecimals } from '@/engine/math/round';
 import { describe, expect, it } from 'vitest';
 import type { Difficulty, McqQuestion, OptionId } from '@/content/types';
 import { compoundAmount, effectiveRate, simpleInterest } from '@/engine/finance/interest';
@@ -246,7 +247,7 @@ describe('Q05 interest generators', () => {
       for (let seed = 1; seed <= 30; seed++) {
         const q = build(id, seed);
         const r = num(cells(q)[0]);
-        expect(answerText(q)).toBe(`${roundTo(effectiveRate(r, m), 2).toFixed(2)}%`);
+        expect(answerText(q)).toBe(`${toDecimals(effectiveRate(r, m), 2)}%`);
         expect(q.errors.find((e) => e.key === true)?.mistake).toMatch(/nominal/i);
       }
     }

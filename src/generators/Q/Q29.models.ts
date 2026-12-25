@@ -2,6 +2,7 @@
  * Q29 additive and multiplicative models (c2): the figure built from its parts, and a part worked
  * back from the figure. Each verify rebuilds the observed figure from the printed parts.
  */
+import { toDecimals } from '@/engine/math/round';
 import type { McqQuestion } from '@/content/types';
 import { rich } from '@/content/rich';
 import type { Template } from '../api';
@@ -136,7 +137,7 @@ export const multiplicativeMissingTemplate: Template<McqQuestion> = {
         err(10000 / a, 'Turned the division upside down.', 'The observed figure goes on top.'),
         err((Y * g) / T, `Multiplied by the ${given} variation instead of dividing by it.`, 'Multiplying puts the variation in a second time.'),
       ],
-      format: { dp: 2, text: (n) => `${n.toFixed(2)}%`, signed: false, roundingNote: 'Figures in the options are rounded to two decimal places.' },
+      format: { dp: 2, text: (n) => `${toDecimals(n, 2)}%`, signed: false, roundingNote: 'Figures in the options are rounded to two decimal places.' },
     });
   }),
   verify(q) {

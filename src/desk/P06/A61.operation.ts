@@ -1,4 +1,5 @@
 /** A61.d3: the trial balance of a non-integral foreign operation brought to rupees, with the translation reserve. */
+import { toDecimals } from '@/engine/math/round';
 import { rate } from '@/generators/A/A60.shared';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
@@ -28,8 +29,8 @@ function build(rng: Rng): DeskSheet | null {
   const debit = assets * close + (cogs + expenses) * avg;
   if (!clean(reserve, profit * avg, assets * close, debit)) return null;
   const who = pickCompany(rng);
-  const dr = (l: string, x: number, at: number): [string, string, string, number, null] => [l, num(x), at.toFixed(2), x * at, null];
-  const cr = (l: string, x: number, at: number): [string, string, string, null, number] => [l, num(x), at.toFixed(2), null, x * at];
+  const dr = (l: string, x: number, at: number): [string, string, string, number, null] => [l, num(x), toDecimals(at, 2), x * at, null];
+  const cr = (l: string, x: number, at: number): [string, string, string, null, number] => [l, num(x), toDecimals(at, 2), null, x * at];
   return {
     prompt: {
       text: `${who} opened a factory abroad on 1 April 2026. The factory makes and sells its own goods there, buys and borrows locally, and is a **non-integral** foreign operation. Its trial balance in US dollars on 31 March 2027 is given below. Capital was sent on 1 April 2026, and the machinery was bought on that day. The rate for a dollar was ${rate(open)} on 1 April 2026, ${rate(avg)} on the average of the year and ${rate(close)} on 31 March 2027. Bring the trial balance to rupees, find the foreign currency translation reserve and prove it. At what amount would the machinery stand if the operation were integral?`,

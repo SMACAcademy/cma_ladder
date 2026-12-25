@@ -3,6 +3,7 @@
  * trend with the short-term fluctuations around it (c6). Each verify reads the printed table or
  * figures and works by totals or by weights on the single figures.
  */
+import { toDecimals } from '@/engine/math/round';
 import type { CommonError, McqQuestion } from '@/content/types';
 import { rich, table } from '@/content/rich';
 import type { Rng } from '../rng';
@@ -79,9 +80,9 @@ export const oddAverageTemplate: Template<McqQuestion> = {
       hints: [`${y0 + at} must be the middle year: take ${half} ${half === 1 ? 'year' : 'years'} on each side of it.`],
       working: [
         { title: 'Years used', text: `${y0 + at - half} to ${y0 + at + half}` },
-        { title: 'Moving average', text: `(${list(own)}) ÷ ${k} = ${total(own)} ÷ ${k} = ${answer.toFixed(2)}` },
+        { title: 'Moving average', text: `(${list(own)}) ÷ ${k} = ${total(own)} ÷ ${k} = ${toDecimals(answer, 2)}` },
       ],
-      explanation: `The ${k} years with ${y0 + at} in the middle add up to ${total(own)}, so the average is ${answer.toFixed(2)}.`,
+      explanation: `The ${k} years with ${y0 + at} in the middle add up to ${total(own)}, so the average is ${toDecimals(answer, 2)}.`,
       answer,
       errors: [
         err(meanOf(back), `Averaged the ${k} years that end in ${y0 + at}.`, `The average is set against the middle year, so ${y0 + at} needs years on both sides.`, true),
@@ -114,7 +115,7 @@ export const howManyTemplate: Template<McqQuestion> = {
       conventions: [MIDDLE],
       hints: [`The first average is set against the ${(k + 1) / 2}${k === 3 ? 'nd' : k === 5 ? 'rd' : 'th'} year.`],
       working: [{ title: lost ? 'Years lost' : 'Averages', text: lost ? `${(k - 1) / 2} at the start + ${(k - 1) / 2} at the end = ${k - 1}` : `${n} − ${k} + 1 = ${n - k + 1}` }],
-      explanation: lost ? `The first and last ${(k - 1) / 2} years cannot be the middle of ${k} years, so ${k - 1} years have no trend value.` : `Each average needs ${k} years; the last one starts in year ${n - k + 1}, so there are ${n - k + 1} averages.`,
+      explanation: lost ? `The first and ${k === 3 ? 'the last year' : `last ${(k - 1) / 2} years`} cannot be the middle of ${k} years, so ${k - 1} years have no trend value.` : `Each average needs ${k} years; the last one starts in year ${n - k + 1}, so there are ${n - k + 1} averages.`,
       correct: String(lost ? k - 1 : n - k + 1),
       errors: lost
         ? spread(
@@ -136,7 +137,7 @@ export const howManyTemplate: Template<McqQuestion> = {
               err(n - k - 1, 'Took away the 1 instead of adding it.', `The first period ends in year ${k}, so years ${k} to ${n} each close one period.`),
               err(k - 1, 'Gave the number of years without an average.', 'The question asks how many averages there are.'),
               err(n - (k - 1) / 2, 'Allowed for the years lost at one end only.', 'Years are lost at both ends.'),
-              err(n, 'Took every year to get an average.', `The first and last ${(k - 1) / 2} years are not the middle of any period.`),
+              err(n, 'Took every year to get an average.', `The first and ${k === 3 ? 'the last year' : `last ${(k - 1) / 2} years`} are not the middle of any period.`),
             ],
           ),
     });
@@ -171,9 +172,9 @@ export const nextAverageTemplate: Template<McqQuestion> = {
       hints: [`From one average to the next, ${y} drops out and ${y + k} comes in.`],
       working: [
         { title: 'New total', text: `${avg} × ${k} − ${old} + ${fresh} = ${avg * k - old + fresh}` },
-        { title: 'Average', text: `${avg * k - old + fresh} ÷ ${k} = ${answer.toFixed(2)}` },
+        { title: 'Average', text: `${avg * k - old + fresh} ÷ ${k} = ${toDecimals(answer, 2)}` },
       ],
-      explanation: `The total changes by ${fresh} − ${old}, so the average becomes ${answer.toFixed(2)}.`,
+      explanation: `The total changes by ${fresh} − ${old}, so the average becomes ${toDecimals(answer, 2)}.`,
       answer,
       errors: [
         err((avg * k + fresh) / (k + 1), `Added ${y + k} without dropping ${y}.`, `A ${k}-year moving average always covers ${k} years.`, true),
@@ -298,9 +299,9 @@ export const centredFromTotalsTemplate: Template<McqQuestion> = {
       hints: [`Divide each total by ${k}, then take the mean of the two averages.`],
       working: [
         { title: 'Two averages', text: `${t1} ÷ ${k} = ${plain(t1 / k)} and ${t2} ÷ ${k} = ${plain(t2 / k)}` },
-        { title: 'Centred', text: `(${t1} + ${t2}) ÷ ${2 * k} = ${answer.toFixed(2)}` },
+        { title: 'Centred', text: `(${t1} + ${t2}) ÷ ${2 * k} = ${toDecimals(answer, 2)}` },
       ],
-      explanation: `The two totals hold ${2 * k} figures in all, so the centred average is ${t1 + t2} ÷ ${2 * k} = ${answer.toFixed(2)}.`,
+      explanation: `The two totals hold ${2 * k} figures in all, so the centred average is ${t1 + t2} ÷ ${2 * k} = ${toDecimals(answer, 2)}.`,
       answer,
       errors: [
         err((t1 + t2) / k, `Added the two totals and divided by ${k} only.`, `Two totals of ${k} figures are added, so divide by ${2 * k}.`, true),
@@ -342,9 +343,9 @@ export const centredTableTemplate: Template<McqQuestion> = {
       working: [
         { title: `${y - 2} to ${y + 1}`, text: `${list(first)} = ${total(first)}` },
         { title: `${y - 1} to ${y + 2}`, text: `${list(second)} = ${total(second)}` },
-        { title: 'Centred', text: `(${total(first)} + ${total(second)}) ÷ 8 = ${answer.toFixed(2)}` },
+        { title: 'Centred', text: `(${total(first)} + ${total(second)}) ÷ 8 = ${toDecimals(answer, 2)}` },
       ],
-      explanation: `The averages ${plain(total(first) / 4)} and ${plain(total(second) / 4)} lie on either side of ${y}; their mean is ${answer.toFixed(2)}.`,
+      explanation: `The averages ${plain(total(first) / 4)} and ${plain(total(second) / 4)} lie on either side of ${y}; their mean is ${toDecimals(answer, 2)}.`,
       answer,
       errors: [
         err(total(first) / 4, 'Used the first 4-year average without centring.', `It belongs between ${y - 1} and ${y}, not against ${y}.`, true),
@@ -464,9 +465,9 @@ export const weightRatioTemplate: Template<McqQuestion> = {
       hints: [`Divide the weighted total by ${w.join(' + ')}.`],
       working: [
         { title: 'Weighted total', text: `${w.map((v, i) => `${v} × ${used[i]}`).join(' + ')} = ${sum}` },
-        { title: 'Average', text: `${sum} ÷ ${W} = ${answer.toFixed(2)}` },
+        { title: 'Average', text: `${sum} ÷ ${W} = ${toDecimals(answer, 2)}` },
       ],
-      explanation: `The weights add up to ${W}, so the weighted average is ${sum} ÷ ${W} = ${answer.toFixed(2)}.`,
+      explanation: `The weights add up to ${W}, so the weighted average is ${sum} ÷ ${W} = ${toDecimals(answer, 2)}.`,
       answer,
       errors: [
         err(sum / 3, 'Divided the weighted total by the number of years.', `Divide by the sum of the weights, ${W}.`, true),
@@ -549,7 +550,7 @@ export const fluctuationTemplate: Template<McqQuestion> = {
         err(200 - pc, 'Placed the figure on the wrong side of the trend.', `The figure is ${pc > 100 ? 'above' : 'below'} the trend, so the percentage is ${pc > 100 ? 'above' : 'below'} 100.`),
         err((200 * Y) / (Y + trend), 'Divided the figure by the mean of the figure and the trend.', 'The base is the trend alone.'),
       ],
-      format: { dp: 2, text: (n) => `${n.toFixed(2)}%`, signed: false, roundingNote: DP2 },
+      format: { dp: 2, text: (n) => `${toDecimals(n, 2)}%`, signed: false, roundingNote: DP2 },
     });
   }),
   verify(q) {

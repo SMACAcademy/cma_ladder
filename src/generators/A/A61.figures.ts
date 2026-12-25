@@ -325,7 +325,7 @@ const premiumShare = figureTemplate({
         { title: 'Total premium', text: `${usd(x)} × ${rate(Math.round(p * 100) / 100)} = ${r(x * p)}` },
         { title: 'Share of the year', text: `${r(x * p)} × ${a}/${months} = ${r(answer)}` },
       ],
-      explanation: `The premium is an expense of the ${months} months that the contract covers. The other ${b} month${b === 1 ? '' : 's'} fall in 2027-28.`,
+      explanation: `The premium is an expense of the ${months} months that the contract covers. The other ${b === 1 ? 'month falls' : `${b} months fall`} in 2027-28.`,
       answer,
       errors: [
         err(x * p, 'Charged the whole premium at once.', 'It is spread over the life of the contract.', true),

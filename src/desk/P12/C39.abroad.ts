@@ -1,4 +1,5 @@
 /** C39.d3: a transfer price between two countries, with tax and import duty at rates given in the question. */
+import { toDecimals } from '@/engine/math/round';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
 import { grab, pickFirm, rupeeCheck, statement } from './C38.kit';
@@ -34,7 +35,7 @@ function build(rng: Rng): DeskSheet | null {
   if (!clean(x.paid, y.paid, x.taxA, x.taxB, y.taxA, y.taxB, x.net, y.net, z.net)) return null;
   const up = change > 0;
   const perRupee = (100 - home) / 100 - ((1 + duty / 100) * (100 - away)) / 100;
-  const paise = (n: number) => `${Number((100 * n).toFixed(2))} paise`;
+  const paise = (n: number) => `${Number(toDecimals(100 * n, 2))} paise`;
   const word = (n: number) => (n > 0 ? 'rises' : 'falls');
 
   return {

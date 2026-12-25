@@ -4,6 +4,7 @@
  * exclusive, and exactly one of several solvers. Each verify lays out a grid of equally likely cells
  * (one column per chance) and counts the cells, rather than multiplying the probabilities.
  */
+import { toDecimals } from '@/engine/math/round';
 import type { CommonError, McqQuestion } from '@/content/types';
 import { rich } from '@/content/rich';
 import type { Fraction } from '@/engine/math/fraction';
@@ -139,13 +140,13 @@ export const independentUnionTemplate: Template<McqQuestion> = {
       err(ONE.sub(pa.mul(pb)), 'Took “at least one” as “not both”.', '“Not both” also includes the case in which neither happens.'),
     ];
     return fractionMcq(rng, {
-      prompt: rich(setting.text(who, (a / 10).toFixed(1), (b / 10).toFixed(1))),
+      prompt: rich(setting.text(who, toDecimals(a / 10, 1), toDecimals(b / 10, 1))),
       conventions: [INDEPENDENT.replace('attempts', 'two events'), 'Give the probability as a decimal to two places.'],
       hints: ['P(A ∪ B) = P(A) + P(B) − P(A ∩ B).', 'For independent events, P(A ∩ B) = P(A) × P(B).'],
       working: [
-        { title: 'Both', text: `${(a / 10).toFixed(1)} × ${(b / 10).toFixed(1)} = ${d(pa.mul(pb))}` },
-        { title: 'Union', text: `${(a / 10).toFixed(1)} + ${(b / 10).toFixed(1)} − ${d(pa.mul(pb))} = ${d(answer)}` },
-        { title: 'Check', text: `1 − (1 − ${(a / 10).toFixed(1)})(1 − ${(b / 10).toFixed(1)}) = 1 − ${d(not(pa).mul(not(pb)))} = ${d(answer)}` },
+        { title: 'Both', text: `${toDecimals(a / 10, 1)} × ${toDecimals(b / 10, 1)} = ${d(pa.mul(pb))}` },
+        { title: 'Union', text: `${toDecimals(a / 10, 1)} + ${toDecimals(b / 10, 1)} − ${d(pa.mul(pb))} = ${d(answer)}` },
+        { title: 'Check', text: `1 − (1 − ${toDecimals(a / 10, 1)})(1 − ${toDecimals(b / 10, 1)}) = 1 − ${d(not(pa).mul(not(pb)))} = ${d(answer)}` },
       ],
       explanation: `By the addition theorem with P(both) = P(A) × P(B), the probability is ${d(answer)}.`,
       answer,
@@ -274,8 +275,8 @@ export const independenceCheckTemplate: Template<McqQuestion> = {
       c = rng.step(5, Math.min(a, b) * 10 - 5, 5);
       if (c === indep || 10 * (a + b) - c > 100) return null;
     }
-    const p = (h: number) => (h / 100).toFixed(2);
-    const prod = `${(a / 10).toFixed(1)} × ${(b / 10).toFixed(1)} = ${p(indep)}`;
+    const p = (h: number) => toDecimals(h / 100, 2);
+    const prod = `${toDecimals(a / 10, 1)} × ${toDecimals(b / 10, 1)} = ${p(indep)}`;
     let correct: string;
     let errors: CommonError<string>[];
     if (kind === 'independent') {
@@ -301,7 +302,7 @@ export const independenceCheckTemplate: Template<McqQuestion> = {
       ];
     }
     return textMcq(rng, {
-      prompt: rich(`On ${who}’s worksheet, P(A) = ${(a / 10).toFixed(1)}, P(B) = ${(b / 10).toFixed(1)} and P(A ∩ B) = ${p(c)}. Which statement is correct?`),
+      prompt: rich(`On ${who}’s worksheet, P(A) = ${toDecimals(a / 10, 1)}, P(B) = ${toDecimals(b / 10, 1)} and P(A ∩ B) = ${p(c)}. Which statement is correct?`),
       conventions: ['A and B are events of the same experiment, each with a probability above 0.'],
       hints: ['Mutually exclusive means P(A ∩ B) = 0.', 'Independent means P(A ∩ B) = P(A) × P(B).'],
       working: [

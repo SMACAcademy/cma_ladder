@@ -1,8 +1,9 @@
 /** C09 shared pieces: workers, trades, formats, and pairs of hours that give whole rupees under the premium plans. */
+import { toDecimals } from '@/engine/math/round';
 import type { Rng } from '../rng';
 import { count, type OptionFormat } from './costing.shared';
 
-export const RATE: OptionFormat = { dp: 2, text: (n) => `₹ ${n.toFixed(2)}`, roundingNote: 'Rates in the options are rounded to two decimal places.' };
+export const RATE: OptionFormat = { dp: 2, text: (n) => `₹ ${toDecimals(n, 2)}`, roundingNote: 'Rates in the options are rounded to two decimal places.' };
 export const HOURS: OptionFormat = { dp: 0, text: (n) => `${count(n)} hours`, roundingNote: 'Figures in the options are rounded to the nearest whole hour.' };
 
 const WORKERS = ['Anil', 'Bhavna', 'Charu', 'Deepak', 'Esha', 'Farida', 'Girish', 'Harpreet', 'Irfan', 'Jaya', 'Kiran', 'Latha', 'Manoj', 'Neelam', 'Omkar', 'Padma'] as const;

@@ -1,4 +1,5 @@
 /** C24.d3 and C24.d4: an export order beyond spare capacity, and working on or closing in a slack season. */
+import { toDecimals } from '@/engine/math/round';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
 import { agrees, clean, figure, inr, num, pickFirm, step, unitsFor } from './kit';
@@ -30,7 +31,7 @@ function buildOrder(rng: Rng): DeskSheet | null {
   if (!clean(profit, low * 100) || offer >= price || Math.abs(gain - given) < 4000 || Math.abs(offer - low) < 0.5) return null;
   const firm = pickFirm(rng);
   const accept = gain > given;
-  const lowText = Number.isInteger(low) ? inr(low) : `₹ ${low.toFixed(2)}`;
+  const lowText = Number.isInteger(low) ? inr(low) : `₹ ${toDecimals(low, 2)}`;
   const after = profit + gain - given;
   if (after <= 0) return null;
 
@@ -94,7 +95,7 @@ function buildOrder(rng: Rng): DeskSheet | null {
       {
         text: `Spare capacity is ${num(capacity)} − ${num(now)} = ${num(spare)} units, so ${num(order)} − ${num(spare)} = ${num(lost)} regular units must be given up. **${accept ? 'Accept' : 'Refuse'} the order**: profit would ${accept ? 'rise' : 'fall'} by ${inr(Math.abs(gain - given))}.`,
       },
-      { text: `**(c) Lowest price**\nExtra cost of an export unit is ${inr(make)} + ${inr(packing)} + ${inr(freight)} − ${inr(refund)} = ${inr(extra)}. The order must also make good the ${inr(given)} given up: ${inr(given)} ÷ ${num(order)} = ₹ ${(given / order).toFixed(2)} a unit. Lowest price: ${lowText}.` },
+      { text: `**(c) Lowest price**\nExtra cost of an export unit is ${inr(make)} + ${inr(packing)} + ${inr(freight)} − ${inr(refund)} = ${inr(extra)}. The order must also make good the ${inr(given)} given up: ${inr(given)} ÷ ${num(order)} = ₹ ${toDecimals(given / order, 2)} a unit. Lowest price: ${lowText}.` },
       {
         text: [
           '**(d) Other points**',

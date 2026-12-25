@@ -1,3 +1,4 @@
+import { toDecimals } from '@/engine/math/round';
 import { describe, expect, it } from 'vitest';
 import { blueprintOf } from '@/content/blueprint';
 import { pack } from '@/content/Q/Q29.pack';
@@ -206,11 +207,11 @@ describe('Q29 topic pack', () => {
     expect(a(1)).toBe('Seasonal variation');
     expect(a(2)).toBe(`−${Math.abs(430 - 400 - 45)}`);
     expect(a(3)).toBe(String(5 * (32 - 30)));
-    expect(a(4)).toBe(`${((10.5 + 10.9) / 2).toFixed(2)} against ${(2012 + 2015 + 2013 + 2016) / 4}`);
+    expect(a(4)).toBe(`${toDecimals((10.5 + 10.9) / 2, 2)} against ${(2012 + 2015 + 2013 + 2016) / 4}`);
     expect(a(5)).toBe(String((2 * 40 + 3 * 50 + 5 * 60) / 10 - 50));
-    expect(a(6)).toBe(((230 / 250) * 300).toFixed(2));
+    expect(a(6)).toBe(toDecimals((230 / 250) * 300, 2));
     expect(answerOf(checks[0] as McqQuestion)).toBe('Seasonal variation');
-    expect(answerOf(checks[1] as McqQuestion)).toBe(((20 + 17 + 26) / 3).toFixed(2));
+    expect(answerOf(checks[1] as McqQuestion)).toBe(toDecimals((20 + 17 + 26) / 3, 2));
   });
 
   it('the lesson table and the centred average agree with a fresh calculation', () => {

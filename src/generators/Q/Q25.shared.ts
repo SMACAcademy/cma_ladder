@@ -7,6 +7,7 @@
  * Means, variances, the covariance and the regression coefficients of paired lists come from the
  * statistics engine (`src/engine/stats`); `covariance` and `coefficients` are re-exported here.
  */
+import { toDecimals } from '@/engine/math/round';
 import type { CommonError, Difficulty, McqQuestion } from '@/content/types';
 import { roundTo } from '@/engine/math/money';
 import type { Rng } from '../rng';
@@ -99,14 +100,14 @@ export function fig(n: number, dp = 2): string {
   const abs = Math.abs(r);
   const whole = Math.trunc(abs);
   const frac = roundTo(abs - whole, dp);
-  const fracText = frac === 0 ? '' : frac.toFixed(dp).slice(1).replace(/0+$/, '');
+  const fracText = frac === 0 ? '' : toDecimals(frac, dp).slice(1).replace(/0+$/, '');
   return `${r < 0 ? '−' : ''}${count(whole)}${fracText}`;
 }
 
 /** A figure at exactly `dp` decimals with a true minus sign: 0.75, −1.20, 12.00. */
 export function fixed(n: number, dp = 2): string {
   const r = roundTo(n, dp);
-  const text = Math.abs(r).toFixed(dp);
+  const text = toDecimals(Math.abs(r), dp);
   const [whole = '0', frac] = text.split('.');
   return `${r < 0 ? '−' : ''}${count(Number(whole))}${frac === undefined ? '' : `.${frac}`}`;
 }

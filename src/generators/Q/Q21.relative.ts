@@ -3,6 +3,7 @@
  * relations and properties of the measures (c8). Each verify reads the rule, figures or statement back
  * from the printed question and works the answer out on its own.
  */
+import { toDecimals } from '@/engine/math/round';
 import type { CommonError, McqQuestion } from '@/content/types';
 import { rich, table } from '@/content/rich';
 import { roundTo } from '@/engine/math/money';
@@ -341,9 +342,9 @@ export const cvAfterTransformTemplate: Template<McqQuestion> = {
       working: [
         { title: 'New mean', text: `${fig(a)} + ${fig(b)} × ${fig(m)} = ${fig(my)}` },
         { title: 'New standard deviation', text: `${fig(b)} × ${fig(s)} = ${fig(sy)}` },
-        { title: 'Coefficient of variation', text: `${fig(sy)} ÷ ${fig(my)} × 100 = ${answer.toFixed(2)}%` },
+        { title: 'Coefficient of variation', text: `${fig(sy)} ÷ ${fig(my)} × 100 = ${toDecimals(answer, 2)}%` },
       ],
-      explanation: `The constant raises the mean but not the standard deviation, so the coefficient of variation changes: ${answer.toFixed(2)}%.`,
+      explanation: `The constant raises the mean but not the standard deviation, so the coefficient of variation changes: ${toDecimals(answer, 2)}%.`,
       answer,
       errors: [
         err((s / m) * 100, 'Assumed the coefficient of variation does not change.', 'Adding a constant raises the mean but leaves the standard deviation alone, so the ratio changes.', true),
@@ -388,8 +389,8 @@ export const cvFromSummaryTemplate: Template<McqQuestion> = {
       prompt: rich(`${scene.text(rng)} Find the coefficient of variation.`, [table(['Mean', 'Median', 'Mean deviation', 'Standard deviation'], [[fig(m), fig(med), fig(md), fig(s)]])]),
       conventions: [PCT_DP2],
       hints: ['Coefficient of variation = standard deviation ÷ mean × 100.'],
-      working: [{ title: 'Coefficient of variation', text: `${fig(s)} ÷ ${fig(m)} × 100 = ${answer.toFixed(2)}%` }],
-      explanation: `The standard deviation ${fig(s)} is ${answer.toFixed(2)}% of the mean ${fig(m)}.`,
+      working: [{ title: 'Coefficient of variation', text: `${fig(s)} ÷ ${fig(m)} × 100 = ${toDecimals(answer, 2)}%` }],
+      explanation: `The standard deviation ${fig(s)} is ${toDecimals(answer, 2)}% of the mean ${fig(m)}.`,
       answer,
       errors: [
         err((s * s * 100) / m, 'Used the variance in place of the standard deviation.', 'The coefficient of variation puts the standard deviation, not its square, over the mean.', true),
@@ -427,9 +428,9 @@ export const cvRawTemplate: Template<McqQuestion> = {
       working: [
         { title: 'Mean', text: `${fig(sum(xs))} ÷ ${n} = ${m}` },
         { title: 'Standard deviation', text: `√(${fig(sum(sq))} ÷ ${n}) = ${fig(s, 4)}` },
-        { title: 'Coefficient of variation', text: `${fig(s, 4)} ÷ ${m} × 100 = ${answer.toFixed(2)}%` },
+        { title: 'Coefficient of variation', text: `${fig(s, 4)} ÷ ${m} × 100 = ${toDecimals(answer, 2)}%` },
       ],
-      explanation: `The standard deviation ${fig(s, 4)} is ${answer.toFixed(2)}% of the mean ${m}.`,
+      explanation: `The standard deviation ${fig(s, 4)} is ${toDecimals(answer, 2)}% of the mean ${m}.`,
       answer,
       errors: [
         err((meanDeviation(xs, m) / m) * 100, 'Used the mean deviation in place of the standard deviation.', 'That gives the coefficient of mean deviation; the coefficient of variation uses the standard deviation.', true),
@@ -487,7 +488,7 @@ export const cvCompareTemplate: Template<McqQuestion> = {
     const correct = askConsistent ? `${X}, whose coefficient of variation is lower` : `${Y}, whose coefficient of variation is higher`;
     const neither = err('Neither: with different means the two cannot be compared', 'Thought different means rule out a comparison.', 'The coefficient of variation exists to compare series whose means differ.');
     const upsideDown = 'Worked out mean ÷ standard deviation, the coefficient of variation upside down.';
-    const upsideWhy = `The coefficient of variation is standard deviation ÷ mean × 100: ${Y}’s is ${cvY.toFixed(2)}% and ${X}’s ${cvX.toFixed(2)}%.`;
+    const upsideWhy = `The coefficient of variation is standard deviation ÷ mean × 100: ${Y}’s is ${toDecimals(cvY, 2)}% and ${X}’s ${toDecimals(cvX, 2)}%.`;
     // The upside-down slip always shows, so two options pair "coefficient of variation" with the
     // same word and the learner has to work the two coefficients out to choose.
     const errors = askConsistent
@@ -512,12 +513,12 @@ export const cvCompareTemplate: Template<McqQuestion> = {
       conventions: [],
       hints: ['When the means differ, compare the coefficients of variation, not the standard deviations.', 'Coefficient of variation = standard deviation ÷ mean × 100.'],
       working: [
-        { title: X, text: `${sX} ÷ ${mX} × 100 = ${cvX.toFixed(2)}%` },
-        { title: Y, text: `${sY} ÷ ${mY} × 100 = ${cvY.toFixed(2)}%` },
+        { title: X, text: `${sX} ÷ ${mX} × 100 = ${toDecimals(cvX, 2)}%` },
+        { title: Y, text: `${sY} ÷ ${mY} × 100 = ${toDecimals(cvY, 2)}%` },
       ],
       explanation: askConsistent
-        ? `${X}’s coefficient of variation (${cvX.toFixed(2)}%) is below ${Y}’s (${cvY.toFixed(2)}%), so ${X} is the more consistent, even though ${Y}’s standard deviation is smaller.`
-        : `${Y}’s coefficient of variation (${cvY.toFixed(2)}%) is above ${X}’s (${cvX.toFixed(2)}%), so ${Y} is the less consistent, even though ${Y}’s standard deviation is smaller.`,
+        ? `${X}’s coefficient of variation (${toDecimals(cvX, 2)}%) is below ${Y}’s (${toDecimals(cvY, 2)}%), so ${X} is the more consistent, even though ${Y}’s standard deviation is smaller.`
+        : `${Y}’s coefficient of variation (${toDecimals(cvY, 2)}%) is above ${X}’s (${toDecimals(cvX, 2)}%), so ${Y} is the less consistent, even though ${Y}’s standard deviation is smaller.`,
       correct,
       errors,
     });
@@ -556,9 +557,9 @@ export const cvFromSumsTemplate: Template<McqQuestion> = {
       working: [
         { title: 'Mean', text: `${fig(sx)} ÷ ${n} = ${m}` },
         { title: 'Standard deviation', text: `√(${fig(sxx)} ÷ ${n} − ${m}²) = √${s * s} = ${s}` },
-        { title: 'Coefficient of variation', text: `${s} ÷ ${m} × 100 = ${answer.toFixed(2)}%` },
+        { title: 'Coefficient of variation', text: `${s} ÷ ${m} × 100 = ${toDecimals(answer, 2)}%` },
       ],
-      explanation: `The mean is ${m} and the standard deviation ${s}, so the coefficient of variation is ${answer.toFixed(2)}%.`,
+      explanation: `The mean is ${m} and the standard deviation ${s}, so the coefficient of variation is ${toDecimals(answer, 2)}%.`,
       answer,
       errors: [
         err((rms / m) * 100, 'Did not subtract the square of the mean when finding the variance.', 'Variance = Σx² ÷ n − mean²; without the subtraction the standard deviation is far too large.', true),
@@ -769,9 +770,9 @@ export const sdFirstNTemplate: Template<McqQuestion> = {
       hints: ['For 1, 2, …, n the variance is (n² − 1) ÷ 12.'],
       working: [
         { title: 'Variance', text: `(${n}² − 1) ÷ 12 = ${fig(n * n - 1)} ÷ 12 = ${fig(v, 4)}` },
-        { title: 'Standard deviation', text: `√${fig(v, 4)} = ${answer.toFixed(2)}` },
+        { title: 'Standard deviation', text: `√${fig(v, 4)} = ${toDecimals(answer, 2)}` },
       ],
-      explanation: `For the numbers 1 to ${n}, the standard deviation is √((n² − 1) ÷ 12) = ${answer.toFixed(2)}.`,
+      explanation: `For the numbers 1 to ${n}, the standard deviation is √((n² − 1) ÷ 12) = ${toDecimals(answer, 2)}.`,
       answer,
       errors: [
         err(v, 'Did not take the square root: that is the variance.', 'The standard deviation is √((n² − 1) ÷ 12).', true),

@@ -1,4 +1,5 @@
 /** A51.d3 and A51.d4: sale and leaseback in every case, and one office lease under AS 19 and under Ind AS 116. */
+import { toDecimals } from '@/engine/math/round';
 import { factor, saleAndLeaseback, schedule, type LeaseYear } from '@/engine/accounting/lease';
 import { LESSEES, factorLine, saidAs } from '@/generators/A/A51.figures';
 import type { Rng } from '@/generators/rng';
@@ -150,7 +151,7 @@ function buildOffice(rng: Rng): DeskSheet | null {
           `**(a)** AS 19: total rents ${inr(sum(rents))} ÷ ${years} = **${inr(even)}** a year.`,
           `At the end of year 1: charged ${inr(even)}, paid ${inr(first)}. A liability for rent of **${inr(even - first)}** is shown. Neither the office nor the later rents appear in the balance sheet.`,
           '',
-          `**(b)** Ind AS 116: lease liability at the start = ${rents.map((x, i) => `${num(x)} × ${factor(rate, i + 1).toFixed(3)}`).join(' + ')}`,
+          `**(b)** Ind AS 116: lease liability at the start = ${rents.map((x, i) => `${num(x)} × ${toDecimals(factor(rate, i + 1), 3)}`).join(' + ')}`,
           `= ${worth.map((x) => num(x)).join(' + ')} = **${inr(start)}**`,
           `The right-of-use asset starts at the same amount. Depreciation: ${inr(start)} ÷ ${years} = ${inr(dep)} a year.`,
         ].join('\n'),

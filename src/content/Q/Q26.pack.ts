@@ -4,6 +4,7 @@
  * Fisher, Bowley, simple aggregate, average of relatives, chain) is always stated, and
  * the rounding of every answer is stated.
  */
+import { toDecimals } from '@/engine/math/round';
 import { formatRupees as r } from '@/engine/math/money';
 import { cardsLevel, definePack, lessonLevel, questionLevel } from '../pack';
 import type { Card, Concept, LessonBlock, McqQuestion, OptionId, Question } from '../types';
@@ -71,7 +72,7 @@ const P0Q0 = total((b) => b.p0 * b.q0); // 2500
 const P1Q0 = total((b) => b.p1 * b.q0); // 2960
 const P0Q1 = total((b) => b.p0 * b.q1); // 2720
 const P1Q1 = total((b) => b.p1 * b.q1); // 3190
-const two = (n: number) => (Math.round(n * 100) / 100).toFixed(2);
+const two = (n: number) => toDecimals(Math.round(n * 100) / 100, 2);
 const LASP = (100 * P1Q0) / P0Q0;
 const PAAS = (100 * P1Q1) / P0Q1;
 const FISH = Math.sqrt(LASP * PAAS);

@@ -1,4 +1,5 @@
 /** C27.d1 to C27.d3: flexible budgets from one level and from two levels, and a budget report with control ratios. */
+import { toDecimals } from '@/engine/math/round';
 import { allowance, controlRatios, splitByShare, splitCost, type CostLine } from '@/engine/costing/budget';
 import { formatRupees } from '@/engine/math/money';
 import type { Rng } from '@/generators/rng';
@@ -308,8 +309,8 @@ function buildReport(rng: Rng): DeskSheet | null {
           `Standard hours of the output: ${num(made)} × ${hoursEach} = ${num(made * hoursEach)}.`,
           `- Activity ratio: ${num(made * hoursEach)} ÷ ${num(budgeted)} × 100 = ${r.activity}%`,
           `- Capacity ratio: ${num(worked)} ÷ ${num(budgeted)} × 100 = ${r.capacity}%`,
-          `- Efficiency ratio: ${num(made * hoursEach)} ÷ ${num(worked)} × 100 = ${r.efficiency.toFixed(2)}%`,
-          `Check: ${r.capacity}% × ${r.efficiency.toFixed(2)}% = ${r.activity}%, apart from rounding.`,
+          `- Efficiency ratio: ${num(made * hoursEach)} ÷ ${num(worked)} × 100 = ${toDecimals(r.efficiency, 2)}%`,
+          `Check: ${r.capacity}% × ${toDecimals(r.efficiency, 2)}% = ${r.activity}%, apart from rounding.`,
         ].join('\n'),
       },
     ],
@@ -322,7 +323,7 @@ function buildReport(rng: Rng): DeskSheet | null {
       step(0.5, `Says what the report shows: ${gap > 0 ? 'less' : 'more'} was spent than the output really reached allows`),
       step(0.5, `Activity ratio of ${r.activity}%`),
       step(0.5, `Capacity ratio of ${r.capacity}%`),
-      step(1, `Efficiency ratio of ${r.efficiency.toFixed(2)}%`),
+      step(1, `Efficiency ratio of ${toDecimals(r.efficiency, 2)}%`),
     ],
     watch: [
       'Never compare actual costs with a budget for another output.',

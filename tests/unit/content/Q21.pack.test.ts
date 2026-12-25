@@ -1,3 +1,4 @@
+import { toDecimals } from '@/engine/math/round';
 import { describe, expect, it } from 'vitest';
 import { pack } from '@/content/Q/Q21.pack';
 import { validatePack } from '@/content/schema';
@@ -149,8 +150,8 @@ describe('Q21 topic pack', () => {
       expect(s.m).toBe(100);
       expect(cell('Range')).toMatch(new RegExp(`= ${s.range}$`));
       expect(cell('Mean deviation about the mean')).toMatch(new RegExp(`= ${s.md}$`));
-      expect(cell('Standard deviation').endsWith(`= ${s.sd.toFixed(2)}`)).toBe(true);
-      expect(cell('Coefficient of variation')).toBe(`${s.sd.toFixed(2)}%`);
+      expect(cell('Standard deviation').endsWith(`= ${toDecimals(s.sd, 2)}`)).toBe(true);
+      expect(cell('Coefficient of variation')).toBe(`${toDecimals(s.sd, 2)}%`);
     }
   });
 
@@ -256,19 +257,19 @@ describe('Q21 topic pack', () => {
       const q = pack.handwritten[n - 1] as McqQuestion;
       return q.options.find((o) => o.id === q.answer)?.text;
     };
-    expect(answer(1)).toBe(`${((80 / 600) * 100).toFixed(2)}%`);
+    expect(answer(1)).toBe(`${toDecimals((80 / 600) * 100, 2)}%`);
     expect(answer(2)).toBe(String((75 - 45) / 2));
     expect(answer(3)).toBe(String(Math.abs(-3) * 5));
-    expect(answer(4)).toBe(([3, 5, 8, 12, 17].reduce((a, x) => a + Math.abs(x - 9), 0) / 5).toFixed(2));
-    expect(answer(5)).toBe(Math.sqrt(1600 / 10 - 12 ** 2).toFixed(2));
-    expect(answer(6)).toBe(Math.sqrt((30 * 36 + 20 * 81) / 50).toFixed(2));
-    expect(answer(7)).toBe(`${((Math.sqrt(64) / 80) * 100).toFixed(2)}%`);
+    expect(answer(4)).toBe(toDecimals([3, 5, 8, 12, 17].reduce((a, x) => a + Math.abs(x - 9), 0) / 5, 2));
+    expect(answer(5)).toBe(toDecimals(Math.sqrt(1600 / 10 - 12 ** 2), 2));
+    expect(answer(6)).toBe(toDecimals(Math.sqrt((30 * 36 + 20 * 81) / 50), 2));
+    expect(answer(7)).toBe(`${toDecimals((Math.sqrt(64) / 80) * 100, 2)}%`);
     expect(answer(8)).toBe(String((5 * 12) / 6));
     const sx = 25 * 60 - 45 + 70;
     const sxx = 25 * (36 + 3600) - 45 ** 2 + 70 ** 2;
-    expect(answer(9)).toBe(Math.sqrt(sxx / 25 - (sx / 25) ** 2).toFixed(2));
+    expect(answer(9)).toBe(toDecimals(Math.sqrt(sxx / 25 - (sx / 25) ** 2), 2));
     // Grouped quartiles: Q1 = 10 + (10 − 6) ÷ 8 × 10, Q3 = 30 + (30 − 26) ÷ 10 × 10.
-    expect(answer(10)).toBe(((30 + ((30 - 26) / 10) * 10 - (10 + ((10 - 6) / 8) * 10)) / 2).toFixed(2));
+    expect(answer(10)).toBe(toDecimals((30 + ((30 - 26) / 10) * 10 - (10 + ((10 - 6) / 8) * 10)) / 2, 2));
   });
 
   it('hand-written answer letters are not bunched on one letter', () => {

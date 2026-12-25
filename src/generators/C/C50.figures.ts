@@ -3,6 +3,7 @@
  * mirror for costs (c3), Laplace and Hurwicz (c4), regret (c5) and rules side by side (c6). Each `check` works the
  * answer again from the printed table.
  */
+import { toDecimals } from '@/engine/math/round';
 import { table } from '@/content/rich';
 import type { CommonError } from '@/content/types';
 import { averages, best, costs, greatestRegret, hurwicz, lowest, regrets, stockPayoff, winner, worst } from '@/engine/costing/decisions';
@@ -17,7 +18,7 @@ const PROFITS = 'Expected yearly profit (₹ thousand)';
 const COSTS = 'Yearly cost (₹ thousand)';
 const LOSS_NOTE = 'A minus sign means a loss.';
 const NO_CHANCES = 'Nobody can say how likely each event is.';
-const WEIGHT: OptionFormat = { dp: 2, text: (n) => n.toFixed(2), roundingNote: 'Weights are rounded to two decimal places.' };
+const WEIGHT: OptionFormat = { dp: 2, text: (n) => toDecimals(n, 2), roundingNote: 'Weights are rounded to two decimal places.' };
 
 const listed = (xs: readonly number[]) => xs.map(show).join(', ');
 const signed = (x: number) => (x < 0 ? `−${rupees(-x)}` : rupees(x));
@@ -335,9 +336,9 @@ const balance = figureTemplate({
       working: [
         { title: x, text: `a × ${h1} − (1 − a) × ${both} = ${h1 - l1}a − ${both}` },
         { title: y, text: `a × ${h2} + (1 − a) × ${l2} = ${h2 - l2}a + ${l2}` },
-        { title: 'Equal when', text: `${h1 - l1 - h2 + l2}a = ${l2 - l1}, so a = ${a.toFixed(2)}` },
+        { title: 'Equal when', text: `${h1 - l1 - h2 + l2}a = ${l2 - l1}, so a = ${toDecimals(a, 2)}` },
       ],
-      explanation: `Above ${a.toFixed(2)} the bold choice (${x}) is better, and below it the safe one (${y}). The rule depends wholly on a weight that somebody has to choose.`,
+      explanation: `Above ${toDecimals(a, 2)} the bold choice (${x}) is better, and below it the safe one (${y}). The rule depends wholly on a weight that somebody has to choose.`,
       answer: a,
       errors: [
         err(1 - a, 'Gave the weight of the worst payoff.', 'The coefficient of optimism belongs to the best payoff.', true),

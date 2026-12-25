@@ -3,6 +3,7 @@
  * depreciation (c4), the lessor's investment (c5), operating rents (c6), sale and leaseback (c7) and Ind AS 116 (c8).
  * Each `check` works the answer again from the printed question.
  */
+import { toDecimals } from '@/engine/math/round';
 import type { McqQuestion } from '@/content/types';
 import { annuity, factor, presentValue, rightOfUse, saleAndLeaseback, schedule, writeOffYears } from '@/engine/accounting/lease';
 import type { Template } from '../api';
@@ -14,7 +15,7 @@ export const LESSEES = ['Sahyadri Mills Ltd', 'Kaveri Prints Ltd', 'Nilgiri Food
 export const LESSORS = ['Deccan Leasing Ltd', 'Purvi Finance Ltd', 'Chilika Capital Ltd', 'Satpura Equipment Ltd'] as const;
 export const ASSETS = ['a packing machine', 'a printing press', 'a set of looms', 'a cold storage unit', 'a scanning machine', 'a boiler'] as const;
 const RATES = [8, 9, 10, 11, 12, 14] as const;
-const f3 = (x: number) => x.toFixed(3);
+const f3 = (x: number) => toDecimals(x, 3);
 /** 'Present value factors at 10% for years 1 to 3: 0.909, 0.826, 0.751.' */
 export const factorLine = (rate: number, years: number): string => `Present value factors at ${rate}% for years 1 to ${years}: ${Array.from({ length: years }, (_, i) => f3(factor(rate, i + 1))).join(', ')}.`;
 /** The factors printed in a question. */

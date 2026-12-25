@@ -4,6 +4,7 @@
  * template. Each test also records which branch every seed took (method, part-year path, profit or
  * loss, statement or wording) and fails if a branch the template can take never appears.
  */
+import { toDecimals } from '@/engine/math/round';
 import { describe, expect, it } from 'vitest';
 import type {
   EntryLine,
@@ -569,7 +570,7 @@ describe('A09 probe: true/false verdicts from the statement alone, every stateme
 
 // ---------------------------------------------------------------- multiple-choice templates
 
-const pct = (n: number) => `${Number((Math.round(n * 100) / 100).toFixed(2))}%`;
+const pct = (n: number) => `${Number(toDecimals(Math.round(n * 100) / 100, 2))}%`;
 const inr = (n: number) => `₹ ${Math.round(n).toLocaleString('en-IN')}`;
 const optionText = (q: McqQuestion, id: string) => q.options.find((o) => o.id === id)?.text ?? '';
 const answerOf = (q: McqQuestion) => optionText(q, q.answer);

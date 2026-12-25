@@ -1,4 +1,5 @@
 /** A55 and A56 shared pieces: traders, dates of a fire, and checks on figures. */
+import { toDecimals } from '@/engine/math/round';
 import { isWhole } from '@/engine/math/money';
 import type { Rng } from '../rng';
 
@@ -14,7 +15,7 @@ export const pickFire = (rng: Rng): string => rng.pick(FIRES);
 
 export const whole = (...xs: number[]): boolean => xs.every((x) => isWhole(x) && x > 0);
 /** A percentage as it is printed: '25%' or '37.5%'. */
-export const pct = (x: number): string => `${Number(x.toFixed(2))}%`;
+export const pct = (x: number): string => `${Number(toDecimals(x, 2))}%`;
 /** True when a rate shows exactly in two decimals. */
 export const exactRate = (x: number): boolean => Math.abs(x * 100 - Math.round(x * 100)) < 1e-6;
 

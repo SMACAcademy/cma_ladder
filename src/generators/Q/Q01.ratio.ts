@@ -233,7 +233,7 @@ export const divideInRatioTemplate: Template<McqQuestion> = {
         { title: 'Total parts', text: `${terms.join(' + ')} = ${sum}` },
         { title: `${target}’s share`, text: `${rupees(total)} × ${t}/${sum} = ${rupees(share)}` },
       ],
-      explanation: `One part is ${rupees(total)} ÷ ${sum} = ${rupees(part)}, and ${target} gets ${t} parts: ${rupees(share)}.`,
+      explanation: `One part is ${rupees(total)} ÷ ${sum} = ${rupees(part)}, and ${target} gets ${t} ${t === 1 ? 'part' : 'parts'}: ${rupees(share)}.`,
       answer: share,
       errors: [
         ...(believable
@@ -243,7 +243,7 @@ export const divideInRatioTemplate: Template<McqQuestion> = {
             ]
           : [err(total / n, 'Shared the amount equally.', `The ratio ${terms.join(':')} says the shares are not equal.`, true)]),
         err(part * (terms[j] ?? 0), `Gave ${other}’s share.`, `${target}’s term in the ratio is ${t}, not ${terms[j] ?? 0}.`),
-        err(total - share, `Gave what the ${n === 2 ? 'other person receives' : 'others receive together'}.`, `${target}’s share is ${t} parts out of ${sum}.`),
+        err(total - share, `Gave what the ${n === 2 ? 'other person receives' : 'others receive together'}.`, `${target}’s share is ${t} ${t === 1 ? 'part' : 'parts'} out of ${sum}.`),
         err(part, 'Stopped at the value of one part.', `One part is ${rupees(total)} ÷ ${sum} = ${rupees(part)}, and ${target} gets ${t} of them.`),
       ],
       format: RUPEES,

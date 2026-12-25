@@ -2,6 +2,7 @@
  * Shared pieces for the Q28 skewness templates: signed option formats, the sentences that name the
  * coefficient a question wants, scenes with believable figures, and readers for `verify`.
  */
+import { toDecimals } from '@/engine/math/round';
 import type { Difficulty, McqQuestion } from '@/content/types';
 import { roundTo } from '@/engine/math/money';
 import type { Rng } from '../rng';
@@ -28,7 +29,7 @@ export const SD_N = 'The standard deviation divides by n, the number of observat
 
 const minus = (s: string) => s.replace('-', '−');
 /** −0.45 with a true minus sign. */
-export const signed = (n: number, dp = 2) => minus((roundTo(n, dp) + 0).toFixed(dp));
+export const signed = (n: number, dp = 2) => minus(toDecimals(roundTo(n, dp) + 0, dp));
 /** A coefficient of skewness, to two decimals. */
 export const COEFFICIENT: FigureFormat = { dp: 2, text: (n) => signed(n), signed: true, roundingNote: DP2 };
 /** Up to two decimals, without closing zeros, with a true minus sign and Indian digit grouping. */
@@ -55,14 +56,14 @@ export interface Scene {
   sds: number[];
   show(n: number): string;
 }
-const small = (unit: string) => (n: number) => `${plain(n)} ${unit}`;
+const small = (unit: string) => (n: number) => `${plain(n)} ${plain(n) === '1' && unit !== 'kg' ? unit.slice(0, -1) : unit}`;
 export const SCENES: Scene[] = [
   { about: 'the marks of a class in Statistics', lo: 48, hi: 66, sds: [6, 8, 9, 10, 12], show: small('marks') },
   { about: 'the ages of the workers in a packing unit', lo: 32, hi: 44, sds: [5, 6, 8, 9], show: small('years') },
   { about: 'the weights of parcels at a courier counter', lo: 24, hi: 50, sds: [4, 5, 6, 8], show: small('kg') },
   { about: 'the delivery times of a sweet shop', lo: 30, hi: 60, sds: [5, 6, 8, 10, 12], show: small('minutes') },
-  { about: 'the daily wages at a building site', lo: 550, hi: 900, sds: [40, 50, 60, 75, 80, 90], show: (n) => `₹ ${Number.isInteger(n) ? count(n) : n.toFixed(2)}` },
-  { about: 'the daily sales of a tea stall', lo: 1400, hi: 2600, sds: [120, 150, 180, 200, 240], show: (n) => `₹ ${Number.isInteger(n) ? count(n) : n.toFixed(2)}` },
+  { about: 'the daily wages at a building site', lo: 550, hi: 900, sds: [40, 50, 60, 75, 80, 90], show: (n) => `₹ ${Number.isInteger(n) ? count(n) : toDecimals(n, 2)}` },
+  { about: 'the daily sales of a tea stall', lo: 1400, hi: 2600, sds: [120, 150, 180, 200, 240], show: (n) => `₹ ${Number.isInteger(n) ? count(n) : toDecimals(n, 2)}` },
 ];
 
 /** A whole-number figure in the scene's unit, for questions that ask for an average or a spread. */

@@ -3,6 +3,7 @@
  * formula, a missing quartile, and averages when the coefficient of variation is known. Each verify
  * puts the answer back into the coefficient.
  */
+import { toDecimals } from '@/engine/math/round';
 import type { McqQuestion } from '@/content/types';
 import { rich } from '@/content/rich';
 import type { Template } from '../api';
@@ -237,7 +238,7 @@ export const meanFromCvTemplate: Template<McqQuestion> = {
     if (!whole(mode) || Math.abs(k * cv) < 4) return null;
     const share = (k * cv) / 100;
     /** Up to four decimals, which is exact here. */
-    const exact = (n: number) => String(Number(n.toFixed(4))).replace('-', '−');
+    const exact = (n: number) => String(Number(toDecimals(n, 4))).replace('-', '−');
     return figureMcq(rng, {
       prompt: rich(`For ${s.about}, the mode is ${s.show(Math.round(mode))}, the coefficient of variation is ${cv}% and Karl Pearson’s coefficient of skewness is ${signed(k)}. Find the mean.`),
       conventions: [WITH_MODE, CV],

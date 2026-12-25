@@ -3,6 +3,7 @@
  * convention sentences, people and settings, and a builder for word-option questions drawn from a
  * bank of items. The generic MCQ builders and readers come from the shared objective-paper module.
  */
+import { toDecimals } from '@/engine/math/round';
 import type { CommonError, Difficulty, McqQuestion } from '@/content/types';
 import { rich } from '@/content/rich';
 import { roundTo } from '@/engine/math/money';
@@ -24,14 +25,14 @@ export function mcqMeta(name: string, conceptId: string, difficulty: Difficulty,
 /** A plain figure to two decimals, such as a velocity, Cambridge k or price index. */
 export const FIGURE: OptionFormat = {
   dp: 2,
-  text: (n) => roundTo(n, 2).toFixed(2),
+  text: (n) => toDecimals(n, 2),
   roundingNote: 'Figures in the options are rounded to two decimal places.',
 };
 
 /** A price in rupees and paise, such as ₹ 12.50. */
 export const PRICE: OptionFormat = {
   dp: 2,
-  text: (n) => `₹ ${roundTo(n, 2).toFixed(2)}`,
+  text: (n) => `₹ ${toDecimals(n, 2)}`,
   roundingNote: 'Prices in the options are rounded to two decimal places.',
 };
 

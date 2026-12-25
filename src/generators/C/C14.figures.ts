@@ -2,6 +2,7 @@
  * C14 figure templates: small computations that the standards 13 to 24 imply. The options are the exact
  * results of named slips, and each `check` works the figure again from the printed question.
  */
+import { toDecimals } from '@/engine/math/round';
 import type { Template } from '../api';
 import type { OptionFormat } from '../shared/objective';
 import { twoMarks } from './C10.shared';
@@ -10,7 +11,7 @@ import { RUPEES, count, err, figureTemplate, money, pickFirm, rupees, table, v }
 const grab = (s: string, re: RegExp): number => Number((re.exec(s)?.[1] ?? 'NaN').replace(/,/g, ''));
 
 /** Cubic metres of overburden for a tonne of mineral. */
-const RATIO: OptionFormat = { dp: 2, text: (n) => `${n.toFixed(2)} m³ per tonne`, roundingNote: 'Ratios in the options are rounded to two decimal places.' };
+const RATIO: OptionFormat = { dp: 2, text: (n) => `${toDecimals(n, 2)} m³ per tonne`, roundingNote: 'Ratios in the options are rounded to two decimal places.' };
 
 // ---------------------------------------------------------------- c2: service centres and pollution control
 
@@ -754,9 +755,9 @@ const current = figureTemplate({
       hints: ['Rock cleared last year may belong to the ore of this year. What about rock cleared for next year?'],
       working: [
         { title: 'Rock for the ore of this year', text: `${count(removed)} + ${count(open)} - ${count(close)} = ${count(net)} m³` },
-        { title: 'Ratio', text: `${count(net)} ÷ ${count(ore)} = ${answer.toFixed(2)} m³ for a tonne` },
+        { title: 'Ratio', text: `${count(net)} ÷ ${count(ore)} = ${toDecimals(answer, 2)} m³ for a tonne` },
       ],
-      explanation: `The current ratio is ${answer.toFixed(2)} cubic metres for a tonne. Advance stripping at the start is added, because it uncovered the ore of this year. Advance stripping at the end belongs to later ore.`,
+      explanation: `The current ratio is ${toDecimals(answer, 2)} cubic metres for a tonne. Advance stripping at the start is added, because it uncovered the ore of this year. Advance stripping at the end belongs to later ore.`,
       answer,
       errors: [
         err(removed / ore, 'Used the rock removed without any adjustment.', 'Advance stripping at the start and at the end has to be adjusted.', true),

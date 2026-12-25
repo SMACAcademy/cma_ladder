@@ -1,4 +1,5 @@
 /** C30.d3 and C30.d4: two services of a firm costed by hours and by activities; levels, drivers and limits in words. */
+import { toDecimals } from '@/engine/math/round';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
 import { exact, grab, search, statement, sum } from './C30.kit';
@@ -90,7 +91,7 @@ function buildServices(rng: Rng): DeskSheet | null {
       },
       {
         text: [
-          `**(c) A wrong step**\nShared by hours, both services seem to earn ${pct(old[0], 0).toFixed(1)}% of their fees. By activity the figures are ${pct(now[0], 0).toFixed(1)}% for ${x.one.toLowerCase()} and ${pct(now[1], 1).toFixed(1)}% for ${x.two.toLowerCase()}. The firm might look for more ${x.one.toLowerCase()} at the present fee, the very work that earns least. It has many more clients and documents for each hour billed.`,
+          `**(c) A wrong step**\nShared by hours, both services seem to earn ${toDecimals(pct(old[0], 0), 1)}% of their fees. By activity the figures are ${toDecimals(pct(now[0], 0), 1)}% for ${x.one.toLowerCase()} and ${toDecimals(pct(now[1], 1), 1)}% for ${x.two.toLowerCase()}. The firm might look for more ${x.one.toLowerCase()} at the present fee, the very work that earns least. It has many more clients and documents for each hour billed.`,
           '**(d) When the methods agree**\nThey give the same profits if each service uses every driver in the same proportion as its hours billed. They come close to each other if support costs are small beside fees and pay.',
         ].join('\n\n'),
       },

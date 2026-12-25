@@ -1,4 +1,5 @@
 /** A26 calculations: bad debts, the two provisions and their effect on profit and on debtors. */
+import { toDecimals } from '@/engine/math/round';
 import type { CommonError, EntryLine } from '@/content/types';
 import { debtorsAtYearEnd } from '@/engine/accounting/doubtfulDebts';
 import type { Template } from '../api';
@@ -96,7 +97,7 @@ const provisionRate = calc('provision-rate', 'c3', 'medium', (rng): Posed => {
   const hundredths = rng.step(312, 788, 1);
   const b = debtors(rng);
   const x = { remaining: b.remaining, provision: (b.remaining / 10000) * hundredths };
-  const rate = `${(hundredths / 100).toFixed(2)}%`;
+  const rate = `${toDecimals(hundredths / 100, 2)}%`;
   const { F } = pickCast(rng);
   return {
     text: `${F} fixes the amount of its provision for doubtful debts by looking at each customer. What percentage of the remaining debtors is this provision?`,

@@ -3,6 +3,7 @@
  * change as a firm grows. Each verify recomputes the multiples from the
  * printed question.
  */
+import { toDecimals } from '@/engine/math/round';
 import type { McqQuestion } from '@/content/types';
 import { rich, table } from '@/content/rich';
 import type { Template } from '../api';
@@ -87,13 +88,13 @@ export const returnsFromTableTemplate: Template<McqQuestion> = {
     const up = f > k;
     if (added <= inputsAdded) return null;
     const correct = up
-      ? `${INCREASING}: inputs became ${k} times, output ${f.toFixed(2)} times`
-      : `${DECREASING}: inputs became ${k} times, output only ${f.toFixed(2)} times`;
+      ? `${INCREASING}: inputs became ${k} times, output ${toDecimals(f, 2)} times`
+      : `${DECREASING}: inputs became ${k} times, output only ${toDecimals(f, 2)} times`;
     const errors = [
       err(`${CONSTANT}: both inputs rose in the same proportion`, 'Took an equal rise in inputs to mean an equal rise in output.', 'Inputs rising alike is the test’s starting point; output must then be compared with them.', up ? true : undefined),
       err(`${DIMINISHING}: output per worker changed`, 'Used the short-run law.', 'That law needs a fixed input; here both inputs change.'),
       up
-        ? err(`${DECREASING}: output rose only ${(f - 1).toFixed(2)} times its old level`, 'Compared the rise in output with the multiple of inputs.', `A rise of ${(f - 1).toFixed(2)} times the old level means output became ${f.toFixed(2)} times; multiples must be compared with multiples.`)
+        ? err(`${DECREASING}: output rose only ${toDecimals(f - 1, 2)} times its old level`, 'Compared the rise in output with the multiple of inputs.', `A rise of ${toDecimals(f - 1, 2)} times the old level means output became ${toDecimals(f, 2)} times; multiples must be compared with multiples.`)
         : err(`${INCREASING}: output rose by ${count(added)} units against ${count(inputsAdded)} units of input`, 'Compared units of output with units of input.', 'Output and inputs are in different units; returns to scale compare proportions.', true),
     ];
     return textMcq(rng, {
@@ -107,9 +108,9 @@ export const returnsFromTableTemplate: Template<McqQuestion> = {
       hints: ['Divide each new figure by the old one.', 'Compare proportions, not units.'],
       working: [
         { title: 'Inputs', text: `${count(l2)} ÷ ${count(l1)} = ${k}, and ${count(c2)} ÷ ${count(c1)} = ${k}` },
-        { title: 'Output', text: `${count(q2)} ÷ ${count(q1)} = ${f.toFixed(2)}` },
+        { title: 'Output', text: `${count(q2)} ÷ ${count(q1)} = ${toDecimals(f, 2)}` },
       ],
-      explanation: `All inputs became ${k} times and output ${f.toFixed(2)} times, so output rose ${up ? 'more' : 'less'} than in proportion.`,
+      explanation: `All inputs became ${k} times and output ${toDecimals(f, 2)} times, so output rose ${up ? 'more' : 'less'} than in proportion.`,
       correct,
       errors,
     });

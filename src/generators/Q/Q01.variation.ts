@@ -3,6 +3,7 @@
  * are part fixed and part varying (c10). Every question names the kind of variation or gives a
  * scene that fixes it, and each verify works the answer again from the printed figures.
  */
+import { toDecimals } from '@/engine/math/round';
 import type { McqQuestion } from '@/content/types';
 import { rich } from '@/content/rich';
 import type { Template } from '../api';
@@ -31,7 +32,7 @@ const SAME_RATE = 'Everyone works at the same steady rate.';
 const figures = (q: McqQuestion) => [...q.prompt.text.matchAll(/\d[\d,]*(?:\.\d+)?/g)].map((m) => Number(m[0].replace(/,/g, '')));
 
 /** Whole figures with a unit after them, '18 days'. */
-const unit = (word: string): OptionFormat => ({ dp: 0, text: (n) => `${count(n)} ${word}`, roundingNote: 'Figures in the options are rounded to the nearest whole number.' });
+const unit = (word: string): OptionFormat => ({ dp: 0, text: (n) => `${count(n)} ${n === 1 && word !== 'km' ? word.slice(0, -1) : word}`, roundingNote: 'Figures in the options are rounded to the nearest whole number.' });
 
 // ---------------------------------------------------------------- c9: which kind of variation
 
@@ -257,15 +258,15 @@ export const inversePercentTemplate: Template<McqQuestion> = {
       conventions: [PERCENT.roundingNote],
       hints: ['The product of the two stays fixed.', `Start from 100 and 100: ${s.by} becomes ${count(100 * factor)}.`],
       working: [
-        { title: 'New figure', text: `100 × 100 ÷ ${count(100 * factor)} = ${(100 / factor).toFixed(2)}` },
-        { title: 'Change', text: up ? `100 − ${(100 / factor).toFixed(2)} = ${ans.toFixed(2)}` : `${(100 / factor).toFixed(2)} − 100 = ${ans.toFixed(2)}` },
+        { title: 'New figure', text: `100 × 100 ÷ ${count(100 * factor)} = ${toDecimals(100 / factor, 2)}` },
+        { title: 'Change', text: up ? `100 − ${toDecimals(100 / factor, 2)} = ${toDecimals(ans, 2)}` : `${toDecimals(100 / factor, 2)} − 100 = ${toDecimals(ans, 2)}` },
       ],
-      explanation: `The new figure is 100/${count(100 * factor)} of the old one, a ${word} of ${ans.toFixed(2)}%.`,
+      explanation: `The new figure is 100/${count(100 * factor)} of the old one, a ${word} of ${toDecimals(ans, 2)}%.`,
       answer: ans,
       format: PERCENT,
       errors: [
         err(p, 'Took the change to be the same percentage the other way.', `A change of ${p}% is measured on a different base; the product of the two must stay fixed.`, true),
-        err(100 / factor, 'Gave the new figure instead of the change in it.', `${(100 / factor).toFixed(2)} is what remains out of 100; the question asks how far it moved from 100.`),
+        err(100 / factor, 'Gave the new figure instead of the change in it.', `${toDecimals(100 / factor, 2)} is what remains out of 100; the question asks how far it moved from 100.`),
         err(up ? (p / (100 - p)) * 100 : (p / (100 + p)) * 100, 'Used the base for a change in the other direction.', `${s.by === 'y' ? 'y' : 'The other figure'} becomes ${count(100 * factor)}, so divide by ${count(100 * factor)}.`),
         err(p / 2, 'Halved the given percentage.', 'Nothing in inverse variation halves a percentage; work from the fixed product.'),
         err(100 - p, 'Took the given percentage away from 100.', `The change is ${p}/${count(100 * factor)} of 100.`),

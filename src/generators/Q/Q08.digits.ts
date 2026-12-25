@@ -121,7 +121,7 @@ export const aboveLimitTemplate: Template<McqQuestion> = {
       conventions: [NO_REPEAT],
       hints: [`Only the first digit decides this: it must be ${t} or more.`, `Each first digit leaves ${n - 1} digits for 3 places.`],
       working: [
-        { title: 'First digit', text: `${digits.filter((d) => d >= t).join(', ')}: ${f} choices` },
+        { title: 'First digit', text: `${digits.filter((d) => d >= t).join(', ')}: ${f} ${f === 1 ? 'choice' : 'choices'}` },
         { title: 'Other 3 places', text: `${n - 1}P3 = ${product(n - 1, 3)} = ${P(n - 1, 3)}` },
         { title: 'Both', text: `${f} × ${P(n - 1, 3)} = ${count(answer)}` },
       ],

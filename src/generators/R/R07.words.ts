@@ -1,0 +1,171 @@
+/** R07 word templates: assumptions and where they break, the Greeks in words, implied volatility, and remarks to correct. */
+import type { Template } from '../api';
+import { classifyTemplate, err, fact, factTemplate, item, matchTemplate, sceneTemplate, statementsTemplate, tfTemplate, twoMarks, type Category, type Fact, type Item, type Scene } from './R04.shared';
+
+type Greek = 'delta' | 'gamma' | 'theta' | 'vega' | 'rho';
+const GREEKS: Record<Greek, Category> = {
+  delta: { label: 'Delta', means: 'It measures the change in the value of the option for one rupee of the share.', chosen: 'Took it for delta.' },
+  gamma: { label: 'Gamma', means: 'It measures the change in delta for one rupee of the share.', chosen: 'Took it for gamma.' },
+  theta: { label: 'Theta', means: 'It measures the effect of the passing of time.', chosen: 'Took it for theta.' },
+  vega: { label: 'Vega', means: 'It measures the effect of a change in volatility.', chosen: 'Took it for vega.' },
+  rho: { label: 'Rho', means: 'It measures the effect of a change in the risk-free rate.', chosen: 'Took it for rho.' },
+};
+const CASES: Item<Greek>[] = [
+  item('The share rises by ₹ 1 and the call by ₹ 0.55.', 'delta', 'gamma', 'The value of the option has moved with the share.'),
+  item('A dealer wants to know how many shares are needed today to cover the calls written.', 'delta', 'gamma', 'The number of shares for one option is its delta.'),
+  item('For a call it lies between nil and one, for a put between −1 and nil.', 'delta', 'gamma', 'An option never moves by more than the share itself.'),
+  item('After a jump of the share the cover no longer fits, although it was exact the day before.', 'gamma', 'delta', 'The number of shares needed has changed with the share price.'),
+  item('It tells how often the cover of written options will have to be adjusted.', 'gamma', 'theta', 'If delta changes fast, the cover must be changed often.'),
+  item('It is highest for an option at the money shortly before its last day.', 'gamma', 'vega', 'There a small move decides between use and lapse, so delta jumps.'),
+  item('Nothing has happened for a week, and the call has lost ₹ 3.', 'theta', 'vega', 'Only the time has changed.'),
+  item('The writer of options earns from it on every calm day.', 'theta', 'delta', 'The time value melts, which is good for the writer.'),
+  item('A holder of a put compares its value on Friday and on Monday, with all prices unchanged.', 'theta', 'delta', 'Three days have passed, and nothing else.'),
+  item('Before a court ruling premiums go up, although the share does not move.', 'vega', 'delta', 'Larger swings are expected, so options are worth more.'),
+  item('The quote of a call falls after the results are out. The share stands where it stood.', 'vega', 'theta', 'The market expects smaller swings after the news.'),
+  item('It has the same size for a call and a put with the same exercise price and last day.', 'vega', 'delta', 'Parity holds at any volatility, so both must gain the same from larger swings.'),
+  item('The central bank raises its rate, and calls get a little dearer while puts get cheaper.', 'rho', 'vega', 'The exercise price is paid later, so its present value falls.'),
+  item('It matters little for options of a month and more for options of two years.', 'rho', 'gamma', 'The longer the time, the more a change in the rate moves the present value of the exercise price.'),
+];
+const TERMS: [string, string][] = [
+  ['N(d1)', 'Delta of a call on a share without dividend'],
+  ['N(d2)', 'Risk-neutral probability that the call will be used'],
+  ['Volatility', 'Standard deviation of the yearly return of the share, with continuous compounding'],
+  ['Implied volatility', 'Volatility at which the model gives the price quoted in the market'],
+  ['Historical volatility', 'Volatility measured from past prices of the share'],
+  ['Delta hedge', 'Shares held or sold short so that small moves cancel out'],
+  ['Gamma', 'Change in delta when the share moves by one rupee'],
+  ['Theta', 'Change in the value of an option as time passes'],
+  ['Vega', 'Change in the value of an option for one point of volatility'],
+  ['Rho', 'Change in the value of an option for one point of the interest rate'],
+  ['Volatility smile', 'Different implied volatilities for different exercise prices on one share'],
+  ['Dividend yield', 'Dividends as a steady percentage of the price of a share or index'],
+];
+
+type Broken = 'jumps' | 'steady' | 'costs' | 'european' | 'dividend';
+const BREAKS: Record<Broken, Category> = {
+  jumps: { label: 'The share price moves without jumps', means: 'It is broken if the price leaps from one level to another.', chosen: 'Named the wrong assumption.' },
+  steady: { label: 'Volatility and interest rate stay the same', means: 'It is broken if the size of swings or the rate changes during the life of the option.', chosen: 'Named the wrong assumption.' },
+  costs: { label: 'Trading is free and possible at any time', means: 'It is broken by dealing costs, taxes, closed markets, or limits on short sales.', chosen: 'Named the wrong assumption.' },
+  european: { label: 'The option can be used on its last day only', means: 'It is broken if the holder may use the option earlier.', chosen: 'Named the wrong assumption.' },
+  dividend: { label: 'The share pays no dividend', means: 'It is broken if the owner of the share receives money before the option ends.', chosen: 'Named the wrong assumption.' },
+};
+const EVENTS: Item<Broken>[] = [
+  item('A takeover bid comes in overnight. The share opens 30% higher.', 'jumps', 'costs', 'Between the two prices nobody could trade, so no cover could be adjusted.'),
+  item('A share closes at ₹ 410 and opens at ₹ 352 after a fraud is discovered.', 'jumps', 'steady', 'The model lets prices move fast, but never leap.'),
+  item('On the day of a ruling the share trades at two levels only, far from each other.', 'jumps', 'costs', 'The price skips all levels in between.'),
+  item('The share was calm for months. Since a rumour its daily swings are three times as large.', 'steady', 'jumps', 'The model takes one volatility for the whole life of the option.'),
+  item('The central bank changes its rate twice while the option runs.', 'steady', 'costs', 'The model takes one rate for the whole time.'),
+  item('Swings are much larger after falls of the share than after rises.', 'steady', 'jumps', 'The volatility depends on what has happened before. In the model it does not.'),
+  item('A dealer adjusts the cover once a week only, as each trade costs money.', 'costs', 'steady', 'The model adjusts the cover at every moment, for nothing.'),
+  item('The share may not be sold short on the exchange at present.', 'costs', 'jumps', 'The copy of a put needs a short sale.'),
+  item('Gains from trading are taxed, and losses cannot be set off at once.', 'costs', 'dividend', 'The model knows no taxes.'),
+  item('The put on the board may be used on any trading day.', 'european', 'costs', 'The formula has no place for early use, which can pay for a put.'),
+  item('A holder uses a six-month put after two months, as the share has lost nearly all its value.', 'european', 'steady', 'This is possible with an American option only.'),
+  item('The firm hands ₹ 14 a share to its owners two months before the option ends.', 'dividend', 'jumps', 'The present value of this sum has to be taken off the share price first.'),
+  item('An index fund pays out 2% a year, spread over all months.', 'dividend', 'steady', 'The formula has to be changed: a factor for the yield joins the price of the fund.'),
+];
+
+const MODEL: Fact[] = [
+  fact('The Black-Scholes model needs the volatility of the share, but not its expected return.', 'The Black-Scholes model needs the expected return of the share.', 'The option is copied with shares and a loan. The expected return is already in the share price.'),
+  fact('In the basic model the option can be used on its last day only.', 'In the basic model the option can be used on any day.', 'The formula is for European options.'),
+  fact('The model takes the volatility as steady over the life of the option.', 'The model lets the volatility change from day to day.', 'One figure for σ enters the formula.'),
+  fact('In the model the share price can never fall below nil.', 'In the model the share price can fall below nil.', 'The logarithm of the price follows a normal curve. So the price itself stays above nil.'),
+  fact('d2 is always smaller than d1.', 'd2 is larger than d1 for a put.', 'd2 = d1 − σ × √t, and σ × √t is above nil. Call and put use the same d1 and d2.'),
+  fact('For a put the areas N(−d1) and N(−d2) are used.', 'For a put a new d1 has to be worked out.', 'd1 and d2 are the same. Only the other side of the curve is taken.'),
+];
+const GREEK: Fact[] = [
+  fact('The delta of a bought put is below nil.', 'The delta of a bought put is above nil.', 'A put loses value when the share rises.'),
+  fact('For a share without dividend, call delta less put delta is one.', 'For a share without dividend, call delta and put delta add up to one, both taken with their sign.', 'By parity, call − put moves rupee by rupee with the share.'),
+  fact('Gamma is above nil for bought calls and for bought puts.', 'Gamma is above nil for bought calls and below nil for bought puts.', 'The delta of both rises when the share rises: from 0 towards 1, or from −1 towards 0.'),
+  fact('Vega is above nil for bought calls and for bought puts.', 'Vega is above nil for bought calls and below nil for bought puts.', 'Larger swings help both, since the loss of the holder is limited.'),
+  fact('The rho of a bought put is below nil.', 'The rho of a bought put is above nil.', 'A higher rate lowers the present value of the exercise price, which the holder of a put receives.'),
+  fact('Theta is mostly below nil for bought options.', 'Theta is above nil for bought calls.', 'With each day a piece of the time value is lost. Only some European options deep in the money are exceptions.'),
+  fact('A writer of options who holds a delta hedge has a gamma below nil.', 'A delta hedge with shares also takes gamma away.', 'Shares have no gamma. So the gamma of the options remains, and the cover has to be adjusted.'),
+  fact('The delta of a call deep in the money is close to one.', 'The delta of a call deep in the money is close to nil.', 'It will almost surely be used, so it moves like the share.'),
+];
+const IMPLIED: Fact[] = [
+  fact('Implied volatility is found from the price of the option.', 'Implied volatility is measured from the past prices of the share.', 'The model is turned round: the price is known and σ is looked for. Past prices give historical volatility.'),
+  fact('A higher quote means a higher implied volatility, if all else is equal.', 'A higher quote means a lower implied volatility, if all else is equal.', 'Vega is above nil, so value and volatility go up together.'),
+  fact('Implied volatility says nothing about the direction of the next move.', 'Implied volatility is the probability that the share will rise.', 'It is about the size of swings, up or down.'),
+  fact('In the model all options on one share with one last day have the same implied volatility.', 'In the model each exercise price has an implied volatility of its own.', 'The share has only one volatility there. In real markets the figures differ, which shows the limits of the model.'),
+  fact('Implied volatility is found by trial, as σ cannot be isolated in the formula.', 'Implied volatility is found by solving the formula for σ directly.', 'σ stands inside both areas. One tries values, or goes along the line between two of them.'),
+  fact('A quote below the lower limit of the option has no implied volatility.', 'Every quote has an implied volatility, however low the quote is.', 'Even with a volatility close to nil the model does not give a value below this limit.'),
+];
+
+const scene = (stem: string, correct: string, why: string, a: [string, string, string], b: [string, string, string], c: [string, string, string]): Scene => ({
+  stem, correct, why, wrong: [err(a[0], a[1], a[2], true), err(b[0], b[1], b[2]), err(c[0], c[1], c[2])],
+});
+const SCENES: readonly Scene[] = [
+  scene('“The model gives ₹ 31 for this call and the exchange quotes ₹ 36. So the market is wrong, and I will write the call.” What should be checked first?',
+    'Whether the market expects larger swings than the volatility used', 'The quote may well be right and the input wrong. Then writing the call means selling cheap what the market fears.',
+    ['Nothing, since the difference of ₹ 5 is a gain that is sure to come', 'Took the model for the truth.', 'The value is only as good as the volatility put into it.'],
+    ['Whether the share is expected to rise, since this would explain the quote', 'Looked for the expected return.', 'It does not enter the value of an option.'],
+    ['Whether the put costs ₹ 5 less than its value, since both must add up to nil', 'Misread parity.', 'If the call is dear, the put with the same terms must be dear as well.']),
+  scene('A bank has written calls and holds the right number of shares. “We are hedged, so we can close the books for the weekend.” What is missing?',
+    'The cover fits small moves only, and a jump on Monday would bring a loss', 'Written options have a gamma below nil. After a large move in either direction the number of shares is wrong.',
+    ['Nothing: with a delta of nil the position cannot lose at any share price', 'Took a delta of nil for no risk at all.', 'Delta holds for a small move from the price of today.'],
+    ['A second set of shares, since the weekend has two days without trading', 'Doubled the cover.', 'Too many shares are as risky as too few.'],
+    ['A sale of the shares, since they earn nothing over the weekend', 'Took the cover away.', 'Then a rise would hit the written calls in full.']),
+  scene('A client holds a call at the money that ends in three days. The share does not move. “It has lost only ₹ 1 a day so far, so I will lose ₹ 3 more at most.” What is right?',
+    'The loss gets faster at the end, and the whole premium may go', 'Time value at the money melts with the square root of the time that is left. On the last day nothing of it remains.',
+    ['The loss gets slower at the end, since little time is left', 'Turned the pattern round.', 'It gets slower for options far out of the money, but not at the money.'],
+    ['The loss is steady, since each day is as long as the other', 'Took theta for a fixed figure.', 'Theta changes from day to day.'],
+    ['There is no loss, since the share price has not changed', 'Left out time.', 'The value of an option falls even if nothing happens.']),
+  scene('Two calls on one share end on the same day. The one at ₹ 400 has an implied volatility of 24%, the one at ₹ 460 has 31%. What does this show?',
+    'The market does not believe all assumptions of the model', 'In the model there is only one volatility for a share. A pattern over exercise prices is called a smile or skew.',
+    ['One of the two is quoted wrongly, and a sure gain can be made', 'Took a pattern for a mistake.', 'Such differences are common and last. A gain from them needs a view and has risks.'],
+    ['The share has two volatilities, one for rises and one for falls', 'Gave the share two figures.', 'The share has one path. The quotes tell what is feared, not two facts.'],
+    ['The call at ₹ 460 costs more rupees than the call at ₹ 400', 'Took a percentage for a price.', 'The call with the lower exercise price is always dearer.']),
+  scene('A student values a call on a share that pays ₹ 12 before the last day. The student takes the present value of ₹ 12 off the value of the call. What is right?',
+    'Take it off the share price and work out d1 and d2 again', 'One rupee less in the share price lowers the call by delta only, not by a whole rupee.',
+    ['The student is right, since the holder of the call loses ₹ 12', 'Took the loss of the share for that of the call.', 'A call moves by less than the share.'],
+    ['Add it to the exercise price, since the holder pays more', 'Changed the wrong figure.', 'The exercise price is fixed. The share price falls.'],
+    ['Leave it out, since the share price holds it already', 'Stopped halfway.', 'It does, and this is just why it must be taken off: the holder of the call will not get it.']),
+  scene('“N(d2) is 0.62. So the call will end in the money with 62%, and I should buy it.” What is wrong with this?',
+    'It is a risk-neutral figure and no forecast, and the premium is left out', 'The figure serves to value the option. A likely use does not mean a gain: the premium has to come back first.',
+    ['The right figure is N(d1), which is higher, so buying is even better', 'Mixed up the two areas.', 'N(d1) is the delta. It is no probability of use.'],
+    ['The right figure is 38%, since the table shows the other side', 'Turned the area round.', 'N(d2) is the side on which the call is used.'],
+    ['Nothing, since a call with more than 50% is a good purchase', 'Took a chance for a gain.', 'A sure use can still be a loss if the premium is too high.']),
+  scene('An American put on a share without dividend is valued with the Black-Scholes formula. What follows?',
+    'The value is too low, since the right to early use is left out', 'Early use can pay for a put. A tree can test this at every point.',
+    ['The value is right, since there is no dividend', 'Used the rule for calls.', 'Without a dividend an American call is never used early. For a put this does not hold.'],
+    ['The value is too high, since the holder may use the put too early', 'Took a right for a burden.', 'Nobody has to use it early.'],
+    ['The formula cannot be used for puts at all', 'Went too far.', 'It holds for European puts.']),
+  scene('A dealer has written puts and covers them. The share falls. What has to be done to stay covered?',
+    'Sell more shares short, since the delta of the puts has moved towards −1', 'Written puts lose more and more from a fall. The short sale has to grow with it.',
+    ['Buy back a part of the shares sold short, since they have already gained', 'Took a gain on the cover for a reason to stop.', 'The puts have lost as much, and they will lose faster now.'],
+    ['Buy shares, since written puts gain from a rise', 'Covered the wrong way.', 'Shares held would lose from the next fall together with the puts.'],
+    ['Nothing, since the cover was exact before the fall', 'Took delta for fixed.', 'It changes with the share price.']),
+  scene('An analyst measures a volatility of 22% from the prices of last year. Next month a court will decide on the main patent. Which figure should go into the model for a call of three months?',
+    'A higher one, since the ruling will bring larger swings than last year', 'The model needs the volatility of the coming months. The past is only a guide.',
+    ['22%, since only measured figures may be used', 'Took the past for the future.', 'The formula asks for what is to come.'],
+    ['A lower one, since the ruling will remove the doubt', 'Looked at the time after the ruling.', 'The jump on the day of the ruling is a part of these three months.'],
+    ['None, since volatility matters for puts only', 'Mixed up the effect.', 'It raises calls and puts alike.']),
+  scene('The volatility is given as 24% a year. A student values an option of three months and writes 6% for σ × √t. What is right?',
+    '12%, since the spread grows with the square root of the time', '0.24 × √0.25 = 0.24 × 0.5 = 0.12.',
+    ['6%, since three months are a quarter of a year', 'Scaled in proportion to the time.', 'This would be right for the variance, not for the standard deviation.'],
+    ['24%, since the volatility is always given for a year', 'Left out the time.', 'The formula needs the spread up to the last day.'],
+    ['48%, since a short time makes swings larger', 'Divided by the root.', 'Over a shorter time the share can move less far.']),
+  scene('Firm A buys calls, firm B writes them. Both hold a delta hedge. The share then moves by 8% in one day, and nobody can say in which direction. Who gains?',
+    'Firm A, in both directions', 'Bought options have a gamma above nil. The holder gains more than the cover loses, after a rise and after a fall.',
+    ['Firm B, in both directions, since it has received the premium', 'Looked at the premium.', 'A premium is paid for calm days. A large move hurts the writer.'],
+    ['Firm A after a rise, firm B after a fall', 'Forgot the cover.', 'The shares sold short by firm A gain from a fall more than its calls lose.'],
+    ['Nobody, since both are covered', 'Took delta for the whole story.', 'The cover fits small moves only.']),
+  scene('A colleague says: “More volatility means more risk. So options on a wild share must be cheaper, as investors want a discount for risk.” What is right?',
+    'They are dearer, as the holder gains from large moves and loses no more than the premium', 'The good side of the swings grows without limit, the bad side is cut off.',
+    ['They are cheaper, since the risk of the option grows with that of the share', 'Used a rule for shares.', 'The risk is indeed larger. But the pay-off is one-sided, and this counts for the value.'],
+    ['Calls are dearer and puts are cheaper, since a wild share rises more in the long run', 'Used the expected return.', 'It has no place in the value. Puts gain from larger swings as well.'],
+    ['Nothing changes, since the share price already holds the risk of the share', 'Used an argument for the expected return.', 'It is right for the return. The volatility itself is an input of the model.']),
+];
+
+const words: Template[] = [
+  classifyTemplate({ id: 'R07.which-greek-is-at-work', conceptId: 'c7', difficulty: 'easy', cats: GREEKS, items: CASES, ask: 'Which Greek does this describe?', hints: ['What has changed: the share, the cover, the time, the size of swings, or the rate?'] }) as Template,
+  matchTemplate({ id: 'R07.match-terms-of-the-model', conceptId: 'c7', difficulty: 'easy', intro: 'Match each term with its meaning.', heads: ['Term', 'Meaning'], pairs: TERMS, hints: ['Start with the Greeks. Each one belongs to one input.'] }) as Template,
+  factTemplate({ id: 'R07.true-of-the-model', conceptId: 'c1', difficulty: 'easy', about: 'the Black-Scholes model', facts: MODEL, hints: ['Think of the five inputs: share price, exercise price, time, rate, volatility.'] }) as Template,
+  classifyTemplate({ id: 'R07.which-assumption-is-broken', conceptId: 'c1', difficulty: 'medium', cats: BREAKS, items: EVENTS, ask: 'Which assumption of the basic Black-Scholes model does this break?', hints: ['Ask what the model would have to know: a leap, a new size of swings, a cost, an earlier use, or a payment?'] }) as Template,
+  statementsTemplate({ id: 'R07.three-statements-on-the-greeks', conceptId: 'c7', difficulty: 'medium', about: 'the Greeks', facts: GREEK, hints: ['Take a bought option first. For a written one all signs turn round.'] }) as Template,
+  tfTemplate({ id: 'R07.tf-on-the-model-and-its-greeks', conceptId: 'c1', difficulty: 'medium', facts: [...MODEL, ...GREEK, ...IMPLIED], hints: ['Is this about an input, a sensitivity, or the quote in the market?'] }) as Template,
+  factTemplate({ id: 'R07.true-of-implied-volatility', conceptId: 'c8', difficulty: 'medium', about: 'implied volatility', facts: IMPLIED, hints: ['The model is used backwards: from the quote to the volatility.'] }) as Template,
+  sceneTemplate({ id: 'R07.what-does-the-model-really-say', conceptId: 'c8', difficulty: 'complex', scenes: SCENES, hints: ['What does the model assume, and is the figure a value, a forecast or a sensitivity?'] }) as Template,
+];
+export const wordTemplates: Template[] = words.map(twoMarks);
