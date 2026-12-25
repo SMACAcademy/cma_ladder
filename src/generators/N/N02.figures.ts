@@ -261,7 +261,7 @@ const missingQuantity = figure({
         { title: 'Z', text: `${count(co)} × ${count(qo)} + ${count(cr)} × ${x} + 0 = ${count(z)}` },
         { title: 'Solve', text: `${count(cr)} × ${x} = ${count(z)} − ${count(co * qo)} = ${count(cr * qr)}, so ${x} = ${count(qr)}` },
       ],
-      explanation: `${count(qr)} units. The total of the table ties the quantities of the basis to their contributions.`,
+      explanation: `${count(qr)} ${qr === 1 ? 'unit' : 'units'}. The total of the table ties the quantities of the basis to their contributions.`,
       answer: qr,
       errors: [
         ...[
@@ -871,7 +871,7 @@ const otherPlan = figure({
         ...ratios.map((f, i) => ({ title: `Row ${nameOf(g, at(g.table.basis, i))}`, text: f.numerator < 0 ? `figure of ${x} below nil, no limit` : `${ft(at(g.table.rhs, i))} ÷ ${ft(at(at(g.table.rows, i), col))} = ${ft(f)}` })),
         { title: 'Other plan', text: `${planText(then)}, with the same Z of ${ft(next.z.k)}` },
       ],
-      explanation: `${count(right)} units. The two plans are ${planText(now)}, and ${planText(then)}. Every mixture of them is as good.`,
+      explanation: `${count(right)} ${right === 1 ? 'unit' : 'units'}. The two plans are ${planText(now)}, and ${planText(then)}. Every mixture of them is as good.`,
       answer: right,
       errors: wholeErrors([
         ...ratios.filter((f) => f.numerator > 0 && n0(f) !== right).map((f) => err(n0(f), 'Took the higher ratio.', 'With so many units, another quantity would fall below nil.')),
@@ -914,7 +914,7 @@ const mixture = figure({
         { title: 'Part of P', text: `1 − ${part}/${k} = ${k - part}/${k}` },
         { title: 'x₂', text: `${k - part}/${k} × ${count(at(P, 1))} + ${part}/${k} × 0 = ${count(right)}` },
       ],
-      explanation: `${count(right)} units. The whole mixture is ${plan(x)}, and it earns ${rupees(total)} too.`,
+      explanation: `${count(right)} ${right === 1 ? 'unit' : 'units'}. The whole mixture is ${plan(x)}, and it earns ${rupees(total)} too.`,
       answer: right,
       errors: [
         err((at(P, 1) * part) / k, 'Exchanged the parts of the two plans.', `The part ${part}/${k} belongs to plan Q, which makes no x₂.`, true),

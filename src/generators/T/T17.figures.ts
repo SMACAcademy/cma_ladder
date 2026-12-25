@@ -12,7 +12,8 @@ import { LONG_RUN, MINUTES, SIMPLE, SYSTEM, TWO, WHOLE_PERCENT, cap, drawRates, 
 const STEADY = [SIMPLE, LONG_RUN];
 const ONE_PERCENT: OptionFormat = { dp: 1, text: (n) => `${toDecimals(n, 1)}%`, roundingNote: 'Rates in the options are rounded to one decimal place.' };
 const AN_HOUR: OptionFormat = { dp: 1, text: (n) => String(n), roundingNote: 'Figures in the options are rounded to one decimal place.' };
-const mins = (x: number) => (Math.abs(x - 1) < 1e-9 ? '1 minute' : `${short(x)} minutes`);
+const mins = (x: number) => (short(x) === '1' ? '1 minute' : `${short(x)} minutes`);
+const hoursOf = (x: number) => (short(x) === '1' ? '1 hour' : `${short(x)} hours`);
 const pct = (x: number) => `${short(100 * x)}%`;
 const NUM = ['none', 'one', 'two', 'three', 'four', 'five'] as const;
 const inSum = (n: number) => n;
@@ -76,7 +77,7 @@ const idleHours = figureTemplate({
         { title: 'Busy hours', text: `${open} × ${pct(use)} = ${short(work)}` },
         ...(busy ? [] : [{ title: 'Idle hours', text: `${open} − ${short(work)} = ${short(idle)}` }]),
       ],
-      explanation: `${cap(p.server)} is busy for ${pct(use)} of the time, ${short(work)} of ${open} hours, and idle for ${short(idle)} hours. The idle time is spread over the day in short breaks.`,
+      explanation: `${cap(p.server)} is busy for ${pct(use)} of the time, ${short(work)} of ${open} hours, and idle for ${hoursOf(idle)}. The idle time is spread over the day in short breaks.`,
       answer,
       errors: [
         busy ? err(idle, 'Gave the idle hours.', `The busy share is the use of ${pct(use)}.`, true) : err(work, 'Gave the busy hours.', `The idle share is one less the use of ${pct(use)}.`, true),
@@ -244,11 +245,11 @@ const whenThereIsOne = figureTemplate({
       conventions: STEADY,
       hints: ['The usual average contains those with a wait of nil. What share of all must wait?'],
       working: [
-        { title: 'Wait, over all', text: `60 × ${a} ÷ (${s} × ${s - a}) = ${short(60 * m.timeWaiting)} minutes` },
+        { title: 'Wait, over all', text: `60 × ${a} ÷ (${s} × ${s - a}) = ${mins(60 * m.timeWaiting)}` },
         { title: 'Share of those who must wait', text: `the server is busy when they come: ${a} ÷ ${s}` },
-        { title: 'Wait of those who must wait', text: `the first ÷ the second = 60 ÷ ${s - a} = ${short(60 * m.waitIfAny)} minutes` },
+        { title: 'Wait of those who must wait', text: `the first ÷ the second = 60 ÷ ${s - a} = ${mins(60 * m.waitIfAny)}` },
       ],
-      explanation: `For those who must wait, the average is 1 ÷ (μ − λ) = 1 ÷ ${s - a} of an hour, or ${short(60 * m.waitIfAny)} minutes. The formula is the same as for the average time in the system of all who come.`,
+      explanation: `For those who must wait, the average is 1 ÷ (μ − λ) = 1 ÷ ${s - a} of an hour, or ${mins(60 * m.waitIfAny)}. The formula is the same as for the average time in the system of all who come.`,
       answer: 60 * m.waitIfAny,
       errors: [
         err(60 * m.timeWaiting, 'Took the average over all who come.', 'It contains those who are served at once, with a wait of nil.', true),
@@ -320,8 +321,8 @@ const timeInSystem = figureTemplate({
       tables: [ratesTable(p, a, s)],
       conventions: STEADY,
       hints: ['One divided by the spare rate gives the time in hours.'],
-      working: [{ title: 'Spare rate', text: `${s} − ${a} = ${s - a} an hour` }, { title: 'Time in the system', text: `60 ÷ ${s - a} = ${short(60 * m.timeInSystem)} minutes` }],
-      explanation: `The average time in the system is 1 ÷ (μ − λ) = 1 ÷ ${s - a} of an hour, or ${short(60 * m.timeInSystem)} minutes. Waiting and service are both in it.`,
+      working: [{ title: 'Spare rate', text: `${s} − ${a} = ${s - a} an hour` }, { title: 'Time in the system', text: `60 ÷ ${s - a} = ${mins(60 * m.timeInSystem)}` }],
+      explanation: `The average time in the system is 1 ÷ (μ − λ) = 1 ÷ ${s - a} of an hour, or ${mins(60 * m.timeInSystem)}. Waiting and service are both in it.`,
       answer: 60 * m.timeInSystem,
       errors: [
         err(60 * m.timeWaiting, 'Gave only the time of waiting.', `The service itself, ${mins(60 / s)} on average, is part of the stay.`, true),
@@ -353,11 +354,11 @@ const averageWait = figureTemplate({
       conventions: STEADY,
       hints: ['The stay consists of the wait and the service.'],
       working: [
-        { title: 'Time in the system', text: `60 ÷ (${s} − ${a}) = ${short(60 * m.timeInSystem)} minutes` },
+        { title: 'Time in the system', text: `60 ÷ (${s} − ${a}) = ${mins(60 * m.timeInSystem)}` },
         { title: 'One service', text: `60 ÷ ${s} = ${mins(60 / s)}` },
-        { title: 'Wait', text: `${short(60 * m.timeInSystem)} − ${short(60 / s)} = ${short(60 * m.timeWaiting)} minutes` },
+        { title: 'Wait', text: `${short(60 * m.timeInSystem)} − ${short(60 / s)} = ${mins(60 * m.timeWaiting)}` },
       ],
-      explanation: `The average wait is λ ÷ (μ(μ − λ)) = ${a} ÷ (${s} × ${s - a}) of an hour, or ${short(60 * m.timeWaiting)} minutes. Those who are served at once count with a wait of nil.`,
+      explanation: `The average wait is λ ÷ (μ(μ − λ)) = ${a} ÷ (${s} × ${s - a}) of an hour, or ${mins(60 * m.timeWaiting)}. Those who are served at once count with a wait of nil.`,
       answer: 60 * m.timeWaiting,
       errors: [
         err(60 * m.timeInSystem, 'Included the service.', `The service takes ${mins(60 / s)} on average, and it is not part of the wait.`, true),
@@ -447,26 +448,26 @@ const fromTheQueue = figureTemplate({
     const people = rng.bool();
     const answer = people ? waiting + served : wait + time;
     return {
-      text: `${h.at} serves several ${h.who} at a time. On average ${a} ${h.who} arrive in an hour, one service takes ${time} minutes, and ${short(waiting)} ${h.who} wait in the queue. ${people ? `How many ${h.who} are there on average, waiting or being served?` : `How many minutes does one ${h.one} stay on average, from arrival to the end of the service?`}`,
+      text: `${h.at} serves several ${h.who} at a time. On average ${a} ${h.who} arrive in an hour, one service takes ${time} minutes, and ${short(waiting)} ${waiting === 1 ? `${h.one} waits` : `${h.who} wait`} in the queue. ${people ? `How many ${h.who} are there on average, waiting or being served?` : `How many minutes does one ${h.one} stay on average, from arrival to the end of the service?`}`,
       conventions: ['The place is in a steady state. As many leave in a day as arrive.'],
       hints: [people ? 'How many services are going on at the same time on average? It is not one.' : 'Little’s law turns the number in the queue into a wait. What comes after the wait?'],
       working: people
         ? [{ title: 'Being served', text: `arrival rate ÷ service rate = ${a} ÷ (60 ÷ ${time}) = ${short(served)}` }, { title: 'In the system', text: `${short(waiting)} + ${short(served)} = ${short(answer)}` }]
-        : [{ title: 'Wait', text: `${short(waiting)} ÷ ${a} hour = ${short(wait)} minutes` }, { title: 'Stay', text: `${short(wait)} + ${time} = ${short(answer)} minutes` }],
+        : [{ title: 'Wait', text: `${short(waiting)} ÷ ${a} hour = ${mins(wait)}` }, { title: 'Stay', text: `${short(wait)} + ${time} = ${mins(answer)}` }],
       explanation: people
         ? `The average number being served is λ ÷ μ = ${short(served)}, whatever the number of servers. With those who wait, ${short(answer)} are in the system.`
-        : `By Little’s law the average wait is the number waiting ÷ the arrival rate, ${short(wait)} minutes. With the service, the stay is ${short(answer)} minutes.`,
+        : `By Little’s law the average wait is the number waiting ÷ the arrival rate, ${mins(wait)}. With the service, the stay is ${mins(answer)}.`,
       answer,
       errors: people
         ? [
             err(waiting + 1, 'Added one person for the service.', `Several are served at the same time, ${short(served)} on average.`, true),
             err(waiting, 'Counted only those who wait.', 'Those being served belong to the system too.'),
-            err(served, 'Counted only those being served.', `Another ${short(waiting)} wait.`),
+            err(served, 'Counted only those being served.', `Another ${short(waiting)} ${waiting === 1 ? 'waits' : 'wait'}.`),
             err(waiting + 60 / time, 'Added the service rate.', 'Add the average number being served: arrival rate ÷ service rate.'),
           ]
         : [
             err(wait, 'Left out the service.', `After the wait comes the service of ${time} minutes.`, true),
-            err(time, 'Left out the wait.', `On average ${short(waiting)} are waiting, so there is a wait before the service.`),
+            err(time, 'Left out the wait.', `On average ${short(waiting)} ${waiting === 1 ? 'is' : 'are'} waiting, so there is a wait before the service.`),
             err((waiting + 1) * time, 'Let all who wait be served by one server.', 'Several are served at the same time. Go by the arrival rate: number waiting ÷ arrivals in an hour.'),
             err(60 / a + time, 'Added the time between two arrivals to the service.', 'The wait is the number waiting ÷ the arrival rate.'),
             err(Math.abs(wait - time), 'Took the service off the wait.', 'The service comes after the wait, so it is added.'),
@@ -475,7 +476,7 @@ const fromTheQueue = figureTemplate({
   },
   check: (q) => {
     const [gap, time] = [60 / grab(q, /average (\d+)/), grab(q, /takes (\d+) minutes/)];
-    const stay = grab(q, /and ([\d.]+) \S+ wait in/) * gap + time;
+    const stay = grab(q, /and ([\d.]+) \S+ waits? in/) * gap + time;
     return q.prompt.text.includes('How many minutes') ? stay : stay / gap;
   },
 });
@@ -495,10 +496,10 @@ const constantWait = figureTemplate({
       conventions: ['Arrivals follow the Poisson law. There is one queue, first come, first served, and all wait until they are served.', LONG_RUN],
       hints: ['Find the average wait with exponential service first. What part of it is left if all services are equally long?'],
       working: [
-        { title: 'Wait up to now', text: `60 × ${a} ÷ (${s} × ${s - a}) = ${short(60 * m.timeWaiting)} minutes` },
-        { title: 'Equal services', text: `half of it: ${short(60 * c.timeWaiting)} minutes` },
+        { title: 'Wait up to now', text: `60 × ${a} ÷ (${s} × ${s - a}) = ${mins(60 * m.timeWaiting)}` },
+        { title: 'Equal services', text: `half of it: ${mins(60 * c.timeWaiting)}` },
       ],
-      explanation: `With services of equal length the average wait is half as long: ${short(60 * c.timeWaiting)} in place of ${short(60 * m.timeWaiting)} minutes. The other half came from the very long services, which held up all who came after them.`,
+      explanation: `With services of equal length the average wait is half as long: ${short(60 * c.timeWaiting)} in place of ${mins(60 * m.timeWaiting)}. The other half came from the very long services, which held up all who came after them.`,
       answer: 60 * c.timeWaiting,
       errors: [
         err(60 * m.timeWaiting, 'Kept the wait of the exponential law.', 'Without variation in the service, only half of the wait is left.', true),
@@ -677,11 +678,11 @@ const chairs = figureTemplate({
 // ---------------------------------------------------------------- c7: cost of waiting
 
 const ROOMS = [
-  { at: 'the tool store of Trishul Motors', who: 'mechanics', server: 'the storekeeper' },
-  { at: 'the drawing office of Lohit Shipyard', who: 'engineers', server: 'the archivist' },
-  { at: 'the copy room of Aravali Consultants', who: 'assistants', server: 'the operator' },
-  { at: 'the material counter of Bhagirathi Looms', who: 'weavers', server: 'the issuer' },
-  { at: 'the repair desk of Palar Telecom', who: 'technicians', server: 'the tester' },
+  { at: 'the tool store of Trishul Motors', who: 'mechanics', one: 'mechanic', server: 'the storekeeper' },
+  { at: 'the drawing office of Lohit Shipyard', who: 'engineers', one: 'engineer', server: 'the archivist' },
+  { at: 'the copy room of Aravali Consultants', who: 'assistants', one: 'assistant', server: 'the operator' },
+  { at: 'the material counter of Bhagirathi Looms', who: 'weavers', one: 'weaver', server: 'the issuer' },
+  { at: 'the repair desk of Palar Telecom', who: 'technicians', one: 'technician', server: 'the tester' },
 ] as const;
 const LOST = 'The time of staff is lost while they wait and while they are being served.';
 
@@ -707,7 +708,7 @@ const dayCost = figureTemplate({
         { title: 'Hours lost in a day', text: `${short(m.inSystem)} × ${hours} = ${short(m.inSystem * hours)}` },
         { title: 'Worth', text: `${short(m.inSystem * hours)} × ${rupees(pay)} = ${rupees(answer)}` },
       ],
-      explanation: `On average ${short(m.inSystem)} ${p.who} are there at any moment, so ${short(m.inSystem * hours)} hours are lost in a day of ${hours} hours. The other way gives the same: ${a * hours} visits of ${short(60 * m.timeInSystem)} minutes each.`,
+      explanation: `On average ${short(m.inSystem)} ${short(m.inSystem) === '1' ? `${p.one} is` : `${p.who} are`} there at any moment, so ${short(m.inSystem * hours)} hours are lost in a day of ${hours} hours. The other way gives the same: ${a * hours} visits of ${mins(60 * m.timeInSystem)} each.`,
       answer,
       errors: [
         err(m.waiting * hours * pay, 'Counted only the time in the queue.', 'The time of the service is lost too, so the number in the system is needed.', true),
@@ -752,7 +753,7 @@ const quicker = figureTemplate({
         { title: 'After the change', text: `${a} ÷ ${d2} = ${short(m2.inSystem)} in the system; ${rupees(wage + more)} + ${short(m2.inSystem)} × ${rupees(lost)} = ${rupees(now)}` },
         { title: 'Saving', text: `${rupees(old)} − ${rupees(now)} = ${rupees(answer)}` },
       ],
-      explanation: `The higher wage costs ${rupees(more)} more. The lost time falls by ${short(m1.inSystem - m2.inSystem)} hours in each hour, worth ${rupees((m1.inSystem - m2.inSystem) * lost)}.`,
+      explanation: `The higher wage costs ${rupees(more)} more. The lost time falls by ${hoursOf(m1.inSystem - m2.inSystem)} in each hour, worth ${rupees((m1.inSystem - m2.inSystem) * lost)}.`,
       answer,
       errors: [
         err(answer + more, 'Left out the higher wage.', `The person with more training is paid ${rupees(more)} more for each hour.`, true),

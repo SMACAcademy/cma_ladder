@@ -92,7 +92,7 @@ function build(rng: Rng): DeskSheet | null {
           `- **So:** train the new operators, or put experienced ones beside them, before anything else. Then ask the buyer for better offers, and look into the fixed overheads, which were ${inr(-v.spending)} above the budget.`,
           enough
             ? '- If the state is asked for a better price, show it the cost of a well-run month, and not of this one. Waste is no reason for a higher price, but dearer material is.'
-            : `- **Ask the state for a higher price as well.** Show it the cost of a well-run month, and not of this one. Waste is no reason, but dearer material is: ${kg} kg × ${inr(dearer)} = ${inr(extra)} a ${one}, more than the ${x(short)} that are missing.`,
+            : `- **Ask the state for a higher price as well.** Show it the cost of a well-run month, and not of this one. Waste is no reason, but dearer material is: ${kg} kg × ${inr(dearer)} = ${inr(extra)} a ${one}, more than the ${x(short)} that ${short === 1 ? 'is' : 'are'} missing.`,
           ...(enough ? [] : [`- **Do not stop at once.** In a well-run month the price still covers material and wages, ${inr(kg * (kgRate + dearer) + h * wage)} a ${one}, and a part of the fixed overheads.`]),
         ].join('\n'),
       },

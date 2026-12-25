@@ -55,7 +55,8 @@ describe('T12 linear programming by graph: templates', () => {
       'T12.unused-hours-in-the-best-plan': (q) => {
         const best = grid(limits(q), worths(q), 'max');
         const l = limits(q)[names(q).indexOf(/How many (\w+ hours)/.exec(q.prompt.text)![1]!)]!;
-        return `${(l.r - l.a * best.x - l.b * best.y).toLocaleString('en-IN')} hours`;
+        const left = l.r - l.a * best.x - l.b * best.y;
+        return `${left.toLocaleString('en-IN')} ${left === 1 ? 'hour' : 'hours'}`;
       },
       'T12.contribution-that-makes-an-edge-best': (q) => {
         const [, a, b] = /line (\d*)x \+ (\d*)y =/.exec(q.prompt.text)!;

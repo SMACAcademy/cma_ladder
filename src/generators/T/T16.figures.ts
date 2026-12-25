@@ -15,6 +15,7 @@ const at = <T>(xs: readonly T[], i: number): T => xs.at(i) as T;
 const col = (jobs: readonly ShopJob[], m: number) => jobs.map((j) => j.times[m] as number);
 const intro = (s: Shop, n: number, machines: 2 | 3) =>
   `At ${s.firm}, ${NUMBER[n]} ${s.jobs} wait. Each goes ${machines === 2 ? `first to ${low(s.steps[0])} and then to ${low(s.steps[1])}` : `through ${low(s.steps[0])}, ${low(s.steps[1])} and ${low(s.steps[2])}, in this order`}.`;
+const daysOf = (n: number) => `${n} ${n === 1 ? 'day' : 'days'}`;
 const RIGHT_AWAY = 'All jobs are in the shop at the start. One machine does one job at a time, without a break.';
 const EARLY_IS_NIL = 'A job that is finished early or on the day counts with a delay of nil.';
 
@@ -183,14 +184,14 @@ const delaySaved = figureTemplate({
       working: [
         { title: 'As they came in', text: `ends ${old.rows.map((r) => `${r.id} ${r.finish}`).join(', ')}; delays ${old.rows.map((r) => r.late).join(' + ')} = ${old.late}` },
         { title: cap(RULE[rule].say.replace('by the', 'the')), text: `ends ${now.rows.map((r) => `${r.id} ${r.finish}`).join(', ')}; delays ${now.rows.map((r) => r.late).join(' + ')} = ${now.late}` },
-        { title: 'Fall', text: `${old.late} − ${now.late} = ${answer} days` },
+        { title: 'Fall', text: `${old.late} − ${now.late} = ${daysOf(answer)}` },
       ],
-      explanation: `The delays add up to ${old.late} days in the old order and to ${now.late} days in the new one. The machine is busy for ${now.elapsed} days either way.`,
+      explanation: `The delays add up to ${daysOf(old.late)} in the old order and to ${daysOf(now.late)} in the new one. The machine is busy for ${now.elapsed} days either way.`,
       answer,
       errors: [
         err(old.flow - now.flow, 'Compared the finishing days and not the delays.', 'A job that ends later but before its promise is not delayed.', true),
         err(now.late, 'Gave the delays that are left.', `They fall from ${old.late} to ${now.late}.`),
-        err(old.late, 'Gave the delays of the old order.', `In the new order ${now.late} days of delay are left.`),
+        err(old.late, 'Gave the delays of the old order.', `In the new order ${daysOf(now.late)} of delay ${now.late === 1 ? 'is' : 'are'} left.`),
         err(Math.max(...old.rows.map((r) => r.late)) - Math.max(...now.rows.map((r) => r.late)), 'Compared only the longest delay.', 'The delays of all jobs are added up.'),
         err(old.late + now.late, 'Added the two totals.', 'The fall is the difference.'),
       ],

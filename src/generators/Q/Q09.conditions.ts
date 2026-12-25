@@ -351,7 +351,7 @@ export const atLeastOneTemplate: Template<McqQuestion> = {
         { title: 'With none', text: cWork(b, r) },
         { title: 'At least one', text: `${count(all)} − ${count(none)} = ${count(answer)}` },
       ],
-      explanation: `Of the ${count(all)} committees, ${count(none)} have none of the ${scene.first}, which leaves ${count(answer)}.`,
+      explanation: `Of the ${count(all)} committees, ${count(none)} ${none === 1 ? 'has' : 'have'} none of the ${scene.first}, which leaves ${count(answer)}.`,
       answer,
       errors: [
         err(a * ncr(a + b - 1, r - 1), `Picked one first, then filled the rest from everyone left.`, 'A committee with two of them is then counted twice, once for each as the “first”.', true),

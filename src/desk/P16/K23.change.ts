@@ -74,7 +74,7 @@ function build(rng: Rng): DeskSheet | null {
             [`Holding cost of ${a}: ${r}% of ${inr(big.from - big.to)}`, hold(big), hold(big), 0],
             [`Holding cost of ${b}: ${r}% of ${inr(small.from - small.to)}`, hold(small), 0, hold(small)],
             ['Rent of sheds', big.rent + small.rent, big.rent, small.rent],
-            [`Pay in the store: ${fab}, ${fa} and ${fb === 0 ? 'no' : fb} people`, fab * pay, fa * pay, fb * pay],
+            [`Pay in the store: ${fab}, ${fa} and ${fb === 0 ? 'no' : fb} ${fb === 1 ? 'person' : 'people'}`, fab * pay, fa * pay, fb * pay],
             [`Deliveries of ${a}: ${num(big.more)} × ${inr(big.each)}`, -big.more * big.each, -big.more * big.each, 0],
             [`Deliveries of ${b}: ${num(small.more)} × ${inr(small.each)}`, -small.more * small.each, 0, -small.more * small.each],
             [`Stops: ${big.stops + small.stops}, ${big.stops} and ${small.stops} × ${inr(stop)}`, -(big.stops + small.stops) * stop, -big.stops * stop, -small.stops * stop],

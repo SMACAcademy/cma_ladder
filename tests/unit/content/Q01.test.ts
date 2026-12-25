@@ -84,7 +84,7 @@ const amounts = (s: string) => [...s.matchAll(/₹ ([\d,]+)/g)].map((m) => Numbe
 function shape(text: string): string {
   const all = [...text.matchAll(/\d[\d,]*(?:\.(\d+))?/g)];
   const last = all.at(-1);
-  const suffix = last === undefined ? text : text.slice((last.index ?? 0) + last[0].length);
+  const suffix = last === undefined ? text : text.slice((last.index ?? 0) + last[0].length).replace(/^ (chocolate|day|gram|metre|page)$/, ' $1s');
   return `${text.startsWith('₹') ? '₹' : ''}|${all.map((m) => (m[1] ?? '').length).join(',')}|${suffix}`;
 }
 

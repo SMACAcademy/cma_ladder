@@ -132,7 +132,7 @@ export const gpFromTwoTermsTemplate: Template<McqQuestion> = {
         err(tp * r ** (t - 1), `Took the ${ordinal(p)} term as the first term.`, `The first term is ${a}, found by dividing the ${ordinal(p)} term by r^${p - 1}.`),
         err(apSlip, 'Treated the progression as arithmetic.', 'The terms are multiplied by the same ratio; they do not rise by a fixed amount.'),
         err(tq * (tq / tp) ** (t - q), `Took ${count(tq)} ÷ ${count(tp)} as r.`, `That quotient is r^${q - p}; r is its ${q - p === 2 ? 'square' : 'cube'} root.`),
-        err(gpTerm(a, r, t - 1), `Stepped on from the ${ordinal(q)} term ${t - q - 1} time${t - q - 1 === 1 ? '' : 's'} instead of ${t - q}.`, `From the ${ordinal(q)} term to the ${ordinal(t)} there are ${t - q} multiplications by r.`),
+        err(gpTerm(a, r, t - 1), `Stepped on from the ${ordinal(q)} term ${t - q - 1} time${t - q - 1 === 1 ? '' : 's'} instead of ${t - q}.`, `From the ${ordinal(q)} term to the ${ordinal(t)} there ${t - q === 1 ? 'is 1 multiplication' : `are ${t - q} multiplications`} by r.`),
       ]),
       format: COUNT,
     });

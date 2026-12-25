@@ -239,7 +239,7 @@ const timePart = figureTemplate({
   check: (q) => (grab(q, /, ([\d,]+) a year\./) * (grab(q, /takes (\d+) minutes, and/) - grab(q, /firm it takes (\d+) minutes/))) * (amounts(q)[0] ?? NaN),
 });
 
-const slowQuick = (x: number) => `${near(Math.abs(x) / 10)} minutes ${x > 0 ? 'slower' : 'quicker'}`;
+const slowQuick = (x: number) => `${near(Math.abs(x) / 10)} ${Math.abs(x) === 10 ? 'minute' : 'minutes'} ${x > 0 ? 'slower' : 'quicker'}`;
 const mix = computedTextTemplate({
   id: 'K26.averages-with-the-same-mix',
   conceptId: 'c5',

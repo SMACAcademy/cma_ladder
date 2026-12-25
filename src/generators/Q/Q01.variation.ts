@@ -32,7 +32,7 @@ const SAME_RATE = 'Everyone works at the same steady rate.';
 const figures = (q: McqQuestion) => [...q.prompt.text.matchAll(/\d[\d,]*(?:\.\d+)?/g)].map((m) => Number(m[0].replace(/,/g, '')));
 
 /** Whole figures with a unit after them, '18 days'. */
-const unit = (word: string): OptionFormat => ({ dp: 0, text: (n) => `${count(n)} ${word}`, roundingNote: 'Figures in the options are rounded to the nearest whole number.' });
+const unit = (word: string): OptionFormat => ({ dp: 0, text: (n) => `${count(n)} ${n === 1 && word !== 'km' ? word.slice(0, -1) : word}`, roundingNote: 'Figures in the options are rounded to the nearest whole number.' });
 
 // ---------------------------------------------------------------- c9: which kind of variation
 

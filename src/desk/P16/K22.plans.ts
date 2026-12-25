@@ -12,6 +12,7 @@ const GOODS = [
 const big = (s: string) => s.replace(/^./, (c) => c.toUpperCase());
 
 interface Plan { sets: number; hours: number; posts: number }
+const crew = (x: Plan): string => `${x.posts} ${x.posts === 1 ? 'person' : 'people'}`;
 
 function build(rng: Rng): DeskSheet | null {
   const g = rng.pick(GOODS);
@@ -75,10 +76,10 @@ function build(rng: Rng): DeskSheet | null {
     ],
     answer: [
       {
-        text: `**(a) Budget for the first plan**\nSet-ups: ${num(up)} ÷ ${num(lp)} + ${num(uq)} ÷ ${num(lq)} = ${np} + ${nq} = ${base.sets}.\nHours: ${base.sets} × ${hs} + ${num(loads)} × ${hl} = ${num(base.hours)}. ÷ ${num(each)}: ${base.posts} people.`,
+        text: `**(a) Budget for the first plan**\nSet-ups: ${num(up)} ÷ ${num(lp)} + ${num(uq)} ÷ ${num(lq)} = ${np} + ${nq} = ${base.sets}.\nHours: ${base.sets} × ${hs} + ${num(loads)} × ${hl} = ${num(base.hours)}. ÷ ${num(each)}: ${crew(base)}.`,
         tables: [
           statement('Budget of the crew (₹)', ['₹'], [
-            [`${base.posts} people at ${inr(pay)}`, base.posts * pay],
+            [`${crew(base)} at ${inr(pay)}`, base.posts * pay],
             [`Materials for ${base.sets} set-ups`, base.sets * stuff],
             ['**Budget**', cost(base, false)],
           ]),
@@ -118,11 +119,11 @@ function build(rng: Rng): DeskSheet | null {
     ],
     guide: [
       step(1, `Set-ups of the first plan: ${base.sets}, and ${num(base.hours)} hours`),
-      step(1, `${base.posts} people, budget of ${inr(cost(base, false))}, and ${num(spare)} spare hours`),
-      step(1, `Smaller lots: ${small.sets} set-ups, ${num(small.hours)} hours and ${small.posts} people`),
+      step(1, `${crew(base)}, budget of ${inr(cost(base, false))}, and ${num(spare)} spare hours`),
+      step(1, `Smaller lots: ${small.sets} set-ups, ${num(small.hours)} hours and ${crew(small)}`),
       step(1, `Smaller lots alone: ${show(gSmall)}`),
-      step(1, `Clamps alone: ${quick.posts} people, ${show(gQuick)}`),
-      step(1, `Both together: ${both.posts} people, ${show(gBoth)}`),
+      step(1, `Clamps alone: ${crew(quick)}, ${show(gQuick)}`),
+      step(1, `Both together: ${crew(both)}, ${show(gBoth)}`),
       step(0.5, 'The best of all four plans is recommended'),
       step(0.5, 'Comment on the note: ideas that use the same people are tested together'),
     ],

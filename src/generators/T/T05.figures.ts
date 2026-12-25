@@ -296,7 +296,7 @@ const hiring = figureTemplate({
         { title: 'Hired', text: `${c.up} × ${rupees(hire)} = ${rupees(c.up * hire)}` },
         { title: 'Laid off', text: `${c.down} × ${rupees(fire)} = ${rupees(c.down * fire)}` },
       ],
-      explanation: `Starting from ${before} workers, ${c.up} are hired and ${c.down} laid off over the four months: ${rupees(answer)}.`,
+      explanation: `Starting from ${before} workers, ${c.up} ${c.up === 1 ? 'is' : 'are'} hired and ${c.down} laid off over the four months: ${rupees(answer)}.`,
       answer,
       errors: [
         err(inner.up * hire + inner.down * fire, 'Left out the change from March to April.', `The firm has ${before} workers in March and needs ${at(crew, 0)} in April.`, true),

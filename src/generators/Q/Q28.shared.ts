@@ -56,7 +56,7 @@ export interface Scene {
   sds: number[];
   show(n: number): string;
 }
-const small = (unit: string) => (n: number) => `${plain(n)} ${unit}`;
+const small = (unit: string) => (n: number) => `${plain(n)} ${plain(n) === '1' && unit !== 'kg' ? unit.slice(0, -1) : unit}`;
 export const SCENES: Scene[] = [
   { about: 'the marks of a class in Statistics', lo: 48, hi: 66, sds: [6, 8, 9, 10, 12], show: small('marks') },
   { about: 'the ages of the workers in a packing unit', lo: 32, hi: 44, sds: [5, 6, 8, 9], show: small('years') },

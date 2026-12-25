@@ -687,7 +687,7 @@ const evenSets = figureTemplate({
     return {
       text: `${f} sells two products, P and Q, in the ratio ${a}:${b} by units. Fixed cost is ${rupees(fixed)} a month. How many units of P does it sell in a month when it just breaks even?`,
       tables: [table(['Per unit', 'P', 'Q'], [['Selling price', rupees(va + ca), rupees(vb + cb)], ['Variable cost', rupees(va), rupees(vb)]])],
-      hints: [`Think of ${a} units of P and ${b} of Q as one set.`],
+      hints: [`Think of ${a} ${a === 1 ? 'unit' : 'units'} of P and ${b} of Q as one set.`],
       working: [
         { title: 'Contribution per unit', text: `P ${rupees(ca)}, Q ${rupees(cb)}` },
         { title: 'Contribution of a set', text: `${a} × ${rupees(ca)} + ${b} × ${rupees(cb)} = ${rupees(set)}` },

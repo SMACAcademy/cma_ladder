@@ -168,10 +168,10 @@ const curve = figureTemplate({
       hints: ['How many units cover the fixed cost?', 'How many standard deviations is this away from the mean? The curve is symmetrical.'],
       working: [
         { title: 'Units needed', text: `${rupees(f)} ÷ ${rupees(m)} = ${count(need)}` },
-        { title: 'Distance', text: `(${count(mean)} − ${count(need)}) ÷ ${count(sd)} = ${z} standard deviations below the mean` },
+        { title: 'Distance', text: `(${count(mean)} − ${count(need)}) ÷ ${count(sd)} = ${z} standard ${z === 1 ? 'deviation' : 'deviations'} below the mean` },
         { title: loss ? 'Chance of less' : 'Chance of this or more', text: loss ? `1 − ${dec(below(z), 4)} = ${dec(1 - below(z), 4)}, or ${dec(answer)}%` : `As on the other side of the mean: ${dec(below(z), 4)}, or ${dec(answer)}%` },
       ],
-      explanation: `The chance of ${loss ? 'a loss' : 'at least breaking even'} is ${dec(answer)}%. The break-even point lies ${z} standard deviations below the mean, so the firm ${loss ? 'misses it only in the left tail of the curve' : 'reaches it in all but the left tail of the curve'}.`,
+      explanation: `The chance of ${loss ? 'a loss' : 'at least breaking even'} is ${dec(answer)}%. The break-even point lies ${z} standard ${z === 1 ? 'deviation' : 'deviations'} below the mean, so the firm ${loss ? 'misses it only in the left tail of the curve' : 'reaches it in all but the left tail of the curve'}.`,
       answer,
       errors: keyed(rng, [
         err(100 - answer, loss ? 'Gave the chance of breaking even.' : 'Gave the chance of a loss.', 'Mind which side of the break-even point is asked for.'),

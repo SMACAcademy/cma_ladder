@@ -347,7 +347,7 @@ const more = figureTemplate({
       text: `A pilot study of ${first} readings at ${pickFirm(rng)} gives an average of ${mean} seconds and a standard deviation of ${sd} seconds. The average should be right within ±5%. How many **further** readings have to be taken?`,
       conventions: [Z2, 'Readings needed = (z × standard deviation ÷ error in seconds)².', 'The readings of the pilot study are used too.'],
       hints: [`What is 5% of ${mean} seconds?`, 'Which readings are already there?'],
-      working: [{ title: 'Error allowed', text: `5% of ${mean} = ${plain(mean * 0.05)} seconds` }, { title: 'Readings needed', text: `(2 × ${sd} ÷ ${plain(mean * 0.05)})² = ${plain(root)}² = ${n}` }, { title: 'Still to be taken', text: `${n} − ${first} = ${n - first}` }],
+      working: [{ title: 'Error allowed', text: `5% of ${mean} = ${plain(mean * 0.05)} ${mean === 20 ? 'second' : 'seconds'}` }, { title: 'Readings needed', text: `(2 × ${sd} ÷ ${plain(mean * 0.05)})² = ${plain(root)}² = ${n}` }, { title: 'Still to be taken', text: `${n} − ${first} = ${n - first}` }],
       explanation: `${n} readings are needed in all, and ${first} have been taken, so ${n - first} more must follow.`,
       answer: n - first,
       errors: [
@@ -383,7 +383,7 @@ const precise = figureTemplate({
       text: `In ${count(n)} random observations at ${pickFirm(rng)}, a machine was found idle ${count(seen)} times. The report says that it is idle for “${p}%, plus or minus an error”. How large is the error, in percentage points?`,
       conventions: [Z2, 'Standard error of a share = √(share × (100 − share) ÷ number of observations), with the share in per cent.'],
       hints: ['Find the standard error first. What does the confidence level do to it?'],
-      working: [{ title: 'Standard error', text: `√(${p} × ${100 - p} ÷ ${count(n)}) = ${plain(e / 2)} points` }, { title: 'Error at about 95%', text: `2 × ${plain(e / 2)} = ${plain(e)} points` }],
+      working: [{ title: 'Standard error', text: `√(${p} × ${100 - p} ÷ ${count(n)}) = ${plain(e / 2)} ${plain(e / 2) === '1' ? 'point' : 'points'}` }, { title: 'Error at about 95%', text: `2 × ${plain(e / 2)} = ${plain(e)} points` }],
       explanation: `The machine is idle for ${p}% ± ${plain(e)} points, so for ${plain(p - e)}% to ${plain(p + e)}% of the time.`,
       answer: e,
       errors: [

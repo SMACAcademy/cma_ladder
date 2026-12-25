@@ -95,7 +95,7 @@ describe('Q28 skewness generators', () => {
   it('figure options are shown in one format, kept apart, and any rounding is stated', () => {
     const shape = (text: string) => {
       const m = /\d[\d,]*(?:\.(\d+))?/.exec(text);
-      return `${(m?.[1] ?? '').length}|${m ? text.slice(m.index + m[0].length) : text}`;
+      return `${(m?.[1] ?? '').length}|${m ? text.slice(m.index + m[0].length).replace(/^ (mark|year|minute)$/, ' $1s') : text}`;
     };
     each((t, q, seed) => {
       if (TEXT_OPTIONS.has(t.id)) return;

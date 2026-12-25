@@ -244,7 +244,7 @@ const fromDualTable = figure({
         { title: 'Read', text: `Cj − Zj of ${t(i)} is ${count(at(x, i))}` },
         { title: 'Test', text: `Z = W = ${ft(g.z.k)}` },
       ],
-      explanation: `${count(at(x, i))} units. The dual of the dual is the first problem, so the “shadow prices” of the dual are the quantities of the plan.`,
+      explanation: `${units(at(x, i))}. The dual of the dual is the first problem, so the “shadow prices” of the dual are the quantities of the plan.`,
       answer: at(x, i),
       errors: [
         err(y[Math.min(i, 1)] as number, 'Read a quantity of the table.', 'y₁ and y₂ are prices in rupees, not units of a product.', true),
@@ -482,7 +482,7 @@ const movedPlan = figure({
         { title: 'New quantity', text: `${count(now)} + ${inBrackets(f)} × ${signed(by)} = ${count(right)}` },
         { title: 'Test', text: `${rowsText(g, i, signed(by))}. None is below nil` },
       ],
-      explanation: `${count(right)} units. The basis stays, so the new plan can be read from the old table without a new solution.`,
+      explanation: `${units(right)}. The basis stays, so the new plan can be read from the old table without a new solution.`,
       answer: right,
       errors: [
         err(now - n0(f) * by, 'Moved the quantity the wrong way.', `${x} changes by ${ft(f)} for each hour ${by > 0 ? 'gained, and here hours are gained' : 'gained, and here hours are lost'}.`, true),

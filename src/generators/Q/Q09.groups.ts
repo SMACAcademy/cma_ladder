@@ -126,8 +126,8 @@ export const selectArrangeTemplate: Template<McqQuestion> = {
     return countMcq(rng, {
       prompt: rich(
         words
-          ? `From ${a} different consonants and ${b} different vowels, how many words can be formed, each with ${x} consonants and ${y} vowels?`
-          : `From ${a} different letters and ${b} different digits, how many codes can be formed, each with ${x} letters and ${y} digits?`,
+          ? `From ${a} different consonants and ${b} different vowels, how many words can be formed, each with ${x} ${x === 1 ? 'consonant' : 'consonants'} and ${y} ${y === 1 ? 'vowel' : 'vowels'}?`
+          : `From ${a} different letters and ${b} different digits, how many codes can be formed, each with ${x} ${x === 1 ? 'letter' : 'letters'} and ${y} ${y === 1 ? 'digit' : 'digits'}?`,
       ),
       conventions: [
         words ? 'A word is any arrangement of its letters, with or without a meaning.' : 'A code is any arrangement of its letters and digits.',

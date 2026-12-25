@@ -17,7 +17,7 @@ export const pickCompany = (rng: Rng): string => rng.pick(COMPANIES);
 export const RATIO: OptionFormat = { dp: 2, text: (n) => `${toDecimals(n, 2)}:1`, roundingNote: 'Ratios in the options are rounded to two decimal places.' };
 /** '6.40 times' */
 export const TIMES: OptionFormat = { dp: 2, text: (n) => `${toDecimals(n, 2)} times`, roundingNote: 'Figures in the options are rounded to two decimal places.' };
-export const DAYS: OptionFormat = { dp: 0, text: (n) => `${roundTo(n, 0)} days`, roundingNote: 'Days in the options are rounded to the nearest whole day.' };
+export const DAYS: OptionFormat = { dp: 0, text: (n) => `${roundTo(n, 0)} ${roundTo(n, 0) === 1 ? 'day' : 'days'}`, roundingNote: 'Days in the options are rounded to the nearest whole day.' };
 export const MONTHS_LONG: OptionFormat = { dp: 1, text: (n) => `${toDecimals(n, 1)} months`, roundingNote: 'Months in the options are rounded to one decimal place.' };
 /** '₹ 12.50' */
 export const PAISE: OptionFormat = { dp: 2, text: (n) => `₹ ${toDecimals(n, 2)}`, roundingNote: 'Amounts in the options are rounded to two decimal places.' };

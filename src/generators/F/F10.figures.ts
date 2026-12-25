@@ -470,7 +470,7 @@ const paying = figureTemplate({
         { title: 'Owed to suppliers', text: `${rupees(owed - bills)} + ${rupees(bills)} = ${rupees(owed)}` },
         { title: 'Time taken', text: `${rupees(owed)} × 12 ÷ ${rupees(purchases)} = ${MONTHS_LONG.text(months)}` },
       ],
-      explanation: `The company owes its suppliers for ${r2(months)} months of purchases.`,
+      explanation: `The company owes its suppliers for ${r2(months)} ${months === 1 ? 'month' : 'months'} of purchases.`,
       answer: months,
       errors: [
         err(period(owed - bills, purchases, 12), 'Left out the bills payable.', 'A bill accepted for goods is money still owed to a supplier.', true),

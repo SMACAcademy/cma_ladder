@@ -53,7 +53,7 @@ describe('T17 queues: templates', () => {
         return wait(a, s) / mean(a, s, (k) => (k > 0 ? 1 : 0));
       },
       'T17.from-the-queue-to-the-system': (q) => {
-        const [come, time, queue] = [cap(q, /On average (\d+)/) / 60, cap(q, /takes (\d+)/), Number(/and ([\d.]+) \S+ wait in/.exec(q.prompt.text)![1])];
+        const [come, time, queue] = [cap(q, /On average (\d+)/) / 60, cap(q, /takes (\d+)/), Number(/and ([\d.]+) \S+ waits? in/.exec(q.prompt.text)![1])];
         return /How many minutes/.test(q.prompt.text) ? queue / come + time : queue + come * time;
       },
       'T17.average-number-in-the-system': (q) => inside(...rates(q)),

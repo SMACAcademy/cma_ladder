@@ -188,7 +188,7 @@ const cards = figureTemplate({
       conventions: ['Cards = (parts used in one round of a card + margin) ÷ parts in a box, rounded up.'],
       hints: ['How many parts are used up in one round of a card?'],
       working: [
-        { title: 'One round', text: `${plain(make)} + ${plain(wait)} = ${plain(make + wait)} hours, in which ${perHour} × ${plain(make + wait)} = ${count(need)} parts are used` },
+        { title: 'One round', text: `${plain(make)} + ${plain(wait)} = ${plain(make + wait)} ${make + wait === 1 ? 'hour' : 'hours'}, in which ${perHour} × ${plain(make + wait)} = ${count(need)} parts are used` },
         { title: 'With the margin', text: `${count(need)} × ${plain(1 + safety / 100)} = ${grouped((need * (100 + safety)) / 100)} parts` },
         { title: 'Cards', text: `${grouped((need * (100 + safety)) / 100)} ÷ ${box} = ${plain(exact)}, so ${answer} cards` },
       ],
@@ -199,8 +199,8 @@ const cards = figureTemplate({
         err(answer - 1, 'Rounded down.', 'Then the parts would not last for a full round with the margin.'),
         err(up((perHour * make * (100 + safety)) / 100 / box), 'Left out waiting and moving.', 'The station goes on using parts during this time too.'),
         err(answer + 1, 'Added one more card to be safe.', 'The margin is for safety already. Each needless card is needless stock.'),
-        err(up((perHour * (make + 2 * wait) * (100 + safety)) / 100 / box), 'Counted waiting and moving twice.', `One round takes ${plain(make)} + ${plain(wait)} = ${plain(make + wait)} hours in all.`),
-        err(up((perHour * (2 * make + wait) * (100 + safety)) / 100 / box), 'Counted the filling twice.', `One round takes ${plain(make)} + ${plain(wait)} = ${plain(make + wait)} hours in all.`),
+        err(up((perHour * (make + 2 * wait) * (100 + safety)) / 100 / box), 'Counted waiting and moving twice.', `One round takes ${plain(make)} + ${plain(wait)} = ${plain(make + wait)} ${make + wait === 1 ? 'hour' : 'hours'} in all.`),
+        err(up((perHour * (2 * make + wait) * (100 + safety)) / 100 / box), 'Counted the filling twice.', `One round takes ${plain(make)} + ${plain(wait)} = ${plain(make + wait)} ${make + wait === 1 ? 'hour' : 'hours'} in all.`),
         err(up(exact * (1 + safety / 100)), 'Added the margin twice.', `It is ${safety}% of the parts needed, once.`),
       ],
     };

@@ -3,7 +3,7 @@ import type { DeskSheet } from '../types';
 import type { Rng } from '@/generators/rng';
 import { enter, freeColumns } from '@/engine/operations/programme';
 import { agrees, inr, num, step, unitsFor } from './kit';
-import { INDEX, amount, at, drawTied, drawUntil, ft, grab, inBrackets, n0, nameOf, plainCheck, readStage, round, stageTable, unitCheck } from './N02.kit';
+import { INDEX, amount, at, drawTied, drawUntil, ft, goodsText, grab, inBrackets, n0, nameOf, plainCheck, readStage, round, stageTable, unitCheck } from './N02.kit';
 
 const CASES = [
   { firm: 'Phulkari House', goods: ['shawls', 'cushions', 'quilts'], extra: 'hours of night work', why: 'Night work tires the staff and costs goodwill' },
@@ -43,7 +43,7 @@ function build(rng: Rng): DeskSheet | null {
   if (Math.abs(uNow - uThen) < 0.1 * Math.max(uNow, uThen)) return null;
   const best = uNow < uThen ? now : then;
   const x = (j: number) => nameOf(g, j);
-  const list = (p: number[]) => { const t = p.flatMap((v, j) => (v === 0 ? [] : [`${num(v)} ${at(k.goods, j)}`])); return `${t.slice(0, -1).join(', ')} and ${at(t, t.length - 1)}`; };
+  const list = (p: number[]) => { const t = p.flatMap((v, j) => (v === 0 ? [] : [goodsText(v, at(k.goods, j))])); return `${t.slice(0, -1).join(', ')} and ${at(t, t.length - 1)}`; };
   const sum = (p: number[]) => p.flatMap((v, j) => (v === 0 ? [] : [`${at(e, j)} × ${num(v)}`])).join(' + ');
   const z = n0(g.z.k);
   const change = (i: number) => `${ft(at(g.table.rhs, i))} − ${inBrackets(at(f, i))} × `;

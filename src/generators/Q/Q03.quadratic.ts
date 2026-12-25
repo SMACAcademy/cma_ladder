@@ -102,7 +102,7 @@ export const shareFallsTemplate: Template<McqQuestion> = {
     const hire = rng.pick(['a van for a day trip', 'a hall for a reunion', 'a bus for a pilgrimage', 'a boat for an afternoon', 'a cottage for a weekend']);
     const fmt = (v: number) => `₹ ${grouped(v)}`;
     const sum = grouped(total);
-    const friends = (v: number) => (Number.isInteger(v) && v > 0 ? `${v} friends` : '');
+    const friends = (v: number) => (Number.isInteger(v) && v > 0 ? `${v} ${v === 1 ? 'friend' : 'friends'}` : '');
     const fits = (v: number) => Math.abs(total / v - total / (v + k) - r) < 1e-9;
     return slipMcq(
       rng,

@@ -159,9 +159,9 @@ const tree = computedTextTemplate({
     const job = rich ? rng.int(1, 9) : good ? years + rng.int(0, 4) : rng.int(0, years - 1);
     const leaf = rich ? (good ? 0 : 1) : good ? 2 : 3;
     const twin = [1, 0, 3, 2][leaf] as number;
-    const second = rich ? `The number of late payments is ${lates}, and the limit is ${late}.` : `The applicant has been in the job for ${job} years, and ${years} are asked for.`;
+    const second = rich ? `The number of late payments is ${lates}, and the limit is ${late}.` : `The applicant has been in the job for ${job} ${job === 1 ? 'year' : 'years'}, and ${years} are asked for.`;
     return {
-      text: `A lender uses this decision tree.\n\n- Question 1: is the monthly income ${rupees(limit)} or more? If yes, go to question 2. If no, go to question 3.\n- Question 2: were there more than ${late} late payments last year? If no: approve. If yes: send to an officer.\n- Question 3: has the applicant been in the job for ${years} years or more? If yes: offer a smaller loan. If no: refuse.\n\nWhat does the tree say about this applicant?`,
+      text: `A lender uses this decision tree.\n\n- Question 1: is the monthly income ${rupees(limit)} or more? If yes, go to question 2. If no, go to question 3.\n- Question 2: were there more than ${late} late ${late === 1 ? 'payment' : 'payments'} last year? If no: approve. If yes: send to an officer.\n- Question 3: has the applicant been in the job for ${years} years or more? If yes: offer a smaller loan. If no: refuse.\n\nWhat does the tree say about this applicant?`,
       tables: [table(['Monthly income', 'Late payments last year', 'Years in the job'], [[rupees(income), String(lates), String(job)]])],
       hints: ['Start at question 1. You will need only one of the other two.'],
       working: [{ title: 'Question 1', text: `${rupees(income)} is ${rich ? 'not below' : 'below'} ${rupees(limit)}: go to question ${rich ? 2 : 3}` }, { title: `Question ${rich ? 2 : 3}`, text: `${second} So: ${(LEAVES[leaf] as string).toLowerCase()}` }],

@@ -360,7 +360,7 @@ const rateRoom = figureTemplate({
       conventions: [`Take the NPV as a straight line between ${low}% and ${high}%.`],
       hints: ['At which rate is the NPV nil?', `How far is this rate from ${k}%, measured as a share of ${k}%?`],
       working: [
-        { title: 'Rate at which the NPV is nil', text: `${low}% + ${dec(a)} ÷ (${dec(a)} + ${dec(b)}) × ${high - low} points = ${p2(irr)}` },
+        { title: 'Rate at which the NPV is nil', text: `${low}% + ${dec(a)} ÷ (${dec(a)} + ${dec(b)}) × ${high - low} ${high - low === 1 ? 'point' : 'points'} = ${p2(irr)}` },
         { title: 'Room', text: `${p2(irr)} − ${k}% = ${dec(irr - k)} points` },
         { title: 'As a share', text: `${dec(irr - k)} ÷ ${k} = ${p2(answer)}` },
       ],

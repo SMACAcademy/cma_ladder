@@ -49,7 +49,7 @@ function build(rng: Rng): DeskSheet | null {
         tables: [{ head: ['Choice', 'Odds', 'Share'], rows: [[`${p.A}: ${at(p.rows, 0)}`, `${sg(Math.max(c, d))} − ${br(Math.min(c, d))} = ${Math.abs(c - d)}`, `**${pct(p1)}**`], [`${p.A}: ${at(p.rows, 1)}`, `${sg(Math.max(a, b))} − ${br(Math.min(a, b))} = ${Math.abs(a - b)}`, `**${pct(p2)}**`], [`${p.B}: ${at(p.cols, 0)}`, `${sg(Math.max(b, d))} − ${br(Math.min(b, d))} = ${Math.abs(b - d)}`, `**${pct(q1)}**`], [`${p.B}: ${at(p.cols, 1)}`, `${sg(Math.max(a, c))} − ${br(Math.min(a, c))} = ${Math.abs(a - c)}`, `**${pct(q2)}**`]] }],
       },
       { text: `**(c) Value and test**\nAgainst ${at(p.cols, 0)}: ${w(p1, a)} + ${w(p2, c)} = ${val(v)}\nAgainst ${at(p.cols, 1)}: ${w(p1, b)} + ${w(p2, d)} = ${val(v)}\n${at(p.rows, 0)} against the mix of ${p.B}: ${w(q1, a)} + ${w(q2, b)} = ${val(v)}\n${at(p.rows, 1)} against the mix of ${p.B}: ${w(q1, c)} + ${w(q2, d)} = ${val(v)}\nAll four are equal, so neither firm can do better. The value is **${inr(value)}** a play for ${p.A}. It lies between ₹ ${low} thousand and ₹ ${high} thousand.` },
-      { text: `**(d) Plan for the season**\n${at(p.rows, 0)}: ${pct(p1)} × ${plays} = **${first}** plays. ${at(p.rows, 1)}: ${plays - first} plays.\nThis is an average and not a quota. The choice of each ${p.play} is drawn by chance, for example from a box with ${first} and ${plays - first} slips of paper, and each slip goes back after the draw. A fixed order would be seen through. If the slips stayed out, ${p.B} could count what is left.` },
+      { text: `**(d) Plan for the season**\n${at(p.rows, 0)}: ${pct(p1)} × ${plays} = **${first}** ${first === 1 ? 'play' : 'plays'}. ${at(p.rows, 1)}: ${plays - first} ${plays - first === 1 ? 'play' : 'plays'}.\nThis is an average and not a quota. The choice of each ${p.play} is drawn by chance, for example from a box with ${first} and ${plays - first} ${plays - first === 1 ? 'slip' : 'slips'} of paper, and each slip goes back after the draw. A fixed order would be seen through. If the slips stayed out, ${p.B} could count what is left.` },
       { text: `**(e) Worth of the mix**\nWith the mix: ${plays} × ${inr(value)} = **${inr(season)}**\nAlways ${at(p.rows, good)}, with the best answer of ${p.B}: ${plays} × ${inr(low * 1000)} = ${inr(low * 1000 * plays)}\nThe mix brings **${inr(more)}** more. This is an expected figure. One season may bring more or less.` },
     ],
     guide: [
@@ -58,7 +58,7 @@ function build(rng: Rng): DeskSheet | null {
       step(1, `Odds and shares of ${p.B}: ${pct(q1)} and ${pct(q2)}`),
       step(1, `Value of ${inr(value)} a play`),
       step(1, 'Test against each choice of both firms'),
-      step(1, `${first} plays, drawn by chance and in no fixed order`),
+      step(1, `${first} ${first === 1 ? 'play' : 'plays'}, drawn by chance and in no fixed order`),
       step(1, `${inr(more)} more than with the best fixed choice`),
     ],
     watch: [

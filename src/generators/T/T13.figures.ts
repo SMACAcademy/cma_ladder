@@ -808,7 +808,7 @@ const howFar = figureTemplate({
         { title: `Column ${at(S, k)}`, text: steps.map((s) => `${at(names, s.v)} ${isNeg(s.k) ? `falls by ${ft(frac(0).sub(s.k))}` : isPos(s.k) ? `rises by ${ft(s.k)}` : 'does not change'}`).join('; ') + ' for each extra hour' },
         { title: 'Where a quantity reaches nil', text: steps.filter((s) => isNeg(s.k)).map((s) => `${at(names, s.v)}: ${ft(s.q)} ÷ ${ft(frac(0).sub(s.k))} = ${ft(frac(0).sub(s.q.div(s.k)))}`).join('; ') },
       ],
-      explanation: `After ${ft(up)} more hours one variable of the plan falls to nil. Beyond that point another plan takes over, and an hour is worth less.`,
+      explanation: `After ${ft(up)} more ${ft(up) === '1' ? 'hour' : 'hours'} one variable of the plan falls to nil. Beyond that point another plan takes over, and an hour is worth less.`,
       answer: value(up),
       errors: [
         err(value(down), 'Used the figures above nil.', 'Those quantities rise with more hours. They tell how far the hours may fall.', true),

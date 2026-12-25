@@ -52,7 +52,7 @@ describe('N15 optimising within a limit: templates', () => {
       'N15.most-output-for-the-money': (q) => { const [w, r, m] = rs(q) as [number, number, number]; return plain(Math.round((coef(q, 'Q', '√(xy)') * m) / 2 / Math.sqrt(w * r))); },
       'N15.saving-from-a-better-mix': (q) => {
         const [w, r] = rs(q) as [number, number];
-        const [x, y] = [get(q, /It uses (\d+)/), get(q, /machine hours and (\d+)/)];
+        const [x, y] = [get(q, /It uses (\d+)/), get(q, /machine hours? and (\d+)/)];
         return money(Math.round((Math.sqrt(w * x) - Math.sqrt(r * y)) ** 2));
       },
       'N15.profit-after-a-small-change': (q) => { const [P, l] = rs(q) as [number, number]; return money(P + (q.prompt.text.includes('hours more') ? 1 : -1) * l * get(q, /be (\d+) hours/)); },

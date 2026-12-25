@@ -137,7 +137,7 @@ const fourFactors = computedTextTemplate({
       conventions: ['The factor price is the extra return for a sensitivity of 1. Leave own risk and dealing costs aside.'],
       hints: ['One of the factors lowers the return that is called for.', 'A share that returns more than it has to is cheap.'],
       working: [
-        { title: 'Pay for the four risks', text: `${bs.map((b, i) => (i === 0 ? `${b} × ${at(prices, 0)}` : term(b, String(at(prices, i))).trim())).join(' ')} = ${bare(reward)} points` },
+        { title: 'Pay for the four risks', text: `${bs.map((b, i) => (i === 0 ? `${b} × ${at(prices, 0)}` : term(b, String(at(prices, i))).trim())).join(' ')} = ${bare(reward)} ${bare(reward) === '1' ? 'point' : 'points'}` },
         { title: 'Return called for', text: `${f}% + ${rate(reward)} = ${rate(need)}` },
         { title: 'Compare', text: `${rate(expects)} is expected, ${points(expects - need)} ${expects > need ? 'more' : 'less'}` },
       ],
@@ -352,7 +352,7 @@ const threeFactors = figureTemplate({
       text: `A fund is judged with a three-factor model. How many points above the risk-free rate should it be expected to return?`,
       tables: [table(['Factor', 'Premium', 'Sensitivity of the fund'], [['Market less risk-free rate', rate(m), sign(bm)], ['Small firms less large firms', rate(s), sign(bs)], ['High less low book-to-price', rate(h), sign(bh)]])],
       hints: ['Each sensitivity earns the premium of its own factor.', 'Mind the signs.'],
-      working: [{ title: 'Extra return', text: `${bm} × ${m}${term(bs, String(s))}${term(bh, String(h))} = ${bare(answer)} points` }],
+      working: [{ title: 'Extra return', text: `${bm} × ${m}${term(bs, String(s))}${term(bh, String(h))} = ${bare(answer)} ${bare(answer) === '1' ? 'point' : 'points'}` }],
       explanation: `${points(answer)}. A sensitivity of ${sign(bs)} to the second factor means that the fund leans towards ${bs > 0 ? 'small' : 'large'} firms, and ${sign(bh)} to the third that it leans towards ${bh > 0 ? 'value' : 'growth'} shares.`,
       answer,
       errors: keyed(rng, [

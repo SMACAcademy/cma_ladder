@@ -16,6 +16,7 @@ const pointsIn = (s: string): Point[] => [...s.matchAll(/\(([\d,]+), ([\d,]+)\)/
 const MODEL = 'The model is linear, and any quantity from nil upwards is allowed.';
 const tenth = (n: number) => (whole(n) ? count(n) : `about ${toDecimals(n, 1)}`);
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const hoursText = (n: number) => `${count(n)} ${n === 1 ? 'hour' : 'hours'}`;
 
 // ---------------------------------------------------------------- c2: writing the model
 
@@ -601,9 +602,9 @@ const slackAtBest = computedTextTemplate({
         { title: `${cap(at(names, i))} in the best plan`, text: `${l.a} × ${p[0]} + ${l.b} × ${p[1]} = ${count(used)}` },
         { title: 'Slack', text: `${count(l.rhs)} − ${count(used)} = ${count(s)}` },
       ],
-      explanation: `The best plan is ${pointText(p)}. It uses up the other two limits and leaves ${count(s)} ${names[i]}.`,
-      correct: `${count(s)} hours`,
-      errors: chosen.map((e, k) => err(`${count(e.value)} hours`, e.mistake, e.why, k === 0 ? true : undefined)),
+      explanation: `The best plan is ${pointText(p)}. It uses up the other two limits and leaves ${count(s)} ${s === 1 ? at(names, i).slice(0, -1) : names[i]}.`,
+      correct: hoursText(s),
+      errors: chosen.map((e, k) => err(hoursText(e.value), e.mistake, e.why, k === 0 ? true : undefined)),
     };
   }),
   check: (q) => {
@@ -611,7 +612,7 @@ const slackAtBest = computedTextTemplate({
     const p = at(bestPlan(limits, worthsIn(q.prompt.text), 'max').at, 0);
     const name = /How many (\w+ hours)/.exec(q.prompt.text)?.[1];
     const names = [...q.prompt.text.matchAll(/\d \((\w+ hours)\)/g)].map((m) => m[1]);
-    return `${count(spare(at(limits, names.indexOf(name)), p))} hours`;
+    return hoursText(spare(at(limits, names.indexOf(name)), p));
   },
 });
 

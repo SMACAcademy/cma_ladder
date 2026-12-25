@@ -2,7 +2,7 @@
 import type { DeskSheet } from '../types';
 import type { Rng } from '@/generators/rng';
 import { agrees, inr, num, step, unitsFor } from './kit';
-import { GONE, RULE_MAX, amount, at, cap, clean, drawUntil, ft, fullObjective, grab, indexAt, modelLines, n0, nameOf, needLine, readModel, round, rupeeCheck, search, solveModel, tablesOf, turnWords, unitCheck, type Model } from './N02.kit';
+import { GONE, RULE_MAX, amount, at, cap, clean, drawUntil, ft, fullObjective, goodsText, grab, indexAt, modelLines, n0, nameOf, needLine, readModel, round, rupeeCheck, search, solveModel, tablesOf, turnWords, unitCheck, type Model } from './N02.kit';
 
 const CASES = [
   { firm: 'Kalpavriksha Crafts', x: 'stools', y: 'racks', limits: ['sawing hours', 'polishing hours'], buyer: 'a hotel' },
@@ -60,13 +60,13 @@ function build(rng: Rng): DeskSheet | null {
         tables: tablesOf(s).slice(0, 1),
       },
       { text: `**(b) On to the best plan**\n${s.stages.slice(0, -1).map((g, i) => `**Turn ${i + 1}.** ${turnWords(g)}`).join('\n')}`, tables: tablesOf(s, 1) },
-      { text: `No figure of Cj − Zj is positive, and A₃ has left the basis. The best plan has ${basis}. The firm makes **${num(x)} ${k.x} and ${num(y)} ${k.y}** and earns **${inr(z)}** a week.` },
+      { text: `No figure of Cj − Zj is positive, and A₃ has left the basis. The best plan has ${basis}. The firm makes **${goodsText(x, k.x)} and ${goodsText(y, k.y)}** and earns **${inr(z)}** a week.` },
       {
         text: `**(c) What the wish costs, and advice**\nWithout the third limit, the last table is:`,
         tables: tablesOf(free).slice(-1).map((t) => ({ ...t, caption: 'Last table without the wish' })),
       },
       {
-        text: `Without the wish: ${num(fx)} ${k.x} and ${num(fy)} ${k.y}, with **${inr(zFree)}**\nCost of the wish: ${inr(zFree)} − ${inr(z)} = **${inr(cost)}** a week\nExtra income: ${P} × ${inr(b)} = ${inr(extra)} a week\n\n**Advice:** ${take ? `accept. The extra income is **${inr(gap)}** a week above the cost.` : `refuse at this price. The extra income is **${inr(gap)}** a week below the cost. The firm needs at least ${inr(Math.ceil(cost / P))} on each of the ${k.y} to be no worse off, so it should ask for a better price.`} In table ${s.stages.length}, Cj − Zj of s₃ is −${num(each)}. So one more of the ${k.y} would cost a further ${inr(each)}, and the firm should not let the number grow at the same price. It should also ask how long the order will last, because hours that are tied up cannot serve other customers.`,
+        text: `Without the wish: ${goodsText(fx, k.x)} and ${goodsText(fy, k.y)}, with **${inr(zFree)}**\nCost of the wish: ${inr(zFree)} − ${inr(z)} = **${inr(cost)}** a week\nExtra income: ${P} × ${inr(b)} = ${inr(extra)} a week\n\n**Advice:** ${take ? `accept. The extra income is **${inr(gap)}** a week above the cost.` : `refuse at this price. The extra income is **${inr(gap)}** a week below the cost. The firm needs at least ${inr(Math.ceil(cost / P))} on each of the ${k.y} to be no worse off, so it should ask for a better price.`} In table ${s.stages.length}, Cj − Zj of s₃ is −${num(each)}. So one more of the ${k.y} would cost a further ${inr(each)}, and the firm should not let the number grow at the same price. It should also ask how long the order will last, because hours that are tied up cannot serve other customers.`,
       },
     ],
     guide: [
@@ -74,7 +74,7 @@ function build(rng: Rng): DeskSheet | null {
       step(1, 'First table with the basis s₁, s₂, A₃ and the row Cj − Zj in terms of M'),
       step(1, 'x₂ let in first, and the leaving row found by the lowest ratio'),
       step(1, 'Rows worked out by the pivot in each further table, with no quantity below nil'),
-      step(1, `Best plan read off: ${num(x)} ${k.x} and ${num(y)} ${k.y}, with ${inr(z)}`),
+      step(1, `Best plan read off: ${goodsText(x, k.x)} and ${goodsText(y, k.y)}, with ${inr(z)}`),
       step(1, `Contribution of ${inr(zFree)} without the wish, and a cost of ${inr(cost)}`),
       step(1, `Extra income of ${inr(extra)} compared with the cost, and a clear advice`),
     ],

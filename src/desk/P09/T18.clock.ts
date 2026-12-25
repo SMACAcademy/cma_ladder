@@ -58,7 +58,7 @@ function buildDesk(rng: Rng): DeskSheet | null {
         }],
       },
       { text: `Check: the last service ends at minute ${end}, and ${end} − ${work} = ${idle} minutes are idle time.` },
-      { text: `**(c) Averages**\nAverage wait: ${wait} ÷ ${PEOPLE} = **${r1(wait / PEOPLE)} minutes**\nAverage time there: (${wait} + ${work}) ÷ ${PEOPLE} = ${wait + work} ÷ ${PEOPLE} = **${r1((wait + work) / PEOPLE)} minutes**\nIdle share: ${idle} ÷ ${end} = **${r1((100 * idle) / end)}%**` },
+      { text: `**(c) Averages**\nAverage wait: ${wait} ÷ ${PEOPLE} = **${r1(wait / PEOPLE)} ${r1(wait / PEOPLE) === '1' ? 'minute' : 'minutes'}**\nAverage time there: (${wait} + ${work}) ÷ ${PEOPLE} = ${wait + work} ÷ ${PEOPLE} = **${r1((wait + work) / PEOPLE)} minutes**\nIdle share: ${idle} ÷ ${end} = **${r1((100 * idle) / end)}%**` },
       { text: `**(d) Idle time and a queue**\nBoth occur in the same run. The ${d.server} is idle for ${idle} minutes, and still ${waited} of the ${PEOPLE} ${d.who} have to wait. The ${d.who} do not come evenly. Idle minutes are lost when nobody is there, and they cannot be used later when several come at once. ${PEOPLE} arrivals are few, so a longer run is needed before anything is changed.` },
     ],
     guide: [

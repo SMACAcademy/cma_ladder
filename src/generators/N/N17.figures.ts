@@ -143,7 +143,8 @@ const reading = computedTextTemplate({
     const [size, way] = [count(Math.abs(b)), b < 0 ? 'fewer' : 'more'];
     const less = f.s.unit === 'units of power' || f.s.unit === 'minutes' ? 'more' : way;
     const v = rng.int(0, 1);
-    const same = `${cap(c.more)} goes with ${size} ${less} ${f.s.unit}`;
+    const unit = size === '1' ? f.s.unit.replace(/s\b/, '') : f.s.unit;
+    const same = `${cap(c.more)} goes with ${size} ${less} ${unit}`;
     return {
       text: `${f.s.firm} has fitted this equation to the ${f.s.result}: ${planeText(f)}. Here x₁ stands for the ${f.s.causes[0].name} and x₂ for the ${f.s.causes[1].name}. How is the number ${b < 0 ? `−${-b}` : b} to be read?`,
       hints: ['What must not move while you look at one cause?'],
@@ -154,7 +155,7 @@ const reading = computedTextTemplate({
         err(`${same}, whatever happens to ${c.the}`, 'Forgot the other cause.', `If ${c.the} ${/discount|temperature/.test(c.the) ? 'changes' : 'change'}, y moves for a second reason.`, true),
         err(`${cap(c.more)} turns ${size}% of all ${f.s.unit} up or down`, 'Took an effect for a percentage.', `The coefficient is counted in ${f.s.unit}.`),
         v === 0
-          ? err(`With ${c.name} at nil, there would be ${size} ${f.s.unit}`, 'Mixed up slope and constant.', `Where both causes are nil, y is ${count(f.b0)}.`)
+          ? err(`With ${c.name} at nil, there would be ${size} ${unit}`, 'Mixed up slope and constant.', `Where both causes are nil, y is ${count(f.b0)}.`)
           : err(`On average, y is ${size} times the ${c.name}`, 'Forgot the constant and the other cause.', `The equation also has ${count(f.b0)} and the effect of the ${other.name}.`),
       ],
     };

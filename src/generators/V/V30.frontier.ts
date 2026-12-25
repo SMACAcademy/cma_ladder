@@ -21,7 +21,8 @@ const efficientOnes = computedTextTemplate({
     const s = [0, 1, 2, 3, 4, 5].map(() => rng.int(8, 30));
     const e = s.map((x) => Math.round((5 + x * 0.45 + rng.int(-6, 6) * 0.5) * 2) / 2);
     const good = efficient(e, s);
-    if (new Set(s).size < 5 || new Set(e).size < 5 || good.length < 3 || good.length > 4) return null;
+    // Two portfolios with the same return and the same risk would leave it open whether one of them is enough.
+    if (new Set(s.map((x, i) => `${x}|${at(e, i)}`)).size < 6 || new Set(s).size < 5 || new Set(e).size < 5 || good.length < 3 || good.length > 4) return null;
     const names = (xs: readonly number[]) => listed([...xs].sort((a, b) => a - b).map((i) => at(LETTERS, i)));
     const out = [0, 1, 2, 3, 4, 5].filter((i) => !good.includes(i));
     const by = (f: (i: number) => number) => [0, 1, 2, 3, 4, 5].sort((a, b) => f(b) - f(a));
@@ -290,7 +291,7 @@ const ahead = figureTemplate({
         { title: `Part in ${p}`, text: `${s2} ÷ ${s1} = ${plain(y)}` },
         { title: 'Expected return', text: `${plain(rf)} + ${plain(y)} × (${plain(e1)} − ${plain(rf)}) = ${rate(line)}` },
       ],
-      explanation: `${rate(line)}, against ${plain(e2)}% for ${q}: ${plain(line - e2, 2)} points more at the same risk. ${y > 1 ? `The investor borrows ${rate((y - 1) * 100)} of the own money.` : `The investor lends ${rate((1 - y) * 100)} of the money.`}`,
+      explanation: `${rate(line)}, against ${plain(e2)}% for ${q}: ${plain(line - e2, 2)} ${plain(line - e2, 2) === '1' ? 'point' : 'points'} more at the same risk. ${y > 1 ? `The investor borrows ${rate((y - 1) * 100)} of the own money.` : `The investor lends ${rate((1 - y) * 100)} of the money.`}`,
       answer: line,
       errors: keyed(rng, [
         err((e1 * s2) / s1, 'Scaled the whole return with the risk.', 'Only the return above the risk-free rate grows with the risk.'),
@@ -417,7 +418,7 @@ const slopeOfMix = figureTemplate({
         { title: 'Standard deviation', text: `√((${plain(w)} × ${s1})² + (${plain(1 - w)} × ${s2})² + 2 × ${plain(w)} × ${plain(1 - w)} × ${bare(r * s1 * s2)}) = ${rate(s)}` },
         { title: 'Slope', text: `(${plain(e)} − ${rf}) ÷ ${plain(s, 2)} = ${plain(answer, 2)}` },
       ],
-      explanation: `${plain(answer, 2)} points for each point of risk. ${p} alone gives ${plain(slope(e1, rf, s1), 2)} and ${q} ${plain(slope(e2, rf, s2), 2)}. Spreading has raised the reward.`,
+      explanation: `${plain(answer, 2)} ${plain(answer, 2) === '1' ? 'point' : 'points'} for each point of risk. ${p} alone gives ${plain(slope(e1, rf, s1), 2)} and ${q} ${plain(slope(e2, rf, s2), 2)}. Spreading has raised the reward.`,
       answer,
       errors: keyed(rng, [
         err(single, 'Averaged the slopes of the two shares.', 'The risk of the mixture is lower than the average, so its slope is higher.'),

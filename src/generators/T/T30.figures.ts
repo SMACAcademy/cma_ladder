@@ -616,7 +616,7 @@ const sold = figureTemplate({
         { title: 'Units sold in each case', text: demand.map((d) => Math.min(d, order)).join(', ') },
         { title: 'Average', text: `${demand.map((d, i) => `${share(at(chance, i))} × ${Math.min(d, order)}`).join(' + ')} = ${dec(answer)}` },
       ],
-      explanation: `The firm cannot sell more than ${order}. On average, ${dec(order - answer)} of them are left over.`,
+      explanation: `The firm cannot sell more than ${order}. On average, ${dec(order - answer)} of them ${dec(order - answer) === '1' ? 'is' : 'are'} left over.`,
       answer: Math.round(answer),
       errors: [
         err(mean, 'Took the average demand.', `If more than ${order} are asked for, only ${order} can be sold.`, true),
@@ -707,8 +707,8 @@ const averageProfit = figureTemplate({
       explanation: `Each unit sold earns ${rupees(sale - cost)}, and each unit left over loses ${rupees(cost - left)}.`,
       answer,
       errors: [
-        err(order * (sale - cost), 'Expected all units to be sold.', `On average, ${order - units} are left over.`, true),
-        err(units * (sale - cost), 'Left out the loss on what remains.', `${order - units} units lose ${rupees(cost - left)} each.`),
+        err(order * (sale - cost), 'Expected all units to be sold.', `On average, ${order - units} ${order - units === 1 ? 'is' : 'are'} left over.`, true),
+        err(units * (sale - cost), 'Left out the loss on what remains.', `${order - units} ${order - units === 1 ? 'unit loses' : 'units lose'} ${rupees(cost - left)} each.`),
         err(units * sale - order * cost, 'Forgot what the left-over units still bring.', `They bring ${rupees(left)} each.`),
         err(units * (sale - cost) - (order - units) * cost, 'Counted the whole cost of the left-over units as lost.', `They still bring ${rupees(left)} each.`),
         err(units * (sale - cost) + (order - units) * left, 'Added what the left-over units bring, without their cost.', `Each of them has cost ${rupees(cost)}.`),

@@ -124,7 +124,7 @@ const unevenFund = figureTemplate({
         { title: 'Each deposit at the end of year 4', text: deposits.map((d, i) => `${rupees(d)} × ${factorText(at(own, i))} = ${rupees(d * at(own, i))}`).join('; ') },
         { title: 'Total', text: rupees(answer) },
       ],
-      explanation: `Deposits at the ${start ? 'start of a year earn interest for that year too, so they grow for 4, 3, 2 and 1 years' : 'end of a year grow for 3, 2, 1 and 0 years'}. The fund will hold ${rupees(answer)}.`,
+      explanation: `Deposits at the ${start ? 'start of a year earn interest for that year too, so they grow for 4, 3 and 2 years, and the last for 1 year' : 'end of a year grow for 3, 2, 1 and 0 years'}. The fund will hold ${rupees(answer)}.`,
       answer,
       errors: [
         err(dot(deposits, other), start ? 'Took the deposits as made at the end of each year.' : 'Took the deposits as made at the start of each year.', start ? 'Money put in at the start of a year earns interest in that year.' : 'The last deposit is made on the day the fund is counted, so it earns nothing.', true),

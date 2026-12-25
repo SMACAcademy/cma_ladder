@@ -358,7 +358,7 @@ const partYear = figureTemplate({
         err((A + k * B) / 4 - b * off, 'Went the wrong way from the middle of the year.', `${at(QUARTERS, q)} comes ${off < 0 ? 'before' : 'after'} the middle of a year that begins in April.`),
         err(A / 4 + b * (4 * k + q), 'Took the first quarter for the origin.', 'The origin is the middle of the year, between the second and the third quarter.'),
         err((A + k * B) / 4 + (B / 4) * off, 'Divided the slope by 4 only.', 'The sales of a quarter rise by a fourth of the slope in a whole year, and by a sixteenth in one quarter.'),
-        err(A / 4 + b * k, 'Moved on by single quarters instead of years.', `${yearName(2023 + k)} lies ${k} years, or ${4 * k} quarters, after the origin.`),
+        err(A / 4 + b * k, 'Moved on by single quarters instead of years.', `${yearName(2023 + k)} lies ${k} ${k === 1 ? 'year' : 'years'}, or ${4 * k} quarters, after the origin.`),
       ],
     };
   },

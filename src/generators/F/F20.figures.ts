@@ -484,7 +484,7 @@ const discountedYears = figureTemplate({
       hints: ['Discount the inflows, then add them up year by year until they reach the outlay.'],
       working: [
         { title: 'Present values', text: pvs.slice(0, i + 1).map((x, j) => `Year ${j + 1} ${rupees(x)}`).join(', ') },
-        { title: `After ${i} years`, text: `${rupees(before)} recovered, ${rupees(left)} still to come` },
+        { title: `After ${i} ${i === 1 ? 'year' : 'years'}`, text: `${rupees(before)} recovered, ${rupees(left)} still to come` },
         { title: 'Part of the next year', text: `${rupees(left)} ÷ ${rupees(at(pvs, i))} = ${toDecimals(left / at(pvs, i), 2)}` },
       ],
       explanation: `The outlay is recovered in present values after ${toDecimals(answer, 2)} years. Without discounting it would look like ${toDecimals(plain, 2)} years.`,
@@ -522,7 +522,9 @@ const modifiedValue = figureTemplate({
     const end = terminalValue(flows, invest);
     const outlay = thousand(end * f * rng.pick([0.72, 0.78, 0.84]));
     const answer = Math.round(end * f - outlay);
-    if (new Set(flows).size < 3 || sum(flows) * f <= outlay) return null;
+    // Half a rupee would be rounded one way in the value of today and the other way in the result.
+    const half = Math.abs(((end * f) % 1) - 0.5) < 1e-6;
+    if (half || new Set(flows).size < 3 || sum(flows) * f <= outlay) return null;
     const g2 = String(Number(toDecimals(g * g, 4)));
     return {
       text: `A project of ${pickCompany(rng)} costs ${rupees(outlay)} now and lasts 3 years. The company can reinvest the inflows at ${invest}% a year. Its cost of capital is ${cost}%, and the factor for year 3 at that rate is ${factorText(f)}. What is the modified net present value?`,

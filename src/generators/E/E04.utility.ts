@@ -285,7 +285,7 @@ export const muFromTuTemplate: Template<McqQuestion> = {
     return figureMcq(rng, {
       prompt: rich(`${person(rng)} records the total utility from ${good.many}, one unit after another. What is the marginal utility of unit ${n}?`, [tuTable(u.tu, 6)]),
       conventions: [CONTINUOUS],
-      hints: ['Marginal utility is the addition made to total utility by one more unit.', `Take the total at ${n - 1} units from the total at ${n} units.`],
+      hints: ['Marginal utility is the addition made to total utility by one more unit.', `Take the total at ${n - 1} ${n === 2 ? 'unit' : 'units'} from the total at ${n} units.`],
       working: [{ title: 'Marginal utility', text: `MU = ${count(tn)} − ${count(tp)} = ${count(ans)} utils` }],
       explanation: `Unit ${n} raises total utility from ${count(tp)} to ${count(tn)} utils, so it adds ${count(ans)} utils.`,
       answer: ans,

@@ -118,7 +118,7 @@ export const insertAmsTemplate: Template<McqQuestion> = {
     ]);
     const errors = [
       err(a + (j * (b - a)) / k, `Divided the gap by ${k}, the number of means.`, `${k} means make ${k + 1} equal steps from ${a} to ${count(b)}.`, true),
-      err(a + (j - 1) * d, `Counted ${a} as the first mean.`, `The means come after ${a}; the ${ordinal(j)} mean is ${j} steps from it.`),
+      err(a + (j - 1) * d, `Counted ${a} as the first mean.`, `The means come after ${a}; the ${ordinal(j)} mean is ${j} ${j === 1 ? 'step' : 'steps'} from it.`),
       err(a + (k + 1 - j) * d, `Counted the means from ${count(b)} downwards.`, `The ${ordinal(j)} mean is counted from ${a}.`),
     ];
     if (isWhole((a + b) / 2)) errors.push(err((a + b) / 2, `Took the mean of ${a} and ${count(b)}.`, 'That is the middle of the progression, not the asked mean unless it happens to sit in the middle.'));

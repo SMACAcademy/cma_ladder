@@ -82,7 +82,7 @@ const feedback = (p: Plan): Part => ({
 });
 
 const cycle = (p: Plan): Part => ({
-  ask: `(b) For ${p.what}, ${p.name} has a standard of ${p.standard} ${p.unit} with a tolerance of ${p.tol} ${p.unit} either way. This week the average was ${p.actual} ${p.unit}, because ${p.cause}. Take this case through the steps of operational control. (3 marks)`,
+  ask: `(b) For ${p.what}, ${p.name} has a standard of ${p.standard} ${p.unit} with a tolerance of ${p.tol} ${p.tol === 1 ? p.unit.slice(0, -1) : p.unit} either way. This week the average was ${p.actual} ${p.unit}, because ${p.cause}. Take this case through the steps of operational control. (3 marks)`,
   title: '(b) The steps of operational control',
   points: [
     `**Standard and measurement.** The standard is fixed beforehand: ${p.standard} ${p.unit}, with an accepted range from ${p.standard - p.tol} to ${p.standard + p.tol}. Then the actual result is measured: ${p.actual} ${p.unit}.`,

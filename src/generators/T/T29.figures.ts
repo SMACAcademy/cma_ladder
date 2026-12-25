@@ -452,7 +452,7 @@ const inWorkshop = figureTemplate({
         { title: 'Taken out in a week', text: `${machines} ÷ ${run} = ${short(machines / run)}` },
         { title: 'On the round trip', text: `${short(machines / run)} × ${round} weeks = ${toDecimals(answer, 1)}` },
       ],
-      explanation: `Each week ${short(machines / run)} motors leave the machines, and each is away for ${round} weeks. So ${toDecimals(answer, 1)} are away at any time. At least so many spare motors are needed, and a few more for uneven weeks.`,
+      explanation: `Each week ${short(machines / run)} ${machines === run ? 'motor leaves' : 'motors leave'} the machines, and each is away for ${round} weeks. So ${toDecimals(answer, 1)} are away at any time. At least so many spare motors are needed, and a few more for uneven weeks.`,
       answer,
       errors: [
         err((machines * round) / (run + round), 'Added the round trip to the time in use.', 'Another motor takes its place at once, so each machine needs one every ' + run + ' weeks.', true),

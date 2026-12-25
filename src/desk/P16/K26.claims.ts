@@ -82,9 +82,9 @@ function build(rng: Rng): DeskSheet | null {
             caption: 'From the firm to the partner',
             head: ['Part', `For ${an} ${w.one}`, 'For a year (₹)'],
             rows: [
-              [`Mix: ${tidy(like - theirs)} minutes × ${inr(r2)}`, rate(parts.mix), num(parts.mix * n)],
+              [`Mix: ${tidy(like - theirs)} ${Math.abs(tidy(like - theirs)) === 1 ? 'minute' : 'minutes'} × ${inr(r2)}`, rate(parts.mix), num(parts.mix * n)],
               [`Pay: ${like} minutes × ${inr(r1 - r2)}`, rate(parts.pay), num(parts.pay * n)],
-              [`Way of working: ${tidy(mine - like)} minutes × ${inr(r1)}`, rate(parts.way), num(parts.way * n)],
+              [`Way of working: ${tidy(mine - like)} ${Math.abs(tidy(mine - like)) === 1 ? 'minute' : 'minutes'} × ${inr(r1)}`, rate(parts.way), num(parts.way * n)],
               ['**Whole gap**', `**${rate(gap)}**`, `**${num(gap * n)}**`],
             ],
           },

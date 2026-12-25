@@ -190,7 +190,7 @@ const premium = figureTemplate({
     if (Math.abs(answer - s1) < 0.1) return null;
     const mean = (s1 + s2) / 2;
     return {
-      text: `The one-year spot rate is ${s1}% and the two-year spot rate is ${s2}%. ${pickBuyer(rng)} holds that the forward rate for the second year contains a liquidity premium of ${extra} percentage points, as lenders dislike tying their money up. Which one-year rate does the market then **expect** for next year?`,
+      text: `The one-year spot rate is ${s1}% and the two-year spot rate is ${s2}%. ${pickBuyer(rng)} holds that the forward rate for the second year contains a liquidity premium of ${extra} percentage ${extra === 1 ? 'point' : 'points'}, as lenders dislike tying their money up. Which one-year rate does the market then **expect** for next year?`,
       conventions: [SPOT],
       hints: ['First find the forward rate. Is the premium a part of it, or does it come on top?'],
       working: [
@@ -200,7 +200,7 @@ const premium = figureTemplate({
       explanation: `Under pure expectations the market would expect ${p2(f)}. With a premium, a part of the forward rate only pays for the longer time. ${s2 > s1 && answer < s1 ? 'So this curve rises although the market expects a lower rate.' : `So the market expects ${p2(answer)}, which is ${answer > s1 ? 'above' : 'below'} the ${s1}% of today.`}`,
       answer,
       errors: keyed(rng, [
-        err(f, 'Gave the forward rate itself.', `It holds the premium of ${extra} points too.`),
+        err(f, 'Gave the forward rate itself.', `It holds the premium of ${extra} ${extra === 1 ? 'point' : 'points'} too.`),
         err(f + extra, 'Added the premium to the forward rate.', 'The forward rate is the expected rate plus the premium.'),
         err(s2 - extra, 'Took the premium off the two-year rate.', 'The two-year rate covers both years. The premium is in the rate for year 2.'),
         err(mean, 'Took the average of both spot rates.', 'The two-year rate already is an average over the two years.'),

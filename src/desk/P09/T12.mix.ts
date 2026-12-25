@@ -59,7 +59,7 @@ function build(rng: Rng): DeskSheet | null {
       },
       { text: '**(c) The best plan**', tables: [cornerTable('Contribution at each corner', [X, Y, 'Contribution'], z, points, p)] },
       { text: `The best plan is **${num(p[0])} ${g.x} and ${num(p[1])} ${g.y}** a week, with a contribution of **${inr(b.value)}**. The better plan with one product earns ${inr(alone)}, so making both earns ${inr(b.value - alone)} more.` },
-      { text: `**(d) Hours left**\n${m.limits.map((l) => `${work(l)}: ${l.a} × ${num(p[0])} + ${l.b} × ${num(p[1])} = ${num(l.rhs - spare(l, p))} of ${num(l.rhs)} hours`).join('\n')}\n${work(loose)} has a slack of **${num(slack)} hours**. The other two limits are binding.` },
+      { text: `**(d) Hours left**\n${m.limits.map((l) => `${work(l)}: ${l.a} × ${num(p[0])} + ${l.b} × ${num(p[1])} = ${num(l.rhs - spare(l, p))} of ${num(l.rhs)} hours`).join('\n')}\n${work(loose)} has a slack of **${num(slack)} ${slack === 1 ? 'hour' : 'hours'}**. The other two limits are binding.` },
     ],
     guide: [
       step(1, 'Variables named, and the objective written with “maximise”'),
@@ -68,7 +68,7 @@ function build(rng: Rng): DeskSheet | null {
       step(1, `Crossing of ${work(one).toLowerCase()} and ${work(two).toLowerCase()} solved: ${pointText(p)}`),
       step(1, 'All corners listed, without crossings that lie outside the region'),
       step(1, `Contribution worked out at every corner, and the best plan named: ${inr(b.value)}`),
-      step(1, `Gain over one product alone, and the slack of ${num(slack)} ${work(loose).toLowerCase()} hours`),
+      step(1, `Gain over one product alone, and the slack of ${num(slack)} ${work(loose).toLowerCase()} ${slack === 1 ? 'hour' : 'hours'}`),
     ],
     watch: [
       'Do not stop at the first crossing you find. Test it in the third limit before you call it a corner.',

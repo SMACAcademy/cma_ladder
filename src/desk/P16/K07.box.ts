@@ -71,7 +71,7 @@ function build(rng: Rng): DeskSheet | null {
           sales
             ? `**What to watch:** the low price must stay an exception for this one buyer. If all customers asked for it, the stream would lose ${num(units)} × ${inr(price - low)} a week. During the year, the firm should look for customers who pay the usual price.`
             : `**What to watch:** the ${c.part} must be as good as the bought ones, and the supplier may be needed again one day. The machine is only leased, so the firm can go back after the year.`,
-          `**What remains free:** ${num(free1 - hours)} hours a week. They can go into training and the next improvement.`,
+          `**What remains free:** ${num(free1 - hours)} ${free1 - hours === 1 ? 'hour' : 'hours'} a week. They can go into training and the next improvement.`,
         ].join('\n'),
       },
     ],

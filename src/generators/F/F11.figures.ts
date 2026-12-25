@@ -300,7 +300,7 @@ const stockFromRatios = figureTemplate({
         err(answer + prepaid, 'Left the prepaid expenses in the stock.', 'They are also left out of quick assets, so the gap holds both.', true),
         err(wc * (cr - qr) - prepaid, 'Applied the gap to working capital.', 'Both ratios are measured on current liabilities.'),
         err(owed * qr, 'Gave the quick assets.', 'Stock is what quick assets leave out.'),
-        err((wc / cr) * (cr - qr) - prepaid, 'Divided working capital by the current ratio.', `Working capital is ${r2(cr - 1)} parts of current liabilities, not ${cr}.`),
+        err((wc / cr) * (cr - qr) - prepaid, 'Divided working capital by the current ratio.', `Working capital is ${r2(cr - 1)} ${cr === 2 ? 'part' : 'parts'} of current liabilities, not ${cr}.`),
         err(owed * cr - prepaid, 'Gave the current assets without prepaid expenses.', 'Quick assets have to come off as well.'),
       ],
     };

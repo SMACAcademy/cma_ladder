@@ -256,7 +256,7 @@ export const ciHalfYearlyTemplate: Template<McqQuestion> = {
         err(compoundInterest(p, r, n), 'Compounded once a year.', 'The interest is added every half-year, twice a year.', true),
         err(p + ci, 'Gave the amount instead of the interest.', 'The question asks for the interest only.'),
         err(compoundInterest(p, r, 2 * n), 'Did not halve the yearly rate.', `Each half-year earns ${r}% ÷ 2 = ${r / 2}%.`),
-        err(p * (1 + r / 200) ** n - p, 'Did not double the number of years.', `Each year has 2 half-years, so ${years(n)} make ${2 * n} half-years.`),
+        err(p * (1 + r / 200) ** n - p, 'Did not double the number of years.', `Each year has 2 half-years, so ${years(n)} ${n === 1 ? 'makes' : 'make'} ${2 * n} half-years.`),
         err(simpleInterest(p, r, n), 'Used simple interest.', 'Each half-year’s interest is added and earns interest after that.'),
       ],
       format: RUPEES,

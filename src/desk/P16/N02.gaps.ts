@@ -2,7 +2,7 @@
 import type { DeskSheet } from '../types';
 import type { Rng } from '@/generators/rng';
 import { agrees, inr, num, step, unitsFor } from './kit';
-import { INDEX, RULE_MAX, amount, at, clean, drawModel, drawUntil, ft, inBrackets, n0, nameOf, plainCheck, readStage, round, rupeeCheck, stageTable, turnWords, unitCheck } from './N02.kit';
+import { INDEX, RULE_MAX, amount, at, clean, drawModel, drawUntil, ft, goodsText, inBrackets, n0, nameOf, plainCheck, readStage, round, rupeeCheck, stageTable, turnWords, unitCheck } from './N02.kit';
 
 const CASES = [
   { firm: 'Shilpgram Pottery', goods: ['jars', 'plates', 'lamps'], hours: ['wheel hours', 'kiln hours'] },
@@ -59,7 +59,7 @@ function build(rng: Rng): DeskSheet | null {
       },
       { text: `**(b) The next table**\n${turnWords(g)}\nThe leaving row is divided by the pivot ${ft(at(at(g.table.rows, row), col))}. ${at(at(g.table.rows, stay), col).numerator === 0 ? 'The other row has 0 in this column and stays as it is.' : `From the other row, ${ft(at(at(g.table.rows, stay), col))} times the new row is taken off.`}`, tables: [stageTable(last)] },
       {
-        text: `No figure of Cj − Zj is positive, so this is the last table. The best plan is **${num(units)} ${good(col)} and ${num(keep)} ${good(kept)}**, with no ${good(out)}.\nZ = ${num(r)} + ${num(units)} × ${num(q)} = **${inr(best)}**. Both kinds of hours are used up.`,
+        text: `No figure of Cj − Zj is positive, so this is the last table. The best plan is **${goodsText(units, good(col))} and ${goodsText(keep, good(kept))}**, with no ${good(out)}.\nZ = ${num(r)} + ${num(units)} × ${num(q)} = **${inr(best)}**. Both kinds of hours are used up.`,
       },
       { text: `**(c) The wish of the sales team**\nCj − Zj of ${at(names, out)} is −${num(loss)} in the last table. Each of the ${good(out)} brings ${inr(p)}, but takes hours that earn ${inr(zLast)} in the other goods. So each one costs the firm **${inr(loss)}** of contribution. This holds for a few units, as long as no other quantity falls below nil. The sales team should show what the firm gains from them in another way.` },
     ],

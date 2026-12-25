@@ -81,9 +81,9 @@ export const cardOrTemplate: Template<McqQuestion> = {
     const good = a + b - both;
     const answer = frac(good, 52);
     const errors: CommonError<Fraction>[] = [
-      err(frac(a + b, 52), `Added ${a} and ${b} without taking away the cards that are both.`, `${both} cards belong to both groups, so adding counts them twice. P(A or B) = P(A) + P(B) − P(A and B).`, true),
+      err(frac(a + b, 52), `Added ${a} and ${b} without taking away the cards that are both.`, `${both} ${both === 1 ? 'card belongs' : 'cards belong'} to both groups, so adding counts ${both === 1 ? 'it' : 'them'} twice. P(A or B) = P(A) + P(B) − P(A and B).`, true),
       err(frac(both, 52), 'Found the probability that the card is both.', '“Or” asks for a card that is either one, or both.'),
-      err(frac(a + b - 2 * both, 52), 'Took away the overlap twice.', `That leaves out the ${both} cards that are both, which do count for “or”.`),
+      err(frac(a + b - 2 * both, 52), 'Took away the overlap twice.', `That leaves out the ${both} ${both === 1 ? 'card that is both, which does' : 'cards that are both, which do'} count for “or”.`),
       err(frac(a + b + both, 52), 'Added the overlap instead of taking it away.', 'The overlap is already counted twice in P(A) + P(B); take it away once.'),
       err(frac(b, 52), `Counted only the ${s.plural}.`, `The ${r.plural} of the other suits count too.`),
     ];
@@ -100,7 +100,7 @@ export const cardOrTemplate: Template<McqQuestion> = {
         { title: 'Count each', text: `${r.plural}: ${a}; ${s.plural}: ${b}; both: ${both}` },
         { title: 'Addition theorem', text: `${a}/52 + ${b}/52 − ${both}/52 = ${ratio(good, 52)}` },
       ],
-      explanation: `The ${both} cards that are both are counted once: ${a} + ${b} − ${both} = ${good} cards, so the probability is ${answer.toString()}.`,
+      explanation: `The ${both} ${both === 1 ? 'card that is both is' : 'cards that are both are'} counted once: ${a} + ${b} − ${both} = ${good} cards, so the probability is ${answer.toString()}.`,
       answer,
       errors,
       show: FRACTION,

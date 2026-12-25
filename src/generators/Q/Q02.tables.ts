@@ -178,8 +178,8 @@ export const antilogTemplate: Template<McqQuestion> = {
               err(placed(d, -c), 'Read the characteristic as negative.', 'A positive characteristic gives a number above 1.'),
             ]
           : [
-              err(placed(d, c + 1), form === 'minus' ? `Took the characteristic as ${val(whole(c + 1))}, the whole part as printed.` : `Took the characteristic as ${val(whole(c + 1))}.`, form === 'minus' ? `The decimal part is made positive first, which moves the characteristic down to ${val(whole(c))}.` : `Characteristic ${val(whole(c))} means ${-c - 1} zeros after the point.`, true),
-              err(placed(d, c - 1), 'Used one zero too many.', `Characteristic ${val(whole(c))} means ${-c - 1} zeros after the point.`),
+              err(placed(d, c + 1), form === 'minus' ? `Took the characteristic as ${val(whole(c + 1))}, the whole part as printed.` : `Took the characteristic as ${val(whole(c + 1))}.`, form === 'minus' ? `The decimal part is made positive first, which moves the characteristic down to ${val(whole(c))}.` : `Characteristic ${val(whole(c))} means ${-c - 1} ${c === -2 ? 'zero' : 'zeros'} after the point.`, true),
+              err(placed(d, c - 1), 'Used one zero too many.', `Characteristic ${val(whole(c))} means ${-c - 1} ${c === -2 ? 'zero' : 'zeros'} after the point.`),
               err(placed(d, -c), 'Read the characteristic as positive.', 'A negative characteristic gives a number below 1.'),
             ],
     });
@@ -232,9 +232,9 @@ export const digitsTemplate: Template<McqQuestion> = {
       working: [
         { title: 'Logarithm', text: `−${n} × ${l} = −${P}` },
         { title: 'Positive mantissa', text: `−${P} = −${c + 1} + ${toDecimals(1 - part, 4)}` },
-        { title: 'Zeros', text: `Characteristic −${c + 1} means ${c} zeros just after the point` },
+        { title: 'Zeros', text: `Characteristic −${c + 1} means ${c} ${c === 1 ? 'zero' : 'zeros'} just after the point` },
       ],
-      explanation: `The logarithm is −${P}; its characteristic is −${c + 1}, which is one more in size than the number of zeros, so there are ${c} zeros.`,
+      explanation: `The logarithm is −${P}; its characteristic is −${c + 1}, which is one more in size than the number of zeros, so there ${c === 1 ? 'is 1 zero' : `are ${c} zeros`}.`,
       answer: whole(c),
       errors: [
         err(whole(c + 1), 'Gave the size of the characteristic.', 'The number of zeros is one less than the size of the characteristic.', true),

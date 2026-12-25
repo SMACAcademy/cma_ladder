@@ -64,7 +64,7 @@ const hiddenRate = figureTemplate({
         { title: 'Price of risk', text: `(${plain(e2)} − ${plain(e1)}) ÷ (${s2} − ${s1}) = ${plain(k)}` },
         { title: 'Risk-free rate', text: `${plain(e1)} − ${plain(k)} × ${s1} = ${rate(rf)}` },
       ],
-      explanation: `The line starts at ${rate(rf)}. Each point of risk brings ${plain(k)} points of return.`,
+      explanation: `The line starts at ${rate(rf)}. Each point of risk brings ${plain(k)} ${plain(k) === '1' ? 'point' : 'points'} of return.`,
       answer: rf,
       errors: keyed(rng, [
         err(e1 - (e2 / s2) * s1, `Took ${q} ÷ its risk as the slope.`, 'The slope is the gap in return ÷ the gap in risk.'),
@@ -104,7 +104,7 @@ const gapToLine = figureTemplate({
         { title: `Line at ${sp}%`, text: `${plain(rf)} + ${plain(slope(m, rf, s))} × ${sp} = ${rate(line)}` },
         { title: 'Gap', text: `${rate(line)} − ${ep}% = ${rate(answer)}` },
       ],
-      explanation: `The fund promises ${plain(answer, 2)} percentage points less than the market and ${sp > s ? 'a loan' : 'a deposit'} would promise at the same risk. It is not efficient. Yet it may be fairly priced: a part of its risk can be spread away and earns no reward.`,
+      explanation: `The fund promises ${plain(answer, 2)} percentage ${plain(answer, 2) === '1' ? 'point' : 'points'} less than the market and ${sp > s ? 'a loan' : 'a deposit'} would promise at the same risk. It is not efficient. Yet it may be fairly priced: a part of its risk can be spread away and earns no reward.`,
       answer,
       errors: keyed(rng, [
         err(Math.abs(m - ep), 'Compared it with the market portfolio.', `The market has a risk of ${s}%, and the fund ${sp}%.`),
@@ -262,7 +262,7 @@ const dearLoan = figureTemplate({
         { title: 'Part in the fund', text: `${plain(goal)} ÷ ${s} = ${plain(y)}, so ${plain((y - 1) * 100)}% of the own money is borrowed` },
         { title: 'Expected return', text: `${plain(y)} × ${e} − ${plain(y - 1)} × ${plain(loan)} = ${rate(answer)}` },
       ],
-      explanation: `${rate(answer)}. Beyond the risk of the fund, each further point of risk brings only (${e} − ${plain(loan)}) ÷ ${s} = ${plain(slope(e, loan, s), 2)} points. On the way there it was (${e} − ${plain(lending)}) ÷ ${s} = ${plain(slope(e, lending, s), 2)}.`,
+      explanation: `${rate(answer)}. Beyond the risk of the fund, each further point of risk brings only (${e} − ${plain(loan)}) ÷ ${s} = ${plain(slope(e, loan, s), 2)} ${plain(slope(e, loan, s), 2) === '1' ? 'point' : 'points'}. On the way there it was (${e} − ${plain(lending)}) ÷ ${s} = ${plain(slope(e, lending, s), 2)}.`,
       answer,
       errors: keyed(rng, [
         err(geared(y, e, lending), 'Took the rate of deposits for the loan.', 'A borrower pays the higher rate.'),

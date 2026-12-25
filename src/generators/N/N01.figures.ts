@@ -655,7 +655,7 @@ const idleFrom = figure({
     const second = uses.filter((u) => u !== best && u.h > 0).sort((u, v) => v.h - u.h)[0] as { r: Point; h: number };
     const Y = H / b;
     return {
-      text: `${pickFirm(rng)} makes x ${g.x} and y ${g.y} under these limits:\n${limitText(at(limits, 0))} (${g.hours[0]})\nx ≤ ${count(M)} (market)\n${cap(g.oneX)} also takes ${c} ${g.hours[1]} and ${g.oneY} ${d}.\n\nHow many ${g.hours[1]} are enough for every plan that keeps the first two limits, so that more could never be used?`,
+      text: `${pickFirm(rng)} makes x ${g.x} and y ${g.y} under these limits:\n${limitText(at(limits, 0))} (${g.hours[0]})\nx ≤ ${count(M)} (market)\n${cap(g.oneX)} also takes ${c} ${c === 1 ? g.hours[1].slice(0, -1) : g.hours[1]} and ${g.oneY} ${d}.\n\nHow many ${g.hours[1]} are enough for every plan that keeps the first two limits, so that more could never be used?`,
       conventions: ['x and y are nil or more.'],
       hints: [`Work out the ${g.hours[1]} at each corner of the region.`],
       working: points.filter((r) => r[0] + r[1] > 0).map((r) => ({ title: pointText(r), text: `${c} × ${count(r[0])} + ${d} × ${count(r[1])} = ${count(c * r[0] + d * r[1])}` })),
@@ -672,7 +672,7 @@ const idleFrom = figure({
   },
   check(q) {
     const c = grab(q, /also takes (\d+)/);
-    const d = grab(q, /also takes .*? hours and an? .*?(\d+)\./);
+    const d = grab(q, /also takes .*? hours? and an? .*?(\d+)\./);
     return bestByCrossing(limitsIn(q.prompt.text), [c, d], 'max');
   },
 });

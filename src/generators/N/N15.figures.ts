@@ -14,7 +14,7 @@ import {
 /** A shop, drawn again until all its plans are whole. */
 const shopDrawn = (rng: Rng, sign: 1 | -1) => until(() => drawShop(rng, sign));
 const whole = (...xs: number[]) => xs.every((x) => Math.abs(x - Math.round(x)) < 1e-9);
-const plan = (g: Pair, p: Point) => `${fig(p.x)} ${g.x} and ${fig(p.y)} ${g.y}`;
+const plan = (g: Pair, p: Point) => `${fig(p.x)} ${p.x === 1 ? g.oneX : g.x} and ${fig(p.y)} ${p.y === 1 ? g.oneY : g.y}`;
 const LINK_X = 'The other number is held still, so it counts like a fixed number.';
 
 /** A profit function with a top, for questions that need no whole best point. */
@@ -488,7 +488,7 @@ const withinLimit = computedTextTemplate({
         { title: 'Hours', text: `${hx} × ${free.x} + ${hy} × ${free.y} = ${need}, ${binds ? 'more' : 'less'} than ${m}` },
         binds
           ? { title: 'On the limit', text: `With ${limitText(s)}, equal slopes for each hour give x = ${held.x}, y = ${held.y}. Each last hour brings ${rupees(worth)} in both goods.` }
-          : { title: 'Result', text: `The limit does not hold the firm back. ${m - need} hours stay unused.` },
+          : { title: 'Result', text: `The limit does not hold the firm back. ${m - need} ${m - need === 1 ? 'hour stays' : 'hours stay'} unused.` },
         { title: 'Second test', text: `${-2 * f.xx} × ${-2 * f.yy} − ${Math.abs(e)}² = ${testFigure(f)}, above nil: a top` },
       ],
       explanation: binds ? `${plan(g, held)} use all ${m} hours and bring ${rupees(quadAt(f, held))}. The plan without a limit would need ${need} hours.` : `${plan(g, free)} need only ${need} hours. To fill the other ${m - need}, the firm would have to make units that lower the contribution.`,
@@ -612,7 +612,7 @@ const cheaperMix = figureTemplate({
     const [less, extra] = [Math.max(w * (x0 - x), r * (y0 - y)), -Math.min(w * (x0 - x), r * (y0 - y))];
     if (!whole(x0, y0, now, even) || now - m < 500 || Math.abs(now - even) < 100) return null;
     return {
-      text: `${s.firm} makes **Q = ${expr([k, '√(xy)'])}** ${s.what} a week with x machine hours at ${rupees(w)} each and y hours of handwork at ${rupees(r)} each. It uses ${x0} machine hours and ${y0} hours of handwork. The output is to stay the same. How much could a better mix save each week?`,
+      text: `${s.firm} makes **Q = ${expr([k, '√(xy)'])}** ${s.what} a week with x machine hours at ${rupees(w)} each and y hours of handwork at ${rupees(r)} each. It uses ${x0} machine ${x0 === 1 ? 'hour' : 'hours'} and ${y0} ${y0 === 1 ? 'hour' : 'hours'} of handwork. The output is to stay the same. How much could a better mix save each week?`,
       conventions: ['Both kinds of hours can be bought in any number.'],
       hints: ['Work out the present output. Then look for the cheapest hours that give the same output.'],
       working: [
@@ -635,7 +635,7 @@ const cheaperMix = figureTemplate({
   check: (q) => {
     const Q = working(printedAs(q.prompt.text, 'Q'));
     const [w = 1, r = 1] = amounts(q);
-    const [x, y] = [grab(q, /It uses (\d+)/), grab(q, /machine hours and (\d+) hours/)];
+    const [x, y] = [grab(q, /It uses (\d+)/), grab(q, /machine hours? and (\d+) hours?/)];
     const make = Q({ x, y });
     const unit = Q({ x: 1, y: 1 });
     const cost = (v: number) => w * v + (r * (make / unit) ** 2) / v;

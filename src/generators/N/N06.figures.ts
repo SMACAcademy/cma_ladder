@@ -678,7 +678,7 @@ const townRoundOf = (order: readonly number[]) => [...order, at(order, 0)].map((
 
 // ---------------------------------------------------------------- c8: crews
 
-const hoursText = (min: number) => `${Math.floor(min / 60)} hours${min % 60 > 0 ? ` ${min % 60} minutes` : ''}`;
+const hoursText = (min: number) => `${Math.floor(min / 60)} ${Math.floor(min / 60) === 1 ? 'hour' : 'hours'}${min % 60 > 0 ? ` ${min % 60} minutes` : ''}`;
 const oneWait = computedTextTemplate({
   id: 'N06.wait-between-two-flights',
   conceptId: 'c8',
@@ -713,7 +713,7 @@ const oneWait = computedTextTemplate({
     return hoursText(waitFor(unclock(g(/lands in \S+ at (\d\d:\d\d)/)), unclock(g(/leaves \S+ at (\d\d:\d\d)/)), Number(g(/at least (\d) hours/)) * 60));
   },
 });
-const homeText = (city: string, h: number) => `In ${city}, with a wait of ${h} hours`;
+const homeText = (city: string, h: number) => `In ${city}, with a wait of ${h} ${h === 1 ? 'hour' : 'hours'}`;
 const home = computedTextTemplate({
   id: 'N06.home-of-the-crew',
   conceptId: 'c8',

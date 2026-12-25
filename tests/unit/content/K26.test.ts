@@ -51,7 +51,7 @@ describe('K26 benchmarking: templates', () => {
         let tenths = 0;
         for (let i = 0; i < 100; i++) { const row = i < hard ? 'Minutes for a hard case' : 'Minutes for a simple case'; tenths += (at(q, row, 1) - at(q, row, 2)) / 10; }
         const d = Math.round(tenths) / 10;
-        return `${Math.abs(d)} minutes ${d > 0 ? 'slower' : 'quicker'}`;
+        return `${Math.abs(d)} ${Math.abs(d) === 1 ? 'minute' : 'minutes'} ${d > 0 ? 'slower' : 'quicker'}`;
       },
       'K26.years-until-the-partner-is-reached': (q) => {
         let [own, theirs, years] = [cap(q, /takes (\d+) minutes/), cap(q, /needs (\d+) minutes/), 0];

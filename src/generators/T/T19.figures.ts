@@ -245,7 +245,7 @@ const nextTask = computedTextTemplate({
     const why = (t: LineTask) => {
       const missing = t.after.filter((a) => !placed.includes(a));
       if (missing.length) return { mistake: `Placed ${t.id} before the tasks that must come first.`, why: `${t.id} must wait for ${inWords(missing)}.` };
-      if (t.time > room) return { mistake: `Placed ${t.id}, though it does not fit.`, why: `Only ${room} seconds are left, and ${t.id} needs ${t.time}.` };
+      if (t.time > room) return { mistake: `Placed ${t.id}, though it does not fit.`, why: `Only ${room} ${room === 1 ? 'second is' : 'seconds are'} left, and ${t.id} needs ${t.time}.` };
       return { mistake: 'Did not take the longest task.', why: `${t.id} fits with ${t.time} seconds, but ${right} is longer with ${time(right)}.` };
     };
     const rest = tasks.filter((t) => !placed.includes(t.id) && t.id !== right);
@@ -258,11 +258,11 @@ const nextTask = computedTextTemplate({
       conventions: [LONGEST],
       hints: ['Which tasks may come now? Which of them fit into the time that is left?'],
       working: [
-        { title: 'Time left', text: `${sec} − ${here.map(time).join(' − ')} = ${room} seconds` },
+        { title: 'Time left', text: `${sec} − ${here.map(time).join(' − ')} = ${room} ${room === 1 ? 'second' : 'seconds'}` },
         { title: 'May be placed', text: open.map((t) => `${t.id} (${t.time})`).join(', ') },
         { title: 'Longest that fits', text: `${right} (${time(right)})` },
       ],
-      explanation: `${room} seconds are left. The tasks that may come now are ${open.map((t) => `${t.id} with ${t.time}`).join(', ')}. The longest that fits is ${right}.`,
+      explanation: `${room} ${room === 1 ? 'second is' : 'seconds are'} left. The tasks that may come now are ${open.map((t) => `${t.id} with ${t.time}`).join(', ')}. The longest that fits is ${right}.`,
       correct: `Task ${right}`,
       errors: [tempt, ...rng.shuffle(rest.filter((t) => t !== tempt)).slice(0, 2)].map((t, i) => err(`Task ${t.id}`, why(t).mistake, why(t).why, i === 0 ? true : undefined)),
     };
@@ -318,7 +318,7 @@ const secondStation = computedTextTemplate({
       tables: [taskTable(tasks)],
       conventions: [LONGEST, 'The options name the tasks in the order of the alphabet.'],
       hints: ['Fill station 1 to the end first. After each step, look again at what may be placed.'],
-      working: plan.map((s, i) => ({ title: `Station ${i + 1}`, text: `${s.tasks.map((id) => `${id} (${time(id)})`).join(', then ')}; ${s.idle} seconds left` })),
+      working: plan.map((s, i) => ({ title: `Station ${i + 1}`, text: `${s.tasks.map((id) => `${id} (${time(id)})`).join(', then ')}; ${s.idle} ${s.idle === 1 ? 'second' : 'seconds'} left` })),
       explanation: `By the rule, the plan is ${stationsText(plan)}.`,
       correct: right,
       errors: kept.map((x, i) => err(x.text, x.mistake, x.why, i === 0 ? true : undefined)),
@@ -586,7 +586,7 @@ const idleCost = figureTemplate({
       hints: ['How many seconds are lost on one unit, and how many on all units of the day?'],
       working: [
         { title: 'Idle for a unit', text: `${loads.map((x) => sec - x).join(' + ')} = ${idle} seconds` },
-        { title: 'Idle in a day', text: `${idle} × ${count(units)} ÷ 3,600 = ${Math.round(((idle * units) / 3600) * 100) / 100} hours` },
+        { title: 'Idle in a day', text: `${idle} × ${count(units)} ÷ 3,600 = ${Math.round(((idle * units) / 3600) * 100) / 100} ${idle * units === 3600 ? 'hour' : 'hours'}` },
         { title: 'Wages', text: `× ${rupees(pay)} = ${rupees(answer)}` },
       ],
       explanation: `The line runs for ${hours} hours, and ${NUMBER[n]} workers are paid ${rupees(n * hours * pay)}. ${rupees(answer)} of this is for time without work.`,

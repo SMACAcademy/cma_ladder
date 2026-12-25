@@ -77,7 +77,7 @@ function build(rng: Rng): DeskSheet | null {
       {
         text: [
           '**(c) What will last**',
-          `The firm stands ${inr(expected)} − ${inr(r(now))} = ${inr(better)} better than had to be expected. Of this, ${inr(later)} ÷ ${num(n1)} = ${inr(later / n1)} are repairs put off, and they come back.`,
+          `The firm stands ${inr(expected)} − ${inr(r(now))} = ${inr(better)} better than had to be expected. Of this, ${inr(later)} ÷ ${num(n1)} = ${inr(later / n1)} ${later / n1 === 1 ? 'is' : 'are'} repairs put off, and they come back.`,
           `Lasting: ${inr(better)} − ${inr(later / n1)} = **${inr(lasting)}** a ${one}, or ${num(n1)} × ${inr(lasting)} = **${inr(total)}** in the year.`,
         ].join('\n'),
       },

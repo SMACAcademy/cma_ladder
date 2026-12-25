@@ -115,7 +115,7 @@ export const howManyTemplate: Template<McqQuestion> = {
       conventions: [MIDDLE],
       hints: [`The first average is set against the ${(k + 1) / 2}${k === 3 ? 'nd' : k === 5 ? 'rd' : 'th'} year.`],
       working: [{ title: lost ? 'Years lost' : 'Averages', text: lost ? `${(k - 1) / 2} at the start + ${(k - 1) / 2} at the end = ${k - 1}` : `${n} − ${k} + 1 = ${n - k + 1}` }],
-      explanation: lost ? `The first and last ${(k - 1) / 2} years cannot be the middle of ${k} years, so ${k - 1} years have no trend value.` : `Each average needs ${k} years; the last one starts in year ${n - k + 1}, so there are ${n - k + 1} averages.`,
+      explanation: lost ? `The first and ${k === 3 ? 'the last year' : `last ${(k - 1) / 2} years`} cannot be the middle of ${k} years, so ${k - 1} years have no trend value.` : `Each average needs ${k} years; the last one starts in year ${n - k + 1}, so there are ${n - k + 1} averages.`,
       correct: String(lost ? k - 1 : n - k + 1),
       errors: lost
         ? spread(
@@ -137,7 +137,7 @@ export const howManyTemplate: Template<McqQuestion> = {
               err(n - k - 1, 'Took away the 1 instead of adding it.', `The first period ends in year ${k}, so years ${k} to ${n} each close one period.`),
               err(k - 1, 'Gave the number of years without an average.', 'The question asks how many averages there are.'),
               err(n - (k - 1) / 2, 'Allowed for the years lost at one end only.', 'Years are lost at both ends.'),
-              err(n, 'Took every year to get an average.', `The first and last ${(k - 1) / 2} years are not the middle of any period.`),
+              err(n, 'Took every year to get an average.', `The first and ${k === 3 ? 'the last year' : `last ${(k - 1) / 2} years`} are not the middle of any period.`),
             ],
           ),
     });

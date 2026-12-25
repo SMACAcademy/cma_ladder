@@ -104,7 +104,7 @@ export const distanceTemplate: Template<McqQuestion> = {
         { title: 'Time in hours', text: `${h} + ${m}/60 = ${plain(h + m / 60)} hours` },
         { title: 'Distance', text: `${v} × (${h} + ${m}/60) = ${plain(d)} km` },
       ],
-      explanation: `${v} km in each of ${h} full hours and ${plain((v * m) / 60)} km in the last ${m} minutes: ${plain(d)} km.`,
+      explanation: `${v} km in ${h === 1 ? 'the full hour' : `each of ${h} full hours`} and ${plain((v * m) / 60)} km in the last ${m} minutes: ${plain(d)} km.`,
       answer: d,
       errors: [
         err(v * (h + m / 100), `Wrote ${h} h ${m} min as ${h}.${m} hours.`, 'An hour has 60 minutes, so the minutes are divided by 60, not by 100.', true),

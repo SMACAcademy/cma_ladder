@@ -147,7 +147,7 @@ const taken = computedTextTemplate({
       correct: options[0] as string,
       errors: [
         err(options[1] as string, 'Took the gaining ratio for the new ratio.', 'Each partner also keeps the old share.', true),
-        err(options[2] as string, split[0] === split[1] ? 'Added the parts of the two ratios.' : 'Exchanged the two parts of the free share.', split[0] === split[1] ? 'The parts have different totals, so they cannot be added.' : `${names[i]} takes ${split[0]} parts of ${sum(split)}.`),
+        err(options[2] as string, split[0] === split[1] ? 'Added the parts of the two ratios.' : 'Exchanged the two parts of the free share.', split[0] === split[1] ? 'The parts have different totals, so they cannot be added.' : `${names[i]} takes ${split[0]} ${split[0] === 1 ? 'part' : 'parts'} of ${sum(split)}.`),
         err(options[3] as string, 'Kept the old ratio of the two.', 'The free share is not divided in that ratio here.'),
       ],
     };
@@ -277,7 +277,7 @@ const settled = figureTemplate({
       answer: right,
       errors: [
         err(((paid - capital) * at(old, i)) / (at(old, i) + at(old, j)), 'Compared the payment with the capital only.', 'The share of the reserve and of the loss comes first.', true),
-        err((extra * at(old, j)) / (at(old, i) + at(old, j)), `Gave the part of ${names[j]}.`, `${names[i]} gains ${at(old, i)} parts out of ${at(old, i) + at(old, j)}.`),
+        err((extra * at(old, j)) / (at(old, i) + at(old, j)), `Gave the part of ${names[j]}.`, `${names[i]} gains ${at(old, i)} ${at(old, i) === 1 ? 'part' : 'parts'} out of ${at(old, i) + at(old, j)}.`),
         err(extra, 'Charged one partner with the whole amount.', 'Both continuing partners gain.'),
         err((extra * at(old, i)) / sum(old), 'Used the share in the old firm.', 'Only the two who stay pay for the goodwill.'),
         err(((extra - 2 * share(loss)) * at(old, i)) / (at(old, i) + at(old, j)), 'Added the loss on revaluation to the claim.', 'A loss lowers what is due.'),

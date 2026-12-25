@@ -17,6 +17,8 @@ export function turnWords(g: Stage): string {
   const out = nameOf(g, at(g.table.basis, row));
   return `${nameOf(g, col)} enters, as its Cj − Zj of ${weightText(at(g.index, col))} is the ${g.aim === 'max' ? 'highest' : 'most negative'}. Ratios: ${list.join(', ')}. So ${out} leaves${isArtificial(out) ? ', and its column is dropped' : ''}.`;
 }
+/** '1 cart', '50 puzzles', '1 box': a number of the goods in these cases, whose names stand in the plural. */
+export const goodsText = (n: number, many: string): string => `${n.toLocaleString('en-IN')} ${n === 1 ? many.replace(/(?<=x)es$|s$/, '') : many}`;
 export const n0 = (f: Fraction): number => f.toNumber();
 export const indexAt = (g: Stage, name: string): Fraction => at(g.index, g.table.names.indexOf(name)).k;
 /** All cells of the tables of a question or an answer that begin with 'Basis'. */

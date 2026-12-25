@@ -687,7 +687,7 @@ const sales = figureTemplate({
         { title: 'Sold at each demand', text: x.d.map((n, j) => `demand ${n}: ${at(sold, j)}`).join('; ') },
         { title: 'Average', text: `${sold.map((n, j) => `${prob(at(x.p, j))} × ${n}`).join(' + ')} = ${answer}` },
       ],
-      explanation: `On average ${answer} are sold and ${tidy(stock - answer)} are left over. Demand above ${stock} finds nothing more to buy.`,
+      explanation: `On average ${answer} are sold and ${tidy(stock - answer)} ${tidy(stock - answer) === 1 ? 'is' : 'are'} left over. Demand above ${stock} finds nothing more to buy.`,
       answer,
       errors: whole([
         err(mean, 'Gave the expected demand.', `Nobody can buy more than the ${stock} on sale.`, true),

@@ -143,6 +143,7 @@ const mix = figureTemplate({
   format: RUPEES,
   build: retry((rng) => {
     const names = ['Chairs', 'Tables', 'Shelves'];
+    const ones = ['chair', 'table', 'shelf'];
     const [prices, materials] = [names.map(() => rng.step(400, 1600, 50)), names.map(() => rng.step(100, 700, 20))];
     const minutes = names.map(() => rng.pick([5, 8, 10, 12, 15, 20, 25]));
     const demand = names.map(() => rng.step(40, 200, 10));
@@ -171,7 +172,7 @@ const mix = figureTemplate({
       hints: ['What does each product earn for a minute in the booth?', 'Fill the minutes in this order, up to the demand.'],
       working: [
         { title: 'Throughput for a minute', text: names.map((x, i) => `${x} ${rupees(at(t, i))} ÷ ${at(minutes, i)} = ${rate(at(each, i))}`).join('; ') },
-        { title: 'Plan', text: byMinute.map((i, k) => `${count(at(made, k))} ${at(names, i).toLowerCase()} (${count(at(made, k) * at(minutes, i))} minutes)`).join(', ') },
+        { title: 'Plan', text: byMinute.map((i, k) => `${count(at(made, k))} ${at(made, k) === 1 ? at(ones, i) : at(names, i).toLowerCase()} (${count(at(made, k) * at(minutes, i))} minutes)`).join(', ') },
         { title: 'Throughput', text: `${byMinute.map((i, k) => `${count(at(made, k))} × ${rupees(at(t, i))}`).join(' + ')} = ${rupees(answer)}` },
       ],
       explanation: `${at(names, at(byMinute, 0))} come first, since they earn most for each minute in the booth. ${at(names, at(byUnit, 0))} earn most for each piece, but they hold the booth longer for it. The last minutes go to ${at(names, last).toLowerCase()}.`,

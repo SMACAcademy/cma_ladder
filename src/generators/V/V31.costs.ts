@@ -28,7 +28,7 @@ const activeMust = figureTemplate({
         { title: 'Dealing costs of the active fund', text: `${turn}% × ${plain(deal)}% = ${rate(trades)}` },
         { title: 'Needed return', text: `${plain(index - fee)} + ${plain(own)} + ${plain(trades)} = ${rate(answer)}` },
       ],
-      explanation: `${rate(answer)}, so its shares must beat the index by ${plain(answer - index, 2)} points each year just to draw level.`,
+      explanation: `${rate(answer)}, so its shares must beat the index by ${plain(answer - index, 2)} ${plain(answer - index, 2) === '1' ? 'point' : 'points'} each year just to draw level.`,
       answer,
       errors: keyed(rng, [
         err(answer - trades, 'Left the dealing costs out.', 'They are paid out of the fund, though they are not a part of the yearly charge.'),
@@ -100,10 +100,10 @@ const satellites = figureTemplate({
       text: `A pension fund keeps ${100 - part}% of its money in an index fund that costs ${rate(core)} a year, and ${part}% with active managers who cost ${rate(sat)}. By how many percentage points must the active managers beat the index **before their costs**, so that the whole fund equals the index **after all costs**?`,
       hints: ['Add up the costs of the whole fund first.', 'Who has to earn these costs, and with which part of the money?'],
       working: [
-        { title: 'Costs of the whole', text: `${plain((100 - part) / 100)} × ${plain(core)} + ${plain(part / 100)} × ${plain(sat)} = ${plain(((100 - part) * core + part * sat) / 100)} points` },
-        { title: 'Lead of the active part', text: `${plain(((100 - part) * core + part * sat) / 100)} ÷ ${plain(part / 100)} = ${plain(answer, 2)} points` },
+        { title: 'Costs of the whole', text: `${plain((100 - part) / 100)} × ${plain(core)} + ${plain(part / 100)} × ${plain(sat)} = ${plain(((100 - part) * core + part * sat) / 100)} ${plain(((100 - part) * core + part * sat) / 100) === '1' ? 'point' : 'points'}` },
+        { title: 'Lead of the active part', text: `${plain(((100 - part) * core + part * sat) / 100)} ÷ ${plain(part / 100)} = ${plain(answer, 2)} ${plain(answer, 2) === '1' ? 'point' : 'points'}` },
       ],
-      explanation: `${plain(answer, 2)} points. The small active part has to earn the costs of the large core as well.`,
+      explanation: `${plain(answer, 2)} ${plain(answer, 2) === '1' ? 'point' : 'points'}. The small active part has to earn the costs of the large core as well.`,
       answer,
       errors: keyed(rng, [
         err(sat, 'Counted only the costs of the active managers.', 'The core costs money too, and it cannot earn it back.'),
