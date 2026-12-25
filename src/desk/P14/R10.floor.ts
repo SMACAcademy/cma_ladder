@@ -74,7 +74,7 @@ function build(rng: Rng): DeskSheet | null {
           `Cost spread: ${inr(price)} ÷ ${f4(factor)} = ${inr(spread)} a year.`,
           `Least income: ${crores(sum)} × (${bps(k)} − ${bps(less)}) = ${inr((sum * (k - less)) / 10_000)}. Less ${inr(spread)}, this makes **${inr(least)}**.`,
           ok
-            ? `**The need is safe.** ${inr(need)} are covered in every year, with ${inr(least - need)} to spare at the least. In years with high rates the trust has more.`
+            ? `**The need is safe.** ${inr(need)} is covered in every year, with ${inr(least - need)} to spare at the least. In years with high rates the trust has more.`
             : `**The need is not safe.** In a bad year ${inr(need - least)} of the ${inr(need)} would be missing. The trust could take a floor with a higher strike, which costs more. It could sell a cap at a high rate to pay for this, and give up a part of the gain. Or it could receive the fixed rate of ${bps(swap)} in a swap: this makes ${inr((sum * (swap - less)) / 10_000)} a year without a premium, ${(sum * (swap - less)) / 10_000 >= need ? 'enough for the need, but without a gain from rising rates' : 'which is not enough either, so the need itself has to be looked at'}.`,
         ].join('\n'),
       },

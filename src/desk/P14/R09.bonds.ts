@@ -93,7 +93,7 @@ function build(rng: Rng): DeskSheet | null {
           `Bonds: ${p2(after)} − ${p2(held.price)} = ${after < held.price ? '−' : ''}${p2(Math.abs(after - held.price))} for ₹ 100. On ${inr(face)}, this is a ${onBonds < 0 ? 'loss' : 'gain'} of ${inr(Math.abs(onBonds))}.`,
           `Futures: sold at ${p2(fut)}, bought back at ${p2(futAfter)}. ${num(n)} × ${inr(LOT)} × ${p2(Math.abs(fut - futAfter))} ÷ 100 = ${inr(Math.abs(onFutures))}, a ${onFutures > 0 ? 'gain' : 'loss'}.`,
           `In all: a net ${net > 0 ? 'gain' : 'loss'} of **${inr(Math.abs(net))}**.`,
-          `${fell ? 'The hedge has made good nearly all of the loss.' : 'Yields have fallen, so the futures have taken back nearly all of the gain on the bonds. This is the price of the shelter.'} It is not nil, as the bond did not move by exactly factor × futures price. This basis stays with the holder.`,
+          `${fell ? (net > 0 ? 'The futures have made good the whole loss on the bonds, and a little more.' : 'The hedge has made good nearly all of the loss.') : `Yields have fallen, so the futures have taken back ${net > 0 ? 'nearly all of the gain on the bonds' : 'the whole gain on the bonds, and a little more'}. This is the price of the shelter.`} The result is not nil, as the bond did not move by exactly factor × futures price. This basis stays with the holder.`,
         ].join('\n'),
       },
       {

@@ -221,7 +221,7 @@ const written: WrittenQuestion[] = [
     text: 'A borrower holds a zero-cost collar: cap at 9%, floor at 7%. Its bank offers to lift the floor to 7.5% and to pay ₹ 6,00,000 for this at once. What does the borrower give up?',
     hints: ['At which reference rates does the new collar cost more than the old one?'],
     working: 'Rate 8%: no difference. Rate 7.2%: now 7.5%. Rate 6%: now 7.5% in place of 7%.',
-    explanation: 'It gives up a further part of the gain from low rates: up to 0.5% a year. Whether ₹ 6,00,000 are enough depends on the sum, the time left and how likely low rates are.',
+    explanation: 'It gives up a further part of the gain from low rates: up to 0.5% a year. Whether ₹ 6,00,000 is enough depends on the sum, the time left and how likely low rates are.',
     choices: [
       ['Nothing, as the band is still open to both sides', 'Overlooked that the band is narrower.', 'The lower edge has moved up by 0.5%.', 'key'],
       ['A part of the shelter, as the cap now starts later', 'Looked at the wrong edge.', 'The cap stays at 9%.'],
@@ -268,7 +268,7 @@ const written: WrittenQuestion[] = [
       ['₹ 1,14,00,000', 'Forgot the payment of the second year.', 'Below 6% the floor pays 1% on ₹ 10 crore, which is ₹ 10,00,000.', 'key'],
       ['₹ 1,30,00,000', 'Forgot the premium.', 'It costs 0.3% in each of the two years.'],
       '₹ 1,24,00,000',
-      ['₹ 1,04,00,000', 'Took off the 1% of the first year.', 'The trust has bought the floor and owes nothing when rates are high.'],
+      ['₹ 1,04,00,000', 'Took the side of the seller.', 'The trust has bought the floor. So in the second year it receives the 1% and does not pay it.'],
     ],
   },
 ];

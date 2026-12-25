@@ -93,4 +93,19 @@ describe('worked by hand from the printed figures', () => {
     expect(shut).toBeGreaterThan(40);
     expect(shut).toBeLessThan(180);
   });
+
+  it('one sum of money takes a singular verb, and no scene is tied to one trade', () => {
+    for (const u of units) sweep(u, (s) => {
+      const text = JSON.stringify(s);
+      expect(text).not.toMatch(/₹ [\d.,]+( crore| lakh)? (are|were|have) /);
+      expect(text).not.toMatch(/\b(fares|harvest|sold a plant)\b/);
+    }, 60);
+  });
+
+  it('protection: the limit is on face value, so a lost coupon cannot turn the advice', () => {
+    sweep(unit(3), (s) => {
+      expect(s.prompt.text).toMatch(/crore of face value in a year through the default/);
+      expect(s.prompt.text).toContain('Lost interest and premiums do not count.');
+    }, 20);
+  });
 });

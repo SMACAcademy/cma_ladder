@@ -28,7 +28,6 @@ describe('R09 topic pack', () => {
   it('figures of hand-written questions and advice scenes hold', () => {
     expect((8 * 5.5 + 12 * 1.5) / 8).toBeCloseTo(7.75, 12);
     expect((1.08 / 1.04 - 1) * 200).toBeCloseTo(7.69, 2);
-    expect(9e7 * 0.01 * (4 / 12)).toBeCloseTo(12 * 100 * 250, 4);
     expect(7.7 - (93 - 92.1)).toBeCloseTo(6.8, 9);
     expect([92.5 - 92, 108.3 - 108, 107.9 - 108].map((x) => Math.round(x * 100))).toEqual([50, 30, -10]);
     // Scenes: 6% and 7% give 7.39%; 7.0% and 6.6% give about 6.0%; two short loans beat 7.5%.
@@ -44,5 +43,14 @@ describe('R09 topic pack', () => {
     const drawings = pack.lesson.flatMap((b) => (b.type === 'diagram' ? [b.svg] : []));
     expect(drawings.length).toBe(2);
     for (const svg of drawings) expect(clashes(svg)).toEqual([]);
+  });
+
+  it('two futures months on one bond agree with a hand working', () => {
+    const [near, far] = [97.65 - 97.2, 97.95 - 98.1];
+    const lot = 2000 * 20;
+    expect((near + far) * lot).toBeCloseTo(12_000, 4);
+    expect(near * lot).toBeCloseTo(18_000, 4);
+    expect((near - far) * lot).toBeCloseTo(24_000, 4);
+    expect([97.95 - 97.2, 98.1 - 97.65].map((x) => Math.round(x * 100))).toEqual([75, 45]);
   });
 });

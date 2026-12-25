@@ -79,10 +79,10 @@ const partCover = figureTemplate({
       explanation: `With a cap on the whole loan, the cost would be ${bps(cap + m + p)}. On the open part, high rates still hit in full.`,
       answer: answer / 100,
       errors: keyed(rng, [
-        err((cap + m + p) / 100, 'Took the cap for the whole loan.', `Only ₹ ${own} crore of ₹ ${loan} crore are covered.`),
+        err((cap + m + p) / 100, 'Took the cap for the whole loan.', `Only ₹ ${own} crore of ₹ ${loan} crore is covered.`),
         err((ref + m - part * (ref - cap) + p) / 100, 'Put the premium on the whole loan.', 'It is due on the capped sum only.'),
         err((ref + m - part * (ref - cap)) / 100, 'Forgot the premium.', 'It is a part of the cost of the shelter.'),
-        err((ref + m - (1 - part) * (ref - cap) + (1 - part) * p) / 100, 'Mixed up the covered and the open part.', `₹ ${own} crore are covered, ₹ ${loan - own} crore are open.`),
+        err((ref + m - (1 - part) * (ref - cap) + (1 - part) * p) / 100, 'Mixed up the covered and the open part.', `₹ ${own} crore is covered, ₹ ${loan - own} crore is open.`),
         err((ref + m) / 100, 'Left out the cap.', `It pays ${bps(ref - cap)} on ₹ ${own} crore.`),
       ], 2),
     };

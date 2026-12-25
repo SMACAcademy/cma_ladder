@@ -108,4 +108,24 @@ describe('worked by hand from the printed figures', () => {
     expect(bonds.size).toBe(3);
     expect(Math.min(...ways.values())).toBeGreaterThan(40);
   });
+
+  it('one sum of money takes a singular verb, and no scene is tied to one trade', () => {
+    for (const u of units) sweep(u, (s) => {
+      const text = JSON.stringify(s);
+      expect(text).not.toMatch(/₹ [\d.,]+( crore| lakh)? (are|were|have) /);
+      expect(text).not.toMatch(/\b(fares|harvest|sold a plant)\b/);
+    }, 60);
+  });
+
+  it('bonds: the words on what is left fit the sign of the net result', () => {
+    const seen = new Set<string>();
+    sweep(unit(3), (s) => {
+      const text = s.answer.map((a) => a.text).join('\n');
+      const fell = !text.includes('Yields have fallen');
+      const gain = text.includes('a net gain');
+      expect(text).toContain(fell ? (gain ? 'made good the whole loss' : 'made good nearly all of the loss') : gain ? 'taken back nearly all of the gain' : 'taken back the whole gain');
+      seen.add(`${fell} ${gain}`);
+    });
+    expect(seen.size).toBe(4);
+  });
 });

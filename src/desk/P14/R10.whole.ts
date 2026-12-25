@@ -9,7 +9,7 @@ import { amount, grab, near, patient, plainCheck } from './V01.kit';
 import { agrees, inr, num, step, unitsFor } from './kit';
 
 const IN_POINTS = ', in basis points (1.25% is 125)';
-const LIMITS = ['Its bank will call the loan if interest eats up too much of the profit', 'Its fares are fixed by contract', 'Its owners have set this limit after a bad year', 'Its budget leaves no room beyond this'] as const;
+const LIMITS = ['Its bank will call the loan if interest eats up too much of the profit', 'Its prices are fixed by contract', 'Its owners have set this limit after a bad year', 'Its budget leaves no room beyond this'] as const;
 
 function build(rng: Rng): DeskSheet | null {
   const who = rng.pick(FIRMS);
@@ -113,7 +113,7 @@ function build(rng: Rng): DeskSheet | null {
           high
             ? `${bps(ref)} is above the cap. ${crores(sum)} × (${bps(ref)} − ${bps(cap)}) × ${days} ÷ 365 = **${inr(near(pay))}**. **${bank} pays**, at the end of the half-year.`
             : `${bps(ref)} is below the floor, which ${who} has sold. ${crores(sum)} × (${bps(floor)} − ${bps(ref)}) × ${days} ÷ 365 = **${inr(near(pay))}**. **${who} pays**, at the end of the half-year.`,
-          `In a zero-cost collar, the floor would have to bring ${inr(capPrem)}. So it needs a higher strike than ${bps(floor)}. ${who} would pay nothing at the start, but give up more of the gain from low rates.`,
+          `In a zero-cost collar, the floor would have to bring ${inr(capPrem)}. So it needs a higher strike than ${bps(floor)}. ${who} would pay nothing at the start, but give up more of the gain from low rates. Or the cap gets a higher strike and so a lower premium. Then the highest cost goes up.`,
         ].join('\n'),
       },
     ],
@@ -126,7 +126,7 @@ function build(rng: Rng): DeskSheet | null {
       step(0.5, `Cap cheaper than the swap below ${bps(turn)}`),
       step(1, `Advice to ${words[best]}: limit first, expected rate second`),
       step(1, `Payment of ${inr(near(pay))}, with payer and date`),
-      step(0.5, 'Zero-cost collar: a higher floor, and less gain from low rates'),
+      step(0.5, 'Zero-cost collar: a higher floor and less gain from low rates, or a higher cap and less shelter'),
     ],
     watch: [
       'Do not divide the premium by the number of half-years. It is paid at the start.',

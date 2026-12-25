@@ -7,7 +7,7 @@ import { BANKS, CRORE, FIRMS, bps, crores, f4, firm, total } from './R08.kit';
 import { amount, grab, near, patient, plainCheck } from './V01.kit';
 import { agrees, inr, num, step, unitsFor } from './kit';
 
-const REASONS = ['It has sold a plant and repaid the loan in full.', 'A new partner has brought in capital, and the loan has been repaid.', 'It has sold its city office and repaid the loan with the money.'] as const;
+const REASONS = ['It has sold a part of its business and repaid the loan in full.', 'A new partner has brought in capital, and the loan has been repaid.', 'It has sold its city office and repaid the loan with the money.'] as const;
 
 function build(rng: Rng): DeskSheet | null {
   const who = rng.pick(FIRMS);

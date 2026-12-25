@@ -104,4 +104,12 @@ describe('worked by hand from the printed figures', () => {
     expect(ends.size).toBe(4);
     expect(Math.min(...ends.values())).toBeGreaterThan(20);
   });
+
+  it('one sum of money takes a singular verb, and no scene is tied to one trade', () => {
+    for (const u of units) sweep(u, (s) => {
+      const text = JSON.stringify(s);
+      expect(text).not.toMatch(/₹ [\d.,]+( crore| lakh)? (are|were|have) /);
+      expect(text).not.toMatch(/\b(fares|harvest|sold a plant)\b/);
+    }, 60);
+  });
 });

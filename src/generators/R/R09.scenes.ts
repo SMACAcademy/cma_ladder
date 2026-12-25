@@ -60,7 +60,7 @@ export const AGREEMENTS: Scene[] = [
       err('The bank keeps 0.04% of the notional amount as its margin', 'Looked for a fee.', 'The margin of the bank is hidden in the agreed rate, and not in the settlement.'),
       err('The bank counts the days of a month in another way', 'Looked at the calendar.', 'The gap of 4% is far too large for this, and is just half a year at 8%.'),
     ],
-    why: '20 ÷ 1.04 = 19.23. Placed at 8% for six months, this grows to the ₹ 20 lakh that are needed when the interest falls due.',
+    why: '20 ÷ 1.04 = 19.23. Placed at 8% for six months, this grows to the ₹ 20 lakh that is needed when the interest falls due.',
   },
   {
     stem: 'A builder has a loan for five years whose rate is set anew every three months. The finance head thinks that rates will jump once, in the next quarter only, and then settle at a higher level for good. A dealer suggests one 3 × 6 agreement. Is this enough?',

@@ -128,4 +128,13 @@ describe('R08 Interest rate and credit default swaps: templates', () => {
       expect(share(id, test), id).toBeLessThan(0.75);
     }
   });
+
+  it('a running swap: the floating rate was set before the rates of today', () => {
+    for (let s = 1; s <= 100; s++) {
+      const q = build<McqQuestion>(templates, 'R08.value-of-a-running-swap', s);
+      const market = 100 / Number(table(q).rows[0]![1]) - 100;
+      expect(Math.abs(cap(q, /was set at ([\d.]+)%/) - market)).toBeGreaterThan(0.1);
+      expect(q.prompt.text).toContain('a few days ago, and market rates have moved since');
+    }
+  });
 });

@@ -133,4 +133,8 @@ describe('R10 Caps, floors and collars: templates', () => {
       expect(Math.min(...m.values()), `${id} ${JSON.stringify([...m])}`).toBeGreaterThan(20);
     }
   });
+
+  it('one sum of money takes a singular verb', () => {
+    for (const t of templates) for (let s = 1; s <= 25; s++) expect(JSON.stringify(build(templates, t.id, s))).not.toMatch(/₹ [\d.,]+( crore| lakh)? (are|were|have) /);
+  });
 });

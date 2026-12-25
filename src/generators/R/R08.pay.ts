@@ -180,7 +180,7 @@ const swapValue = computedTextTemplate({
     const say = (x: number) => `${x > 0 ? 'Gain' : 'Loss'} of ${rupees(Math.abs(x))}`;
     const known = get * (f[0] as number);
     return {
-      text: `${who} pays ${bps(fixed)} fixed and receives the one-year reference rate in a swap on ${crores(sum)}. Payments are made once a year, and the last one is due in ${n} years. Today’s payment has just been made, and the floating rate for the coming year has been set at ${bps(next)}. What is the swap worth to ${who} today?`,
+      text: `${who} pays ${bps(fixed)} fixed and receives the one-year reference rate in a swap on ${crores(sum)}. Payments are made once a year, and the last one is due in ${n} years. Today’s payment has just been made. The floating rate for the coming year was set at ${bps(next)} a few days ago, and market rates have moved since. The table shows the factors of today. What is the swap worth to ${who} today?`,
       tables: [factorRows(f, 'year')],
       conventions: ['Value each side like a bond that repays the principal at the end. Right after the next payment, the floating side is worth its principal.', 'Use the factors as given. Round only at the end, to the nearest rupee.'],
       hints: [`What are the fixed payments and the principal worth today?`, 'On the floating side, look one year ahead: what is it worth then, with the payment of that day?'],

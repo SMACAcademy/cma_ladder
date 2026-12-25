@@ -43,4 +43,14 @@ describe('R10 topic pack', () => {
     expect(drawings.length).toBe(2);
     for (const svg of drawings) expect(clashes(svg)).toEqual([]);
   });
+
+  it('the wrong answers on the floor of the trust come from the slips that are named', () => {
+    const q = pack.handwritten.find((x) => x.prompt.text.includes('buys a floor at 6%')) as { options: { id: string; text: string }[]; errors: { value: string; mistake: string }[] };
+    const slip = (text: string) => q.errors.find((e) => e.value === q.options.find((o) => o.text === text)!.id)!.mistake;
+    // Without the payment, without the premium, and with the 1% paid in place of received.
+    expect([(6.7 + 4.7) * 10, (7 + 6) * 10, (6.7 + 3.7) * 10].map(Math.round)).toEqual([114, 130, 104]);
+    expect(slip('₹ 1,14,00,000')).toContain('Forgot the payment');
+    expect(slip('₹ 1,30,00,000')).toContain('Forgot the premium');
+    expect(slip('₹ 1,04,00,000')).toContain('side of the seller');
+  });
 });

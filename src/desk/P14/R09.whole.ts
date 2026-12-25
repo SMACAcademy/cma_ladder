@@ -8,7 +8,7 @@ import { BANKS, CRORE, FIRMS, bps, crores, firm } from './R08.kit';
 import { amount, grab, near, patient, plainCheck } from './V01.kit';
 import { agrees, inr, num, step, unitsFor } from './kit';
 
-const NEEDS = ['to build up stocks before the season', 'to bridge the time until a large customer pays', 'to pay for machines before a term loan is ready', 'to buy raw material after the harvest'] as const;
+const NEEDS = ['to cover its costs before the busy season', 'to bridge the time until a large customer pays', 'to pay for new equipment before a term loan is ready', 'to pay for repairs that are planned for that time'] as const;
 const p2 = (bp: number) => toDecimals(bp / 100, 2);
 const TICK = tickWorth(CRORE, 3);
 

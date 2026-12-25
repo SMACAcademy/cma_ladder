@@ -35,8 +35,6 @@ describe('R08 topic pack', () => {
     expect(1.6 - 0.5 - (9.2 - 8.6)).toBeCloseTo(0.5, 9);
     expect(0.8 - (8.9 - 8.4)).toBeCloseTo(0.3, 9);
     expect(3 * 0.2 - 10 * 0.7).toBeCloseTo(-6.4, 9);
-    expect(2.4 / 0.6).toBeCloseTo(4, 9);
-    expect(3 * 0.6).toBeCloseTo(1.8, 9);
     // The advice scenes: a premium that rises by a third, and a protected bond with a rest of 0.7%.
     expect(80 / 60).toBeCloseTo(1.33, 2);
     expect(9.6 - 1.9 - 7).toBeCloseTo(0.7, 9);
@@ -47,5 +45,21 @@ describe('R08 topic pack', () => {
     const drawings = pack.lesson.flatMap((b) => (b.type === 'diagram' ? [b.svg] : []));
     expect(drawings.length).toBe(2);
     for (const svg of drawings) expect(clashes(svg)).toEqual([]);
+  });
+
+  it('a swap between two payment dates agrees with a hand working', () => {
+    const [near, far] = [0.9827, 0.9453];
+    const fixed = 4 * near + 104 * far;
+    expect(fixed).toBeCloseTo(102.242, 4);
+    expect(103.8 * near - fixed).toBeCloseTo(-0.24, 2);
+    expect(100 - fixed).toBeCloseTo(-2.24, 2);
+    expect(100 * near - fixed).toBeCloseTo(-3.97, 2);
+    // Yearly rates of about 7% and 7.5%, in a normal range.
+    expect([-Math.log(near) / 0.25, -Math.log(far) / 0.75].map((x) => Math.round(x * 1000))).toEqual([70, 75]);
+  });
+
+  it('the lesson names what followed the old reference rates, and the Indian rules on protection', () => {
+    const text = JSON.stringify(pack.lesson);
+    for (const x of ['MIBOR', 'SORR', 'SOFR', 'MIFOR, ended on 30 June 2023', 'since 25 June 2026', 'Individuals may not buy']) expect(text).toContain(x);
   });
 });
