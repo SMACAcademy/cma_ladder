@@ -19,10 +19,12 @@ export default defineConfig({
   // `next dev` compiles routes on first request; many parallel browsers at a cold start time out.
   // Three for the static run: with six or more browsers, page loads on the owner's PC hang for 30 s at a time.
   workers: process.env.CI ? 2 : STATIC ? 3 : 4,
-  expect: { timeout: 10_000 },
+  // The owner's PC freezes every program for 10 to 20 seconds now and then (measured on 25 December 2026: a
+  // process that only watched the clock stood still too), so the static run waits longer than such a pause.
+  expect: { timeout: STATIC ? 40_000 : 10_000 },
   // The static run follows the dev run in `check:full`; under that load a first page load once took
-  // over the whole 30 s test budget. There each navigation gets its own 30 s and a test 60 s.
-  ...(STATIC ? { timeout: 60_000 } : {}),
+  // over the whole 30 s test budget. There each navigation gets its own 40 s and a test 120 s.
+  ...(STATIC ? { timeout: 120_000 } : {}),
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
   // In CI the HTML report (with traces) is what gets uploaded when a run fails.
@@ -30,7 +32,7 @@ export default defineConfig({
   use: {
     baseURL: BASE_URL,
     trace: 'on-first-retry',
-    ...(STATIC ? { navigationTimeout: 30_000 } : {}),
+    ...(STATIC ? { navigationTimeout: 40_000 } : {}),
   },
   projects: [
     { name: 'phone', use: { ...devices['Pixel 7'] } },

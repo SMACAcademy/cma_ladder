@@ -13,8 +13,9 @@ export default defineConfig({
   testDir: 'tests/e2e-pages',
   fullyParallel: true,
   workers: 2,
-  timeout: 60_000,
-  expect: { timeout: 10_000 },
+  // Longer than the pauses of the owner's PC: see playwright.config.ts.
+  timeout: 120_000,
+  expect: { timeout: 40_000 },
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['github'], ['html', { open: 'never', outputFolder: 'playwright-report-pages' }]] : 'list',
