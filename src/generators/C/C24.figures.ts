@@ -858,7 +858,8 @@ const replaceMachine = computedTextTemplate({
     const saving = 1000 * Math.round((((price - scrap) / years) * (0.75 + 0.5 * rng.next())) / 1000);
     const cost = 1000 * rng.int(150, 320);
     const net = years * saving - (price - scrap);
-    if (book <= scrap || Math.abs(net) < 5000) return null;
+    // No machine runs for next to nothing.
+    if (book <= scrap || Math.abs(net) < 5000 || cost - saving < 20_000) return null;
     const options = signedErrors(rng, net, [
       err(net - (book - scrap), 'Charged the loss on the old machine to the new one.', 'The book value is money already spent. It is lost whichever machine is used.', true),
       err(net - scrap, 'Left out the sum received for the old machine.', 'It is received only if the machine is replaced.'),

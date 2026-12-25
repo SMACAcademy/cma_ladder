@@ -343,6 +343,7 @@ export const mcqNetProfitEffectTemplate: Template<McqQuestion> = {
       { text: effect(cost - full - repairs), mistake: 'Charged a full year’s depreciation.', why: `The machine was in use for only ${monthsText(m)}.` },
       { text: effect(-net), mistake: 'Got the direction of the net error the wrong way round.', why: 'Charging the machine to profit lowers profit by more than capitalising the repairs raises it, so profit is understated overall.' },
     ];
+    if (new Set(errors.map((e) => e.text).filter((text) => text !== correct)).size < 3) return null;
     const { options, answer, errors: optionErrors } = pickMcq(rng, correct, errors);
     const date = firstOf(y, i);
     return {
