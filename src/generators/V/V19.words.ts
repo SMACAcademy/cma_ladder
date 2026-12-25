@@ -107,7 +107,7 @@ const FAILS: Fact[] = [
   fact('The lasting growth should not lie above the long-run growth of the economy.', 'The lasting growth should be the average of the last three years.', 'Otherwise the firm would outgrow the economy.'),
   fact('A price far above the value by the model can mean that the market expects more growth.', 'A price far above the value by the model proves that the market is wrong.', 'The input may be too low as well.'),
   fact('A holder of a few shares cannot force a dividend, so the model suits small holdings well.', 'A buyer of the whole company should look at the present dividend alone.', 'Who controls the firm can change the payout, and looks at its cash.'),
-  fact('The required return and the growth should both include inflation, or both leave it out.', 'The required return should include inflation, and the growth should leave it out.', 'Otherwise the value comes out too low.'),
+  fact('The required return and the growth should both include inflation, or both leave it out.', 'The required return should include inflation, and the growth should leave it out.', 'With inflation in the required return alone, the value comes out too low.'),
   fact('If the dividend is paid from loans, its growth cannot be taken as lasting.', 'If the dividend is paid from loans, its growth is as safe as any other.', 'Debt rises until the lenders stop it.'),
   fact('The value for k − g of 2% is twice that for k − g of 4%, with the same next dividend.', 'The value hardly depends on k − g, as long as the next dividend is the same.', 'Dividing by half as much gives twice as much.'),
 ];

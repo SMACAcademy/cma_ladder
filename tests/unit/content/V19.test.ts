@@ -118,4 +118,16 @@ describe('V19 valuing shares by dividends: templates', () => {
     expect(below).toBeGreaterThan(50);
     expect(below).toBeLessThan(150);
   });
+
+  it('the middle stage stands still in some questions and falls year by year in others, always above the lasting rate', () => {
+    const falls = Array.from({ length: 200 }, (_, i) => {
+      const q = build<McqQuestion>(templates, 'V19.value-in-three-stages', i + 1);
+      const [a, b, c, d] = q.prompt.tables![0]!.rows.map((r) => n(r[1])) as [number, number, number, number];
+      const [slow, k] = pc(q) as [number, number];
+      expect(a === b && b > c && c >= d && d > slow && slow < k, q.id).toBe(true);
+      return c > d;
+    }).filter(Boolean).length;
+    expect(falls).toBeGreaterThan(60);
+    expect(falls).toBeLessThan(140);
+  });
 });

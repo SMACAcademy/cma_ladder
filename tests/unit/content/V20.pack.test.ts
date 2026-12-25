@@ -21,6 +21,7 @@ describe('V20 topic pack', () => {
     expect(ON_CARDS.cheaper).toBeCloseTo(20, 9);
     expect(ON_CARDS.book).toBeCloseTo(1.5, 9);
     expect(ON_CARDS.rights).toBe(240);
+    expect([900 / 5, 36 / 0.15, (180 + 240) / 2, 36 / 180]).toEqual([180, 240, 210, 0.2]);
     expect(532 * 0.6 + 275 * 0.25 + 352 * 0.15).toBeCloseTo(440.75, 9);
     expect((900 + 180) / 4).toBe(270);
     expect(90 + 25 - 70 - (85 - 15) + 60).toBe(35);

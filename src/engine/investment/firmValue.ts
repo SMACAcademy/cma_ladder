@@ -39,3 +39,16 @@ export const weightedMean = (values: readonly number[], weights: readonly number
 export const priceAfterRights = (price: number, held: number, fresh: number, issue: number): number => (price * held + issue * fresh) / (held + fresh);
 /** Issue price that leads to a wanted price after the issue. */
 export const issuePriceFor = (price: number, held: number, fresh: number, after: number): number => (after * (held + fresh) - price * held) / fresh;
+
+export interface Holdings { assets: number; gain?: number; owed: number; preference?: number }
+/** Assets at current value less debts and preference capital, for each equity share. */
+export const netAssetValue = (h: Holdings, shares: number): number => (h.assets + (h.gain ?? 0) - h.owed - (h.preference ?? 0)) / shares;
+/** Net asset value of a share on which `paid` has been paid: this amount and an equal part, for all shares, of the surplus over paid-up capital. */
+export function partlyPaidValue(worth: number, classes: readonly { count: number; paid: number }[], paid: number): number {
+  const capital = total(classes.map((c) => c.count * c.paid));
+  return paid + (worth - capital) / total(classes.map((c) => c.count));
+}
+/** Price at which earnings (or a level dividend) for a share bring just the normal rate. */
+export const yieldValue = (forEachShare: number, normal: number): number => forEachShare / (normal / 100);
+/** Plain average of net asset value and yield value, often called the fair value of a share. */
+export const averageOfTwoValues = (netAsset: number, byYield: number): number => (netAsset + byYield) / 2;

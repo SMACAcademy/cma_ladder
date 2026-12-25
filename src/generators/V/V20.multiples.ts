@@ -109,7 +109,7 @@ const forGrowth = computedTextTemplate({
       tables: [{ head: ['Company', 'Price (₹)', 'Earnings per share (₹)', 'Expected growth'], rows: rows.map((r) => [r.firm, cell(r.price), String(r.eps), `${r.growth}%`]) }],
       hints: ['First find the price-earnings ratio of each share.'],
       working: rows.map((r, i) => ({ title: r.firm, text: `${cell(r.price)} ÷ ${r.eps} = ${r.m}; ${r.m} ÷ ${r.growth} = ${dec(at(peg, i), 2)}` })),
-      explanation: 'A low PEG ratio says that little is paid for each point of growth. It leaves out risk, payout and how long the growth lasts, so it is a first sieve and no valuation.',
+      explanation: 'A low PEG ratio says that little is paid for each point of growth. So the lowest one is often read as the share priced lowest for its growth, and a ratio below 1 as a sign of a low price. But it leaves out risk, payout and how long the growth lasts, so it is a first sieve and no valuation.',
       correct: right,
       errors: [
         err(byRatio, 'Looked for the lowest price-earnings ratio.', `Its PEG ratio is ${dec(at(peg, show(byRatio)), 2)}, as its earnings grow slowly.`, first === 0 ? true : undefined),

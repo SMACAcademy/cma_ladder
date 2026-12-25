@@ -36,6 +36,8 @@ const TERMS: [string, string][] = [
   ['PEG ratio', 'Price-earnings ratio divided by the growth in per cent'],
   ['Price to book value', 'Price divided by net assets for each share'],
   ['Price to sales', 'Price divided by sales for each share'],
+  ['Yield value of a share', 'Earnings for each share divided by the normal rate'],
+  ['Net asset value of a share', 'Assets less debts and preference capital, for each equity share'],
   ['Comparable firms', 'Companies of like trade, growth and risk'],
   ['Price without the right', 'Theoretical price once the new shares have been issued'],
   ['Value of a right', 'Fall of an old share’s price when the right leaves it'],
@@ -53,7 +55,7 @@ const DRIVERS: Fact[] = [
   fact('A ratio on expected earnings is lower than one on past earnings, if profit is growing.', 'A ratio on expected earnings is higher than one on past earnings, if profit is growing.', 'The same price is divided by a larger figure.'),
   fact('A company that sells more on credit can show a higher profit and a lower free cash flow.', 'A company that sells more on credit shows a higher profit and a higher free cash flow.', 'Debtors tie up cash until they pay.'),
   fact('Book value says little about a firm whose worth lies in its people and its brand.', 'Book value shows the full worth of a firm’s people and brand.', 'Most of what they are worth is not in the books.'),
-  fact('A low PEG ratio does not prove that a share is priced below its value.', 'The share with the lowest PEG ratio is the one priced lowest against its value.', 'The ratio leaves out risk, payout and the length of growth.'),
+  fact('A low PEG ratio does not prove that a share is priced below its value.', 'The share with the lowest PEG ratio is the one priced lowest against its value.', 'A low one is often read as a sign of a low price. But the ratio leaves out risk, payout and the length of growth.'),
 ];
 
 const FLOWS: Fact[] = [

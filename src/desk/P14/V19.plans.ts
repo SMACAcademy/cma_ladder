@@ -68,7 +68,7 @@ function build(rng: Rng): DeskSheet | null {
             ? '**The choice is right, the reasoning is not.** Growth alone proves nothing. A company can always grow faster by paying less.'
             : `**No.** Plan C grows fastest, by ${cr(gc)}% a year, and still its share is worth ${inr(diff)} less than under plan B.`,
           `What counts is the return on kept money against the ${k}% that holders require. Plan B earns ${rb}% on it. Plan C earns ${rc}%, ${rc > k ? 'still more than' : 'less than'} ${k}%. Set apart, the further ${more - b}% of profit that plan C keeps earns only ${cr(extra, 1)}%${rc > k ? ', as the average hides' : ''}.`,
-          best === 'C' ? `Plan C wins here since the growth on a larger base of kept money makes up for the lower dividend. The lead is ${inr(diff)}.` : 'Holders would do better to receive this part and put it to work elsewhere.',
+          best === 'C' ? `Plan C still wins here. Its earnings grow faster, so in later years more profit is put to work at ${rc}%, and this outweighs the lower dividend. The lead is ${inr(diff)}.` : 'Holders would do better to receive this part and put it to work elsewhere.',
         ].join('\n'),
       },
       {

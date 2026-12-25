@@ -19,8 +19,8 @@ const NOTES: readonly Note[] = [
   { say: 'one customer takes 48% of its sales', read: 'If this customer leaves, almost half of the sales are gone. No ratio shows this.' },
   { say: 'the main owners have pledged 70% of their shares for private loans', read: 'If the price falls, lenders may sell these shares. Then price and control can change quickly.' },
   { say: 'cash from operations was above profit in each of the last five years', read: 'The profit is backed by cash. This speaks for its quality.' },
-  { say: 'it has met or beaten the targets that it announced in five of six years', read: 'The managers have kept their word, so their plan deserves more trust. It is still a plan.' },
-  { say: 'it has just lengthened the life of its machines in the accounts from 10 to 15 years', read: 'This lowers depreciation and lifts profit without any better work. Both firms must be put on the same life first.' },
+  { say: 'the managers have met or beaten their announced targets in five of six years', read: 'They have mostly kept their word, so their plan deserves more trust. It is still a plan.' },
+  { say: 'the life of the machines in the accounts has just been lengthened from 10 to 15 years', read: 'This lowers depreciation and lifts profit without any better work. Both firms must be put on the same life first.' },
 ];
 
 function build(rng: Rng): DeskSheet | null {

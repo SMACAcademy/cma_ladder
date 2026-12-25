@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  equityFromFirm, firmFromEquity, flowToEquity, flowToFirm, issuePriceFor, justifiedBookMultiple, justifiedEarningsMultiple, justifiedSalesMultiple, lastingValue, presentWorth, priceAfterRights, valueByDrivers, weightedMean,
+  averageOfTwoValues, equityFromFirm, firmFromEquity, flowToEquity, flowToFirm, issuePriceFor, justifiedBookMultiple, justifiedEarningsMultiple, justifiedSalesMultiple, lastingValue, netAssetValue, partlyPaidValue, presentWorth, priceAfterRights, valueByDrivers, weightedMean, yieldValue,
 } from '@/engine/investment/firmValue';
 
 describe('free cash flow', () => {
@@ -53,5 +53,20 @@ describe('rights and bonus issues', () => {
     expect(5 * after - 150).toBe(800);
     expect(issuePriceFor(200, 4, 1, 190)).toBe(150);
     expect(priceAfterRights(300, 2, 1, 0)).toBe(200);
+  });
+});
+
+describe('net assets, yield and their average', () => {
+  it('net assets after all who come first', () => {
+    expect(netAssetValue({ assets: 1500, gain: 100, owed: 600, preference: 100 }, 5)).toBe(180);
+    expect(netAssetValue({ assets: 1500, owed: 600 }, 5)).toBe(180);
+    expect(yieldValue(36, 15)).toBeCloseTo(240, 9);
+    expect(averageOfTwoValues(180, 240)).toBe(210);
+  });
+  it('partly paid shares: all values add up to the net assets, and differ by what is unpaid', () => {
+    const classes = [{ count: 20, paid: 10 }, { count: 30, paid: 5 }, { count: 10, paid: 2.5 }];
+    const [a, b, c] = classes.map((x) => partlyPaidValue(975, classes, x.paid)) as [number, number, number];
+    expect([a, b, c]).toEqual([20, 15, 12.5]);
+    expect(20 * a + 30 * b + 10 * c).toBe(975);
   });
 });

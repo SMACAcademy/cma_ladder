@@ -58,7 +58,7 @@ const checks: WrittenQuestion[] = [
     explanation: `At ${toDecimals(CHAIN.price / EPS, 1)} times the expected earnings, estimate and price are equal. The whole gap rests on 1.6 points of the multiple. An analyst has to defend these points, and not only name them.`,
     choices: [
       ['16.0', 'Gave the multiple of the estimate.', 'At 16 there is still a gap between estimate and price.', 'key'],
-      ['17.8', 'Divided the estimate by last year’s earnings.', 'Set the price against the earnings that are expected.'],
+      ['17.6', 'Divided the estimate by last year’s earnings.', 'Set the price against the earnings that are expected.'],
       ['12.8', 'Took the same share off twice.', 'The price is 10% below the estimate, so the multiple may be 10% lower: 16 × 0.9.'],
       '14.4',
     ],

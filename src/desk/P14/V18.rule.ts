@@ -7,7 +7,7 @@ import { agrees, inr, num, step, unitsFor } from './kit';
 const CASTS = [
   { seller: 'A website', rule: 'Buy when the 10-day average crosses above the 30-day average, and sell when it falls below', firm: 'Vasundhara Seeds Ltd', flaw: 'It says that the pair of 10 and 30 days was the best of 300 pairs tried on these same prices.', kind: 'The pair was picked as the best of 300 on the same prices. Some pairs win by chance. The rule must be tried on other years and other shares.' },
   { seller: 'A newsletter', rule: 'Buy when the strength index falls below 30, and sell when it rises above 70', firm: 'Meenakshi Silks Ltd', flaw: 'It shows this share, “one of our best examples”, and does not name the others.', kind: 'The share was chosen because the rule did well on it. All shares on which the rule was tried have to be shown.' },
-  { seller: 'A training firm', rule: 'Buy when the price breaks above its highest close of 20 days, and sell when it breaks below its lowest close of 10 days', firm: 'Arunima Lamps Ltd', flaw: 'It worked out all trades at the lowest price of the day of each purchase.', kind: 'Whether a day brings a break is known only at its close. Nobody could have bought at the lowest price of that day, so the real gains are smaller.' },
+  { seller: 'A training firm', rule: 'Buy when the price breaks above its highest close of 20 days, and sell when it breaks below its lowest close of 10 days', firm: 'Arunima Lamps Ltd', flaw: 'For each purchase, it took the lowest price of that day.', kind: 'Whether a day brings a break is known only at its close. Nobody could have bought at the lowest price of that day, so the real gains are smaller.' },
   { seller: 'A broker', rule: 'Buy when the price closes above its 50-day average, and sell when it closes below', firm: 'Nilgiri Coffee Ltd', flaw: 'It tested the rule only on companies that are still listed today, and shows this one.', kind: 'Companies that failed are missing from the test. The rule would have bought some of them, with heavy losses.' },
 ] as const;
 
@@ -69,8 +69,8 @@ function build(rng: Rng): DeskSheet | null {
           '**(e) Balanced view**',
           better
             ? 'On these prices, the rule beat holding even after costs. This is worth a real test, but it is no proof. The way in which the example was found makes a lucky result likely.'
-            : `The seller’s own figures speak against the rule: ${net > 0 ? 'after costs it brought less than doing nothing' : 'after costs it lost money, while holding brought a gain'}.`,
-          'Tests in large, liquid markets have mostly found little or no gain from simple rules after costs. That does not rule out that some rule works somewhere. But whoever sells it has to show it, with all shares, all costs and fresh prices. And one may ask why a rule that truly wins is for sale.',
+            : `The seller’s own figures speak against the rule: ${net > 0 ? 'after costs it brought less than simply holding the shares' : 'after costs it lost money, while holding brought a gain'}.`,
+          'Many studies report gains for simple rules. In large, liquid markets, little or nothing is left of them in strict tests, after costs. That does not rule out that some rule works somewhere. But whoever sells it has to show it, with all shares, all costs and fresh prices. And one may ask why a rule that truly wins is for sale.',
         ].join('\n'),
       },
     ],

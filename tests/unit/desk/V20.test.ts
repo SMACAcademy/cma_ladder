@@ -64,6 +64,24 @@ describe('worked by hand from the printed figures', () => {
     expect(seen.size).toBe(2);
   });
 
+  it('settlement: the average lies between two values that part on both sides, and the books show less than the land is worth', () => {
+    const seen = new Set<string>();
+    sweep(unit(5), (s) => {
+      const c = values(s);
+      const n = read(s.prompt.text, /and (\d+) lakh equity/);
+      const now = s.prompt.tables![0]!.rows.reduce((x, r) => x + cell(r[2]!), 0);
+      const first = read(s.prompt.text, /owes ₹ ([\d,]+)/) + read(s.prompt.text, /bank and ₹ ([\d,]+)/) + read(s.prompt.text, /shares of ₹ ([\d,]+) lakh/);
+      expect(c.nav! * n + first).toBe(now);
+      expect(c.fair! - c.nav!).toBe(c.byYield! - c.fair!);
+      const back = (100 * c.eps!) / c.nav!;
+      const normal = Number(/earnings of ([\d.]+)% on/.exec(s.prompt.text)![1]);
+      const word = /This is \*\*(\w+)\*\*/.exec(s.answer[4]!.text)![1]!;
+      expect(word).toBe(back > normal ? 'more' : 'less');
+      seen.add(word);
+    });
+    expect(seen.size).toBe(2);
+  });
+
   it('methods: four companies of four kinds, and every kind occurs', () => {
     const firms = new Set<string>();
     sweep(unit(4), (s) => s.answer.slice(0, 4).forEach((a) => firms.add(/\) ([^:]+):/.exec(a.text)![1]!)));

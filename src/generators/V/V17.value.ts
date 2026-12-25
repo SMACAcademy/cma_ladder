@@ -107,9 +107,9 @@ const estimate = computedTextTemplate({
     const errors = signedErrors(rng, gap, [
       err(p - m * e0, 'Used the earnings of the year that has ended.', `The multiple belongs to the earnings of next year, ${rupees(e1)}.`, true),
       err(p - today * e1, 'Used the multiple at which the share trades today.', `Today’s price has made this multiple. The estimate needs the one that the analyst holds to be fair, ${m}.`),
-      err(p - today * m, 'Multiplied the two multiples.', 'A value is earnings times one multiple.'),
+      err(p - (m * (e0 + e1)) / 2, 'Took the average of the two years’ earnings.', `The multiple belongs to the earnings of next year alone, ${rupees(e1)}.`),
     ], against, WRONG_SIDE);
-    if (Math.abs(gap) < 15 || errors === null) return null;
+    if (Math.abs(gap) < 15 || (m * (e0 + e1)) % 2 !== 0 || errors === null) return null;
     return {
       text: `${c.firm} earned ${rupees(e0)} a share in the year just ended. An analyst expects ${rupees(e1)} for next year and holds a price of ${m} times the coming year’s earnings to be fair for a company of this kind. The share trades at ${rupees(p)}. How does the price stand against the analyst’s estimate?`,
       hints: ['Estimated value = expected earnings per share × fair multiple.'],

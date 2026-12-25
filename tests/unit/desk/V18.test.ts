@@ -28,6 +28,27 @@ describe('worked by hand from the printed figures', () => {
     expect([...seen].sort()).toEqual(['against', 'gain', 'loss', 'with']);
   });
 
+  it('ten days: the low named in (a) comes before the crossing, ties and later lows included', () => {
+    const seen = new Set<string>();
+    sweep(unit(1), (s) => {
+      const p = col(s, 1);
+      const day = values(s).day!;
+      const text = s.answer[1]!.text;
+      const [, low, days] = /lowest close up to then was ₹ ([\d,]+), on days? ([\d, and]+)\. When/.exec(text)!;
+      const before = p.slice(0, day - 1);
+      const least = Math.min(...before);
+      expect(Number(low)).toBe(least);
+      expect(days!.match(/\d+/g)!.map(Number)).toEqual(before.flatMap((x, i) => (x === least ? [i + 1] : [])));
+      expect(p[day - 1]!).toBeGreaterThan(least);
+      expect(Number(/stands ₹ ([\d,]+) higher/.exec(text)![1])).toBe(p[day - 1]! - least);
+      const later = Math.min(...p.slice(day));
+      expect(text.includes('misled')).toBe(later < least);
+      if (later < least) expect(text).toContain(`on day ${p.lastIndexOf(later) + 1}, the share closes at ₹ ${later}, below`);
+      seen.add(days!.includes('and') ? 'tie' : 'one').add(later < least ? 'misled' : 'held');
+    }, 1000);
+    expect([...seen].sort()).toEqual(['held', 'misled', 'one', 'tie']);
+  });
+
   it('the rule for sale: it may win, lose or lag behind holding', () => {
     const seen = new Set<string>();
     sweep(unit(2), (s) => {

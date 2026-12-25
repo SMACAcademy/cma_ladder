@@ -101,11 +101,13 @@ const threeStages = figureTemplate({
   build(rng) {
     const c = pickListed(rng);
     const k = rng.pick(REQUIRED);
-    const fast = rng.pick([18, 20, 24]);
-    const middle = rng.pick([10, 12, 14]);
-    const slow = rng.pick([5, 6]);
+    // In the middle, growth stands still for two years, or falls evenly towards the lasting rate.
+    const falls = rng.bool();
+    const [fast, third, fourth, slow] = falls
+      ? rng.pick([[20, 15, 10, 5], [18, 14, 10, 6], [24, 18, 12, 6], [21, 16, 11, 6], [17, 13, 9, 5]] as const)
+      : ((m: number) => [rng.pick([18, 20, 24]), m, m, rng.pick([5, 6])] as const)(rng.pick([10, 12, 14]));
     const d = rng.int(4, 15);
-    const rates = [fast, fast, middle, middle];
+    const rates = [fast, fast, third, fourth];
     const f = factorsOf(k, 4);
     const s = staged(d, rates, slow, k, f, to2);
     const short = staged(d, [fast, fast], slow, k, f, to2);
@@ -124,7 +126,7 @@ const threeStages = figureTemplate({
       explanation: `A stage in the middle avoids a jump from ${fast}% to ${slow}%. Real companies slow down step by step, as rivals come in and markets fill up.`,
       answer: s.value,
       errors: keyed(rng, [
-        err(short.value, 'Left out the middle stage.', `Years 3 and 4 still bring growth of ${middle}%.`),
+        err(short.value, 'Left out the middle stage.', falls ? `Years 3 and 4 still bring growth of ${third}% and ${fourth}%.` : `Years 3 and 4 still bring growth of ${third}%.`),
         err(s.presentDividends + s.later * at(factorsOf(k, 5), 4), 'Brought the later price back over five years.', 'It is the price at the end of year 4.'),
         err(s.presentLater, 'Left out the dividends of the four years.', 'The holder of today receives them.'),
         err(s.presentDividends + (at(s.dividends, 3) / ((k - slow) / 100)) * at(f, 3), 'Used the dividend of year 4 for the later price.', 'It has just been paid then. The next one is that of year 5.'),

@@ -39,12 +39,21 @@ function build(rng: Rng): DeskSheet | null {
   const result = LOT * (last - entry) - costs;
   const signs = gaps.map((g) => Math.sign(tidy(g)));
   if (day < 7 || day > 9 || signs.includes(0) || signs.slice(1).filter((x, i) => x !== at(signs, i)).length !== 1 || Math.abs(exact % 1 - 0.5) < 0.05 || rises < 10 || falls < 10 || Math.abs(rises - falls) < 2) return null;
-  if (p.slice(1).some((x, i) => x === at(p, i)) || last === entry || Math.abs(result) < 60 || obv === start || obv < 10_000) return null;
-  const low = Math.min(...p);
-  const lowDay = p.indexOf(low) + 1;
+  // Days 7 to 10 close at four different prices, so that a slip in the day of the crossing shows in the trade.
+  if (new Set(p.slice(6)).size < 4 || p.slice(1).some((x, i) => x === at(p, i)) || last === entry || Math.abs(result) < 60 || obv === start || obv < 10_000) return null;
+  // Only the closes known on the day of the crossing: a lower one may come later.
+  const low = Math.min(...p.slice(0, day));
+  const lowDays = p.slice(0, day).flatMap((x, i) => (x === low ? [i + 1] : []));
+  if (at(lowDays, lowDays.length - 1) >= day) return null;
+  const least = Math.min(...p.slice(day));
   const volumeUp = obv > start;
   const priceUp = last > at(p, 0);
   const won = result > 0;
+  /** The trade as it follows from the learner's own day of the crossing. */
+  const fromDay = (o: Readonly<Record<string, number>>): number => {
+    const bought = at(p, Math.min(10, Math.max(1, Math.round(o.day ?? 0))) - 1);
+    return Math.abs(LOT * (last - bought) - near((LOT * (bought + last) * charge) / 100));
+  };
   const mark = (d: number) => `${dec(at(s3, d - 3), 2)}`;
   return {
     prompt: {
@@ -58,7 +67,7 @@ function build(rng: Rng): DeskSheet | null {
       amount('falls', 'Sum of all daily falls', falls, 'Rises less falls must give the change from day 1 to day 10.', (o) => (o.rises ?? 0) - (last - at(p, 0))),
       plainCheck('rsi', 'Relative strength index, nearest whole number', rsi, 'Rises as a share of all moves.', (o) => ((o.rises ?? 0) / ((o.rises ?? 0) + (o.falls ?? 1))) * 100, 0.46),
       plainCheck('obv', 'On-balance volume at the close of day 10, in shares', obv, 'Add or take off the volume of days 2 to 10.'),
-      amount('result', 'Gain or loss on the trade after costs, without its sign', Math.abs(result), 'Costs are paid on the purchase and on the sale.', undefined, 0.002),
+      amount('result', 'Gain or loss on the trade after costs, without its sign', Math.abs(result), 'Costs are paid on the purchase and on the sale.', fromDay, 0.002),
     ],
     answer: [
       {
@@ -68,7 +77,7 @@ function build(rng: Rng): DeskSheet | null {
           rows: s5.map((x, i) => [String(i + 5), String(at(p, i + 4)), dec(at(s3, i + 2), 2), dec(x, 2), at(gaps, i) > 0 ? 'above' : 'below']),
         }],
       },
-      { text: `The short average crosses on **day ${day}** (${mark(day)} against ${dec(at(s5, day - 5), 2)}). Chart readers take this as a sign that a rise has begun. The lowest close was already on day ${lowDay}, at ${inr(low)}. By day ${day}, the share stands ${inr(entry - low)} higher. An average can show a turn only after it has happened.` },
+      { text: `The short average crosses on **day ${day}** (${mark(day)} against ${dec(at(s5, day - 5), 2)}). Chart readers take this as a sign that a rise has begun. The lowest close up to then was ${inr(low)}, on ${lowDays.length > 1 ? `days ${lowDays.slice(0, -1).join(', ')} and ${at(lowDays, lowDays.length - 1)}` : `day ${at(lowDays, 0)}`}. When the signal comes, on day ${day}, the share already stands ${inr(entry - low)} higher. An average can show a turn only after it has happened.${least < low ? ` Here the signal also misled: on day ${p.indexOf(least, day) + 1}, the share closes at ${inr(least)}, below that low.` : ''}` },
       { text: `**(b) Relative strength index**\nChanges: ${p.slice(1).map((x, i) => `${x > at(p, i) ? '+' : '−'}${Math.abs(x - at(p, i))}`).join(', ')}.\nRises: **${inr(rises)}**. Falls: **${inr(falls)}**. Average gain ÷ average loss = (${rises} ÷ 9) ÷ (${falls} ÷ 9) = ${dec(rises / falls, 3)}.\nIndex: 100 − 100 ÷ ${dec(1 + rises / falls, 3)} = **${rsi}**.\n${rsi > 70 ? 'Above 70, chart readers call a share overbought. The rise has been fast. It need not end for that reason.' : rsi < 30 ? 'Below 30, chart readers call a share oversold. The fall has been fast. It need not end for that reason.' : `The figure lies between 30 and 70, so the share is neither overbought nor oversold. ${rsi > 50 ? 'Rises outweigh falls.' : 'Falls outweigh rises.'}`}` },
       {
         text: '**(c) On-balance volume**',
@@ -88,7 +97,7 @@ function build(rng: Rng): DeskSheet | null {
         text: [
           '**(e) What this shows**',
           `**Very little.** One trade can ${won ? 'win' : 'lose'} by chance. A fair test needs a rule that was fixed before, many trades on prices that played no part in finding it, all costs, and a comparison with simply holding the shares.`,
-          'In large, liquid markets, tests of simple rules have mostly found little or no gain after costs. Rules that did win often stopped winning once they were known. There is one stronger finding, momentum: shares that did best over the last year went on doing better for some months on average, with sharp setbacks.',
+          'Many studies, above all of older prices, report gains for simple rules. Stricter tests count all costs and all the rules that were tried, and in large, liquid markets they leave little or nothing of these gains. There is one stronger finding, momentum: shares that did best over the last year went on doing better for some months on average, with sharp setbacks.',
           'So the figures describe what has happened in the market. They are no firm ground for saying what comes next, and the answer names no trade that should be made.',
         ].join('\n'),
       },
@@ -100,7 +109,7 @@ function build(rng: Rng): DeskSheet | null {
       step(1, `On-balance volume of ${num(obv)} shares, compared with the price`),
       step(1, `Result of the trade: a ${won ? 'gain' : 'loss'} of ${inr(Math.abs(result))} after both costs`),
       step(1, 'One trade proves nothing: needs of a fair test'),
-      step(1, 'Evidence: little after costs for simple rules, momentum on average, no certainty'),
+      step(1, 'Evidence: gains in some studies, little left in strict tests after costs; momentum on average; no certainty'),
     ],
     watch: [
       'The average of a day includes the close of that day and drops the oldest price.',

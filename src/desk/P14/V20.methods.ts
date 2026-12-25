@@ -32,7 +32,7 @@ function build(rng: Rng): DeskSheet {
       { text: '**(e) A second method**\nMethods fail in different ways. Cash flows and dividends rest on one’s own forecast, multiples on the mood of the market. If two results lie far apart, one of the inputs deserves a closer look. The two should not simply be averaged.' },
     ],
     guide: [
-      ...four.flatMap((c, i) => [step(0.5, `Company (${letter(i)}), way: ${c.method.charAt(0).toLowerCase()}${c.method.slice(1)}`), step(1, `Company (${letter(i)}), reasons: ${c.look}`)]),
+      ...four.flatMap((c, i) => [step(0.5, `Company (${letter(i)}), way: ${c.method.charAt(0).toLowerCase()}${c.method.slice(1)}`), step(1, `Company (${letter(i)}), reasons, with what goes wrong in another way: ${c.look}`)]),
       step(1, 'Methods fail in different ways, so a gap shows where to look'),
     ],
     watch: [

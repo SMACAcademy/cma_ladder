@@ -25,7 +25,7 @@ const terms = (q: McqQuestion) => {
 
 describe('V20 valuing shares by free cash flow and multiples: templates', () => {
   templateSuite(templates, {
-    atLeast: 27,
+    atLeast: 30,
     concepts: ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8'],
     figures: {
       'V20.free-cash-flow-to-the-firm': (q) => {
@@ -79,6 +79,22 @@ describe('V20 valuing shares by free cash flow and multiples: templates', () => 
         const [r, g, k] = pc(q) as [number, number, number];
         const b = rs(q)[0]!;
         return long((b * r) / 100 - (b * g) / 100, g, k);
+      },
+      'V20.net-assets-for-each-share': (q) => {
+        const owed = pick(q, 'Loans and trade creditors') + pick(q, 'Preference share capital');
+        return (pick(q, 'All assets, as in the books') - owed) / pick(q, 'Equity shares') + pick(q, 'Rise in the value of the land, not in the books') / pick(q, 'Equity shares');
+      },
+      'V20.net-assets-with-shares-partly-paid': (q) => {
+        // The values of all shares together have to make up the net assets, with a gap of the unpaid amount between the two kinds.
+        const [full, part, paid, worth] = [cap(q, /has (\d+) lakh/), cap(q, /and (\d+) lakh/), cap(q, /only ₹ ([\d.]+) has/), cap(q, /worth ₹ ([\d,]+) lakh/)];
+        const v = (worth - full * (10 - paid)) / (full + part);
+        expect(v).toBeGreaterThan(paid);
+        return v;
+      },
+      'V20.average-of-net-assets-and-yield': (q) => {
+        const [own, eps] = rs(q) as [number, number];
+        const y = eps / (pc(q)[0]! / 100);
+        return own + (y - own) / 2;
       },
       'V20.price-to-sales-that-margins-justify': (q) => {
         const [m, p, g, k] = pc(q) as [number, number, number, number];
