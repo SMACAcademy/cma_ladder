@@ -53,7 +53,7 @@ const yearlyRate = figureTemplate({
         { title: 'Chance of the higher price', text: `(${s} × ${g} − ${nos(lo)}) ÷ (${nos(hi)} − ${nos(lo)}) = ${toDecimals(p, 4)}${kind === 'put' ? `. Lower price: ${toDecimals(1 - p, 4)}` : ''}` },
         { title: 'Value', text: `${toDecimals(mine, 4)} × ${pay} ÷ ${g} = ${p2(answer)}` },
       ],
-      explanation: `${p2(answer)}. The ${view}% are a view of the share. They are not used, since shares and a loan copy the ${kind} at the same cost whatever anyone expects.`,
+      explanation: `${p2(answer)}. The ${view}% is only a view of the share. It is not used, since shares and a loan copy the ${kind} at the same cost whatever anyone expects.`,
       answer,
       errors: keyed(rng, [
         err((real * pay) / g, 'Used the chance from the forecast.', 'A forecast does not go with the risk-free rate.'),
