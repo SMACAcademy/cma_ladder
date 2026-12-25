@@ -6,7 +6,7 @@ import { step, unitsFor } from './kit';
 interface Plan { say: string; fits: boolean; why: string }
 const SHARED: Plan[] = [
   { say: 'Our exports pass through a carrier, two banks and customs. Each keeps its own papers, and payment waits until all agree. We want one shared ledger with a smart contract that pays on delivery.', fits: true, why: 'Several parties have no common keeper, and the waiting comes from comparing papers. The report of the delivery must be reliable, as the program believes it.' },
-  { say: 'We and four rival dairies want to record the way of the milk together, so that a bad batch is found within hours. None of us would leave the record to another.', fits: true, why: 'Rivals share a record that none of them can alter alone. Tests of the milk must still be done with care, as a false entry stays false.' },
+  { say: 'We and four rivals want to record the way of our goods from the farm to the shop together, so that a bad batch is found within hours. None of us would leave the record to another.', fits: true, why: 'Rivals share a record that none of them can alter alone. Tests of the goods must still be done with care, as a false entry stays false.' },
   { say: 'We want to issue a bond as tokens, so that interest is paid by program and buyer and seller settle at the same moment.', fits: true, why: 'Payment and delivery happen together, and the register keeps itself. The bond remains a debt under the rules on securities, and its interest still follows the risk of the company.' },
 ];
 const ALONE: Plan[] = [

@@ -23,6 +23,14 @@ describe('R11 topic pack', () => {
     expect([7 + 18, -7 - 18]).toEqual([25, -25]);
   });
 
+  it('states the weights of the drawing right with their date, and they add up', () => {
+    const text = JSON.stringify(pack.lesson);
+    const weights = ['43.38', '29.31', '12.28', '7.59', '7.44'];
+    for (const w of weights) expect(text).toContain(`${w}%`);
+    expect(weights.reduce((s, w) => s + Number(w), 0)).toBeCloseTo(100, 9);
+    expect(text).toContain('fixed on 1 August 2022');
+  });
+
   it('teaches the reference rates in use, and India’s place in the World Bank Group', () => {
     const text = JSON.stringify(pack);
     expect(text).toContain('LIBOR, the old reference rate, has ended');

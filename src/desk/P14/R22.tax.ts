@@ -33,7 +33,7 @@ function build(rng: Rng): DeskSheet | null {
   if (Math.abs(((part * 10) % 1) - 0.5) < 0.03) return null;
   return {
     prompt: {
-      text: `${who} runs ${shop} and deals in virtual digital assets on an Indian exchange. The table shows the deals of the year. The exchange took fees of ${inr(fees)} for them. The shop made a loss of ${inr(shopLoss)}.\n\nThe exchange deducted ${VDA.tdsPct}% tax at source from the price of each asset given up, also in the exchange of coins.\n\n(a) Find the taxable income from the virtual digital assets.\n(b) Find the tax with cess.\n(c) How much was deducted at source, and how much is still to be paid with the return?\n(d) What is really left of the deals after fees and tax? Which part of the real profit goes in tax?\n(e) Name three things that ${who} would have liked to deduct but may not.`,
+      text: `${who} runs ${shop} and deals in virtual digital assets on an Indian exchange. The table shows the deals of the year. For selling, the exchange took fees of ${inr(fees)}. The business itself made a loss of ${inr(shopLoss)}.\n\nThe exchange deducted ${VDA.tdsPct}% tax at source from the price of each asset given up, also in the exchange of coins.\n\n(a) Find the taxable income from the virtual digital assets.\n(b) Find the tax with cess.\n(c) How much was deducted at source, and how much is still to be paid with the return?\n(d) What is really left of the deals after fees and tax? Which part of the real profit goes in tax?\n(e) Name three things that ${who} would have liked to deduct but may not.`,
       tables: [table(['Asset given up', 'Bought for', 'What came in', 'Its worth'], [
         ['Coin A', inr(cost[0]), 'Rupees', inr(sales[0])],
         ['Art token', inr(cost[1]), 'Rupees', inr(sales[1])],
@@ -49,11 +49,11 @@ function build(rng: Rng): DeskSheet | null {
       plainCheck('left', 'Left after fees and tax (₹)', left, 'Here the loss and the fees count, as they were really borne.', (o) => tidy(real - (o.tax ?? 0))),
     ],
     answer: [
-      { text: `**(a) Taxable income**\n- Coin A: ${num(sales[0])} - ${num(cost[0])} = ${inr(up)}\n- Art token: loss of ${inr(loss)}, which counts as nothing\n- Coin B, exchanged for coin C: ${num(sales[2])} - ${num(cost[2])} = ${inr(swap)}. An exchange is a transfer, although no rupees came in.\n- Together: **${inr(income)}**` },
+      { text: `**(a) Taxable income**\n- Coin A: ${num(sales[0])} − ${num(cost[0])} = ${inr(up)}\n- Art token: loss of ${inr(loss)}, which counts as nothing\n- Coin B, exchanged for coin C: ${num(sales[2])} − ${num(cost[2])} = ${inr(swap)}. An exchange is a transfer, although no rupees came in.\n- Together: **${inr(income)}**` },
       { text: `**(b) Tax**\n\n${num(income)} × ${VDA.ratePct}% = ${inr((income * VDA.ratePct) / 100)}, with cess × 1.04 = **${inr(tax)}**` },
-      { text: `**(c) Deducted and still to pay**\n- Deducted: (${num(sales[0])} + ${num(sales[1])} + ${num(sales[2])}) × ${VDA.tdsPct}% = **${inr(tds)}**\n- Still to pay: ${num(tax)} - ${num(tds)} = **${inr(balance)}**` },
-      { text: `**(d) What is really left**\n- Real profit: ${num(up)} + ${num(swap)} - ${num(loss)} - ${num(fees)} = ${inr(real)}\n- After tax: ${num(real)} - ${num(tax)} = **${inr(left)}**\n- Part of the real profit that goes in tax: ${num(tax)} ÷ ${num(real)} = ${toDecimals(part, 1)}%` },
-      { text: `**(e) Not deducted**\n- The loss of ${inr(loss)} on the art token. It cannot be set off against the other gains or carried forward.\n- The fees of ${inr(fees)}, as only the cost of the assets counts.\n- The loss of ${inr(shopLoss)} of the shop, as no loss is set off against this income.` },
+      { text: `**(c) Deducted and still to pay**\n- Deducted: (${num(sales[0])} + ${num(sales[1])} + ${num(sales[2])}) × ${VDA.tdsPct}% = **${inr(tds)}**\n- Still to pay: ${num(tax)} − ${num(tds)} = **${inr(balance)}**` },
+      { text: `**(d) What is really left**\n- Real profit: ${num(up)} + ${num(swap)} − ${num(loss)} − ${num(fees)} = ${inr(real)}\n- After tax: ${num(real)} − ${num(tax)} = **${inr(left)}**\n- Part of the real profit that goes in tax: ${num(tax)} ÷ ${num(real)} = ${toDecimals(part, 1)}%` },
+      { text: `**(e) Not deducted**\n- The loss of ${inr(loss)} on the art token. It cannot be set off against the other gains or carried forward.\n- The fees of ${inr(fees)} for selling, as only the cost of the assets counts.\n- The loss of ${inr(shopLoss)} of the business, as no loss is set off against this income.` },
     ],
     guide: [
       step(1, `Gain on coin A of ${inr(up)}, nothing for the art token`),
@@ -62,7 +62,7 @@ function build(rng: Rng): DeskSheet | null {
       step(1, `Deducted on all three amounts: ${inr(tds)}`),
       step(1, `Balance of ${inr(balance)}`),
       step(1, `${inr(left)} left, with loss and fees taken off, and the part of ${toDecimals(part, 1)}%`),
-      step(1, 'Loss on the token, fees, and loss of the shop named'),
+      step(1, 'Loss on the token, fees, and loss of the business named'),
     ],
     watch: [
       'The tax at source is on the price, the final tax on the gain.',

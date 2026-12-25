@@ -8,6 +8,9 @@ import { near, patient } from '../P16/K16.kit';
 import { FIRMS, hundredths, rateCheck, two, typed } from './R12.kit';
 import { agrees, inr, num, step, unitsFor } from './kit';
 
+/** Shares in lakh: 136 or 136.4. */
+const tenths = (x: number): string => (Number.isInteger(tidy(x)) ? num(tidy(x)) : toDecimals(x, 1));
+
 function build(rng: Rng): DeskSheet | null {
   const firm = rng.pick(FIRMS);
   const c = rng.pick([2, 4, 5]);
@@ -40,7 +43,7 @@ function build(rng: Rng): DeskSheet | null {
     prompt: {
       text: `${firm.name} needs $ ${tidy(net)} million net for ${firm.plan} and wants to sell global depository receipts on new shares. One receipt stands for ${each} shares. The share trades at ${inr(share)} and is sold ${off}% below this price. Issue costs are ${c}% of the money raised. A dollar costs ₹ ${spot}.\n\nThe next dividend will be ${inr(dividend)} a share, and dividends are expected to grow by ${g}% a year. The company has ${num(old)} lakh shares, of which foreigners hold ${held}%. In its industry they may hold up to ${cap}%.\n\n(a) Find the price of one receipt, the sum to be raised and the number of receipts.\n(b) What does this equity cost the company in percent a year?\n(c) Which part of the company do foreigners hold after the issue? Is the issue possible in this size?\n(d) At home the shares could be sold 3% below the market, with costs of 2%. Compare, and give one reason for each way.`,
     },
-    conventions: ['Holders of receipts count as foreigners. Numbers are in lakh: 2.5 million is 25 lakh.'],
+    conventions: ['Holders of receipts count as foreigners. Take it that both prices are allowed by the rules on issues. Numbers are in lakh: 2.5 million is 25 lakh.'],
     checkpoints: [
       plainCheck('price', 'Price of one receipt (in US cents)', tidy(price * 100), 'Price of a share for the issue, times the shares in a receipt, divided by the rate.'),
       plainCheck('receipts', 'Receipts to be sold (lakh)', receipts, 'First divide the need by the part that is left after costs.', (o) => near((((net * 100) / (100 - c)) * 1000) / (o.price ?? 1)), 0),
@@ -51,7 +54,7 @@ function build(rng: Rng): DeskSheet | null {
     answer: [
       { text: `**(a) Price and number**\n- Price of a receipt: ${num(share)} × ${100 - off}% × ${each} ÷ ${spot} = **$ ${two(price)}**, or ${num(tidy(price * 100))} cents\n- To be raised: ${tidy(net)} ÷ ${tidy(1 - c / 100)} = **$ ${two(x.gross)} million**\n- Receipts: ${two(x.gross)} million ÷ ${two(price)} = **${num(receipts)} lakh**, with ${num(receipts)} × ${each} = **${num(fresh)} lakh** new shares` },
       { text: `**(b) Cost of equity**\n\nThe company keeps ${num(share)} × ${100 - off}% × ${100 - c}% = ₹ ${two(issue * (1 - c / 100))} for a share.\n\n${dividend} ÷ ${two(issue * (1 - c / 100))} + ${g}% = ${typed(cost)}` },
-      { text: `**(c) Foreign holding**\n\n(${num((old * held) / 100)} + ${num(fresh)}) ÷ (${num(old)} + ${num(fresh)}) = ${typed(part)}. The limit is ${cap}%, so the issue is **${over ? 'not possible in this size' : 'possible'}**. ${over ? (most > 0 ? `At most ${num(most)} lakh receipts would fit. The rest of the money has to come from India or from a loan.` : 'No room is left at all.') : `${toDecimals(cap - part, 1)} points of room are left for foreign funds that buy on the exchange.`}` },
+      { text: `**(c) Foreign holding**\n\n(${tenths((old * held) / 100)} + ${num(fresh)}) ÷ (${num(old)} + ${num(fresh)}) = ${typed(part)}. The limit is ${cap}%, so the issue is **${over ? 'not possible in this size' : 'possible'}**. ${over ? (most > 0 ? `At most ${num(most)} lakh receipts would fit. The rest of the money has to come from India or from a loan.` : 'No room is left at all.') : `${toDecimals(cap - part, 1)} points of room are left for foreign funds that buy on the exchange.`}` },
       { text: `**(d) Abroad or at home**\n\nAt home the company would keep ${two(homePrice)} × 98% = ₹ ${two(homePrice * 0.98)} a share, and the equity would cost ${two(homeCost)}%. The issue abroad is ${toDecimals(Math.abs(cost - homeCost), 2)} points ${cost > homeCost ? 'dearer' : 'cheaper'}.\n- **For receipts:** new investors, a name abroad, and dollars for payments abroad.\n- **For the issue at home:** more money for each new share, less work with a second set of rules${over ? ', and no trouble with the limit' : ''}.` },
     ],
     guide: [

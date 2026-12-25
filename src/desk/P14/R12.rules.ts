@@ -8,17 +8,17 @@ const LOAN: Claim[] = [
   { say: 'We may borrow the $ 60 million abroad for two years in one sum, although three years are the rule, because we make machines and owe nothing abroad so far.', right: true, why: 'Manufacturers may borrow for one to three years on average, as long as not more than $ 150 million of such loans is outstanding.' },
   { say: 'We draw the money on Monday and send the papers for the loan registration number on Friday.', right: false, why: 'No money may be drawn before the Reserve Bank has given the number. The papers go through the company’s bank.' },
   { say: 'The loan must be in dollars, since foreigners may not lend in rupees.', right: false, why: 'An external commercial borrowing may be in rupees too. The lender then bears the exchange risk and will ask for a higher rate.' },
-  { say: 'Since we pay nothing back in the first two years, the monthly return can wait until then.', right: false, why: 'The return is due every month within seven days after its end, whether money moves or not.' },
+  { say: 'We draw the money in May but pay nothing back for two years, so the first return on the loan is due in two years.', right: false, why: 'The drawing is reported too, within seven days after the end of May. After that, each month with a payment needs a return.' },
 ];
 const USE: Claim[] = [
   { say: 'If money is left over, we buy plots at the ring road and sell them later.', right: false, why: 'Money borrowed abroad may not be used to trade in land.' },
   { say: 'We can lend a part of the money to our sister company, although it runs a chit fund.', right: false, why: 'What is closed for the borrower is closed for lending on as well, and chit funds are on that list.' },
   { say: 'With a net worth of ₹ 5,000 crore we may owe more than $ 1 billion abroad if our debts in India are small.', right: true, why: 'The higher of two limits counts: $ 1 billion abroad, or debts of 300% of net worth in India and abroad together. Here the second allows up to ₹ 15,000 crore.' },
-  { say: 'The Reserve Bank sets one highest rate for all foreign loans, so the bank cannot ask too much.', right: false, why: 'The old ceiling for all loans was dropped in February 2026. The cost has to be in line with the market, and the company must bargain for itself.' },
+  { say: 'The Reserve Bank sets one highest rate for all foreign loans, so the bank cannot ask too much.', right: false, why: 'The old ceiling for all loans was dropped in February 2026. The cost has to be in line with the market, and the company must bargain for itself. Only loans below three years on average still have a ceiling, that of trade credits.' },
 ];
 const EQUITY: Claim[] = [
   { say: 'If a fund from Oslo takes 7% of our unlisted subsidiary, this is portfolio investment, as it is below 10%.', right: false, why: 'The border of 10% holds for listed companies. In an unlisted company every foreign holding is direct investment.' },
-  { say: 'We can sell shares for depository receipts well below the price at home, so that the issue surely succeeds.', right: false, why: 'The price may not be lower than that of a like issue to investors in India.' },
+  { say: 'We can sell shares for depository receipts well below the price at home, so that the issue surely succeeds.', right: false, why: 'The price may not be lower than the lowest one that the rules allow for a like issue to investors in India.' },
   { say: 'The shares behind our receipts are kept in Mumbai, so they do not count as foreign holdings.', right: false, why: 'They count towards the limit on foreign holdings, wherever the custodian has its seat.' },
   { say: 'The holder of 11%, a direct investor from Lyon, remains one if a new issue lowers this part to 9%.', right: true, why: 'What was direct investment in a listed company stays so, even if the part falls below 10%.' },
 ];

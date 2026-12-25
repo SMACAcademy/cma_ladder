@@ -28,20 +28,20 @@ const oneSale = figureTemplate({
     if (fee === net || (fee + net) / gain < 0.03) return null;
     const answer = tidy(tax(gain));
     return {
-      text: `${who} bought crypto coins for ${r(cost)} and sells them for ${r(sale)}. The exchange took fees of ${r(fee)}, and ${who} also paid ${r(net)} for a course on trading. What is the tax on this sale?`,
+      text: `${who} bought crypto coins for ${r(cost)} and sells them for ${r(sale)}. For the sale the exchange took fees of ${r(fee)}, and ${who} also paid ${r(net)} for a course on trading. What is the tax on this sale?`,
       conventions: [NOW, RATES],
       hints: ['Which of the three costs may be deducted?'],
       working: [
-        { title: 'Income', text: `${r(sale)} - ${r(cost)} = ${r(gain)}` },
+        { title: 'Income', text: `${r(sale)} − ${r(cost)} = ${r(gain)}` },
         { title: 'Tax', text: `${r(gain)} × ${VDA.ratePct}% = ${r((gain * VDA.ratePct) / 100)}` },
         { title: 'With cess', text: `${r((gain * VDA.ratePct) / 100)} × 1.04 = ${r(answer)}` },
       ],
-      explanation: `${r(answer)}. For virtual digital assets only the cost of buying them counts. Fees, courses, power and interest are not deducted.`,
+      explanation: `${r(answer)}. For virtual digital assets only the cost of buying them counts. Fees for selling, courses and interest are not deducted.`,
       answer,
       errors: keyed(rng, [
         err(tax(gain - fee - net), 'Deducted fees and course as well.', 'Only the cost of the coins may be deducted.'),
         err(tax(gain - fee), 'Deducted the fees of the exchange.', 'Only the cost of the coins may be deducted.'),
-        err((gain * VDA.ratePct) / 100, 'Left out the cess.', `${VDA.cessPct}% of the tax are added.`),
+        err((gain * VDA.ratePct) / 100, 'Left out the cess.', `${VDA.cessPct}% of the tax is added.`),
         err((gain * (VDA.ratePct + VDA.cessPct)) / 100, 'Added the cess to the rate.', 'It is counted on the tax and not on the income.'),
         err(tax(sale), 'Taxed the whole price.', 'The cost of the coins is deducted.'),
         err(tax(gain + fee), 'Added the fees to the income.', 'They change nothing.'),
@@ -114,11 +114,11 @@ const noSetOff = figureTemplate({
         { title: 'Loss', text: `${r(loss)} may not be set off, not even against another coin` },
         { title: 'Tax with cess', text: `${r(income)} × ${VDA.ratePct}% × 1.04 = ${r(answer)}` },
       ],
-      explanation: `${r(answer)}. The loss of ${r(loss)} helps neither now nor later, as it cannot be carried forward. ${who} pays tax on ${r(income)}, although only ${r(income - loss)} were earned in all.`,
+      explanation: `${r(answer)}. The loss of ${r(loss)} helps neither now nor later, as it cannot be carried forward. ${who} pays tax on ${r(income)}, although only ${r(income - loss)} was earned in all.`,
       answer,
       errors: keyed(rng, [
         err(tax(income - loss), 'Set the loss off against the gains.', 'For virtual digital assets no loss is set off.'),
-        err((income * VDA.ratePct) / 100, 'Left out the cess.', `${VDA.cessPct}% of the tax are added.`),
+        err((income * VDA.ratePct) / 100, 'Left out the cess.', `${VDA.cessPct}% of the tax is added.`),
         err(tax(gains[0]), 'Taxed only the larger gain.', 'Both gains count.'),
         err(tax(income + loss), 'Added the loss to the gains.', 'It counts as nothing.'),
         err((income * (VDA.ratePct + VDA.cessPct)) / 100, 'Added the cess to the rate.', 'It is counted on the tax.'),
@@ -148,9 +148,9 @@ const balance = figureTemplate({
       conventions: [NOW, RATES],
       hints: ['The final tax is on the gain, the deduction on the price.'],
       working: [
-        { title: 'Tax due', text: `(${r(sale)} - ${r(cost)}) × ${VDA.ratePct}% × 1.04 = ${r(due)}` },
+        { title: 'Tax due', text: `(${r(sale)} − ${r(cost)}) × ${VDA.ratePct}% × 1.04 = ${r(due)}` },
         { title: 'Deducted', text: `${r(sale)} × ${VDA.tdsPct}% = ${r(tds)}` },
-        { title: 'Still to pay', text: `${r(due)} - ${r(tds)} = ${r(answer)}` },
+        { title: 'Still to pay', text: `${r(due)} − ${r(tds)} = ${r(answer)}` },
       ],
       explanation: `${r(answer)}. The deduction is a part of the tax paid early and no tax of its own. If the coins had been sold at a loss, it would come back with the return.`,
       answer,
@@ -158,7 +158,7 @@ const balance = figureTemplate({
         err(due, 'Left out the tax deducted.', 'It is set off against the tax due.'),
         err(due - (gain * VDA.tdsPct) / 100, 'Took the deduction on the gain.', 'It is taken from the full price.'),
         err(due + tds, 'Added the deduction.', 'It has been paid already and lowers the rest.'),
-        err((gain * VDA.ratePct) / 100 - tds, 'Left out the cess.', `${VDA.cessPct}% of the tax are added.`),
+        err((gain * VDA.ratePct) / 100 - tds, 'Left out the cess.', `${VDA.cessPct}% of the tax is added.`),
         err(tax(gain - tds), 'Deducted the tax at source from the gain.', 'It is taken from the tax and not from the income.'),
         err(due - 2 * tds, 'Took off the deduction twice.', 'It was made once.'),
       ], 5),
@@ -187,19 +187,19 @@ const trueShare = figureTemplate({
     if (!clear(answer) || answer > 90) return null;
     const pct = (x: number) => (x / real) * 100;
     return {
-      text: `In one year ${who} gains ${r(gain)} on one crypto coin, loses ${r(loss)} on another, and pays ${r(fees)} in fees to the exchange. Which part of the profit that is really left before tax goes in tax?`,
+      text: `In one year ${who} gains ${r(gain)} on one crypto coin, loses ${r(loss)} on another, and pays ${r(fees)} in fees to the exchange for selling. Which part of the profit that is really left before tax goes in tax?`,
       conventions: [NOW, RATES],
       hints: ['Find the tax first, by the rules. Then find what was really earned.'],
       working: [
         { title: 'Tax', text: `${r(gain)} × ${VDA.ratePct}% × 1.04 = ${r(due)}` },
-        { title: 'Real profit', text: `${r(gain)} - ${r(loss)} - ${r(fees)} = ${r(real)}` },
+        { title: 'Real profit', text: `${r(gain)} − ${r(loss)} − ${r(fees)} = ${r(real)}` },
         { title: 'Part', text: `${r(due)} ÷ ${r(real)} = ${toDecimals(answer, 2)}%` },
       ],
       explanation: `${toDecimals(answer, 2)}%, and not 31.2%. Losses and fees do not lower the tax. So the burden on the real profit grows with each losing deal.`,
       answer,
       errors: keyed(rng, [
         err(31.2, 'Took the rate with cess for the part.', 'The tax is on the gain alone, and the real profit is smaller.'),
-        err(pct((gain * VDA.ratePct) / 100), 'Left out the cess.', `${VDA.cessPct}% of the tax are added.`),
+        err(pct((gain * VDA.ratePct) / 100), 'Left out the cess.', `${VDA.cessPct}% of the tax is added.`),
         err((due / (gain - loss)) * 100, 'Left out the fees.', 'They were paid as well, so less is left.'),
         err((due / (gain - fees)) * 100, 'Left out the loss.', 'It has lowered the real profit.'),
         err(pct(tax(gain + fees)), 'Taxed the fees as well.', 'They change nothing in the income.'),
@@ -229,7 +229,7 @@ const building = figureTemplate({
     const answer = tidy(tokenIncome(rent, costs, tokens, held));
     if (!Number.isInteger(answer)) return null;
     return {
-      text: `A warehouse worth ${r(value)} is held by a company, which sells ${r(tokens).slice(2)} tokens at ${r(price)} each. Each token gives a right to the same part of the net rent. The rent is ${r(rent)} a year, and ${costPct}% of it go into upkeep and administration. What does the holder of ${held} tokens get in a year?`,
+      text: `A warehouse worth ${r(value)} is held by a company, which sells ${r(tokens).slice(2)} tokens at ${r(price)} each. Each token gives a right to the same part of the net rent. The rent is ${r(rent)} a year, and ${costPct}% of it goes into upkeep and administration. What does the holder of ${held} tokens get in a year?`,
       hints: ['Net rent first, then one token, then all.'],
       working: [
         { title: 'Net rent', text: `${r(rent)} × ${100 - costPct}% = ${r(rent - costs)}` },
@@ -239,11 +239,11 @@ const building = figureTemplate({
       explanation: `${r(answer)}. A token splits a large asset into small parts that can change hands quickly. It does not make the building better: rent, upkeep and the law behind the right decide.`,
       answer,
       errors: keyed(rng, [
-        err(tokenIncome(rent, 0, tokens, held), 'Left out upkeep and administration.', `${costPct}% of the rent are used up.`),
+        err(tokenIncome(rent, 0, tokens, held), 'Left out upkeep and administration.', `${costPct}% of the rent is used up.`),
         err(tokenIncome(costs, 0, tokens, held), 'Shared out the costs in place of the rest.', 'The holders get what is left after them.'),
         err(answer / 2, 'Halved the income.', 'The full net rent is shared out.'),
         err(tokenIncome(rent, costs / 2, tokens, held), 'Took off half of the costs.', 'All of them come first.'),
-        err(tokenIncome(rent, costs * 1.5, tokens, held), 'Took off too much for costs.', `Only ${costPct}% are used up.`),
+        err(tokenIncome(rent, costs * 1.5, tokens, held), 'Took off too much for costs.', `Only ${costPct}% is used up.`),
       ], 5),
     };
   }, 60),
@@ -271,7 +271,7 @@ const forced = figureTemplate({
       hints: ['At which value of the coins does the program sell?'],
       working: [
         { title: 'Value at the sale', text: `${r(loan)} × ${cover}% = ${r((loan * cover) / 100)}` },
-        { title: 'Fall', text: `(${r(coins)} - ${r((loan * cover) / 100)}) ÷ ${r(coins)} = ${toDecimals(answer, 2)}%` },
+        { title: 'Fall', text: `(${r(coins)} − ${r((loan * cover) / 100)}) ÷ ${r(coins)} = ${toDecimals(answer, 2)}%` },
       ],
       explanation: `${toDecimals(answer, 2)}%. No bank and no court are asked, as the program sells by itself. If many programs sell on the same day, the price falls further and sets off the next sales.`,
       answer,
@@ -310,7 +310,7 @@ const run = figureTemplate({
       hints: ['Who is paid in full, and out of what?'],
       working: [
         { title: 'Reserve when sold', text: `${cash} + ${bonds} × ${bondPct}% = $ ${toDecimals(value, 2)} million` },
-        { title: 'After the first holders', text: `${toDecimals(value, 2)} - ${redeemed} = $ ${toDecimals(value - redeemed, 2)} million` },
+        { title: 'After the first holders', text: `${toDecimals(value, 2)} − ${redeemed} = $ ${toDecimals(value - redeemed, 2)} million` },
         { title: 'For each coin left', text: `${toDecimals(value - redeemed, 2)} ÷ ${tidy(issued - redeemed)} = $ ${toDecimals(answer / 100, 3)}, or ${toDecimals(answer, 1)} cents` },
       ],
       explanation: `${toDecimals(answer, 1)} cents. Who comes first gets all, and the last ones bear the loss. This is why holders run at the first rumour, and why rules ask for a reserve in cash and very short, safe papers.`,

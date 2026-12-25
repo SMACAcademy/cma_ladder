@@ -18,7 +18,7 @@ describe('R22 topic pack', () => {
 
   it('states the law in force and gives no advice', () => {
     const text = JSON.stringify(pack.lesson);
-    for (const x of ['1 April 2026', '7 March 2023', 'no legal tender', 'no general law', '₹ 50,000', '₹ 10,000', 'no advice to buy']) expect(text).toContain(x);
+    for (const x of ['1 April 2026', '7 March 2023', 'no legal tender', 'no general law', '₹ 50,000', '₹ 10,000', 'no advice to buy', 'can lose all the money put in']) expect(text).toContain(x);
     expect(JSON.stringify(pack)).not.toMatch(/115BBH|194S|Tether|Binance|a good investment|worth buying/);
   });
 

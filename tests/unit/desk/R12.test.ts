@@ -24,6 +24,21 @@ describe('worked by hand from the printed figures', () => {
       let [low, high] = [0, 40];
       for (let k = 0; k < 50; k++) { const m = (low + high) / 2; if (pv(m) > received) low = m; else high = m; }
       expect(Math.abs(v.cost! / 100 - low)).toBeLessThan(0.06);
+      // A learner who rounds each payment as told lands on the printed figures, in (b), (c) and (d).
+      const cells = (t: string) => t.replace(/,/g, '').match(/\d+(?:\.\d+)?/g)!.map(Number);
+      const table = s.prompt.tables![0]!;
+      const factors = (r: number) => table.rows.map((row) => Number(row[(table.head as string[]).indexOf(`${r}%`)]));
+      const parts = (xs: number[], r: number) => factors(r).map((x, k) => Math.round(Math.round(xs[k]! * x * 1000) / 1000));
+      const add = (xs: number[]) => xs.reduce((a, x) => a + x, 0);
+      const show = (xs: number[]) => `${xs.map((x) => x.toLocaleString('en-IN')).join(' + ')} = `;
+      const tries = /Try (\d+)% and (\d+)%/.exec(s.prompt.text)!.slice(1).map(Number) as [number, number];
+      const dearer = cells(/Payments: ([\d, ]+)\./.exec(answer(s))![1]!.replace(/, /g, ' '));
+      expect(add(parts(pay.map(Math.round), home))).toBe(v.worth);
+      expect(add(parts(dearer, home))).toBe(v.bad);
+      expect(Math.abs(received - v.worth!)).toBe(v.gain);
+      for (const [xs, r] of [[pay.map(Math.round), home], [pay.map(Math.round), tries[0]], [pay.map(Math.round), tries[1]], [dearer, home]] as const) expect(answer(s)).toContain(show(parts([...xs], r)));
+      const [over, under] = tries.map((r) => Math.abs(add(parts(pay.map(Math.round), r)) - received)) as [number, number];
+      expect(Math.abs((tries[0] + (over / (over + under)) * 2) * 100 - v.cost!)).toBeLessThan(0.51);
       const [cheaper, safe] = [v.worth! < received, v.bad! < received];
       const dollars = s.prompt.text.includes('paid in dollars');
       const take = cheaper && (dollars || safe);
@@ -42,6 +57,9 @@ describe('worked by hand from the printed figures', () => {
       const part = ((old * held) / 100 + v.fresh!) / (old + v.fresh!);
       expect(Math.abs(part * 10_000 - v.part!)).toBeLessThan(0.51);
       over.add(part * 100 > limit);
+      // The printed sum gives the printed part.
+      const [own, issued, all, again, shown] = /\(([\d,.]+) \+ ([\d,]+)\) ÷ \(([\d,]+) \+ ([\d,]+)\) = \*\*([\d.]+)%/.exec(answer(s))!.slice(1).map((x) => Number(x.replace(/,/g, ''))) as [number, number, number, number, number];
+      expect(Math.abs(((own + issued) / (all + again)) * 100 - shown)).toBeLessThan(0.0051);
       expect(answer(s).includes('not possible in this size')).toBe(part * 100 > limit);
       const most = /At most ([\d,]+) lakh/.exec(answer(s));
       if (most) {

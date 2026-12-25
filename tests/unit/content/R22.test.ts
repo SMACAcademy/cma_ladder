@@ -36,6 +36,14 @@ describe('R22 digital assets: templates', () => {
   });
   intermediateChecks(templates, pack);
 
+  it('asks about the equipment of miners only, as no official text speaks of power, and calls fees those for selling', () => {
+    for (let i = 1; i <= 80; i++) {
+      const scene = build<McqQuestion>(templates, 'R22.what-does-the-tax-law-say-here', i);
+      if (scene.prompt.text.includes('miner')) expect(JSON.stringify(scene)).not.toMatch(/power/);
+      expect(build<McqQuestion>(templates, 'R22.tax-on-one-sale', i).prompt.text).toContain('For the sale the exchange took fees');
+    }
+  });
+
   it('in the table of buyers, two payments lie below their limits', () => {
     for (let i = 1; i <= 40; i++) {
       const q = build<McqQuestion>(templates, 'R22.tax-deducted-by-four-buyers', i);

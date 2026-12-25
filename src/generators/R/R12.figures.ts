@@ -23,25 +23,28 @@ const oneYear = figureTemplate({
   build: patiently((rng) => {
     const f = pickFirm(rng);
     const i = rng.pick([4.5, 5, 5.5, 6, 6.5, 7, 7.5]);
-    const d = rng.pick([2, 2.5, 3, 3.5, 4, 5]);
+    const falls = rng.bool(0.35); // the dollar gets cheaper, so the rupee gains
+    const d = falls ? -rng.pick([1, 1.5, 2, 2.5, 3]) : rng.pick([2, 2.5, 3, 3.5, 4, 5]);
     const answer = tidy(((1 + i / 100) * (1 + d / 100) - 1) * 100);
     if (!clear(answer)) return null;
     return {
-      text: `${f.name} borrows dollars for one year at ${p1(i)} to pay for ${f.plan}. Interest and loan are paid at the end of the year. By then the dollar is expected to cost ${p1(d)} more rupees than today. What does the loan cost in rupees, in percent for the year?`,
+      text: `${f.name} borrows dollars for one year at ${p1(i)} to pay for ${f.plan}. Interest and loan are paid at the end of the year. By then the dollar is expected to cost ${p1(Math.abs(d))} ${falls ? 'fewer' : 'more'} rupees than today. What does the loan cost in rupees, in percent for the year?`,
       hints: ['Follow ₹ 100 of the loan. What grows it first, and what second?'],
-      working: [{ title: 'Cost', text: `${toDecimals(1 + i / 100, 3)} × ${toDecimals(1 + d / 100, 3)} - 1 = ${two(answer)}%` }],
-      explanation: `${two(answer)}%. The dearer dollar raises the loan and the interest alike, so the two rates are multiplied. The rate in the foreign contract is only a part of the cost.`,
+      working: [{ title: 'Cost', text: `${toDecimals(1 + i / 100, 3)} × ${toDecimals(1 + d / 100, 3)} − 1 = ${two(answer)}%` }],
+      explanation: `${two(answer)}%. The ${falls ? 'cheaper dollar lowers' : 'dearer dollar raises'} the loan and the interest alike, so the two rates are multiplied. The rate in the foreign contract is only a part of the cost.`,
       answer,
       errors: keyed(rng, [
-        err(i + d, 'Added the two rates.', 'The interest too has to be bought with dearer dollars.'),
+        err(i + d, falls ? 'Took one rate from the other.' : 'Added the two rates.', 'The interest too has to be bought at the new rate.'),
         err(i, 'Left out the exchange rate.', 'The debt is in dollars, and the firm pays with rupees.'),
-        err(i + (i * d) / 100, 'Made only the interest dearer.', 'The loan itself is paid back at the new rate as well.'),
-        err(((1 + i / 100) * (1 + d / 100) ** 2 - 1) * 100, 'Counted the dearer dollar twice.', 'Loan and interest are both paid once, at the new rate.'),
-        err(i * d, 'Multiplied the two percentages.', 'Multiply 1 plus each rate, and take 1 off at the end.'),
+        err(i + (i * d) / 100, 'Changed only the interest.', 'The loan itself is paid back at the new rate as well.'),
+        err(((1 + i / 100) * (1 + d / 100) ** 2 - 1) * 100, 'Counted the change of the dollar twice.', 'Loan and interest are both paid once, at the new rate.'),
+        falls
+          ? err(((1 + i / 100) * (1 - d / 100) - 1) * 100, 'Took the dollar for dearer.', 'The dollar costs fewer rupees, so the debt becomes lighter.')
+          : err(i * d, 'Multiplied the two percentages.', 'Multiply 1 plus each rate, and take 1 off at the end.'),
       ], 5),
     };
   }, 30),
-  check: (q) => { const [i = NaN, d = NaN] = percents(q); return i + d + (i * d) / 100; },
+  check: (q) => { const [i = NaN, size = NaN] = percents(q); const d = q.prompt.text.includes('fewer rupees') ? -size : size; return i + d + (i * d) / 100; },
 });
 
 const payment = figureTemplate({
@@ -66,7 +69,7 @@ const payment = figureTemplate({
       hints: ['How much of the loan was still owed during the second year?'],
       working: [
         { title: 'Part of the loan', text: `${loan} ÷ ${years} = $ ${tidy(loan / years)} million` },
-        { title: 'Interest', text: `(${loan} - ${tidy(loan / years)}) × ${i}% = $ ${interest} million` },
+        { title: 'Interest', text: `(${loan} − ${tidy(loan / years)}) × ${i}% = $ ${interest} million` },
         { title: 'In rupees', text: `(${tidy(loan / years)} + ${interest}) × ${later} ÷ 10 = ${CRORE.text(answer)}` },
       ],
       explanation: `${CRORE.text(answer)}. Each payment is bought at the rate of its own day. The rate on the day of the loan tells only how many rupees came in.`,
@@ -108,7 +111,7 @@ const withFee = figureTemplate({
       working: [
         { title: 'Received for $ 100', text: `${tidy(100 - fee)} × ${s} = ${r(tidy((100 - fee) * s), { paise: true })}` },
         { title: 'Paid after a year', text: `${tidy(100 + i)} × ${two(t)} = ${r(tidy((100 + i) * t), { paise: true })}` },
-        { title: 'Cost', text: `${two((100 + i) * t)} ÷ ${two((100 - fee) * s)} - 1 = ${two(answer)}%` },
+        { title: 'Cost', text: `${two((100 + i) * t)} ÷ ${two((100 - fee) * s)} − 1 = ${two(answer)}%` },
       ],
       explanation: `${two(answer)}%. Interest, fee and exchange rate together make the all-in cost. Only this figure can be set beside the rate of a loan in rupees.`,
       answer,
@@ -233,7 +236,7 @@ const taxBorne = figureTemplate({
       working: [
         { title: 'Full interest', text: `${tidy(net)} ÷ ${toDecimals(1 - tax / 100, 2)} = ${two(gross)}%` },
         { title: 'With the guarantee', text: `${two(gross)} + ${two(g)} = ${two(gross + g)}% in dollars` },
-        { title: 'In rupees', text: `${toDecimals(1 + (gross + g) / 100, 4)} × ${toDecimals(1 + d / 100, 3)} - 1 = ${two(answer)}%` },
+        { title: 'In rupees', text: `${toDecimals(1 + (gross + g) / 100, 4)} × ${toDecimals(1 + d / 100, 3)} − 1 = ${two(answer)}%` },
       ],
       explanation: `${two(answer)}%. The clause that puts the tax on the borrower is called grossing up. A low rate “net of tax” can hide a good part of the cost.`,
       answer,
@@ -323,7 +326,7 @@ const room = figureTemplate({
       conventions: ['Go by the borrowing rules in force in December 2026. $ 1 million is ₹ 10 lakh times the rate, so ₹ 9 crore at ₹ 90.'],
       hints: ['Work out the room under each limit. Which one counts?'],
       working: [
-        { title: 'Under the first limit', text: `1,000 - ${abroad} = $ ${byCeiling} million` },
+        { title: 'Under the first limit', text: `1,000 − ${abroad} = $ ${byCeiling} million` },
         { title: 'Under the second limit', text: `${BORROWING.timesNetWorth} × ${r(worth).slice(2)} = ₹ ${r(worth * 3).slice(2)} crore, less ${r(debt).slice(2)} owed in India = ${r(worth * 3 - debt).slice(2)}, which is ${usd(all)} million. Less ${abroad} = ${usd(byWorth)} million` },
         { title: 'Higher limit', text: `${usd(answer)} million` },
       ],
@@ -407,7 +410,7 @@ const paper = figureTemplate({
       conventions: ['Count a year of 360 days, and do not compound.'],
       hints: ['What does the company get, and how much more does it pay back?'],
       working: [
-        { title: 'Received', text: `${two(price)} - ${two(fee)} = $ ${two(got)}` },
+        { title: 'Received', text: `${two(price)} − ${two(fee)} = $ ${two(got)}` },
         { title: `Cost for ${days} days`, text: `${two(100 - got)} ÷ ${two(got)} = ${toDecimals(((100 - got) / got) * 100, 3)}%` },
         { title: 'For a year', text: `${toDecimals(((100 - got) / got) * 100, 3)}% × 360 ÷ ${days} = ${two(answer)}%` },
       ],
@@ -604,7 +607,7 @@ const howMany = figureTemplate({
         err(net / cents, 'Forgot the issue costs.', `The company would get only ${100 - c}% of what it needs.`),
         err(x.gross / (cents / (1 - off / 100)), 'Left out the discount.', 'The receipts are sold below the market price, so more of them are needed.'),
         err((x.gross / cents) * each, 'Gave the number of shares.', `Each receipt holds ${each} of them.`),
-        err((net * (1 - c / 100)) / cents, 'Took the costs off the need.', 'They are added on top: divide by the part that remains.'),
+        err((net * (1 - c / 100)) / cents, 'Took the costs off the need.', 'The need is what is left after costs, so divide it by the part that remains.'),
       ]),
     };
   }, 200),

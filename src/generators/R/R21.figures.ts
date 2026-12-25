@@ -32,7 +32,7 @@ const breakEven = figureTemplate({
       hints: ['What does one payment through the app save, on average, after its own cost?'],
       working: [
         { title: 'Saved at the counter, on average', text: `₹ ${counter} × ${share}% = ₹ ${tidy((counter * share) / 100)}` },
-        { title: 'Less the cost of the app payment', text: `${tidy((counter * share) / 100)} - ${digital} = ₹ ${saved}` },
+        { title: 'Less the cost of the app payment', text: `${tidy((counter * share) / 100)} − ${digital} = ₹ ${saved}` },
         { title: 'Payments needed', text: `${r(fixed)} ÷ ${saved} = ${r(answer).slice(2)}` },
       ],
       explanation: `${r(answer).slice(2)} payments. Digital finance has high fixed costs and tiny costs for one more payment. So it pays with large numbers, and only as far as the old way is really used less.`,
@@ -69,7 +69,7 @@ const fees = figureTemplate({
     const answer = tidy(b * fm + c * fl);
     const flat = (x: number) => (x * f.pct) / 100;
     return {
-      text: `A payment service takes a fee from ${rng.pick(SHOPS)}: nothing on payments of up to ${r(f.from)}, and ${f.pct}% of the full payment above that, but never more than ₹ ${f.cap} for one payment. What does the shop pay for the payments in the table?`,
+      text: `A payment service takes a fee from ${rng.pick(SHOPS)}: nothing on payments of up to ${r(f.from)}, and ${f.pct}% of the full payment above that, but never more than ₹ ${f.cap} for one payment. What does it pay for the payments in the table?`,
       tables: [table(['Size of a payment', 'Number'], [[r(small), String(a)], [r(mid), String(b)], [r(large), String(c)]])],
       hints: ['Work out the fee for one payment of each size.'],
       working: [
@@ -116,7 +116,7 @@ const float = figureTemplate({
       working: [
         { title: 'Money set free', text: `${r(daily)} × ${before - after} days = ${r(daily * (before - after))}` },
         { title: 'Interest saved', text: `${r(daily * (before - after))} × ${rate}% = ${r(gain)}` },
-        { title: 'Less the cost', text: `${r(gain)} - ${r(cost)} = ${r(answer)}` },
+        { title: 'Less the cost', text: `${r(gain)} − ${r(cost)} = ${r(answer)}` },
       ],
       explanation: `${r(answer)}. Money on the way is called float. Fast payment sets it free once, and the interest is saved every year. The customers lose this float, as their money leaves them sooner.`,
       answer,
@@ -151,12 +151,12 @@ const wallet = figureTemplate({
     const [x, y, z] = rooms as [number, number, number];
     if (new Set(rooms).size < 3 || answer < 300 || month > year || [...rooms].sort((p, q) => p - q)[1] as number - answer < 200 || rooms.indexOf(answer) !== rng.int(0, 2)) return null;
     return {
-      text: `A wallet with few identity checks may hold at most ${r(SMALL_WALLET.balance)}. At most ${r(SMALL_WALLET.month)} may be loaded in a month and ${r(SMALL_WALLET.year)} in a financial year. Meera’s wallet holds ${r(inside)}. ${month === 0 ? 'Nothing was loaded this month so far' : `${r(month)} were loaded this month so far`}, and ${r(year)} this year, this month included. How much more can be loaded today?`,
+      text: `A wallet with few identity checks may hold at most ${r(SMALL_WALLET.balance)}. At most ${r(SMALL_WALLET.month)} may be loaded in a month and ${r(SMALL_WALLET.year)} in a financial year. Meera’s wallet holds ${r(inside)}. ${month === 0 ? 'Nothing was loaded this month so far' : `${r(month)} was loaded this month so far`}, and ${r(year)} this year, this month included. How much more can be loaded today?`,
       hints: ['Three limits, three rooms. Which one is the narrowest?'],
       working: [
-        { title: 'Balance', text: `${r(SMALL_WALLET.balance)} - ${r(inside)} = ${r(x)}` },
-        { title: 'Month', text: `${r(SMALL_WALLET.month)} - ${r(month)} = ${r(y)}` },
-        { title: 'Year', text: `${r(SMALL_WALLET.year)} - ${r(year)} = ${r(z)}` },
+        { title: 'Balance', text: `${r(SMALL_WALLET.balance)} − ${r(inside)} = ${r(x)}` },
+        { title: 'Month', text: `${r(SMALL_WALLET.month)} − ${r(month)} = ${r(y)}` },
+        { title: 'Year', text: `${r(SMALL_WALLET.year)} − ${r(year)} = ${r(z)}` },
         { title: 'Narrowest', text: r(answer) },
       ],
       explanation: `${r(answer)}. All three limits hold at once. With a full check of identity the wallet may hold up to ₹ 2,00,000, and money can be sent on from it.`,
@@ -200,8 +200,8 @@ const dearLoan = figureTemplate({
       conventions: ['Count a year of 365 days, and do not compound.'],
       hints: ['What came in, what went out, and for how many days?'],
       working: [
-        { title: 'Received', text: `${r(loan)} - ${r(fee)} = ${r(loan - fee)}` },
-        { title: 'Cost', text: `${r(loan + whole)} - ${r(loan - fee)} = ${r(whole + fee)}` },
+        { title: 'Received', text: `${r(loan)} − ${r(fee)} = ${r(loan - fee)}` },
+        { title: 'Cost', text: `${r(loan + whole)} − ${r(loan - fee)} = ${r(whole + fee)}` },
         { title: 'For a year', text: `${r(whole + fee)} ÷ ${r(loan - fee)} × 365 ÷ ${days} = ${toDecimals(answer, 2)}%` },
       ],
       explanation: `${toDecimals(answer, 2)}% a year. A fee on a short loan weighs heavily, because it is spread over few days. This is why a lender must show the annual percentage rate in the key fact statement.`,
@@ -241,7 +241,7 @@ const guarantee = figureTemplate({
       working: [
         { title: 'Loss', text: `${lent} × ${badPct}% × ${100 - back}% = ${c(bad)}` },
         { title: 'Guarantee', text: `${lent} × ${GUARANTEE_PCT}% = ${c(cover)}` },
-        { title: 'Rest', text: `${c(bad)} - ${c(cover)} = ${c(answer)}` },
+        { title: 'Rest', text: `${c(bad)} − ${c(cover)} = ${c(answer)}` },
       ],
       explanation: `${c(answer)}. The guarantee is kept small on purpose. The lender should examine its borrowers itself and not leave this to a firm that earns with each new loan.`,
       answer,
@@ -285,7 +285,7 @@ const peers = figureTemplate({
         { title: 'Lent', text: `${n} × ${r(each)} = ${r(total)}` },
         { title: 'Paid back', text: `${n - lost} × ${r(each)} × ${tidy(1 + rate / 100)} = ${r(Math.round(back))}` },
         { title: 'Fee', text: `${r(total)} × ${fee}% = ${r((total * fee) / 100)}` },
-        { title: 'Earned', text: `(${r(Math.round(back))} - ${r((total * fee) / 100)} - ${r(total)}) ÷ ${r(total)} = ${toDecimals(answer, 2)}%` },
+        { title: 'Earned', text: `(${r(Math.round(back))} − ${r((total * fee) / 100)} − ${r(total)}) ÷ ${r(total)} = ${toDecimals(answer, 2)}%` },
       ],
       explanation: `${toDecimals(answer, 2)}%. A borrower who fails takes loan and interest away. The platform may not promise a return or make good a loss. The high rate is the price of just this risk.`,
       answer,
@@ -327,7 +327,7 @@ const late = figureTemplate({
       hints: ['What was the last day in time?'],
       working: [
         { title: 'Last day in time', text: `${day} March + ${free} = ${day + free} March` },
-        { title: 'Delay', text: `${back} - ${day + free} = ${days} ${days === 1 ? 'day' : 'days'}` },
+        { title: 'Delay', text: `${back} − ${day + free} = ${days} ${days === 1 ? 'day' : 'days'}` },
         { title: 'Compensation', text: `${days} × ₹ ${LATE.perDay} = ${r(answer)}` },
       ],
       explanation: `${r(answer)}, besides the payment of ${r(sum)} itself. The customer need not ask for it. A transfer has to be put right after one day, and a payment to a shop after five, as the shop may still confirm it.`,
@@ -361,20 +361,20 @@ const small = figureTemplate({
     if (Math.abs((net * FRAUD.sharePct) / 100 - FRAUD.most) < 600) return null;
     const capped = answer === FRAUD.most;
     return {
-      text: `A swindler talks a customer into giving away a one-time password and takes ${r(lost)} from the account. The customer reports it to the bank and to the cyber crime helpline on the same day. ${saved === 0 ? 'Nothing can be brought back.' : `${r(saved)} can still be stopped and are returned.`} For such small frauds, a person gets ${FRAUD.sharePct}% of the net loss once in a lifetime, but not more than ${r(FRAUD.most)}. How much is this here?`,
+      text: `A swindler talks a customer into giving away a one-time password and takes ${r(lost)} from the account. The customer reports it to the bank and to the cyber crime helpline on the same day. ${saved === 0 ? 'Nothing can be brought back.' : `${r(saved)} can still be stopped and is returned.`} For such small frauds, a person gets ${FRAUD.sharePct}% of the net loss once in a lifetime, but not more than ${r(FRAUD.most)}. How much is this here?`,
       conventions: [FROM_2027],
       hints: ['Net loss first, then the share, then the highest sum.'],
       working: [
-        { title: 'Net loss', text: `${r(lost)} - ${r(saved)} = ${r(net)}` },
+        { title: 'Net loss', text: `${r(lost)} − ${r(saved)} = ${r(net)}` },
         { title: `${FRAUD.sharePct}%`, text: r((net * FRAUD.sharePct) / 100) },
         { title: 'Highest sum', text: capped ? `More than ${r(FRAUD.most)}, so ${r(FRAUD.most)}` : `Below ${r(FRAUD.most)}, so it is paid in full` },
       ],
-      explanation: `${r(answer)}. The customer was careless and bears the rest of ${r(net - answer)}. The scheme is for losses of up to ${r(FRAUD.grossLimit)} that are reported within ${FRAUD.reportDays} days.`,
+      explanation: `${r(answer)}. The customer was careless and bears the rest of ${r(net - answer)}. The scheme is for losses of up to ${r(FRAUD.grossLimit)} from frauds of the year 2027 that are reported within ${FRAUD.reportDays} days.`,
       answer,
       errors: keyed(rng, [
         capped ? err((net * FRAUD.sharePct) / 100, 'Overlooked the highest sum.', `Never more than ${r(FRAUD.most)} is paid.`) : err(FRAUD.most, 'Took the highest sum for the usual one.', `${FRAUD.sharePct}% of the net loss is less.`),
         err(net, 'Took the full net loss.', 'The customer gave the password away and bears a part.'),
-        saved === 0 ? err((net * (100 - FRAUD.sharePct)) / 100, 'Took the part that the customer bears.', `${FRAUD.sharePct}% are paid, and the rest is not.`) : err(Math.min(FRAUD.most, (lost * FRAUD.sharePct) / 100), 'Left out the money that came back.', 'The scheme pays on the net loss.'),
+        saved === 0 ? err((net * (100 - FRAUD.sharePct)) / 100, 'Took the part that the customer bears.', `${FRAUD.sharePct}% is paid, and the rest is not.`) : err(Math.min(FRAUD.most, (lost * FRAUD.sharePct) / 100), 'Left out the money that came back.', 'The scheme pays on the net loss.'),
         err(Math.max(0, answer - 0.15 * answer), `Took ${FRAUD.sharePct}% twice.`, 'The share is counted once.'),
         err(answer / 2, 'Shared the sum between bank and customer.', 'The customer gets the full compensation. The banks and the Reserve Bank share it among themselves.'),
       ], 2),
@@ -412,7 +412,7 @@ const control = figureTemplate({
         { title: 'Losses now', text: `${tidy(frauds)} frauds × ${r(avg * 10)} = ${r(frauds * avg * 10)}` },
         { title: 'Losses avoided', text: `${r(frauds * avg * 10)} × ${cut}% = ${r(saved)}` },
         { title: 'Earnings given up', text: `${r((n * lostPay) / 100).slice(2)} payments × ${r(avg)} × ${margin}% = ${r(gone)}` },
-        { title: 'Net gain', text: `${r(saved)} - ${r(gone)} - ${r(cost)} = ${r(answer)}` },
+        { title: 'Net gain', text: `${r(saved)} − ${r(gone)} − ${r(cost)} = ${r(answer)}` },
       ],
       explanation: `${r(answer)}. The best check is not the hardest one. Each hurdle also turns honest buyers away. Checks that look at the risk ask more only where a payment looks odd.`,
       answer,

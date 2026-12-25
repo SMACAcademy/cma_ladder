@@ -14,7 +14,7 @@ describe('R12 raising foreign currency: templates', () => {
     atLeast: 26,
     concepts: ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8'],
     figures: {
-      'R12.cost-with-a-dearer-dollar': (q) => (100 + pc(q)[0]!) * (1 + pc(q)[1]! / 100) - 100,
+      'R12.cost-with-a-dearer-dollar': (q) => (100 + pc(q)[0]!) * (1 + ((q.prompt.text.includes('fewer rupees') ? -1 : 1) * pc(q)[1]!) / 100) - 100,
       'R12.rupees-for-a-yearly-payment': (q) => {
         const years = cap(q, /in (\d+) equal parts/);
         const part = usd(q)[0]! / years;
@@ -78,6 +78,23 @@ describe('R12 raising foreign currency: templates', () => {
     },
   });
   intermediateChecks(templates, pack);
+
+  it('the dollar may rise or fall, and a fall makes the loan cheaper than its rate', () => {
+    const seen = new Set<string>();
+    for (let i = 1; i <= 60; i++) {
+      const q = build<McqQuestion>(templates, 'R12.cost-with-a-dearer-dollar', i);
+      const falls = q.prompt.text.includes('fewer rupees');
+      expect(n(answerOf(q).replace(/[^\d.]/g, '')) < pc(q)[0]!).toBe(falls);
+      seen.add(`${falls}`);
+    }
+    expect(seen.size).toBe(2);
+  });
+
+  it('no question or lesson asks for a return in a month without a drawing or a payment', () => {
+    const text = JSON.stringify(pack);
+    expect(text).not.toMatch(/a return every month/);
+    for (let i = 1; i <= 40; i++) expect(JSON.stringify(build<McqQuestion>(templates, 'R12.what-stands-in-the-way-of-this-loan', i))).not.toMatch(/even when no money moves|report every month/);
+  });
 
   it('both limits, both ends of a convertible bond and both kinds of holding turn up', () => {
     const seen = new Set<string>();

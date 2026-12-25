@@ -14,7 +14,7 @@ const TAX: Claim[] = [
   { say: 'My loss on one coin lowers the tax on my gain from another.', right: false, why: 'No loss may be set off against income from virtual digital assets, not even a loss on another coin.' },
   { say: 'I exchanged one coin for another and got no rupees, so there is nothing to tax yet.', right: false, why: 'Giving up the first coin is a transfer. Its worth on that day less its cost is taxed.' },
   { say: 'The buyer kept back 1% of the price. I can set this off against my final tax.', right: true, why: 'The tax deducted at source is an advance on the final tax. If less is due, the rest comes back.' },
-  { say: 'I may deduct the power for my mining computers from the gain.', right: false, why: 'Only the cost of acquisition of the asset is deducted. Power and machines are left out.' },
+  { say: 'I may deduct the price of my mining computers from the gain.', right: false, why: 'Only the cost of acquisition of the asset is deducted. The Government told Parliament in 2022 that equipment for mining is no part of it.' },
 ];
 const CRIME: Claim[] = [
   { say: 'Our exchange is registered with the Financial Intelligence Unit, so the State makes good any loss of our customers.', right: false, why: 'The registration serves the fight against money laundering. It is no guarantee and no approval of the business.' },

@@ -10,8 +10,8 @@ export { scene } from '../V/V23.shared';
 export { clear } from './R12.shared';
 
 export const NOW = 'Go by the rules in force in December 2026.';
-/** The rules on fraudulent payments change on 1 January 2027, and both exam and lesson go by the new ones. */
-export const FROM_2027 = 'Go by the rules for payments made from 1 January 2027.';
+/** The rules on fraudulent payments change on 1 January 2027. The scheme for small frauds covers frauds of the first year only, so the questions stay within 2027. */
+export const FROM_2027 = 'Go by the rules for payments made in 2027.';
 /** Templates of facts take no conventions of their own, so the date of the rules is added here. */
 export const dated = (t: Template, note = NOW): Template => ({ ...t, generate: (rng, ctx) => { const q = t.generate(rng, ctx); return q && { ...q, conventions: [note, ...q.conventions] }; } });
 

@@ -35,7 +35,7 @@ const quota = figureTemplate({
       text: `The quota of ${pickCountry(rng)} in the International Monetary Fund rises from SDR ${mn(old)} to SDR ${mn(old + rise)}. The country pays 25% of the increase in reserve assets and the rest in its own currency. It pays the reserve part in US dollars, and 1 SDR is worth $ ${toDecimals(rate, 2)}. How many dollars does it need?`,
       hints: ['How large is the increase, and which part of it is wanted?'],
       working: [
-        { title: 'Reserve part', text: `(${unitsText(old + rise, 0)} - ${unitsText(old, 0)}) × 25% = SDR ${mn(rise / 4)}` },
+        { title: 'Reserve part', text: `(${unitsText(old + rise, 0)} − ${unitsText(old, 0)}) × 25% = SDR ${mn(rise / 4)}` },
         { title: 'In dollars', text: `${unitsText(rise / 4, 0)} × ${toDecimals(rate, 2)} = $ ${mn(answer)}` },
       ],
       explanation: `$ ${mn(answer)}. The dollars are not lost: the reserve part stays a reserve of the country, which it can draw on without conditions.`,
@@ -71,7 +71,7 @@ const sdrInterest = figureTemplate({
       conventions: ['The holdings and the rate stay the same all year.'],
       hints: ['On which part do paying and receiving not cancel out?'],
       working: [
-        { title: 'Used so far', text: `${unitsText(allotted, 0)} - ${unitsText(held, 0)} = SDR ${mn(allotted - held)}` },
+        { title: 'Used so far', text: `${unitsText(allotted, 0)} − ${unitsText(held, 0)} = SDR ${mn(allotted - held)}` },
         { title: 'Net interest', text: `${unitsText(allotted - held, 0)} × ${toDecimals(rate, 1)}% = SDR ${toDecimals(answer, 1)} million` },
       ],
       explanation: `SDR ${toDecimals(answer, 1)} million. An allocation that is not used costs nothing, as both sums of interest are equal. Whoever has used it pays the rate on the part used, which works like a loan without a date of repayment.`,
@@ -196,7 +196,7 @@ const reserveFree = figureTemplate({
       hints: ['The home bank pays on 100. How much of it can it lend?'],
       working: [
         { title: 'Cost on a deposit of 100', text: `${toDecimals(home, 2)} + ${toDecimals(fee, 2)} = ${toDecimals(home + fee, 2)}` },
-        { title: 'Money that can be lent', text: `100 - ${keep} = ${100 - keep}` },
+        { title: 'Money that can be lent', text: `100 − ${keep} = ${100 - keep}` },
         { title: 'Cost of lendable money', text: `${toDecimals(home + fee, 2)} ÷ ${100 - keep} = ${toDecimals(answer, 2)}%` },
       ],
       explanation: `${toDecimals(answer, 2)}%. Between ${toDecimals(home, 2)}% and this rate both sides gain: depositors get more than at home, and the bank abroad pays less for its funds than its rivals. This is one reason why currencies are held on deposit outside their own country.`,
@@ -401,7 +401,7 @@ const missing = signedFigure({
       conventions: ['The balance of payments counts transactions only, and not changes in value.'],
       hints: ['How much of the change came from payments? How much do the two accounts explain?'],
       working: [
-        { title: 'Change through payments', text: `${unitsText(end, 0)} - ${unitsText(start, 0)} ${price > 0 ? '-' : '+'} ${Math.abs(price)} = ${cellOf(deals)}` },
+        { title: 'Change through payments', text: `${unitsText(end, 0)} − ${unitsText(start, 0)} ${price > 0 ? '−' : '+'} ${Math.abs(price)} = ${cellOf(deals)}` },
         { title: 'Explained by the accounts', text: `${chain([current, capital])} = ${cellOf(current + capital)}` },
         { title: 'Not explained', text: `${cellOf(deals)} less ${cellOf(current + capital)} = ${cellOf(missed)}` },
       ],
@@ -446,7 +446,7 @@ const wanted = figureTemplate({
       hints: ['Capital from abroad has two tasks here. Which ones?'],
       working: [
         { title: 'Reserves wanted', text: `${bn(month * 12)} × ${tidy(1 + growth / 100)} ÷ 12 × ${target} = ${bn(goal)}` },
-        { title: 'Rise of the reserves', text: `${unitsText(goal, 0)} - ${reserves} = ${bn(goal - reserves)}` },
+        { title: 'Rise of the reserves', text: `${unitsText(goal, 0)} − ${reserves} = ${bn(goal - reserves)}` },
         { title: 'Capital', text: `${tidy(goal - reserves)} + ${gap} = ${bn(answer)}` },
       ],
       explanation: `${bn(answer)}. The first ${bn(gap)} only pay for the deficit. What comes on top goes into the reserves. Whether such a plan is wise depends on the kind of capital: reserves that rest on short deposits can vanish with them.`,
