@@ -10,7 +10,7 @@ in the law will not reach them unless someone looks. This list covers these topi
 - Paper 10: A65 to A88 (company accounts, banks, insurers, electricity, accounting standards) and U02 to U22 (auditing);
 - Paper 11: F01, F04 to F08, F14, F15, F18, F24, F27, F28 and F31 (finance), D02 and D09 (data);
 - Paper 16: K05 (ISO 9000), K26 and K33 (competition law) and N18 (programs for data);
-- Paper 14: V01 (American depreciation), V15 (leases), V16 (securitisation) and V23 to V27 and V35 (mutual funds and trusts).
+- Paper 14: V01 (American depreciation), V15 (leases), V16 (securitisation) and V23 to V27 and V35 (mutual funds and trusts); R02 and R03 (futures).
 
 Look again:
 
@@ -152,3 +152,7 @@ Union Budget and India Code refuse automated reading, so other official copies w
 | V27 | Income handed on by a REIT or InvIT generally keeps its nature for tax | Section 223 of the Income-tax Act, 2025, since 1 April 2026; before that, section 115UA | [Memorandum to the Finance Bill, 2023](https://www.indiabudget.gov.in/budget2023-24/doc/memo.pdf) | 25 December 2026 | Principle officially, for the old Act. Section 223 only from an [unofficial reprint](https://eztax.in/income-tax-act-2025/section-223). Look again after each Finance Act |
 | V25, V26 | No entry load; exit load up to 3%, credited to the scheme; dividends count from the ex-dividend day; trades are booked on the day of the trade | Regulations of 2026, in force since 1 April 2026 | [SEBI, text to 10 October 2026](https://www.sebi.gov.in/sebi_data/attachdocs/oct-2026/1792659909505.pdf) | 25 December 2026 | Officially |
 | V25, V26, V35 | Load as a percentage of the NAV; valuation of securities that do not trade (30 days, a quarter of the price-earnings ratio of the industry less 10%, a valuer above 5%); bond prices as an average of agencies; growth against the total return index | 1 April 2026 | [SEBI, Master Circular of 20 March 2026](https://www.sebi.gov.in/sebi_data/attachdocs/mar-2026/1774024028162.pdf) | 25 December 2026 | Officially |
+| R02 | Index futures settled in cash, stock futures by delivery | Annual Report 2025-26 | [SEBI, Annual Report 2025-26](https://www.sebi.gov.in/reports-and-statistics/publications/aug-2026/SEBI%20ANNUAL%20REPORT%202025_26.pdf) | 25 December 2026 | Officially |
+| R02 | Final settlement price: volume-weighted average of the last 30 minutes of continuous trading | 7 December 2026 | [SEBI, October 2026](https://www.sebi.gov.in/sebi_data/attachdocs/oct-2026/1792079571420.pdf) | 25 December 2026 | Officially |
+| R02, R03 | Derivatives suspended in paddy (non-basmati), wheat, chana, mustard seed, soya bean, crude palm oil and moong: no question may imply futures on them | Until 31 March 2027 | [SEBI, March 2026](https://www.sebi.gov.in/sebi_data/attachdocs/mar-2026/1774619992149.pdf) | 25 December 2026 | Officially |
+| R02 | 93% of individual traders lost money in equity futures and options, 2021-22 to 2023-24 | Study of 23 September 2024 | [SEBI, press release](https://www.sebi.gov.in/media-and-notifications/press-releases/sep-2024/updated-sebi-study-reveals-93-of-individual-traders-incurred-losses-in-equity-fando-between-fy22-and-fy24-aggregate-losses-exceed-1-8-lakh-crores-over-three-years_86906.html) | 25 December 2026 | Officially |
