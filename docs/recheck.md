@@ -10,7 +10,7 @@ in the law will not reach them unless someone looks. This list covers these topi
 - Paper 10: A65 to A88 (company accounts, banks, insurers, electricity, accounting standards) and U02 to U22 (auditing);
 - Paper 11: F01, F04 to F08, F14, F15, F18, F24, F27, F28 and F31 (finance), D02 and D09 (data);
 - Paper 16: K05 (ISO 9000), K26 and K33 (competition law) and N18 (programs for data);
-- Paper 14: V01 (American depreciation), V15 (leases), V16 (securitisation) and V23 to V27 and V35 (mutual funds and trusts); R02 and R03 (futures).
+- Paper 14: V01 (American depreciation), V15 (leases), V16 (securitisation) and V23 to V27 and V35 (mutual funds and trusts); R02 and R03 (futures), R08 to R10 (interest rate contracts).
 
 Look again:
 
@@ -156,3 +156,8 @@ Union Budget and India Code refuse automated reading, so other official copies w
 | R02 | Final settlement price: volume-weighted average of the last 30 minutes of continuous trading | 7 December 2026 | [SEBI, October 2026](https://www.sebi.gov.in/sebi_data/attachdocs/oct-2026/1792079571420.pdf) | 25 December 2026 | Officially |
 | R02, R03 | Derivatives suspended in paddy (non-basmati), wheat, chana, mustard seed, soya bean, crude palm oil and moong: no question may imply futures on them | Until 31 March 2027 | [SEBI, March 2026](https://www.sebi.gov.in/sebi_data/attachdocs/mar-2026/1774619992149.pdf) | 25 December 2026 | Officially |
 | R02 | 93% of individual traders lost money in equity futures and options, 2021-22 to 2023-24 | Study of 23 September 2024 | [SEBI, press release](https://www.sebi.gov.in/media-and-notifications/press-releases/sep-2024/updated-sebi-study-reveals-93-of-individual-traders-incurred-losses-in-equity-fando-between-fy22-and-fy24-aggregate-losses-exceed-1-8-lakh-crores-over-three-years_86906.html) | 25 December 2026 | Officially |
+| R08 | MIBOR still in use as a benchmark; SORR published since 7 July 2025 | 2025 | [RBI report](https://rbi.org.in/Scripts/PublicationReportDetails.aspx?ID=1277) | 25 December 2026 | Officially; the start of SORR in search results only |
+| R08 | MIFOR ended on 30 June 2023; the modified MIFOR follows it | 30 June 2023 | [RBI](https://rbi.org.in/scripts/NotificationUser.aspx?Id=12519&Mode=0) | 25 December 2026 | Search extract of the official page |
+| R08 | Credit default swaps: who may buy and sell protection, one month, related parties | 25 June 2026 | [RBI, Credit Derivatives Directions](https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13552) | 25 December 2026 | Officially |
+| R08, R10 | Rupee interest rate derivatives: what retail users may do; swaptions only for others | 1 March 2026, updated 22 September 2026 | [RBI, Rupee Interest Rate Derivatives Directions](https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13214) | 25 December 2026 | Officially |
+| R09 | Bond futures settled in cash; 2,000 bonds in a contract | Not dated | [NSE](https://www.nseindia.com/static/products-services/interest-rate-derivatives-settlement-mechanism) | 25 December 2026 | Search extract; the page did not open |
