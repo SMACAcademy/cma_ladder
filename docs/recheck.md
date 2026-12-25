@@ -10,6 +10,7 @@ in the law will not reach them unless someone looks. This list covers these topi
 - Paper 10: A65 to A88 (company accounts, banks, insurers, electricity, accounting standards) and U02 to U22 (auditing);
 - Paper 11: F01, F04 to F08, F14, F15, F18, F24, F27, F28 and F31 (finance), D02 and D09 (data);
 - Paper 16: K05 (ISO 9000), K26 and K33 (competition law) and N18 (programs for data).
+- Paper 14: V01 (American depreciation), V15 (leases) and V16 (securitisation).
 
 Look again:
 
@@ -139,3 +140,8 @@ Union Budget and India Code refuse automated reading, so other official copies w
 | N18 | InsightSquared was bought by another firm, which built it into its own product | January 2022 | [Demand Gen Report](https://demandgenreport.com/industry-news/mediafly-finalizes-acquisition-of-insightsquared-to-enhance-revenue360-solution/7184/) | 25 December 2026 | In search results only |
 | V01 | American depreciation (MACRS): yearly percentages for the 3-year and the 5-year class, and half a year's charge in the year of sale | 2025 edition | [IRS Publication 946](https://www.irs.gov/publications/p946) | 25 December 2026 | 5-year class and the rule on sale: officially. 3-year class: from a [chart of 2025](https://paychex.com/sites/default/files/2025-02/2025-depreciation.pdf), and it follows from the method |
 | V01 | In the United States the whole cost may often be written off at once | Assets bought after 19 January 2025 | [IRS Publication 946](https://www.irs.gov/publications/p946) | 25 December 2026 | Officially. Look again if that law changes |
+| V15 | In a sale and lease back, the new owner's cost for tax is the seller's written-down value | Income-tax Act, 2025, section 39, in force since 1 April 2026 | [Gazette of India](https://egazette.gov.in/WriteReadData/2025/265620.pdf), page 68, row 8 | 25 December 2026 | Officially. **The Finance Act, 2026 was not checked for changes. Look again after each Finance Act** |
+| V15 | India has its own Act on rights in leased aircraft | 1 May 2025 | [India Code](https://www.indiacode.nic.in/handle/123456789/21133) | 25 December 2026 | In search results only. The Gazette was not opened, nor the Rules of 2026 |
+| V16 | Securitisation: who may securitise, risk to be kept (5% or 10% of the book value, excess spread not counted), least size of an investment | RBI directions of 28 November 2025 | [RBI](https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13150) | 25 December 2026 | Officially. **Changes on 1 April 2027** ([RBI/2026-27/304](https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13755&Mode=0)): notes in demat form only, ₹ 1 crore at least at each transfer too, listing by SEBI's Regulation 21. Then change the line "Investors" of the lesson and two facts in `V16.three-statements-on-the-rules-in-india` |
+| V16 | Loans must be held for 3 or 6 months before they are sold | RBI directions of 28 November 2025, updated on 1 October 2026 | [RBI](https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13151) | 25 December 2026 | Officially, paragraph 45 |
+| V16 | Only standard loans may be securitised | As above | [RBI](https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13150) | 25 December 2026 | Officially. A draft of 2025 on stressed loans had no final version. If one comes, change the lesson |
