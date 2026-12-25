@@ -148,7 +148,16 @@ const lesson: LessonBlock[] = [
       '',
       '**Rights that end.** An office can be let again and again. The right to collect tolls ends on a certain day. So the payments of an InvIT may contain a **return of capital**, and its high yield is not all profit.',
       '',
-      '**Tax in one line.** Income that such a trust hands on generally keeps its nature in the hands of the holder: interest stays interest, rent stays rent. The trust states the parts for each payment.',
+      '**Tax in one line.** Income that such a trust hands on generally keeps its nature in the hands of the holder: interest stays interest, rent stays rent. A part that comes from the repayment of a loan has rules of its own. The trust states the parts for each payment.',
+      '',
+      '**Older books and the rules in India.** Many books describe the REIT by rules from abroad or of an earlier year.',
+      '- **Kinds:** they name equity REITs (own buildings), mortgage REITs (lend on them) and hybrids of both. A REIT in India owns buildings. It may not lend on mortgages, but may hold mortgage backed securities within the 20%.',
+      '- **Holders:** not 100, with half of the units as the limit for five of them. In India it is at least 200 from the public at the first offer, and none of them gets more than 25%.',
+      '- **Buildings under construction:** the limit of 10% is gone for a REIT, within the 20%. It holds for an InvIT offered to the public.',
+      '- **Source of income:** not 75% from rent or interest, but at least 51% from letting property.',
+      '- **Payments:** not 90% of the income as a dividend free of tax, but 90% of the distributable cash. The tax depends on the parts of the payment.',
+      '',
+      '**REIT or real estate mutual fund?** Older books compare the two. The fund holds many securities of the property sector and need not pay anything out. The REIT owns the buildings and has to hand on its cash. The mutual fund regulations of 2026 have no rules for such a fund any more, but a scheme may hold units of REITs.',
     ].join('\n'),
   },
   {
@@ -187,6 +196,7 @@ const cards = [
   card('c7', 'Limits for debt', 'REIT 49%, InvIT 70% of the value of the assets, net of cash. From 25% on: rating and approval.', '₹ 3,000 crore on ₹ 10,000 crore: 30%.', 'Leaving the new asset out when a purchase is tested.'),
   card('c8', 'Small and medium REIT', 'Separate schemes with finished buildings of ₹ 50 crore to less than ₹ 500 crore, from ₹ 10 lakh each.', 'One office building for ₹ 180 crore, 240 investors.', 'Taking it for a product for small savers.'),
   card('c8', 'REIT or building company?', 'A REIT owns let buildings and hands its cash on. A building company builds, sells, and may keep its profit.', 'Rent against the sale of flats.', 'Expecting the steadiness of rent from a builder.'),
+  card('c8', 'Equity, mortgage, hybrid REIT', 'An equity REIT owns buildings, a mortgage REIT lends on them, a hybrid does both. In India a REIT may not lend on mortgages.', 'Rent from an office park against interest from borrowers.', 'Looking for a mortgage REIT among the Indian ones.'),
 ];
 
 const written: WrittenQuestion[] = [

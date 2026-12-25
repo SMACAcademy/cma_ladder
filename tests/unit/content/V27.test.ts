@@ -72,6 +72,11 @@ describe('V27 ETFs, REITs and InvITs: templates', () => {
   });
   intermediateChecks(templates, pack);
 
+  it('the method for the tracking error leaves no choice of divisor', () => {
+    const q = build<McqQuestion>(templates, 'V27.tracking-error-from-four-quarters', 1);
+    expect(JSON.stringify(q)).toMatch(/divide the sum of the squared deviations by 4, .* and not by 3\. .*standard deviation by the square root of 4/);
+  });
+
   it('an ETF trades above and below its NAV, and payments beat a fall in price at times', () => {
     const [words, falls] = [new Set<string>(), new Set<boolean>()];
     for (let i = 1; i <= 60; i++) {

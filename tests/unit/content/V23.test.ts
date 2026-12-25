@@ -55,6 +55,16 @@ describe('V23 mutual funds: templates', () => {
   });
   intermediateChecks(templates, pack);
 
+  it('the reason for the result speaks of all later purchases and not of most dates', () => {
+    for (let i = 1; i <= 200; i++) {
+      const q = build<McqQuestion>(templates, 'V23.plan-against-one-payment', i);
+      const navs = q.prompt.tables![0]!.rows.map((r) => n(r[1]));
+      const later = navs.slice(1).reduce((t, x) => t + 1 / x, 0) / 3;
+      expect(q.explanation).toContain(later > 1 / navs[0]! ? 'later purchases brought more units' : 'later purchases brought fewer units');
+      expect(q.explanation).not.toContain('mostly');
+    }
+  });
+
   it('the plan wins at times and loses at others', () => {
     const more = Array.from({ length: 300 }, (_, i) => /more$/.test(answerOf(build<McqQuestion>(templates, 'V23.plan-against-one-payment', i + 1)))).filter(Boolean).length;
     expect(more).toBeGreaterThan(90);

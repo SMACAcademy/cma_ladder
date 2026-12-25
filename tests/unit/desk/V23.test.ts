@@ -52,4 +52,24 @@ describe('worked by hand from the printed figures', () => {
     });
     expect(lead.size).toBe(2);
   });
+
+  it('three options: the reason for the lag of the payout option fits the figures, and one point is one point', () => {
+    const [reasons, points] = [new Set<string>(), new Set<string>()];
+    sweep(unit(2), (s) => {
+      const t = s.prompt.text;
+      const c = values(s);
+      const answer = s.answer.map((a) => a.text).join('\n');
+      const tax = read(t, /holds back (\d+)%/) / 100;
+      // Without any tax, the payout investor would have the payouts in full.
+      const untaxed = c.payout! + (c.cash! * tax) / (1 - tax);
+      const reason = /is ahead/.test(answer) ? 'ahead' : /only because of the tax/.test(answer) ? 'tax' : 'growth';
+      expect(reason).toBe(c.payout! > c.growth! ? 'ahead' : untaxed > c.growth! ? 'tax' : 'growth');
+      reasons.add(reason);
+      const [, e, word] = /grown by ([\d.]+) (percentage points?) more/.exec(t)!;
+      expect(word).toBe(e === '1' ? 'percentage point' : 'percentage points');
+      points.add(e!);
+    });
+    expect(reasons.size).toBe(3);
+    expect(points.has('1')).toBe(true);
+  });
 });

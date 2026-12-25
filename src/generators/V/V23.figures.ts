@@ -210,7 +210,7 @@ const planAgainstLump = computedTextTemplate({
         { title: 'Units of the single payment', text: `${rupees(4 * s)} ÷ ${rupees(get(navs, 0))} = ${unitsText(lump, 0)}` },
         { title: 'On 1 August', text: `${unitsText(Math.abs(units - lump), 0)} units ${d > 0 ? 'more' : 'fewer'} × ₹ ${end} = ${rupees(Math.abs(d))}` },
       ],
-      explanation: `${planSay(d)}. ${d > 0 ? 'After the first date the units could mostly be bought for less, and this helped the plan.' : 'After the first date the units mostly cost more, so the plan bought fewer of them.'} A plan does not win by itself. It depends on the prices after the first date.`,
+      explanation: `${planSay(d)}. ${d > 0 ? 'On the whole the later purchases brought more units for the same money than the first date, and this helped the plan.' : 'On the whole the later purchases brought fewer units for the same money than the first date.'} A plan does not win by itself. It depends on the prices after the first date.`,
       correct: planSay(d),
       errors: [
         err(planSay(-d), 'Took the result the wrong way round.', `The plan has ${d > 0 ? 'more' : 'fewer'} units than the other holding.`, true),

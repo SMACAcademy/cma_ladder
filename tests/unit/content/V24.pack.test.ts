@@ -29,6 +29,18 @@ describe('V24 topic pack', () => {
     expect([RULES.netWorth, RULES.sponsorShare, RULES.borrow, RULES.lateInterest, RULES.exitLoad]).toEqual([50, 40, 20, 15, 3]);
   });
 
+  it('names the present rule wherever an older book has another, and the exceptions from the limits', () => {
+    const rows = pack.lesson.flatMap((b) => (b.type === 'table' ? b.table.rows : []));
+    const row = (point: string) => rows.find((r) => r[0] === point)!.join(' | ');
+    expect(row('Debt of one borrower')).toMatch(/15% of the NAV.*10%, 8% or 6%/);
+    expect(row('Unrated debt')).toMatch(/25% in all.*5% in all/);
+    expect(row('Payout of a distribution')).toMatch(/42 days.*7 working days/);
+    const text = pack.lesson.map((b) => ('md' in b ? b.md : '')).join('\n');
+    expect(text).toContain('do not hold for a credit risk fund');
+    expect(text).toMatch(/quarter of a scheme, except in an ETF/);
+    expect(text).toMatch(/₹ 150 crore and must then keep at least ₹ 100 crore/);
+  });
+
   it('the drawing has no clashes', () => {
     for (const b of pack.lesson) if (b.type === 'diagram') expect(clashes(b.svg)).toEqual([]);
   });

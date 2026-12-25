@@ -213,7 +213,7 @@ const unevenness = figureTemplate({
     return {
       text: 'The table shows the returns of an index and of the ETF that follows it, in the four quarters of a year. Find the tracking error for the year.',
       tables: [table(['Quarter', 'Index', 'ETF'], QUARTERS.map((q, i) => [q, show(index[i] as number), show(tidy((index[i] as number) - (d[i] as number)))]))],
-      conventions: ['The tracking error is the standard deviation of the quarterly differences between index and ETF, divided by the number of quarters and not by one less. For a year, multiply it by the square root of 4. Funds do the same with daily returns.'],
+      conventions: ['The tracking error is the standard deviation of the quarterly differences between index and ETF. For the variance, divide the sum of the squared deviations by 4, the number of quarters, and not by 3. For a year, multiply the standard deviation by the square root of 4. Funds do the same with daily returns.'],
       hints: ['Write down the four differences first. By how much does each one stray from their average?'],
       working: [
         { title: 'Differences', text: `${d.map(show).join(', ')}. Average ${mean < 0 ? '−' : ''}${p2(Math.abs(mean))}%` },

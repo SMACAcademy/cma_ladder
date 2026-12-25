@@ -35,6 +35,15 @@ describe('V27 topic pack', () => {
     expect([TRUSTS.handOn, TRUSTS.completed, TRUSTS.reitDebt, TRUSTS.invitDebt, TRUSTS.ratingFrom]).toEqual([90, 80, 49, 70, 25]);
   });
 
+  it('sets the REIT of older books beside the rules in India', () => {
+    const text = pack.lesson.map((b) => ('md' in b ? b.md : '')).join('\n');
+    const line = (point: string) => text.split('\n').find((l) => l.startsWith(`- **${point}:**`)) ?? '';
+    expect(line('Kinds')).toMatch(/mortgage REITs.*may not lend on mortgages/);
+    expect(line('Holders')).toMatch(/not 100.*at least 200/);
+    expect(line('Source of income')).toMatch(/not 75%.*at least 51%/);
+    expect(line('Payments')).toMatch(/90% of the distributable cash.*tax depends on the parts/);
+  });
+
   it('the drawing has no clashes', () => {
     for (const b of pack.lesson) if (b.type === 'diagram') expect(clashes(b.svg)).toEqual([]);
   });
