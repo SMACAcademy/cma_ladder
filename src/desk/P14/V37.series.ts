@@ -58,7 +58,7 @@ function build(rng: Rng): DeskSheet | null {
       amount('net', 'What is left after costs, without its sign', Math.abs(net), 'Take the costs of both deals off.', (o) => near(Math.abs((o.forecast ?? 0) - cost * 1000))),
     ],
     answer: [
-      { text: `**(a) Runs test**\nExpected: 2 × ${up} × ${down} ÷ ${n} + 1 = **${num(expected)}**.\nz = (${seen} − ${num(expected)}) ÷ ${toDecimals(deviation, 1)} = **${sg(z, 2)}**, in hundredths **${num(near(Math.abs(z) * 100))}**.\n${strong ? 'This lies beyond −1.96. There are too few runs, so streaks are longer than chance would make them.' : 'This lies within ±1.96. There are a few runs less than expected, but chance explains this.'}` },
+      { text: `**(a) Runs test**\nExpected: 2 × ${up} × ${down} ÷ ${n} + 1 = **${num(expected)}**.\nz = (${seen} − ${num(expected)}) ÷ ${toDecimals(deviation, 1)} = **${sg(z, 2)}**, in hundredths **${num(near(Math.abs(z) * 100))}**.\n${strong ? 'This lies beyond −1.96. There are too few runs, so streaks are longer than chance would make them.' : 'This lies within ±1.96. There are somewhat fewer runs than expected, but chance explains this.'}` },
       { text: `**(b) Serial correlation**\n${num(products)} ÷ ${num(squares)} = **${sg(r, 2)}**, in hundredths **${num(near(r * 100))}**.\nLimit: 2 ÷ ${toDecimals(Math.sqrt(n), 3)} = ±${toDecimals(limit, 3)}. The figure lies ${strong ? 'beyond it, so there is a link between neighbouring days.' : 'within it, so no link is shown.'}` },
       { text: `**(c) A trade on it**\nForecast: ${toDecimals(r, 2)} × ${rise}% = ${toDecimals(r * rise, 2)}%, or **${inr(forecast)}** on ${inr(LAKH)}.\nCosts: ${toDecimals(cost, 2)}%, or ${inr(near(cost * 1000))}. What is left: ${net < 0 ? '−' : ''}**${inr(Math.abs(net))}**.` },
       {

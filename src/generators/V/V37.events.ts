@@ -39,7 +39,7 @@ const surprise = figureTemplate({
         { title: 'Price after the news', text: happens ? `₹ ${price} + (₹ ${worth} − ${money(other)}) = ${PAISE.text(answer)}` : `₹ ${price} − ${money(other)} = ${PAISE.text(answer)}` },
       ],
       explanation: happens
-        ? `Only the surprise moves the price. ${money(other)} were paid for beforehand, so ${money(up)} are left to come.`
+        ? `Only the surprise moves the price. ${money(other)} was paid for beforehand, so ${money(up)} is left to come.`
         : `The hope was worth ${money(other)} in the price, and it is gone. A fall on this day is no overreaction.`,
       answer,
       errors: keyed(rng, happens
@@ -120,7 +120,7 @@ const oneDay = computedTextTemplate({
         { title: 'Return to be expected', text: `${a} + ${b} × ${bare(m)} = ${rate(a + b * m)}` },
         { title: 'Abnormal return', text: `${rate(r)} − ${m > 0 ? rate(a + b * m) : `(${rate(a + b * m)})`} = ${gap(answer)}` },
       ],
-      explanation: `${gap(answer)}. ${answer > 0 ? 'The news was better than expected.' : 'The news was worse than expected.'} The rest of the move came from the market.`,
+      explanation: `${gap(answer)}. ${answer > 0 ? 'The news was better than expected.' : 'The news was worse than expected.'} The rest of the move is what the line gives for this day.`,
       correct: gap(answer),
       errors: [
         err(at(slips, 1), 'Took the return of the market off as it stands.', `This share moves ${b} times as far as the market.`, true),
@@ -234,14 +234,14 @@ const significance = computedTextTemplate({
     const t = tValue(x, s, root * root);
     const turned = `${toDecimals(t, 2)} standard errors: ${t > 2 ? LUCK : REAL}`;
     const slips = [said(t), turned, said(x / s), said(tValue(x, s, root)), said((x * root * root) / s), said(s / (x * root))];
-    if (Math.abs(t - 2) < 0.2 || t > 5 || t < 0.7 || (t > 2) !== rng.bool() || Math.abs(((t * 100) % 1) - 0.5) < 0.02 || !apart(...slips)) return null;
+    if (Math.abs(t - 2) < 0.2 || t > 5 || t < 0.7 || (t > 2) !== rng.bool() || Math.abs(((t * 100) % 1) - 0.5) < 0.04 || !apart(...slips)) return null;
     return {
       text: `A study asks whether shares rise when a company joins a well-known index. For ${root * root} companies, the average abnormal return on the day of the news was +${rate(x)}. The standard deviation of the ${root * root} abnormal returns was ${rate(s)}. How far from nil does the average lie, and what follows?`,
       conventions: ['Standard error of an average = standard deviation ÷ √(number of companies). The companies are unrelated.', 'An average more than 2 standard errors from nil counts as more than chance.'],
       hints: ['An average scatters less than a single company.'],
       working: [
-        { title: 'Standard error', text: `${rate(s)} ÷ √${root * root} = ${rate(s / root, 3)}` },
-        { title: 'Distance from nil', text: `${bare(x)} ÷ ${bare(s / root, 3)} = ${toDecimals(t, 2)}` },
+        { title: 'Standard error', text: `${rate(s)} ÷ √${root * root} = ${rate(s / root, 4)}` },
+        { title: 'Distance from nil', text: `${bare(x)} ÷ ${bare(s / root, 4)} = ${toDecimals(t, 2)}` },
       ],
       explanation: t > 2
         ? `${toDecimals(t, 2)} standard errors is beyond 2, so chance is a poor explanation. That prices react to news is no fault of the market. A fault would be a drift on later days.`

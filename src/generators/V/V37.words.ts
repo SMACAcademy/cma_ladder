@@ -65,7 +65,7 @@ const PLANS: Item<G>[] = [
   item('A clerk at a printing press reads an offer document at night and buys the shares of the target.', 'inside', 'open', 'The document was not public. Trading on it is an offence, whoever the person is.'),
   item('A banker who works on a secret merger tells a cousin, and the cousin buys.', 'inside', 'past', 'The cousin trades on facts that the public cannot know. Both break the law.'),
   item('An investor holds an index fund and adds borrowed money to it, and earns more than the index over the years.', 'risk', 'past', 'With the loan, beta is above 1, and the market premium was earned on more than the own money.'),
-  item('A pension fund moves from bonds into a broad fund of shares and expects a higher average return.', 'risk', 'open', 'Shares carry more market risk. The higher expected return is the pay for it.'),
+  item('A pension fund holds an index fund and adds bought index futures, so that its beta is 1.4.', 'risk', 'open', 'Every move of the market comes 1.4 times. The higher average return is the pay for this risk.'),
   item('A saver buys shares with a beta of 1.6 at fair prices and expects more than the market gives.', 'risk', 'open', 'The model of beta calls for this return. It is no gain from information.'),
 ];
 
@@ -108,7 +108,7 @@ const NEWS: Item<R>[] = [
   item('Profit rose by 15%. Analysts had expected 25%.', 'down', 'up', 'The result is good, but 10 points below what the price had paid for.'),
   item('The company raises its dividend by ₹ 1. The market had counted on ₹ 3, as the company had hinted.', 'down', 'up', 'The rise falls short of what was expected.'),
   item('A fire destroys a large warehouse that was not insured.', 'down', 'empty', 'The loss is real and came as a surprise.'),
-  item('The company loses a licence. The market had put the chance of this at one in ten.', 'down', 'known', 'Nine tenths of the damage were not in the price yet.'),
+  item('The company loses a licence. The market had put the chance of this at one in ten.', 'down', 'known', 'Nine tenths of the damage was not in the price yet.'),
   item('A merger that was made public in March gets the last approval in August. Nobody had doubted it.', 'known', 'up', 'The price took the merger in when it was announced in March.'),
   item('The company publishes a profit of ₹ 240 crore, just the figure that analysts had agreed on.', 'known', 'up', 'A figure that was foreseen brings nothing new.'),
   item('A tax change that Parliament had passed last year comes into force today.', 'known', 'down', 'Its effect has been known for a year.'),

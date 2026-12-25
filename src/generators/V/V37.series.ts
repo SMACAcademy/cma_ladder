@@ -61,7 +61,7 @@ const runsTest = computedTextTemplate({
     const aim = rng.pick([TREND, TURN, CHANCE]);
     const seen = Math.round(e + s * (aim === CHANCE ? rng.pick([-1, 1]) * (0.4 + 1.2 * rng.next()) : (aim === TREND ? -1 : 1) * (2.3 + 1.6 * rng.next())));
     const z = (seen - e) / s;
-    const safe = (x: number) => Math.abs(Math.abs(x) - 1.96) > 0.12 && Math.abs(((Math.abs(x) * 100) % 1) - 0.5) > 0.03;
+    const safe = (x: number) => Math.abs(Math.abs(x) - 1.96) > 0.12 && Math.abs(((Math.abs(x) * 100) % 1) - 0.5) > 0.1;
     const others = [(seen - (e - 1)) / s, (seen - (up + down) / 2) / s, (e - seen) / s];
     const wrong = aim === CHANCE ? (z < 0 ? TREND : TURN) : aim === TREND ? TURN : TREND;
     const slips = [verdict(z), verdict(z, wrong), ...others.map((x) => verdict(x))];

@@ -102,4 +102,20 @@ describe('V37 efficient market hypothesis: templates', () => {
       expect(count(id, re), `${id} ${re}`).toBeLessThan(230);
     }
   });
+
+  it('the printed steps give the printed answer', () => {
+    for (let s = 1; s <= 400; s++) {
+      for (const [id, last] of [['V37.verdict-of-the-runs-test', 1], ['V37.is-the-average-more-than-chance', 1]] as const) {
+        const q = build<McqQuestion>(templates, id, s);
+        const t = q.working[last]!.text.replace(/−/g, '-');
+        const [lhs, rhs] = t.split(' = ') as [string, string];
+        const [a, b, c] = [...lhs.matchAll(/[\d.]+/g)].map((m) => Number(m[0]));
+        const value = c === undefined ? a! / b! : (a! - b!) / c;
+        expect(Math.abs(value - Number(rhs)), `${q.id}: ${t}`).toBeLessThanOrEqual(0.005 + 1e-9);
+      }
+    }
+  });
+  it('no change is written without a sign, and one of a thing stays singular', () => {
+    for (const t of templates) for (let s = 1; s <= 60; s++) expect(JSON.stringify(build(templates, t.id, s))).not.toMatch(/[+−]0 points|(?<![\d,.])1 (?:points|runs|days|shares)\b|₹ [\d,.]+ (?:are|were) (?:left|paid)/);
+  });
 });

@@ -2,7 +2,7 @@
 import type { McqQuestion, Table } from '@/content/types';
 import { table } from '@/content/rich';
 import { toDecimals } from '@/engine/math/round';
-import { gap, rate, readRate } from './V32.shared';
+import { gap as signedGap, rate, readRate } from './V32.shared';
 
 export * from './V32.shared';
 export { PAISE, rate as money } from '../K/K16.shared';
@@ -26,4 +26,5 @@ export const apart = (...xs: string[]): boolean => new Set(xs).size === xs.lengt
 /** 'rose by 3.2%', 'fell by 1%', 'did not change' */
 export const moved = (x: number): string => (x === 0 ? 'did not change' : `${x > 0 ? 'rose' : 'fell'} by ${rate(Math.abs(x))}`);
 export const MODEL = 'Abnormal return = actual return − the return that the market model gives for the day.';
-export { gap };
+/** '+0.4 points', '−2 points', and '0 points' without a sign. */
+export const gap = (x: number): string => (x === 0 ? '0 points' : signedGap(x));

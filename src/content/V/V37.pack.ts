@@ -75,7 +75,7 @@ const lesson: LessonBlock[] = [
       '**Random walk.** If all that is known is in the price, only **news** moves it, and news is a surprise. So the changes look like chance. A random walk has independent steps. It may still have a drift, as investors require a return.',
       '**Fair game.** This asks for less: on average, nobody gets more than the return that the risk calls for. The spread of returns may change from week to week.',
       '',
-      '**Only the surprise counts.** A share stands at ₹ 240. A new licence would add ₹ 45 to its value, and investors give it a chance of 60%. So 60% × 45 = ₹ 27 are in the price. If the licence is granted, the price jumps by ₹ 18 to **₹ 258**. If not, it drops by ₹ 27 to **₹ 213**.',
+      '**Only the surprise counts.** A share stands at ₹ 240. A new licence would add ₹ 45 to its value, and investors give it a chance of 60%. So 60% × 45 = ₹ 27 is in the price. If the licence is granted, the price jumps by ₹ 18 to **₹ 258**. If not, it drops by ₹ 27 to **₹ 213**.',
     ].join('\n'),
   },
   { type: 'diagram', svg: answersToNews, alt: 'Price of a share before and after good news on Day 0. In an efficient market it jumps at once from ₹ 240 to ₹ 258 and stays there. In a slow market it climbs to ₹ 258 over many days. In a market that goes too far, it jumps higher and comes back to ₹ 258 later.' },
