@@ -28,7 +28,8 @@ const cover = computedTextTemplate({
     const [lot, n] = [rng.pick(LOTS), rng.pick([5, 8, 10, 12, 20])];
     const size = Math.abs(d);
     const all = lot * n;
-    if (Math.abs(size - 0.5) < 0.03 || size < 0.15 || size > 0.9) return null;
+    // Half a share would leave two answers open.
+    if (Math.abs(size - 0.5) < 0.03 || size < 0.15 || size > 0.9 || Math.abs(((size * all) % 1) - 0.5) < 1e-6) return null;
     const buy = wanted;
     const say = (b: boolean, x: number) => `${b ? 'Buy' : 'Sell short'} ${nos(Math.round(x))} shares`;
     const correct = say(buy, size * all);
