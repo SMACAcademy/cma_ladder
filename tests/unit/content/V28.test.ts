@@ -1,7 +1,9 @@
-import { describe } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { pack } from '@/content/V/V28.pack';
 import type { McqQuestion } from '@/content/types';
+import { buildQuestion } from '@/generators/api';
 import { templates } from '@/generators/V/V28';
+import { possible } from '@/engine/investment/portfolio';
 import { cap, pc, rs, templateSuite } from './C01.suite';
 import { intermediateChecks } from './C22.kit';
 
@@ -116,4 +118,46 @@ describe('V28 return and risk of a portfolio: templates', () => {
     },
   });
   intermediateChecks(templates, pack);
+});
+
+const over = (id: string, seeds: number, look: (q: McqQuestion) => void) => {
+  const t = templates.find((x) => x.id === id)!;
+  for (let s = 1; s <= seeds; s++) look(buildQuestion(t, s).question as McqQuestion);
+};
+
+describe('V28: faults found on examination', () => {
+  it('the words about a covariance fit the sums, and do not count years', () => {
+    over('V28.covariance-from-past-years', 200, (q) => {
+      const products = q.working!.find((w) => w.title.startsWith('Products'))!.text.split(';').map(flat);
+      const total = add(products);
+      expect(q.explanation).not.toMatch(/mostly/);
+      expect(q.explanation.includes('on the same side')).toBe(total > 0);
+      const [same, apart] = [add(products.filter((x) => x > 0)), -add(products.filter((x) => x < 0))];
+      expect(same > apart).toBe(total > 0);
+    });
+  });
+  it('a squared correlation is never offered below nil', () => {
+    over('V28.correlation-over-past-years', 200, (q) => {
+      const slip = q.errors.find((e) => e.mistake.startsWith('Squared'));
+      const text = slip && q.options.find((o) => o.id === slip.value)?.text;
+      if (text) expect(flat(text)).toBeGreaterThanOrEqual(0);
+    });
+  });
+  it('the three correlations of a question can hold together', () => {
+    let seen = 0;
+    for (const t of templates) for (let s = 1; s <= 150; s++) {
+      const q = buildQuestion(t, s).question as McqQuestion;
+      for (const tb of q.prompt.tables ?? []) {
+        if (tb.head[0] !== 'Pair' || tb.head[1] !== 'Correlation' || tb.rows.length !== 3) continue;
+        const [a, b, c] = tb.rows.map((r) => (r[1] === 'Lost' ? flat(q.options.find((o) => o.id === q.answer)!.text) : flat(r[1]))) as [number, number, number];
+        expect(possible([[1, a, b], [a, 1, c], [b, c, 1]])).toBe(true);
+        seen++;
+      }
+    }
+    expect(seen).toBeGreaterThan(200);
+  });
+  it('beta is never worked out from the own risk of a share', () => {
+    const shown = templates.flatMap((t) => [1, 2, 3, 4, 5, 6, 7, 8].map((s) => JSON.stringify(buildQuestion(t, s).question))).join('');
+    expect(shown).not.toMatch(/correlation × own risk/);
+  });
 });

@@ -10,7 +10,7 @@ const LAKH = 1_00_000;
 /** Part in shares, floor as a part of the total, multiple: each line starts all three plans alike. */
 const STARTS = [[0.6, 0.7, 2], [0.5, 0.75, 2], [0.4, 0.8, 2], [0.6, 0.8, 3], [0.45, 0.85, 3], [0.6, 0.85, 4], [0.5, 0.8, 2.5]] as const;
 const FAMILIES = [
-  { tell: 'must be able to pay the floor sum for a clinic at any time', fits: 'floor' },
+  { tell: 'must be able to pay the sum named below as the floor for a clinic at any time', fits: 'floor' },
   { tell: 'lives on a safe pension, has no date for this money, and wants the same share of risk at any wealth', fits: 'mix' },
 ] as const;
 const signed = (x: number) => (x < 0 ? `sell for ${inr(-x)}` : `buy for ${inr(x)}`);

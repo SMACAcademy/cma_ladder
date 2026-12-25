@@ -37,6 +37,8 @@ function build(rng: Rng): DeskSheet | null {
   if (!possible(old) || !possible(fresh) || !whole(v, vNew, pull, ...parts, ...old.flat(), ...fresh.flat()) || Math.min(...parts) < 1) return null;
   if (vNew < v + 10 || pull > 0.85 * v || pull < 0.25 * v || new Set(sd).size < 4 || new Set(parts).size < 3 || at(parts, top) / v < at(w, top) + 0.05) return null;
   if (beta.some((x, i) => (x * market) ** 2 > 0.8 * at(sd, i) ** 2)) return null;
+  // The market is a fourth security: its betas have to agree with the three correlations.
+  if (!possible([...old.map((row, i) => [...row, at(beta, i) * market ** 2]), [...beta.map((x) => x * market ** 2), market ** 2]])) return null;
   const joint = [2 * w[0] * w[1] * at(at(old, 0), 1), 2 * w[0] * w[2] * at(at(old, 0), 2), 2 * w[1] * w[2] * at(at(old, 1), 2)];
   const jointNew = [at(joint, 0), 2 * w[0] * w[2] * at(at(fresh, 0), 2), 2 * w[1] * w[2] * at(at(fresh, 1), 2)];
   const add = (xs: readonly number[]) => xs.map((x) => bare(x)).join(' + ');

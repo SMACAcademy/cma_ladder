@@ -180,7 +180,7 @@ const cushionTrade = figureTemplate({
     const s = at(steps, 1);
     const start = at(steps, 0).shares;
     const answer = Math.abs(s.trade);
-    if (m * (total - floor) > total * 0.8 || s.shares > s.total * 0.95 || !whole(answer, s.total)) return null;
+    if (m * (total - floor) > total * 0.8 || s.shares > s.total * 0.95 || !whole(answer, s.total) || s.shares === answer || s.total - floor === answer) return null;
     const down = a < 0;
     return {
       text: `A plan with a floor of ${rupees(floor)} and a multiple of ${plain(m)} starts with ${rupees(total)}: ${rupees(start)} in shares and ${rupees(total - start)} in treasury bills. Share prices ${move(a)}. How much must now be ${down ? 'moved out of' : 'moved into'} shares?`,

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { units } from '@/desk/P14/V28';
 import type { DeskSheet } from '@/desk/types';
+import { possible } from '@/engine/investment/portfolio';
 import { deskSuite } from './desk.suite';
 import { sweep, values } from './C22.kit';
 
@@ -26,6 +27,17 @@ describe('worked by hand from the printed figures', () => {
       seen.add(JSON.stringify(s.prompt.tables!.map((t) => t.rows.map((r) => r.slice(1)))));
     });
     expect(seen.size).toBeGreaterThan(40);
+  });
+
+  it('three shares: the printed betas and correlations can hold together', () => {
+    sweep(unit(1), (s) => {
+      const [shares, pairs] = [s.prompt.tables![0]!, s.prompt.tables![1]!];
+      const [sd, beta] = [3, 4].map((i) => shares.rows.map((r) => flat(r[i]!))) as [number[], number[]];
+      const [a, b, c] = pairs.rows.map((r) => flat(r[1]!)) as [number, number, number];
+      const market = Number(/The market has a standard deviation of (\d+)%/.exec(s.prompt.text)![1]) ** 2;
+      const m = [[1, a, b], [a, 1, c], [b, c, 1]].map((r, i) => [...r.map((x, j) => x * sd[i]! * sd[j]!), beta[i]! * market]);
+      expect(possible([...m, [...beta.map((x) => x * market), market]])).toBe(true);
+    });
   });
 
   it('five years: averages are whole, and the two holders always get different answers', () => {

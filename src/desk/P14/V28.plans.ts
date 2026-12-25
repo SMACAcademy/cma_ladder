@@ -63,7 +63,7 @@ function draw(rng: Rng, harm: boolean): DeskSheet | null {
           '**(d) Advice**',
           `**Plan 1 calms the portfolio most.** The variance falls by **${sq(now.total - bills.total)}** to ${sq(bills.total)}, as both parts shrink. The price is a lower expected return: a part of the money no longer earns anything for risk.`,
           falls
-            ? `**Plan 2 helps less.** The low beta of ${fresh} cuts the market part, but its own risk adds much of its own. The variance falls to ${sq(swap.total)} only.`
+            ? `**Plan 2 helps less.** The low beta of ${fresh} cuts the market part, but its large own risk takes back a part of this gain. The variance falls to ${sq(swap.total)} only.`
             : `**Plan 2 does not help at all.** The low beta of ${fresh} cuts the market part to ${sq(swap.market)}, but its large own risk takes the variance up to ${sq(swap.total)}.`,
           `If the board wants to stay in shares, it should split this money over several shares with a low beta. Then the market part falls as in Plan 2, and the own part shrinks as well. Own risk that more holdings would remove brings no reward in the usual model.`,
           'The betas and own risks come from the past, and firms of one trade may well have own risks that go together.',

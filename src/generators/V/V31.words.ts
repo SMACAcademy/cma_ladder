@@ -112,7 +112,7 @@ const SCENES: Scene[] = [
     wrong: [
       err('Nothing, as the long record of shares speaks for itself', 'Took a record for a plan.', 'Money is drawn every year. After a deep fall, shares would have to be sold at low prices.', true),
       err('It should be 100%, as a small safe part has no use', 'Went even further.', 'The safe part pays for the next years and gives shares time to recover.'),
-      err('Shares never belong into savings at the age of 70', 'Took age for the only fact.', 'The savings may have to last for twenty years, and some shares can help against rising prices.'),
+      err('Savings at the age of 70 should never hold any shares', 'Took age for the only fact.', 'The savings may have to last for twenty years, and some shares can help against rising prices.'),
     ],
     why: 'First come goals, dates and the loss that can be borne. The mix follows from them. The money for the next few years does not belong in shares.',
   },

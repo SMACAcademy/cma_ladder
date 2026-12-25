@@ -33,6 +33,12 @@ describe('worked by hand from the printed figures', () => {
     expect(seen.size).toBeGreaterThan(20);
   });
 
+  it('one mixture: the two weights are mostly different, so that a mix-up shows', () => {
+    let half = 0;
+    sweep(unit(1), (s) => { if (values(s).weight === 50) half++; });
+    expect(half).toBeLessThan(80);
+  });
+
   it('a fund below the line: both verdicts come up', () => {
     let go = 0;
     sweep(unit(2), (s) => {

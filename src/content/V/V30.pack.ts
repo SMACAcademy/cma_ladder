@@ -1,6 +1,6 @@
 /**
  * V30 Efficient frontier and capital market line: the topic pack. What can be had and what a person likes, the best risky
- * mixture beside a safe rate, the capital market line, and lending and borrowing at one rate and at two.
+ * mixture beside a risk-free rate, the capital market line, and lending and borrowing at one rate and at two.
  */
 import { bestRiskyWeights, bestShare, covarianceMatrix, geared, leastRiskWeights, portfolioReturn, portfolioRisk, slope, utility } from '@/engine/investment/portfolio';
 import { toDecimals } from '@/engine/math/round';
@@ -15,16 +15,16 @@ const twoMarks = (q: Question): Question => ({ ...q, marks: 2 });
 const concepts: Concept[] = [
   { id: 'c1', title: 'What can be had: feasible and efficient', oneLiner: 'Efficient: no other portfolio is better on one count and as good on the other.', links: ['c2', 'c4'] },
   { id: 'c2', title: 'What a person likes: indifference curves', oneLiner: 'Utility figure = expected return − variance ÷ risk tolerance.', links: ['c1', 'c6'] },
-  { id: 'c3', title: 'A safe rate and the steepest line', oneLiner: 'Slope = (return − safe rate) ÷ risk. The steepest line beats all others.', links: ['c4', 'c5'] },
+  { id: 'c3', title: 'The risk-free rate and the steepest line', oneLiner: 'Slope = (return − risk-free rate) ÷ risk. The steepest line beats all others.', links: ['c4', 'c5'] },
   { id: 'c4', title: 'The best risky mixture', oneLiner: 'Extra return ÷ covariance with the mixture is the same for every share in it.', links: ['c3', 'c5'] },
-  { id: 'c5', title: 'The capital market line', oneLiner: 'Return = safe rate + price of risk × standard deviation, for efficient portfolios only.', links: ['c3', 'c6'] },
+  { id: 'c5', title: 'The capital market line', oneLiner: 'Return = risk-free rate + price of risk × standard deviation, for efficient portfolios only.', links: ['c3', 'c6'] },
   { id: 'c6', title: 'Lending and borrowing', oneLiner: 'Risk of the whole = part in the market portfolio × its risk.', links: ['c5', 'c7'] },
   { id: 'c7', title: 'Two different rates', oneLiner: 'If loans cost more than deposits pay, there are two lines and two best mixtures.', links: ['c6', 'c3'] },
 ];
 
 // ---------------------------------------------------------------- the worked example
 
-/** Two unrelated shares and a safe rate of 6%. */
+/** Two unrelated shares and a risk-free rate of 6%. */
 export const DUO = { e: [9, 14], s: [15, 30], r: 0, safe: 6, loan: 8 };
 export const MATRIX = covarianceMatrix(DUO.s, [[1, DUO.r], [DUO.r, 1]]);
 const spot = (w: readonly number[]) => ({ risk: portfolioRisk(w, MATRIX), ret: portfolioReturn(w, DUO.e) });
@@ -51,7 +51,7 @@ const checks: WrittenQuestion[] = [
     text: 'In the example, someone wants an expected return of 10% with as little risk as possible. Which way is best?',
     hints: ['Mixture L also promises 10%. What does the line offer?'],
     working: 'On the line: (10 − 6) ÷ (11 − 6) = 80% in M. Risk: 0.8 × 15% = 12%. Mixture L has 13.4%.',
-    explanation: '80% in M and 20% in the deposit, with a risk of 12%. Once a safe rate exists, even the calmest risky mixture is beaten.',
+    explanation: '80% in M and 20% in the deposit, with a risk of 12%. Once a risk-free rate exists, even the calmest risky mixture is beaten.',
     choices: [
       ['Mixture L, as no risky mixture has less risk', 'Forgot the deposit.', 'L has a risk of 13.4%. The line needs only 12% for the same return.', 'key'],
       '80% in M and 20% in the deposit',
@@ -85,7 +85,9 @@ const lesson: LessonBlock[] = [
       '**What can be had.** Put every portfolio into a diagram, with the risk across and the expected return upwards. All points together are the **feasible set**. A portfolio is beaten if another one has at least as much return and no more risk, and is better on one count. Those that nobody beats form the **efficient frontier**.',
       '',
       '**What a person likes.** An **indifference curve** joins points that one person likes equally well. It slopes upwards, as more risk must be paid for with more return. A common rule turns this into a figure:',
-      '- **Utility figure = expected return − variance ÷ risk tolerance**',
+      '- **Utility figure = expected return − variance ÷ risk tolerance**, with returns in percent',
+      '',
+      'Many texts use a **risk aversion** A in its place: utility = expected return − ½ × A × variance, with returns as decimals (12% is 0.12). It is the same rule, with tolerance = 200 ÷ A. A tolerance of 50 is an A of 4. A careful person has a **low** tolerance and a **high** A.',
       '',
       'Think of a menu and a taste. The securities write the menu, and the person orders. The best choice lies where the highest indifference curve just touches the frontier.',
     ].join('\n'),
@@ -96,7 +98,7 @@ const lesson: LessonBlock[] = [
     md: [
       `Share P promises 9% with a risk of 15%, Share Q 14% with 30%. Their correlation is nil. A bank takes deposits and gives loans at ${DUO.safe}%.`,
       '',
-      '**Best risky mixture M.** Take the safe rate off: 3% and 8% are left. The covariance is nil here, so:',
+      '**Best risky mixture M.** Take the risk-free rate off: 3% and 8% are left. This is the **extra return**, also called excess return. The covariance is nil here, so:',
       '- P: 3 × 900 = 2,700',
       '- Q: 8 × 225 = 1,800',
       `- Weights: 2,700 ÷ 4,500 = **${d(M.w * 100, 0)}% in P** and 40% in Q`,
@@ -119,7 +121,7 @@ const lesson: LessonBlock[] = [
       { title: 'Weights of the best mixture', md: 'Figure for A = extra return of A × variance of B − extra return of B × covariance. Do the same for B, and divide each by the sum. With a correlation of 0.25 in the example, P would get 1,800 ÷ 3,262.5 = 55.2%.' },
       { title: 'Test', md: 'Extra return ÷ covariance with the mixture must be equal for all shares. In M: P 3 ÷ 135 and Q 8 ÷ 360, both 0.0222.' },
       { title: 'If all agree', md: 'When everybody uses the same estimates, everybody holds the same risky mixture. It must then be the **market portfolio**: every risky asset, by its market value.' },
-      { title: 'Capital market line', md: '**Return = safe rate + (return of the market − safe rate) ÷ risk of the market × risk of the portfolio.** It holds for efficient portfolios only.' },
+      { title: 'Capital market line', md: '**Return = risk-free rate + (return of the market − risk-free rate) ÷ risk of the market × risk of the portfolio.** It holds for efficient portfolios only.' },
       { title: 'Lend', md: 'Risk wanted: 9%. Put 9 ÷ 15 = 60% into M and 40% into the bank. Return: 6 + 0.6 × 5 = 9%.' },
       { title: 'Borrow', md: 'Risk wanted: 21%. Put 21 ÷ 15 = 140% into M, with a loan of 40% of the own money. Return: 1.4 × 11 − 0.4 × 6 = 13%.' },
       { title: 'How much is right for you?', md: 'Best part in M = tolerance × extra return ÷ (2 × variance). The next table shows two people.' },
@@ -153,7 +155,7 @@ const lesson: LessonBlock[] = [
       caption: 'What each investor should hold',
       head: ['Situation', 'Edge of what can be had', 'Best risky holding'],
       rows: [
-        ['No safe rate at all', 'The curve from the least-risk point upwards', 'Depends on the person'],
+        ['No risk-free rate at all', 'The curve from the least-risk point upwards', 'Depends on the person'],
         ['Lending and borrowing at one rate', 'One straight line', 'The same mixture for all'],
         ['Lending only', 'The line up to M, then the curve', 'M for careful people, points above it for bold ones'],
         ['Loans dearer than deposits', 'Line, piece of the curve, flatter line', 'M, or B, or a mixture between them'],
@@ -179,18 +181,19 @@ const cards = [
   card('c1', 'Where the frontier starts', 'At the portfolio with the least risk. The part below it is not efficient.', 'L: 80% P, 20% Q, risk 13.4%.', 'Letting it start at the calmest single share.'),
   card('c2', 'Indifference curve', 'Points of risk and return that one person likes equally well. It slopes upwards.', '7.5% for sure, or 9% with a risk of 9%, at a tolerance of 54.', 'Letting two curves of one person cross.'),
   card('c2', 'Utility figure', 'Expected return − variance ÷ risk tolerance, with returns in percent.', '9 − 81 ÷ 54 = 7.5.', 'Using the standard deviation.'),
+  card('c2', 'Utility with a risk aversion A', 'Expected return − ½ × A × variance, with returns as decimals. Tolerance in percent terms = 200 ÷ A. Best part in a risky fund = extra return ÷ (A × variance).', 'A = 4, 12% and 20%: 0.12 − 2 × 0.04 = 0.04, or 4%.', 'Putting percent figures into this form.'),
   card('c2', 'Steep or flat curves?', 'Careful people have steep curves: each point of risk must bring much return.', 'Tolerance 54: steeper than at 126.', 'Taking steep curves for a love of risk.'),
   card('c2', 'Best part in a risky fund', 'Tolerance × extra return ÷ (2 × variance).', '54 × 5 ÷ 450 = 60%.', 'Leaving out the 2.'),
   card('c3', 'Safe asset in the diagram', 'A point on the upward axis. Mixtures with it lie on a straight line.', '60% in M, 40% at 6%: 9% at a risk of 9%.', 'Drawing a curve to it.'),
-  card('c3', 'Slope of a line from the safe rate', '(Expected return − safe rate) ÷ standard deviation.', '(11 − 6) ÷ 15 = 0.33.', 'Dividing the whole return by the risk.'),
+  card('c3', 'Slope of a line from the risk-free rate', '(Expected return − risk-free rate) ÷ standard deviation.', '(11 − 6) ÷ 15 = 0.33.', 'Dividing the whole return by the risk.'),
   card('c3', 'Best single partner for a deposit', 'The fund with the steepest line, whatever risk is wanted.', '0.27 for Q beats 0.20 for P.', 'Choosing a calm fund for a careful person.'),
-  card('c4', 'Weights of the best risky mixture', 'A: extra return of A × variance of B − extra return of B × covariance. The same for B. Divide by the sum.', '2,700 : 1,800 gives 60% and 40%.', 'Using returns before the safe rate is taken off.'),
+  card('c4', 'Weights of the best risky mixture', 'A: extra return of A × variance of B − extra return of B × covariance. The same for B. Divide by the sum.', '2,700 : 1,800 gives 60% and 40%.', 'Using returns before the risk-free rate is taken off.'),
   card('c4', 'Test of the best mixture', 'Extra return ÷ covariance with the mixture is equal for all shares.', '3 ÷ 135 = 8 ÷ 360.', 'Testing for equal covariances. That is the least-risk mixture.'),
-  card('c4', 'A higher safe rate', 'The point of touch moves up the curve, to more return and more risk.', 'From 6% to 8%: 60% in P becomes 40%.', 'Keeping the old weights.'),
-  card('c5', 'Capital market line', 'Safe rate + (market return − safe rate) ÷ market risk × risk of the portfolio.', '6 + 0.33 × 21 = 13%.', 'Using it for a single share.'),
-  card('c5', 'Price of risk', 'Slope of the capital market line.', '0.33 points of return for each point of risk.', 'Mixing it up with market return − safe rate.'),
+  card('c4', 'A higher risk-free rate', 'The point of touch moves up the curve, to more return and more risk.', 'From 6% to 8%: 60% in P becomes 40%.', 'Keeping the old weights.'),
+  card('c5', 'Capital market line', 'Risk-free rate + (market return − risk-free rate) ÷ market risk × risk of the portfolio.', '6 + 0.33 × 21 = 13%.', 'Using it for a single share.'),
+  card('c5', 'Price of risk', 'Slope of the capital market line.', '0.33 points of return for each point of risk.', 'Mixing it up with market return − risk-free rate.'),
   card('c5', 'Market portfolio', 'Every risky asset with a weight by its market value. All investors would hold it if they agreed.', 'A firm with 3% of all value has a weight of 3%.', 'Giving each share the same weight.'),
-  card('c6', 'Lending', 'A part of the money earns the safe rate. Risk = part in the market × its risk.', '60% in M: risk 9%.', 'Averaging two risks with a covariance.'),
+  card('c6', 'Lending', 'A part of the money earns the risk-free rate. Risk = part in the market × its risk.', '60% in M: risk 9%.', 'Averaging two risks with a covariance.'),
   card('c6', 'Borrowing', 'More than the own money is in the market. Return = part × return − loan × rate.', '1.4 × 11 − 0.4 × 6 = 13%.', 'Forgetting the interest.'),
   card('c6', 'Separation', 'First the best risky mixture, the same for all. Then how much of it, for each person.', 'Aunt 60%, nephew 140%.', 'Letting the person’s taste choose the shares.'),
   card('c7', 'Loans dearer than deposits', 'Two lines, two points of touch, and a piece of the curve between them.', 'M for 6%, B for 8%.', 'Drawing one line through both rates.'),
@@ -201,7 +204,7 @@ const written: WrittenQuestion[] = [
   {
     conceptId: 'c1',
     difficulty: 'medium',
-    text: 'Share P (9%, risk 15%) and Share Q (14%, risk 30%) have a correlation of nil. There is no safe rate, and short sales are not allowed. Which portfolio is **not** efficient?',
+    text: 'Share P (9%, risk 15%) and Share Q (14%, risk 30%) have a correlation of nil. There is no risk-free rate, and short sales are not allowed. Which portfolio is **not** efficient?',
     hints: ['Where does the mixture with the least risk lie?'],
     working: 'Least risk: weight of P = 900 ÷ 1,125 = 80%. A mixture with more of P has less return and more risk.',
     explanation: '90% in P: return 9.5%, risk √(182.25 + 9) = 13.8%. With 80% in P it is 10% at 13.4%.',
@@ -229,7 +232,7 @@ const written: WrittenQuestion[] = [
   {
     conceptId: 'c4',
     difficulty: 'complex',
-    text: 'Shares P (9%, risk 15%) and Q (14%, risk 30%) are unrelated, and the safe rate is 6%. Someone holds half in each. How can the reward for risk be raised?',
+    text: 'Shares P (9%, risk 15%) and Q (14%, risk 30%) are unrelated, and the risk-free rate is 6%. Someone holds half in each. How can the reward for risk be raised?',
     hints: ['Extra return ÷ covariance with the mixture, for each share.'],
     working: 'Covariance with the mixture: P 0.5 × 225 = 112.5, Q 0.5 × 900 = 450. P: 3 ÷ 112.5 = 0.0267. Q: 8 ÷ 450 = 0.0178.',
     explanation: 'More of P. It brings more extra return for each unit of risk that it adds. At 60% in P both figures are equal.',
@@ -243,7 +246,7 @@ const written: WrittenQuestion[] = [
   {
     conceptId: 'c5',
     difficulty: 'medium',
-    text: 'The safe rate is 6%. The market portfolio promises 12% with a risk of 20%. A fund keeps 60% in an exact copy of the market and 40% in treasury bills, and promises 9%. What is the best explanation?',
+    text: 'The risk-free rate is 6%. The market portfolio promises 12% with a risk of 20%. A fund keeps 60% in an exact copy of the market and 40% in treasury bills, and promises 9%. What is the best explanation?',
     hints: ['What does the line promise at the risk of this fund?'],
     working: 'Risk: 0.6 × 20 = 12%. Line: 6 + 0.3 × 12 = 9.6%. Missing: 0.6 points.',
     explanation: 'The fund charges about 0.6% a year. Before charges it lies on the line, as it is made of the market and the safe asset only.',
@@ -304,7 +307,7 @@ const glossary = [
   { term: 'Dominance', definition: 'One portfolio beats another if it is better on return or on risk and no worse on the other.' },
   { term: 'Indifference curve', definition: 'A line through all points of risk and return that one person likes equally well.' },
   { term: 'Risk tolerance', definition: 'How much variance a person accepts for one more point of expected return, in the rule return − variance ÷ tolerance.' },
-  { term: 'Tangency portfolio', definition: 'The risky mixture with the highest extra return for each point of risk. The line from the safe rate touches the frontier there.' },
+  { term: 'Tangency portfolio', definition: 'The risky mixture with the highest extra return for each point of risk. The line from the risk-free rate touches the frontier there.' },
   { term: 'Market portfolio', definition: 'All risky assets together, each with a weight by its market value.' },
   { term: 'Capital market line', definition: 'The straight line of all efficient mixtures of the safe asset and the market portfolio.' },
   { term: 'Market price of risk', definition: 'The slope of the capital market line: extra return of the market ÷ its standard deviation.' },
@@ -318,7 +321,7 @@ export const pack = definePack({
     unitId: 'P14-M8',
     unitTitle: 'Portfolio theory and practice',
     title: 'Efficient frontier and capital market line',
-    summary: 'Portfolios that can be had and those that nobody beats; indifference curves and utility figures; a safe rate and the steepest line; the best risky mixture of two securities; the capital market line and the price of risk; and lending and borrowing at one rate and at two.',
+    summary: 'Portfolios that can be had and those that nobody beats; indifference curves and utility figures; the risk-free rate and the steepest line; the best risky mixture of two securities; the capital market line and the price of risk; and lending and borrowing at one rate and at two.',
   },
   concepts,
   lesson,

@@ -8,8 +8,8 @@ const places = classifyTemplate<Place>({
   conceptId: 'c5',
   difficulty: 'easy',
   cats: {
-    lend: { label: 'On the capital market line, left of the market portfolio', means: 'A part of the money is lent at the safe rate, the rest is in the market portfolio.' },
-    borrow: { label: 'On the capital market line, right of the market portfolio', means: 'More than the own money is in the market portfolio, with a loan at the safe rate.' },
+    lend: { label: 'On the capital market line, left of the market portfolio', means: 'A part of the money is lent at the risk-free rate, the rest is in the market portfolio.' },
+    borrow: { label: 'On the capital market line, right of the market portfolio', means: 'More than the own money is in the market portfolio, with a loan at the risk-free rate.' },
     below: { label: 'Below the capital market line: possible, but not efficient', means: 'The market portfolio with a deposit or a loan promises more at the same risk.' },
     above: { label: 'Above the capital market line: out of reach', means: 'No mixture of the securities at hand can promise so much at this risk.' },
   },
@@ -25,7 +25,7 @@ const places = classifyTemplate<Place>({
     item('All money in the shares of one firm, with an expected return of 13% and a standard deviation of 35%.', 'below', 'borrow', 'At 35% the line promises 16.5%. Much of the risk of one firm can be spread away and earns no reward.'),
     item('An expected return of 10% with a standard deviation of 20%.', 'below', 'lend', 'The market portfolio itself promises 12% at this risk.'),
     item('A fifth of the money in treasury bills, the rest in a fund with an expected return of 11% and a standard deviation of 20%.', 'below', 'lend', 'Return 0.8 × 11 + 0.2 × 6 = 10%, risk 16%. There the line promises 10.8%.'),
-    item('A sure return of 8%, without any risk.', 'above', 'lend', 'The safe rate is 6%. If a sure 8% existed, everybody would borrow at 6% to buy it.'),
+    item('A sure return of 8%, without any risk.', 'above', 'lend', 'The risk-free rate is 6%. If a sure 8% existed, everybody would borrow at 6% to buy it.'),
     item('An expected return of 12% with a standard deviation of 15%.', 'above', 'lend', 'At 15% the line ends at 10.5%.'),
     item('An expected return of 16% with a standard deviation of 25%.', 'above', 'borrow', 'At 25% the line ends at 13.5%.'),
   ],
@@ -44,24 +44,24 @@ const match = matchTemplate({
     ['Least-risk portfolio', 'The point of the feasible set that lies furthest to the left'],
     ['Indifference curve', 'All points that one person likes equally well'],
     ['Safe asset', 'A point on the upward axis, at a risk of nil'],
-    ['Best risky mixture', 'The point where the steepest line from the safe rate touches the set'],
-    ['Capital market line', 'The straight line from the safe rate through the market portfolio'],
+    ['Best risky mixture', 'The point where the steepest line from the risk-free rate touches the set'],
+    ['Capital market line', 'The straight line from the risk-free rate through the market portfolio'],
     ['Price of risk', 'The slope of the capital market line'],
   ],
 });
 
 const LINE: Fact[] = [
-  fact('Every efficient mixture of the market portfolio and the safe asset lies on the capital market line.', 'Every single share lies on the capital market line if it is fairly priced.', 'A single share carries risk that can be spread away. It lies below this line even at a fair price.'),
+  fact('Every efficient mixture of the market portfolio and the safe asset lies on the capital market line.', 'Every single share lies on the capital market line if it is fairly priced.', 'Only such mixtures lie on it. A single share carries risk that can be spread away, so it lies below the line even at a fair price.'),
   fact('The capital market line measures risk by the standard deviation.', 'The capital market line measures risk by beta.', 'Beta belongs to the security market line of the capital asset pricing model.'),
-  fact('The slope of the capital market line is the extra return of the market portfolio ÷ its standard deviation.', 'The slope of the capital market line is the return of the market portfolio ÷ its standard deviation.', 'The safe rate comes off first, as it is earned without risk.'),
+  fact('The slope of the capital market line is the extra return of the market portfolio ÷ its standard deviation.', 'The slope of the capital market line is the return of the market portfolio ÷ its standard deviation.', 'The risk-free rate comes off first, as it is earned without risk.'),
   fact('If all investors use the same estimates, they all hold the same risky mixture.', 'If all investors use the same estimates, careful ones hold calmer shares than bold ones.', 'Careful investors hold less of the same mixture, and more of the safe asset.'),
   fact('How much to lend or borrow depends on the person, but the risky mixture does not.', 'Both the risky mixture and the size of the loan depend on how careful the person is.', 'This is called the separation of the two decisions.'),
   fact('In equilibrium, the market portfolio holds every risky asset by its market value.', 'In equilibrium, the market portfolio holds every risky asset with the same weight.', 'All shares are owned by somebody. If everyone holds the same mixture, it must be the market as a whole.'),
   fact('On the capital market line, the risk of the whole is the part in the market portfolio × the risk of the market portfolio.', 'On the capital market line, the risk of the whole is the average of two risks and a covariance with the safe asset.', 'The safe asset has no variance and no covariance with anything.'),
-  fact('If the safe rate rises and all else stays the same, the best risky mixture moves to a point with more return and more risk.', 'If the safe rate rises and all else stays the same, the best risky mixture stays where it was.', 'A line from a higher start touches the curve further up.'),
+  fact('If the risk-free rate rises and all else stays the same, the best risky mixture moves to a point with more return and more risk.', 'If the risk-free rate rises and all else stays the same, the best risky mixture stays where it was.', 'A line from a higher start touches the curve further up.'),
   fact('With a safe asset, all efficient portfolios but one contain lending or borrowing.', 'With a safe asset, all portfolios of the curved frontier stay efficient.', 'Only the point of touch stays efficient. All others lie below the straight line.'),
   fact('Portfolios on the capital market line move in perfect step with the market portfolio.', 'Portfolios on the capital market line have a correlation of nil with the market portfolio.', 'Their only risky part is the market portfolio itself, so the correlation is +1.'),
-  fact('To the right of the market portfolio, the line needs loans at the safe rate.', 'To the right of the market portfolio, the line needs shares with a higher return than the market.', 'The same mixture is held with borrowed money.'),
+  fact('To the right of the market portfolio, the line needs loans at the risk-free rate.', 'To the right of the market portfolio, the line needs shares with a higher return than the market.', 'The same mixture is held with borrowed money.'),
   fact('A portfolio on the capital market line has no own risk that could still be spread away.', 'A portfolio on the capital market line has more own risk the further it lies to the right.', 'Its risk is market risk alone, only more of it.'),
 ];
 
@@ -107,7 +107,7 @@ const SCENES: Scene[] = [
     why: 'One mixture has the highest extra return for each point of risk. A deposit or a loan brings it to any level of risk. The two decisions are separate.',
   },
   {
-    stem: 'The market portfolio promises 12% with a risk of 18%, and the safe rate is 6%. A small firm promises 14% with a risk of 45%. A student says: “It lies below the capital market line, so it is too dear.” Is this right?',
+    stem: 'The market portfolio promises 12% with a risk of 18%, and the risk-free rate is 6%. A small firm promises 14% with a risk of 45%. A student says: “It lies below the capital market line, so it is too dear.” Is this right?',
     correct: 'No: single shares lie below this line even at a fair price',
     wrong: [
       err('Yes: every fairly priced security lies on this line', 'Confused it with the security market line.', 'The capital market line holds for efficient portfolios only.', true),
@@ -124,7 +124,7 @@ const SCENES: Scene[] = [
       err('Both stay efficient, as neither beats the other', 'Compared only the two funds.', 'Q with a deposit can be set against P, and P with a loan against Q.'),
       err('Q is efficient, as it has the higher expected return', 'Went by the return.', 'The slope counts: P has 5 ÷ 12 = 0.42, Q has 9 ÷ 20 = 0.45. A third mixture may beat both.'),
     ],
-    why: 'With a safe rate for lending and borrowing, only one risky mixture stays efficient: the one with the steepest line. P and Q have different slopes, so at least one of them drops out.',
+    why: 'With a risk-free rate for lending and borrowing, only one risky mixture stays efficient: the one with the steepest line. P and Q have different slopes, so at least one of them drops out.',
   },
   {
     stem: 'Deposits pay 5%, and loans cost 9%. A careful, a middling and a bold investor ask for the best risky fund. What do you tell them?',
@@ -164,7 +164,7 @@ const SCENES: Scene[] = [
       err('It is normal, as good funds lie above the line', 'Mixed up plans and results.', 'A result of one year may lie above. An expected figure from the same estimates may not.'),
       err('The portfolio lies below the line, as 16% is a high risk', 'Did not compare the returns.', '13% is above 11.5%.'),
     ],
-    why: 'The line starts at the safe rate and touches the best risky mixture. If a portfolio lies above it, either its figures or the choice of the best mixture is wrong.',
+    why: 'The line starts at the risk-free rate and touches the best risky mixture. If a portfolio lies above it, either its figures or the choice of the best mixture is wrong.',
   },
   {
     stem: 'An index fund with a risk of 20% is held with a loan as large as the own money, at 8%. The fund promises 13%. An investor says: “My expected return is 26%, twice that of the fund.” What is missing?',
@@ -187,14 +187,14 @@ const SCENES: Scene[] = [
     why: 'Without loans, the straight line ends at the point of touch. Beyond it, the old curve is the edge of what can be had.',
   },
   {
-    stem: 'Prices of shares fall for months, and the expected returns of all risky assets rise by about the same number of points. The safe rate and all risks stay. What happens to the capital market line?',
+    stem: 'Prices of shares fall for months, and the expected returns of all risky assets rise by about the same number of points. The risk-free rate and all risks stay. What happens to the capital market line?',
     correct: 'It becomes steeper and starts at the same point',
     wrong: [
-      err('It moves up in parallel and starts at a higher point', 'Moved the safe end as well.', 'The start is the safe rate, and this has not changed.', true),
+      err('It moves up in parallel and starts at a higher point', 'Moved the safe end as well.', 'The start is the risk-free rate, and this has not changed.', true),
       err('It becomes flatter, as falling prices mean more risk', 'Added a change that is not in the case.', 'The risks are said to stay the same.'),
       err('It does not move, as all assets have changed alike', 'Forgot the safe asset.', 'The gap between risky assets and the safe one has grown.'),
     ],
-    why: 'The slope is (return of the market portfolio − safe rate) ÷ risk. The extra return grows, so each point of risk is paid better.',
+    why: 'The slope is (return of the market portfolio − risk-free rate) ÷ risk. The extra return grows, so each point of risk is paid better.',
   },
   {
     stem: 'A saver wants a risk of 8%. Way 1: a fund of calm shares with 8.5% expected at a risk of 8%. Way 2: half in a deposit at 6%, half in a fund with 13% expected at a risk of 16%. Which way is better?',
@@ -207,7 +207,7 @@ const SCENES: Scene[] = [
     why: 'What counts is the risk of all the money together. A lively fund beside a deposit can beat a calm fund.',
   },
   {
-    stem: 'An analyst works out the best risky mixture of two shares with a safe rate of 5%. The central bank then raises rates, and the safe rate becomes 7%. The estimates for the shares stay. What must be done?',
+    stem: 'An analyst works out the best risky mixture of two shares with a risk-free rate of 5%. The central bank then raises rates, and the risk-free rate becomes 7%. The estimates for the shares stay. What must be done?',
     correct: 'Work out the weights again, as the mixture depends on the rate',
     wrong: [
       err('Nothing, as the mixture depends on the two shares only', 'Took the mixture to be fixed.', 'The extra returns enter the formula, and both have fallen by 2 points.', true),
@@ -218,7 +218,7 @@ const SCENES: Scene[] = [
   },
 ];
 
-const line = factTemplate({ id: 'V30.true-of-the-capital-market-line', conceptId: 'c5', difficulty: 'medium', about: 'the capital market line, if money can be lent and borrowed at one safe rate', facts: LINE, hints: ['The line mixes one risky portfolio with the safe asset.'] });
+const line = factTemplate({ id: 'V30.true-of-the-capital-market-line', conceptId: 'c5', difficulty: 'medium', about: 'the capital market line (money can be lent and borrowed at one risk-free rate)', facts: LINE, hints: ['The line mixes one risky portfolio with the safe asset.'] });
 const taste = statementsTemplate({ id: 'V30.three-statements-on-indifference-curves', conceptId: 'c2', difficulty: 'medium', about: 'indifference curves in a diagram with risk across and expected return upwards', facts: TASTE, hints: ['Ask for each point: would this person swap it for another one?'] });
 const set = tfTemplate({ id: 'V30.tf-feasible-and-efficient', conceptId: 'c1', difficulty: 'medium', facts: SET, hints: ['Efficient: no other portfolio is better on one count and at least as good on the other.'] });
 const cases = sceneTemplate({ id: 'V30.judge-this-choice', conceptId: 'c6', difficulty: 'complex', scenes: SCENES, hints: ['Which line can this investor really use, and what lies on it?'] });

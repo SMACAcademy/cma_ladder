@@ -1,4 +1,4 @@
-/** V30 drawing: the curve of risky mixtures and the line from the safe rate that touches it. Drawn in the colour of the text. */
+/** V30 drawing: the curve of risky mixtures and the line from the risk-free rate that touches it. Drawn in the colour of the text. */
 import { toDecimals } from '@/engine/math/round';
 
 export interface Spot { risk: number; ret: number }

@@ -7,7 +7,7 @@ import type { DeskSheet } from '../types';
 import { agrees, amount, at, bare, cells, grab, inr, near, patient, pickPerson, pickShares, plain, plainCheck, rate, rootOf, sq, squareCheck, step, unitsFor, whole } from './V28.kit';
 
 const LAKH = 1_00_000;
-/** Safe rate, return and risk of two shares, and a correlation for which weights, variance and return of the best mixture are round. */
+/** Risk-free rate, return and risk of two shares, and a correlation for which weights, variance and return of the best mixture are round. */
 const CASES = [
   [5, 8, 10, 12, 14, -0.2], [6, 9, 10, 13, 14, -0.2], [5, 9, 10, 12, 14, 0.2], [6, 10, 10, 13, 14, 0.2], [5, 9, 10, 11, 15, 0.5], [5, 11, 10, 14, 15, 0.5], [5, 8, 10, 17, 16, -0.3], [5, 7, 10, 14, 18, -0.2], [6, 8, 10, 15, 18, -0.2],
   [5, 12, 10, 14, 18, 0.2], [6, 8, 10, 18, 20, -0.2], [5, 7, 10, 12, 20, 0.1], [5, 7, 10, 15, 20, 0.25], [6, 9, 10, 14, 20, 0.4], [5, 9, 10, 15, 20, 0.5], [6, 9, 10, 17, 22, 0.2], [6, 8, 10, 17, 25, -0.2], [6, 11, 10, 13, 25, -0.1],
@@ -19,6 +19,8 @@ function build(rng: Rng): DeskSheet | null {
   const [rf, e1, s1, e2, s2, r] = rng.pick(CASES);
   const m = covarianceMatrix([s1, s2], [[1, r], [r, 1]]);
   const w = Math.round(at(bestRiskyWeights([e1, e2], rf, m), 0) * 100) / 100;
+  // Half and half would hide a mix-up of the two weights, so it is kept rare.
+  if (w === 0.5 && rng.int(1, 5) > 1) return null;
   const e = portfolioReturn([w, 1 - w], [e1, e2]);
   const v = portfolioVariance([w, 1 - w], m);
   const [y1, y2] = [rng.pick([0.4, 0.5, 0.6, 0.75, 0.8]), rng.pick([1.2, 1.25, 1.4, 1.5, 1.6])];

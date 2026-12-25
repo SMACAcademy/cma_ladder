@@ -5,7 +5,7 @@ import type { Template } from '../api';
 import { LAKH, NO_COSTS, PERCENT, RUPEES, at, columnOf, err, figureTemplate, grab, keyed, patiently, percents, pickFunds, pickPerson, plain, rate, rupees, twoMarks } from './V28.shared';
 
 const SAFE = [5, 5.5, 6, 6.5, 7] as const;
-const LINE = 'The market portfolio is the best risky mixture, and money can be lent and borrowed at the safe rate.';
+const LINE = 'The market portfolio is the best risky mixture, and money can be lent and borrowed at the risk-free rate.';
 
 const riskFor = figureTemplate({
   id: 'V30.risk-for-a-wanted-return',
@@ -21,18 +21,18 @@ const riskFor = figureTemplate({
     const answer = (goal - rf) / k;
     if (Math.abs(goal - m) < 1) return null;
     return {
-      text: `The safe rate is ${rate(rf)}. The market portfolio promises ${m}% with a standard deviation of ${s}%. Which standard deviation has an efficient portfolio with an expected return of ${rate(goal)}?`,
+      text: `The risk-free rate is ${rate(rf)}. The market portfolio promises ${m}% with a standard deviation of ${s}%. Which standard deviation has an efficient portfolio with an expected return of ${rate(goal)}?`,
       conventions: [LINE],
       hints: ['How much extra return does the market give for each point of risk?', 'Efficient portfolios lie on the capital market line.'],
       working: [
         { title: 'Price of risk', text: `(${m} − ${plain(rf)}) ÷ ${s} = ${plain(k)}` },
         { title: 'Risk', text: `(${plain(goal)} − ${plain(rf)}) ÷ ${plain(k)} = ${rate(answer)}` },
       ],
-      explanation: `${rate(answer)}. ${goal > m ? 'The investor borrows and holds more than the own money in the market.' : 'A part of the money is lent at the safe rate.'}`,
+      explanation: `${rate(answer)}. ${goal > m ? 'The investor borrows and holds more than the own money in the market.' : 'A part of the money is lent at the risk-free rate.'}`,
       answer,
       errors: keyed(rng, [
-        err((goal / m) * s, 'Scaled the risk with the whole return.', 'Only the return above the safe rate is paid for risk.'),
-        err(goal / k, 'Did not take the safe rate off the goal.', 'The first points of return come without any risk.'),
+        err((goal / m) * s, 'Scaled the risk with the whole return.', 'Only the return above the risk-free rate is paid for risk.'),
+        err(goal / k, 'Did not take the risk-free rate off the goal.', 'The first points of return come without any risk.'),
         err((goal - rf) * k, 'Multiplied by the price of risk.', 'Extra return ÷ price of one point gives the number of points.'),
         err(((m - rf) / (goal - rf)) * s, 'Turned the proportion round.', 'A higher goal needs more risk.'),
       ], 2),
@@ -57,12 +57,12 @@ const hiddenRate = figureTemplate({
     const [e1, e2] = [rf + k * s1, rf + k * s2];
     const [p, q] = pickFunds(rng, 2) as [string, string];
     return {
-      text: `Two portfolios lie on the capital market line. ${p} promises ${rate(e1)} with a standard deviation of ${s1}%, ${q} ${rate(e2)} with ${s2}%. What is the safe rate?`,
+      text: `Two portfolios lie on the capital market line. ${p} promises ${rate(e1)} with a standard deviation of ${s1}%, ${q} ${rate(e2)} with ${s2}%. What is the risk-free rate?`,
       conventions: [LINE],
       hints: ['Two points fix a straight line.', 'Find the slope, and walk back to a risk of nil.'],
       working: [
         { title: 'Price of risk', text: `(${plain(e2)} − ${plain(e1)}) ÷ (${s2} − ${s1}) = ${plain(k)}` },
-        { title: 'Safe rate', text: `${plain(e1)} − ${plain(k)} × ${s1} = ${rate(rf)}` },
+        { title: 'Risk-free rate', text: `${plain(e1)} − ${plain(k)} × ${s1} = ${rate(rf)}` },
       ],
       explanation: `The line starts at ${rate(rf)}. Each point of risk brings ${plain(k)} points of return.`,
       answer: rf,
@@ -70,7 +70,7 @@ const hiddenRate = figureTemplate({
         err(e1 - (e2 / s2) * s1, `Took ${q} ÷ its risk as the slope.`, 'The slope is the gap in return ÷ the gap in risk.'),
         err(e1 - (e2 - e1) / 2, 'Went back by half of the gap in return.', `The way back to a risk of nil is ${s1} points of risk long.`),
         err(e1 - k, 'Went back by one point of risk only.', `${p} has ${s1} points of risk.`),
-        err((e1 * s2 + e2 * s1) / (s1 + s2), 'Added in place of subtracting.', 'From the two lines, the safe rate is (return 1 × risk 2 − return 2 × risk 1) ÷ (risk 2 − risk 1).'),
+        err((e1 * s2 + e2 * s1) / (s1 + s2), 'Added in place of subtracting.', 'From the two lines, the risk-free rate is (return 1 × risk 2 − return 2 × risk 1) ÷ (risk 2 − risk 1).'),
         err(e2 - k * (s2 - s1), `Walked back from ${q} to ${p} only.`, 'The line starts at a risk of nil.'),
       ], 2),
     };
@@ -96,7 +96,7 @@ const gapToLine = figureTemplate({
     if (answer < 0.6 || answer > 7 || ep <= rf || Math.abs(sp - s) < 3) return null;
     const p = pickFunds(rng, 1)[0] as string;
     return {
-      text: `The safe rate is ${rate(rf)}. The market portfolio promises ${m}% with a standard deviation of ${s}%. ${p} promises ${ep}% with ${sp}%. By how many percentage points does its return lie **below** the capital market line?`,
+      text: `The risk-free rate is ${rate(rf)}. The market portfolio promises ${m}% with a standard deviation of ${s}%. ${p} promises ${ep}% with ${sp}%. By how many percentage points does its return lie **below** the capital market line?`,
       conventions: [LINE],
       hints: ['What does the line promise at the risk of this fund?', 'Compare the two returns.'],
       working: [
@@ -108,8 +108,8 @@ const gapToLine = figureTemplate({
       answer,
       errors: keyed(rng, [
         err(Math.abs(m - ep), 'Compared it with the market portfolio.', `The market has a risk of ${s}%, and the fund ${sp}%.`),
-        err(Math.abs((m * sp) / s - ep), 'Scaled the whole return of the market.', 'The line starts at the safe rate, and not at nil.'),
-        err(Math.abs(((m - rf) * sp) / s - ep), 'Left out the safe rate.', 'The line is safe rate + price of risk × risk.'),
+        err(Math.abs((m * sp) / s - ep), 'Scaled the whole return of the market.', 'The line starts at the risk-free rate, and not at nil.'),
+        err(Math.abs(((m - rf) * sp) / s - ep), 'Left out the risk-free rate.', 'The line is risk-free rate + price of risk × risk.'),
         err(Math.abs(rf + ((m - rf) * s) / sp - ep), 'Turned the two risks round.', 'Extra return × risk of the fund ÷ risk of the market.'),
         err(((m - rf) / s) * Math.abs(sp - s), 'Gave the distance between the fund and the market along the line.', 'The question compares two returns at the same risk.'),
       ], 2),

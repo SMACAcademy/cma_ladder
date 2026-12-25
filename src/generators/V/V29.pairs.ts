@@ -200,7 +200,7 @@ const bestPartner = computedTextTemplate({
         { title: 'Least risk with each partner', text: [0, 1, 2, 3].map((i) => `${name(i)}: ${rate(at(low, i))}`).join('; ') },
         { title: `Working for ${name(best)}`, text: `${plain(own * own)} × ${plain(at(s, best) ** 2)} × (1 − ${bare(at(r, best))}²) ÷ (${plain(own * own)} + ${plain(at(s, best) ** 2)} − 2 × ${bare(at(r, best) * own * at(s, best))}) = ${plain(at(low, best) ** 2, 2)}; root ${rate(at(low, best))}` },
       ],
-      explanation: `${name(best)}. Its own risk and its tie to ${at(names, 4)} are both low enough to bring the mixture down to ${rate(at(low, best))}.`,
+      explanation: `${name(best)}. Its risk and its tie to ${at(names, 4)} are both low enough to bring the mixture down to ${rate(at(low, best))}.`,
       correct: name(best),
       errors: keyedText(rng, [
         err(name(calm), 'Chose the partner with the lowest risk of its own.', told(calm)),

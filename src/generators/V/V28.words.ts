@@ -76,8 +76,8 @@ const SPLIT: Fact[] = [
   fact('A portfolio with a beta of 1 can still have a higher risk than the market.', 'A portfolio with a beta of 1 has the same risk as the market.', 'It also has the own risk that has not been spread away.'),
   fact('A fund that holds the whole market in its proportions has a correlation of +1 with it.', 'A fund that holds the whole market in its proportions has a correlation of nil with it.', 'Its return is the return of the market.'),
   fact('With a beta of nil, the whole variance of a share is own risk.', 'With a beta of nil, a share has no risk at all.', 'It does not follow the market, but it can still swing for reasons of its own.'),
-  fact('If own risks are unrelated, each counts in the portfolio with its weight squared.', 'If own risks are unrelated, each counts in the portfolio with its plain weight.', 'This is why they fade fast when the money is spread.'),
-  fact('A share with a negative correlation with the market has a beta below nil.', 'A share with a negative correlation with the market has a beta between 0 and 1.', 'Beta is the correlation × own risk ÷ risk of the market, and only the correlation can be below nil.'),
+  fact('If own risks are unrelated, the own variance of each share counts in the portfolio with its weight squared.', 'If own risks are unrelated, the own variance of each share counts in the portfolio with its plain weight.', 'This is why they fade fast when the money is spread.'),
+  fact('A share with a negative correlation with the market has a beta below nil.', 'A share with a negative correlation with the market has a beta between 0 and 1.', 'Beta is the correlation × standard deviation of the share ÷ standard deviation of the market. Only the correlation can be below nil.'),
 ];
 
 const TOGETHER: Fact[] = [
@@ -92,7 +92,7 @@ const TOGETHER: Fact[] = [
   fact('The geometric mean of uneven yearly returns lies below the arithmetic mean.', 'The geometric mean of uneven yearly returns lies above the arithmetic mean.', 'After a loss, the later gain works on a smaller sum.'),
   fact('For next year alone, the expected return is the average weighted by probability.', 'For next year alone, the expected return is the return of the most likely state.', 'All states count, each with its chance.'),
   fact('A covariance over states of the future weighs each product by its probability.', 'A covariance over states of the future divides the sum of the products by the number of states.', 'States need not be equally likely.'),
-  fact('A sample of past years is divided by one less than their number.', 'A sample of past years is divided by one more than their number.', 'The average was found from the same years, and this makes the distances a little too small.'),
+  fact('For the variance of a sample of years, the sum of the squares is divided by one less than their number.', 'For the variance of a sample of years, the sum of the squares is divided by one more than their number.', 'The average was found from the same years, and this makes the distances a little too small.'),
 ];
 
 const SCENES: Scene[] = [

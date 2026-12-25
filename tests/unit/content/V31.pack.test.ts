@@ -28,6 +28,11 @@ describe('V31 topic pack', () => {
     expect(0.88 * 1.14).toBeGreaterThan(1);
   });
 
+  it('states no usual cost of funds, as the limits belong to the topic on their rules', () => {
+    const row = pack.lesson.flatMap((b) => (b.type === 'table' ? b.table.rows : [])).find((r) => r[0] === 'Yearly cost')!;
+    expect(row.join(' ')).not.toMatch(/\d/);
+  });
+
   it('nothing in the drawing touches', () => {
     for (const b of pack.lesson) if (b.type === 'diagram') expect(clashes(b.svg)).toEqual([]);
   });

@@ -234,7 +234,7 @@ const riskForWhom = computedTextTemplate({
     return {
       text: `${single ? `${who} will put **all** savings into one of four shares.` : `${who} holds a fund that spreads money over the whole market, and will add **a little** of one of four shares.`} The market has a standard deviation of ${market}%. Which share brings the **most** risk?`,
       tables: [table(['Share', 'Standard deviation', 'Correlation with the market'], names.map((x, i) => [x, `${at(sd, i)}%`, plain(at(r, i), 2)]))],
-      hints: ['Can the own risk of the share be spread away in this case?', 'Total risk is the standard deviation. Market risk is beta: correlation × own risk ÷ risk of the market.'],
+      hints: ['Can the own risk of the share be spread away in this case?', 'Total risk is the standard deviation. Market risk is beta: correlation × standard deviation of the share ÷ standard deviation of the market.'],
       working: [
         { title: 'Measure that fits', text: single ? 'Nothing is spread, so total risk counts: the standard deviation' : 'Own risk fades in the wide fund, so beta counts' },
         { title: 'Comparison', text: single ? `Highest standard deviation: ${say(bySd)} with ${at(sd, bySd)}%` : names.map((x, i) => `${x}: ${betaText(i)}`).join('; ') },

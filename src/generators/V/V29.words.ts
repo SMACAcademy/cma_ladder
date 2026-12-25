@@ -142,7 +142,7 @@ const SCENES: Scene[] = [
     correct: 'No: it only shows how S moves with the least-risk portfolio',
     wrong: [
       err('Yes, as the riskiest share always gets the weight nil', 'Judged by the risk of the share alone.', 'A very risky share with a loose tie would get a place.', true),
-      err('Yes, as a share without weight has no covariance', 'Mixed up weight and covariance.', 'S does have a covariance with the portfolio, equal to its variance.'),
+      err('Yes, as a share without weight has no covariance', 'Mixed up weight and covariance.', 'S does have a covariance with the portfolio. Here it equals the variance of the portfolio.'),
       err('No: a weight of nil shows that S has no risk at all', 'Turned the matter round.', 'A share without risk would take all the money.'),
     ],
     why: 'At least risk, every share has the same covariance with the portfolio, also one with a weight of nil. S may be calm or wild. A little more or less of it changes nothing.',

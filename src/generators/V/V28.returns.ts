@@ -30,12 +30,12 @@ const fromPrices = figureTemplate({
     const late = count.map((n, i) => n * at(end, i));
     return {
       text: `${pickPerson(rng)} held two shares for a year. All shares have a face value of ₹ 10. What was the return of the whole portfolio for the year?`,
-      tables: [table(['Share', 'Number held', 'Price at the start (₹)', 'Price at the end (₹)', 'Dividend (% of face value)'], [p, q].map((x, i) => [x, String(at(count, i)), String(at(start, i)), String(at(end, i)), `${at(paid, i)}%`]))],
+      tables: [table(['Share', 'Number held', 'Price at the start (₹)', 'Price at the end (₹)', 'Dividend (% of face value)'], [p, q].map((x, i) => [x, rupees(at(count, i)).slice(2), String(at(start, i)), String(at(end, i)), `${at(paid, i)}%`]))],
       conventions: ['The dividends came at the end of the year.', NO_COSTS],
       hints: ['A dividend of 40% on a share of ₹ 10 is ₹ 4.', 'Set the whole gain against the whole sum at the start.'],
       working: [
         { title: 'Value at the start', text: `${rupees(at(cost, 0))} + ${rupees(at(cost, 1))} = ${rupees(total)}` },
-        { title: 'Dividends', text: `${at(count, 0)} × ₹ ${at(paid, 0) / 10} + ${at(count, 1)} × ₹ ${at(paid, 1) / 10} = ${rupees(add(dividends))}` },
+        { title: 'Dividends', text: `${rupees(at(count, 0)).slice(2)} × ₹ ${at(paid, 0) / 10} + ${rupees(at(count, 1)).slice(2)} × ₹ ${at(paid, 1) / 10} = ${rupees(add(dividends))}` },
         { title: 'Change in prices', text: `${signedRupees(at(gains, 0))} ${at(gains, 1) < 0 ? '−' : '+'} ${rupees(Math.abs(at(gains, 1)))} = ${signedRupees(add(gains))}` },
         { title: 'Return', text: `${rupees(add(gains) + add(dividends))} ÷ ${rupees(total)} = ${rate(answer)}` },
       ],
@@ -47,7 +47,7 @@ const fromPrices = figureTemplate({
         err(add(single) / 2, 'Took the plain average of the two returns.', 'The two holdings differ in value, so they need weights.'),
         err((single.reduce((s, r, i) => s + r * at(late, i), 0) / add(late)), 'Weighted by the values at the end.', 'The money was at work from the start, so the values at the start are the weights.'),
         err(((add(gains) + add(dividends)) / add(late)) * 100, 'Divided by the value at the end.', 'A return is measured on the money at the start.'),
-        err((single.reduce((s, r, i) => s + r * at(count, i), 0) / add(count)), 'Weighted by the numbers of shares.', 'A share of ₹ 400 holds more money than one of ₹ 80.'),
+        err((single.reduce((s, r, i) => s + r * at(count, i), 0) / add(count)), 'Weighted by the numbers of shares.', 'What counts is the money in each holding: number × price.'),
       ], 4),
     };
   }),
@@ -179,7 +179,7 @@ const pastCovariance = signedTemplate({
         { title: 'Products of the distances', text: products.map((v) => plain(v)).join('; ') },
         { title: 'Covariance', text: `${plain(all)} ÷ ${by} = ${plain(answer, 2)}` },
       ],
-      explanation: `The covariance is ${plain(answer, 1)}. ${answer > 0 ? 'Good years of one share mostly met good years of the other.' : 'Good years of one share mostly met weak years of the other.'}`,
+      explanation: `The covariance is ${plain(answer, 1)}. ${answer > 0 ? 'The years in which both shares lay on the same side of their averages weigh more than the rest.' : 'The years in which one share lay above its average and the other below weigh more than the rest.'}`,
       answer,
       errors: keyed(rng, [
         err(all / (sample ? n : n - 1), sample ? 'Divided by the number of years.' : 'Divided by one less than the number of years.', sample ? 'The question treats the years as a sample.' : 'The question treats the years as the whole population.'),
@@ -226,7 +226,7 @@ const pastCorrelation = signedTemplate({
       explanation: `The correlation is ${plain(answer, 2)}. It does not matter whether you divide by the years or by one less, as long as you do the same on top and below.`,
       answer,
       errors: keyed(rng, within([
-        err(Math.sign(answer) * answer * answer, 'Squared the correlation.', 'The square tells how much of one variance the other explains. The question asks for the correlation itself.'),
+        err(answer * answer, 'Squared the correlation.', 'The square tells how much of one variance the other explains. The question asks for the correlation itself.'),
         err((answer * 4) / 3, 'Divided the products by three and the squares by four.', 'Use one divisor for all three sums.'),
         err(-answer, 'Turned the sign round.', 'Two distances with the same sign give a product above nil.'),
         err(xy / xx, 'Divided by the variance of the first share alone.', 'A correlation is measured against both standard deviations.'),

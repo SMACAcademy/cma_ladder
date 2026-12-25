@@ -160,7 +160,7 @@ const sameUtility = figureTemplate({
     const [p, q] = pickFunds(rng, 2) as [string, string];
     return {
       text: `${p} promises ${plain(e1)}% with a standard deviation of ${s1}%, ${q} ${plain(e2)}% with ${s2}%. At which risk tolerance are the two funds worth the same to an investor?`,
-      conventions: ['Utility figure = expected return − variance ÷ risk tolerance.'],
+      conventions: [RULE],
       hints: ['Set the two utility figures equal.', 'The gap in variance ÷ tolerance must eat up the gap in return.'],
       working: [
         { title: 'Gap in variance', text: `${s2 * s2} − ${s1 * s1} = ${s2 * s2 - s1 * s1}` },
@@ -293,7 +293,7 @@ const ahead = figureTemplate({
       explanation: `${rate(line)}, against ${plain(e2)}% for ${q}: ${plain(line - e2, 2)} points more at the same risk. ${y > 1 ? `The investor borrows ${rate((y - 1) * 100)} of the own money.` : `The investor lends ${rate((1 - y) * 100)} of the money.`}`,
       answer: line,
       errors: keyed(rng, [
-        err((e1 * s2) / s1, 'Scaled the whole return with the risk.', 'Only the return above the safe rate grows with the risk.'),
+        err((e1 * s2) / s1, 'Scaled the whole return with the risk.', 'Only the return above the risk-free rate grows with the risk.'),
         err(rf + ((e1 - rf) * s1) / s2, 'Turned the part round.', `The part is risk of ${q} ÷ risk of ${p}.`),
         err(e1, `Took the return of ${p} as it stands.`, `${p} has a risk of ${s1}%, and not ${s2}%.`),
         err(rf + ((e2 - rf) * s1) / s2, `Brought ${q} to the risk of ${p}.`, `The question goes the other way: ${p} at the risk of ${q}.`),
@@ -328,7 +328,7 @@ const tangency = figureTemplate({
     return {
       text: `Money can be lent and borrowed at ${rf}%. Two shares are to be combined into the best risky mixture, the one with the highest extra return for each point of risk. Their correlation is ${plain(r)}. Which weight does ${p} have in it?`,
       tables: [table(['Share', 'Expected return', 'Standard deviation'], [[p, `${e1}%`, `${s1}%`], [q, `${e2}%`, `${s2}%`]])],
-      hints: ['Take the safe rate off both returns first.', `Figure for ${p}: extra return × variance of the other − extra return of the other × covariance. Do the same for ${q}, and divide by the sum.`],
+      hints: ['Take the risk-free rate off both returns first.', `Figure for ${p}: extra return × variance of the other − extra return of the other × covariance. Do the same for ${q}, and divide by the sum.`],
       working: [
         { title: 'Extra returns and covariance', text: `${x1} and ${x2}; ${bare(r)} × ${s1} × ${s2} = ${plain(c)}` },
         { title: `Figure for ${p}`, text: `${x1} × ${plain(s2 * s2)} − ${x2} × ${bare(c)} = ${plain(a, 2)}` },
@@ -340,7 +340,7 @@ const tangency = figureTemplate({
       errors: keyed(rng, [
         err(least, 'Gave the weight with the least risk.', 'The safest mixture ignores the returns. Here the reward for risk counts.'),
         err(100 - answer, `Gave the weight of ${q}.`, `The question asks for ${p}.`),
-        err(((e1 * s2 * s2 - e2 * c) / (e1 * s2 * s2 - e2 * c + e2 * s1 * s1 - e1 * c)) * 100, 'Used whole returns.', 'Only the return above the safe rate is a reward for risk.'),
+        err(((e1 * s2 * s2 - e2 * c) / (e1 * s2 * s2 - e2 * c + e2 * s1 * s1 - e1 * c)) * 100, 'Used whole returns.', 'Only the return above the risk-free rate is a reward for risk.'),
         err(((x1 * s2 * s2) / (x1 * s2 * s2 + x2 * s1 * s1)) * 100, 'Left the covariance out.', 'This holds for unrelated shares only.'),
       ].filter((x) => x.value > 0 && x.value < 100), 2),
     };
@@ -368,7 +368,7 @@ const unrelated = figureTemplate({
     const [p, q] = pickShares(rng, 2) as [string, string];
     const part = (x: number, y: number) => (100 * x) / (x + y);
     return {
-      text: `Two shares have a correlation of nil. The safe rate is ${rf}%. Which weight does ${p} have in the risky mixture with the highest extra return for each point of risk?`,
+      text: `Two shares have a correlation of nil. The risk-free rate is ${rf}%. Which weight does ${p} have in the risky mixture with the highest extra return for each point of risk?`,
       tables: [table(['Share', 'Expected return', 'Standard deviation'], [[p, `${e1}%`, `${s1}%`], [q, `${e2}%`, `${s2}%`]])],
       hints: ['Without a covariance, each share gets a weight in proportion to extra return ÷ variance.'],
       working: [
@@ -381,7 +381,7 @@ const unrelated = figureTemplate({
       errors: keyed(rng, [
         err(part((e1 - rf) / s1, (e2 - rf) / s2), 'Divided by the standard deviations.', 'The weights follow extra return ÷ variance.'),
         err(part(1 / (s1 * s1), 1 / (s2 * s2)), 'Gave the weight with the least risk.', 'It ignores what the two shares promise.'),
-        err(part(e1 / (s1 * s1), e2 / (s2 * s2)), 'Used whole returns.', 'The safe rate has to come off first.'),
+        err(part(e1 / (s1 * s1), e2 / (s2 * s2)), 'Used whole returns.', 'The risk-free rate has to come off first.'),
         err(part(e1 - rf, e2 - rf), 'Went by the extra returns alone.', 'The risks differ as well.'),
       ], 2),
     };
@@ -409,9 +409,9 @@ const slopeOfMix = figureTemplate({
     if (answer < Math.max(slope(e1, rf, s1), slope(e2, rf, s2)) + 0.03) return null;
     const [p, q] = pickShares(rng, 2) as [string, string];
     return {
-      text: `A mixture has ${percent(w)} in ${p} and ${percent(1 - w)} in ${q}. The correlation is ${plain(r)}, and the safe rate is ${rf}%. How much extra return does the mixture promise for each point of standard deviation?`,
+      text: `A mixture has ${percent(w)} in ${p} and ${percent(1 - w)} in ${q}. The correlation is ${plain(r)}, and the risk-free rate is ${rf}%. How much extra return does the mixture promise for each point of standard deviation?`,
       tables: [table(['Share', 'Expected return', 'Standard deviation'], [[p, `${e1}%`, `${s1}%`], [q, `${e2}%`, `${s2}%`]])],
-      hints: ['Find return and risk of the whole mixture first.', 'Then (return − safe rate) ÷ standard deviation.'],
+      hints: ['Find return and risk of the whole mixture first.', 'Then (return − risk-free rate) ÷ standard deviation.'],
       working: [
         { title: 'Expected return', text: `${plain(w)} × ${e1} + ${plain(1 - w)} × ${e2} = ${rate(e)}` },
         { title: 'Standard deviation', text: `√((${plain(w)} × ${s1})² + (${plain(1 - w)} × ${s2})² + 2 × ${plain(w)} × ${plain(1 - w)} × ${bare(r * s1 * s2)}) = ${rate(s)}` },
@@ -421,7 +421,7 @@ const slopeOfMix = figureTemplate({
       answer,
       errors: keyed(rng, [
         err(single, 'Averaged the slopes of the two shares.', 'The risk of the mixture is lower than the average, so its slope is higher.'),
-        err(e / s, 'Divided the whole return.', 'The safe rate is earned without any risk.'),
+        err(e / s, 'Divided the whole return.', 'The risk-free rate is earned without any risk.'),
         err((e - rf) / (w * s1 + (1 - w) * s2), 'Averaged the two risks.', 'This holds only at a correlation of +1.'),
         err((e - rf) / Math.hypot(w * s1, (1 - w) * s2), 'Left the joint term out.', 'The two shares are correlated.'),
       ], 3),
