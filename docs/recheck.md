@@ -10,7 +10,7 @@ in the law will not reach them unless someone looks. This list covers these topi
 - Paper 10: A65 to A88 (company accounts, banks, insurers, electricity, accounting standards) and U02 to U22 (auditing);
 - Paper 11: F01, F04 to F08, F14, F15, F18, F24, F27, F28 and F31 (finance), D02 and D09 (data);
 - Paper 16: K05 (ISO 9000), K26 and K33 (competition law) and N18 (programs for data);
-- Paper 14: V01 (American depreciation), V15 (leases), V16 (securitisation) and V23 to V27 and V35 (mutual funds and trusts); R02 and R03 (futures), R08 to R10 (interest rate contracts), R11 and R12 (foreign funds), R18 to R20 (forward contracts and exposure), R21 and R22 (digital finance).
+- Paper 14: V01 (American depreciation), V15 (leases), V16 (securitisation) and V23 to V27 and V35 (mutual funds and trusts); R02 and R03 (futures), R08 to R10 (interest rate contracts), R11 and R12 (foreign funds), R13, R16 and R17 (currency market), R18 to R20 (forward contracts and exposure), R21 and R22 (digital finance).
 
 Look again:
 
@@ -165,6 +165,9 @@ Union Budget and India Code refuse automated reading, so other official copies w
 | R11 | India is a member of IBRD, IDA, IFC and MIGA, not of ICSID | Not dated | [World Bank](https://www.worldbank.org/en/about/leadership/members) | 25 December 2026 | Officially |
 | R12 | External commercial borrowing: the higher of $ 1 billion or 300% of net worth; three years; manufacturers one to three years up to $ 150 million; return within 7 days after a month with a drawing or payment | 16 February 2026 | [RBI](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=13306) | 25 December 2026 | Officially; the ceiling for trade credit in search results only |
 | R12 | Foreign direct investment: unlisted, or 10% and more of a listed company; depository receipts not below the domestic price | Updated 15 June 2026 | [RBI, Master Direction](https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=11200) | 25 December 2026 | Officially |
+| R13 | Currency trading: about US $ 9.5 trillion a day in April 2025 (first published as 9.6) | Final data, December 2025 | [BIS](https://www.bis.org/publ/qtrpdf/r_qt2512b.pdf) | 25 December 2026 | Officially. The next survey is due in 2028 |
+| R16 | Real rate index of the Reserve Bank: a rise means a dearer rupee | Base 2015-16 = 100 | [RBI Bulletin](https://www.rbi.org.in/Scripts/BS_ViewBulletin.aspx?Id=20020) | 25 December 2026 | Officially |
+| R17 | Rupee contracts without proof of an exposure: up to US $ 5 million, before US $ 100 million. The lesson names no figure | 10 October 2026 | [RBI, circular 25](https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13737&Mode=0) | 25 December 2026 | Officially |
 | R19 | A cancelled rupee forward contract may not be booked again; rollover on maturity is allowed | 10 October 2026 | [RBI, circular 25](https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13737&Mode=0) | 25 December 2026 | Officially. Look again before June 2027; if lifted, change the lesson, cards and two facts, `ROLL` in `R19.close.ts`, and d1, d2, d4 |
 | R18, R19 | One exposure is covered once, not above its sum or term; a gain on an expected exposure is paid only with the cash flow | Updated 3 December 2026 | [RBI, Master Direction](https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=10485), Part A, Section I, para 2.4 | 25 December 2026 | Officially |
 | R19 | Choice of day of at most one month; overdue contracts closed within three working days; gain kept back unless beyond the control of the customer; swap cost and interest | Rules of 2019, updated 20 August 2026 | [FEDAI Rules](https://www.fedai.org.in/UploadPopupPageFiles/FEDAI_Rules_10th_Edition_20Aug2026.pdf), 5.2, 6.1 to 6.6 | 25 December 2026 | Officially |

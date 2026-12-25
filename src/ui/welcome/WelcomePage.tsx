@@ -58,7 +58,7 @@ export function WelcomePage({ stats }: { stats: LandingStats }) {
             <p className={s.lede}>
               A clear path from registration to membership, with short lessons, fresh questions on every attempt and
               mocks in the exam pattern. Foundation is ready, and so are six Intermediate papers: 6, Financial Accounting;
-              8, Cost Accounting; 9, Operations Management and Strategic Management; 10, Corporate Accounting and Auditing; 11, Financial Management and Business Data Analytics; and 12, Management Accounting. The first Final paper is ready too: 16, Strategic Cost Management. The other papers are being written. Free, no sign-in, and it works offline.
+              8, Cost Accounting; 9, Operations Management and Strategic Management; 10, Corporate Accounting and Auditing; 11, Financial Management and Business Data Analytics; and 12, Management Accounting. Two Final papers are ready too: 14, Strategic Financial Management; and 16, Strategic Cost Management. The other papers are being written. Free, no sign-in, and it works offline.
             </p>
             <div className={s.ctas}>
               <EntryLink className={s.primary} firstVisit="Start climbing" />

@@ -33,7 +33,8 @@ Order of work, not promised dates. A box is ticked when the work is on `main` an
 
 ## Phase 5: Final
 - [x] Paper 16 Strategic Cost Management: 51 topics, each with written questions for the Answer Desk
-- [ ] Papers 14, 18, 17, then 13, 15, 19
+- [x] Paper 14 Strategic Financial Management: 59 topics, each with written questions for the Answer Desk
+- [ ] Papers 18, 17, then 13, 15, 19
 - [ ] Electives 20A, 20B, 20C
 
 ## Every term
