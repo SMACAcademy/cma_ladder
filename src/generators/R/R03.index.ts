@@ -80,8 +80,8 @@ const part = computedTextTemplate({
       explanation: `The beta falls from ${f.beta} to ${tidy((f.beta * (100 - share)) / 100)}. The fund still gains if the market climbs, though less than before.`,
       correct: order(exact),
       errors: [
-        err(order(all), 'Covered the whole market risk.', `Only ${share}% are to go.`, true),
-        err(order(other), 'Covered the part that was to stay.', `${share}% are to go, and ${100 - share}% stay.`),
+        err(order(all), 'Covered the whole market risk.', `Only ${share}% is to go.`, true),
+        err(order(other), 'Covered the part that was to stay.', `${share}% is to go, and ${100 - share}% stays.`),
         err(order(bare), 'Left out the beta.', `The portfolio moves ${f.beta} times as much as the index.`),
       ],
     };

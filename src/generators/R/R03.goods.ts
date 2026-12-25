@@ -179,8 +179,8 @@ const withRatio = computedTextTemplate({
 
 /** Who hedges what with which other futures, per unit. */
 const CROSS = [
-  ['An airline', 'jet fuel', 'heating oil', 'litre'], ['A maker of taps', 'brass', 'copper', 'kilogram'], ['A snack firm', 'groundnut oil', 'soya oil', 'litre'],
-  ['A maker of batteries', 'lead alloy', 'lead', 'kilogram'], ['A biscuit factory', 'wheat flour', 'wheat', 'kilogram'], ['A bus company', 'diesel', 'crude oil', 'litre'],
+  ['An airline', 'jet fuel', 'heating oil', 'litre'], ['A maker of taps', 'brass', 'copper', 'kilogram'], ['A maker of cattle feed', 'groundnut cake', 'cottonseed cake', 'kilogram'],
+  ['A maker of batteries', 'lead alloy', 'lead', 'kilogram'], ['A maker of zips', 'zinc alloy', 'zinc', 'kilogram'], ['A bus company', 'diesel', 'crude oil', 'litre'],
 ] as const;
 const ratio = figureTemplate({
   id: 'R03.ratio-of-least-variance',
@@ -222,7 +222,7 @@ const removed = figureTemplate({
       text: `${rng.pick(SELLERS)} hedges its ${g.what} with the futures ratio of least variance. The changes of spot and futures price have a correlation of +${r}. Which part of the variance of the result does the hedge take away?`,
       hints: ['It is the same figure that a regression line calls its goodness of fit.'],
       working: [{ title: 'Part removed', text: `${r}² = ${toDecimals(answer / 100, 4)}, or ${rate(answer)}` }],
-      explanation: `The square of the correlation is called the **effectiveness** of the hedge. ${rate(100 - answer)} of the variance stay. Measured as a standard deviation, √(1 − ${toDecimals(answer / 100, 4)}) = ${toDecimals(Math.sqrt(1 - r * r) * 100, 1)}% are left.`,
+      explanation: `The square of the correlation is called the **effectiveness** of the hedge. ${rate(100 - answer)} of the variance stays. Measured as a standard deviation, √(1 − ${toDecimals(answer / 100, 4)}) = ${toDecimals(Math.sqrt(1 - r * r) * 100, 1)}% is left.`,
       answer,
       errors: keyed(rng, [
         err(r * 100, 'Took the correlation itself.', 'The variance is a square, so the correlation is squared.'),
@@ -313,7 +313,7 @@ const rolled = figureTemplate({
       answer,
       errors: keyed(rng, [
         err(end - all, 'Took the futures the wrong way round.', buyer ? 'The firm had bought: it gains if a contract closes higher.' : 'The firm had sold: it gains if a contract closes lower.'),
-        err(end + (legs[0] as [number, number])[0] - last[1], 'Took only the first and the last futures price.', 'The jump from one contract to the next is no gain or loss of the firm.'),
+        err(end + (legs[0] as [number, number])[0] - last[1], 'Took only the first and the last futures price.', 'Each new contract has its own opening price, so the result of each of the three has to be counted.'),
         err(end, 'Left out the futures.', 'Their results belong to the price in effect.'),
         err(end + last[0] - last[1], 'Counted the last contract only.', 'All three contracts were part of the hedge.'),
       ]),

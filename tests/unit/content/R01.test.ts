@@ -92,7 +92,7 @@ describe('R01 financial risks and value at risk: templates', () => {
       'R01.does-the-loan-pay-for-its-risk': (q) => {
         const [rate, money, office, p, lost] = pc(q) as [number, number, number, number, number];
         const x = Math.round(d(q, /lend ₹ ([\d,]+)/) * ((rate - money - office) / 100 - (p * lost) / 1e4));
-        return `${x > 0 ? 'Yes' : 'No'}: ₹ ${Math.abs(x).toLocaleString('en-IN')} ${x > 0 ? 'are left' : 'are missing'}`;
+        return `${x > 0 ? 'Yes' : 'No'}: ₹ ${Math.abs(x).toLocaleString('en-IN')} ${x > 0 ? 'is left' : 'is missing'}`;
       },
       'R01.highest-fee-for-a-guarantee': (q) => {
         const [p, lost, part] = pc(q) as [number, number, number];
@@ -111,5 +111,27 @@ describe('R01 financial risks and value at risk: templates', () => {
       }
       expect(Math.min(...seen), `${id} ${seen}`).toBeGreaterThan(60);
     }
+  });
+
+  it('sums and percentages take the singular, and a holding that lowers the risk is said to do so', () => {
+    let lower = 0;
+    for (const t of templates) for (let s = 1; s <= 200; s++) {
+      const text = JSON.stringify(build(templates, t.id, s));
+      expect(text, `${t.id} ${s}`).not.toMatch(/% (?:of the \w+ )?(?:are|were) (?:lost|drawn)|₹ [\d,.]+ (?:are|were) (?:left|missing)|₹ -|(?<![\d,.])1 (?:days|loans|losses)\b/);
+      if (text.includes('even lowers the risk')) lower++;
+    }
+    expect(lower).toBeGreaterThan(0);
+  });
+  it('a year with an expected gain: leaving out z means spread less return', () => {
+    let seen = 0;
+    for (let s = 1; s <= 200; s++) {
+      const q = build<McqQuestion>(templates, 'R01.value-at-risk-of-a-year-with-a-gain', s);
+      const slip = q.errors!.find((e) => e.mistake === 'Left out the z value.');
+      if (!slip) continue;
+      seen++;
+      const [m, sd] = pc(q) as [number, number];
+      expect(n(q.options.find((o) => o.id === slip.value)!.text)).toBeCloseTo((d(q, /worth ₹ (\d+) lakh/) * (sd - m)) / 100, 2);
+    }
+    expect(seen).toBeGreaterThan(40);
   });
 });

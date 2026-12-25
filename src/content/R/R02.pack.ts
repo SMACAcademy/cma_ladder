@@ -125,7 +125,7 @@ const lesson: LessonBlock[] = [
     steps: [
       { title: 'The start', md: 'You buy futures for 200 shares at ₹ 510. The initial margin is ₹ 15,000, the maintenance margin ₹ 11,000.' },
       { title: 'Day 1: ₹ 498', md: 'Loss: 12 × 200 = ₹ 2,400. Balance: ₹ 12,600. This is above ₹ 11,000, so nothing has to be paid.' },
-      { title: 'Day 2: ₹ 485', md: 'Loss: 13 × 200 = ₹ 2,600. Balance: ₹ 10,000. This is below ₹ 11,000: a **margin call**. The account is filled up to the **initial** margin, so ₹ 5,000 are paid in.' },
+      { title: 'Day 2: ₹ 485', md: 'Loss: 13 × 200 = ₹ 2,600. Balance: ₹ 10,000. This is below ₹ 11,000: a **margin call**. The account is filled up to the **initial** margin, so ₹ 5,000 is paid in.' },
       { title: 'Day 3: ₹ 492', md: 'Gain: 7 × 200 = ₹ 1,400. Balance: ₹ 16,400.' },
       { title: 'A check', md: 'From ₹ 510 to ₹ 492 you lost 18 × 200 = ₹ 3,600 in all. 15,000 + 5,000 − 3,600 = ₹ 16,400.' },
     ],
@@ -134,6 +134,11 @@ const lesson: LessonBlock[] = [
   {
     type: 'text',
     md: [
+      '**How dangerous are futures?**',
+      'The margin is a deposit and **not** the most you can lose. In the account above, the contract is worth ₹ 1,02,000 and the margin only ₹ 15,000. A fall of 15% takes the whole margin, and any further fall has to be paid on top.',
+      'A seller is worse off still: a price can climb without an end. Calls have to be met at once, or the broker closes the position at the price of the moment.',
+      'The regulator SEBI found that 93% of individual traders lost money in futures and options on shares and indices in the three years to March 2024. So this topic explains how the contracts work. It is no invitation to trade in them.',
+      '',
       '**The end of a contract**',
       '- **Basis** = futures price − spot price. Some books turn it round, so state which one you use. Above nil it is called **contango**, below nil **backwardation**. On the last day it is nil (**convergence**).',
       '- **Close it early:** the opposite trade ends the position. Most futures end like this.',
@@ -233,10 +238,10 @@ const written: WrittenQuestion[] = [
     working: '₹ 1,00,000 ÷ ₹ 8,00,000 = 12.5%.',
     explanation: 'After a fall of 12.5% all the cash is lost. And the trader is closed out even earlier: a call that cannot be met comes before.',
     choices: [
-      ['3%', 'Took the gap between the two margins.', 'This fall brings the first call, and ₹ 4,000 are still in the pocket.', 'key'],
+      ['3%', 'Took the gap between the two margins.', 'This fall brings the first call, and ₹ 4,000 is still in the pocket.', 'key'],
       ['100%, as shares can fall to nil', 'Thought of shares that are fully paid.', 'Here eight times the own money is at work.'],
       '12.5%',
-      ['12%', 'Counted the first margin only.', '₹ 4,000 are left for a call.'],
+      ['12%', 'Counted the first margin only.', '₹ 4,000 is left for a call.'],
     ],
   },
   {

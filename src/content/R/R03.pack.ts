@@ -113,7 +113,7 @@ const lesson: LessonBlock[] = [
     title: 'Worked example: shares and index futures',
     md: [
       'A fund holds shares worth ₹ 50 crore with a **beta** of 1.2. Index futures stand at 20,000, and one lot stands for ₹ 50 a point. So one lot is worth ₹ 10 lakh.',
-      '**Lots = (wished beta − beta) × value of the shares ÷ value of one lot.** Minus means sell, plus means buy.',
+      '**Lots = (wished beta − beta) × value of the shares ÷ value of one lot.** Minus means sell, plus means buy. The value of a lot is taken at the futures price here. Some books take the level of the index, so look at what the question says.',
       '**A test:** index and futures fall by 5%. The shares lose 1.2 × 5% = 6%, or ₹ 3 crore. 600 sold lots gain 1,000 points × ₹ 50 × 600 = ₹ 3 crore.',
       'What stays is the risk of the single companies. And if the market climbs, a full hedge takes this gain away too. That is why many funds cover only a part.',
     ].join('\n'),
@@ -153,7 +153,7 @@ const lesson: LessonBlock[] = [
 const card = cardMaker(T);
 const cards = [
   card('c1', 'Short hedge', 'Selling futures against goods that are owned or will be sold.', 'A farmer before the harvest.', 'Thinking that “short” means a short time.'),
-  card('c1', 'Long hedge', 'Buying futures for goods that are needed later.', 'A bakery that will buy wheat.', 'Selling futures because one fears a high price.'),
+  card('c1', 'Long hedge', 'Buying futures for goods that are needed later.', 'A maker of cables that will buy copper.', 'Selling futures because one fears a high price.'),
   card('c1', 'When is no hedge needed?', 'If purchase and sale are fixed, or customers bear the price.', 'Bought and sold on the same morning.', 'Hedging everything that has a price.'),
   card('c2', 'Price in effect after a hedge', 'Last spot price + first futures price − last futures price.', '740 + 812 − 746 = ₹ 806.', 'Leaving out the futures.'),
   card('c2', 'Which price does a hedge fix?', 'About the futures price of the first day, not the spot price.', 'Futures at 812: 804 to 806.', 'Expecting ₹ 800.'),
@@ -212,11 +212,11 @@ const written: WrittenQuestion[] = [
     text: 'Goods and futures have the same standard deviation, and their correlation is +0.8. A manager says: “I sell futures one to one, then nothing can happen.” What is right?',
     hints: ['Work out the ratio of least variance and the part that stays.'],
     working: 'Ratio: 0.8 × 1 = 0.8. One to one leaves √(1 + 1 − 1.6) = 63% of the spread, the best ratio √(1 − 0.64) = 60%.',
-    explanation: 'The best ratio is 0.8, and even then 60% of the standard deviation stay.',
+    explanation: 'The best ratio is 0.8, and even then 60% of the standard deviation stays.',
     choices: [
       ['The manager is right, as both spreads are equal', 'Left out the correlation.', 'Equal spreads do not mean equal moves.', 'key'],
-      ['The best ratio is 0.8, and 20% of the spread stay', 'Took 1 less the correlation.', '√(1 − 0.8²) = 0.6.'],
-      'The best ratio is 0.8, and 60% of the spread stay',
+      ['The best ratio is 0.8, and 20% of the spread stays', 'Took 1 less the correlation.', '√(1 − 0.8²) = 0.6.'],
+      'The best ratio is 0.8, and 60% of the spread stays',
       ['The best ratio is 1.25, and nothing stays', 'Divided by the correlation.', 'A loose tie calls for fewer futures.'],
     ],
   },

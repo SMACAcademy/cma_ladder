@@ -69,7 +69,7 @@ const lever = figureTemplate({
       explanation: `A margin of ${margin}% makes the position ${rate(100 / margin).replace('%', '')} times as large as the money put up. This **lever** works both ways: a fall of ${move}% would have cost ${rate(answer)} of the margin.`,
       answer,
       errors: keyed(rng, [
-        err(move, 'Gave the gain on the whole contract value.', `Only ${margin}% of this value were put up.`),
+        err(move, 'Gave the gain on the whole contract value.', `Only ${margin}% of this value was put up.`),
         err((move / (100 - margin)) * 100, 'Divided by the part that was not put up.', `The money put up is the margin of ${margin}%.`),
         err((move / margin) * 100 + move, 'Added the gain of the share.', 'The gain is counted once, on the margin.'),
         err(margin / move, 'Divided the margin by the gain.', 'The gain stands on top, the money put up below.'),
@@ -104,7 +104,7 @@ const readAccount = (q: { prompt: { text: string; tables?: { rows: string[][] }[
 };
 const lines = (a: Account) => marginAccount(a.side, a.start, a.prices, a.units, a.initial, a.keep).map((d, i) => ({
   title: `Day ${i + 1}`,
-  text: `${outcome(d.change)}, balance ${rupees(d.before)}${d.call > 0 ? `. This is below ${rupees(a.keep)}, so ${rupees(d.call)} are paid in` : ''}`,
+  text: `${outcome(d.change)}, balance ${rupees(d.before)}${d.call > 0 ? `. This is below ${rupees(a.keep)}, so ${rupees(d.call)} is paid in` : ''}`,
 }));
 
 const call = figureTemplate({
@@ -170,7 +170,7 @@ const balance = figureTemplate({
       explanation: `Check: initial margin ${rupees(a.initial)}, ${outcome(total).toLowerCase()} over all days, and ${rupees(calls)} paid in after calls. Together this is ${rupees(answer)}.`,
       answer,
       errors: keyed(rng, [
-        err(a.initial + total, 'Left out the payment after the margin call.', `${rupees(calls)} were paid in.`),
+        err(a.initial + total, 'Left out the payment after the margin call.', `${rupees(calls)} was paid in.`),
         err(a.initial + calls - total, 'Booked the results for the other side.', `${a.side === 'long' ? 'A buyer gains if the price climbs' : 'A seller gains if the price falls'}.`),
         err(a.initial + total + rows.reduce((t, r) => t + (r.call > 0 ? a.keep - r.before : 0), 0), 'Filled the account up to the maintenance margin only.', 'After a call, the initial margin has to be reached again.'),
         err(a.initial, 'Gave the initial margin.', 'The balance moves on every day.'),
@@ -203,7 +203,7 @@ const trigger = figureTemplate({
     const s = side === 'long' ? 1 : -1;
     if (!Number.isInteger(tidy(answer * 100))) return null;
     return {
-      text: `${pickDealer(rng)} ${side === 'long' ? 'buys' : 'sells'} futures for ${units} shares at ${money(start)}. The initial margin is ${first}% of the contract value. The maintenance margin is ${keep}% of the initial margin. ${side === 'long' ? 'Down' : 'Up'} to which futures price does no margin call come?`,
+      text: `${pickDealer(rng)} ${side === 'long' ? 'buys' : 'sells'} futures for ${units} shares at ${money(start)}. The initial margin is ${first}% of the contract value. The maintenance margin is ${keep}% of the initial margin. What is the ${side === 'long' ? 'lowest' : 'highest'} futures price at which no margin call comes yet?`,
       conventions: [DAILY, 'A call comes if the balance falls below the maintenance margin. Both margins stay fixed in rupees.'],
       hints: ['How much may be lost before the call, per share?'],
       working: [

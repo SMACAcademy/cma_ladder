@@ -28,8 +28,8 @@ const oneLoan = figureTemplate({
       explanation: `${DEFAULT} It is an average over many loans. This single loan will bring either no loss or a far larger one, so the lender puts ${rupees(answer)} into its price as a cost.`,
       answer,
       errors: keyed(rng, [
-        err((owed * chance * back) / 10_000, 'Took the part that comes back for the part that is lost.', `If ${back}% come back, ${100 - back}% are lost.`),
-        err((owed * chance) / 100, 'Let all that is owed be lost on default.', `${back}% of it come back.`),
+        err((owed * chance * back) / 10_000, 'Took the part that comes back for the part that is lost.', `If ${back}% comes back, ${100 - back}% is lost.`),
+        err((owed * chance) / 100, 'Let all that is owed be lost on default.', `${back}% of it comes back.`),
         err((loan * chance * (100 - back)) / 10_000, 'Left out the interest that is owed.', `The exposure is ${rupees(owed)}.`),
         err((loan * chance) / 100, 'Took the chance times the loan and stopped.', 'The interest is owed too, and a part of all this comes back.'),
       ]),
@@ -76,7 +76,7 @@ const secured = figureTemplate({
       errors: keyed(rng, [
         err((Math.max(0, used - net) * L * chance) / 100, 'Took the sum drawn today for the exposure.', 'Before the failure, more will be drawn.'),
         err((Math.max(0, exposure - worth) * L * chance) / 100, 'Left out the cost of the sale.', `Only ${100 - cost}% of the price reaches the bank.`),
-        err(((limit - net) * L * chance) / 100, 'Took the whole line for the exposure.', `Only ${extra}% of the unused part are drawn in addition.`),
+        err(((limit - net) * L * chance) / 100, 'Took the whole line for the exposure.', `Only ${extra}% of the unused part is drawn in addition.`),
         err((exposure * L * chance) / 100, 'Left out the security.', 'What it brings makes the loss smaller.'),
         err((net * L * chance) / 100, 'Took what the security brings for the loss.', 'The loss is what it does not cover.'),
       ]),
@@ -126,7 +126,7 @@ const book = figureTemplate({
   }, 0),
 });
 
-const left = (x: number) => `${x < 0 ? 'No' : 'Yes'}: ${rupees(Math.abs(x))} ${x < 0 ? 'are missing' : 'are left'}`;
+const left = (x: number) => `${x < 0 ? 'No' : 'Yes'}: ${rupees(Math.abs(x))} ${x < 0 ? 'is missing' : 'is left'}`;
 const priced = computedTextTemplate({
   id: 'R01.does-the-loan-pay-for-its-risk',
   conceptId: 'c8',
@@ -143,7 +143,7 @@ const priced = computedTextTemplate({
     return {
       text: `${pickLender(rng)} could lend ${rupees(loan)} for a year at ${interest}%. The money costs the bank ${funds}%, and handling the loan costs ${office}% of the sum. The probability of default is ${chance}%, and ${lost}% of the sum lent would then be lost. Does the loan pay for its costs and its expected loss?`,
       conventions: ['Take the interest as if it were received in full, and compare all figures for one year.'],
-      hints: ['How many percent of the loan are the expected loss?'],
+      hints: ['What percentage of the loan is the expected loss?'],
       working: [
         { title: 'Margin over the cost of money', text: `${interest}% − ${funds}% = ${over}%` },
         { title: 'Expected loss', text: `${chance}% × ${lost}% = ${tidy(el)}%` },
@@ -152,7 +152,7 @@ const priced = computedTextTemplate({
       explanation: `${margin < 0 ? 'The bank should ask for a higher rate or for better security, or decline.' : 'What is left has to reward the capital held for bad years. Whether it is enough depends on how much capital that is.'} The expected loss is a cost like any other.`,
       correct: left(margin),
       errors: [
-        err(left(slips[1] as number), 'Took the whole chance of default as the loss.', `On default, ${lost}% of the sum are lost and not all of it.`, true),
+        err(left(slips[1] as number), 'Took the whole chance of default as the loss.', `On default, ${lost}% of the sum is lost and not all of it.`, true),
         err(left(slips[2] as number), 'Left out the expected loss.', 'Over many loans it is as certain as the other costs.'),
         err(left(slips[3] as number), 'Left out the cost of handling.', 'This cost comes whether the firm pays or not.'),
         err(left(slips[4] as number), 'Took the part that comes back for the part lost.', `${lost}% is the loss given default.`),
@@ -190,7 +190,7 @@ const guarantee = figureTemplate({
         err(tidy((expectedLoss(loan, chance, lost) * part) / 100), 'Left out the capital saved.', 'It is a gain from the guarantee as well.'),
         err(tidy(expectedLoss(loan, chance, lost) + saved), 'Let the fund bear the whole loss.', `It takes ${part}% of it.`),
         err(tidy((expectedLoss(loan, chance, lost) * (100 - part)) / 100 + saved), 'Took the part that stays with the bank.', 'The fee pays for the part that goes to the fund.'),
-        err(tidy((loan * chance * part) / 10_000 + saved), 'Left out the loss given default.', `Only ${lost}% of the loan are lost on default.`),
+        err(tidy((loan * chance * part) / 10_000 + saved), 'Left out the loss given default.', `Only ${lost}% of the loan is lost on default.`),
       ]),
     };
   },

@@ -66,4 +66,17 @@ describe('worked by hand from the printed figures', () => {
     sweep(unit(3), (s) => { for (const m of s.answer[0]!.text.matchAll(/\d\. \*\*(.+?)\.\*\* (.{20})/g)) seen.add(m[1]! + m[2]!); });
     expect(seen.size).toBe(10);
   });
+
+  it('the desk within its limit: a list that passes the limit is not passed over in silence', () => {
+    const seen = { passed: 0, kept: 0 };
+    sweep(unit(1), (s) => {
+      const last = s.answer.at(-1)!.text;
+      if (last.includes('cut the shares')) return;
+      const root = Number(/√\d+ = ([\d.]*\d)/.exec(s.conventions.join(' '))![1]);
+      const passed = values(s).border! * root > money(s.prompt.text, /limit of ₹ ([\d,]+)/);
+      expect(last.includes('which is **above** the limit')).toBe(passed);
+      seen[passed ? 'passed' : 'kept']++;
+    });
+    expect(Math.min(seen.passed, seen.kept)).toBeGreaterThan(5);
+  });
 });

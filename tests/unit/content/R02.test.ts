@@ -125,4 +125,24 @@ describe('R02 forwards and futures: templates', () => {
       for (const re of kinds) expect(all.filter((x) => re.test(x)).length, `${id} ${re}`).toBeGreaterThan(60);
     }
   });
+
+  it('the compounded rate never looks like a rounding of the answer', () => {
+    for (let s = 1; s <= 400; s++) {
+      const q = build<McqQuestion>(templates, 'R02.rate-hidden-in-the-price', s);
+      const x = n(answerOf(q));
+      for (const o of q.options) if (o.id !== q.answer) expect(Math.abs(n(o.text) - x), q.id).toBeGreaterThan(0.14);
+    }
+  });
+  it('sums take the singular, and no goods whose futures are suspended until March 2027 turn up', () => {
+    const all = [JSON.stringify(pack), ...templates.flatMap((t) => Array.from({ length: 150 }, (_, i) => JSON.stringify(build(templates, t.id, i + 1))))];
+    for (const text of all) {
+      expect(text).not.toMatch(/₹ [\d,.]+ (?:are|were|have) (?:left|paid|been|still)|(?<![\d,.])1 (?:lots|shares|points|days)\b/);
+      expect(text).not.toMatch(/\bchana\b|soya|mustard|moong|palm oil/);
+    }
+  });
+  it('the lesson says plainly that the margin is no limit to the loss', () => {
+    const text = JSON.stringify(pack.lesson);
+    expect(text).toContain('**not** the most you can lose');
+    expect(text).toContain('no invitation to trade');
+  });
 });

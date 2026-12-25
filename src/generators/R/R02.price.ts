@@ -11,7 +11,7 @@ const months = (q: { prompt: { text: string } }, k = 0): number => readMonths([.
 
 // ---------------------------------------------------------------- c3: basis
 
-const THINGS = [['a quintal of cotton', 5200, 7600, 50], ['ten grams of silver', 900, 1400, 10], ['a kilogram of copper', 780, 960, 5], ['a quintal of chana', 5400, 6800, 50], ['a kilogram of pepper', 560, 740, 5]] as const;
+const THINGS = [['a quintal of cotton', 5200, 7600, 50], ['ten grams of silver', 900, 1400, 10], ['a kilogram of copper', 780, 960, 5], ['a quintal of turmeric', 12000, 16000, 100], ['a kilogram of pepper', 560, 740, 5]] as const;
 const basis = computedTextTemplate({
   id: 'R02.basis-and-its-name',
   conceptId: 'c3',
@@ -101,7 +101,7 @@ const continuous = figureTemplate({
         err(spot * eTo(r / 100), 'Took the factor of a whole year.', `The time is ${monthsOf(m)}, so rate × time = ${tidy(x)}.`),
         err(spot * eTo(-x), 'Discounted in place of compounding.', 'The later price is the higher one, as the money is paid later.'),
         err(spot, 'Took the price of today.', 'The buyer saves the interest until delivery and has to pay for it.'),
-        err(spot * (1 + x) ** 2, 'Compounded twice.', 'One factor covers the whole time.'),
+        err(spot * eTo(x) ** 2, 'Compounded twice.', 'One factor covers the whole time.'),
       ]),
     };
   },
@@ -117,7 +117,8 @@ const hidden = figureTemplate({
     const [spot, m] = [rng.step(200, 1600, 20), rng.pick([2, 3, 4, 6])];
     const futures = Math.round(spot * (1 + (rng.int(40, 150) / 10 / 1200) * m));
     const answer = ((futures / spot - 1) * 1200) / m;
-    if (answer < 3 || answer > 16) return null;
+    // Neither the compounded rate nor the one on the futures price may look like a rounding of the answer.
+    if (answer > 16 || ((futures / spot) ** (12 / m) - 1) * 100 - answer < 0.16 || answer * (1 - spot / futures) < 0.16) return null;
     return {
       text: `A share costs ${money(spot)}, and its futures for ${monthsOf(m)} stand at ${money(futures)}. A trader buys the share and sells the futures at the same moment. Which yearly return is fixed by this, whatever the share does?`,
       conventions: [SIMPLE, NO_FRICTION],

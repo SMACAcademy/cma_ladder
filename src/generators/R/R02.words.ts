@@ -33,7 +33,7 @@ const AT_WORK: Item<U>[] = [
   item('A maker of cables will need copper in two months and has fixed its selling prices already.', 'buyHedge', 'sellHedge', 'Dearer copper is the danger, so copper is bought by futures.'),
   item('An airline has sold tickets for the winter and fears dearer fuel.', 'buyHedge', 'bet', 'The fuel is still to be bought, so futures are bought.'),
   item('A fund will receive money in six weeks, wants to buy shares then, and fears that they will climb before.', 'buyHedge', 'bet', 'Futures bought now make up for dearer shares later.'),
-  item('A bakery has agreed to deliver bread at a fixed price all year and must still buy the wheat.', 'buyHedge', 'sellHedge', 'The wheat is needed later, so it is bought by futures now.'),
+  item('A maker of cables has agreed to deliver at a fixed price all year and must still buy the copper.', 'buyHedge', 'sellHedge', 'The copper is needed later, so its price is fixed by bought futures now.'),
   item('A dentist has never touched a bale of cotton but thinks that cotton will get dearer, and buys futures.', 'bet', 'buyHedge', 'There is no need for cotton, so no risk is taken away. A new one is taken on.'),
   item('A trader without any shares sells futures on an index, as bad news is expected.', 'bet', 'sellHedge', 'No shares are there to protect. The gain comes only if the guess is right.'),
   item('A student puts savings into futures on silver after reading that silver is about to climb.', 'bet', 'arb', 'This is a bet on the direction of one price.'),
@@ -77,7 +77,7 @@ const AGAINST: Fact[] = [
   fact('The holder of a forward has to perform even if the price has moved the wrong way.', 'The holder of a forward may walk away if the price has moved the wrong way.', 'Walking away is the right of the holder of an option, who has paid for it.'),
   fact('Making a forward at the fair price costs neither side anything on that day.', 'The buyer of a forward pays a premium on the day it is made.', 'Its worth is nil at the start. A premium is paid for an option.'),
   fact('A forward carries more risk that the other side fails than futures do.', 'Futures carry more risk that the other side fails than a forward does.', 'Margins, daily settlement and the clearing corporation keep this risk small for futures.'),
-  fact('Most futures are closed before expiry by an opposite trade.', 'Most forwards are closed before expiry by an opposite trade on an exchange.', 'Users of futures often want the result only, and not the goods.'),
+  fact('Most futures are closed before expiry by an opposite trade.', 'Most forwards are closed before expiry by an opposite trade on an exchange.', 'Futures are traded on an exchange, and their users often want the result only. A forward is private and mostly runs to its end.'),
 ];
 
 // ---------------------------------------------------------------- c3: basis
@@ -160,9 +160,9 @@ const GAPS: Scene[] = [
 // ---------------------------------------------------------------- c8: expiry and settlement
 
 const EXPIRY: Scene[] = [
-  { stem: 'A saver bought futures on an index at 20,000. At expiry the index stands at 20,600. One lot stands for ₹ 50 for each point. The saver asks where the shares will be delivered. What is the right answer?', correct: 'There is no delivery: in all, ₹ 30,000 are paid in cash', wrong: [
+  { stem: 'A saver bought futures on an index at 20,000. At expiry the index stands at 20,600. One lot stands for ₹ 50 for each point. The saver asks where the shares will be delivered. What is the right answer?', correct: 'There is no delivery: in all, ₹ 30,000 is paid in cash', wrong: [
     err('All shares of the index are delivered for ₹ 10,00,000', 'Expected a delivery of shares.', 'A basket of all shares would be clumsy, so index futures are settled in cash.', true),
-    err('₹ 10,30,000 are paid in cash', 'Took the contract value for the result.', 'Only the difference of 600 points is settled.'),
+    err('₹ 10,30,000 is paid in cash', 'Took the contract value for the result.', 'Only the difference of 600 points is settled.'),
     err('Nothing happens, as the saver never closed the position before the end', 'Let the contract lapse.', 'At expiry, it is settled at the final price without any order.'),
   ], why: '600 points × ₹ 50 = ₹ 30,000. Most of it has been paid day by day already.' },
   { stem: 'A trader holds bought futures on a single share until expiry. The contract is settled by delivery. The trader has put up a margin of ₹ 90,000, and the shares cost ₹ 6,00,000. What did the trader forget?', correct: 'The whole price of the shares has to be paid now', wrong: [
@@ -191,7 +191,7 @@ const EXPIRY: Scene[] = [
     err('Minus ₹ 2 per dollar, as the dollar has got dearer', 'Took the other side.', 'The buyer pays less than others do now.'),
   ], why: 'The buyer could sell dollars forward at ₹ 88 now and lock ₹ 2 in. The gain comes on the day of delivery, so it is discounted.' },
   { stem: 'A buyer of futures on a share has met every daily settlement. On delivery at ₹ 520 the buyer says: “I agreed on ₹ 480, so I pay ₹ 480.” What is right?', correct: 'The buyer pays ₹ 520 and has had ₹ 40 from the daily gains', wrong: [
-    err('The buyer pays ₹ 480, as this price was agreed at the start', 'Left out the daily settlement.', 'The ₹ 40 have been paid out already. Nobody pays them twice.', true),
+    err('The buyer pays ₹ 480, as this price was agreed at the start', 'Left out the daily settlement.', 'The ₹ 40 has been paid out already. Nobody pays it twice.', true),
     err('The buyer pays ₹ 520, so the futures were of no use at all', 'Forgot the daily gains.', 'They came to ₹ 40 a share, so the cost is ₹ 480 in all.'),
     err('The buyer pays ₹ 560, as the gain is added to the price', 'Booked the gain the wrong way.', 'The daily gains belong to the buyer.'),
   ], why: 'Pay ₹ 520, less the gain of ₹ 40: the shares cost ₹ 480 in all, as agreed.' },

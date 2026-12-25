@@ -16,11 +16,11 @@ const CASES: Item<S>[] = [
   item('A dealer has 40 tonnes of zinc in store. No buyer has been found yet.', 'short', 'none', 'The stock loses value if zinc gets cheaper.'),
   item('A fund must sell shares in six weeks to pay out its savers. The shares may not be sold earlier.', 'short', 'close', 'A fall in the next six weeks hurts. Sold index futures make up for it.'),
   item('A mill has bought a large stock of cotton. It sells its yarn at the prices of the day, which follow those of cotton.', 'short', 'long', 'If cotton falls, the yarn falls with it, and the stock was bought dear.'),
-  item('A baker has agreed on fixed prices for bread until March and buys flour each week.', 'long', 'short', 'Dearer flour cannot be passed on.'),
+  item('A jeweller has agreed on fixed prices for bangles until March and buys silver each week.', 'long', 'short', 'Dearer silver cannot be passed on.'),
   item('A maker of wires has just signed an order at a fixed price. The copper is still to be bought.', 'long', 'none', 'The sale is fixed, and the purchase is open.'),
   item('A pension fund will get a large sum in May and wants to buy shares with it. It fears that they will be dearer by then.', 'long', 'short', 'Bought index futures make up for a rise until May.'),
   item('A trader has sold shares short and fears that the whole market will climb.', 'long', 'short', 'The shares must be bought back later, so a rise hurts.'),
-  item('A dealer buys 200 quintals of chana and sells them on the same morning at a fixed price, for delivery next week.', 'none', 'short', 'Both prices are fixed, so nothing is open.'),
+  item('A dealer buys 200 quintals of cotton and sells them on the same morning at a fixed price, for delivery next week.', 'none', 'short', 'Both prices are fixed, so nothing is open.'),
   item('A power company passes every change of the coal price on to its customers by contract.', 'none', 'long', 'The customers bear the price.'),
   item('A jeweller works on gold that the customers bring and own.', 'none', 'long', 'The value of the gold is the risk of the customers.'),
   item('A smelter sold futures against its stock of copper. Today the whole stock was sold at a fixed price.', 'close', 'short', 'Without a stock, sold futures are a bet on a falling price.'),
@@ -141,7 +141,7 @@ const TROUBLE: Scene[] = [
     err('A tailing of the hedge for the daily settlement', 'Took a view for a fine adjustment.', 'Half of the cover is no fine adjustment.'),
     err('A cross hedge, as two months are used', 'Took the word for another month.', 'A cross hedge uses futures on other goods.'),
   ], why: 'This may be allowed, but the board has to know it, and limits are needed. Otherwise a hedger turns into a speculator step by step.' },
-  { stem: 'A user of wheat rolls over bought futures every month. The next month always costs ₹ 25 more than the one that expires, and the spot price does not move. What does the hedge do?', correct: 'It costs about ₹ 25 a month, as the basis runs off', wrong: [
+  { stem: 'A user of cotton rolls over bought futures every month. The next month always costs ₹ 25 more than the one that expires, and the spot price does not move. What does the hedge do?', correct: 'It costs about ₹ 25 a month, as the basis runs off', wrong: [
     err('It costs nothing, as the spot price does not move', 'Looked at the spot price only.', 'Each contract is bought above the spot price and falls to it.', true),
     err('It brings ₹ 25 a month, as the later month is dearer', 'Took the wrong side.', 'The user buys the dear contract and sells the cheap one.'),
     err('It costs ₹ 25 once, on the first day', 'Counted one renewal.', 'The gap has to be paid each month.'),

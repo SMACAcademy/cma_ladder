@@ -79,7 +79,7 @@ function build(rng: Rng): DeskSheet | null {
       },
       { text: `Both rows end with the futures value of ${inr(futures * units)}${up ? '' : ' to be paid'}. All other sums of (b) are fixed from the start. So the price of the share does not matter.` },
       { text: `**(d) Costs**\nDealing: ${money(fee)} × ${units.toLocaleString('en-IN')} = ${inr(fee * units)}.\nMargin: ${inr(futures * units)} × ${margin}% = ${inr(locked)}. Interest: × ${r}% × ${m} ÷ 12 = ${inr(carry)}.\nTogether: **${inr(costs)}**.` },
-      { text: `**(e) Decision: ${pays ? 'make the trade' : 'leave it'}.** ${inr(gain)} − ${inr(costs)} = ${pays ? `**${inr(net)}** are left, without a bet on the share.` : `−${inr(-net)}. The gap is real, but **the costs eat it up**. A gap within the costs is no arbitrage.`}\n${pays ? 'What could still go wrong' : 'Even with lower costs, some points could go wrong'}:\n- The daily settlement may ask for much cash ${up ? 'if the share climbs' : 'if the share falls'}, long before the gain comes in.\n- The dividend may be higher or lower than expected. This changes the fair price.\n- ${up ? 'Both deals must be made at the same moment. Within minutes the gap may be gone.' : 'The lender may ask for the shares back early, or nobody may be willing to lend them.'}` },
+      { text: `**(e) Decision: ${pays ? 'make the trade' : 'leave it'}.** ${inr(gain)} − ${inr(costs)} = ${pays ? `**${inr(net)}** is left, without a bet on the share.` : `−${inr(-net)}. The gap is real, but **the costs eat it up**. A gap within the costs is no arbitrage.`}\n${pays ? 'What could still go wrong' : 'Even with lower costs, some points could go wrong'}:\n- The daily settlement may ask for much cash ${up ? 'if the share climbs' : 'if the share falls'}, long before the gain comes in.\n- The dividend may be higher or lower than expected. This changes the fair price.\n- ${up ? 'Both deals must be made at the same moment. Within minutes the gap may be gone.' : 'The lender may ask for the shares back early, or nobody may be willing to lend them.'}` },
     ],
     guide: [
       step(1, `Interest of ${inr(interest)}, and dividends with interest of ${inr(income)}`),
@@ -88,11 +88,11 @@ function build(rng: Rng): DeskSheet | null {
       step(1, `Flows on the day of the dividend and on delivery, with ${inr(gain)} left`),
       step(1, 'Both final prices give the same sum of shares and futures'),
       step(1, `Costs: dealing ${inr(fee * units)} and interest on the margin ${inr(carry)}`),
-      step(1, `Decision: ${pays ? `trade, as ${inr(net)} are left` : 'no trade, as the costs are larger'}, with two dangers`),
+      step(1, `Decision: ${pays ? `trade, as ${inr(net)} is left` : 'no trade, as the costs are larger'}, with two dangers`),
     ],
     watch: [
       'Bring all sums to one day, the day of delivery. The dividend earns or costs interest from its own day only.',
-      'The sale of the futures brings no money today. It is a promise.',
+      'The deal in futures itself brings no money today and costs none, apart from the margin. It is a promise to buy or sell later.',
       'Do not compare the futures with the price of today.',
     ],
   };

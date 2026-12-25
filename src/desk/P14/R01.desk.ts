@@ -70,7 +70,7 @@ function build(rng: Rng): DeskSheet | null {
       {
         text: more > limit
           ? `**(e) Advice: cut the shares.** They carry most of the risk. If half of them are sold, the same steps give ${inr(half)} for ${days} days, which is within the limit. Until then the breach has to be reported to the board. Raising the limit to fit the holdings would be wrong.\nThe board should also ask for the loss in an extreme case (stress test), for a limit on the size of holdings, and for a count of the days on which the loss passed the figure (back-testing).`
-          : `**(e) Advice: the holdings may stay.** The limit is kept, with ${inr(limit - more)} to spare. No sale is needed today. The margin should not be filled up at once${worse ? ', as the past results show larger losses than the normal method does' : ', as the last 200 days may have been calm'}.\nThe board should also ask for the loss in an extreme case (stress test), for a limit on the size of holdings, and for a count of the days on which the loss passed the figure (back-testing).`,
+          : `**(e) Advice: the holdings may stay.** The limit is kept, with ${inr(limit - more)} to spare. ${border * root > limit ? `But the figure from the list gives ${inr(border)} × ${root} = ${inr(near(border * root))} for the ${days} days, which is **above** the limit. So nothing should be added, and the board should learn of both figures and set the method by which the limit is tested.` : `No sale is needed today. The room should not be filled up at once${worse ? ', as the past results show larger losses than the normal method does' : ', as the last 200 days may have been calm'}.`}\nThe board should also ask for the loss in an extreme case (stress test), for a limit on the size of holdings, and for a count of the days on which the loss passed the figure (back-testing).`,
       },
     ],
     guide: [
@@ -80,7 +80,7 @@ function build(rng: Rng): DeskSheet | null {
       step(1, `From the list: ${inr(border)}, with two larger losses`),
       step(1, `Average of the worse days: ${inr(beyond)}`),
       step(1, 'Gap between the methods explained: shape of the curve, choice of days, few days'),
-      step(1, more > limit ? 'Advice: sell a part of the shares, report the breach, and add a stress test' : 'Advice: keep the holdings, leave a margin, and add a stress test'),
+      step(1, more > limit ? 'Advice: sell a part of the shares, report the breach, and add a stress test' : border * root > limit ? 'Advice: the limit is kept by the normal method only, so add nothing, report both figures, and add a stress test' : 'Advice: keep the holdings, leave some room, and add a stress test'),
     ],
     watch: [
       'Do not add the two figures. That would be right only for a correlation of +1.',

@@ -42,7 +42,7 @@ const KIND_FACTS: Fact[] = [
   fact('Risk with known chances can be measured, while full uncertainty cannot.', 'Risk and uncertainty are the same thing for the purpose of measuring.', 'For a coin the chances are known. For an event that never happened before they are not.'),
   fact('Country risk includes a ban on sending money out of a country.', 'Country risk means the same as the risk of its currency falling.', 'The debtor may be able and willing to pay and still not be allowed to.'),
   fact('Funding liquidity risk is about paying one’s own debts on time.', 'Funding liquidity risk is about finding a buyer for a share.', 'Finding a buyer at a fair price is the market side of liquidity risk.'),
-  fact('Market risk is a kind of financial risk.', 'Operational risk is a kind of market risk.', 'Market risk comes from prices and rates. A fire or a fraud has nothing to do with them.'),
+  fact('Market risk is a kind of financial risk.', 'Operational risk is a kind of market risk.', 'Market risk comes from prices and rates, so it belongs to the financial risks. Operational risk comes from people, systems and events.'),
 ];
 
 // ---------------------------------------------------------------- c2: responses
@@ -79,7 +79,7 @@ const CONTROL: Fact[] = [
   fact('Those who trade should not also confirm and book the trades.', 'Those who trade should also book the trades, as they know them best.', 'Keeping the two apart is what brings hidden losses to light.'),
   fact('A stop-loss limit says at which loss a position has to be closed.', 'A stop-loss limit says which loss can never be exceeded.', 'If the price jumps past the limit, the loss may be larger than planned.'),
   fact('A limit on the size of positions works even if the model of risk is wrong.', 'With a limit on value at risk, limits on the size of positions are of no use.', 'It needs no model. That is why firms use several kinds of limits side by side.'),
-  fact('The risk department should report to the board and not to the head of trading.', 'The risk department should report to the head of trading, who knows the market.', 'Nobody can check the person who sets the own pay and tasks.'),
+  fact('The risk department should report to the board and not to the head of trading.', 'The risk department should report to the head of trading, who knows the market.', 'A checker whose pay and tasks are set by the head of trading cannot check that head freely.'),
   fact('The board decides how much risk the firm is willing to bear.', 'The dealers decide how much risk the firm is willing to bear.', 'Owners bear the losses, and the board acts for them. Limits for the desks follow from this.'),
   fact('A limit for each partner caps the loss if this partner fails.', 'A limit for each partner caps the loss from a fall of the market.', 'It is a tool against credit risk and concentration.'),
   fact('Positions should be valued daily at market prices from a source outside the desk.', 'Positions should be valued with the prices that the dealers give.', 'Dealers may hope, or hide a loss. An outside price does neither.'),
@@ -157,7 +157,7 @@ const GAPS: Scene[] = [
 const EXACT: Fact[] = [
   fact('Value at risk is the loss that will not be exceeded with a given probability over a given time.', 'Value at risk is the largest loss that can happen over a given time.', 'Beyond it lies the rest of the probability, for example 1%, and there the loss may be far larger.'),
   fact('Value at risk needs three things to be stated: an amount, a time and a confidence level.', 'Value at risk is complete with an amount and a currency.', '“₹ 10 lakh” says nothing until one knows for how long and how surely.'),
-  fact('At a level of 99%, a larger loss is to be expected on about one day in a hundred.', 'At a level of 99%, a larger loss is to be expected once in 99 years.', 'For a daily figure, 1% of the days are meant. That is two or three days in a year.'),
+  fact('At a level of 99%, a larger loss is to be expected on about one day in a hundred.', 'At a level of 99%, a larger loss is to be expected once in 99 years.', 'For a daily figure, 1% of the days is meant. That is two or three days in a year.'),
   fact('A higher confidence level gives a larger value at risk.', 'A higher confidence level gives a smaller value at risk.', 'To be surer, one has to go farther out on the side of the losses.'),
   fact('A longer time gives a larger value at risk, if the average result is about nil.', 'A longer time gives a smaller value at risk, as good and bad days cancel out.', 'Good and bad days cancel out in part only. The risk still grows, with the root of time.'),
   fact('The normal method needs the standard deviation of the returns.', 'The normal method needs the largest loss of the last year.', 'The figure is value × standard deviation × z value. The average result is left out for short times.'),

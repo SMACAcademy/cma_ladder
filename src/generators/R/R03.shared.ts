@@ -10,12 +10,12 @@ export const GOODS = [
   { what: 'copper', unit: 'kilogram', many: 'kilograms', lo: 780, hi: 960, by: 5, lot: 2500 },
   { what: 'silver', unit: 'gram', many: 'grams', lo: 90, hi: 140, by: 1, lot: 5000 },
   { what: 'cotton', unit: 'quintal', many: 'quintals', lo: 6000, hi: 7600, by: 50, lot: 25 },
-  { what: 'soya oil', unit: 'litre', many: 'litres', lo: 110, hi: 150, by: 1, lot: 5000 },
+  { what: 'aluminium', unit: 'kilogram', many: 'kilograms', lo: 230, hi: 310, by: 2, lot: 5000 },
   { what: 'zinc', unit: 'kilogram', many: 'kilograms', lo: 240, hi: 320, by: 2, lot: 5000 },
-  { what: 'chana', unit: 'quintal', many: 'quintals', lo: 5400, hi: 6800, by: 50, lot: 50 },
+  { what: 'turmeric', unit: 'quintal', many: 'quintals', lo: 12000, hi: 16000, by: 100, lot: 50 },
 ] as const;
-export const SELLERS = ['A smelter', 'A dealer', 'A producer', 'A trading firm'] as const;
-export const BUYERS = ['A factory', 'A maker of parts', 'A processing firm', 'A user'] as const;
+export const SELLERS = ['A supplier', 'A dealer', 'A producer', 'A trading firm'] as const;
+export const BUYERS = ['A factory', 'A manufacturer', 'A processing firm', 'A user'] as const;
 export const pickGoods = (rng: Rng) => rng.pick(GOODS);
 
 export const count = (x: number): string => x.toLocaleString('en-IN');

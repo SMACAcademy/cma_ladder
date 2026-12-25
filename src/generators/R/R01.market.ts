@@ -67,7 +67,7 @@ const wholeYear = figureTemplate({
         err((value * z * s) / 100, 'Left out the expected return.', 'The middle of the curve lies above today’s value by the expected gain.'),
         err((value * (z * s + m)) / 100, 'Added the expected return to the loss.', 'A gain that is expected makes the loss in the bad case smaller.'),
         err((value * (z * (s - m))) / 100, 'Took the expected return off the standard deviation.', 'It is taken off after the standard deviation has been multiplied by z.'),
-        err((value * (s - m / 10)) / 100, 'Left out the z value.', `The level of ${level}% needs ${z} standard deviations.`),
+        ...(s > m ? [err((value * (s - m)) / 100, 'Left out the z value.', `The level of ${level}% needs ${z} standard deviations.`)] : []),
         err((value * s) / 100, 'Stopped at one standard deviation.', `The level of ${level}% needs ${z} of them, and the expected return comes off.`),
       ]),
     };
@@ -249,7 +249,7 @@ const addition = computedTextTemplate({
   difficulty: 'complex',
   build(rng) {
     const [z, s2] = [2.33, rng.pick([0.8, 1, 1.2, 1.5])];
-    const [a, value] = [rng.int(12, 45), rng.step(300, 1200, 50)];
+    const [a, value] = [rng.int(12, 45), rng.step(300, 950, 50)];
     const b = tidy((value * s2 * z) / 100);
     const r = rng.pick([-0.3, -0.2, 0.2, 0.3, 0.4]);
     const total = together(a, b, r);
@@ -268,7 +268,7 @@ const addition = computedTextTemplate({
         { title: 'Together', text: `√(${a}² + ${bare(b)}² + 2 × ${r < 0 ? `(−${-r})` : r} × ${a} × ${bare(b)}) = ${lakh(total)}` },
         { title: 'Against the limit', text: `${lakh(total)} is ${total > limit ? 'more' : 'less'} than ${lakhs(limit)}` },
       ],
-      explanation: `The new holding adds ${lakh(total - a)} to the risk of the desk, and not its own ${lakhs(b)}. A limit has to be tested on the whole, with the correlation.`,
+      explanation: `${total < a ? `The new holding even lowers the risk of the desk by ${lakh(a - total)}, as it often gains when the desk loses` : `The new holding adds ${lakh(total - a)} to the risk of the desk, and not its own ${lakhs(b)}`}. A limit has to be tested on the whole, with the correlation.`,
       correct: verdict(total, limit),
       errors: [
         err(slips[1] as string, 'Drew the wrong verdict from the right figure.', `The limit is ${lakhs(limit)}.`, true),

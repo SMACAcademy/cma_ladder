@@ -9,7 +9,7 @@ import { agrees, clean, inr, num, step, unitsFor } from './kit';
 
 const CASES = [
   { firm: 'Dakshin Castings', goods: 'brass', other: 'copper', unit: 'kg', lo: 560, hi: 680, lot: 1000 },
-  { firm: 'Uttarayan Foods', goods: 'groundnut oil', other: 'soya oil', unit: 'litre', lo: 170, hi: 210, lot: 5000 },
+  { firm: 'Uttarayan Ladders', goods: 'aluminium alloy', other: 'aluminium', unit: 'kg', lo: 230, hi: 290, lot: 5000 },
   { firm: 'Vasudha Garments', goods: 'cotton yarn', other: 'cotton', unit: 'kg', lo: 240, hi: 300, lot: 5000 },
   { firm: 'Tarang Batteries', goods: 'lead alloy', other: 'lead', unit: 'kg', lo: 210, hi: 260, lot: 5000 },
 ] as const;

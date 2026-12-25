@@ -87,4 +87,15 @@ describe('R03 hedging with futures: templates', () => {
       for (const re of kinds) expect(all.filter((x) => re.test(x)).length, `${id} ${re}`).toBeGreaterThan(75);
     }
   });
+
+  it('percentages take the singular, and no goods whose futures are suspended until March 2027 turn up', () => {
+    const all = [JSON.stringify(pack), ...templates.flatMap((t) => Array.from({ length: 150 }, (_, i) => JSON.stringify(build(templates, t.id, i + 1))))];
+    for (const text of all) {
+      expect(text).not.toMatch(/% (?:of the \w+ )?(?:are|stay)\b|(?<![\d,.])1 (?:lots|points|days)\b/);
+      expect(text).not.toMatch(/\bchana\b|soya|wheat|mustard|moong|palm oil/);
+    }
+  });
+  it('rolling over: the reason for the wrong option does not deny that the gaps count', () => {
+    for (let s = 1; s <= 100; s++) expect(JSON.stringify(build(templates, 'R03.price-after-rolling-over', s))).not.toContain('no gain or loss of the firm');
+  });
 });
