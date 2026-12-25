@@ -29,7 +29,6 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
-      - run: npm test
       - name: Originality audit
         env:
           ORIGINALITY_DENYLIST: ${{ secrets.ORIGINALITY_DENYLIST }}
@@ -39,6 +38,24 @@ jobs:
         run: |
           npm run build:pages
           node scripts/check-no-test-code.mjs
+
+  # Every unit test, in parts that run side by side: one machine would need more than 20 minutes.
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Unit tests, part ${{ matrix.part }} of 6
+        run: npm run test -- --shard=${{ matrix.part }}/6
 
   e2e:
     runs-on: ubuntu-latest

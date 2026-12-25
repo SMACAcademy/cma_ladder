@@ -29,10 +29,13 @@ test('no word in a lesson drawing is crossed by a line, covered by another word 
   // Only the page's styles and font are wanted. With its scripts, the app would draw itself again over the drawings.
   await page.route(/\.js(\?|$)/, (route) => route.abort());
   await page.goto('/');
-  await page.evaluate((list) => {
+  await page.evaluate(async (list) => {
     // The page keeps the app's own font, so that words are as wide as a learner sees them.
     document.body.innerHTML = list.map((d) => `<div data-topic="${d.id}" style="width:340px">${d.svg}</div>`).join('');
-    return document.fonts.ready.then(() => undefined);
+    // Asked for by name: on a slow computer `fonts.ready` alone can answer before the font is on its way.
+    const family = getComputedStyle(document.body).fontFamily;
+    await Promise.all([400, 600, 700].map((weight) => document.fonts.load(`${weight} 12px ${family}`)));
+    await document.fonts.ready;
   }, all);
   const faults = await page.evaluate(() => {
     const out: string[] = [];

@@ -17,6 +17,38 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Lint and types
+        run: |
+          npm run lint
+          npm run typecheck
+
+  # Every unit test, in parts that run side by side: one machine would need more than 20 minutes.
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      matrix:
+        part: [1, 2, 3, 4, 5, 6]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Unit tests, part ${{ matrix.part }} of 6
+        run: npm run test -- --shard=${{ matrix.part }}/6
+
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -27,8 +59,6 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - name: Lint, types and unit tests (a site with a failing test is never published)
-        run: npm run check:core
       - name: Originality audit
         env:
           ORIGINALITY_DENYLIST: ${{ secrets.ORIGINALITY_DENYLIST }}
@@ -42,7 +72,8 @@ jobs:
           path: out/
 
   deploy:
-    needs: build
+    # A site with a failing check or test is never published.
+    needs: [checks, tests, build]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment:
