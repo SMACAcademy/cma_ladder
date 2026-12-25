@@ -1,0 +1,7 @@
+/** R21 drawing: the way of a payment by UPI beside that of a digital rupee. Who owes the money is written under each. */
+const box = (x: number, y: number, w: number, a: string) =>
+  `<rect x="${x}" y="${y}" width="${w}" height="26" rx="4" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="${x + w / 2}" y="${y + 17}" text-anchor="middle" font-size="12" fill="currentColor">${a}</text>`;
+const arrow = (x1: number, x2: number, y: number) => `<line x1="${x1}" y1="${y}" x2="${x2 - 6}" y2="${y}" stroke="currentColor" stroke-width="1.5"/><polygon points="${x2},${y} ${x2 - 7},${y - 4} ${x2 - 7},${y + 4}" fill="currentColor"/>`;
+const word = (x: number, y: number, t: string, bold = false) => `<text x="${x}" y="${y}" font-size="12"${bold ? ' font-weight="700"' : ''} fill="currentColor">${t}</text>`;
+
+export const paymentDrawing = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 190">${word(4, 16, 'UPI: a deposit moves', true)}${box(4, 26, 62, 'Payer')}${arrow(66, 90, 39)}${box(90, 26, 76, 'Bank A')}${arrow(166, 194, 39)}${box(194, 26, 76, 'Bank B')}${arrow(270, 294, 39)}${box(294, 26, 62, 'Payee')}${word(4, 70, 'Before, Bank A owed the money. Now Bank B does.')}<line x1="4" y1="90" x2="356" y2="90" stroke="currentColor" stroke-width="1" stroke-dasharray="4 4"/>${word(4, 114, 'Digital rupee: the money itself moves', true)}${box(4, 124, 62, 'Payer')}${arrow(66, 294, 137)}${box(294, 124, 62, 'Payee')}${word(4, 170, 'The Reserve Bank owes it, before and after.')}</svg>`;

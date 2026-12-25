@@ -1,0 +1,6 @@
+/** R11 drawing: domestic bond, foreign bond and Eurobond, sorted by the home of the issuer and by the currency. */
+const box = (x: number, y: number, w: number) => `<rect x="${x}" y="${y}" width="${w}" height="54" rx="4"/>`;
+const mid = (x: number, y: number, t: string, bold = false) => `<text x="${x}" y="${y}" text-anchor="middle"${bold ? ' font-weight="700"' : ''}>${t}</text>`;
+const left = (y: number, t: string, bold = false) => `<text x="4" y="${y}"${bold ? ' font-weight="700"' : ''}>${t}</text>`;
+
+export const bondDrawing = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 190"><g fill="none" stroke="currentColor" stroke-width="1.5">${box(116, 42, 116)}${box(240, 42, 116)}${box(116, 106, 240)}</g><g fill="currentColor" font-size="12">${mid(174, 30, 'Home issuer', true)}${mid(298, 30, 'Foreign issuer', true)}${left(58, 'Currency of', true)}${left(74, 'the country', true)}${left(90, 'of sale')}${mid(174, 66, 'Domestic bond')}${mid(174, 84, '₹ in India')}${mid(298, 66, 'Foreign bond')}${mid(298, 84, '$ in New York')}${left(122, 'Currency of', true)}${left(138, 'another', true)}${left(154, 'country', true)}${mid(236, 130, 'Eurobond')}${mid(236, 148, '$ in London, ¥ in Paris')}${mid(180, 182, 'Compare issuer, place of sale and currency')}</g></svg>`;
