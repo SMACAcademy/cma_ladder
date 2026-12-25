@@ -233,7 +233,8 @@ export const estimateRawTemplate: Template<McqQuestion> = {
     const b = ofY ? d.sxy / d.sxx : d.sxy / d.syy;
     const other = ofY ? d.sxy / d.syy : d.sxy / d.sxx;
     const at = Math.round(from) + offset(rng, 1, 4);
-    if (xs.includes(at) && ofY) return null;
+    // Ages, prices and hours are never nil or less.
+    if (at < 1 || (xs.includes(at) && ofY)) return null;
     const answer = own + b * (at - from);
     if (answer <= 0 || roundSafe(answer, 2) === null) return null;
     const what = ofY ? 'byx' : 'bxy';
