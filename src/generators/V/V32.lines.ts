@@ -67,7 +67,7 @@ const betweenLines = figureTemplate({
     return {
       text: `A share of ${pickListed(rng)} is fairly priced under the capital asset pricing model. Its standard deviation is ${s}%, and its correlation with the market is ${r}. The market portfolio is expected to return ${m}% with a standard deviation of ${sm}%. The risk-free rate is ${f}%. How much **more** would an efficient portfolio with the same standard deviation of ${s}% be expected to return?`,
       conventions: ['The efficient portfolio is a mix of the market portfolio with lending or borrowing at the risk-free rate.'],
-      hints: ['The efficient portfolio lies on the capital market line.', 'For the share, find beta first: correlation × own risk ÷ risk of the market.'],
+      hints: ['The efficient portfolio lies on the capital market line.', 'For the share, find beta first: correlation × standard deviation of the share ÷ standard deviation of the market.'],
       working: [
         { title: 'Efficient portfolio', text: `${f}% + ${s} ÷ ${sm} × ${m - f}% = ${rate(efficient)}` },
         { title: 'Share', text: `Beta ${r} × ${s} ÷ ${sm} = ${toDecimals((r * s) / sm, 3)}. Return ${f}% + ${toDecimals((r * s) / sm, 3)} × ${m - f}% = ${rate(own)}` },
