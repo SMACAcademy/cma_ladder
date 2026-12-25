@@ -25,6 +25,19 @@ describe('R19 topic pack', () => {
     expect(new Date(Date.UTC(2026, 11, 17)).getUTCDay()).toBe(4);
   });
 
+  it('the orders of the Reserve Bank are told with their date: no new booking, rollover allowed, two kinds of gain', () => {
+    const lesson = pack.lesson.flatMap((x) => (x.type === 'text' ? [x.md] : [])).join('\n');
+    expect(lesson).toMatch(/10 October 2026\*\* a contract with the rupee that has been \*\*cancelled\*\* may not be booked again/);
+    expect(lesson).toMatch(/\*\*rollover on the due date\*\* is still allowed/);
+    expect(lesson).toMatch(/\*\*agreed\*\*, a gain is paid out when .* only \*\*expected\*\*, the bank holds the gain/);
+    const cards = pack.cards.map((c) => JSON.stringify(c)).join('\n');
+    for (const w of ['may not be booked again, at any bank', 'Deal that is only expected: when its money moves', 'Extension some weeks before the due date']) expect(cards).toContain(w);
+    // Closed for the old day at the ask for two months, made anew at the bid for three months; the case is dated before the order.
+    const q = pack.handwritten.find((x) => x.id === 'hw:R19:06')!;
+    expect(1_00_000 * (92 - 92.8)).toBeCloseTo(-80_000, 6);
+    expect(JSON.stringify(q)).toMatch(/before the order of the Reserve Bank of 10 October 2026/);
+  });
+
   it('the drawing has no clashes', () => {
     const drawings = pack.lesson.flatMap((x) => (x.type === 'diagram' ? [x.svg] : []));
     expect(drawings.length).toBe(1);

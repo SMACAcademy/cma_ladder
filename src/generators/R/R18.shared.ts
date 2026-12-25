@@ -50,6 +50,11 @@ export const monthsIn = (text: string, re: RegExp): number => WORDS.indexOf((re.
 export const SIMPLE = 'Interest is simple, with a month as one twelfth of a year.';
 export const RUPEE = 'Round the answer to the nearest rupee.';
 
+/** The interest of `m` months at `r` per cent a year gives a factor that ends within four decimals, so that the printed one is the exact one. */
+export const neat = (r: number, m: number): boolean => (r * m) % 3 === 0;
+/** `x` lies between two figures of `d` decimals, so that a sum and its printed parts may be rounded to different sides. */
+export const tied = (x: number, d: number): boolean => { const v = Math.abs(x) * 10 ** d; return Math.abs(v - Math.floor(v) - 0.5) < 1e-5; };
+
 /** Rates of the bank, one row for each time of delivery. The caption says which currency is priced in which. */
 export const rateTable = (c: Ccy, rows: readonly (readonly [string, Quote])[]): Table =>
   table([`₹ per ${base(c)}`, 'Bid', 'Ask'], rows.map(([l, q]) => [l, r4(q.bid), r4(q.ask)]));

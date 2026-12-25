@@ -6,8 +6,8 @@ import type { McqQuestion } from '@/content/types';
 import type { Template } from '../api';
 import type { Rng } from '../rng';
 import {
-  EUR, GBP, PERCENT, an, RATE4, RUPEE, RUPEES, SAYS, SIMPLE, USD, WORDS, computedTextTemplate, dec, drawQuote, err, evenly, fc, figureTemplate, fineTemplate, grab, inr, keyed, monthsText, near, outcome, patiently, percents, pickCcy, pickHouse, placeOf, plain, r4,
-  rateIn, rateTable, rowsOf, rs4, spread, stepOf, moved, twoMarks, type Ccy, type House,
+  EUR, GBP, PERCENT, an, RATE4, RUPEE, RUPEES, SAYS, SIMPLE, USD, WORDS, computedTextTemplate, dec, drawQuote, err, evenly, fc, figureTemplate, fineTemplate, grab, inr, keyed, monthsText, near, neat, outcome, patiently, percents, pickCcy, pickHouse, placeOf, plain, r4,
+  rateIn, rateTable, rowsOf, rs4, spread, stepOf, moved, tied, twoMarks, type Ccy, type House,
 } from './R18.shared';
 
 const money = '(?:US \\$|A \\$|S \\$|€|£|CHF)';
@@ -124,6 +124,7 @@ const marginRate = fineTemplate({
     // Profit is `margin` % of the sales; dollars that stay are n - fcCost.
     const profit = (n * rate * margin) / 100;
     const answer = rate - profit / 2 / (n - fcCost);
+    if (tied(answer, 4)) return null;
     const cost = near(n * rate - profit - fcCost * rate);
     return {
       text: `${h.firm} has sold ${h.sells} for ${fc(USD, n)}, to be paid in three months. It must pay ${fc(USD, fcCost)} for materials on the same day, and ${inr(cost)} for all other costs. At today’s rate of ${rs4(rate)} per US $ the order would bring a profit of ${inr(near(profit))}. At which rate in three months would only half of this profit be left?`,
@@ -284,7 +285,7 @@ const leadOrLag = computedTextTemplate({
     const wait = sells === up;
     const act = (w: boolean, pays: boolean) => (pays ? (w ? 'Lag: pay as late as the seller allows' : 'Lead: pay before the due date') : (w ? 'Lag: let the buyer pay later' : 'Lead: ask the buyer to pay sooner'));
     return {
-      text: `${h.firm} ${sells ? `has sold ${h.sells} to ${placeOf(rng, c)} and will get ${fc(c, amountOf(rng, 10, 90))}` : `has bought ${h.buys} in ${placeOf(rng, c)} and must pay ${fc(c, amountOf(rng, 10, 90))}`}. It has no forward contract. Its treasurer is sure that the ${up ? c.one : 'rupee'} will rise against the ${up ? 'rupee' : c.one} by more than interest and the forward rate make up for. What fits this view, and how is it called?`,
+      text: `${h.firm} ${sells ? `has sold ${h.sells} to ${placeOf(rng, c)} and will get ${fc(c, amountOf(rng, 10, 90))}` : `has bought ${h.buys} in ${placeOf(rng, c)} and must pay ${fc(c, amountOf(rng, 10, 90))}`}. It has no forward contract. Its treasurer is sure that the ${up ? c.one : 'rupee'} will rise against the ${up ? 'rupee' : c.one} by more than interest and the forward rate make up for. What fits this view, and what is it called?`,
       conventions: ['The other side agrees to a change of the date, and the law allows it.'],
       hints: [`If the ${up ? c.one : 'rupee'} rises, is ${an(c)} worth more or fewer rupees later?`],
       working: [
@@ -318,11 +319,12 @@ const discountOrCredit = computedTextTemplate({
     const [r, d] = [rng.pick([9, 10, 12]), rng.pick([1, 1.5, 2, 2.5])];
     const spot = drawQuote(rng, c, [0.1, 0.2]);
     const fwd = moved(spot, stepOf(spot.bid, (rng.int(8, 40) / 10 / 12) * m), 0.01);
-    const early = near(n * (1 - d / 100) * spot.ask * grown(r, m));
+    const plainNow = near(n * (1 - d / 100) * spot.ask);
+    const early = near(plainNow * grown(r, m));
+    if (!neat(r, m) || early !== near(n * (1 - d / 100) * spot.ask * grown(r, m))) return null;
     const late = near(n * fwd.ask);
     const gap = Math.abs(early - late);
     if (early < late !== now || gap < late * 0.0015) return null;
-    const plainNow = near(n * (1 - d / 100) * spot.ask);
     const naive = Math.abs(plainNow - late);
     const say = (a: boolean, x: number) => `${a ? 'Pay now' : 'Pay later'}, which saves ${inr(near(x))}`;
     const noDiscount = near(n * spot.ask * grown(r, m)) - late;
@@ -364,6 +366,7 @@ const largestDiscount = figureTemplate({
   build: patiently((rng) => {
     const [h, c, m] = [pickHouse(rng), rng.pick([USD, EUR, GBP]), rng.pick([3, 4, 6])];
     const r = rng.pick([9, 10, 11, 12, 13]);
+    if (!neat(r, m)) return null;
     const spot = drawQuote(rng, c, [0.1, 0.2]);
     const fwd = moved(spot, stepOf(spot.bid, ((rng.pick([-1, 1]) * rng.int(8, 30)) / 10 / 12) * m), 0.01);
     const answer = evenDiscount(spot.bid, fwd.bid, r, m);
@@ -478,7 +481,7 @@ const nettingSaves = figureTemplate({
     return {
       text: `The companies of ${g.name} pay one another in US dollars. Each transfer costs the group ${cost}% of the sum for changing and sending the money. The treasury wants to net all sums among all companies, so that each one only pays or gets its net sum. How much does the group save on 30 June?`,
       tables: [matrixTable(who, owes)],
-      conventions: ['A row shows what a company has to pay, a column what it has to get.', `After netting, the ${cost}% are borne once on each net payment.`],
+      conventions: ['A row shows what a company has to pay, a column what it has to get.', `After netting, the ${cost}% is borne once on each net payment.`],
       hints: ['Which sum is sent without netting?', 'After netting, only the companies with a net payment send money.'],
       working: [
         { title: 'Sent without netting', text: `All sums together: US $ ${plain(t.before)} thousand` },
@@ -525,7 +528,7 @@ const matching = fineTemplate({
         { title: 'Spread', text: `${r4(q.ask)} − ${r4(q.bid)} = ₹ ${r4(spread(q))}` },
         { title: 'On the matched sum', text: `${plain(m)} × ${r4(spread(q))} = ${inr(m * spread(q))}` },
       ],
-      explanation: `The matched ${fc(c, m)} never pass through the bank. Matching also takes their risk away: only ${fc(c, n - m)} still depend on the rate of the day.`,
+      explanation: `The matched ${fc(c, m)} never passes through the bank. Matching also takes their risk away: only ${fc(c, n - m)} still depends on the rate of the day.`,
       answer: m * spread(q),
       errors: keyed(rng, [
         err(n * spread(q), 'Took the spread on the whole receipt.', `The rest of the ${c.many} is sold to the bank in both ways.`),

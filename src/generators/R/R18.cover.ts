@@ -6,8 +6,8 @@ import type { McqQuestion, Table } from '@/content/types';
 import type { Template } from '../api';
 import type { Rng } from '../rng';
 import {
-  EUR, GBP, RATE4, an, RUPEE, RUPEES, SAYS, SIMPLE, USD, WORDS, computedTextTemplate, dec, drawQuote, err, evenly, fc, fineTemplate, grab, inr, keyed, monthsText, moved, near, patiently, percents, pickCcy, pickHouse, placeOf, plain, r4, rateIn, rateTable, rowsOf,
-  rs4, stepOf, twoMarks, type Ccy, type Quote,
+  EUR, GBP, RATE4, an, RUPEE, RUPEES, SAYS, SIMPLE, USD, WORDS, computedTextTemplate, dec, drawQuote, err, evenly, fc, fineTemplate, grab, inr, keyed, monthsText, moved, near, neat, patiently, percents, pickCcy, pickHouse, placeOf, plain, r4, rateIn, rateTable, rowsOf,
+  rs4, stepOf, tied, twoMarks, type Ccy, type Quote,
 } from './R18.shared';
 
 const money = '(?:US \\$|A \\$|S \\$|€|£|CHF)';
@@ -282,7 +282,7 @@ const optionSum = fineTemplate({
     const spot = roundTo(strike + rng.pick([-1, 1]) * rng.int(8, 30) * 0.25, 2);
     const kind = sells ? 'put' : 'call';
     const x = withOption({ kind, amount: n, strike, premium, rate: r, months: m, spot });
-    if (x.used !== used) return null;
+    if (x.used !== used || !neat(r, m) || tied(x.premium, 0)) return null;
     const wrongDeal = n * (used ? spot : strike);
     const sign = sells ? -1 : 1;
     return {
@@ -328,6 +328,7 @@ const beats = fineTemplate({
     const premium = rng.int(16, 40) * 0.05;
     const r = rng.pick([9, 10, 12]);
     const p = premium * grown(r, m);
+    if (!neat(r, m) || tied(p, 4)) return null;
     const f = sells ? fwd.bid : fwd.ask;
     const answer = sells ? f + p : f - p;
     // Beyond the even point the option must be left to lapse, or the sum would be another one.
@@ -374,6 +375,7 @@ const threeWays = computedTextTemplate({
     const fwd = roundTo(strike + rng.int(-3, 3) * 0.25, 2);
     const premium = rng.int(16, 36) * 0.05;
     const r = rng.pick([9, 10, 12]);
+    if (!neat(r, m)) return null;
     const end = roundTo(strike + (sells ? 1 : -1) * rng.int(-8, 24) * 0.25, 2);
     const f = n * fwd;
     const mm = near(f * (1 + rng.pick([-1, 1]) * rng.int(3, 9) / 1000));

@@ -5,7 +5,7 @@ import type { Template } from '../api';
 import type { Rng } from '../rng';
 import {
   NO_CHARGES, RUPEE, RUPEES, SIMPLE, ahead, base, computedTextTemplate, dec, did, drawDeal, drift, err, evenly, fc, fcAfter, fineTemplate, grab, inr, keyed, later, monthsOf, monthsText, near, patiently, percents, plain, r4, rateIn, rateTable, rs4, s4,
-  twoMarks, type Deal, type Quote,
+  tied, twoMarks, type Deal, type Quote,
 } from './R19.shared';
 
 const isSale = (q: McqQuestion): boolean => q.prompt.text.includes('sold');
@@ -73,6 +73,8 @@ const netRupees = fineTemplate({
     const { d, m, rest, rate, x } = drawEarly(rng);
     const s = d.sells ? -1 : 1;
     const sum = (v: number) => near(d.n * v);
+    // An interest of half a rupee would be rounded one way on its own and the other way in the total.
+    if (tied(d.n * x.interest, 0)) return null;
     return {
       text: `${ago(d, m)} The bank reckons interest at ${rate}% a year. How many rupees does the firm ${d.sells ? 'get' : 'pay'} today in all?`,
       tables: [rateTable(d.c, [['Spot, today', d.spot], [`${later(m)}, today`, rest]])],
@@ -121,7 +123,7 @@ const whoLays = computedTextTemplate({
     const sizes = [Math.abs(x), wrong, swap].map((v) => dec(v, 4));
     if (x > 0 !== laid || new Set(sizes).size < 3 || Math.min(Math.abs(x), wrong, swap) < 0.05) return null;
     return {
-      text: `${ago(d, m)} Does the bank lay out rupees by this until the old due date, or does it have more rupees in hand? How much is it for one unit of the foreign money?`,
+      text: `${ago(d, m)} Today the bank deals with the firm and with the market. Until the old due date, does it lay out more rupees than it gets, or has it money in hand? How much is it for one unit of the foreign money?`,
       tables: [rateTable(d.c, [['Spot, today', d.spot], [`${later(m)}, today`, rest]])],
       conventions: [`The quotation gives the rupees for one ${d.c.one}. The bank deals in the market at these rates: it sells at the bid and buys at the ask.`, 'Compare what the bank pays and gets today.'],
       hints: [`The bank ${d.sells ? 'pays the firm for the ' + d.c.many + ' and sells them in the market' : 'buys the ' + d.c.many + ' in the market and gives them to the firm'}, both today.`],

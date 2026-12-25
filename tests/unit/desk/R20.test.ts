@@ -64,6 +64,22 @@ describe('worked by hand from the printed figures', () => {
     for (const i of [0, 1, 2]) expect((wins.get(`true${i}`) ?? 0) + (wins.get(`false${i}`) ?? 0), JSON.stringify([...wins])).toBeGreaterThan(10);
   });
 
+  it('three prices: a sum per unit is printed with its paise, and leads to the printed profit', () => {
+    const halves = new Set<boolean>();
+    sweep(unit(2), (s) => {
+      const lines = s.answer[0]!.text.split('\n').filter((l) => /^- \*\*[KLM]:/.test(l));
+      expect(lines.length).toBe(3);
+      for (const l of lines) {
+        const [p, m, r, k, one, again, n, f, profit] = /\((\S+) − (\S+)\) × (\S+) − (\S+) = ₹ (\S+) for each unit\. (\S+) × (\S+) − (\S+) = \*\*₹ (\S+)\*\*/.exec(l)!.slice(1).map((x) => Number(x.replace(/,/g, ''))) as [number, number, number, number, number, number, number, number, number];
+        expect((p - m) * r - k).toBeCloseTo(one, 6);
+        expect(again).toBe(one);
+        expect(one * n - f).toBeCloseTo(profit, 4);
+        halves.add(Number.isInteger(one));
+      }
+    });
+    expect(halves.size).toBe(2);
+  });
+
   it('imports: price against units, and material from abroad as a cover', () => {
     const [ways, change] = [[] as boolean[], [] as boolean[]];
     sweep(unit(3), (s) => {

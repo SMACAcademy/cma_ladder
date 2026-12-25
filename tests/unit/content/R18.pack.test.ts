@@ -37,6 +37,12 @@ describe('R18 topic pack', () => {
     expect(9000000 * 0.03 - 1000 * 90).toBe(180000);
   });
 
+  it('the rule on set-off in India is told with its date and its limits', () => {
+    const lesson = pack.lesson.flatMap((b) => (b.type === 'text' ? [b.md] : [])).join('\n');
+    expect(lesson).toMatch(/since 1 October 2026, a bank \*\*may allow\*\* export money to be set off against import bills if both are with the same partner abroad, or with companies of its group/);
+    expect(lesson).toContain('within the time in which export money has to come home');
+  });
+
   it('the drawing has no clashes', () => {
     const drawings = pack.lesson.flatMap((b) => (b.type === 'diagram' ? [b.svg] : []));
     expect(drawings.length).toBe(1);

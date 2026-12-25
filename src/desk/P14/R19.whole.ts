@@ -47,7 +47,7 @@ function build(rng: Rng): DeskSheet | null {
       `The quotation gives the rupees for one ${c.one}. The bank deals with the firm at these rates, and makes its own swap at them as well: it sells at the bid and buys at the ask.`,
       `For early delivery the firm bears the loss of the swap and interest at ${rate}% a year on the outlay of the bank. If the bank has money in hand instead, the interest goes to the firm.`,
       `${SIMPLE} From 30 April to 30 June, and from 30 June to 31 August, count two months.`,
-      `Differences are settled on the day of the order. ${NO_CHARGES} Round each sum to the nearest rupee.`,
+      `All three sales were agreed before the contract was made, so gains as well as losses are settled on the day of the order. The extension on the due date is the rollover that the rules allow (as at December 2026). ${NO_CHARGES} Round each sum to the nearest rupee.`,
     ],
     checkpoints: [
       amount('swap', 'Loss of the bank’s swap for part A', swap, 'What does the bank do with the money today, and what does it need for 30 June?'),

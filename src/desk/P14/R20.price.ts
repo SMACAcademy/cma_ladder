@@ -9,6 +9,8 @@ import { amount, grab, near, patient } from './V01.kit';
 import { agrees, inr, step, unitsFor } from './kit';
 
 const r2 = (v: number) => dec(v, 2);
+/** A sum for one unit, with its paise unless it is whole. */
+const paise = (v: number): string => (near(v * 100) % 100 === 0 ? plain(near(v)) : (near(v * 100) / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
 const LETTERS = ['K', 'L', 'M'] as const;
 
 function build(rng: Rng): DeskSheet | null {
@@ -40,7 +42,7 @@ function build(rng: Rng): DeskSheet | null {
   const line = (i: number) => {
     const [price, n] = [prices[i] as number, units[i] as number];
     const unit = (price - costAbroad) * b - costHome;
-    return `- **${LETTERS[i]}:** (${plain(price)} − ${plain(costAbroad)}) × ${r2(b)} − ${plain(costHome)} = ₹ ${plain(near(unit * 100) / 100)} per unit. × ${plain(n)} − ${plain(t.fixed)} = **${inr(near(after[i] as number))}**`;
+    return `- **${LETTERS[i]}:** (${plain(price)} − ${plain(costAbroad)}) × ${r2(b)} − ${plain(costHome)} = ₹ ${paise(unit)} for each unit. ${paise(unit)} × ${plain(n)} − ${plain(t.fixed)} = **${inr(near(after[i] as number))}**`;
   };
   return {
     prompt: {

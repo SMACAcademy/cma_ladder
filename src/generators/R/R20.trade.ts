@@ -5,7 +5,7 @@ import type { Template } from '../api';
 import type { Rng } from '../rng';
 import type { OptionFormat } from '../shared/objective';
 import {
-  RUPEES, USD, EUR, GBP, computedTextTemplate, dec, err, evenly, fc, fineTemplate, grab, inr, keyed, near, outcome, patiently, percents, plain, ratesIn, twoMarks, type Ccy,
+  RUPEES, USD, EUR, GBP, computedTextTemplate, dec, err, evenly, fc, fineTemplate, grab, inr, keyed, near, outcome, patiently, percents, plain, ratesIn, tied, twoMarks, type Ccy,
 } from './R20.shared';
 
 export const SELLERS = [
@@ -22,6 +22,8 @@ const drawMove = (rng: Rng, c: Ccy, up: boolean): [number, number] => {
 };
 const moves = (c: Ccy, a: number, b: number): string => `The ${c.one} moves for good from ₹ ${r2(a)} to ₹ ${r2(b)}.`;
 const money = (v: number): string => `₹ ${v.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+/** Two decimals, or as many up to four as the figure has. */
+const short = (v: number): string => dec(v, [2, 3].find((d) => Math.abs(v * 10 ** d - Math.round(v * 10 ** d)) < 1e-6) ?? 4);
 const signed = (x: number): string => `${x < 0 ? '−' : ''}${inr(Math.abs(x))}`;
 
 // ---------------------------------------------------------------- c6
@@ -41,6 +43,10 @@ const real = computedTextTemplate({
     const turned = realChange(a, b, abroad, home);
     const other = ((b / a) / (1 + home / 100) - 1) * 100;
     const shown = [x, nominal, turned, other].map((v) => Math.round(v * 10) / 10);
+    // Whoever goes on with the four decimals of a step has to reach the same result.
+    const one = (v: number) => Math.round((v - 1) * 1000);
+    const ways = [1 + x / 100, Math.round((1 + x / 100) * 1e4) / 1e4, ((Math.round((b / a) * 1e4) / 1e4) * (100 + abroad)) / (100 + home)];
+    if (ways.some((v) => tied(v, 3) || one(v) !== one(ways[0] as number))) return null;
     if (x > 0 !== dearer || home <= abroad || shown.some((v) => Math.abs(v) < 0.4) || new Set(shown).size < 4 || shown.some((v, i) => i > 0 && Math.abs(v - (shown[0] as number)) < 0.4)) return null;
     return {
       text: `Within two years the ${c.one} went from ₹ ${r2(a)} to ₹ ${r2(b)}. Prices in India rose by ${home}% in the same time, and prices abroad by ${abroad}%. What happened to the real rate?`,
@@ -48,7 +54,7 @@ const real = computedTextTemplate({
       hints: ['By which factor has the rate changed?', 'By which factor has it changed after the two price levels are taken in?'],
       working: [
         { title: 'Rate', text: `${r2(b)} ÷ ${r2(a)} = ${dec(b / a, 4)}` },
-        { title: 'Real rate', text: `${dec(b / a, 4)} × ${dec(1 + abroad / 100, 2)} ÷ ${dec(1 + home / 100, 2)} = ${dec(1 + x / 100, 4)}` },
+        { title: 'Real rate', text: `${r2(b)} ÷ ${r2(a)} × ${dec(1 + abroad / 100, 2)} ÷ ${dec(1 + home / 100, 2)} = ${dec(1 + x / 100, 4)}` },
         { title: 'Change', text: `${dec(1 + x / 100, 4)} − 1 = ${x < 0 ? '−' : ''}${dec(Math.abs(x), 1)}%` },
       ],
       explanation: x > 0 ? 'Goods from India have become cheaper in comparison. This helps exporters, and those who compete with imports.' : 'Goods from India have become dearer in comparison. The rate alone does not show this, as costs in India rose faster.',
@@ -280,8 +286,8 @@ const rivals = fineTemplate({
       hints: ['By how many rupees does the cost of the rival fall for one unit?', `The firm follows by ${share}% of it, for all its units.`],
       working: [
         { title: 'Cost of the rival', text: `${plain(abroad)} × ${dec(1 + duty / 100, 2)} × (${r2(a)} − ${r2(b)}) = ₹ ${r2(fall)} less for one unit` },
-        { title: 'Lower price of the firm', text: `${r2(fall)} × ${share}% = ₹ ${dec(cut, 4)}` },
-        { title: 'Profit lost', text: `${dec(cut, 4)} × ${plain(n)} = ${inr(x)}` },
+        { title: 'Lower price of the firm', text: `${r2(fall)} × ${share}% = ₹ ${short(cut)}` },
+        { title: 'Profit lost', text: `${short(cut)} × ${plain(n)} = ${inr(x)}` },
       ],
       explanation: 'The firm neither buys nor sells abroad, and yet it loses when the foreign currency falls. This is operating exposure through the market.',
       answer: x,

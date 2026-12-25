@@ -98,6 +98,8 @@ const CLOSE: Fact[] = [
   fact('After an extension, the new contract runs at the forward rate of the day of the extension.', 'After an extension, the new contract runs at the rate of the old one.', 'A new day needs a new rate. Otherwise losses could be hidden and carried on.'),
   fact('An importer who extends a contract after the foreign currency has fallen must pay rupees on the due date.', 'An importer who extends a contract after the foreign currency has fallen gets rupees on the due date.', 'It had bought at a higher rate and sells back at the lower spot rate.'),
   fact('An exporter who extends a contract after the foreign currency has fallen gets rupees on the due date.', 'An exporter who extends a contract after the foreign currency has fallen must pay rupees on the due date.', 'It had sold at a higher rate and buys back at the lower spot rate.'),
+  fact('If a contract covers a sale that is only expected, a gain on it is paid out when the money of this sale comes in.', 'If a contract covers a sale that is only expected, a gain on it is paid out on the day on which the contract is closed.', 'This is a rule of the Reserve Bank, as at December 2026. For a sale that is agreed, the gain is paid when the contract is closed in time.'),
+  fact('A contract with the rupee that has been cancelled may not be booked again, but a rollover on the due date is allowed.', 'A contract with the rupee may be cancelled and booked again at will, but a rollover on the due date is forbidden.', 'The Reserve Bank ordered this on 10 October 2026. In a rollover, the old contract is closed and the new one made in one step.'),
   fact('Before the due date, a cancellation is reckoned at the forward rate for the time that is left.', 'Before the due date, a cancellation is reckoned at the spot rate of the day of the request.', 'The opposite deal has to fall due on the same day as the contract, so that both cancel out.'),
   fact('For a contract with a period of choice, the bank gives an exporter the lowest bid of the period.', 'For a contract with a period of choice, the bank gives an exporter the average bid of the period.', 'The customer picks the day, so the bank guards itself against the worst one.'),
 ];
@@ -110,7 +112,7 @@ const ADVICE: Scene[] = [
     correct: 'An extension by six weeks. It costs cash today and brings a better new rate',
     wrong: [
       err('An extension by six weeks. The old rate then simply holds on, with no cash today', 'Overlooked that the old contract is closed.', 'The old contract is settled at the spot rate of today, and the new one has a new rate.', true),
-      err('A cancellation today, with a new contract when the buyer has paid at last', 'Left the dollars open.', 'For six weeks the rate could fall, and the firm wants to be sure.'),
+      err('A cancellation today, with a new contract when the buyer has paid at last', 'Left the dollars open.', 'For six weeks the rate could fall. And since October 2026 a cancelled contract may not be booked again.'),
       err('Nothing at all, as the bank will wait for the dollars of a reliable buyer', 'Trusted in silence.', 'The bank closes an overdue contract on its own after a few working days, at the cost of the firm.'),
     ],
     why: 'The firm had sold at a low rate and has to buy back at today’s high spot rate. In return the new forward rate is higher. In sum it stays covered near its old rate.',
@@ -186,7 +188,7 @@ const ADVICE: Scene[] = [
     why: 'An extension keeps the old cover in place: old difference plus new rate stay near the old rate. The strain is on the cash of today, and it should be planned for.',
   },
   {
-    stem: 'A firm has sold € 1,50,000 forward for 30 June. On 30 June, € 1,20,000 come in, and the buyer promises the rest for 31 July. Which orders should the bank get on 30 June?',
+    stem: 'A firm has sold € 1,50,000 forward for 30 June. On 30 June, € 1,20,000 comes in, and the buyer promises the rest for 31 July. Which orders should the bank get on 30 June?',
     correct: 'Deliver € 1,20,000 under the contract, and extend € 30,000 to 31 July',
     wrong: [
       err('Extend the whole contract to 31 July, and keep the € 1,20,000 until then', 'Put off a part that can be fulfilled.', 'The euros are there. Extending them leads to a settlement in cash and to a month without the rupees.', true),

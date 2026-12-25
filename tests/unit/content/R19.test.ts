@@ -35,7 +35,7 @@ function early(q: McqQuestion) {
 
 describe('R19 Forward contracts: templates', () => {
   templateSuite(templates, {
-    atLeast: 23,
+    atLeast: 24,
     concepts: ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8'],
     figures: {
       'R19.rate-for-a-period-of-choice': (q) => {
@@ -76,6 +76,12 @@ describe('R19 Forward contracts: templates', () => {
         expect(x).toBeGreaterThan(0);
         return round(x - (Math.min(0, y) - sum(q) * cap(q, /cost it ₹ ([\d.]+\d) per/)));
       },
+      'R19.money-after-the-contract-was-closed': (q) => {
+        const x = books(first(q), back(q, quote(q, 0)));
+        const charge = (x < 0 ? -x : 0) + sum(q) * cap(q, /cost it ₹ ([\d.]+\d) per/);
+        const late = sold(q) ? sum(q) * quote(q, 1).bid : -sum(q) * quote(q, 1).ask;
+        return Math.abs(round(late - charge));
+      },
       'R19.new-rate-after-an-extension': (q) => {
         expect(rowsOf(q)[1]![0]).toMatch(new RegExp(`^${word(q, /extension by (\w+) month/)} month`));
         return sold(q) ? quote(q, 1).bid : quote(q, 1).ask;
@@ -105,6 +111,16 @@ describe('R19 Forward contracts: templates', () => {
   });
   intermediateChecks(templates, pack);
 
+  it('each extension is named as the rollover that the rules allow, and says that the deal is agreed where cash is settled', () => {
+    for (const id of ['R19.new-rate-after-an-extension', 'R19.cash-on-the-day-of-an-extension', 'R19.rupees-of-both-days-after-an-extension']) {
+      for (let seed = 1; seed <= 40; seed++) {
+        const said = build<McqQuestion>(templates, id, seed).conventions.join(' ');
+        expect(said).toContain('rollover on the due date that the rules allow');
+        if (!id.includes('new-rate')) expect(said).toContain('a gain as well as a loss is settled today');
+      }
+    }
+  });
+
   it('verdicts go both ways', () => {
     const kinds: Record<string, (q: McqQuestion) => string> = {
       'R19.cancelled-on-the-due-date': (q) => answerOf(q).slice(0, 13),
@@ -117,6 +133,7 @@ describe('R19 Forward contracts: templates', () => {
       'R19.rate-for-a-period-of-choice': (q) => String(rowsOf(q)[1]!.includes(answerOf(q).replace(/₹ ([\d.]+) per.*/, '$1'))),
       'R19.overdue-contract-closed-by-the-bank': (q) => String(q.working[0]!.text.includes('keeps back')),
       'R19.rupees-after-early-delivery': (q) => String(sold(q)),
+      'R19.money-after-the-contract-was-closed': (q) => String(q.working[0]!.text.includes('keeps back')),
       'R19.contract-used-in-part': (q) => String(q.working[1]!.text.includes('a gain')),
     };
     for (const [id, of] of Object.entries(kinds)) {

@@ -70,7 +70,7 @@ const checks: WrittenQuestion[] = [
     choices: [
       ['The money market, by ₹ 2,20,000', 'Compared rupees of today with rupees in six months.', 'The loan costs interest of ₹ 4,59,000 until then.', 'key'],
       ['The money market, by ₹ 2,39,000', 'Turned the comparison round.', '₹ 96,39,000 is more than ₹ 94,00,000.'],
-      ['The forward contract, by ₹ 6,98,000', 'Took the interest of a whole year.', 'The loan runs for six months, so 5% are added.'],
+      ['The forward contract, by ₹ 6,98,000', 'Took the interest of a whole year.', 'The loan runs for six months, so 5% is added.'],
       'The forward contract, by ₹ 2,39,000',
     ],
   },
@@ -94,7 +94,7 @@ const lesson: LessonBlock[] = [
       '- **Matching:** receipts in a currency pay bills in the same currency, whoever the partners are. A loan can be taken in the currency of the receipts for the same reason.',
       '- **Netting:** companies of a group set off what they owe one another. Only the difference is sent.',
       '',
-      'Exchange control law sets limits to set-off and to late payment. In India the rules of the Reserve Bank have to be checked first.',
+      '**The law sets limits** to set-off and to late payment. In India, since 1 October 2026, a bank **may allow** export money to be set off against import bills if both are with the same partner abroad, or with companies of its group, and if this happens within the time in which export money has to come home. So the bank is asked first.',
     ].join('\n'),
   },
   {
@@ -103,7 +103,7 @@ const lesson: LessonBlock[] = [
     md: [
       'Four companies of the Vasundhara Toys group owe one another the sums below, in thousands of US dollars. A row shows what a company pays, a column what it gets.',
       '',
-      `**Without netting**, ${NET.before.toLocaleString('en-IN')} thousand dollars are sent in twelve payments.`,
+      `**Without netting**, ${NET.before.toLocaleString('en-IN')} thousand dollars go out in twelve payments.`,
       `**Net sums:** column less row. ${TOWNS.map((t, i) => `${t} ${NET.gets[i]} − ${NET.pays[i]} = ${(NET.net[i] as number) < 0 ? '−' : '+'}${Math.abs(NET.net[i] as number)}`).join('; ')}. They add to nil.`,
       `**With one pool for all**, only Accra and Turin pay, and only Mysuru and Osaka receive: **${NET.after} thousand** in all.`,
       `**With set-off between pairs only**, ${NET.pairs} thousand would still be sent.`,
@@ -192,7 +192,8 @@ const cards = [
   card('c4', 'Discount for early payment against credit', '(Sum − discount) × spot ask × (1 + loan rate), against sum × forward ask.', 'Both in rupees of the due date.', 'Comparing rupees of today with rupees of the due date.'),
   card('c4', 'Largest discount for early money', '1 − forward bid ÷ (spot bid × (1 + loan rate)).', '1 − 93 ÷ (92 × 1.03) = 1.9%.', 'Taking the whole interest saved, although the forward premium is lost.'),
   card('c5', 'Netting', 'Mutual debts are set off, and only the difference is paid. Bilateral: two companies. Multilateral: one pool for all.', 'Debts of 50 and 38: pay 12.', 'Taking it for cover. The net sum is still open.'),
-  card('c5', 'Multilateral netting: money that is sent', 'The sum of all net payments. It equals the sum of all net receipts.', '−40, −80, +50, +70: 120 are sent.', 'Adding net payments and net receipts.'),
+  card('c5', 'Multilateral netting: money that is sent', 'The sum of all net payments. It equals the sum of all net receipts.', '−40, −80, +50, +70: 120 is sent.', 'Adding net payments and net receipts.'),
+  card('c5', 'Set-off of exports against imports in India (as at December 2026)', 'A bank may allow it with the same partner abroad or its group, within the time for export money to come home.', 'Yarn sold to a parent company, dyes bought from it.', 'Thinking that any two bills may be set off without asking.'),
   card('c5', 'Matching', 'Receipts in a currency pay bills in the same currency at about the same time.', 'Yen from fish pay for nets from Japan.', 'Thinking that it needs the same partner.'),
   card('c6', 'Forward contract: which rate?', 'A payer buys at the forward ask, a receiver sells at the forward bid.', 'Pay in 3 months: ask of the row “3 months”.', 'Taking the spot rate.'),
   card('c6', 'Forward contract in hindsight', 'Compare the contract rate with the spot rate of the due date, on the same side.', 'Bought at 93.10, spot ask 91: ₹ 2.10 worse off.', 'Calling the cover a mistake for that reason.'),

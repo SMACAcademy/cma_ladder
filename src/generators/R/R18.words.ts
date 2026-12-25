@@ -99,7 +99,7 @@ const INSIDE: Fact[] = [
   fact('After netting among many companies, the net receipts and the net payments of all of them add to the same sum.', 'After netting among many companies, the net receipts exceed the net payments of all of them.', 'Each rupee or dollar that one company pays is one that another company gets.'),
   fact('Matching needs receipts and payments in the same currency that fall due at about the same time.', 'Matching needs receipts and payments with the same partner.', 'The money of one partner may pay another one. Setting off debts with the same partner is netting.'),
   fact('A price that stands half in rupees and half in dollars leaves each side with a part of the risk.', 'A price that stands half in rupees and half in dollars leaves neither side with any risk.', 'The seller is open on the dollars, and the buyer on the part in rupees.'),
-  fact('Exchange control laws can set limits to netting and to late payment.', 'Netting and late payment between firms of different countries are left wholly to the firms.', 'Countries want money from exports to come home in time and payments to be reported. The rules have to be checked first.'),
+  fact('Exchange control laws can set limits to netting and to late payment.', 'Netting and late payment between firms of different countries are left wholly to the firms.', 'Countries want money from exports to come home in time and payments to be reported. In India, a bank may allow a set-off of exports against imports with the same partner abroad or its group (as at December 2026).'),
   fact('Inside one group, leading and lagging moves gains from one company to another.', 'Inside one group, leading and lagging always makes the group as a whole richer.', 'What the paying company saves, the receiving one loses, unless interest or tax differ between them.'),
   fact('A price clause with a band leaves small moves of the rate with one side, or as agreed, and shares only the larger ones.', 'A price clause with a band fixes the rate for the whole contract, as a forward contract does.', 'Inside the band, nothing is shared. So the seller still bears a part of the risk.'),
 ];
@@ -131,11 +131,11 @@ const ADVICE: Scene[] = [
     stem: 'A group has a company in India that owes € 4,00,000 to its sister in France, which owes € 3,70,000 to the Indian one. Both sums are due on the same day. The Indian company wants to buy € 4,00,000 forward, and the French one wants to cover its debt as well. What should the treasurer of the group suggest first?',
     correct: 'Set off the two debts, and look at the remaining € 30,000 only',
     wrong: [
-      err('Two forward contracts, as each company has an exposure of its own', 'Covered sums that cancel out.', 'The spread is paid on € 7,70,000, although only € 30,000 have to be sent.', true),
+      err('Two forward contracts, as each company has an exposure of its own', 'Covered sums that cancel out.', 'The spread is paid on € 7,70,000, although only € 30,000 has to be sent.', true),
       err('Later payment by both companies, until the euro has fallen', 'Bet on the rate.', 'Nobody knows whether it will fall, and the debts cancel out anyway.'),
       err('One option on € 4,00,000 for the Indian company alone', 'Paid a premium for a risk that netting removes.', 'After the set-off, the open sum is € 30,000.'),
     ],
-    why: 'Ways inside the group come first: they cost next to nothing. Cover from outside is for what is left. The law on such set-offs has to be checked.',
+    why: 'Ways inside the group come first: they cost next to nothing. Cover from outside is for what is left. In India, a bank may allow such a set-off within one group (as at December 2026), so it has to be asked first.',
   },
   {
     stem: 'An exporter of spices has sold all dollars of the next quarter forward. Then a buyer cancels a third of the orders. The dollar has risen since. What is the position of the firm now?',

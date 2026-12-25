@@ -1,7 +1,7 @@
 /** R19.d2: an importer whose goods are late. Extension of the contract against payment on the old date with a loan, compared on the new date. */
 import { extended } from '@/engine/markets/forwardContracts';
 import { grown } from '@/engine/markets/exposure';
-import { NO_CHARGES, SAYS, SIMPLE, WORDS, ahead, base, dec, drawDeal, drift, fc, monthsText, plain, r4, rateTable, rs4, s4, the } from '@/generators/R/R19.shared';
+import { NO_CHARGES, SAYS, SIMPLE, WORDS, ahead, base, dec, drawDeal, drift, fc, monthsText, neat, plain, r4, rateTable, rs4, s4, the } from '@/generators/R/R19.shared';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
 import { printedQuote } from './R18.kit';
@@ -12,6 +12,7 @@ function build(rng: Rng): DeskSheet | null {
   const d = { ...drawDeal(rng, 1, 5), sells: false };
   const { c, contract: k, n } = d;
   const [m, loan] = [rng.int(2, 4), rng.int(8, 13)];
+  if (!neat(loan, m)) return null;
   const next = ahead(d.spot, drift(rng, 20, 110), m);
   const x = extended({ sells: false, contract: k, spot: d.spot, next });
   const cash = near(n * x.difference);
@@ -32,7 +33,7 @@ function build(rng: Rng): DeskSheet | null {
     },
     conventions: [
       SAYS(c),
-      'An extension closes the old contract at the spot rate of today and makes a new one at the forward rate of today.',
+      'An extension closes the old contract at the spot rate of today and makes a new one at the forward rate of today. This is the rollover on the due date that the rules allow (as at December 2026). The purchase is agreed, so a gain as well as a loss is settled today.',
       SIMPLE,
       `Round each sum to the nearest rupee. ${NO_CHARGES}`,
     ],

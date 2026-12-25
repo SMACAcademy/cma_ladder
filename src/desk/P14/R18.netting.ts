@@ -64,7 +64,7 @@ function build(rng: Rng): DeskSheet | null {
           ],
         }],
       },
-      { text: `Without netting, US $ **${th(x.before)}** thousand are sent. After netting, only the companies with a minus send money: US $ **${th(x.after)}** thousand in all. The net sums add to nil, as they must.` },
+      { text: `Without netting, US $ **${th(x.before)}** thousand is sent. After netting, only the companies with a minus send money: US $ **${th(x.after)}** thousand in all. The net sums add to nil, as they must.` },
       { text: `**(b) Transfer costs saved**\n(${th(x.before)} − ${th(x.after)}) thousand × ${fee}% = **US $ ${plain(total)}**. Netting between pairs only would still leave US $ ${th(x.pairs)} thousand to be sent.` },
       {
         text: [
@@ -78,7 +78,7 @@ function build(rng: Rng): DeskSheet | null {
         text: [
           '**(d) Limits of netting**',
           '- **It does not fix a rate.** The net sum is as open as before and still needs cover.',
-          '- **The law may forbid or limit it.** Many countries want payments for imports and exports to be made and reported one by one. In India the rules of the Reserve Bank have to be checked first.',
+          `- **The law may limit it.** Many countries want payments for imports and exports to be made and reported one by one. In India, since 1 October 2026, a bank may allow export money to be set off against import bills with the same partner abroad or companies of its group, within the time in which export money has to come home. The company in ${towns[0]} has to ask its bank first.`,
           '- **All have to play along.** Bills need the same due date, one currency has to be agreed, and a company with little cash may like the present way better. Tax offices also look at sums that are set off between related companies.',
         ].join('\n'),
       },

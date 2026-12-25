@@ -1,7 +1,7 @@
 /** R18.d2: a receipt in foreign money. A discount for payment today, a forward sale and cover in the money market, all in rupees of the due date, and the largest discount that is still fair. */
 import { coverOfReceipt, grown } from '@/engine/markets/exposure';
 import { roundTo } from '@/engine/math/round';
-import { SIMPLE, WORDS, dec, drawQuote, fc, monthsText, moved, pickCcy, pickHouse, plain, r4, rateTable, stepOf } from '@/generators/R/R18.shared';
+import { SIMPLE, WORDS, dec, drawQuote, fc, monthsText, moved, neat, pickCcy, pickHouse, plain, r4, rateTable, stepOf } from '@/generators/R/R18.shared';
 import type { Rng } from '@/generators/rng';
 import type { DeskSheet } from '../types';
 import { printedQuote } from './R18.kit';
@@ -16,6 +16,7 @@ function build(rng: Rng): DeskSheet | null {
   const loan = rng.int(9, 13);
   const abroad = rng.int(4, 7);
   const d = rng.pick([1, 1.5, 2, 2.5, 3]);
+  if (!neat(loan, m) || !neat(abroad, m)) return null;
   const spot = drawQuote(rng, c);
   const fwd = moved(spot, stepOf(spot.bid, ((loan - abroad + rng.int(-22, 22) / 10) * m) / 12), 0.0125);
   const n = near(rng.int(15, 80) * 6000 * grown(abroad, m));
@@ -52,7 +53,7 @@ function build(rng: Rng): DeskSheet | null {
       amount('forward', 'Rupees from the forward sale', sum.forward, 'Which side of the forward row applies to a firm that sells?'),
       amount('money', 'Worth of the money market way on the due date', sum.money, 'Borrow just as much as grows to the bill.', undefined, 0.0002),
       plainCheck('most', 'Largest discount, in hundredths of a per cent', near(most * 100), 'Set the worth of early money equal to the better one of the other two.', (own) => near((1 - Math.max(own.forward ?? 0, own.money ?? 0) / (n * spot.bid * grown(loan, m))) * 10000), 1),
-    ].map((x) => (x.id === 'most' ? { ...x, tolerance: Math.min(1, Math.max(0, x.value * 0.0099)) } : x)),
+    ].map((x) => (x.id === 'most' ? { ...x, tolerance: x.value > 101 ? 1 : 0 } : x)),
     answer: [
       {
         text: [

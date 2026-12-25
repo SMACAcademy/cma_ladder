@@ -255,12 +255,12 @@ const written: WrittenQuestion[] = [
     text: 'An exporter to Germany loses ₹ 40 lakh of yearly cash if the euro falls by ₹ 5. It may buy machine parts for € 5 lakh a year in Germany instead of India, at the same price as today. What is left of the exposure, and what is the drawback?',
     hints: ['Exposure in euros: change of the cash ÷ change of the rate.'],
     working: '40,00,000 ÷ 5 = € 8,00,000. 8,00,000 − 5,00,000 = € 3,00,000. A fall by ₹ 5 then costs ₹ 15 lakh.',
-    explanation: '€ 3 lakh a year stay open. The firm gives up the extra gain when the euro rises, and it depends on suppliers far away.',
+    explanation: '€ 3 lakh a year stays open. The firm gives up the extra gain when the euro rises, and it depends on suppliers far away.',
     choices: [
-      ['€ 13 lakh stay open, as costs in euros come on top', 'Added receipts and costs.', 'They work against each other.', 'key'],
+      ['€ 13 lakh stays open, as costs in euros come on top', 'Added receipts and costs.', 'They work against each other.', 'key'],
       ['Nothing stays open, as the parts cover the sales', 'Took a part for the whole.', 'The exposure is € 8 lakh, and the parts take away € 5 lakh.'],
-      ['€ 5 lakh stay open, and the firm loses when the euro rises', 'Mixed up what is covered and what is left.', 'With € 3 lakh open, a rise of the euro still helps, only by less.'],
-      '€ 3 lakh stay open, and a rise of the euro helps less than before',
+      ['€ 5 lakh stays open, and the firm loses when the euro rises', 'Mixed up what is covered and what is left.', 'With € 3 lakh open, a rise of the euro still helps, only by less.'],
+      '€ 3 lakh stays open, and a rise of the euro helps less than before',
     ],
   },
   {

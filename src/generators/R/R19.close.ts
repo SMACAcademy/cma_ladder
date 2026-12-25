@@ -236,7 +236,8 @@ const inPart = fineTemplate({
     const all = used * d.contract + s * rest * diff;
     const same = d.sells ? d.contract - d.spot.bid : d.spot.ask - d.contract;
     const gain = diff > 0;
-    if (Math.abs(diff) < 0.4) return null;
+    // Both parts are printed in whole rupees and have to add to the printed total.
+    if (Math.abs(diff) < 0.4 || near(used * d.contract) + s * near(rest * diff) !== near(all) || near(Math.abs(rest * diff)) !== Math.abs(near(rest * diff))) return null;
     return {
       text: `${starts(d)}. Today is the due date. ${d.sells ? `The buyer pays only ${fc(d.c, used)} and has sent the rest of the goods back` : `The seller has delivered only a part, and the bill is ${fc(d.c, used)}`}. The firm uses the contract for this sum and cancels the rest. How many rupees does it ${d.sells ? 'have' : 'spend'} in all at the end of the day?`,
       tables: [rateTable(d.c, [['Spot, today', d.spot]])],
@@ -254,7 +255,7 @@ const inPart = fineTemplate({
         err(near(used * d.contract - s * rest * diff), 'Turned the difference round.', `The cancellation brings a ${gain ? 'gain' : 'loss'} here.`),
         err(near(used * d.contract + s * rest * same), `Took the bank’s ${side(d.sells)} for the rest.`, 'Cancelling is the opposite deal.'),
         err(near(used * dealt(d.sells, d.spot)), 'Dealt at the spot rate.', 'The part that is used goes at the contract rate.'),
-        err(near(used * d.contract + s * d.n * diff), 'Cancelled the whole contract.', `Only ${fc(d.c, rest)} are left over.`),
+        err(near(used * d.contract + s * d.n * diff), 'Cancelled the whole contract.', `Only ${fc(d.c, rest)} is left over.`),
       ]),
     };
   }, 300),
@@ -370,9 +371,60 @@ const silence = fineTemplate({
   },
 });
 
+const lateMoney = fineTemplate({
+  id: 'R19.money-after-the-contract-was-closed',
+  conceptId: 'c4',
+  difficulty: 'complex',
+  format: RUPEES,
+  apart: (a) => a * 0.0022,
+  build: evenly((rng, gain: boolean) => {
+    const d = drawDeal(rng, 0.6, 3);
+    const by = roundTo(rng.pick([-1, 1]) * rng.int(16, 80) * 0.0125, 4);
+    const then: Quote = { bid: roundTo(d.spot.bid + by, 4), ask: roundTo(d.spot.ask + by, 4) };
+    const swap = rng.int(12, 30) * 0.0025;
+    const b = cancelled(d.sells, d.contract, d.spot);
+    if (b > 0 !== gain || Math.abs(b) < 0.004 * d.contract) return null;
+    const pays = near(d.n * overdue({ sells: d.sells, contract: d.contract, spot: d.spot, swap }));
+    const s = d.sells ? 1 : -1;
+    const [own, wrongSide] = [then[side(d.sells)], then[other(d.sells)]];
+    const deal = near(d.n * own);
+    const answer = deal - s * pays;
+    return {
+      text: `${starts(d)}. The due date passed, and the bank was given no order. Three working days later the bank closed the contract on its own, after a swap that cost it ${rs4(swap)} per ${base(d.c)}. One week after that, ${d.sells ? `the buyer of ${the(goods(d))} pays at last, and the firm sells the ${d.c.many} to the bank` : `the seller sends ${the(goods(d))} at last, and the firm buys the ${d.c.many} for the whole bill from the bank`}. How many rupees does the firm ${d.sells ? 'keep' : 'spend'} in all?`,
+      tables: [rateTable(d.c, [['Spot, when the bank closed the contract', d.spot], ['Spot, one week later', then]])],
+      conventions: [SAYS(d.c), KEEPS, `${RUPEE} Leave interest out.`],
+      hints: ['Does the old contract still hold when the money moves?', 'What did the firm have to pay when the contract was closed?'],
+      working: [
+        { title: 'Contract closed', text: `${d.sells ? `${r4(d.contract)} − ${r4(d.spot.ask)}` : `${r4(d.spot.bid)} − ${r4(d.contract)}`} = ${s4(b)} for each ${d.c.one}, a ${gain ? 'gain, which the bank keeps back' : 'loss, which the firm bears'}` },
+        { title: 'Paid by the firm', text: `${plain(d.n)} × ${gain ? r4(swap) : `(${r4(-b)} + ${r4(swap)})`} = ${inr(pays)}` },
+        { title: `${d.sells ? 'Sale' : 'Purchase'} one week later`, text: `At the spot ${side(d.sells)}: ${plain(d.n)} × ${r4(own)} = ${inr(deal)}` },
+        { title: 'In all', text: `${inr(deal)} ${d.sells ? '−' : '+'} ${inr(pays)} = ${inr(answer)}` },
+      ],
+      explanation: `Once the bank has closed the contract, the old rate is gone. The firm deals at the rate of the day like anybody else, and it has paid for its silence on top.`,
+      answer,
+      errors: keyed(rng, [
+        err(near(d.n * d.contract) - s * pays, 'Dealt at the old contract rate.', 'The contract was closed a week before. It cannot be used any more.'),
+        gain ? err(deal + s * near(d.n * (b - swap)), 'Counted the gain of the old contract.', 'Without an order in time, the bank keeps a gain back.') : err(deal, 'Left out what the closing has cost.', `The bank has charged ${inr(pays)}.`),
+        gain ? err(deal - s * near(d.n * (b + swap)), 'Charged the gain to the firm.', 'The bank keeps the gain back, but it does not add it to the bill.') : err(deal + s * pays, 'Turned the charge round.', 'The firm pays it. It makes the result worse.'),
+        err(near(d.n * wrongSide) - s * pays, `Took the bank’s ${other(d.sells)}.`, `The firm ${d.sells ? 'sells' : 'buys'}, so the ${side(d.sells)} counts.`),
+        err(near(d.n * d.contract), 'Took the contract as if it had been fulfilled.', 'The bank has closed it for want of an order.'),
+      ]),
+    };
+  }, 300),
+  check(q) {
+    const [sells, k, n] = [isSale(q), contractOf(q), sumOf(q)];
+    const [x, y] = [rateIn(q, 'Spot, when the bank closed the contract'), rateIn(q, 'Spot, one week later')];
+    const swap = grab(q, /cost it ₹ ([\d.]+\d) per/);
+    // For each unit: the new deal, made worse by the swap and by a loss on the old contract.
+    return near(sells ? n * (y.bid - swap - Math.max(0, x.ask - k)) : n * (y.ask + swap + Math.max(0, k - x.bid)));
+  },
+});
+
 // ---------------------------------------------------------------- c5
 
-const ROLL = 'The bank cancels the old contract at the spot rate of today and makes a new one at the forward rate of today.';
+const ROLL = 'The bank cancels the old contract at the spot rate of today and makes a new one at the forward rate of today. This is the rollover on the due date that the rules allow (as at December 2026).';
+/** The Reserve Bank lets a gain wait only if the deal behind the contract is no more than expected. */
+const AGREED = 'The deal behind the contract is agreed, so a gain as well as a loss is settled today.';
 /** Today is the due date of a contract that shall be extended by `m` months. */
 function drawExtension(rng: Rng) {
   const d = drawDeal(rng, 1, 4);
@@ -428,7 +480,7 @@ const paidToday = computedTextTemplate({
     return {
       text: `${starts(d)}. ${delay(d, m)} What is settled in rupees today?`,
       tables: [rateTable(d.c, [['Spot, today', d.spot], [`${later(m)}, today`, next]])],
-      conventions: [SAYS(d.c), ROLL, `${RUPEE} ${NO_CHARGES}`],
+      conventions: [SAYS(d.c), ROLL, `${AGREED} ${RUPEE} ${NO_CHARGES}`],
       hints: ['Which of the two deals leads to cash today?', `The firm had ${d.sells ? 'sold' : 'bought'}. On which side does it close?`],
       working: [
         { title: 'Old contract closed', text: `At the spot ${o} of ${rs4(d.spot[o])}` },
@@ -465,7 +517,7 @@ const bothDays = fineTemplate({
     return {
       text: `${starts(d)}. ${delay(d, m)} How many rupees does the firm ${d.sells ? 'get' : 'pay'} in all, if you add up the cash of today and the cash of the new due date?`,
       tables: [rateTable(d.c, [['Spot, today', d.spot], [`${later(m)}, today`, next]])],
-      conventions: [SAYS(d.c), ROLL, `Leave interest between the two dates out. ${NO_CHARGES} ${RUPEE}`],
+      conventions: [SAYS(d.c), ROLL, `${AGREED} Leave interest between the two dates out. ${NO_CHARGES} ${RUPEE}`],
       hints: ['What is settled today, and in which direction?', `At which rate does the firm ${d.sells ? 'sell' : 'buy'} on the new date?`],
       working: [
         { title: 'Today', text: `${d.sells ? `${r4(d.contract)} − ${r4(d.spot.ask)}` : `${r4(d.spot.bid)} − ${r4(d.contract)}`} = ${s4(x.difference)}: a ${gain ? 'gain' : 'loss'} of ${inr(near(Math.abs(d.n * x.difference)))}` },
@@ -490,4 +542,4 @@ const bothDays = fineTemplate({
   },
 });
 
-export const closeTemplates: Template[] = [period, fulfilled, stepRate, onTheDay, beforeTheDay, inPart, late, silence, newRate, paidToday, bothDays].map((t) => twoMarks(t as Template));
+export const closeTemplates: Template[] = [period, fulfilled, stepRate, onTheDay, beforeTheDay, inPart, late, silence, lateMoney, newRate, paidToday, bothDays].map((t) => twoMarks(t as Template));

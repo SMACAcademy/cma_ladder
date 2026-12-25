@@ -207,7 +207,7 @@ const ADVICE: Scene[] = [
     correct: 'It cuts the open sum to £ 12 lakh, for a price of 3%. Compare it with other ways',
     wrong: [
       err('It never makes sense to pay 3% more, since cover should be free of cost', 'Expected cover for nothing.', 'Every way has its price. What counts is whether it is worth the lower risk.', true),
-      err('It cuts the open sum to £ 8 lakh, so it is well worth the higher price', 'Mixed up what is covered and what is left.', 'The wood offsets £ 8 lakh, and £ 12 lakh remain open.'),
+      err('It cuts the open sum to £ 8 lakh, so it is well worth the higher price', 'Mixed up what is covered and what is left.', 'The wood offsets £ 8 lakh, and £ 12 lakh remains open.'),
       err('It raises the open sum to £ 28 lakh, as wood now also depends on the pound', 'Added what has to be set off.', 'Receipts and costs in the same currency work against each other.'),
     ],
     why: 'Costs in the currency of the sales are a lasting cover. The extra 3% on the wood has to be weighed against the risk and against other ways, such as a loan in pounds.',
