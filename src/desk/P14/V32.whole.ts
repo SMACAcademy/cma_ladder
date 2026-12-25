@@ -42,7 +42,7 @@ function build(rng: Rng): DeskSheet | null {
   const later = tidy(price * (1 + calm.mean / 100));
   const exact = later / (1 + calm.need / 100);
   const fair = near(exact);
-  if (m < f + 4 || !neat(hot.hi, hot.lo, calm.hi, calm.lo) || money % 1000 !== 0 || diff < 4000 || !Number.isInteger(later) || fair === price || Math.abs((exact % 1) - 0.5) < 0.02) return null;
+  if (m < f + 4 || !neat(hot.hi, hot.lo, calm.hi, calm.lo) || money % 1000 !== 0 || diff < value * (gain > bench ? 0.01 : 0.003) || !Number.isInteger(later) || fair === price || Math.abs((exact % 1) - 0.5) < 0.02) return null;
   if (!clean(hot.need * 1000, calm.need * 1000, fair, money, gain, bench, diff) || part < 0.15 || part > 0.7 || hot.mean === calm.mean) return null;
   const mix = gain > bench;
   const [good, bad] = hot.a > 0 ? [c.hot, c.calm] : [c.calm, c.hot];

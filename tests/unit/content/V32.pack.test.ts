@@ -8,6 +8,14 @@ import { crossings } from './V32.kit';
 const textOf = (i: number) => { const b = pack.lesson[i]!; return 'md' in b ? b.md : b.type === 'steps' ? b.steps.map((x) => x.md).join('\n') : ''; };
 
 describe('V32 topic pack', () => {
+  it('keeps a sale of shares apart from a hedge with futures', () => {
+    const text = pack.lesson.map((b) => ('md' in b ? b.md : '')).join('\n');
+    expect(text).toContain('Do not mix this up with a hedge');
+    // Shares of ₹ 50 lakh with a beta of 1.5: ₹ 15 lakh sold leaves 35 of 50 in shares. Futures of ₹ 15 lakh take 0.3 away.
+    expect((35 / 50) * 1.5).toBeCloseTo(1.05, 9);
+    expect((50 * 1.5 - 15 * 1) / 50).toBeCloseTo(1.2, 9);
+  });
+
   packSuite(pack, templates, 20);
 
   it('the worked example: betas, required returns, alphas, a fair price and the mix', () => {

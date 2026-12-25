@@ -38,10 +38,10 @@ function build(rng: Rng): DeskSheet | null {
     },
     conventions: ['Debt and cash carry no market risk, so both have a beta of 0.', 'Debt counts with debt × (1 − tax rate). Equity plus this sum is equal to the value of all assets as if there were no debt.'],
     checkpoints: [
-      amount('needA', `What ${c.planA} must earn in a year`, A.ask, `Use the beta of listed firms in ${c.a}.`),
-      amount('needB', `What ${c.planB} must earn in a year`, B.ask, 'Asset beta of the group first. Then take out the other business and the cash.'),
-      amount('extraA', `Difference between what ${c.planA} brings and what it must earn`, Math.abs(A.extra), 'Set the yearly result beside the sum of (b).', (o) => Math.abs(A.brings - (o.needA ?? 0))),
-      amount('extraB', `Difference between what ${c.planB} brings and what it must earn`, Math.abs(B.extra), 'Set the yearly result beside the sum of (b).', (o) => Math.abs(B.brings - (o.needB ?? 0))),
+      amount('needA', `Sum that must be earned in a year: ${c.planA}`, A.ask, `Use the beta of listed firms in ${c.a}.`),
+      amount('needB', `Sum that must be earned in a year: ${c.planB}`, B.ask, 'Asset beta of the group first. Then take out the other business and the cash.'),
+      amount('extraA', `Yearly result against that sum, without its sign: ${c.planA}`, Math.abs(A.extra), 'Set the yearly result beside the sum of (b).', (o) => Math.abs(A.brings - (o.needA ?? 0))),
+      amount('extraB', `Yearly result against that sum, without its sign: ${c.planB}`, Math.abs(B.extra), 'Set the yearly result beside the sum of (b).', (o) => Math.abs(B.brings - (o.needB ?? 0))),
       amount('harm', 'Cost of the wrong decisions to shareholders in a year', harm, 'Add up the gains that are missed and the losses that are taken on.', (o) => (A.good !== A.seen ? (o.extraA ?? 0) : 0) + (B.good !== B.seen ? (o.extraB ?? 0) : 0)),
     ],
     answer: [

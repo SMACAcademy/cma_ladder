@@ -68,6 +68,12 @@ export const factorReturn = (riskFree: number, sensitivities: readonly number[],
 export const returnAfterSurprises = (expected: number, sensitivities: readonly number[], surprises: readonly number[], own = 0): number =>
   tidy(expected + add(sensitivities.map((b, i) => b * at(surprises, i))) + own);
 
+/** A trade in several securities: what it costs today, and what it is worth in each state. Units below nil are sold short; `payoffs` has one row for each security. */
+export function tradeInStates(units: readonly number[], prices: readonly number[], payoffs: readonly (readonly number[])[]): { cost: number; worth: number[] } {
+  const states = payoffs[0] ?? [];
+  return { cost: tidy(add(units.map((u, i) => u * at(prices, i)))), worth: states.map((_, s) => tidy(add(units.map((u, i) => u * at(payoffs[i] as readonly number[], s))))) };
+}
+
 export interface Spread { sensitivities: readonly [number, number]; ret: number }
 /** Prices of two factors behind two well-spread, fairly priced portfolios. */
 export function factorPrices(riskFree: number, a: Spread, b: Spread): [number, number] {

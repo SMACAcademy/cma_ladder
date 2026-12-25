@@ -38,7 +38,7 @@ const INDEX_FACTS: Fact[] = [
   fact('In the ranking for the best portfolio, shares stand in the order of excess return ÷ beta.', 'In the ranking for the best portfolio, shares stand in the order of excess return ÷ own variance.', 'Own risk will largely be spread away. The own variance decides on the weight.'),
   fact('Between two shares with the same beta and ratio, the one with the lower own variance gets more money.', 'Between two shares with the same beta and ratio, the one with the higher own variance gets more money.', 'Own risk is not paid for, so less of it is taken in.'),
   fact('A share whose ratio lies below the cut-off rate is left out if short sales are not allowed.', 'A share whose ratio lies below the cut-off rate gets the largest weight.', 'It would earn less for its market risk than the portfolio already does.'),
-  fact('The variance of the residual shows how far returns stray from the line of the share.', 'The variance of the residual shows how steep the line of the share is.', 'The slope is beta.'),
+  fact('The variance of the residual shows how far returns stray from the line of the share.', 'The variance of the residual shows how steep the line of the share is.', 'It measures the scatter around the line. How steep the line is, beta shows.'),
   fact('The square of the correlation with the index is the part of the variance that the index explains.', 'The square of the correlation with the index is the part of the variance that is own risk.', 'What is left to 1 is the own part.'),
   fact('The model can be used with any broad index and does not need the true market portfolio.', 'The model can be used only with the true market portfolio.', 'It describes movements. The capital asset pricing model is the one that needs the market portfolio.'),
 ];
@@ -69,7 +69,7 @@ const KINDS: Fact[] = [
   fact('A four-factor model often adds momentum: past winners less past losers.', 'A four-factor model often adds the own risk of each share.', 'Own risk is no common factor.'),
   fact('A fund with an alpha above nil in the capital asset pricing model can have none in the three-factor model.', 'A fund with an alpha above nil in the capital asset pricing model always has one in the three-factor model.', 'The lead may come from holding small firms or value shares.'),
   fact('A sensitivity of nil to the size factor means that a fund does not lean to small or to large firms.', 'A sensitivity of nil to the size factor means that a fund holds small firms only.', 'It moves alike with both groups.'),
-  fact('Two industries can be used as factors for shares that belong to them.', 'Industries cannot be used as factors, as they are not common to all shares.', 'Some models give each share a factor for its industry. This links shares that a single index would leave apart.'),
+  fact('An industry can serve as a factor for the shares that belong to it.', 'An industry cannot serve as a factor, as it is not common to all shares.', 'Shares outside the industry simply have a sensitivity of nil to it. Such a factor links shares that a single index would leave apart.'),
   fact('In a model with several factors, a share has one sensitivity for each factor.', 'In a model with several factors, a share has one sensitivity for all factors together.', 'Two shares with the same market beta may differ in the others.'),
 ];
 

@@ -27,6 +27,8 @@ describe('worked by hand from the printed figures', () => {
       const other = (index(a) + index(b)) / 2;
       expect(Math.abs(Math.abs(c.gain! - other) - c.diff!)).toBeLessThan(1);
       expect(s.answer[4]!.text.includes('Choose the two shares')).toBe(c.gain! > other);
+      // The lead of two risky shares is worth talking about, and so is their lag.
+      expect(c.diff! / v).toBeGreaterThanOrEqual(c.gain! > other ? 0.01 : 0.003);
       expect(s.answer[1]!.text.match(/too (low|high)\*\*/g)).toHaveLength(2);
       seen.add(c.gain! > other);
     });
@@ -65,6 +67,9 @@ describe('worked by hand from the printed figures', () => {
       const rule = pick(s, /that is ₹ ([\d,]+), and/);
       expect(s.answer[0]!.text).toContain(`**${Number((((v - rule) * b) / v).toFixed(4))}**`);
       expect(s.answer[4]!.text.includes('the first way')).toBe(c.first! < c.second!);
+      // Two different sums to work out, and the case in which the rule of the treasurer holds is named.
+      expect(c.sold).not.toBe(c.moved);
+      expect(s.answer[0]!.text).toContain('sold futures on the index');
       seen.add(c.first! < c.second!);
     });
     expect(seen.size).toBe(2);

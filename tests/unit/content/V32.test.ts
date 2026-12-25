@@ -113,6 +113,13 @@ describe('V32 capital asset pricing model in depth: templates', () => {
   });
   intermediateChecks(templates, pack);
 
+  it('shares to sell: the rule “value × fall in beta” is always among the options', () => {
+    for (let seed = 1; seed <= 300; seed++) {
+      const q = build<McqQuestion>(templates, 'V32.shares-to-sell-for-a-lower-beta', seed);
+      expect(q.errors.some((e) => e.mistake.startsWith('Multiplied the value by the fall')), `seed ${seed}`).toBe(true);
+    }
+  });
+
   it('signed answers: both signs are right often enough, and the options stay apart', () => {
     for (const id of ['V32.alpha-from-price-and-dividend', 'V32.alpha-from-two-states-of-the-market', 'V32.alpha-hidden-in-the-intercept', 'V32.price-after-the-risk-changes']) {
       let up = 0;

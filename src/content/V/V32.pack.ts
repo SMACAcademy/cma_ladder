@@ -145,7 +145,8 @@ const lesson: LessonBlock[] = [
       '- **Up to 1.8 with a loan** at the risk-free rate: buy 1.8 ÷ 1.5 − 1 = 20% more. Borrow **₹ 10 lakh**.',
       '- **Down to 1.2 and stay in shares:** sell shares with a beta of 1.75 and buy others with 0.5. Each rupee moved takes 1.25 away. Move 50 × 0.3 ÷ 1.25 = **₹ 12 lakh**.',
       '',
-      'A rule that is often met says “value × change in beta”, here 50 × 0.3 = ₹ 15 lakh. For a sale into bills this is right only if the shares have a beta of 1.',
+      'A rule that is often met says “value × change in beta”, here 50 × 0.3 = ₹ 15 lakh. For a sale into bills this is right only if the shares have a beta of 1. Selling ₹ 15 lakh of these shares would bring the beta down to 1.05.',
+      '**Do not mix this up with a hedge.** There the shares stay, and futures on the index are sold beside them. The index has a beta of 1, so there the rule is right: futures worth ₹ 15 lakh. See “Hedging with futures”.',
     ].join('\n'),
   },
   {

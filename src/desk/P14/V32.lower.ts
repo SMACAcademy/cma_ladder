@@ -27,7 +27,7 @@ function build(rng: Rng): DeskSheet | null {
   const [c1, c2] = [tidy((sold * all) / 100), tidy((2 * moved * few) / 100)];
   const saved = tidy((value * (b - t) * (fall + f)) / 100);
   const gap = Math.abs(c1 - c2);
-  if (!clean(sold, moved, rule, c1, c2, saved) || [sold, moved].some((x) => x % 1000 !== 0) || moved > 0.3 * value || gap < 0.15 * Math.max(c1, c2)) return null;
+  if (!clean(sold, moved, rule, c1, c2, saved) || [sold, moved].some((x) => x % 1000 !== 0) || sold === moved || moved > 0.3 * value || gap < 0.15 * Math.max(c1, c2)) return null;
   const low = tidy(((value - rule) * b) / value);
   const one = c1 < c2;
   return {
@@ -43,7 +43,7 @@ function build(rng: Rng): DeskSheet | null {
       amount('saved', 'Loss that the lower beta avoids', saved, 'The gap between the market return and the risk-free rate counts, and it is wider than the fall.', undefined, 0.001),
     ],
     answer: [
-      { text: `**(a) The treasurer’s rule**\nShares left: ${inr(value)} − ${inr(rule)} = ${inr(value - rule)}, with a beta of ${b}. Bills add nothing. Beta of the whole: ${bare(tidy((value - rule) / value))} × ${b} = **${bare(low)}**, and not ${t}.\nEach rupee sold takes away a beta of ${b} and not of 1. The rule would be right only if the shares sold had a beta of 1.` },
+      { text: `**(a) The treasurer’s rule**\nShares left: ${inr(value)} − ${inr(rule)} = ${inr(value - rule)}, with a beta of ${b}. Bills add nothing. Beta of the whole: ${bare(tidy((value - rule) / value))} × ${b} = **${bare(low)}**, and not ${t}.\nEach rupee sold takes away a beta of ${b} and not of 1. Among sales of shares, the rule would be right only if the shares sold had a beta of 1. It would also be right if the trust kept its shares and sold futures on the index for ${inr(rule)}, as the index has a beta of 1.` },
       { text: `**(b) First way: treasury bills**\nPart that may stay in shares: ${t} ÷ ${b}. To be sold: ${inr(value)} × (1 − ${t} ÷ ${b}) = **${inr(sold)}**.` },
       { text: `**(c) Second way: another share**\nWanted fall in value × beta: ${inr(value)} × ${bare(tidy(b - t))} = ${inr(rule)}. Each rupee moved gives ${hot} − ${calm} = ${bare(hot - calm)}. To be moved: ${inr(rule)} ÷ ${bare(hot - calm)} = **${inr(moved)}**.` },
       {
@@ -60,7 +60,7 @@ function build(rng: Rng): DeskSheet | null {
       },
     ],
     guide: [
-      step(1, `Beta of ${bare(low)} from the treasurer’s rule, and why the rule fails`),
+      step(1, `Beta of ${bare(low)} from the treasurer’s rule, and when the rule is right: a beta of 1 in what is sold`),
       step(1, `Shares of ${inr(sold)} to be sold for the first way`),
       step(1, `${inr(moved)} to be moved for the second way`),
       step(1, `Dealing costs of ${inr(c1)} and ${inr(c2)}`),

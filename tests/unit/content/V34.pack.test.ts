@@ -6,6 +6,14 @@ import { packSuite } from './C01.suite';
 import { crossings } from './V32.kit';
 
 describe('V34 topic pack', () => {
+  it('worked example: with the debt beta that the rate for debt would imply, the rate is 13% and the decision stands', () => {
+    const debtBeta = (8 - 6) / 8;
+    const asset = (1.35 * 60 + debtBeta * 40 * 0.75) / (60 + 40 * 0.75);
+    const equity = asset + ((asset - debtBeta) * 0.75) / 3;
+    expect(0.75 * (6 + equity * 8) + 0.25 * 8 * 0.75).toBeCloseTo(13, 9);
+    expect(pack.lesson.some((b) => 'md' in b && b.md.includes('average rate would be 13%'))).toBe(true);
+  });
+
   packSuite(pack, templates, 20);
 
   it('the worked example: peer, project, rates and the decision', () => {

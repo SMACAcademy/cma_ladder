@@ -116,10 +116,51 @@ describe('V33 single index, multifactor and arbitrage pricing models: templates'
         expect(/dealer buys/.test(q.prompt.text)).toBe(gap > 0);
         return (Math.abs(gap) * v) / 100;
       },
+      'V33.buy-or-sell-with-four-factors': (q) => {
+        const [f, expects] = pc(q) as [number, number];
+        // Pay for one factor after the other out of the expected return: what is left over decides.
+        const left = rows(q).reduce((x, [p, b]) => x - p! * b!, expects - f);
+        return `${left > 0 ? 'Buy' : 'Sell'}: the model asks for ${Number((expects - left).toFixed(6))}%`;
+      },
+      'V33.gain-in-one-state-of-a-trade-in-three-shares': (q) => {
+        const t = q.prompt.tables![0]!;
+        const k = t.head.indexOf(/state is “(.+?)”/.exec(q.prompt.text)![1]!) - 1;
+        const [x, y, z] = rows(q) as [number[], number[], number[]];
+        const sold = cap(q, /sells (\d+) shares/);
+        const bought = (sold * (x[0]! + y[0]!)) / z[0]!;
+        expect(Number.isInteger(bought)).toBe(true);
+        const gain = (i: number) => bought * z[i]! - sold * (x[i]! + y[i]!);
+        // An arbitrage: nothing is paid today, and every state brings a gain.
+        expect(gain(0)).toBe(0);
+        expect(Math.min(gain(1), gain(2), gain(3))).toBeGreaterThan(0);
+        // Z alone is not the best share in every state, so nothing can be seen at a glance.
+        expect([1, 2, 3].some((i) => Math.max(x[i]! / x[0]!, y[i]! / y[0]!) > z[i]! / z[0]!)).toBe(true);
+        return gain(k);
+      },
       'V33.extra-return-with-three-factors': (q) => sum(rows(q).map(([p, b]) => p! * b!)),
     },
   });
   intermediateChecks(templates, pack);
+
+  it('four factors: one sensitivity is below nil, both verdicts occur, and the verdict is never given away by a lone option', () => {
+    const seen = new Set<string>();
+    for (let seed = 1; seed <= 300; seed++) {
+      const q = build<McqQuestion>(templates, 'V33.buy-or-sell-with-four-factors', seed);
+      expect(rows(q).filter(([, b]) => b! < 0), `seed ${seed}`).toHaveLength(1);
+      expect(q.options.filter((o) => o.text.startsWith('Buy')), `seed ${seed}`).toHaveLength(2);
+      seen.add(answerOf(q).split(':')[0]!);
+    }
+    expect(seen.size).toBe(2);
+  });
+
+  it('notes and reasons read well: no note says twice how returns are taken, and no reason speaks only to the wrong wording', () => {
+    for (let seed = 1; seed <= 300; seed++) {
+      const q = build<McqQuestion>(templates, 'V33.covariance-from-two-betas', seed);
+      expect(q.conventions.filter((c) => /in percent, as 12/.test(c)), `seed ${seed}`).toHaveLength(1);
+      const three = build<McqQuestion>(templates, 'V33.three-statements-on-the-index-model', seed);
+      expect(JSON.stringify(three)).not.toContain('The slope is beta.');
+    }
+  });
 
   it('the ranking: the first share is ahead by a clear margin', () => {
     for (let seed = 1; seed <= 300; seed++) {

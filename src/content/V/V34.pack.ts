@@ -90,6 +90,7 @@ const lesson: LessonBlock[] = [
     title: 'Worked example: a cable maker plans laundries',
     md: [
       'Vindhya Cables plans a chain of laundries. Its own average rate is 11%. The plan returns 12% a year for good. It will be paid for with debt and equity as 1 : 3. The one listed laundry firm has an equity beta of 1.35, debt of ₹ 40 crore and equity of ₹ 60 crore. Tax is 25%, the risk-free rate 6%, the market premium 8 points, and debt costs 8% before tax. The beta of debt is taken as 0.',
+      '(Lenders ask 2 points more than the risk-free rate. Taken as pay for market risk, this would be a debt beta of 2 ÷ 8 = 0.25. The short form leaves it out and puts the 2 points down to costs and the chance of default. With it the average rate would be 13%, and the decision the same.)',
       '',
       '**1. Take out the debt of the peer:** 1.35 ÷ (1 + 0.75 × 40 ÷ 60) = 1.35 ÷ 1.5 = **0.9**.',
       '**2. Put in the debt of the project:** 0.9 × (1 + 0.75 × 1 ÷ 3) = 0.9 × 1.25 = **1.125**.',

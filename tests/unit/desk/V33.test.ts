@@ -27,6 +27,9 @@ describe('worked by hand from the printed figures', () => {
       expect(Math.abs(risk(w) ** 2 - c.variance!)).toBeLessThanOrEqual(0.5);
       expect(Math.abs(((f + pay(w) * risk([0.25, 0.25, 0.25, 0.25])) * v) / 100 - c.same!)).toBeLessThan(1);
       expect(c.same!).toBeGreaterThan(c.equal!);
+      // The printed rate is not rounded: rate × money gives the printed gain.
+      const shown = Number(/quarter in each\*\*\nExpected return: ([\d.]+)%/.exec(s.answer.map((x) => x.text).join('\n'))![1]);
+      expect((shown * v) / 100).toBeCloseTo(c.equal!, 4);
       expect(s.answer[4]!.text.includes('a loan is needed')).toBe(risk([0.25, 0.25, 0.25, 0.25]) > risk(w));
     });
   }, 30_000);
@@ -62,6 +65,29 @@ describe('worked by hand from the printed figures', () => {
       }
       expect(v + c.rest!).toBe(c.x! + c.y!);
       seen.add(`${side}${s.answer.at(-1)!.text.includes('**Make the trade.**')}`);
+    });
+    expect(seen.size).toBe(4);
+  });
+
+  it('two models: prices found by hand, agreement and disagreement, and both kinds of advice', () => {
+    const seen = new Set<string>();
+    sweep(unit(5), (s, seed) => {
+      const c = values(s);
+      const [f, p, b, price] = [pick(s, /risk-free rate at (\d+)%/), pick(s, /premium at (\d+) points/), pick(s, /with the market is (\d\.\d)\./), pick(s, /stand at ₹ ([\d,]+) today/)];
+      const four = rows(s).map(([q, x]) => q! * x!);
+      expect(four.filter((x) => x < 0), `seed ${seed}`).toHaveLength(1);
+      expect(f + sum(four)).toBeCloseTo(c.apt! / 1000, 6);
+      expect(f + b * p).toBeCloseTo(c.capm! / 1000, 6);
+      const states = s.prompt.tables![1]!.rows.map((r) => [read(r[1]), read(r[2])] as const);
+      expect(sum(states.map(([q, v]) => q * v))).toBeCloseTo(c.later!, 6);
+      // At the fair price, the share returns just what the four factors call for.
+      expect(Math.abs(c.fair! * (1 + c.apt! / 1e5) - c.later!)).toBeLessThan(0.65);
+      const [one, all] = [c.gain! > c.capm!, c.gain! > c.apt!];
+      expect(all).toBe(c.fair! > price);
+      expect(s.answer.at(-1)!.text.includes('should buy more shares')).toBe(all);
+      expect(s.answer.at(-1)!.text.includes('The two models disagree')).toBe(one !== all);
+      expect(Math.abs(c.gain! - c.apt!)).toBeGreaterThanOrEqual(1499);
+      seen.add(`${one}${all}`);
     });
     expect(seen.size).toBe(4);
   });

@@ -25,6 +25,13 @@ describe('worked by hand from the printed figures', () => {
       // The plan pays its lenders and its shareholders at this rate and no more.
       const w = pick(s, /with (\d+)% debt/) / 100;
       expect((1 - w) * c.equity! + w * pick(s, /debt costs (\d+)%/) * 750).toBeCloseTo(c.average!, 0);
+      // The question says that a debt beta of 0 is a simplification. With the beta that the rate for debt would imply, the advice stands.
+      expect(s.conventions.join(' ')).toContain('Take its beta as 0, although lenders ask');
+      const [f, p, kd, n] = [pick(s, /risk-free rate (\d+)%/), pick(s, /premium (\d+) points/), pick(s, /debt costs (\d+)%/), pick(s, /each of (\d+) years/)];
+      const bd = (kd - f) / p;
+      const asset = s.prompt.tables![0]!.rows.map((r) => r.slice(1).map(Number)).reduce((t, [b, d, e]) => t + (b! * e! + bd * d! * 0.75) / (e! + d! * 0.75) / 2, 0);
+      const strict = ((1 - w) * (f + (asset + ((asset - bd) * 0.75 * w) / (1 - w)) * p) + w * kd * 0.75) / 100;
+      expect((flow * (1 - (1 + strict) ** -n)) / strict > outlay, `seed ${seed}`).toBe(npv > 0);
       seen.add(String(npv > 0));
     });
     expect(seen.size).toBe(2);

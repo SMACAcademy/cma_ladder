@@ -1,9 +1,9 @@
 /** V33 figure templates on several factors: returns from factor prices, prices behind two funds, surprises, copies and arbitrage, three factors. */
 import type { Template } from '../api';
 import { table } from '@/content/rich';
-import { factorPrices, factorReturn, returnAfterSurprises } from '@/engine/investment/factorModels';
+import { factorPrices, factorReturn, returnAfterSurprises, tradeInStates } from '@/engine/investment/factorModels';
 import {
-  PERCENT, POINTS, RUPEES, at, bare, err, figureTemplate, gap, grab, keyed, neat, percents, pickListed, points, rate, readRate, rupees, sign, term,
+  PERCENT, POINTS, RUPEES, add, at, bare, computedTextTemplate, err, figureTemplate, gap, grab, keyed, neat, percents, pickListed, points, rate, readNumber, readRate, rupees, sign, term,
   tidy, twoMarks,
 } from './V33.shared';
 
@@ -101,6 +101,59 @@ const behindPrices = figureTemplate({
     const [a, b] = rows.map((r) => ({ ret: at(r, 0), sensitivities: [at(r, 1), at(r, 2)] as const })) as [Parameters<typeof factorPrices>[1], Parameters<typeof factorPrices>[2]];
     const m = /factors: (.+?) \(first\)[\s\S]*factor price of \*\*(.+?)\*\*/.exec(q.prompt.text);
     return factorPrices(percents(q)[0] as number, a, b)[m?.[1] === m?.[2] ? 0 : 1];
+  },
+});
+
+// ---------------------------------------------------------------- c5: four factors and a verdict on the price
+
+const FOUR = [
+  ['Industrial output', 'Inflation', 'Interest rates', 'The oil price'],
+  ['Household spending', 'The rupee in dollars', 'Inflation', 'Gap between long and short rates'],
+  ['Growth of the economy', 'Inflation', 'The price of steel', 'Extra yield of weak borrowers'],
+] as const;
+/** What a holder of the view `expects` does if a model calls for `need`. */
+const verdict = (expects: number, need: number): string => `${expects > need ? 'Buy' : 'Sell'}: the model asks for ${rate(need)}`;
+
+const fourFactors = computedTextTemplate({
+  id: 'V33.buy-or-sell-with-four-factors',
+  conceptId: 'c5',
+  difficulty: 'complex',
+  build(rng) {
+    const names = rng.pick(FOUR);
+    const f = rng.pick([5, 6, 7]);
+    const prices = [rng.pick([3, 4, 5]), rng.pick([1.5, 2, 3]), rng.pick([1, 1.5, 2]), rng.pick([1, 2, 2.5])];
+    const minus = rng.int(1, 3);
+    const bs = [rng.pick([0.8, 1, 1.2, 1.4]), rng.pick([0.4, 0.6, 0.8]), rng.pick([0.4, 0.6, 1]), rng.pick([0.4, 0.8, 1.2])].map((b, i) => (i === minus ? -b : b));
+    const need = factorReturn(f, bs, prices);
+    const dropped = factorReturn(f, bs.map(Math.abs), prices);
+    const expects = tidy(need + rng.pick([-1.5, -1, -0.5, 0.5, 1, 1.5]));
+    const reward = tidy(need - f);
+    const signIsKey = rng.bool();
+    // With the sign dropped, the verdict on a cheap share turns round.
+    if (!neat(expects) || dropped - need < 1.8 || reward >= expects - 0.5) return null;
+    return {
+      text: `Arbitrage pricing theory is used with four factors. The risk-free rate is ${f}%. ${pickListed(rng)} has the sensitivities in the table. At the price of today, an analyst expects its shares to return ${rate(expects)} in the next year. What follows from the model?`,
+      tables: [table(['Factor', 'Factor price', 'Sensitivity'], names.map((x, i) => [x, rate(at(prices, i)), sign(at(bs, i))]))],
+      conventions: ['The factor price is the extra return for a sensitivity of 1. Leave own risk and dealing costs aside.'],
+      hints: ['One of the factors lowers the return that is called for.', 'A share that returns more than it has to is cheap.'],
+      working: [
+        { title: 'Pay for the four risks', text: `${bs.map((b, i) => (i === 0 ? `${b} × ${at(prices, 0)}` : term(b, String(at(prices, i))).trim())).join(' ')} = ${bare(reward)} points` },
+        { title: 'Return called for', text: `${f}% + ${rate(reward)} = ${rate(need)}` },
+        { title: 'Compare', text: `${rate(expects)} is expected, ${points(expects - need)} ${expects > need ? 'more' : 'less'}` },
+      ],
+      explanation: expects > need ? 'The share returns more than its risks call for, so its price is too low. As others buy too, the price rises and the expected return falls to the fair level.' : 'The share returns less than its risks call for, so its price is too high. As others sell too, the price falls and the expected return rises to the fair level.',
+      correct: verdict(expects, need),
+      errors: [
+        err(verdict(expects, dropped), 'Left out the minus sign.', `The sensitivity to “${names[minus as 1]}” is below nil. It takes its part off.`, signIsKey ? true : undefined),
+        err(verdict(2 * need - expects, need), 'Turned the verdict round.', 'An expected return above the one called for means a low price, and not a high one.', signIsKey ? undefined : true),
+        err(verdict(expects, reward), 'Left out the risk-free rate.', 'The four terms are only the pay for risk.'),
+      ],
+    };
+  },
+  check(q) {
+    const rows = q.prompt.tables?.[0]?.rows ?? [];
+    const [f, e] = percents(q) as [number, number];
+    return verdict(e, tidy(rows.reduce((s, r) => s + readRate(r[1]) * readRate(r[2]), f)));
   },
 });
 
@@ -226,6 +279,62 @@ const free = figureTemplate({
   },
 });
 
+const inStates = figureTemplate({
+  id: 'V33.gain-in-one-state-of-a-trade-in-three-shares',
+  conceptId: 'c6',
+  difficulty: 'complex',
+  format: RUPEES,
+  build(rng) {
+    const states = rng.pick([['Good monsoon', 'Normal monsoon', 'Drought'], ['Strong growth', 'Slow growth', 'Slump'], ['Rates fall', 'Rates hold', 'Rates rise']] as const);
+    const n = rng.pick([100, 200, 300, 400]);
+    const [px, py] = [rng.step(40, 200, 20), rng.step(40, 200, 20)];
+    const pz = rng.pick([20, 40, 60, 80, 100, 120]);
+    const nz = (n * (px + py)) / pz;
+    // One of the shares that are sold does well when the other does badly.
+    const [rx, ry] = [[rng.pick([25, 30, 40]), rng.pick([0, 5, 10, 15]), rng.pick([-40, -30, -20])], [rng.pick([-35, -25, -15]), rng.pick([0, 5, 10, 15]), rng.pick([20, 25, 30])]];
+    const rz = [rng.pick([10, 15, 20, 25]), rng.pick([10, 15, 20, 25]), rng.pick([5, 10, 15, 20])];
+    const pay = (p: number, r: readonly number[]) => r.map((x) => tidy(p * (1 + x / 100)));
+    const [x, y, z] = [pay(px, rx), pay(py, ry), pay(pz, rz)];
+    const trade = tradeInStates([-n, -n, nz], [px, py, pz], [x, y, z]);
+    const k = rng.int(0, 2);
+    const answer = at(trade.worth, k);
+    const rise = tidy(nz * (at(z, k) - pz));
+    const sold = tidy(n * (at(x, k) + at(y, k) - px - py));
+    if (!Number.isInteger(nz) || pz === px || pz === py || trade.cost !== 0 || sold === 0 || trade.worth.some((v) => v < 0.02 * n * (px + py)) || new Set(trade.worth).size < 3) return null;
+    if (![...x, ...y, ...z].every((v) => Number.isInteger(v)) || Math.max(at(rx, 0) - at(rz, 0), at(ry, 2) - at(rz, 2)) <= 0) return null;
+    const [other, third] = rng.shuffle([0, 1, 2].filter((i) => i !== k)) as [number, number];
+    const cells = (name: string, p: number, xs: readonly number[]) => [name, rupees(p), ...xs.map(rupees)];
+    return {
+      text: `The table shows what three shares cost today and what they are worth in a year in each of three states. A dealer sells ${n} shares of X and ${n} of Y short and puts the whole sum into shares of Z. After a year the position is closed. What is the gain if the state is “${states[k as 0]}”?`,
+      tables: [table(['Share', 'Price today', ...states], [cells('X', px, x), cells('Y', py, y), cells('Z', pz, z)])],
+      conventions: ['The money from the short sale can be used at once. Shares pay no dividend. Ignore dealing costs.'],
+      hints: ['How many shares of Z can be bought?', 'The shares that were sold have to be bought back at the new price.'],
+      working: [
+        { title: 'Money from the sale', text: `${n} × (${px} + ${py}) = ${rupees(n * (px + py))}` },
+        { title: 'Shares of Z', text: `${rupees(n * (px + py))} ÷ ${pz} = ${nz.toLocaleString('en-IN')}` },
+        { title: 'Worth of Z in this state', text: `${nz.toLocaleString('en-IN')} × ${at(z, k)} = ${rupees(nz * at(z, k))}` },
+        { title: 'Buying back X and Y', text: `${n} × (${at(x, k)} + ${at(y, k)}) = ${rupees(n * (at(x, k) + at(y, k)))}` },
+        { title: 'Gain', text: `${rupees(nz * at(z, k))} − ${rupees(n * (at(x, k) + at(y, k)))} = ${rupees(answer)}` },
+      ],
+      explanation: `In the other two states the gain is ${rupees(at(trade.worth, other))} and ${rupees(at(trade.worth, third))}. No own money is used and no state brings a loss, so this is an arbitrage. The buying lifts the price of Z until the gain is gone.`,
+      answer,
+      errors: keyed(rng, [
+        err(tidy(rise + sold), 'Counted a rise of the shares sold as a gain.', 'What was sold short has to be bought back. A rise of X and Y costs money, and a fall brings some.'),
+        err(rise, 'Left out X and Y.', 'They have to be bought back at the price of this state.'),
+        err(at(trade.worth, other), 'Read the column of another state.', `The question asks for “${states[k as 0]}”.`),
+        err(tidy(add(trade.worth) / 3), 'Took the average of the three states.', 'One state is given. The chances of the states are not needed.'),
+      ]),
+    };
+  },
+  check(q) {
+    const t = q.prompt.tables?.[0];
+    const col = t?.head.indexOf(/state is “(.+?)”/.exec(q.prompt.text)?.[1] ?? '') ?? -1;
+    const cell = (r: number, c: number) => readNumber(t?.rows[r]?.[c]);
+    const growth = (cell(0, 1) + cell(1, 1)) * (cell(2, col) / cell(2, 1));
+    return Math.round((growth - cell(0, col) - cell(1, col)) * grab(q, /sells (\d+) shares/));
+  },
+});
+
 // ---------------------------------------------------------------- c7: three factors
 
 const threeFactors = figureTemplate({
@@ -244,7 +353,7 @@ const threeFactors = figureTemplate({
       tables: [table(['Factor', 'Premium', 'Sensitivity of the fund'], [['Market less risk-free rate', rate(m), sign(bm)], ['Small firms less large firms', rate(s), sign(bs)], ['High less low book-to-price', rate(h), sign(bh)]])],
       hints: ['Each sensitivity earns the premium of its own factor.', 'Mind the signs.'],
       working: [{ title: 'Extra return', text: `${bm} × ${m}${term(bs, String(s))}${term(bh, String(h))} = ${bare(answer)} points` }],
-      explanation: `${points(answer)}. A sensitivity of ${sign(bs)} to the second factor means that the fund moves like shares of ${bs > 0 ? 'small' : 'large'} firms, and ${sign(bh)} to the third that it moves like ${bh > 0 ? 'value' : 'growth'} shares.`,
+      explanation: `${points(answer)}. A sensitivity of ${sign(bs)} to the second factor means that the fund leans towards ${bs > 0 ? 'small' : 'large'} firms, and ${sign(bh)} to the third that it leans towards ${bh > 0 ? 'value' : 'growth'} shares.`,
       answer,
       errors: keyed(rng, [
         err(bm * m, 'Used the market factor only.', 'That is the capital asset pricing model. The two other factors are paid for as well.'),
@@ -264,4 +373,4 @@ const threeFactors = figureTemplate({
   },
 });
 
-export const factorTemplates: Template[] = [twoFactors, behindPrices, surprised, copied, free, threeFactors].map((t) => twoMarks(t));
+export const factorTemplates: Template[] = [twoFactors, behindPrices, fourFactors, surprised, copied, free, inStates, threeFactors].map((t) => twoMarks(t));

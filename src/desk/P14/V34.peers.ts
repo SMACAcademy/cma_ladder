@@ -52,7 +52,12 @@ function build(rng: Rng): DeskSheet | null {
   const [npv, wrong] = [near(flow * af - outlay), near(flow * afOwn - outlay)];
   const least = near(outlay / af);
   if (peers.some((p) => !clean(p.beta * 100)) || Math.min(Math.abs(npv), Math.abs(wrong)) < 2 * LAKH || npv > 0 === wrong > 0 || !clean(ke * 1000)) return null;
+  // Lenders ask more than the risk-free rate. If all of it were pay for market risk, the decision must still be the same.
+  const debtBeta = (c.kd - c.f) / c.p;
+  const cleared = peers.reduce((s, p) => s + assetBeta(p.beta, { debt: p.debt, equity: p.equity, tax: 0.25, debtBeta }) / peers.length, 0);
+  const strict = ((100 - c.w) * (c.f + equityBeta(cleared, { debt: c.w, equity: 100 - c.w, tax: 0.25, debtBeta }) * c.p) + c.w * c.kd * K) / 100;
   const good = npv > 0;
+  if (flow * annuityFactor(strict, n) > outlay !== good) return null;
   const kdNet = c.kd * K;
   const rates = [...new Set([c.r - 1, c.r, c.r + 1, own])].sort((a, b) => a - b);
   const side = (v: number) => (v > 0 ? '' : '−');
@@ -64,7 +69,7 @@ function build(rng: Rng): DeskSheet | null {
         { caption: `Value today of ₹ 1 a year for ${n} years`, head: ['Rate', ...rates.map((r) => `${r}%`)], rows: [['Factor', ...rates.map((r) => toDecimals(factor(r, n), 3))]] },
       ],
     },
-    conventions: ['Debt is a lasting sum and carries no market risk, so its beta is 0. Put debt × (1 − tax rate) into the formula.', 'Values of debt and equity are market values.', 'Round the least yearly sum to the nearest rupee.'],
+    conventions: ['Debt is a lasting sum. Take its beta as 0, although lenders ask a little more than the risk-free rate. Put debt × (1 − tax rate) into the formula.', 'Values of debt and equity are market values.', 'Round the least yearly sum to the nearest rupee.'],
     checkpoints: [
       amount('equity', `Return a year that shareholders should require on ${inr(LAKH)} in this plan`, near(ke * 1000), 'Asset betas first, then their average, then the debt of the plan.', undefined, 0.001),
       amount('average', `Average cost a year of ${inr(LAKH)} for the plan, after tax`, c.r * 1000, 'Weigh the two rates with the mix of the plan. Interest counts after tax.', (o) => near(((o.equity ?? 0) * (100 - c.w)) / 100 + kdNet * c.w * 10), 0.001),

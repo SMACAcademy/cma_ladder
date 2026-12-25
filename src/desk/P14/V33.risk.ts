@@ -62,7 +62,7 @@ function build(rng: Rng): DeskSheet | null {
           breaks
             ? `In the model the fund keeps the limit of ${rate(limit)}. With the true link it **does not**: ${rate(s1)} is above it. The trustees should go by the corrected figure.`
             : `The fund **keeps** the limit of ${rate(limit)}, even with the corrected figure of ${rate(s1)}. But the adviser’s figure of ${rate(s0)} looks safer than it is.`,
-          `Of the corrected variance, ${bare(ownNow, 2)} is not market risk. The model pays nothing for it, and it can be spread away. **Advice:** exchange one of the two ${c.trade} for shares of other trades${breaks ? ', and bring the risk below the limit in this way' : ''}. The adviser should add a factor for the industry, or use measured covariances for shares of one trade.`,
+          `Of the corrected variance, ${bare(ownNow, 2)} is not market risk. Under the capital asset pricing model nobody is paid for bearing it, and it can be spread away. **Advice:** exchange one of the two ${c.trade} for shares of other trades${breaks ? ', and bring the risk below the limit in this way' : ''}. The adviser should add a factor for the industry, or use measured covariances for shares of one trade.`,
         ].join('\n'),
       },
     ],

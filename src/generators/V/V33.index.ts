@@ -130,7 +130,7 @@ const covariance = figureTemplate({
   id: 'V33.covariance-from-two-betas',
   conceptId: 'c3',
   difficulty: 'easy',
-  format: SQUARED,
+  format: { ...SQUARED, roundingNote: 'Figures in the options are rounded to one decimal place.' },
   build(rng) {
     const [b1, b2] = rng.shuffle([0.5, 0.6, 0.7, 0.8, 0.9, 1.1, 1.2, 1.3, 1.4, 1.5]).slice(0, 2) as [number, number];
     const sm = rng.pick([12, 14, 15, 16, 18, 20]);

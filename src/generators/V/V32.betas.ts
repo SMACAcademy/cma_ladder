@@ -153,13 +153,16 @@ const sellDown = figureTemplate({
       ],
       explanation: `The shares that are kept still have a beta of ${b}. With ${rupees(value - answer)} of them, the whole reaches ${bare(target / b)} × ${b} = ${target}.`,
       answer,
+      // Three slips only, so that the rule that is often met is always on offer.
       errors: keyed(rng, [
-        err(value * (b - target), 'Multiplied the value by the fall in beta.', `Each rupee sold takes away a beta of ${b} and not of 1.`),
-        err(answer / b, 'Divided by the old beta twice.', 'The fall is divided by the old beta once. That gives the part to be sold.'),
-        err(value - answer, 'Gave the shares that stay.', 'The question asks for what is sold.'),
-        err(value * (b / target - 1), 'Divided the fall by the new beta.', 'The shares that are sold carry the old beta.'),
-        err((value * (b - 1)) / b, 'Worked towards the beta of the market.', `The board wants ${target}, not 1.`),
-        err(value * target * (1 - target / b), 'Multiplied by the new beta as well.', 'The two betas give the part that stays. No further factor is needed.'),
+        err(value * (b - target), 'Multiplied the value by the fall in beta.', `Each rupee sold takes away a beta of ${b} and not of 1. The product fits a hedge with index futures, where the shares stay.`),
+        ...rng.shuffle([
+          err(answer / b, 'Divided by the old beta twice.', 'The fall is divided by the old beta once. That gives the part to be sold.'),
+          err(value - answer, 'Gave the shares that stay.', 'The question asks for what is sold.'),
+          err(value * (b / target - 1), 'Divided the fall by the new beta.', 'The shares that are sold carry the old beta.'),
+          err((value * (b - 1)) / b, 'Worked towards the beta of the market.', `The board wants ${target}, not 1.`),
+          err(value * target * (1 - target / b), 'Multiplied by the new beta as well.', 'The two betas give the part that stays. No further factor is needed.'),
+        ]).slice(0, 2),
       ]),
     };
   },

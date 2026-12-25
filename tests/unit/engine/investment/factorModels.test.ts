@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bestByCutOff, estimatesByPairs, estimatesWithIndex, factorPrices, factorReturn, indexCovariance, portfolioInIndexModel, returnAfterSurprises, totalVariance } from '@/engine/investment/factorModels';
+import { bestByCutOff, estimatesByPairs, estimatesWithIndex, factorPrices, factorReturn, indexCovariance, portfolioInIndexModel, returnAfterSurprises, totalVariance, tradeInStates } from '@/engine/investment/factorModels';
 
 describe('single index model', () => {
   it('counts the estimates', () => {
@@ -42,6 +42,11 @@ describe('arbitrage pricing', () => {
     expect([a, b]).toEqual([13.5, 12.3]);
     expect(factorPrices(6, { sensitivities: [1.2, 0.5], ret: a }, { sensitivities: [0.6, 1.1], ret: b })).toEqual([5, 3]);
     expect(() => factorPrices(6, { sensitivities: [1, 2], ret: 9 }, { sensitivities: [2, 4], ret: 12 })).toThrow();
+  });
+  it('a trade without own money that gains in every state', () => {
+    // Sell 100 of X at 180 and 100 of Y at 120, and buy 300 of Z at 100.
+    expect(tradeInStates([-100, -100, 300], [180, 120, 100], [[234, 207, 126], [90, 120, 150], [120, 115, 120]])).toEqual({ cost: 0, worth: [3600, 1800, 8400] });
+    expect(tradeInStates([1, 1], [40, 60], [[50, 30], [70, 50]])).toEqual({ cost: 100, worth: [120, 80] });
   });
   it('surprises move the return, forecasts do not', () => {
     expect(returnAfterSurprises(12, [1.5, -0.8], [2, 1])).toBe(14.2);

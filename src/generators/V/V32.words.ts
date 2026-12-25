@@ -139,14 +139,14 @@ const ADVICE: Scene[] = [
     why: 'A return above the line is a bargain. As the price rises, the same future cash gives a lower return.',
   },
   {
-    stem: 'The board of a pension trust expects the market to fall soon and wants less market risk. Its shares are good ones that it would like to keep. Which step fits best?',
+    stem: 'The board of a pension trust expects the market to fall soon and wants less market risk. It has no loan, may not deal in futures, and wants to keep the mixture of its shares as it is. Which step fits best?',
     correct: 'Sell a part of every share, buy treasury bills, and so lower beta',
     wrong: [
       err('Sell the shares with the lowest betas, as they protect the least', 'Turned the meaning of beta round.', 'The shares with low betas fall the least. Selling them raises the beta.', true),
       err('Buy more kinds of shares, as a wider spread removes market risk', 'Took spreading for a cure of market risk.', 'It removes own risk only.'),
       err('Borrow money and buy more shares, as a loan spreads the loss', 'Chose the step for a rising market.', 'A loan raises the beta of the own money.'),
     ],
-    why: 'Treasury bills have a beta of nil. The mixture of shares stays the same, with less money in it. A hedge with index futures would be another way.',
+    why: 'Treasury bills have a beta of nil. The mixture of shares stays the same, with less money in it. A board that may deal in futures could sell futures on the index in place of shares.',
   },
   {
     stem: 'Two analysts give the same share a beta of 0.9 and 1.4. Both worked without a slip. One used weekly returns of two years and an index of 50 shares, the other monthly returns of five years and an index of 500. What follows?',
