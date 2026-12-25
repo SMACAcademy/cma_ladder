@@ -649,6 +649,8 @@ const adjusted = computedTextTemplate({
     const yearly = Math.round((outlay + cost - saved * ad + target) / ae / 1000) * 1000;
     const base = yearly * ae - outlay;
     const answer = Math.round(base - cost + saved * ad);
+    // Half a rupee would be rounded differently in the step and in the total.
+    if (Math.abs(((saved * ad) % 1) - 0.5) < 1e-6) return null;
     const byShare = Math.round((shares * issue) / 100);
     const errors = signedErrors(rng, answer, [
       err(Math.round(base + saved * ad), 'Left out the cost of issuing the shares.', 'It is paid only because of the project, so it comes off.', true),
