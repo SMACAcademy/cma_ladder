@@ -1,4 +1,4 @@
-/** V21 templates on the price of a bond (c2): half-yearly coupons, zero coupons, coupons that step up, a perpetual bond, and the coupon for a wanted price. */
+/** V21 templates on the price of a bond (c2): half-yearly coupons, zero coupons, coupons that step up, a perpetual bond, repayment in two parts, and the coupon for a wanted price. */
 import { annuityFactor, pvFactor } from '@/engine/finance/investment';
 import { bondPrice } from '@/engine/investment/bonds';
 import type { Template } from '../api';
@@ -204,7 +204,7 @@ const couponFor = figureTemplate({
         ...(red === FACE ? [err(((r / 100) * price) / 10, 'Took the yield on the price as the coupon.', 'The gain or loss on repayment is a part of the yield.')] : [err(coupon(price, FACE), 'Took the repayment at face value.', `The company pays back ${rupees(red)}.`)]),
         err(coupon(FACE, red), 'Set the price at face value.', `The company wants to receive ${rupees(price)}.`),
         err((r / 100) * price / 10 - (red - price) / n / 10, 'Took off a yearly share of the gain without discounting.', 'The gain comes in one sum at the end, so it has to be discounted.'),
-        err(coupon(2 * FACE - price, red), 'Turned a discount into a premium, or the other way round.', `The price is ${rupees(price)}.`),
+        err(coupon(2 * FACE - price, red), price < FACE ? 'Added the discount to face value.' : 'Took the premium off face value.', `The price is ${rupees(price)}.`),
       ], 3),
     };
   },
@@ -218,4 +218,49 @@ const couponFor = figureTemplate({
   },
 });
 
-export const priceTemplates: Template[] = [halfYearly, zero, stepUp, perpetual, couponFor].map((t) => twoMarks(t as Template));
+const twoParts = figureTemplate({
+  id: 'V21.price-of-a-bond-repaid-in-two-parts',
+  conceptId: 'c2',
+  difficulty: 'medium',
+  format: RUPEES,
+  build(rng) {
+    const n = rng.int(4, 8);
+    const r = rng.int(8, 13);
+    const c = r + rng.pick([-4, -3, -2, 2, 3]);
+    const [half, full] = [FACE / 2, c * 10];
+    const [a, an] = [annuityFactor(r, n - 1, 3), annuityFactor(r, n, 3)];
+    const [p, pn] = [pvFactor(r, n - 1, 3), pvFactor(r, n, 3)];
+    const last = half + full / 2;
+    const answer = near(full * a + half * p + last * pn);
+    return {
+      text: `A bond of ${pickIssuer(rng)} has a face value of ${rupees(FACE)} and a coupon rate of ${c}%. Half of the face value is repaid at the end of year ${n - 1}, the other half at the end of year ${n}. What is the bond worth to a buyer who wants ${r}% a year?`,
+      tables: [factorTable([r], [n - 1, n], [n - 1, n])],
+      conventions: [YEARLY, 'The coupon rate applies to the part of the face value that is still owed during the year.', USE_FACTORS, 'Round the answer to the nearest rupee.'],
+      hints: [`How much is still owed during year ${n}, and which coupon does it bring?`],
+      working: [
+        { title: `Coupons of years 1 to ${n - 1}`, text: `${rupees(full)} × ${three(a)} = ${paise(full * a)}` },
+        { title: `First half, end of year ${n - 1}`, text: `${rupees(half)} × ${three(p)} = ${paise(half * p)}` },
+        { title: `Second half and last coupon, end of year ${n}`, text: `(${rupees(half)} + ${rupees(half)} × ${c}%) × ${three(pn)} = ${rupees(last)} × ${three(pn)} = ${paise(last * pn)}` },
+        { title: 'Price', text: rupees(answer) },
+      ],
+      explanation: `After year ${n - 1} only ${rupees(half)} is still owed, so the last coupon is half of the others. A bond that is repaid in parts is priced like any other: write down each payment with its date, and discount it from there.`,
+      answer,
+      errors: keyed(rng, [
+        err(near(full * an + half * p + half * pn), 'Paid the last coupon on the whole face value.', `During year ${n} only ${rupees(half)} is still owed.`),
+        err(near(full * an + FACE * pn), `Repaid the whole bond at the end of year ${n}.`, `Half of it comes back a year earlier, and the last coupon shrinks.`),
+        err(near(full * a + FACE * p), `Repaid the whole bond at the end of year ${n - 1}.`, `Half of it is repaid a year later, with one more coupon.`),
+        err(near(full * a + half * p + half * pn), 'Left out the last coupon.', `The half that is still owed earns ${c}% in year ${n}.`),
+        err(near(full * a + last * pn), 'Left out the first repayment.', `${rupees(half)} is paid at the end of year ${n - 1}.`),
+      ], 3),
+    };
+  },
+  check(q) {
+    const [c = NaN, r = NaN] = percents(q);
+    const n = grab(q, /other half at the end of year (\d+)/);
+    // The first half is a bond of its own that ends a year earlier.
+    const part = (m: number) => 5 * c * printedFactor(q, r, `each of ${m}`) + 500 * printedFactor(q, r, `after ${m}`);
+    return near(part(n - 1) + 5 * c * (printedFactor(q, r, `each of ${n - 1}`) + printedFactor(q, r, `after ${n}`)) + 500 * printedFactor(q, r, `after ${n}`));
+  },
+});
+
+export const priceTemplates: Template[] = [halfYearly, zero, stepUp, perpetual, twoParts, couponFor].map((t) => twoMarks(t as Template));

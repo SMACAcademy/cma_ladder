@@ -85,7 +85,7 @@ const PRICES: Fact[] = [
 ];
 
 const YIELDS: Fact[] = [
-  fact('The yield to maturity is the rate at which all promised payments of a bond are worth its price.', 'The yield to maturity is the coupon rate that a new bond of the same life would carry at any price.', 'It is the internal rate of return of a buyer who holds the bond to the end.'),
+  fact('The yield to maturity is the rate at which all promised payments of a bond are worth its price.', 'The yield to maturity is the yearly coupon of a bond in per cent of its price.', 'It is the internal rate of return of a buyer who holds the bond to the end.'),
   fact('A buyer earns the yield to maturity over the whole life only if the coupons can be placed at the same rate.', 'A buyer earns the yield to maturity over the whole life whatever the coupons earn.', 'A part of the final wealth is interest on coupons.'),
   fact('For a bond bought below face value and repaid at it, the current yield lies between coupon rate and yield to maturity.', 'For a bond bought below face value and repaid at it, the current yield is above the yield to maturity.', 'The current yield counts the low price, but not the gain at the end.'),
   fact('The yield of a zero coupon bond needs no assumption on where coupons are placed.', 'The yield of a zero coupon bond is earned only if its coupons are placed at the same rate.', 'There are no coupons to place.'),
@@ -103,13 +103,16 @@ const BUILT: Fact[] = [
   fact('The clean price leaves out the interest that has built up since the last coupon.', 'The clean price takes in the interest that has built up since the last coupon.', 'The price with this interest is called dirty or full.'),
   fact('The buyer of a bond pays the dirty price.', 'The buyer of a bond pays the clean price and settles the interest with the issuer.', 'The buyer pays clean price and accrued interest to the seller.'),
   fact('When a coupon is paid, the dirty price drops by about the coupon.', 'When a coupon is paid, the clean price drops by about the coupon.', 'The clean price never held the interest, so it has no reason to jump.'),
-  fact('Just after a coupon has been paid, clean and dirty price are the same.', 'Just before a coupon is paid, clean and dirty price are the same.', 'On the day after the coupon no interest has built up yet.'),
+  fact('Just after a coupon has been paid, clean and dirty price are the same.', 'Just before a coupon is paid, clean and dirty price are the same.', 'The gap between the two prices is the interest built up. It is nil right after a coupon and largest just before one.'),
   fact('Accrued interest is worked out on the face value.', 'Accrued interest is worked out on the price paid for the bond.', 'It is a part of the coupon, and the coupon rate applies to the face value.'),
   fact('Accrued interest may differ with the way in which days are counted.', 'Accrued interest is the same whatever way of counting days is used.', 'Months of 30 days and actual days give different shares of the coupon.'),
   fact('The present value of all payments still to come is the dirty price.', 'The present value of all payments still to come is the clean price.', 'The next coupon is among these payments in full, though a part of it was earned by the seller.'),
   fact('Accrued interest is largest shortly before the next coupon.', 'Accrued interest is largest shortly after a coupon.', 'It grows with each day since the last coupon.'),
   fact('Quoting clean prices makes bonds with different coupon dates easier to compare.', 'Quoting clean prices hides differences between the yields of bonds.', 'The rise and drop of the interest around each coupon is taken out.'),
   fact('The seller of a bond keeps, through the price, the interest for the days of holding it.', 'The seller of a bond loses the interest for the days since the last coupon.', 'The next coupon goes to the buyer, who pays the earned part of it in advance.'),
+  fact('A clean price below face value does not rule out a dirty price above it.', 'If the clean price is below face value, the dirty price must be below it too.', 'With a clean price of ₹ 990 and ₹ 30 of interest built up, the buyer pays ₹ 1,020.'),
+  fact('At a steady yield, the dirty price of a bond climbs between two coupon dates.', 'At a steady yield, the dirty price of a bond stays the same between two coupon dates.', 'With each day, all payments still to come are a day nearer.'),
+  fact('A bond without coupons has no accrued interest to add to its price.', 'The buyer of a bond without coupons pays accrued interest on top of its price.', 'Accrued interest is an earned part of the next coupon. Here the gain of each day is in the price itself.'),
 ];
 
 const ADVICE: Scene[] = [

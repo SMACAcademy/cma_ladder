@@ -25,7 +25,7 @@ const redeemed = (q: McqQuestion) => { const m = /repaid at ₹ ([\d,]+\d)/.exec
 
 describe('V21 Bond prices and yields: templates', () => {
   templateSuite(templates, {
-    atLeast: 26,
+    atLeast: 29,
     concepts: ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8'],
     figures: {
       'V21.price-with-half-yearly-coupons': (q) => {
@@ -45,6 +45,17 @@ describe('V21 Bond prices and yields: templates', () => {
         const answer = c1 * 10 * ann(r, a) + c2 * 10 * (ann(r, m) - ann(r, a)) + redeemed(q) * pv(r, m);
         // Year by year with exact factors it comes out within a few rupees.
         const exact = Array.from({ length: m }, (_, i) => ((i < a ? c1 : c2) * 10 + (i === m - 1 ? redeemed(q) : 0)) / (1 + r / 100) ** (i + 1)).reduce((x, y) => x + y, 0);
+        expect(Math.abs(answer - exact)).toBeLessThan(1.5);
+        return round(answer);
+      },
+      'V21.price-of-a-bond-repaid-in-two-parts': (q) => {
+        factorsHold(q);
+        const [c, r] = pc(q) as [number, number];
+        const m = cap(q, /other half at the end of year (\d+)/);
+        // What is owed at the start of each year brings the coupon of that year.
+        const flows = Array.from({ length: m }, (_, i) => ((i === m - 1 ? 500 : 1000) * c) / 100 + (i >= m - 2 ? 500 : 0));
+        const exact = flows.reduce((x, y, i) => x + y / (1 + r / 100) ** (i + 1), 0);
+        const answer = c * 10 * ann(r, m - 1) + 500 * pv(r, m - 1) + (500 + c * 5) * pv(r, m);
         expect(Math.abs(answer - exact)).toBeLessThan(1.5);
         return round(answer);
       },
@@ -164,6 +175,11 @@ describe('V21 Bond prices and yields: templates', () => {
     },
   });
   intermediateChecks(templates, pack);
+
+  it('the bank on clean and dirty prices holds at least twelve pairs of statements', () => {
+    const seen = new Set(Array.from({ length: 400 }, (_, i) => build(templates, 'V21.tf-clean-and-dirty-price', i + 1).prompt.text));
+    expect(seen.size).toBeGreaterThanOrEqual(24);
+  });
 
   it('verdicts go both ways', () => {
     const kinds: Record<string, (q: McqQuestion) => string> = {

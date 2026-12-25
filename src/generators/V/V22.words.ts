@@ -44,7 +44,7 @@ const BEND: Fact[] = [
   fact('If the move of the yield doubles, the part of the price change from convexity becomes four times as large.', 'If the move of the yield doubles, the part of the price change from convexity doubles as well.', 'The move enters as a square.'),
   fact('Long bonds have far more convexity than short ones with the same coupon rate.', 'Long bonds have far less convexity than short ones with the same coupon rate.', 'The weight of a payment grows almost with the square of its time.'),
   fact('Buyers may accept a slightly lower yield for a bond with more convexity.', 'Buyers ask for a higher yield if a bond has more convexity.', 'It does better after a large move in either direction, and this has a price.'),
-  fact('Modified duration is the slope of the price curve at the yield of today, in per cent of the price.', 'Modified duration is the bend of the price curve at the yield of today, in per cent of the price.', 'The bend is measured by convexity.'),
+  fact('Modified duration is the slope of the price curve at the yield of today, in per cent of the price.', 'Modified duration is the bend of the price curve at the yield of today, in per cent of the price.', 'Convexity measures the bend. Modified duration tells how steep the curve is.'),
   fact('Duration changes when the yield moves, so a match of durations has to be checked again.', 'Duration stays the same when the yield moves, so a match of durations lasts to the end.', 'The slope of a curve is different at each point.'),
 ];
 

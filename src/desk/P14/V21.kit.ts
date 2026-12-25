@@ -11,8 +11,9 @@ export const points = (rate: number): number => roundTo(rate * 100, 0);
 /** '8.25%, or **825** basis points', for 8.2517. */
 export const inPoints = (rate: number): string => `${toDecimals(points(rate) / 100, 2)}%, or **${num(points(rate))}** basis points`;
 export const pc = (rate: number, dp = 2): string => `${toDecimals(rate, dp)}%`;
+/** The box takes whole basis points, so the label shows how a rate is typed. */
 export const rateCheck = (id: string, label: string, rate: number, look: string, fromOwn?: Checkpoint['fromOwn'], tolerance = 2): Checkpoint =>
-  plainCheck(id, `${label}, in basis points`, points(rate), look, fromOwn, tolerance);
+  plainCheck(id, `${label}, in basis points (1.25% is 125)`, points(rate), look, fromOwn, tolerance);
 export const paise = (x: number): string => formatRupees(x, { paise: true });
 export const cents = (x: number): number => roundTo(x, 2);
 

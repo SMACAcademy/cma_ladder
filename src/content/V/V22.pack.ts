@@ -180,6 +180,7 @@ const cards = [
   card('c2', 'Price change by duration', '− modified duration × move of the yield.', '3.2 × 0.5 points = 1.6%, the other way.', 'Forgetting that price and yield move in opposite ways.'),
   card('c2', 'Effective duration', '(price at lower yield − price at higher yield) ÷ (2 × price × move). It works for bonds that may be called.', '(825 − 767) ÷ (2 × 796 × 0.005) = 7.3.', 'Forgetting the 2.'),
   card('c3', 'Convexity', 'Sum of t(t + 1) × present value ÷ (price × (1 + yield)²).', 'Weights 2, 6, 12, 20 for years 1 to 4.', 'Using t² as the weight.'),
+  card('c3', 'From half-years to years', 'Worked out with half-years as periods, a duration is divided by 2 and a convexity by 4.', '7.0 and 60 in half-years: 3.5 years and 15.', 'Dividing the convexity by 2 only. It is measured in years squared.'),
   card('c3', 'Change with convexity', '− modified duration × move + ½ × convexity × move².', '−12% + 1% = −11%.', 'Taking the second part off when the yield falls.'),
   card('c3', 'Negative convexity', 'A callable bond at low yields: its price is held near the call price, so it gains less than it would lose.', 'Call price of ₹ 1,030.', 'Expecting convexity to help every holder.'),
   card('c4', 'What shortens a duration', 'Higher coupon, higher yield, repayment in parts, a coupon that floats.', '12% coupon against 5%, same life.', 'Judging by the life alone.'),

@@ -56,6 +56,15 @@ describe('V22 topic pack', () => {
     expect(end(0.09)).toBeGreaterThanOrEqual(end(0.08));
   });
 
+  it('half-yearly figures become yearly ones by 2 and by 4', () => {
+    const price = (y: number) => Array.from({ length: 8 }, (_, i) => (40 + (i === 7 ? 1000 : 0)) / (1 + y / 2) ** (i + 1)).reduce((a, b) => a + b, 0);
+    const v = Array.from({ length: 8 }, (_, i) => (40 + (i === 7 ? 1000 : 0)) / 1.05 ** (i + 1));
+    const weigh = (w: (t: number) => number) => v.reduce((s, x, i) => s + x * w(i + 1), 0) / price(0.1);
+    const h = 0.0005;
+    expect((price(0.1 - h) - price(0.1 + h)) / (2 * h * price(0.1))).toBeCloseTo(weigh((t) => t) / 1.05 / 2, 3);
+    expect((price(0.1 - h) + price(0.1 + h) - 2 * price(0.1)) / (h * h * price(0.1))).toBeCloseTo(weigh((t) => t * (t + 1)) / 1.05 ** 2 / 4, 2);
+  });
+
   it('the drawings have no clashes', () => {
     const drawings = pack.lesson.flatMap((b) => (b.type === 'diagram' ? [b.svg] : []));
     expect(drawings.length).toBe(2);

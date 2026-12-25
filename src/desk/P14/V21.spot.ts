@@ -39,7 +39,7 @@ function build(rng: Rng): DeskSheet | null {
       rateCheck('f2', 'One-year rate for year 2', f2, 'How does a sum grow between the end of year 1 and the end of year 2? Divide two prices.'),
       rateCheck('f3', 'One-year rate for year 3', f3, 'The same with the prices for two and three years.'),
       amount('worth', 'Worth of the bonds today', worth, 'Three payments, each at the price of its own year.', undefined, 0.00002),
-      amount('later', 'Worth of the bonds in one year', later, 'The worth of today grows for one year, and then a coupon leaves it.', (own) => ((own.worth ?? 0) * 1000) / p[0] - coupon, 0.00003),
+      amount('later', 'Worth of the bonds in one year', later, 'The worth of today grows for one year, and then a coupon leaves it.', (own) => ((own.worth ?? 0) * 1000) / p[0] - coupon, 0.00015),
       amount('fixed', 'Sum after two years with the two-year paper', fixed, 'How many papers does the money buy?', undefined, 0.00002),
       amount('gap', 'Difference between the two ways after two years', Math.abs(rolled - fixed), 'Grow the money for one year at the price of today, then at the expected rate.', (own) => Math.abs(rolled - (own.fixed ?? 0)), 0.005),
     ],

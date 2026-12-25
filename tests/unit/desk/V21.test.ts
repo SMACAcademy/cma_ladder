@@ -39,6 +39,13 @@ describe('worked by hand from the printed figures', () => {
     expect(trap).toBeGreaterThan(20);
   });
 
+  it('every box for a rate shows how to type it', () => {
+    for (const u of [unit(1), unit(2), unit(3)]) sweep(u, (s) => s.checkpoints.filter((c) => c.label.includes('basis points')).forEach((c) => {
+      expect(c.label).toContain('(1.25% is 125)');
+      expect(c.value).not.toBe(125);
+    }));
+  });
+
   it('three prices: spot rates rebuild every figure, and both ways of lending win at times', () => {
     const [ways, prices, shapes] = [new Set<boolean>(), new Set<boolean>(), new Set<boolean>()];
     sweep(unit(2), (s) => {
@@ -52,6 +59,9 @@ describe('worked by hand from the printed figures', () => {
       const worth = pay / (1 + spot[0]) + pay / (1 + spot[1]) ** 2 + (face + pay) / (1 + spot[2]) ** 3;
       expect(Math.abs(worth - c.worth!)).toBeLessThan(1);
       expect(Math.abs(c.worth! * (1 + spot[0]) - pay - c.later!)).toBeLessThan(1.5);
+      // A learner who discounts at the rounded rates of (a) is right too.
+      const byForwards = pay / (1 + c.f2! / 10_000) + (face + pay) / ((1 + c.f2! / 10_000) * (1 + c.f3! / 10_000));
+      expect(Math.abs(byForwards - c.later!)).toBeLessThanOrEqual(s.checkpoints.find((x) => x.id === 'later')!.tolerance);
       expect(Math.abs(money * (1 + spot[1]) ** 2 - c.fixed!)).toBeLessThan(1);
       const rolled = money * (1 + spot[0]) * (1 + guess / 100);
       expect(Math.abs(Math.abs(rolled - c.fixed!) - c.gap!)).toBeLessThan(1.5);

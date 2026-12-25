@@ -57,7 +57,7 @@ function build(rng: Rng): DeskSheet | null {
   const modFrom = (own: Record<string, number>) => roundTo((own.dur ?? 0) / 100 / step1, 2);
   const checkpoints: Checkpoint[] = [
     amount('worth', 'Worth of all bonds today', worth, 'Add up the present values of one bond first.'),
-    plainCheck('dur', 'Duration of the bonds, in hundredths of a year', near(dur * 100), 'Weigh each year by its present value, and divide by the price.', undefined, 2),
+    plainCheck('dur', 'Duration of the bonds, in hundredths of a year (1.25 years is 125)', near(dur * 100), 'Weigh each year by its present value, and divide by the price.', undefined, 2),
     amount('line', `${up ? 'Loss' : 'Gain'} on all bonds, by duration alone`, Math.abs(line), 'The modified duration, not the Macaulay duration, goes with a move of two points.', (own) => ((own.worth ?? 0) * modFrom(own) * 2) / 100, 0.006),
     amount('both', `${up ? 'Loss' : 'Gain'} on all bonds, by duration and convexity`, Math.abs(both), 'The bend works for the holder in both directions.', (own) => (own.line ?? 0) + ((up ? -1 : 1) * (own.worth ?? 0) * cx * 0.0002), 0.006),
     amount('truth', `${up ? 'Loss' : 'Gain'} on all bonds, from the factors at ${other}%`, Math.abs(truth), 'Work out the price anew.', undefined, 0.002),
