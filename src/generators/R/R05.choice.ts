@@ -30,9 +30,9 @@ const best = computedTextTemplate({
     const key = topPay !== right ? topPay : res.indexOf(order[1] as number);
     const who = pickPerson(rng);
     return {
-      text: `${intro(pickShare(rng), b)} ${who} expects the share to cost ${rs(e)} at expiry and compares four strategies, each bought once:\n${four.map((m) => `- ${NAME[m]}, ${where(m)}`).join('\n')}\n\nWhich one has the best result per share if the forecast is right?`,
+      text: `${intro(pickShare(rng), b)} ${who} expects the share to cost ${rs(e)} at expiry and compares four strategies, each set up once:\n${four.map((m) => `- ${NAME[m]}, ${where(m)}`).join('\n')}\n\nWhich one has the best result per share if the forecast is right?`,
       tables: [quotes(b)],
-      conventions: [STRIP, BOARD_NOTE],
+      conventions: [...(four.some((m) => m === 'strip' || m === 'strap') ? [STRIP] : []), ...(four.includes('strangle') ? ['The strangle has the put at the lower price and the call at the higher one.'] : []), ...(four.includes('butterfly') ? ['The butterfly is bought: one call each at the two outer prices is bought, two calls at the middle price are written.'] : []), BOARD_NOTE],
       hints: ['Find for each strategy the pay-off at this price and its net premium.'],
       working: four.map((m, i) => {
         const net = netPremium(legsOf(m, b));

@@ -16,7 +16,7 @@ const EVENTS: readonly Event[] = [
 interface Part { ask: string; title: string; points: readonly [string, string][] }
 const SECOND: readonly Part[] = [
   {
-    ask: '(b) A client wants to value an American put on a share that pays a large dividend. Give three reasons why the basic Black-Scholes formula does not fit, or how to deal with each. (3 marks)', title: '(b) Where the basic formula does not fit',
+    ask: '(b) A client wants to value an American put on a share that pays a large dividend. Name three points in which the basic Black-Scholes formula does not fit, and say what to do about each. (3 marks)', title: '(b) Where the basic formula does not fit',
     points: [
       ['Early use', 'The formula knows only the last day. An American put can be worth more if it is used earlier. A tree can test this at every point.'],
       ['Dividend', 'The basic formula assumes none. The present value of the dividend has to be taken off the share price, in the logarithm and in the last line.'],

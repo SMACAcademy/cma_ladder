@@ -4,7 +4,7 @@ import type { McqQuestion } from '@/content/types';
 import { templates } from '@/generators/R/R06';
 import { build, cap, templateSuite } from './C01.suite';
 import { intermediateChecks } from './C22.kit';
-import { am, isCall } from './R04.kit';
+import { am, isCall, lakhs } from './R04.kit';
 
 const pos = (x: number) => Math.max(0, x);
 interface M { u: number; d: number; g: number }
@@ -86,6 +86,23 @@ describe('R06 parity and trees: templates', () => {
       'R06.option-over-two-periods': (q) => { const [s, k] = am(q) as [number, number]; return back(s, moves(q), 2, pay(q, k)); },
       'R06.american-put-over-two-periods': (q) => { const [s, k] = am(q) as [number, number]; return back(s, moves(q), 2, put(k), true); },
       'R06.what-the-right-to-early-use-is-worth': (q) => { const [s, k] = am(q) as [number, number]; return back(s, moves(q), 2, put(k), true) - back(s, moves(q), 2, put(k)); },
+      'R06.option-from-two-prices-and-a-yearly-rate': (q) => {
+        const [s, hi, lo, k] = am(q) as [number, number, number, number];
+        const t = /In six months/.test(q.prompt.text) ? 0.5 : 0.25;
+        const r = cap(q, /risk-free rate is (\d+)% a year/) / 100;
+        const simple = /simple interest/.test(q.prompt.text);
+        const g = simple ? 1 + r * t : cap(q, /grows to ₹ (1\.\d+) in/);
+        if (!simple) expect(g).toBeCloseTo(Math.exp(r * t), 4);
+        expect(lo < s * g && s * g < hi).toBe(true);
+        return copy(s, { u: hi / s, d: lo / s, g }, pos(pay(q, k)(hi)), pos(pay(q, k)(lo))).v;
+      },
+      'R06.calls-that-cover-a-holding-for-one-move': (q) => {
+        const [, hi, lo, k] = am(q) as [number, number, number, number];
+        const held = cap(q, /holds ([\d,]+) shares/);
+        const n = (held * (hi - lo)) / (pos(hi - k) - pos(lo - k));
+        expect(held * hi - n * pos(hi - k)).toBeCloseTo(held * lo - n * pos(lo - k), 6);
+        return `${lakhs(n)} calls`;
+      },
       'R06.use-the-put-now-or-keep-it': (q) => {
         const [s, k] = am(q) as [number, number];
         const keep = back(s, moves(q), 1, put(k));

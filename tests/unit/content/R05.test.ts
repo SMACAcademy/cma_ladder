@@ -106,6 +106,15 @@ describe('R05 option strategies: templates', () => {
     expect(Math.min(seen.buying, seen.selling)).toBeGreaterThan(60);
   });
 
+  it('the choice of four describes every name on which books differ or that has free legs', () => {
+    for (let seed = 1; seed <= 300; seed++) {
+      const q = build<McqQuestion>(templates, 'R05.best-of-four-at-a-forecast-price', seed);
+      const names = q.options.map((o) => o.text).join(' ');
+      const said = q.conventions.join(' ');
+      for (const name of ['strangle', 'butterfly', 'strip', 'strap']) if (new RegExp(name, 'i').test(names)) expect(said).toMatch(new RegExp(name, 'i'));
+    }
+  });
+
   it('the quotes leave no sure gain in a butterfly or in a spread', () => {
     for (let seed = 1; seed <= 300; seed++) {
       const q = build<McqQuestion>(templates, 'R05.result-of-a-butterfly', seed);

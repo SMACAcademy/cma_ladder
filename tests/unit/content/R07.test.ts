@@ -123,6 +123,20 @@ describe('R07 Black-Scholes and the Greeks: templates', () => {
   });
   intermediateChecks(templates, pack);
 
+  it('a learner with a finer table still finds the printed answer nearest to the exact value', () => {
+    for (const id of ['R07.call-with-the-table', 'R07.call-on-a-share-with-a-dividend', 'R07.put-between-the-rows']) {
+      for (let seed = 1; seed <= 200; seed++) {
+        const q = build<McqQuestion>(templates, id, seed);
+        const m = market(q);
+        const sd = m.v * Math.sqrt(m.years);
+        const d1 = (Math.log(m.base / m.k) + (m.r + (m.v * m.v) / 2) * m.years) / sd;
+        const exact = (isCall(q) ? call : put)(m.base, m.k * Math.exp(-m.r * m.years), left(d1), left(d1 - sd));
+        const near = q.options.map((o) => ({ id: o.id, off: Math.abs(Number(o.text.replace(/[₹ ,]/g, '')) - exact) })).sort((a, b) => a.off - b.off);
+        expect(near[0]!.id).toBe(q.answer);
+      }
+    }
+  });
+
   it('a hedged writer loses and a hedged holder gains, and both sides occur', () => {
     const seen = new Set<string>();
     for (let seed = 1; seed <= 200; seed++) {

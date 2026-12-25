@@ -59,7 +59,7 @@ function build(rng: Rng): DeskSheet {
       { text: ['**(a) The four sentences**', ...four.map((c, i) => `${i + 1}. **${c.name}.** ${c.reply}`)].join('\n') },
       { text: [`**${second.title}**`, ...second.points.map(([a, b], i) => `${i + 1}. **${a}.** ${b}`)].join('\n') },
     ],
-    guide: [...four.map((c, i) => step(1, `Sentence ${i + 1} put right: ${c.name.charAt(0).toLowerCase()}${c.name.slice(1).replace('European and american', 'European and American')}`)), ...second.points.map(([a]) => step(1, `Part (b): ${a.charAt(0).toLowerCase()}${a.slice(1)}`))],
+    guide: [...four.map((c, i) => step(1, `Sentence ${i + 1} put right: ${c.name.startsWith('European') ? c.name : `${c.name.charAt(0).toLowerCase()}${c.name.slice(1)}`}`)), ...second.points.map(([a]) => step(1, `Part (b): ${a.charAt(0).toLowerCase()}${a.slice(1)}`))],
     watch: [
       'Name the error first, then give the reason. A bare “wrong” earns little.',
       'Ask of each sentence: is it about the buyer or about the writer?',

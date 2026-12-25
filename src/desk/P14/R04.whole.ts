@@ -17,6 +17,8 @@ function build(rng: Rng): DeskSheet | null {
   const [kp, kc] = [s - rng.pick([10, 20, 30]), s + rng.pick([20, 30, 40])];
   const p = rng.int(Math.round(s * 0.016), Math.round(s * 0.035));
   const c = rng.int(Math.round(s * 0.016), Math.round(s * 0.035));
+  // Shares, a bought put and a written call together must not lose for certain once 2% of interest is counted, nor gain for certain.
+  if ((s + p - c) * 1.02 > kc || s + p - c < kp) return null;
   const ends = [s - 120, s - 60, s, s + 60, s + 120];
   const guarded = [share(s), bought('put', kp, p)];
   const covered = [share(s), written('call', kc, c)];

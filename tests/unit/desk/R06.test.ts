@@ -20,6 +20,25 @@ describe('worked by hand from the printed figures', () => {
     expect(seen.size).toBe(2);
   });
 
+  it('off parity: once the dividend is known, no pair leaves a gain above the costs, unless the answer says so', () => {
+    const seen = new Set<boolean>();
+    sweep(unit(1), (s) => {
+      const text = s.prompt.text;
+      const n = (re: RegExp) => Number(re.exec(text)![1]!.replace(/,/g, ''));
+      const factor = new Map([...text.matchAll(/₹ 1 due in (\d+) months? is worth ₹ (0\.\d+)/g)].map((m) => [Number(m[1]), Number(m[2])]));
+      const [spot, cost, d, paidIn, fd] = [n(/costs ₹ ([\d,]+)\. The table/), n(/come to ₹ ([\d.]+) a share/), n(/dividend of ₹ (\d+) in/), n(/dividend of ₹ \d+ in (\d+) month/), n(/due then is worth ₹ (0\.\d+)/)];
+      const go = /better than before/.test(s.answer[4]!.text);
+      seen.add(go);
+      const gaps = s.prompt.tables![0]!.rows.map((r) => {
+        const [k, m, c, p] = r.map((x) => Number(/[\d,.]+/.exec(x)![0].replace(/,/g, ''))) as [number, number, number, number];
+        return Math.abs(c + k * factor.get(m)! - p - (spot - (paidIn < m ? d * fd : 0)));
+      });
+      expect(gaps.filter((x) => x > cost).length).toBe(go ? 1 : 0);
+      expect(s.answer[4]!.text).toMatch(/The other pair is not touched/);
+    });
+    expect(seen.size).toBe(2);
+  });
+
   it('an option that nobody trades: calls and puts occur, and the columns add up', () => {
     const seen = new Set<boolean>();
     sweep(unit(2), (s) => {

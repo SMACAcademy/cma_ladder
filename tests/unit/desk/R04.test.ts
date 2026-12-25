@@ -32,4 +32,30 @@ describe('worked by hand from the printed figures', () => {
       expect(values(s).floor!).toBeLessThanOrEqual(need);
     });
   });
+
+  it('four quotes: only option A is out of line, the other three fit one another', () => {
+    sweep(unit(1), (s) => {
+      const t = s.prompt.text;
+      const n = (x: string) => Number(x.replace(/,/g, ''));
+      const [spot, growth] = [n(/costs ₹ ([\d,]+)\./.exec(t)![1]!), Number(/becomes ₹ (1\.\d+) in/.exec(t)![1]!)];
+      const [, b, c, d] = s.prompt.tables![0]!.rows.map((r) => ({ k: n(r[2]!), p: n(r[3]!) }));
+      // The calls that parity adds to the two puts, by exercise price: they fall, and by less than the money saved.
+      const calls = [b!, ...[c!, d!].map((o) => ({ k: o.k, p: o.p + spot - o.k / growth }))].sort((x, y) => x.k - y.k);
+      for (let i = 1; i < calls.length; i++) {
+        const fall = calls[i - 1]!.p - calls[i]!.p;
+        expect(fall).toBeGreaterThan(-1);
+        expect(fall).toBeLessThan((calls[i]!.k - calls[i - 1]!.k) / growth + 1);
+      }
+    });
+  });
+
+  it('a holding: shares, puts and written calls together are no sure gain and no sure loss', () => {
+    sweep(unit(3), (s) => {
+      const t = s.prompt.text;
+      const n = (re: RegExp) => Number(re.exec(t)![1]!.replace(/,/g, ''));
+      const cost = n(/share costs ₹ ([\d,]+) today/) + n(/puts with an exercise price of ₹ [\d,]+ at a premium of ₹ ([\d,]+)\./) - n(/calls with an exercise price of ₹ [\d,]+ at a premium of ₹ ([\d,]+)\./);
+      expect(cost).toBeGreaterThanOrEqual(n(/puts with an exercise price of ₹ ([\d,]+)/));
+      expect(cost).toBeLessThan(n(/calls with an exercise price of ₹ ([\d,]+)/));
+    });
+  });
 });

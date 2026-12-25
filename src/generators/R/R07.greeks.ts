@@ -14,7 +14,7 @@ const market = (rng: Rng) => {
   return { spot, strike: spot + rng.pick([-30, -20, -10, 0, 10, 20, 30]), years: rng.pick([0.25, 0.5]), ratePct: rng.pick([6, 7, 8]), volatilityPct: rng.pick([25, 30, 35]) };
 };
 const LOTS = [100, 200, 250, 400, 500] as const;
-const OPTIONS: OptionFormat = { dp: 0, text: (n) => `${nos(n)} contracts`, roundingNote: 'Numbers of contracts are rounded to whole contracts.' };
+const OPTIONS: OptionFormat = { dp: 0, text: (n) => `${nos(n)} ${n === 1 ? 'contract' : 'contracts'}`, roundingNote: 'Numbers of contracts are rounded to whole contracts.' };
 const signedDelta = (x: number) => s2(x);
 
 const cover = computedTextTemplate({
@@ -115,7 +115,7 @@ const hedged = resultTemplate({
     if (Math.abs(answer) < 150 || !Number.isInteger(answer)) return null;
     const n = tidy(delta * all);
     return {
-      text: `${pickPerson(rng)} has ${written ? 'written' : 'bought'} ${nos(all)} calls on the share of ${pickShare(rng)}, each for one share, and has covered them by ${written ? 'buying' : 'selling short'} shares according to the delta of ${s2(delta)}. The share costs ${rs(m.spot)} and the call ${p2(c0)}. Overnight the firm publishes its results. The next morning the share costs ${rs(m.spot + step)} and the call ${p2(c1)}. What is the result of the whole position?`,
+      text: `${pickPerson(rng)} has ${written ? 'written' : 'bought'} ${nos(all)} calls on the share of ${pickShare(rng)}, each for one share, and has covered them by ${written ? 'buying shares' : 'selling shares short'} according to the delta of ${s2(delta)}. The share costs ${rs(m.spot)} and the call ${p2(c0)}. Overnight the firm publishes its results. The next morning the share costs ${rs(m.spot + step)} and the call ${p2(c1)}. What is the result of the whole position?`,
       conventions: ['Ignore interest and dealing costs. The shares have not been adjusted in between.'],
       hints: ['Work out the shares and the calls one after the other, each with its sign.'],
       working: [

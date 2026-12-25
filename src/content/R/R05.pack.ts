@@ -88,7 +88,7 @@ const lesson: LessonBlock[] = [
       '- Pay-off of each option at the share price asked for. A written option counts with a minus sign.',
       '- Result = all pay-offs − net premium.',
       '',
-      '**Bought or written?** A strategy that only buys options can lose the premiums and no more, but this is all the money. A strategy that writes an option without cover can lose without limit. Look for the uncovered call first.',
+      '**Bought or written?** A strategy that only buys options can lose the premiums and no more, but this is all the money. A strategy that writes a **call** without cover can lose without limit. A put written without cover can cost its exercise price less the premium. Look for the uncovered call first.',
     ].join('\n'),
   },
   {

@@ -20,6 +20,10 @@ describe('worked by hand from the printed figures', () => {
     });
   });
 
+  it('the news may come from any firm, whatever it makes', () => {
+    sweep(unit(1), (s) => expect(s.prompt.text).not.toMatch(/patent|trial|drug|medicine|\bmine\b/i));
+  });
+
   it('a forgotten dividend: value with the dividend < quote < value without it', () => {
     sweep(unit(2), (s) => {
       const t = s.prompt.text;

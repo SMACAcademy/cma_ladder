@@ -60,7 +60,7 @@ const EVENTS: Item<Broken>[] = [
   item('The share may not be sold short on the exchange at present.', 'costs', 'jumps', 'The copy of a put needs a short sale.'),
   item('Gains from trading are taxed, and losses cannot be set off at once.', 'costs', 'dividend', 'The model knows no taxes.'),
   item('The put on the board may be used on any trading day.', 'european', 'costs', 'The formula has no place for early use, which can pay for a put.'),
-  item('A holder uses the call in the third month, on the day before the share goes ex dividend.', 'european', 'steady', 'This is possible with an American option only.'),
+  item('A holder uses a six-month put after two months, as the share has lost nearly all its value.', 'european', 'steady', 'This is possible with an American option only.'),
   item('The firm hands ₹ 14 a share to its owners two months before the option ends.', 'dividend', 'jumps', 'The present value of this sum has to be taken off the share price first.'),
   item('An index fund pays out 2% a year, spread over all months.', 'dividend', 'steady', 'The formula has to be changed: a factor for the yield joins the price of the fund.'),
 ];

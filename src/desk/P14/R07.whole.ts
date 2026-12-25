@@ -10,7 +10,7 @@ import { agrees, inr, num, step, unitsFor } from './kit';
 import { amount, grab, p2, patient, pickPerson, pickShare, plainNumber, rowsIn } from './R04.kit';
 
 const two = (x: number): string => p2(x).replace('₹ ', '');
-const NEWS = ['The firm will publish the result of a large trial in two months', 'A court will rule on the main patent of the firm before the options end', 'The regulator will decide on a merger of the firm before the options end'] as const;
+const NEWS = ['The firm will publish its results of the year before the options end', 'A court will rule on a large claim against the firm before the options end', 'The regulator will decide on a merger of the firm before the options end'] as const;
 
 function build(rng: Rng): DeskSheet | null {
   const t = pickTerms(rng, [-40, -20, 20, 40]);

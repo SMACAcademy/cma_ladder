@@ -141,8 +141,9 @@ const shortCall = figureTemplate({
     const [who, lot, n] = [pickPerson(rng), pickLot(rng), rng.int(2, 6)];
     const sold = pickSpot(rng, 300, 900);
     const k = sold + rng.step(10, 60, 10);
-    const c = rng.int(5, 26);
-    const other = Math.max(3, c - rng.int(1, 4));
+    const c = rng.int(8, 26);
+    // The put is in the money: it costs its inner value and a little less time value than the call.
+    const other = k - sold + c - rng.int(2, 6);
     const total = n * lot;
     const each = k - sold + c;
     if (each === 2 * c) return null;
@@ -160,7 +161,7 @@ const shortCall = figureTemplate({
       errors: keyed(rng, [
         err(c * total, 'Took the premium for the whole loss.', `The share may rise from ${rs(sold)} to ${rs(k)} before the call helps.`),
         err((k - sold) * total, 'Left out the premium.', 'It is paid in every case.'),
-        err((k - sold + other) * total, 'Bought the put.', 'A put gives a right to sell. The shares have to be bought back.'),
+        err((k - sold + other) * total, 'Paid for the put.', 'A put gives a right to sell. The shares have to be bought back.'),
         err((k - sold - c) * total, 'Took the premium off the loss.', 'The buyer of a call pays the premium.'),
         err((each + other) * total, 'Paid for both options.', 'Only the right one of the two is bought.'),
         err((k - sold + 2 * c) * total, 'Counted the premium twice.', 'It is paid once.'),

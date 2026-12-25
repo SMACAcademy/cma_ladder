@@ -145,7 +145,7 @@ const mostTime = computedTextTemplate({
     if (qs.filter((x) => x.premium === (qs[dear] as Quote).premium).length > 1) return null;
     const part = (i: number) => { const x = qs[i] as Quote; return `Premium ${x.premium}, inner value ${innerValue(x.kind, s, x.strike)}, time value ${tv[i] as number}.`; };
     return {
-      text: `One share of ${pickShare(rng)} costs ${rs(s)} today. Which of these options has the most time value?`,
+      text: `One share of ${pickShare(rng)} costs ${rs(s)} today. The options in the table end on different days. Which of them has the most time value?`,
       tables: [quoteTable(qs, true)],
       hints: ['Take the inner value off each premium. It is nil for an option out of the money.'],
       working: qs.map((_, i) => ({ title: `Option ${NAMES[i as 0]}`, text: part(i) })),

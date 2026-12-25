@@ -48,7 +48,7 @@ const RIGHTS: Fact[] = [
   fact('The buyer of an option may let it lapse.', 'The buyer of an option must use it on the last day.', 'The buyer has a right and no duty.'),
   fact('The writer of an option keeps the premium even if the option is used.', 'The writer of an option pays the premium back if the option is used.', 'The premium is the price of the promise itself.'),
   fact('A forward contract binds both parties, an option only its writer.', 'An option binds both parties, just as a forward contract does.', 'Only the buyer of an option can walk away.'),
-  fact('The buyer of a put wants the share to fall.', 'The buyer of a put wants the share to rise.', 'A right to sell at a fixed price is worth more when the market price is low.'),
+  fact('A put becomes worth more to its holder when the share falls.', 'A put becomes worth more to its holder when the share rises.', 'A right to sell at a fixed price is worth more when the market price is low.'),
   fact('An American option may be used on any day up to expiry.', 'An American option may be used on the last day only.', 'The name tells when a right can be used, and not where it is traded.'),
   fact('With an option traded on an exchange, the premium is set by the market.', 'With an option traded on an exchange, the premium is fixed by the exchange.', 'The exchange lays down the exercise prices, the expiry dates and the contract size. Buyers and sellers settle the premium.'),
   fact('The gain of the buyer of an option is the loss of its writer.', 'Buyer and writer of an option can both gain at expiry.', 'The premium and the pay-off pass from one to the other, so both results add to nil.'),

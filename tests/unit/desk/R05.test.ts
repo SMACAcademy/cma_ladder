@@ -20,6 +20,10 @@ describe('worked by hand from the printed figures', () => {
     expect(seen.size).toBe(2);
   });
 
+  it('the news may come from any firm, whatever it makes', () => {
+    sweep(unit(1), (s) => expect(s.prompt.text).not.toMatch(/patent|trial|drug|medicine|\bmine\b/i));
+  });
+
   it('a small rise: gain and loss of a spread add up to the distance of the prices', () => {
     sweep(unit(2), (s) => {
       const c = values(s);

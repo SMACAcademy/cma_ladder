@@ -1,5 +1,6 @@
 /** R04.d1: four quotes on one share. Inner value, time value, and a call that costs less than its lower limit. */
 import type { Rng } from '@/generators/rng';
+import { modelValue } from '@/engine/markets/optionModels';
 import { innerValue, type OptionKind } from '@/engine/markets/optionPayoff';
 import type { DeskSheet } from '../types';
 import { agrees, inr, num, step, unitsFor } from './kit';
@@ -19,11 +20,14 @@ function build(rng: Rng): DeskSheet | null {
   const cheap = Math.floor(low) - rng.int(4, 9);
   // Between the inner value and the lower limit the slip is hard to see.
   if (cheap < s - deep + 1) return null;
+  // B, C and D come from one volatility, so that A alone is out of line.
+  const [years, vol] = [months / 12, rng.int(26, 40)];
+  const fair = (kind: OptionKind, strike: number) => Math.round(modelValue(kind, { spot: s, strike, years, ratePct: (100 * Math.log(g)) / years, volatilityPct: vol }));
   const quotes: Quote[] = [
     { name: 'A', kind: 'call', strike: deep, premium: cheap },
-    { name: 'B', kind: 'call', strike: s + 20, premium: rng.int(12, 28) },
-    { name: 'C', kind: 'put', strike: s + 40, premium: 40 + rng.int(6, 16) },
-    { name: 'D', kind: 'put', strike: s - 20, premium: rng.int(8, 20) },
+    { name: 'B', kind: 'call', strike: s + 20, premium: fair('call', s + 20) },
+    { name: 'C', kind: 'put', strike: s + 40, premium: fair('put', s + 40) },
+    { name: 'D', kind: 'put', strike: s - 20, premium: fair('put', s - 20) },
   ];
   const c = quotes[2] as Quote;
   const lent = (s - cheap) * lot;
@@ -35,6 +39,7 @@ function build(rng: Rng): DeskSheet | null {
   const limit = near(low * lot);
   const timeC = c.premium - 40;
   const parts = quotes.map((q) => ({ ...q, inner: innerValue(q.kind, s, q.strike) }));
+  if (timeC < 5) return null;
   if (new Set([limit, lent, least, more, timeC * lot]).size < 5 || least < 200) return null;
   return {
     prompt: {

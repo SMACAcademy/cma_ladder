@@ -7,7 +7,8 @@ import { agrees, clean, inr, num, step, unitsFor } from './kit';
 import { amount, cell, grab, money, near, patient, pickPerson, pickShare, plainNumber, rowsIn, way } from './R04.kit';
 
 const THREE: readonly Mix[] = ['straddle', 'strip', 'strap'];
-const NEWS = ['a court will decide on the main patent of the firm', 'the regulator will rule on the price of its main product', 'a bidder for the firm will close the deal or walk away', 'the firm will publish the result of its largest trial', 'the state will name the winner of a contract that the firm badly needs'] as const;
+// Each piece of news fits any listed firm that may be drawn: an airline as well as a maker of paint.
+const NEWS = ['a court will rule on a large claim against the firm', 'the lenders will accept or refuse a plan to rescue the firm', 'a bidder for the firm will close the deal or walk away', 'the state will name the winner of a contract that the firm badly needs'] as const;
 const CASES = 'Share prices';
 
 function build(rng: Rng): DeskSheet | null {

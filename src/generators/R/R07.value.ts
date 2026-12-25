@@ -10,6 +10,15 @@ import { LEFT_NOTE, LINE, NO_DIVIDEND, TWO, clean, clear, d1Steps, factorText, f
 const LAST = 'Use the figures as given and round only the last one.';
 const call = (t: Terms, n1: number, n2: number) => callFromAreas(t.base, t.strike, t.factor, n1, n2);
 const put = (t: Terms, n1: number, n2: number) => putFromAreas(t.base, t.strike, t.factor, n1, n2);
+/**
+ * Distractors that a learner with a finer table cannot mistake for the answer: that figure lies near the exact value, and
+ * the printed answer has to stay the nearest one. Null if the short way of the table is too far off.
+ */
+const apart = (t: Terms, answer: number): ((x: number) => boolean) | null => {
+  const exact = modelValue('call', { spot: t.base, strike: t.strike, years: t.years, ratePct: t.ratePct, volatilityPct: t.vol });
+  const off = Math.abs(answer - exact);
+  return off > 2 ? null : (x) => Math.abs(x - exact) > 2 * off + 0.5 && Math.abs(x - answer) > 0.5;
+};
 const money = (x: number) => p2(x).replace('₹ ', '');
 
 const fromAreas = figureTemplate({
@@ -103,7 +112,8 @@ const wholeCall = figureTemplate({
     const [z1, z2] = [r2(t.d1), r2(t.d2)];
     const [n1, n2] = [n4(z1), n4(z2)];
     const answer = call(t, n1, n2);
-    if (answer < 10) return null;
+    const far = apart(t, answer);
+    if (answer < 10 || far === null) return null;
     const pv = t.strike * t.factor;
     return {
       text: `One share of ${pickShare(rng)} costs ${rs(t.spot)}. ${optionText('call', t)} ${ratesText(t)} Given: ${lnText(t)}${rootText(t)}. ${factorText(t)}. What is the call worth?`,
@@ -122,7 +132,7 @@ const wholeCall = figureTemplate({
         ...(z1 < 0 ? [err(t.spot * (1 - n1) - pv * (1 - n2), 'Forgot the minus signs of d1 and d2.', 'For a d below nil the area is below one half.')] : z2 < 0 ? [err(t.spot * n1 - pv * (1 - n2), 'Forgot the minus sign of d2.', 'For a d below nil the area is below one half.')] : []),
         err(Math.max(0, t.spot - pv), 'Left out the areas.', 'This is only the lower limit of the call.'),
         err(t.spot * n1 - (t.strike / t.factor) * n2, 'Divided by the factor.', 'A sum due later is worth less today.'),
-      ].filter((e) => e.value > 1 && Math.abs(e.value - answer) > 0.4)), 3),
+      ].filter((e) => e.value > 1 && far(e.value))), 3),
     };
   }, 80),
   check(q) {
@@ -275,7 +285,8 @@ const sumCall = figureTemplate({
     const [n1, n2] = [n4(r2(t.d1)), n4(r2(t.d2))];
     const answer = call(t, n1, n2);
     const pv = t.strike * t.factor;
-    if (answer < 10) return null;
+    const far = apart(t, answer);
+    if (answer < 10 || far === null) return null;
     return {
       text: `One share of ${pickShare(rng)} costs ${rs(t.spot)} and will pay a dividend of ${rs(d)} in ${m} months. ₹ 1 due then is worth ₹ ${f4(fd)} today. ${optionText('call', t)} ${ratesText(t)} ${factorText(t)}. Given: ${lnText(t, nosText(base))}${rootText(t)}. What is the call worth?`,
       tables: [twoRows(t.d1, t.d2)],
@@ -290,7 +301,7 @@ const sumCall = figureTemplate({
         err(put(t, n1, n2), 'Valued the put.', 'The put uses 1 − N(d1) and 1 − N(d2).'),
         err((t.spot + d * fd) * n1 - pv * n2, 'Added the dividend.', 'It leaves the firm before the call can be used.'),
         err(answer - d * fd * (1 - n1), 'Took the dividend off the call instead of the share.', 'The share price is lowered before the formula is used.'),
-      ].filter((e) => e.value > 1 && Math.abs(e.value - answer) > 0.4), 5),
+      ].filter((e) => e.value > 1 && far(e.value)), 3),
     };
   }, 80),
   check(q) {

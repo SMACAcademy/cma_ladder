@@ -107,6 +107,13 @@ describe('R04 options: templates', () => {
   });
   intermediateChecks(templates, pack);
 
+  it('the short seller: the put on offer costs at least its inner value', () => {
+    for (let seed = 1; seed <= 300; seed++) {
+      const [sold, x, , p] = am(build<McqQuestion>(templates, 'R04.largest-loss-of-a-short-seller-with-a-call', seed)) as [number, number, number, number];
+      expect(p).toBeGreaterThanOrEqual(x - sold);
+    }
+  });
+
   it('results at expiry fall into all three zones: lapses, used at a loss, used at a gain', () => {
     const seen = { lapse: 0, part: 0, gain: 0 };
     for (let seed = 1; seed <= 300; seed++) {
