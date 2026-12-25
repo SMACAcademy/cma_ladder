@@ -53,7 +53,7 @@ const checks: WrittenQuestion[] = [
     explanation: 'Something around 11%, and perhaps as little as 2%. Even this is the past, and no promise.',
     choices: [
       ['18%, as it is the latest figure', 'Trusted a single period.', 'It starts on the best possible day, which nobody knows in advance.', 'key'],
-      ['Between 11% and 18%', 'Took the average for the lowest value.', 'Periods below the average are just as likely as those above it.'],
+      ['Between 11% and 18%', 'Took the average for the lowest value.', 'Many of the periods lay below the average of 11%.'],
       ['At least 11%', 'Took the average for a promise.', 'Many of the periods brought less, one of them only 2%.'],
       'A figure around 11%, with 2% as a real possibility',
     ],
@@ -122,7 +122,7 @@ const lesson: LessonBlock[] = [
       '',
       '**What is each security worth?** (SEBI, in force from 1 April 2026)',
       '- **Traded share:** last closing price on the principal exchange. If it was not traded there today, another exchange. If nowhere, the last price of an earlier day, as long as it is **not more than 30 calendar days** old.',
-      '- **No trade for 30 calendar days, or thinly traded:** a fair value found in good faith: **(net worth per share + earnings per share × a quarter of the industry’s P/E) ÷ 2, less 10%**. Older sums speak of 60 days.',
+      '- **No trade for 30 calendar days, or thinly traded:** a fair value found in good faith: **(net worth per share + earnings per share × a quarter of the industry’s P/E) ÷ 2, less 10%**. Net worth is taken without the revaluation reserve and after losses carried forward. Older sums speak of 60 days.',
       '- **Bonds and money market papers:** the average of the prices given by valuation agencies, and not cost plus interest.',
       '',
       '**Two views of one fund**',

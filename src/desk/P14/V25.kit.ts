@@ -9,6 +9,8 @@ export const unitsOf = (n: number): string => {
   const [a = '0', b = ''] = toDecimals(n, 3).split('.');
   return `${Number(a).toLocaleString('en-IN')}${b === '000' ? '' : `.${b}`}`;
 };
+/** '1 point', '4 points': the size of a whole number of points, without its sign. */
+export const wholePoints = (n: number): string => `${Math.abs(n)} ${Math.abs(n) === 1 ? 'point' : 'points'}`;
 /** '−2.40%' or '2.40%' */
 export const signedRate = (x: number, dp = 2): string => `${roundTo(x, dp) < 0 ? '−' : ''}${toDecimals(Math.abs(x), dp)}%`;
 /** The cell of a printed table beside a label, with its sign. */

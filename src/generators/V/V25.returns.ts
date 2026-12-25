@@ -71,6 +71,7 @@ const daysHeld = figures({
     const answer = days;
     if (Math.abs(ret) < 0.8 || Math.abs(rate) > 40 || Math.abs((ret * 365) / rate - days) > 0.2 || end === start || Math.abs(units * (end - start)) < 0.003 * invested || Math.abs(Math.abs(end / start - 1) * 100 - Math.abs(ret)) < 0.1 * Math.abs(ret) || Math.abs(days - 182.5) < 15) return null;
     const without = (units * (end - start)) / invested * 100;
+    const twice = ret + (payout / invested) * 100;
     const size = Math.abs(rate);
     return {
       text: `${pickHolder(rng)} put ${rupees(invested)} into ${pickFund(rng)} at a NAV of ${paise(start)} and has lost the note with the date. ${rupees(payout)} have been paid out since. The NAV is now ${paise(end)}. A statement says that the effective yield so far is ${rate < 0 ? 'a loss of ' : ''}${p2(size)} a year. For how many days have the units been held?`,
@@ -84,11 +85,11 @@ const daysHeld = figures({
       explanation: 'The yearly yield is the result so far, stretched to a year. So the time follows from the two rates.',
       answer,
       errors: keyed(rng, [
-        err((Math.abs(without) * 365) / size, 'Left the payout out.', 'The yield counts what was paid out as well.'),
+        ...(without * ret > 0 ? [err((Math.abs(without) * 365) / size, 'Left the payout out.', 'The yield counts what was paid out as well.')] : []),
         err(365 - days, 'Gave the days that are missing in the year.', 'The question asks for the time that has passed.'),
         err((Math.abs(ret) * 360) / size, 'Took a year of 360 days.', 'The statement is based on 365 days.'),
         err((((Math.abs(gain) / (units * end)) * 100) * 365) / size, 'Took the result on the worth of today.', 'A return is reckoned on the money put in.'),
-        err(((Math.abs(unitReturn(start, end, 0)) + Math.abs(payout / invested) * 200) * 365) / size, 'Counted the payout twice.', 'It is received once.'),
+        ...(twice * ret > 0 ? [err((Math.abs(twice) * 365) / size, 'Counted the payout twice.', 'It is received once.')] : []),
         err((size * 365) / 100, 'Took the yearly yield as a part of the year.', 'The time is the result so far divided by the yearly yield.'),
       ], 2),
     };
@@ -287,7 +288,7 @@ const bonus = figures({
       answer: roundTo(two * nav, 0),
       errors: keyed(rng, [
         err(units * (1 + a / b + c / d) * nav, 'Took both bonuses on the units of the first day.', 'The second bonus is also given on the units of the first one.'),
-        err(units * (1 + a / b) * (1 + c / (c + d)) * nav, 'Read the second ratio as parts of a whole.', `For every ${d} units held, ${c} come on top.`),
+        err(units * (1 + a / b) * (1 + c / (c + d)) * nav, 'Read the second ratio as parts of a whole.', `For every ${d} units held, ${c} ${c === 1 ? 'comes' : 'come'} on top.`),
         err(one * nav, 'Left out the second bonus.', 'The number of units has grown twice.'),
         err(units * nav, 'Counted the units of the first day only.', 'Bonus units belong to the holding.'),
         err(((one * (a + b)) / b) * nav, 'Used the first ratio for both bonuses.', `The second one is ${c}:${d}.`),
@@ -580,8 +581,8 @@ const byMoney = figures({
       answer: r,
       errors: keyed(rng, [
         err(time, 'Gave the time weighted return.', 'It treats both years alike. Here each rupee counts for the time it was invested.'),
-        err(simple, 'Divided the gain by all the money and by two years.', 'The money of the second payment was at work for one year only.'),
-        err((Math.sqrt(end / (first + later)) - 1) * 100, 'Treated all the money as paid in on the first day.', 'The second payment came a year later.'),
+        err(simple, 'Divided the gain by all the money and by two years.', later > 0 ? 'The money of the second payment was at work for one year only.' : 'The money that was taken out had been at work for one year.'),
+        err((Math.sqrt(end / (first + later)) - 1) * 100, later > 0 ? 'Treated all the money as paid in on the first day.' : 'Took the withdrawal off the money of the first day.', later > 0 ? 'The second payment came a year later.' : 'This money left after a year. Until then it was at work.'),
         err((end / (mid + later) - 1) * 100, 'Gave the return of the second year.', 'Both years count.'),
         err(g1, 'Gave the return of the first year.', 'Both years count.'),
       ], 2),

@@ -21,6 +21,7 @@ describe('V35 Measures of portfolio performance: templates', () => {
     concepts: ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8'],
     figures: {
       'V35.sharpe-ratio-of-a-year-from-the-nav': (q) => { const [a, b, d, f, s] = text(q) as N5; return (((b + d) / a) * 100 - 100 - f) / s; },
+      'V35.sharpe-ratio-from-beta-and-own-variance': (q) => { const t = q.prompt.text; const [beta, , own, m, sm, f] = text(q) as [...N5, number]; const a = Number(/alpha of (−?[\d.]+)%/.exec(t)![1]!.replace('−', '-')); const r = f + a + beta * (m - f); expect(r).toBeGreaterThan(f); return (r - f) / Math.sqrt((beta * sm) ** 2 + own); },
       'V35.sharpe-ratio-from-five-years': (q) => (mean(col(q, 1)) - text(q)[0]!) / sd(col(q, 1)),
       'V35.alpha-of-a-fund-over-a-year': (q) => { const [r, b, m, f] = text(q) as N5; return signed(q, r - f - b * (m - f)); },
       'V35.treynor-ratio-with-beta-from-a-correlation': (q) => { const [r, s, m, c, f] = text(q) as N5; return (r - f) / ((c * s) / m); },
@@ -40,7 +41,7 @@ describe('V35 Measures of portfolio performance: templates', () => {
       'V35.return-asked-for-a-narrow-spread': (q) => { const [, s, b, m, sm, f] = text(q) as [...N5, number]; return (s / sm - b) * (m - f); },
       'V35.net-gain-from-the-choice-of-shares': (q) => { const [r, s, , m, sm, f] = text(q) as [...N5, number]; return signed(q, r - f - (s / sm) * (m - f)); },
       'V35.gain-on-the-average-money-at-work': (q) => { const [a, k, p, e] = text(q) as N5; const f = q.prompt.text.includes('took out') ? -p : p; return ((e - a - f) / (a + (f * (12 - k)) / 12)) * 100; },
-      'V35.lead-of-the-manager-when-money-moves': (q) => { const v = text(q); const [a, m, f, e] = v as N5; return signed(q, ((m / a) * (e / (m + f)) - 1) * 100 - (v.at(-1)! - 100)); },
+      'V35.lead-of-the-manager-when-money-moves': (q) => { const v = text(q); const [a, m, f, e] = v as N5; const flow = q.prompt.text.includes('took out') ? -f : f; return signed(q, ((m / a) * (e / (m + flow)) - 1) * 100 - (v.at(-1)! - 100)); },
     },
   });
   financeChecks(templates, pack);

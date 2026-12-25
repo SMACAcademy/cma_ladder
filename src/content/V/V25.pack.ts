@@ -83,7 +83,7 @@ const lesson: LessonBlock[] = [
       'Holders come and go every day. Each of them has to pay or get exactly what a unit is worth. So the scheme takes stock every evening.',
       '',
       '**NAV = (investments at market or fair value + cash + income due − debts − expenses due) ÷ number of units**',
-      '- **Income due:** interest for the days since the last coupon, and dividends declared but not yet paid.',
+      '- **Income due:** interest for the days since the last coupon, and dividends on shares that are already quoted without them (ex-dividend). The day on which the company announced the dividend does not count.',
       '- **Expenses due:** fees for the days that have passed, even if the bill comes later.',
       '- **Cost** of the investments plays no part.',
       '',
@@ -162,7 +162,7 @@ const lesson: LessonBlock[] = [
 const card = cardMaker(T);
 const cards = [
   card('c1', 'Net asset value (NAV)', '(Investments at market or fair value + cash + income due − debts − expenses due) ÷ units.', '1,125 lakh ÷ 45 lakh = ₹ 25.', 'Taking investments at cost.'),
-  card('c1', 'Income due in the NAV', 'Interest for the days since the last coupon and dividends declared count before they are paid.', '₹ 300 lakh at 8%, 73 days: ₹ 4.8 lakh.', 'Waiting for the day of payment.'),
+  card('c1', 'Income due in the NAV', 'Interest for the days since the last coupon, and dividends from the ex-dividend day on, count before they are paid.', '₹ 300 lakh at 8%, 73 days: ₹ 4.8 lakh.', 'Waiting for the day of payment.'),
   card('c1', 'High NAV, low NAV', 'The size of the NAV says nothing about how dear a scheme is.', '₹ 1 lakh buys 5,000 units at ₹ 20 or 500 at ₹ 200.', 'Buying the scheme with the lower NAV as if it were cheap.'),
   card('c2', 'What leaves the NAV as it is', 'Trades at market prices, units issued or redeemed at the right NAV, paying a booked debt.', '(1,125 + 125) ÷ (45 + 5) = ₹ 25.', 'Letting the NAV fall because there are more units.'),
   card('c2', 'Units at a wrong price', 'New NAV = (old units × true NAV + new units × price) ÷ all units.', '(45 × 25 + 5 × 22) ÷ 50 = ₹ 24.70.', 'Taking the plain average of the two prices.'),
@@ -188,13 +188,13 @@ const written: WrittenQuestion[] = [
   {
     conceptId: 'c1',
     difficulty: 'complex',
-    text: 'The accounts clerk of a scheme gives a NAV of ₹ 31.00 for 20 lakh units. The trustees find two mistakes. Bonds were taken at their cost of ₹ 150 lakh, though the market values them at ₹ 138 lakh. And a dividend of ₹ 4 lakh, declared and due, was left out. What is the right NAV?',
+    text: 'The accounts clerk of a scheme gives a NAV of ₹ 31.00 for 20 lakh units. The trustees find two mistakes. Bonds were taken at their cost of ₹ 150 lakh, though the market values them at ₹ 138 lakh. And a dividend of ₹ 4 lakh was left out. It is not paid yet, but the shares are already quoted without it. What is the right NAV?',
     hints: ['Start with the net assets of the clerk, and put each mistake right.'],
     working: '20 × 31 = 620. 620 − 12 + 4 = 612. 612 ÷ 20 = 30.60.',
     explanation: '₹ 30.60. The bonds lower the net assets by ₹ 12 lakh, and the dividend adds ₹ 4 lakh.',
     choices: [
       '₹ 30.60',
-      ['₹ 30.40', 'Put the bonds right and left the dividend out, as it has not been paid.', 'Once it is due, it belongs to the holders of today.', 'key'],
+      ['₹ 30.40', 'Put the bonds right and left the dividend out, as it has not been paid.', 'From the ex-dividend day on it belongs to the scheme, and so to the holders of today.', 'key'],
       ['₹ 31.20', 'Put the dividend right and left the bonds at cost.', 'Cost plays no part in the NAV.'],
       ['₹ 30.20', 'Took both corrections off.', 'The dividend is an asset that was missing, so it is added.'],
     ],

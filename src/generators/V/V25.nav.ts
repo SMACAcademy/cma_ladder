@@ -161,7 +161,7 @@ const aDay = figures({
     return {
       text: `In the morning ${pickFund(rng)} holds the shares in the table and cash of ₹ ${lakh(cash)} lakh. At noon it buys ${more} lakh more shares of Q at ₹ ${at(noon, 1)} and pays at once. During the day investors send ₹ ${fresh} lakh for new units, which they get at the NAV of the same evening. In the morning there are ${units} lakh units. What is the NAV of the evening?`,
       tables: [{ head: ['Share', 'Number (lakh)', 'Price in the morning (₹)', 'Price in the evening (₹)'], rows: [0, 1].map((i) => [at(['P', 'Q'], i), String(at(count, i)), String(at(open, i)), String(at(close, i))]) }],
-      conventions: ['The scheme has no debts. Leave out costs of dealing.'],
+      conventions: ['A purchase is booked on the day of the trade. The scheme has no debts. Leave out costs of dealing.'],
       hints: ['New units come in at the very NAV that is asked for. What does that do to it?', 'Value the shares held in the evening, those bought at noon included, at evening prices.'],
       working: [
         { title: 'Cash left', text: `${lakh(cash)} − ${more} × ${at(noon, 1)} = ₹ ${lakh(left)} lakh` },
@@ -241,7 +241,7 @@ const redeemed = figures({
     const answer = out * nav - (fresh * nav * load) / 100;
     if (!Number.isInteger(answer) || fresh < 0.45 * out || older === fresh) return null;
     return {
-      text: `${pickHolder(rng)} bought ${older} units of ${pickFund(rng)} two years ago and ${newer} units five months ago. Now ${out} units are redeemed at a NAV of ₹ ${nav}. The scheme takes an exit load of ${load}% on units held for less than one year. How much money comes in?`,
+      text: `${pickHolder(rng)} bought ${older} units of ${pickFund(rng)} two years ago and ${newer} units five months ago. Now ${out} units are redeemed at a NAV of ₹ ${nav}. The scheme takes an exit load of ${load}% of the NAV on units held for less than one year. How much money comes in?`,
       conventions: ['The units bought first are the first to be redeemed.', NO_TAX],
       hints: ['How many of the redeemed units come from the newer purchase?'],
       working: [

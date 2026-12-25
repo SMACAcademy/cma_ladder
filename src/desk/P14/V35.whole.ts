@@ -80,7 +80,7 @@ function build(rng: Rng): DeskSheet | null {
           `**(d) Advice**`,
           `**The family should take ${one}.** It owns nothing else, so it bears the whole risk. ${one} has the highest Sharpe ratio, and at the risk of the market it would have brought ${d2(at(m2, bs))}% against ${d1(market)}%.${parts.net < 0 ? ` ${two} has not even paid for its own risk: ${d2(-parts.net)} points were missing.` : ` ${two} left only ${d2(parts.net)} points after pay for all its risk.`}`,
           `**The trust should add ${two}.** Among four hundred firms its own risk is lost, and only beta counts. For each unit of beta it paid ${d2(at(t, bt))} points, against ${d2(premium)} for the market.`,
-          `**Why two answers?** ${two} has much own risk: its standard deviation is ${best.sd}%, and beta explains only ${d1(best.beta * sdM)} points of it. The Sharpe ratio counts this risk, the Treynor ratio does not.`,
+          `**Why two answers?** ${two} has much own risk: its standard deviation is ${best.sd}%, but its beta alone would give only ${d1(best.beta * sdM)}%. The rest of the variance is its own. The Sharpe ratio counts this risk, the Treynor ratio does not.`,
           '**Doubts:** ten years are short for a proof of skill, the managers may have changed, and it is not said whether the returns are after all costs and loads.',
         ].join('\n'),
       },

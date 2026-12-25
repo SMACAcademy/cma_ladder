@@ -5,7 +5,7 @@ import type { DeskSheet } from '../types';
 import { agrees, amount, grab, inr, near, patient, step, unitsFor } from './V25.kit';
 
 const HOLDERS = ['Yamini', 'Tashi', 'Rehana', 'Prakash', 'Leela', 'Edwin'] as const;
-const SHARES = [['Anmol Foods', 'Satluj Paints'], ['Neem Textiles', 'Mahanadi Pumps'], ['Kaner Cement', 'Teesta Medicines'], ['Shisham Paper', 'Beas Software'], ['Gulmohar Cars', 'Rapti Power'], ['Tamal Hotels', 'Subansiri Cables']] as const;
+const SHARES = [['Mahua Foods', 'Satluj Paints'], ['Neem Textiles', 'Mahanadi Pumps'], ['Kaner Cement', 'Teesta Medicines'], ['Shisham Paper', 'Beas Software'], ['Gulmohar Cars', 'Rapti Power'], ['Tamal Hotels', 'Subansiri Cables']] as const;
 const d1 = (x: number) => toDecimals(x, 1);
 const at = <X>(xs: readonly X[], i: number): X => xs[i] as X;
 

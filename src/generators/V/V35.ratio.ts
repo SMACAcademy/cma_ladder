@@ -99,6 +99,50 @@ const fromYears = figures({
   },
 });
 
+const fromParts = figures({
+  id: 'V35.sharpe-ratio-from-beta-and-own-variance',
+  conceptId: 'c1',
+  difficulty: 'complex',
+  format: RATIO,
+  build(rng) {
+    const { free, market, sdMarket } = markets(rng);
+    const beta = rng.pick([0.7, 0.75, 0.8, 0.9, 1.1, 1.2, 1.25, 1.3]);
+    const a = roundTo(rng.pick([-1, 1, 1]) * rng.int(4, 35) / 10, 1);
+    const own = rng.int(20, 160);
+    const extra = a + beta * (market - free);
+    const varMarket = beta * beta * sdMarket * sdMarket;
+    const sd = Math.sqrt(varMarket + own);
+    const answer = extra / sd;
+    if (extra < 2) return null;
+    return {
+      text: `${pickFund(rng)} has a beta of ${dec(beta)} and a Jensen’s alpha of ${signedPct(a, 1)}. The part of its variance that the market does not explain is ${own}, in squared per cent. The market made ${dec(market, 1)}% with a standard deviation of ${sdMarket}%, and the risk-free rate is ${dec(free, 1)}%. What is the Sharpe ratio of the fund?`,
+      conventions: ['Do not round before the last step.'],
+      hints: ['Extra return = alpha + beta × extra return of the market.', 'Total variance = beta² × variance of the market + own variance.'],
+      working: [
+        { title: 'Extra return', text: `${signedPct(a, 1).replace('%', '')} + ${dec(beta)} × (${dec(market, 1)} − ${dec(free, 1)}) = ${dec(extra)} points` },
+        { title: 'Standard deviation', text: `√(${dec(beta)}² × ${sdMarket}² + ${own}) = √${dec(varMarket + own)} = ${p2(sd)}` },
+        { title: 'Sharpe ratio', text: `${dec(extra)} ÷ ${dec(sd)} = ${dec(answer, 3)}` },
+      ],
+      explanation: `The Sharpe ratio of the market is ${dec((market - free) / sdMarket, 3)}. A fund with a positive alpha can still stand below it, as the own part of the variance is counted here.`,
+      answer,
+      errors: keyed(rng, [
+        err(extra / (beta * sdMarket), 'Counted the market part of the risk only.', 'The Sharpe ratio is set against total risk, so the own variance belongs to it.'),
+        err(extra / (beta * sdMarket + Math.sqrt(own)), 'Added two standard deviations.', 'The two parts add up as variances. The root is taken at the end.'),
+        err((extra + free) / sd, 'Left the risk-free rate in.', 'Only the return above it is pay for risk.'),
+        err((beta * (market - free)) / sd, 'Left alpha out.', 'It is a part of the return as well.'),
+        err(extra / Math.sqrt(beta * sdMarket * sdMarket + own), 'Did not square beta.', 'A standard deviation of beta × market gives a variance with beta².'),
+      ], 2),
+    };
+  },
+  check(q) {
+    const beta = grab(q, /beta of ([\d.]+\d)/);
+    const a = readSigned(/alpha of ([−\d.]+)%/.exec(q.prompt.text)?.[1]);
+    const own = grab(q, /explain is (\d+),/);
+    const [market, sdMarket, free] = percents(q).slice(-3) as [number, number, number];
+    return (free * (1 - beta) + beta * market + a - free) / Math.hypot(beta * sdMarket, Math.sqrt(own));
+  },
+});
+
 // ---------------------------------------------------------------- c2
 
 const alpha = signedFigures({
@@ -464,4 +508,4 @@ const sortinoOf = figures({
   },
 });
 
-export const ratioTemplates: Template[] = [oneYear, fromYears, alpha, treynorOf, added, hiddenBeta, mSq, mLead, mRupees, fallBelow, sortinoOf].map((t) => twoMarks(t as Template));
+export const ratioTemplates: Template[] = [oneYear, fromYears, fromParts, alpha, treynorOf, added, hiddenBeta, mSq, mLead, mRupees, fallBelow, sortinoOf].map((t) => twoMarks(t as Template));

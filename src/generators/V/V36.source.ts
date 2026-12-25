@@ -418,7 +418,7 @@ const style = signedFigures({
         { title: 'Return of the style', text: `${ws.map((x, i) => `${w(x)} × ${at(rs, i)}`).join(' + ')} = ${p2(mix)}` },
         { title: 'Choice of shares', text: `${dec(r, 1)} − ${dec(mix)} = ${signedPct(answer).replace('%', '')} points` },
       ],
-      explanation: `Against the index of all shares the fund stands at ${signedPct(r - index, 1).replace('%', '')} points. Of this, ${signedPct(mix - index).replace('%', '')} points belong to the style. Index funds bring them more cheaply.`,
+      explanation: `Against the index of all shares the fund stands at ${signedPct(r - index, 1).replace('%', '')} points. Of this, ${signedPct(mix - index).replace('%', '')} points belong to the style${mix > index ? '. Index funds bring them more cheaply' : ', whatever the manager picked'}.`,
       answer,
       errors: keyed(rng, [
         err(r - index, 'Compared with the index of all shares.', 'The fund has another style than this index.'),
@@ -459,7 +459,7 @@ const active = figures({
         { title: 'Differences', text: gaps.map((g) => signedPct(g, 0).replace('%', '')).join(', ') },
         { title: 'Active share', text: `half of ${sumOf(gaps.map(Math.abs))} = ${dec(answer, 1)}%` },
       ],
-      explanation: `${dec(100 - answer, 1)}% of the portfolio is a copy of the index. Reckoned share by share, the figure would be higher, since a group can hold other firms than the index.`,
+      explanation: `${dec(100 - answer, 1)}% of the portfolio is a copy of the index. Reckoned share by share, the figure can only be as high or higher, since a group may hold other firms than the index.`,
       answer,
       errors: keyed(rng, [
         err(2 * answer, 'Did not halve the sum.', 'Each point is then counted twice, once as too much and once as too little.'),

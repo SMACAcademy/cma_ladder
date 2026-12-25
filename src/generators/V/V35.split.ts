@@ -106,7 +106,7 @@ const proof = figures({
         { title: 'Root', text: `√years = 2 × ${dec(te, 1)} ÷ ${dec(lead, 1)} = ${dec((2 * te) / lead, 3)}` },
         { title: 'Years', text: `${dec((2 * te) / lead, 3)}² = ${dec(answer, 1)}` },
       ],
-      explanation: `The information ratio is ${dec(lead / te)}. Records of three or five years prove next to nothing: chance has too much room.`,
+      explanation: `The information ratio is ${dec(lead / te)}. A record of three or five years would not be enough: chance has too much room.`,
       answer,
       errors: keyed(rng, [
         err((2 * te) / lead, 'Forgot to square.', 'This is the root of the years.'),
@@ -310,7 +310,7 @@ const net = signedFigures({
         { title: 'Pay for total risk', text: `${f.sd} ÷ ${f.sdMarket} × ${dec(premium, 1)} = ${dec(s.market + s.spread)} points` },
         { title: 'Net gain', text: `${dec(f.r - f.free, 1)} − ${dec(s.market + s.spread)} = ${signedPct(s.net)}` },
       ],
-      explanation: `Alpha is ${signedPct(s.net + s.spread)}. ${s.net + s.spread > 0 && s.net < 0 ? 'It looks like skill, but it does not pay for the narrow spread.' : 'For a family with nothing else, the risk of the narrow spread has to be paid out of it.'}`,
+      explanation: `Alpha is ${signedPct(s.net + s.spread)}. ${s.net + s.spread > 0 && s.net < 0 ? 'It looks like skill, but it does not pay for the narrow spread.' : s.net > 0 ? 'It pays for the narrow spread, and something is left.' : 'So the fund did not even earn the pay for its market risk, and nothing at all for the narrow spread.'}`,
       answer: s.net,
       errors: keyed(rng, [
         err(s.net + s.spread, 'Stopped at alpha.', 'Alpha pays nothing for the risk that was not spread away, and this family bears it.'),
@@ -381,7 +381,9 @@ const managerLead = signedFigures({
     const start = rng.int(20, 80) * 10;
     const [g1, g2] = [rng.int(-14, 22), rng.int(-14, 22)];
     const mid = roundTo(start * (1 + g1 / 100), 1);
-    const flow = Math.round((start * rng.int(30, 120)) / 100 / 5) * 5;
+    const out = rng.bool(0.4);
+    const paid = Math.round((start * (out ? rng.int(20, 55) : rng.int(30, 120))) / 100 / 5) * 5;
+    const flow = out ? -paid : paid;
     const last = roundTo((mid + flow) * (1 + g2 / 100), 1);
     const i1 = roundTo(100 * (1 + (g1 + rng.int(-5, 5)) / 100), 1);
     const end = roundTo(i1 * (1 + (g2 + rng.int(-5, 5)) / 100), 1);
@@ -391,21 +393,21 @@ const managerLead = signedFigures({
     if (Math.abs(g1 - g2) < 6 || Math.abs(answer) < 0.5) return null;
     const half = averageMoneyReturn(start, flow, 6, last);
     return {
-      text: `A manager started a year with ₹ ${dec(start, 0)} crore of a pension trust. After six months the portfolio was worth ₹ ${dec(mid, 1)} crore, and on that day the trust paid in a further ₹ ${dec(flow, 0)} crore. At the end it was worth ₹ ${dec(last, 1)} crore. The index with dividends stood at 100.0, ${dec(i1, 1)} and ${dec(end, 1)} on the three days. By how much did the manager beat the index (+) or fall behind it (−)?`,
+      text: `A manager started a year with ₹ ${dec(start, 0)} crore of a pension trust. After six months the portfolio was worth ₹ ${dec(mid, 1)} crore, and on that day the trust ${out ? 'took out' : 'paid in a further'} ₹ ${dec(paid, 0)} crore. At the end it was worth ₹ ${dec(last, 1)} crore. The index with dividends stood at 100.0, ${dec(i1, 1)} and ${dec(end, 1)} on the three days. By how much did the manager beat the index (+) or fall behind it (−)?`,
       conventions: ['Judge the manager by the time weighted return of the year.'],
-      hints: ['Split the year on the day on which the money came. Then link the two halves.'],
+      hints: [`Split the year on the day on which the money ${out ? 'left' : 'came'}. Then link the two halves.`],
       working: [
-        { title: 'Two halves', text: `${dec(mid, 1)} ÷ ${dec(start, 0)} = ${dec(mid / start, 4)} and ${dec(last, 1)} ÷ (${dec(mid, 1)} + ${dec(flow, 0)}) = ${dec(last / (mid + flow), 4)}` },
+        { title: 'Two halves', text: `${dec(mid, 1)} ÷ ${dec(start, 0)} = ${dec(mid / start, 4)} and ${dec(last, 1)} ÷ (${dec(mid, 1)} ${out ? '−' : '+'} ${dec(paid, 0)}) = ${dec(last / (mid + flow), 4)}` },
         { title: 'Linked', text: `${dec(mid / start, 4)} × ${dec(last / (mid + flow), 4)} − 1 = ${signedPct(own)}` },
-        { title: 'Lead', text: `${signedPct(own)} − (${signedPct(end - 100, 1)}) = ${signedPct(answer)}` },
+        { title: 'Lead', text: `${signedPct(own)} − ${end < 100 ? `(${signedPct(end - 100, 1)})` : signedPct(end - 100, 1)} = ${signedPct(answer)}` },
       ],
-      explanation: `On the average money at work the trust earned ${signedPct(half)}. The gap to ${signedPct(own)} comes from the day on which the trust paid in, and not from the manager.`,
+      explanation: `On the average money at work the trust earned ${signedPct(half)}. The gap to ${signedPct(own)} comes from the day on which the trust ${out ? 'took money out' : 'paid in'}, and not from the manager.`,
       answer,
       errors: keyed(rng, [
-        err(half - (end - 100), 'Used the gain on the average money at work.', 'This figure depends on when the trust paid in. The manager did not decide that.'),
-        err(simple - (end - 100), 'Divided the gain by the money at the start.', 'More than this was at work in the second half.'),
+        err(half - (end - 100), 'Used the gain on the average money at work.', `This figure depends on when the trust ${out ? 'took money out' : 'paid in'}. The manager did not decide that.`),
+        err(simple - (end - 100), 'Divided the gain by the money at the start.', `${out ? 'Less' : 'More'} than this was at work in the second half.`),
         err((mid / start - 1) * 100 + (last / (mid + flow) - 1) * 100 - (end - 100), 'Added the two halves.', 'The second half works on the result of the first. Multiply the factors.'),
-        err(((last / start - 1) * 100) - (end - 100), 'Took the payment for a gain.', 'New money is no result of the manager.'),
+        err(((last / start - 1) * 100) - (end - 100), out ? 'Took the withdrawal for a loss.' : 'Took the payment for a gain.', out ? 'Money that the trust takes back is no result of the manager.' : 'New money is no result of the manager.'),
         err(-answer, 'Subtracted the wrong way round.', 'A plus means that the manager was ahead.'),
       ], 2),
     };
@@ -413,7 +415,8 @@ const managerLead = signedFigures({
   check(q) {
     const n = [...q.prompt.text.matchAll(/₹ ([\d.]+\d)/g)].map((m) => Number(m[1])) as [number, number, number, number];
     const end = grab(q, /and ([\d.]+) on the three days/);
-    return ((n[1] * n[3]) / (n[0] * (n[1] + n[2]))) * 100 - end;
+    const flow = q.prompt.text.includes('took out') ? -n[2] : n[2];
+    return ((n[1] * n[3]) / (n[0] * (n[1] + flow))) * 100 - end;
   },
 });
 

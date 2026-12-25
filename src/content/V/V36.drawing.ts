@@ -9,10 +9,10 @@ const sign = (x: number) => `${x < 0 ? '−' : '+'}${toDecimals(Math.abs(x), 2)}
 
 /** Steps from the benchmark to the portfolio. The bars start at `base`. */
 export function steps(from: number, moves: readonly (readonly [string, number])[], base: number): string {
-  const y = (v: number) => 214 - (v - base) * 42;
+  const y = (v: number) => 226 - (v - base) * 42;
   const x = (i: number) => 14 + i * 82;
   const bar = (i: number, a: number, b: number, fill: number) => `<rect x="${x(i)}" y="${toDecimals(y(Math.max(a, b)), 1)}" width="70" height="${toDecimals(Math.abs(y(a) - y(b)), 1)}" fill="currentColor" fill-opacity="${fill}" stroke="currentColor"/>`;
-  const name = (i: number, s: string) => t(x(i) + 35, 232, s, MIDDLE);
+  const name = (i: number, s: string) => t(x(i) + 35, 244, s, MIDDLE);
   let at = from;
   const mid = moves.map(([label, m], i) => {
     const old = at;
@@ -21,7 +21,7 @@ export function steps(from: number, moves: readonly (readonly [string, number])[
   });
   const last = moves.length + 1;
   return [
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${x(last) + 84} 244">`,
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${x(last) + 84} 256">`,
     bar(0, base, from, 0.12) + mid.join('') + bar(last, base, at, 0.12),
     line(8, y(base), x(last) + 76, y(base)),
     '<g fill="currentColor" font-size="12">',

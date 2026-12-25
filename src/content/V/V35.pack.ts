@@ -288,7 +288,7 @@ const ladder = [
 ];
 
 const glossary = [
-  { term: 'Extra return', definition: 'The return of a holding less the risk-free rate of the same time.' },
+  { term: 'Extra return', definition: 'The return of a holding less the risk-free rate of the same time, also called excess return. For the market it is the market premium.' },
   { term: 'Sharpe ratio', definition: 'The extra return divided by the standard deviation of the holding.' },
   { term: 'Treynor ratio', definition: 'The extra return divided by the beta of the holding.' },
   { term: 'Jensen’s alpha', definition: 'The return less the one that the capital asset pricing model asks for the beta of the holding.' },
