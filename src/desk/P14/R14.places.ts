@@ -21,7 +21,7 @@ function build(rng: Rng): DeskSheet | null {
   const fee = rng.int(10, 60) * 250;
   const gain = near(n * one);
   const net = gain - 2 * fee;
-  const smallest = near((2 * fee) / one / 100) * 100;
+  const smallest = near((2 * fee * n) / gain / 100) * 100;
   if (net < 8_000 || smallest < 5_000) return null;
   // The second place moves against the dealer before the second deal.
   const move = near((one + (2 * fee) / n + rng.int(2, 12) / 100) * 80) / 80;
@@ -41,8 +41,8 @@ function build(rng: Rng): DeskSheet | null {
     ],
     answer: [
       { text: `**(a) One form for both**\nBid: 100 ÷ ${r4(there.ask)} = **${r4(inRs.bid)}** ${typed(near(inRs.bid * 10_000))}\nAsk: 100 ÷ ${r4(there.bid)} = **${r4(inRs.ask)}** ${typed(near(inRs.ask * 10_000))}\nThe quotation of ${city} is about rupees. Who sells ${aOne(c)} there buys rupees, and the bank sells rupees at its **ask**. So the ask leads to the bid for the ${c.one}.` },
-      { text: `**(b) Buy cheap, sell dear**\nMumbai runs from ${r4(here.bid)} to ${r4(here.ask)}, ${city} from ${r4(inRs.bid)} to ${r4(inRs.ask)}. The dealer buys in **${buyHere ? 'Mumbai' : city}** at ${r4(buy)} and sells in **${buyHere ? city : 'Mumbai'}** at ${r4(sell)}.\n${plain(n)} × (${r4(sell)} − ${r4(buy)}) = ${inr(gain)}, less 2 × ${plain(fee)}: **${inr(net)}**.` },
-      { text: `**(c) The smallest sum**\n${plain(2 * fee)} ÷ ${r4(one)} = about **${fc(c, smallest)}**. Below it, the two charges are larger than the gain.` },
+      { text: `**(b) Buy cheap, sell dear**\nMumbai runs from ${r4(here.bid)} to ${r4(here.ask)}, ${city} from ${r4(inRs.bid)} to ${r4(inRs.ask)}. The dealer buys in **${buyHere ? 'Mumbai' : city}** at ${r4(buy)} and sells in **${buyHere ? city : 'Mumbai'}** at ${r4(sell)}.\n${plain(n)} × ${buyHere ? `(100 ÷ ${r4(there.ask)} − ${r4(here.ask)})` : `(${r4(here.bid)} − 100 ÷ ${r4(there.bid)})`} = ${inr(gain)}, less 2 × ${plain(fee)}: **${inr(net)}**.` },
+      { text: `**(c) The smallest sum**\n${plain(n)} × ${plain(2 * fee)} ÷ ${plain(gain)} = ${fc(c, near((2 * fee * n) / gain))}, about **${fc(c, smallest)}**. Below it, the two charges are larger than the gain.` },
       { text: `**(d) A few minutes later**\nThe sale brings ${r4(sell)} − ${r4(move)} = ${r4(sell - move)}, but the ${c.many} cost ${r4(buy)}.\n${plain(n)} × ${r4(move)} = ${inr(near(n * move))} less than in (b): a **loss of ${inr(-hurt)}**.\nThe lesson: **both deals must be fixed at the same moment**. Between them, the dealer is overbought and bears the risk of the rate. If the two calls cannot be made together, the dealer should count on a safety margin, or leave a small gap alone.` },
       { text: '**(e) Arbitrage and speculation**\nThe colleague is wrong as long as all rates are fixed at once. Then the gain is known before the first deal, and it does not matter what the rate does later. A speculator holds a currency because of a view, and may be wrong. But arbitrage **becomes** speculation if the dealer waits between the two deals, as in (d). A risk that the other bank does not pay stays in both cases.' },
     ],
@@ -69,7 +69,7 @@ function verify(s: DeskSheet): boolean {
   const [n, fee, move] = [grab(s, /can move \*\*\D+([\d,]+\d)\*\*/), grab(s, /costs \*\*₹ ([\d,]+\d)/), grab(s, /sale is ₹ ([\d.]+\d) lower/)];
   const one = Math.max(100 / t.ask - h.ask, h.bid - 100 / t.bid);
   const net = near(n * one) - 2 * fee;
-  return agrees(s, { bid: near(1_000_000 / t.ask), ask: near(1_000_000 / t.bid), net, smallest: near((2 * fee) / one / 100) * 100, hurt: 2 * fee - near(n * (one - move)) });
+  return agrees(s, { bid: near(1_000_000 / t.ask), ask: near(1_000_000 / t.bid), net, smallest: near((2 * fee * n) / (net + 2 * fee) / 100) * 100, hurt: 2 * fee - near(n * (one - move)) });
 }
 
 export const placesUnit = unitsFor('R14')(3, 'Two places, two ways to quote', 'A quotation turned round, a gain between two places after charges, the smallest sum that pays, and a rate that moves between the deals', { build: patient(build, 1500), verify });

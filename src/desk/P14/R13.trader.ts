@@ -45,7 +45,7 @@ function build(rng: Rng): DeskSheet | null {
       amount('left', 'Rupees left', left, 'Receipt less payment.', (o) => (o.got ?? 0) - (o.cost ?? 0), 0.00002),
     ],
     answer: [
-      { text: `**(a) Set off first**\n${plain(receipt)} − ${plain(freight)} = **${fc(USD, net)}** are sold. The freight is paid out of the receipt.\nTwo deals instead would cost the spread on the freight: ${plain(freight)} × (${r4(d1.ask)} − ${r4(d1.bid)}) = **${inr(saved)}**.` },
+      { text: `**(a) Set off first**\n${plain(receipt)} − ${plain(freight)} = **${fc(USD, net)}** is sold. The freight is paid out of the receipt.\nTwo deals instead would cost the spread on the freight: ${plain(freight)} × (${r4(d1.ask)} − ${r4(d1.bid)}) = **${inr(saved)}**.` },
       {
         text: '**(b) Which bank for which deal?**\nThe firm sells dollars, so the bids count. It buys the other currency, so the asks count.',
         tables: [{
@@ -62,7 +62,7 @@ function build(rng: Rng): DeskSheet | null {
       },
       { text: `**Dollars: ${name[sellAt]}**, better by ${inr(Math.abs(g0 - g1))}. **${c.many.charAt(0).toUpperCase() + c.many.slice(1)}: ${name[buyAt]}**, better by ${inr(Math.abs(c0 - c1))}.` },
       { text: `**(c) What is left**\n${plain(bestGot)} − ${plain(bestCost)} = **${inr(left)}**.\n${split ? `With one bank alone, ${onlyBank} is the better one and leaves ${inr(alone)}. Two banks bring ${inr(left - alone)} more. The firm must weigh this against the work with a second bank.` : `Both deals go to ${name[sellAt]}, so one bank is enough. The second bank adds nothing today.`}` },
-      { text: `**(d) The rule of the accountant**\nIt is not a good rule. A spread says what it costs to buy **and** sell back. The firm deals on one side only: it needs the **highest bid** for what it sells and the **lowest ask** for what it buys. A bank with a wide spread can still have the best bid. Fixed charges count as well: ${inr(fee)} on ${fc(USD, net)} are about ${rs4(fee / net)} for one dollar, and much more for one dollar if the sum is small.` },
+      { text: `**(d) The rule of the accountant**\nIt is not a good rule. A spread says what it costs to buy **and** sell back. The firm deals on one side only: it needs the **highest bid** for what it sells and the **lowest ask** for what it buys. A bank with a wide spread can still have the best bid. Fixed charges count as well: ${inr(fee)} on ${fc(USD, net)} is about ${rs4(fee / net)} for one dollar, and much more for one dollar if the sum is small.` },
     ],
     guide: [
       step(1, `Set-off: ${fc(USD, net)} to be sold`),

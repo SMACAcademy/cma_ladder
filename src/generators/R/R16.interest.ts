@@ -32,7 +32,7 @@ const nominal = fineTemplate({
         conventions: [TWO],
         hints: ['What does ₹ 100 become, and what do goods for ₹ 100 cost then?'],
         working: [{ title: 'Real rate', text: `${growthText(m)} ÷ ${growthText(i)} − 1 = ${p2(real)}` }],
-        explanation: `₹ 100 grow to ₹ ${roundTo(100 + m, 2)}, but goods for ₹ 100 then cost ₹ ${roundTo(100 + i, 2)}. The rest is the gain in goods, a little less than ${pct(roundTo(m - i, 2))}.`,
+        explanation: `₹ 100 grows to ₹ ${roundTo(100 + m, 2)}, but goods for ₹ 100 then cost ₹ ${roundTo(100 + i, 2)}. The rest is the gain in goods, a little less than ${pct(roundTo(m - i, 2))}.`,
         answer: real,
         errors: keyed(rng, [
           err(m - i, 'Took one rate off the other.', 'This is the rule of thumb. The gain of the lender loses worth too.'),
@@ -85,7 +85,7 @@ const abroad = fineTemplate({
       hints: ['Find the real rate in India first.'],
       working: [
         { title: 'Real rate', text: `${growthText(m)} ÷ ${growthText(h)} = ${growthText(real)}, so ${p2(real)}` },
-        { title: `Nominal rate in ${placeOf(c)}`, text: `${growthText(real)} × ${growthText(f)} − 1 = ${p2(answer)}` },
+        { title: `Nominal rate in ${placeOf(c)}`, text: `${growthText(m)} ÷ ${growthText(h)} × ${growthText(f)} − 1 = ${p2(answer)}` },
       ],
       explanation: `The real rate is the same. The gap of ${p2(m - answer)} between the nominal rates mirrors the gap in inflation of ${pct(h - f)}.`,
       answer,
@@ -202,9 +202,9 @@ const balance = fineTemplate({
       hints: [`How many rupees does the firm get today for a debt of one ${c.one}?`, 'What would a rupee loan for this sum cost at the end?'],
       working: [
         { title: `Received for a debt of one ${c.one}`, text: `${r4(s)} × ${(got).toLocaleString('en-IN', { minimumFractionDigits: 3 })} = ₹ ${r4(s * got)}` },
-        { title: 'A rupee loan for this would grow to', text: `× ${growthText(h)}${n === 1 ? '' : ` to the power of ${n}`} = ₹ ${r4(s * got * (1 + h / 100) ** n)}` },
+        { title: 'A rupee loan for this would grow to', text: `${r4(s)} × ${1 - fee / 100} × ${growthText(h)}${n === 1 ? '' : ` to the power of ${n}`} = ₹ ${r4(s * got * (1 + h / 100) ** n)}` },
         { title: `The debt of one ${c.one} grows to`, text: `${growthText(f)}${n === 1 ? '' : ` to the power of ${n} = ${growthText(((1 + f / 100) ** n - 1) * 100)}`}` },
-        { title: 'Rate of balance', text: `${r4(s * got * (1 + h / 100) ** n)} ÷ ${growthText(((1 + f / 100) ** n - 1) * 100)} = ${rs4(answer)}` },
+        { title: 'Rate of balance', text: `${r4(s)} × ${1 - fee / 100} × ${n === 1 ? `${growthText(h)} ÷ ${growthText(f)}` : `(${growthText(h)} ÷ ${growthText(f)}) to the power of ${n}`} = ${rs4(answer)}` },
       ],
       explanation: `The ${c.one} may rise by ${p2(changePct(s, answer))}. Without the fee, it could reach ${rs4(paceRate(s, h, f, n))}, which is just the rate that the international Fisher effect expects. So on average the cheap loan is no gift.`,
       answer,
@@ -247,7 +247,7 @@ const chain = fineTemplate({
       working: [
         { title: 'Interest in India', text: `${growthText(a)} × ${growthText(h)} = ${growthText(nh)}` },
         { title: `Interest in ${placeOf(c)}`, text: `${growthText(b)} × ${growthText(f)} = ${growthText(nf)}` },
-        { title: 'Forward rate', text: `${r4(s)} × ${growthText(nh)} ÷ ${growthText(nf)} = ${rs4(answer)}` },
+        { title: 'Forward rate', text: `${r4(s)} × ${growthText(a)} × ${growthText(h)} ÷ (${growthText(b)} × ${growthText(f)}) = ${rs4(answer)}` },
       ],
       explanation: `Inflation alone would give ${rs4(paceRate(s, h, f))}. The real rates differ too, and so forward rate and purchasing power parity do not agree here.`,
       answer,
@@ -255,7 +255,7 @@ const chain = fineTemplate({
         err(paceRate(s, h, f), 'Used inflation only.', 'The forward rate follows from nominal interest, and the real rates differ.'),
         err(paceRate(s, a, b), 'Used the real rates only.', 'Lenders are paid for inflation as well.'),
         err(paceRate(s, nf, nh), 'Turned the two rates round.', 'The currency with less interest has the forward premium.'),
-        err(paceRate(s, moneyRate(b, h), moneyRate(a, f)), 'Exchanged the real rates.', `${pct(a)} belong to India and ${pct(b)} to ${placeOf(c)}.`),
+        err(paceRate(s, moneyRate(b, h), moneyRate(a, f)), 'Exchanged the real rates.', `${pct(a)} belongs to India and ${pct(b)} to ${placeOf(c)}.`),
         err(s * (1 + nh / 100), 'Left out interest abroad.', `${c.many.charAt(0).toUpperCase() + c.many.slice(1)} grow too.`),
       ], 3),
     };

@@ -121,7 +121,7 @@ const lesson: LessonBlock[] = [
     title: 'A hedge with futures in five steps',
     steps: [
       { title: 'Find the danger', md: 'An exporter will get US $ 86,400 and fears a cheaper dollar. So the futures must gain when the dollar falls: **sell**. Who has to pay dollars **buys**.' },
-      { title: 'Count the lots', md: 'With US $ 1,000 to a contract, 86,400 ÷ 1,000 = 86.4. The closest whole number is **86**. US $ 400 stay open.' },
+      { title: 'Count the lots', md: 'With US $ 1,000 to a contract, 86,400 ÷ 1,000 = 86.4. The closest whole number is **86**. US $ 400 stays open.' },
       { title: 'Choose the month', md: 'Take a contract that ends soon **after** the day of payment. One that ends earlier leaves the last weeks open.' },
       { title: 'Close the futures', md: 'Sold at ₹ 93.20, bought back at ₹ 91.70: a gain of 86,000 × 1.50 = **₹ 1,29,000**. It has come in day by day.' },
       { title: 'Deal the dollars with the bank', md: 'Spot is ₹ 91.50: 86,400 × 91.50 = ₹ 79,05,600. With the futures, **₹ 80,34,600**, or about ₹ 92.99 for a dollar. Rule: 93.20 − 0.20 = ₹ 93.00 for the covered part.' },
@@ -139,7 +139,7 @@ const lesson: LessonBlock[] = [
       '**3. Start.** Kaveri Silks borrows ₹ 9,00,00,000 and Lakewood Tools US $ 10,00,000. By way of the bank, they exchange the two sums.',
       '**4. Each year.** Kaveri Silks gets ₹ 81,00,000 for its lender and pays US $ 55,000. Lakewood Tools gets US $ 60,000 for its lender and pays ₹ 90,00,000.',
       '**5. End.** The sums go back as they came, at ₹ 90, even if a dollar then costs ₹ 105.',
-      '**6. The bank** gets ₹ 9,00,000 more than it pays, but pays US $ 5,000 more than it gets. At ₹ 90, ₹ 4,50,000 are left, or 0.5%. If the dollar rises, less is left. The bank bears this risk, and the risk that one firm fails.',
+      '**6. The bank** gets ₹ 9,00,000 more than it pays, but pays US $ 5,000 more than it gets. At ₹ 90, ₹ 4,50,000 is left, or 0.5%. If the dollar rises, less is left. The bank bears this risk, and the risk that one firm fails.',
       '',
       '**How is an interest rate swap different?** It has one currency. Its capital never moves, and only the difference of the interest is paid. Here, capital and both payments of interest really flow.',
     ].join('\n'),
@@ -219,7 +219,7 @@ const written: WrittenQuestion[] = [
       ['₹ 96.80', 'Took the loss for a gain.', 'Sold futures lose when the price rises.', 'key'],
       ['₹ 94.00', 'Took the first futures price.', 'The last basis of ₹ 0.20 has to be taken off.'],
       '₹ 93.80',
-      ['₹ 94.20', 'Used the basis with the wrong sign.', 'Spot lies below the futures price, so ₹ 0.20 are taken off.'],
+      ['₹ 94.20', 'Used the basis with the wrong sign.', 'Spot lies below the futures price, so ₹ 0.20 is taken off.'],
     ],
   },
   {

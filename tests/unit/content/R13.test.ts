@@ -23,7 +23,7 @@ const deliver = (deal: Date, count: number, shut: Date[] = []) => {
 const EFFECT: Record<string, [number, number]> = {
   'Received by wire for exporters': [1, 1], 'Sent by wire for importers': [-1, -1], 'Export bills bought, not yet collected': [1, 0], 'Bought forward from exporters': [1, 0], 'Sold forward to importers': [-1, 0],
   'Drafts sold, not yet presented abroad': [-1, 0], 'Drafts of last week, paid abroad today': [0, -1], 'Export bills of last month, collected today': [0, 1], 'Old forward purchases, dollars received today': [0, 1],
-  'Old forward sales, dollars delivered today': [0, -1], 'Forward purchases cancelled by customers': [-1, 0], 'Moved from the nostro account to a deposit': [0, -1],
+  'Old forward sales, dollars delivered today': [0, -1], 'Forward purchases from exporters, cancelled today': [-1, 0], 'Moved from the nostro account to a deposit': [0, -1],
 };
 const lines = (q: McqQuestion, k: 0 | 1) => table(q).rows.reduce((s, r) => s + EFFECT[r[0]!]![k] * n(r[1]), 0);
 const side = (x: number) => `${x > 0 ? 'overbought' : 'oversold'} by US $ ${Math.abs(x).toLocaleString('en-IN')}`;
@@ -41,7 +41,7 @@ describe('R13 Foreign exchange market and quotations: templates', () => {
       'R13.money-changed-there-and-back': (q) => {
         const [x, y] = quotes(q);
         const fee = cap(q, /charges ₹ ([\d,]+) for each/);
-        return round(cap(q, /buys \D+([\d,]+) in notes/) * x!.ask) - round(cap(q, /journey, \D+([\d,]+) are left/) * y!.bid) + 2 * fee;
+        return round(cap(q, /buys \D+([\d,]+) in notes/) * x!.ask) - round(cap(q, /journey, \D+([\d,]+) is left/) * y!.bid) + 2 * fee;
       },
       'R13.premium-in-per-cent-a-year': (q) => {
         const [s, f] = [cap(q, /₹ ([\d.]+) for spot/), cap(q, /₹ ([\d.]+) for delivery/)];

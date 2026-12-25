@@ -118,14 +118,14 @@ const turnedPlace = fineTemplate({
     if (gain < 20_000) return null;
     const there = { bid: b, ask: k };
     return {
-      text: `At the same moment, a bank in Mumbai quotes ${inRupees(c, here)}, and a bank in ${city} quotes ${quoteText(c.sign, '₹ 100', there)}. A dealer buys ${fc(c, n)} at the cheaper place and sells them at the other one. What is the gain in rupees?`,
+      text: `At the same moment, a bank in Mumbai quotes ${inRupees(c, here)}, and a bank in ${city} quotes ${quoteText(c.sign, '₹ 100', there)}. A dealer buys ${fc(c, n)} at the cheaper place and sells the whole sum at the other one. What is the gain in rupees?`,
       conventions: [`The first quotation gives the rupees for one ${c.one}, the second the ${c.many} for ₹ 100. Bid and ask are the rates of the banks for the currency of which the price is given.`, 'Do not round between the steps. There are no other charges.'],
       hints: [`In ${city}, the price of rupees is quoted. Whoever sells ${c.many} there buys rupees.`, `Turn the second quotation into rupees for one ${c.one} first.`],
       working: [
         { title: `${city}, ${c.many} turned into rupees`, text: `${plain(100)} ÷ ${r4(k)} = ${rs4(100 / k)} for one ${c.one} sold there, 100 ÷ ${r4(b)} = ${rs4(100 / b)} for one bought there` },
         { title: 'Buy cheap', text: buyHere ? `In Mumbai at ${rs4(here.ask)}` : `In ${city} at ${rs4(100 / b)}` },
         { title: 'Sell dear', text: buyHere ? `In ${city} at ${rs4(100 / k)}` : `In Mumbai at ${rs4(here.bid)}` },
-        { title: 'Gain', text: `About ${plain(n)} × ₹ ${r4(gain / n)} = ${inr(near(gain))}` },
+        { title: 'Gain', text: `${plain(n)} × ${buyHere ? `(100 ÷ ${r4(k)} − ${r4(here.ask)})` : `(${r4(here.bid)} − 100 ÷ ${r4(b)})`} = ${inr(near(gain))}` },
       ],
       explanation: `In rupees for one ${c.one}, ${city} quotes bid ${r4(100 / k)}, ask ${r4(100 / b)}. The ask of the turned quotation leads to the bid, and the bid to the ask.`,
       answer: gain,
@@ -177,7 +177,7 @@ const singleRound = fineTemplate({
       explanation: `The gap is ₹ ${r4(gapRs)} on a price of ${rs4(low)}, which is ${r2((factor - 1) * 100)}% of the money used.`,
       answer: gain,
       errors: keyed(rng, [
-        err((s * gapRs) / 100, 'Took the gap in rupees for a percentage.', `₹ ${r4(gapRs)} have to be related to ${rs4(low)}.`),
+        err((s * gapRs) / 100, 'Took the gap in rupees for a percentage.', `₹ ${r4(gapRs)} has to be related to ${rs4(low)}.`),
         err((s * gapRs) / a, 'Related the gap to the price of the dollar.', `It is a gap in the price of the ${c.one}.`),
         err(2 * gain, 'Counted the gain for both directions.', 'The other direction loses.'),
         err((s * gapRs) / (low * b), 'Divided the gain by the dollar rate once more.', 'The round ends in rupees.'),
@@ -209,7 +209,7 @@ const whichWay = computedTextTemplate({
     const right = want === 'third' ? one : want === 'direct' ? two : NONE;
     const BOTH = 'Both: each round ends with more rupees';
     const wrong = [one, two, NONE].filter((w) => w !== right) as [string, string];
-    const reason = (w: string) => (w === NONE ? `${lakh(Math.max(x, y))} come back from ₹ 1,00,000 in one direction.` : `₹ 1,00,000 come back as ${lakh(w === one ? x : y)}.`);
+    const reason = (w: string) => (w === NONE ? `${lakh(Math.max(x, y))} comes back from ₹ 1,00,000 in one direction.` : `₹ 1,00,000 comes back as ${lakh(w === one ? x : y)}.`);
     const keyW = right === NONE ? (gap > 0 ? one : two) : right === one ? two : one;
     return {
       text: `Three banks quote at the same moment: ${threeQuotes(t, c)}. A dealer in Mumbai starts and ends with rupees. Which round brings a gain?`,
@@ -217,8 +217,8 @@ const whichWay = computedTextTemplate({
       hints: [`Work out bid and ask of the ${c.one} by way of the dollar, and compare them with the direct quotation.`],
       working: [
         { title: 'Cross quotation', text: pairText(crossProduct(t.qPerV, t.vPerB)) },
-        { title: 'Through the dollar first', text: `Buy at ${r4(t.qPerV.ask * t.vPerB.ask)}, sell at ${r4(t.qPerB.bid)}: ₹ 1,00,000 become ${lakh(x)}` },
-        { title: 'Directly first', text: `Buy at ${r4(t.qPerB.ask)}, sell at ${r4(t.qPerV.bid * t.vPerB.bid)}: ₹ 1,00,000 become ${lakh(y)}` },
+        { title: 'Through the dollar first', text: `Buy at ${r4(t.qPerV.ask * t.vPerB.ask)}, sell at ${r4(t.qPerB.bid)}: ₹ 1,00,000 becomes ${lakh(x)}` },
+        { title: 'Directly first', text: `Buy at ${r4(t.qPerB.ask)}, sell at ${r4(t.qPerV.bid * t.vPerB.bid)}: ₹ 1,00,000 becomes ${lakh(y)}` },
       ],
       explanation: want === 'none' ? 'The direct quotation and the cross quotation overlap. So the spreads cost more than the gap brings.' : `The two quotations do not overlap. The ${c.one} is cheaper ${want === 'third' ? 'through the dollar' : 'directly'}, so it is bought there and sold the other way.`,
       correct: right,
@@ -263,9 +263,9 @@ const twoSidedRound = fineTemplate({
       hints: [`Buying ${aOne(c)} through the dollar costs ask times ask. Is this below the direct bid?`, 'If not, try to buy directly and to sell through the dollar.'],
       working: [
         { title: 'Direction', text: `${wayText(third ? 'third' : 'direct', c)}, as ${third ? `${r4(t.qPerV.ask * t.vPerB.ask)} lies below the direct bid of ${r4(t.qPerB.bid)}` : `the direct ask of ${r4(t.qPerB.ask)} lies below ${r4(t.qPerV.bid * t.vPerB.bid)}`}` },
-        { title: 'Step 1', text: `${inr(s)} ÷ ${r4(third ? t.qPerV.ask : t.qPerB.ask)} = ${money(n1, v1)}` },
-        { title: 'Step 2', text: third ? `÷ ${r4(t.vPerB.ask)} = ${money(n2, v2)}` : `× ${r4(t.vPerB.bid)} = ${money(n2, v2)}` },
-        { title: 'Step 3', text: `× ${r4(third ? t.qPerB.bid : t.qPerV.bid)} = ${inr(near(s * f))}, so the gain is ${inr(near(s * (f - 1)))}` },
+        { title: 'Round', text: `${inr(s)} ÷ ${r4(third ? t.qPerV.ask : t.qPerB.ask)} ${third ? '÷' : '×'} ${r4(third ? t.vPerB.ask : t.vPerB.bid)} × ${r4(third ? t.qPerB.bid : t.qPerV.bid)} = ${inr(near(s * f))}` },
+        { title: 'On the way', text: `The sum is ${money(n1, v1)} after the first step and ${money(n2, v2)} after the second` },
+        { title: 'Gain', text: `${plain(near(s * f))} − ${plain(s)} = ${inr(near(s * f) - s)}` },
       ],
       explanation: `In each step the dealer meets the worse side of the bank: buying at an ask, selling at a bid. A gain of ${r2((f - 1) * 100)}% is left after three half spreads.`,
       answer: s * (f - 1),
@@ -311,7 +311,7 @@ const afterCharges = computedTextTemplate({
       hints: ['First the round at the quotations, then the charges.'],
       working: [
         { title: 'Better direction', text: wayText(way, c) },
-        { title: 'Round at the quotations', text: `${inr(s)} become ${inr(near(s + raw))}: ${say(raw).toLowerCase().replace('₹', '₹')}` },
+        { title: 'Round at the quotations', text: `${inr(s)} becomes ${inr(near(s + raw))}: ${say(raw).toLowerCase().replace('₹', '₹')}` },
         { title: 'Charges', text: `3 × ${inr(fee)} = ${inr(3 * fee)}` },
         { title: 'Result', text: `${plain(near(raw))} − ${plain(3 * fee)}: ${say(net).toLowerCase()}` },
       ],
@@ -423,4 +423,50 @@ const range = computedTextTemplate({
   },
 });
 
-export const arbitrageTemplates: Template[] = [simple, twoSided, turnedPlace, singleRound, whichWay, twoSidedRound, afterCharges, smallest, range].map(twoMarks);
+const roundAbroad = fineTemplate({
+  id: 'R14.round-that-starts-with-foreign-money',
+  conceptId: 'c5',
+  difficulty: 'complex',
+  format: FOREIGN,
+  apart: HALF_PER_CENT,
+  build: evenly((rng, sellFirst) => {
+    const t = drawTriangle(rng, ((sellFirst ? 1 : -1) * rng.int(30, 90)) / 100, [0.06, 0.14]);
+    const c = t.c;
+    const n = rng.pick([2, 3, 4, 5, 6, 8, 10]) * 1_00_000;
+    const f = sellFirst ? viaThird(t) : viaDirect(t);
+    if (f < 1.001) return null;
+    const [r, u, d] = [t.qPerV, t.vPerB, t.qPerB];
+    const [flipped, first, last] = sellFirst
+      ? [d.ask / r.bid / u.bid, d.ask / r.ask / u.ask, d.bid / r.ask / u.bid]
+      : [(u.ask * r.ask) / d.bid, (u.ask * r.bid) / d.ask, (u.bid * r.bid) / d.bid];
+    const end = near(n * f);
+    const way = sellFirst ? `${c.many} into rupees, these into US dollars, these into ${c.many}` : `${c.many} into US dollars, these into rupees, these into ${c.many}`;
+    return {
+      format: { ...FOREIGN, text: (x) => fc(c, x) },
+      text: `Three banks quote at the same moment: ${threeQuotes(t, c)}. A dealer abroad has ${fc(c, n)}, sends the whole sum on a round through the three currencies, in the direction that gains, and wants ${c.many} back at the end. How many ${c.many} are gained?`,
+      conventions: [GIVES(c), `Do not round between the steps. Round the result to whole ${c.many}. There are no other charges.`],
+      hints: [`What does ${aOne(c)} bring directly, and what by way of the dollar? What does it cost on both ways?`, `The start is in ${c.many}, so the gain is in ${c.many} too.`],
+      working: [
+        { title: 'Direction', text: `${way.charAt(0).toUpperCase()}${way.slice(1)}, as ${sellFirst ? `the direct bid of ${r4(d.bid)} lies above ${r4(r.ask * u.ask)}, the price by way of the dollar` : `${r4(r.bid * u.bid)}, the receipt by way of the dollar, lies above the direct ask of ${r4(d.ask)}`}` },
+        { title: 'Round', text: `${plain(n)} ${sellFirst ? `× ${r4(d.bid)} ÷ ${r4(r.ask)} ÷ ${r4(u.ask)}` : `× ${r4(u.bid)} × ${r4(r.bid)} ÷ ${r4(d.ask)}`} = ${fc(c, end)}` },
+        { title: 'Gain', text: `${plain(end)} − ${plain(n)} = ${fc(c, end - n)}` },
+      ],
+      explanation: `The dealer sells at a bid and buys at an ask, wherever the round starts. It ends in the currency of the start, so no step into rupees is needed for the gain.`,
+      answer: n * (f - 1),
+      errors: keyed(rng, [
+        err(n * (flipped - 1), 'Took the wrong side in all three steps.', 'The dealer is a customer of all three banks.'),
+        err(n * (first - 1), 'Sold at the ask in the first step.', 'The bank buys at its bid.'),
+        err(n * (last - 1), 'Bought at the bid in the last step.', 'The bank sells at its ask.'),
+        err(2 * n * (f - 1), 'Counted the gain twice.', 'One round brings it once.'),
+        err((n * (f - 1)) / 2, 'Halved the gain.', 'The whole gap is earned in one round.'),
+      ], 3),
+    };
+  }, 100),
+  check(q) {
+    const t = triangleOf(q);
+    const n = grab(q, /dealer abroad has \D+([\d,]+\d), sends/);
+    return near(Math.max((n * t.qPerB.bid) / t.qPerV.ask / t.vPerB.ask, (n * t.vPerB.bid * t.qPerV.bid) / t.qPerB.ask)) - n;
+  },
+});
+
+export const arbitrageTemplates: Template[] = [simple, twoSided, turnedPlace, singleRound, whichWay, twoSidedRound, roundAbroad, afterCharges, smallest, range].map(twoMarks);

@@ -21,7 +21,7 @@ function build(rng: Rng): DeskSheet | null {
   const gain = end - s;
   const fee = rng.int(8, 60) * 250;
   const net = gain - 3 * fee;
-  const smallest = near((s * 3 * fee) / (s * (good - 1)) / 1000) * 1000;
+  const smallest = near((s * 3 * fee) / gain / 1000) * 1000;
   if (gain < 4_000 || Math.abs(net) < 1_500 || s - other < 5_000 || Math.abs(smallest - s) < 1_00_000) return null;
   const [buy, sell] = third ? [x.ask, t.qPerB.bid] : [t.qPerB.ask, x.bid];
   const v1 = s / (third ? t.qPerV.ask : t.qPerB.ask);
@@ -62,8 +62,8 @@ function build(rng: Rng): DeskSheet | null {
         }],
       },
       { text: `Gain before charges: **${inr(gain)}**, or ${p2((good - 1) * 100)}. Check: ${r4(sell)} ÷ ${r4(buy)} − 1 gives the same rate.` },
-      { text: `**(c) The wrong way**\n${wayText(third ? 'direct' : 'third', c)}: ${inr(s)} ÷ ${r4(third ? t.qPerB.ask : x.ask)} × ${r4(third ? x.bid : t.qPerB.bid)} = **${inr(other)}**. The loss is ${inr(s - other)}.\nIn this direction the gap works against the dealer, and the spreads are lost **as well**. In (b) the spreads had to be taken out of the gap. So the two results are not mirror images.` },
-      { text: `**(d) With charges**\n${plain(gain)} − 3 × ${plain(fee)} = ${deal ? `**${inr(net)}** gain` : `−${plain(-net)}, a **loss of ${inr(-net)}**`}.\nSmallest sum: ${inr(3 * fee)} ÷ ${((good - 1) * 100).toLocaleString('en-IN', { minimumFractionDigits: 4, maximumFractionDigits: 4 })}% = about **${inr(smallest)}**.\n**${deal ? 'The dealer should make the round' : 'The dealer should not make the round with this sum'}.** ${deal ? 'But all three deals must be fixed in the same moment. If one bank changes its quotation between two steps, the small gain is gone.' : `It would pay from about ${inr(smallest)} on, if the other banks take such sums at these rates and all three deals can be fixed in the same moment.`}` },
+      { text: `**(c) The wrong way**\n${wayText(third ? 'direct' : 'third', c)}: ${inr(s)} ${third ? `÷ ${r4(t.qPerB.ask)} × ${r4(t.vPerB.bid)} × ${r4(t.qPerV.bid)}` : `÷ ${r4(t.qPerV.ask)} ÷ ${r4(t.vPerB.ask)} × ${r4(t.qPerB.bid)}`} = **${inr(other)}**. The loss is ${inr(s - other)}.\nIn this direction the gap works against the dealer, and the spreads are lost **as well**. In (b) the spreads had to be taken out of the gap. So the two results are not mirror images.` },
+      { text: `**(d) With charges**\n${plain(gain)} − 3 × ${plain(fee)} = ${deal ? `**${inr(net)}** gain` : `−${plain(-net)}, a **loss of ${inr(-net)}**`}.\nThe gain grows with the sum, the charges do not: ${inr(s)} × ${plain(3 * fee)} ÷ ${plain(gain)} = ${inr(near((s * 3 * fee) / gain))}, about **${inr(smallest)}**.\n**${deal ? 'The dealer should make the round' : 'The dealer should not make the round with this sum'}.** ${deal ? 'But all three deals must be fixed in the same moment. If one bank changes its quotation between two steps, the small gain is gone.' : `It would pay from about ${inr(smallest)} on, if the other banks take such sums at these rates and all three deals can be fixed in the same moment.`}` },
       { text: `**(e) What happens to the rates**\n${third ? `Dollars are bought with rupees, so **₹ per US $ rises**. ${many.charAt(0).toUpperCase() + many.slice(1)} are bought with dollars, so **US $ per ${c.sign} rises**. ${many.charAt(0).toUpperCase() + many.slice(1)} are sold for rupees, so **₹ per ${c.sign} falls**.` : `${many.charAt(0).toUpperCase() + many.slice(1)} are bought with rupees, so **₹ per ${c.sign} rises**. They are sold for dollars, so **US $ per ${c.sign} falls**. Dollars are sold for rupees, so **₹ per US $ falls**.`}\nThis ends as soon as the direct quotation and the cross quotation overlap, or when the gap no longer covers the charges. On real screens it takes seconds.` },
     ],
     guide: [
@@ -71,7 +71,7 @@ function build(rng: Rng): DeskSheet | null {
       step(0.5, 'No overlap found, with the two figures that show it'),
       step(1, `Right direction: ${third ? 'through the dollar first' : 'directly first'}, with the right side in each step`),
       step(1, `Rupees at the end: ${inr(end)}, gain ${inr(gain)}`),
-      step(1, `Wrong way: ${inr(other)} come back`),
+      step(1, `Wrong way: ${inr(other)} comes back`),
       step(0.5, 'Reason for the larger loss: gap and spreads work together'),
       step(1, `Result after three charges and smallest sum of about ${inr(smallest)}`),
       step(1, `Advice (${deal ? 'round' : 'no round'}) with the need to fix all deals at once; direction in which each rate moves, and when it ends`),
@@ -92,7 +92,7 @@ function verify(s: DeskSheet): boolean {
   const [end, other] = [near(Math.max(one, two)), near(Math.min(one, two))];
   const net = end - money - 3 * fee;
   return (s.answer[4]?.text ?? '').includes(net > 0 ? 'The dealer should make' : 'should not make the round')
-    && agrees(s, { bid: near(at4(a.bid * b.bid) * 10_000), ask: near(at4(a.ask * b.ask) * 10_000), end, other, net: Math.abs(net), smallest: near((money * 3 * fee) / (Math.max(one, two) - money) / 1000) * 1000 });
+    && agrees(s, { bid: near(at4(a.bid * b.bid) * 10_000), ask: near(at4(a.ask * b.ask) * 10_000), end, other, net: Math.abs(net), smallest: near((money * 3 * fee) / (end - money) / 1000) * 1000 });
 }
 
 export const roundUnit = wholeQuestion(unitsFor('R14')(1, 'A round through three currencies', 'Cross quotation, the direction that gains, the money step by step, the other way round, charges, and what happens to the rates', { build: patient(build, 1500), verify }));

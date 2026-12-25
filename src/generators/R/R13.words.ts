@@ -4,10 +4,10 @@ import { classifyTemplate, err, fact, factTemplate, item, matchTemplate, sceneTe
 
 type Aim = 'need' | 'hedge' | 'spec' | 'arb';
 const AIMS: Record<Aim, Category> = {
-  need: { label: 'Payment: money is changed for a trade, a journey or a transfer', means: 'The currency itself is needed now, for a payment or a purchase.', chosen: 'Took it for a payment.' },
-  hedge: { label: 'Hedging: a rate is fixed so that a known sum is safe', means: 'There is a sum to be paid or received later, and the deal takes the doubt out of it.', chosen: 'Took it for hedging.' },
-  spec: { label: 'Speculation: a position is opened on a view of the rate', means: 'There is no sum to protect. The deal itself creates the risk.', chosen: 'Took it for speculation.' },
-  arb: { label: 'Arbitrage: a gap between prices is used without risk', means: 'Buying and selling take place at once, at prices that are known already.', chosen: 'Took it for arbitrage.' },
+  need: { label: 'Payment: money is changed for a trade, a journey or a transfer', means: 'For this aim, the currency itself would have to be needed now, for a payment or a purchase.', chosen: 'Took it for a payment.' },
+  hedge: { label: 'Hedging: a rate is fixed so that a known sum is safe', means: 'For this aim, there would have to be a sum that is paid or received later, and the deal would take the doubt out of it.', chosen: 'Took it for hedging.' },
+  spec: { label: 'Speculation: a position is opened on a view of the rate', means: 'For this aim, there would be no sum to protect. The deal itself would create the risk.', chosen: 'Took it for speculation.' },
+  arb: { label: 'Arbitrage: a gap between prices is used without risk', means: 'For this aim, buying and selling would have to take place at once, at prices that are known already.', chosen: 'Took it for arbitrage.' },
 };
 const DEALS: Item<Aim>[] = [
   item('A family in Kochi buys euros for a holiday that starts next week.', 'need', 'spec', 'The euros will be spent on the journey.'),
@@ -18,7 +18,7 @@ const DEALS: Item<Aim>[] = [
   item('A hospital has ordered a scanner in Swiss francs, payable on delivery. It buys the right to get the francs at a fixed rate.', 'hedge', 'spec', 'The sum to be paid is certain. The right limits its cost.'),
   item('A fund without any business in Britain sells pounds forward, as it expects the pound to fall.', 'spec', 'hedge', 'The fund has no pounds coming in. It gains or loses with the rate alone.'),
   item('A trader buys Australian dollars in the morning, hoping to sell them at a better rate in the evening.', 'spec', 'arb', 'The evening rate is not known in the morning.'),
-  item('An exporter expects US $ 50,000 but sells US $ 2,00,000 forward, as the dollar “is bound to fall”.', 'spec', 'hedge', 'US $ 1,50,000 of the deal protect nothing.'),
+  item('An exporter expects US $ 50,000 but sells US $ 2,00,000 forward, as the dollar “is bound to fall”.', 'spec', 'hedge', 'US $ 1,50,000 of the deal protects nothing.'),
   item('A dealer sees the pound cheaper in one bank than in another. The dealer buys at the first and sells at the second in the same minute.', 'arb', 'spec', 'Both prices are known when the dealer acts.'),
   item('A dealer changes rupees into dollars, these into euros and these back into rupees, all at quotations on the screen, and ends with more rupees.', 'arb', 'need', 'Three deals at known rates use a gap between them.'),
   item('A bank borrows dollars, changes them into rupees, lends these for three months and has already agreed on the rate for the way back.', 'arb', 'spec', 'Interest and both rates of exchange are fixed on the first day.'),
@@ -27,9 +27,9 @@ const DEALS: Item<Aim>[] = [
 
 type Acc = 'nostro' | 'vostro' | 'loro' | 'own';
 const ACCOUNTS: Record<Acc, Category> = {
-  nostro: { label: 'Nostro account: “ours with you”', means: 'This is the bank’s own account with a bank abroad, kept in foreign currency.', chosen: 'Chose the nostro account.' },
-  vostro: { label: 'Vostro account: “yours with us”', means: 'This is the account that a bank abroad keeps with the bank at home, here in rupees.', chosen: 'Chose the vostro account.' },
-  loro: { label: 'Loro account: “theirs with you”', means: 'This is what two banks call the account that a third bank keeps with one of them.', chosen: 'Chose the loro account.' },
+  nostro: { label: 'Nostro account: “ours with you”', means: 'This would be the bank’s own account with a bank abroad, kept in foreign currency.', chosen: 'Chose the nostro account.' },
+  vostro: { label: 'Vostro account: “yours with us”', means: 'This would be an account that a bank abroad keeps with the bank at home, here in rupees.', chosen: 'Chose the vostro account.' },
+  loro: { label: 'Loro account: “theirs with you”', means: 'This would be the account that a third bank keeps with one of the two banks that talk.', chosen: 'Chose the loro account.' },
   own: { label: 'None of them: an account of a customer', means: 'The holder would be a firm or a person, and not another bank.', chosen: 'Took it for the account of a customer.' },
 };
 const LEDGERS: Item<Acc>[] = [
@@ -50,13 +50,13 @@ const LEDGERS: Item<Acc>[] = [
 
 type Eff = 'both' | 'rate' | 'cash' | 'none';
 const EFFECTS: Record<Eff, Category> = {
-  both: { label: 'Both the exchange position and the cash position', means: 'A rate is fixed, and the account abroad moves at the same time.' },
-  rate: { label: 'The exchange position only', means: 'A rate has been fixed, but no foreign money moves yet.' },
-  cash: { label: 'The cash position only', means: 'The account abroad moves, but the rate was counted earlier or there is none.' },
-  none: { label: 'Neither of them', means: 'No rate has been fixed and no foreign money has moved.' },
+  both: { label: 'Both the exchange position and the cash position', means: 'This would need a rate that is fixed and an account abroad that moves at the same time.' },
+  rate: { label: 'The exchange position only', means: 'This would need a rate that is fixed while no foreign money moves yet.' },
+  cash: { label: 'The cash position only', means: 'This would need an account abroad that moves without a new rate: it was counted earlier, or there is none.' },
+  none: { label: 'Neither of them', means: 'This would need an event without a fixed rate and without foreign money on the move.' },
 };
 const EVENTS: Item<Eff>[] = [
-  item('An exporter’s US $ 40,000 arrive in the nostro account by wire, and the bank pays out rupees at today’s rate.', 'both', 'cash', 'The bank has bought dollars, and it has them.'),
+  item('An exporter’s US $ 40,000 arrives in the nostro account by wire, and the bank pays out rupees at today’s rate.', 'both', 'cash', 'The bank has bought dollars, and it has them.'),
   item('The bank sends £ 25,000 abroad at once for an importer and charges rupees at today’s rate.', 'both', 'rate', 'Pounds are sold, and they leave the account.'),
   item('The bank abroad credits interest on the balance of the nostro account.', 'both', 'cash', 'The bank owns more foreign money, and it lies in the account.'),
   item('The bank agrees with an importer on US $ 1,00,000 to be delivered in two months at a fixed rate.', 'rate', 'none', 'The dollars are sold as from today, but they leave the account in two months only.'),
@@ -120,7 +120,7 @@ const POSITIONS: Fact[] = [
 ];
 
 const SLIPS: Scene[] = [
-  { stem: 'The quotation is ₹ per US $: bid 92.1000, ask 92.4000. An exporter with US $ 10,000 to sell writes: “I will get ₹ 9,24,000, the ask, as I ask the bank to take my dollars.” What is wrong?', correct: 'The bank buys the dollars at its bid, so ₹ 9,21,000 come in', wrong: [err('Nothing is wrong, as the side that starts the deal gets the ask', 'Took “ask” for the wish of the customer.', 'Bid and ask are named for the bank, whoever starts the deal.', true), err('The exporter gets the average of both rates, ₹ 9,22,500', 'Shared the spread.', 'No customer deals at the middle rate.'), err('The exporter should have divided the dollars by the ask', 'Turned the quotation round.', 'The rate gives rupees for a dollar, so dollars are multiplied.')], why: 'The bank buys low and sells high. The exporter sells, the bank buys, and 10,000 × 92.10 = ₹ 9,21,000.' },
+  { stem: 'The quotation is ₹ per US $: bid 92.1000, ask 92.4000. An exporter with US $ 10,000 to sell writes: “I will get ₹ 9,24,000, the ask, as I ask the bank to take my dollars.” What is wrong?', correct: 'The bank buys the dollars at its bid, so ₹ 9,21,000 comes in', wrong: [err('Nothing is wrong, as the side that starts the deal gets the ask', 'Took “ask” for the wish of the customer.', 'Bid and ask are named for the bank, whoever starts the deal.', true), err('The exporter gets the average of both rates, ₹ 9,22,500', 'Shared the spread.', 'No customer deals at the middle rate.'), err('The exporter should have divided the dollars by the ask', 'Turned the quotation round.', 'The rate gives rupees for a dollar, so dollars are multiplied.')], why: 'The bank buys low and sells high. The exporter sells, the bank buys, and 10,000 × 92.10 = ₹ 9,21,000.' },
   { stem: 'A clerk turns ₹ per US $: bid 92.0000, ask 92.4000 into US $ per ₹ 100 and writes: bid 1.0870, ask 1.0823. What is wrong?', correct: 'Bid and ask are mixed up: the bid is 1.0823 and the ask 1.0870', wrong: [err('The figures should be 92.0000 and 92.4000 divided by 100', 'Did not turn the rate round.', 'This would still be rupees.', true), err('Bid and ask of the new quotation must both be 1.0846', 'Looked for one middle rate.', 'The bank keeps its spread, whichever way the rate is written.'), err('Nothing is wrong, as each rate stays on its own side', 'Left the old bid on the bid side.', 'A bid above the ask would let anybody earn from the bank at once.')], why: 'A bid can never lie above the ask. 100 ÷ 92.4 = 1.0823 is what the bank gives for 100 rupees.' },
   { stem: 'The dollar costs ₹ 92.00 spot and ₹ 92.92 in three months. A report says: “The dollar is at a premium of 1% a year.” What is wrong?', correct: 'The gap of 1% belongs to three months, so the premium is 4% a year', wrong: [err('The premium is 1% a year, but it is a premium of the rupee', 'Named the wrong currency.', 'A later dollar costs more, so the premium is on the dollar.', true), err('The premium is 0.92% a year, as the gap is 92 paise', 'Read paise as per cent.', '0.92 ÷ 92 is 1%.'), err('The premium is 0.33% a year, as 1% is shared by three months', 'Divided instead of multiplying.', 'This is the rate for a month.')], why: '0.92 ÷ 92 = 1% for a quarter of a year. Multiplied by 12 ÷ 3, this is 4% a year.' },
   { stem: 'A bank has bought US $ 5,00,000 forward and sold nothing. Its nostro account shows nil. The manager says: “We hold no dollars, so a fall of the dollar cannot hurt us.” What is wrong?', correct: 'The bank is overbought by US $ 5,00,000, and a fall lowers their worth', wrong: [err('The bank is oversold by US $ 5,00,000, and a fall brings a gain', 'Turned the position round.', 'It has bought and not sold.', true), err('The bank must first pay for the dollars, so the rate is still open', 'Overlooked that the rate is fixed.', 'The price was agreed on when the contract was made.'), err('Nothing is wrong, as only the nostro account shows the risk', 'Took the cash position for the exchange position.', 'The nostro account shows what has been paid so far.')], why: 'The exchange position counts deals from the day on which the rate is fixed.' },

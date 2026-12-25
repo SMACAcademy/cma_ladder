@@ -65,7 +65,7 @@ const checks: WrittenQuestion[] = [
     difficulty: 'medium',
     text: 'A bank buys an export bill for US $ 50,000 today. The bill will be paid abroad in a month. What changes today?',
     hints: ['Is a rate fixed today? Does a dollar reach the account in New York today?'],
-    working: 'The exporter is paid in rupees at today’s rate, so US $ 50,000 are bought. The nostro account gets them in a month.',
+    working: 'The exporter is paid in rupees at today’s rate, so US $ 50,000 is bought. The nostro account gets them in a month.',
     explanation: 'Only the exchange position rises. From today, the bank bears the risk that the dollar falls.',
     choices: [
       ['Both positions rise, as the bank has bought and paid for the dollars', 'Took the purchase for a receipt.', 'The bank has paid in rupees. The dollars are still on their way.', 'key'],
@@ -82,7 +82,7 @@ const lesson: LessonBlock[] = [
     type: 'text',
     md: [
       '**A market without a hall**',
-      'Currencies are traded by banks, brokers and customers who are linked by screens and telephones, from Asia to Europe and America. In April 2025, currencies worth about US $ 9.6 trillion changed hands each day. Payments for goods are a small part of this.',
+      'Currencies are traded by banks, brokers and customers who are linked by screens and telephones, from Asia to Europe and America. In April 2025, currencies worth about US $ 9.5 trillion changed hands each day. Payments for goods are a small part of this.',
       '- **Customers** (exporters, importers, travellers, funds) need a currency or want to fix a rate. In India they deal with an **authorised dealer**, mostly a bank.',
       '- **Banks** are market makers. They quote two rates, buy and sell on their own account, and pass on what they do not want to keep.',
       '- **Brokers** bring two banks together for a commission. They carry no risk of the rate.',
@@ -104,7 +104,7 @@ const lesson: LessonBlock[] = [
       { title: 'Name the base currency', md: 'It is the one that stands after “per”. Bid and ask are about **this** currency.' },
       { title: 'Ask what the bank does', md: '**The bank buys low and sells high.** An exporter sells dollars, so the bank buys: bid. An importer buys dollars, so the bank sells: ask.' },
       { title: 'Turn the quotation round if you must', md: 'Divide 1 (or 100) by both rates. The **ask gives the new bid**, and the bid gives the new ask. The bid stays the smaller figure.' },
-      { title: 'Relate the spread to the ask', md: 'Spread % = (ask − bid) ÷ ask × 100. It is what a customer loses who buys and at once sells back. It is wide for rare currencies, small sums, distant dates and unsteady days.' },
+      { title: 'Relate the spread to the ask', md: 'Spread % = (ask − bid) ÷ ask × 100. It is what a customer loses who buys and at once sells back. Some papers divide by the bid or by the middle rate, so follow the question. It is wide for rare currencies, small sums, distant dates and unsteady days.' },
       { title: 'Turn a premium into a yearly rate', md: 'Premium % a year = (forward − spot) ÷ spot × 12 ÷ months × 100. Above nil, the base currency is at a **premium**, below nil at a **discount**. For the quoted currency, divide by the **forward** rate instead.' },
     ],
   },
@@ -213,7 +213,7 @@ const written: WrittenQuestion[] = [
     working: 'Set off: 30,000 × 104.20 = 31,26,000. Two deals: 50,000 × 104.20 − 20,000 × 104.60 = 52,10,000 − 20,92,000 = 31,18,000.',
     explanation: '₹ 8,000. This is the spread of ₹ 0.40 on the € 20,000 that need not be sold and bought.',
     choices: [
-      ['Nothing, as the same € 30,000 are left over', 'Overlooked the spread.', 'Euros sold at 104.20 are bought back at 104.60.', 'key'],
+      ['Nothing, as the same € 30,000 is left over', 'Overlooked the spread.', 'Euros sold at 104.20 are bought back at 104.60.', 'key'],
       '₹ 8,000',
       ['₹ 12,000', 'Reckoned the spread on the euros that are left over.', 'They are sold once in both cases.'],
       ['₹ 20,000', 'Reckoned the spread on the whole receipt.', 'Only the euros that are both sold and bought cost the spread.'],

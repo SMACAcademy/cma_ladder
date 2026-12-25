@@ -25,6 +25,8 @@ const read = (q: McqQuestion) => ({
   pay: / pay /.test(q.prompt.text.split('.')[0] as string), n: grab(q, /(?:pay|receive) \D+([\d,]+\d) in/), strike: grab(q, /exercise price of ₹ ([\d.]+\d)/), premium: grab(q, /premium of ₹ ([\d.]+\d)/),
   factor: 1 + (grab(q, /Interest is ([\d.]+)%/) * grab(q, / in (\d+) months/)) / 1200,
 });
+/** The factor that carries the premium to the day of payment, with the given figures only. */
+const growth = (k: Terms) => `(1 + ${k.o.ratePct / 100} × ${k.m}/12)`;
 const start = (k: Terms, t: { firm: string }) => `${t.firm} will ${k.pay ? 'pay' : 'receive'} ${fc(k.c, k.n)} in ${monthsText(k.m)}.`;
 
 // ---------------------------------------------------------------- c4
@@ -129,7 +131,7 @@ const total = fineTemplate({
       hints: ['Is the option used?', `The premium ${pay ? 'comes on top' : 'is taken off'} in both cases.`],
       working: [
         { title: used ? 'Used' : 'Lapses', text: `${plain(n)} × ${r4(rate)} = ${inr(n * rate)}` },
-        { title: 'Premium with interest', text: `${plain(p)} × ${toDecimals(1 + (o.ratePct * o.t) / 100, 4)} = ${inr(later)}` },
+        { title: 'Premium with interest', text: `${plain(p)} × ${growth(k)} = ${inr(later)}` },
         { title: pay ? 'Paid in all' : 'Kept', text: `${plain(n * rate)} ${pay ? '+' : '−'} ${plain(later)} = ${inr(answer)}` },
       ],
       explanation: `This is ${rs4(answer / n)} for ${aOne(c)}. ${used ? `It cannot get worse than this, whatever the spot rate does.` : `The right was not needed, but its price has been paid. The ${pay ? 'highest cost' : 'lowest receipt'} would have been ${rs4(o.strike + z * premiumLater(o))}.`}`,
@@ -169,8 +171,8 @@ const even = fineTemplate({
       conventions: [`${PER_UNIT(c)} ${PREMIUM_RULE} Round to four decimal places.`],
       hints: ['At this rate, the option is not used.', `Spot rate and premium with interest together must ${pay ? 'cost' : 'bring'} just the forward rate.`],
       working: [
-        { title: 'Premium with interest', text: `${toDecimals(o.premium, 2)} × ${toDecimals(1 + (o.ratePct * o.t) / 100, 4)} = ₹ ${r4(premiumLater(o))}` },
-        { title: 'Even point', text: `${r4(forward)} ${pay ? '−' : '+'} ${r4(premiumLater(o))} = ${rs4(answer)}` },
+        { title: 'Premium with interest', text: `${toDecimals(o.premium, 2)} × ${growth(k)} = ₹ ${r4(premiumLater(o))}` },
+        { title: 'Even point', text: `${r4(forward)} ${pay ? '−' : '+'} ${toDecimals(o.premium, 2)} × ${growth(k)} = ${rs4(answer)}` },
       ],
       explanation: `Only a clear ${pay ? 'fall' : 'rise'} of the ${c.one} makes the option the better way. The exercise price does not matter for this point. It fixes the ${pay ? 'highest cost' : 'lowest receipt'}.`,
       answer,
@@ -207,11 +209,12 @@ const difference = fineTemplate({
     return {
       text: `${start(k, t)} It could deal forward at ${rs4(forward)}. Instead, it chooses ${optionText(k)}. ${RATE(k)} On the last day, spot is ${rs4(s1)}. By how many rupees is the firm ${wins ? 'better' : 'worse'} off than with the forward contract?`,
       conventions: [`${PER_UNIT(c)} ${PREMIUM_RULE}`],
-      hints: ['Work out both ways for one unit of foreign money first.'],
+      hints: ['Work out both ways in rupees and compare them. Do not round the rate for one unit on the way.'],
       working: [
-        { title: 'Option', text: `${used ? 'Used' : 'Lapses'}: ${r4(used ? o.strike : s1)} ${pay ? '+' : '−'} ${r4(premiumLater(o))} = ${rs4(rateWithOption(side, o, s1))}` },
+        { title: 'Option', text: `${used ? 'Used' : 'Lapses'}: ${r4(used ? o.strike : s1)} ${pay ? '+' : '−'} ${toDecimals(o.premium, 2)} × ${growth(k)} = ${rs4(rateWithOption(side, o, s1))}` },
         { title: 'Forward contract', text: rs4(forward) },
-        { title: 'Difference', text: `${plain(n)} × ${r4(Math.abs(plus) / n)} = ${inr(Math.abs(plus))}` },
+        { title: `For ${fc(c, n)}`, text: `Option ${inr(byOption)}, forward contract ${inr(byForward)}` },
+        { title: 'Difference', text: `${plain(n * Math.max(forward, byOption / n))} − ${plain(n * Math.min(forward, byOption / n))} = ${inr(Math.abs(plus))}` },
       ],
       explanation: `${wins ? `The ${c.one} has moved far enough in favour of the firm to earn back the premium.` : 'The premium is the price of a chance that has not come.'} On the first day, nobody could know which way would be better.`,
       answer: Math.abs(plus),
@@ -248,7 +251,7 @@ const best = computedTextTemplate({
     const rows = WAYS.map((w, i) => ({ w, rate: rates[i] as number })).sort((a, b) => z * (a.rate - b.rate));
     const [one, two, three] = rows as [typeof rows[0], typeof rows[0], typeof rows[0]];
     const gap = n * Math.abs(one.rate - two.rate);
-    if (!whole(gap) || gap < 6_000 || !whole(n * Math.abs(two.rate - three.rate)) || Math.abs(two.rate - three.rate) < 0.05) return null;
+    if (!whole(gap, ...rates.map((x) => n * x)) || gap < 6_000 || !whole(n * Math.abs(two.rate - three.rate)) || Math.abs(two.rate - three.rate) < 0.05) return null;
     const say = (w: string, x: number) => `${w}, by ${inr(x)}`;
     const other = n * Math.abs(one.rate - three.rate);
     if (new Set([gap, other]).size < 2) return null;
@@ -259,8 +262,9 @@ const best = computedTextTemplate({
       working: [
         { title: 'No cover', text: rs4(s1) },
         { title: 'Forward contract', text: rs4(forward) },
-        { title: 'Option', text: `${r4(isUsed(side, o, s1) ? o.strike : s1)} ${pay ? '+' : '−'} ${r4(premiumLater(o))} = ${rs4(rates[2])}` },
-        { title: 'Best against second', text: `${plain(n)} × ${r4(Math.abs(one.rate - two.rate))} = ${inr(gap)}` },
+        { title: 'Option', text: `${r4(isUsed(side, o, s1) ? o.strike : s1)} ${pay ? '+' : '−'} ${toDecimals(o.premium, 2)} × ${growth(k)} = ${rs4(rates[2])}` },
+        { title: `For ${fc(c, n)}`, text: `${one.w} ${inr(n * one.rate)}, ${two.w.charAt(0).toLowerCase()}${two.w.slice(1)} ${inr(n * two.rate)}` },
+        { title: 'Best against second', text: `${plain(n * Math.max(one.rate, two.rate))} − ${plain(n * Math.min(one.rate, two.rate))} = ${inr(gap)}` },
       ],
       explanation: `Seen from the last day, the option is not the best way: its premium makes it worse than the better of the other two. What it gives is a limit to the damage without giving up all chances.`,
       correct: say(one.w, gap),

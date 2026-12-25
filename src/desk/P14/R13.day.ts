@@ -17,7 +17,7 @@ const REASON: Record<string, string> = {
   'Export bills of last month, collected today': 'counted when it was bought',
   'Old forward purchases, dollars received today': 'counted when the contract was made',
   'Old forward sales, dollars delivered today': 'counted when the contract was made',
-  'Forward purchases cancelled by customers': 'a purchase falls away, no money moves',
+  'Forward purchases from exporters, cancelled today': 'a purchase falls away, no money moves',
   'Moved from the nostro account to a deposit': 'no currency is bought or sold',
 };
 const state = (x: number) => (x > 0 ? `overbought by ${fc(USD, x)}` : `oversold by ${fc(USD, -x)}`);
@@ -56,7 +56,7 @@ function build(rng: Rng): DeskSheet | null {
       foreign('today', 'Deal for value today, size only', 'US $', Math.abs(today), 'What is missing or too much in the account?', (o) => Math.abs(want.cash - (o.cash ?? 0))),
       foreign('forward', 'Forward deal, size only', 'US $', Math.abs(forward), 'Begin with the exchange position after the deal for value today.', (o) => Math.abs(want.position - Math.sign(end.position) * (o.position ?? 0) - Math.sign(today) * (o.today ?? 0))),
       amount('paid', 'Rupees exchanged in the deal for value today', paid, 'If you buy, the other bank sells.', (o) => near((o.today ?? 0) * (today > 0 ? now.ask : now.bid)), 0.00001),
-      amount('loss', 'Change of the worth over night', loss, 'Only the exchange position counts here.', (o) => near((o.position ?? 0) * move)),
+      amount('loss', 'Change of the worth overnight', loss, 'Only the exchange position counts here.', (o) => near((o.position ?? 0) * move)),
     ],
     answer: [
       {
@@ -83,7 +83,7 @@ function build(rng: Rng): DeskSheet | null {
       step(1, `Deal for value today: ${verb(today).toLowerCase()} ${fc(USD, Math.abs(today))}`),
       step(1, `Forward deal: ${verb(forward).toLowerCase()} ${fc(USD, Math.abs(forward))}, after the first deal is counted in`),
       step(1, `Right side of both quotations: ${inr(paid)} today and ${inr(fixed)} forward`),
-      step(1, `${long ? 'Gain' : 'Loss'} of ${inr(loss)} over night, with the direction explained`),
+      step(1, `${long ? 'Gain' : 'Loss'} of ${inr(loss)} overnight, with the direction explained`),
       step(0.5, 'Remark judged by the exchange position, and not by the balance'),
     ],
     watch: [

@@ -134,7 +134,7 @@ const number = computedTextTemplate({
         { title: 'Number', text: `${plain(amount)} ÷ ${plain(size)} = ${toDecimals(amount / size, 1)}, so ${n}` },
         { title: 'Side', text: `The firm ${pay ? `has to pay ${c.many}: buy` : `gets ${c.many}: sell`}` },
       ],
-      explanation: `${n} contracts cover ${fc(c, n * size)}. ${n * size > amount ? `This is ${fc(c, n * size - amount)} too much` : `${fc(c, amount - n * size)} stay open`}, the smallest gap that is possible.`,
+      explanation: `${n} contracts cover ${fc(c, n * size)}. ${n * size > amount ? `This is ${fc(c, n * size - amount)} too much` : `${fc(c, amount - n * size)} stays open`}, the smallest gap that is possible.`,
       correct: `${good} ${n} contracts`,
       errors: [
         err(`${bad} ${n} contracts`, 'Chose the wrong side.', pay ? `A payer fears a dearer ${c.one}. Bought futures gain then.` : `A receiver fears a cheaper ${c.one}. Sold futures gain then.`, true),
@@ -308,7 +308,7 @@ const odd = fineTemplate({
         { title: 'Futures', text: `${plain(n * size)} × ${r4(Math.abs(f1 - f0))} = ${inr(Math.abs(g))} ${g > 0 ? 'gain' : 'loss'}` },
         { title: 'Together', text: inr(answer) },
       ],
-      explanation: `${n * size > amount ? `The futures are for ${fc(c, n * size - amount)} more than needed. On this part, the firm has a small open position` : `${fc(c, amount - n * size)} stay without cover and are dealt at the spot rate alone`}. The exchange does not cut contracts to size.`,
+      explanation: `${n * size > amount ? `The futures are for ${fc(c, n * size - amount)} more than needed. On this part, the firm has a small open position` : `${fc(c, amount - n * size)} stays without cover and is dealt at the spot rate alone`}. The exchange does not cut contracts to size.`,
       answer,
       errors: keyed(rng, [
         err(amount * (s1 + f0 - f1), 'Reckoned as if the futures fitted the sum.', `${n} contracts are for ${fc(c, n * size)}.`),

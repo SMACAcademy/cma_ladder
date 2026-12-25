@@ -189,7 +189,7 @@ const after = fineTemplate({
       explanation: `${who} borrows ${first ? 'rupees' : p.c.many} from its own lender, and the swap turns this into a debt in ${cur}. The bank earns its part for finding the partner and bearing the risk that one of them fails.`,
       answer,
       errors: keyed(rng, [
-        err(direct - (p.saving * (first ? x : y)) / (x + y), 'Left out the part of the bank.', `Only ${pct(rest)} are shared.`),
+        err(direct - (p.saving * (first ? x : y)) / (x + y), 'Left out the part of the bank.', `Only ${pct(rest)} is shared.`),
         err(direct - rest, 'Gave the whole saving to one firm.', 'It is shared.'),
         err(direct - (rest - mine), 'Took the share of the other firm.', `The ratio is given for ${p.a} first.`),
         err(direct + fee, 'Added the fee to the direct rate.', 'The fee comes out of the saving.'),

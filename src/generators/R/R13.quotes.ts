@@ -261,7 +261,7 @@ const spread = figureTemplate({
       explanation: `Whoever buys ${c.many} and sells them back at once at this quotation loses ${PCT3.text(answer)} of the money.`,
       answer,
       errors: keyed(rng, [
-        err(width, 'Took the rupees of the spread for per cent.', `₹ ${r4(width)} belong to ${c.per === 1 ? `one ${c.one}` : `${c.per} ${c.many}`}, which cost ${rs4(q.ask)}.`),
+        err(width, 'Took the rupees of the spread for per cent.', `₹ ${r4(width)} belongs to ${c.per === 1 ? `one ${c.one}` : `${c.per} ${c.many}`}, which cost ${rs4(q.ask)}.`),
         err(answer / 2, 'Took half of the spread.', 'Half of it is the way from the middle rate to one side.'),
         err(answer * 2, 'Counted the spread twice.', 'There is one gap between the two rates.'),
         err(answer / 10, 'Slipped by one decimal place.', 'Multiply by 100 to get per cent.'),
@@ -290,7 +290,7 @@ const lost = fineTemplate({
     const answer = cost - got;
     if (!whole(cost, got)) return null;
     return {
-      text: `Before a journey, ${who} buys ${fc(c, n)} in notes. The bank’s quotation for notes is ${inRupees(c, q)}. After the journey, ${fc(c, back)} are left and are sold back when the quotation is ${inRupees(c, later)}. The bank charges ${inr(fee)} for each deal. How many rupees did the journey cost, as far as foreign money is concerned?`,
+      text: `Before a journey, ${who} buys ${fc(c, n)} in notes. The bank’s quotation for notes is ${inRupees(c, q)}. After the journey, ${fc(c, back)} is left and is sold back when the quotation is ${inRupees(c, later)}. The bank charges ${inr(fee)} for each deal. How many rupees did the journey cost, as far as foreign money is concerned?`,
       conventions: [SAYS(c)],
       hints: ['Two deals, two sides, two charges.'],
       working: [
@@ -313,7 +313,7 @@ const lost = fineTemplate({
   }),
   check(q) {
     const [x, y, fee] = [quoteOf(q), quoteOf(q, 1), grab(q, /charges ₹ ([\d,]+\d)/)];
-    return near(grab(q, /buys \D+([\d,]+\d) in notes/) * x.ask) - near(grab(q, /journey, \D+([\d,]+\d) are left/) * y.bid) + 2 * fee;
+    return near(grab(q, /buys \D+([\d,]+\d) in notes/) * x.ask) - near(grab(q, /journey, \D+([\d,]+\d) is left/) * y.bid) + 2 * fee;
   },
 });
 
@@ -348,7 +348,7 @@ const premium = figureTemplate({
       errors: keyed(rng, [
         err(flat, 'Gave the figure for the period.', `The gap belongs to ${months === 1 ? 'one month' : `${months} months`}, and not to a year.`),
         err(gap * (12 / months), 'Read rupees as per cent.', `Divide the gap by the spot rate of ₹ ${r2(spot)}.`),
-        err((flat * months) / 12, 'Turned the fraction of the year round.', `A year holds ${r2(12 / months)} periods of this length.`),
+        err((flat * months) / 12, 'Turned the fraction of the year round.', `A year holds ${Number(r2(12 / months))} periods of this length.`),
         err(flat * months, `Multiplied by ${months}.`, 'Multiply by 12 and divide by the months.'),
         err(flat * 12, 'Multiplied by 12 only.', `The gap is for ${months} months, and not for one.`),
       ], 3),
@@ -458,6 +458,8 @@ const mixed = computedTextTemplate({
     if (Math.abs(va - vb) < 2500 || wins !== first) return null;
     const say = (name: string, d: number) => `${name}, by about ₹ ${plain(roundTo(Math.abs(d), -2))}`;
     const [w, l] = wins ? [a, b] : [b, a];
+    // The difference of the printed rupees must lead to the same hundred as the exact one.
+    if (roundTo(Math.abs(roundTo(va, 0) - roundTo(vb, 0)), -2) !== roundTo(Math.abs(va - vb), -2)) return null;
     if (roundTo(Math.abs(va - vb), -2) === roundTo(Math.abs(va - slip), -2)) return null;
     return {
       text: `${t.firm} wants to ${sells ? 'sell' : 'buy'} ${fc(c, n)}. ${a} quotes ${inRupees(c, qa)}. ${b} quotes the other way round: ${quoteText(c.sign, '₹ 100', qb)}. Which bank is better for the firm, and by how much?`,
@@ -466,7 +468,7 @@ const mixed = computedTextTemplate({
       working: [
         { title: a, text: `${plain(n)} × ${r4(sells ? qa.bid : qa.ask)} = ${inr(va)}` },
         { title: b, text: `The firm ${sells ? 'gets rupees, so the bank sells them at its ask' : 'gives rupees, so the bank buys them at its bid'}: ${plain(n)} ÷ ${r4(sells ? qb.ask : qb.bid)} × 100 = ${inr(vb)}` },
-        { title: 'Difference', text: `${inr(Math.max(va, vb))} − ${inr(Math.min(va, vb))} = ${inr(Math.abs(va - vb))}` },
+        { title: 'Difference', text: `${inr(Math.max(va, vb))} − ${inr(Math.min(va, vb))} = ${inr(Math.abs(roundTo(va, 0) - roundTo(vb, 0)))}` },
       ],
       explanation: `${w} is better. When the rupee is the base currency, the side changes: a customer who ${sells ? 'sells' : 'buys'} ${c.many} ${sells ? 'buys' : 'sells'} rupees.`,
       correct: say(w, va - vb),

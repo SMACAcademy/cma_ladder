@@ -27,7 +27,6 @@ const single = fineTemplate({
     const shift = times ? a * (2 - b) : a * (2 - b);
     return {
       format: RATE4(leg.c.sign),
-  apart: HALF_PER_CENT,
       text: times
         ? `One US dollar costs ${rs4(a)}, and one ${leg.c.one} costs US $ ${r4(b)}. What does one ${leg.c.one} cost in rupees?`
         : `One US dollar costs ${rs4(a)}. It also costs ${leg.c.sign} ${r4(b)}. What does one ${leg.c.one} cost in rupees?`,
@@ -69,13 +68,12 @@ const chain = fineTemplate({
     const answer = (a * b) / c;
     return {
       format: RATE4(last.sign),
-  apart: HALF_PER_CENT,
       text: `${pickBank(rng)} finds these rates: ₹ ${r4(a)} for one US dollar, US $ ${r4(b)} for one ${over.one}, and ${last.sign} ${r4(c)} for one ${over.one}. What does one ${last.one} cost in rupees?`,
       conventions: ['Take the rates as single rates, without bid and ask. Do not round between the steps. Round the result to four decimal places.'],
       hints: [`First find the rupees for one ${over.one}. Then ask how many ${last.many} are worth as much.`],
       working: [
         { title: `One ${over.one} in rupees`, text: `${r4(a)} × ${r4(b)} = ${rs4(a * b)}` },
-        { title: `One ${last.one} in rupees`, text: `${r4(a * b)} ÷ ${r4(c)} = ${rs4(answer)}` },
+        { title: `One ${last.one} in rupees`, text: `${r4(a)} × ${r4(b)} ÷ ${r4(c)} = ${rs4(answer)}` },
       ],
       explanation: `The first two rates share the dollar, once as base and once as price: multiply. The result and the third rate both price the ${over.one}: divide.`,
       answer,
@@ -241,7 +239,7 @@ const quotient = computedTextTemplate({
       errors: [
         err(pairText(like), 'Divided bid by bid and ask by ask.', 'Like goes with like only when multiplying. This spread would be too narrow, as the two spreads would work against each other.', true),
         per === 1 ? err(pairText(times), 'Multiplied the two quotations.', 'Both give a price of one US dollar. So one is divided by the other.') : err(pairText(times), 'Turned the price round.', `This gives ${leg.c.many} for ₹ 100.`),
-        err(pairText({ bid: x.bid, ask: x.bid + (rupees.ask - rupees.bid) / 4 }), 'Worked out the bid only and added a part of the spread of the dollar.', 'The ask has to be worked out from the two other rates.'),
+        err(pairText({ bid: x.bid, ask: x.bid + (rupees.ask - rupees.bid) }), 'Worked out the bid only and added the rupee spread of the dollar.', 'That spread belongs to one dollar. The ask has to be worked out from the two other rates.'),
       ],
     };
   },
@@ -284,7 +282,7 @@ const setOff = fineTemplate({
         err((n / leg.q.bid - owed) * rupees.bid, 'Bought the dollars at the bid.', `The bank sells dollars for ${leg.c.many} at its ask.`),
         err(left * rupees.ask, 'Sold the dollars at the ask.', 'The bank buys dollars at its bid.'),
         err((n / leg.q.bid - owed) * rupees.ask, 'Took the wrong side both times.', 'Dollars are first bought at the ask and then sold at the bid.'),
-        err(left * rupees.bid + owed * rupees.bid, 'Left out the bill.', `${fc(USD, owed)} are paid before anything is changed into rupees.`),
+        err(left * rupees.bid + owed * rupees.bid, 'Left out the bill.', `${fc(USD, owed)} is paid before anything is changed into rupees.`),
         err((dollars + owed) * rupees.bid, 'Added the bill.', 'It is paid, and not received.'),
       ], 4),
     };

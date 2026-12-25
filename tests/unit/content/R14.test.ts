@@ -76,6 +76,12 @@ describe('R14 Cross rates and arbitrage in the spot market: templates', () => {
         return x.best < 1000 ? 'Neither: each round ends with fewer rupees' : x.viaDollar > 1000 ? `Rupees into US dollars, these into ${many}, these into rupees` : `Rupees into ${many}, these into US dollars, these into rupees`;
       },
       'R14.round-of-three-with-bid-and-ask': (q) => { const s = cap(q, /sends ₹ ([\d,]+)/); return round(bestRound(q, s).best - s); },
+      'R14.round-that-starts-with-foreign-money': (q) => {
+        // Both rounds, with one unit of the foreign money at the start.
+        const [r, u, d] = quotes(q);
+        const s = cap(q, /dealer abroad has \D+([\d,]+\d), sends/);
+        return round(Math.max(((s * d!.bid) / r!.ask) / u!.ask, (s * u!.bid * r!.bid) / d!.ask)) - s;
+      },
       'R14.round-after-charges': (q) => { const s = cap(q, /has ₹ ([\d,]+)/); const x = bestRound(q, s).best - s - 3 * cap(q, /charges ₹ ([\d,]+)/); return `A ${x > 0 ? 'gain' : 'loss'} of ${inr(Math.abs(x))}`; },
       'R14.smallest-sum-that-pays': (q) => {
         const [x, y] = quotes(q);

@@ -30,6 +30,9 @@ const delivery = computedTextTemplate({
     if (rng.bool(0.7) && right === deal + n * DAY) return null;
     const wrong = [...new Set([deal + n * DAY, openDayAfter(deal, n + 1), openDayAfter(deal, n === 1 ? 2 : 1), deal, openDayAfter(deal, 4)])].filter((d) => d !== right);
     const [k, a, b] = wrong as [number, number, number];
+    const rule = `${n === 1 ? 'Tom is one working day' : 'Spot is two working days'} after the deal.`;
+    const kind = (d: number) => (d === deal ? 'cash' : d === openDayAfter(deal, 1) ? 'tom' : d === openDayAfter(deal, 2) ? 'spot' : null);
+    const other = (d: number) => (kind(d) === null ? err(dayText(d), 'Counted too many working days.', rule) : err(dayText(d), `Took ${kind(d)} delivery.`, `The deal is for ${name} delivery. ${rule}`));
     return {
       text: `${pickBank(rng)} in Mumbai buys US dollars from a bank in New York on ${dayText(deal)}, for ${name} delivery. No holiday falls into these weeks. On which day are the currencies exchanged?`,
       conventions: [DAYS_RULE],
@@ -39,8 +42,8 @@ const delivery = computedTextTemplate({
       correct: dayText(right),
       errors: [
         err(dayText(k), k === deal + n * DAY ? 'Counted calendar days.' : 'Counted one day too many.', k === deal + n * DAY ? 'Banks do not settle on Saturdays and Sundays.' : `${n === 1 ? 'Tom is one working day' : 'Spot is two working days'} after the deal.`, true),
-        err(dayText(a), 'Miscounted the working days.', `${n === 1 ? 'Tom is one working day' : 'Spot is two working days'} after the deal.`),
-        err(dayText(b), 'Took another kind of delivery.', `The deal is for ${name} delivery.`),
+        other(a),
+        other(b),
       ],
     };
   }, 40),
@@ -144,9 +147,11 @@ export const LINES: readonly Line[] = [
   ['Export bills of last month, collected today', 0, 1],
   ['Old forward purchases, dollars received today', 0, 1],
   ['Old forward sales, dollars delivered today', 0, -1],
-  ['Forward purchases cancelled by customers', -1, 0],
+  ['Forward purchases from exporters, cancelled today', -1, 0],
   ['Moved from the nostro account to a deposit', 0, -1],
 ];
+/** Deals of earlier days: their rates are in the opening position already. */
+const isOld = (text: string): boolean => /last week|last month|^Old forward/.test(text);
 export const POSITION_RULE = 'A deal counts in the exchange position on the day on which its rate is fixed, for whatever date. The cash position is the balance of the nostro account, and a draft is debited there when it is paid. The old deals of the list were counted in the exchange position when they were made.';
 interface Book { open: { position: number; cash: number }; moves: (Move & { text: string })[] }
 function drawBook(rng: Rng, n: number, need: readonly number[]): Book {
@@ -167,9 +172,9 @@ const position = computedTextTemplate({
   conceptId: 'c8',
   difficulty: 'medium',
   build: patiently((rng) => {
-    const b = drawBook(rng, 5, [rng.pick([2, 3]), rng.pick([6, 7, 8, 9, 11]), rng.pick([4, 5, 10])]);
+    const b = drawBook(rng, 5, [rng.pick([2, 3]), rng.pick([6, 7, 8, 9]), rng.pick([4, 5, 10])]);
     const end = closingPositions(b.open, b.moves);
-    const all = b.moves.reduce((s, m) => s + (m.position !== 0 ? m.position : m.cash) * m.amount, b.open.position);
+    const all = b.moves.reduce((s, m) => s + (isOld(m.text) ? m.cash : m.position) * m.amount, b.open.position);
     const moved = b.moves.reduce((s, m) => s + m.cash * m.amount, b.open.position);
     const xs = [end.position, all, moved];
     if (xs.some((x) => x === 0) || new Set([...xs, -end.position]).size < 4 || b.open.position === 0) return null;
@@ -205,10 +210,10 @@ const cashEnd = figureTemplate({
   difficulty: 'medium',
   format: dollars,
   build: patiently((rng) => {
-    const b = drawBook(rng, 5, [rng.pick([0, 1]), rng.pick([6, 9, 11]), rng.pick([2, 3, 4, 5])]);
+    const b = drawBook(rng, 5, [rng.pick([0, 1]), rng.pick([6, 7, 8, 9]), rng.pick([2, 3, 4, 5])]);
     const end = closingPositions(b.open, b.moves);
     const every = b.moves.reduce((s, m) => s + (m.cash !== 0 ? m.cash : m.position) * m.amount, b.open.cash);
-    const today = b.moves.reduce((s, m) => s + (m.position !== 0 ? m.cash : 0) * m.amount, b.open.cash);
+    const today = b.moves.reduce((s, m) => s + (isOld(m.text) ? 0 : m.cash) * m.amount, b.open.cash);
     const signs = b.moves.reduce((s, m) => s + Math.abs(m.cash) * m.amount, b.open.cash);
     if (end.cash < 40_000) return null;
     return {
@@ -305,7 +310,7 @@ const result = figureTemplate({
       explanation: `The spread on what was bought and sold brings ${inr(Math.min(b, s) * (rs - rb))}. The open position ${part > 0 ? 'adds' : 'costs'} ${inr(Math.abs(part))}, and nobody knew this in the morning.`,
       answer,
       errors: keyed(rng, [
-        err(Math.min(b, s) * (rs - rb), 'Left out the open position.', `${fc(c, Math.abs(open))} are still open, and their worth has changed.`),
+        err(Math.min(b, s) * (rs - rb), 'Left out the open position.', `${fc(c, Math.abs(open))} is still open, and its worth has changed.`),
         err(Math.max(b, s) * (rs - rb), 'Took the spread on the larger amount.', 'Only what was both bought and sold has earned the spread.'),
         err(Math.min(b, s) * (rs - rb) - (open > 0 ? open * (close - rb) : -open * (rs - close)), 'Gave the open position the wrong sign.', `An ${open > 0 ? 'overbought position gains if the closing rate lies above the buying rate' : 'oversold position gains if the closing rate lies below the selling rate'}.`),
         err(((b + s) / 2) * (rs - rb), 'Took the average of both amounts.', 'Follow the two parts one by one.'),

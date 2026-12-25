@@ -101,7 +101,7 @@ const lesson: LessonBlock[] = [
     table: {
       caption: 'Rate that keeps pace with prices, in ₹ per US $',
       head: ['End of year', 'Working', 'Rate'],
-      rows: PRICES.path.map((x, i) => [String(i + 1), i === 0 ? '90.0000 × 1.07 ÷ 1.03' : 'rate before × 1.07 ÷ 1.03', toDecimals(x, 4)]),
+      rows: PRICES.path.map((x, i) => [String(i + 1), i === 0 ? '90 × 1.07 ÷ 1.03' : `90 × (1.07 ÷ 1.03) to the power of ${i + 1}`, toDecimals(x, 4)]),
     },
   },
   { type: 'check', question: lessonQs[0] as Question },

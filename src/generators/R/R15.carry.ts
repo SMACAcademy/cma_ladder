@@ -6,11 +6,12 @@ import type { McqQuestion } from '@/content/types';
 import type { Template } from '../api';
 import type { OptionFormat } from '../shared/objective';
 import {
-  EUR, GBP, HALF_PER_CENT, PAIRS, PERCENT, RATE4, RUPEES, SGD, SIMPLE, USD, aOne, computedTextTemplate, drawQuote, err, evenly, f6, fc, fineTemplate, grab, inRupees, inr, keyed, monthsText, patiently, pct, plain, quoteOf, r4, rateFor, rs4,
+  EUR, GBP, HALF_PER_CENT, lands, PAIRS, printed, PERCENT, RATE4, RUPEES, SGD, SIMPLE, USD, aOne, computedTextTemplate, drawQuote, err, evenly, f6, fc, fineTemplate, grab, inRupees, inr, keyed, monthsText, patiently, pct, plain, quoteOf, r4, rateFor, rs4,
   rupeeRate, spotOf, twoMarks, whole, type Ccy,
 } from './R15.shared';
 
 const near = (x: number) => roundTo(x, 0);
+const p6 = (x: number) => printed(x, 6);
 const monthsIn = (q: McqQuestion): number => { const m = /(one month|(\d+) months)/.exec(q.prompt.text) as RegExpExecArray; return m[2] === undefined ? 1 : Number(m[2]); };
 const interest = (q: McqQuestion): [number, number] => [grab(q, /([\d.]+)% (?:a year )?on rupees/), grab(q, /([\d.]+)% (?:a year )?on (?!rupees)/)];
 const gap = 0.02;
@@ -30,6 +31,7 @@ const fair = fineTemplate({
     const [s, h, f] = [spotOf(rng, c), rupeeRate(rng), rateFor(rng, c)];
     const t = m / 12;
     const answer = fairForward(s, h, f, t);
+    if (!lands((s * p6(grown(h, t))) / p6(grown(f, t)), answer, 4)) return null;
     return {
       format: RATE4(c.sign),
       text: `One ${c.one} costs ${rs4(s)} for spot delivery. Interest is ${pct(h)} on rupees and ${pct(f)} on ${c.many}. Which forward rate for ${m === 12 ? 'one year' : monthsText(m)} leaves no gain to anybody who borrows in one currency and lends in the other?`,
@@ -68,6 +70,7 @@ const years = fineTemplate({
     const [c, n] = [rng.pick(PAIRS), rng.pick([2, 3, 4, 5])];
     const [s, h, f] = [spotOf(rng, c), rupeeRate(rng, 0.5), rateFor(rng, c)];
     const answer = fairForwardYears(s, h, f, n);
+    if (!lands((s * p6((1 + h / 100) ** n)) / p6((1 + f / 100) ** n), answer, 4)) return null;
     return {
       format: RATE4(c.sign),
       text: `One ${c.one} costs ${rs4(s)} for spot delivery. Interest for ${n} years is ${pct(h)} a year on rupees and ${pct(f)} a year on ${c.many}. What is the fair forward rate for ${n} years?`,
@@ -110,6 +113,7 @@ const days = fineTemplate({
     const [s, h, f] = [spotOf(rng, c), rupeeRate(rng), rateFor(rng, c)];
     const [t1, t2] = [d / 365, d / 360];
     const answer = (s * grown(h, t1)) / grown(f, t2);
+    if (!lands((s * p6(grown(h, t1))) / p6(grown(f, t2)), answer, 4)) return null;
     return {
       format: RATE4(c.sign),
       text: `One ${c.one} costs ${rs4(s)} for spot delivery. Interest is ${pct(h)} a year on rupees, for which a year has 365 days, and ${pct(f)} a year on ${c.many}, for which a year has 360 days. What is the fair forward rate for ${d} days?`,
@@ -153,6 +157,9 @@ const hidden = fineTemplate({
     const fwd = roundTo(Math.round(fairForward(s, h, f, t) * 400) / 400, 4);
     const [known, answer] = home ? [f, impliedHome(s, fwd, f, t)] : [h, impliedForeign(s, fwd, h, t)];
     if (answer < 0.3) return null;
+    // The printed figures: rupees to four decimals, factors to six.
+    const factor = home ? p6(printed(grown(f, t) * fwd, 4) / s) : p6(printed(s * grown(h, t), 4) / fwd);
+    if (!lands(((factor - 1) * 1200) / m, answer, 2)) return null;
     const prem = ((fwd / s - 1) / t) * 100;
     const term = m === 12 ? 'one year' : monthsText(m);
     const [k, u] = home ? [c.many, 'rupees'] : ['rupees', c.many];
@@ -163,13 +170,13 @@ const hidden = fineTemplate({
       working: home
         ? [
           { title: `₹ ${r4(s)} lent through ${c.many}`, text: `One ${c.one} grows to ${f6(grown(f, t))} and brings ${f6(grown(f, t))} × ${r4(fwd)} = ₹ ${r4(grown(f, t) * fwd)}` },
-          { title: `Growth in ${term}`, text: `${r4(grown(f, t) * fwd)} ÷ ${r4(s)} − 1 = ${toDecimals((((fwd / s) * grown(f, t)) - 1) * 100, 4)}%` },
-          { title: 'Yearly rate', text: `× 12/${m} = ${PERCENT.text(answer)}` },
+          { title: `Growth in ${term}`, text: `${r4(grown(f, t) * fwd)} ÷ ${r4(s)} = ${f6(factor)}` },
+          { title: 'Yearly rate', text: `(${f6(factor)} − 1) × 12/${m} = ${PERCENT.text(answer)}` },
         ]
         : [
           { title: `One ${c.one} lent through rupees`, text: `${r4(s)} rupees grow by the factor ${f6(grown(h, t))} to ₹ ${r4(s * grown(h, t))}` },
-          { title: 'Changed back', text: `÷ ${r4(fwd)} = ${f6((s * grown(h, t)) / fwd)} ${c.many}` },
-          { title: 'Yearly rate', text: `${toDecimals((((s / fwd) * grown(h, t)) - 1) * 100, 4)}% × 12/${m} = ${PERCENT.text(answer)}` },
+          { title: 'Changed back', text: `${r4(s * grown(h, t))} ÷ ${r4(fwd)} = ${f6(factor)} ${c.many}` },
+          { title: 'Yearly rate', text: `(${f6(factor)} − 1) × 12/${m} = ${PERCENT.text(answer)}` },
         ],
       explanation: `The premium of the ${c.one}, ${PERCENT.text(prem)} a year, shows by how much the two rates differ, but not quite exactly: the interest that is earned must be changed as well.`,
       answer,
@@ -203,6 +210,8 @@ const premium = fineTemplate({
     const t = m / 12;
     const answer = (h - f) / grown(f, t);
     if (h - f < 2) return null;
+    const forPart = printed((grown(h, t) / grown(f, t) - 1) * 100, 4);
+    if (!lands((forPart * 12) / m, answer, 2)) return null;
     const part = m === 12 ? 'one year' : monthsText(m);
     return {
       text: `For ${part}, interest is ${pct(h)} on rupees and ${pct(f)} on ${c.many}. The forward rate for ${part} is fair. Which premium in per cent a year does ${aOne(c)} have against the spot rate?`,
@@ -211,7 +220,7 @@ const premium = fineTemplate({
       working: [
         { title: 'Growth', text: `${f6(grown(h, t))} for a rupee, ${f6(grown(f, t))} for ${aOne(c)}` },
         { title: `Premium for ${part}`, text: `${f6(grown(h, t))} ÷ ${f6(grown(f, t))} − 1 = ${toDecimals((grown(h, t) / grown(f, t) - 1) * 100, 4)}%` },
-        { title: 'A year', text: `× 12/${m} = ${PERCENT.text(answer)}` },
+        { title: 'A year', text: `${toDecimals(forPart, 4)}% × 12/${m} = ${PERCENT.text(answer)}` },
       ],
       explanation: `The premium is a little smaller than the gap of ${PERCENT.text(h - f)}, as the interest on ${c.many} is changed at the forward rate as well. The spot rate itself does not matter.`,
       answer,
@@ -277,7 +286,7 @@ const direction = computedTextTemplate({
       working: [
         { title: 'Fair forward rate', text: `${r4(k.s)} × ${f6(grown(k.h, k.m / 12))} ÷ ${f6(grown(k.f, k.m / 12))} = ${rs4(k.fairRate)}` },
         { title: 'Market', text: `${rs4(k.fwd)}: ${want === 'none' ? 'the same' : want === 'home' ? `${c.many} are dear forward, so sell them` : `${c.many} are cheap forward, so buy them`}` },
-        { title: 'Premium against interest', text: `${toDecimals(prem, 2)}% a year against a gap in interest of ${toDecimals(k.h - k.f, 2)}%` },
+        { title: 'Premium against interest', text: `${toDecimals(prem, 2).replace('-', '−')}% a year against a gap in interest of ${toDecimals(k.h - k.f, 2)}%` },
       ],
       explanation: want === 'none' ? 'Lending at home and lending abroad with cover bring the same. The higher interest on rupees alone is no reason to act.' : want === 'home' ? `The dealer needs ${c.many} for delivery later. So they are bought today with borrowed rupees and lent until then.` : `The dealer needs ${c.many} later to pay back a loan, and gets them cheaply through the forward deal.`,
       correct: right,
@@ -309,7 +318,7 @@ const gainHome = fineTemplate({
     const sum = n * s;
     const [back, owed] = [n * grown(f, t) * fwd, sum * grown(h, t)];
     const answer = back - owed;
-    if (answer < 10_000 || unsure(answer)) return null;
+    if (answer < 10_000 || unsure(answer) || near(back) - near(owed) !== near(answer)) return null;
     return {
       text: `${marketText(k)}. A dealer borrows ${inr(sum)}, buys ${c.many}, lends them for ${term(m)} and sells capital and interest forward on the first day. What is left at the end after the loan is paid back?`,
       conventions: [SIMPLE, `${FREE} Round the result to the nearest rupee.`],
@@ -317,9 +326,9 @@ const gainHome = fineTemplate({
       working: [
         { title: `Lent in ${c.many}`, text: `${inr(sum)} ÷ ${r4(s)} = ${fc(c, n)}` },
         { title: 'With interest', text: `${plain(n)} × ${f6(grown(f, t))} = ${c.sign} ${toDecimals(n * grown(f, t), 2).replace(/^(\d+)/, (x) => plain(Number(x)))}` },
-        { title: 'At the forward rate', text: `× ${r4(fwd)} = ${inr(near(back))}` },
+        { title: 'At the forward rate', text: `${plain(n)} × ${f6(grown(f, t))} × ${r4(fwd)} = ${inr(near(back))}` },
         { title: 'Loan with interest', text: `${plain(sum)} × ${f6(grown(h, t))} = ${inr(near(owed))}` },
-        { title: 'Left', text: inr(near(answer)) },
+        { title: 'Left', text: `${plain(near(back))} − ${plain(near(owed))} = ${inr(near(answer))}` },
       ],
       explanation: `The fair forward rate would be ${rs4(k.fairRate)}. The market pays more, so ${c.many} for later delivery are sold. All four rates were fixed on the first day.`,
       answer,
@@ -353,17 +362,17 @@ const gainAbroad = fineTemplate({
     const n = rng.int(2, 12) * 50_000;
     const [grownRs, owed] = [n * s * grown(h, t), n * grown(f, t) * fwd];
     const answer = grownRs - owed;
-    if (answer < 10_000 || unsure(answer)) return null;
+    if (answer < 10_000 || unsure(answer) || near(grownRs) - near(owed) !== near(answer)) return null;
     return {
       text: `${marketText(k)}. A dealer borrows ${fc(c, n)}, changes them into rupees, lends these for ${term(m)} and buys forward on the first day the ${c.many} that will be owed. How many rupees are left at the end?`,
       conventions: [SIMPLE, `${FREE} Round the result to the nearest rupee.`],
       hints: ['How many rupees come back with interest?', `How many ${c.many} are owed, and what do they cost at the forward rate?`],
       working: [
         { title: 'Lent in rupees', text: `${plain(n)} × ${r4(s)} = ${inr(n * s)}` },
-        { title: 'With interest', text: `× ${f6(grown(h, t))} = ${inr(near(grownRs))}` },
+        { title: 'With interest', text: `${plain(n * s)} × ${f6(grown(h, t))} = ${inr(near(grownRs))}` },
         { title: 'Loan with interest', text: `${plain(n)} × ${f6(grown(f, t))} = ${c.sign} ${toDecimals(n * grown(f, t), 2).replace(/^(\d+)/, (x) => plain(Number(x)))}` },
-        { title: 'Bought forward', text: `× ${r4(fwd)} = ${inr(near(owed))}` },
-        { title: 'Left', text: inr(near(answer)) },
+        { title: 'Bought forward', text: `${plain(n)} × ${f6(grown(f, t))} × ${r4(fwd)} = ${inr(near(owed))}` },
+        { title: 'Left', text: `${plain(near(grownRs))} − ${plain(near(owed))} = ${inr(near(answer))}` },
       ],
       explanation: `The fair forward rate would be ${rs4(k.fairRate)}. The market asks less, so it pays to owe ${c.many} later. The higher interest on rupees is only partly eaten up by the premium.`,
       answer,
@@ -469,22 +478,24 @@ const twoSided = fineTemplate({
     const rates: CarryMarket = { ...full, home: { loan: home.deposit, deposit: home.loan }, foreign: { loan: foreign.deposit, deposit: foreign.loan } };
     const run = (x: CarryMarket) => (atHome ? borrowHome(sum, x) : borrowAbroad(n, x) * x.forward.ask);
     const v = atHome ? sum / spot.ask : n * spot.bid;
+    const [comes, goes] = atHome ? [v * grown(foreign.deposit, t) * forward.bid, sum * grown(home.loan, t)] : [v * grown(home.deposit, t), n * grown(foreign.loan, t) * forward.ask];
+    if (near(comes) - near(goes) !== near(answer)) return null;
     return {
       text: `Banks quote ${inRupees(c, spot)} for spot delivery, and ${inRupees(c, forward)} for ${term(m)}. ${moneyText(home, foreign, c)}. A dealer ${atHome ? `borrows ${inr(sum)}, lends ${c.many} and sells capital and interest forward` : `borrows ${fc(c, n)}, lends rupees and buys forward the ${c.many} that will be owed`}. How many rupees are left at the end?`,
       conventions: [TWO(c), `${SIMPLE} There are no charges. Do not round between the steps. Round the result to the nearest rupee.`],
       hints: ['The dealer is the customer in all four deals: which side of each rate counts?'],
       working: atHome
         ? [
-          { title: `${c.many.charAt(0).toUpperCase() + c.many.slice(1)} bought at the spot ask`, text: `${inr(sum)} ÷ ${r4(spot.ask)} = about ${fc(c, near(v))}` },
-          { title: 'Lent at the deposit rate, sold at the forward bid', text: `× ${f6(grown(foreign.deposit, t))} × ${r4(forward.bid)} = ${inr(near(v * grown(foreign.deposit, t) * forward.bid))}` },
+          { title: `${c.many.charAt(0).toUpperCase() + c.many.slice(1)} bought at the spot ask`, text: `${inr(sum)} at ${r4(spot.ask)}: about ${fc(c, near(v))}` },
+          { title: 'Lent at the deposit rate, sold at the forward bid', text: `${plain(sum)} ÷ ${r4(spot.ask)} × ${f6(grown(foreign.deposit, t))} × ${r4(forward.bid)} = ${inr(near(v * grown(foreign.deposit, t) * forward.bid))}` },
           { title: 'Loan at the loan rate', text: `${plain(sum)} × ${f6(grown(home.loan, t))} = ${inr(near(sum * grown(home.loan, t)))}` },
-          { title: 'Left', text: inr(near(answer)) },
+          { title: 'Left', text: `${plain(near(comes))} − ${plain(near(goes))} = ${inr(near(answer))}` },
         ]
         : [
           { title: `${c.many.charAt(0).toUpperCase() + c.many.slice(1)} sold at the spot bid`, text: `${plain(n)} × ${r4(spot.bid)} = ${inr(near(v))}` },
-          { title: 'Lent at the deposit rate', text: `× ${f6(grown(home.deposit, t))} = ${inr(near(v * grown(home.deposit, t)))}` },
+          { title: 'Lent at the deposit rate', text: `${plain(n)} × ${r4(spot.bid)} × ${f6(grown(home.deposit, t))} = ${inr(near(v * grown(home.deposit, t)))}` },
           { title: 'Loan at the loan rate, bought at the forward ask', text: `${plain(n)} × ${f6(grown(foreign.loan, t))} × ${r4(forward.ask)} = ${inr(near(n * grown(foreign.loan, t) * forward.ask))}` },
-          { title: 'Left', text: inr(near(answer)) },
+          { title: 'Left', text: `${plain(near(comes))} − ${plain(near(goes))} = ${inr(near(answer))}` },
         ],
       explanation: `The dealer buys at an ask, sells at a bid, borrows at the higher and lends at the lower rate. A gain is left all the same, as the forward ${atHome ? 'bid' : 'ask'} lies ${atHome ? `above ${r4(band.high)}` : `below ${r4(band.low)}`}.`,
       answer,

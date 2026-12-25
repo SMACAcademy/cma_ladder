@@ -44,6 +44,10 @@ export const plain = (n: number): string => formatRupees(n).replace(/₹ /, '');
 export const fc = (c: Ccy | string, n: number): string => `${typeof c === 'string' ? c : c.sign} ${plain(n)}`;
 /** The same with two decimals. */
 export const fc2 = (c: Ccy | string, n: number): string => `${typeof c === 'string' ? c : c.sign} ${formatRupees(n, { paise: true }).replace(/₹ /, '')}`;
+/** A figure as it is printed with so many decimals, to go on with. */
+export const printed = (x: number, dp: number): number => Number(toDecimals(x, dp));
+/** True if the way through the printed middle figures ends at the same printed result as the exact way. */
+export const lands = (byPrinted: number, exact: number, dp: number): boolean => toDecimals(byPrinted, dp) === toDecimals(exact, dp);
 export const inr = (n: number): string => formatRupees(n);
 export const r4 = (x: number): string => toDecimals(x, 4);
 export const r2 = (x: number): string => toDecimals(x, 2);

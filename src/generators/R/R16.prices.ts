@@ -32,7 +32,7 @@ const basket = fineTemplate({
       conventions: [GIVES(c), 'Both baskets hold the same goods. Costs of transport and duties are left out.'],
       hints: [`At which price of ${aOne(c)} do both baskets cost the same?`],
       working: [{ title: 'Rate of the baskets', text: `${plain(home)} ÷ ${plain(abroad)} = ${rs4(fair)}` }],
-      explanation: `At this rate, ${fc(c, abroad)} are just ${inr(home)}. The market rate is not needed. It only shows how far the market is from this rule.`,
+      explanation: `At this rate, ${fc(c, abroad)} is just ${inr(home)}. The market rate is not needed. It only shows how far the market is from this rule.`,
       answer: basketRate(home, abroad),
       errors: keyed(rng, [
         err(market, 'Took the market rate.', 'The question is about the rate at which both baskets cost the same.'),
@@ -68,7 +68,8 @@ const valued = computedTextTemplate({
       hints: ['First find the rate at which both baskets cost the same.', 'Then compare the worth of a rupee at both rates.'],
       working: [
         { title: 'Rate of the baskets', text: `${plain(home)} ÷ ${plain(abroad)} = ${rs4(fair)}` },
-        { title: 'Worth of a rupee', text: `(1 ÷ ${r4(market)}) ÷ (1 ÷ ${r4(fair)}) − 1 = ${r4(fair)} ÷ ${r4(market)} − 1 = ${p2(gap)}`.replace(/= -/, '= −') },
+        { title: 'Worth of a rupee', text: `1 ÷ ${r4(market)} in the market, 1 ÷ ${r4(fair)} by the baskets` },
+        { title: 'Market against parity', text: `${r4(fair)} ÷ ${r4(market)} − 1 = ${p2(gap)}`.replace(/= -/, '= −') },
       ],
       explanation: `The market asks ${under ? 'more' : 'fewer'} rupees for ${aOne(c)} than the baskets. So the rupee counts for ${under ? 'less' : 'more'} in the market than it buys at home.`,
       correct: say(gap, !under),
@@ -139,8 +140,7 @@ const missing = fineTemplate({
       conventions: [GIVES(c), TWO],
       hints: ['Write down the rule: later rate = first rate × growth of prices in India ÷ growth of prices abroad.', 'Solve it for the missing growth.'],
       working: [
-        { title: 'Change of the rate', text: `${r4(later)} ÷ ${r4(s)} = ${(later / s).toLocaleString('en-IN', { minimumFractionDigits: 6, maximumFractionDigits: 6 })}` },
-        { title: `Growth of prices in ${where(home)}`, text: home ? `that × ${growthText(f)} = ${growthText(answer)}` : `${growthText(h)} ÷ that = ${growthText(answer)}` },
+        { title: `Growth of prices in ${where(home)}`, text: home ? `${r4(later)} ÷ ${r4(s)} × ${growthText(f)} = ${growthText(answer)}` : `${r4(s)} ÷ ${r4(later)} × ${growthText(h)} = ${growthText(answer)}` },
         { title: 'Inflation', text: p2(answer) },
       ],
       explanation: `The ${c.one} has risen by ${p2(change)}. ${home ? 'Prices in India must have risen by this much on top of those abroad.' : 'Prices abroad must have risen by so much less than those in India.'}`,
@@ -180,8 +180,8 @@ const severalYears = fineTemplate({
       conventions: [GIVES(c), `${YEARLY} ${FOUR}`],
       hints: ['The same factor works once in each year.'],
       working: [
-        { title: 'Factor of one year', text: `${growthText(h)} ÷ ${growthText(f)} = ${growthText(changePct(1, paceRate(1, h, f)))}` },
-        { title: `Rate after ${n} years`, text: `${r4(s)} × the factor to the power of ${n} = ${rs4(answer)}` },
+        { title: 'Factor of one year', text: `${growthText(h)} ÷ ${growthText(f)}, so prices in India on top` },
+        { title: `Rate after ${n} years`, text: `${r4(s)} × (${growthText(h)} ÷ ${growthText(f)}) to the power of ${n} = ${rs4(answer)}` },
       ],
       explanation: `The ${c.one} rises by ${p2(changePct(s, paceRate(s, h, f)))} a year, each time from a higher level. Over ${n} years this makes ${p2(changePct(s, answer))}.`,
       answer,
@@ -221,7 +221,7 @@ const changing = fineTemplate({
       text: `One ${c.one} costs ${rs4(s)}. For the next three years, these rates of inflation are expected: ${h.map(pct).join(', ')} in India, and ${f.map(pct).join(', ')} in ${placeOf(c)}. Which rate does purchasing power parity give for the end of the third year?`,
       conventions: [GIVES(c), `The rates are given in the order of the years. ${FOUR}`],
       hints: ['Go on year by year. The rate at the end of one year is the start of the next one.'],
-      working: path.map((x, i) => ({ title: `Year ${i + 1}`, text: `× ${growthText(h[i] as number)} ÷ ${growthText(f[i] as number)} = ${rs4(x)}` })),
+      working: path.map((x, i) => ({ title: `Year ${i + 1}`, text: `${r4(s)}${h.slice(0, i + 1).map((v, k) => ` × ${growthText(v)} ÷ ${growthText(f[k] as number)}`).join('')} = ${rs4(x)}` })),
       explanation: `Each year has a factor of its own. The order of the years does not matter for the result, but each rate must be used once.`,
       answer,
       errors: keyed(rng, [
@@ -259,7 +259,7 @@ const fall = fineTemplate({
       hints: [`By which factor does the price of ${aOne(c)} in rupees grow?`, 'What does a rupee then still buy?'],
       working: [
         { title: `Price of ${aOne(c)}`, text: `(${growthText(h)} ÷ ${growthText(f)}) to the power of ${n} = ${factor.toLocaleString('en-IN', { minimumFractionDigits: 6, maximumFractionDigits: 6 })}` },
-        { title: 'Worth of a rupee', text: `1 ÷ that = ${(1 / factor).toLocaleString('en-IN', { minimumFractionDigits: 6, maximumFractionDigits: 6 })}` },
+        { title: 'Worth of a rupee', text: `(${growthText(f)} ÷ ${growthText(h)}) to the power of ${n} = ${(1 / factor).toLocaleString('en-IN', { minimumFractionDigits: 6, maximumFractionDigits: 6 })}` },
         { title: 'Fall', text: p2(answer) },
       ],
       explanation: `The ${c.one} rises by ${p2((factor - 1) * 100)}, but the rupee falls by ${p2(answer)}. The two are measured from different starting points.`,
@@ -303,7 +303,7 @@ const index = fineTemplate({
       hints: ['Work out the index of the nominal rate first.', 'Then correct it for prices on both sides.'],
       working: [
         { title: 'Nominal rate', text: `${r4(later)} ÷ ${r4(s)} × 100 = ${roundTo(nominal, 2)}` },
-        { title: 'Real rate', text: `${roundTo(nominal, 2)} × ${growthText(f)} ÷ ${growthText(h)} = ${NUMBER.text(answer)}` },
+        { title: 'Real rate', text: `${r4(later)} ÷ ${r4(s)} × ${growthText(f)} ÷ ${growthText(h)} × 100 = ${NUMBER.text(answer)}` },
       ],
       explanation: `${answer > 100 ? 'Above 100: the rupee is cheaper in real terms. Indian goods can be sold more easily abroad, and foreign goods are harder to sell in India.' : 'Below 100: the rupee is dearer in real terms, although it may have lost in nominal terms. Exporters have a harder time.'} A rate of ${rs4(even)} would have kept the index at 100.`,
       answer,
